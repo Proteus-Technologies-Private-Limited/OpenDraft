@@ -1229,7 +1229,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                               {detail && detail.pageLength > 0 && (
                                 <span className="scene-meta-item">{formatPageLength(t, detail.pageLength)}</span>
                               )}
-                              {timing?.finalSeconds > 0 && (
+                              {timing && timing.finalSeconds > 0 && (
                                 <span className="scene-meta-item" style={{ color: getTimingColor(timing.finalSeconds) }}>
                                   {formatSceneDuration(timing.finalSeconds)}
                                   {timing.overrideSeconds != null && ' *'}
