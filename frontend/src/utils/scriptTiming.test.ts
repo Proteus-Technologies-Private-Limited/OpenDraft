@@ -12,11 +12,13 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  computeSceneTiming, DEFAULT_TIMING_OPTIONS, formatRuntime, formatSceneDuration, type TimingOptions,
+  computeSceneTiming, pacingPreviewSeconds, DEFAULT_TIMING_OPTIONS, formatRuntime, formatSceneDuration, type TimingOptions,
 } from './scriptTiming';
 import { computeBreaks, getPageMetrics } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { DEFAULT_SPACE_BEFORE } from './elementSpacing';
+import { sceneHeadingTimings } from './sceneHeadingTimings';
+import { PACING_OPTIONS } from './scriptProfile';
 import { pmDoc } from '../test/screenplaySchema';
 
 const block = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({
@@ -209,5 +211,29 @@ describe('lines, not words', () => {
     const scene = computeSceneTiming(json, opts).scenes[0];
     expect(scene.finalSeconds).toBe(90);
     expect(scene.autoEstimateSeconds).not.toBe(90);
+  });
+});
+
+describe('timing in scene lists and pacing previews', () => {
+  it('keeps the displayed time and override with the correct duplicate heading across blank rows', () => {
+    const script = doc(block('sceneHeading', 'INT. ROOM', { timingOverride: 10 }),
+      { type: 'sceneHeading' }, block('sceneHeading', '  '),
+      block('sceneHeading', 'INT. ROOM', { timingOverride: 80 }));
+    const rows = sceneHeadingTimings(pmDoc(script), DEFAULT_TIMING_OPTIONS);
+    expect(rows.map(row => row && [row.finalSeconds, row.overrideSeconds])).toEqual([
+      [10, 10], undefined, undefined, [80, 80],
+    ]);
+  });
+
+  it('keeps preamble and per-scene rounding and explicit overrides for each pacing', () => {
+    const script = doc(block('action', 'Cold open'), block('sceneHeading', 'EXT. ROAD'),
+      block('sceneHeading', 'INT. HOUSE'), block('sceneHeading', 'INT. CAR', { timingOverride: 80 }),
+      block('sceneHeading', 'EXT. LOT', { timingOverride: 0 }));
+    const options = { ...DEFAULT_TIMING_OPTIONS, spaceBefore: {}, pageTimeSeconds: 60, linesPerPage: 50 };
+    const previews = pacingPreviewSeconds(script, options);
+    expect(previews.map(p => p.seconds)).toEqual([83, 83, 86]);
+    expect(previews).toEqual(PACING_OPTIONS.map(({ id, multiplier }) => ({
+      id, seconds: computeSceneTiming(script, { ...options, pacingMultiplier: multiplier }).totalSeconds,
+    })));
   });
 });

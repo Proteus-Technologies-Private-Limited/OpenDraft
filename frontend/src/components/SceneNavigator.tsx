@@ -13,7 +13,8 @@ import {
   type PageContentInfo, type PaginationState,
 } from '../editor/pagination';
 import { getSpaceBefore } from '../utils/elementSpacing';
-import { computeSceneTiming, formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
+import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
+import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import { computeScriptStructure, sceneActLabel, type ScriptStructure, type StructureSection } from '../utils/scriptStructure';
 import SynopsisModal from './SynopsisModal';
 import SceneColorSwatches from './SceneColorSwatches';
@@ -561,7 +562,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const sceneTimings = useMemo(() => {
     if (!doc) return [];
     try {
-      return computeSceneTiming(docJSON(doc)).scenes;
+      return sceneHeadingTimings(doc);
     } catch {
       return [];
     }
@@ -1228,7 +1229,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                               {detail && detail.pageLength > 0 && (
                                 <span className="scene-meta-item">{formatPageLength(t, detail.pageLength)}</span>
                               )}
-                              {timing?.finalSeconds > 0 && (
+                              {timing && timing.finalSeconds > 0 && (
                                 <span className="scene-meta-item" style={{ color: getTimingColor(timing.finalSeconds) }}>
                                   {formatSceneDuration(timing.finalSeconds)}
                                   {timing.overrideSeconds != null && ' *'}
