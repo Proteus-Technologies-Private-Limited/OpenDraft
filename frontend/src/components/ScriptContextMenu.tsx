@@ -947,7 +947,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         </div>
       ))}
       {showDualDialogue && (
-        <div className="ctx-item" onClick={() => { console.log('[CtxMenu] Dual Dialogue clicked, commands:', Object.keys(editor.commands).filter(k => k.includes('dual') || k.includes('Dual'))); const result = (editor as any).commands.toggleDualDialogue(); console.log('[CtxMenu] result:', result); onClose(); }}>
+        <div className="ctx-item" onClick={() => { editor.commands.toggleDualDialogue(); onClose(); }}>
           <span>{t('contextMenu.dualDialogue')}</span>
           <span className="ctx-shortcut">{mod}D</span>
         </div>

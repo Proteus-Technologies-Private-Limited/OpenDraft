@@ -39,7 +39,7 @@ import { DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { CHARS_PER_LINE, activeTemplateHints, getPageMetrics } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { pacingMultiplier } from './scriptProfile';
+import { PACING_OPTIONS, pacingMultiplier } from './scriptProfile';
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -159,21 +159,15 @@ interface SceneAccumulator {
   overrideSeconds: number | null;
 }
 
-export function computeSceneTiming(
-  doc: JSONContent,
-  opts: TimingOptions = activeTimingOptions(),
-): TimingResult {
-  if (!doc.content) return { scenes: [], totalSeconds: 0 };
-
-  const secondsPerLine = (opts.pageTimeSeconds / opts.linesPerPage) * (opts.pacingMultiplier || 1);
-  const scenes: SceneTiming[] = [];
+function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
+  const scenes: SceneAccumulator[] = [];
   // Whatever plays before the first scene heading — a cold open's action, a
   // FADE IN: — is screen time too, though it belongs to no scene.
   let preambleLines = 0;
   let current: SceneAccumulator | null = null;
   let isFirst = true;
 
-  for (const node of doc.content) {
+  for (const node of doc.content ?? []) {
     const type = node.type || '';
     // Neither the title page nor a Section/Note is ever on a script page.
     if (type === 'titlePage' || isNonPrintingType(type)) continue;
@@ -186,7 +180,6 @@ export function computeSceneTiming(
     isFirst = false;
 
     if (type === 'sceneHeading') {
-      if (current) pushScene(scenes, current, secondsPerLine);
       current = {
         heading: jsonBlockText(node),
         dialogueLines: 0,
@@ -195,6 +188,7 @@ export function computeSceneTiming(
         otherLines: lines,
         overrideSeconds: node.attrs?.timingOverride != null ? Number(node.attrs.timingOverride) : null,
       };
+      scenes.push(current);
     } else if (!current) {
       preambleLines += lines;
     } else if (DIALOGUE_TYPES.has(type)) {
@@ -206,18 +200,35 @@ export function computeSceneTiming(
     }
   }
 
-  if (current) pushScene(scenes, current, secondsPerLine);
+  return { scenes, preambleLines };
+}
 
-  let cumulative = Math.round(preambleLines * secondsPerLine);
-  for (const scene of scenes) {
+function timeMeasuredScenes(measured: ReturnType<typeof measureScriptLines>, opts: TimingOptions): TimingResult {
+  const secondsPerLine = (opts.pageTimeSeconds / opts.linesPerPage) * (opts.pacingMultiplier || 1);
+  const scenes: SceneTiming[] = [];
+  let cumulative = Math.round(measured.preambleLines * secondsPerLine);
+  for (const current of measured.scenes) {
+    const scene = timeScene(current, secondsPerLine, scenes.length);
     cumulative += scene.finalSeconds;
     scene.cumulativeSeconds = cumulative;
+    scenes.push(scene);
   }
-
   return { scenes, totalSeconds: cumulative };
 }
 
-function pushScene(scenes: SceneTiming[], current: SceneAccumulator, secondsPerLine: number): void {
+export function computeSceneTiming(doc: JSONContent, opts: TimingOptions = activeTimingOptions()): TimingResult {
+  return timeMeasuredScenes(measureScriptLines(doc, opts), opts);
+}
+
+/** Measure the printed lines once for all three runtime previews. */
+export function pacingPreviewSeconds(doc: JSONContent, opts: TimingOptions = activeTimingOptions()) {
+  const measured = measureScriptLines(doc, opts);
+  return PACING_OPTIONS.map(({ id, multiplier }) => ({
+    id, seconds: timeMeasuredScenes(measured, { ...opts, pacingMultiplier: multiplier }).totalSeconds,
+  }));
+}
+
+function timeScene(current: SceneAccumulator, secondsPerLine: number, sceneIndex: number): SceneTiming {
   const dialogueSeconds = current.dialogueLines * secondsPerLine;
   const actionSeconds = current.actionLines * secondsPerLine;
   const otherSeconds = current.otherLines * secondsPerLine;
@@ -226,8 +237,8 @@ function pushScene(scenes: SceneTiming[], current: SceneAccumulator, secondsPerL
     ? current.overrideSeconds
     : null;
 
-  scenes.push({
-    sceneIndex: scenes.length,
+  return {
+    sceneIndex,
     heading: current.heading,
     autoEstimateSeconds,
     overrideSeconds: override,
@@ -238,7 +249,7 @@ function pushScene(scenes: SceneTiming[], current: SceneAccumulator, secondsPerL
       actionSeconds: Math.round(actionSeconds),
       otherSeconds: Math.round(otherSeconds),
     },
-  });
+  };
 }
 
 // ── Formatting ───────────────────────────────────────────────────────
