@@ -38,11 +38,6 @@
     "addToDictionary": "ਡਿਕਸ਼ਨਰੀ ਵਿੱਚ ਜੋੜੋ",
     "projectDictionary": "ਪ੍ਰੋਜੈਕਟ ਡਿਕਸ਼ਨਰੀ"
   },
-  "mobileBar": {
-    "elementType": "ਐਲੀਮੈਂਟ ਦੀ ਕਿਸਮ",
-    "addScriptNote": "ਸਕ੍ਰਿਪਟ ਨੋਟ ਜੋੜੋ",
-    "tag": "ਟੈਗ"
-  },
   "elementPicker": {
     "header": "ਐਲੀਮੈਂਟ ਦੀ ਕਿਸਮ",
     "blankLineHint": "ਖਾਲੀ ਲਾਈਨ",

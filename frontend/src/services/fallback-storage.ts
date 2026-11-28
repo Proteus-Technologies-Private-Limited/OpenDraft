@@ -1,3 +1,4 @@
+import { uuid } from '../utils/uuid';
 import { prepareReviewSave } from '../utils/reviewSave';
 /**
  * localStorage-based fallback storage for when Tauri SQLite is unavailable.
@@ -33,18 +34,6 @@ interface FallbackData {
   projects: Record<string, ProjectInfo>;
   scripts: Record<string, { meta: ScriptMeta; content: any; project_id: string }>;
   templates: Record<string, any>;
-}
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    try { return crypto.randomUUID(); } catch { /* secure context required */ }
-  }
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 function now(): string {

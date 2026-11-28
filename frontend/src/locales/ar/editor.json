@@ -38,11 +38,6 @@
     "addToDictionary": "إضافة إلى القاموس",
     "projectDictionary": "قاموس المشروع"
   },
-  "mobileBar": {
-    "elementType": "نوع العنصر",
-    "addScriptNote": "إضافة ملاحظة سيناريو",
-    "tag": "وسم"
-  },
   "elementPicker": {
     "header": "نوع العنصر",
     "blankLineHint": "سطر فارغ",

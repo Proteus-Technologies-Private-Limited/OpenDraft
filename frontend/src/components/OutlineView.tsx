@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaPlus, FaPen, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
+import { sceneHeadingPositions } from '../utils/sceneHeadingPositions';
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
 import { computeScriptStructure, type StructureScene } from '../utils/scriptStructure';
 import { safeSequenceColor } from '../utils/formatAnnotations';
@@ -35,24 +36,6 @@ interface SequenceInfo {
   id: string;
   name: string;
   color: string;
-}
-
-/** Absolute ProseMirror position of the nth scene heading. */
-function sceneHeadingPos(editor: Editor, sceneIndex: number): number | null {
-  let index = -1;
-  let found: number | null = null;
-  editor.state.doc.descendants((node, pos) => {
-    if (found !== null) return false;
-    if (node.type.name === 'sceneHeading') {
-      index++;
-      if (index === sceneIndex) {
-        found = pos;
-        return false;
-      }
-    }
-    return true;
-  });
-  return found;
 }
 
 /** The scene the caret is in, or the first one. */
@@ -132,7 +115,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
 
   const goToScene = useCallback((sceneIndex: number) => {
     if (!editor) return;
-    if (sceneHeadingPos(editor, sceneIndex) === null) return;
+    if (sceneHeadingPositions(editor.state.doc)[sceneIndex] === undefined) return;
     // The Outline stands in for the script: close it first, then move the
     // caret once the editor is back on screen. Scrolling while it is hidden
     // leaves the rebuilt editor at the top. The editor's DOM is re-attached a
@@ -142,8 +125,8 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     let attempts = 0;
     const reveal = () => {
       if (editor.isDestroyed) return;
-      const pos = sceneHeadingPos(editor, sceneIndex);
-      if (pos === null) return;
+      const pos = sceneHeadingPositions(editor.state.doc)[sceneIndex];
+      if (pos === undefined) return;
       const heading = editor.view.nodeDOM(pos) as HTMLElement | null;
       const container = heading?.closest('.editor-main') as HTMLElement | null;
       if (!heading || !heading.isConnected || !container || container.clientHeight === 0) {
@@ -163,7 +146,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   const insertAtSelection = useCallback((content: Record<string, unknown>) => {
     if (!editor) return;
     const index = currentSceneIndex(editor);
-    const pos = index === null ? null : sceneHeadingPos(editor, index);
+    const pos = index === null ? null : sceneHeadingPositions(editor.state.doc)[index];
     editor.chain().focus()
       .insertContentAt(pos ?? editor.state.doc.content.size, content)
       .run();
@@ -185,8 +168,8 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   /** Put a sequence label on one scene (or take it off). */
   const setSceneSequence = useCallback((sceneIndex: number, sequence: SequenceInfo | null) => {
     if (!editor) return;
-    const pos = sceneHeadingPos(editor, sceneIndex);
-    if (pos === null) return;
+    const pos = sceneHeadingPositions(editor.state.doc)[sceneIndex];
+    if (pos === undefined) return;
     const tr = editor.state.tr;
     tr.setNodeAttribute(pos, 'sequenceId', sequence?.id ?? null);
     tr.setNodeAttribute(pos, 'sequenceName', sequence?.name ?? null);
