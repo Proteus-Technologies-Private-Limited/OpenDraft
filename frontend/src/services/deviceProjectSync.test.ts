@@ -47,7 +47,7 @@ vi.mock('./platform', () => ({ isTauri: () => true }));
 vi.mock('./offlineCloud', () => ({
   scopeForCloud: () => ({ key: 'scope', base: 'https://cloud.example.invalid', isCurrent: () => true }),
 }));
-vi.mock('./deviceProjectExtras', () => ({ syncProjectExtras: vi.fn(async () => 'synced') }));
+vi.mock('./deviceProjectExtras', () => ({ syncProjectExtras: vi.fn(async () => []) }));
 vi.mock('./openDocuments', () => ({
   documentKey: (projectId: string, scriptId: string) => `script:${projectId}/${scriptId}`,
   findWindowWithDocument: mocks.windowWith,
@@ -245,5 +245,47 @@ describe('a merge built in the dialog', () => {
     await sync.resolveDeviceSyncIssue('project', 'script', 'merged', doc('ONE', 'TWO'), opened.cloudRevision);
     expect(mocks.upload.mock.calls[0][3]).toBe('r1');
     expect(lines(mocks.cloud.content)).toEqual(['ONE', 'TWO']);
+  });
+});
+
+describe('project sync status', () => {
+  it('forgets the base of a screenplay deleted from both sides', async () => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const { forgetScriptBase } = await import('./deviceSyncStore');
+    vi.mocked(api.listScripts).mockResolvedValueOnce([]);
+    vi.mocked(cloudApi.listScripts).mockResolvedValueOnce([]);
+
+    await pass();
+
+    expect(forgetScriptBase).toHaveBeenCalledWith(binding, 'script');
+    expect(sync.deviceSyncStatus('project')?.state).toBe('synced');
+  });
+
+  it('keeps the last successful timestamp and retries pending extras on the next pass', async () => {
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const { updateBinding } = await import('./deviceSyncStore');
+    vi.mocked(updateBinding).mockClear();
+    vi.mocked(syncProjectExtras).mockClear().mockResolvedValueOnce(['assets']);
+
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', pendingExtras: ['assets'], lastSynced: 0 });
+    expect(updateBinding).not.toHaveBeenCalled();
+
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced', pendingExtras: [] });
+    expect(updateBinding).toHaveBeenCalledWith(binding, expect.any(Number));
+    await pass();
+    expect(syncProjectExtras).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps screenplay conflicts visible alongside pending project data', async () => {
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    vi.mocked(syncProjectExtras).mockResolvedValueOnce(['locations']);
+    mocks.cloud.content = doc('one!', 'two');
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({
+      state: 'conflict', issues: [{ id: 'script', kind: 'conflict' }], pendingExtras: ['locations'],
+    });
   });
 });

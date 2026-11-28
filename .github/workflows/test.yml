@@ -67,6 +67,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Relative plugin deployment paths
+        working-directory: .
+        run: bash test-script/test_build_plugin_paths.sh
+
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.app.json
 

@@ -11,7 +11,7 @@ import { uuid } from '../utils/uuid';
 import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
-import { syncProjectExtras } from './deviceProjectExtras';
+import { syncProjectExtras, type ProjectExtra } from './deviceProjectExtras';
 import { documentKey, findWindowWithDocument, scriptOpenAnywhere, scriptShowingNow } from './openDocuments';
 import { isTauri } from './platform';
 import {
@@ -36,6 +36,7 @@ export type DeviceSyncStatus = {
   issues: DeviceSyncIssue[];
   /** Some screenplays hold a newer cloud copy that arrives when they are opened. */
   onOpen: boolean;
+  pendingExtras: ProjectExtra[];
   attention: DeviceSyncAttention;
 };
 export type { DeviceSyncIssue } from './deviceSyncLogic';
@@ -46,12 +47,12 @@ const locks = new Map<string, Promise<unknown>>();
 // on either side is not downloaded again every 30 seconds.
 const remembered = new Map<string, Remembered>();
 // When the project's details, locations and pictures last synced, per project.
-const extrasSynced = new Map<string, number>();
+const extrasSynced = new Map<string, { generation: string; time: number }>();
 // What each open merge dialog was built on, by `projectId:scriptId`: the cloud
 // revision and this device's body. A merge is saved only over those exact
 // copies; a change to either meanwhile is merged in first.
 const mergedAgainst = new Map<string, { revision: string; device: string }>();
-const blank = () => ({ issues: [] as DeviceSyncIssue[], onOpen: false, attention: null as DeviceSyncAttention });
+const blank = () => ({ issues: [] as DeviceSyncIssue[], pendingExtras: [] as ProjectExtra[], onOpen: false, attention: null as DeviceSyncAttention });
 
 /** A failure whose text is meant for the writer, unlike a network or server error. */
 export class DeviceSyncMessage extends Error {}
@@ -63,6 +64,7 @@ function publish(projectId: string, status: DeviceSyncStatus) {
   const prev = statuses.get(projectId);
   if (prev && prev.state === status.state && prev.enabled === status.enabled && prev.lastSynced === status.lastSynced
     && prev.onOpen === status.onOpen && prev.attention === status.attention
+    && JSON.stringify(prev.pendingExtras) === JSON.stringify(status.pendingExtras)
     && JSON.stringify(prev.issues) === JSON.stringify(status.issues)) return;
   statuses.set(projectId, status);
   for (const notify of listeners) notify();
@@ -154,11 +156,9 @@ async function bindingStillActive(binding: DeviceBinding, scope: Scope) {
 }
 
 async function reconcileScript(
-  binding: DeviceBinding, scope: Scope, device: ScriptMeta | undefined, cloud: ScriptMeta | undefined,
+  binding: DeviceBinding, scope: Scope, id: string, device: ScriptMeta | undefined, cloud: ScriptMeta | undefined,
   recorded: ScriptBase | undefined, canPull: boolean, stillOpening = () => true, knownRemote?: ScriptResponse,
 ): Promise<Verdict> {
-  const id = device?.id ?? cloud?.id;
-  if (!id) return 'pending';
   // A screenplay deleted on one side is not deleted on the other. Remember that,
   // so what is left is settled and not a permanent conflict.
   const presence = classifyPresence(recorded, !!device, !!cloud);
@@ -337,7 +337,7 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
       let verdict = reusable(remembered.get(key), deviceStamp, cloudStamp, Date.now());
       if (verdict === null) {
         try {
-          verdict = await reconcileScript(binding, scope, device.get(id), cloud.get(id), last.get(id), false);
+          verdict = await reconcileScript(binding, scope, id, device.get(id), cloud.get(id), last.get(id), false);
         } catch (error) {
           verdict = failureState(error);
         }
@@ -356,19 +356,20 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
       }
     }
     if (!await bindingStillActive(binding, scope)) return;
-    // Then the rest of the project: details, locations and pictures. Their
-    // failures are logged and retried on the next pass; the status the writer
-    // sees is the screenplays'.
-    // At most every two minutes: they change far less often than screenplays.
-    if (Date.now() - (extrasSynced.get(projectId) ?? 0) > 120_000) {
-      if (await syncProjectExtras(binding, scope, remoteId) === 'synced') extrasSynced.set(projectId, Date.now());
+    // Retry incomplete extras on the next pass. Successful checks are valid for two minutes.
+    const checked = extrasSynced.get(projectId);
+    let pendingExtras: ProjectExtra[] = [];
+    if (checked?.generation !== binding.generation || Date.now() - checked.time >= 120_000) {
+      pendingExtras = await syncProjectExtras(binding, scope, remoteId);
+      if (!await bindingStillActive(binding, scope)) return;
+      if (pendingExtras.length) verdicts.push('pending');
+      else extrasSynced.set(projectId, { generation: binding.generation, time: Date.now() });
     }
-    if (!await bindingStillActive(binding, scope)) return;
     const state = projectState(verdicts);
     const lastSynced = state === 'synced' ? Date.now() : binding.last_synced;
     if (state === 'synced') await updateBinding(binding, lastSynced);
     if (await bindingStillActive(binding, scope)) {
-      set(state, lastSynced, { issues, onOpen: verdicts.includes('open'), attention: null });
+      set(state, lastSynced, { issues, pendingExtras, onOpen: verdicts.includes('open'), attention: null });
     }
   } catch (error) {
     if (!await bindingStillActive(binding, scope)) return;
@@ -403,7 +404,7 @@ export async function refreshDeviceScript(projectId: string, scriptId: string): 
       // autosave, which would then upload the older text over the cloud's.
       const elsewhere = await findWindowWithDocument(documentKey(projectId, scriptId, null) ?? '').catch(() => null);
       const remote = await cloudApi.getScript(cloudProject(binding), scriptId, scope);
-      await reconcileScript(binding, scope, device, remote.meta, base, !elsewhere, () => {
+      await reconcileScript(binding, scope, scriptId, device, remote.meta, base, !elsewhere, () => {
         if (opening) clearTimeout(deadline);
         return opening;
       }, remote);

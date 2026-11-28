@@ -28,6 +28,8 @@ const DEVICE_ONLY = new Set(['folder_path', 'file_format']);
 /** The server's own limit for one asset (asset_service.MAX_FILE_SIZE). */
 const MAX_ASSET_BYTES = 50 * 1024 * 1024;
 
+export type ProjectExtra = 'details' | 'locations' | 'assets';
+
 type Details = Record<string, unknown>;
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
@@ -112,14 +114,14 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
  * each side is read again just before it is written, and an edit that landed
  * since is merged in rather than overwritten. */
 async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
-  baseRaw: string | null): Promise<void> {
+  baseRaw: string | null): Promise<boolean> {
   const [project, cloud] = await Promise.all([api.getProject(binding.project_id), cloudApi.getProject(remoteId, scope)]);
   const device = projectDetails(project);
   const remote = projectDetails(cloud);
   const merged = mergeDetails(parse<Details | null>(baseRaw, null), device, remote);
   if (!same(merged, remote)) {
     // Changed in the cloud since it was read: leave it, the next pass merges again.
-    if (!same(projectDetails(await cloudApi.getProject(remoteId, scope)), remote)) return;
+    if (!same(projectDetails(await cloudApi.getProject(remoteId, scope)), remote)) return false;
     await cloudApi.updateProject(remoteId, unflatten(merged), scope);
   }
   // Re-read just before writing: the writer may have edited the details here
@@ -135,17 +137,18 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   // What the cloud now holds is what both sides last agreed on; an edit made
   // here during the pass differs from it and goes up on the next one.
   await rememberProjectSyncBases(binding, { details_base: JSON.stringify(merged) });
+  return same(local, merged);
 }
 
 async function syncLocations(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
-  baseRaw: string | null): Promise<void> {
+  baseRaw: string | null): Promise<boolean> {
   const raw = await readDeviceLocationsRaw(binding.project_id);
   const device = sanitizeLocations(parse<unknown>(raw, []));
   let cloud: { locations: LocationEntry[]; revision: string };
   try {
     cloud = await cloudApi.readLocationList(remoteId, scope);
   } catch (error) {
-    if (unsupported(error)) return;
+    if (unsupported(error)) return true;
     throw error;
   }
   const remote = sanitizeLocations({ locations: cloud.locations });
@@ -156,24 +159,26 @@ async function syncLocations(binding: DeviceBinding, scope: CloudRequestScope, r
     revision = (await cloudApi.replaceLocationList(remoteId, merged, cloud.revision, scope)).revision;
   }
   if (!same(merged, device) && !await writeDeviceLocations(binding.project_id, raw, merged)) {
-    return; // edited here during the pass: try again next time, base unchanged
+    return false; // edited here during the pass: try again next time, base unchanged
   }
   await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(merged), locations_revision: revision });
+  return true;
 }
 
 async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
-  syncedRaw: string | null): Promise<void> {
+  syncedRaw: string | null): Promise<boolean> {
   const local = api as unknown as LocalAssets;
-  if (typeof local.getAssetBytes !== 'function' || typeof local.importAsset !== 'function') return;
+  if (typeof local.getAssetBytes !== 'function' || typeof local.importAsset !== 'function') return true;
   const [mine, theirs] = await Promise.all([
     local.listAssets(binding.project_id),
     cloudApi.listAssets(remoteId, scope).catch(error => { if (unsupported(error)) return null; throw error; }),
   ]);
-  if (!theirs) return;
+  if (!theirs) return true;
   const known = new Set(parse<string[]>(syncedRaw, []));
   const here = new Map(mine.map(asset => [asset.id, asset]));
   const there = new Map(theirs.map(asset => [asset.id, asset]));
   const synced = new Set<string>([...here.keys()].filter(id => there.has(id)));
+  let complete = true;
   let routeMissing = false;
   for (const asset of mine) {
     // Known on both before and now gone from the cloud: deleted there, not re-sent.
@@ -185,7 +190,10 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
       synced.add(asset.id);
     } catch (error) {
       if (unsupported(error)) routeMissing = true;
-      else console.warn('[cloud] could not upload asset', asset.id, error);
+      else {
+        complete = false;
+        console.warn('[cloud] could not upload asset', asset.id, error);
+      }
     }
   }
   for (const asset of theirs) {
@@ -197,6 +205,7 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
       });
       synced.add(asset.id);
     } catch (error) {
+      complete = false;
       console.warn('[cloud] could not download asset', asset.id, error);
     }
   }
@@ -204,25 +213,25 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
   // side only (a deletion), so neither is sent back.
   for (const id of known) if (here.has(id) || there.has(id)) synced.add(id);
   await rememberProjectSyncBases(binding, { assets_synced: JSON.stringify([...synced]) });
+  return complete;
 }
 
 /** One pass over the project's details, locations and assets. Each part fails
  * on its own: a problem with one picture does not hold up the locations. */
 export async function syncProjectExtras(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
-): Promise<'synced' | 'pending'> {
+): Promise<ProjectExtra[]> {
   const bases = await readProjectSyncBases(binding.project_id);
-  let ok = true;
-  const part = async (name: string, task: () => Promise<void>) => {
-    if (!scope.isCurrent()) { ok = false; return; }
+  const pending: ProjectExtra[] = [];
+  const part = async (name: ProjectExtra, task: () => Promise<boolean>) => {
     try {
-      await task();
+      if (!scope.isCurrent() || !await task()) pending.push(name);
     } catch (error) {
-      ok = false;
+      pending.push(name);
       console.warn(`[cloud] could not sync the project's ${name}:`, error);
     }
   };
   await part('details', () => syncDetails(binding, scope, remoteId, bases?.details_base ?? null));
   await part('locations', () => syncLocations(binding, scope, remoteId, bases?.locations_base ?? null));
   await part('assets', () => syncAssets(binding, scope, remoteId, bases?.assets_synced ?? null));
-  return ok ? 'synced' : 'pending';
+  return pending;
 }

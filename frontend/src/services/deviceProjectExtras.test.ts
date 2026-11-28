@@ -67,7 +67,7 @@ describe('syncing project details', () => {
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
 
-    await syncProjectExtras(binding, scope, 'sync-binding');
+    expect(await syncProjectExtras(binding, scope, 'sync-binding')).toEqual(['details', 'locations']);
     // Nothing to send: the cloud already holds the merge of what was read…
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     // …and this device keeps the genre changed during the pass, with the cloud's logline.
@@ -97,10 +97,39 @@ describe('syncing project details', () => {
       details_base: JSON.stringify({ name: 'Film', color: '', 'p.logline': 'old' }),
     }));
     store.rememberProjectSyncBases = vi.fn(async () => {});
-    await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'sync-binding');
+    const pending = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'sync-binding');
+    expect(pending).toContain('details');
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     expect(api.updateProject).not.toHaveBeenCalled();
     expect(store.rememberProjectSyncBases).not.toHaveBeenCalledWith(expect.anything(),
       expect.objectContaining({ details_base: expect.any(String) }));
+  });
+});
+
+describe('asset transfers', () => {
+  it('remembers successful transfers while reporting a failed upload or download for retry', async () => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const store = await import('./deviceSyncStore');
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const asset = (id: string) => ({ id, filename: id, mime_type: 'image/png' });
+    const project = { id: 'project', name: 'Film', properties: {} };
+    Object.assign(api, {
+      getProject: async () => project, listAssets: async () => [asset('first'), asset('second')],
+      getAssetBytes: async () => new Uint8Array(), importAsset: vi.fn(),
+    });
+    Object.assign(cloudApi, {
+      getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
+      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new Error('offline')),
+      downloadAsset: vi.fn().mockRejectedValueOnce(new Error('offline')),
+    });
+    Object.assign(store, {
+      readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
+    });
+    const binding = { project_id: 'project' } as never;
+    const scope = { isCurrent: () => true } as never;
+    expect(await syncProjectExtras(binding, scope, 'remote')).toEqual(['assets']);
+    expect(store.rememberProjectSyncBases).toHaveBeenCalledWith(binding, { assets_synced: '["second"]' });
+    expect(await syncProjectExtras(binding, scope, 'remote')).toEqual([]);
   });
 });

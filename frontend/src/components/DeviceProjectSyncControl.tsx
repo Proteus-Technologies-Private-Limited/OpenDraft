@@ -12,7 +12,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 type Outcome = 'account' | 'linked' | 'problem';
 
 export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: string; onSync: () => void }) {
-  const { t } = useTranslation(['projects', 'toolbar']);
+  const { t } = useTranslation(['projects', 'toolbar', 'story']);
   const status = useSyncExternalStore(subscribeDeviceSync, () => deviceSyncStatus(projectId));
   const account = useSettingsStore(state => state.collabAuth.user?.id);
   const accessToken = useSettingsStore(state => state.collabAuth.accessToken);
@@ -109,6 +109,12 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
         )}
         <span role="status">
           {summary}
+          {enabled && !error && !attention && (state === 'pending' || state === 'conflict' || state === 'problem')
+            && status?.pendingExtras.map(part => (
+              <span key={part}> · {t(({
+                details: 'properties.title', locations: 'story:navigator.tabs.locations', assets: 'view.tab.assets',
+              } as const)[part])}</span>
+            ))}
           {!!lastSynced && !error && <> · {t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() })}</>}
         </span>
       </div>
