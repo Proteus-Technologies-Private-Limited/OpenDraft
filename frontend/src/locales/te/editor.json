@@ -38,11 +38,6 @@
     "addToDictionary": "నిఘంటువుకు జోడించు",
     "projectDictionary": "ప్రాజెక్ట్ నిఘంటువు"
   },
-  "mobileBar": {
-    "elementType": "ఎలిమెంట్ రకం",
-    "addScriptNote": "స్క్రిప్ట్ నోట్ జోడించు",
-    "tag": "ట్యాగ్"
-  },
   "elementPicker": {
     "header": "ఎలిమెంట్ రకం",
     "blankLineHint": "ఖాళీ లైన్",

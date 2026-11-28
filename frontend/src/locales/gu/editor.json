@@ -38,11 +38,6 @@
     "addToDictionary": "શબ્દકોશમાં ઉમેરો",
     "projectDictionary": "પ્રોજેક્ટ શબ્દકોશ"
   },
-  "mobileBar": {
-    "elementType": "એલિમેન્ટનો પ્રકાર",
-    "addScriptNote": "સ્ક્રિપ્ટ નોંધ ઉમેરો",
-    "tag": "ટૅગ"
-  },
   "elementPicker": {
     "header": "એલિમેન્ટનો પ્રકાર",
     "blankLineHint": "ખાલી લાઇન",

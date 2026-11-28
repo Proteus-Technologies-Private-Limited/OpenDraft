@@ -1,7 +1,26 @@
 import { describe, it, expect } from 'vitest';
-import { secondsByScenePosition, storyMapTimeStep } from './storyTimeline';
+import { Schema } from '@tiptap/pm/model';
+import { sceneHeadingPositions } from './sceneHeadingPositions';
+import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
+import { secondsByScenePosition, storyMapTimeStep, timelineScenes } from './storyTimeline';
 
 describe('secondsByScenePosition', () => {
+  it('keeps an empty heading between timed scenes and refreshes positions after an edit', () => {
+    const schema = new Schema({ nodes: {
+      doc: { content: 'sceneHeading+' }, sceneHeading: { content: 'text*' }, text: {},
+    } });
+    const heading = (name: string) => schema.node('sceneHeading', null, name ? schema.text(name) : null);
+    const doc = schema.node('doc', null, [heading('A'), heading(''), heading('B')]);
+    const positions = sceneHeadingPositions(doc);
+    expect(positions).toEqual([0, 3, 5]);
+    const timeline = timelineScenes(doc, DEFAULT_TIMING_OPTIONS);
+    expect(timeline.map(scene => scene.pos)).toEqual([0, 5]);
+    expect(timeline.every(scene => scene.seconds > 0)).toBe(true);
+    expect(secondsByScenePosition(positions, timeline)).toEqual([timeline[0].seconds, 0, timeline[1].seconds]);
+    const edited = doc.replace(0, 3, doc.slice(0, 0));
+    expect(sceneHeadingPositions(edited)).toEqual([0, 2]);
+  });
+
   it('aligns a skipped empty heading by position, not by index', () => {
     // The empty heading at 10 has no screen time; the timeline only has 0 and 20.
     const timeline = [{ pos: 0, seconds: 6 }, { pos: 20, seconds: 9 }];

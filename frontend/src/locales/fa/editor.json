@@ -38,11 +38,6 @@
     "addToDictionary": "افزودن به فرهنگ لغت",
     "projectDictionary": "فرهنگ لغت پروژه"
   },
-  "mobileBar": {
-    "elementType": "نوع عنصر",
-    "addScriptNote": "افزودن یادداشت فیلمنامه",
-    "tag": "برچسب"
-  },
   "elementPicker": {
     "header": "نوع عنصر",
     "blankLineHint": "خط خالی",

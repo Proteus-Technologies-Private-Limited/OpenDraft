@@ -38,11 +38,6 @@
     "addToDictionary": "Adicionar ao dicionário",
     "projectDictionary": "Dicionário do projeto"
   },
-  "mobileBar": {
-    "elementType": "Tipo de elemento",
-    "addScriptNote": "Adicionar nota do roteiro",
-    "tag": "Tag"
-  },
   "elementPicker": {
     "header": "Tipo de elemento",
     "blankLineHint": "linha em branco",

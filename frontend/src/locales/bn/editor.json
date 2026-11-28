@@ -38,11 +38,6 @@
     "addToDictionary": "অভিধানে যোগ করুন",
     "projectDictionary": "প্রজেক্ট অভিধান"
   },
-  "mobileBar": {
-    "elementType": "এলিমেন্টের ধরন",
-    "addScriptNote": "স্ক্রিপ্ট নোট যোগ করুন",
-    "tag": "ট্যাগ"
-  },
   "elementPicker": {
     "header": "এলিমেন্টের ধরন",
     "blankLineHint": "ফাঁকা লাইন",

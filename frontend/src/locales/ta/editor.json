@@ -38,11 +38,6 @@
     "addToDictionary": "அகராதியில் சேர்",
     "projectDictionary": "புராஜெக்ட் அகராதி"
   },
-  "mobileBar": {
-    "elementType": "கூறு வகை",
-    "addScriptNote": "ஸ்கிரிப்ட் குறிப்பைச் சேர்",
-    "tag": "குறிச்சொல்"
-  },
   "elementPicker": {
     "header": "கூறு வகை",
     "blankLineHint": "வெற்று வரி",
