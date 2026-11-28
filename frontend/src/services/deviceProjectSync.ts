@@ -345,12 +345,17 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
         if (until === null) remembered.delete(key);
         else remembered.set(key, { device: deviceStamp ?? '', cloud: cloudStamp ?? '', verdict, until });
       }
-      verdicts.push(verdict);
       const pair = [device.get(id), cloud.get(id)] as const;
       if (verdict === 'synced' && pair[0] && pair[1]) {
-        await syncTitle(binding, scope, pair[0], pair[1], last.get(id)).catch(error =>
-          console.warn('[cloud] could not sync the title of', id, error));
+        try {
+          await syncTitle(binding, scope, pair[0], pair[1], last.get(id));
+        } catch (error) {
+          // A title is retried separately from the screenplay body.
+          console.warn('[cloud] could not sync the title of', id, error);
+          verdict = 'pending';
+        }
       }
+      verdicts.push(verdict);
       if (verdict === 'conflict' || verdict === 'problem' || verdict === 'quota') {
         issues.push({ id, title: device.get(id)?.title ?? cloud.get(id)?.title ?? '', kind: verdict });
       }

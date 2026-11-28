@@ -279,6 +279,35 @@ describe('project sync status', () => {
     expect(syncProjectExtras).toHaveBeenCalledTimes(2);
   });
 
+  it.each(['device', 'cloud'] as const)('retries a rename made on the %s after a failed write', async side => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const { rememberBaseTitle, updateBinding } = await import('./deviceSyncStore');
+    // The screenplay body already matches the stored base on both sides.
+    mocks.device.updated_at = 'd0';
+    mocks.cloud.updated_at = 'c0';
+    const renamed = { ...meta(side === 'device' ? 'd0' : 'c0'), title: 'New title' };
+    const destination = side === 'device' ? cloudApi : api;
+    const listRenamed = vi.mocked(side === 'device' ? api.listScripts : cloudApi.listScripts);
+    listRenamed.mockResolvedValueOnce([renamed]);
+    const write = vi.mocked(destination.saveScript);
+    write.mockClear().mockRejectedValueOnce(new Error('offline'));
+    vi.mocked(rememberBaseTitle).mockClear();
+    vi.mocked(updateBinding).mockClear();
+
+    await pass();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', lastSynced: 0, issues: [] });
+    expect(rememberBaseTitle).not.toHaveBeenCalled();
+    expect(updateBinding).not.toHaveBeenCalled();
+
+    listRenamed.mockResolvedValueOnce([renamed]);
+    await pass();
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(rememberBaseTitle).toHaveBeenCalledWith(binding, 'script', 'New title');
+    expect(sync.deviceSyncStatus('project')?.state).toBe('synced');
+  });
+
   it('keeps screenplay conflicts visible alongside pending project data', async () => {
     const { syncProjectExtras } = await import('./deviceProjectExtras');
     vi.mocked(syncProjectExtras).mockResolvedValueOnce(['locations']);
