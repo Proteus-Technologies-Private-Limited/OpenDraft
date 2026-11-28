@@ -9,7 +9,7 @@ describe('secondsByScenePosition', () => {
     const schema = new Schema({ nodes: {
       doc: { content: 'sceneHeading+' }, sceneHeading: { content: 'text*' }, text: {},
     } });
-    const heading = (name: string) => schema.node('sceneHeading', null, name ? schema.text(name) : null);
+    const heading = (name: string) => schema.node('sceneHeading', null, name ? schema.text(name) : undefined);
     const doc = schema.node('doc', null, [heading('A'), heading(''), heading('B')]);
     const positions = sceneHeadingPositions(doc);
     expect(positions).toEqual([0, 3, 5]);
