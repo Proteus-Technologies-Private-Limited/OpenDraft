@@ -175,7 +175,7 @@
   "pdfImport": {
     "importFailed": "Error al importar: {{message}}",
     "title": "Vista previa de la importación",
-    "help": "Revisa cómo se interpretó cada línea del PDF. Selecciona líneas (con Mayús+clic para un rango, ⌘/Ctrl+clic o la casilla para añadir una) y luego define su tipo. No cambia nada en el guion abierto hasta que pulses Importar.",
+    "help": "Revisa cómo se interpretó cada línea del {{format}}. Selecciona líneas (con Mayús+clic para un rango, ⌘/Ctrl+clic o la casilla para añadir una) y luego define su tipo. No cambia nada en el guion abierto hasta que pulses Importar.",
     "show": "Mostrar",
     "showLines": "Mostrar líneas",
     "filterAll": "Todas las líneas",

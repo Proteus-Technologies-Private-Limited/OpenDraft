@@ -175,7 +175,7 @@
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",
     "title": "Aperçu de l’importation",
-    "help": "Vérifiez comment chaque ligne du PDF a été interprétée. Sélectionnez des lignes (Maj+clic pour une plage, ⌘/Ctrl+clic ou case à cocher pour en ajouter une), puis définissez leur type. Rien ne change dans le scénario ouvert tant que vous n’appuyez pas sur Importer.",
+    "help": "Vérifiez comment chaque ligne du {{format}} a été interprétée. Sélectionnez des lignes (Maj+clic pour une plage, ⌘/Ctrl+clic ou case à cocher pour en ajouter une), puis définissez leur type. Rien ne change dans le scénario ouvert tant que vous n’appuyez pas sur Importer.",
     "show": "Afficher",
     "showLines": "Afficher les lignes",
     "filterAll": "Toutes les lignes",

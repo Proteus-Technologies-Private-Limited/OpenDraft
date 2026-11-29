@@ -414,6 +414,8 @@
     "pdfUnreadable": "Ce fichier n’est pas un PDF lisible : il est peut-être endommagé.",
     "pdfNoText": "Ce PDF ne contient aucun texte à lire : il s’agit peut-être d’un scan. Seuls les PDF contenant du texte sélectionnable peuvent être importés.",
     "pdfNothingRecognised": "Aucun intitulé de scène ni dialogue n’a été reconnu : le PDF n’est peut-être pas mis en page comme un scénario.",
+    "rtfInvalid": "Ce fichier n’est pas au format RTF.",
+    "rtfNoText": "Ce RTF ne contient aucun texte à lire.",
     "docxTable": "Un tableau qui n’est pas une mise en page de dialogue simultané a été rencontré : les cellules ont été aplaties en action.",
     "docxNoDocument": "Fichier .docx invalide : word/document.xml manquant",
     "docxNoBody": "Fichier .docx invalide : <w:body> manquant",

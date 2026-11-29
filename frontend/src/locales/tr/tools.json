@@ -165,7 +165,7 @@
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",
     "title": "İçe aktarma önizlemesi",
-    "help": "PDF'nin her satırının nasıl okunduğunu kontrol edin. Satırları seçin — aralık için Shift+tıklama, birini eklemek için ⌘/Ctrl+tıklama veya işaretleme — sonra türlerini belirleyin. İçe aktar'a basana kadar açık senaryoda hiçbir şey değişmez.",
+    "help": "{{format}}'nin her satırının nasıl okunduğunu kontrol edin. Satırları seçin — aralık için Shift+tıklama, birini eklemek için ⌘/Ctrl+tıklama veya işaretleme — sonra türlerini belirleyin. İçe aktar'a basana kadar açık senaryoda hiçbir şey değişmez.",
     "show": "Göster",
     "showLines": "Satırları göster",
     "filterAll": "Tüm satırlar",

@@ -414,6 +414,8 @@
     "pdfUnreadable": "Este arquivo não é um PDF legível — pode estar danificado.",
     "pdfNoText": "Este PDF não tem texto para ler — pode ser um documento digitalizado. Só é possível importar PDFs com texto selecionável.",
     "pdfNothingRecognised": "Nenhum cabeçalho de cena ou diálogo foi reconhecido — o PDF pode não estar diagramado como um roteiro.",
+    "rtfInvalid": "Este arquivo não está em formato RTF.",
+    "rtfNoText": "Este RTF não tem texto para ler.",
     "docxTable": "Foi encontrada uma tabela que não é um layout de diálogo simultâneo — as células foram convertidas em ação.",
     "docxNoDocument": "Não é um arquivo .docx válido: falta word/document.xml",
     "docxNoBody": "Não é um arquivo .docx válido: falta <w:body>",

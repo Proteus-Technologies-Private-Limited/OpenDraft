@@ -49,14 +49,16 @@ describe('extension helpers', () => {
     for (const ext of SCREENPLAY_IMPORT_EXTENSIONS) {
       expect(isImportableExtension(ext)).toBe(true);
     }
-    expect(isImportableExtension('rtf')).toBe(false);
+    expect(isImportableExtension('rtf')).toBe(true);
+    expect(isImportableExtension('docx')).toBe(false);
     expect(isImportableExtension(undefined)).toBe(false);
   });
 
   it('names each format', () => {
     expect(importFormatLabel('fadein')).toBe('Fade In (.fadein)');
     expect(importFormatLabel('osf')).toBe('Open Screenplay Format (.osf)');
-    expect(importFormatLabel('rtf')).toBe('.rtf');
+    expect(importFormatLabel('rtf')).toBe('Rich Text Format (.rtf)');
+    expect(importFormatLabel('docx')).toBe('.docx');
     expect(importFormatLabel(null)).toBe('imported file');
   });
 
@@ -89,6 +91,15 @@ describe('parseScreenplayImport', () => {
     expect(typesOf(result.doc)).toEqual(['sceneHeading', 'action']);
     expect(result.formatLabel).toBe('Fountain (.fountain)');
     expect(result.title).toBe('');
+  });
+
+  it('reads an .rtf screenplay by its layout, through the same path as a PDF', async () => {
+    const para = (text: string, props: string, before = 240) => `\\pard${props}\\sb${before} ${text}\\par `;
+    const rtf = `{\\rtf1\\ansi\\margl2160\\margr1440 ${para('INT. LAB - NIGHT', '')}${para('She waits.', '')}`
+      + `${para('DR. VOSS', '\\li3168')}${para('Again.', '\\li1440\\ri2160', 0)}}`;
+    const result = await parseScreenplayImport('Draft.rtf', rtf, { review: false });
+    expect(result.formatLabel).toBe('Rich Text Format (.rtf)');
+    expect((result.doc.content ?? []).map((n) => n.type)).toEqual(['sceneHeading', 'action', 'character', 'dialogue']);
   });
 
   it('dispatches .osf to the OSF parser and recovers the title', async () => {

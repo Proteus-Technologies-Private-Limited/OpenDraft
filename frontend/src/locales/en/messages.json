@@ -397,6 +397,8 @@
     "pdfUnreadable": "This file is not a PDF that can be read — it may be damaged.",
     "pdfNoText": "This PDF has no text to read — it may be a scan. Only PDFs with selectable text can be imported.",
     "pdfNothingRecognised": "No scene headings or dialogue were recognised — the PDF may not be laid out as a screenplay.",
+    "rtfInvalid": "This file is not in Rich Text Format.",
+    "rtfNoText": "This RTF has no text to read.",
     "docxTable": "Encountered a table that is not a dual-dialogue layout — flattened cells into action.",
     "docxNoDocument": "Not a valid .docx file: missing word/document.xml",
     "docxNoBody": "Not a valid .docx file: missing <w:body>",

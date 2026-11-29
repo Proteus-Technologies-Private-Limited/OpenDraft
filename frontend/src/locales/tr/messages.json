@@ -397,6 +397,8 @@
     "pdfUnreadable": "Bu dosya okunabilir bir PDF değil — hasarlı olabilir.",
     "pdfNoText": "Bu PDF'de okunacak metin yok — taranmış olabilir. Yalnızca seçilebilir metni olan PDF'ler içe aktarılabilir.",
     "pdfNothingRecognised": "Sahne başlığı veya diyalog tanınmadı — PDF senaryo düzeninde olmayabilir.",
+    "rtfInvalid": "Bu dosya RTF biçiminde değil.",
+    "rtfNoText": "Bu RTF'de okunacak metin yok.",
     "docxTable": "Çift diyalog düzeni olmayan bir tabloyla karşılaşıldı — hücreler aksiyona dönüştürüldü.",
     "docxNoDocument": "Geçerli bir .docx dosyası değil: word/document.xml eksik",
     "docxNoBody": "Geçerli bir .docx dosyası değil: <w:body> eksik",

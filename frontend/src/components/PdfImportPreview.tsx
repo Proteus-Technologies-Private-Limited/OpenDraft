@@ -241,7 +241,7 @@ export const PdfImportPreviewDialog: React.FC<DialogProps> = ({ filename, parsed
         </div>
         <div className="dialog-body pdf-review-body">
           <p className="pdf-review-help">
-            {t('pdfImport.help')}
+            {t('pdfImport.help', { format: /\.rtf$/i.test(filename) ? 'RTF' : 'PDF' })}
           </p>
           {parsed.warnings.map((w) => <p key={w} className="pdf-review-warning" role="status">{w}</p>)}
 

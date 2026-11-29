@@ -165,7 +165,7 @@
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",
     "title": "Import Preview",
-    "help": "Check how each line of the PDF was read. Select lines — shift-click for a range, ⌘/Ctrl-click or tick to add one — then set their type. Nothing changes in the open script until you press Import.",
+    "help": "Check how each line of the {{format}} was read. Select lines — shift-click for a range, ⌘/Ctrl-click or tick to add one — then set their type. Nothing changes in the open script until you press Import.",
     "show": "Show",
     "showLines": "Show lines",
     "filterAll": "All lines",

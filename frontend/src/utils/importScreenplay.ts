@@ -44,6 +44,7 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
   'osf',
   'odraft',
   'pdf',
+  'rtf',
   'txt',
   'highland',
   'wdz',
@@ -136,6 +137,7 @@ const FORMAT_LABELS: Record<string, string> = {
   osf: 'Open Screenplay Format (.osf)',
   odraft: 'OpenDraft (.odraft)',
   pdf: 'PDF (.pdf)',
+  rtf: 'Rich Text Format (.rtf)',
   highland: 'Highland (.highland)',
   wdz: 'WriterDuet (.wdz)',
   celtx: 'Celtx (.celtx)',
@@ -360,10 +362,13 @@ async function parseScreenplayImportInternal(
     return { doc: parsed.doc, title: parsed.title || '', formatLabel, warnings: parsed.warnings ?? [] };
   }
 
-  if (ext === 'pdf') {
-    // Loaded on demand: the PDF reader is large, and only a PDF import needs it.
-    const { parsePdfScreenplay } = await import('./pdfImport');
-    const parsed = await parsePdfScreenplay(data as ArrayBuffer);
+  // A PDF and an RTF keep no element types, only where each line sits; both
+  // are read by layout and go through the same preview.
+  if (ext === 'pdf' || ext === 'rtf') {
+    // Loaded on demand: the PDF reader is large, and only these imports need it.
+    const parsed = ext === 'pdf'
+      ? await (await import('./pdfImport')).parsePdfScreenplay(data as ArrayBuffer)
+      : (await import('./rtfImport')).parseRtfScreenplay(data as string);
     // The preview comes before anything touches the stores: Cancel must leave
     // the open script exactly as it was.
     if (review) parsed.doc = await reviewPdfImport(filename, parsed);
