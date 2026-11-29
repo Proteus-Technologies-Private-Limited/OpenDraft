@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 import logging
 
-from app.api import scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin
+from app.api import scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin, reader_copies
 from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
 from app.middleware.user_context import UserContextMiddleware
@@ -138,6 +138,10 @@ app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 app.include_router(export.router, prefix="/api/export", tags=["export"])
 app.include_router(link_preview.router, prefix="/api/link", tags=["link-preview"])
 app.include_router(formatting_templates.router, prefix="/api/formatting-templates", tags=["formatting-templates"])
+# Reader copies: the writer's routes need a verified user; reading a copy and
+# leaving feedback need only its link.
+app.include_router(reader_copies.router, prefix="/api/reader-copies", tags=["reader-copies"])
+app.include_router(reader_copies.public_router, prefix="/api/read", tags=["reader-copies"])
 
 # Mount plugin routers (registered by external plugins before app startup)
 for _prefix, _router, _tags in get_plugin_routers():
