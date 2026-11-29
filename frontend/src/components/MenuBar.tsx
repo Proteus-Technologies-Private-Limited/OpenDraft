@@ -230,6 +230,7 @@ import {
   FaUpload,
   FaHistory,
   FaCalendarAlt,
+  FaShareAlt,
   FaExchangeAlt,
   FaCompressArrowsAlt,
   FaExpandArrowsAlt,
@@ -264,6 +265,7 @@ import {
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1365,6 +1367,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -3224,6 +3227,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
             { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+            { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
             { separator: true, label: '' },
             {
               icon: <FaExchangeAlt />,
@@ -5308,6 +5312,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
     {scriptHealthOpen && <ScriptHealthDialog editor={editor} onClose={() => setScriptHealthOpen(false)} />}
+    {readerCopiesOpen && editor && (
+      <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
+    )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}

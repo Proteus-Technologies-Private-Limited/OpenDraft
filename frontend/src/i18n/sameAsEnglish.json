@@ -55,6 +55,7 @@
   "collab:notes.filterType",
   "collab:notes.title",
   "collab:share.expiry.m30",
+  "dialogs:readerCopies.feedbackCount_other",
   "editor:contextMenu.style",
   "editor:contextMenu.versions_other",
   "editor:elements.action",
