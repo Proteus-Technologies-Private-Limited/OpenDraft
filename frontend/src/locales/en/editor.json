@@ -38,11 +38,6 @@
     "addToDictionary": "Add to Dictionary",
     "projectDictionary": "Project dictionary"
   },
-  "mobileBar": {
-    "elementType": "Element Type",
-    "addScriptNote": "Add Script Note",
-    "tag": "Tag"
-  },
   "elementPicker": {
     "header": "Element Type",
     "blankLineHint": "blank line",

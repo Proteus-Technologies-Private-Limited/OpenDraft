@@ -19,7 +19,7 @@ import { useEditorStore } from '../stores/editorStore';
 import {
   GENRE_PRESETS, MAX_GENRES, PACING_OPTIONS, cleanGenre, normalizeGenres, type Pacing,
 } from '../utils/scriptProfile';
-import { activeTimingOptions, computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
+import { pacingPreviewSeconds, formatRuntime } from '../utils/scriptTiming';
 
 interface Props {
   onClose: () => void;
@@ -41,10 +41,8 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
     try {
       const doc = getDoc();
       if (!doc) return out;
-      const base = activeTimingOptions();
-      for (const o of PACING_OPTIONS) {
-        const secs = computeSceneTiming(doc, { ...base, pacingMultiplier: o.multiplier }).totalSeconds;
-        if (secs > 0) out[o.id] = formatRuntime(secs);
+      for (const { id, seconds } of pacingPreviewSeconds(doc)) {
+        if (seconds > 0) out[id] = formatRuntime(seconds);
       }
     } catch (err) {
       console.warn('[scriptProfile] runtime preview failed', err);

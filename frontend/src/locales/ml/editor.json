@@ -38,11 +38,6 @@
     "addToDictionary": "നിഘണ്ടുവിൽ ചേർക്കുക",
     "projectDictionary": "പ്രോജക്റ്റ് നിഘണ്ടു"
   },
-  "mobileBar": {
-    "elementType": "എലമെന്റ് തരം",
-    "addScriptNote": "സ്ക്രിപ്റ്റ് കുറിപ്പ് ചേർക്കുക",
-    "tag": "ടാഗ്"
-  },
   "elementPicker": {
     "header": "എലമെന്റ് തരം",
     "blankLineHint": "ശൂന്യ വരി",

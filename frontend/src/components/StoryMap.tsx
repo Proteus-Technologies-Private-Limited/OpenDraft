@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaTimes } from 'react-icons/fa';
 import { useEditorStore, type StoryMapUnits } from '../stores/editorStore';
+import { sceneHeadingPositions } from '../utils/sceneHeadingPositions';
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
 import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
 import { timelineScenes, secondsByScenePosition, storyMapTimeStep } from '../utils/storyTimeline';
@@ -30,24 +31,6 @@ interface Props {
   title?: string;
   /** Drawn inside another view (the Index Cards), not as its own panel. */
   embedded?: boolean;
-}
-
-/** Absolute ProseMirror position of the nth scene heading. */
-function sceneHeadingPos(editor: Editor, sceneIndex: number): number | null {
-  let index = -1;
-  let found: number | null = null;
-  editor.state.doc.descendants((node, pos) => {
-    if (found !== null) return false;
-    if (node.type.name === 'sceneHeading') {
-      index++;
-      if (index === sceneIndex) {
-        found = pos;
-        return false;
-      }
-    }
-    return true;
-  });
-  return found;
 }
 
 /** The scene the caret is in, or null. */
@@ -117,8 +100,8 @@ const StoryMap: React.FC<Props> = ({
   // duration after it onto the wrong block.
   const secondsByIndex = useMemo(() => {
     if (!editor) return [] as number[];
-    const positions = scenes.map((_, index) => sceneHeadingPos(editor, index));
-    return secondsByScenePosition(positions, timeline);
+    const positions = sceneHeadingPositions(editor.state.doc);
+    return secondsByScenePosition(scenes.map((_, index) => positions[index] ?? null), timeline);
   }, [editor, scenes, timeline]);
 
   const activeScene = useMemo(() => (editor ? currentSceneIndex(editor) : null), [editor, version]);
@@ -141,8 +124,8 @@ const StoryMap: React.FC<Props> = ({
       return;
     }
     if (!editor) return;
-    const pos = sceneHeadingPos(editor, sceneIndex);
-    if (pos === null) return;
+    const pos = sceneHeadingPositions(editor.state.doc)[sceneIndex];
+    if (pos === undefined) return;
     editor.chain().focus().setTextSelection(pos + 1).run();
     // scrollIntoView alone moves the nearest scrollable ancestor just enough
     // to show the line; the Navigator puts the heading near the top instead,

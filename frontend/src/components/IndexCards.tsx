@@ -3,9 +3,10 @@ import { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { type SceneInfo, useEditorFields, useEditorStore } from '../stores/editorStore';
 import { computeSceneLengths, activeTemplateHints } from '../editor/pagination';
-import { computeSceneTiming, formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
+import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
+import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import SynopsisModal from './SynopsisModal';
-import { docJSON, useEditorDoc } from '../hooks/useEditorTransactions';
+import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
 
 interface IndexCardsProps {
@@ -155,7 +156,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
 
   const sceneTimings = useMemo(() => {
     if (!doc) return [];
-    try { return computeSceneTiming(docJSON(doc)).scenes; } catch { return []; }
+    try { return sceneHeadingTimings(doc); } catch { return []; }
   }, [doc]);
 
   // Map from scene ID to its original 1-based position (for showing "was #N")
@@ -694,6 +695,8 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
           <>
             {displayScenes.map((scene, index) => {
               const origNum = originalIndexMap.current.get(scene.id);
+              const sourceIndex = dragMode && origNum !== undefined ? origNum - 1 : index;
+              const seconds = sceneTimings[sourceIndex]?.finalSeconds ?? 0;
               const newNum = index + 1;
               const movedUp = dragMode && origNum !== undefined && newNum < origNum;
               const movedDown = dragMode && origNum !== undefined && newNum > origNum;
@@ -738,14 +741,14 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                       >
                         {scene.heading}
                       </div>
-                      {(sceneLengths[index] > 0 || sceneTimings[index]?.finalSeconds > 0) && (
+                      {(sceneLengths[sourceIndex] > 0 || seconds > 0) && (
                         <div className="index-card-meta">
-                          {sceneLengths[index] > 0 && (
-                            <span className="ic-meta-item">{Number(sceneLengths[index].toFixed(1))}p</span>
+                          {sceneLengths[sourceIndex] > 0 && (
+                            <span className="ic-meta-item">{Number(sceneLengths[sourceIndex].toFixed(1))}p</span>
                           )}
-                          {sceneTimings[index]?.finalSeconds > 0 && (
-                            <span className="ic-meta-item" style={{ color: getTimingColor(sceneTimings[index].finalSeconds) }}>
-                              {formatSceneDuration(sceneTimings[index].finalSeconds)}
+                          {seconds > 0 && (
+                            <span className="ic-meta-item" style={{ color: getTimingColor(seconds) }}>
+                              {formatSceneDuration(seconds)}
                             </span>
                           )}
                         </div>

@@ -38,11 +38,6 @@
     "addToDictionary": "शब्दकोशात जोडा",
     "projectDictionary": "प्रकल्प शब्दकोश"
   },
-  "mobileBar": {
-    "elementType": "घटक प्रकार",
-    "addScriptNote": "स्क्रिप्ट टीप जोडा",
-    "tag": "टॅग"
-  },
   "elementPicker": {
     "header": "घटक प्रकार",
     "blankLineHint": "रिकामी ओळ",

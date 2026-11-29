@@ -38,11 +38,6 @@
     "addToDictionary": "Sözlüğe ekle",
     "projectDictionary": "Proje sözlüğü"
   },
-  "mobileBar": {
-    "elementType": "Öğe türü",
-    "addScriptNote": "Senaryo notu ekle",
-    "tag": "Etiket"
-  },
   "elementPicker": {
     "header": "Öğe türü",
     "blankLineHint": "boş satır",

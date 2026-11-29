@@ -130,7 +130,6 @@ import SmartTypePopup from './SmartTypePopup';
 import SpellCheckModal from './SpellCheckModal';
 import WritingSuggestionsModal from './WritingSuggestionsModal';
 import GrammarRulesPanel from './GrammarRulesPanel';
-// MobileAccessoryBar removed — context menu via 3-finger touch only
 import ScriptContextMenu from './ScriptContextMenu';
 import RenameCharacterDialog from './RenameCharacterDialog';
 import BookmarkDialog from './BookmarkDialog';

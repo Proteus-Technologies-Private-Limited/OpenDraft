@@ -38,11 +38,6 @@
     "addToDictionary": "Ajouter au dictionnaire",
     "projectDictionary": "Dictionnaire du projet"
   },
-  "mobileBar": {
-    "elementType": "Type d’élément",
-    "addScriptNote": "Ajouter une note de scénario",
-    "tag": "Balise"
-  },
   "elementPicker": {
     "header": "Type d’élément",
     "blankLineHint": "ligne vide",

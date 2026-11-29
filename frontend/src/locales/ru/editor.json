@@ -38,11 +38,6 @@
     "addToDictionary": "Добавить в словарь",
     "projectDictionary": "Словарь проекта"
   },
-  "mobileBar": {
-    "elementType": "Тип элемента",
-    "addScriptNote": "Добавить заметку",
-    "tag": "Тег"
-  },
   "elementPicker": {
     "header": "Тип элемента",
     "blankLineHint": "пустая строка",

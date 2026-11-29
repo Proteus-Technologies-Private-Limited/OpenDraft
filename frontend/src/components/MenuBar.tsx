@@ -3393,7 +3393,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         { separator: true, label: '' },
-        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: `${mod}D`, action: () => (editor as any)?.commands?.toggleDualDialogue() },
+        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: `${mod}D`, action: () => editor?.commands.toggleDualDialogue() },
         {
           // Every AV control under one roof. Three sibling entries (Row,
           // Columns, Storyboard) pushed the Format menu past the bottom of the

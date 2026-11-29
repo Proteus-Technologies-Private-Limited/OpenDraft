@@ -38,11 +38,6 @@
     "addToDictionary": "لغت میں شامل کریں",
     "projectDictionary": "پروجیکٹ کی لغت"
   },
-  "mobileBar": {
-    "elementType": "عنصر کی قسم",
-    "addScriptNote": "اسکرپٹ نوٹ شامل کریں",
-    "tag": "ٹیگ"
-  },
   "elementPicker": {
     "header": "عنصر کی قسم",
     "blankLineHint": "خالی لائن",

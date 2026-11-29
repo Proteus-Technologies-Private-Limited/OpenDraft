@@ -38,11 +38,6 @@
     "addToDictionary": "ನಿಘಂಟಿಗೆ ಸೇರಿಸಿ",
     "projectDictionary": "ಪ್ರಾಜೆಕ್ಟ್ ನಿಘಂಟು"
   },
-  "mobileBar": {
-    "elementType": "ಎಲಿಮೆಂಟ್ ಪ್ರಕಾರ",
-    "addScriptNote": "ಸ್ಕ್ರಿಪ್ಟ್ ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ",
-    "tag": "ಟ್ಯಾಗ್"
-  },
   "elementPicker": {
     "header": "ಎಲಿಮೆಂಟ್ ಪ್ರಕಾರ",
     "blankLineHint": "ಖಾಲಿ ಸಾಲು",

@@ -38,11 +38,6 @@
     "addToDictionary": "ଅଭିଧାନରେ ଯୋଡ଼ନ୍ତୁ",
     "projectDictionary": "ପ୍ରୋଜେକ୍ଟ ଅଭିଧାନ"
   },
-  "mobileBar": {
-    "elementType": "ଉପାଦାନ ପ୍ରକାର",
-    "addScriptNote": "ସ୍କ୍ରିପ୍ଟ ଟିପ୍ପଣୀ ଯୋଡ଼ନ୍ତୁ",
-    "tag": "ଟ୍ୟାଗ୍"
-  },
   "elementPicker": {
     "header": "ଉପାଦାନ ପ୍ରକାର",
     "blankLineHint": "ଖାଲି ଧାଡ଼ି",
