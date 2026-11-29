@@ -215,13 +215,15 @@
     },
     "cast": {
       "label": "Relatório de elenco",
-      "description": "Fichas de personagens com papel, gênero, idade e cenas com fala",
+      "description": "Fichas de personagens com papel, gênero, idade, cenas com fala e cenas em que aparecem sem falar",
       "columns": {
         "character": "Personagem",
         "role": "Papel",
         "gender": "Gênero",
         "age": "Idade",
         "speakingScenes": "Cenas com fala",
+        "silentScenes": "Cenas sem fala",
+        "silentSceneNumbers": "Sem fala em",
         "description": "Descrição"
       }
     },

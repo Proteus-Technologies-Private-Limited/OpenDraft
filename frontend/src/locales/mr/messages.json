@@ -206,13 +206,15 @@
     },
     "cast": {
       "label": "कलाकार अहवाल",
-      "description": "भूमिका, लिंग, वय आणि बोलणारे सीन यांसह पात्र प्रोफाइल",
+      "description": "भूमिका, लिंग, वय, बोलणारे सीन आणि संवादाशिवाय दिसणारे सीन यांसह पात्र प्रोफाइल",
       "columns": {
         "character": "पात्र",
         "role": "भूमिका",
         "gender": "लिंग",
         "age": "वय",
         "speakingScenes": "बोलणारे सीन",
+        "silentScenes": "मूक सीन",
+        "silentSceneNumbers": "मूक यात",
         "description": "वर्णन"
       }
     },

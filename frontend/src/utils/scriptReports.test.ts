@@ -91,7 +91,38 @@ describe('the built-in reports', () => {
 
   it('cast report: profile text without its HTML', () => {
     const t = report('cast');
-    expect(t.rows.find((r) => r[0] === 'MAYA')).toEqual(['MAYA', 'Lead', 'Female', '34', 2, 'A cook & a liar.']);
+    expect(t.rows.find((r) => r[0] === 'MAYA')).toEqual(['MAYA', 'Lead', 'Female', '34', 2, 0, '', 'A cook & a liar.']);
+  });
+
+  it('cast report: scenes a character is in without a line, named in the action or tagged as Cast', () => {
+    const quiet: JSONContent = {
+      type: 'doc',
+      content: [
+        el('sceneHeading', 'INT. KITCHEN - NIGHT', { sceneNumber: '1' }),
+        el('action', 'DEV washes up. Maya watches from the door.'),
+        el('character', 'MAYA'),
+        el('dialogue', 'Leave it.'),
+        el('sceneHeading', 'EXT. ROOF - DAY', { sceneNumber: '2' }),
+        el('action', 'A man smokes. Dev’s jacket hangs on the rail.'),
+        el('sceneHeading', 'INT. HALL - DAY', { sceneNumber: '3' }),
+        el('action', 'Footsteps.', undefined, [{ type: 'productionTag', attrs: { tagId: 't-sam', categoryId: 'cast' } }]),
+        el('sceneHeading', 'INT. CAR - DAY', { sceneNumber: '4' }),
+        el('character', 'DEV'),
+        el('dialogue', 'Drive.'),
+      ],
+    };
+    const castTags = [{ id: 't-sam', categoryId: 'cast', name: 'Sam', text: 'Footsteps', notes: '', sceneId: null, elementType: 'action', createdAt: '' }] as TagItem[];
+    const man = [{ name: 'MAN', role: '', gender: '', age: '', description: '' }] as unknown as CharacterProfile[];
+    const t = BUILT_IN_REPORTS.find((r) => r.id === 'cast')!.build({ ...input, doc: quiet, tags: castTags, characterProfiles: man });
+    const row = (name: string) => t.rows.find((r) => r[0] === name)!;
+    // Named in capitals or as a name; a possessive counts.
+    expect(row('DEV').slice(4, 7)).toEqual([1, 2, '1, 2']);
+    // Speaking in scene 1 is not also a silent appearance there.
+    expect(row('MAYA').slice(4, 7)).toEqual([1, 0, '']);
+    // Tagged as Cast without being named.
+    expect(row('SAM').slice(4, 7)).toEqual([0, 1, '3']);
+    // "A man" is a word, not the character MAN.
+    expect(row('MAN').slice(4, 7)).toEqual([0, 0, '']);
   });
 
   it('breakdown report: each tagged item with its scenes', () => {

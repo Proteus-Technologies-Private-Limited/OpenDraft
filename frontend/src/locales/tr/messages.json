@@ -206,13 +206,15 @@
     },
     "cast": {
       "label": "Oyuncu raporu",
-      "description": "Rol, cinsiyet, yaş ve konuştuğu sahnelerle karakter profilleri",
+      "description": "Rol, cinsiyet, yaş, konuştuğu sahneler ve repliksiz göründüğü sahnelerle karakter profilleri",
       "columns": {
         "character": "Karakter",
         "role": "Rol",
         "gender": "Cinsiyet",
         "age": "Yaş",
         "speakingScenes": "Konuştuğu sahneler",
+        "silentScenes": "Sessiz sahneler",
+        "silentSceneNumbers": "Sessiz olduğu sahneler",
         "description": "Açıklama"
       }
     },

@@ -215,13 +215,15 @@
     },
     "cast": {
       "label": "Rapport de distribution",
-      "description": "Fiches personnages avec rôle, genre, âge et scènes parlées",
+      "description": "Fiches personnages avec rôle, genre, âge, scènes parlées et scènes où ils apparaissent sans réplique",
       "columns": {
         "character": "Personnage",
         "role": "Rôle",
         "gender": "Genre",
         "age": "Âge",
         "speakingScenes": "Scènes parlées",
+        "silentScenes": "Scènes muettes",
+        "silentSceneNumbers": "Muet dans",
         "description": "Description"
       }
     },

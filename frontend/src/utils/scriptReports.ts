@@ -89,6 +89,8 @@ export interface ReportScene {
   words: number;
   /** Tag ids marked anywhere in the scene. */
   tagIds: Set<string>;
+  /** The scene's description: every line that is not a cue, a parenthetical or dialogue. */
+  action: string;
   /** Page length, in eighths of a page. */
   eighths: number;
   /** Estimated screen time, in seconds. */
@@ -146,6 +148,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
     } else if (type !== 'parenthetical') {
       // Any other element ends the speech; the next line needs its own cue.
       speaker = '';
+      current.action += `${text}\n`;
     }
   };
 
@@ -170,6 +173,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
         dialogue: new Map(),
         words: countWords(heading),
         tagIds: new Set(),
+        action: '',
         eighths: 0,
         seconds: 0,
       };
@@ -304,23 +308,64 @@ function plainText(html: string): string {
     .replace(/\s+/g, ' ').trim();
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, gap: string, letter: string) => gap + letter.toUpperCase());
+
+/** Whether `text` names the character: in capitals, as a character is introduced
+ *  ("SARAH"), or as a name is written afterwards ("Sarah"). A lower-case "man"
+ *  is a word, not MAN. */
+export function mentionsCharacter(text: string, name: string): boolean {
+  const forms = [...new Set([name.toUpperCase(), titleCase(name)])].map(escapeRegExp).join('|');
+  return new RegExp(`(^|[^\\p{L}\\p{N}])(?:${forms})(?=$|[^\\p{L}\\p{N}])`, 'u').test(text);
+}
+
+/**
+ * The scenes each character is in without a line: named in the scene's
+ * description, or tagged there as Cast. Only characters the script knows
+ * (a profile, a line somewhere, a Cast tag) are looked for.
+ */
+export function silentAppearances(scenes: ReportScene[], names: Iterable<string>, tags: TagItem[]): Map<string, string[]> {
+  const castTags = new Map<string, string>();
+  for (const tag of tags) {
+    if (tag.categoryId === 'cast') castTags.set(tag.id, cueName(tag.name || tag.text || ''));
+  }
+  const out = new Map<string, string[]>();
+  for (const name of names) {
+    const silent = scenes.filter((scene) => !scene.dialogue.has(name) && (
+      mentionsCharacter(scene.action, name)
+      || [...scene.tagIds].some((id) => castTags.get(id) === name)
+    )).map((scene) => scene.number);
+    if (silent.length) out.set(name, silent);
+  }
+  return out;
+}
+
 function castReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const speaking = new Map<string, number>();
   for (const s of scenes) for (const name of s.speakers) speaking.set(name, (speaking.get(name) ?? 0) + 1);
-  const names = new Set<string>([...input.characterProfiles.map((p) => p.name.toUpperCase()), ...speaking.keys()]);
+  const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
+  const names = new Set<string>([
+    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...speaking.keys(), ...tagged.filter(Boolean),
+  ]);
+  const silent = silentAppearances(scenes, names, input.tags);
   const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
   const rows = [...names]
-    .sort((a, b) => (speaking.get(b) ?? 0) - (speaking.get(a) ?? 0) || a.localeCompare(b))
+    .sort((a, b) => (speaking.get(b) ?? 0) - (speaking.get(a) ?? 0)
+      || (silent.get(b)?.length ?? 0) - (silent.get(a)?.length ?? 0) || a.localeCompare(b))
     .map((name) => {
       const p = profiles.get(name);
-      return [name, p?.role ?? '', p?.gender ?? '', p?.age ?? '', speaking.get(name) ?? 0, plainText(p?.description ?? '')];
+      const quiet = silent.get(name) ?? [];
+      return [
+        name, p?.role ?? '', p?.gender ?? '', p?.age ?? '', speaking.get(name) ?? 0, quiet.length, quiet.join(', '),
+        plainText(p?.description ?? ''),
+      ];
     });
   return {
     title: t('messages:reports.cast.label'),
     summary: plural(rows.length, 'castMember'),
     columns: [
-      t('messages:reports.cast.columns.character'), t('messages:reports.cast.columns.role'), t('messages:reports.cast.columns.gender'), t('messages:reports.cast.columns.age'), t('messages:reports.cast.columns.speakingScenes'), t('messages:reports.cast.columns.description'),
+      t('messages:reports.cast.columns.character'), t('messages:reports.cast.columns.role'), t('messages:reports.cast.columns.gender'), t('messages:reports.cast.columns.age'), t('messages:reports.cast.columns.speakingScenes'), t('messages:reports.cast.columns.silentScenes'), t('messages:reports.cast.columns.silentSceneNumbers'), t('messages:reports.cast.columns.description'),
     ],
     rows,
   };

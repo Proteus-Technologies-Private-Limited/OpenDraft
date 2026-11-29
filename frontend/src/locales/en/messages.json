@@ -206,13 +206,15 @@
     },
     "cast": {
       "label": "Cast Report",
-      "description": "Character profiles with role, gender, age and speaking scenes",
+      "description": "Character profiles with role, gender, age, speaking scenes and scenes they appear in without a line",
       "columns": {
         "character": "Character",
         "role": "Role",
         "gender": "Gender",
         "age": "Age",
         "speakingScenes": "Speaking Scenes",
+        "silentScenes": "Silent Scenes",
+        "silentSceneNumbers": "Silent In",
         "description": "Description"
       }
     },

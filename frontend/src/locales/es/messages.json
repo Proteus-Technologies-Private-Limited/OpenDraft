@@ -215,13 +215,15 @@
     },
     "cast": {
       "label": "Informe de reparto",
-      "description": "Fichas de personajes con papel, género, edad y escenas con diálogo",
+      "description": "Fichas de personajes con papel, género, edad, escenas con diálogo y escenas en las que aparecen sin hablar",
       "columns": {
         "character": "Personaje",
         "role": "Papel",
         "gender": "Género",
         "age": "Edad",
         "speakingScenes": "Escenas con diálogo",
+        "silentScenes": "Escenas sin diálogo",
+        "silentSceneNumbers": "Sin diálogo en",
         "description": "Descripción"
       }
     },
