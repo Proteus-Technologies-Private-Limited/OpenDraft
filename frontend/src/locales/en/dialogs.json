@@ -37,5 +37,21 @@
     "nameLabel": "Bookmark name",
     "nameClash": "Another bookmark is already called “{{name}}”.",
     "placeCursor": "Place the cursor in a script element to bookmark it."
+  },
+  "paragraphHistory": {
+    "title": "Paragraph History",
+    "now": "Now",
+    "asOf": "At “{{message}}” · {{date}}",
+    "alsoIn_one": "and {{count}} older checkpoint",
+    "alsoIn_other": "and {{count}} older checkpoints",
+    "restore": "Restore this text",
+    "loading": "Reading the checkpoints…",
+    "noChanges": "This paragraph is the same in every checkpoint that holds it.",
+    "addedAfter": "Added after “{{message}}”.",
+    "unsaved": "Paragraph history is read from the script’s checkpoints. Save the script in a project and create a checkpoint in Version History first.",
+    "noParagraph": "Place the cursor in a paragraph first.",
+    "changedMeanwhile": "The paragraph changed while this was open. Open its history again.",
+    "restored": "Paragraph restored. Undo brings back the newer text.",
+    "failed": "Could not read this paragraph’s history."
   }
 }

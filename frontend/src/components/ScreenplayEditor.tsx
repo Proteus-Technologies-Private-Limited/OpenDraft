@@ -230,6 +230,7 @@ function sayCannotBeSuggested(what: 'formatting' | 'lineBreak' | 'alternates' | 
         : tg('editor:blocked.formatting'), 'info');
 }
 import VersionHistory from './VersionHistory';
+import ParagraphHistoryDialog from './ParagraphHistoryDialog';
 import AssetManager from './AssetManager';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack, useGoBackTo } from '../hooks/useGoBack';
@@ -634,6 +635,8 @@ const ScreenplayEditor: React.FC = () => {
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
+  const paragraphHistoryOpen = useProjectStore((s) => s.paragraphHistoryOpen);
+  const setParagraphHistoryOpen = useProjectStore((s) => s.setParagraphHistoryOpen);
   const cloudSync = useSyncExternalStore(subscribeOfflineCloud, () =>
     offlineCloudStatus(currentProject?.id, currentScriptId));
   const [resolvingCloudConflict, setResolvingCloudConflict] = useState(false);
@@ -6678,6 +6681,9 @@ const ScreenplayEditor: React.FC = () => {
         <GrammarRulesPanel onClose={() => setGrammarRulesPanelOpen(false)} />
       )}
       {!isHistoryMode && <VersionHistory />}
+      {!isHistoryMode && paragraphHistoryOpen && editor && (
+        <ParagraphHistoryDialog editor={editor} onClose={() => setParagraphHistoryOpen(false)} />
+      )}
       {!isHistoryMode && currentProject && <AssetManager projectId={currentProject.id} />}
       {!isHistoryMode && openFileOpen && (
         <OpenFile

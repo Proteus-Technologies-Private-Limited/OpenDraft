@@ -3294,6 +3294,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: `${mod}G`, action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         {
+          icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
+          action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
+          disabled: !editor || isCollabGuest,
+        },
+        {
           // The same actions as the right-click menu's Alternates, which a
           // touch screen only opens with a three-finger tap — so this is how a
           // phone or tablet reaches them.

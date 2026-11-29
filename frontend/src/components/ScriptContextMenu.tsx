@@ -23,6 +23,7 @@ import { useSuggestModeStore, suggestionAuthor } from '../stores/suggestModeStor
 import { NOTE_COLORS, type ElementType } from '../stores/editorStore';
 import { elementLabel, revisionColorLabel } from '../editor/elementLabels';
 import { useEditorStore } from '../stores/editorStore';
+import { useProjectStore } from '../stores/projectStore';
 import { characterKey, singleLine } from '../utils/nodeText';
 import { spellChecker, PROJECT_DICT_TARGET } from '../editor/spellchecker';
 import { spellCheckPluginKey } from '../editor/extensions/SpellCheck';
@@ -946,6 +947,13 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
           <span>{t('contextMenu.addBookmark')}</span>
         </div>
       ))}
+      <div className="ctx-item" onClick={() => {
+        editor.commands.setTextSelection(savedSelection.current.from);
+        useProjectStore.getState().setParagraphHistoryOpen(true);
+        onClose();
+      }}>
+        <span>{t('contextMenu.paragraphHistory')}</span>
+      </div>
       {showDualDialogue && (
         <div className="ctx-item" onClick={() => { editor.commands.toggleDualDialogue(); onClose(); }}>
           <span>{t('contextMenu.dualDialogue')}</span>

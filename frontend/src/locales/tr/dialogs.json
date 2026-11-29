@@ -37,5 +37,21 @@
     "nameLabel": "Yer imi adı",
     "nameClash": "Başka bir yer imi zaten “{{name}}” adını taşıyor.",
     "placeCursor": "Yer imi eklemek için imleci bir senaryo öğesine yerleştirin."
+  },
+  "paragraphHistory": {
+    "title": "Paragraf geçmişi",
+    "now": "Şimdi",
+    "asOf": "“{{message}}” noktasında · {{date}}",
+    "alsoIn_one": "ve {{count}} eski kontrol noktası",
+    "alsoIn_other": "ve {{count}} eski kontrol noktası",
+    "restore": "Bu metni geri getir",
+    "loading": "Kontrol noktaları okunuyor…",
+    "noChanges": "Bu paragraf onu içeren tüm kontrol noktalarında aynı.",
+    "addedAfter": "“{{message}}” noktasından sonra eklendi.",
+    "unsaved": "Paragraf geçmişi senaryonun kontrol noktalarından okunur. Önce senaryoyu bir projeye kaydedin ve Sürüm Geçmişi’nde bir kontrol noktası oluşturun.",
+    "noParagraph": "Önce imleci bir paragrafa koyun.",
+    "changedMeanwhile": "Bu pencere açıkken paragraf değişti. Geçmişini yeniden açın.",
+    "restored": "Paragraf geri getirildi. Geri al daha yeni metni geri getirir.",
+    "failed": "Bu paragrafın geçmişi okunamadı."
   }
 }

@@ -37,5 +37,22 @@
     "nameLabel": "Nome do marcador",
     "nameClash": "Já existe outro marcador chamado “{{name}}”.",
     "placeCursor": "Coloque o cursor em um elemento do roteiro para marcá-lo."
+  },
+  "paragraphHistory": {
+    "title": "Histórico do parágrafo",
+    "now": "Agora",
+    "asOf": "Em “{{message}}” · {{date}}",
+    "alsoIn_one": "e {{count}} ponto de controle anterior",
+    "alsoIn_many": "e {{count}} de pontos de controle anteriores",
+    "alsoIn_other": "e {{count}} pontos de controle anteriores",
+    "restore": "Restaurar este texto",
+    "loading": "Lendo os pontos de controle…",
+    "noChanges": "Este parágrafo é igual em todos os pontos de controle que o contêm.",
+    "addedAfter": "Adicionado depois de “{{message}}”.",
+    "unsaved": "O histórico do parágrafo é lido dos pontos de controle do roteiro. Salve o roteiro em um projeto e crie antes um ponto de controle no Histórico de versões.",
+    "noParagraph": "Coloque o cursor em um parágrafo primeiro.",
+    "changedMeanwhile": "O parágrafo mudou enquanto isto estava aberto. Abra o histórico de novo.",
+    "restored": "Parágrafo restaurado. Desfazer traz de volta o texto mais recente.",
+    "failed": "Não foi possível ler o histórico deste parágrafo."
   }
 }

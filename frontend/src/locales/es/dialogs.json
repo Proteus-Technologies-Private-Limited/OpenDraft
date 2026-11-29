@@ -37,5 +37,22 @@
     "nameLabel": "Nombre del marcador",
     "nameClash": "Ya existe otro marcador llamado «{{name}}».",
     "placeCursor": "Coloca el cursor en un elemento del guion para ponerle un marcador."
+  },
+  "paragraphHistory": {
+    "title": "Historial del párrafo",
+    "now": "Ahora",
+    "asOf": "En «{{message}}» · {{date}}",
+    "alsoIn_one": "y {{count}} punto de control anterior",
+    "alsoIn_many": "y {{count}} de puntos de control anteriores",
+    "alsoIn_other": "y {{count}} puntos de control anteriores",
+    "restore": "Restaurar este texto",
+    "loading": "Leyendo los puntos de control…",
+    "noChanges": "Este párrafo es igual en todos los puntos de control que lo contienen.",
+    "addedAfter": "Añadido después de «{{message}}».",
+    "unsaved": "El historial del párrafo se lee de los puntos de control del guion. Guarda el guion en un proyecto y crea primero un punto de control en el Historial de versiones.",
+    "noParagraph": "Coloca primero el cursor en un párrafo.",
+    "changedMeanwhile": "El párrafo cambió mientras esto estaba abierto. Vuelve a abrir su historial.",
+    "restored": "Párrafo restaurado. Deshacer recupera el texto más reciente.",
+    "failed": "No se pudo leer el historial de este párrafo."
   }
 }

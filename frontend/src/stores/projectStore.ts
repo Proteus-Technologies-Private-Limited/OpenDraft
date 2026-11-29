@@ -67,6 +67,9 @@ interface ProjectState {
   scripts: ScriptMeta[];
   versions: VersionInfo[];
   versionHistoryOpen: boolean;
+  /** The selected paragraph's history through the checkpoints (ParagraphHistoryDialog). */
+  paragraphHistoryOpen: boolean;
+  setParagraphHistoryOpen: (open: boolean) => void;
   scriptReloadKey: number;
 
   /** Source of the currently-open script. Drives save/load routing. */
@@ -106,6 +109,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   scripts: [],
   versions: [],
   versionHistoryOpen: false,
+  paragraphHistoryOpen: false,
   scriptReloadKey: 0,
 
   activeScriptSource: 'local',
@@ -118,6 +122,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   setScripts: (scripts) => set({ scripts }),
   setVersions: (versions) => set({ versions }),
   setVersionHistoryOpen: (open) => set({ versionHistoryOpen: open }),
+  setParagraphHistoryOpen: (open) => set({ paragraphHistoryOpen: open }),
   triggerScriptReload: () => set((state) => ({ scriptReloadKey: state.scriptReloadKey + 1 })),
 
   setActiveScriptSource: (src) => set({ activeScriptSource: src }),

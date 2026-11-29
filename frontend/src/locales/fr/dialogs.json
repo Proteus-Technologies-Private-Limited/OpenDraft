@@ -37,5 +37,22 @@
     "nameLabel": "Nom du signet",
     "nameClash": "Un autre signet s’appelle déjà « {{name}} ».",
     "placeCursor": "Placez le curseur dans un élément du scénario pour y ajouter un signet."
+  },
+  "paragraphHistory": {
+    "title": "Historique du paragraphe",
+    "now": "Maintenant",
+    "asOf": "À « {{message}} » · {{date}}",
+    "alsoIn_one": "et {{count}} point de contrôle plus ancien",
+    "alsoIn_many": "et {{count}} de points de contrôle plus anciens",
+    "alsoIn_other": "et {{count}} points de contrôle plus anciens",
+    "restore": "Rétablir ce texte",
+    "loading": "Lecture des points de contrôle…",
+    "noChanges": "Ce paragraphe est identique dans tous les points de contrôle qui le contiennent.",
+    "addedAfter": "Ajouté après « {{message}} ».",
+    "unsaved": "L’historique du paragraphe se lit dans les points de contrôle du scénario. Enregistrez le scénario dans un projet et créez d’abord un point de contrôle dans l’Historique des versions.",
+    "noParagraph": "Placez d’abord le curseur dans un paragraphe.",
+    "changedMeanwhile": "Le paragraphe a changé pendant que ceci était ouvert. Rouvrez son historique.",
+    "restored": "Paragraphe rétabli. Annuler ramène le texte plus récent.",
+    "failed": "Impossible de lire l’historique de ce paragraphe."
   }
 }
