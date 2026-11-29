@@ -11,12 +11,12 @@ import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry, type ReportTable } from '../plugins/registry';
-import { BUILT_IN_REPORTS, reportToCsv, reportToPdf } from '../utils/scriptReports';
+import { BUILT_IN_REPORTS } from '../utils/scriptReports';
+import { saveReport } from '../utils/reportExport';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat } from '../utils/scriptHealth';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
-import { sanitizeExportFilename } from '../utils/exportFilename';
 import { showToast } from './Toast';
 
 interface Props {
@@ -63,6 +63,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc ? analyzeScriptHealth(editorDoc, healthOptions) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
+          shootingSchedule: s.shootingSchedule,
         });
       },
     }));
@@ -95,16 +96,11 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
   }, [choices, selected, t]);
 
   // i18n-ignore: the file name is written to disk, so it stays as it always was
-  const fileBase = `${sanitizeExportFilename(documentTitle || 'Untitled')} - ${table?.title ?? 'Report'}`;
-
   const exportAs = async (kind: 'csv' | 'pdf') => {
     if (!table) return;
     setBusy(true);
     try {
-      const { saveFile } = await import('../utils/fileOps');
-      const saved = kind === 'csv'
-        ? await saveFile(reportToCsv(table), `${fileBase}.csv`, [{ name: 'CSV', extensions: ['csv'] }])
-        : await saveFile(await reportToPdf(table, documentTitle), `${fileBase}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+      const saved = await saveReport(table, kind, documentTitle);
       if (saved) showToast(t('reports.exported', { title: table.title }), 'success');
     } catch (err) {
       console.error('[reports] export failed', err);

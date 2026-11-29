@@ -218,6 +218,23 @@
         "description": "Açıklama"
       }
     },
+    "schedule": {
+      "label": "Çekim planı",
+      "description": "Çekim gününe ve çekim sırasına göre sahneler, sayfa sekizlikleri ve oyuncularla; henüz günü olmayan sahneler",
+      "dayN": "{{number}}. gün",
+      "dayTotal": "Gün toplamı",
+      "unscheduled": "Planlanmamış",
+      "summary": "Günler: {{days}} · Planlanan sayfa: {{pages}} · Planlanmamış: {{unscheduled}}",
+      "columns": {
+        "day": "Gün",
+        "date": "Tarih",
+        "scene": "Sahne",
+        "set": "Mekân",
+        "time": "Zaman",
+        "pages": "Sayfa",
+        "cast": "Oyuncular"
+      }
+    },
     "breakdown": {
       "label": "Döküm raporu",
       "description": "Etiketlenmiş aksesuar, kostüm, araç ve daha fazlası; sahneleriyle birlikte",

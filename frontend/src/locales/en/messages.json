@@ -218,6 +218,23 @@
         "description": "Description"
       }
     },
+    "schedule": {
+      "label": "Shooting Schedule",
+      "description": "Scenes by shoot day in shooting order, with page eighths and cast, and the scenes not scheduled yet",
+      "dayN": "Day {{number}}",
+      "dayTotal": "Day total",
+      "unscheduled": "Not scheduled",
+      "summary": "Days: {{days}} · Scheduled pages: {{pages}} · Not scheduled: {{unscheduled}}",
+      "columns": {
+        "day": "Day",
+        "date": "Date",
+        "scene": "Scene",
+        "set": "Set",
+        "time": "Time",
+        "pages": "Pages",
+        "cast": "Cast"
+      }
+    },
     "breakdown": {
       "label": "Breakdown Report",
       "description": "Tagged props, costumes, vehicles and more, with their scenes",

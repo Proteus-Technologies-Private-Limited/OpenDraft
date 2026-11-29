@@ -543,5 +543,26 @@
     "explanation": "Al reformatear cambia dónde se cortan las páginas, así que el guion se alargará un poco. Puedes cambiarlo en cualquier momento en Formato › Plantilla de formato, y este guion conserva la opción que elijas.",
     "keep": "Mantener una línea",
     "reformat": "Reformatear"
+  },
+  "schedule": {
+    "title": "Plan de rodaje",
+    "summary": "Días: {{days}} · Páginas programadas: {{pages}} · Sin programar: {{unscheduled}}",
+    "empty": "Aún no hay días de rodaje. Añade un día y coloca las escenas en el orden en que las rodarás.",
+    "dayN": "Día {{number}}",
+    "dayName": "Nombre del día",
+    "date": "Fecha de rodaje",
+    "pages": "Páginas: {{pages}}",
+    "dayEarlier": "Rodar este día antes",
+    "dayLater": "Rodar este día después",
+    "removeDay": "Quitar {{day}}",
+    "dayEmpty": "Aún no hay escenas en este día.",
+    "shootEarlier": "Rodar antes en el día",
+    "shootLater": "Rodar después en el día",
+    "unschedule": "Quitar de este día",
+    "missing": "Una escena que ya no está en el guion",
+    "addDay": "Añadir día de rodaje",
+    "unscheduled": "Sin programar ({{number}})",
+    "putOn": "Asignar la escena {{scene}} a un día",
+    "putOnDay": "Asignar a un día…"
   }
 }

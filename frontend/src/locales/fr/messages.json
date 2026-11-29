@@ -227,6 +227,23 @@
         "description": "Description"
       }
     },
+    "schedule": {
+      "label": "Plan de tournage",
+      "description": "Les scènes par jour de tournage dans l’ordre de tournage, avec huitièmes de page et distribution, et celles sans jour",
+      "dayN": "Jour {{number}}",
+      "dayTotal": "Total du jour",
+      "unscheduled": "Non planifiées",
+      "summary": "Jours : {{days}} · Pages planifiées : {{pages}} · Non planifiées : {{unscheduled}}",
+      "columns": {
+        "day": "Jour",
+        "date": "Date",
+        "scene": "Scène",
+        "set": "Décor",
+        "time": "Moment",
+        "pages": "Pages",
+        "cast": "Distribution"
+      }
+    },
     "breakdown": {
       "label": "Rapport de dépouillement",
       "description": "Accessoires, costumes, véhicules et autres éléments balisés, avec leurs scènes",

@@ -227,6 +227,23 @@
         "description": "Descrição"
       }
     },
+    "schedule": {
+      "label": "Plano de filmagem",
+      "description": "Cenas por dia de filmagem na ordem de filmagem, com oitavos de página e elenco, e as cenas ainda sem dia",
+      "dayN": "Dia {{number}}",
+      "dayTotal": "Total do dia",
+      "unscheduled": "Não programadas",
+      "summary": "Dias: {{days}} · Páginas programadas: {{pages}} · Não programadas: {{unscheduled}}",
+      "columns": {
+        "day": "Dia",
+        "date": "Data",
+        "scene": "Cena",
+        "set": "Locação",
+        "time": "Período",
+        "pages": "Páginas",
+        "cast": "Elenco"
+      }
+    },
     "breakdown": {
       "label": "Relatório de decupagem",
       "description": "Objetos de cena, figurinos, veículos e mais, marcados, com suas cenas",

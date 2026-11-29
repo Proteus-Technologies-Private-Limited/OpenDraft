@@ -364,6 +364,8 @@
     "timingReport": "Rapport de minutage",
     "reports": "Rapports…",
     "reportsTip": "Rapports de scènes, de personnages, de décors, de distribution et de dépouillement, au format CSV ou PDF",
+    "shootingSchedule": "Plan de tournage…",
+    "shootingScheduleTip": "Répartissez les scènes sur les jours de tournage dans l’ordre de tournage, avec les huitièmes de page, et exportez le plan en CSV ou PDF",
     "systemSettings": "Réglages système…",
     "production": "Production",
     "revisionMode": "Mode révision",

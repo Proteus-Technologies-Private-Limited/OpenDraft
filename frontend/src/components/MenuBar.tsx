@@ -229,6 +229,7 @@ import {
   FaSearchMinus,
   FaUpload,
   FaHistory,
+  FaCalendarAlt,
   FaExchangeAlt,
   FaCompressArrowsAlt,
   FaExpandArrowsAlt,
@@ -262,6 +263,7 @@ import {
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
+import ShootingScheduleDialog from './ShootingScheduleDialog';
 import ReportsDialog from './ReportsDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1362,6 +1364,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -1947,6 +1950,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeats([]);
     store.setBeatColumns([]);
     store.setPlotlines([]);
+    store.setShootingSchedule([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -3751,6 +3755,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.reportsTip'),
               disabled: !editor,
             },
+            {
+              icon: <FaCalendarAlt />, label: t('menu:tools.shootingSchedule'), action: () => setScheduleOpen(true),
+              title: t('menu:tools.shootingScheduleTip'),
+              disabled: !editor || isCollabGuest,
+            },
           ],
         },
         { separator: true, label: '' },
@@ -5299,6 +5308,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
     {scriptHealthOpen && <ScriptHealthDialog editor={editor} onClose={() => setScriptHealthOpen(false)} />}
+    {scheduleOpen && editor && (
+      <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+    )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}

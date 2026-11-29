@@ -1,6 +1,7 @@
 /**
  * Production reports: the script read back as tables a department can work
- * from — scenes, characters, locations, cast, and the tagged breakdown.
+ * from — scenes, characters, locations, cast, the shooting schedule and the
+ * tagged breakdown.
  *
  * Every report is a `ReportTable`, the same shape a plugin report returns
  * (plugins/registry), so the Reports dialog shows, and exports to CSV and PDF,
@@ -16,6 +17,8 @@ import { parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
+import { sceneUidOf } from './beatScenes';
+import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 
 export interface ReportInput {
   doc: JSONContent;
@@ -31,6 +34,8 @@ export interface ReportInput {
   healthFindings?: readonly HealthFinding[];
   /** False when the active format cannot use cue/dialogue structural checks. */
   healthDialogueChecks?: boolean;
+  /** The shoot days, for the shooting schedule. Absent reads as none. */
+  shootingSchedule?: ShootDay[];
 }
 
 /**
@@ -82,6 +87,8 @@ export interface ReportScene {
   prefix: string;
   location: string;
   timeOfDay: string;
+  /** The heading's stable id (sceneUid), when it has one of its own. */
+  uid: string | null;
   /** Speakers, in order of first line. */
   speakers: string[];
   /** Speeches and words per speaker. */
@@ -115,6 +122,8 @@ function collectTagIds(node: JSONContent, out: Set<string>): void {
  */
 export function collectReportScenes(doc: JSONContent, timing: TimingOptions): ReportScene[] {
   const scenes: ReportScene[] = [];
+  // A copied heading shares its id; it belongs to the first scene that has it.
+  const uids = new Set<string>();
   let current: ReportScene | null = null;
   let speaker = '';
 
@@ -161,6 +170,9 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
       if (current) scenes.push(current);
       const parsed = parseHeading(heading);
       const number = node.attrs?.sceneNumber;
+      let uid = sceneUidOf(node.attrs);
+      if (uid && uids.has(uid)) uid = null;
+      if (uid) uids.add(uid);
       current = {
         index: scenes.length,
         nodeIndex,
@@ -169,6 +181,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
         prefix: parsed.prefix,
         location: parsed.location,
         timeOfDay: parsed.timeOfDay,
+        uid,
         speakers: [],
         dialogue: new Map(),
         words: countWords(heading),
@@ -324,30 +337,35 @@ export function mentionsCharacter(text: string, name: string): boolean {
  * description, or tagged there as Cast. Only characters the script knows
  * (a profile, a line somewhere, a Cast tag) are looked for.
  */
-export function silentAppearances(scenes: ReportScene[], names: Iterable<string>, tags: TagItem[]): Map<string, string[]> {
+export function silentAppearances(scenes: ReportScene[], names: Iterable<string>, tags: TagItem[]): Map<string, ReportScene[]> {
   const castTags = new Map<string, string>();
   for (const tag of tags) {
     if (tag.categoryId === 'cast') castTags.set(tag.id, cueName(tag.name || tag.text || ''));
   }
-  const out = new Map<string, string[]>();
+  const out = new Map<string, ReportScene[]>();
   for (const name of names) {
     const silent = scenes.filter((scene) => !scene.dialogue.has(name) && (
       mentionsCharacter(scene.action, name)
       || [...scene.tagIds].some((id) => castTags.get(id) === name)
-    )).map((scene) => scene.number);
+    ));
     if (silent.length) out.set(name, silent);
   }
   return out;
+}
+
+/** Every character the script knows: a profile, a line, or a Cast tag. */
+function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
+  const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
+  return new Set<string>([
+    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => s.speakers), ...tagged.filter(Boolean),
+  ]);
 }
 
 function castReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const speaking = new Map<string, number>();
   for (const s of scenes) for (const name of s.speakers) speaking.set(name, (speaking.get(name) ?? 0) + 1);
-  const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
-  const names = new Set<string>([
-    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...speaking.keys(), ...tagged.filter(Boolean),
-  ]);
+  const names = knownCharacters(input, scenes);
   const silent = silentAppearances(scenes, names, input.tags);
   const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
   const rows = [...names]
@@ -355,7 +373,7 @@ function castReport(input: ReportInput): ReportTable {
       || (silent.get(b)?.length ?? 0) - (silent.get(a)?.length ?? 0) || a.localeCompare(b))
     .map((name) => {
       const p = profiles.get(name);
-      const quiet = silent.get(name) ?? [];
+      const quiet = (silent.get(name) ?? []).map((scene) => scene.number);
       return [
         name, p?.role ?? '', p?.gender ?? '', p?.age ?? '', speaking.get(name) ?? 0, quiet.length, quiet.join(', '),
         plainText(p?.description ?? ''),
@@ -366,6 +384,46 @@ function castReport(input: ReportInput): ReportTable {
     summary: plural(rows.length, 'castMember'),
     columns: [
       t('messages:reports.cast.columns.character'), t('messages:reports.cast.columns.role'), t('messages:reports.cast.columns.gender'), t('messages:reports.cast.columns.age'), t('messages:reports.cast.columns.speakingScenes'), t('messages:reports.cast.columns.silentScenes'), t('messages:reports.cast.columns.silentSceneNumbers'), t('messages:reports.cast.columns.description'),
+    ],
+    rows,
+  };
+}
+
+/** The script's scenes as the shooting schedule shows them, cast in or out of dialogue. */
+export function scheduleScenes(input: ReportInput): ScheduleScene[] {
+  const scenes = collectReportScenes(input.doc, input.timing);
+  const silent = silentAppearances(scenes, knownCharacters(input, scenes), input.tags);
+  const quiet = new Map<number, string[]>();
+  for (const [name, list] of silent) for (const scene of list) quiet.set(scene.index, [...(quiet.get(scene.index) ?? []), name]);
+  return scenes.map((scene) => ({
+    uid: scene.uid, number: scene.number, heading: scene.heading, location: scene.location,
+    timeOfDay: scene.timeOfDay, prefix: scene.prefix, eighths: scene.eighths,
+    cast: [...scene.speakers, ...(quiet.get(scene.index) ?? []).sort()],
+  }));
+}
+
+function scheduleReport(input: ReportInput): ReportTable {
+  const { days, unscheduled } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const row = (day: string, date: string, s: ScheduleScene) => [
+    day, date, s.number, [s.prefix, s.location].filter(Boolean).join(' '), s.timeOfDay, formatEighths(s.eighths), s.cast.join(', '),
+  ];
+  const rows: Array<Array<string | number>> = [];
+  for (const d of days) {
+    const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+    for (const scene of d.scenes) rows.push(row(name, d.day.date, scene));
+    rows.push([name, d.day.date, '', t('messages:reports.schedule.dayTotal'), '', formatEighths(d.eighths), '']);
+  }
+  for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', scene));
+  const total = days.reduce((n, d) => n + d.eighths, 0);
+  return {
+    title: t('messages:reports.schedule.label'),
+    summary: t('messages:reports.schedule.summary', {
+      days: days.length, pages: formatEighths(total), unscheduled: unscheduled.length,
+    }),
+    columns: [
+      t('messages:reports.schedule.columns.day'), t('messages:reports.schedule.columns.date'), t('messages:reports.schedule.columns.scene'),
+      t('messages:reports.schedule.columns.set'), t('messages:reports.schedule.columns.time'), t('messages:reports.schedule.columns.pages'),
+      t('messages:reports.schedule.columns.cast'),
     ],
     rows,
   };
@@ -532,6 +590,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },

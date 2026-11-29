@@ -359,6 +359,8 @@
     "timingReport": "Süre raporu",
     "reports": "Raporlar…",
     "reportsTip": "Sahne, karakter, mekân, oyuncu ve döküm raporları; CSV veya PDF olarak",
+    "shootingSchedule": "Çekim planı…",
+    "shootingScheduleTip": "Sahneleri çekim sırasına göre çekim günlerine yerleştirin, sayfa sekizlikleriyle; planı CSV veya PDF olarak dışa aktarın",
     "systemSettings": "Sistem ayarları…",
     "production": "Yapım",
     "revisionMode": "Revizyon modu",

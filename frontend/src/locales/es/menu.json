@@ -364,6 +364,8 @@
     "timingReport": "Informe de tiempos",
     "reports": "Informes…",
     "reportsTip": "Informes de escenas, personajes, localizaciones, reparto y desglose, en CSV o PDF",
+    "shootingSchedule": "Plan de rodaje…",
+    "shootingScheduleTip": "Asigna escenas a días de rodaje en orden de rodaje, con octavos de página, y exporta el plan en CSV o PDF",
     "systemSettings": "Ajustes del sistema…",
     "production": "Producción",
     "revisionMode": "Modo de revisión",

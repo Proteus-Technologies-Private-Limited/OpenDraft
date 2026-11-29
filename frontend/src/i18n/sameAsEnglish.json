@@ -96,6 +96,8 @@
   "messages:reports.notes.columns.date",
   "messages:reports.scenes.columns.intExt",
   "messages:reports.scenes.summary",
+  "messages:reports.schedule.columns.date",
+  "messages:reports.schedule.columns.pages",
   "messages:stats.bucket.p1to2",
   "messages:stats.bucket.p2to3",
   "messages:stats.bucket.p3to5",

@@ -227,6 +227,23 @@
         "description": "Descripción"
       }
     },
+    "schedule": {
+      "label": "Plan de rodaje",
+      "description": "Escenas por día de rodaje en orden de rodaje, con octavos de página y reparto, y las que aún no tienen día",
+      "dayN": "Día {{number}}",
+      "dayTotal": "Total del día",
+      "unscheduled": "Sin programar",
+      "summary": "Días: {{days}} · Páginas programadas: {{pages}} · Sin programar: {{unscheduled}}",
+      "columns": {
+        "day": "Día",
+        "date": "Fecha",
+        "scene": "Escena",
+        "set": "Decorado",
+        "time": "Momento",
+        "pages": "Páginas",
+        "cast": "Reparto"
+      }
+    },
     "breakdown": {
       "label": "Informe de desglose",
       "description": "Utilería, vestuario, vehículos y más etiquetados, con sus escenas",
