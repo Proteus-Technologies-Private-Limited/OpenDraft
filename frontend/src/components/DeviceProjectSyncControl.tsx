@@ -6,6 +6,7 @@ import {
   restartDeviceProjectSync, setDeviceProjectSync, subscribeDeviceSync, type DeviceSyncIssue,
 } from '../services/deviceProjectSync';
 import { MergeConflictDialog, type MergeOutcome } from './MergeConflictDialog';
+import { SyncIssuesSummary } from './SyncIssues';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -118,6 +119,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
           {!!lastSynced && !error && <> · {t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() })}</>}
         </span>
       </div>
+      {enabled && !attention && <SyncIssuesSummary projectId={projectId} />}
       {enabled && !error && !attention && status?.onOpen && state === 'synced' && (
         <p className="device-sync-note">{t('sync.updatesOnOpen')}</p>
       )}

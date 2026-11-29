@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => {
     upload: vi.fn(),
     pull: vi.fn(),
     remember: vi.fn(async () => {}),
+    attempts: new Map<string, unknown>(),
   };
 });
 
@@ -94,6 +95,10 @@ vi.mock('./deviceSyncStore', () => ({
   forgetScriptBase: vi.fn(async () => {}),
   tombstoneScript: vi.fn(async () => {}),
   enableBinding: vi.fn(), disableBinding: vi.fn(), restartBinding: vi.fn(),
+  // Failure counts, kept across passes as the database would.
+  readSyncAttempts: vi.fn(async () => [...mocks.attempts.values()]),
+  writeSyncAttempt: vi.fn(async (_project: string, record: { item: string }) => { mocks.attempts.set(record.item, record); }),
+  clearSyncAttempt: vi.fn(async (_project: string, item: string) => { mocks.attempts.delete(item); }),
 }));
 
 const doc = (...lines: string[]): Content => ({
@@ -120,6 +125,7 @@ beforeEach(async () => {
   mocks.openAnywhere.mockReset().mockResolvedValue(false);
   mocks.windowWith.mockReset().mockResolvedValue(null);
   mocks.remember.mockClear();
+  mocks.attempts.clear();
   mocks.getScript.mockReset().mockImplementation(async () => remote());
   mocks.upload.mockReset().mockImplementation(async (_project: string, _id: string, content: Content, revision: string) => {
     if (revision !== mocks.cloud.revision) throw new mocks.ApiError(412);
@@ -301,6 +307,13 @@ describe('project sync status', () => {
     expect(rememberBaseTitle).not.toHaveBeenCalled();
     expect(updateBinding).not.toHaveBeenCalled();
 
+    // Not before its back-off is over: a write that just failed waits 30 seconds.
+    listRenamed.mockResolvedValueOnce([renamed]);
+    await pass();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(sync.deviceSyncStatus('project')?.items).toMatchObject([{ item: 'title:script', attempts: 1 }]);
+
+    await vi.advanceTimersByTimeAsync(30_000);
     listRenamed.mockResolvedValueOnce([renamed]);
     await pass();
     expect(write).toHaveBeenCalledTimes(2);
@@ -316,5 +329,60 @@ describe('project sync status', () => {
     expect(sync.deviceSyncStatus('project')).toMatchObject({
       state: 'conflict', issues: [{ id: 'script', kind: 'conflict' }], pendingExtras: ['locations'],
     });
+  });
+});
+
+describe('items that keep failing', () => {
+  it('stops retrying a screenplay the cloud refuses for good, and lists it for a decision', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(402));
+    mocks.cloud.revision = 'r0'; // the cloud has not moved: this device's change is uploaded
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({
+      state: 'problem', issues: [], items: [{ item: 'script:script', kind: 'script', label: 'Pilot', attempts: 5, problem: 'quota' }],
+    });
+    expect(sync.syncItemsNeedingDecision()).toMatchObject([{ projectId: 'project', projectName: 'Film', record: { item: 'script:script' } }]);
+
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    await pass();
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps counting across a restart, and starts over when the writer retries', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(503));
+    mocks.cloud.revision = 'r0';
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 1 });
+    // A new session reads the count back rather than starting at zero.
+    vi.resetModules();
+    sync = await import('./deviceProjectSync');
+    await vi.advanceTimersByTimeAsync(30_000);
+    await pass();
+    expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 2 });
+
+    await sync.retrySyncItem('project', 'script:script');
+    expect(mocks.attempts.has('script:script')).toBe(false);
+    mocks.upload.mockReset().mockImplementation(async (_p: string, _i: string, content: Content) => {
+      mocks.cloud.content = content;
+      mocks.cloud.revision = 'r1';
+      return remote();
+    });
+    await pass();
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced', items: [] });
+  });
+
+  it.each(['device', 'cloud'] as const)('settles a title by keeping the %s name', async side => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    vi.mocked(cloudApi.listScripts).mockResolvedValueOnce([{ ...meta('c1'), title: 'Cloud title' }]);
+    vi.mocked(api.saveScript).mockClear();
+    vi.mocked(cloudApi.saveScript).mockClear();
+    mocks.attempts.set('title:script', { item: 'title:script', kind: 'title', label: 'Pilot', attempts: 5, last_try: 0, next_try: 0, problem: 'refused', kept: 0 });
+    await sync.keepSyncItemSide('project', 'title:script', side);
+    if (side === 'device') expect(cloudApi.saveScript).toHaveBeenCalledWith('sync-binding', 'script', { title: 'Pilot' }, expect.anything());
+    else expect(api.saveScript).toHaveBeenCalledWith('project', 'script', { title: 'Cloud title', skipFileSync: true });
+    expect(mocks.attempts.has('title:script')).toBe(false);
   });
 });

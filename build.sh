@@ -11,6 +11,8 @@
 #                          the same variable the backend reads
 #
 # Relative checkout and plugins paths are resolved from the invocation directory.
+# The backend resolves a relative OPENDRAFT_PLUGINS_DIR from its own working
+# directory instead, so use an absolute path when the two can differ.
 # Core is always built without plugins compiled in: plugins reach the web app
 # as folders in the plugins directory (backend/app/frontend_plugins.py), and
 # backend/static is recreated on every run. A plugin is built from its checkout
@@ -27,7 +29,7 @@ CORE_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --core-only) CORE_ONLY=1 ;;
-    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done

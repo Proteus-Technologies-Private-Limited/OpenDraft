@@ -465,5 +465,48 @@
       "_titlePage": "Title page",
       "setting": "Script setting"
     }
+  },
+  "syncIssues": {
+    "title": "Sync issues",
+    "menu_one": "Sync issues ({{count}})",
+    "menu_other": "Sync issues ({{count}})",
+    "badgeTitle_one": "{{count}} item needs a decision to sync",
+    "badgeTitle_other": "{{count}} items need a decision to sync",
+    "intro": "These stopped syncing after {{max}} tries, or failed in a way another try cannot fix. Choose what happens to each.",
+    "empty": "Nothing needs a decision. Everything else syncs by itself.",
+    "thisProject": "This project",
+    "allProjects": "All projects",
+    "tries_one": "Tried once · last try {{time}}",
+    "tries_other": "Tried {{count}} times · last try {{time}}",
+    "retry": "Retry now",
+    "keepHere": "Keep on this device only",
+    "dontFetch": "Remove it from this project’s sync",
+    "titleDevice": "Use this device’s name",
+    "titleCloud": "Use the cloud’s name",
+    "partDevice": "Keep this device’s",
+    "partCloud": "Keep the cloud’s",
+    "details": "Project details",
+    "locations": "Location Database",
+    "titleOf": "Title of “{{title}}”",
+    "pillDecision": "Not synced · needs a decision",
+    "pillRetrying": "Retrying ({{attempt}} of {{max}})",
+    "pillKept": "This device only",
+    "nextTry": "Next try at {{time}}",
+    "summaryDecide_one": "Cloud sync needs attention · {{count}} item needs a decision",
+    "summaryDecide_other": "Cloud sync needs attention · {{count}} items need a decision",
+    "summaryRetrying_one": "{{count}} retrying",
+    "summaryRetrying_other": "{{count}} retrying",
+    "summaryKept_one": "{{count}} file stays on this device only",
+    "summaryKept_other": "{{count}} files stay on this device only",
+    "review": "Review",
+    "problem": {
+      "quota": "Your cloud storage is full",
+      "tooLarge": "This file is larger than 50 MB",
+      "fileType": "The cloud does not accept this kind of file",
+      "missing": "This file is no longer in the cloud",
+      "refused": "The cloud did not accept it",
+      "network": "Could not reach the cloud"
+    },
+    "editorNotice": "This screenplay is not synced and needs a decision."
   }
 }

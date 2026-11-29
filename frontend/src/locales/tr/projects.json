@@ -465,5 +465,48 @@
       "_titlePage": "Kapak sayfası",
       "setting": "Senaryo ayarı"
     }
+  },
+  "syncIssues": {
+    "title": "Eşitleme sorunları",
+    "menu_one": "Eşitleme sorunları ({{count}})",
+    "menu_other": "Eşitleme sorunları ({{count}})",
+    "badgeTitle_one": "Eşitlenmek için {{count}} öğe karar bekliyor",
+    "badgeTitle_other": "Eşitlenmek için {{count}} öğe karar bekliyor",
+    "intro": "Bunların eşitlenmesi {{max}} denemeden sonra durdu ya da yeni bir denemenin düzeltemeyeceği bir şekilde başarısız oldu. Her biri için ne olacağını seçin.",
+    "empty": "Karar bekleyen bir şey yok. Geri kalan her şey kendiliğinden eşitlenir.",
+    "thisProject": "Bu proje",
+    "allProjects": "Tüm projeler",
+    "tries_one": "{{count}} kez denendi · son deneme: {{time}}",
+    "tries_other": "{{count}} kez denendi · son deneme: {{time}}",
+    "retry": "Şimdi yeniden dene",
+    "keepHere": "Yalnızca bu cihazda tut",
+    "dontFetch": "Proje eşitlemesinden çıkar",
+    "titleDevice": "Bu cihazdaki adı kullan",
+    "titleCloud": "Buluttaki adı kullan",
+    "partDevice": "Bu cihazdakileri koru",
+    "partCloud": "Buluttakileri koru",
+    "details": "Proje ayrıntıları",
+    "locations": "Mekân veritabanı",
+    "titleOf": "“{{title}}” başlığı",
+    "pillDecision": "Eşitlenmedi · karar gerekiyor",
+    "pillRetrying": "Yeniden deneniyor ({{attempt}}/{{max}})",
+    "pillKept": "Yalnızca bu cihazda",
+    "nextTry": "Sonraki deneme: {{time}}",
+    "summaryDecide_one": "Bulut eşitlemesi ilgi bekliyor · {{count}} öğe karar bekliyor",
+    "summaryDecide_other": "Bulut eşitlemesi ilgi bekliyor · {{count}} öğe karar bekliyor",
+    "summaryRetrying_one": "{{count}} öğe yeniden deneniyor",
+    "summaryRetrying_other": "{{count}} öğe yeniden deneniyor",
+    "summaryKept_one": "{{count}} dosya yalnızca bu cihazda kalıyor",
+    "summaryKept_other": "{{count}} dosya yalnızca bu cihazda kalıyor",
+    "review": "İncele",
+    "problem": {
+      "quota": "Bulut depolama alanınız dolu",
+      "tooLarge": "Bu dosya 50 MB’tan büyük",
+      "fileType": "Bulut bu dosya türünü kabul etmiyor",
+      "missing": "Bu dosya artık bulutta değil",
+      "refused": "Bulut bunu kabul etmedi",
+      "network": "Buluta ulaşılamadı"
+    },
+    "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor."
   }
 }

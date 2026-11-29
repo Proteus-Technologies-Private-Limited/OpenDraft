@@ -27,6 +27,7 @@ import './addons';
 import './styles/screenplay.css';
 import './styles/avScript.css';
 import './styles/tableRead.css';
+import { SyncIssuesPanel } from './components/SyncIssues';
 
 function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
@@ -74,6 +75,7 @@ function App() {
       <OneDriveWarningDialog />
       <LinkedFileSync />
       <PdfImportPreviewHost />
+      <SyncIssuesPanel />
     </>
   );
 }

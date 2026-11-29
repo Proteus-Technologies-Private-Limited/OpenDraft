@@ -1,10 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./api', () => ({ api: {}, ApiError: class extends Error {} }));
+vi.mock('./api', () => ({
+  api: {},
+  ApiError: class extends Error {
+    status: number;
+    constructor(status: number) { super(String(status)); this.status = status; }
+  },
+}));
 vi.mock('./cloudApi', () => ({ cloudApi: {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
 const { mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
+const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
+const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
+
+/** A pass's failure counts, held in memory, on a clock the test moves. */
+function tracker(clock = { now: 1_000_000 }) {
+  const saved = new Map<string, import('./syncAttempts').SyncAttempt>();
+  const attempts = new SyncAttempts([], async record => { saved.set(record.item, record); },
+    async item => { saved.delete(item); }, () => clock.now);
+  return { attempts, saved, clock };
+}
 
 const loc = (id: string, notes = '') => ({ id, name: id.toUpperCase(), notes }) as never;
 
@@ -67,7 +83,7 @@ describe('syncing project details', () => {
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
 
-    expect(await syncProjectExtras(binding, scope, 'sync-binding')).toEqual(['details', 'locations']);
+    expect(await syncProjectExtras(binding, scope, 'sync-binding', tracker().attempts)).toEqual(['details', 'locations']);
     // Nothing to send: the cloud already holds the merge of what was read…
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     // …and this device keeps the genre changed during the pass, with the cloud's logline.
@@ -97,7 +113,8 @@ describe('syncing project details', () => {
       details_base: JSON.stringify({ name: 'Film', color: '', 'p.logline': 'old' }),
     }));
     store.rememberProjectSyncBases = vi.fn(async () => {});
-    const pending = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'sync-binding');
+    const pending = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+      'sync-binding', tracker().attempts);
     expect(pending).toContain('details');
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     expect(api.updateProject).not.toHaveBeenCalled();
@@ -128,8 +145,93 @@ describe('asset transfers', () => {
     });
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
-    expect(await syncProjectExtras(binding, scope, 'remote')).toEqual(['assets']);
+    const { attempts, saved, clock } = tracker();
+    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual(['assets']);
     expect(store.rememberProjectSyncBases).toHaveBeenCalledWith(binding, { assets_synced: '["second"]' });
-    expect(await syncProjectExtras(binding, scope, 'remote')).toEqual([]);
+    expect(saved.get('upload:first')).toMatchObject({ attempts: 1, problem: 'network' });
+
+    // Not tried again before the wait is over…
+    vi.mocked(cloudApi.putDeviceAsset).mockClear();
+    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual(['assets']);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalledWith('remote', 'first', expect.anything(), expect.anything(),
+      expect.anything(), expect.anything());
+    expect(cloudApi.downloadAsset).toHaveBeenCalledTimes(1);
+    // …and after it, the retry goes through and the count is cleared.
+    clock.now += 30_000;
+    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual([]);
+    expect(saved.size).toBe(0);
+  });
+});
+
+describe('failures that keep happening', () => {
+  const setup = async (upload: () => Promise<unknown>, size = 10) => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const store = await import('./deviceSyncStore');
+    const project = { id: 'project', name: 'Film', properties: {} };
+    Object.assign(api, {
+      getProject: async () => project, listAssets: async () => [{ id: 'still', filename: 'still.png', mime_type: 'image/png', size_bytes: size }],
+      getAssetBytes: async () => new Uint8Array(), importAsset: vi.fn(),
+    });
+    Object.assign(cloudApi, {
+      getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
+      listAssets: async () => [], putDeviceAsset: vi.fn(upload), downloadAsset: vi.fn(),
+    });
+    Object.assign(store, {
+      readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
+    });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    return { cloudApi, run: (attempts: import('./syncAttempts').SyncAttempts) =>
+      syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'remote', attempts) };
+  };
+  it('backs off between tries and stops at the limit, asking the writer instead', async () => {
+    const { cloudApi, run } = await setup(async () => { throw new Error('offline'); });
+    const { attempts, saved, clock } = tracker();
+    const waits = [30_000, 60_000, 120_000, 240_000];
+    for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
+      expect(await run(attempts)).toEqual(n < MAX_SYNC_ATTEMPTS ? ['assets'] : []);
+      expect(saved.get('upload:still')?.attempts).toBe(n);
+      if (n < MAX_SYNC_ATTEMPTS) clock.now += waits[n - 1];
+    }
+    expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(MAX_SYNC_ATTEMPTS);
+    clock.now += 3_600_000;
+    await run(attempts);
+    expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(MAX_SYNC_ATTEMPTS);
+    expect(saved.get('upload:still')).toMatchObject({ next_try: 0, label: 'still.png' });
+  });
+
+  it.each([[402, 'quota'], [413, 'tooLarge'], [415, 'fileType']] as const)(
+    'goes straight to the limit when the cloud answers %i', async (status, problem) => {
+      const { cloudApi, run } = await setup(async () => { throw new ApiError(status); });
+      const { attempts, saved } = tracker();
+      expect(await run(attempts)).toEqual([]);
+      expect(saved.get('upload:still')).toMatchObject({ attempts: MAX_SYNC_ATTEMPTS, problem });
+      await run(attempts);
+      expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(1);
+    });
+
+  it('does not try to send a file over the cloud limit', async () => {
+    const { cloudApi, run } = await setup(async () => ({}), 60 * 1024 * 1024);
+    const { attempts, saved } = tracker();
+    await run(attempts);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalled();
+    expect(saved.get('upload:still')).toMatchObject({ problem: 'tooLarge', attempts: MAX_SYNC_ATTEMPTS });
+  });
+
+  it('leaves a file the writer kept on this device alone, without counting it as pending', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    const kept = { item: 'upload:still', kind: 'upload', label: 'still.png', attempts: 5, last_try: 0, next_try: 0, problem: 'quota', kept: 1 } as const;
+    const attempts = new SyncAttempts([kept], async () => {}, async () => {});
+    expect(await run(attempts)).toEqual([]);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalled();
+  });
+
+  it('counts a failing part of the project on its own', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { getProject: async () => { throw new Error('offline'); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toEqual(['details']);
+    expect(saved.get('details')).toMatchObject({ kind: 'details', attempts: 1 });
   });
 });

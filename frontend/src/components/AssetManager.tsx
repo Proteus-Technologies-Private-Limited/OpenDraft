@@ -8,6 +8,7 @@ import AssetViewer from './AssetViewer';
 import { api } from '../services/api';
 import { showToast } from './Toast';
 import Select from './Select';
+import { SyncItemPill } from './SyncIssues';
 
 interface AssetManagerProps {
   projectId: string;
@@ -219,6 +220,8 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
                     title={t('assets.clickToPreview')}
                   >
                     {asset.original_name}
+                    {' '}
+                    <SyncItemPill projectId={projectId} items={[`upload:${asset.id}`, `download:${asset.id}`]} />
                   </td>
                   <td className="asset-cell-size">{formatSize(asset.size_bytes)}</td>
                   <td className="asset-cell-tags">

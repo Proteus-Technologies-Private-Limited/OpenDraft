@@ -281,6 +281,7 @@ import { pluginRegistry } from '../plugins/registry';
 import { createTrackChangesPlugin, trackChangesPluginKey } from '../editor/trackChanges';
 import type { VersionInfo } from '../services/api';
 import { confirmAction } from '../utils/confirmAction';
+import { DeviceSyncEditorNotice } from './SyncIssues';
 
 
 /**
@@ -6157,6 +6158,7 @@ const ScreenplayEditor: React.FC = () => {
           </button>
         </div>
       )}
+      {!collabMode && !isHistoryMode && <DeviceSyncEditorNotice projectId={urlProjectId} scriptId={urlScriptId} />}
       {(cloudSync?.state === 'conflict' || cloudSync?.state === 'problem') && (
         <div className="save-failure-banner cloud-sync-banner" role="status">
           <span className="save-failure-icon" aria-hidden="true">&#9888;</span>

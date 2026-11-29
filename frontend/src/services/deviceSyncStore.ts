@@ -3,6 +3,7 @@ import type { ScriptMeta, ScriptResponse } from './api';
 import { docHasAnyText } from '../utils/docText';
 import { looksLikeTreatment, normalizeFormat } from '../utils/scriptFormat';
 import { prepareReviewSave } from '../utils/reviewSave';
+import type { SyncAttempt } from './syncAttempts';
 
 export interface DeviceBinding {
   project_id: string;
@@ -174,6 +175,7 @@ export async function restartBinding(projectId: string, scope: string, bindingId
   );
   if (!result.rowsAffected) return false;
   await db.execute('DELETE FROM device_script_sync WHERE project_id = $1', [projectId]);
+  await db.execute('DELETE FROM device_sync_attempts WHERE project_id = $1', [projectId]);
   return true;
 }
 
@@ -291,4 +293,31 @@ export async function writeDeviceLocations(projectId: string, original: string |
       'UPDATE project_locations SET data = $2, updated_at = $3 WHERE project_id = $1 AND data = $4',
       [projectId, data, updated, original]);
   return result.rowsAffected > 0;
+}
+
+// ── Items that keep failing (services/syncAttempts) ─────────────────────────
+
+export async function readSyncAttempts(projectId: string): Promise<SyncAttempt[]> {
+  const db = await getDb();
+  return db.select<SyncAttempt[]>(
+    `SELECT item, kind, label, attempts, last_try, next_try, problem, kept
+     FROM device_sync_attempts WHERE project_id = $1`, [projectId]);
+}
+
+export async function writeSyncAttempt(projectId: string, record: SyncAttempt) {
+  const db = await getDb();
+  await db.execute(
+    `INSERT INTO device_sync_attempts (project_id, item, kind, label, attempts, last_try, next_try, problem, kept)
+     SELECT project_id, $2, $3, $4, $5, $6, $7, $8, $9 FROM device_project_sync WHERE project_id = $1
+     ON CONFLICT(project_id, item) DO UPDATE SET kind = excluded.kind, label = excluded.label,
+       attempts = excluded.attempts, last_try = excluded.last_try, next_try = excluded.next_try,
+       problem = excluded.problem, kept = excluded.kept`,
+    [projectId, record.item, record.kind, record.label, record.attempts, record.last_try, record.next_try,
+      record.problem, record.kept],
+  );
+}
+
+export async function clearSyncAttempt(projectId: string, item: string) {
+  const db = await getDb();
+  await db.execute('DELETE FROM device_sync_attempts WHERE project_id = $1 AND item = $2', [projectId, item]);
 }
