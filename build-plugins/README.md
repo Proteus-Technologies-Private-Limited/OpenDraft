@@ -7,6 +7,8 @@ Mac App Store and the web app in the Docker image.
 
 - `OD-Sidekick/`: <https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick>,
   at the commit the release workflow's plan job pins.
+- `OD-Scribe/`: <https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe>,
+  likewise pinned, with its own runtime packages installed (`npm ci` below).
 
 Everything here except this file is git-ignored. Nothing in this folder is
 built unless `OPENDRAFT_PLUGINS` names it, so local builds are unchanged. To
@@ -14,7 +16,9 @@ build the release set locally:
 
 ```bash
 git clone https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick build-plugins/OD-Sidekick
-cd frontend && OPENDRAFT_PLUGINS=../build-plugins/OD-Sidekick/src/register.ts npm run build
+git clone https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe build-plugins/OD-Scribe
+npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps
+cd frontend && OPENDRAFT_PLUGINS=../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts npm run build
 ```
 
 `Dockerfile.combined` copies this folder into its frontend build stage, so the
