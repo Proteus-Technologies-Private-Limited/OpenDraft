@@ -81,6 +81,15 @@ if [ "$STATUS" -eq 0 ]; then
   exit 0
 fi
 
+# TestFlight reviews one build of a version at a time. A beta cut while an
+# earlier beta of the same version is still in Beta App Review uploads fine,
+# but cannot be submitted (v2.18.0-beta.3 met this while beta.1 was waiting).
+# The build is in TestFlight; it only needs adding to the group afterwards.
+if grep -q "Another build is in review" "$LOG"; then
+  echo "::warning::The $PLATFORM build is in TestFlight, but an earlier beta of this version is still in Beta App Review, and Apple reviews one at a time. When that review ends, add this build to '$GROUP' in App Store Connect → TestFlight (or remove the earlier build from review and submit this one)."
+  exit 0
+fi
+
 # A re-run of the same tag uploads the same build number again.
 if grep -qE "ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE|already been used|bundle version must be higher" "$LOG"; then
   echo "::warning::This $PLATFORM build was already uploaded. If it is not yet in '$GROUP', add it in App Store Connect → TestFlight."
