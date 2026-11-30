@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} ही सर्वात नवीन आवृत्ती आहे.",
     "updateUnreachable": "अपडेट तपासता आले नाहीत. आपले कनेक्शन तपासा.",
     "updateFailed": "अपडेट तपासता आले नाहीत.",
+    "betaUpdatesOn": "आता बीटा रिलीझबद्दलही कळवले जाईल. मदत मेनूमधून हे कधीही बंद करू शकता.",
+    "betaUpdatesOff": "आता फक्त स्थिर रिलीझबद्दल कळवले जाईल.",
     "revisionMarksCleared": "रिव्हिजन चिन्हे साफ केली",
     "clearRevisionMarksFailed": "रिव्हिजन चिन्हे साफ करता आली नाहीत: {{message}}",
     "switchWindowFailed": "विंडो बदलता आल्या नाहीत: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "वापरकर्ता मार्गदर्शिका…",
     "checking": "तपासत आहे…",
     "checkForUpdates": "अपडेट तपासा…",
+    "experimentalUpdates": "प्रायोगिक अपडेट",
+    "experimentalUpdatesTip": "बीटा रिलीझबद्दलही कळवा. त्यात नवीन वैशिष्ट्ये असतात, पण बग असू शकतात.",
     "aboutOpenDraft": "Open Draft बद्दल",
     "diagnostics": "निदान",
     "rateOpenDraft": "OpenDraft ला रेट करा…",

@@ -13,6 +13,12 @@ so the GitHub page says what changed without anyone writing it twice.
         the whole release description; names.txt holds one asset name a line
     release-notes.py 2.12.0 --notes-only
         just the What's New bullets
+    release-notes.py 2.13.0-beta.1 --what-to-test
+        plain text for TestFlight's What to Test (experimental releases)
+
+An experimental release (X.Y.Z-beta.N) has no What's New entry of its own:
+it shows the entry for the X.Y.Z it leads up to, if one has been written
+yet, under an "experimental" banner, and says so when there is none.
 
 The GitHub page is not shown inside the Apple apps, so text wrapped in
 <NotOnApple> is kept in its full, non-Apple wording here.
@@ -53,6 +59,18 @@ ASSET_LABELS: list[tuple[str, str | None]] = [
 
 APP_STORE = "https://apps.apple.com/us/app/open-draft-screenwriting/id6761807809"
 PLAY_STORE = "https://play.google.com/store/apps/details?id=com.proteus.opendraft"
+PLAY_TESTING = "https://play.google.com/apps/testing/com.proteus.opendraft"
+
+# TestFlight's What to Test is capped at 4,000 characters.
+WHAT_TO_TEST_LIMIT = 4000
+
+_BETA = re.compile(r"^(\d+\.\d+\.\d+)-beta\.(\d+)$")
+
+
+def beta_parts(version: str) -> tuple[str, int] | None:
+    """('2.18.0', 3) for 2.18.0-beta.3; None for a stable version."""
+    m = _BETA.match(version)
+    return (m.group(1), int(m.group(2))) if m else None
 
 
 class NotesError(Exception):
@@ -198,18 +216,44 @@ def download_rows(assets: list[str], repo: str, tag: str) -> list[str]:
     return [row for _, row in sorted(rows)]
 
 
+def beta_banner(version: str, testflight_link: str | None) -> list[str]:
+    base, n = beta_parts(version) or (version, 0)
+    join = [f"[Google Play testing]({PLAY_TESTING})"]
+    if testflight_link:
+        join.insert(0, f"[TestFlight]({testflight_link})")
+    return [
+        f"> **Experimental release — beta {n} of {base}.** It has the newest work and may have"
+        " bugs. Keep a backup of scripts you care about. The stable release is always under"
+        " Latest.",
+        "",
+        "Phones, tablets and the Mac App Store app get betas through " + " and ".join(join) + ".",
+        "",
+    ]
+
+
 def release_body(version: str, assets: list[str], repo: str, tag: str,
-                 source: str | None = None, allow_missing: bool = False) -> str:
+                 source: str | None = None, allow_missing: bool = False,
+                 testflight_link: str | None = None) -> str:
     out: list[str] = []
+    beta = beta_parts(version)
+    notes_version = beta[0] if beta else version
+    if beta:
+        out += beta_banner(version, testflight_link)
     try:
-        items = whats_new(version, source)
-        out += [f"## What's New in {version}", ""]
+        items = whats_new(notes_version, source)
+        title = f"What's New So Far in {notes_version}" if beta else f"What's New in {version}"
+        out += [f"## {title}", ""]
         out += [f"- {item}" for item in items]
         out += [""]
     except NotesError as e:
-        if not allow_missing:
+        # A beta usually comes before its What's New is written.
+        if not (allow_missing or beta):
             raise
-        print(f"::warning::{e}; the release page will carry the downloads only", file=sys.stderr)
+        if beta:
+            out += [f"Everything merged to main since the last release — [see the commits]"
+                    f"(https://github.com/{repo}/commits/{tag}).", ""]
+        else:
+            print(f"::warning::{e}; the release page will carry the downloads only", file=sys.stderr)
 
     rows = download_rows(assets, repo, tag)
     out += ["## Download", ""]
@@ -221,7 +265,11 @@ def release_body(version: str, assets: list[str], repo: str, tag: str,
         "### Installing",
         "",
         "- **macOS:** open the `.dmg` and drag OpenDraft to Applications.",
+        # A beta ships no .msi or .deb (release.yml, build-desktop).
+        "- **Windows:** run the `.exe` installer." if beta else
         "- **Windows:** run the `.exe` or `.msi` installer.",
+        "- **Linux:** `sudo dnf install ./OpenDraft-*.rpm`, or make the `.AppImage` executable"
+        " and run it." if beta else
         "- **Linux:** `sudo apt install ./OpenDraft_*.deb`, `sudo dnf install ./OpenDraft-*.rpm`,"
         " or make the `.AppImage` executable and run it.",
         "- **Android APK:** open it on the device and allow installing from this source when asked.",
@@ -243,16 +291,45 @@ def release_body(version: str, assets: list[str], repo: str, tag: str,
     return "\n".join(out)
 
 
+def plain(item: str) -> str:
+    """Markdown from whats_new() reduced to the plain text TestFlight shows."""
+    item = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", item)
+    item = re.sub(r"</?kbd>", "", item)
+    item = item.replace("**", "").replace("`", "")
+    item = re.sub(r"(?<!\\)\*", "", item)
+    return re.sub(r"\\([\\`*_\[\]<~])", r"\1", item)
+
+
+def what_to_test(version: str, source: str | None = None) -> str:
+    beta = beta_parts(version)
+    base = beta[0] if beta else version
+    lines = [f"OpenDraft {version} is an experimental build: it has the newest work and may have"
+             " bugs. Keep a backup of scripts you care about, and report problems on GitHub.", ""]
+    try:
+        items = whats_new(base, source)
+        lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in items]]
+    except NotesError:
+        lines += ["Everything merged since the last release."]
+    text = "\n".join(lines)
+    if len(text) > WHAT_TO_TEST_LIMIT:
+        text = text[: WHAT_TO_TEST_LIMIT - 1].rsplit("\n", 1)[0] + "\n…"
+    return text
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("version", help="X.Y.Z (a leading v is ignored)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="only check the What's New entry exists")
     mode.add_argument("--notes-only", action="store_true", help="print just the What's New bullets")
+    mode.add_argument("--what-to-test", action="store_true",
+                      help="plain text for TestFlight's What to Test")
     ap.add_argument("--assets", type=Path, help="file listing the release's asset names, one a line")
     ap.add_argument("--repo", default="Proteus-Technologies-Private-Limited/OpenDraft")
     ap.add_argument("--allow-missing", action="store_true",
                     help="write the downloads alone, with a warning, if the notes are missing")
+    ap.add_argument("--testflight-link", default=None,
+                    help="the TestFlight public link, named on an experimental release's page")
     args = ap.parse_args(argv)
     version = args.version.removeprefix("v")
 
@@ -262,12 +339,15 @@ def main(argv: list[str]) -> int:
             print(f"What's New for v{version}: {len(items)} item(s)")
         elif args.notes_only:
             print("\n".join(f"- {item}" for item in whats_new(version)))
+        elif args.what_to_test:
+            print(what_to_test(version))
         else:
             assets = []
             if args.assets:
                 assets = [l.strip() for l in args.assets.read_text().splitlines() if l.strip()]
             sys.stdout.write(release_body(version, assets, args.repo, f"v{version}",
-                                          allow_missing=args.allow_missing))
+                                          allow_missing=args.allow_missing,
+                                          testflight_link=args.testflight_link or None))
     except NotesError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

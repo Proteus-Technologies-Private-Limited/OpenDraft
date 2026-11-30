@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}}-ই সর্বশেষ ভার্সন।",
     "updateUnreachable": "আপডেট দেখা যায়নি। আপনার সংযোগ দেখুন।",
     "updateFailed": "আপডেট দেখা যায়নি।",
+    "betaUpdatesOn": "এখন থেকে বিটা রিলিজের খবরও পাবেন। সহায়তা মেনু থেকে যেকোনো সময় এটি বন্ধ করতে পারেন।",
+    "betaUpdatesOff": "এখন থেকে শুধু স্থিতিশীল রিলিজের খবর পাবেন।",
     "revisionMarksCleared": "রিভিশন চিহ্ন মুছে ফেলা হয়েছে",
     "clearRevisionMarksFailed": "রিভিশন চিহ্ন মোছা যায়নি: {{message}}",
     "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "ব্যবহার নির্দেশিকা…",
     "checking": "দেখা হচ্ছে…",
     "checkForUpdates": "আপডেট দেখুন…",
+    "experimentalUpdates": "পরীক্ষামূলক আপডেট",
+    "experimentalUpdatesTip": "বিটা রিলিজের খবরও জানাও। এগুলোতে নতুন ফিচার থাকে, তবে বাগ থাকতে পারে।",
     "aboutOpenDraft": "Open Draft সম্পর্কে",
     "diagnostics": "ডায়াগনস্টিক্স",
     "rateOpenDraft": "OpenDraft-কে রেট করুন…",

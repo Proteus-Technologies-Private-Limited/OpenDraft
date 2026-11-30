@@ -144,6 +144,8 @@
     "upToDate": "OpenDraft {{version}} — последняя версия.",
     "updateUnreachable": "Не удалось проверить обновления. Проверьте подключение.",
     "updateFailed": "Не удалось проверить обновления.",
+    "betaUpdatesOn": "Теперь вы будете получать уведомления и о бета-версиях. Это можно отключить в меню «Справка» в любой момент.",
+    "betaUpdatesOff": "Теперь вы будете получать уведомления только о стабильных версиях.",
     "revisionMarksCleared": "Отметки редакций сняты",
     "clearRevisionMarksFailed": "Не удалось снять отметки редакций: {{message}}",
     "switchWindowFailed": "Не удалось переключить окна: {{message}}"
@@ -401,6 +403,8 @@
     "userManual": "Руководство пользователя…",
     "checking": "Проверка…",
     "checkForUpdates": "Проверить обновления…",
+    "experimentalUpdates": "Экспериментальные обновления",
+    "experimentalUpdatesTip": "Сообщать и о бета-версиях. В них самые новые функции, но возможны ошибки.",
     "aboutOpenDraft": "О программе OpenDraft",
     "diagnostics": "Диагностика",
     "rateOpenDraft": "Оценить OpenDraft…",

@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} ആണ് ഏറ്റവും പുതിയ വേർഷൻ.",
     "updateUnreachable": "അപ്ഡേറ്റുകൾ പരിശോധിക്കാനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക.",
     "updateFailed": "അപ്ഡേറ്റുകൾ പരിശോധിക്കാനായില്ല.",
+    "betaUpdatesOn": "ഇനി ബീറ്റ റിലീസുകളെക്കുറിച്ചും അറിയിക്കും. സഹായം മെനുവിൽ എപ്പോൾ വേണമെങ്കിലും ഇത് ഓഫ് ചെയ്യാം.",
+    "betaUpdatesOff": "ഇനി സ്ഥിരതയുള്ള റിലീസുകളെക്കുറിച്ച് മാത്രം അറിയിക്കും.",
     "revisionMarksCleared": "റിവിഷൻ അടയാളങ്ങൾ മായ്ച്ചു",
     "clearRevisionMarksFailed": "റിവിഷൻ അടയാളങ്ങൾ മായ്ക്കാനായില്ല: {{message}}",
     "switchWindowFailed": "വിൻഡോ മാറ്റാനായില്ല: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "ഉപയോക്തൃ മാനുവൽ…",
     "checking": "പരിശോധിക്കുന്നു…",
     "checkForUpdates": "അപ്ഡേറ്റുകൾ പരിശോധിക്കുക…",
+    "experimentalUpdates": "പരീക്ഷണാത്മക അപ്ഡേറ്റുകൾ",
+    "experimentalUpdatesTip": "ബീറ്റ റിലീസുകളെക്കുറിച്ചും അറിയിക്കുക. അവയിൽ പുതിയ സവിശേഷതകളുണ്ട്, പക്ഷേ ബഗുകൾ ഉണ്ടാകാം.",
     "aboutOpenDraft": "OpenDraft-നെക്കുറിച്ച്",
     "diagnostics": "ഡയഗ്നോസ്റ്റിക്സ്",
     "rateOpenDraft": "OpenDraft-ന് റേറ്റ് ചെയ്യുക…",

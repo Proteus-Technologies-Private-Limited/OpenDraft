@@ -10,6 +10,7 @@ The `release.sh` script handles the entire process — version bumps, commit, an
 
 ```bash
 ./release.sh 0.4.0
+./release.sh 0.5.0-beta.1   # an experimental release — see "Experimental releases" below
 ```
 
 ### Releasing only some platforms
@@ -116,6 +117,115 @@ Never submit to App Review or Play a build nobody has opened on that platform.
 | `APPLE_ID` | Apple ID email for notarization |
 | `APPLE_TEAM_ID` | `335RGMFDB6` |
 | `APPLE_PASSWORD` | App-specific password from appleid.apple.com |
+
+---
+
+## Experimental releases (betas)
+
+A stable release is `X.Y.Z`. An experimental one is `X.Y.Z-beta.N`, a beta
+leading up to a release that has not shipped yet:
+
+```bash
+./release.sh 2.18.0-beta.1
+SKIP_PLATFORMS="windows linux" ./release.sh 2.18.0-beta.2   # works the same way
+```
+
+| | Stable (`v2.18.0`) | Experimental (`v2.18.0-beta.1`) |
+|---|---|---|
+| GitHub release | Published, marked **Latest** | Published as a **pre-release**, never Latest |
+| `/releases/latest/` links (website, README) | Move to it when the PR merges | Unchanged — stay on the stable build |
+| `main` | Version bump PR | Untouched: the version is set on the tagged commit only |
+| iOS / Mac App Store | Uploaded; submitted for review by hand | TestFlight, handed to the public beta group automatically |
+| Google Play | Production track | `beta` (open testing) track |
+| Docker | `:X.Y.Z`, `:X.Y`, `:latest` | `:X.Y.Z-beta.N`, `:beta` |
+| Desktop files | dmg, exe, msi, deb, rpm, AppImage | dmg, exe, rpm, AppImage — **no msi or deb** |
+| In-app update notice | Everyone | Only desktops with Help → **Experimental Updates** on, or already running a beta |
+
+### How a beta is cut
+
+`release.sh X.Y.Z-beta.N` checks that `X.Y.Z` is newer than what `main` is on,
+and that no `vX.Y.Z-beta.M` with M ≥ N exists. It branches off `main` locally,
+sets the version to `X.Y.Z-beta.N` (tauri.conf.json, Cargo.toml/lock,
+backend, About dialog), commits, pushes **only the annotated tag**, and deletes
+the local branch. Nothing is merged, so there is no PR. A What's New entry is
+not required: the release page and TestFlight's What to Test show the
+`X.Y.Z` entry if it has been written yet, and otherwise say the build has
+everything merged since the last release (`release-notes.py`).
+
+### Version and build numbers in the stores
+
+The stores accept only a plain `X.Y.Z` version, and every beta of 2.18.0 is
+"2.18.0" to them. The difference is in the build number, which the `plan`
+job works out for **every** release, stable ones included:
+
+```
+((major × 1000 + minor) × 1000 + patch) × 100 + (N for beta.N, 99 for stable)
+2.18.0-beta.3 → 201800003      2.18.0 → 201800099      2.19.0-beta.1 → 201900001
+```
+
+It is the Android `versionCode` and the iOS / Mac App Store `CFBundleVersion`.
+A release outranks its betas, and the next version's betas outrank it. It
+replaced Tauri's default (`2017000` for 2.17.0), which leaves no room between
+two releases. **Never go back to the default.** Play and App Store Connect
+refuse a build number lower than one they already have, so a store build made
+locally without it (for example `build-appstore.sh`) can no longer be
+uploaded. The scheme tops out at major version 20 and beta 98.
+
+The app keeps its full version: About shows `2.18.0-beta.1`, and the update
+notice compares it the semver way, so a beta sorts after the release before it
+and before its own release.
+
+MSI and deb are left out of betas. WiX refuses a non-numeric prerelease, and
+dpkg sorts `2.18.0-beta.1` after `2.18.0`, so apt would call the stable
+release a downgrade.
+
+### One-time setup
+
+**TestFlight (iOS and Mac):**
+
+1. App Store Connect → OpenDraft → TestFlight → External Testing → create a
+   group named **Public Beta**. For a different name, set the repository
+   variable `TESTFLIGHT_BETA_GROUP` to it.
+2. Fill in Test Information (feedback email, beta description, review
+   contact). Beta App Review needs it.
+3. Turn on the group's **Public Link**. Anyone who opens it can join; set a
+   tester limit if you want one (up to 10,000).
+4. Add the link as the repository variable `TESTFLIGHT_PUBLIC_LINK`. The
+   beta's GitHub release page names it.
+
+CI does the rest with `.github/scripts/testflight-beta.sh` (fastlane `pilot`):
+it uploads the build, waits for processing, sets What to Test, adds the build
+to the group and submits it for Beta App Review. The first build of each new
+version waits for that review, usually under a day. Later builds of the same
+version are usually approved at once.
+
+**Google Play:**
+
+1. Play Console → Testing → **Open testing** → create the track's first
+   release by hand once (countries, and "Join on Google Play" on).
+2. Testers join from the store listing ("Join the beta") or from
+   <https://play.google.com/apps/testing/com.proteus.opendraft>.
+
+CI uploads each beta's AAB to the `beta` track. With managed publishing on,
+press **Publish** in Play Console, as for a production release.
+
+### Opting in on the desktop
+
+Help → **Experimental Updates** (shown on the dmg, Windows and Linux builds,
+off by default) makes the update notice offer the newest beta while it is
+newer than the stable release. Someone already running a beta is offered the
+next one without turning it on, and is offered the stable release once it
+overtakes their beta. The store watch writes the `beta` entries into the
+manifest (`.github/scripts/beta-manifest.py`). Store builds never show the
+item: TestFlight and Play tell their own testers.
+
+### Re-running
+
+A manual re-run of `release.yml` with a beta tag behaves like the original:
+the `plan` job reads the tag name. The ad-hoc `submit-stores.yml` reads the
+tag from the run it is given, or from its `tag` input when that run was
+itself a manual re-run. It refuses to guess, so a beta can never be sent to
+App Store review or Play production by mistake.
 
 ---
 
