@@ -113,6 +113,7 @@ release tags still push as before.
 
 See `docs/RELEASE.md` for the full checklist. Key points:
 - Use `./release.sh X.Y.Z` to automate the full release
+- `./release.sh X.Y.Z-beta.N` cuts an experimental release: a GitHub pre-release (never Latest, main untouched), TestFlight's public beta group and Play's `beta` track. Store build numbers come from the `plan` job's scheme for every release — never fall back to Tauri's default (`docs/RELEASE.md`, "Experimental releases")
 - GitHub Actions builds **all platforms**: macOS (.dmg), Windows (.exe/.msi), Linux (.deb/.AppImage), Android (.apk/.aab), iOS (.ipa)
 - macOS builds are signed and notarized via Apple secrets in GitHub
 - Update "What's New" content in MenuBar.tsx and user-manual before releasing

@@ -138,6 +138,34 @@ jobs:
             --previous "${{ steps.previous.outputs.path }}" | tee /tmp/out.txt
           grep -E '^(changed|caught-up)=' /tmp/out.txt >> "$GITHUB_OUTPUT"
 
+      # Experimental releases, for the desktops that opted in (Help →
+      # Experimental Updates). The newest published pre-release goes in as a
+      # `beta` entry beside each download channel while it is newer than the
+      # stable one, and drops out once the stable release overtakes it. The
+      # store channels never get one: TestFlight and the Play beta track tell
+      # their own testers. Rebuilt from scratch every run, so nothing stale
+      # survives; a failure here leaves the stable manifest as it was.
+      - name: Add the experimental release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          ASSETS="$RUNNER_TEMP/beta-assets.txt"
+          : > "$ASSETS"
+          TAG=$(gh release list --repo "$REPO" --exclude-drafts --limit 30 \
+            --json tagName,isPrerelease -q '[.[] | select(.isPrerelease)][0].tagName // empty')
+          if [ -n "$TAG" ]; then
+            gh release view "$TAG" --repo "$REPO" --json assets -q '.assets[].name' > "$ASSETS"
+          fi
+          echo "Newest experimental release: ${TAG:-none}"
+          if ! python3 .github/scripts/beta-manifest.py landing/updates.json \
+                 --tag "$TAG" --assets "$ASSETS" --repo "$REPO"; then
+            # The script writes nothing when it fails, so the stable channels
+            # composed above are published as they are.
+            echo "::warning::Could not add the experimental release to the manifest; publishing the stable channels only"
+          fi
+
       # Published to a branch, not to main. main requires a pull request, and
       # GitHub refuses to make the Actions app a bypass actor on a repository
       # ruleset ("must be part of the ruleset source or owner organization"),

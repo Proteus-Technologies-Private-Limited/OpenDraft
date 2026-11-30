@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯಾಗಿದೆ.",
     "updateUnreachable": "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
     "updateFailed": "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ.",
+    "betaUpdatesOn": "ಇನ್ನು ಮುಂದೆ ಬೀಟಾ ಬಿಡುಗಡೆಗಳ ಬಗ್ಗೆಯೂ ತಿಳಿಸಲಾಗುತ್ತದೆ. ಸಹಾಯ ಮೆನುವಿನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಇದನ್ನು ಆಫ್ ಮಾಡಬಹುದು.",
+    "betaUpdatesOff": "ಇನ್ನು ಮುಂದೆ ಸ್ಥಿರ ಬಿಡುಗಡೆಗಳ ಬಗ್ಗೆ ಮಾತ್ರ ತಿಳಿಸಲಾಗುತ್ತದೆ.",
     "revisionMarksCleared": "ರಿವಿಷನ್ ಗುರುತುಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ",
     "clearRevisionMarksFailed": "ರಿವಿಷನ್ ಗುರುತುಗಳನ್ನು ಅಳಿಸಲು ಆಗಲಿಲ್ಲ: {{message}}",
     "switchWindowFailed": "ವಿಂಡೋ ಬದಲಿಸಲು ಆಗಲಿಲ್ಲ: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "ಬಳಕೆದಾರ ಕೈಪಿಡಿ…",
     "checking": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
     "checkForUpdates": "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ…",
+    "experimentalUpdates": "ಪ್ರಾಯೋಗಿಕ ಅಪ್‌ಡೇಟ್‌ಗಳು",
+    "experimentalUpdatesTip": "ಬೀಟಾ ಬಿಡುಗಡೆಗಳ ಬಗ್ಗೆಯೂ ತಿಳಿಸಿ. ಅವುಗಳಲ್ಲಿ ಹೊಸ ವೈಶಿಷ್ಟ್ಯಗಳಿರುತ್ತವೆ, ಆದರೆ ದೋಷಗಳಿರಬಹುದು.",
     "aboutOpenDraft": "Open Draft ಬಗ್ಗೆ",
     "diagnostics": "ರೋಗನಿರ್ಣಯ",
     "rateOpenDraft": "OpenDraft ಗೆ ರೇಟ್ ಮಾಡಿ…",

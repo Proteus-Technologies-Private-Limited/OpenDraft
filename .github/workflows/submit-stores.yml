@@ -33,7 +33,7 @@ on:
         type: boolean
         default: true
       android:
-        description: 'Upload the AAB to Google Play (production)'
+        description: 'Upload the AAB to Google Play (production, or the beta track for a beta)'
         required: false
         type: boolean
         default: true
@@ -44,6 +44,10 @@ on:
         default: true
       version:
         description: "Marketing version to set What's New on, e.g. 0.23.0 (defaults to the newest editable version)"
+        required: false
+        type: string
+      tag:
+        description: "The release tag those builds are of, e.g. v2.18.0-beta.1. Empty reads it from the run, which works for a tag push. A -beta.N tag goes to TestFlight testers and the Play beta track."
         required: false
         type: string
 
@@ -57,11 +61,52 @@ jobs:
     name: Submit to App Stores
 
     steps:
-      # Needed for the release notes, which live in the repo. The artifact
-      # downloads below do not need a checkout.
+      # Which release the run built decides where it goes: an experimental
+      # (vX.Y.Z-beta.N) build must never reach App Store review or Play
+      # production. A tag push records the tag as the run's branch; a manual
+      # re-run of release.yml records a branch, so the tag input says it.
+      - name: Stable or experimental
+        id: kind
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="$TAG_INPUT"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh run view "$RUN_ID" --repo "${{ github.repository }}" --json headBranch -q .headBranch)
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "::error::Run ${RUN_ID} was not started by a release tag (it ran on '${TAG}'). Give the tag input, e.g. v2.18.0 or v2.18.0-beta.1."
+            exit 1
+          fi
+          if [[ "$TAG" == *-beta.* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "${TAG}: experimental — TestFlight testers and the Play beta track" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "${TAG}: stable — App Store Connect and Play production" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      # Needed for the release notes, which live in the repo, and for the
+      # TestFlight script. The artifact downloads below do not need it. A
+      # beta's What to Test comes from the tag it was built from.
       - name: Checkout
-        if: inputs.release_notes
+        if: inputs.release_notes || steps.kind.outputs.prerelease == 'true'
         uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.kind.outputs.prerelease == 'true' && steps.kind.outputs.tag || '' }}
+
+      - name: Write What to Test
+        if: steps.kind.outputs.prerelease == 'true'
+        env:
+          TAG: ${{ steps.kind.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/release-notes.py "${TAG#v}" --what-to-test > "$RUNNER_TEMP/what-to-test.txt"
+          cat "$RUNNER_TEMP/what-to-test.txt"
 
       # `run-id` needs a token with actions:read — the default GITHUB_TOKEN
       # has it here via the permissions block above.
@@ -98,7 +143,10 @@ jobs:
           APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          PRERELEASE: ${{ steps.kind.outputs.prerelease }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_BETA_GROUP || 'Public Beta' }}
         continue-on-error: true
+        timeout-minutes: 90
         run: |
           if [ -z "$APPSTORE_API_KEY" ]; then
             echo "::warning::APPSTORE_API_KEY not configured — skipping iOS App Store upload"
@@ -112,6 +160,11 @@ jobs:
           if [ -z "$IPA" ]; then
             echo "::error::No IPA file found in the downloaded artifact"
             exit 1
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            .github/scripts/testflight-beta.sh ios "$IPA"
+            exit $?
           fi
 
           echo "Uploading $IPA to App Store Connect..."
@@ -130,12 +183,15 @@ jobs:
           fi
 
       - name: Upload macOS pkg to App Store Connect
-        if: always() && !cancelled() && inputs.macos
+        if: always() && !cancelled() && steps.kind.outcome == 'success' && inputs.macos
         continue-on-error: true
+        timeout-minutes: 90
         env:
           APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          PRERELEASE: ${{ steps.kind.outputs.prerelease }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_BETA_GROUP || 'Public Beta' }}
         run: |
           if [ -z "$APPSTORE_API_KEY" ]; then
             echo "::warning::APPSTORE_API_KEY not configured — skipping macOS App Store upload"
@@ -149,6 +205,11 @@ jobs:
           if [ -z "$PKG" ]; then
             echo "::error::No pkg file found in the downloaded artifact"
             exit 1
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            .github/scripts/testflight-beta.sh osx "$PKG"
+            exit $?
           fi
 
           echo "Uploading $PKG to App Store Connect..."
@@ -176,8 +237,10 @@ jobs:
       # Deliberately narrow: binary, screenshots and pricing are all skipped,
       # and the metadata folder holds release notes only, so nothing else on
       # the listing can be touched by this step.
+      # Store metadata belongs to the stable release; a beta's notes go to
+      # TestFlight with the build.
       - name: Set the iOS What's New in App Store Connect
-        if: always() && !cancelled() && inputs.release_notes
+        if: always() && !cancelled() && inputs.release_notes && steps.kind.outputs.prerelease == 'false'
         env:
           APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -238,11 +301,12 @@ jobs:
           rm -f /tmp/asc-api-key.json
           echo "What's New updated — review it in App Store Connect before submitting"
 
-      - name: Upload Android AAB to Google Play (production)
-        if: always() && !cancelled() && inputs.android
+      - name: Upload Android AAB to Google Play
+        if: always() && !cancelled() && steps.kind.outcome == 'success' && inputs.android
         continue-on-error: true
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+          PLAY_TRACK: ${{ steps.kind.outputs.prerelease == 'true' && 'beta' || 'production' }}
         run: |
           if [ -z "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64" ]; then
             echo "::warning::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 not configured — skipping Play Store upload"
@@ -259,10 +323,10 @@ jobs:
 
           gem install fastlane --no-document
 
-          echo "Uploading $AAB to Google Play production track..."
+          echo "Uploading $AAB to the Google Play ${PLAY_TRACK} track..."
           if ! fastlane supply \
             --aab "$AAB" \
-            --track production \
+            --track "$PLAY_TRACK" \
             --package_name com.proteus.opendraft \
             --json_key /tmp/play-service-account.json \
             --skip_upload_metadata \

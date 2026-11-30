@@ -6,6 +6,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   compareVersions,
+  isPrerelease,
+  pickManifestEntry,
+  getBetaUpdatesEnabled,
+  setBetaUpdatesEnabled,
   decideNotice,
   shouldFetch,
   checkForUpdate,
@@ -52,6 +56,68 @@ describe('compareVersions', () => {
   it('never throws on a malformed manifest', () => {
     expect(() => compareVersions('', 'x.y.z')).not.toThrow();
     expect(compareVersions('x.y.z', '0.0.0')).toBe(0);
+  });
+});
+
+describe('compareVersions with experimental releases', () => {
+  it('puts a beta before its release and after the one before', () => {
+    expect(compareVersions('2.18.0-beta.1', '2.18.0')).toBeLessThan(0);
+    expect(compareVersions('2.18.0', '2.18.0-beta.9')).toBeGreaterThan(0);
+    expect(compareVersions('2.18.0-beta.1', '2.17.3')).toBeGreaterThan(0);
+  });
+
+  it('orders betas by number, not by text', () => {
+    expect(compareVersions('2.18.0-beta.10', '2.18.0-beta.9')).toBeGreaterThan(0);
+    expect(compareVersions('2.18.0-beta.2', '2.18.0-beta.2')).toBe(0);
+  });
+
+  it('ignores build metadata', () => {
+    expect(compareVersions('2.18.0+abc', '2.18.0')).toBe(0);
+  });
+
+  it('tells a beta from a release', () => {
+    expect(isPrerelease('2.18.0-beta.1')).toBe(true);
+    expect(isPrerelease('2.18.0')).toBe(false);
+  });
+});
+
+describe('pickManifestEntry', () => {
+  const entry = {
+    version: '2.17.0',
+    url: 'https://example.test/2.17.0',
+    beta: { version: '2.18.0-beta.2', url: 'https://example.test/beta' },
+  };
+
+  it('offers the stable release to anyone who did not opt in', () => {
+    expect(pickManifestEntry(entry, false)).toEqual({ version: '2.17.0', url: 'https://example.test/2.17.0' });
+  });
+
+  it('offers the beta to someone who opted in', () => {
+    expect(pickManifestEntry(entry, true)?.version).toBe('2.18.0-beta.2');
+  });
+
+  it('falls back to stable once the release has overtaken the beta', () => {
+    const shipped = { ...entry, version: '2.18.0' };
+    expect(pickManifestEntry(shipped, true)?.version).toBe('2.18.0');
+  });
+
+  it('copes with a channel that has no beta, or nothing at all', () => {
+    expect(pickManifestEntry({ version: '2.17.0', url: 'u' }, true)?.version).toBe('2.17.0');
+    expect(pickManifestEntry(undefined, true)).toBeNull();
+  });
+});
+
+describe('experimental updates setting', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('is off until turned on, and forgets the cached answer when changed', () => {
+    expect(getBetaUpdatesEnabled()).toBe(false);
+    localStorage.setItem('opendraft:updateLatestSeen', '{"version":"2.17.0","url":"u"}');
+    setBetaUpdatesEnabled(true);
+    expect(getBetaUpdatesEnabled()).toBe(true);
+    expect(localStorage.getItem('opendraft:updateLatestSeen')).toBeNull();
+    setBetaUpdatesEnabled(false);
+    expect(getBetaUpdatesEnabled()).toBe(false);
   });
 });
 

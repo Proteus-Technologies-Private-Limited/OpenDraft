@@ -60,6 +60,7 @@ const KEY_LAST_CHECK = 'opendraft:updateLastCheck';
 const KEY_LATEST = 'opendraft:updateLatestSeen';
 const KEY_DISMISSED = 'opendraft:updateDismissedVersion';
 const KEY_SNOOZED = 'opendraft:updateSnoozedUntil';
+const KEY_BETA = 'opendraft:updateBetaOptIn';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Longest a stored "latest version" is trusted before asking again. */
@@ -88,21 +89,58 @@ export interface AvailableUpdate {
 
 // ── Pure logic ───────────────────────────────────────────────────────────────
 
+/** Splits "2.18.0-beta.1+meta" into its numeric core and prerelease part. */
+function splitVersion(v: string): { core: string[]; pre: string[] } {
+  const noBuild = String(v).split('+')[0];
+  const dash = noBuild.indexOf('-');
+  const core = (dash < 0 ? noBuild : noBuild.slice(0, dash)).split('.');
+  const pre = dash < 0 ? [] : noBuild.slice(dash + 1).split('.').filter(Boolean);
+  return { core, pre };
+}
+
+/** Whether a version is an experimental (prerelease) build, e.g. 2.18.0-beta.1. */
+export function isPrerelease(v: string): boolean {
+  return splitVersion(v).pre.length > 0;
+}
+
 /**
- * Compares dotted numeric versions. Returns >0 when `a` is newer.
+ * Compares versions the semver way. Returns >0 when `a` is newer.
  *
  * Missing components count as zero so "2.0" and "2.0.0" are equal, and any
  * non-numeric component is treated as zero rather than throwing — a malformed
  * manifest should mean "no notice", never a crash on startup.
+ *
+ * A prerelease sorts before its release: 2.18.0-beta.2 is newer than
+ * 2.18.0-beta.1 and older than 2.18.0, so someone on a beta is offered the
+ * stable release once it ships.
  */
 export function compareVersions(a: string, b: string): number {
-  const pa = String(a).split('.');
-  const pb = String(b).split('.');
-  const len = Math.max(pa.length, pb.length);
+  const va = splitVersion(a);
+  const vb = splitVersion(b);
+  const len = Math.max(va.core.length, vb.core.length);
   for (let i = 0; i < len; i++) {
-    const na = parseInt(pa[i] ?? '0', 10) || 0;
-    const nb = parseInt(pb[i] ?? '0', 10) || 0;
+    const na = parseInt(va.core[i] ?? '0', 10) || 0;
+    const nb = parseInt(vb.core[i] ?? '0', 10) || 0;
     if (na !== nb) return na - nb;
+  }
+  // Same release: no prerelease outranks any prerelease.
+  if (!va.pre.length || !vb.pre.length) return vb.pre.length - va.pre.length;
+  const plen = Math.max(va.pre.length, vb.pre.length);
+  for (let i = 0; i < plen; i++) {
+    const ia = va.pre[i];
+    const ib = vb.pre[i];
+    if (ia === undefined) return -1;
+    if (ib === undefined) return 1;
+    const numA = /^\d+$/.test(ia);
+    const numB = /^\d+$/.test(ib);
+    if (numA && numB) {
+      const d = Number(ia) - Number(ib);
+      if (d !== 0) return d;
+    } else if (numA !== numB) {
+      return numA ? -1 : 1;
+    } else if (ia !== ib) {
+      return ia < ib ? -1 : 1;
+    }
   }
   return 0;
 }
@@ -177,6 +215,14 @@ function write(key: string, value: string): void {
   }
 }
 
+function remove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* Nothing stored is nothing to forget. */
+  }
+}
+
 function readNumber(key: string): number | null {
   const raw = read(key);
   if (raw === null) return null;
@@ -203,8 +249,66 @@ export function resolveChannel(): UpdateChannel {
   }
 }
 
+interface ManifestEntry {
+  version?: string;
+  url?: string;
+  /** The newest experimental release, when it is newer than `version`. */
+  beta?: { version?: string; url?: string };
+}
+
 interface Manifest {
-  channels?: Record<string, { version?: string; url?: string } | undefined>;
+  channels?: Record<string, ManifestEntry | undefined>;
+}
+
+// ── Experimental releases ────────────────────────────────────────────────────
+
+/**
+ * Channels whose experimental builds are announced by this notice: the ones
+ * downloaded from GitHub. Store builds get theirs from TestFlight and the Play
+ * testing track, which tell their testers themselves.
+ */
+const BETA_CHANNELS: ReadonlySet<UpdateChannel> = new Set(['dmg', 'win', 'linux']);
+
+/** Whether this build can be told about experimental releases at all. */
+export function betaUpdatesAvailableHere(): boolean {
+  return BETA_CHANNELS.has(resolveChannel());
+}
+
+/** Help → Experimental Updates. Off unless the writer turns it on. */
+export function getBetaUpdatesEnabled(): boolean {
+  return read(KEY_BETA) === '1';
+}
+
+/**
+ * Turns experimental update notices on or off. Forgets the cached answer, so
+ * the next check asks again instead of repeating what the old setting found.
+ */
+export function setBetaUpdatesEnabled(on: boolean): void {
+  if (on) write(KEY_BETA, '1');
+  else remove(KEY_BETA);
+  remove(KEY_LATEST);
+  remove(KEY_LAST_CHECK);
+}
+
+/**
+ * The release a channel's entry offers. Someone running an experimental build
+ * already chose that track, so they are offered the next one without having
+ * to find the setting; everyone else only when they turned it on. A beta is
+ * offered only while it is newer than the stable release.
+ */
+export function pickManifestEntry(
+  entry: ManifestEntry | undefined,
+  wantBeta: boolean,
+): AvailableUpdate | null {
+  if (!entry) return null;
+  const stable = entry.version && entry.url ? { version: entry.version, url: entry.url } : null;
+  const beta = entry.beta?.version && entry.beta?.url
+    ? { version: entry.beta.version, url: entry.beta.url }
+    : null;
+  if (wantBeta && beta && (!stable || compareVersions(beta.version, stable.version) > 0)) {
+    return beta;
+  }
+  return stable;
 }
 
 /**
@@ -212,16 +316,17 @@ interface Manifest {
  * blocked, malformed, slow — because a failed update check is not something a
  * writer should ever be told about.
  */
-async function fetchManifest(channel: UpdateChannel): Promise<AvailableUpdate | null> {
+async function fetchManifest(
+  channel: UpdateChannel,
+  wantBeta: boolean,
+): Promise<AvailableUpdate | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await fetch(MANIFEST_URL, { cache: 'no-store', signal: ctrl.signal });
     if (!res.ok) return null;
     const data = (await res.json()) as Manifest;
-    const entry = data.channels?.[channel];
-    if (!entry?.version || !entry?.url) return null;
-    return { version: entry.version, url: entry.url };
+    return pickManifestEntry(data.channels?.[channel], wantBeta);
   } catch {
     return null;
   } finally {
@@ -310,7 +415,10 @@ export async function checkForUpdate(force = false): Promise<CheckOutcome> {
   let reached = latest !== null;
 
   if (force || shouldFetch(readNumber(KEY_LAST_CHECK), readNumber(KEY_SNOOZED), now)) {
-    const fetched = await fetchManifest(resolveChannel());
+    const channel = resolveChannel();
+    const wantBeta = BETA_CHANNELS.has(channel)
+      && (getBetaUpdatesEnabled() || isPrerelease(current));
+    const fetched = await fetchManifest(channel, wantBeta);
     // Only a successful check advances the throttle, so a spell offline does
     // not buy the next attempt another day of silence.
     if (fetched) {

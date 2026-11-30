@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} is the latest version.",
     "updateUnreachable": "Could not check for updates. Check your connection.",
     "updateFailed": "Could not check for updates.",
+    "betaUpdatesOn": "You'll be told about beta releases too. Turn this off in Help at any time.",
+    "betaUpdatesOff": "You'll only be told about stable releases.",
     "revisionMarksCleared": "Revision marks cleared",
     "clearRevisionMarksFailed": "Could not clear revision marks: {{message}}",
     "switchWindowFailed": "Could not switch windows: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "User Manual…",
     "checking": "Checking…",
     "checkForUpdates": "Check for Updates…",
+    "experimentalUpdates": "Experimental Updates",
+    "experimentalUpdatesTip": "Also tell me about beta releases. They have the newest features, but may have bugs.",
     "aboutOpenDraft": "About Open Draft",
     "diagnostics": "Diagnostics",
     "rateOpenDraft": "Rate OpenDraft…",
