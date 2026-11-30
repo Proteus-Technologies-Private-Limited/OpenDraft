@@ -30,6 +30,11 @@ on:
         required: false
         default: ''
         type: string
+      scribe_ref:
+        description: 'OD-Scribe branch, tag or commit to build in. Empty builds its main branch as it is now.'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -44,12 +49,20 @@ env:
   # dispatched from, not the tag.
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   # Add-ons compiled into every platform's build (frontend/vite.plugins.ts).
-  # The plan job pins one OD-Sidekick commit, every job that builds the
-  # frontend checks that commit out into build-plugins/, and OPENDRAFT_PLUGINS
-  # (relative to frontend/) names its entry module. A build that cannot find
-  # the entry fails instead of shipping without the add-on.
+  # The plan job pins one commit of each add-on, every job that builds the
+  # frontend checks those commits out into build-plugins/, and
+  # OPENDRAFT_PLUGINS (relative to frontend/) names their entry modules. A
+  # build that cannot find an entry fails instead of shipping without it.
+  # Every add-on ships switched off; the writer turns it on in Settings.
+  #
+  # The list is split on the platform's path delimiter, `:` here and `;` on
+  # Windows (a `:` there is a drive letter), so the Windows build reads
+  # OPENDRAFT_PLUGINS_WINDOWS instead (build-desktop, "Build frontend").
+  # Keep the two lists the same apart from the separator.
   SIDEKICK_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Sidekick
-  OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts
+  SCRIBE_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Scribe
+  OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts
+  OPENDRAFT_PLUGINS_WINDOWS: ../build-plugins/OD-Sidekick/src/register.ts;../build-plugins/OD-Scribe/src/register.ts
 
 jobs:
   # ── Which platforms this release builds ─────────────────────────────────
@@ -78,7 +91,68 @@ jobs:
       linux: ${{ steps.plan.outputs.linux }}
       stores: ${{ steps.plan.outputs.stores }}
       sidekick_sha: ${{ steps.sidekick.outputs.sha }}
+      scribe_sha: ${{ steps.scribe.outputs.sha }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      base_version: ${{ steps.version.outputs.base_version }}
+      build_number: ${{ steps.version.outputs.build_number }}
     steps:
+      # ── Stable or experimental ──────────────────────────────────────────
+      # vX.Y.Z is a stable release; vX.Y.Z-beta.N an experimental one
+      # (release.sh X.Y.Z-beta.N, docs/RELEASE.md "Experimental releases").
+      # A beta is published as a GitHub pre-release, so it never becomes
+      # "Latest" and the /releases/latest/ download links stay on the stable
+      # build. Its store builds go to TestFlight and the Play beta track
+      # instead of review and production.
+      #
+      # The stores want a plain X.Y.Z version and a build number that only
+      # ever rises, and every beta of 2.18.0 is "2.18.0" to them. So the
+      # build number carries the difference:
+      #
+      #   ((major * 1000 + minor) * 1000 + patch) * 100 + (N for beta.N, 99 for stable)
+      #
+      # 2.18.0-beta.3 is 201800003 and 2.18.0 is 201800099, so the release
+      # outranks its betas and the next version's betas outrank it. It is the
+      # Android versionCode and the iOS / Mac App Store CFBundleVersion, for
+      # stable releases too: Tauri's default versionCode (2017000 for 2.17.0)
+      # leaves no room between two releases for a beta. Never lower this
+      # scheme — Play and App Store Connect refuse a build number that goes
+      # backwards. It tops out at major 20 (Play's 2,100,000,000 limit) and
+      # beta.98.
+      - name: Read the release version
+        id: version
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-beta\.([0-9]+))?$ ]]; then
+            echo "::error::Tag '${RELEASE_TAG}' is neither vX.Y.Z nor vX.Y.Z-beta.N"
+            exit 1
+          fi
+          MAJOR=$((10#${BASH_REMATCH[1]})); MINOR=$((10#${BASH_REMATCH[2]})); PATCH=$((10#${BASH_REMATCH[3]}))
+          BETA="${BASH_REMATCH[5]}"
+          if [ -n "$BETA" ]; then
+            BETA=$((10#$BETA))
+            if [ "$BETA" -lt 1 ] || [ "$BETA" -gt 98 ]; then
+              echo "::error::Beta number must be 1 to 98, not ${BETA}"
+              exit 1
+            fi
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            SUFFIX=$BETA
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            SUFFIX=99
+          fi
+          if [ "$MINOR" -gt 999 ] || [ "$PATCH" -gt 999 ]; then
+            echo "::error::Minor and patch must be below 1000 for the build number scheme"
+            exit 1
+          fi
+          BUILD=$(( ((MAJOR * 1000 + MINOR) * 1000 + PATCH) * 100 + SUFFIX ))
+          if [ "$BUILD" -gt 2100000000 ]; then
+            echo "::error::Build number ${BUILD} is over Google Play's 2,100,000,000 limit"
+            exit 1
+          fi
+          echo "base_version=${MAJOR}.${MINOR}.${PATCH}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "${RELEASE_TAG}: $([ -n "$BETA" ] && echo experimental || echo stable), store build number ${BUILD}" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # One commit for the whole release, so every platform ships the same
       # Sidekick even if its main branch moves while the jobs run.
       - name: Pin the Sidekick commit
@@ -106,6 +180,33 @@ jobs:
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Building in OD-Sidekick ${SIDEKICK_REF} at ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Pin the Scribe commit
+        id: scribe
+        env:
+          SCRIBE_REF: ${{ inputs.scribe_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${SCRIBE_REPOSITORY}.git"
+          if [[ "$SCRIBE_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            SHA="$SCRIBE_REF"
+          else
+            # A branch, or a tag: an annotated tag's own object is not a
+            # commit, so its peeled "^{}" line wins over the plain one.
+            SHA=$(git ls-remote "$URL" "refs/heads/${SCRIBE_REF}" "refs/tags/${SCRIBE_REF}" \
+              | awk -v ref="$SCRIBE_REF" '
+                  $2 == "refs/heads/" ref        { branch = $1 }
+                  $2 == "refs/tags/" ref "^{}"   { peeled = $1 }
+                  $2 == "refs/tags/" ref         { tag = $1 }
+                  END { print branch ? branch : (peeled ? peeled : tag) }')
+          fi
+          if [ -z "$SHA" ]; then
+            echo "::error::OD-Scribe has no branch, tag or commit '${SCRIBE_REF}'"
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Building in OD-Scribe ${SCRIBE_REF} at ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Read the platforms to leave out
         id: plan
@@ -187,6 +288,23 @@ jobs:
           path: build-plugins/OD-Sidekick
           persist-credentials: false
 
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -216,6 +334,9 @@ jobs:
           npm ci
 
       - name: Build frontend
+        shell: bash
+        env:
+          OPENDRAFT_PLUGINS: ${{ runner.os == 'Windows' && env.OPENDRAFT_PLUGINS_WINDOWS || env.OPENDRAFT_PLUGINS }}
         run: |
           cd frontend
           npm run build
@@ -270,6 +391,8 @@ jobs:
 
       - name: Patch tauri.conf.json for CI
         shell: bash
+        env:
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
         run: |
           cd src-tauri
           node -e "
@@ -277,6 +400,16 @@ jobs:
           const cfg = JSON.parse(fs.readFileSync('tauri.conf.json', 'utf8'));
           cfg.build.beforeBuildCommand = '';
           cfg.build.beforeDevCommand = '';
+          // An experimental release leaves out the two packages that cannot
+          // carry a beta version. WiX refuses a non-numeric prerelease
+          // outright, and dpkg sorts 2.18.0-beta.1 AFTER 2.18.0, so apt would
+          // call the stable release a downgrade. NSIS, rpm (as 2.18.0~beta.1)
+          // and the AppImage handle it.
+          if (process.env.PRERELEASE === 'true') {
+            if (process.platform === 'win32') cfg.bundle.targets = ['nsis'];
+            if (process.platform === 'linux') cfg.bundle.targets = ['appimage', 'rpm'];
+            console.log('Experimental release: bundle targets ' + JSON.stringify(cfg.bundle.targets));
+          }
           // Windows code signing if certificate is available
           const thumbprint = process.env.CERTIFICATE_THUMBPRINT || '';
           if (thumbprint) {
@@ -333,7 +466,7 @@ jobs:
           # files actually attached, just before it publishes.
           releaseBody: 'Release notes are added when the release is published.'
           releaseDraft: true
-          prerelease: false
+          prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           includeUpdaterJson: false
 
       - name: Build Tauri app (retry)
@@ -348,7 +481,7 @@ jobs:
           releaseName: 'OpenDraft ${{ env.RELEASE_TAG }}'
           releaseBody: 'Release notes are added when the release is published.'
           releaseDraft: true
-          prerelease: false
+          prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           includeUpdaterJson: false
 
       # tauri-action has already uploaded the AppImage linuxdeploy produced,
@@ -433,6 +566,23 @@ jobs:
           ref: ${{ needs.plan.outputs.sidekick_sha }}
           path: build-plugins/OD-Sidekick
           persist-credentials: false
+
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
       - name: Setup JDK 17
         uses: actions/setup-java@v5
@@ -718,6 +868,9 @@ jobs:
           cfg['build']['beforeBuildCommand'] = ''
           cfg['build']['beforeDevCommand'] = ''
           cfg['bundle'].pop('externalBin', None)
+          # The plan job's build number, so a beta and its release can both
+          # go to Play (see 'Read the release version').
+          cfg['bundle'].setdefault('android', {})['versionCode'] = int('${{ needs.plan.outputs.build_number }}')
           with open('tauri.conf.json', 'w') as f:
               json.dump(cfg, f, indent=2)
           "
@@ -1007,6 +1160,23 @@ jobs:
           path: build-plugins/OD-Sidekick
           persist-credentials: false
 
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -1139,6 +1309,23 @@ jobs:
           ref: ${{ needs.plan.outputs.sidekick_sha }}
           path: build-plugins/OD-Sidekick
           persist-credentials: false
+
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -1291,6 +1478,23 @@ jobs:
           path: build-plugins/OD-Sidekick
           persist-credentials: false
 
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
       - name: Select Xcode 27.2
         run: |
           set -euo pipefail
@@ -1397,6 +1601,7 @@ jobs:
       - name: Patch tauri.conf.json for iOS CI
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
         run: |
           cd src-tauri
           python3 -c "
@@ -1409,6 +1614,10 @@ jobs:
           cfg['bundle'].pop('externalBin', None)
           ios = cfg['bundle'].setdefault('iOS', {})
           ios['developmentTeam'] = team_id
+          # CFBundleVersion from the plan job, so every beta of a version and
+          # the release itself are separate TestFlight builds. Tauri strips
+          # the -beta.N from CFBundleShortVersionString itself.
+          ios['bundleVersion'] = os.environ['BUILD_NUMBER']
           # Use single visible window for iOS (no splashscreen on mobile)
           cfg['app']['windows'] = [{
               'label': 'main',
@@ -1683,6 +1892,23 @@ jobs:
           path: build-plugins/OD-Sidekick
           persist-credentials: false
 
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -1745,6 +1971,23 @@ jobs:
           ref: ${{ needs.plan.outputs.sidekick_sha }}
           path: build-plugins/OD-Sidekick
           persist-credentials: false
+
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
+      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
+      # are peer dependencies that resolve to core's copy, and
+      # --legacy-peer-deps stops npm from installing a second one. The
+      # runner's preinstalled Node is enough for this.
+      - name: Install the Scribe add-on's dependencies
+        shell: bash
+        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -1865,11 +2108,23 @@ jobs:
         run: APPLE_SIGNING_IDENTITY="-" npx --prefix frontend tauri build --bundles app
 
       - name: Inject export compliance into built app
+        env:
+          BASE_VERSION: ${{ needs.plan.outputs.base_version }}
+          BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
         run: |
+          set -euo pipefail
           APP_PLIST="src-tauri/target/release/bundle/macos/OpenDraft.app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$APP_PLIST" 2>/dev/null || \
           /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$APP_PLIST"
           echo "Export compliance flag set in built app"
+          # Tauri's macOS bundler copies the version verbatim, and App Store
+          # Connect rejects "2.18.0-beta.1". The store sees X.Y.Z and the plan
+          # job's build number, the same pair the iOS build carries. The app's
+          # own version (About, update notice) is compiled in and keeps the
+          # -beta.N.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${BASE_VERSION}" "$APP_PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" "$APP_PLIST"
+          echo "Store version ${BASE_VERSION} (${BUILD_NUMBER}) set in built app"
 
       - name: Sign and package for App Store
         run: |
@@ -1957,6 +2212,17 @@ jobs:
           path: build-plugins/OD-Sidekick
           persist-credentials: false
 
+      - name: Check out the Scribe add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SCRIBE_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.scribe_sha }}
+          path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      # Scribe's own packages are installed inside the image build
+      # (Dockerfile.combined), not here.
+
       - name: Set up QEMU (for arm64 cross-build)
         uses: docker/setup-qemu-action@v3
 
@@ -1978,8 +2244,14 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ needs.plan.outputs.prerelease != 'true' }}
+            type=raw,value=beta,enable=${{ needs.plan.outputs.prerelease == 'true' }}
             type=sha,format=short
+          # An experimental release is tagged X.Y.Z-beta.N and :beta only.
+          # metadata-action already leaves {{major}}.{{minor}} off a
+          # prerelease; :latest has to be switched off by hand.
+          flavor: |
+            latest=false
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -2031,6 +2303,29 @@ jobs:
           name: android-aab
           path: android-artifacts
 
+      # ── Experimental releases go to testers, not to review ─────────────
+      # A beta's builds land in TestFlight and are handed to the external
+      # group whose public link anyone can join (TESTFLIGHT_BETA_GROUP, a
+      # repository variable; "Public Beta" when unset). fastlane's pilot does
+      # the upload, waits for Apple to process the build, fills in What to
+      # Test and submits it for Beta App Review in one go, which altool alone
+      # cannot. A stable release still uploads with altool and is submitted
+      # for App Store review by hand (docs/RELEASE.md).
+      - name: Check out the tag for the beta notes
+        if: needs.plan.outputs.prerelease == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          path: release-src
+
+      - name: Write What to Test
+        if: needs.plan.outputs.prerelease == 'true'
+        run: |
+          set -euo pipefail
+          python3 release-src/.github/scripts/release-notes.py "${RELEASE_TAG#v}" --what-to-test \
+            > "$RUNNER_TEMP/what-to-test.txt"
+          cat "$RUNNER_TEMP/what-to-test.txt"
+
       - name: Upload iOS IPA to App Store Connect
         # A tag push has no inputs and always uploads. Not `inputs.stores != false`:
         # GitHub coerces both sides to numbers, so null equals false and a tag push
@@ -2040,10 +2335,13 @@ jobs:
           APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_BETA_GROUP || 'Public Beta' }}
         # Treat "already uploaded" as success on re-runs of the same tag, and
         # don't let an iOS upload failure cascade-skip the macOS pkg upload
-        # below.
+        # below. Apple's processing of a beta build can take half an hour.
         continue-on-error: true
+        timeout-minutes: 90
         run: |
           if [ -z "$APPSTORE_API_KEY" ]; then
             echo "::warning::APPSTORE_API_KEY not configured — skipping iOS App Store upload"
@@ -2057,6 +2355,11 @@ jobs:
           if [ -z "$IPA" ]; then
             echo "::warning::No IPA file found in artifacts — skipping iOS App Store upload"
             exit 0
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            release-src/.github/scripts/testflight-beta.sh ios "$IPA"
+            exit $?
           fi
 
           echo "Uploading $IPA to App Store Connect..."
@@ -2078,10 +2381,13 @@ jobs:
         # Always run, even if iOS upload above failed — they're independent.
         if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.stores) && needs.plan.outputs.mas == 'true'
         continue-on-error: true
+        timeout-minutes: 90
         env:
           APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_BETA_GROUP || 'Public Beta' }}
         run: |
           if [ -z "$APPSTORE_API_KEY" ]; then
             echo "::warning::APPSTORE_API_KEY not configured — skipping macOS App Store upload"
@@ -2095,6 +2401,11 @@ jobs:
           if [ -z "$PKG" ]; then
             echo "::warning::No pkg file found — skipping Mac App Store upload (build-mac-appstore likely failed; submit manually as a follow-up)"
             exit 0
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            release-src/.github/scripts/testflight-beta.sh osx "$PKG"
+            exit $?
           fi
 
           echo "Uploading $PKG to App Store Connect..."
@@ -2112,7 +2423,7 @@ jobs:
             exit 1
           fi
 
-      - name: Upload Android AAB to Google Play (production)
+      - name: Upload Android AAB to Google Play
         if: (github.event_name != 'workflow_dispatch' || inputs.stores) && needs.plan.outputs.android == 'true'
         # Don't fail the release if the Play Store credentials are stale or
         # the AAB version was already uploaded — submit-stores must still
@@ -2120,6 +2431,9 @@ jobs:
         continue-on-error: true
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+          # "beta" is Play's open testing track: anyone can join from the
+          # listing or https://play.google.com/apps/testing/com.proteus.opendraft
+          PLAY_TRACK: ${{ needs.plan.outputs.prerelease == 'true' && 'beta' || 'production' }}
         run: |
           if [ -z "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64" ]; then
             echo "::warning::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 not configured — skipping Play Store upload"
@@ -2137,10 +2451,10 @@ jobs:
           # Install fastlane
           gem install fastlane --no-document
 
-          echo "Uploading $AAB to Google Play production track..."
+          echo "Uploading $AAB to the Google Play ${PLAY_TRACK} track..."
           if ! fastlane supply \
             --aab "$AAB" \
-            --track production \
+            --track "$PLAY_TRACK" \
             --package_name com.proteus.opendraft \
             --json_key /tmp/play-service-account.json \
             --skip_upload_metadata \
@@ -2193,11 +2507,15 @@ jobs:
           if [ "${{ needs.plan.outputs.macos }}" = "true" ]; then
             EXPECTED_ASSETS+=("OpenDraft_${VERSION}_aarch64.dmg" "OpenDraft_${VERSION}_x64.dmg" "OpenDraft_${VERSION}_x86_64-legacy.dmg")
           fi
+          # An experimental release builds no .msi or .deb (build-desktop).
+          PRERELEASE="${{ needs.plan.outputs.prerelease }}"
           if [ "${{ needs.plan.outputs.windows }}" = "true" ]; then
-            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_x64-setup.exe" "OpenDraft_${VERSION}_x64_en-US.msi")
+            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_x64-setup.exe")
+            [ "$PRERELEASE" = "true" ] || EXPECTED_ASSETS+=("OpenDraft_${VERSION}_x64_en-US.msi")
           fi
           if [ "${{ needs.plan.outputs.linux }}" = "true" ]; then
-            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_amd64.deb" "OpenDraft_${VERSION}_amd64.AppImage")
+            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_amd64.AppImage")
+            [ "$PRERELEASE" = "true" ] || EXPECTED_ASSETS+=("OpenDraft_${VERSION}_amd64.deb")
           fi
           if [ "${{ needs.plan.outputs.android }}" = "true" ]; then
             EXPECTED_ASSETS+=("OpenDraft_${VERSION}_android.apk")
@@ -2236,25 +2554,42 @@ jobs:
       - name: Write the release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Named on an experimental release's page; a repository variable,
+          # since the link only exists once the TestFlight group does.
+          TESTFLIGHT_PUBLIC_LINK: ${{ vars.TESTFLIGHT_PUBLIC_LINK }}
         run: |
           set -euo pipefail
           gh release view "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" \
             --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt"
           python3 .github/scripts/release-notes.py "${{ steps.version.outputs.VERSION }}" \
             --assets "$RUNNER_TEMP/assets.txt" --repo "${{ github.repository }}" \
+            --testflight-link "${TESTFLIGHT_PUBLIC_LINK}" \
             --allow-missing > "$RUNNER_TEMP/release-notes.md"
           gh release edit "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
           cat "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
 
+      # An experimental release is published as a pre-release and is never
+      # marked Latest, so /releases/latest/ — every download link on the
+      # website and in the README — stays on the stable build. --latest is
+      # given explicitly both ways rather than left to GitHub's guess, which
+      # goes by date and would hand Latest to the newest beta.
       - name: Publish release (remove draft status)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release edit "${{ env.RELEASE_TAG }}" \
-            --repo "${{ github.repository }}" \
-            --draft=false
-          echo "Release ${{ env.RELEASE_TAG }} published"
+          set -euo pipefail
+          if [ "${{ needs.plan.outputs.prerelease }}" = "true" ]; then
+            gh release edit "${{ env.RELEASE_TAG }}" \
+              --repo "${{ github.repository }}" \
+              --draft=false --prerelease --latest=false
+            echo "Experimental release ${{ env.RELEASE_TAG }} published as a pre-release"
+          else
+            gh release edit "${{ env.RELEASE_TAG }}" \
+              --repo "${{ github.repository }}" \
+              --draft=false --prerelease=false --latest
+            echo "Release ${{ env.RELEASE_TAG }} published"
+          fi
 
       # The update notice's store channels cannot move yet: Apple and Google
       # are still reviewing, so their listings still offer the old build and a
@@ -2266,7 +2601,9 @@ jobs:
       # Armed even when no store build shipped: it is also what copies the
       # download channels onto the manifest branch the app reads, and it
       # times each channel against the release that last shipped it, so a
-      # store left out of this release does not keep it waiting.
+      # store left out of this release does not keep it waiting. For an
+      # experimental release it writes the beta entries the opt-in update
+      # notice reads; the store channels only ever follow stable releases.
       - name: Start the store watch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

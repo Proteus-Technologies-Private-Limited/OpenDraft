@@ -145,7 +145,12 @@ import {
   type InPlaceDocument,
 } from '../utils/fileOps';
 import { isDesktopTauri, isWeb, printRoute, supportsApplePencil, supportsMultipleWindows } from '../services/platform';
-import { checkForUpdate } from '../services/updateCheck';
+import {
+  checkForUpdate,
+  betaUpdatesAvailableHere,
+  getBetaUpdatesEnabled,
+  setBetaUpdatesEnabled,
+} from '../services/updateCheck';
 import { canRequestReview, openStoreReviewPage } from '../services/storeReview';
 import { getCompatEntries } from '../services/compat';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -3922,6 +3927,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   };
 
+  /**
+   * Help → Experimental Updates. Off by default: only someone who asks is
+   * told about beta releases. Store builds get betas from TestFlight and the
+   * Play testing track instead, so the item is only offered on the builds
+   * downloaded from GitHub.
+   */
+  const [betaUpdates, setBetaUpdates] = useState(() => getBetaUpdatesEnabled());
+  const toggleBetaUpdates = () => {
+    const next = !betaUpdates;
+    try {
+      setBetaUpdatesEnabled(next);
+      setBetaUpdates(next);
+      showToast(t(next ? 'menu:toasts.betaUpdatesOn' : 'menu:toasts.betaUpdatesOff'), 'success');
+      if (next) void handleCheckForUpdates();
+    } catch (err) {
+      console.error('[MenuBar] could not change the experimental updates setting:', err);
+      showToast(t('menu:toasts.updateFailed'), 'error');
+    }
+  };
+
   const helpMenu: MenuSection = {
     id: 'Help',
     label: t('menu:help.help'),
@@ -3940,6 +3965,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
         disabled: checkingUpdate,
         action: () => { void handleCheckForUpdates(); },
       }]),
+      ...(!isWeb() && betaUpdatesAvailableHere() ? [{
+        label: t('menu:help.experimentalUpdates'),
+        title: t('menu:help.experimentalUpdatesTip'),
+        checked: betaUpdates,
+        action: toggleBetaUpdates,
+      }] : []),
       {
         icon: <FaInfoCircle />,
         label: t('menu:help.aboutOpenDraft'),

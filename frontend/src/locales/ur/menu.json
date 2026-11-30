@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} تازہ ترین ورژن ہے۔",
     "updateUnreachable": "اپ ڈیٹس کی جانچ نہیں ہو سکی۔ اپنا کنکشن دیکھیں۔",
     "updateFailed": "اپ ڈیٹس کی جانچ نہیں ہو سکی۔",
+    "betaUpdatesOn": "اب بیٹا ریلیزز کی اطلاع بھی ملے گی۔ مدد کے مینو سے اسے کسی بھی وقت بند کر سکتے ہیں۔",
+    "betaUpdatesOff": "اب صرف مستحکم ریلیزز کی اطلاع ملے گی۔",
     "revisionMarksCleared": "ریوژن کے نشان صاف ہو گئے",
     "clearRevisionMarksFailed": "ریوژن کے نشان صاف نہیں ہو سکے: {{message}}",
     "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{message}}"
@@ -395,6 +397,8 @@
     "userManual": "صارف دستی…",
     "checking": "جانچ ہو رہی ہے…",
     "checkForUpdates": "اپ ڈیٹس کی جانچ کریں…",
+    "experimentalUpdates": "تجرباتی اپ ڈیٹس",
+    "experimentalUpdatesTip": "بیٹا ریلیزز کے بارے میں بھی بتائیں۔ ان میں نئی خصوصیات ہوتی ہیں، لیکن بگز ہو سکتے ہیں۔",
     "aboutOpenDraft": "OpenDraft کے بارے میں",
     "diagnostics": "تشخیص",
     "rateOpenDraft": "OpenDraft کو ریٹ کریں…",

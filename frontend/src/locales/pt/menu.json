@@ -139,6 +139,8 @@
     "upToDate": "O OpenDraft {{version}} é a versão mais recente.",
     "updateUnreachable": "Não foi possível verificar atualizações. Verifique sua conexão.",
     "updateFailed": "Não foi possível verificar atualizações.",
+    "betaUpdatesOn": "Você também será avisado das versões beta. Desative isso em Ajuda quando quiser.",
+    "betaUpdatesOff": "Você só será avisado das versões estáveis.",
     "revisionMarksCleared": "Marcas de revisão removidas",
     "clearRevisionMarksFailed": "Não foi possível remover as marcas de revisão: {{message}}",
     "switchWindowFailed": "Não foi possível trocar de janela: {{message}}"
@@ -400,6 +402,8 @@
     "userManual": "Manual do usuário…",
     "checking": "Verificando…",
     "checkForUpdates": "Verificar atualizações…",
+    "experimentalUpdates": "Atualizações experimentais",
+    "experimentalUpdatesTip": "Avisar-me também das versões beta. Trazem as novidades mais recentes, mas podem ter erros.",
     "aboutOpenDraft": "Sobre o Open Draft",
     "diagnostics": "Diagnóstico",
     "rateOpenDraft": "Avaliar o OpenDraft…",

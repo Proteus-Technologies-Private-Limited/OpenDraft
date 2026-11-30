@@ -17,6 +17,25 @@ if [ -z "$1" ]; then
   echo "Usage: ./release.sh <version>"
   echo "Example: ./release.sh 0.4.0"
   echo "         SKIP_PLATFORMS=\"android ios mas\" ./release.sh 0.4.1"
+  echo "         ./release.sh 0.5.0-beta.1     # experimental release (pre-release)"
+  exit 1
+fi
+
+# X.Y.Z is a stable release; X.Y.Z-beta.N an experimental one. Anything else
+# would reach CI and be refused there (the plan job in release.yml), after
+# the tag is already public, so refuse it here.
+if [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  PRERELEASE=false
+elif [[ "$1" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-beta\.([0-9]+)$ ]]; then
+  PRERELEASE=true
+  BASE_VERSION="${BASH_REMATCH[1]}"
+  BETA_NUMBER=$((10#${BASH_REMATCH[2]}))
+  if [ "$BETA_NUMBER" -lt 1 ] || [ "$BETA_NUMBER" -gt 98 ]; then
+    echo "Error: the beta number must be 1 to 98."
+    exit 1
+  fi
+else
+  echo "Error: '$1' is neither X.Y.Z nor X.Y.Z-beta.N."
   exit 1
 fi
 
@@ -79,6 +98,90 @@ OLD_VERSION=$(grep '"version"' "$PROJECT_ROOT/src-tauri/tauri.conf.json" | head 
 echo "Current version: ${OLD_VERSION}"
 echo "New version:     ${NEW_VERSION}"
 echo ""
+
+# ── Experimental release ────────────────────────────────────────────────────
+# A beta tags a copy of main with the version set to X.Y.Z-beta.N and pushes
+# the tag alone. Nothing reaches main: no version bump, no download links, no
+# update manifest, no user manual. CI publishes it as a GitHub pre-release
+# (never "Latest"), sends the store builds to TestFlight and the Play beta
+# track, and the store watch adds it to the opt-in update notice. See
+# docs/RELEASE.md, "Experimental releases".
+if [ "$PRERELEASE" = "true" ]; then
+  # A beta leads up to a release that has not happened yet.
+  if [ "$(printf '%s\n%s\n' "$OLD_VERSION" "$BASE_VERSION" | sort -V | tail -1)" != "$BASE_VERSION" ] \
+     || [ "$OLD_VERSION" = "$BASE_VERSION" ]; then
+    echo "Error: ${BASE_VERSION} is already released (main is on ${OLD_VERSION})."
+    echo "       A beta has to lead up to a newer version, e.g. the next minor."
+    exit 1
+  fi
+  # Betas of one version go up one at a time; a store refuses a build number
+  # lower than one it already has.
+  NEWER_BETA=$(git ls-remote --tags origin "refs/tags/v${BASE_VERSION}-beta.*" \
+    | sed -n 's#.*refs/tags/v[0-9.]*-beta\.\([0-9]*\)$#\1#p' \
+    | awk -v n="$BETA_NUMBER" '$1 >= n' | sort -n | tail -1)
+  if [ -n "$NEWER_BETA" ]; then
+    echo "Error: v${BASE_VERSION}-beta.${NEWER_BETA} already exists. Use beta.$((NEWER_BETA + 1))."
+    exit 1
+  fi
+  if ! python3 "$PROJECT_ROOT/.github/scripts/release-notes.py" "$BASE_VERSION" --check > /dev/null 2>&1; then
+    echo "  Note: no What's New for ${BASE_VERSION} yet. The beta's release page and"
+    echo "        TestFlight notes will say it has everything merged since the last release."
+    echo ""
+  fi
+
+  BETA_BRANCH="beta/v${NEW_VERSION}"
+  git checkout -b "$BETA_BRANCH"
+  # However this ends, main is left as it was: the version edits live only in
+  # the tagged commit. (The tree was checked clean above, so the reset drops
+  # nothing but those edits.)
+  trap 'git reset -q --hard; git checkout -q main 2>/dev/null; git branch -D "$BETA_BRANCH" > /dev/null 2>&1 || true' EXIT
+
+  sed -i '' "s/\"version\": \"${OLD_VERSION}\"/\"version\": \"${NEW_VERSION}\"/" \
+    "$PROJECT_ROOT/src-tauri/tauri.conf.json"
+  sed -i '' "s/^version = \"${OLD_VERSION}\"/version = \"${NEW_VERSION}\"/" \
+    "$PROJECT_ROOT/src-tauri/Cargo.toml"
+  perl -0pi -e "s/(name = \"opendraft\"\nversion = \")${OLD_VERSION}(\")/\${1}${NEW_VERSION}\${2}/" \
+    "$PROJECT_ROOT/src-tauri/Cargo.lock"
+  sed -i '' "s/version=\"${OLD_VERSION}\"/version=\"${NEW_VERSION}\"/g" \
+    "$PROJECT_ROOT/backend/app/main.py"
+  # The About dialog's version line only. Its What's New heading stays on the
+  # last release, whose notes are the ones it lists.
+  sed -i '' "s/Version ${OLD_VERSION}/Version ${NEW_VERSION}/g" \
+    "$PROJECT_ROOT/frontend/src/components/MenuBar.tsx"
+  if ! grep -q "\"version\": \"${NEW_VERSION}\"" "$PROJECT_ROOT/src-tauri/tauri.conf.json"; then
+    echo "Error: could not set the version in src-tauri/tauri.conf.json."
+    exit 1
+  fi
+  echo "  ✓ Version set to ${NEW_VERSION} (on the tag only — main is untouched)"
+
+  git -C "$PROJECT_ROOT" add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock \
+    backend/app/main.py frontend/src/components/MenuBar.tsx
+  git commit -q -m "Experimental release ${NEW_VERSION}"
+  if [ -n "$SKIP_PLATFORMS" ]; then
+    git tag -a "$TAG" -m "Experimental release ${TAG}" -m "skip-platforms: ${SKIP_PLATFORMS}"
+  else
+    git tag -a "$TAG" -m "Experimental release ${TAG}"
+  fi
+  git push origin "refs/tags/${TAG}"
+  echo "  ✓ Tag ${TAG} pushed — CI is building the experimental release${SKIP_PLATFORMS:+ (leaving out: ${SKIP_PLATFORMS})}"
+  echo "    https://github.com/${REPO}/actions"
+  echo ""
+  echo "  When CI finishes, ${TAG} is a GitHub pre-release; the stable downloads"
+  echo "  stay on the latest stable release. The iOS and Mac builds go to TestFlight"
+  echo "  and the Android build to the Play beta track — with managed publishing"
+  echo "  on, press Publish in Play Console for it to reach testers."
+  echo ""
+  echo "  Waiting for CI to publish it (Ctrl-C is safe; CI carries on)..."
+  while true; do
+    DRAFT=$(gh release view "$TAG" --repo "$REPO" --json isDraft -q '.isDraft' 2>/dev/null || echo "none")
+    if [ "$DRAFT" = "false" ]; then
+      echo "  ✓ https://github.com/${REPO}/releases/tag/${TAG}"
+      break
+    fi
+    sleep 30
+  done
+  exit 0
+fi
 
 # The GitHub release page is written from this version's What's New in the
 # About dialog (publish-release in release.yml). Without one the page would

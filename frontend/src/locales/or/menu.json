@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} ହେଉଛି ସର୍ବଶେଷ ସଂସ୍କରଣ।",
     "updateUnreachable": "ଅପଡେଟ୍ ଯାଞ୍ଚ କରିହେଲା ନାହିଁ। ଆପଣଙ୍କ ସଂଯୋଗ ଯାଞ୍ଚ କରନ୍ତୁ।",
     "updateFailed": "ଅପଡେଟ୍ ଯାଞ୍ଚ କରିହେଲା ନାହିଁ।",
+    "betaUpdatesOn": "ଏବେଠାରୁ ବିଟା ରିଲିଜ୍ ବିଷୟରେ ମଧ୍ୟ ଜଣାଯିବ। ସହାୟତା ମେନୁରୁ ଯେକୌଣସି ସମୟରେ ଏହା ବନ୍ଦ କରିପାରିବେ।",
+    "betaUpdatesOff": "ଏବେଠାରୁ କେବଳ ସ୍ଥିର ରିଲିଜ୍ ବିଷୟରେ ଜଣାଯିବ।",
     "revisionMarksCleared": "ସଂଶୋଧନ ଚିହ୍ନ ସଫା ହେଲା",
     "clearRevisionMarksFailed": "ସଂଶୋଧନ ଚିହ୍ନ ସଫା କରିହେଲା ନାହିଁ: {{message}}",
     "switchWindowFailed": "ୱିଣ୍ଡୋ ବଦଳାଇହେଲା ନାହିଁ: {{message}}"
@@ -395,6 +397,8 @@
     "userManual": "ଉପଭୋକ୍ତା ମାନୁଆଲ୍…",
     "checking": "ଯାଞ୍ଚ ହେଉଛି…",
     "checkForUpdates": "ଅପଡେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ…",
+    "experimentalUpdates": "ପରୀକ୍ଷାମୂଳକ ଅପଡେଟ୍",
+    "experimentalUpdatesTip": "ବିଟା ରିଲିଜ୍ ବିଷୟରେ ମଧ୍ୟ ଜଣାନ୍ତୁ। ସେଥିରେ ନୂଆ ସୁବିଧା ଥାଏ, କିନ୍ତୁ ତ୍ରୁଟି ଥାଇପାରେ।",
     "aboutOpenDraft": "Open Draft ବିଷୟରେ",
     "diagnostics": "ଡାଇଗ୍ନୋଷ୍ଟିକ୍ସ",
     "rateOpenDraft": "OpenDraft କୁ ରେଟ୍ କରନ୍ତୁ…",

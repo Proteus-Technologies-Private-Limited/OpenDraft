@@ -33,6 +33,7 @@ import * as PmTransform from '@tiptap/pm/transform';
 import * as I18next from 'i18next';
 import * as ReactI18next from 'react-i18next';
 import * as Registry from './registry';
+import * as Host from './host';
 import * as CoreI18n from '../i18n';
 import * as Toast from '../components/Toast';
 
@@ -53,6 +54,7 @@ export const SHARED_MODULES: Readonly<Record<string, object>> = {
   i18next: I18next,
   'react-i18next': ReactI18next,
   '@core/plugins/registry': Registry,
+  '@core/plugins/host': Host,
   '@core/i18n': CoreI18n,
   '@core/components/Toast': Toast,
 };
