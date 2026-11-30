@@ -2039,8 +2039,18 @@ fn read_text_file(path: String) -> Result<String, String> {
     }
 }
 
+/// Read a file's bytes.
+///
+/// Returned as a raw IPC response, which reaches JavaScript as an ArrayBuffer.
+/// A `Vec<u8>` would be serialised as a JSON array with one number per byte:
+/// a 50 MB audio file or scanned PDF becomes a 50-million-element array that
+/// the webview has to parse and copy again, which stalls or exhausts memory.
 #[tauri::command]
-fn read_binary_file(path: String) -> Result<Vec<u8>, String> {
+fn read_binary_file(path: String) -> Result<tauri::ipc::Response, String> {
+    read_binary_file_bytes(path).map(tauri::ipc::Response::new)
+}
+
+fn read_binary_file_bytes(path: String) -> Result<Vec<u8>, String> {
     #[cfg(not(target_os = "ios"))]
     {
         std::fs::read(&path).map_err(|e| format!("Failed to read {}: {}", path, e))

@@ -5252,9 +5252,9 @@ const ScreenplayEditor: React.FC = () => {
         filename = filePath.replace(/^.*[\\/]/, '') || 'Untitled';
         if (isBinaryImportExtension(extensionOf(filename))) {
           console.log('[file-assoc] reading archive via read_binary_file...');
-          const data = await invoke<number[]>('read_binary_file', { path: filePath });
-          bytes = new Uint8Array(data).buffer;
-          console.log('[file-assoc] read', data.length, 'bytes from', filePath);
+          const { readBinaryPath } = await import('../utils/fileOps');
+          bytes = await readBinaryPath(filePath);
+          console.log('[file-assoc] read', bytes.byteLength, 'bytes from', filePath);
         } else {
           console.log('[file-assoc] reading file path via read_text_file...');
           text = await invoke<string>('read_text_file', { path: filePath });

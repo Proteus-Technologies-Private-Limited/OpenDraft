@@ -21,7 +21,9 @@
  * A plugin imports `@core/…` for core's modules, and its package imports
  * (`react`, `@tiptap/pm/state`, `react-i18next` …) are resolved from this
  * app's node_modules, as if core had imported them: one copy of React and of
- * ProseMirror in the bundle, whatever the plugin's own folder holds.
+ * ProseMirror in the bundle, whatever the plugin's own folder holds. A package
+ * the app does not have is taken from the plugin's own node_modules, so a
+ * plugin can bring dependencies of its own (run `npm ci` in its folder first).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,8 +110,15 @@ export function buildTimePlugins(entries = buildTimePluginEntries()): Plugin {
       }
       if (!isBareImport(source)) return null;
       const resolved = await this.resolve(source, coreImporter, { ...options, skipSelf: true });
-      if (!resolved) this.warn(`"${source}", imported by the plugin file ${from}, is not installed in OpenDraft.`);
-      return resolved;
+      if (resolved) return resolved;
+      // A package core does not have (a plugin's own OCR engine, say) comes
+      // from the plugin's own node_modules. Packages core does have never get
+      // here, so React, ProseMirror and i18next still exist only once.
+      const own = await this.resolve(source, importer, { ...options, skipSelf: true });
+      if (!own) {
+        this.warn(`"${source}", imported by the plugin file ${from}, is installed neither in OpenDraft nor in the plugin's own node_modules.`);
+      }
+      return own;
     },
     load(id) {
       if (id !== RESOLVED_VIRTUAL_ID) return null;

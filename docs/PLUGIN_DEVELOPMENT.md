@@ -79,6 +79,25 @@ Other registry calls:
   `subscribeDocumentData(fn)` — the plugin's own JSON kept **inside the open
   script** (see below).
 
+**Host services** (`@core/plugins/host`, `frontend/src/plugins/host.ts`) — what
+core does for a plugin that it could not do the same way on every platform:
+
+- `pickFile(filters?)` → `{ name, bytes: ArrayBuffer } | null` — ask the writer
+  for one file the way File → Import does: the native dialog on desktop (bytes
+  read as a raw IPC response, so a large audio file or scan is not turned into
+  a JSON array), the native document picker on Android, a file input on iOS
+  and the web. `null` means the writer cancelled; a failed read rejects with
+  the reason. Phone and tablet pickers ignore filters, so check the extension
+  of what comes back. Use this instead of your own `<input type="file">`,
+  which is unreliable in the Android web view.
+- `insertFountain(text, editor?)` → `boolean` — parse Fountain and insert it at
+  the cursor of the open script (or the editor given), exactly as
+  Edit → Paste as Fountain does: one ordinary transaction, so undo, revision
+  marks, suggestions and collaboration treat it as typing. A single plain line
+  goes in at the caret; prefix a paragraph with `!` to force Action. Returns
+  `false`, changing nothing, when no script is open, it is read-only, or there
+  is nothing to insert.
+
 **Keeping data in the script.** Each plugin can keep one JSON value in the open
 script, under its own id. `setDocumentData` stores a JSON copy (it throws, with
 a message fit to show, for a value that is not JSON or is over 2 MB) and marks
@@ -260,12 +279,12 @@ leaves them out and reads them from there
 | `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client` | `__ODP_react`, `__ODP_react_jsx_runtime`, … |
 | `@tiptap/core`, `@tiptap/react`, `@tiptap/pm/state`, `/model`, `/view`, `/transform` | `__ODP__tiptap_core`, `__ODP__tiptap_pm_state`, … |
 | `i18next`, `react-i18next` | `__ODP_i18next`, `__ODP_react_i18next` |
-| `@core/plugins/registry`, `@core/i18n`, `@core/components/Toast` | `__ODP__core_plugins_registry`, … |
+| `@core/plugins/registry`, `@core/plugins/host`, `@core/i18n`, `@core/components/Toast` | `__ODP__core_plugins_registry`, … |
 
 The global's name is `__ODP_` plus the import with every character other than
 a letter or digit turned into `_`. Everything else the plugin uses it bundles
 itself (react-icons, its own code). Nothing else from core is available at
-run time: import only these three `@core/…` modules, and import them
+run time: import only these four `@core/…` modules, and import them
 statically (`import()` of a core module does not work in a runtime plugin).
 
 **Building one** — a Vite library build to a single IIFE script, the shared
@@ -317,7 +336,17 @@ What core does for a plugin it builds in:
 - Package imports (`react`, `@tiptap/pm/state`, `react-i18next` …) from the
   plugin's files resolve from **core's** `node_modules`, as if core had made
   them — one copy of React, ProseMirror and i18next in the bundle, whatever the
-  plugin's own folder holds. A package core does not have is a build warning.
+  plugin's own folder holds. A package core does not have comes from the
+  plugin's own `node_modules` (run `npm ci` in the plugin's folder before the
+  build); one found in neither is a build warning.
+- The same resolution applies inside the plugin's **Web Workers**
+  (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`):
+  core runs the resolver for worker bundles too, so a worker gets the browser
+  build of a package, not its Node one.
+- A plugin that runs models with transformers.js points it at the ONNX Runtime
+  WASM core bundles: `configureBundledOnnxWasm(env, self.location.href)` from
+  `@core/services/onnxWasm`. The package's `exports` map hides the file from a
+  plugin, and fetching it from a CDN instead would be downloading code.
 - The dev server may serve the plugin's folder (the nearest one above the
   entry with a `package.json`).
 

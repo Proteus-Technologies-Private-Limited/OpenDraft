@@ -92,6 +92,12 @@ export default defineConfig({
   // writers who choose Kokoro should ever download.
   worker: {
     format: 'es',
+    // A build only runs `plugins` on the main bundle; workers get their own
+    // list. Without the build-time plugin resolver here, a plugin's worker
+    // resolved its packages through the plugin's tsconfig paths instead —
+    // as plain folders, which picked transformers.js's Node build and failed
+    // with "process is not defined".
+    plugins: () => [buildTimePlugins()],
   },
 
   // Tauri expects a fixed output directory

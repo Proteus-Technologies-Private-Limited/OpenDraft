@@ -36,3 +36,51 @@ describe('build-time plugin files', () => {
     expect(await resolveId.call({}, '@core/plugins/registry', '/anywhere/x.ts', {})).toBeNull();
   });
 });
+
+describe('a build-time plugin’s package imports', () => {
+  const root = '/work/OD-Scribe';
+  const pluginFile = `${root}/src/ocr/tesseract.ts`;
+  /** A Vite plugin context whose resolver knows `core` packages from core and `own` from the plugin. */
+  function context(core: string[], own: string[]) {
+    const warnings: string[] = [];
+    const asked: string[] = [];
+    return {
+      warnings,
+      asked,
+      ctx: {
+        warn: (message: string) => warnings.push(message),
+        resolve: async (source: string, importer: string) => {
+          const fromPlugin = importer.startsWith(root);
+          asked.push(`${source} from ${fromPlugin ? 'plugin' : 'core'}`);
+          const known = fromPlugin ? own : core;
+          return known.includes(source) ? { id: `${fromPlugin ? root : '/core'}/node_modules/${source}/index.js` } : null;
+        },
+      },
+    };
+  }
+  const resolver = () =>
+    buildTimePlugins([`${root}/src/register.ts`]).resolveId as unknown as (
+      this: unknown, s: string, i: string, o: object,
+    ) => Promise<{ id: string } | null>;
+
+  it('come from core when core has them, so there is one copy of React', async () => {
+    const { ctx, warnings } = context(['react'], ['react']);
+    await expect(resolver().call(ctx, 'react', pluginFile, {})).resolves.toEqual({ id: '/core/node_modules/react/index.js' });
+    expect(warnings).toEqual([]);
+  });
+
+  it('come from the plugin’s own node_modules when core does not have them, without a warning', async () => {
+    const { ctx, warnings, asked } = context(['react'], ['tesseract.js']);
+    await expect(resolver().call(ctx, 'tesseract.js', pluginFile, {})).resolves.toEqual({
+      id: `${root}/node_modules/tesseract.js/index.js`,
+    });
+    expect(asked).toEqual(['tesseract.js from core', 'tesseract.js from plugin']);
+    expect(warnings).toEqual([]);
+  });
+
+  it('warn when neither has them', async () => {
+    const { ctx, warnings } = context([], []);
+    await expect(resolver().call(ctx, 'left-pad', pluginFile, {})).resolves.toBeNull();
+    expect(warnings[0]).toContain('"left-pad"');
+  });
+});

@@ -42,6 +42,31 @@ function isMobileTauri(): boolean {
   return isIOSTauri() || isAndroidTauri();
 }
 
+/**
+ * The bytes the `read_binary_file` command returned, as an ArrayBuffer.
+ *
+ * The command answers with a raw IPC response, which arrives as an
+ * ArrayBuffer. Older builds of the command (and some test doubles) answer with
+ * a JSON array of numbers, so both are accepted.
+ */
+export function binaryCommandBytes(data: unknown): ArrayBuffer {
+  if (data instanceof ArrayBuffer) return data;
+  if (ArrayBuffer.isView(data)) {
+    const view = data as ArrayBufferView;
+    return new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+  }
+  if (Array.isArray(data)) return new Uint8Array(data as number[]).buffer;
+  // Only a broken build of the command gets here; callers show their own
+  // message for a failed read.
+  throw new Error(`read_binary_file returned ${data === null ? 'null' : typeof data}, not bytes`);
+}
+
+/** Read a file's bytes through the desktop/mobile `read_binary_file` command. */
+export async function readBinaryPath(path: string): Promise<ArrayBuffer> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return binaryCommandBytes(await invoke<unknown>('read_binary_file', { path }));
+}
+
 // ── Save ────────────────────────────────────────────────────────────────────
 
 /**
@@ -424,8 +449,7 @@ export async function openTextOrBinaryFile(
     const path = selected as string;
     const name = path.split(/[/\\]/).pop() || 'file';
     if (isBinary(name)) {
-      const data: number[] = await invoke('read_binary_file', { path });
-      return { name, text: null, bytes: new Uint8Array(data).buffer };
+      return { name, text: null, bytes: await readBinaryPath(path) };
     }
     const text: string = await invoke('read_text_file', { path });
     return { name, text, bytes: null };
@@ -499,7 +523,6 @@ export async function pickFontFiles(): Promise<PickedFontFile[]> {
 
   if (isTauri() && !isIOSTauri()) {
     const { open } = await import('@tauri-apps/plugin-dialog');
-    const { invoke } = await import('@tauri-apps/api/core');
     const selected = await open({
       multiple: true,
       filters: [{ name: 'Fonts', extensions: FONT_FILE_EXTENSIONS }],
@@ -509,8 +532,7 @@ export async function pickFontFiles(): Promise<PickedFontFile[]> {
     const out: PickedFontFile[] = [];
     for (const path of paths) {
       const name = path.split(/[/\\]/).pop() || 'font';
-      const data: number[] = await invoke('read_binary_file', { path });
-      out.push({ name, bytes: new Uint8Array(data).buffer });
+      out.push({ name, bytes: await readBinaryPath(path) });
     }
     return out;
   }
@@ -715,11 +737,10 @@ async function readInPlaceDocument(
 
   // Desktop
   if (asBytes) {
-    const data = await invoke<number[]>('read_binary_file', { path: picked.bookmark });
     return {
       name: picked.name,
       text: null,
-      bytes: new Uint8Array(data).buffer,
+      bytes: await readBinaryPath(picked.bookmark),
       bookmark: picked.bookmark,
     };
   }
@@ -891,19 +912,34 @@ export async function openBinaryFile(
   return openBinaryFileBrowser(filters);
 }
 
+/**
+ * Open one file of any kind and read its bytes, the way File → Import does on
+ * each platform: on Android that is the native document picker read through
+ * ContentResolver (the WebView's file input is unreliable there); everywhere
+ * else it is openBinaryFile(). Plugins reach this as `pickFile` in
+ * plugins/host.ts.
+ */
+export async function openFileBytes(
+  filters?: FileFilter[],
+): Promise<{ name: string; content: ArrayBuffer } | null> {
+  if (isAndroidTauri()) {
+    const picked = await pickAndroidFileBytes();
+    return picked ? { name: picked.name, content: picked.bytes } : null;
+  }
+  return openBinaryFile(filters);
+}
+
 async function openBinaryFileTauri(
   filters?: FileFilter[],
 ): Promise<{ name: string; content: ArrayBuffer } | null> {
   const { open } = await import('@tauri-apps/plugin-dialog');
-  const { invoke } = await import('@tauri-apps/api/core');
 
   const selected = await open({ multiple: false, filters });
   if (!selected) return null;
 
   const path = selected as string;
-  const data: number[] = await invoke('read_binary_file', { path });
   const name = path.split(/[/\\]/).pop() || 'file';
-  return { name, content: new Uint8Array(data).buffer };
+  return { name, content: await readBinaryPath(path) };
 }
 
 function openBinaryFileBrowser(
