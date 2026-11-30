@@ -38,27 +38,39 @@ only matters somewhere, or to keep a build out of Apple and Google review.
 
 ### Add-ons built into every platform
 
-Every release build compiles in the **Sidekick** add-on, off until each writer
-turns it on in Settings → Add-ons, from
-[OD-Sidekick](https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick).
+Every release build compiles in two add-ons, each off until the writer turns
+it on in Settings → Add-ons:
+
+| Add-on | Repository | Entry |
+|---|---|---|
+| **Sidekick** — to-dos, ideas and cut passages beside the script | [OD-Sidekick](https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick) | `src/register.ts` |
+| **Scribe** — text from photos, scans and handwriting, and transcripts of audio recordings | [OD-Scribe](https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe) | `src/register.ts` |
+
 That covers the three dmgs, the Mac App Store, Windows, Linux, Android, iOS,
 the iOS launch check and the web app in the Docker image.
 
-- The `plan` job pins one OD-Sidekick commit (its `main`, unless the manual
-  re-run's `sidekick_ref` input names a branch, tag or commit) and writes it to
-  the run summary. Every platform builds that same commit.
-- Each build job checks it out into `build-plugins/OD-Sidekick`, and the
-  workflow-level `OPENDRAFT_PLUGINS` points the frontend build at its
-  `src/register.ts` (`frontend/vite.plugins.ts`). The Docker build gets the
-  same path as a build argument; `Dockerfile.combined` copies `build-plugins/`
+- The `plan` job pins one commit of each (its `main`, unless the manual
+  re-run's `sidekick_ref` / `scribe_ref` input names a branch, tag or commit)
+  and writes them to the run summary. Every platform builds the same commits.
+- Each build job checks them out into `build-plugins/OD-Sidekick` and
+  `build-plugins/OD-Scribe`. Scribe has its own runtime packages (tesseract.js
+  for OCR), so the job runs `npm ci --omit=dev --legacy-peer-deps` in its
+  folder; the shared libraries are peer dependencies that resolve to core's
+  copy, so the bundle keeps one React, one TipTap and one transformers.js.
+- The workflow-level `OPENDRAFT_PLUGINS` points the frontend build at both
+  entries (`frontend/vite.plugins.ts`), separated by `:`. Windows splits the
+  list on `;`, so its build reads `OPENDRAFT_PLUGINS_WINDOWS` instead — keep
+  the two lists the same. The Docker build gets the list as a build argument;
+  `Dockerfile.combined` copies `build-plugins/` (installed packages included)
   into its frontend stage.
-- If the entry module is missing, the build fails instead of shipping without
-  Sidekick.
-- A manual re-run without `sidekick_ref` builds OD-Sidekick's `main` as it is
-  then. To rebuild exactly what a tag first shipped, pass the commit from the
-  original run's summary.
-- To ship a Sidekick change, merge it to OD-Sidekick's `main` before tagging.
-  Nothing in this repo needs to change.
+- If an entry module is missing, the build fails instead of shipping without
+  the add-on.
+- A manual re-run without the `_ref` inputs builds each add-on's `main` as it
+  is then. To rebuild exactly what a tag first shipped, pass the commits from
+  the original run's summary.
+- To ship an add-on change, merge it to that repository's `main` before
+  tagging. Nothing in this repo needs to change. A new built-in add-on needs a
+  checkout step in each build job, a pin in `plan`, and an entry in both lists.
 
 **Before running**, manually update the "What's New" content (step 3 below) since that requires writing the changelog for the new version. The script refuses to start without it, because the GitHub release page is written from it.
 
