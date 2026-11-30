@@ -5235,15 +5235,13 @@ const ScreenplayEditor: React.FC = () => {
         // fail. The extension is only known once the provider reports the
         // display name, so decode to text afterwards for the text formats.
         console.log('[file-assoc] reading content URI via JNI...');
-        const result = await invoke<{ bytes: number[]; filename: string }>(
-          'read_content_uri_bytes',
-          { uri: filePath },
-        );
-        filename = result.filename;
-        const buffer = new Uint8Array(result.bytes).buffer;
+        const { readContentUriBytes } = await import('../utils/fileOps');
+        const result = await readContentUriBytes(filePath);
+        filename = result.name;
+        const buffer = result.bytes;
         if (isBinaryImportExtension(extensionOf(filename))) {
           bytes = buffer;
-          console.log('[file-assoc] content URI read', result.bytes.length, 'bytes:', filename);
+          console.log('[file-assoc] content URI read', buffer.byteLength, 'bytes:', filename);
         } else {
           text = new TextDecoder('utf-8').decode(buffer);
           console.log('[file-assoc] content URI read', text.length, 'chars:', filename);

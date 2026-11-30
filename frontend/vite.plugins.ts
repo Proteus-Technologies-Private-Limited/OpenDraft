@@ -24,6 +24,9 @@
  * ProseMirror in the bundle, whatever the plugin's own folder holds. A package
  * the app does not have is taken from the plugin's own node_modules, so a
  * plugin can bring dependencies of its own (run `npm ci` in its folder first).
+ * When one of those dependencies imports a package that must be shared
+ * (`isSharedSingleton`: React, TipTap/ProseMirror, i18next, the router, Yjs),
+ * core's copy is used for that too.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,17 +77,36 @@ function isBareImport(source: string): boolean {
 export function pluginFileMatcher(
   roots: string[],
   normalize: (p: string) => string = normalizePath,
+  { dependencies = false }: { dependencies?: boolean } = {},
 ): (file: string) => boolean {
   const prefixes = roots.map((root) => normalize(root).replace(/\/+$/, '') + '/');
   return (file: string) => {
     const id = normalize(file);
-    return prefixes.some((prefix) => id.startsWith(prefix)) && !id.includes('/node_modules/');
+    if (!prefixes.some((prefix) => id.startsWith(prefix))) return false;
+    return dependencies ? id.includes('/node_modules/') : !id.includes('/node_modules/');
   };
+}
+
+/**
+ * Packages that only work when the whole app shares one copy: two Reacts give
+ * "Invalid hook call", two ProseMirrors "Adding different instances of a keyed
+ * plugin", and two i18nexts, routers or Yjs miss each other's state.
+ *
+ * A plugin's own files already get every package from core first. This list
+ * is for the packages a plugin brings: npm 7+ installs their peer dependencies
+ * (react for react-dropzone, @tiptap/pm for a TipTap extension) into the
+ * plugin's node_modules, and without it those imports would find that copy.
+ */
+const SHARED_SINGLETON = /^(?:react|react-dom|react-i18next|i18next|react-router|react-router-dom|yjs|y-prosemirror|@tiptap\/[^/]+|prosemirror-[^/]+)(?:\/|$)/;
+
+export function isSharedSingleton(source: string): boolean {
+  return SHARED_SINGLETON.test(source);
 }
 
 export function buildTimePlugins(entries = buildTimePluginEntries()): Plugin {
   const roots = [...new Set(entries.map(pluginRoot))].filter((root) => !FRONTEND.startsWith(root + path.sep) && root !== FRONTEND);
   const inPlugin = pluginFileMatcher(roots);
+  const inPluginDependency = pluginFileMatcher(roots, normalizePath, { dependencies: true });
   const coreImporter = path.join(SRC, 'main.tsx');
 
   return {
@@ -104,6 +126,14 @@ export function buildTimePlugins(entries = buildTimePluginEntries()): Plugin {
       if (source === VIRTUAL_ID) return RESOLVED_VIRTUAL_ID;
       if (!importer || !entries.length) return null;
       const from = importer.split('?')[0];
+      if (inPluginDependency(from)) {
+        // A package the plugin brought: only the shared singletons are moved
+        // to core's copy, and only when core has that package. Everything
+        // else resolves as npm installed it, so the package keeps the versions
+        // of its other dependencies it was built against.
+        if (!isBareImport(source) || !isSharedSingleton(source)) return null;
+        return this.resolve(source, coreImporter, { ...options, skipSelf: true });
+      }
       if (!inPlugin(from)) return null;
       if (source.startsWith('@core/')) {
         return this.resolve(path.join(SRC, source.slice('@core/'.length)), importer, { ...options, skipSelf: true });

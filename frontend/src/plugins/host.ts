@@ -24,7 +24,8 @@ import { pluginRegistry } from './registry';
 export interface HostFileFilter {
   /** Shown in the desktop file dialog, e.g. "Images". */
   name: string;
-  /** Lower-case extensions without the dot, e.g. ['png', 'jpg']. */
+  /** Extensions, e.g. ['png', 'jpg']. A leading '.' or '*.' and spaces are
+   *  dropped and case is ignored, so '*.PNG' works too. */
   extensions: string[];
 }
 
@@ -46,7 +47,7 @@ export async function pickFile(filters?: HostFileFilter[]): Promise<HostPickedFi
   const cleaned = filters
     ?.map((f) => ({
       name: f.name,
-      extensions: f.extensions.map((e) => e.replace(/^\./, '').toLowerCase()).filter(Boolean),
+      extensions: f.extensions.map((e) => e.trim().replace(/^\*?\./, '').toLowerCase()).filter(Boolean),
     }))
     .filter((f) => f.extensions.length > 0);
   const opened = await openFileBytes(cleaned && cleaned.length > 0 ? cleaned : undefined);
@@ -63,9 +64,10 @@ export async function pickFile(filters?: HostFileFilter[]): Promise<HostPickedFi
  * the caret is in. Prefix a paragraph with `!` to force it to be Action.
  *
  * Returns false, changing nothing, when there is no open script, it is
- * read-only, or `text` holds nothing to insert.
+ * read-only, `text` holds nothing to insert, or the editor will not take it
+ * where the selection is.
  */
 export function insertFountain(text: string, editor: Editor | null = pluginRegistry.getEditor()): boolean {
   if (!editor || editor.isDestroyed || !editor.isEditable) return false;
-  return insertFountainText(editor, text);
+  return insertFountainText(editor, text) === 'inserted';
 }

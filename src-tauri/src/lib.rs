@@ -148,10 +148,28 @@ fn read_content_uri(uri: String) -> Result<ContentUriResult, String> {
 }
 
 /// A content:// document read as raw bytes.
-#[derive(serde::Serialize)]
 struct ContentUriBytes {
     bytes: Vec<u8>,
     filename: String,
+}
+
+/// `read_content_uri_bytes`'s reply: the display name's length as a big-endian
+/// u16, the name in UTF-8, then the file's bytes. One raw IPC response carries
+/// both, so the bytes are not serialised as a JSON array with one number per
+/// byte (tens of millions of numbers for an audio file). The name is cut at a
+/// character boundary if it would not fit, which no real display name reaches.
+/// Read back by `contentUriReply` in frontend/src/utils/fileOps.ts.
+fn frame_content_uri_bytes(filename: &str, bytes: &[u8]) -> Vec<u8> {
+    let mut end = filename.len().min(u16::MAX as usize);
+    while !filename.is_char_boundary(end) {
+        end -= 1;
+    }
+    let name = &filename.as_bytes()[..end];
+    let mut out = Vec::with_capacity(2 + name.len() + bytes.len());
+    out.extend_from_slice(&(name.len() as u16).to_be_bytes());
+    out.extend_from_slice(name);
+    out.extend_from_slice(bytes);
+    out
 }
 
 /// Read a picked document as bytes rather than text.
@@ -161,7 +179,12 @@ struct ContentUriBytes {
 /// all. `.fadein` is a zip, and it was rejected with "compressed archives
 /// cannot be opened on this platform" for exactly this reason.
 #[tauri::command]
-fn read_content_uri_bytes(uri: String) -> Result<ContentUriBytes, String> {
+fn read_content_uri_bytes(uri: String) -> Result<tauri::ipc::Response, String> {
+    content_uri_bytes(uri)
+        .map(|read| tauri::ipc::Response::new(frame_content_uri_bytes(&read.filename, &read.bytes)))
+}
+
+fn content_uri_bytes(uri: String) -> Result<ContentUriBytes, String> {
     #[cfg(target_os = "android")]
     {
         android_read_content_uri_bytes(&uri)
@@ -376,7 +399,7 @@ fn write_content_uri_bytes(
     #[cfg(target_os = "android")]
     {
         if backup.unwrap_or(true) {
-            let original = read_content_uri_bytes(uri.clone())?;
+            let original = content_uri_bytes(uri.clone())?;
             let name = source_name.as_deref().unwrap_or(&original.filename);
             if safe_file::external_name(name) {
                 let folder = app
@@ -3796,5 +3819,29 @@ mod webkit_env_tests {
         let vars = webkit_env_for_drivers(&drivers(&["i915", "nouveau"]));
         assert!(vars.contains(&("WEBKIT_DISABLE_COMPOSITING_MODE", "1")));
         assert!(vars.contains(&("WEBKIT_DISABLE_DMABUF_RENDERER", "1")));
+    }
+}
+
+#[cfg(test)]
+mod content_uri_frame_tests {
+    use super::frame_content_uri_bytes;
+
+    #[test]
+    fn name_length_then_name_then_bytes() {
+        let framed = frame_content_uri_bytes("scan.pdf", &[7, 8, 9]);
+        assert_eq!(&framed[..2], &[0, 8]);
+        assert_eq!(&framed[2..10], b"scan.pdf");
+        assert_eq!(&framed[10..], &[7, 8, 9]);
+    }
+
+    #[test]
+    fn an_overlong_name_is_cut_at_a_character_boundary() {
+        // 'é' is two bytes, so 40_000 of them straddle the u16 limit mid-character.
+        let name = "é".repeat(40_000);
+        let framed = frame_content_uri_bytes(&name, &[1]);
+        let len = u16::from_be_bytes([framed[0], framed[1]]) as usize;
+        assert_eq!(len, 65_534);
+        assert!(std::str::from_utf8(&framed[2..2 + len]).is_ok());
+        assert_eq!(&framed[2 + len..], &[1]);
     }
 }

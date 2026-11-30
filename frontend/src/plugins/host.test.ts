@@ -22,7 +22,8 @@ vi.mock('../utils/fileOps', () => ({
 vi.mock('../utils/pasteFountain', () => ({
   insertFountainText: (editor: unknown, text: string) => {
     fake.inserted.push({ editor, text });
-    return text.trim() !== '';
+    if (text.trim() === '') return 'empty';
+    return text === 'REFUSED' ? 'refused' : 'inserted';
   },
 }));
 
@@ -56,10 +57,10 @@ describe('pickFile', () => {
 
   it('normalises extensions: no dot, lower case, blanks dropped', async () => {
     await pickFile([
-      { name: 'Audio', extensions: ['.MP3', 'wav', ''] },
-      { name: 'Nothing', extensions: ['', '.'] },
+      { name: 'Audio', extensions: ['.MP3', 'wav', '', '*.ogg', ' m4a '] },
+      { name: 'Nothing', extensions: ['', '.', '*.'] },
     ]);
-    expect(fake.filters[0]).toEqual([{ name: 'Audio', extensions: ['mp3', 'wav'] }]);
+    expect(fake.filters[0]).toEqual([{ name: 'Audio', extensions: ['mp3', 'wav', 'ogg', 'm4a'] }]);
   });
 
   it('passes no filters rather than an empty list, which would hide every file', async () => {
@@ -102,5 +103,9 @@ describe('insertFountain', () => {
 
   it('reports false when there is nothing to insert', () => {
     expect(insertFountain('   ', editor())).toBe(false);
+  });
+
+  it('reports false when the editor refuses the insert', () => {
+    expect(insertFountain('REFUSED', editor())).toBe(false);
   });
 });

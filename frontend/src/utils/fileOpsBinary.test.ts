@@ -8,6 +8,16 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** read_content_uri_bytes's raw reply: u16 name length, the name, the bytes (lib.rs). */
+const framed = vi.hoisted(() => (name: string, bytes: number[]) => {
+  const encoded = new TextEncoder().encode(name);
+  const out = new Uint8Array(2 + encoded.length + bytes.length);
+  new DataView(out.buffer).setUint16(0, encoded.length);
+  out.set(encoded, 2);
+  out.set(bytes, 2 + encoded.length);
+  return out.buffer;
+});
+
 const fake = vi.hoisted(() => ({
   os: 'macos',
   reply: null as unknown,
@@ -28,12 +38,12 @@ vi.mock('@tauri-apps/api/core', () => ({
     if (command === 'read_binary_file') return fake.reply;
     if (command === 'android_pick_file') return;
     if (command === 'android_get_picked_file') return 'content://picked/1';
-    if (command === 'read_content_uri_bytes') return { bytes: [7, 8], filename: 'scan.pdf' };
+    if (command === 'read_content_uri_bytes') return framed('scan.pdf', [7, 8]);
     throw new Error(`Unexpected command: ${command}`);
   },
 }));
 
-import { binaryCommandBytes, openBinaryFile, openFileBytes, readBinaryPath } from './fileOps';
+import { binaryCommandBytes, contentUriReply, openBinaryFile, openFileBytes, PICKER_CANCEL_GRACE_MS, readBinaryPath } from './fileOps';
 
 const bytesOf = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)];
 
@@ -110,5 +120,106 @@ describe('openFileBytes', () => {
     expect(bytesOf(opened!.content)).toEqual([7, 8]);
     expect(fake.commands).toContain('read_content_uri_bytes');
     expect(fake.commands).not.toContain('read_binary_file');
+  });
+});
+
+describe('contentUriReply', () => {
+  it('reads the display name and the bytes out of the raw reply', () => {
+    const reply = contentUriReply(framed('Scène 1.fadein', [0, 255, 10]));
+    expect(reply.name).toBe('Scène 1.fadein');
+    expect(bytesOf(reply.bytes)).toEqual([0, 255, 10]);
+  });
+
+  it('reads the same reply delivered as a typed array or a number array', () => {
+    const raw = new Uint8Array(framed('a.pdf', [5]));
+    expect(contentUriReply(raw).name).toBe('a.pdf');
+    expect(bytesOf(contentUriReply([...raw]).bytes)).toEqual([5]);
+  });
+
+  it('still accepts the older { bytes, filename } reply', () => {
+    const reply = contentUriReply({ bytes: [1, 2], filename: 'old.fdx' });
+    expect(reply.name).toBe('old.fdx');
+    expect(bytesOf(reply.bytes)).toEqual([1, 2]);
+  });
+
+  it('refuses a reply too short for the name it announces', () => {
+    expect(() => contentUriReply(new Uint8Array([0]).buffer)).toThrow('too short');
+    expect(() => contentUriReply(new Uint8Array([0, 9, 65]).buffer)).toThrow('longer than its reply');
+  });
+});
+
+describe('the file input picker (web and iOS)', () => {
+  /** A stand-in for <input type=file>, the window and FileReader in the node test environment. */
+  function stubBrowser({ cancelEvent, readFails = false }: { cancelEvent: boolean; readFails?: boolean }) {
+    const input = Object.assign(new EventTarget(), {
+      type: '', accept: '', files: null as { name: string }[] | null,
+      onchange: null as null | (() => void),
+      click: () => undefined,
+    });
+    if (cancelEvent) Object.assign(input, { oncancel: null });
+    const page = new EventTarget();
+    vi.stubGlobal('document', { createElement: () => input });
+    vi.stubGlobal('window', page);
+    vi.stubGlobal('FileReader', class {
+      result: ArrayBuffer | null = null;
+      error: Error | null = null;
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+      readAsArrayBuffer() {
+        queueMicrotask(() => {
+          if (readFails) { this.error = new Error('NotReadableError'); this.onerror?.(); }
+          else { this.result = new Uint8Array([42]).buffer; this.onload?.(); }
+        });
+      }
+    });
+    return {
+      input, page,
+      choose: (name: string) => { input.files = [{ name }]; input.onchange?.(); },
+    };
+  }
+
+  beforeEach(() => { fake.os = 'ios'; });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('returns the chosen file', async () => {
+    const browser = stubBrowser({ cancelEvent: true });
+    const opened = openFileBytes();
+    browser.choose('memo.m4a');
+    const result = await opened;
+    expect(result?.name).toBe('memo.m4a');
+    expect(bytesOf(result!.content)).toEqual([42]);
+  });
+
+  it('resolves to null when the writer cancels, rather than waiting forever', async () => {
+    const browser = stubBrowser({ cancelEvent: true });
+    const opened = openFileBytes();
+    browser.input.dispatchEvent(new Event('cancel'));
+    await expect(opened).resolves.toBeNull();
+  });
+
+  it('treats focus coming back with no file as a cancel where there is no cancel event', async () => {
+    vi.useFakeTimers();
+    const browser = stubBrowser({ cancelEvent: false });
+    const opened = openFileBytes();
+    browser.page.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(PICKER_CANCEL_GRACE_MS);
+    await expect(opened).resolves.toBeNull();
+  });
+
+  it('does not report a cancel when the file arrives just after focus', async () => {
+    vi.useFakeTimers();
+    const browser = stubBrowser({ cancelEvent: false });
+    const opened = openFileBytes();
+    browser.page.dispatchEvent(new Event('focus'));
+    browser.choose('late.wav');
+    await vi.advanceTimersByTimeAsync(PICKER_CANCEL_GRACE_MS);
+    await expect(opened).resolves.toMatchObject({ name: 'late.wav' });
+  });
+
+  it('rejects with the reason when the chosen file cannot be read', async () => {
+    const browser = stubBrowser({ cancelEvent: true, readFails: true });
+    const opened = openFileBytes();
+    browser.choose('broken.wav');
+    await expect(opened).rejects.toThrow('NotReadableError');
   });
 });

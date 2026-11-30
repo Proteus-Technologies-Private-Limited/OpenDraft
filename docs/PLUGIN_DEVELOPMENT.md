@@ -85,18 +85,26 @@ core does for a plugin that it could not do the same way on every platform:
 - `pickFile(filters?)` → `{ name, bytes: ArrayBuffer } | null` — ask the writer
   for one file the way File → Import does: the native dialog on desktop (bytes
   read as a raw IPC response, so a large audio file or scan is not turned into
-  a JSON array), the native document picker on Android, a file input on iOS
-  and the web. `null` means the writer cancelled; a failed read rejects with
-  the reason. Phone and tablet pickers ignore filters, so check the extension
-  of what comes back. Use this instead of your own `<input type="file">`,
-  which is unreliable in the Android web view.
+  a JSON array), the native document picker on Android (read the same raw
+  way), a file input on iOS and the web. `null` means the writer cancelled,
+  closing the picker included, so a spinner can always stop; a failed read
+  rejects with the reason. Extensions may be written `png`, `.png` or `*.PNG`.
+  Phone and tablet pickers ignore filters, so check the extension of what
+  comes back. Use this instead of your own `<input type="file">`, which is
+  unreliable in the Android web view.
 - `insertFountain(text, editor?)` → `boolean` — parse Fountain and insert it at
   the cursor of the open script (or the editor given), exactly as
   Edit → Paste as Fountain does: one ordinary transaction, so undo, revision
   marks, suggestions and collaboration treat it as typing. A single plain line
   goes in at the caret; prefix a paragraph with `!` to force Action. Returns
-  `false`, changing nothing, when no script is open, it is read-only, or there
-  is nothing to insert.
+  `false`, changing nothing, when no script is open, it is read-only, there is
+  nothing to insert, or the editor will not take it where the selection is.
+
+`@core/plugins/host` was added after the first runtime-plugin release, still
+under API version 1. A runtime plugin that may load on an older core should
+check `window.__OPENDRAFT_PLUGIN_HOST__.modules.includes('@core/plugins/host')`
+before relying on it: without that check, its import is undefined there and
+the plugin fails to load (logged and skipped).
 
 **Keeping data in the script.** Each plugin can keep one JSON value in the open
 script, under its own id. `setDocumentData` stores a JSON copy (it throws, with
@@ -339,6 +347,14 @@ What core does for a plugin it builds in:
   plugin's own folder holds. A package core does not have comes from the
   plugin's own `node_modules` (run `npm ci` in the plugin's folder before the
   build); one found in neither is a build warning.
+- Packages the plugin brings get the same for the packages that must be shared
+  (React, ReactDOM, `@tiptap/*`, `prosemirror-*`, i18next, react-i18next, the
+  router, Yjs): npm 7+ installs a dependency's peers, such as `react` for
+  `react-dropzone` or `@tiptap/pm` for a TipTap extension, into the plugin's
+  `node_modules`, and those imports are sent to core's copy whenever core has
+  the package. Their other imports resolve as npm installed them. A package
+  linked in with `npm link` lives outside the plugin's folder and is not
+  covered, so install it normally before a build.
 - The same resolution applies inside the plugin's **Web Workers**
   (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`):
   core runs the resolver for worker bundles too, so a worker gets the browser

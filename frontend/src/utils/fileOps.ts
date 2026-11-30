@@ -49,7 +49,7 @@ function isMobileTauri(): boolean {
  * ArrayBuffer. Older builds of the command (and some test doubles) answer with
  * a JSON array of numbers, so both are accepted.
  */
-export function binaryCommandBytes(data: unknown): ArrayBuffer {
+export function binaryCommandBytes(data: unknown, command = 'read_binary_file'): ArrayBuffer {
   if (data instanceof ArrayBuffer) return data;
   if (ArrayBuffer.isView(data)) {
     const view = data as ArrayBufferView;
@@ -58,7 +58,35 @@ export function binaryCommandBytes(data: unknown): ArrayBuffer {
   if (Array.isArray(data)) return new Uint8Array(data as number[]).buffer;
   // Only a broken build of the command gets here; callers show their own
   // message for a failed read.
-  throw new Error(`read_binary_file returned ${data === null ? 'null' : typeof data}, not bytes`);
+  throw new Error(`${command} returned ${data === null ? 'null' : typeof data}, not bytes`);
+}
+
+/**
+ * Read `read_content_uri_bytes`'s reply: a big-endian u16 name length, the
+ * display name in UTF-8, then the file (frame_content_uri_bytes in lib.rs).
+ * The older `{ bytes: number[], filename }` JSON shape is still accepted.
+ */
+export function contentUriReply(data: unknown): { name: string; bytes: ArrayBuffer } {
+  if (data && typeof data === 'object' && !ArrayBuffer.isView(data) && !(data instanceof ArrayBuffer) && !Array.isArray(data)) {
+    const old = data as { bytes?: unknown; filename?: unknown };
+    if (Array.isArray(old.bytes) && typeof old.filename === 'string') {
+      return { name: old.filename, bytes: new Uint8Array(old.bytes as number[]).buffer };
+    }
+  }
+  const framed = binaryCommandBytes(data, 'read_content_uri_bytes');
+  if (framed.byteLength < 2) throw new Error('read_content_uri_bytes returned a reply too short to hold a file name');
+  const nameLength = new DataView(framed).getUint16(0);
+  if (framed.byteLength < 2 + nameLength) {
+    throw new Error('read_content_uri_bytes returned a file name longer than its reply');
+  }
+  const name = new TextDecoder('utf-8').decode(new Uint8Array(framed, 2, nameLength));
+  return { name, bytes: framed.slice(2 + nameLength) };
+}
+
+/** Android: read a content:// document's display name and bytes. */
+export async function readContentUriBytes(uri: string): Promise<{ name: string; bytes: ArrayBuffer }> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return contentUriReply(await invoke<unknown>('read_content_uri_bytes', { uri }));
 }
 
 /** Read a file's bytes through the desktop/mobile `read_binary_file` command. */
@@ -381,11 +409,7 @@ async function pickAndroidFileBytes(): Promise<{ name: string; bytes: ArrayBuffe
   const uri = await waitForAndroidPickResult(invoke);
   if (!uri) return null;
 
-  const result = await invoke<{ bytes: number[]; filename: string }>(
-    'read_content_uri_bytes',
-    { uri },
-  );
-  return { name: result.filename, bytes: new Uint8Array(result.bytes).buffer };
+  return readContentUriBytes(uri);
 }
 
 // ── Open (text or binary, chosen by extension) ──────────────────────────────
@@ -668,11 +692,8 @@ async function pickInPlaceDocument(): Promise<PickedFile | null> {
     // The display name only arrives with the content, so it is read here and
     // the bytes are read again below — cheap next to a round trip through the
     // picker, and it keeps the validation in one place.
-    const result = await invoke<{ bytes: number[]; filename: string }>(
-      'read_content_uri_bytes',
-      { uri },
-    );
-    return { name: result.filename, bookmark: uri };
+    const result = await readContentUriBytes(uri);
+    return { name: result.name, bookmark: uri };
   }
 
   if (isIOSTauri()) {
@@ -704,11 +725,7 @@ async function readInPlaceDocument(
   const { invoke } = await import('@tauri-apps/api/core');
 
   if (isAndroidTauri()) {
-    const result = await invoke<{ bytes: number[]; filename: string }>(
-      'read_content_uri_bytes',
-      { uri: picked.bookmark },
-    );
-    const buffer = new Uint8Array(result.bytes).buffer;
+    const { bytes: buffer } = await readContentUriBytes(picked.bookmark);
     return asBytes
       ? { name: picked.name, text: null, bytes: buffer, bookmark: picked.bookmark }
       : {
@@ -942,10 +959,24 @@ async function openBinaryFileTauri(
   return { name, content: await readBinaryPath(path) };
 }
 
+/** How long after the page gets focus back a picker with no file counts as
+ *  cancelled, on engines without the input's `cancel` event. `change` can land
+ *  a little after `focus`, so this must not be zero. */
+export const PICKER_CANCEL_GRACE_MS = 1000;
+
+/**
+ * The web (and iOS web view) file input, read as bytes.
+ *
+ * Settles exactly once: with the file, with null when the writer closes the
+ * picker without choosing (the input's `cancel` event, or the page getting
+ * focus back with no file on engines that lack it), or by rejecting when the
+ * chosen file cannot be read. Without the cancel handling, a caller waiting on
+ * this — a plugin's spinner, say — waited forever.
+ */
 function openBinaryFileBrowser(
   filters?: FileFilter[],
 ): Promise<{ name: string; content: ArrayBuffer } | null> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     if (filters) {
@@ -953,16 +984,41 @@ function openBinaryFileBrowser(
         .flatMap((f) => f.extensions.map((e) => `.${e}`))
         .join(',');
     }
+    let settled = false;
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
+    const hasCancelEvent = 'oncancel' in input;
+    const onFocus = () => {
+      clearTimeout(focusTimer);
+      focusTimer = setTimeout(() => {
+        if (!input.files?.length) settle(() => resolve(null));
+      }, PICKER_CANCEL_GRACE_MS);
+    };
+    const settle = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(focusTimer);
+      window.removeEventListener('focus', onFocus);
+      done();
+    };
+    input.addEventListener('cancel', () => settle(() => resolve(null)));
+    if (!hasCancelEvent) window.addEventListener('focus', onFocus);
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) {
-        resolve(null);
+        settle(() => resolve(null));
         return;
       }
+      // Chosen: from here only the read decides, so a late focus timer must
+      // not report a cancel while a large file is still loading.
+      clearTimeout(focusTimer);
+      window.removeEventListener('focus', onFocus);
       const reader = new FileReader();
       reader.onload = () =>
-        resolve({ name: file.name, content: reader.result as ArrayBuffer });
-      reader.onerror = () => resolve(null);
+        settle(() => resolve({ name: file.name, content: reader.result as ArrayBuffer }));
+      reader.onerror = () => {
+        console.error('[fileOps] could not read the chosen file:', file.name, reader.error);
+        settle(() => reject(reader.error ?? new Error(`Could not read ${file.name}`)));
+      };
       reader.readAsArrayBuffer(file);
     };
     input.click();
