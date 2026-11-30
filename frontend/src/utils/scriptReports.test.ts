@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  BUILT_IN_REPORTS, collectReportScenes, cueName, formatEighths, reportToCsv, scriptHealthReport, type ReportInput,
+  characterMatcher, BUILT_IN_REPORTS, collectReportScenes, cueName, formatEighths, reportToCsv, scriptHealthReport, type ReportInput,
 } from './scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import type { CharacterProfile, TagCategory, TagItem } from '../stores/editorStore';
@@ -103,7 +103,7 @@ describe('the built-in reports', () => {
         el('character', 'MAYA'),
         el('dialogue', 'Leave it.'),
         el('sceneHeading', 'EXT. ROOF - DAY', { sceneNumber: '2' }),
-        el('action', 'A man smokes. Dev’s jacket hangs on the rail.'),
+        el('action', 'A man smokes beside Dev’s jacket.'),
         el('sceneHeading', 'INT. HALL - DAY', { sceneNumber: '3' }),
         el('action', 'Footsteps.', undefined, [{ type: 'productionTag', attrs: { tagId: 't-sam', categoryId: 'cast' } }]),
         el('sceneHeading', 'INT. CAR - DAY', { sceneNumber: '4' }),
@@ -123,6 +123,38 @@ describe('the built-in reports', () => {
     expect(row('SAM').slice(4, 7)).toEqual([0, 1, '3']);
     // "A man" is a word, not the character MAN.
     expect(row('MAN').slice(4, 7)).toEqual([0, 0, '']);
+  });
+
+  it('cast report: a name that is also a word is not read into a scene', () => {
+    const doc: JSONContent = {
+      type: 'doc',
+      content: [
+        el('sceneHeading', 'INT. KITCHEN - NIGHT', { sceneNumber: '1' }),
+        el('action', 'Will she stay? Hope drains from her face. Rent is due May 1st.'),
+        el('sceneHeading', 'INT. HALL - NIGHT', { sceneNumber: '2' }),
+        el('action', 'She waits for Will. "Hope," she says.'),
+        el('sceneHeading', 'EXT. YARD - DAY', { sceneNumber: '3' }),
+        el('action', 'An empty yard.'),
+        el('sceneHeading', 'INT. CAR - DAY', { sceneNumber: '4', sceneDetails: { present: ['MAY'] } }),
+        el('character', 'WILL'),
+        el('dialogue', 'Go.'),
+        el('character', 'HOPE'),
+        el('dialogue', 'No.'),
+      ],
+    };
+    const t = BUILT_IN_REPORTS.find((r) => r.id === 'cast')!.build({ ...input, doc, tags: [], characterProfiles: [] });
+    const row = (name: string) => t.rows.find((r) => r[0] === name)!;
+    // At the start of a sentence a name could be the word: only "for Will" counts.
+    expect(row('WILL').slice(4, 7)).toEqual([1, 1, '2']);
+    expect(row('HOPE').slice(4, 7)).toEqual([1, 0, '']);
+    // A date is no appearance; the scene's details listing her is.
+    expect(row('MAY').slice(4, 7)).toEqual([0, 1, '4']);
+  });
+
+  it('finds a character the same way however many scenes it looks through', () => {
+    const named = characterMatcher('Dev');
+    expect(['DEV enters.', 'She calls Dev.', 'Dev waits.', 'They follow Dev’s car.', 'Room 12 for Dev 3.'].map(named))
+      .toEqual([true, true, false, true, false]);
   });
 
   it('breakdown report: each tagged item with its scenes', () => {

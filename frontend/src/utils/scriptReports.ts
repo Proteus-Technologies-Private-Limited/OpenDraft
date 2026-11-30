@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
 import { sceneUidOf } from './beatScenes';
+import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 
 export interface ReportInput {
@@ -89,6 +90,8 @@ export interface ReportScene {
   timeOfDay: string;
   /** The heading's stable id (sceneUid), when it has one of its own. */
   uid: string | null;
+  /** Who the scene's details list as there (utils/sceneDetails), speaking or not. */
+  present: string[];
   /** Speakers, in order of first line. */
   speakers: string[];
   /** Speeches and words per speaker. */
@@ -182,6 +185,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
         location: parsed.location,
         timeOfDay: parsed.timeOfDay,
         uid,
+        present: readSceneDetails(node.attrs?.[SCENE_DETAILS_ATTR]).present,
         speakers: [],
         dialogue: new Map(),
         words: countWords(heading),
@@ -324,18 +328,41 @@ function plainText(html: string): string {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, gap: string, letter: string) => gap + letter.toUpperCase());
 
-/** Whether `text` names the character: in capitals, as a character is introduced
- *  ("SARAH"), or as a name is written afterwards ("Sarah"). A lower-case "man"
- *  is a word, not MAN. */
-export function mentionsCharacter(text: string, name: string): boolean {
-  const forms = [...new Set([name.toUpperCase(), titleCase(name)])].map(escapeRegExp).join('|');
-  return new RegExp(`(^|[^\\p{L}\\p{N}])(?:${forms})(?=$|[^\\p{L}\\p{N}])`, 'u').test(text);
+/**
+ * A test for whether a scene's description names the character, built once per
+ * character. Capitals ("SARAH") count anywhere: that is how a character is
+ * introduced. Written as a name ("Sarah", "Sarah's") it counts only inside a
+ * sentence, and not before a number, so a name that is also a word is not read
+ * into the scene: "Will she…", "Hope drains…", "May 1st". A lower-case "man" is
+ * a word, not MAN.
+ */
+export function characterMatcher(name: string): (text: string) => boolean {
+  const word = (form: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(form)}(?![\\p{L}\\p{N}])`, 'gu');
+  const caps = word(name.toUpperCase());
+  const title = titleCase(name);
+  const named = title === name.toUpperCase() ? null : word(title);
+  return (text) => {
+    caps.lastIndex = 0;
+    if (caps.test(text)) return true;
+    if (!named) return false;
+    for (const m of text.matchAll(named)) {
+      const before = text.slice(0, m.index);
+      const after = text.slice(m.index + m[0].length);
+      if (!SENTENCE_START.test(before) && !BEFORE_NUMBER.test(after)) return true;
+    }
+    return false;
+  };
 }
 
+/** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
+const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
+const BEFORE_NUMBER = /^\s*\p{N}/u;
+
 /**
- * The scenes each character is in without a line: named in the scene's
- * description, or tagged there as Cast. Only characters the script knows
- * (a profile, a line somewhere, a Cast tag) are looked for.
+ * The scenes each character is in without a line: listed in the scene's
+ * details as there, tagged there as Cast, or named in its description. Only
+ * characters the script knows (a profile, a line, a Cast tag, a scene's cast)
+ * are looked for.
  */
 export function silentAppearances(scenes: ReportScene[], names: Iterable<string>, tags: TagItem[]): Map<string, ReportScene[]> {
   const castTags = new Map<string, string>();
@@ -344,9 +371,11 @@ export function silentAppearances(scenes: ReportScene[], names: Iterable<string>
   }
   const out = new Map<string, ReportScene[]>();
   for (const name of names) {
+    const named = characterMatcher(name);
     const silent = scenes.filter((scene) => !scene.dialogue.has(name) && (
-      mentionsCharacter(scene.action, name)
+      scene.present.includes(name)
       || [...scene.tagIds].some((id) => castTags.get(id) === name)
+      || named(scene.action)
     ));
     if (silent.length) out.set(name, silent);
   }
@@ -357,7 +386,8 @@ export function silentAppearances(scenes: ReportScene[], names: Iterable<string>
 function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
   const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
   return new Set<string>([
-    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => s.speakers), ...tagged.filter(Boolean),
+    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => [...s.speakers, ...s.present]),
+    ...tagged.filter(Boolean),
   ]);
 }
 
