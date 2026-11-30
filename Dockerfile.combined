@@ -26,6 +26,20 @@ COPY src-tauri/tauri.conf.json /src-tauri/tauri.conf.json
 # compiled in only when OPENDRAFT_PLUGINS names them, relative to /frontend,
 # e.g. ../build-plugins/OD-Sidekick/src/register.ts. Empty builds none.
 COPY build-plugins/ /build-plugins/
+# An add-on that brings its own packages (OD-Scribe's tesseract.js) gets
+# them installed here, inside the image, rather than trusting whatever the
+# build context happened to carry: v2.18.0-beta.2's image build could not
+# find tesseract.js although release CI had installed it next to the
+# checkout. Only runtime packages; the shared ones (React, TipTap,
+# transformers.js) are peer dependencies that resolve to core's copy above,
+# and --legacy-peer-deps keeps npm from installing a second one.
+RUN set -e; \
+    for dir in /build-plugins/*/; do \
+      if [ -f "${dir}package-lock.json" ]; then \
+        echo "Installing the add-on packages in ${dir}"; \
+        npm ci --prefix "$dir" --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund; \
+      fi; \
+    done
 ARG OPENDRAFT_PLUGINS=""
 RUN npm run build
 

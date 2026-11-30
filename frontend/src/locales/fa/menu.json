@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} آخرین نسخه است.",
     "updateUnreachable": "بررسی به‌روزرسانی ممکن نشد. اتصال خود را بررسی کنید.",
     "updateFailed": "بررسی به‌روزرسانی ممکن نشد.",
+    "betaUpdatesOn": "از این پس نسخه‌های بتا هم به شما اطلاع داده می‌شود. هر زمان بخواهید می‌توانید آن را از منوی راهنما خاموش کنید.",
+    "betaUpdatesOff": "فقط نسخه‌های پایدار به شما اطلاع داده می‌شود.",
     "revisionMarksCleared": "نشانه‌های بازنگری پاک شد",
     "clearRevisionMarksFailed": "پاک کردن نشانه‌های بازنگری ممکن نشد: {{message}}",
     "switchWindowFailed": "تغییر پنجره ممکن نشد: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "راهنمای کاربر…",
     "checking": "در حال بررسی…",
     "checkForUpdates": "بررسی به‌روزرسانی…",
+    "experimentalUpdates": "به‌روزرسانی‌های آزمایشی",
+    "experimentalUpdatesTip": "نسخه‌های بتا را هم به من اطلاع بده. جدیدترین قابلیت‌ها را دارند، اما ممکن است خطا داشته باشند.",
     "aboutOpenDraft": "دربارهٔ Open Draft",
     "diagnostics": "عیب‌یابی",
     "rateOpenDraft": "امتیاز دادن به OpenDraft…",

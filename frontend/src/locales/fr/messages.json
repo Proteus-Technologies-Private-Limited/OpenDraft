@@ -397,7 +397,8 @@
     "pasteDenied": "Impossible de lire le presse-papiers. Autorisez l’accès au presse-papiers pour OpenDraft et réessayez.",
     "selectFirst": "Sélectionnez d’abord quelque chose à copier.",
     "copyFailed": "Impossible de copier dans le presse-papiers.",
-    "empty": "Le presse-papiers est vide."
+    "empty": "Le presse-papiers est vide.",
+    "pasteRefused": "Impossible de coller ceci à l’emplacement du curseur. Cliquez dans le script et réessayez."
   },
   "import": {
     "archiveNotOpenable": "Les fichiers {{format}} sont des archives compressées qui ne peuvent pas être ouvertes sur cette plateforme. Exportez le scénario depuis {{app}} en .fdx, .fountain ou .osf et importez-le à la place.",

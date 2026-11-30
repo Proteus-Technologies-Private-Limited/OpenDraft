@@ -154,6 +154,8 @@
     "upToDate": "OpenDraft {{version}} هو أحدث إصدار.",
     "updateUnreachable": "تعذّر التحقق من التحديثات. تحقق من اتصالك.",
     "updateFailed": "تعذّر التحقق من التحديثات.",
+    "betaUpdatesOn": "ستصلك إشعارات الإصدارات التجريبية أيضًا. يمكنك إيقاف ذلك من قائمة المساعدة في أي وقت.",
+    "betaUpdatesOff": "ستصلك إشعارات الإصدارات المستقرة فقط.",
     "revisionMarksCleared": "مُسحت علامات المراجعة",
     "clearRevisionMarksFailed": "تعذّر مسح علامات المراجعة: {{message}}",
     "switchWindowFailed": "تعذّر تبديل النوافذ: {{message}}"
@@ -411,6 +413,8 @@
     "userManual": "دليل المستخدم…",
     "checking": "جارٍ التحقق…",
     "checkForUpdates": "التحقق من التحديثات…",
+    "experimentalUpdates": "التحديثات التجريبية",
+    "experimentalUpdatesTip": "أعلمني أيضًا بالإصدارات التجريبية (بيتا). فيها أحدث الميزات، لكنها قد تحتوي على أخطاء.",
     "aboutOpenDraft": "حول OpenDraft",
     "diagnostics": "التشخيص",
     "rateOpenDraft": "قيّم OpenDraft…",

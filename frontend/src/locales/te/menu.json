@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} తాజా వెర్షన్.",
     "updateUnreachable": "అప్‌డేట్‌ల కోసం తనిఖీ చేయలేకపోయాం. మీ కనెక్షన్‌ను చూడండి.",
     "updateFailed": "అప్‌డేట్‌ల కోసం తనిఖీ చేయలేకపోయాం.",
+    "betaUpdatesOn": "ఇకపై బీటా విడుదలల గురించి కూడా తెలియజేస్తాం. సహాయం మెనూలో ఎప్పుడైనా దీన్ని ఆఫ్ చేయవచ్చు.",
+    "betaUpdatesOff": "ఇకపై స్థిరమైన విడుదలల గురించి మాత్రమే తెలియజేస్తాం.",
     "revisionMarksCleared": "రివిజన్ గుర్తులు క్లియర్ అయ్యాయి",
     "clearRevisionMarksFailed": "రివిజన్ గుర్తులను క్లియర్ చేయలేకపోయాం: {{message}}",
     "switchWindowFailed": "విండోలను మార్చలేకపోయాం: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "యూజర్ మాన్యువల్…",
     "checking": "తనిఖీ చేస్తోంది…",
     "checkForUpdates": "అప్‌డేట్‌ల కోసం తనిఖీ చేయి…",
+    "experimentalUpdates": "ప్రయోగాత్మక అప్‌డేట్‌లు",
+    "experimentalUpdatesTip": "బీటా విడుదలల గురించి కూడా తెలియజేయి. వాటిలో కొత్త ఫీచర్లు ఉంటాయి, కానీ బగ్‌లు ఉండవచ్చు.",
     "aboutOpenDraft": "OpenDraft గురించి",
     "diagnostics": "డయాగ్నస్టిక్స్",
     "rateOpenDraft": "OpenDraft కు రేటింగ్ ఇవ్వండి…",

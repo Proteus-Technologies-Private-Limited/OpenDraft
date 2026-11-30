@@ -105,11 +105,12 @@ function asInlineText(content: JSONContent[], text: string): JSONContent[] | nul
 
 /**
  * Parse `text` as Fountain and insert it at the current selection.
- * Returns false when there was nothing to insert.
+ * Returns 'empty' when there was nothing to insert, and 'refused' when the
+ * editor would not take it where the selection is.
  */
-export function insertFountainText(editor: Editor, text: string): boolean {
+export function insertFountainText(editor: Editor, text: string): 'inserted' | 'empty' | 'refused' {
   const plan = planFountainInsert(text);
-  if (!plan) return false;
+  if (!plan) return 'empty';
 
   // Inline content needs a textblock to go into. Anything else — a node
   // selection on an image, a gap cursor between blocks — has no caret inside
@@ -118,8 +119,11 @@ export function insertFountainText(editor: Editor, text: string): boolean {
     ? plan.inline
     : null;
 
-  editor.chain().focus().insertContent(inline ?? plan.blocks).run();
-  return true;
+  if (!editor.chain().focus().insertContent(inline ?? plan.blocks).run()) {
+    console.warn('[fountain] the editor refused the insert at', editor.state.selection.toJSON());
+    return 'refused';
+  }
+  return 'inserted';
 }
 
 export interface PasteFountainResult {
@@ -152,8 +156,8 @@ export async function pasteAsFountain(editor: Editor): Promise<PasteFountainResu
     text = native;
   }
 
-  if (!insertFountainText(editor, text)) {
-    return { ok: false, error: t('messages:clipboard.empty') };
-  }
+  const outcome = insertFountainText(editor, text);
+  if (outcome === 'empty') return { ok: false, error: t('messages:clipboard.empty') };
+  if (outcome === 'refused') return { ok: false, error: t('messages:clipboard.pasteRefused') };
   return { ok: true };
 }

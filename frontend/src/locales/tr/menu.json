@@ -134,6 +134,8 @@
     "upToDate": "OpenDraft {{version}} en son sürüm.",
     "updateUnreachable": "Güncellemeler denetlenemedi. Bağlantınızı kontrol edin.",
     "updateFailed": "Güncellemeler denetlenemedi.",
+    "betaUpdatesOn": "Artık beta sürümleri de bildirilecek. Bunu istediğiniz zaman Yardım menüsünden kapatabilirsiniz.",
+    "betaUpdatesOff": "Artık yalnızca kararlı sürümler bildirilecek.",
     "revisionMarksCleared": "Revizyon işaretleri temizlendi",
     "clearRevisionMarksFailed": "Revizyon işaretleri temizlenemedi: {{message}}",
     "switchWindowFailed": "Pencere değiştirilemedi: {{message}}"
@@ -391,6 +393,8 @@
     "userManual": "Kullanım kılavuzu…",
     "checking": "Denetleniyor…",
     "checkForUpdates": "Güncellemeleri denetle…",
+    "experimentalUpdates": "Deneysel Güncellemeler",
+    "experimentalUpdatesTip": "Beta sürümlerini de bildir. En yeni özellikleri içerirler ama hata barındırabilirler.",
     "aboutOpenDraft": "Open Draft hakkında",
     "diagnostics": "Tanılama",
     "rateOpenDraft": "OpenDraft’i değerlendir…",
