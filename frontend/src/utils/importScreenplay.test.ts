@@ -218,6 +218,15 @@ describe('parseScreenplayImport', () => {
     );
   });
 
+  it('leaves the replaced script\'s plotlines and shooting schedule behind', () => {
+    const store = useEditorStore.getState();
+    store.setPlotlines([{ id: 'p1', name: 'A story', color: '#f00' }] as never);
+    store.setShootingSchedule([{ id: 'd1', label: 'Day 1', date: '', sceneIds: ['s1'] }]);
+    resetStoresForImport();
+    expect(useEditorStore.getState().plotlines).toEqual([]);
+    expect(useEditorStore.getState().shootingSchedule).toEqual([]);
+  });
+
   describe('the script format of the script being replaced', () => {
     const active = () => useFormattingTemplateStore.getState().activeTemplateId;
     beforeEach(() => useFormattingTemplateStore.getState().setActiveTemplateId(STAGE_PLAY_ID));

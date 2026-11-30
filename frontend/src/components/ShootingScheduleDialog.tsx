@@ -44,10 +44,20 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const update = (next: ShootDay[]) => setDays(next);
   const dayName = (index: number, day: ShootDay) => day.label || t('schedule.dayN', { number: index + 1 });
 
-  /** The scene's stable id, giving its heading one first if it has none. */
+  /**
+   * The scene's stable id, giving its heading one first if it has none. The
+   * list shown can lag the editor by an edit, so the heading found at the
+   * scene's position must still read the same; otherwise the one heading of
+   * that text without an id is used, and none when that is ambiguous.
+   */
   const uidFor = (scene: ScheduleScene, index: number): string | null => {
     if (scene.uid) return scene.uid;
-    const target = linkableScenes(editor.state.doc)[index];
+    const text = (heading: string) => heading.replace(/\s+/g, ' ').trim();
+    const live = linkableScenes(editor.state.doc);
+    const matches = (s: (typeof live)[number] | undefined) => !!s && !s.uid && text(s.heading) === text(scene.heading);
+    const same = live.filter(matches);
+    const target = matches(live[index]) ? live[index]
+      : same.length === 1 ? same[0] : null;
     const given = target ? ensureSceneUid(editor.state, target.pos) : null;
     if (!given) return null;
     if (given.tr) editor.view.dispatch(given.tr);

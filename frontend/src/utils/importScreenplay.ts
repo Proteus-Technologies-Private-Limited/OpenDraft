@@ -185,6 +185,8 @@ export function resetStoresForImport(): void {
   const store = useEditorStore.getState();
   store.setBeats([]);
   store.setBeatColumns([]);
+  store.setPlotlines([]);
+  store.setShootingSchedule([]);
   store.setBeatArrangeMode('auto');
   store.setNotes([]);
   store.setGeneralNotes([]);

@@ -411,7 +411,7 @@ function scheduleReport(input: ReportInput): ReportTable {
   for (const d of days) {
     const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
     for (const scene of d.scenes) rows.push(row(name, d.day.date, scene));
-    rows.push([name, d.day.date, '', t('messages:reports.schedule.dayTotal'), '', formatEighths(d.eighths), '']);
+    rows.push([name, d.day.date, t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']);
   }
   for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', scene));
   const total = days.reduce((n, d) => n + d.eighths, 0);

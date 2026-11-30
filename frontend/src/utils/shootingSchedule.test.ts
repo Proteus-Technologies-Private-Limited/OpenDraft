@@ -65,11 +65,11 @@ describe('shooting schedule', () => {
     expect(table.rows.map((r) => [r[0], r[1], r[2]])).toEqual([
       ['Day 1', '2027-03-01', '2'],
       ['Day 1', '2027-03-01', '1'],
-      ['Day 1', '2027-03-01', ''],
+      ['Day 1', '2027-03-01', 'Day total'],
       ['Not scheduled', '', '3'],
       ['Not scheduled', '', '4'],
     ]);
-    expect(table.rows[2][3]).toBe('Day total');
+    expect(table.rows[2][3]).toBe(''); // not in the Set column, where a spreadsheet would read it as a place
     expect(table.rows[1][6]).toBe('MAYA');
   });
 });

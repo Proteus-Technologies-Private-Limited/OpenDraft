@@ -3890,6 +3890,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beats === prev.beats &&
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
+        state.shootingSchedule === prev.shootingSchedule &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled

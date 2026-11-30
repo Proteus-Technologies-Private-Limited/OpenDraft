@@ -7,6 +7,10 @@
  * scene keeps it on its day. A scene that is deleted leaves its id behind and
  * reads as missing until the writer removes it; undoing the deletion brings it
  * back. Saved with the script as `_shootingSchedule` (utils/saveContent).
+ *
+ * It is not written to .fdx or .fountain: `sceneUid` does not survive either
+ * format, so a schedule carried through one would point at no scene. An
+ * import starts with none (resetStoresForImport).
  */
 import { uuid } from './uuid';
 
