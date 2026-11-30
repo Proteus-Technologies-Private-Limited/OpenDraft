@@ -72,29 +72,49 @@ export function paragraphAt(older: JSONContent, current: JSONContent, index: num
 }
 
 /**
+ * Follows the paragraph back one checkpoint at a time, newest first, so the
+ * dialog can show what it has found while older checkpoints are still loading.
+ * `add` returns false once the trail ends: the paragraph was not there yet, or
+ * the script was not in the checkpoint.
+ */
+export function paragraphTrail(current: JSONContent, index: number) {
+  const now = current.content?.[index];
+  const history: ParagraphHistory = { revisions: [], addedAfter: null };
+  let newest = now ? textOf(now) : '';
+  let newer = current;
+  let at = index;
+  let open = !!now;
+  return {
+    history: () => ({ revisions: [...history.revisions], addedAfter: history.addedAfter }),
+    add({ doc, ...checkpoint }: Checkpoint): boolean {
+      if (!open) return false;
+      at = doc ? paragraphIndexIn(doc, newer, at) : -1;
+      const node = doc && at >= 0 ? doc.content?.[at] : undefined;
+      if (!doc || !node) {
+        history.addedAfter = checkpoint;
+        open = false;
+        return false;
+      }
+      newer = doc;
+      const text = textOf(node);
+      const last = history.revisions[history.revisions.length - 1];
+      if (text === newest) {
+        if (last) history.revisions[history.revisions.length - 1] = { ...last, alsoIn: last.alsoIn + 1 };
+      } else {
+        history.revisions.push({ checkpoint, node, text, alsoIn: 0 });
+        newest = text;
+      }
+      return true;
+    },
+  };
+}
+
+/**
  * The paragraph's earlier texts, from checkpoints given newest first. A run of
  * checkpoints holding the same text is one revision.
  */
 export function paragraphHistory(current: JSONContent, index: number, checkpoints: Checkpoint[]): ParagraphHistory {
-  const now = current.content?.[index];
-  const revisions: ParagraphRevision[] = [];
-  if (!now) return { revisions, addedAfter: null };
-  let newest = textOf(now);
-  let newer = current;
-  let at = index;
-  for (const { doc, ...checkpoint } of checkpoints) {
-    at = doc ? paragraphIndexIn(doc, newer, at) : -1;
-    const node = doc && at >= 0 ? doc.content?.[at] : undefined;
-    if (!doc || !node) return { revisions, addedAfter: checkpoint };
-    newer = doc;
-    const text = textOf(node);
-    if (text === newest) {
-      const last = revisions[revisions.length - 1];
-      if (last) last.alsoIn += 1;
-      continue;
-    }
-    revisions.push({ checkpoint, node, text, alsoIn: 0 });
-    newest = text;
-  }
-  return { revisions, addedAfter: null };
+  const trail = paragraphTrail(current, index);
+  for (const checkpoint of checkpoints) if (!trail.add(checkpoint)) break;
+  return trail.history();
 }

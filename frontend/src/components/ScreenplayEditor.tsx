@@ -6645,6 +6645,7 @@ const ScreenplayEditor: React.FC = () => {
             setFormatPanelOpen(true);
           }}
           overrideSelection={ctxMenuState.savedSelection}
+          isCollabGuest={isCollabGuest}
         />
       )}
       {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}

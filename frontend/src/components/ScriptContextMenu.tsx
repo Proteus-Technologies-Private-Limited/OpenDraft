@@ -169,6 +169,8 @@ interface ScriptContextMenuProps {
   onOpenFormatPanel: () => void;
   /** Pre-captured selection from long-press (touch devices blur the editor before mounting). */
   overrideSelection?: { from: number; to: number };
+  /** A guest in someone else's session: the script's checkpoints are not theirs to read. */
+  isCollabGuest?: boolean;
 }
 
 const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
@@ -179,6 +181,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   onClose,
   onOpenFormatPanel,
   overrideSelection,
+  isCollabGuest = false,
 }) => {
   const { t } = useTranslation(['editor', 'common']);
   useEditorTransactions(editor);
@@ -947,13 +950,15 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
           <span>{t('contextMenu.addBookmark')}</span>
         </div>
       ))}
-      <div className="ctx-item" onClick={() => {
-        editor.commands.setTextSelection(savedSelection.current.from);
-        useProjectStore.getState().setParagraphHistoryOpen(true);
-        onClose();
-      }}>
-        <span>{t('contextMenu.paragraphHistory')}</span>
-      </div>
+      {!isCollabGuest && (
+        <div className="ctx-item" onClick={() => {
+          editor.commands.setTextSelection(savedSelection.current.from);
+          useProjectStore.getState().setParagraphHistoryOpen(true);
+          onClose();
+        }}>
+          <span>{t('contextMenu.paragraphHistory')}</span>
+        </div>
+      )}
       {showDualDialogue && (
         <div className="ctx-item" onClick={() => { editor.commands.toggleDualDialogue(); onClose(); }}>
           <span>{t('contextMenu.dualDialogue')}</span>

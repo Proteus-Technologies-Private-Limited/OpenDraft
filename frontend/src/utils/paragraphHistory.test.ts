@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { paragraphAt, paragraphHistory, type Checkpoint } from './paragraphHistory';
+import { paragraphAt, paragraphHistory, paragraphTrail, type Checkpoint } from './paragraphHistory';
 
 const el = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
 const doc = (...nodes: JSONContent[]): JSONContent => ({ type: 'doc', content: nodes });
@@ -45,5 +45,18 @@ describe('paragraph history', () => {
   it('stops at a checkpoint the script was not in', () => {
     const history = paragraphHistory(now, 1, [at('c1', null)]);
     expect(history).toEqual({ revisions: [], addedAfter: expect.objectContaining({ hash: 'c1' }) });
+  });
+
+  it('can be followed one checkpoint at a time, showing what it has so far', () => {
+    const trail = paragraphTrail(now, 1);
+    expect(trail.add(at('c1', doc(el('sceneHeading', 'INT. KITCHEN - NIGHT'), el('action', 'Maya grips the knife.'))))).toBe(true);
+    const first = trail.history();
+    expect(first.revisions.map((r) => r.text)).toEqual(['Maya grips the knife.']);
+    expect(trail.add(at('c2', doc(el('sceneHeading', 'INT. KITCHEN - NIGHT'), el('action', 'Maya grips the knife.'))))).toBe(true);
+    expect(first.revisions[0].alsoIn).toBe(0); // an earlier snapshot is not changed under the dialog
+    expect(trail.history().revisions[0].alsoIn).toBe(1);
+    expect(trail.add(at('c3', null))).toBe(false);
+    expect(trail.add(at('c4', now))).toBe(false);
+    expect(trail.history().addedAfter?.hash).toBe('c3');
   });
 });
