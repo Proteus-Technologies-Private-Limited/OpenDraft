@@ -61,8 +61,9 @@ the iOS launch check and the web app in the Docker image.
   entries (`frontend/vite.plugins.ts`), separated by `:`. Windows splits the
   list on `;`, so its build reads `OPENDRAFT_PLUGINS_WINDOWS` instead — keep
   the two lists the same. The Docker build gets the list as a build argument;
-  `Dockerfile.combined` copies `build-plugins/` (installed packages included)
-  into its frontend stage.
+  `Dockerfile.combined` copies `build-plugins/` into its frontend stage and
+  runs `npm ci` there for each add-on with a `package-lock.json`, so the image
+  never depends on packages installed outside it.
 - If an entry module is missing, the build fails instead of shipping without
   the add-on.
 - A manual re-run without the `_ref` inputs builds each add-on's `main` as it
