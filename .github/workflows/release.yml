@@ -2220,14 +2220,8 @@ jobs:
           path: build-plugins/OD-Scribe
           persist-credentials: false
 
-      # Scribe brings its own OCR engine (tesseract.js). Only its runtime
-      # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
-      # are peer dependencies that resolve to core's copy, and
-      # --legacy-peer-deps stops npm from installing a second one. The
-      # runner's preinstalled Node is enough for this.
-      - name: Install the Scribe add-on's dependencies
-        shell: bash
-        run: npm ci --prefix build-plugins/OD-Scribe --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+      # Scribe's own packages are installed inside the image build
+      # (Dockerfile.combined), not here.
 
       - name: Set up QEMU (for arm64 cross-build)
         uses: docker/setup-qemu-action@v3
