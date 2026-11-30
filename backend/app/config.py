@@ -87,6 +87,19 @@ try:
 except ValueError:
     FREE_PLAN_FILE_LIMIT = 5
 
+# Reader copies still shared at once (stopped ones do not count): per script,
+# and per user across all their scripts.
+try:
+    READER_COPIES_PER_SCRIPT = int(os.environ.get("READER_COPIES_PER_SCRIPT", "5"))
+except ValueError:
+    READER_COPIES_PER_SCRIPT = 5
+try:
+    READER_COPIES_PER_USER = int(
+        os.environ.get("READER_COPIES_PER_USER", str(READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT))
+    )
+except ValueError:
+    READER_COPIES_PER_USER = READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT
+
 # Deleted projects and scripts are kept in a per-user trash for this many days
 # so support can restore them, then purged. 0 deletes immediately, as before.
 try:

@@ -81,7 +81,20 @@
     "hideFeedback": "Ocultar notas",
     "confirmStop": "Dejar de compartir: el enlace deja de funcionar",
     "stop": "Dejar de compartir…",
-    "anonymous": "Anónimo"
+    "anonymous": "Anónimo",
+    "limitScript_one": "Este guion ya tiene {{count}} copia compartida. Deja de compartirla para hacer otra.",
+    "limitScript_many": "Este guion ya tiene {{count}} de copias compartidas. Deja de compartir una para hacer otra.",
+    "limitScript_other": "Este guion ya tiene {{count}} copias compartidas. Deja de compartir una para hacer otra.",
+    "limitAccount_one": "Ya tienes {{count}} copia compartida. Deja de compartirla para hacer otra.",
+    "limitAccount_many": "Ya tienes {{count}} de copias compartidas. Deja de compartir una para hacer otra.",
+    "limitAccount_other": "Ya tienes {{count}} copias compartidas. Deja de compartir una para hacer otra.",
+    "busy": "Las copias de lectura están ocupadas. Inténtalo de nuevo en un momento.",
+    "tooLong": "Este guion es demasiado largo para una copia de lectura.",
+    "copyByHand": "No se pudo copiar el enlace. Selecciónalo abajo y cópialo.",
+    "retry": "Reintentar",
+    "deleteNote": "Eliminar",
+    "deleteNoteFailed": "No se pudo eliminar esta nota.",
+    "saveFirst": "Guarda primero el guion: una copia de lectura se guarda con el guion del que sale."
   },
   "readerPage": {
     "untitled": "Guion sin título",
@@ -97,6 +110,8 @@
     "nameLabel": "Tu nombre",
     "namePlaceholder": "Tu nombre (opcional)",
     "send": "Enviar a quien escribe",
-    "sendFailed": "No se pudo enviar tu nota. Revisa tu conexión e inténtalo de nuevo."
+    "sendFailed": "No se pudo enviar tu nota. Revisa tu conexión e inténtalo de nuevo.",
+    "tooMany": "Demasiadas notas a la vez. Espera un minuto e inténtalo de nuevo.",
+    "busy": "La copia de quien escribe está ocupada. Inténtalo de nuevo en un momento."
   }
 }

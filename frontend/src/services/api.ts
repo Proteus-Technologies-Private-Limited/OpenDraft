@@ -21,6 +21,9 @@ export type QuotaErrorDetail = {
   current_plan: string;
   limit: number;
   current: number;
+  /** Set for limits other than the free plan's files: what ran out. */
+  resource?: 'reader_copies';
+  scope?: 'script' | 'account';
 };
 
 export class ApiError extends Error {

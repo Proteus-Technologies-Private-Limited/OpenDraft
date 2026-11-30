@@ -40,12 +40,15 @@ export interface ReaderFeedback {
 
 export interface ReaderCopy { title: string; created_at: string; blocks: ReaderBlock[] }
 
-/** What a reader sees of the script: printing paragraphs, in order, side-by-side speeches one after the other. */
+/** Nodes that only hold paragraphs side by side: dual dialogue, and an AV script's rows of video and audio cells. */
+const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
+
+/** What a reader sees of the script: printing paragraphs, in order, side-by-side ones one after the other. */
 export function readerBlocks(doc: JSONContent): ReaderBlock[] {
   const out: ReaderBlock[] = [];
   const visit = (node: JSONContent) => {
     const type = node.type ?? '';
-    if (type === 'dualDialogue' || type === 'dualDialogueColumn') {
+    if (CONTAINERS.has(type)) {
       for (const child of node.content ?? []) visit(child);
       return;
     }
@@ -72,11 +75,13 @@ async function call<T>(path: string, init: RequestInit = {}, signedIn = true): P
 }
 
 export const readerCopies = {
-  create: (title: string, doc: JSONContent, source: { project_id?: string; script_id?: string }) =>
+  create: (title: string, doc: JSONContent, source: { project_id?: string; script_id: string }) =>
     call<ReaderCopySummary>('/reader-copies', { method: 'POST', body: JSON.stringify({ title, blocks: readerBlocks(doc), source }) }),
   list: () => call<ReaderCopySummary[]>('/reader-copies'),
   feedback: (token: string) =>
     call<ReaderCopySummary & { feedback: ReaderFeedback[] }>(`/reader-copies/${encodeURIComponent(token)}/feedback`),
+  deleteFeedback: (token: string, id: string) =>
+    call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}/feedback/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   revoke: (token: string) => call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, { method: 'DELETE' }),
   /** For anyone with the link: no account needed. */
   read: (token: string) => call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, {}, false),

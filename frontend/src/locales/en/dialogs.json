@@ -79,7 +79,18 @@
     "hideFeedback": "Hide feedback",
     "confirmStop": "Stop sharing — the link stops working",
     "stop": "Stop sharing…",
-    "anonymous": "Anonymous"
+    "anonymous": "Anonymous",
+    "limitScript_one": "This script already has {{count}} shared copy. Stop sharing it to make another.",
+    "limitScript_other": "This script already has {{count}} shared copies. Stop sharing one to make another.",
+    "limitAccount_one": "You already have {{count}} shared copy. Stop sharing it to make another.",
+    "limitAccount_other": "You already have {{count}} shared copies. Stop sharing one to make another.",
+    "busy": "Reader copies are busy. Try again in a moment.",
+    "tooLong": "This script is too long for a reader copy.",
+    "copyByHand": "The link could not be copied for you. Select it below and copy it.",
+    "retry": "Try again",
+    "deleteNote": "Delete",
+    "deleteNoteFailed": "Could not delete this note.",
+    "saveFirst": "Save the script first: a reader copy is kept with the script it came from."
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -95,6 +106,8 @@
     "nameLabel": "Your name",
     "namePlaceholder": "Your name (optional)",
     "send": "Send to the writer",
-    "sendFailed": "Your note could not be sent. Check your connection and try again."
+    "sendFailed": "Your note could not be sent. Check your connection and try again.",
+    "tooMany": "Too many notes at once. Wait a minute and try again.",
+    "busy": "The writer’s copy is busy. Try again in a moment."
   }
 }

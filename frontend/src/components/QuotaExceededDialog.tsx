@@ -33,15 +33,23 @@ const QuotaExceededDialog: React.FC<QuotaExceededDialogProps> = ({ detail, onClo
       >
         <div className="dialog-header">{t('quota.title')}</div>
         <div className="dialog-body">
-          <p style={{ margin: '0 0 12px' }}>{detail.message}</p>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--fd-text-muted)' }}>
-            <Trans
-              ns="dialogs"
-              i18nKey="quota.usage"
-              values={{ current: detail.current, limit: detail.limit, plan: detail.current_plan }}
-              components={{ strong: <strong /> }}
-            />
-          </p>
+          {detail.resource === 'reader_copies' ? (
+            <p style={{ margin: 0 }}>
+              {t(detail.scope === 'script' ? 'readerCopies.limitScript' : 'readerCopies.limitAccount', { count: detail.current })}
+            </p>
+          ) : (
+            <>
+              <p style={{ margin: '0 0 12px' }}>{detail.message}</p>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--fd-text-muted)' }}>
+                <Trans
+                  ns="dialogs"
+                  i18nKey="quota.usage"
+                  values={{ current: detail.current, limit: detail.limit, plan: detail.current_plan }}
+                  components={{ strong: <strong /> }}
+                />
+              </p>
+            </>
+          )}
         </div>
         <div className="dialog-footer">
           <div style={{ flex: 1 }} />

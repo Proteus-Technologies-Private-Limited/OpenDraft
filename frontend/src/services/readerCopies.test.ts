@@ -36,6 +36,26 @@ describe('reader copies', () => {
     ]);
   });
 
+  it('reads an AV script row by row, the video cell then the audio cell', () => {
+    const cell = (side: string, ...content: unknown[]) => ({ type: 'avCell', attrs: { side }, content });
+    const doc = {
+      type: 'doc',
+      content: [{
+        type: 'avBlock',
+        content: [
+          { type: 'avRow', content: [cell('video', el('avShot', 'WIDE: the harbour'), { type: 'avImage', attrs: { src: 'x' } }), cell('audio', el('avPara', 'NARRATOR: Dawn.'))] },
+          { type: 'avRow', content: [cell('video', el('avDirection', 'Slow push in')), cell('audio', el('avPara', 'Gulls.'))] },
+        ],
+      }],
+    };
+    expect(readerBlocks(doc as never)).toEqual([
+      { type: 'avShot', text: 'WIDE: the harbour' },
+      { type: 'avPara', text: 'NARRATOR: Dawn.' },
+      { type: 'avDirection', text: 'Slow push in' },
+      { type: 'avPara', text: 'Gulls.' },
+    ]);
+  });
+
   it('links to the web app on the server the API is on', () => {
     expect(readerLink('abc')).toBe('https://open-draft.com/read/abc');
     expect(readerLink('abc', 'https://draft.example.org/studio/api')).toBe('https://draft.example.org/studio/read/abc');

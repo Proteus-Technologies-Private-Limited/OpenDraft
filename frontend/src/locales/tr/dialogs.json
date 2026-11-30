@@ -79,7 +79,18 @@
     "hideFeedback": "Notları gizle",
     "confirmStop": "Paylaşımı durdur: bağlantı çalışmaz",
     "stop": "Paylaşımı durdur…",
-    "anonymous": "Anonim"
+    "anonymous": "Anonim",
+    "limitScript_one": "Bu senaryonun zaten {{count}} paylaşılan kopyası var. Yenisini yapmak için birinin paylaşımını durdurun.",
+    "limitScript_other": "Bu senaryonun zaten {{count}} paylaşılan kopyası var. Yenisini yapmak için birinin paylaşımını durdurun.",
+    "limitAccount_one": "Zaten {{count}} paylaşılan kopyanız var. Yenisini yapmak için birinin paylaşımını durdurun.",
+    "limitAccount_other": "Zaten {{count}} paylaşılan kopyanız var. Yenisini yapmak için birinin paylaşımını durdurun.",
+    "busy": "Okuma kopyaları meşgul. Biraz sonra tekrar deneyin.",
+    "tooLong": "Bu senaryo bir okuma kopyası için çok uzun.",
+    "copyByHand": "Bağlantı kopyalanamadı. Aşağıda seçip kopyalayın.",
+    "retry": "Tekrar dene",
+    "deleteNote": "Sil",
+    "deleteNoteFailed": "Bu not silinemedi.",
+    "saveFirst": "Önce senaryoyu kaydedin: okuma kopyası geldiği senaryoyla birlikte tutulur."
   },
   "readerPage": {
     "untitled": "Başlıksız senaryo",
@@ -95,6 +106,8 @@
     "nameLabel": "Adınız",
     "namePlaceholder": "Adınız (isteğe bağlı)",
     "send": "Yazara gönder",
-    "sendFailed": "Notunuz gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin."
+    "sendFailed": "Notunuz gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    "tooMany": "Aynı anda çok fazla not. Bir dakika bekleyip tekrar deneyin.",
+    "busy": "Yazarın kopyası meşgul. Biraz sonra tekrar deneyin."
   }
 }

@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from app.config import COLLAB_SERVER_URL, PROJECTS_DIR_BASE, _safe_user_id
 from app.dependencies import require_user
 from app.services.auth_service import AuthUser
+from app.services import reader_copy_service
 
 logger = logging.getLogger(__name__)
 
@@ -207,6 +208,10 @@ def _wipe_user_projects(user_id: str) -> None:
             logger.info("Wiped user projects directory: %s", user_dir)
     except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
         logger.warning("Failed to wipe user projects for %s: %s", user_id, exc)
+    try:
+        reader_copy_service.delete_owner(user_id)
+    except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
+        logger.warning("Failed to delete reader copies for %s: %s", user_id, exc)
 
 
 @router.delete("/account")

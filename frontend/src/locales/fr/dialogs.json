@@ -81,7 +81,20 @@
     "hideFeedback": "Masquer les notes",
     "confirmStop": "Arrêter le partage : le lien ne fonctionne plus",
     "stop": "Arrêter le partage…",
-    "anonymous": "Anonyme"
+    "anonymous": "Anonyme",
+    "limitScript_one": "Ce scénario a déjà {{count}} copie partagée. Arrêtez de la partager pour en faire une autre.",
+    "limitScript_many": "Ce scénario a déjà {{count}} de copies partagées. Arrêtez d’en partager une pour en faire une autre.",
+    "limitScript_other": "Ce scénario a déjà {{count}} copies partagées. Arrêtez d’en partager une pour en faire une autre.",
+    "limitAccount_one": "Vous avez déjà {{count}} copie partagée. Arrêtez de la partager pour en faire une autre.",
+    "limitAccount_many": "Vous avez déjà {{count}} de copies partagées. Arrêtez d’en partager une pour en faire une autre.",
+    "limitAccount_other": "Vous avez déjà {{count}} copies partagées. Arrêtez d’en partager une pour en faire une autre.",
+    "busy": "Les copies de lecture sont occupées. Réessayez dans un instant.",
+    "tooLong": "Ce scénario est trop long pour une copie de lecture.",
+    "copyByHand": "Le lien n’a pas pu être copié. Sélectionnez-le ci-dessous et copiez-le.",
+    "retry": "Réessayer",
+    "deleteNote": "Supprimer",
+    "deleteNoteFailed": "Impossible de supprimer cette note.",
+    "saveFirst": "Enregistrez d’abord le scénario : une copie de lecture est conservée avec le scénario dont elle vient."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -97,6 +110,8 @@
     "nameLabel": "Votre nom",
     "namePlaceholder": "Votre nom (facultatif)",
     "send": "Envoyer à l’auteur",
-    "sendFailed": "Votre note n’a pas pu être envoyée. Vérifiez votre connexion et réessayez."
+    "sendFailed": "Votre note n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.",
+    "tooMany": "Trop de notes à la fois. Attendez une minute et réessayez.",
+    "busy": "La copie de l’auteur est occupée. Réessayez dans un instant."
   }
 }

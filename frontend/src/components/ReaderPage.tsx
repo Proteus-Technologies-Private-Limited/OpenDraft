@@ -46,7 +46,9 @@ const ReaderPage: React.FC = () => {
       setOpen(null);
     } catch (err) {
       console.warn('[reader] could not send feedback', err);
-      setSendError(t('readerPage.sendFailed'));
+      const status = err instanceof ApiError ? err.status : 0;
+      if (status === 404) setFailure('gone');
+      else setSendError(t(status === 429 ? 'readerPage.tooMany' : status === 503 ? 'readerPage.busy' : 'readerPage.sendFailed'));
     } finally {
       setSending(false);
     }

@@ -4,9 +4,10 @@ by anyone with the link, and nothing more."""
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from filelock import Timeout as FileLockTimeout
 
 from app import config
-from app.api import reader_copies
+from app.api import auth, reader_copies
 from app.dependencies import require_verified_user
 from app.services import reader_copy_service as copies
 from app.services.auth_service import AuthUser
@@ -24,6 +25,7 @@ BLOCKS = [
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "PROJECTS_DIR_BASE", tmp_path)
+    monkeypatch.setattr(reader_copies, "feedback_rate_limit", reader_copies._RateLimit(1000, 60))
     app = FastAPI()
     app.include_router(reader_copies.router, prefix="/api/reader-copies")
     app.include_router(reader_copies.public_router, prefix="/api/read")
@@ -34,14 +36,15 @@ def client(tmp_path, monkeypatch):
     return test
 
 
-def make(client, **extra):
-    response = client.post("/api/reader-copies", json={"title": "Pilot", "blocks": BLOCKS, **extra})
+def make(client, script_id="s1", **extra):
+    body = {"title": "Pilot", "blocks": BLOCKS, "source": {"script_id": script_id}, **extra}
+    response = client.post("/api/reader-copies", json=body)
     assert response.status_code == 200, response.text
     return response.json()
 
 
 def test_a_copy_is_readable_by_its_link_alone(client):
-    made = make(client, source={"project_id": "p1", "script_id": "s1", "ignored": "x"})
+    made = make(client, source={"project_id": "p1", "script_id": "s1"})
     assert len(made["token"]) >= 32
     assert made["paragraphs"] == 4
     assert made["source"] == {"project_id": "p1", "script_id": "s1"}
@@ -67,11 +70,26 @@ def test_feedback_goes_to_the_writer_with_its_paragraph(client):
     {"paragraph": 4, "text": "out of range"},
     {"paragraph": -1, "text": "negative"},
     {"paragraph": 0, "text": "   "},
-    {"paragraph": 0, "text": "x" * (copies.MAX_FEEDBACK_TEXT + 1)},
 ])
 def test_feedback_that_does_not_fit_is_refused(client, body):
     token = make(client)["token"]
     assert client.post(f"/api/read/{token}/feedback", json=body).status_code == 400
+
+
+@pytest.mark.parametrize("body", [
+    {"paragraph": 0, "text": "x" * (copies.MAX_FEEDBACK_TEXT + 1)},
+    {"paragraph": 0, "text": "ok", "name": "n" * (copies.MAX_NAME + 1)},
+])
+def test_oversized_feedback_fields_are_refused(client, body):
+    token = make(client)["token"]
+    assert client.post(f"/api/read/{token}/feedback", json=body).status_code == 422
+
+
+def test_an_oversized_feedback_body_is_refused_before_it_is_read(client):
+    token = make(client)["token"]
+    huge = '{"paragraph": 0, "text": "' + "x" * reader_copies.MAX_FEEDBACK_BODY + '"}'
+    sent = client.post(f"/api/read/{token}/feedback", content=huge, headers={"content-type": "application/json"})
+    assert sent.status_code == 413
 
 
 def test_revoking_stops_the_link_and_keeps_the_feedback(client, tmp_path):
@@ -100,10 +118,109 @@ def test_a_token_is_never_a_path(client, token):
     assert client.get(f"/api/read/{token}").status_code == 404
 
 
-@pytest.mark.parametrize("blocks", [
-    [],
-    [{"type": "bad type!", "text": "x"}],
-    [{"type": "action", "text": "x" * (copies.MAX_BLOCK_TEXT + 1)}],
+@pytest.mark.parametrize("blocks,status", [
+    ([], 400),
+    ([{"type": "bad type!", "text": "x"}], 400),
+    ([{"type": "action", "text": "x" * (copies.MAX_BLOCK_TEXT + 1)}], 413),
 ])
-def test_a_copy_that_does_not_fit_is_refused(client, blocks):
-    assert client.post("/api/reader-copies", json={"title": "x", "blocks": blocks}).status_code == 400
+def test_a_copy_that_does_not_fit_is_refused(client, blocks, status):
+    body = {"title": "x", "blocks": blocks, "source": {"script_id": "s1"}}
+    assert client.post("/api/reader-copies", json=body).status_code == status
+
+
+@pytest.mark.parametrize("source", [None, {}, {"project_id": "p1"}, {"script_id": ""}])
+def test_a_copy_needs_the_script_it_came_from(client, source):
+    body = {"title": "x", "blocks": BLOCKS, **({} if source is None else {"source": source})}
+    assert client.post("/api/reader-copies", json=body).status_code == 422
+
+
+def test_shared_copies_are_limited_per_script_and_stopping_one_frees_a_slot(client, monkeypatch):
+    monkeypatch.setattr(config, "READER_COPIES_PER_SCRIPT", 2)
+    first = make(client)["token"]
+    client.post(f"/api/read/{first}/feedback", json={"paragraph": 0, "text": "Keep me."})
+    make(client)
+    refused = client.post("/api/reader-copies", json={"title": "x", "blocks": BLOCKS, "source": {"script_id": "s1"}})
+    assert refused.status_code == 402
+    detail = refused.json()["detail"]
+    assert (detail["error"], detail["limit"], detail["current"]) == ("quota_exceeded", 2, 2)
+    assert (detail["resource"], detail["scope"]) == ("reader_copies", "script")
+    make(client, script_id="s2")  # another script has its own allowance
+    client.delete(f"/api/reader-copies/{first}")
+    make(client)
+    assert client.get(f"/api/reader-copies/{first}/feedback").json()["feedback_count"] == 1
+
+
+def test_shared_copies_are_limited_per_user(client, monkeypatch):
+    monkeypatch.setattr(config, "READER_COPIES_PER_USER", 2)
+    make(client, script_id="a")
+    make(client, script_id="b")
+    refused = client.post("/api/reader-copies", json={"title": "x", "blocks": BLOCKS, "source": {"script_id": "c"}})
+    assert refused.status_code == 402
+    assert refused.json()["detail"]["scope"] == "account"
+    client.who["user"] = OTHER
+    make(client, script_id="c")
+
+
+def test_a_writer_can_delete_one_note(client):
+    token = make(client)["token"]
+    note = client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Spam"}).json()
+    client.post(f"/api/read/{token}/feedback", json={"paragraph": 1, "text": "Real"})
+    client.who["user"] = OTHER
+    assert client.delete(f"/api/reader-copies/{token}/feedback/{note['id']}").status_code == 404
+    client.who["user"] = WRITER
+    assert client.delete(f"/api/reader-copies/{token}/feedback/{note['id']}").json()["feedback_count"] == 1
+    assert client.delete(f"/api/reader-copies/{token}/feedback/{note['id']}").status_code == 404
+    assert [n["text"] for n in client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"]] == ["Real"]
+
+
+def test_public_feedback_is_rate_limited_per_address(client, monkeypatch):
+    monkeypatch.setattr(reader_copies, "feedback_rate_limit", reader_copies._RateLimit(2, 60))
+    token = make(client)["token"]
+    statuses = [client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Hi"}).status_code
+                for _ in range(3)]
+    assert statuses == [200, 200, 429]
+
+
+def test_one_damaged_file_does_not_break_the_list(client, tmp_path):
+    good = make(client)["token"]
+    bad = make(client)["token"]
+    (tmp_path / "reader_copies" / f"{bad}.meta.json").write_text("{not json", encoding="utf-8")
+    assert [c["token"] for c in client.get("/api/reader-copies").json()] == [good]
+
+
+def test_a_writers_list_reads_only_their_own_copies(client, monkeypatch):
+    mine = make(client)["token"]
+    client.who["user"] = OTHER
+    make(client)
+    client.who["user"] = WRITER
+    read = []
+    original = copies._read
+    monkeypatch.setattr(copies, "_read", lambda path: read.append(path.name) or original(path))
+    assert [c["token"] for c in client.get("/api/reader-copies").json()] == [mine]
+    assert all(name.startswith(mine) or not name.endswith(".meta.json") for name in read)
+
+
+def test_a_busy_lock_is_a_reader_copy_message_not_a_script_one(client, monkeypatch):
+    token = make(client)["token"]
+
+    def busy(*_args, **_kwargs):
+        raise FileLockTimeout("locked")
+
+    monkeypatch.setattr(copies, "add_feedback", busy)
+    sent = client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Hi"})
+    assert sent.status_code == 503
+    assert "Reader copies" in sent.json()["detail"]
+
+
+def test_deleting_the_account_removes_everything_the_writer_shared(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(auth, "PROJECTS_DIR_BASE", tmp_path)
+    token = make(client)["token"]
+    client.who["user"] = OTHER
+    theirs = make(client)["token"]
+    auth._wipe_user_projects(WRITER.id)
+    base = tmp_path / "reader_copies"
+    assert client.get(f"/api/read/{token}").status_code == 404
+    assert not list(base.glob(f"{token}*"))
+    assert not (base / "owners" / f"{WRITER.id}.json").exists()
+    assert not (base / "locks" / f"{WRITER.id}.lock").exists()
+    assert client.get(f"/api/read/{theirs}").status_code == 200

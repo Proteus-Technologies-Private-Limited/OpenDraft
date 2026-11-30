@@ -95,7 +95,6 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
     return () => { cancelled = true; };
   }, [choices, selected, t]);
 
-  // i18n-ignore: the file name is written to disk, so it stays as it always was
   const exportAs = async (kind: 'csv' | 'pdf') => {
     if (!table) return;
     setBusy(true);
