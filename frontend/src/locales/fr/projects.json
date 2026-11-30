@@ -519,9 +519,9 @@
     "summaryRetrying_one": "{{count}} nouvel essai en cours",
     "summaryRetrying_many": "{{count}} de nouveaux essais en cours",
     "summaryRetrying_other": "{{count}} nouveaux essais en cours",
-    "summaryKept_one": "{{count}} fichier reste sur cet appareil uniquement",
-    "summaryKept_many": "{{count}} de fichiers restent sur cet appareil uniquement",
-    "summaryKept_other": "{{count}} fichiers restent sur cet appareil uniquement",
+    "summaryKeptAll_one": "Sur cet appareil seulement : {{count}}",
+    "summaryKeptAll_many": "Sur cet appareil seulement : {{count}}",
+    "summaryKeptAll_other": "Sur cet appareil seulement : {{count}}",
     "review": "Examiner",
     "problem": {
       "quota": "Votre espace de stockage cloud est plein",
@@ -531,6 +531,21 @@
       "refused": "Le cloud ne l’a pas accepté",
       "network": "Impossible de joindre le cloud"
     },
-    "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision."
+    "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision.",
+    "gone": "Cet élément est déjà synchronisé ou ne fait plus partie du projet.",
+    "changedMeanwhile": "Les décors ont changé sur cet appareil entre-temps. Réessayez.",
+    "assets": "Images et autres fichiers",
+    "retryingHeading": "Nouvelles tentatives en cours",
+    "keptHeading": "Gardés sur cet appareil seulement",
+    "syncAgain": "Synchroniser à nouveau",
+    "failed": {
+      "script": "Impossible de régler ce scénario. Vérifiez votre connexion et réessayez.",
+      "title": "Impossible de régler le titre de ce scénario. Vérifiez votre connexion et réessayez.",
+      "upload": "Impossible de régler ce fichier. Vérifiez votre connexion et réessayez.",
+      "download": "Impossible de régler ce fichier. Vérifiez votre connexion et réessayez.",
+      "details": "Impossible de régler les informations du projet. Vérifiez votre connexion et réessayez.",
+      "locations": "Impossible de régler la base des décors. Vérifiez votre connexion et réessayez.",
+      "assets": "Impossible de lire les fichiers du projet. Vérifiez votre connexion et réessayez."
+    }
   }
 }

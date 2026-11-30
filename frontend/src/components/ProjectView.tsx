@@ -159,6 +159,7 @@ const NewDocumentButton: React.FC<{
   );
 };
 import { showToast } from './Toast';
+import AuthIndicator from './AuthIndicator';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
 
@@ -1297,6 +1298,7 @@ const ProjectView: React.FC = () => {
           >
             {t('view.properties')}
           </button>
+          <AuthIndicator />
         </div>
       </div>
 

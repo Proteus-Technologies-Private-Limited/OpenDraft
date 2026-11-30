@@ -10,9 +10,10 @@ import type { SyncAttempt } from '../services/syncAttempts';
 
 const state = vi.hoisted(() => ({ items: [] as unknown[] }));
 vi.mock('../services/deviceProjectSync', () => ({
-  deviceSyncStatus: () => ({ enabled: true, items: state.items, projectName: 'Film' }),
+  deviceSyncStatus: () => ({ enabled: true, items: state.items, projectName: 'Film', lastSynced: 0 }),
   deviceSyncVersion: () => 1,
   subscribeDeviceSync: () => () => {},
+  syncItems: () => (state.items as SyncAttempt[]).map(record => ({ projectId: 'project', projectName: 'Film', record })),
   syncItemsNeedingDecision: () => (state.items as SyncAttempt[])
     .filter(record => !record.kept && record.attempts >= 5)
     .map(record => ({ projectId: 'project', projectName: 'Film', record })),
@@ -20,7 +21,7 @@ vi.mock('../services/deviceProjectSync', () => ({
   keepSyncItemSide: vi.fn(), leaveOutSyncItem: vi.fn(), retrySyncItem: vi.fn(),
 }));
 await import('../i18n');
-const { SyncIssuesBadge, SyncIssuesSummary, SyncItemPill } = await import('./SyncIssues');
+const { DeviceSyncEditorNotice, SyncDecisionStatus, SyncIssuesBadge, SyncIssuesSummary, SyncItemPill } = await import('./SyncIssues');
 
 const record = (item: string, attempts: number, kept = 0): SyncAttempt => ({
   item, kind: item.startsWith('upload') ? 'upload' : 'script', label: 'Pilot', attempts,
@@ -64,8 +65,27 @@ describe('project summary and account badge', () => {
     const summary = html(createElement(SyncIssuesSummary, { projectId: 'project' }));
     expect(summary).toContain('1 item needs a decision');
     expect(summary).toContain('1 retrying');
-    expect(summary).toContain('1 file stays on this device only');
+    expect(summary).toContain('1 kept on this device only');
     expect(summary).toContain('>Review</button>');
     expect(html(createElement(SyncIssuesBadge))).toContain('1');
+  });
+});
+
+describe('the open screenplay', () => {
+  it('offers the decisions in the editor banner, and no cloud copy to keep for a refused screenplay', () => {
+    state.items = [{ ...record('script:a', 5), problem: 'quota' }];
+    const banner = html(createElement(DeviceSyncEditorNotice, { projectId: 'project', scriptId: 'a' }));
+    expect(banner).toContain('>Retry now</button>');
+    expect(banner).toContain('>Keep on this device only</button>');
+    expect(banner).not.toContain('cloud’s');
+    expect(banner).toContain('Sync issues (1)');
+  });
+
+  it('reads as needing a decision in the status bar, as a way into the panel', () => {
+    state.items = [record('script:a', 5)];
+    const status = html(createElement(SyncDecisionStatus, { projectId: 'project', scriptId: 'a' }));
+    expect(status).toContain('<button');
+    expect(status).toContain('Not synced · needs a decision');
+    expect(html(createElement(SyncDecisionStatus, { projectId: 'project', scriptId: 'b' }))).toBe('');
   });
 });

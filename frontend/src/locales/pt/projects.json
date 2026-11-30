@@ -519,9 +519,9 @@
     "summaryRetrying_one": "{{count}} em nova tentativa",
     "summaryRetrying_many": "{{count}} de itens em nova tentativa",
     "summaryRetrying_other": "{{count}} em nova tentativa",
-    "summaryKept_one": "{{count}} arquivo fica só neste dispositivo",
-    "summaryKept_many": "{{count}} de arquivos ficam só neste dispositivo",
-    "summaryKept_other": "{{count}} arquivos ficam só neste dispositivo",
+    "summaryKeptAll_one": "Só neste dispositivo: {{count}}",
+    "summaryKeptAll_many": "Só neste dispositivo: {{count}}",
+    "summaryKeptAll_other": "Só neste dispositivo: {{count}}",
     "review": "Revisar",
     "problem": {
       "quota": "Seu armazenamento na nuvem está cheio",
@@ -531,6 +531,21 @@
       "refused": "A nuvem não aceitou",
       "network": "Não foi possível acessar a nuvem"
     },
-    "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão."
+    "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão.",
+    "gone": "Este item já foi sincronizado ou não está mais no projeto.",
+    "changedMeanwhile": "As locações mudaram neste dispositivo enquanto isso. Tente de novo.",
+    "assets": "Imagens e outros arquivos",
+    "retryingHeading": "Ainda tentando",
+    "keptHeading": "Só neste dispositivo",
+    "syncAgain": "Sincronizar de novo",
+    "failed": {
+      "script": "Não foi possível resolver este roteiro. Verifique sua conexão e tente de novo.",
+      "title": "Não foi possível resolver o título deste roteiro. Verifique sua conexão e tente de novo.",
+      "upload": "Não foi possível resolver este arquivo. Verifique sua conexão e tente de novo.",
+      "download": "Não foi possível resolver este arquivo. Verifique sua conexão e tente de novo.",
+      "details": "Não foi possível resolver os dados do projeto. Verifique sua conexão e tente de novo.",
+      "locations": "Não foi possível resolver o banco de locações. Verifique sua conexão e tente de novo.",
+      "assets": "Não foi possível ler os arquivos do projeto. Verifique sua conexão e tente de novo."
+    }
   }
 }

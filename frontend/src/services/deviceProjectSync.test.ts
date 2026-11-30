@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => {
     pull: vi.fn(),
     remember: vi.fn(async () => {}),
     attempts: new Map<string, unknown>(),
+    scopeKey: 'scope',
   };
 });
 
@@ -46,9 +47,9 @@ vi.mock('../stores/settingsStore', () => ({
 vi.mock('../stores/storageStatusStore', () => ({ useStorageStatusStore: { getState: () => ({ mode: 'sqlite' }) } }));
 vi.mock('./platform', () => ({ isTauri: () => true }));
 vi.mock('./offlineCloud', () => ({
-  scopeForCloud: () => ({ key: 'scope', base: 'https://cloud.example.invalid', isCurrent: () => true }),
+  scopeForCloud: () => ({ key: mocks.scopeKey, base: 'https://cloud.example.invalid', isCurrent: () => true }),
 }));
-vi.mock('./deviceProjectExtras', () => ({ syncProjectExtras: vi.fn(async () => []) }));
+vi.mock('./deviceProjectExtras', () => ({ syncProjectExtras: vi.fn(async () => ({ pending: [], synced: ['details', 'locations', 'assets'] })) }));
 vi.mock('./openDocuments', () => ({
   documentKey: (projectId: string, scriptId: string) => `script:${projectId}/${scriptId}`,
   findWindowWithDocument: mocks.windowWith,
@@ -126,6 +127,7 @@ beforeEach(async () => {
   mocks.windowWith.mockReset().mockResolvedValue(null);
   mocks.remember.mockClear();
   mocks.attempts.clear();
+  mocks.scopeKey = 'scope';
   mocks.getScript.mockReset().mockImplementation(async () => remote());
   mocks.upload.mockReset().mockImplementation(async (_project: string, _id: string, content: Content, revision: string) => {
     if (revision !== mocks.cloud.revision) throw new mocks.ApiError(412);
@@ -272,7 +274,7 @@ describe('project sync status', () => {
     const { syncProjectExtras } = await import('./deviceProjectExtras');
     const { updateBinding } = await import('./deviceSyncStore');
     vi.mocked(updateBinding).mockClear();
-    vi.mocked(syncProjectExtras).mockClear().mockResolvedValueOnce(['assets']);
+    vi.mocked(syncProjectExtras).mockClear().mockResolvedValueOnce({ pending: ['assets'], synced: ['details', 'locations'] });
 
     await pass();
     expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', pendingExtras: ['assets'], lastSynced: 0 });
@@ -281,8 +283,10 @@ describe('project sync status', () => {
     await pass();
     expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced', pendingExtras: [] });
     expect(updateBinding).toHaveBeenCalledWith(binding, expect.any(Number));
+    // Each part that synced is fresh for two minutes, so the next pass skips it.
     await pass();
-    expect(syncProjectExtras).toHaveBeenCalledTimes(2);
+    const fresh = vi.mocked(syncProjectExtras).mock.calls.at(-1)![4]!;
+    expect((['details', 'locations', 'assets'] as const).map(part => fresh(part))).toEqual([true, true, true]);
   });
 
   it.each(['device', 'cloud'] as const)('retries a rename made on the %s after a failed write', async side => {
@@ -323,7 +327,7 @@ describe('project sync status', () => {
 
   it('keeps screenplay conflicts visible alongside pending project data', async () => {
     const { syncProjectExtras } = await import('./deviceProjectExtras');
-    vi.mocked(syncProjectExtras).mockResolvedValueOnce(['locations']);
+    vi.mocked(syncProjectExtras).mockResolvedValueOnce({ pending: ['locations'], synced: ['details', 'assets'] });
     mocks.cloud.content = doc('one!', 'two');
     await pass();
     expect(sync.deviceSyncStatus('project')).toMatchObject({
@@ -385,4 +389,62 @@ describe('items that keep failing', () => {
     else expect(api.saveScript).toHaveBeenCalledWith('project', 'script', { title: 'Cloud title', skipFileSync: true });
     expect(mocks.attempts.has('title:script')).toBe(false);
   });
+
+  const stuck = (item: string, extra: Record<string, unknown> = {}) => mocks.attempts.set(item, {
+    item, kind: item.split(':')[0], label: 'Pilot', attempts: 5, last_try: 0, next_try: 0, problem: 'quota', kept: 0, ...extra,
+  });
+
+  it('leaves a screenplay kept on this device alone, and the project reads as synced', async () => {
+    stuck('script:script', { kept: 1 });
+    await pass();
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced' });
+    expect(sync.syncItemsNeedingDecision()).toEqual([]);
+    // Syncing it again clears the choice.
+    await sync.retrySyncItem('project', 'script:script');
+    expect(mocks.attempts.has('script:script')).toBe(false);
+  });
+
+  it('drops the issue of a screenplay deleted from both sides', async () => {
+    stuck('script:gone');
+    stuck('title:gone');
+    await pass();
+    expect(mocks.attempts.has('script:gone')).toBe(false);
+    expect(mocks.attempts.has('title:gone')).toBe(false);
+  });
+
+  it('counts only the signed-in account\'s items, and forgets a deleted project\'s', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(402));
+    mocks.cloud.revision = 'r0';
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(sync.syncItemsNeedingDecision()).toHaveLength(1);
+    mocks.scopeKey = 'another-account';
+    expect(sync.syncItemsNeedingDecision()).toEqual([]);
+    mocks.scopeKey = 'scope';
+    sync.forgetDeviceSyncStatus('project');
+    expect(sync.syncItemsNeedingDecision()).toEqual([]);
+    expect(sync.deviceSyncStatus('project')).toBeNull();
+  });
+
+  it('saves no cloud copy when keeping this device\'s screenplay fails to upload', async () => {
+    const { api } = await import('./api');
+    vi.mocked(api.createScript).mockClear();
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(402));
+    await expect(sync.resolveDeviceSyncIssue('project', 'script', 'device')).rejects.toThrow();
+    await expect(sync.resolveDeviceSyncIssue('project', 'script', 'device')).rejects.toThrow();
+    expect(api.createScript).not.toHaveBeenCalled();
+    // Once the upload goes through, the cloud's text is kept as a screenplay of its own.
+    mocks.upload.mockReset().mockImplementation(async (_p: string, _i: string, content: Content) => {
+      mocks.cloud.content = content;
+      return remote();
+    });
+    await sync.resolveDeviceSyncIssue('project', 'script', 'device');
+    expect(api.createScript).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when the item to leave out is already settled', async () => {
+    await expect(sync.leaveOutSyncItem('project', 'upload:none')).rejects.toBeInstanceOf(sync.DeviceSyncMessage);
+  });
 });
+

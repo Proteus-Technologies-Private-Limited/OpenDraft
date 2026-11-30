@@ -496,8 +496,8 @@
     "summaryDecide_other": "Bulut eşitlemesi ilgi bekliyor · {{count}} öğe karar bekliyor",
     "summaryRetrying_one": "{{count}} öğe yeniden deneniyor",
     "summaryRetrying_other": "{{count}} öğe yeniden deneniyor",
-    "summaryKept_one": "{{count}} dosya yalnızca bu cihazda kalıyor",
-    "summaryKept_other": "{{count}} dosya yalnızca bu cihazda kalıyor",
+    "summaryKeptAll_one": "Yalnızca bu cihazda: {{count}}",
+    "summaryKeptAll_other": "Yalnızca bu cihazda: {{count}}",
     "review": "İncele",
     "problem": {
       "quota": "Bulut depolama alanınız dolu",
@@ -507,6 +507,21 @@
       "refused": "Bulut bunu kabul etmedi",
       "network": "Buluta ulaşılamadı"
     },
-    "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor."
+    "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor.",
+    "gone": "Bu öğe zaten eşitlendi ya da artık projede değil.",
+    "changedMeanwhile": "Bu arada mekânlar bu cihazda değişti. Tekrar deneyin.",
+    "assets": "Resimler ve diğer dosyalar",
+    "retryingHeading": "Hâlâ deneniyor",
+    "keptHeading": "Yalnızca bu cihazda tutulanlar",
+    "syncAgain": "Yeniden eşitle",
+    "failed": {
+      "script": "Bu senaryo için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "title": "Bu senaryonun adı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "upload": "Bu dosya için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "download": "Bu dosya için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "details": "Proje bilgileri için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    }
   }
 }

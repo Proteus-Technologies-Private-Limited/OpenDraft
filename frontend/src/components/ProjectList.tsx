@@ -35,6 +35,8 @@ import {
   LINKED_FILE_FORMATS, LINKED_FORMAT_LABELS, normalizeLinkedFormat, projectFolderName,
 } from '../utils/linkedFileFormat';
 import Select from './Select';
+import AuthIndicator from './AuthIndicator';
+import { forgetDeviceSyncStatus } from '../services/deviceProjectSync';
 
 /** The folder a project is kept in on disk (issue #135), or null. */
 function folderOf(project: ProjectInfo): string | null {
@@ -537,6 +539,7 @@ const ProjectList: React.FC = () => {
       if (source === 'cloud') unmarkCloudProject(pendingDeleteId);
       // Or the start screen keeps trying to reopen a script that went with it.
       forgetLastSessionFor(pendingDeleteId);
+      forgetDeviceSyncStatus(pendingDeleteId);
       showToast(t('list.deleted'), 'success');
       await fetchProjects();
     } catch (err) {
@@ -704,6 +707,8 @@ const ProjectList: React.FC = () => {
           >
             {t('list.newProject')}
           </button>
+          {/* The account, with the count of sync issues across every project. */}
+          <AuthIndicator />
         </div>
       </div>
 

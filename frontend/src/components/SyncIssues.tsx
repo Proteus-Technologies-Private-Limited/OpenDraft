@@ -8,12 +8,15 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import {
-  deviceSyncVersion, DeviceSyncMessage, keepSyncItemSide, leaveOutSyncItem, retrySyncItem,
-  subscribeDeviceSync, syncItemsNeedingDecision,
+  deviceSyncStatus, deviceSyncVersion, DeviceSyncMessage, keepSyncItemSide, leaveOutSyncItem, retrySyncItem,
+  subscribeDeviceSync, syncItems, type SyncItemEntry,
 } from '../services/deviceProjectSync';
 import { MAX_SYNC_ATTEMPTS, needsDecision, type SyncAttempt } from '../services/syncAttempts';
 import { ModalOverlay } from './ModalOverlay';
-import { OPEN_SYNC_ISSUES, openSyncIssues, useProjectSyncItems, useSyncIssueCount, type OpenSyncIssues } from '../hooks/useSyncIssues';
+import { showToast } from './Toast';
+import {
+  OPEN_SYNC_ISSUES, openSyncIssues, useProjectSyncItems, useStuckScriptItem, useSyncIssueCount, type OpenSyncIssues,
+} from '../hooks/useSyncIssues';
 import '../styles/syncIssues.css';
 
 /** The badge on the account chip. Nothing under the limit. */
@@ -51,13 +54,30 @@ export function SyncItemPill({ projectId, items }: { projectId: string; items: s
       </span>
     );
   }
-  if (records.some(record => record.kept && record.kind === 'upload')) {
+  if (records.some(record => record.kept && (record.kind === 'upload' || record.kind === 'script'))) {
     return <span className="sync-item-pill sync-item-pill--kept">{t('syncIssues.pillKept')}</span>;
   }
   return null;
 }
 
-type Entry = { projectId: string; projectName: string; record: SyncAttempt };
+type Entry = SyncItemEntry;
+type ProjectsT = TFunction<['projects', 'common']>;
+
+/** What failed, in the writer's language: the item's own message, or one for its kind. */
+function failureText(failure: unknown, record: SyncAttempt, t: ProjectsT) {
+  console.error('[cloud] could not settle a sync issue:', failure);
+  return failure instanceof DeviceSyncMessage ? failure.message : t(`syncIssues.failed.${record.kind}`);
+}
+
+/** Run one of the writer's decisions on an item, reporting a failure in their language. */
+async function decide(entry: Entry, run: Decision[1], t: ProjectsT): Promise<string | null> {
+  try {
+    await run(entry.projectId, entry.record.item);
+    return null;
+  } catch (failure) {
+    return failureText(failure, entry.record, t);
+  }
+}
 
 export function SyncIssuesPanel() {
   const { t } = useTranslation(['projects', 'common']);
@@ -68,7 +88,7 @@ export function SyncIssuesPanel() {
   const [error, setError] = useState<string | null>(null);
   const version = useSyncExternalStore(subscribeDeviceSync, deviceSyncVersion, deviceSyncVersion);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the version stands for the published statuses
-  const entries = useMemo(() => syncItemsNeedingDecision(), [version]);
+  const all = useMemo(() => syncItems(), [version]);
 
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -83,22 +103,31 @@ export function SyncIssuesPanel() {
   }, []);
 
   if (!open) return null;
-  const shown = scope === 'project' && open.projectId ? entries.filter(entry => entry.projectId === open.projectId) : entries;
+  const inScope = scope === 'project' && open.projectId ? all.filter(entry => entry.projectId === open.projectId) : all;
+  const shown = inScope.filter(entry => needsDecision(entry.record));
+  const retrying = inScope.filter(entry => !entry.record.kept && !needsDecision(entry.record));
+  const kept = inScope.filter(entry => entry.record.kept);
   const groups = new Map<string, Entry[]>();
   for (const entry of shown) groups.set(entry.projectId, [...(groups.get(entry.projectId) ?? []), entry]);
 
-  const act = async (entry: Entry, task: () => Promise<void>) => {
-    const key = `${entry.projectId}|${entry.record.item}`;
-    setBusy(key);
+  const act = async (entry: Entry, run: Decision[1]) => {
+    setBusy(`${entry.projectId}|${entry.record.item}`);
     setError(null);
-    try {
-      await task();
-    } catch (failure) {
-      console.error('[cloud] could not settle a sync issue:', failure);
-      setError(failure instanceof DeviceSyncMessage ? failure.message : t('sync.resolveFailed'));
-    } finally {
-      setBusy(null);
-    }
+    setError(await decide(entry, run, t));
+    setBusy(null);
+  };
+  /** A one-line row for an item that needs no decision: still retrying, or kept here. */
+  const row = (entry: Entry, note: string, label: 'syncIssues.retry' | 'syncIssues.syncAgain') => {
+    const key = `${entry.projectId}|${entry.record.item}`;
+    return (
+      <li key={key} className="sync-issue sync-issue--quiet">
+        <span className="sync-issue-name">{itemName(entry.record, t)}</span>
+        {scope === 'all' && <span className="sync-issue-project">{entry.projectName}</span>}
+        <span className="sync-issue-problem">{note}</span>
+        <button type="button" className="project-action-btn" disabled={busy === key}
+          onClick={() => void act(entry, retrySyncItem)}>{t(label)}</button>
+      </li>
+    );
   };
 
   return (
@@ -120,7 +149,7 @@ export function SyncIssuesPanel() {
         )}
         <p className="sync-issues-intro">{t('syncIssues.intro', { max: MAX_SYNC_ATTEMPTS })}</p>
         {error && <p className="sync-issues-error" role="alert">{error}</p>}
-        {!shown.length && <p className="sync-issues-empty">{t('syncIssues.empty')}</p>}
+        {!shown.length && !retrying.length && !kept.length && <p className="sync-issues-empty">{t('syncIssues.empty')}</p>}
         {[...groups].map(([projectId, list]) => (
           <section key={projectId} className="sync-issues-group">
             {scope === 'all' && <h3>{list[0].projectName}</h3>}
@@ -146,12 +175,11 @@ export function SyncIssuesPanel() {
                         <div className="sync-issue-actions">
                           {decisions(entry.record).map(([label, run]) => (
                             <button key={label} type="button" className="project-action-btn" disabled={busy === key}
-                              onClick={() => void act(entry, () => run(entry.projectId, entry.record.item))}>
+                              onClick={() => void act(entry, run)}>
                               {t(label)}
                             </button>
                           ))}
                         </div>
-                        {entry.record.kind === 'script' && <p className="device-sync-note">{t('sync.resolveNote')}</p>}
                       </div>
                     )}
                   </li>
@@ -160,77 +188,127 @@ export function SyncIssuesPanel() {
             </ul>
           </section>
         ))}
+        {retrying.length > 0 && (
+          <section className="sync-issues-group">
+            <h3>{t('syncIssues.retryingHeading')}</h3>
+            <ul>
+              {retrying.map(entry => row(entry, `${t('syncIssues.pillRetrying', { attempt: entry.record.attempts, max: MAX_SYNC_ATTEMPTS })} · ${
+                t('syncIssues.nextTry', { time: new Date(entry.record.next_try).toLocaleTimeString() })}`, 'syncIssues.retry'))}
+            </ul>
+          </section>
+        )}
+        {kept.length > 0 && (
+          <section className="sync-issues-group">
+            <h3>{t('syncIssues.keptHeading')}</h3>
+            <ul>{kept.map(entry => row(entry, t('syncIssues.pillKept'), 'syncIssues.syncAgain'))}</ul>
+          </section>
+        )}
       </aside>
     </ModalOverlay>
   );
 }
 
 type DecisionLabel = 'syncIssues.retry' | 'syncIssues.keepHere' | 'syncIssues.dontFetch' | 'syncIssues.titleDevice'
-  | 'syncIssues.titleCloud' | 'syncIssues.partDevice' | 'syncIssues.partCloud' | 'sync.keepDevice' | 'sync.keepCloud';
+  | 'syncIssues.titleCloud' | 'syncIssues.partDevice' | 'syncIssues.partCloud';
 type Decision = [DecisionLabel, (projectId: string, item: string) => Promise<void>];
 
-/** The ways out of each kind of item, "Retry now" first. */
+/**
+ * The ways out of each kind of item, "Retry now" first. A screenplay here was
+ * refused or could not be sent, not changed on both sides (that is a conflict,
+ * settled in the merge dialog), so there is no other side to keep: it can be
+ * tried again or kept on this device. A title, the details and the locations
+ * exist on both sides, so either can be kept.
+ */
 function decisions(record: SyncAttempt): Decision[] {
   const retry: Decision = ['syncIssues.retry', retrySyncItem];
   const keep = (side: 'device' | 'cloud', label: DecisionLabel): Decision => [label, (p, i) => keepSyncItemSide(p, i, side)];
   switch (record.kind) {
-    case 'upload': return [retry, ['syncIssues.keepHere', leaveOutSyncItem]];
+    case 'upload': case 'script': return [retry, ['syncIssues.keepHere', leaveOutSyncItem]];
     case 'download': return [retry, ['syncIssues.dontFetch', leaveOutSyncItem]];
     case 'title': return [retry, keep('device', 'syncIssues.titleDevice'), keep('cloud', 'syncIssues.titleCloud')];
-    case 'script': return [retry, keep('device', 'sync.keepDevice'), keep('cloud', 'sync.keepCloud')];
-    default: return [retry, keep('device', 'syncIssues.partDevice'), keep('cloud', 'syncIssues.partCloud')];
+    case 'details': case 'locations': return [retry, keep('device', 'syncIssues.partDevice'), keep('cloud', 'syncIssues.partCloud')];
+    default: return [retry];
   }
 }
 
-function itemName(record: SyncAttempt, t: TFunction<['projects', 'common']>) {
+function itemName(record: SyncAttempt, t: ProjectsT) {
   if (record.kind === 'details') return t('syncIssues.details');
   if (record.kind === 'locations') return t('syncIssues.locations');
+  if (record.kind === 'assets') return t('syncIssues.assets');
   if (record.kind === 'title') return t('syncIssues.titleOf', { title: record.label });
   return record.label;
 }
 
 /** The project view's line about items that need the writer, with the way in. */
 export function SyncIssuesSummary({ projectId }: { projectId: string }) {
-  const { t } = useTranslation('projects');
+  const { t } = useTranslation(['projects', 'toolbar']);
   const items = useProjectSyncItems(projectId);
-  const decide = items.filter(needsDecision).length;
+  const readLastSynced = () => deviceSyncStatus(projectId)?.lastSynced ?? 0;
+  const lastSynced = useSyncExternalStore(subscribeDeviceSync, readLastSynced, readLastSynced);
+  const deciding = items.filter(needsDecision).length;
   const retrying = items.filter(record => !record.kept && !needsDecision(record)).length;
-  const kept = items.filter(record => record.kept && record.kind === 'upload').length;
-  if (!decide && !retrying && !kept) return null;
+  const kept = items.filter(record => record.kept).length;
+  if (!deciding && !retrying && !kept) return null;
   return (
-    <div className={`sync-issues-summary${decide ? ' attention' : ''}`} role="status">
-      {decide > 0 && <FaExclamationTriangle aria-hidden="true" />}
+    <div className={`sync-issues-summary${deciding ? ' attention' : ''}`} role="status">
+      {deciding > 0 && <FaExclamationTriangle aria-hidden="true" />}
       <span>
         {[
-          decide > 0 && t('syncIssues.summaryDecide', { count: decide }),
+          deciding > 0 && t('syncIssues.summaryDecide', { count: deciding }),
           retrying > 0 && t('syncIssues.summaryRetrying', { count: retrying }),
-          kept > 0 && t('syncIssues.summaryKept', { count: kept }),
+          kept > 0 && t('syncIssues.summaryKeptAll', { count: kept }),
+          lastSynced > 0 && t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() }),
         ].filter(Boolean).join(' · ')}
       </span>
-      {decide > 0 && (
-        <button type="button" className="project-action-btn" onClick={() => openSyncIssues({ projectId })}>
-          {t('syncIssues.review')}
-        </button>
-      )}
+      <button type="button" className="project-action-btn" onClick={() => openSyncIssues({ projectId })}>
+        {t('syncIssues.review')}
+      </button>
     </div>
   );
 }
 
-/** The editor's notice when the screenplay it shows needs a decision to sync. */
+/** The editor's notice when the screenplay it shows needs a decision to sync:
+ * the decisions themselves, and the way to every other item. */
 export function DeviceSyncEditorNotice({ projectId, scriptId }: { projectId?: string; scriptId?: string }) {
-  const { t } = useTranslation('projects');
-  const items = useProjectSyncItems(projectId);
+  const { t } = useTranslation(['projects', 'common']);
+  const stuck = useStuckScriptItem(projectId, scriptId);
   const count = useSyncIssueCount();
-  const stuck = items.find(record => needsDecision(record)
-    && (record.item === `script:${scriptId}` || record.item === `title:${scriptId}`));
+  const [busy, setBusy] = useState(false);
   if (!projectId || !stuck) return null;
+  const entry: Entry = { projectId, projectName: '', record: stuck };
+  const run = async (action: Decision[1]) => {
+    setBusy(true);
+    const failed = await decide(entry, action, t);
+    setBusy(false);
+    if (failed) showToast(failed, 'error');
+  };
   return (
     <div className="save-failure-banner cloud-sync-banner" role="status">
       <span className="save-failure-icon" aria-hidden="true">&#9888;</span>
-      <span className="save-failure-text">{t('syncIssues.editorNotice')}</span>
+      <span className="save-failure-text">
+        {t('syncIssues.editorNotice')} {t(`syncIssues.problem.${stuck.problem}`)}
+      </span>
+      {decisions(stuck).map(([label, action]) => (
+        <button key={label} type="button" className="save-failure-btn" disabled={busy} onClick={() => void run(action)}>
+          {t(label)}
+        </button>
+      ))}
       <button type="button" className="save-failure-btn" onClick={() => openSyncIssues({ projectId, item: stuck.item })}>
         {t('syncIssues.menu', { count })}
       </button>
     </div>
+  );
+}
+
+/** The status bar's cloud line when the open screenplay needs a decision; opens the panel. */
+export function SyncDecisionStatus({ projectId, scriptId }: { projectId?: string; scriptId?: string | null }) {
+  const { t } = useTranslation('projects');
+  const stuck = useStuckScriptItem(projectId, scriptId);
+  if (!projectId || !stuck) return null;
+  return (
+    <button type="button" className="status-item status-save-error sync-status-decision"
+      onClick={() => openSyncIssues({ projectId, item: stuck.item })}>
+      <FaExclamationTriangle aria-hidden="true" /> {t('syncIssues.pillDecision')}
+    </button>
   );
 }

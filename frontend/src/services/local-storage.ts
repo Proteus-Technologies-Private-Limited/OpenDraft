@@ -321,6 +321,8 @@ export async function createLocalStorage() {
       await db.execute('DELETE FROM version_commits WHERE project_id = $1', [id]);
       await db.execute('DELETE FROM assets WHERE project_id = $1', [id]);
       await db.execute('DELETE FROM project_locations WHERE project_id = $1', [id]);
+      // Its sync issues go with it: nothing left to retry or decide on.
+      await db.execute('DELETE FROM device_sync_attempts WHERE project_id = $1', [id]);
       await db.execute('DELETE FROM projects WHERE id = $1', [id]);
       await linkedFileHook((lf) => lf.afterProjectDeleted(id));
       // i18n-ignore status payload returned by the storage layer, never shown

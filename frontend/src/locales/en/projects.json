@@ -496,8 +496,8 @@
     "summaryDecide_other": "Cloud sync needs attention · {{count}} items need a decision",
     "summaryRetrying_one": "{{count}} retrying",
     "summaryRetrying_other": "{{count}} retrying",
-    "summaryKept_one": "{{count}} file stays on this device only",
-    "summaryKept_other": "{{count}} files stay on this device only",
+    "summaryKeptAll_one": "{{count}} kept on this device only",
+    "summaryKeptAll_other": "{{count}} kept on this device only",
     "review": "Review",
     "problem": {
       "quota": "Your cloud storage is full",
@@ -507,6 +507,21 @@
       "refused": "The cloud did not accept it",
       "network": "Could not reach the cloud"
     },
-    "editorNotice": "This screenplay is not synced and needs a decision."
+    "editorNotice": "This screenplay is not synced and needs a decision.",
+    "gone": "This item has already synced or is no longer in the project.",
+    "changedMeanwhile": "The locations changed on this device meanwhile. Try again.",
+    "assets": "Pictures and other files",
+    "retryingHeading": "Still retrying",
+    "keptHeading": "Kept on this device only",
+    "syncAgain": "Sync it again",
+    "failed": {
+      "script": "Could not settle this screenplay. Check your connection and try again.",
+      "title": "Could not settle this screenplay’s title. Check your connection and try again.",
+      "upload": "Could not settle this file. Check your connection and try again.",
+      "download": "Could not settle this file. Check your connection and try again.",
+      "details": "Could not settle the project’s details. Check your connection and try again.",
+      "locations": "Could not settle the Location Database. Check your connection and try again.",
+      "assets": "Could not read the project’s files. Check your connection and try again."
+    }
   }
 }

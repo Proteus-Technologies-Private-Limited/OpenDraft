@@ -519,9 +519,9 @@
     "summaryRetrying_one": "{{count}} reintentando",
     "summaryRetrying_many": "{{count}} de reintentos en curso",
     "summaryRetrying_other": "{{count}} reintentando",
-    "summaryKept_one": "{{count}} archivo queda solo en este dispositivo",
-    "summaryKept_many": "{{count}} de archivos quedan solo en este dispositivo",
-    "summaryKept_other": "{{count}} archivos quedan solo en este dispositivo",
+    "summaryKeptAll_one": "Solo en este dispositivo: {{count}}",
+    "summaryKeptAll_many": "Solo en este dispositivo: {{count}}",
+    "summaryKeptAll_other": "Solo en este dispositivo: {{count}}",
     "review": "Revisar",
     "problem": {
       "quota": "Tu almacenamiento en la nube está lleno",
@@ -531,6 +531,21 @@
       "refused": "La nube no lo aceptó",
       "network": "No se pudo conectar con la nube"
     },
-    "editorNotice": "Este guion no está sincronizado y requiere una decisión."
+    "editorNotice": "Este guion no está sincronizado y requiere una decisión.",
+    "gone": "Este elemento ya se sincronizó o ya no está en el proyecto.",
+    "changedMeanwhile": "Las localizaciones cambiaron en este dispositivo mientras tanto. Inténtalo de nuevo.",
+    "assets": "Imágenes y otros archivos",
+    "retryingHeading": "Reintentando",
+    "keptHeading": "Solo en este dispositivo",
+    "syncAgain": "Volver a sincronizar",
+    "failed": {
+      "script": "No se pudo resolver este guion. Revisa tu conexión e inténtalo de nuevo.",
+      "title": "No se pudo resolver el título de este guion. Revisa tu conexión e inténtalo de nuevo.",
+      "upload": "No se pudo resolver este archivo. Revisa tu conexión e inténtalo de nuevo.",
+      "download": "No se pudo resolver este archivo. Revisa tu conexión e inténtalo de nuevo.",
+      "details": "No se pudieron resolver los datos del proyecto. Revisa tu conexión e inténtalo de nuevo.",
+      "locations": "No se pudo resolver la base de localizaciones. Revisa tu conexión e inténtalo de nuevo.",
+      "assets": "No se pudieron leer los archivos del proyecto. Revisa tu conexión e inténtalo de nuevo."
+    }
   }
 }

@@ -83,7 +83,7 @@ describe('syncing project details', () => {
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
 
-    expect(await syncProjectExtras(binding, scope, 'sync-binding', tracker().attempts)).toEqual(['details', 'locations']);
+    expect((await syncProjectExtras(binding, scope, 'sync-binding', tracker().attempts)).pending).toEqual(['details', 'locations']);
     // Nothing to send: the cloud already holds the merge of what was read…
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     // …and this device keeps the genre changed during the pass, with the cloud's logline.
@@ -113,7 +113,7 @@ describe('syncing project details', () => {
       details_base: JSON.stringify({ name: 'Film', color: '', 'p.logline': 'old' }),
     }));
     store.rememberProjectSyncBases = vi.fn(async () => {});
-    const pending = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+    const { pending } = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
       'sync-binding', tracker().attempts);
     expect(pending).toContain('details');
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
@@ -146,19 +146,19 @@ describe('asset transfers', () => {
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
     const { attempts, saved, clock } = tracker();
-    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual(['assets']);
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual(['assets']);
     expect(store.rememberProjectSyncBases).toHaveBeenCalledWith(binding, { assets_synced: '["second"]' });
     expect(saved.get('upload:first')).toMatchObject({ attempts: 1, problem: 'network' });
 
     // Not tried again before the wait is over…
     vi.mocked(cloudApi.putDeviceAsset).mockClear();
-    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual(['assets']);
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual(['assets']);
     expect(cloudApi.putDeviceAsset).not.toHaveBeenCalledWith('remote', 'first', expect.anything(), expect.anything(),
       expect.anything(), expect.anything());
     expect(cloudApi.downloadAsset).toHaveBeenCalledTimes(1);
     // …and after it, the retry goes through and the count is cleared.
     clock.now += 30_000;
-    expect(await syncProjectExtras(binding, scope, 'remote', attempts)).toEqual([]);
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual([]);
     expect(saved.size).toBe(0);
   });
 });
@@ -182,10 +182,11 @@ describe('failures that keep happening', () => {
     });
     const { syncProjectExtras } = await import('./deviceProjectExtras');
     return { cloudApi, run: (attempts: import('./syncAttempts').SyncAttempts) =>
-      syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'remote', attempts) };
+      syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'remote', attempts)
+        .then(result => result.pending) };
   };
   it('backs off between tries and stops at the limit, asking the writer instead', async () => {
-    const { cloudApi, run } = await setup(async () => { throw new Error('offline'); });
+    const { cloudApi, run } = await setup(async () => { throw new ApiError(400); });
     const { attempts, saved, clock } = tracker();
     const waits = [30_000, 60_000, 120_000, 240_000];
     for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
@@ -234,4 +235,48 @@ describe('failures that keep happening', () => {
     expect(await run(attempts)).toEqual(['details']);
     expect(saved.get('details')).toMatchObject({ kind: 'details', attempts: 1 });
   });
+
+  it('counts a failure to read the asset lists as one item', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    Object.assign(cloudApi, { listAssets: async () => { throw new ApiError(500); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toEqual(['assets']);
+    expect(saved.get('assets')).toMatchObject({ kind: 'assets', attempts: 1, problem: 'network' });
+  });
+
+  it('does not list the assets again while they are fresh, unless a file retry is due', async () => {
+    const { cloudApi } = await setup(async () => { throw new Error('offline'); });
+    const listed = vi.fn(async () => []);
+    Object.assign(cloudApi, { listAssets: listed });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const { attempts, clock } = tracker();
+    const synced = new Set<string>();
+    const pass = async () => {
+      const result = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+        'remote', attempts, part => synced.has(part));
+      result.synced.forEach(part => synced.add(part));
+      return result.pending;
+    };
+    expect(await pass()).toEqual(['assets']); // the upload failed and waits 30 s
+    expect(listed).toHaveBeenCalledTimes(1);
+    clock.now += 10_000;
+    expect(await pass()).toEqual(['assets']); // still waiting: nothing is listed
+    expect(listed).toHaveBeenCalledTimes(1);
+    clock.now += 30_000;
+    await pass(); // the retry is due
+    expect(listed).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops the issue of a file deleted since it failed', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { listAssets: async () => [] });
+    const gone = { item: 'upload:still', kind: 'upload', label: 'still.png', attempts: 5, last_try: 0, next_try: 0, problem: 'quota', kept: 1 } as const;
+    const removed: string[] = [];
+    const attempts = new SyncAttempts([gone], async () => {}, async item => { removed.push(item); });
+    await run(attempts);
+    expect(removed).toEqual(['upload:still']);
+    expect(attempts.get('upload:still')).toBeUndefined();
+  });
 });
+

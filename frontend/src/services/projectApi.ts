@@ -14,6 +14,7 @@ import { api, type ProjectProperties } from './api';
 import { cloudApi } from './cloudApi';
 import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
+import { forgetDeviceSyncStatus } from './deviceProjectSync';
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -38,6 +39,7 @@ export const projectApi = {
     // stuck routing to the cloud.
     useProjectStore.getState().unmarkCloudProject(id);
     forgetLastSessionFor(id);
+    forgetDeviceSyncStatus(id);
     return result;
   },
 };

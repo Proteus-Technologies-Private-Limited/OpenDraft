@@ -20,15 +20,29 @@ describe('sync attempts', () => {
     expect(problemOf(new Error('offline'), 'script')).toBe('network');
   });
 
-  it('waits longer after each failure and stops at the limit', () => {
+  it('waits longer after each refusal and stops at the limit', () => {
     let record;
     for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
-      record = recordFailure(record, 'script:a', 'script', 'Pilot', 'network', 1_000);
+      record = recordFailure(record, 'script:a', 'script', 'Pilot', 'refused', 1_000);
       expect(record.attempts).toBe(n);
       expect(record.next_try).toBe(n < MAX_SYNC_ATTEMPTS ? 1_000 + RETRY_DELAYS_MS[n - 1] : 0);
     }
     expect(needsDecision(record)).toBe(true);
     expect(isDue(record, Number.MAX_SAFE_INTEGER)).toBe(false);
+  });
+
+  it('keeps retrying a brief failure at the longest wait, one short of the limit', () => {
+    let record;
+    for (let n = 1; n <= MAX_SYNC_ATTEMPTS + 3; n++) {
+      record = recordFailure(record, 'script:a', 'script', 'Pilot', 'network', 1_000);
+      expect(record.attempts).toBe(Math.min(n, MAX_SYNC_ATTEMPTS - 1));
+      expect(record.next_try).toBe(1_000 + RETRY_DELAYS_MS[Math.min(n, RETRY_DELAYS_MS.length) - 1]);
+    }
+    // Every wait is used, the longest included.
+    expect(record!.next_try).toBe(1_000 + RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1]);
+    expect(needsDecision(record)).toBe(false);
+    // A refusal after the outage still reaches the writer.
+    expect(needsDecision(recordFailure(record, 'script:a', 'script', 'Pilot', 'refused', 2_000))).toBe(true);
   });
 
   it('sends a failure no retry can fix straight to the limit', () => {

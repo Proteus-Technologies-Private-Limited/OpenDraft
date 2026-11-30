@@ -8,19 +8,26 @@
  * time; at MAX_SYNC_ATTEMPTS it is no longer retried by itself and becomes a
  * sync issue the writer decides on. A failure that cannot change by retrying
  * (storage full, a file the cloud refuses, a picture gone from the cloud) goes
- * straight to the limit. */
+ * straight to the limit. A brief one (the network, a server error, a rate limit)
+ * never does: it holds one short of the limit and keeps being retried at the
+ * longest wait, so an outage does not turn into decisions for the writer. Only
+ * a refusal that keeps coming back reaches the limit by counting. */
 import { ApiError } from './api';
+
+/** A failure whose text is meant for the writer, unlike a network or server error. */
+export class DeviceSyncMessage extends Error {}
 
 export const MAX_SYNC_ATTEMPTS = 5;
 /** The wait after the 1st, 2nd, … consecutive failure. */
 export const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 240_000, 480_000] as const;
 
-export type SyncItemKind = 'script' | 'title' | 'upload' | 'download' | 'details' | 'locations';
+export type SyncItemKind = 'script' | 'title' | 'upload' | 'download' | 'details' | 'locations' | 'assets';
 /** Why an item did not sync, in terms the writer can act on. */
 export type SyncProblem = 'quota' | 'tooLarge' | 'fileType' | 'missing' | 'refused' | 'network';
 
 export interface SyncAttempt {
-  /** `script:<id>`, `title:<id>`, `upload:<asset id>`, `download:<asset id>`, `details` or `locations`. */
+  /** `script:<id>`, `title:<id>`, `upload:<asset id>`, `download:<asset id>`, `details`, `locations` or
+   *  `assets` (reading the two lists of assets). */
   item: string;
   kind: SyncItemKind;
   /** What the writer knows the item as: a screenplay title or a file name. */
@@ -53,12 +60,18 @@ export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
 export const isPermanent = (problem: SyncProblem) =>
   problem === 'quota' || problem === 'tooLarge' || problem === 'fileType' || problem === 'missing';
 
+/** Retrying is the answer: the network, the server, a rate limit or an expired sign-in. */
+export const isTransient = (problem: SyncProblem) => problem === 'network';
+
 /** The record after one more failure. */
 export function recordFailure(
   previous: SyncAttempt | undefined, item: string, kind: SyncItemKind, label: string, problem: SyncProblem, now: number,
 ): SyncAttempt {
-  const attempts = isPermanent(problem) ? MAX_SYNC_ATTEMPTS : Math.min((previous?.attempts ?? 0) + 1, MAX_SYNC_ATTEMPTS);
-  const delay = RETRY_DELAYS_MS[Math.min(attempts, RETRY_DELAYS_MS.length) - 1];
+  const counted = (previous?.attempts ?? 0) + 1;
+  const attempts = isPermanent(problem) ? MAX_SYNC_ATTEMPTS
+    : Math.min(counted, isTransient(problem) ? MAX_SYNC_ATTEMPTS - 1 : MAX_SYNC_ATTEMPTS);
+  // A brief failure held below the limit waits the longest each time after that.
+  const delay = RETRY_DELAYS_MS[Math.min(isTransient(problem) ? counted : attempts, RETRY_DELAYS_MS.length) - 1];
   return {
     item, kind, label, attempts, problem, last_try: now, kept: previous?.kept ?? 0,
     next_try: attempts >= MAX_SYNC_ATTEMPTS ? 0 : now + delay,
@@ -110,8 +123,26 @@ export class SyncAttempts {
   async succeed(item: string) {
     const record = this.records.get(item);
     if (!record || record.kept) return;
-    this.records.delete(item);
+    await this.forget(item);
+  }
+
+  /** Drop the record, kept or not: its screenplay or asset no longer exists. */
+  async forget(item: string) {
+    if (!this.records.delete(item)) return;
     await this.remove(item);
+  }
+
+  /** A file retry that is due now, so the assets are worth listing again. */
+  assetRetryDue() {
+    const now = this.now();
+    return [...this.records.values()].some(record => (record.kind === 'upload' || record.kind === 'download')
+      && isDue(record, now));
+  }
+
+  /** A file still waiting for a later try by itself. */
+  assetRetrying() {
+    return [...this.records.values()].some(record => (record.kind === 'upload' || record.kind === 'download')
+      && this.retrying(record.item));
   }
 
   all() { return [...this.records.values()]; }

@@ -21,7 +21,8 @@ import {
   type DeviceBinding,
 } from './deviceSyncStore';
 import { sanitizeLocations } from '../utils/locationData';
-import { itemKey, type SyncAttempts } from './syncAttempts';
+import { DeviceSyncMessage, itemId, itemKey, type SyncAttempts } from './syncAttempts';
+import { t } from '../i18n';
 import { applyMerge, mergeScripts } from '../utils/scriptMerge';
 
 /** Properties that describe this device's copy, not the project. */
@@ -178,6 +179,11 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
   const known = new Set(parse<string[]>(syncedRaw, []));
   const here = new Map(mine.map(asset => [asset.id, asset]));
   const there = new Map(theirs.map(asset => [asset.id, asset]));
+  // A file deleted since it failed takes its sync issue with it.
+  for (const record of attempts.all()) {
+    if ((record.kind === 'upload' && !here.has(itemId(record.item)))
+      || (record.kind === 'download' && !there.has(itemId(record.item)))) await attempts.forget(record.item);
+  }
   const synced = new Set<string>([...here.keys()].filter(id => there.has(id)));
   let complete = true;
   let routeMissing = false;
@@ -238,33 +244,47 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
 }
 
 /** One pass over the project's details, locations and assets. Each part fails
- * on its own: a problem with one picture does not hold up the locations. The
- * details and the locations count their failures as one item each; the assets
- * count theirs per file. Returns the parts still waiting for a retry. */
+ * on its own: a problem with one picture does not hold up the locations. Each
+ * part counts its own failures as one item (for the assets: reading the two
+ * lists), and each file counts its own besides. A part that synced less than
+ * two minutes ago (`fresh`) is skipped, unless a file retry is due. Returns the
+ * parts still waiting for a retry, and the parts that synced (for the assets:
+ * whose lists were read). */
 export async function syncProjectExtras(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
-  attempts: SyncAttempts): Promise<ProjectExtra[]> {
+  attempts: SyncAttempts, fresh: (part: ProjectExtra) => boolean = () => false,
+): Promise<{ pending: ProjectExtra[]; synced: ProjectExtra[] }> {
   const bases = await readProjectSyncBases(binding.project_id);
   const pending: ProjectExtra[] = [];
+  const synced: ProjectExtra[] = [];
   const part = async (name: ProjectExtra, task: () => Promise<boolean>) => {
-    const counted = name !== 'assets';
-    if (counted && !attempts.due(name)) {
-      if (attempts.retrying(name)) pending.push(name);
+    const filesWaiting = name === 'assets' && attempts.assetRetrying();
+    if (fresh(name) && !(name === 'assets' && attempts.assetRetryDue())) {
+      if (filesWaiting) pending.push(name);
+      return;
+    }
+    if (!attempts.due(name)) {
+      if (attempts.retrying(name) || filesWaiting) pending.push(name);
       return;
     }
     try {
-      // False is not a failure: an edit landed during the pass, and the next one merges it.
-      if (!scope.isCurrent() || !await task()) pending.push(name);
-      else if (counted) await attempts.succeed(name);
+      // False is not a failure: an edit landed during the pass (or a file waits
+      // for its next try), and a later pass finishes it.
+      const done = scope.isCurrent() && await task();
+      await attempts.succeed(name);
+      // The asset lists were read: a file still waiting is retried when it is due
+      // (assetRetryDue), not by listing everything on every pass.
+      if (done || name === 'assets') synced.push(name);
+      if (!done) pending.push(name);
     } catch (error) {
       console.warn(`[cloud] could not sync the project's ${name}:`, error);
-      if (counted) await attempts.fail(name, name as 'details' | 'locations', '', error);
-      if (!counted || attempts.retrying(name)) pending.push(name);
+      await attempts.fail(name, name, '', error);
+      if (attempts.retrying(name) || filesWaiting) pending.push(name);
     }
   };
   await part('details', () => syncDetails(binding, scope, remoteId, bases?.details_base ?? null));
   await part('locations', () => syncLocations(binding, scope, remoteId, bases?.locations_base ?? null));
   await part('assets', () => syncAssets(binding, scope, remoteId, bases?.assets_synced ?? null, attempts));
-  return pending;
+  return { pending, synced };
 }
 
 /** The writer settles the details or the locations one way: the chosen side's
@@ -289,7 +309,9 @@ export async function keepProjectPart(binding: DeviceBinding, scope: CloudReques
   const remote = sanitizeLocations({ locations: cloud.locations });
   let revision = cloud.revision;
   if (side === 'device') revision = (await cloudApi.replaceLocationList(remoteId, device, cloud.revision, scope)).revision;
-  else if (!await writeDeviceLocations(binding.project_id, raw, remote)) throw new Error('locations changed meanwhile');
+  else if (!await writeDeviceLocations(binding.project_id, raw, remote)) {
+    throw new DeviceSyncMessage(t('projects:syncIssues.changedMeanwhile'));
+  }
   const chosen = side === 'device' ? device : remote;
   await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(chosen), locations_revision: revision });
 }
