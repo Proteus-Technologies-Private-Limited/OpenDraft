@@ -380,7 +380,8 @@
     "pasteDenied": "Pano okunamadı. OpenDraft için pano erişimine izin verip yeniden deneyin.",
     "selectFirst": "Önce kopyalanacak bir şey seçin.",
     "copyFailed": "Panoya kopyalanamadı.",
-    "empty": "Pano boş."
+    "empty": "Pano boş.",
+    "pasteRefused": "Bu, imlecin bulunduğu yere yapıştırılamıyor. Senaryonun içine tıklayıp yeniden deneyin."
   },
   "import": {
     "archiveNotOpenable": "{{format}} dosyaları sıkıştırılmış arşivlerdir ve bu platformda açılamaz. Senaryoyu {{app}} uygulamasından .fdx, .fountain veya .osf olarak dışa aktarıp onu içe aktarın.",

@@ -1,12 +1,9 @@
 /// <reference lib="webworker" />
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
-import ortWasmUrl from '../../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
+import { configureBundledOnnxWasm } from '../../../services/onnxWasm';
 declare const self: DedicatedWorkerGlobalScope;
 env.allowLocalModels = false;
-if (env.backends.onnx.wasm) {
-  env.backends.onnx.wasm.wasmPaths = { wasm: new URL(ortWasmUrl, self.location.href).href };
-  env.backends.onnx.wasm.numThreads = 1;
-}
+configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnnxWasm>[0], self.location.href);
 // No audio leaves the worker. Only model assets are fetched, on explicit start.
 let recognizer: Promise<AutomaticSpeechRecognitionPipeline> | null = null;
 const createRecognizer = pipeline as (task: 'automatic-speech-recognition', model: string, options: Record<string, unknown>) => Promise<AutomaticSpeechRecognitionPipeline>;

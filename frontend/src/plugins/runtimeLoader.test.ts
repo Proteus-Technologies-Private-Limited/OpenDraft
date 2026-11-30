@@ -183,5 +183,8 @@ describe('the shared modules', () => {
     }
     expect(typeof (g[globalNameFor('react')] as { useState?: unknown }).useState).toBe('function');
     expect(typeof (g[globalNameFor('@core/plugins/registry')] as { pluginRegistry?: unknown }).pluginRegistry).toBe('object');
+    const host = g[globalNameFor('@core/plugins/host')] as { pickFile?: unknown; insertFountain?: unknown };
+    expect(typeof host.pickFile).toBe('function');
+    expect(typeof host.insertFountain).toBe('function');
   });
 });

@@ -380,7 +380,8 @@
     "pasteDenied": "Could not read the clipboard. Allow clipboard access for OpenDraft and try again.",
     "selectFirst": "Select something to copy first.",
     "copyFailed": "Could not copy to the clipboard.",
-    "empty": "The clipboard is empty."
+    "empty": "The clipboard is empty.",
+    "pasteRefused": "This can't be pasted where the cursor is. Click in the script and try again."
   },
   "import": {
     "archiveNotOpenable": "{{format}} files are compressed archives and cannot be opened on this platform. Export the script from {{app}} as .fdx, .fountain or .osf and import that instead.",

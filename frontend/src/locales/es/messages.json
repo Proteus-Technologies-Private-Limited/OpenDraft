@@ -397,7 +397,8 @@
     "pasteDenied": "No se pudo leer el portapapeles. Permite que OpenDraft acceda al portapapeles e inténtalo de nuevo.",
     "selectFirst": "Primero selecciona algo para copiar.",
     "copyFailed": "No se pudo copiar al portapapeles.",
-    "empty": "El portapapeles está vacío."
+    "empty": "El portapapeles está vacío.",
+    "pasteRefused": "No se puede pegar donde está el cursor. Haz clic en el guion y vuelve a intentarlo."
   },
   "import": {
     "archiveNotOpenable": "Los archivos {{format}} son archivos comprimidos y no se pueden abrir en esta plataforma. Exporta el guion desde {{app}} como .fdx, .fountain u .osf e impórtalo en su lugar.",

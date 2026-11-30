@@ -20,21 +20,15 @@
 import { env } from '@huggingface/transformers';
 import { KokoroTTS } from 'kokoro-js';
 import { encodeWav16 } from './wav';
-// The engine, emitted by Vite as a hashed asset. Named explicitly so the
-// runtime can never fall back to fetching it from a CDN.
-import ortWasmUrl from '../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
+// The engine, bundled as a hashed asset so the runtime never fetches it from a CDN.
+import { configureBundledOnnxWasm } from '../onnxWasm';
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 
 try {
-  const onnx = env.backends.onnx as { wasm?: { wasmPaths?: unknown; numThreads?: number } };
-  if (onnx.wasm) {
-    onnx.wasm.wasmPaths = { wasm: new URL(ortWasmUrl, self.location.href).href };
-    // Threads need a cross-origin-isolated page, which OpenDraft is not.
-    onnx.wasm.numThreads = 1;
-  }
+  configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnnxWasm>[0], self.location.href);
 } catch (err) {
   console.warn('[kokoro] could not configure the ONNX runtime path:', err);
 }
