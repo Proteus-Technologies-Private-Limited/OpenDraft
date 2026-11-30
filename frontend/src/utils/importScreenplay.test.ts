@@ -97,7 +97,7 @@ describe('parseScreenplayImport', () => {
     const para = (text: string, props: string, before = 240) => `\\pard${props}\\sb${before} ${text}\\par `;
     const rtf = `{\\rtf1\\ansi\\margl2160\\margr1440 ${para('INT. LAB - NIGHT', '')}${para('She waits.', '')}`
       + `${para('DR. VOSS', '\\li3168')}${para('Again.', '\\li1440\\ri2160', 0)}}`;
-    const result = await parseScreenplayImport('Draft.rtf', rtf, { review: false });
+    const result = await parseScreenplayImport('Draft.rtf', new TextEncoder().encode(rtf).buffer as ArrayBuffer, { review: false });
     expect(result.formatLabel).toBe('Rich Text Format (.rtf)');
     expect((result.doc.content ?? []).map((n) => n.type)).toEqual(['sceneHeading', 'action', 'character', 'dialogue']);
   });

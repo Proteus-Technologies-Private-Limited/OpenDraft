@@ -73,4 +73,44 @@ describe('reading RTF', () => {
   it('refuses a file that is not RTF', () => {
     expect(() => readRtf('INT. ROOM - DAY')).toThrow();
   });
+
+  const texts = (source: string) => readRtf(source).paragraphs.map((para) => para.text);
+
+  it('drops a \\u character\'s fallback only inside its own group', () => {
+    expect(texts(rtf('\\pard {\\uc2 \\u8212}xy\\par\n'))).toEqual(['—xy']);
+    expect(texts(rtf('\\pard \\uc1\\u8212\\\'97 after\\par\n'))).toEqual(['— after']);
+  });
+
+  it('decodes a double-byte code page two bytes at a time, an ASCII trail byte included', () => {
+    const japanese = `{\\rtf1\\ansi\\ansicpg932\\deff0 \\pard \\'82\\'a0\\'82\\'a2 \\'83\\\\\\par\n}`;
+    expect(texts(japanese)).toEqual(['あい ソ']);
+  });
+
+  it('reads bytes written as is in the document\'s code page', () => {
+    expect(texts(rtf('\\pard Café \u0093yes\u0094\\par\n'))).toEqual(['Café “yes”']);
+  });
+
+  it('leaves out hidden text, binary data and the stylesheet\'s names', () => {
+    const source = rtf('\\pard Seen{\\v  hidden} too{\\pict\\bin5 a{}\\b}.\\par\n');
+    expect(texts(source)).toEqual(['Seen too.']);
+  });
+
+  it('makes each table cell a paragraph, so side-by-side speeches do not run together', () => {
+    expect(texts(rtf('\\trowd\\cellx4000\\cellx8000\\pard\\intbl MAYA\\cell SAM\\cell\\row\n'))).toEqual(['MAYA', 'SAM']);
+  });
+
+  it('takes a paragraph\'s indents and capitals from its style', () => {
+    const styled = `{\\rtf1\\ansi{\\stylesheet{\\s0 Normal;}{\\s3\\li3168\\caps\\sbasedon0 Character;}}\\margl2160 `
+      + `\\pard\\plain\\s3 maya\\par\n\\pard\\plain\\s3\\li2880 sam\\par\n}`;
+    const paragraphs = readRtf(styled).paragraphs;
+    expect(paragraphs.map((para) => [para.text, para.left])).toEqual([['MAYA', 3168], ['SAM', 2880]]);
+  });
+
+  it('reads the file\'s bytes, not UTF-8 text', () => {
+    const source = rtf(p('INT. CAFÉ - DAY'));
+    const raw = Uint8Array.from(source, (ch) => ch.charCodeAt(0));
+    const body = parseRtfScreenplay(raw.buffer).doc.content ?? [];
+    expect(body.some((node) => JSON.stringify(node).includes('CAFÉ'))).toBe(true);
+  });
 });
+
