@@ -75,7 +75,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpenDraft API",
     description="Backend API for OpenDraft screenwriting application",
-    version="2.17.0",
+    version="2.18.0-beta.1",
     lifespan=lifespan,
 )
 
