@@ -337,7 +337,9 @@ const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p
  * reading: "Will she…", "Hope drains…". A lower-case "man" is a word, not MAN.
  */
 export function characterMatcher(name: string): (text: string) => boolean {
-  const word = (form: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(form)}(?![\\p{L}\\p{N}])`, 'gu');
+  // The character before the name is matched, not looked behind at: Safari 15,
+  // the app's floor, cannot parse a lookbehind (test-script/ios15_compat_scan.mjs).
+  const word = (form: string) => new RegExp(`(^|[^\\p{L}\\p{N}])(${escapeRegExp(form)})(?![\\p{L}\\p{N}])`, 'gu');
   const caps = word(name.toUpperCase());
   const title = titleCase(name);
   const named = title === name.toUpperCase() ? null : word(title);
@@ -347,9 +349,9 @@ export function characterMatcher(name: string): (text: string) => boolean {
     if (caps.test(text)) return true;
     if (!named) return false;
     for (const m of text.matchAll(named)) {
-      const after = text.slice(m.index + m[0].length);
-      if (BEFORE_NUMBER.test(after)) continue;
-      if (everyday && startsSentence(text.slice(0, m.index))) continue;
+      const start = m.index + m[1].length;
+      if (BEFORE_NUMBER.test(text.slice(start + m[2].length))) continue;
+      if (everyday && startsSentence(text.slice(0, start))) continue;
       return true;
     }
     return false;
