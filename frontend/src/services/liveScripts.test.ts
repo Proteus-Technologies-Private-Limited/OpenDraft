@@ -10,13 +10,15 @@ const showToast = vi.fn();
 vi.mock('../components/Toast', () => ({ showToast: (...args: unknown[]) => showToast(...args) }));
 
 import { ApiError } from './api';
-import { errorText, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from './liveScripts';
+import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from './liveScripts';
 
 describe('live scripts', () => {
   beforeEach(() => {
     joinLiveScript.mockReset();
     createScript.mockReset();
     showToast.mockReset();
+    forgetLiveMoves();
+    vi.useRealTimers();
   });
 
   it('opens scripts in shared projects and scripts marked live through their session', () => {
@@ -83,5 +85,31 @@ describe('live scripts', () => {
     expect(isMovingToLive('film', 's9')).toBe(true);
     await expect(moveToLiveSession('film', 's9', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(false);
     expect(createScript).toHaveBeenCalledOnce();
+  });
+
+  it('tries a copy that could not be kept again later, and never blocks saves after it fails', async () => {
+    vi.useFakeTimers();
+    createScript.mockRejectedValueOnce(new Error('quota'));
+    const navigate = vi.fn();
+    await expect(moveToLiveSession('film', 's7', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(false);
+    expect(isMovingToLive('film', 's7')).toBe(false);
+    // Straight away: no second copy attempt (no repeated limit dialog).
+    await moveToLiveSession('film', 's7', 'Pilot', { type: 'doc' }, navigate);
+    expect(createScript).toHaveBeenCalledOnce();
+    // A minute later, after room was made, the copy is kept.
+    vi.advanceTimersByTime(61_000);
+    createScript.mockResolvedValueOnce({ meta: { id: 'copy' } });
+    joinLiveScript.mockResolvedValue({ collab_token: 't' });
+    await expect(moveToLiveSession('film', 's7', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(true);
+    expect(createScript).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets saves resume when the script is opened again after a failed move', async () => {
+    createScript.mockResolvedValue({ meta: { id: 'copy' } });
+    joinLiveScript.mockRejectedValue(new Error('not live'));
+    await moveToLiveSession('film', 's8', 'Pilot', { type: 'doc' }, vi.fn());
+    expect(isMovingToLive('film', 's8')).toBe(true);
+    forgetLiveMoves();
+    expect(isMovingToLive('film', 's8')).toBe(false);
   });
 });

@@ -81,23 +81,43 @@ export async function moveToLiveSession(
   projectId: string, scriptId: string, title: string, content: Record<string, unknown>, navigate: NavigateFunction,
 ): Promise<boolean> {
   const key = movingKey(projectId, scriptId);
-  // Once per script: later saves are refused the same way, and each would
-  // otherwise keep another copy (or reopen the limit dialog).
+  // One copy per script: while it is being made, or once it is kept and the
+  // live session is still to be reached, later refused saves keep no more.
   if (moving.has(key)) return false;
+  // A copy that could not be kept (say, at the file limit) is tried again,
+  // but not on every keystroke: that would reopen the limit dialog each time.
+  const failedAt = copyFailedAt.get(key);
+  if (failedAt !== undefined && Date.now() - failedAt < COPY_RETRY_MS) return false;
   moving.add(key);
   const kept = await keepEditsBeside(projectId, title, content);
-  if (!kept) return false;
+  if (!kept) {
+    moving.delete(key);
+    copyFailedAt.set(key, Date.now());
+    return false;
+  }
+  copyFailedAt.delete(key);
   showToast(t('projects:view.nowLive', { title: kept }), 'info');
   const joined = await openLiveScript(projectId, scriptId, navigate, { replace: true });
   if (joined) moving.delete(key);
   return joined;
 }
 
-/** Scripts this window is moving to their live session after a refused
- *  save. Until it gets there, nothing more is saved to them directly. */
+/** Scripts whose refused edits were kept as a copy (or are being kept) and
+ *  that this window has not yet opened live. Direct saves to them are
+ *  skipped, so no further copies pile up. Cleared whenever a script is
+ *  opened again (forgetLiveMoves). */
 const moving = new Set<string>();
+const copyFailedAt = new Map<string, number>();
+const COPY_RETRY_MS = 60_000;
 const movingKey = (projectId: string, scriptId: string) => `${projectId}\u0000${scriptId}`;
 
 export function isMovingToLive(projectId: string, scriptId: string): boolean {
   return moving.has(movingKey(projectId, scriptId));
+}
+
+/** Opening a script starts afresh: it opens live if it is live, and saves
+ *  normally if it is not. */
+export function forgetLiveMoves(): void {
+  moving.clear();
+  copyFailedAt.clear();
 }

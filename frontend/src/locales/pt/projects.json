@@ -426,7 +426,8 @@
     "sharedCreateFailed": "Não foi possível criar o roteiro: {{error}}",
     "nowLive": "Este roteiro agora é compartilhado e editado ao vivo. Suas últimas alterações foram mantidas como “{{title}}”.",
     "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele.",
-    "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro."
+    "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro.",
+    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando."
   },
   "merge": {
     "title": "Alterado em dois dispositivos",

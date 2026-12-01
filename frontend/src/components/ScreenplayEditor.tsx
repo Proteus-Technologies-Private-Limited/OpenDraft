@@ -272,7 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
-import { errorText, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
+import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -3658,9 +3658,12 @@ const ScreenplayEditor: React.FC = () => {
       }
       const json = JSON.stringify(content);
       if (json !== lastSavedJsonRef.current) {
+        if (isMovingToLive(currentProject.id, currentScriptId)) {
+          setSaveStatus('error', tg('projects:view.liveSavePaused'));
+          return;
+        }
         lastSavedJsonRef.current = json;
         lastSavedNonEmptyRef.current = docHasAnyText(content);
-        if (isMovingToLive(currentProject.id, currentScriptId)) return;
         setSaveStatus('saving');
         scriptApi.saveScript(currentProject.id, currentScriptId, { content }).then(() => {
           setSaveStatus('saved');
@@ -3870,9 +3873,12 @@ const ScreenplayEditor: React.FC = () => {
         }
         const json = JSON.stringify(content);
         if (json !== lastSavedJsonRef.current) {
+          if (isMovingToLive(pid, sid)) {
+            useEditorStore.getState().setSaveStatus('error', tg('projects:view.liveSavePaused'));
+            return;
+          }
           lastSavedJsonRef.current = json;
           lastSavedNonEmptyRef.current = docHasAnyText(content);
-          if (isMovingToLive(pid, sid)) return;
           useEditorStore.getState().setSaveStatus('saving');
           scriptApi.saveScript(pid, sid, { content }).then(() => {
             useEditorStore.getState().setSaveStatus('saved');
@@ -4299,6 +4305,7 @@ const ScreenplayEditor: React.FC = () => {
           }
         }
 
+        forgetLiveMoves();
         // A project someone shared with you opens its scripts live only.
         if (!isHistoryMode && isSharedProjectId(urlProjectId)) {
           if (!await openLiveScript(urlProjectId, urlScriptId, navigate, { replace: true })) {

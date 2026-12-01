@@ -412,7 +412,8 @@
     "sharedCreateFailed": "Senaryo oluşturulamadı: {{error}}",
     "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Son değişiklikleriniz “{{title}}” olarak saklandı.",
     "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir.",
-    "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın."
+    "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın.",
+    "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın."
   },
   "merge": {
     "title": "İki cihazda değişti",

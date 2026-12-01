@@ -426,7 +426,8 @@
     "sharedCreateFailed": "No se pudo crear el guion: {{error}}",
     "nowLive": "Este guion ahora está compartido y se edita en vivo. Tus últimos cambios se guardaron como «{{title}}».",
     "versionsOwnerOnly": "Solo el propietario del proyecto puede ver sus versiones.",
-    "nowLiveNotKept": "Este guion ahora está compartido y se edita en vivo, pero no se pudieron conservar tus últimos cambios: {{error}}. Cópialos antes de salir de este guion."
+    "nowLiveNotKept": "Este guion ahora está compartido y se edita en vivo, pero no se pudieron conservar tus últimos cambios: {{error}}. Cópialos antes de salir de este guion.",
+    "liveSavePaused": "No guardado: este guion ahora se edita en una sesión en vivo. Vuelve a abrirlo desde su proyecto para seguir editando."
   },
   "merge": {
     "title": "Cambiado en dos dispositivos",
