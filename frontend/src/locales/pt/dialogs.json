@@ -94,7 +94,10 @@
     "retry": "Tentar de novo",
     "deleteNote": "Excluir",
     "deleteNoteFailed": "Não foi possível excluir esta nota.",
-    "saveFirst": "Salve o roteiro primeiro: uma cópia de leitura fica com o roteiro de onde veio."
+    "saveFirst": "Salve o roteiro primeiro: uma cópia de leitura fica com o roteiro de onde veio.",
+    "delete": "Excluir…",
+    "confirmDelete": "Excluí-la de vez, com as notas",
+    "deleteFailed": "Não foi possível excluir esta cópia."
   },
   "readerPage": {
     "untitled": "Roteiro sem título",

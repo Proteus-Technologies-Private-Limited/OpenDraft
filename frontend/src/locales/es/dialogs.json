@@ -94,7 +94,10 @@
     "retry": "Reintentar",
     "deleteNote": "Eliminar",
     "deleteNoteFailed": "No se pudo eliminar esta nota.",
-    "saveFirst": "Guarda primero el guion: una copia de lectura se guarda con el guion del que sale."
+    "saveFirst": "Guarda primero el guion: una copia de lectura se guarda con el guion del que sale.",
+    "delete": "Eliminar…",
+    "confirmDelete": "Eliminarla junto con sus notas",
+    "deleteFailed": "No se pudo eliminar esta copia."
   },
   "readerPage": {
     "untitled": "Guion sin título",

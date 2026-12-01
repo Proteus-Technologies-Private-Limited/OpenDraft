@@ -175,6 +175,7 @@ wrapped in `try/catch`.
 | `script:after_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `quota:check:create_script` (gate) | `user` | `api/projects.py`, `api/scripts.py` (`services/quota_service.py`) |
 | `quota:check:upload_asset` (gate) | `user`, `size` | `api/assets.py` (`services/quota_service.py`) |
+| `quota:check:create_reader_copy` (gate) | `user`, `script_id` | `api/reader_copies.py` (`services/quota_service.py`) |
 | `app:startup` | `app` | `main.py` lifespan, after core is set up and before requests are served |
 | `app:shutdown` | `app` | `main.py` lifespan, as the server stops |
 
@@ -186,8 +187,12 @@ the save goes on. Gate hooks go through `run_gate_hooks`: raise
 
 Each account's cloud limits come from server settings by default:
 `FREE_PLAN_FILE_LIMIT` (cloud scripts, default 5), `FREE_PLAN_STORAGE_MB`
-(total cloud storage, default 0) and `MAX_UPLOAD_MB` (one asset, default 50).
-Zero means unlimited. A plugin can supply limits per account instead:
+(total cloud storage, default 0), `MAX_UPLOAD_MB` (one asset, default 50),
+`READER_COPIES_PER_SCRIPT` (reader copies shared at once from one script,
+default 5) and `READER_COPIES_PER_USER` (from all the account's scripts,
+default 5 × `FREE_PLAN_FILE_LIMIT`). Zero means unlimited. Their keys are
+`CLOUD_FILES`, `STORAGE_BYTES`, `MAX_UPLOAD_BYTES`, `READER_COPIES_PER_SCRIPT`
+and `READER_COPIES`. A plugin can supply limits per account instead:
 
 ```python
 from app.services.entitlements import CLOUD_FILES, MAX_UPLOAD_BYTES, STORAGE_BYTES, Entitlements, set_entitlements_provider
@@ -209,7 +214,9 @@ before the account's write lock is taken, so they are not atomic: a gate that
 keeps its own count can let two simultaneous requests through. Core's own
 limits are checked again inside the lock. Restoring a version runs the
 create gate when it brings scripts back. A refusal is HTTP 402 with `error: "quota_exceeded"` and
-`kind: "files" | "storage" | "upload"`. `GET /api/account/usage` reports what
+`kind: "files" | "storage" | "upload" | "reader_copies_script" | "reader_copies"`.
+The reader-copy limits are counted under the writer's own lock, so two copies
+made at once cannot both pass them; copies no longer shared do not count. `GET /api/account/usage` reports what
 the account uses against its limits, and Settings → Account shows it when any
 limit is set.
 

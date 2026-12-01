@@ -563,6 +563,7 @@
     "addDay": "Adicionar dia de filmagem",
     "unscheduled": "Não programadas ({{number}})",
     "putOn": "Colocar a cena {{scene}} em um dia",
-    "putOnDay": "Colocar em um dia…"
+    "putOnDay": "Colocar em um dia…",
+    "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
   }
 }

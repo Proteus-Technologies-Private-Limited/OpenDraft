@@ -90,7 +90,7 @@ const ParagraphHistoryDialog: React.FC<{ editor: Editor; onClose: () => void }> 
 
   const body = !projectId || !scriptId ? <p>{t('paragraphHistory.unsaved')}</p>
     : !opened.node ? <p>{t('paragraphHistory.noParagraph')}</p>
-    : error ? <p role="alert">{error}</p>
+    : error && !history ? <p role="alert">{error}</p>
     : !history ? <p role="status">{t('paragraphHistory.loading')}</p>
     : (
       <>
@@ -98,7 +98,7 @@ const ParagraphHistoryDialog: React.FC<{ editor: Editor; onClose: () => void }> 
           <span className="paragraph-history-label">{t('paragraphHistory.now')}</span>
           <p>{current || '—'}</p>
         </div>
-        {!reading && history.revisions.length === 0 && <p className="paragraph-history-note">{t('paragraphHistory.noChanges')}</p>}
+        {!reading && !error && history.revisions.length === 0 && <p className="paragraph-history-note">{t('paragraphHistory.noChanges')}</p>}
         <ol className="paragraph-history-list">
           {history.revisions.map((revision) => (
             <li key={revision.checkpoint.hash}>
@@ -126,6 +126,8 @@ const ParagraphHistoryDialog: React.FC<{ editor: Editor; onClose: () => void }> 
           ))}
         </ol>
         {reading && <p role="status" className="paragraph-history-note">{t('paragraphHistory.loading')}</p>}
+        {/* What was read before the failure stays listed above it. */}
+        {error && <p role="alert" className="paragraph-history-note">{error}</p>}
         {history.addedAfter && (
           <p className="paragraph-history-note">
             {t('paragraphHistory.addedAfter', { message: history.addedAfter.message || history.addedAfter.short_hash })}

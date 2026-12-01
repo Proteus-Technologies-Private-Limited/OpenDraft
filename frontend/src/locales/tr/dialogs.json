@@ -90,7 +90,10 @@
     "retry": "Tekrar dene",
     "deleteNote": "Sil",
     "deleteNoteFailed": "Bu not silinemedi.",
-    "saveFirst": "Önce senaryoyu kaydedin: okuma kopyası geldiği senaryoyla birlikte tutulur."
+    "saveFirst": "Önce senaryoyu kaydedin: okuma kopyası geldiği senaryoyla birlikte tutulur.",
+    "delete": "Sil…",
+    "confirmDelete": "Notlarıyla birlikte kalıcı olarak sil",
+    "deleteFailed": "Bu kopya silinemedi."
   },
   "readerPage": {
     "untitled": "Başlıksız senaryo",

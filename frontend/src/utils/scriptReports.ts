@@ -331,31 +331,50 @@ const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p
 /**
  * A test for whether a scene's description names the character, built once per
  * character. Capitals ("SARAH") count anywhere: that is how a character is
- * introduced. Written as a name ("Sarah", "Sarah's") it counts only inside a
- * sentence, and not before a number, so a name that is also a word is not read
- * into the scene: "Will she…", "Hope drains…", "May 1st". A lower-case "man" is
- * a word, not MAN.
+ * introduced. Written as a name ("Sarah", "Sarah's") it counts too, but not
+ * before a number ("May 1st"), and for a name that is also an everyday word
+ * (WORD_NAMES) not at the start of a sentence, where the word is the likelier
+ * reading: "Will she…", "Hope drains…". A lower-case "man" is a word, not MAN.
  */
 export function characterMatcher(name: string): (text: string) => boolean {
   const word = (form: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(form)}(?![\\p{L}\\p{N}])`, 'gu');
   const caps = word(name.toUpperCase());
   const title = titleCase(name);
   const named = title === name.toUpperCase() ? null : word(title);
+  const everyday = WORD_NAMES.has(name.toLowerCase());
   return (text) => {
     caps.lastIndex = 0;
     if (caps.test(text)) return true;
     if (!named) return false;
     for (const m of text.matchAll(named)) {
-      const before = text.slice(0, m.index);
       const after = text.slice(m.index + m[0].length);
-      if (!SENTENCE_START.test(before) && !BEFORE_NUMBER.test(after)) return true;
+      if (BEFORE_NUMBER.test(after)) continue;
+      if (everyday && startsSentence(text.slice(0, m.index))) continue;
+      return true;
     }
     return false;
   };
 }
 
+/** Names that are also everyday words, read as the word where a sentence begins. */
+const WORD_NAMES = new Set([
+  'will', 'hope', 'may', 'june', 'april', 'august', 'summer', 'autumn', 'winter', 'dawn', 'eve', 'grace', 'faith',
+  'joy', 'mark', 'bill', 'rose', 'art', 'ray', 'sky', 'frank', 'jack', 'max', 'pat', 'rich', 'rob', 'sue', 'sunny',
+  'chase', 'chance', 'chip', 'chuck', 'dash', 'drew', 'earnest', 'forest', 'guy', 'hazel', 'holly', 'honey', 'hunter',
+  'iris', 'ivy', 'jade', 'jay', 'jewel', 'king', 'lance', 'lily', 'mason', 'miles', 'misty', 'olive', 'page', 'pearl',
+  'penny', 'pierce', 'rain', 'reed', 'river', 'rocky', 'ruby', 'rusty', 'sage', 'sandy', 'skip', 'star', 'stone',
+  'storm', 'violet', 'wade', 'willow', 'wren', 'angel', 'amber', 'buck', 'cliff', 'dot', 'ginger', 'heather', 'poppy',
+]);
+
+/** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */
+const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
+
+function startsSentence(before: string): boolean {
+  return SENTENCE_START.test(before) && !ABBREVIATION.test(before);
+}
+
 const BEFORE_NUMBER = /^\s*\p{N}/u;
 
 /**

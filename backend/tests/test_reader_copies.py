@@ -8,6 +8,7 @@ from filelock import Timeout as FileLockTimeout
 
 from app import config
 from app.api import auth, reader_copies
+from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.dependencies import require_verified_user
 from app.services import reader_copy_service as copies
 from app.services.auth_service import AuthUser
@@ -27,6 +28,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "PROJECTS_DIR_BASE", tmp_path)
     monkeypatch.setattr(reader_copies, "feedback_rate_limit", reader_copies._RateLimit(1000, 60))
     app = FastAPI()
+    app.add_middleware(BodySizeLimitMiddleware, limits=reader_copies.BODY_LIMITS)
     app.include_router(reader_copies.router, prefix="/api/reader-copies")
     app.include_router(reader_copies.public_router, prefix="/api/read")
     who = {"user": WRITER}
@@ -85,11 +87,21 @@ def test_oversized_feedback_fields_are_refused(client, body):
     assert client.post(f"/api/read/{token}/feedback", json=body).status_code == 422
 
 
-def test_an_oversized_feedback_body_is_refused_before_it_is_read(client):
+@pytest.mark.parametrize("chunked", [False, True])
+def test_an_oversized_feedback_body_is_refused_while_it_arrives(client, chunked):
     token = make(client)["token"]
-    huge = '{"paragraph": 0, "text": "' + "x" * reader_copies.MAX_FEEDBACK_BODY + '"}'
-    sent = client.post(f"/api/read/{token}/feedback", content=huge, headers={"content-type": "application/json"})
+
+    def body():
+        for _ in range(4):
+            yield b"x" * 65536
+
+    if chunked:
+        sent = client.post(f"/api/read/{token}/feedback", content=body(), headers={"content-type": "application/json"})
+    else:
+        huge = '{"paragraph": 0, "text": "' + "x" * reader_copies.MAX_FEEDBACK_BODY + '"}'
+        sent = client.post(f"/api/read/{token}/feedback", content=huge, headers={"content-type": "application/json"})
     assert sent.status_code == 413
+    assert client.get(f"/api/reader-copies/{token}/feedback").json()["feedback_count"] == 0
 
 
 def test_revoking_stops_the_link_and_keeps_the_feedback(client, tmp_path):
@@ -143,7 +155,7 @@ def test_shared_copies_are_limited_per_script_and_stopping_one_frees_a_slot(clie
     assert refused.status_code == 402
     detail = refused.json()["detail"]
     assert (detail["error"], detail["limit"], detail["current"]) == ("quota_exceeded", 2, 2)
-    assert (detail["resource"], detail["scope"]) == ("reader_copies", "script")
+    assert detail["kind"] == "reader_copies_script"
     make(client, script_id="s2")  # another script has its own allowance
     client.delete(f"/api/reader-copies/{first}")
     make(client)
@@ -156,7 +168,7 @@ def test_shared_copies_are_limited_per_user(client, monkeypatch):
     make(client, script_id="b")
     refused = client.post("/api/reader-copies", json={"title": "x", "blocks": BLOCKS, "source": {"script_id": "c"}})
     assert refused.status_code == 402
-    assert refused.json()["detail"]["scope"] == "account"
+    assert refused.json()["detail"]["kind"] == "reader_copies"
     client.who["user"] = OTHER
     make(client, script_id="c")
 
@@ -224,3 +236,88 @@ def test_deleting_the_account_removes_everything_the_writer_shared(client, tmp_p
     assert not (base / "owners" / f"{WRITER.id}.json").exists()
     assert not (base / "locks" / f"{WRITER.id}.lock").exists()
     assert client.get(f"/api/read/{theirs}").status_code == 200
+
+
+@pytest.mark.parametrize("script_id", [" ", "\t"])
+def test_a_blank_script_id_does_not_get_round_the_limit(client, script_id):
+    body = {"title": "x", "blocks": BLOCKS, "source": {"script_id": script_id}}
+    assert client.post("/api/reader-copies", json=body).status_code == 422
+
+
+def test_an_unreadable_index_is_rebuilt_and_loses_no_copy(client, tmp_path):
+    first = make(client)["token"]
+    (tmp_path / "reader_copies" / "owners" / f"{WRITER.id}.json").write_text("{broken", encoding="utf-8")
+    second = make(client)["token"]
+    assert {c["token"] for c in client.get("/api/reader-copies").json()} == {first, second}
+
+
+def test_a_note_keeps_only_the_start_of_a_long_paragraph(client):
+    long = [{"type": "action", "text": "word " * 2000}]
+    token = client.post("/api/reader-copies", json={"title": "x", "blocks": long, "source": {"script_id": "s1"}}).json()["token"]
+    client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Long."})
+    quoted = client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"][0]["paragraph_text"]
+    assert len(quoted) == copies.MAX_QUOTED and quoted.endswith("…")
+
+
+def test_a_stopped_copy_can_be_deleted_with_its_notes(client, tmp_path):
+    token = make(client)["token"]
+    client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Note."})
+    # Still shared: stop sharing first.
+    assert client.delete(f"/api/reader-copies/{token}?permanently=true").status_code == 400
+    client.delete(f"/api/reader-copies/{token}")
+    assert client.delete(f"/api/reader-copies/{token}?permanently=true").status_code == 200
+    assert client.get("/api/reader-copies").json() == []
+    assert not list((tmp_path / "reader_copies").glob(f"{token}*"))
+
+
+def test_two_copies_at_once_cannot_both_pass_the_limit(client, monkeypatch):
+    import threading
+    monkeypatch.setattr(config, "READER_COPIES_PER_SCRIPT", 1)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(
+        client.post("/api/reader-copies", json={"title": "x", "blocks": BLOCKS, "source": {"script_id": "s1"}}).status_code
+    )) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(results) == [200, 402, 402, 402]
+
+
+def test_account_deletion_removes_copies_even_when_their_lock_is_busy(client, tmp_path, monkeypatch):
+    token = make(client)["token"]
+    monkeypatch.setattr(copies, "LOCK_TIMEOUT", 0.1)
+    held = copies._lock(WRITER.id)
+    held.acquire()
+    try:
+        copies.delete_owner(WRITER.id)
+    finally:
+        held.release()
+    assert client.get(f"/api/read/{token}").status_code == 404
+
+
+def test_the_body_limit_stops_reading_a_chunked_body_at_the_limit():
+    import asyncio
+    import re as regex
+
+    pieces = [{"type": "http.request", "body": b"x" * 10_000, "more_body": True} for _ in range(100)]
+    pulled = []
+    sent = []
+
+    async def receive():
+        pulled.append(1)
+        return pieces[len(pulled) - 1]
+
+    async def send(message):
+        sent.append(message)
+
+    async def app(scope, receive, send):
+        while (await receive())["type"] == "http.request":
+            pass
+        raise RuntimeError("client disconnected")  # as Starlette's ClientDisconnect would
+
+    limited = BodySizeLimitMiddleware(app, [("POST", regex.compile(r"^/x$"), 25_000)])
+    asyncio.run(limited({"type": "http", "method": "POST", "path": "/x", "headers": []}, receive, send))
+    assert len(pulled) == 3
+    assert sent[0]["status"] == 413
+

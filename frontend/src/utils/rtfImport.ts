@@ -37,6 +37,36 @@ const SYMBOLS: Record<string, string> = {
 
 /** Code pages whose characters take two bytes, by the names TextDecoder knows them by. */
 const DOUBLE_BYTE: Record<number, string> = { 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5' };
+/** Code pages TextDecoder knows by another name than windows-N: UTF-8, and the Mac's (\mac, \ansicpg10000). */
+const NAMED: Record<number, string> = { 65001: 'utf-8', 10000: 'macintosh', ...DOUBLE_BYTE };
+/** Windows-1252's 0x80–0x9F, which some TextDecoders read as Latin-1's control characters. */
+const CP1252_HIGH = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
+
+/** The first byte of a two-byte character in a double-byte code page. */
+function isLeadByte(codepage: number, byte: number): boolean {
+  if (!DOUBLE_BYTE[codepage]) return false;
+  return codepage === 932 ? (byte >= 0x81 && byte <= 0x9f) || (byte >= 0xe0 && byte <= 0xfc) : byte >= 0x81 && byte <= 0xfe;
+}
+
+/** Bytes in the document's code page. One that names none is tried as UTF-8
+ * first (what many writers produce), then read as Windows-1252, RTF's default. */
+function decodeBytes(bytes: Uint8Array, codepage: number, named: boolean): string {
+  if (!named) {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      // Not UTF-8: Windows-1252 below.
+    }
+  }
+  if (codepage !== 1252) {
+    try {
+      return new TextDecoder(NAMED[codepage] ?? `windows-${codepage}`).decode(bytes);
+    } catch {
+      // An unknown code page: read as Windows-1252.
+    }
+  }
+  return Array.from(bytes, (byte) => (byte >= 0x80 && byte <= 0x9f ? CP1252_HIGH[byte - 0x80] : String.fromCharCode(byte))).join('');
+}
 
 interface Paragraph {
   text: string;
@@ -78,16 +108,18 @@ interface State {
   /** This group is one style of the stylesheet, numbered `styleId`. */
   styleEntry: boolean;
   styleId: number;
+  /** The style this one is based on (\sbasedon), whose settings it starts from. */
+  basedOn: number | null;
 }
 
 const plainPara = (): ParaProps => ({ left: 0, right: 0, first: 0, align: 'l', before: 0, after: 0, pageBreakBefore: false });
 
-function decoderFor(codepage: number): TextDecoder {
-  try {
-    return new TextDecoder(DOUBLE_BYTE[codepage] ?? `windows-${codepage}`);
-  } catch {
-    return new TextDecoder('windows-1252');
-  }
+/** A style's own settings over those of the style it is based on. */
+function inherit(own: Style, parent: Style | undefined): Style {
+  if (!parent) return own;
+  const plain = plainPara();
+  const changed = Object.fromEntries(Object.entries(own.para).filter(([key, value]) => plain[key as keyof ParaProps] !== value));
+  return { para: { ...parent.para, ...changed }, caps: own.caps || parent.caps, size: own.size !== 12 ? own.size : parent.size };
 }
 
 /** The paragraphs of an RTF document, with what decides their layout. */
@@ -98,15 +130,20 @@ export function readRtf(source: string): Document {
     marginTop: 1440, marginBottom: 1440, defaultTab: 720,
   };
   let codepage = 1252;
-  let decoder = decoderFor(codepage);
+  /** The document names its code page (\ansicpgN, \mac); otherwise UTF-8 is tried first. */
+  let named = false;
   let state: State = {
     skip: false, hidden: false, caps: false, size: 12, uc: 1, para: plainPara(), styles: false, styleEntry: false, styleId: 0,
+    basedOn: null,
   };
   const stack: State[] = [];
   const styles = new Map<number, Style>();
   let text = '';
   /** Characters still to drop after a \u, its fallback for older readers. It ends with the group. */
   let fallback = 0;
+  /** The fallback ended on the first byte of a double-byte character: its second byte goes too. */
+  let fallbackHalf = false;
+  let skipTrail = false;
   /** Bytes of the current code page waiting to be decoded together: a double-byte character spans two. */
   let bytes: number[] = [];
   let pendingBreak = false;
@@ -116,12 +153,14 @@ export function readRtf(source: string): Document {
   const silent = () => state.skip || state.hidden || state.styles;
   const flush = () => {
     if (!bytes.length) return;
-    const chars = decoder.decode(new Uint8Array(bytes));
+    const chars = decodeBytes(new Uint8Array(bytes), codepage, named);
     bytes = [];
     text += state.caps ? chars.toUpperCase() : chars;
   };
   const emit = (chars: string) => {
     if (silent()) return;
+    if (skipTrail && chars.length === 1 && chars.charCodeAt(0) < 0x80) { skipTrail = false; return; }
+    skipTrail = false;
     if (fallback > 0) { fallback -= 1; return; }
     // An ASCII byte can be the second half of a double-byte character.
     if (bytes.length && DOUBLE_BYTE[codepage] && chars.length === 1 && chars.charCodeAt(0) < 0x80) {
@@ -133,7 +172,14 @@ export function readRtf(source: string): Document {
   };
   const emitByte = (byte: number) => {
     if (silent()) return;
-    if (fallback > 0) { fallback -= 1; return; }
+    if (skipTrail) { skipTrail = false; return; }
+    if (fallback > 0) {
+      // \ucN counts bytes, but some writers count a double-byte fallback as one.
+      fallbackHalf = fallbackHalf ? false : isLeadByte(codepage, byte);
+      fallback -= 1;
+      if (fallback === 0 && fallbackHalf) { skipTrail = true; fallbackHalf = false; }
+      return;
+    }
     bytes.push(byte);
   };
   const endParagraph = () => {
@@ -150,7 +196,8 @@ export function readRtf(source: string): Document {
       flush();
       stack.push(state);
       state = { ...state, para: { ...state.para }, styleEntry: state.styles };
-      if (state.styleEntry) Object.assign(state, { para: plainPara(), caps: false, size: 12, styleId: 0 });
+      if (state.styleEntry) Object.assign(state, { para: plainPara(), caps: false, size: 12, styleId: 0, basedOn: null });
+      skipTrail = false;
       groupStart = true;
       fallback = 0;
       i++;
@@ -160,7 +207,12 @@ export function readRtf(source: string): Document {
       flush();
       const closing = state;
       state = stack.pop() ?? state;
-      if (closing.styleEntry && !closing.skip) styles.set(closing.styleId, { para: closing.para, caps: closing.caps, size: closing.size });
+      if (closing.styleEntry && !closing.skip) {
+        const own = { para: closing.para, caps: closing.caps, size: closing.size };
+        styles.set(closing.styleId, closing.basedOn === null || closing.basedOn === closing.styleId
+          ? own : inherit(own, styles.get(closing.basedOn)));
+      }
+      skipTrail = false;
       groupStart = false;
       fallback = 0;
       i++;
@@ -215,7 +267,9 @@ export function readRtf(source: string): Document {
     if (state.skip) continue;
     if (word !== 'u' && !SYMBOLS[word]) flush();
     switch (word) {
-      case 'ansicpg': if (arg) { codepage = arg; decoder = decoderFor(arg); } break;
+      case 'ansicpg': if (arg) { codepage = arg; named = true; } break;
+      case 'mac': codepage = 10000; named = true; break;
+      case 'sbasedon': if (state.styles) state.basedOn = arg; break;
       case 'paperw': if (arg) doc.paperWidth = arg; break;
       case 'paperh': if (arg) doc.paperHeight = arg; break;
       case 'margl': if (arg !== null) doc.marginLeft = arg; break;
@@ -250,6 +304,7 @@ export function readRtf(source: string): Document {
         if (arg === null) break;
         emit(String.fromCharCode(arg < 0 ? arg + 65536 : arg));
         fallback = silent() ? 0 : state.uc;
+        fallbackHalf = false;
         break;
       }
       // A table cell is a paragraph of its own: two columns of dialogue must not run together.

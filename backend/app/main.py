@@ -15,6 +15,7 @@ import logging
 from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin, reader_copies
 from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
+from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.user_context import UserContextMiddleware
 from app.plugins import get_plugin_routers, run_hooks
 from app import frontend_plugins
@@ -99,6 +100,10 @@ if _extra_origins:
 # Set the per-request user context from a bearer token (runs before any route
 # handler so services can resolve user-scoped paths).
 app.add_middleware(UserContextMiddleware)
+
+# Reader-copy bodies are capped while they arrive (a route's own check would
+# only run once the whole body had been read).
+app.add_middleware(BodySizeLimitMiddleware, limits=reader_copies.BODY_LIMITS)
 
 app.add_middleware(
     CORSMiddleware,

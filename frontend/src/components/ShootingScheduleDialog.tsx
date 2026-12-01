@@ -52,7 +52,8 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
    */
   const uidFor = (scene: ScheduleScene, index: number): string | null => {
     if (scene.uid) return scene.uid;
-    const text = (heading: string) => heading.replace(/\s+/g, ' ').trim();
+    // Without spaces: the list writes a line break in a heading as a space, the editor as nothing.
+    const text = (heading: string) => heading.replace(/\s+/g, '');
     const live = linkableScenes(editor.state.doc);
     const matches = (s: (typeof live)[number] | undefined) => !!s && !s.uid && text(s.heading) === text(scene.heading);
     const same = live.filter(matches);
@@ -66,6 +67,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const schedule = (scene: ScheduleScene, dayId: string) => {
     const uid = uidFor(scene, scenes.indexOf(scene));
     if (uid) update(assignScene(useEditorStore.getState().shootingSchedule, uid, dayId));
+    else showToast(t('schedule.sceneNotFound'), 'error');
   };
 
   const exportAs = async (kind: 'csv' | 'pdf') => {

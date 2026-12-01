@@ -82,6 +82,9 @@ export const readerCopies = {
     call<ReaderCopySummary & { feedback: ReaderFeedback[] }>(`/reader-copies/${encodeURIComponent(token)}/feedback`),
   deleteFeedback: (token: string, id: string) =>
     call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}/feedback/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** Delete a copy no longer shared, and its notes. */
+  forget: (token: string) =>
+    call<null>(`/reader-copies/${encodeURIComponent(token)}?permanently=true`, { method: 'DELETE' }),
   revoke: (token: string) => call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, { method: 'DELETE' }),
   /** For anyone with the link: no account needed. */
   read: (token: string) => call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, {}, false),

@@ -90,7 +90,10 @@
     "retry": "Try again",
     "deleteNote": "Delete",
     "deleteNoteFailed": "Could not delete this note.",
-    "saveFirst": "Save the script first: a reader copy is kept with the script it came from."
+    "saveFirst": "Save the script first: a reader copy is kept with the script it came from.",
+    "delete": "Delete…",
+    "confirmDelete": "Delete it and its notes for good",
+    "deleteFailed": "Could not delete this copy."
   },
   "readerPage": {
     "untitled": "Untitled script",

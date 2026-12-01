@@ -112,5 +112,35 @@ describe('reading RTF', () => {
     const body = parseRtfScreenplay(raw.buffer).doc.content ?? [];
     expect(body.some((node) => JSON.stringify(node).includes('CAFÉ'))).toBe(true);
   });
+
+  // The file as the importer reads it: each byte one character.
+  const asBytes = (text: string) => String.fromCharCode(...new TextEncoder().encode(text));
+
+  it('reads Windows-1252 quotes the same in every JavaScript engine', () => {
+    expect(texts(rtf('\\pard \u0091a\u0092 \u0080 \u0085\\par\n'))).toEqual(['‘a’ € …']);
+  });
+
+  it('reads UTF-8, named as code page 65001 or not named at all', () => {
+    expect(texts(asBytes('{\\rtf1\\ansi\\ansicpg65001 \\pard Café “yes”\\par\n}'))).toEqual(['Café “yes”']);
+    expect(texts(asBytes('{\\rtf1\\ansi \\pard Café\\par\n}'))).toEqual(['Café']);
+  });
+
+  it('reads the Mac\'s code page', () => {
+    const quoted = '\\\'d2yes\\\'d3 it\\\'d5s';
+    expect(texts(`{\\rtf1\\mac \\pard ${quoted}\\par\n}`)).toEqual(['“yes” it’s']);
+    expect(texts(`{\\rtf1\\ansi\\ansicpg10000 \\pard ${quoted}\\par\n}`)).toEqual(['“yes” it’s']);
+  });
+
+  it('starts a style from the one it is based on', () => {
+    const styled = `{\\rtf1\\ansi{\\stylesheet{\\s1\\li2880\\caps Dialogue;}{\\s2\\ri1440\\sbasedon1 Dialogue narrow;}}\\margl2160 `
+      + `\\pard\\plain\\s2 more\\par\n}`;
+    const [para] = readRtf(styled).paragraphs;
+    expect([para.text, para.left, para.right]).toEqual(['MORE', 2880, 1440]);
+  });
+
+  it('drops the whole double-byte fallback of a \\u character, even when \\uc1 counts it as one', () => {
+    const japanese = `{\\rtf1\\ansi\\ansicpg932 \\pard \\uc1\\u12354\\'82\\'a0\\u12356\\'82\\'a2 end\\par\n}`;
+    expect(texts(japanese)).toEqual(['あい end']);
+  });
 });
 

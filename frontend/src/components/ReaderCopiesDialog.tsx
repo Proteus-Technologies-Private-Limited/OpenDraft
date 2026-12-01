@@ -5,7 +5,7 @@
  * share its link (services/readerCopies). The writer sees each copy's link, the
  * feedback readers left on its paragraphs, and can stop sharing it.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor, JSONContent } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
@@ -21,7 +21,7 @@ const without = <T,>(map: Record<string, T>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(map).filter(([k]) => k !== key));
 
 type Failure = 'readerCopies.makeFailed' | 'readerCopies.loadFailed' | 'readerCopies.feedbackFailed'
-  | 'readerCopies.revokeFailed' | 'readerCopies.deleteNoteFailed';
+  | 'readerCopies.revokeFailed' | 'readerCopies.deleteNoteFailed' | 'readerCopies.deleteFailed';
 
 /** What went wrong, in the writer's language; null when another dialog (sign-in, quota) already said so. */
 function failureKey(err: unknown, fallback: Failure) {
@@ -46,6 +46,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const [copyByHand, setCopyByHand] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, ReaderFeedback[] | 'loading'>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
+  const linkFields = useRef(new Map<string, HTMLInputElement>());
 
   const fail = useCallback((err: unknown, fallback: Failure) => {
     const key = failureKey(err, fallback);
@@ -89,6 +90,12 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
     } catch (err) {
       console.warn('[reader copies] could not copy the link', err);
       setCopyByHand(token);
+      // Select the link for copying by hand, once its row is on screen.
+      requestAnimationFrame(() => {
+        const field = linkFields.current.get(token);
+        field?.focus();
+        field?.select();
+      });
     }
   };
 
@@ -131,6 +138,18 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
     } catch (err) {
       console.error('[reader copies] could not stop sharing', err);
       fail(err, 'readerCopies.revokeFailed');
+    }
+  };
+
+  const forget = async (token: string) => {
+    setConfirming(null);
+    try {
+      await readerCopies.forget(token);
+      setCopies((prev) => (Array.isArray(prev) ? prev.filter((c) => c.token !== token) : prev));
+      setFeedback((prev) => without(prev, token));
+    } catch (err) {
+      console.error('[reader copies] could not delete a copy', err);
+      fail(err, 'readerCopies.deleteFailed');
     }
   };
 
@@ -185,23 +204,29 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                           {!copy.revoked_at && (
                             <div className="reader-copy-link">
                               <input readOnly value={readerLink(copy.token)} aria-label={t('readerCopies.link')}
-                                autoFocus={copyByHand === copy.token} onFocus={(e) => e.target.select()} />
+                                ref={(field) => { if (field) linkFields.current.set(copy.token, field); else linkFields.current.delete(copy.token); }}
+                                onFocus={(e) => e.target.select()} />
                               <button type="button" className="dialog-btn" onClick={() => void copyLink(copy.token)}>{t('readerCopies.copyLink')}</button>
                             </div>
                           )}
                           <div className="reader-copy-actions">
-                            <button type="button" className="dialog-btn" disabled={copy.feedback_count === 0}
+                            <button type="button" className="dialog-btn" disabled={copy.feedback_count === 0 && !items}
                               aria-expanded={Boolean(items)} onClick={() => void toggleFeedback(copy.token)}>
                               {t(items ? 'readerCopies.hideFeedback' : 'readerCopies.showFeedback')}
                             </button>
-                            {!copy.revoked_at && (confirming === copy.token ? (
+                            {confirming === copy.token ? (
                               <>
-                                <button type="button" className="dialog-btn" onClick={() => void revoke(copy.token)}>{t('readerCopies.confirmStop')}</button>
+                                <button type="button" className="dialog-btn"
+                                  onClick={() => void (copy.revoked_at ? forget(copy.token) : revoke(copy.token))}>
+                                  {t(copy.revoked_at ? 'readerCopies.confirmDelete' : 'readerCopies.confirmStop')}
+                                </button>
                                 <button type="button" className="dialog-btn" onClick={() => setConfirming(null)}>{t('common:cancel')}</button>
                               </>
                             ) : (
-                              <button type="button" className="dialog-btn" onClick={() => setConfirming(copy.token)}>{t('readerCopies.stop')}</button>
-                            ))}
+                              <button type="button" className="dialog-btn" onClick={() => setConfirming(copy.token)}>
+                                {t(copy.revoked_at ? 'readerCopies.delete' : 'readerCopies.stop')}
+                              </button>
+                            )}
                           </div>
                           {items === 'loading' && <p role="status" className="reader-copy-meta">{t('readerCopies.loading')}</p>}
                           {Array.isArray(items) && (

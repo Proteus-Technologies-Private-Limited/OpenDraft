@@ -154,7 +154,18 @@ describe('the built-in reports', () => {
   it('finds a character the same way however many scenes it looks through', () => {
     const named = characterMatcher('Dev');
     expect(['DEV enters.', 'She calls Dev.', 'Dev waits.', 'They follow Dev’s car.', 'Room 12 for Dev 3.'].map(named))
-      .toEqual([true, true, false, true, false]);
+      .toEqual([true, true, true, true, false]);
+  });
+
+  it('counts a name that starts a sentence, unless the name is also an everyday word', () => {
+    const maya = characterMatcher('Maya');
+    expect([
+      'Maya sits at the table.', 'The door opens. Maya enters.', 'He waits... Maya never comes.', '(Maya watches.)',
+      'Maya’s bag falls.', 'Mr. Maya waves.',
+    ].map(maya)).toEqual([true, true, true, true, true, true]);
+    const will = characterMatcher('Will');
+    expect(['Will she stay?', 'The door opens. Will it hold?', 'She waits for Will.', 'Dr. Will arrives.'].map(will))
+      .toEqual([false, false, true, true]);
   });
 
   it('breakdown report: each tagged item with its scenes', () => {

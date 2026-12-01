@@ -66,6 +66,8 @@ def register_hook(event: str, callback: Callable[..., Any]) -> None:
                              raise HTTPException to refuse
         quota:check:upload_asset — gate before an asset is stored (user, size);
                              raise HTTPException to refuse
+        quota:check:create_reader_copy — gate before a reader copy is made
+                             (user, script_id); raise HTTPException to refuse
 
     Register hooks before ``app.main`` is imported. Only this registry is
     called by core: a host that keeps its own list must forward to it.

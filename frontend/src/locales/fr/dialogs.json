@@ -94,7 +94,10 @@
     "retry": "Réessayer",
     "deleteNote": "Supprimer",
     "deleteNoteFailed": "Impossible de supprimer cette note.",
-    "saveFirst": "Enregistrez d’abord le scénario : une copie de lecture est conservée avec le scénario dont elle vient."
+    "saveFirst": "Enregistrez d’abord le scénario : une copie de lecture est conservée avec le scénario dont elle vient.",
+    "delete": "Supprimer…",
+    "confirmDelete": "La supprimer définitivement avec ses notes",
+    "deleteFailed": "Impossible de supprimer cette copie."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",

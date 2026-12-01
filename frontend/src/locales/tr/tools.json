@@ -533,6 +533,7 @@
     "addDay": "Çekim günü ekle",
     "unscheduled": "Planlanmamış ({{number}})",
     "putOn": "{{scene}}. sahneyi bir güne koy",
-    "putOnDay": "Bir güne koy…"
+    "putOnDay": "Bir güne koy…",
+    "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
   }
 }

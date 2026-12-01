@@ -533,6 +533,7 @@
     "addDay": "Add a shoot day",
     "unscheduled": "Not scheduled ({{number}})",
     "putOn": "Put scene {{scene}} on a day",
-    "putOnDay": "Put on a day…"
+    "putOnDay": "Put on a day…",
+    "sceneNotFound": "That scene changed in the script meanwhile. Try again."
   }
 }
