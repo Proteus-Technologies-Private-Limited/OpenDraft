@@ -47,16 +47,28 @@ router.post('/invite', requireAuth, async (req, res) => {
     const expiresAt = new Date(now.getTime() + expires_in_hours * 60 * 60 * 1000);
     const createdBy = req.user!.id;
 
-    // Determine session nonce: reuse existing active nonce for same project/script,
-    // use the provided one, or generate a new one.
-    let nonce = session_nonce || '';
-    if (!nonce) {
-      // Check for an existing active session with the same project/script
+    // Determine session nonce: reuse this user's active nonce for the same
+    // project/script, use the provided one, or generate a new one. A nonce
+    // names a live room, so only the user who started that room may add
+    // invites to it. Anyone else gets a room of their own.
+    let nonce = typeof session_nonce === 'string' ? session_nonce : '';
+    if (nonce) {
+      const owned = await db.get<CollabSessionRow>(
+        `SELECT token FROM collab_sessions
+         WHERE project_id = ? AND script_id = ? AND session_nonce = ? AND created_by = ?
+         LIMIT 1`,
+        [project_id, script_id, nonce, createdBy],
+      );
+      if (!owned) {
+        res.status(403).json({ error: 'Only the person who started this session can invite to it' });
+        return;
+      }
+    } else {
       const existing = await db.get<CollabSessionRow>(
         `SELECT session_nonce FROM collab_sessions
-         WHERE project_id = ? AND script_id = ? AND active = 1 AND session_nonce != ''
+         WHERE project_id = ? AND script_id = ? AND active = 1 AND session_nonce != '' AND created_by = ?
          ORDER BY created_at DESC LIMIT 1`,
-        [project_id, script_id],
+        [project_id, script_id, createdBy],
       );
       nonce = existing?.session_nonce || generateNonce();
     }
@@ -108,7 +120,7 @@ router.get('/session/:token', async (req, res) => {
   }
 });
 
-// ── List active sessions for a project/script ────────────────────────────────
+// ── List the caller's active sessions for a project/script ──────────────────
 
 router.get('/sessions/:projectId/:scriptId', requireAuth, async (req, res) => {
   try {
@@ -117,9 +129,9 @@ router.get('/sessions/:projectId/:scriptId', requireAuth, async (req, res) => {
 
     const sessions = await db.all<CollabSessionRow>(
       `SELECT * FROM collab_sessions
-       WHERE project_id = ? AND script_id = ? AND active = 1 AND expires_at > ?
+       WHERE project_id = ? AND script_id = ? AND active = 1 AND expires_at > ? AND created_by = ?
        ORDER BY created_at DESC`,
-      [req.params.projectId, req.params.scriptId, now],
+      [req.params.projectId, req.params.scriptId, now, req.user!.id],
     );
 
     res.json(sessions.map(s => ({
@@ -155,14 +167,14 @@ router.delete('/session/:token', requireAuth, async (req, res) => {
   }
 });
 
-// ── Revoke all invites for a project/script ──────────────────────────────────
+// ── Revoke all of the caller's invites for a project/script ─────────────────
 
 router.delete('/sessions/:projectId/:scriptId', requireAuth, async (req, res) => {
   try {
     const db = getDB();
     await db.run(
-      'UPDATE collab_sessions SET active = 0 WHERE project_id = ? AND script_id = ?',
-      [req.params.projectId, req.params.scriptId],
+      'UPDATE collab_sessions SET active = 0 WHERE project_id = ? AND script_id = ? AND created_by = ?',
+      [req.params.projectId, req.params.scriptId, req.user!.id],
     );
     res.json({ message: 'All sessions revoked' });
   } catch (err) {

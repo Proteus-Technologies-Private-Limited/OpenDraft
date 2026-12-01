@@ -57,6 +57,7 @@ function docPath(documentName: string): string {
 // (routes/collab.ts also needs it).
 
 import { validateInviteToken } from './services/collabValidation';
+import { parseRoomName, sessionOpensRoom, type RoomSession } from './services/roomAccess';
 import type { CollabSession } from './services/collabValidation';
 export { validateInviteToken, type CollabSession };
 
@@ -166,6 +167,11 @@ const hocuspocus = new Hocuspocus({
     const session = await validateInviteToken(inviteToken);
     if (!session) {
       console.error(`[onAuthenticate] Invalid or expired invite token: ${inviteToken.slice(0, 12)}... for doc: ${data.documentName}`);
+      throw new Error('Invalid or expired invite token');
+    }
+    // An invite opens only the room it was issued for.
+    if (!sessionOpensRoom(session, data.documentName)) {
+      console.error(`[onAuthenticate] Invite ${inviteToken.slice(0, 12)}... was not issued for doc: ${data.documentName}`);
       throw new Error('Invalid or expired invite token');
     }
 
@@ -448,6 +454,28 @@ app.get('/health', (_req, res) => {
   });
 });
 
+/** Whether a room still has an active, unexpired invite. */
+async function roomHasLiveInvites(room: RoomSession): Promise<boolean> {
+  const row = await getDB().get<{ token: string }>(
+    `SELECT token FROM collab_sessions
+     WHERE project_id = ? AND script_id = ? AND session_nonce = ? AND active = 1 AND expires_at > ?
+     LIMIT 1`,
+    [room.project_id, room.script_id, room.session_nonce || '', new Date().toISOString()],
+  );
+  return !!row;
+}
+
+/** Whether this user created an invite for the room, i.e. started it. */
+async function roomStartedBy(room: RoomSession, userId: string): Promise<boolean> {
+  const row = await getDB().get<{ token: string }>(
+    `SELECT token FROM collab_sessions
+     WHERE project_id = ? AND script_id = ? AND session_nonce = ? AND created_by = ?
+     LIMIT 1`,
+    [room.project_id, room.script_id, room.session_nonce || '', userId],
+  );
+  return !!row;
+}
+
 // Reset a document's persisted Yjs state (called by host before starting a new collab session)
 app.post('/api/reset-document', async (req, res) => {
   const { documentName, token } = req.body;
@@ -456,9 +484,9 @@ app.post('/api/reset-document', async (req, res) => {
     return;
   }
 
-  // Validate the invite token to ensure the caller is authorized
+  // Validate the invite token to ensure the caller is authorized for this room
   const session = await validateInviteToken(token);
-  if (!session) {
+  if (!session || !sessionOpensRoom(session, documentName)) {
     res.status(403).json({ error: 'Invalid or expired token' });
     return;
   }
@@ -484,8 +512,27 @@ app.post('/api/reset-document', async (req, res) => {
 // Close all connections for a document (called by host after revoking all sessions)
 app.post('/api/close-document', async (req, res) => {
   const { documentName } = req.body;
-  if (!documentName) {
+  const room = parseRoomName(documentName);
+  if (!room) {
     res.status(400).json({ error: 'documentName is required' });
+    return;
+  }
+
+  // A room that still has live invites may be closed only by someone who
+  // started it. Once its invites are revoked or expired (what the host does
+  // just before closing), closing needs no sign-in, as before.
+  try {
+    if (await roomHasLiveInvites(room)) {
+      const header = req.headers.authorization;
+      const caller = header?.startsWith('Bearer ') ? verifyAccessToken(header.slice(7)) : null;
+      if (!caller || !await roomStartedBy(room, caller.sub)) {
+        res.status(403).json({ error: 'This session is still active' });
+        return;
+      }
+    }
+  } catch (err) {
+    console.error('Close document check failed:', err);
+    res.status(500).json({ error: 'Internal server error' });
     return;
   }
 
