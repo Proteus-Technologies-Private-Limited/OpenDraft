@@ -23,7 +23,7 @@ The core exposes a plugin architecture so features can be added from other repos
 - Plugin architecture changes (registry, hooks, extension points) belong HERE, described generically and justified on their own merits
 - Bug fixes to existing features go HERE, so every app and host built on OpenDraft gets them
 - The `pluginRegistry` import in MenuBar, App.tsx, and ScreenplayEditor is how plugins add features at runtime
-- **Never name a downstream product, host or private plugin** in this repo: not in code, comments, docs, tests, commit messages, PR titles or descriptions
+- **Never name a downstream product, host or private plugin** in new code, comments, docs, tests, commit messages, PR titles or descriptions. Public add-ons built for OpenDraft (OD-Sidekick, OD-Scribe) are fine to name
 
 ---
 

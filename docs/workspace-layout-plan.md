@@ -52,7 +52,7 @@ Source: GitHub Discussion #273 ("Some Ideas"). Mockups are on the design canvas 
 - Replace the fixed JSX order in `components/Toolbar.tsx` with a toolbar item registry (`id`, label, icon, render, `defaultPriority`). Keep the overflow logic, driven by the user's order: items at the end collapse first.
 - Customise Workspace dialog, reached from View, the toolbar context menu and Settings.
 - Status bar zoom in `components/StatusBar.tsx`, using `zoomLevel` / `setZoomLevel` from `editorStore`. The placement setting is `status | toolbar | both`.
-- Add `toolbarItems` to `pluginRegistry` so Pro can contribute toolbar buttons.
+- Add `toolbarItems` to `pluginRegistry` so plugins can contribute toolbar buttons.
 - Each panel toggle opens its panel in whichever dock it lives in.
 
 ### Phase 4: Line spacing

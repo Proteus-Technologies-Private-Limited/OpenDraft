@@ -36,7 +36,7 @@ function App() {
   // web view navigate to it (and lose the app). See utils/fileDropGuard.
   useEffect(() => installFileDropGuard(window), []);
 
-  // Plugins (e.g. Pro) can swap built-in route components without
+  // Plugins can swap built-in route components without
   // forking this file. Each lookup returns the registered override or
   // falls back to the core component.
   const ProjectViewC =

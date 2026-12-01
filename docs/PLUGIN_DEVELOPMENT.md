@@ -400,7 +400,13 @@ host/
 - **Dedupe** every TipTap, ProseMirror and Yjs package (`@tiptap/*`,
   `prosemirror-*`, `yjs`, `y-prosemirror`, `y-protocols`). With two copies,
   the editor crashes with `Cannot read properties of undefined (reading
-  'localsInner')`. Mirror core's own `frontend/vite.config.ts` for the list.
+  'localsInner')`. The full list for Vite's `resolve.dedupe`:
+  `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`,
+  `prosemirror-state`, `prosemirror-view`, `prosemirror-model`,
+  `prosemirror-transform`, `prosemirror-commands`, `prosemirror-keymap`,
+  `prosemirror-history`, `prosemirror-inputrules`, `prosemirror-schema-list`,
+  `prosemirror-dropcursor`, `prosemirror-gapcursor`, `prosemirror-tables`,
+  `prosemirror-trailing-node`, `yjs`, `y-prosemirror`, `y-protocols`.
 - Allow Vite to serve files from the host root (`server.fs.allow`), since core
   and plugins live outside the frontend folder.
 - **Register before render.** The entry file imports a `plugins.ts` that calls
@@ -676,8 +682,8 @@ pluginRegistry.register(plugin);
 
 ## 8. Running and testing
 
-- Host dev servers (Pro: `./start-pro.sh`): frontend on port 5174, backend on
-  8008, with `/api` proxied from the frontend.
+- A host app runs its own dev servers, with `/api` proxied from its frontend
+  to its backend.
 - Frontend unit tests: `npx vitest run` (core uses Vitest; `npm test` in
   `core/frontend`).
 - Before shipping, open the editor on web, desktop and at least one mobile
