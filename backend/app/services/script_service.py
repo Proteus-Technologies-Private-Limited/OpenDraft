@@ -11,7 +11,7 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from app.config import get_projects_dir
+from app.config import get_projects_dir, project_dir, resolve_project_id
 from app.services import trash_service
 
 logger = logging.getLogger(__name__)
@@ -64,7 +64,7 @@ def _write_json(path: Path, value: dict) -> None:
 def _script_lock(project_id: str, script_id: str) -> FileLock:
     # The lock lives outside the project, so deletion and version snapshots
     # do not remove or commit it. Hash the IDs to keep it a single path part.
-    key = hashlib.sha256(f"{project_id}/{script_id}".encode()).hexdigest()
+    key = hashlib.sha256(f"{resolve_project_id(project_id)}/{script_id}".encode()).hexdigest()
     directory = get_projects_dir() / ".locks"
     directory.mkdir(exist_ok=True)
     return FileLock(str(directory / key), timeout=10)
@@ -72,7 +72,7 @@ def _script_lock(project_id: str, script_id: str) -> FileLock:
 
 def _scripts_dir(project_id: str) -> Path:
     """Return the scripts directory for the active user's project."""
-    scripts_path = get_projects_dir() / project_id / "scripts"
+    scripts_path = project_dir(project_id) / "scripts"
     if not scripts_path.exists():
         raise FileNotFoundError(f"Project '{project_id}' not found")
     return scripts_path

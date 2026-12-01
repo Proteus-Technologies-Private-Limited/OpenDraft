@@ -213,6 +213,51 @@ create gate when it brings scripts back. A refusal is HTTP 402 with `error: "quo
 the account uses against its limits, and Settings → Account shows it when any
 limit is set.
 
+#### Shared projects — `backend/app/services/shared_projects.py`
+
+Every project lives in its owner's folder. A plugin that keeps a list of who
+may use which project registers a provider, and the projects shared with an
+account then appear in its project list beside its own, on every platform:
+
+```python
+from app.services.shared_projects import LiveJoin, SharedProject, set_shared_projects_provider
+
+class Sharing:
+    def shared_with(self, user):                          # projects shared with this account
+        return [SharedProject(key="a1b2", owner_id="u-42", owner_name="Priya",
+                              project_id="pilot", role="editor", can_create_scripts=True)]
+    def shared_project(self, user, key): ...              # one of them, or None
+    def live_script_ids(self, user, owner_id, project_id): ...   # scripts edited live
+    def join(self, user, owner_id, project_id, script_id): ...   # LiveJoin(collab_token=...) or None
+
+set_shared_projects_provider(Sharing())
+```
+
+Methods may be sync or async. A shared project's id is `~<key>`, so it never
+clashes with the account's own projects. On it, every role can read; `editor`
+can also change locations and upload assets; `can_create_scripts` allows new
+scripts, which count against the owner's limits. `script_ids` limits which
+scripts are visible; with it set, version history and finding locations in
+every script are not available, and a script the account adds stays hidden
+until the provider adds it to `script_ids`. Assets and the location list
+belong to the whole project and are shown in full. Renaming, deleting, saving
+scripts directly and checking in versions stay with the owner (403
+`forbidden_in_shared_project`).
+
+Scripts in a shared project, and the owner's own scripts the provider lists
+in `live_script_ids`, are edited in a live session: the app opens them through
+`POST /api/projects/{project_id}/scripts/{script_id}/join`, which returns the
+provider's collaboration invite, and a direct save of one is refused with 409
+`script_is_live`. Something must keep that live session saved to the owner's
+file, as a host does in an ordinary session. Without a provider, or when it
+fails, nothing is shared, except that while `live_script_ids` is failing,
+direct saves wait with 503 `sharing_unavailable` instead of risking a live
+session being overwritten. With a provider registered, that applies to every
+account's saves until it answers again, so keep it highly available. When a
+direct save is refused because the script went live, the app keeps the
+refused edits as a "(device copy)" screenplay beside it and opens the live
+session.
+
 Hooks must end up in core's `app.plugins` registry — it is the only one core
 calls. A host with its own registration module forwards to it, as Pro's
 `pro_app/plugins.register_hook` does.

@@ -190,7 +190,7 @@ import { runRetext, RETEXT_CATEGORIES, type RetextCategory } from '../editor/gra
 import { runHarper } from '../editor/grammar/harperProvider';
 import { clearEditorHistory, hasEditsSinceLoad } from '../editor/clearHistory';
 import { belongsToPreviousAccount, useProjectStore } from '../stores/projectStore';
-import { api } from '../services/api';
+import { api, isSharedProjectId } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { projectApi } from '../services/projectApi';
 import { scriptApi } from '../services/scriptApi';
@@ -272,6 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
+import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -3661,12 +3662,24 @@ const ScreenplayEditor: React.FC = () => {
       }
       const json = JSON.stringify(content);
       if (json !== lastSavedJsonRef.current) {
+        if (isMovingToLive(currentProject.id, currentScriptId)) {
+          setSaveStatus('error', tg('projects:view.liveSavePaused'));
+          return;
+        }
         lastSavedJsonRef.current = json;
         lastSavedNonEmptyRef.current = docHasAnyText(content);
         setSaveStatus('saving');
         scriptApi.saveScript(currentProject.id, currentScriptId, { content }).then(() => {
           setSaveStatus('saved');
         }).catch((err) => {
+          if (isScriptLiveError(err)) {
+            // Shared since it was opened: keep these edits as a copy, then
+            // continue in the live session.
+            setSaveStatus('saving');
+            void moveToLiveSession(currentProject.id, currentScriptId, useEditorStore.getState().documentTitle, content, navigate)
+              .then((moved) => { if (!moved) setSaveStatus('error', errorText(err)); });
+            return;
+          }
           console.error('Auto-save failed:', err);
           const msg = err instanceof Error ? err.message : String(err);
           setSaveStatus('error', msg);
@@ -3864,12 +3877,22 @@ const ScreenplayEditor: React.FC = () => {
         }
         const json = JSON.stringify(content);
         if (json !== lastSavedJsonRef.current) {
+          if (isMovingToLive(pid, sid)) {
+            useEditorStore.getState().setSaveStatus('error', tg('projects:view.liveSavePaused'));
+            return;
+          }
           lastSavedJsonRef.current = json;
           lastSavedNonEmptyRef.current = docHasAnyText(content);
           useEditorStore.getState().setSaveStatus('saving');
           scriptApi.saveScript(pid, sid, { content }).then(() => {
             useEditorStore.getState().setSaveStatus('saved');
           }).catch((err) => {
+            if (isScriptLiveError(err)) {
+              useEditorStore.getState().setSaveStatus('saving');
+              void moveToLiveSession(pid, sid, useEditorStore.getState().documentTitle, content, navigate)
+                .then((moved) => { if (!moved) useEditorStore.getState().setSaveStatus('error', errorText(err)); });
+              return;
+            }
             console.error('Metadata save failed:', err);
             const msg = err instanceof Error ? err.message : String(err);
             useEditorStore.getState().setSaveStatus('error', msg);
@@ -4281,11 +4304,29 @@ const ScreenplayEditor: React.FC = () => {
             const pendingJson = JSON.stringify(pendingContent);
             if (pendingJson !== lastSavedJsonRef.current) {
               lastSavedJsonRef.current = pendingJson;
-              try { await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent }); } catch {}
+              try {
+                await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent });
+              } catch (err) {
+                // The script went live since it was opened: keep these edits
+                // beside it rather than lose them on the way out.
+                if (isScriptLiveError(err)) {
+                  await keepEditsBeside(currentProject.id, useEditorStore.getState().documentTitle, pendingContent);
+                } else {
+                  console.warn('[load] Could not save the previous script before switching:', err);
+                }
+              }
             }
           }
         }
 
+        forgetLiveMoves();
+        // A project someone shared with you opens its scripts live only.
+        if (!isHistoryMode && isSharedProjectId(urlProjectId)) {
+          if (!await openLiveScript(urlProjectId, urlScriptId, navigate, { replace: true })) {
+            navigate(`/project/${encodeURIComponent(urlProjectId)}`, { replace: true });
+          }
+          return;
+        }
         const project = await projectApi.getProject(urlProjectId);
         projectLoaded = true;
         setCurrentProject(project);
@@ -4304,6 +4345,14 @@ const ScreenplayEditor: React.FC = () => {
             linkedPath ? { scriptId: urlScriptId, path: linkedPath } : null,
           );
           scriptResp = await scriptApi.getScript(urlProjectId, urlScriptId);
+          // A shared script is edited in its live session, never saved from
+          // here directly: hand over to the live-session join.
+          if (opensLive(urlProjectId, scriptResp)) {
+            if (!await openLiveScript(urlProjectId, urlScriptId, navigate, { replace: true })) {
+              navigate(`/project/${encodeURIComponent(urlProjectId)}`, { replace: true });
+            }
+            return;
+          }
         }
         if (signingOutRef.current) {
           console.warn(`[load] ${loadKey} arrived during sign-out; not showing it`);
@@ -4979,7 +5028,17 @@ const ScreenplayEditor: React.FC = () => {
             const pendingJson = JSON.stringify(pendingContent);
             if (pendingJson !== lastSavedJsonRef.current) {
               lastSavedJsonRef.current = pendingJson;
-              try { await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent }); } catch {}
+              try {
+                await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent });
+              } catch (err) {
+                // The script went live since it was opened: keep these edits
+                // beside it rather than lose them on the way out.
+                if (isScriptLiveError(err)) {
+                  await keepEditsBeside(currentProject.id, useEditorStore.getState().documentTitle, pendingContent);
+                } else {
+                  console.warn('[load] Could not save the previous script before switching:', err);
+                }
+              }
             }
           }
         }

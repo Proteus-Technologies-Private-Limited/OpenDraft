@@ -8988,6 +8988,15 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .source-badge--local {
   color: var(--fd-text-muted);
 }
+/* A project another account shared with you: owner and your role. The
+   owner's name is shown as written. */
+.source-badge--shared {
+  color: #3fb68b;
+  border-color: rgba(63, 182, 139, 0.4);
+  background: rgba(63, 182, 139, 0.08);
+  text-transform: none;
+  letter-spacing: normal;
+}
 /* A file name or folder path: shown as written. Upper-casing it misstates the
    name on a case-sensitive drive and makes a long path harder to read. */
 .source-badge--path {

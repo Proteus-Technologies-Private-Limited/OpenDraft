@@ -17,7 +17,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { FaCloud, FaDesktop, FaArrowLeft, FaFolder } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends } from 'react-icons/fa';
 import { api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
@@ -97,7 +97,10 @@ const SortableCard: React.FC<SortableCardProps> = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: project.id, disabled: sortKey !== 'custom' });
+  } = useSortable({ id: project.id, disabled: sortKey !== 'custom' || !!project.shared });
+  // A project someone shared with you: its name, colour, pin and order are
+  // the owner's, so only opening it is offered here.
+  const shared = project.shared;
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -150,7 +153,7 @@ const SortableCard: React.FC<SortableCardProps> = ({
       )}
 
       {/* Drag handle */}
-      {sortKey === 'custom' && (
+      {sortKey === 'custom' && !shared && (
         <div className="drag-handle" {...attributes} {...listeners} title={t('list.dragToReorder')}>
           &#x2630;
         </div>
@@ -174,8 +177,8 @@ const SortableCard: React.FC<SortableCardProps> = ({
         ) : (
           <div
             className="project-card-name"
-            onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); setEditName(project.name); }}
-            title={t('list.doubleClickRename')}
+            onDoubleClick={(e) => { if (shared) return; e.stopPropagation(); setEditing(true); setEditName(project.name); }}
+            title={shared ? undefined : t('list.doubleClickRename')}
           >
             {project.name}
           </div>
@@ -185,7 +188,16 @@ const SortableCard: React.FC<SortableCardProps> = ({
             {t('list.screenplays', { count: project.script_count })}
           </span>
           <span className="project-card-dot">&middot;</span>
-          {source === 'local' && folderOf(project) ? (
+          {shared ? (
+            <span
+              className="source-badge source-badge--shared"
+              title={t('list.sharedTitle', { name: shared.owner_name, role: t(`list.sharedRole.${shared.role}`) })}
+            >
+              <FaUserFriends /> <bdi>{t('list.sharedBadge', { name: shared.owner_name })}</bdi>
+              <span className="project-card-dot">&middot;</span>
+              {t(`list.sharedRole.${shared.role}`)}
+            </span>
+          ) : source === 'local' && folderOf(project) ? (
             <span className="source-badge source-badge--local" title={t('list.savedTo', { folder: folderOf(project) })}>
               <FaFolder /> {t('list.folderBadge')}
             </span>
@@ -207,39 +219,41 @@ const SortableCard: React.FC<SortableCardProps> = ({
       </div>
 
       {/* Action buttons */}
-      <div className="project-card-actions">
-        <button
-          className={`card-action-btn pin-btn${project.pinned ? ' active' : ''}`}
-          onClick={(e) => { e.stopPropagation(); onPin(project.id, !project.pinned); }}
-          title={project.pinned ? t('list.unpin') : t('list.pin')}
-        >
-          &#x1F4CC;
-        </button>
-        <button
-          className="card-action-btn color-btn"
-          onClick={(e) => { e.stopPropagation(); setShowColorPicker(!showColorPicker); }}
-          title={t('list.setColor')}
-        >
-          <span
-            className="color-dot"
-            style={{ backgroundColor: project.color || '#666' }}
-          />
-        </button>
-        <button
-          className="card-action-btn more-btn"
-          onClick={(e) => { e.stopPropagation(); setShowActions((v) => !v); }}
-          title={t('list.moreActions')}
-          aria-haspopup="menu"
-          aria-expanded={showActions}
-        >
-          &#x22EE;
-        </button>
-      </div>
+      {!shared && (
+        <div className="project-card-actions">
+          <button
+            className={`card-action-btn pin-btn${project.pinned ? ' active' : ''}`}
+            onClick={(e) => { e.stopPropagation(); onPin(project.id, !project.pinned); }}
+            title={project.pinned ? t('list.unpin') : t('list.pin')}
+          >
+            &#x1F4CC;
+          </button>
+          <button
+            className="card-action-btn color-btn"
+            onClick={(e) => { e.stopPropagation(); setShowColorPicker(!showColorPicker); }}
+            title={t('list.setColor')}
+          >
+            <span
+              className="color-dot"
+              style={{ backgroundColor: project.color || '#666' }}
+            />
+          </button>
+          <button
+            className="card-action-btn more-btn"
+            onClick={(e) => { e.stopPropagation(); setShowActions((v) => !v); }}
+            title={t('list.moreActions')}
+            aria-haspopup="menu"
+            aria-expanded={showActions}
+          >
+            &#x22EE;
+          </button>
+        </div>
+      )}
 
       {/* Actions dropdown — Rename and Delete are reachable regardless of
           whether the project has scripts. Confirmation for non-empty
           projects is handled by the parent's pendingDelete dialog. */}
-      {showActions && (
+      {showActions && !shared && (
         <div className="script-actions-dropdown script-card-dropdown" onClick={(e) => e.stopPropagation()} role="menu">
           <div
             className="dropdown-item"

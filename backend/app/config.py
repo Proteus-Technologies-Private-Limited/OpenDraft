@@ -2,6 +2,7 @@ import os
 import re
 import sys
 from contextvars import ContextVar
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -46,6 +47,20 @@ DEFAULT_PROJECT = "Default Project"
 # endpoints. Authenticated endpoints must always set this.
 current_user_id: ContextVar[str | None] = ContextVar("current_user_id", default=None)
 
+
+@dataclass(frozen=True)
+class SharedProjectScope:
+    """A request on a project another account shared with the caller.
+
+    ``ref`` is the id the caller uses for it (``~key``); ``root`` is the
+    owner's projects directory and ``project_id`` the owner's id for it."""
+    ref: str
+    root: Path
+    project_id: str
+
+
+current_shared_project: ContextVar[SharedProjectScope | None] = ContextVar("current_shared_project", default=None)
+
 _USER_ID_SAFE = re.compile(r"[^a-zA-Z0-9_-]")
 
 
@@ -61,6 +76,9 @@ def get_projects_dir() -> Path:
     request context, returns the legacy shared directory (pre-auth behavior)
     — but auth-required endpoints should never reach this branch.
     """
+    shared = current_shared_project.get()
+    if shared is not None:
+        return shared.root
     user_id = current_user_id.get()
     if user_id is None:
         # No authenticated user on this request — serve legacy files. Useful
@@ -68,6 +86,25 @@ def get_projects_dir() -> Path:
         # auth. Production endpoints gate on require_verified_user upstream.
         return PROJECTS_DIR_BASE / "users" / "legacy"
     return PROJECTS_DIR_BASE / "users" / _safe_user_id(user_id)
+
+
+def user_projects_dir(user_id: str) -> Path:
+    """The projects directory of a given account."""
+    return PROJECTS_DIR_BASE / "users" / _safe_user_id(user_id)
+
+
+def resolve_project_id(project_id: str) -> str:
+    """The on-disk id of a project as named in this request."""
+    shared = current_shared_project.get()
+    if shared is not None and project_id == shared.ref:
+        return shared.project_id
+    return project_id
+
+
+def project_dir(project_id: str) -> Path:
+    """The directory of a project as named in this request: the caller's own
+    project, or the owner's project when it was shared with the caller."""
+    return get_projects_dir() / resolve_project_id(project_id)
 
 # Demo mode — when True, the server shows a warning banner to users
 DEMO_MODE = os.environ.get("DEMO_MODE", "").lower() in ("1", "true", "yes")

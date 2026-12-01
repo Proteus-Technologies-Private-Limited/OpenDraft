@@ -330,6 +330,13 @@
       "title": "Eliminar proyecto",
       "confirm": "¿Seguro que quieres eliminar este proyecto? Esto no se puede deshacer.",
       "filesStay": "Los archivos de guion de <strong>{{folder}}</strong> no se eliminan: permanecen en el disco."
+    },
+    "sharedBadge": "Compartido por {{name}}",
+    "sharedTitle": "{{name}} compartió este proyecto contigo ({{role}})",
+    "sharedRole": {
+      "viewer": "Puede ver",
+      "commenter": "Puede sugerir",
+      "editor": "Puede editar"
     }
   },
   "view": {
@@ -413,7 +420,14 @@
       "prompt": "Ponle nombre a este tratamiento:",
       "placeholder": "p. ej., Primer tratamiento, Borrador para el productor…"
     },
-    "deleteScriptConfirm": "¿Seguro que quieres eliminar este guion? Esto no se puede deshacer."
+    "deleteScriptConfirm": "¿Seguro que quieres eliminar este guion? Esto no se puede deshacer.",
+    "sharedTreatment": "Solo el propietario del proyecto puede abrir los tratamientos de un proyecto compartido.",
+    "liveJoinFailed": "No se pudo abrir la sesión en vivo: {{error}}",
+    "sharedCreateFailed": "No se pudo crear el guion: {{error}}",
+    "nowLive": "Este guion ahora está compartido y se edita en vivo. Tus últimos cambios se guardaron como «{{title}}».",
+    "versionsOwnerOnly": "Solo el propietario del proyecto puede ver sus versiones.",
+    "nowLiveNotKept": "Este guion ahora está compartido y se edita en vivo, pero no se pudieron conservar tus últimos cambios: {{error}}. Cópialos antes de salir de este guion.",
+    "liveSavePaused": "No guardado: este guion ahora se edita en una sesión en vivo. Vuelve a abrirlo desde su proyecto para seguir editando."
   },
   "merge": {
     "title": "Cambiado en dos dispositivos",
