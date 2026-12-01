@@ -64,6 +64,8 @@ def register_hook(event: str, callback: Callable[..., Any]) -> None:
         project:deleted    — after a project is deleted (project_id)
         quota:check:create_script — gate before a script is created (user);
                              raise HTTPException to refuse
+        quota:check:upload_asset — gate before an asset is stored (user, size);
+                             raise HTTPException to refuse
 
     Register hooks before ``app.main`` is imported. Only this registry is
     called by core: a host that keeps its own list must forward to it.

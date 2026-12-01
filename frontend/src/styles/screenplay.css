@@ -12934,6 +12934,18 @@ del.suggestion-delete {
 
 /* ============ SETTINGS PAGE ============ */
 
+.settings-cloud-usage {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin-block: 8px;
+}
+
+.settings-cloud-usage meter {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 .settings-page {
   height: 100vh;
   background: var(--fd-bg);

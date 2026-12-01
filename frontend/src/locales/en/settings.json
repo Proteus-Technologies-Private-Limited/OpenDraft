@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "Cloud usage",
+    "files": "Cloud scripts",
+    "storage": "Cloud storage",
+    "limitReached": "Cloud limit reached"
+  },
   "shortcutField": {
     "pressKeys": "Press the keys…"
   },

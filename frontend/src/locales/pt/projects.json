@@ -19,7 +19,8 @@
     "accountSwitch": "Sincronizar com a conta conectada",
     "attentionMissing": "A cópia deste projeto na nuvem foi excluída.",
     "restart": "Começar uma nova cópia na nuvem",
-    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre."
+    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre.",
+    "issueStorage": "Não enviado porque seu armazenamento na nuvem está cheio ou o arquivo é grande demais."
   },
   "welcome": {
     "subtitle": "Roteiro profissional, código aberto.",

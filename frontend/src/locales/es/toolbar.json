@@ -22,7 +22,8 @@
       "unsaved": "Cambios sin guardar",
       "saving": "Guardando…",
       "saved": "Guardado",
-      "error": "Error al guardar"
+      "error": "Error al guardar",
+      "cloudCopyStorage": "Esta copia no se pudo conservar como guion aparte porque tu almacenamiento en la nube está lleno, así que no se reemplazó nada. Usa Revisar y fusionar para unir las dos versiones, o libera espacio en la nube e inténtalo de nuevo."
     },
     "linked": {
       "notSaved": "no guardado en el archivo",

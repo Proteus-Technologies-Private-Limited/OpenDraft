@@ -19,7 +19,8 @@
     "accountSwitch": "Sincronizar con la cuenta iniciada",
     "attentionMissing": "Se eliminó la copia de este proyecto en la nube.",
     "restart": "Empezar una copia nueva en la nube",
-    "updatesOnOpen": "Algunos guiones se actualizan desde la nube al abrirlos."
+    "updatesOnOpen": "Algunos guiones se actualizan desde la nube al abrirlos.",
+    "issueStorage": "No se subió porque tu almacenamiento en la nube está lleno o el archivo es demasiado grande."
   },
   "welcome": {
     "subtitle": "Escritura de guiones profesional, de código abierto.",

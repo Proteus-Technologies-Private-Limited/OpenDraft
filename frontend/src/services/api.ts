@@ -19,9 +19,18 @@ export type QuotaErrorDetail = {
   error: 'quota_exceeded';
   message: string;
   current_plan: string;
+  plan_label?: string;
+  kind?: 'files' | 'storage' | 'upload';
   limit: number;
   current: number;
 };
+
+/** For a 402 quota_exceeded error: which limit was reached. */
+export function quotaKind(error: unknown): 'files' | 'storage' | 'upload' | null {
+  if (!(error instanceof ApiError) || error.status !== 402) return null;
+  const detail = (error.body as { detail?: { kind?: unknown } } | null)?.detail;
+  return detail?.kind === 'storage' || detail?.kind === 'upload' ? detail.kind : 'files';
+}
 
 export class ApiError extends Error {
   status: number;

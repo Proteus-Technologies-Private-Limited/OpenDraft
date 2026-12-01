@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "Uso de la nube",
+    "files": "Guiones en la nube",
+    "storage": "Almacenamiento en la nube",
+    "limitReached": "Se alcanzó el límite de la nube"
+  },
   "shortcutField": {
     "pressKeys": "Pulsa las teclas…"
   },

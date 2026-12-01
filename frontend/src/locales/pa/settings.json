@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "ਕਲਾਊਡ ਦੀ ਵਰਤੋਂ",
+    "files": "ਕਲਾਊਡ ਵਿੱਚ ਸਕ੍ਰਿਪਟਾਂ",
+    "storage": "ਕਲਾਊਡ ਸਟੋਰੇਜ",
+    "limitReached": "ਕਲਾਊਡ ਦੀ ਹੱਦ ਪੂਰੀ ਹੋ ਗਈ"
+  },
   "shortcutField": {
     "pressKeys": "ਕੁੰਜੀਆਂ ਦਬਾਓ…"
   },

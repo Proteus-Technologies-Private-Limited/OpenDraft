@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "ಕ್ಲೌಡ್ ಬಳಕೆ",
+    "files": "ಕ್ಲೌಡ್‌ನಲ್ಲಿರುವ ಚಿತ್ರಕಥೆಗಳು",
+    "storage": "ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ",
+    "limitReached": "ಕ್ಲೌಡ್ ಮಿತಿ ತಲುಪಿದೆ"
+  },
   "shortcutField": {
     "pressKeys": "ಕೀಗಳನ್ನು ಒತ್ತಿ…"
   },
