@@ -54,8 +54,14 @@ export function SyncItemPill({ projectId, items }: { projectId: string; items: s
       </span>
     );
   }
-  if (records.some(record => record.kept && (record.kind === 'upload' || record.kind === 'script'))) {
-    return <span className="sync-item-pill sync-item-pill--kept">{t('syncIssues.pillKept')}</span>;
+  const kept = records.find(record => record.kept && (record.kind === 'upload' || record.kind === 'script'));
+  if (kept) {
+    return (
+      <span className="sync-item-pill sync-item-pill--kept"
+        title={t(kept.kind === 'script' ? 'syncIssues.keptScriptTitle' : 'syncIssues.keptFileTitle')}>
+        {t('syncIssues.pillKept')}
+      </span>
+    );
   }
   return null;
 }

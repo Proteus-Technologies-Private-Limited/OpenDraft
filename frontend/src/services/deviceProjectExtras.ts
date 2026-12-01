@@ -157,8 +157,13 @@ async function syncLocations(binding: DeviceBinding, scope: CloudRequestScope, r
   const merged = mergeLocationLists(baseRaw ? sanitizeLocations(parse<unknown>(baseRaw, [])) : null, device, remote);
   let revision = cloud.revision;
   if (!same(merged, remote)) {
-    // A 412 means another device wrote meanwhile: the next pass merges again.
-    revision = (await cloudApi.replaceLocationList(remoteId, merged, cloud.revision, scope)).revision;
+    try {
+      revision = (await cloudApi.replaceLocationList(remoteId, merged, cloud.revision, scope)).revision;
+    } catch (error) {
+      // Another device wrote meanwhile: not a failure, the next pass merges again.
+      if (error instanceof ApiError && error.status === 412) return false;
+      throw error;
+    }
   }
   if (!same(merged, device) && !await writeDeviceLocations(binding.project_id, raw, merged)) {
     return false; // edited here during the pass: try again next time, base unchanged
@@ -179,10 +184,15 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
   const known = new Set(parse<string[]>(syncedRaw, []));
   const here = new Map(mine.map(asset => [asset.id, asset]));
   const there = new Map(theirs.map(asset => [asset.id, asset]));
-  // A file deleted since it failed takes its sync issue with it.
+  // A file deleted since it failed takes its sync issue with it, and so does one
+  // now on both sides: an upload whose reply was lost had reached the cloud.
   for (const record of attempts.all()) {
-    if ((record.kind === 'upload' && !here.has(itemId(record.item)))
-      || (record.kind === 'download' && !there.has(itemId(record.item)))) await attempts.forget(record.item);
+    const id = itemId(record.item);
+    if ((record.kind === 'upload' || record.kind === 'download') && here.has(id) && there.has(id)) {
+      await attempts.forget(record.item);
+    } else if ((record.kind === 'upload' && !here.has(id)) || (record.kind === 'download' && !there.has(id))) {
+      await attempts.forget(record.item);
+    }
   }
   const synced = new Set<string>([...here.keys()].filter(id => there.has(id)));
   let complete = true;

@@ -512,6 +512,8 @@
     "pillDecision": "Non synchronisé · décision requise",
     "pillRetrying": "Nouvel essai ({{attempt}} sur {{max}})",
     "pillKept": "Sur cet appareil uniquement",
+    "keptScriptTitle": "Gardé sur cet appareil seulement. Les modifications faites ici et sur d’autres appareils ne sont pas échangées, et les changements de nom ne suivent pas. Choisissez Synchroniser à nouveau pour les réunir ; il faudra peut-être alors fusionner des changements des deux côtés.",
+    "keptFileTitle": "Gardé sur cet appareil seulement : il n’est pas envoyé dans le cloud. Choisissez Synchroniser à nouveau pour l’envoyer.",
     "nextTry": "Prochain essai à {{time}}",
     "summaryDecide_one": "La synchronisation demande votre attention · {{count}} élément attend une décision",
     "summaryDecide_many": "La synchronisation demande votre attention · {{count}} d’éléments attendent une décision",
@@ -529,7 +531,8 @@
       "fileType": "Le cloud n’accepte pas ce type de fichier",
       "missing": "Ce fichier n’est plus dans le cloud",
       "refused": "Le cloud ne l’a pas accepté",
-      "network": "Impossible de joindre le cloud"
+      "network": "Impossible de joindre le cloud",
+      "local": "Impossible de le lire ou de l’écrire sur cet appareil"
     },
     "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision.",
     "gone": "Cet élément est déjà synchronisé ou ne fait plus partie du projet.",

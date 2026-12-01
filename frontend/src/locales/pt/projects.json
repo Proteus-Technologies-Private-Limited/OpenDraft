@@ -512,6 +512,8 @@
     "pillDecision": "Não sincronizado · precisa de uma decisão",
     "pillRetrying": "Tentando de novo ({{attempt}} de {{max}})",
     "pillKept": "Só neste dispositivo",
+    "keptScriptTitle": "Só neste dispositivo. As alterações feitas aqui e em outros dispositivos não são trocadas, e as mudanças de nome não acompanham. Escolha Sincronizar de novo para juntá-las; talvez seja preciso mesclar alterações dos dois lados.",
+    "keptFileTitle": "Só neste dispositivo: não é enviado para a nuvem. Escolha Sincronizar de novo para enviá-lo.",
     "nextTry": "Próxima tentativa às {{time}}",
     "summaryDecide_one": "A sincronização precisa de atenção · {{count}} item precisa de uma decisão",
     "summaryDecide_many": "A sincronização precisa de atenção · {{count}} de itens precisam de uma decisão",
@@ -529,7 +531,8 @@
       "fileType": "A nuvem não aceita este tipo de arquivo",
       "missing": "Este arquivo não está mais na nuvem",
       "refused": "A nuvem não aceitou",
-      "network": "Não foi possível acessar a nuvem"
+      "network": "Não foi possível acessar a nuvem",
+      "local": "Não foi possível ler ou gravar neste dispositivo"
     },
     "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão.",
     "gone": "Este item já foi sincronizado ou não está mais no projeto.",

@@ -19,6 +19,9 @@ import { t } from '../i18n';
 
 const notConfigured = (): string => t('messages:cloud.notConfigured');
 
+/** The cloud could not be reached, or its answer could not be read: a failure another try may fix. */
+export class CloudUnreachable extends Error {}
+
 export interface CloudRequestScope {
   base: string;
   isCurrent: () => boolean;
@@ -42,9 +45,9 @@ async function request<T>(path: string, options?: RequestInit, scope?: CloudRequ
     // up malformed (e.g. opaque-origin Tauri schemes). Surface a single clean
     // message so the user sees something actionable instead of either raw text.
     const detail = err instanceof Error ? err.message : String(err);
-    throw new Error(t('messages:cloud.cannotReach', { detail }));
+    throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail }));
   }
-  if (scope && !scope.isCurrent()) throw new Error('Cloud account or server changed');
+  if (scope && !scope.isCurrent()) throw new CloudUnreachable('Cloud account or server changed');
   // Background uploads own their status and must not open a global login
   // prompt while the writer is editing a local script.
   if (!res.ok && (path.endsWith('/offline-content') || path.includes('/device-sync/') || path.includes('/device-scripts/')
@@ -55,7 +58,7 @@ async function request<T>(path: string, options?: RequestInit, scope?: CloudRequ
   try {
     return await res.json();
   } catch {
-    throw new Error(t('messages:cloud.invalidResponse'));
+    throw new CloudUnreachable(t('messages:cloud.invalidResponse'));
   }
 }
 
@@ -109,7 +112,7 @@ export const cloudApi = {
         headers: { 'X-Device-Id': getDeviceId(), Accept: 'application/octet-stream, */*' },
       }, scope.isCurrent);
     } catch (err) {
-      throw new Error(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
+      throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
     }
     if (!res.ok) throw new ApiError(res.status, null, `Cloud asset: ${res.status}`);
     return new Uint8Array(await res.arrayBuffer());
@@ -126,7 +129,7 @@ export const cloudApi = {
         method: 'PUT', body: form, headers: { 'X-Device-Id': getDeviceId() },
       }, scope.isCurrent);
     } catch (err) {
-      throw new Error(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
+      throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
     }
     if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null), `Cloud asset: ${res.status}`);
     return res.json() as Promise<{ id: string }>;

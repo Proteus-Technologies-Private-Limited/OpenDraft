@@ -108,6 +108,13 @@ export function deviceSyncStatus(projectId: string) {
   return statuses.get(projectId) ?? null;
 }
 
+/** The project's status when it syncs with the account signed in now; null otherwise,
+ * so another account's items show nowhere. */
+export function currentAccountSyncStatus(projectId: string) {
+  const status = statuses.get(projectId);
+  return status?.enabled && status.scope === scopeForCloud()?.key ? status : null;
+}
+
 export async function readDeviceSyncStatus(projectId: string) {
   if (!supportsDeviceSync()) return;
   const binding = await readBinding(projectId);
@@ -410,9 +417,13 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
       verdicts.push(verdict);
       if (verdict === 'conflict') issues.push({ id, title, kind: verdict });
     }
-    // A screenplay gone from both sides takes its sync issues with it.
+    // Issues that outlive their screenplay are dropped: a title needs both copies
+    // to settle, and a body deleted on this device has nothing left to send
+    // (deleting does not cross over, so the other copy simply stays).
     for (const record of attempts.all()) {
-      if ((record.kind === 'script' || record.kind === 'title') && !device.has(itemId(record.item)) && !cloud.has(itemId(record.item))) {
+      const id = itemId(record.item);
+      if ((record.kind === 'title' && (!device.has(id) || !cloud.has(id)))
+        || (record.kind === 'script' && !device.has(id))) {
         await attempts.forget(record.item);
       }
     }
@@ -464,6 +475,9 @@ export async function refreshDeviceScript(projectId: string, scriptId: string): 
   const work = serialize(projectId, async () => {
     try {
       if (!opening) return;
+      // Kept on this device, or waiting for the writer: opening it must not sync it behind their back.
+      const record = (await readSyncAttempts(projectId)).find(value => value.item === itemKey('script', scriptId));
+      if (record && (record.kept || needsDecision(record))) return;
       const base = (await readScriptBases(projectId)).find(value => value.script_id === scriptId);
       if (!base || !await bindingStillActive(binding, scope) || await projectHasLinkedScripts(projectId)) return;
       if ((await api.getProject(projectId)).properties.folder_path) return;
@@ -675,8 +689,12 @@ export async function retrySyncItem(projectId: string, item: string): Promise<vo
 
 /** Leave an item out of sync: kept on this device only (a screenplay or a failed
  * upload), or not fetched (a failed download). Remembered, so it no longer counts
- * as pending; Retry now ("Sync it again") clears that. */
+ * as pending; Retry now ("Sync it again") clears that. Only for the account the
+ * project syncs with. */
 export async function leaveOutSyncItem(projectId: string, item: string): Promise<void> {
+  const scope = scopeForCloud();
+  const binding = await readBinding(projectId);
+  if (!scope || !binding?.enabled || binding.scope !== scope.key) throw new DeviceSyncMessage(t('projects:sync.account'));
   const record = statuses.get(projectId)?.items.find(value => value.item === item)
     ?? (await readSyncAttempts(projectId)).find(value => value.item === item);
   if (!record) {

@@ -491,6 +491,8 @@
     "pillDecision": "Not synced · needs a decision",
     "pillRetrying": "Retrying ({{attempt}} of {{max}})",
     "pillKept": "This device only",
+    "keptScriptTitle": "Kept on this device only. Edits made here and on other devices are not exchanged, and renames do not follow. Choose Sync it again to bring them together; changes on both sides may then need merging.",
+    "keptFileTitle": "Kept on this device only: it is not sent to the cloud. Choose Sync it again to send it.",
     "nextTry": "Next try at {{time}}",
     "summaryDecide_one": "Cloud sync needs attention · {{count}} item needs a decision",
     "summaryDecide_other": "Cloud sync needs attention · {{count}} items need a decision",
@@ -505,7 +507,8 @@
       "fileType": "The cloud does not accept this kind of file",
       "missing": "This file is no longer in the cloud",
       "refused": "The cloud did not accept it",
-      "network": "Could not reach the cloud"
+      "network": "Could not reach the cloud",
+      "local": "Could not read or write it on this device"
     },
     "editorNotice": "This screenplay is not synced and needs a decision.",
     "gone": "This item has already synced or is no longer in the project.",

@@ -66,6 +66,7 @@ vi.mock('./api', () => ({
   },
 }));
 vi.mock('./cloudApi', () => ({
+  CloudUnreachable: class extends Error {},
   cloudApi: {
     listScripts: vi.fn(async () => [meta(mocks.cloud.updated_at)]),
     getScript: mocks.getScript,
@@ -445,6 +446,31 @@ describe('items that keep failing', () => {
 
   it('says so when the item to leave out is already settled', async () => {
     await expect(sync.leaveOutSyncItem('project', 'upload:none')).rejects.toBeInstanceOf(sync.DeviceSyncMessage);
+  });
+
+  it('drops a title issue once either copy of the screenplay is gone, and a body issue once this device\'s is', async () => {
+    const { api } = await import('./api');
+    stuck('title:script', { attempts: 4, next_try: Number.MAX_SAFE_INTEGER, problem: 'network' });
+    stuck('script:script', { kept: 1 });
+    vi.mocked(api.listScripts).mockResolvedValueOnce([]); // deleted on this device, still in the cloud
+    await pass();
+    expect(mocks.attempts.has('title:script')).toBe(false);
+    expect(mocks.attempts.has('script:script')).toBe(false);
+  });
+
+  it.each([{ kept: 1 }, { kept: 0 }])('does not sync a screenplay on opening it while it is kept or waits for a decision (%o)', async extra => {
+    stuck('script:script', extra);
+    await sync.refreshDeviceScript('project', 'script');
+    expect(mocks.getScript).not.toHaveBeenCalled();
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.pull).not.toHaveBeenCalled();
+  });
+
+  it('does not keep another account\'s item on this device', async () => {
+    stuck('upload:pic');
+    mocks.scopeKey = 'another-account';
+    await expect(sync.leaveOutSyncItem('project', 'upload:pic')).rejects.toBeInstanceOf(sync.DeviceSyncMessage);
+    expect(mocks.attempts.get('upload:pic')).toMatchObject({ kept: 0 });
   });
 });
 

@@ -491,6 +491,8 @@
     "pillDecision": "Eşitlenmedi · karar gerekiyor",
     "pillRetrying": "Yeniden deneniyor ({{attempt}}/{{max}})",
     "pillKept": "Yalnızca bu cihazda",
+    "keptScriptTitle": "Yalnızca bu cihazda tutuluyor. Burada ve diğer cihazlarda yapılan değişiklikler alınıp verilmez, ad değişiklikleri de izlenmez. Birleştirmek için Yeniden eşitle’yi seçin; iki taraftaki değişikliklerin birleştirilmesi gerekebilir.",
+    "keptFileTitle": "Yalnızca bu cihazda tutuluyor: buluta gönderilmez. Göndermek için Yeniden eşitle’yi seçin.",
     "nextTry": "Sonraki deneme: {{time}}",
     "summaryDecide_one": "Bulut eşitlemesi ilgi bekliyor · {{count}} öğe karar bekliyor",
     "summaryDecide_other": "Bulut eşitlemesi ilgi bekliyor · {{count}} öğe karar bekliyor",
@@ -505,7 +507,8 @@
       "fileType": "Bulut bu dosya türünü kabul etmiyor",
       "missing": "Bu dosya artık bulutta değil",
       "refused": "Bulut bunu kabul etmedi",
-      "network": "Buluta ulaşılamadı"
+      "network": "Buluta ulaşılamadı",
+      "local": "Bu cihazda okunamadı ya da yazılamadı"
     },
     "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor.",
     "gone": "Bu öğe zaten eşitlendi ya da artık projede değil.",

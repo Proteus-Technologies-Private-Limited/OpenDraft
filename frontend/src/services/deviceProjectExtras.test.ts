@@ -7,7 +7,7 @@ vi.mock('./api', () => ({
     constructor(status: number) { super(String(status)); this.status = status; }
   },
 }));
-vi.mock('./cloudApi', () => ({ cloudApi: {} }));
+vi.mock('./cloudApi', () => ({ cloudApi: {}, CloudUnreachable: class extends Error {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
 const { mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
@@ -137,8 +137,8 @@ describe('asset transfers', () => {
     });
     Object.assign(cloudApi, {
       getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
-      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new Error('offline')),
-      downloadAsset: vi.fn().mockRejectedValueOnce(new Error('offline')),
+      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')),
+      downloadAsset: vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')),
     });
     Object.assign(store, {
       readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
@@ -277,6 +277,55 @@ describe('failures that keep happening', () => {
     await run(attempts);
     expect(removed).toEqual(['upload:still']);
     expect(attempts.get('upload:still')).toBeUndefined();
+  });
+
+  it('clears an upload whose reply was lost once the cloud lists the file, and stops listing every pass', async () => {
+    const { cloudApi } = await setup(async () => { throw new TypeError('timed out'); });
+    const inCloud: unknown[] = [];
+    const listed = vi.fn(async () => inCloud);
+    Object.assign(cloudApi, { listAssets: listed });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const { attempts, saved, clock } = tracker();
+    const synced = new Set<string>();
+    const pass = async () => {
+      const result = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+        'remote', attempts, part => synced.has(part));
+      result.synced.forEach(part => synced.add(part));
+      return result.pending;
+    };
+    await pass();
+    expect(saved.get('upload:still')).toMatchObject({ attempts: 1, problem: 'network' });
+    // The server had stored it after all.
+    inCloud.push({ id: 'still', filename: 'still.png', mime_type: 'image/png' });
+    clock.now += 30_000;
+    expect(await pass()).toEqual([]);
+    expect(saved.has('upload:still')).toBe(false);
+    const after = listed.mock.calls.length;
+    for (let n = 0; n < 5; n++) { clock.now += 30_000; await pass(); }
+    // Nothing is waiting any more, so the fresh lists are not read again.
+    expect(listed.mock.calls.length).toBe(after);
+  });
+
+  it('counts a failure on this device to the limit instead of holding it as the network', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { getAssetBytes: async () => { throw new Error('asset file missing'); } });
+    const { attempts, saved, clock } = tracker();
+    for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
+      await run(attempts);
+      clock.now += 3_600_000;
+    }
+    expect(saved.get('upload:still')).toMatchObject({ problem: 'local', attempts: MAX_SYNC_ATTEMPTS });
+  });
+
+  it('keeps a location list another device wrote meanwhile as a retry, not a refusal', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    const store = await import('./deviceSyncStore');
+    Object.assign(store, { readDeviceLocationsRaw: async () => JSON.stringify([loc('a')]) });
+    Object.assign(cloudApi, { replaceLocationList: async () => { throw new ApiError(412); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toContain('locations');
+    expect(saved.has('locations')).toBe(false);
   });
 });
 

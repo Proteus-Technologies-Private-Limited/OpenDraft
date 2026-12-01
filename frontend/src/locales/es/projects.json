@@ -512,6 +512,8 @@
     "pillDecision": "Sin sincronizar · requiere una decisión",
     "pillRetrying": "Reintentando ({{attempt}} de {{max}})",
     "pillKept": "Solo en este dispositivo",
+    "keptScriptTitle": "Solo en este dispositivo. Los cambios hechos aquí y en otros dispositivos no se intercambian, y los cambios de nombre no se siguen. Elige Volver a sincronizar para unirlos; puede que entonces haya que combinar cambios de ambos lados.",
+    "keptFileTitle": "Solo en este dispositivo: no se envía a la nube. Elige Volver a sincronizar para enviarlo.",
     "nextTry": "Próximo intento a las {{time}}",
     "summaryDecide_one": "La sincronización necesita atención · {{count}} elemento requiere una decisión",
     "summaryDecide_many": "La sincronización necesita atención · {{count}} de elementos requieren una decisión",
@@ -529,7 +531,8 @@
       "fileType": "La nube no acepta este tipo de archivo",
       "missing": "Este archivo ya no está en la nube",
       "refused": "La nube no lo aceptó",
-      "network": "No se pudo conectar con la nube"
+      "network": "No se pudo conectar con la nube",
+      "local": "No se pudo leer ni escribir en este dispositivo"
     },
     "editorNotice": "Este guion no está sincronizado y requiere una decisión.",
     "gone": "Este elemento ya se sincronizó o ya no está en el proyecto.",

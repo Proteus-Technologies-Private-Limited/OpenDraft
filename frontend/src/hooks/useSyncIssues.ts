@@ -1,6 +1,6 @@
 /** Where the sync-issue views read from, and how the Sync issues panel is opened. */
 import { useSyncExternalStore } from 'react';
-import { deviceSyncStatus, subscribeDeviceSync, syncItemsNeedingDecision } from '../services/deviceProjectSync';
+import { currentAccountSyncStatus, subscribeDeviceSync, syncItemsNeedingDecision } from '../services/deviceProjectSync';
 import { needsDecision, type SyncAttempt } from '../services/syncAttempts';
 
 export const OPEN_SYNC_ISSUES = 'opendraft:open-sync-issues';
@@ -16,11 +16,12 @@ export function useSyncIssueCount(): number {
   return useSyncExternalStore(subscribeDeviceSync, count, count);
 }
 
-/** The failing items of one project, as last published. */
+/** The failing items of one project, as last published, while it syncs with the
+ * account signed in now: another account's items show nowhere. */
 export function useProjectSyncItems(projectId: string | undefined): SyncAttempt[] {
-  const read = () => (projectId ? deviceSyncStatus(projectId) : null);
+  const read = () => (projectId ? currentAccountSyncStatus(projectId) : null);
   const status = useSyncExternalStore(subscribeDeviceSync, read, read);
-  return status?.enabled ? status.items : [];
+  return status?.items ?? [];
 }
 
 /** The open screenplay's item (its text or its title) that waits for a decision, if any. */

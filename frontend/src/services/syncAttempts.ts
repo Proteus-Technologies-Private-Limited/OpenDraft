@@ -13,6 +13,7 @@
  * longest wait, so an outage does not turn into decisions for the writer. Only
  * a refusal that keeps coming back reaches the limit by counting. */
 import { ApiError } from './api';
+import { CloudUnreachable } from './cloudApi';
 
 /** A failure whose text is meant for the writer, unlike a network or server error. */
 export class DeviceSyncMessage extends Error {}
@@ -23,7 +24,9 @@ export const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 240_000, 480_000] as co
 
 export type SyncItemKind = 'script' | 'title' | 'upload' | 'download' | 'details' | 'locations' | 'assets';
 /** Why an item did not sync, in terms the writer can act on. */
-export type SyncProblem = 'quota' | 'tooLarge' | 'fileType' | 'missing' | 'refused' | 'network';
+export type SyncProblem = 'quota' | 'tooLarge' | 'fileType' | 'missing' | 'refused' | 'network'
+  /** Reading or writing it on this device failed: a missing file, a full disk, unreadable stored content. */
+  | 'local';
 
 export interface SyncAttempt {
   /** `script:<id>`, `title:<id>`, `upload:<asset id>`, `download:<asset id>`, `details`, `locations` or
@@ -47,7 +50,10 @@ export const itemKey = (kind: SyncItemKind, id?: string) => (id === undefined ? 
 export const itemId = (item: string) => item.slice(item.indexOf(':') + 1 || item.length);
 
 export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
-  if (!(error instanceof ApiError)) return 'network';
+  // Only a request that never got an answer is the network's doing; anything
+  // else thrown here failed on this device, and counts to the limit.
+  if (error instanceof CloudUnreachable || error instanceof TypeError) return 'network';
+  if (!(error instanceof ApiError)) return 'local';
   if (error.status === 402) return 'quota';
   if (error.status === 413) return 'tooLarge';
   if (error.status === 415) return 'fileType';

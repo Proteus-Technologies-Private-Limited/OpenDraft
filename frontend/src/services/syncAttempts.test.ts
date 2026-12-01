@@ -6,7 +6,9 @@ vi.mock('./api', () => ({
     constructor(status: number) { super(String(status)); this.status = status; }
   },
 }));
+vi.mock('./cloudApi', () => ({ CloudUnreachable: class extends Error {} }));
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
+const { CloudUnreachable } = await import('./cloudApi');
 const { MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, needsDecision, problemOf, recordFailure } = await import('./syncAttempts');
 
 describe('sync attempts', () => {
@@ -17,7 +19,11 @@ describe('sync attempts', () => {
     expect(problemOf(new ApiError(404), 'download')).toBe('missing');
     expect(problemOf(new ApiError(404), 'details')).toBe('refused');
     expect(problemOf(new ApiError(503), 'script')).toBe('network');
-    expect(problemOf(new Error('offline'), 'script')).toBe('network');
+    expect(problemOf(new CloudUnreachable('cannot reach'), 'script')).toBe('network');
+    expect(problemOf(new TypeError('Failed to fetch'), 'upload')).toBe('network');
+    // A missing file, a full disk or unreadable stored content failed here, not on the way.
+    expect(problemOf(new Error('asset file missing'), 'upload')).toBe('local');
+    expect(problemOf(new SyntaxError('Unexpected token'), 'script')).toBe('local');
   });
 
   it('waits longer after each refusal and stops at the limit', () => {

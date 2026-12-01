@@ -8,9 +8,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { SyncAttempt } from '../services/syncAttempts';
 
-const state = vi.hoisted(() => ({ items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ items: [] as unknown[], otherAccount: false }));
 vi.mock('../services/deviceProjectSync', () => ({
   deviceSyncStatus: () => ({ enabled: true, items: state.items, projectName: 'Film', lastSynced: 0 }),
+  currentAccountSyncStatus: () => (state.otherAccount ? null : { enabled: true, items: state.items, projectName: 'Film', lastSynced: 0 }),
   deviceSyncVersion: () => 1,
   subscribeDeviceSync: () => () => {},
   syncItems: () => (state.items as SyncAttempt[]).map(record => ({ projectId: 'project', projectName: 'Film', record })),
@@ -29,7 +30,7 @@ const record = (item: string, attempts: number, kept = 0): SyncAttempt => ({
 });
 const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(element);
 
-beforeEach(() => { state.items = []; });
+beforeEach(() => { state.items = []; state.otherAccount = false; });
 
 describe('sync item pill', () => {
   it('shows nothing for an item in step', () => {
@@ -87,5 +88,20 @@ describe('the open screenplay', () => {
     expect(status).toContain('<button');
     expect(status).toContain('Not synced · needs a decision');
     expect(html(createElement(SyncDecisionStatus, { projectId: 'project', scriptId: 'b' }))).toBe('');
+  });
+});
+
+describe('another account', () => {
+  it('shows none of its items on rows, in the banner or in the status bar', () => {
+    state.items = [record('script:a', 5)];
+    state.otherAccount = true;
+    expect(html(createElement(SyncItemPill, { projectId: 'project', items: ['script:a'] }))).toBe('');
+    expect(html(createElement(DeviceSyncEditorNotice, { projectId: 'project', scriptId: 'a' }))).toBe('');
+    expect(html(createElement(SyncDecisionStatus, { projectId: 'project', scriptId: 'a' }))).toBe('');
+  });
+
+  it('explains what a screenplay kept on this device misses', () => {
+    state.items = [record('script:a', 5, 1)];
+    expect(html(createElement(SyncItemPill, { projectId: 'project', items: ['script:a'] }))).toContain('Sync it again');
   });
 });
