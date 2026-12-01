@@ -225,7 +225,10 @@ export const offlineCloud = {
           ? await keepEditsBeside(projectId, cached.script.meta.title, content, cached.script.meta.format)
           : null;
         if (kept || !content) {
-          await editOfflineScript([...key], () => ({
+          // Only the row the copy was made from: anything saved here since stays.
+          const copied = JSON.stringify(content ?? null);
+          await editOfflineScript([...key], (current) => (current && (current.revision !== cached.revision
+            || JSON.stringify(current.script.content ?? null) !== copied) ? current : {
             scope: scope.key, projectId, scriptId, revision: live.content_revision ?? cached.revision,
             script: live, project: cached.project, state: 'synced', lastSynced: Date.now(),
             base: live.content ?? undefined,

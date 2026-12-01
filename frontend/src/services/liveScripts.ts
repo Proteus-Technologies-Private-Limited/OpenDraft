@@ -80,8 +80,24 @@ export async function keepEditsBeside(
 export async function moveToLiveSession(
   projectId: string, scriptId: string, title: string, content: Record<string, unknown>, navigate: NavigateFunction,
 ): Promise<boolean> {
+  const key = movingKey(projectId, scriptId);
+  // Once per script: later saves are refused the same way, and each would
+  // otherwise keep another copy (or reopen the limit dialog).
+  if (moving.has(key)) return false;
+  moving.add(key);
   const kept = await keepEditsBeside(projectId, title, content);
   if (!kept) return false;
   showToast(t('projects:view.nowLive', { title: kept }), 'info');
-  return openLiveScript(projectId, scriptId, navigate, { replace: true });
+  const joined = await openLiveScript(projectId, scriptId, navigate, { replace: true });
+  if (joined) moving.delete(key);
+  return joined;
+}
+
+/** Scripts this window is moving to their live session after a refused
+ *  save. Until it gets there, nothing more is saved to them directly. */
+const moving = new Set<string>();
+const movingKey = (projectId: string, scriptId: string) => `${projectId}\u0000${scriptId}`;
+
+export function isMovingToLive(projectId: string, scriptId: string): boolean {
+  return moving.has(movingKey(projectId, scriptId));
 }

@@ -10,7 +10,7 @@ const showToast = vi.fn();
 vi.mock('../components/Toast', () => ({ showToast: (...args: unknown[]) => showToast(...args) }));
 
 import { ApiError } from './api';
-import { errorText, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from './liveScripts';
+import { errorText, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from './liveScripts';
 
 describe('live scripts', () => {
   beforeEach(() => {
@@ -73,5 +73,15 @@ describe('live scripts', () => {
     expect(joinLiveScript).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith(expect.any(String), 'error');
+  });
+
+  it('keeps one copy per script while the live session cannot be joined', async () => {
+    createScript.mockResolvedValue({ meta: { id: 'copy' } });
+    joinLiveScript.mockRejectedValue(new Error('not live'));
+    const navigate = vi.fn();
+    await expect(moveToLiveSession('film', 's9', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(false);
+    expect(isMovingToLive('film', 's9')).toBe(true);
+    await expect(moveToLiveSession('film', 's9', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(false);
+    expect(createScript).toHaveBeenCalledOnce();
   });
 });
