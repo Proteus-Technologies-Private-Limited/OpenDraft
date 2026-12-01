@@ -9,14 +9,14 @@ from pathlib import Path
 
 import aiofiles
 
-from app.config import get_projects_dir
+from app.config import project_dir as resolved_project_dir
 
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
 
 
 def _assets_dir(project_id: str) -> Path:
     """Return the assets directory for a project, ensuring the project exists."""
-    project_dir = get_projects_dir() / project_id
+    project_dir = resolved_project_dir(project_id)
     if not project_dir.exists():
         raise FileNotFoundError(f"Project '{project_id}' not found")
     assets_path = project_dir / "assets"

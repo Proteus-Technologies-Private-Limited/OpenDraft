@@ -36,9 +36,13 @@ class ScriptMeta(BaseModel):
     pinned: bool = False
     sort_order: int = 0
     preview: str = ""
+    # True when the script is edited in a live session; open it through
+    # POST /api/projects/{project_id}/scripts/{script_id}/join.
+    live: bool = False
 
 
 class ScriptResponse(BaseModel):
     meta: ScriptMeta
     content: dict | None = None
+    live: bool = False
     content_revision: str | None = None

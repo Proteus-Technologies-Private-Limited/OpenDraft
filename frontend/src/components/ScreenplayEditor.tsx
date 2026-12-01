@@ -272,6 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
+import { openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -4300,6 +4301,14 @@ const ScreenplayEditor: React.FC = () => {
             linkedPath ? { scriptId: urlScriptId, path: linkedPath } : null,
           );
           scriptResp = await scriptApi.getScript(urlProjectId, urlScriptId);
+          // A shared script is edited in its live session, never saved from
+          // here directly: hand over to the live-session join.
+          if (opensLive(urlProjectId, scriptResp)) {
+            if (!await openLiveScript(urlProjectId, urlScriptId, navigate, { replace: true })) {
+              navigate(`/project/${encodeURIComponent(urlProjectId)}`, { replace: true });
+            }
+            return;
+          }
         }
         if (signingOutRef.current) {
           console.warn(`[load] ${loadKey} arrived during sign-out; not showing it`);

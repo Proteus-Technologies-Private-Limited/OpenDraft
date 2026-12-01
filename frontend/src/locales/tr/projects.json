@@ -319,6 +319,13 @@
       "title": "Projeyi sil",
       "confirm": "Bu projeyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
       "filesStay": "<strong>{{folder}}</strong> içindeki senaryo dosyaları silinmez — diskte kalır."
+    },
+    "sharedBadge": "{{name}} paylaştı",
+    "sharedTitle": "{{name}} bu projeyi sizinle paylaştı ({{role}})",
+    "sharedRole": {
+      "viewer": "Görüntüleyebilir",
+      "commenter": "Öneride bulunabilir",
+      "editor": "Düzenleyebilir"
     }
   },
   "view": {
@@ -399,7 +406,10 @@
       "prompt": "Bu tretmana ad verin:",
       "placeholder": "örn. İlk tretman, Yapımcı taslağı…"
     },
-    "deleteScriptConfirm": "Bu senaryoyu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+    "deleteScriptConfirm": "Bu senaryoyu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "sharedTreatment": "Paylaşılan bir projedeki tretmanları yalnızca proje sahibi açabilir.",
+    "liveJoinFailed": "Canlı oturum açılamadı: {{error}}",
+    "sharedCreateFailed": "Senaryo oluşturulamadı: {{error}}"
   },
   "merge": {
     "title": "İki cihazda değişti",

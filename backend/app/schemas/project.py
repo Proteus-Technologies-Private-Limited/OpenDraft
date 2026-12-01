@@ -64,6 +64,13 @@ class ReorderRequest(BaseModel):
     items: list[ReorderItem]
 
 
+class SharedProjectInfo(BaseModel):
+    """Present when another account shared the project with the caller."""
+    owner_name: str
+    role: str                    # viewer | commenter | editor
+    can_create_scripts: bool = False
+
+
 class ProjectResponse(BaseModel):
     id: str
     name: str
@@ -73,6 +80,7 @@ class ProjectResponse(BaseModel):
     color: str = ""
     pinned: bool = False
     sort_order: int = 0
+    shared: SharedProjectInfo | None = None
 
 
 class ProjectList(BaseModel):

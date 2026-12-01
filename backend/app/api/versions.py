@@ -5,7 +5,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 
-from app.config import get_projects_dir
+from app.config import project_dir
 from app.dependencies import require_verified_user
 from app.services.auth_service import AuthUser
 from app.services.quota_service import check_additions, gate_create_script, quota_write
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 def _project_path(project_id: str):
     """Resolve and validate project directory path."""
-    path = get_projects_dir() / project_id
+    path = project_dir(project_id)
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
     return path

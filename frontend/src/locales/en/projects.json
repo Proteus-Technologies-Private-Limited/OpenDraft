@@ -319,6 +319,13 @@
       "title": "Delete Project",
       "confirm": "Are you sure you want to delete this project? This cannot be undone.",
       "filesStay": "The script files in <strong>{{folder}}</strong> are not deleted — they stay on disk."
+    },
+    "sharedBadge": "Shared by {{name}}",
+    "sharedTitle": "{{name}} shared this project with you ({{role}})",
+    "sharedRole": {
+      "viewer": "Can view",
+      "commenter": "Can suggest",
+      "editor": "Can edit"
     }
   },
   "view": {
@@ -399,7 +406,10 @@
       "prompt": "Name this treatment:",
       "placeholder": "e.g. First Treatment, Producer Draft…"
     },
-    "deleteScriptConfirm": "Are you sure you want to delete this script? This cannot be undone."
+    "deleteScriptConfirm": "Are you sure you want to delete this script? This cannot be undone.",
+    "sharedTreatment": "Treatments in a shared project can only be opened by the project's owner.",
+    "liveJoinFailed": "Couldn't open the live session: {{error}}",
+    "sharedCreateFailed": "Couldn't create the screenplay: {{error}}"
   },
   "merge": {
     "title": "Changed on two devices",

@@ -11,7 +11,7 @@ from app.dependencies import require_verified_user
 from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, ProjectList, ReorderRequest
 from app.schemas.script import OfflineScriptUpdate, ScriptCreate, ScriptUpdate, ScriptMeta, ScriptResponse
 from app.plugins import run_hooks, run_gate_hooks
-from app.services import activity_service, project_service, script_service
+from app.services import activity_service, project_service, script_service, shared_projects
 from app.services.activity_service import project_name
 from app.services.auth_service import AuthUser
 from app.services.quota_service import check_create_script, gate_create_script, quota_write
@@ -41,8 +41,9 @@ async def create_project(body: ProjectCreate):
 
 
 @router.get("/", response_model=ProjectList)
-async def list_projects():
+async def list_projects(user: AuthUser = Depends(require_verified_user)):
     projects = project_service.list_projects()
+    projects += await shared_projects.list_shared(user)
     return {"projects": projects}
 
 
@@ -62,11 +63,15 @@ async def ensure_device_project(
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)
-async def get_project(project_id: str):
+async def get_project(project_id: str, user: AuthUser = Depends(require_verified_user)):
     try:
-        return project_service.get_project(project_id)
+        data = project_service.get_project(project_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    shared = await shared_projects.project_summary(user, project_id)
+    if shared:
+        data["shared"] = shared
+    return data
 
 
 @router.put("/reorder")
@@ -121,9 +126,10 @@ async def create_script(
     user: AuthUser = Depends(require_verified_user),
 ):
     try:
-        await gate_create_script(user)
+        limits_for = await shared_projects.limits_account(user, project_id)
+        await gate_create_script(limits_for)
         async with quota_write() as root:
-            await check_create_script(user, root, size=_content_size(body.content))
+            await check_create_script(limits_for, root, size=_content_size(body.content))
             result = script_service.create_script(
                 project_id, body.title, body.content, body.format
             )
@@ -168,19 +174,37 @@ async def ensure_device_script(
 
 
 @router.get("/{project_id}/scripts/", response_model=list[ScriptMeta])
-async def list_scripts(project_id: str, include_preview: bool = False):
+async def list_scripts(project_id: str, include_preview: bool = False,
+                       user: AuthUser = Depends(require_verified_user)):
     try:
-        return script_service.list_scripts(project_id, include_preview=include_preview)
+        scripts = script_service.list_scripts(project_id, include_preview=include_preview)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    return await shared_projects.annotate_scripts(user, project_id, scripts)
 
 
 @router.get("/{project_id}/scripts/{script_id}", response_model=ScriptResponse)
-async def get_script(project_id: str, script_id: str):
+async def get_script(project_id: str, script_id: str, user: AuthUser = Depends(require_verified_user)):
     try:
-        return script_service.get_script(project_id, script_id)
+        result = script_service.get_script(project_id, script_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    if script_id in await shared_projects.live_script_ids(user, project_id):
+        result["live"] = True
+    return result
+
+
+@router.post("/{project_id}/scripts/{script_id}/join")
+async def join_live_script(project_id: str, script_id: str, user: AuthUser = Depends(require_verified_user)):
+    """Join the live session a shared script is edited in."""
+    try:
+        script_service.read_meta(project_id, script_id) or script_service.get_script(project_id, script_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    joined = await shared_projects.join(user, project_id, script_id)
+    if joined is None:
+        raise HTTPException(404, {"error": "not_live", "message": "This script is not open in a live session."})
+    return {"collab_token": joined.collab_token}
 
 
 @router.post("/{project_id}/scripts/{script_id}/duplicate", response_model=ScriptResponse)
@@ -220,7 +244,10 @@ async def reorder_scripts(project_id: str, body: ReorderRequest):
 
 
 @router.put("/{project_id}/scripts/{script_id}", response_model=ScriptResponse)
-async def update_script(project_id: str, script_id: str, body: ScriptUpdate):
+async def update_script(project_id: str, script_id: str, body: ScriptUpdate,
+                        user: AuthUser = Depends(require_verified_user)):
+    if body.content is not None:
+        await shared_projects.ensure_not_live(user, project_id, script_id)
     try:
         is_content_save = body.content is not None
         old_meta = script_service.read_meta(project_id, script_id) if body.title is not None else None
@@ -251,6 +278,7 @@ async def update_offline_content(
     user: AuthUser = Depends(require_verified_user),
 ):
     # A distinct route ensures older servers cannot ignore the precondition.
+    await shared_projects.ensure_not_live(user, project_id, script_id)
     try:
         before_save = partial(run_hooks, "script:before_save", project_id=project_id,
                               script_id=script_id, content=body.content)

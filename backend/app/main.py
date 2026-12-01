@@ -19,7 +19,7 @@ from app.middleware.user_context import UserContextMiddleware
 from app.plugins import get_plugin_routers, run_hooks
 from app import frontend_plugins
 from app.services.user_migration import migrate_legacy_projects
-from app.services import activity_service, trash_service
+from app.services import activity_service, shared_projects, trash_service
 
 logger = logging.getLogger(__name__)
 
@@ -120,10 +120,12 @@ app.include_router(account.router, prefix="/api", tags=["account"])
 # services resolve paths under users/<id>/.
 _user_scoped = [Depends(require_verified_user)]
 app.include_router(scripts.router, prefix="/api/scripts", tags=["scripts"], dependencies=_user_scoped)
-app.include_router(projects.router, prefix="/api/projects", tags=["projects"], dependencies=_user_scoped)
-app.include_router(versions.router, prefix="/api/projects", tags=["versions"], dependencies=_user_scoped)
-app.include_router(assets.router, prefix="/api/projects", tags=["assets"], dependencies=_user_scoped)
-app.include_router(locations.router, prefix="/api/projects", tags=["locations"], dependencies=_user_scoped)
+# Project routes also resolve projects shared with the caller (services/shared_projects).
+_project_scoped = [*_user_scoped, Depends(shared_projects.project_access)]
+app.include_router(projects.router, prefix="/api/projects", tags=["projects"], dependencies=_project_scoped)
+app.include_router(versions.router, prefix="/api/projects", tags=["versions"], dependencies=_project_scoped)
+app.include_router(assets.router, prefix="/api/projects", tags=["assets"], dependencies=_project_scoped)
+app.include_router(locations.router, prefix="/api/projects", tags=["locations"], dependencies=_project_scoped)
 # Collab session management writes to a shared JSON file, so anonymous access
 # would let anyone invite to / revoke sessions for any project. The frontend
 # normally talks directly to the collab-server for invites; these routes are

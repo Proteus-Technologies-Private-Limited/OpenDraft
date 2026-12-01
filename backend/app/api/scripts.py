@@ -6,7 +6,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.config import DEFAULT_PROJECT
 from app.dependencies import require_verified_user
 from app.schemas.script import ScriptCreate, ScriptUpdate, ScriptMeta, ScriptResponse
-from app.services import activity_service, project_service, script_service
+from app.services import activity_service, project_service, script_service, shared_projects
 from app.services.auth_service import AuthUser
 from app.services.quota_service import check_create_script, gate_create_script, quota_write
 
@@ -52,8 +52,10 @@ async def get_script(script_id: str):
 
 
 @router.put("/{script_id}", response_model=ScriptResponse)
-async def update_script(script_id: str, body: ScriptUpdate):
+async def update_script(script_id: str, body: ScriptUpdate, user: AuthUser = Depends(require_verified_user)):
     project_id = _default_project_id()
+    if body.content is not None:
+        await shared_projects.ensure_not_live(user, project_id, script_id)
     try:
         old_meta = script_service.read_meta(project_id, script_id) if body.title is not None else None
         result = await run_in_threadpool(

@@ -330,6 +330,13 @@
       "title": "Excluir projeto",
       "confirm": "Tem certeza de que deseja excluir este projeto? Isso não pode ser desfeito.",
       "filesStay": "Os arquivos de roteiro em <strong>{{folder}}</strong> não são excluídos — permanecem no disco."
+    },
+    "sharedBadge": "Partilhado por {{name}}",
+    "sharedTitle": "{{name}} partilhou este projeto consigo ({{role}})",
+    "sharedRole": {
+      "viewer": "Pode ver",
+      "commenter": "Pode sugerir",
+      "editor": "Pode editar"
     }
   },
   "view": {
@@ -413,7 +420,10 @@
       "prompt": "Dê um nome a este tratamento:",
       "placeholder": "ex.: Primeiro tratamento, Rascunho do produtor…"
     },
-    "deleteScriptConfirm": "Tem certeza de que deseja excluir este roteiro? Isso não pode ser desfeito."
+    "deleteScriptConfirm": "Tem certeza de que deseja excluir este roteiro? Isso não pode ser desfeito.",
+    "sharedTreatment": "Só o proprietário do projeto pode abrir os tratamentos de um projeto partilhado.",
+    "liveJoinFailed": "Não foi possível abrir a sessão em direto: {{error}}",
+    "sharedCreateFailed": "Não foi possível criar o argumento: {{error}}"
   },
   "merge": {
     "title": "Alterado em dois dispositivos",
