@@ -203,9 +203,12 @@ the provider raises or returns an invalid limit or label, the server defaults
 apply, so while a provider is failing every account has the default limits.
 Creating, duplicating and device-syncing a script, uploading an asset and
 restoring a version (which can bring deleted scripts back) are checked;
-saving an existing script never is. Storage counts each project, its version
-history included, but not the trash. The `quota:check:*` gates run before the
-account's write lock is taken. A refusal is HTTP 402 with `error: "quota_exceeded"` and
+saving an existing script never is. Storage counts the files in each project,
+but not its version history or the trash. The `quota:check:*` gates run
+before the account's write lock is taken, so they are not atomic: a gate that
+keeps its own count can let two simultaneous requests through. Core's own
+limits are checked again inside the lock. Restoring a version runs the
+create gate when it brings scripts back. A refusal is HTTP 402 with `error: "quota_exceeded"` and
 `kind: "files" | "storage" | "upload"`. `GET /api/account/usage` reports what
 the account uses against its limits, and Settings → Account shows it when any
 limit is set.

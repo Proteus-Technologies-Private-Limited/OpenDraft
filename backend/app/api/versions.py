@@ -8,7 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.config import get_projects_dir
 from app.dependencies import require_verified_user
 from app.services.auth_service import AuthUser
-from app.services.quota_service import check_additions, quota_write
+from app.services.quota_service import check_additions, gate_create_script, quota_write
 from app.schemas.version import (
     CheckinRequest,
     DiffResponse,
@@ -132,6 +132,12 @@ async def restore_version(project_id: str, commit_hash: str, user: AuthUser = De
     against the account's file and storage limits first."""
     path = _project_path(project_id)
 
+    try:
+        scripts, _ = await run_in_threadpool(git_service.restore_additions, path, commit_hash)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if scripts:
+        await gate_create_script(user)
     async with quota_write() as root:
         try:
             scripts, added = await run_in_threadpool(git_service.restore_additions, path, commit_hash)

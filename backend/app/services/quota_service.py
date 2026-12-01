@@ -58,15 +58,18 @@ def _raise_walk_error(error: OSError) -> None:
 
 
 # Kept in the account folder but not counted as storage: deleted items in the
-# trash (purged after TRASH_RETENTION_DAYS) and the server's own bookkeeping.
-# Version history inside each project (.git) does count.
+# trash (purged after TRASH_RETENTION_DAYS), the server's own bookkeeping, and
+# each project's version history (.git), whose objects are never pruned and
+# so would never shrink when files are deleted.
 _NOT_COUNTED_DIRS = frozenset({".trash", ".locks", ".script-staging"})
+_NOT_COUNTED_ANYWHERE = frozenset({".git"})
 _NOT_COUNTED_FILES = frozenset({".quota.lock"})
 
 
 def _measure_root(root: Path) -> Usage:
     total_bytes = 0
     for directory, dirs, names in os.walk(root, onerror=_raise_walk_error):
+        dirs[:] = [d for d in dirs if d not in _NOT_COUNTED_ANYWHERE]
         if Path(directory) == root:
             dirs[:] = [d for d in dirs if d not in _NOT_COUNTED_DIRS]
             names = [n for n in names if n not in _NOT_COUNTED_FILES]

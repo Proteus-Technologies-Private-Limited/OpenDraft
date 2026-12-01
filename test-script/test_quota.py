@@ -201,6 +201,17 @@ def main():
         r = client.post("/api/projects/restore/assets/upload", files={"file": ("b.png", b"x" * 500_000, "image/png")}, headers=_auth())
         assert r.status_code == 200, f"after deleting, space is free again: {r.status_code} {r.text}"
         print("  ok: deleted items in the trash do not use storage")
+
+        # Version history does not use storage, so deleting a checked-in file frees it.
+        before = client.get("/api/account/usage", headers=_auth()).json()["storage_bytes"]["used"]
+        assert client.post("/api/projects/restore/versions/checkin", json={"message": "with image"}, headers=_auth()).status_code == 200
+        after_checkin = client.get("/api/account/usage", headers=_auth()).json()["storage_bytes"]["used"]
+        assert abs(after_checkin - before) < 10_000, (before, after_checkin)
+        assets = client.get("/api/projects/restore/assets/", headers=_auth()).json()["assets"]
+        assert client.delete(f"/api/projects/restore/assets/{assets[0]['id']}", headers=_auth()).status_code == 200
+        freed = client.get("/api/account/usage", headers=_auth()).json()["storage_bytes"]["used"]
+        assert before - freed > 400_000, (before, freed)
+        print("  ok: version history does not count, deleting a checked-in file frees space")
     finally:
         set_entitlements_provider(None)
 

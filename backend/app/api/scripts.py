@@ -1,3 +1,5 @@
+import json
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 
@@ -30,7 +32,7 @@ async def create_script(
 ):
     await gate_create_script(user)
     async with quota_write() as root:
-        await check_create_script(user, root)
+        await check_create_script(user, root, size=len(json.dumps(body.content).encode("utf-8")) if body.content is not None else 0)
         project_id = _default_project_id()
         result = script_service.create_script(
             project_id, body.title, body.content, body.format

@@ -295,6 +295,18 @@ def update_script(
         return result
 
 
+def stored_size(project_id: str, script_id: str) -> int:
+    """Bytes a script takes on disk (content and metadata); 0 when missing."""
+    scripts = _scripts_dir(project_id)
+    total = 0
+    for name in (f"{script_id}.json", f"{script_id}.meta.json"):
+        try:
+            total += (scripts / name).stat().st_size
+        except OSError:
+            continue
+    return total
+
+
 def duplicate_script(project_id: str, script_id: str) -> dict:
     """Duplicate a script with a new UUID and '(Copy)' title suffix."""
     original = get_script(project_id, script_id)

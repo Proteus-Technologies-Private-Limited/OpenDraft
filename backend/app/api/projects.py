@@ -192,7 +192,7 @@ async def duplicate_script(
     try:
         await gate_create_script(user)
         async with quota_write() as root:
-            await check_create_script(user, root)
+            await check_create_script(user, root, size=script_service.stored_size(project_id, script_id))
             result = script_service.duplicate_script(project_id, script_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
