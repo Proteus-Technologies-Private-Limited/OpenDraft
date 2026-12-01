@@ -33,7 +33,10 @@ import logging
 import re
 from typing import Any, Literal, Protocol
 
+from contextvars import ContextVar
+
 from fastapi import Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 
 from app.config import SharedProjectScope, current_shared_project, user_projects_dir
 from app.dependencies import require_verified_user
@@ -79,6 +82,13 @@ class SharedProjectsProvider(Protocol):
 
 
 _provider: SharedProjectsProvider | None = None
+# The shared project this request acts on, as resolved by project_access(),
+# so the provider is asked once per request.
+_current: ContextVar[SharedProject | None] = ContextVar("shared_project", default=None)
+
+
+class ProviderUnavailable(Exception):
+    """The provider failed while answering a question that must not fail open."""
 
 
 def set_shared_projects_provider(provider: SharedProjectsProvider | None) -> None:
@@ -92,8 +102,9 @@ def enabled() -> bool:
     return _provider is not None
 
 
-async def _call(name: str, *args: Any) -> Any:
-    """Call the provider; a failure counts as nothing shared."""
+async def _call(name: str, *args: Any, strict: bool = False) -> Any:
+    """Call the provider. A failure counts as nothing shared, or raises
+    ProviderUnavailable when ``strict`` (where failing open would be unsafe)."""
     if _provider is None:
         return None
     try:
@@ -101,8 +112,10 @@ async def _call(name: str, *args: Any) -> Any:
         if inspect.isawaitable(result):
             result = await result
         return result
-    except Exception:
+    except Exception as exc:
         logger.exception("Shared projects provider failed: %s", name)
+        if strict:
+            raise ProviderUnavailable(name) from exc
         return None
 
 
@@ -171,6 +184,8 @@ _EDIT_ROUTES = {
     ("POST", "/api/projects/{project_id}/locations/discover"),
 }
 _READ_POSTS = {("POST", "/api/projects/{project_id}/scripts/{script_id}/join")}
+# Reads every script in the project, so not offered when some are hidden.
+_WHOLE_PROJECT_EDITS = {("POST", "/api/projects/{project_id}/locations/discover")}
 _VERSION_ROUTE = re.compile(r"^/api/projects/\{project_id\}/versions/")
 
 
@@ -194,6 +209,8 @@ def _check_role(request: Request, shared: SharedProject) -> None:
     if key in _CREATE_ROUTES and shared.can_create_scripts:
         return
     if key in _EDIT_ROUTES and shared.role == "editor":
+        if key in _WHOLE_PROJECT_EDITS and shared.script_ids is not None:
+            raise _forbidden()
         return
     raise _forbidden()
 
@@ -214,15 +231,20 @@ async def project_access(request: Request, user: AuthUser = Depends(require_veri
     token = current_shared_project.set(SharedProjectScope(
         ref=project_id, root=user_projects_dir(shared.owner_id), project_id=shared.project_id,
     ))
+    current = _current.set(shared)
     try:
         yield
     finally:
+        _current.reset(current)
         current_shared_project.reset(token)
 
 
 async def _scope_shared(user: AuthUser, project_id: str) -> SharedProject | None:
     if not is_shared_ref(project_id):
         return None
+    resolved = _current.get()
+    if resolved is not None and resolved.ref == project_id:
+        return resolved
     shared = await _call("shared_project", user, project_id[len(SHARED_PREFIX):])
     return shared if _valid(shared) else None
 
@@ -243,12 +265,12 @@ async def project_summary(user: AuthUser, project_id: str) -> dict | None:
     return _summary(shared) if shared else None
 
 
-async def live_script_ids(user: AuthUser, project_id: str) -> frozenset[str]:
+async def live_script_ids(user: AuthUser, project_id: str, *, strict: bool = False) -> frozenset[str]:
     """Scripts in this project that open in a live session."""
     if _provider is None:
         return frozenset()
     owner_id, owner_project = await owner_of(user, project_id)
-    ids = await _call("live_script_ids", user, owner_id, owner_project)
+    ids = await _call("live_script_ids", user, owner_id, owner_project, strict=strict)
     return frozenset(i for i in (ids or ()) if isinstance(i, str))
 
 
@@ -267,8 +289,15 @@ async def annotate_scripts(user: AuthUser, project_id: str, scripts: list[dict])
 
 
 async def ensure_not_live(user: AuthUser, project_id: str, script_id: str) -> None:
-    """Refuse a direct save of a script that is edited in a live session."""
-    if script_id in await live_script_ids(user, project_id):
+    """Refuse a direct save of a script that is edited in a live session.
+    While the provider cannot say, saves wait (503) rather than risk
+    overwriting a live session."""
+    try:
+        live = await live_script_ids(user, project_id, strict=True)
+    except ProviderUnavailable:
+        raise HTTPException(503, {"error": "sharing_unavailable",
+                                  "message": "Saving is paused for a moment. Your changes are kept; try again shortly."})
+    if script_id in live:
         raise HTTPException(409, {
             "error": "script_is_live",
             "message": "This script is shared and is edited in a live session. Reopen it to keep editing.",
@@ -289,6 +318,6 @@ async def limits_account(user: AuthUser, project_id: str) -> AuthUser:
     if owner_id == user.id:
         return user
     from app.services.auth_service import get_user_by_id
-    owner = get_user_by_id(owner_id)
+    owner = await run_in_threadpool(get_user_by_id, owner_id)
     return owner or AuthUser(id=owner_id, email="", display_name="", email_verified=True)
 

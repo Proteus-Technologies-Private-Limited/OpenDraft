@@ -409,7 +409,9 @@
     "deleteScriptConfirm": "Bu senaryoyu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "sharedTreatment": "Paylaşılan bir projedeki tretmanları yalnızca proje sahibi açabilir.",
     "liveJoinFailed": "Canlı oturum açılamadı: {{error}}",
-    "sharedCreateFailed": "Senaryo oluşturulamadı: {{error}}"
+    "sharedCreateFailed": "Senaryo oluşturulamadı: {{error}}",
+    "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Canlı oturumunda açılıyor.",
+    "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir."
   },
   "merge": {
     "title": "İki cihazda değişti",

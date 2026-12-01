@@ -423,7 +423,9 @@
     "deleteScriptConfirm": "Voulez-vous vraiment supprimer ce scénario ? Cette action est irréversible.",
     "sharedTreatment": "Seul le propriétaire du projet peut ouvrir les traitements d'un projet partagé.",
     "liveJoinFailed": "Impossible d'ouvrir la session en direct : {{error}}",
-    "sharedCreateFailed": "Impossible de créer le scénario : {{error}}"
+    "sharedCreateFailed": "Impossible de créer le scénario : {{error}}",
+    "nowLive": "Ce scénario est désormais partagé et modifié en direct. Ouverture dans sa session en direct.",
+    "versionsOwnerOnly": "Seul le propriétaire du projet peut voir ses versions."
   },
   "merge": {
     "title": "Modifié sur deux appareils",

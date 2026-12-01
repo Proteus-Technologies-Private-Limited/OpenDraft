@@ -190,7 +190,7 @@ import { runRetext, RETEXT_CATEGORIES, type RetextCategory } from '../editor/gra
 import { runHarper } from '../editor/grammar/harperProvider';
 import { clearEditorHistory, hasEditsSinceLoad } from '../editor/clearHistory';
 import { belongsToPreviousAccount, useProjectStore } from '../stores/projectStore';
-import { api } from '../services/api';
+import { api, isSharedProjectId } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { projectApi } from '../services/projectApi';
 import { scriptApi } from '../services/scriptApi';
@@ -272,7 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
-import { openLiveScript, opensLive } from '../services/liveScripts';
+import { isScriptLiveError, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -3664,6 +3664,11 @@ const ScreenplayEditor: React.FC = () => {
         scriptApi.saveScript(currentProject.id, currentScriptId, { content }).then(() => {
           setSaveStatus('saved');
         }).catch((err) => {
+          if (isScriptLiveError(err)) {
+            setSaveStatus('idle');
+            void openLiveScript(currentProject.id, currentScriptId, navigate, { replace: true, becameLive: true });
+            return;
+          }
           console.error('Auto-save failed:', err);
           const msg = err instanceof Error ? err.message : String(err);
           setSaveStatus('error', msg);
@@ -3867,6 +3872,11 @@ const ScreenplayEditor: React.FC = () => {
           scriptApi.saveScript(pid, sid, { content }).then(() => {
             useEditorStore.getState().setSaveStatus('saved');
           }).catch((err) => {
+            if (isScriptLiveError(err)) {
+              useEditorStore.getState().setSaveStatus('idle');
+              void openLiveScript(pid, sid, navigate, { replace: true, becameLive: true });
+              return;
+            }
             console.error('Metadata save failed:', err);
             const msg = err instanceof Error ? err.message : String(err);
             useEditorStore.getState().setSaveStatus('error', msg);
@@ -4283,6 +4293,13 @@ const ScreenplayEditor: React.FC = () => {
           }
         }
 
+        // A project someone shared with you opens its scripts live only.
+        if (!isHistoryMode && isSharedProjectId(urlProjectId)) {
+          if (!await openLiveScript(urlProjectId, urlScriptId, navigate, { replace: true })) {
+            navigate(`/project/${encodeURIComponent(urlProjectId)}`, { replace: true });
+          }
+          return;
+        }
         const project = await projectApi.getProject(urlProjectId);
         projectLoaded = true;
         setCurrentProject(project);

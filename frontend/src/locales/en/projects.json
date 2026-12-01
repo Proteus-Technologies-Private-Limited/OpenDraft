@@ -409,7 +409,9 @@
     "deleteScriptConfirm": "Are you sure you want to delete this script? This cannot be undone.",
     "sharedTreatment": "Treatments in a shared project can only be opened by the project's owner.",
     "liveJoinFailed": "Couldn't open the live session: {{error}}",
-    "sharedCreateFailed": "Couldn't create the screenplay: {{error}}"
+    "sharedCreateFailed": "Couldn't create the screenplay: {{error}}",
+    "nowLive": "This script is now shared and edited live. Opening it in its live session.",
+    "versionsOwnerOnly": "Only the project’s owner can see its versions."
   },
   "merge": {
     "title": "Changed on two devices",

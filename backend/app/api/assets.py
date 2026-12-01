@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from starlette.responses import Response
 
 from app.dependencies import require_verified_user
-from app.services import activity_service, asset_service
+from app.services import activity_service, asset_service, shared_projects
 from app.services.activity_service import project_name
 from app.services.auth_service import AuthUser
 from app.services.quota_service import check_upload_asset, gate_upload_asset, quota_write
@@ -64,9 +64,10 @@ async def upload_asset(
     """Upload an asset file to a project. Tags is a comma-separated string."""
     try:
         tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
-        await gate_upload_asset(user, file.size or 0)
+        limits_for = await shared_projects.limits_account(user, project_id)
+        await gate_upload_asset(limits_for, file.size or 0)
         async with quota_write() as root:
-            content = await _read_checked(file, user, root)
+            content = await _read_checked(file, limits_for, root)
             entry = await asset_service.upload_asset(
                 project_id, content, file.filename or "unnamed", tag_list, max_file_size=None,
             )
@@ -93,12 +94,13 @@ async def put_device_asset(
             return asset_service.get_asset_entry(project_id, asset_id)
         except FileNotFoundError:
             pass
-        await gate_upload_asset(user, file.size or 0)
+        limits_for = await shared_projects.limits_account(user, project_id)
+        await gate_upload_asset(limits_for, file.size or 0)
         async with quota_write() as root:
             try:
                 return asset_service.get_asset_entry(project_id, asset_id)
             except FileNotFoundError:
-                content = await _read_checked(file, user, root)
+                content = await _read_checked(file, limits_for, root)
             return await asset_service.put_asset_with_id(
                 project_id, asset_id, content, file.filename or "unnamed", file.content_type,
                 max_file_size=None,

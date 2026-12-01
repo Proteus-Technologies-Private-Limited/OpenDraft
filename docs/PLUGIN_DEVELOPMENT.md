@@ -237,8 +237,12 @@ Methods may be sync or async. A shared project's id is `~<key>`, so it never
 clashes with the account's own projects. On it, every role can read; `editor`
 can also change locations and upload assets; `can_create_scripts` allows new
 scripts, which count against the owner's limits. `script_ids` limits which
-scripts are visible. Renaming, deleting, saving scripts directly and checking
-in versions stay with the owner (403 `forbidden_in_shared_project`).
+scripts are visible; with it set, version history and finding locations in
+every script are not available, and a script the account adds stays hidden
+until the provider adds it to `script_ids`. Assets and the location list
+belong to the whole project and are shown in full. Renaming, deleting, saving
+scripts directly and checking in versions stay with the owner (403
+`forbidden_in_shared_project`).
 
 Scripts in a shared project, and the owner's own scripts the provider lists
 in `live_script_ids`, are edited in a live session: the app opens them through
@@ -246,7 +250,9 @@ in `live_script_ids`, are edited in a live session: the app opens them through
 provider's collaboration invite, and a direct save of one is refused with 409
 `script_is_live`. Something must keep that live session saved to the owner's
 file, as a host does in an ordinary session. Without a provider, or when it
-fails, nothing is shared.
+fails, nothing is shared, except that while `live_script_ids` is failing,
+direct saves wait with 503 `sharing_unavailable` instead of risking a live
+session being overwritten.
 
 Hooks must end up in core's `app.plugins` registry — it is the only one core
 calls. A host with its own registration module forwards to it, as Pro's

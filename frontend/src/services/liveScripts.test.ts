@@ -5,7 +5,8 @@ vi.mock('./cloudApi', () => ({ cloudApi: { joinLiveScript: (...args: unknown[]) 
 const showToast = vi.fn();
 vi.mock('../components/Toast', () => ({ showToast: (...args: unknown[]) => showToast(...args) }));
 
-import { openLiveScript, opensLive } from './liveScripts';
+import { ApiError } from './api';
+import { errorText, isScriptLiveError, openLiveScript, opensLive } from './liveScripts';
 
 describe('live scripts', () => {
   beforeEach(() => {
@@ -37,5 +38,15 @@ describe('live scripts', () => {
     await expect(openLiveScript('~k1', 's1', navigate)).resolves.toBe(false);
     expect(navigate).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith(expect.any(String), 'error');
+  });
+
+  it('reads the server message and recognises a script that went live', () => {
+    const live = new ApiError(409, { detail: { error: 'script_is_live', message: 'Reopen it.' } }, 'Cloud API error 409');
+    expect(isScriptLiveError(live)).toBe(true);
+    expect(errorText(live)).toBe('Reopen it.');
+    expect(isScriptLiveError(new ApiError(409, { detail: 'Empty body' }, 'x'))).toBe(false);
+    expect(isScriptLiveError(new Error('x'))).toBe(false);
+    expect(errorText(new ApiError(403, { detail: 'Not yours' }, 'Cloud API error 403'))).toBe('Not yours');
+    expect(errorText(new Error('plain'))).toBe('plain');
   });
 });

@@ -331,8 +331,8 @@
       "confirm": "Tem certeza de que deseja excluir este projeto? Isso não pode ser desfeito.",
       "filesStay": "Os arquivos de roteiro em <strong>{{folder}}</strong> não são excluídos — permanecem no disco."
     },
-    "sharedBadge": "Partilhado por {{name}}",
-    "sharedTitle": "{{name}} partilhou este projeto consigo ({{role}})",
+    "sharedBadge": "Compartilhado por {{name}}",
+    "sharedTitle": "{{name}} compartilhou este projeto com você ({{role}})",
     "sharedRole": {
       "viewer": "Pode ver",
       "commenter": "Pode sugerir",
@@ -421,9 +421,11 @@
       "placeholder": "ex.: Primeiro tratamento, Rascunho do produtor…"
     },
     "deleteScriptConfirm": "Tem certeza de que deseja excluir este roteiro? Isso não pode ser desfeito.",
-    "sharedTreatment": "Só o proprietário do projeto pode abrir os tratamentos de um projeto partilhado.",
-    "liveJoinFailed": "Não foi possível abrir a sessão em direto: {{error}}",
-    "sharedCreateFailed": "Não foi possível criar o argumento: {{error}}"
+    "sharedTreatment": "Só o proprietário do projeto pode abrir os tratamentos de um projeto compartilhado.",
+    "liveJoinFailed": "Não foi possível abrir a sessão ao vivo: {{error}}",
+    "sharedCreateFailed": "Não foi possível criar o roteiro: {{error}}",
+    "nowLive": "Este roteiro agora é compartilhado e editado ao vivo. Abrindo na sessão ao vivo.",
+    "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele."
   },
   "merge": {
     "title": "Alterado em dois dispositivos",

@@ -25,7 +25,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { api } from '../services/api';
+import { ApiError, api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
 import { projectApi } from '../services/projectApi';
@@ -156,7 +156,7 @@ const NewDocumentButton: React.FC<{
   );
 };
 import { showToast } from './Toast';
-import { openLiveScript, opensLive } from '../services/liveScripts';
+import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
 
@@ -631,6 +631,7 @@ const ProjectView: React.FC = () => {
   const [project, setProject] = useState<ProjectInfo | null>(null);
   const [scripts, setScripts] = useState<ScriptMeta[]>([]);
   const [versions, setVersions] = useState<VersionInfo[]>([]);
+  const [versionsRefused, setVersionsRefused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
   const [loading, setLoading] = useState(true);
 
@@ -716,8 +717,11 @@ const ProjectView: React.FC = () => {
     try {
       const v = await api.getVersions(projectId);
       setVersions(Array.isArray(v) ? v : []);
-    } catch {
-      // silently fail
+      setVersionsRefused(false);
+    } catch (err) {
+      // Someone who shares only some of a project's scripts with you keeps
+      // its history to themselves; anything else stays quiet as before.
+      setVersionsRefused(err instanceof ApiError && err.status === 403);
     }
   }, [projectId]);
 
@@ -884,7 +888,7 @@ const ProjectView: React.FC = () => {
       await fetchScripts();
       await openLiveScript(projectId, resp.meta.id, navigate);
     } catch (err) {
-      showToast(translate('projects:view.sharedCreateFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
+      showToast(translate('projects:view.sharedCreateFailed', { error: errorText(err) }), 'error');
     }
   };
 
@@ -1591,14 +1595,19 @@ const ProjectView: React.FC = () => {
         )}
 
         {activeTab === 'assets' && projectId && (
-          <AssetManager projectId={projectId} embedded />
+          <AssetManager
+            projectId={projectId}
+            embedded
+            canUpload={!sharedInfo || sharedInfo.role === 'editor'}
+            canDelete={!sharedInfo}
+          />
         )}
 
         {activeTab === 'versions' && (
           <div className="project-versions-tab">
             {versions.length === 0 ? (
               <div className="project-tab-empty">
-                {t('view.noVersions')}
+                {versionsRefused ? t('view.versionsOwnerOnly') : t('view.noVersions')}
               </div>
             ) : (
               <div className="project-versions-list">

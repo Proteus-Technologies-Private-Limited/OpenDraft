@@ -173,6 +173,34 @@ def main():
         assert ok(client.post(f"/api/projects/film/scripts/{s1}/join", headers=auth("alice")))["collab_token"]
         print("  ok: the owner's live script opens live and refuses direct saves")
 
+        # Uploads in a shared project count against the owner's storage.
+        from app.services.entitlements import STORAGE_BYTES, Entitlements, set_entitlements_provider
+        used = ok(client.get("/api/account/usage", headers=auth("alice")))["storage_bytes"]["used"]
+        set_entitlements_provider(lambda u: Entitlements("p", "Plan", {STORAGE_BYTES: used + 100_000} if u.id == "alice" else {STORAGE_BYTES: None}))
+        try:
+            reply = client.post("/api/projects/~k1/assets/upload", files={"file": ("a.png", b"x" * 200_000, "image/png")}, headers=auth("bob"))
+            assert reply.status_code == 402 and reply.json()["detail"]["kind"] == "storage", reply.text
+            ok(client.post("/api/projects/film/assets/upload", files={"file": ("b.png", b"x" * 200_000, "image/png")}, headers=auth("bob")))
+        finally:
+            set_entitlements_provider(None)
+        print("  ok: an editor's upload counts against the owner's storage")
+
+        # An editor who sees only some scripts cannot find locations in all of them.
+        provider.shares[("dave", "k3")] = SharedProject("k3", "alice", "Alice", "film", "editor", script_ids=frozenset({s1}))
+        ok(client.post("/api/projects/~k3/locations/discover", headers=auth("dave")), 403)
+        ok(client.post("/api/projects/~k1/locations/discover", headers=auth("bob")))
+        print("  ok: finding locations needs every script")
+
+        # While the provider cannot say what is live, saves wait instead of overwriting.
+        class Down(FakeProvider):
+            def live_script_ids(self, user, owner_id, project_id):
+                raise RuntimeError("sharing service down")
+        shared_projects.set_shared_projects_provider(Down())
+        reply = client.put(f"/api/projects/film/scripts/{s2}", json={"content": DOC}, headers=auth("alice"))
+        assert reply.status_code == 503 and reply.json()["detail"]["error"] == "sharing_unavailable", reply.text
+        shared_projects.set_shared_projects_provider(provider)
+        print("  ok: saves wait while the provider is unavailable")
+
         # Bad provider data and failures share nothing.
         provider.shares[("dave", "bad")] = SharedProject("bad", "alice", "Alice", "../alice", "editor")
         ok(client.get("/api/projects/~bad", headers=auth("dave")), 404)

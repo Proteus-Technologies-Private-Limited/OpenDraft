@@ -199,7 +199,10 @@ export const offlineCloud = {
       return [...remote, ...retained.flatMap(row => row ? [row.script.meta] : [])];
     }),
 
-  getScript: async (projectId: string, scriptId: string): Promise<ScriptResponse> => {
+  /** The script to open or read. ``checkLive`` (the default) first asks the
+   *  cloud whether a script with unsent edits has since gone live; reading
+   *  it for a copy does not need to. */
+  getScript: async (projectId: string, scriptId: string, options?: { checkLive?: boolean }): Promise<ScriptResponse> => {
     const scope = scopeForCloud();
     if (!scope) return cloudApi.getScript(projectId, scriptId);
     const key = [scope.key, projectId, scriptId] as const;
@@ -208,6 +211,13 @@ export const offlineCloud = {
       return undefined;
     });
     assertCurrent(scope);
+    if (options?.checkLive !== false && cached && cached.state !== 'synced' && navigator.onLine) {
+      // Shared since these edits were made: it is edited live now and the
+      // edits here cannot be sent, so open it live rather than locally.
+      const live = await cloudApi.getScript(projectId, scriptId, scope).catch(() => null);
+      assertCurrent(scope);
+      if (live?.live) return live;
+    }
     if (cached && (cached.state !== 'synced' || !navigator.onLine)) {
       showStatus(cached);
       if (cached.state === 'pending') wakeOfflineSync();
@@ -299,7 +309,7 @@ export const offlineCloud = {
   deleteProject: (projectId: string) => deleteCloudItem(projectId),
   duplicateScript: async (projectId: string, scriptId: string): Promise<ScriptResponse> => {
     const scope = isTauri() ? requireScope() : undefined;
-    const original = await offlineCloud.getScript(projectId, scriptId);
+    const original = await offlineCloud.getScript(projectId, scriptId, { checkLive: false });
     if (scope) assertCurrent(scope);
     return cloudApi.createScript(projectId, {
       title: `${original.meta.title} (copy)`, // i18n-ignore: stored as the new script's title.
