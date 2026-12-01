@@ -37,7 +37,7 @@
 '''OpenDraft''' is a [[free and open-source software|free and open-source]] [[screenwriting software|screenwriting application]] developed by Proteus Technologies and released under the [[MIT License]].<ref name="repo" /> It formats scripts to screenplay conventions and includes story-planning, revision and production tools, and runs as a desktop application on [[macOS]], [[Microsoft Windows|Windows]] and [[Linux]], as a mobile application on [[Android (operating system)|Android]] and [[iOS]], and in a [[web browser]].<ref name="website" />
 
 == History ==
-The first public version of OpenDraft was released on [[GitHub]] in March 2026.<ref name="releases" /> Version 2.0 followed in September 2026.<ref name="releases" /> The project follows an [[open-core model]]: the core application is MIT-licensed, while a separate proprietary edition adds commercial features through the core's plugin interface.<ref name="repo" />
+The first public version of OpenDraft was released on [[GitHub]] in March 2026.<ref name="releases" /> Version 2.0 followed in September 2026.<ref name="releases" /> The application is MIT-licensed and can be extended through its plugin interface.<ref name="repo" />
 
 <!-- ADD INDEPENDENT SOURCE: launch coverage, reviews, or articles about the project -->
 

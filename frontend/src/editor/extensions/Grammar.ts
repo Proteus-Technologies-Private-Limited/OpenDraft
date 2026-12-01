@@ -378,7 +378,7 @@ export const Grammar = Extension.create({
             }, delay);
           };
 
-          // If a Pro plugin registers a new provider, rescan everything.
+          // If a plugin registers a new provider, rescan everything.
           const unsubProviders = pluginRegistry.subscribeGrammar(() => {
             const ps = grammarPluginKey.getState(editorView.state) as GrammarPluginState | undefined;
             if (!ps?.enabled) return;

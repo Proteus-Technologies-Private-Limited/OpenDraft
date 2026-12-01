@@ -17,7 +17,7 @@
  *   folder exists to prevent.
  *
  * App.tsx imports this module, so the add-ons are registered in the core app
- * and in OpenDraft-Pro (which reuses core's App) alike. They are registered
+ * and in any host app that reuses core's App alike. They are registered
  * once i18next has started, not on import: an add-on's description and privacy
  * statement are translated text, which reads as empty until then, and the
  * check below would refuse every add-on. App.tsx is imported before main.tsx

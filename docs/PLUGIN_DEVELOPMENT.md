@@ -1,8 +1,8 @@
 # Building an OpenDraft Plugin
 
 This is the document to give a coding agent (or a developer) who is building an
-OpenDraft plugin in **another repository** — OpenDraft-Pro or any third-party
-host. It explains the contract, where each extension shows up, how a host wires
+OpenDraft plugin in **another repository**, including a host app that wraps
+OpenDraft. It explains the contract, where each extension shows up, how a host wires
 plugins in, and the rules a plugin has to follow.
 
 The types themselves are not copied here. The source files linked below are the
@@ -259,8 +259,7 @@ refused edits as a "(device copy)" screenplay beside it and opens the live
 session.
 
 Hooks must end up in core's `app.plugins` registry — it is the only one core
-calls. A host with its own registration module forwards to it, as Pro's
-`pro_app/plugins.register_hook` does.
+calls. A host with its own registration module forwards to it.
 
 ---
 
@@ -460,9 +459,9 @@ For unit tests outside core, resolve package imports the same way in the test
 runner (OD-Sidekick's `core.config.ts`) and use core's `src/test/setup.ts` as a
 setup file.
 
-### Frontend: a separate host app (OpenDraft-Pro)
+### Frontend: a separate host app
 
-Pro predates build-time plugins and keeps its own Vite app:
+A host may keep its own Vite app instead of using build-time plugins:
 
 ```
 host/
@@ -478,16 +477,20 @@ host/
 - **Dedupe** every TipTap, ProseMirror and Yjs package (`@tiptap/*`,
   `prosemirror-*`, `yjs`, `y-prosemirror`, `y-protocols`). With two copies,
   the editor crashes with `Cannot read properties of undefined (reading
-  'localsInner')`. The full list is in OpenDraft-Pro's
-  `pro-frontend/vite.config.ts`.
+  'localsInner')`. The full list for Vite's `resolve.dedupe`:
+  `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`,
+  `prosemirror-state`, `prosemirror-view`, `prosemirror-model`,
+  `prosemirror-transform`, `prosemirror-commands`, `prosemirror-keymap`,
+  `prosemirror-history`, `prosemirror-inputrules`, `prosemirror-schema-list`,
+  `prosemirror-dropcursor`, `prosemirror-gapcursor`, `prosemirror-tables`,
+  `prosemirror-trailing-node`, `yjs`, `y-prosemirror`, `y-protocols`.
 - Allow Vite to serve files from the host root (`server.fs.allow`), since core
   and plugins live outside the frontend folder.
 - **Register before render.** The entry file imports a `plugins.ts` that calls
   `pluginRegistry.register(...)` for each plugin, *then* calls
   `initStorage()` from `@core/services/api` and renders the app.
 - **One registry.** Import from `@core/plugins/registry`, or from a host file
-  that re-exports all of it (`export * from '@core/plugins/registry'`, as Pro's
-  `pro-frontend/src/plugins/registry.ts` does). There must be a single
+  that re-exports all of it (`export * from '@core/plugins/registry'`). There must be a single
   `pluginRegistry` instance in the bundle.
 
 A separate host app does not reach the desktop or mobile apps; build-time
@@ -501,10 +504,9 @@ plugins do.
    `app.plugins.register_router(name, router)` / `register_hook(...)`.
 3. `from app.main import app` and serve that.
 
-Pro's `pro-backend/pro_app/main.py` keeps its own router list and mounts the
-routers after importing the app, which is why it has to move the SPA catch-all
-route; its hooks are forwarded to core. A new host is simpler calling core's
-`register_router` before the import.
+A host that mounts routers after importing the app has to move the SPA
+catch-all route behind them and forward its hooks to core. Calling core's
+`register_router` before the import avoids both.
 
 ---
 
@@ -563,7 +565,7 @@ route; its hooks are forwarded to core. A new host is simpler calling core's
   writer what went wrong.
 - **Don't fork core.** Never edit core to fit one plugin. A missing extension
   point is added to OpenDraft as a general-purpose hook, then used.
-- **Commercial features stay out of OpenDraft.** They live in the host repo.
+- **Product-specific features stay out of OpenDraft.** They live in the plugin's or host's own repo.
 
 ---
 
@@ -729,8 +731,6 @@ requestAnimationFrame(() => {
   a status-bar item, a Tools submenu, keyboard shortcuts, a report, an
   exporter, translations, and its data kept in the script with
   `setDocumentData`; plus unit tests against core and desktop/mobile builds.
-- OpenDraft-Pro `plugins/call-sheets/` — the smallest host plugin layout
-  (`frontend/index.ts` + `backend/router.py`).
 
 A minimal plugin:
 
@@ -759,8 +759,8 @@ pluginRegistry.register(plugin);
 
 ## 8. Running and testing
 
-- Host dev servers (Pro: `./start-pro.sh`): frontend on port 5174, backend on
-  8008, with `/api` proxied from the frontend.
+- A host app runs its own dev servers, with `/api` proxied from its frontend
+  to its backend.
 - Frontend unit tests: `npx vitest run` (core uses Vitest; `npm test` in
   `core/frontend`).
 - Before shipping, open the editor on web, desktop and at least one mobile
