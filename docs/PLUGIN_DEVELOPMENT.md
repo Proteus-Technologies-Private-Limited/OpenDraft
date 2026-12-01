@@ -252,7 +252,11 @@ provider's collaboration invite, and a direct save of one is refused with 409
 file, as a host does in an ordinary session. Without a provider, or when it
 fails, nothing is shared, except that while `live_script_ids` is failing,
 direct saves wait with 503 `sharing_unavailable` instead of risking a live
-session being overwritten.
+session being overwritten. With a provider registered, that applies to every
+account's saves until it answers again, so keep it highly available. When a
+direct save is refused because the script went live, the app keeps the
+refused edits as a "(device copy)" screenplay beside it and opens the live
+session.
 
 Hooks must end up in core's `app.plugins` registry — it is the only one core
 calls. A host with its own registration module forwards to it, as Pro's

@@ -3,6 +3,7 @@
  * revision, and acknowledging it never clears a newer local edit. */
 import { getApiBase } from '../config';
 import { showToast } from '../components/Toast';
+import { keepEditsBeside } from './liveScripts';
 import { t } from '../i18n';
 import { useSettingsStore, type CollabAuth } from '../stores/settingsStore';
 import { docHasAnyText } from '../utils/docText';
@@ -216,7 +217,23 @@ export const offlineCloud = {
       // edits here cannot be sent, so open it live rather than locally.
       const live = await cloudApi.getScript(projectId, scriptId, scope).catch(() => null);
       assertCurrent(scope);
-      if (live?.live) return live;
+      if (live?.live) {
+        // Keep this device's unsent edits beside it, then let them go here:
+        // they can no longer be uploaded to the live script.
+        const content = cached.script.content;
+        const kept = content
+          ? await keepEditsBeside(projectId, cached.script.meta.title, content, cached.script.meta.format)
+          : null;
+        if (kept || !content) {
+          await editOfflineScript([...key], () => ({
+            scope: scope.key, projectId, scriptId, revision: live.content_revision ?? cached.revision,
+            script: live, project: cached.project, state: 'synced', lastSynced: Date.now(),
+            base: live.content ?? undefined,
+          })).catch((error) => console.warn('[cloud] could not settle the live script copy:', error));
+          if (kept) showToast(t('projects:view.nowLive', { title: kept }), 'info');
+        }
+        return live;
+      }
     }
     if (cached && (cached.state !== 'synced' || !navigator.onLine)) {
       showStatus(cached);

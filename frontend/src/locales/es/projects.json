@@ -424,8 +424,9 @@
     "sharedTreatment": "Solo el propietario del proyecto puede abrir los tratamientos de un proyecto compartido.",
     "liveJoinFailed": "No se pudo abrir la sesión en vivo: {{error}}",
     "sharedCreateFailed": "No se pudo crear el guion: {{error}}",
-    "nowLive": "Este guion ahora está compartido y se edita en vivo. Se abrirá en su sesión en vivo.",
-    "versionsOwnerOnly": "Solo el propietario del proyecto puede ver sus versiones."
+    "nowLive": "Este guion ahora está compartido y se edita en vivo. Tus últimos cambios se guardaron como «{{title}}».",
+    "versionsOwnerOnly": "Solo el propietario del proyecto puede ver sus versiones.",
+    "nowLiveNotKept": "Este guion ahora está compartido y se edita en vivo, pero no se pudieron conservar tus últimos cambios: {{error}}. Cópialos antes de salir de este guion."
   },
   "merge": {
     "title": "Cambiado en dos dispositivos",

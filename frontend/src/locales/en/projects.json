@@ -410,8 +410,9 @@
     "sharedTreatment": "Treatments in a shared project can only be opened by the project's owner.",
     "liveJoinFailed": "Couldn't open the live session: {{error}}",
     "sharedCreateFailed": "Couldn't create the screenplay: {{error}}",
-    "nowLive": "This script is now shared and edited live. Opening it in its live session.",
-    "versionsOwnerOnly": "Only the project’s owner can see its versions."
+    "nowLive": "This script is now shared and edited live. Your latest changes were kept as “{{title}}”.",
+    "versionsOwnerOnly": "Only the project’s owner can see its versions.",
+    "nowLiveNotKept": "This script is now shared and edited live, but your latest changes couldn’t be kept: {{error}}. Copy them before leaving this script."
   },
   "merge": {
     "title": "Changed on two devices",

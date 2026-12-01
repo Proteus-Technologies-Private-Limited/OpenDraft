@@ -1,16 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const joinLiveScript = vi.fn();
-vi.mock('./cloudApi', () => ({ cloudApi: { joinLiveScript: (...args: unknown[]) => joinLiveScript(...args) } }));
+const createScript = vi.fn();
+vi.mock('./cloudApi', () => ({ cloudApi: {
+  joinLiveScript: (...args: unknown[]) => joinLiveScript(...args),
+  createScript: (...args: unknown[]) => createScript(...args),
+} }));
 const showToast = vi.fn();
 vi.mock('../components/Toast', () => ({ showToast: (...args: unknown[]) => showToast(...args) }));
 
 import { ApiError } from './api';
-import { errorText, isScriptLiveError, openLiveScript, opensLive } from './liveScripts';
+import { errorText, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from './liveScripts';
 
 describe('live scripts', () => {
   beforeEach(() => {
     joinLiveScript.mockReset();
+    createScript.mockReset();
     showToast.mockReset();
   });
 
@@ -48,5 +53,25 @@ describe('live scripts', () => {
     expect(isScriptLiveError(new Error('x'))).toBe(false);
     expect(errorText(new ApiError(403, { detail: 'Not yours' }, 'Cloud API error 403'))).toBe('Not yours');
     expect(errorText(new Error('plain'))).toBe('plain');
+  });
+
+  it('keeps refused edits as a copy before moving to the live session', async () => {
+    createScript.mockResolvedValue({ meta: { id: 'copy' } });
+    joinLiveScript.mockResolvedValue({ collab_token: 't' });
+    const navigate = vi.fn();
+    const content = { type: 'doc', content: [] };
+    await expect(moveToLiveSession('film', 's1', 'Pilot', content, navigate)).resolves.toBe(true);
+    expect(createScript).toHaveBeenCalledWith('film', { title: 'Pilot (device copy)', content, format: 'json' });
+    expect(showToast).toHaveBeenCalledWith(expect.any(String), 'info');
+    expect(navigate).toHaveBeenCalledWith('/collab/t', { replace: true });
+  });
+
+  it('stays put when the edits cannot be kept', async () => {
+    createScript.mockRejectedValue(new Error('quota'));
+    const navigate = vi.fn();
+    await expect(moveToLiveSession('film', 's1', 'Pilot', { type: 'doc' }, navigate)).resolves.toBe(false);
+    expect(joinLiveScript).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith(expect.any(String), 'error');
   });
 });

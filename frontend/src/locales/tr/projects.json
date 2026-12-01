@@ -410,8 +410,9 @@
     "sharedTreatment": "Paylaşılan bir projedeki tretmanları yalnızca proje sahibi açabilir.",
     "liveJoinFailed": "Canlı oturum açılamadı: {{error}}",
     "sharedCreateFailed": "Senaryo oluşturulamadı: {{error}}",
-    "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Canlı oturumunda açılıyor.",
-    "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir."
+    "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Son değişiklikleriniz “{{title}}” olarak saklandı.",
+    "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir.",
+    "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın."
   },
   "merge": {
     "title": "İki cihazda değişti",

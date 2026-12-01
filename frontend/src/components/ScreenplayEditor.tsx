@@ -272,7 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
-import { isScriptLiveError, openLiveScript, opensLive } from '../services/liveScripts';
+import { isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -375,6 +375,8 @@ const ALL_ELEMENT_TYPES: ElementType[] = [
  * the editor show text before the first sync. Plain fetches on purpose, so a
  * refusal cannot raise the sign-in prompt.
  */
+const errorMessageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
 async function fetchSharedScript(projectId: string, scriptId: string, collabWsUrl = getCollabWsUrl()): Promise<{ project: any; scriptResp: any }> {
   // Try multiple backends (local + alternatives) for cross-backend joins.
   // Derive host from the collab server URL so cross-machine access works.
@@ -3665,8 +3667,11 @@ const ScreenplayEditor: React.FC = () => {
           setSaveStatus('saved');
         }).catch((err) => {
           if (isScriptLiveError(err)) {
-            setSaveStatus('idle');
-            void openLiveScript(currentProject.id, currentScriptId, navigate, { replace: true, becameLive: true });
+            // Shared since it was opened: keep these edits as a copy, then
+            // continue in the live session.
+            setSaveStatus('saving');
+            void moveToLiveSession(currentProject.id, currentScriptId, useEditorStore.getState().documentTitle, content, navigate)
+              .then((moved) => { if (!moved) setSaveStatus('error', errorMessageOf(err)); });
             return;
           }
           console.error('Auto-save failed:', err);
@@ -3873,8 +3878,9 @@ const ScreenplayEditor: React.FC = () => {
             useEditorStore.getState().setSaveStatus('saved');
           }).catch((err) => {
             if (isScriptLiveError(err)) {
-              useEditorStore.getState().setSaveStatus('idle');
-              void openLiveScript(pid, sid, navigate, { replace: true, becameLive: true });
+              useEditorStore.getState().setSaveStatus('saving');
+              void moveToLiveSession(pid, sid, useEditorStore.getState().documentTitle, content, navigate)
+                .then((moved) => { if (!moved) useEditorStore.getState().setSaveStatus('error', errorMessageOf(err)); });
               return;
             }
             console.error('Metadata save failed:', err);

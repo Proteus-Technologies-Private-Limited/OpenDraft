@@ -163,16 +163,18 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
       </div>
       )}
 
-      <div className="asset-tag-input-row">
-        <label>{t('assets.tagsForUpload')}</label>
-        <input
-          type="text"
-          placeholder={t('assets.tagsPlaceholder')}
-          value={tagInput}
-          onChange={(e) => setTagInput(e.target.value)}
-          className="asset-tag-input"
-        />
-      </div>
+      {canUpload && (
+        <div className="asset-tag-input-row">
+          <label>{t('assets.tagsForUpload')}</label>
+          <input
+            type="text"
+            placeholder={t('assets.tagsPlaceholder')}
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            className="asset-tag-input"
+          />
+        </div>
+      )}
 
       {/* Filter bar */}
       <div className="asset-filter-bar">
