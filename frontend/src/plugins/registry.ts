@@ -393,7 +393,7 @@ export interface OpenDraftPlugin {
 
 // ── Grammar / writing-suggestion providers ──
 //
-// Plugins (including OpenDraft-Pro) can register grammar providers that
+// Plugins can register grammar providers that
 // supply additional issues — e.g. a cloud LLM or LanguageTool integration —
 // alongside the local rule-based provider that ships with core.
 

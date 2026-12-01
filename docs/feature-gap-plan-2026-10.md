@@ -37,7 +37,7 @@ Already at or above parity, verified in code:
 Legend — **Who has it**: FD = Final Draft, WD = WriterDuet, FI = Fade In,
 AS = Arc Studio, HL = Highland, CX = Celtx.
 **Effort**: S ≤ 1 week, M 1–3 weeks, L 3+ weeks (one developer).
-**Repo**: Core (this repo, MIT) or Pro (OpenDraft-Pro), per `CLAUDE.md`'s open-core rules.
+**Repo**: Core (this repo, MIT) or Plugin (built outside this repo on core's extension points), per `CLAUDE.md`.
 
 | # | Feature | Who has it | Status in OpenDraft | Effort | Repo |
 |---|---------|-----------|---------------------|--------|------|
@@ -57,12 +57,12 @@ AS = Arc Studio, HL = Highland, CX = Celtx.
 | 14 | **Suggest mode for collaborators** (proposed edits accepted/rejected by the owner) | WD, AS | ✅ Done — `editor/suggestions.ts`, Suggest invite role, enforced by `collab-server/src/services/suggestionGuard.ts` | L | Core |
 | 15 | **Dictation / speech to script** | FD (mobile), WD | Missing | M | Core |
 | 16 | **Graphic novel / comic template** | FD, FI | ✅ Done — `stores/templates/comicTemplate.ts` | S | Core |
-| 17 | **Breakdown → schedule** (stripboard, shooting schedule, call sheets, DOOD) | CX, WD Pro, StudioBinder | Missing (tags exist) | L | **Pro** |
-| 18 | **AI writing assistant** (bring-your-own-key, local model option) | AS, WD, CX | In review — PR #180, to be repackaged as an opt-in add-on | L | Core add-on (advanced: Pro) |
+| 17 | **Breakdown → schedule** (stripboard, shooting schedule, call sheets, DOOD) | CX, WD Pro, StudioBinder | Missing (tags exist) | L | **Plugin** |
+| 18 | **AI writing assistant** (bring-your-own-key, local model option) | AS, WD, CX | In review — PR #180, to be repackaged as an opt-in add-on | L | Core add-on (advanced: plugin) |
 | 19 | **Import from WriterDuet / Highland / Celtx native files** | — (switching aid) | ✅ Done — `highlandParser.ts`, `writerDuetParser.ts`, `celtxParser.ts`; `.wdz` is reverse-engineered and untested against a real file | M | Core |
 
-Item 17 is a commercial-grade feature. Per the open-core rule it is built in
-OpenDraft-Pro; the core only gains the plugin hooks it needs (§4, phase 0).
+Item 17 is outside the core's scope: it is built as a plugin, and the core
+only gains the plugin hooks it needs (§4, phase 0).
 
 Item 18 was moved to the core on 2026-11-01, under one condition: **AI is an
 add-on the writer chooses, never a built-in.** A basic assistant may ship in the
@@ -70,7 +70,7 @@ core, but only as an opt-in plugin (`optIn: true` in `plugins/registry.ts`). It
 is off until the writer turns it on in Settings → Add-ons, asks for its
 settings when turned on, says what leaves the device before it is turned on, and
 contributes nothing — no menu item, toolbar button, panel or network call —
-while off. Pro may offer a more advanced assistant on the same mechanism.
+while off. A plugin may offer a more advanced assistant on the same mechanism.
 
 ---
 
@@ -88,7 +88,7 @@ Shipped as `importers`, `exporters` and `reports` on `OpenDraftPlugin`
 was added — a server-side hook would never fire.
 
 The registry (`frontend/src/plugins/registry.ts`) supports menu items, routes,
-panels and editor extensions. Pro items 17–18 and some core items need three more
+panels and editor extensions. Plugin items 17–18 and some core items need three more
 extension points, added here once instead of ad hoc later:
 
 - `importers` — `{ extensions, label, parse(file) → JSONContent }`, consulted by
@@ -150,7 +150,7 @@ the print dialog opens on landscape paper for 2-up sheets).
 - Scene, Character, Location, Cast and **Tag breakdown** reports as CSV and PDF,
   sharing the extraction in `utils/scriptStatistics.ts`.
 - Breakdown CSV in a column layout scheduling tools accept, which is also the
-  hand-off point for the Pro scheduling module (item 17).
+  hand-off point for a scheduling plugin (item 17).
 
 ### Phase 2 — Daily writing (4–5 weeks)
 
@@ -291,7 +291,7 @@ suggestions have their own model (`editor/suggestions.ts`):
   `.celtx` (RDF manifest + HTML script) and WriterDuet `.wdz` (an operation log
   in `script.json`, reverse-engineered; no real file tested yet).
 
-### Pro track (OpenDraft-Pro, in parallel, on the phase 0 hooks)
+### Plugin track (outside core, on the phase 0 hooks)
 
 - **17. Production scheduling** — stripboard built from tags + timing, shooting
   schedule, Day-Out-of-Days, call sheets; reads the breakdown from item 4.

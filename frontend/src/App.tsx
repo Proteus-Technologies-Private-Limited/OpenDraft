@@ -21,8 +21,8 @@ import ResetPasswordRoute from './components/ResetPasswordRoute';
 import { pluginRegistry } from './plugins/registry';
 import { installFileDropGuard } from './utils/fileDropGuard';
 // Registers the core add-ons (off until the writer turns them on). Imported
-// here rather than in main.tsx so OpenDraft-Pro, which reuses this App, gets
-// them too.
+// here rather than in main.tsx so a host app that reuses this App gets them
+// too.
 import './addons';
 import './styles/screenplay.css';
 import './styles/avScript.css';

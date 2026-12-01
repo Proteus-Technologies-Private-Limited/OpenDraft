@@ -2,11 +2,11 @@
 
 ## Open-Core Architecture
 
-OpenDraft is the **open-source core** (MIT license). A separate **OpenDraft-Pro** repo (private, at `../OpenDraft-Pro/`) extends it with commercial plugins.
+OpenDraft is open source (MIT license). Features built outside this repository reach it as plugins, add-ons or host apps through the plugin system, without modifying core code.
 
 ### Plugin System
 
-The core exposes a plugin architecture so Pro features can be added without modifying core code:
+The core exposes a plugin architecture so features can be added from other repositories without modifying core code:
 
 - **Frontend:** `frontend/src/plugins/registry.ts` — `pluginRegistry.register()` to add menu items, sidebar panels, routes, editor extensions, and `importers` / `exporters` / `reports`
 - **Backend:** `backend/app/plugins.py` — `register_router()` and `register_hook()` for API routes and lifecycle hooks
@@ -19,18 +19,11 @@ The core exposes a plugin architecture so Pro features can be added without modi
 
 ### Key Rules
 
-- **Never add commercial/Pro features to this repo** — they go in OpenDraft-Pro
-- Plugin architecture changes (registry, hooks, extension points) belong HERE
-- Bug fixes to existing features go HERE — they automatically flow to Pro via git submodule
-- The `pluginRegistry` import in MenuBar, App.tsx, and ScreenplayEditor is how Pro injects features at runtime
-
-### Repo Relationship
-
-```
-OpenDraft (this repo, public, MIT)     ← upstream
-    ↑
-OpenDraft-Pro (private, proprietary)   ← imports this as git submodule at core/
-```
+- **Keep product-specific or paid features out of this repo** — they belong in the plugin or host that offers them
+- Plugin architecture changes (registry, hooks, extension points) belong HERE, described generically and justified on their own merits
+- Bug fixes to existing features go HERE, so every app and host built on OpenDraft gets them
+- The `pluginRegistry` import in MenuBar, App.tsx, and ScreenplayEditor is how plugins add features at runtime
+- **Never name a downstream product, host or private plugin** in this repo: not in code, comments, docs, tests, commit messages, PR titles or descriptions
 
 ---
 
