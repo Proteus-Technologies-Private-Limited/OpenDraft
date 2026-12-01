@@ -190,6 +190,8 @@ async def duplicate_script(
     user: AuthUser = Depends(require_verified_user),
 ):
     try:
+        if script_service.read_meta(project_id, script_id) is None:
+            raise FileNotFoundError(f"Script '{script_id}' not found")
         await gate_create_script(user)
         async with quota_write() as root:
             await check_create_script(user, root, size=script_service.stored_size(project_id, script_id))
