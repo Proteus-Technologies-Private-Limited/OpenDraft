@@ -245,7 +245,8 @@
     "savedSuccessfully": "Guardado correctamente",
     "backupExported": "Copia de seguridad exportada",
     "backupFailed": "Error al exportar la copia de seguridad: {{error}}",
-    "saveAsFirst": "Primero guarda tu guion en un proyecto: abriendo Guardar como..."
+    "saveAsFirst": "Primero guarda tu guion en un proyecto: abriendo Guardar como...",
+    "onlyHostInvites": "Solo quien inició esta sesión en vivo puede invitar a otras personas."
   },
   "activity": {
     "starting": "Iniciando la sesión de colaboración",

@@ -243,7 +243,8 @@
     "savedSuccessfully": "Başarıyla kaydedildi",
     "backupExported": "Yedek dışa aktarıldı",
     "backupFailed": "Yedek dışa aktarılamadı: {{error}}",
-    "saveAsFirst": "Önce senaryonuzu bir projeye kaydedin — Farklı kaydet açılıyor..."
+    "saveAsFirst": "Önce senaryonuzu bir projeye kaydedin — Farklı kaydet açılıyor...",
+    "onlyHostInvites": "Bu canlı oturuma yalnızca oturumu başlatan kişi başkalarını davet edebilir."
   },
   "activity": {
     "starting": "İşbirliği oturumu başlatılıyor",

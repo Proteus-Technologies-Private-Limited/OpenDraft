@@ -50,7 +50,11 @@ export async function validateInviteToken(token: string): Promise<CollabSession 
     console.log(`[validateToken] ${preview} → DB query failed:`, err);
   }
 
-  // 2. Fall back to configured backend URLs (Python web backend)
+  // 2. Fall back to configured backend URLs (Python web backend).
+  //    Legacy: the backend's session lookup requires a signed-in user and this
+  //    request carries none, so in current deployments it never succeeds.
+  //    Those sessions are not tied to the user who started a room; do not
+  //    make this path reachable again without that check (routes/collab.ts).
   for (const url of config.backendUrls) {
     const backendUrl = `${url}/collab/session/${token}`;
     console.log(`[validateToken] ${preview} → trying ${url}`);

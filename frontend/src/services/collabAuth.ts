@@ -127,8 +127,9 @@ async function backendAuthedRequest<T>(path: string, options?: RequestInit): Pro
 }
 
 /**
- * Collab-server HTTP — used ONLY for endpoints that live on the collab
- * server itself (reset-document, close-document, revoke-my-sessions). Auth
+ * Collab-server HTTP without sign-in — used only for reset-document, which
+ * carries the room's own invite. Close-document and revoke-my-sessions go
+ * through collabAuthedRequest. Auth
  * endpoints go through backendAuthRequest above.
  */
 async function collabRequest<T>(path: string, options?: RequestInit): Promise<T> {
@@ -361,9 +362,10 @@ export const collabAuthApi = {
       body: JSON.stringify({ documentName, token }),
     }),
 
-  /** Close all connections for a document (called by host after ending a session) */
+  /** Close all connections for a document (called by host after ending a session).
+   *  Sent signed in: a room whose invites are still live closes only for its host. */
   closeDocument: (documentName: string) =>
-    collabRequest<{ status: string }>('/api/close-document', {
+    collabAuthedRequest<{ status: string }>('/api/close-document', {
       method: 'POST',
       body: JSON.stringify({ documentName }),
     }),
