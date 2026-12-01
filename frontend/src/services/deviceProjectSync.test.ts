@@ -58,6 +58,8 @@ vi.mock('./openDocuments', () => ({
 }));
 vi.mock('./api', () => ({
   ApiError: mocks.ApiError,
+  quotaKind: (error: { status?: number; body?: { detail?: { kind?: string } } }) => (error?.status !== 402 ? null
+    : error.body?.detail?.kind === 'storage' || error.body?.detail?.kind === 'upload' ? error.body.detail.kind : 'files'),
   api: {
     getProject: vi.fn(async () => ({ id: 'project', name: 'Film', properties: { folder_path: '' } })),
     listScripts: vi.fn(async () => [meta(mocks.device.updated_at)]),
@@ -344,7 +346,7 @@ describe('items that keep failing', () => {
     mocks.cloud.content = mocks.base;
     await pass();
     expect(sync.deviceSyncStatus('project')).toMatchObject({
-      state: 'problem', issues: [], items: [{ item: 'script:script', kind: 'script', label: 'Pilot', attempts: 5, problem: 'quota' }],
+      state: 'problem', issues: [], items: [{ item: 'script:script', kind: 'script', label: 'Pilot', attempts: 5, problem: 'fileLimit' }],
     });
     expect(sync.syncItemsNeedingDecision()).toMatchObject([{ projectId: 'project', projectName: 'Film', record: { item: 'script:script' } }]);
 

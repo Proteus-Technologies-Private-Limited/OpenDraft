@@ -243,6 +243,36 @@ def restore_version(project_path: Path, commit_hash: str) -> dict:
     }
 
 
+def restore_additions(project_path: Path, commit_hash: str) -> tuple[int, int]:
+    """What restore_version would add to the project: (scripts brought back,
+    bytes added). Scripts deleted since the version count as new; files it
+    overwrites count by how much they grow."""
+    repo = Repo(str(project_path))
+    target = repo[repo[commit_hash.encode()].tree]
+    scripts = added = 0
+    stack = [(target, project_path)]
+    while stack:
+        tree, base = stack.pop()
+        for item in tree.items():
+            dest = base / item.path.decode()
+            obj = repo[item.sha]
+            if isinstance(obj, Tree):
+                stack.append((obj, dest))
+                continue
+            size = len(obj.data)
+            try:
+                current = dest.stat().st_size if dest.is_file() else None
+            except OSError:
+                current = None
+            if current is None:
+                added += size
+                if dest.parent.name == "scripts" and dest.name.endswith(".meta.json"):
+                    scripts += 1
+            elif size > current:
+                added += size - current
+    return scripts, added
+
+
 def delete_version(project_path: Path, commit_hash: str) -> dict:
     """Remove one checkpoint from the history, leaving the files on disk alone.
 

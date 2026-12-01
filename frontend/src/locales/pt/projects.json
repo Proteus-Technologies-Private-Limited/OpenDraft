@@ -19,7 +19,8 @@
     "accountSwitch": "Sincronizar com a conta conectada",
     "attentionMissing": "A cópia deste projeto na nuvem foi excluída.",
     "restart": "Começar uma nova cópia na nuvem",
-    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre."
+    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre.",
+    "issueStorage": "Não enviado porque seu armazenamento na nuvem está cheio ou o arquivo é grande demais."
   },
   "welcome": {
     "subtitle": "Roteiro profissional, código aberto.",
@@ -329,6 +330,13 @@
       "title": "Excluir projeto",
       "confirm": "Tem certeza de que deseja excluir este projeto? Isso não pode ser desfeito.",
       "filesStay": "Os arquivos de roteiro em <strong>{{folder}}</strong> não são excluídos — permanecem no disco."
+    },
+    "sharedBadge": "Compartilhado por {{name}}",
+    "sharedTitle": "{{name}} compartilhou este projeto com você ({{role}})",
+    "sharedRole": {
+      "viewer": "Pode ver",
+      "commenter": "Pode sugerir",
+      "editor": "Pode editar"
     }
   },
   "view": {
@@ -412,7 +420,14 @@
       "prompt": "Dê um nome a este tratamento:",
       "placeholder": "ex.: Primeiro tratamento, Rascunho do produtor…"
     },
-    "deleteScriptConfirm": "Tem certeza de que deseja excluir este roteiro? Isso não pode ser desfeito."
+    "deleteScriptConfirm": "Tem certeza de que deseja excluir este roteiro? Isso não pode ser desfeito.",
+    "sharedTreatment": "Só o proprietário do projeto pode abrir os tratamentos de um projeto compartilhado.",
+    "liveJoinFailed": "Não foi possível abrir a sessão ao vivo: {{error}}",
+    "sharedCreateFailed": "Não foi possível criar o roteiro: {{error}}",
+    "nowLive": "Este roteiro agora é compartilhado e editado ao vivo. Suas últimas alterações foram mantidas como “{{title}}”.",
+    "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele.",
+    "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro.",
+    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando."
   },
   "merge": {
     "title": "Alterado em dois dispositivos",
@@ -527,7 +542,8 @@
     "review": "Revisar",
     "problem": {
       "quota": "Seu armazenamento na nuvem está cheio",
-      "tooLarge": "Este arquivo tem mais de 50 MB",
+      "fileLimit": "Sua conta na nuvem atingiu o limite de arquivos",
+      "tooLarge": "Este arquivo é maior do que a nuvem aceita",
       "fileType": "A nuvem não aceita este tipo de arquivo",
       "missing": "Este arquivo não está mais na nuvem",
       "refused": "A nuvem não aceitou",

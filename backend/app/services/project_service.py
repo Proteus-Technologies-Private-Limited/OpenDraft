@@ -8,7 +8,7 @@ from pathlib import Path
 from dulwich.repo import Repo as DulwichRepo
 from filelock import FileLock
 
-from app.config import get_projects_dir
+from app.config import get_projects_dir, project_dir as resolved_project_dir
 from app.services import trash_service
 
 
@@ -111,10 +111,11 @@ def list_projects() -> list[dict]:
 
 def get_project(project_id: str) -> dict:
     """Read a single project's metadata."""
-    project_file = get_projects_dir() / project_id / "project.json"
+    project_file = resolved_project_dir(project_id) / "project.json"
     if not project_file.exists():
         raise FileNotFoundError(f"Project '{project_id}' not found")
     data = json.loads(project_file.read_text(encoding="utf-8"))
+    data["id"] = project_id
     data.setdefault("properties", {})
     data.setdefault("color", "")
     data.setdefault("pinned", False)
@@ -131,7 +132,7 @@ def update_project(
     sort_order: int | None = None,
 ) -> dict:
     """Update a project's name, properties, and updated_at timestamp."""
-    project_file = get_projects_dir() / project_id / "project.json"
+    project_file = resolved_project_dir(project_id) / "project.json"
     if not project_file.exists():
         raise FileNotFoundError(f"Project '{project_id}' not found")
 

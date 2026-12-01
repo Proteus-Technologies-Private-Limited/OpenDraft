@@ -1,8 +1,8 @@
 # Building an OpenDraft Plugin
 
 This is the document to give a coding agent (or a developer) who is building an
-OpenDraft plugin in **another repository** — OpenDraft-Pro or any third-party
-host. It explains the contract, where each extension shows up, how a host wires
+OpenDraft plugin in **another repository**, including a host app that wraps
+OpenDraft. It explains the contract, where each extension shows up, how a host wires
 plugins in, and the rules a plugin has to follow.
 
 The types themselves are not copied here. The source files linked below are the
@@ -174,6 +174,7 @@ wrapped in `try/catch`.
 | `script:before_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `script:after_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `quota:check:create_script` (gate) | `user` | `api/projects.py`, `api/scripts.py` (`services/quota_service.py`) |
+| `quota:check:upload_asset` (gate) | `user`, `size` | `api/assets.py` (`services/quota_service.py`) |
 | `app:startup` | `app` | `main.py` lifespan, after core is set up and before requests are served |
 | `app:shutdown` | `app` | `main.py` lifespan, as the server stops |
 
@@ -181,9 +182,84 @@ Ordinary hooks go through `run_hooks`: an exception is logged and swallowed, so
 the save goes on. Gate hooks go through `run_gate_hooks`: raise
 `HTTPException` to refuse the request.
 
+#### Account limits — `backend/app/services/entitlements.py`
+
+Each account's cloud limits come from server settings by default:
+`FREE_PLAN_FILE_LIMIT` (cloud scripts, default 5), `FREE_PLAN_STORAGE_MB`
+(total cloud storage, default 0) and `MAX_UPLOAD_MB` (one asset, default 50).
+Zero means unlimited. A plugin can supply limits per account instead:
+
+```python
+from app.services.entitlements import CLOUD_FILES, MAX_UPLOAD_BYTES, STORAGE_BYTES, Entitlements, set_entitlements_provider
+
+def limits_for(user):                     # sync or async; None keeps the defaults
+    return Entitlements("studio", "Studio", {CLOUD_FILES: None, STORAGE_BYTES: 20 * 1024**3})
+
+set_entitlements_provider(limits_for)
+```
+
+`None` in `limits` means unlimited; keys left out keep the server default. If
+the provider raises or returns an invalid limit or label, the server defaults
+apply, so while a provider is failing every account has the default limits.
+Creating, duplicating and device-syncing a script, uploading an asset and
+restoring a version (which can bring deleted scripts back) are checked;
+saving an existing script never is. Storage counts the files in each project,
+but not its version history or the trash. The `quota:check:*` gates run
+before the account's write lock is taken, so they are not atomic: a gate that
+keeps its own count can let two simultaneous requests through. Core's own
+limits are checked again inside the lock. Restoring a version runs the
+create gate when it brings scripts back. A refusal is HTTP 402 with `error: "quota_exceeded"` and
+`kind: "files" | "storage" | "upload"`. `GET /api/account/usage` reports what
+the account uses against its limits, and Settings → Account shows it when any
+limit is set.
+
+#### Shared projects — `backend/app/services/shared_projects.py`
+
+Every project lives in its owner's folder. A plugin that keeps a list of who
+may use which project registers a provider, and the projects shared with an
+account then appear in its project list beside its own, on every platform:
+
+```python
+from app.services.shared_projects import LiveJoin, SharedProject, set_shared_projects_provider
+
+class Sharing:
+    def shared_with(self, user):                          # projects shared with this account
+        return [SharedProject(key="a1b2", owner_id="u-42", owner_name="Priya",
+                              project_id="pilot", role="editor", can_create_scripts=True)]
+    def shared_project(self, user, key): ...              # one of them, or None
+    def live_script_ids(self, user, owner_id, project_id): ...   # scripts edited live
+    def join(self, user, owner_id, project_id, script_id): ...   # LiveJoin(collab_token=...) or None
+
+set_shared_projects_provider(Sharing())
+```
+
+Methods may be sync or async. A shared project's id is `~<key>`, so it never
+clashes with the account's own projects. On it, every role can read; `editor`
+can also change locations and upload assets; `can_create_scripts` allows new
+scripts, which count against the owner's limits. `script_ids` limits which
+scripts are visible; with it set, version history and finding locations in
+every script are not available, and a script the account adds stays hidden
+until the provider adds it to `script_ids`. Assets and the location list
+belong to the whole project and are shown in full. Renaming, deleting, saving
+scripts directly and checking in versions stay with the owner (403
+`forbidden_in_shared_project`).
+
+Scripts in a shared project, and the owner's own scripts the provider lists
+in `live_script_ids`, are edited in a live session: the app opens them through
+`POST /api/projects/{project_id}/scripts/{script_id}/join`, which returns the
+provider's collaboration invite, and a direct save of one is refused with 409
+`script_is_live`. Something must keep that live session saved to the owner's
+file, as a host does in an ordinary session. Without a provider, or when it
+fails, nothing is shared, except that while `live_script_ids` is failing,
+direct saves wait with 503 `sharing_unavailable` instead of risking a live
+session being overwritten. With a provider registered, that applies to every
+account's saves until it answers again, so keep it highly available. When a
+direct save is refused because the script went live, the app keeps the
+refused edits as a "(device copy)" screenplay beside it and opens the live
+session.
+
 Hooks must end up in core's `app.plugins` registry — it is the only one core
-calls. A host with its own registration module forwards to it, as Pro's
-`pro_app/plugins.register_hook` does.
+calls. A host with its own registration module forwards to it.
 
 ---
 
@@ -383,9 +459,9 @@ For unit tests outside core, resolve package imports the same way in the test
 runner (OD-Sidekick's `core.config.ts`) and use core's `src/test/setup.ts` as a
 setup file.
 
-### Frontend: a separate host app (OpenDraft-Pro)
+### Frontend: a separate host app
 
-Pro predates build-time plugins and keeps its own Vite app:
+A host may keep its own Vite app instead of using build-time plugins:
 
 ```
 host/
@@ -401,16 +477,20 @@ host/
 - **Dedupe** every TipTap, ProseMirror and Yjs package (`@tiptap/*`,
   `prosemirror-*`, `yjs`, `y-prosemirror`, `y-protocols`). With two copies,
   the editor crashes with `Cannot read properties of undefined (reading
-  'localsInner')`. The full list is in OpenDraft-Pro's
-  `pro-frontend/vite.config.ts`.
+  'localsInner')`. The full list for Vite's `resolve.dedupe`:
+  `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`,
+  `prosemirror-state`, `prosemirror-view`, `prosemirror-model`,
+  `prosemirror-transform`, `prosemirror-commands`, `prosemirror-keymap`,
+  `prosemirror-history`, `prosemirror-inputrules`, `prosemirror-schema-list`,
+  `prosemirror-dropcursor`, `prosemirror-gapcursor`, `prosemirror-tables`,
+  `prosemirror-trailing-node`, `yjs`, `y-prosemirror`, `y-protocols`.
 - Allow Vite to serve files from the host root (`server.fs.allow`), since core
   and plugins live outside the frontend folder.
 - **Register before render.** The entry file imports a `plugins.ts` that calls
   `pluginRegistry.register(...)` for each plugin, *then* calls
   `initStorage()` from `@core/services/api` and renders the app.
 - **One registry.** Import from `@core/plugins/registry`, or from a host file
-  that re-exports all of it (`export * from '@core/plugins/registry'`, as Pro's
-  `pro-frontend/src/plugins/registry.ts` does). There must be a single
+  that re-exports all of it (`export * from '@core/plugins/registry'`). There must be a single
   `pluginRegistry` instance in the bundle.
 
 A separate host app does not reach the desktop or mobile apps; build-time
@@ -424,10 +504,9 @@ plugins do.
    `app.plugins.register_router(name, router)` / `register_hook(...)`.
 3. `from app.main import app` and serve that.
 
-Pro's `pro-backend/pro_app/main.py` keeps its own router list and mounts the
-routers after importing the app, which is why it has to move the SPA catch-all
-route; its hooks are forwarded to core. A new host is simpler calling core's
-`register_router` before the import.
+A host that mounts routers after importing the app has to move the SPA
+catch-all route behind them and forward its hooks to core. Calling core's
+`register_router` before the import avoids both.
 
 ---
 
@@ -486,7 +565,7 @@ route; its hooks are forwarded to core. A new host is simpler calling core's
   writer what went wrong.
 - **Don't fork core.** Never edit core to fit one plugin. A missing extension
   point is added to OpenDraft as a general-purpose hook, then used.
-- **Commercial features stay out of OpenDraft.** They live in the host repo.
+- **Product-specific features stay out of OpenDraft.** They live in the plugin's or host's own repo.
 
 ---
 
@@ -652,8 +731,6 @@ requestAnimationFrame(() => {
   a status-bar item, a Tools submenu, keyboard shortcuts, a report, an
   exporter, translations, and its data kept in the script with
   `setDocumentData`; plus unit tests against core and desktop/mobile builds.
-- OpenDraft-Pro `plugins/call-sheets/` — the smallest host plugin layout
-  (`frontend/index.ts` + `backend/router.py`).
 
 A minimal plugin:
 
@@ -682,8 +759,8 @@ pluginRegistry.register(plugin);
 
 ## 8. Running and testing
 
-- Host dev servers (Pro: `./start-pro.sh`): frontend on port 5174, backend on
-  8008, with `/api` proxied from the frontend.
+- A host app runs its own dev servers, with `/api` proxied from its frontend
+  to its backend.
 - Frontend unit tests: `npx vitest run` (core uses Vitest; `npm test` in
   `core/frontend`).
 - Before shipping, open the editor on web, desktop and at least one mobile

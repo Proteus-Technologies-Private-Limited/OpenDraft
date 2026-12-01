@@ -12,15 +12,14 @@ from fastapi.responses import FileResponse, JSONResponse
 
 import logging
 
-from app.api import scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin
+from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin
 from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
 from app.middleware.user_context import UserContextMiddleware
 from app.plugins import get_plugin_routers, run_hooks
 from app import frontend_plugins
 from app.services.user_migration import migrate_legacy_projects
-from app.services import quota_service  # noqa: F401 — registers default quota hook
-from app.services import activity_service, trash_service
+from app.services import activity_service, shared_projects, trash_service
 
 logger = logging.getLogger(__name__)
 
@@ -114,16 +113,19 @@ app.add_middleware(
 )
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(account.router, prefix="/api", tags=["account"])
 
 # User-scoped file routers — require a verified user on every request. The
 # UserContextMiddleware has already pushed user_id into the ContextVar so
 # services resolve paths under users/<id>/.
 _user_scoped = [Depends(require_verified_user)]
 app.include_router(scripts.router, prefix="/api/scripts", tags=["scripts"], dependencies=_user_scoped)
-app.include_router(projects.router, prefix="/api/projects", tags=["projects"], dependencies=_user_scoped)
-app.include_router(versions.router, prefix="/api/projects", tags=["versions"], dependencies=_user_scoped)
-app.include_router(assets.router, prefix="/api/projects", tags=["assets"], dependencies=_user_scoped)
-app.include_router(locations.router, prefix="/api/projects", tags=["locations"], dependencies=_user_scoped)
+# Project routes also resolve projects shared with the caller (services/shared_projects).
+_project_scoped = [*_user_scoped, Depends(shared_projects.project_access)]
+app.include_router(projects.router, prefix="/api/projects", tags=["projects"], dependencies=_project_scoped)
+app.include_router(versions.router, prefix="/api/projects", tags=["versions"], dependencies=_project_scoped)
+app.include_router(assets.router, prefix="/api/projects", tags=["assets"], dependencies=_project_scoped)
+app.include_router(locations.router, prefix="/api/projects", tags=["locations"], dependencies=_project_scoped)
 # Collab session management writes to a shared JSON file, so anonymous access
 # would let anyone invite to / revoke sessions for any project. The frontend
 # normally talks directly to the collab-server for invites; these routes are

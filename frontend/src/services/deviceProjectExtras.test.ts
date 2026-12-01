@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./api', () => ({
   api: {},
+  quotaKind: (error: { status?: number; body?: { detail?: { kind?: string } } }) => (error?.status !== 402 ? null
+    : error.body?.detail?.kind === 'storage' || error.body?.detail?.kind === 'upload' ? error.body.detail.kind : 'files'),
   ApiError: class extends Error {
     status: number;
     constructor(status: number) { super(String(status)); this.status = status; }
@@ -201,7 +203,7 @@ describe('failures that keep happening', () => {
     expect(saved.get('upload:still')).toMatchObject({ next_try: 0, label: 'still.png' });
   });
 
-  it.each([[402, 'quota'], [413, 'tooLarge'], [415, 'fileType']] as const)(
+  it.each([[402, 'fileLimit'], [413, 'tooLarge'], [415, 'fileType']] as const)(
     'goes straight to the limit when the cloud answers %i', async (status, problem) => {
       const { cloudApi, run } = await setup(async () => { throw new ApiError(status); });
       const { attempts, saved } = tracker();

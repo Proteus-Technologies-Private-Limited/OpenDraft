@@ -110,7 +110,7 @@ export interface PluginRouteEntry {
   component: React.ComponentType<any>;
   /** When true, the registry treats this entry as a REPLACEMENT for a
    *  built-in route at the same `path` instead of an additional route.
-   *  Used by Pro to swap `ProjectView` → `ProProjectView` without
+   *  Lets a plugin replace a built-in page (say, the project view) without
    *  forking the App shell. Override entries are excluded from
    *  `getRoutes()` (additions) and surfaced via `getRouteOverride(path)`
    *  so core's App can look them up while rendering its built-in
@@ -393,7 +393,7 @@ export interface OpenDraftPlugin {
 
 // ── Grammar / writing-suggestion providers ──
 //
-// Plugins (including OpenDraft-Pro) can register grammar providers that
+// Plugins can register grammar providers that
 // supply additional issues — e.g. a cloud LLM or LanguageTool integration —
 // alongside the local rule-based provider that ships with core.
 
@@ -561,8 +561,8 @@ export class PluginRegistry {
   }
 
   /**
-   * Pro registers a callback that opens its tier-picker / checkout flow.
-   * Core calls it from QuotaExceededDialog when the user clicks "Upgrade".
+   * A plugin may register a callback for when the writer reaches a cloud
+   * limit. Core calls it from QuotaExceededDialog when the user clicks "Upgrade".
    * If no handler is registered, core hides the Upgrade button.
    */
   registerUpgradeHandler(handler: () => void): void {

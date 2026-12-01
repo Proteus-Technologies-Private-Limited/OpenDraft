@@ -132,9 +132,10 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
               <span>{t(({
                 conflict: 'sync.issueConflict',
                 quota: 'sync.issueQuota',
+                storage: 'sync.issueStorage',
                 problem: 'sync.issueProblem',
               } as const)[issue.kind])}</span>
-              {issue.kind !== 'quota' && (
+              {issue.kind !== 'quota' && issue.kind !== 'storage' && (
                 <>
                   {' '}
                   {issue.kind === 'conflict' && (
@@ -149,7 +150,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
               )}
             </li>
           ))}
-          {issues.some(issue => issue.kind !== 'quota') && <li className="device-sync-note">{t('sync.resolveNote')}</li>}
+          {issues.some(issue => issue.kind !== 'quota' && issue.kind !== 'storage') && <li className="device-sync-note">{t('sync.resolveNote')}</li>}
         </ul>
       )}
       {merge && (

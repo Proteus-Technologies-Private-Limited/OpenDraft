@@ -117,10 +117,10 @@
     <h2 id="overview">Overview</h2>
     <p>Every feature that is not part of the core editor reaches OpenDraft through one place: the plugin registry in <code>frontend/src/plugins/registry.ts</code>. A plugin is a plain object that lists what it adds &mdash; menu items, panels, editor extensions, file formats, reports, grammar checks. The app asks the registry for those contributions wherever it draws a menu, a sidebar or the editor.</p>
     <ul>
-      <li><strong>Plugins</strong> are always on. OpenDraft-Pro's features are plugins.</li>
+      <li><strong>Plugins</strong> are always on.</li>
       <li><strong>Add-ons</strong> are plugins marked <code>optIn: true</code>. The registry makes its contributions available while it is on.</li>
     </ul>
-    <p>Never wire a feature into <code>ScreenplayEditor.tsx</code>, <code>Toolbar.tsx</code> or <code>MenuBar.tsx</code> directly. Anything wired in directly cannot be turned off, cannot be replaced by Pro, and becomes clutter for writers who do not use it.</p>
+    <p>Never wire a feature into <code>ScreenplayEditor.tsx</code>, <code>Toolbar.tsx</code> or <code>MenuBar.tsx</code> directly. Anything wired in directly cannot be turned off, cannot be replaced by a plugin, and becomes clutter for writers who do not use it.</p>
 
     <div class="callout callout-warning">
       <span class="callout-icon">&#9888;&#65039;</span>
@@ -138,7 +138,6 @@
         <tr><td>List of core add-ons</td><td><code>CORE_ADDONS</code> in <code>frontend/src/addons/index.ts</code> (imported once by <code>App.tsx</code>)</td></tr>
         <tr><td>Rules every core add-on must pass</td><td><code>frontend/src/addons/boundary.test.ts</code></td></tr>
         <tr><td>Settings &gt; Add-ons screen</td><td><code>frontend/src/components/AddOnsSettingsSection.tsx</code></td></tr>
-        <tr><td>Commercial plugins</td><td>The private OpenDraft-Pro repository, registered through the same registry</td></tr>
       </tbody>
     </table>
     <p>The boundary test fails the build if any file outside <code>src/addons/</code> imports an add-on, or if a core add-on is not opt-in, has no description, or does not say what leaves the device.</p>
@@ -157,7 +156,7 @@
         <tr><td><code>onDeactivate({ forgetSettings })</code></td><td>Runs when the add-on is turned off. Delete stored settings and keys when <code>forgetSettings</code> is true.</td></tr>
         <tr><td><code>menuItems</code></td><td>Entries in File, Edit, Format, View, Production, Tools or Help.</td></tr>
         <tr><td><code>panels</code></td><td>Components for the <code>right-sidebar</code> or <code>status-bar</code> slot. Right-sidebar panels get a tab and receive the <code>editor</code>.</td></tr>
-        <tr><td><code>routes</code></td><td>Full pages at a new path, or (Pro) a replacement for a built-in page.</td></tr>
+        <tr><td><code>routes</code></td><td>Full pages at a new path, or a replacement for one of the built-in pages that allow it.</td></tr>
         <tr><td><code>editorExtensions</code></td><td>Tiptap extensions. They take effect the next time a script is opened.</td></tr>
         <tr><td><code>importers</code>, <code>exporters</code>, <code>reports</code></td><td>Join File &gt; Import, File &gt; Export and Tools &gt; Analytics &gt; Reports. A plugin can add a format but never take over a built-in one.</td></tr>
         <tr><td><code>grammarProviders</code></td><td>Writing-suggestion checks, merged with the built-in ones.</td></tr>

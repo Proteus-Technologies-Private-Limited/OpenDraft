@@ -22,7 +22,8 @@
       "unsaved": "Modifications non enregistrées",
       "saving": "Enregistrement…",
       "saved": "Enregistré",
-      "error": "Échec de l’enregistrement"
+      "error": "Échec de l’enregistrement",
+      "cloudCopyStorage": "Cette copie n’a pas pu être gardée comme scénario séparé, car votre stockage dans le cloud est plein ; rien n’a donc été remplacé. Utilisez Vérifier et fusionner pour réunir les deux versions, ou libérez de l’espace dans le cloud et réessayez."
     },
     "linked": {
       "notSaved": "non enregistré dans le fichier",

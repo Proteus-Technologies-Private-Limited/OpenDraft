@@ -8,7 +8,7 @@ import { prepareReviewSave } from '../utils/reviewSave';
 import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, api, quotaKind, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
 import { keepProjectPart, syncProjectExtras, type ProjectExtra } from './deviceProjectExtras';
@@ -334,7 +334,7 @@ async function syncTitle(binding: DeviceBinding, scope: Scope, device: ScriptMet
 }
 
 function failureState(error: unknown): Verdict {
-  if (error instanceof ApiError && error.status === 402) return 'quota';
+  if (error instanceof ApiError && error.status === 402) return quotaKind(error) === 'files' ? 'quota' : 'storage';
   if (!(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)) return 'pending';
   return error.status === 412 ? 'conflict' : 'problem';
 }
@@ -388,7 +388,7 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
           verdict = failureState(error);
         }
         // A refusal or a failed request counts towards the limit; a conflict is the writer's already.
-        if (verdict === 'problem' || verdict === 'quota' || (failure !== undefined && verdict === 'pending')) {
+        if (verdict === 'problem' || verdict === 'quota' || verdict === 'storage' || (failure !== undefined && verdict === 'pending')) {
           await attempts.fail(body, 'script', title, failure ?? 'refused');
           verdict = waiting(body);
         } else if (verdict === 'synced') {

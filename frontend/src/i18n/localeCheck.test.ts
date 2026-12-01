@@ -78,7 +78,7 @@ describe('checkNamespace', () => {
   });
 
   it('lets a brand name stay', () => {
-    const src = { brand: 'OpenDraft Pro' };
+    const src = { brand: 'OpenDraft Desktop' };
     const out = checkNamespace('t', src, src, { lang: 'es', sameAsEnglishOk: (s) => /OpenDraft/.test(s) });
     expect(out).toEqual([]);
   });

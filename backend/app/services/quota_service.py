@@ -1,79 +1,170 @@
-"""Quota enforcement — default free-plan file limit.
+"""Quota gates for new cloud files and uploads."""
 
-This module registers a default gate hook that blocks file creation past
-FREE_PLAN_FILE_LIMIT (5 by default). Commercial plugins (OpenDraft-Pro)
-replace/extend this behavior to enforce paid-tier limits by registering
-their own gate hook.
+from collections.abc import Iterable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+import os
+from pathlib import Path
+from time import monotonic
 
-The hook receives `user` (AuthUser) as a keyword argument. It counts the
-total number of scripts currently owned by that user across all projects
-and raises HTTP 402 Payment Required when the limit would be exceeded.
-"""
+from fastapi import HTTPException
+from fastapi.concurrency import run_in_threadpool
+from filelock import AsyncFileLock
 
-from __future__ import annotations
-
-import logging
-
-from fastapi import HTTPException, status
-
-from app.config import FREE_PLAN_FILE_LIMIT, get_projects_dir
-from app.plugins import register_hook
+from app.config import get_projects_dir
+from app.plugins import run_gate_hooks
 from app.services.auth_service import AuthUser
+from app.services.entitlements import CLOUD_FILES, MAX_UPLOAD_BYTES, STORAGE_BYTES, Entitlements, get_entitlements
 
-logger = logging.getLogger(__name__)
-
-# Gate hook event names — other code (and Pro) can listen to or replace these.
 QUOTA_CHECK_CREATE_SCRIPT = "quota:check:create_script"
+QUOTA_CHECK_UPLOAD_ASSET = "quota:check:upload_asset"
+_USAGE_TTL = 30
+_MAX_CACHE_ENTRIES = 1024
+
+
+@dataclass(frozen=True)
+class Usage:
+    files: int
+    bytes: int
+
+
+_cache: dict[Path, tuple[float, Usage]] = {}
+
+
+def invalidate_usage(root: Path) -> None:
+    _cache.pop(root, None)
 
 
 def count_user_scripts() -> int:
-    """Count scripts the current user owns across all their projects."""
-    root = get_projects_dir()
-    if not root.exists():
+    return _count_scripts(get_projects_dir())
+
+
+def _count_scripts(root: Path) -> int:
+    try:
+        projects = list(root.iterdir())
+    except FileNotFoundError:
         return 0
-    total = 0
-    for project_dir in root.iterdir():
-        if not project_dir.is_dir():
-            continue
-        scripts_dir = project_dir / "scripts"
-        if not scripts_dir.is_dir():
-            continue
-        # Each script is backed by a <uuid>.meta.json file; count those.
-        total += sum(1 for _ in scripts_dir.glob("*.meta.json"))
-    return total
+    return sum(
+        1 for project in projects
+        if project.is_dir() and not project.is_symlink() and not project.name.startswith(".")
+        for script in (project / "scripts").glob("*.meta.json")
+        if script.is_file() and not script.is_symlink()
+    )
 
 
-def _enforce_free_limit(user: AuthUser) -> None:
-    """Block creation if the user already has FREE_PLAN_FILE_LIMIT scripts."""
-    count = count_user_scripts()
-    if count >= FREE_PLAN_FILE_LIMIT:
-        logger.info(
-            "Quota block for user %s: %d/%d scripts on free plan",
-            user.id,
-            count,
-            FREE_PLAN_FILE_LIMIT,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail={
-                "error": "quota_exceeded",
-                "message": (
-                    f"You've reached the free-plan limit of {FREE_PLAN_FILE_LIMIT} files. "
-                    "Upgrade to continue."
-                ),
-                "current_plan": "free",
-                "limit": FREE_PLAN_FILE_LIMIT,
-                "current": count,
-            },
-        )
+def _raise_walk_error(error: OSError) -> None:
+    if not isinstance(error, FileNotFoundError):
+        raise error
 
 
-def register_default_quota_hooks() -> None:
-    """Register the default free-plan quota hook. Called once at import time
-    by app.main; Pro plugins can register additional hooks to override or
-    extend behavior (e.g. look up the user's plan, skip for paid tiers)."""
-    register_hook(QUOTA_CHECK_CREATE_SCRIPT, _enforce_free_limit)
+# Kept in the account folder but not counted as storage: deleted items in the
+# trash (purged after TRASH_RETENTION_DAYS), the server's own bookkeeping, and
+# each project's version history (.git), whose objects are never pruned and
+# so would never shrink when files are deleted.
+_NOT_COUNTED_DIRS = frozenset({".trash", ".locks", ".script-staging"})
+_NOT_COUNTED_ANYWHERE = frozenset({".git"})
+_NOT_COUNTED_FILES = frozenset({".quota.lock"})
 
 
-# Auto-register on import.
-register_default_quota_hooks()
+def _measure_root(root: Path) -> Usage:
+    total_bytes = 0
+    for directory, dirs, names in os.walk(root, onerror=_raise_walk_error):
+        dirs[:] = [d for d in dirs if d not in _NOT_COUNTED_ANYWHERE]
+        if Path(directory) == root:
+            dirs[:] = [d for d in dirs if d not in _NOT_COUNTED_DIRS]
+            names = [n for n in names if n not in _NOT_COUNTED_FILES]
+        for name in names:
+            path = Path(directory) / name
+            if path.is_symlink():
+                continue
+            try:
+                total_bytes += path.stat().st_size
+            except FileNotFoundError:
+                continue
+    return Usage(_count_scripts(root), total_bytes)
+
+
+def measure_usage(roots: Iterable[Path], *, fresh: bool = False) -> Usage:
+    files = size = 0
+    for root in dict.fromkeys(roots):
+        cached = None if fresh else _cache.get(root)
+        if cached and monotonic() - cached[0] < _USAGE_TTL:
+            usage = cached[1]
+        else:
+            measured_at = monotonic()
+            usage = _measure_root(root)
+            if not fresh:
+                if len(_cache) >= _MAX_CACHE_ENTRIES:
+                    _cache.clear()
+                _cache[root] = (measured_at, usage)
+        files += usage.files
+        size += usage.bytes
+    return Usage(files, size)
+
+
+def _quota_error(plan: Entitlements, kind: str, limit: int, current: int) -> HTTPException:
+    messages = {
+        "files": f"You've reached the {plan.plan_label} plan limit of {limit} files.",
+        "storage": f"There's not enough cloud storage on the {plan.plan_label} plan.",
+        "upload": f"This file is too large for the {plan.plan_label} plan.",
+    }
+    return HTTPException(402, {
+        "error": "quota_exceeded", "kind": kind, "message": messages[kind],
+        "current_plan": plan.plan_id, "plan_label": plan.plan_label, "limit": limit, "current": current,
+    })
+
+
+@asynccontextmanager
+async def quota_write():
+    """Serialize new files and uploads across workers sharing a storage root."""
+    root = get_projects_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    async with AsyncFileLock(root / ".quota.lock", timeout=10):
+        try:
+            yield root
+        finally:
+            invalidate_usage(root)
+
+
+async def gate_create_script(user: AuthUser) -> None:
+    """Plugin gates for a new script. Run before quota_write(), so a slow gate
+    does not hold up the account's other writes."""
+    await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
+
+
+async def gate_upload_asset(user: AuthUser, size: int) -> None:
+    """Plugin gates for a new asset. Run before quota_write()."""
+    await run_gate_hooks(QUOTA_CHECK_UPLOAD_ASSET, user=user, size=size)
+
+
+async def check_additions(user: AuthUser, root: Path, *, files: int = 0, size: int = 0) -> None:
+    """Refuse adding ``files`` scripts and ``size`` bytes when that would pass
+    the account's limits. Call inside quota_write()."""
+    plan = await get_entitlements(user)
+    file_limit = plan.limits[CLOUD_FILES] if files else None
+    storage_limit = plan.limits[STORAGE_BYTES]
+    if file_limit is None and storage_limit is None:
+        return
+    if storage_limit is not None:
+        usage = await run_in_threadpool(measure_usage, (root,), fresh=True)
+        if usage.bytes >= storage_limit or usage.bytes + max(size, 0) > storage_limit:
+            raise _quota_error(plan, "storage", storage_limit, usage.bytes)
+        count = usage.files
+    else:
+        count = await run_in_threadpool(_count_scripts, root)
+    if file_limit is not None and count + files > file_limit:
+        raise _quota_error(plan, "files", file_limit, count)
+
+
+async def check_create_script(user: AuthUser, root: Path, size: int = 0) -> None:
+    """Refuse a new script past the file or storage limit. Call inside quota_write()."""
+    await check_additions(user, root, files=1, size=size)
+
+
+async def check_upload_asset(user: AuthUser, root: Path, size: int) -> None:
+    """Refuse an upload past the upload or storage limit. Call inside quota_write()."""
+    plan = await get_entitlements(user)
+    upload_limit = plan.limits[MAX_UPLOAD_BYTES]
+    if upload_limit is not None and size > upload_limit:
+        raise _quota_error(plan, "upload", upload_limit, size)
+    await check_additions(user, root, size=size)

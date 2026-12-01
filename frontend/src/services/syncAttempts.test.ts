@@ -3,17 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./api', () => ({
   ApiError: class extends Error {
     status: number;
-    constructor(status: number) { super(String(status)); this.status = status; }
+    body: unknown;
+    constructor(status: number, body?: unknown) { super(String(status)); this.status = status; this.body = body; }
   },
+  quotaKind: (error: { status: number; body?: { detail?: { kind?: string } } }) => (error.status !== 402 ? null
+    : error.body?.detail?.kind === 'storage' || error.body?.detail?.kind === 'upload' ? error.body.detail.kind : 'files'),
 }));
 vi.mock('./cloudApi', () => ({ CloudUnreachable: class extends Error {} }));
-const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
+const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number, body?: unknown) => Error };
 const { CloudUnreachable } = await import('./cloudApi');
 const { MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, needsDecision, problemOf, recordFailure } = await import('./syncAttempts');
 
 describe('sync attempts', () => {
   it('names what went wrong in terms the writer can act on', () => {
-    expect(problemOf(new ApiError(402), 'upload')).toBe('quota');
+    // A 402 says which limit: storage, the number of files (also what an older server's 402 meant), or one upload.
+    expect(problemOf(new ApiError(402, { detail: { kind: 'storage' } }), 'upload')).toBe('quota');
+    expect(problemOf(new ApiError(402, { detail: { kind: 'files' } }), 'script')).toBe('fileLimit');
+    expect(problemOf(new ApiError(402), 'script')).toBe('fileLimit');
+    expect(problemOf(new ApiError(402, { detail: { kind: 'upload' } }), 'upload')).toBe('tooLarge');
     expect(problemOf(new ApiError(413), 'upload')).toBe('tooLarge');
     expect(problemOf(new ApiError(415), 'upload')).toBe('fileType');
     expect(problemOf(new ApiError(404), 'download')).toBe('missing');

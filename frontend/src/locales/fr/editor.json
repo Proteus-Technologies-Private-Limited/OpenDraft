@@ -245,7 +245,8 @@
     "savedSuccessfully": "Enregistrement réussi",
     "backupExported": "Sauvegarde exportée",
     "backupFailed": "Échec de l’exportation de la sauvegarde : {{error}}",
-    "saveAsFirst": "Enregistrez d’abord votre scénario dans un projet – ouverture de Enregistrer sous…"
+    "saveAsFirst": "Enregistrez d’abord votre scénario dans un projet – ouverture de Enregistrer sous…",
+    "onlyHostInvites": "Seule la personne qui a lancé cette session en direct peut y inviter d'autres personnes."
   },
   "activity": {
     "starting": "Démarrage de la session de collaboration",

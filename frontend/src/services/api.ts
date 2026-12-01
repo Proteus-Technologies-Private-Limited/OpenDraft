@@ -19,9 +19,18 @@ export type QuotaErrorDetail = {
   error: 'quota_exceeded';
   message: string;
   current_plan: string;
+  plan_label?: string;
+  kind?: 'files' | 'storage' | 'upload';
   limit: number;
   current: number;
 };
+
+/** For a 402 quota_exceeded error: which limit was reached. */
+export function quotaKind(error: unknown): 'files' | 'storage' | 'upload' | null {
+  if (!(error instanceof ApiError) || error.status !== 402) return null;
+  const detail = (error.body as { detail?: { kind?: unknown } } | null)?.detail;
+  return detail?.kind === 'storage' || detail?.kind === 'upload' ? detail.kind : 'files';
+}
 
 export class ApiError extends Error {
   status: number;
@@ -195,7 +204,19 @@ export interface ProjectInfo {
   color: string;
   pinned: boolean;
   sort_order: number;
+  /** Present when another account shared this project with you. */
+  shared?: SharedProjectInfo;
 }
+
+/** How a project another account shared with you may be used. */
+export interface SharedProjectInfo {
+  owner_name: string;
+  role: 'viewer' | 'commenter' | 'editor';
+  can_create_scripts: boolean;
+}
+
+/** Projects shared with you have ids starting with "~". */
+export const isSharedProjectId = (id: string | null | undefined): boolean => !!id && id.startsWith('~');
 
 export interface ScriptMeta {
   id: string;
@@ -210,12 +231,15 @@ export interface ScriptMeta {
   pinned: boolean;
   sort_order: number;
   preview: string;
+  /** Edited in a live session: open it with cloudApi.joinLiveScript. */
+  live?: boolean;
 }
 
 export interface ScriptResponse {
   meta: ScriptMeta;
   content: Record<string, unknown> | null;
   content_revision?: string | null;
+  live?: boolean;
 }
 
 export interface VersionInfo {
