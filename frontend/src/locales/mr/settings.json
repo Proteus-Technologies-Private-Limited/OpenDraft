@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "क्लाउडचा वापर",
+    "files": "क्लाउडमधील पटकथा",
+    "storage": "क्लाउड स्टोरेज",
+    "limitReached": "क्लाउडची मर्यादा गाठली"
+  },
   "shortcutField": {
     "pressKeys": "कळा दाबा…"
   },

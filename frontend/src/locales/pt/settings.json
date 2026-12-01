@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "Uso da nuvem",
+    "files": "Roteiros na nuvem",
+    "storage": "Armazenamento na nuvem",
+    "limitReached": "Limite da nuvem atingido"
+  },
   "shortcutField": {
     "pressKeys": "Pressione as teclas…"
   },

@@ -13,7 +13,7 @@ from app.plugins import run_hooks, run_gate_hooks
 from app.services import activity_service, project_service, script_service
 from app.services.activity_service import project_name
 from app.services.auth_service import AuthUser
-from app.services.quota_service import QUOTA_CHECK_CREATE_SCRIPT
+from app.services.quota_service import check_create_script, quota_write
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -114,12 +114,12 @@ async def create_script(
     body: ScriptCreate,
     user: AuthUser = Depends(require_verified_user),
 ):
-    # Gate hook: free-plan quota (default) or paid-tier check (Pro).
-    await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
     try:
-        result = script_service.create_script(
-            project_id, body.title, body.content, body.format
-        )
+        async with quota_write() as root:
+            await check_create_script(user, root)
+            result = script_service.create_script(
+                project_id, body.title, body.content, body.format
+            )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     activity_service.record("script_created", project=project_name(project_id), projectId=project_id,
@@ -139,14 +139,15 @@ async def ensure_device_script(
     except ValueError:
         raise HTTPException(status_code=404, detail="Device sync project not found")
     try:
-        return await run_in_threadpool(script_service.get_script, project_id, str(script_id))
-    except FileNotFoundError:
-        await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
-    try:
-        result = await run_in_threadpool(
-            script_service.ensure_device_script, project_id, str(script_id),
-            body.title, body.content, body.format,
-        )
+        async with quota_write() as root:
+            try:
+                return await run_in_threadpool(script_service.get_script, project_id, str(script_id))
+            except FileNotFoundError:
+                await check_create_script(user, root)
+            result = await run_in_threadpool(
+                script_service.ensure_device_script, project_id, str(script_id),
+                body.title, body.content, body.format,
+            )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     activity_service.record("script_created", project=project_name(project_id), projectId=project_id,
@@ -176,10 +177,10 @@ async def duplicate_script(
     script_id: str,
     user: AuthUser = Depends(require_verified_user),
 ):
-    # Duplicating creates a new file — same quota gate applies.
-    await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
     try:
-        result = script_service.duplicate_script(project_id, script_id)
+        async with quota_write() as root:
+            await check_create_script(user, root)
+            result = script_service.duplicate_script(project_id, script_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     activity_service.record("script_created", project=project_name(project_id), projectId=project_id,

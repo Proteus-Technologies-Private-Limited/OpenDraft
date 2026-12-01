@@ -19,6 +19,7 @@ export type QuotaErrorDetail = {
   error: 'quota_exceeded';
   message: string;
   current_plan: string;
+  kind?: 'files' | 'storage' | 'upload';
   limit: number;
   current: number;
 };

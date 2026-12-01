@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "کلاؤڈ کا استعمال",
+    "files": "کلاؤڈ میں اسکرپٹس",
+    "storage": "کلاؤڈ اسٹوریج",
+    "limitReached": "کلاؤڈ کی حد پوری ہو گئی"
+  },
   "shortcutField": {
     "pressKeys": "کیز دبائیں…"
   },

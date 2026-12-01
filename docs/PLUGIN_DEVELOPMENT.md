@@ -174,12 +174,37 @@ wrapped in `try/catch`.
 | `script:before_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `script:after_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `quota:check:create_script` (gate) | `user` | `api/projects.py`, `api/scripts.py` (`services/quota_service.py`) |
+| `quota:check:upload_asset` (gate) | `user`, `size` | `api/assets.py` (`services/quota_service.py`) |
 | `app:startup` | `app` | `main.py` lifespan, after core is set up and before requests are served |
 | `app:shutdown` | `app` | `main.py` lifespan, as the server stops |
 
 Ordinary hooks go through `run_hooks`: an exception is logged and swallowed, so
 the save goes on. Gate hooks go through `run_gate_hooks`: raise
 `HTTPException` to refuse the request.
+
+#### Account limits — `backend/app/services/entitlements.py`
+
+Each account's cloud limits come from server settings by default:
+`FREE_PLAN_FILE_LIMIT` (cloud scripts, default 5), `FREE_PLAN_STORAGE_MB`
+(total cloud storage, default 0) and `MAX_UPLOAD_MB` (one asset, default 50).
+Zero means unlimited. A plugin can supply limits per account instead:
+
+```python
+from app.services.entitlements import CLOUD_FILES, MAX_UPLOAD_BYTES, STORAGE_BYTES, Entitlements, set_entitlements_provider
+
+def limits_for(user):                     # sync or async; None keeps the defaults
+    return Entitlements("studio", "Studio", {CLOUD_FILES: None, STORAGE_BYTES: 20 * 1024**3})
+
+set_entitlements_provider(limits_for)
+```
+
+`None` in `limits` means unlimited; keys left out keep the server default. If
+the provider raises or returns an invalid limit, the server defaults apply.
+Creating a script and uploading an asset are checked; saving an existing
+script never is. A refusal is HTTP 402 with `error: "quota_exceeded"` and
+`kind: "files" | "storage" | "upload"`. `GET /api/account/usage` reports what
+the account uses against its limits, and Settings → Account shows it when any
+limit is set.
 
 Hooks must end up in core's `app.plugins` registry — it is the only one core
 calls. A host with its own registration module forwards to it, as Pro's

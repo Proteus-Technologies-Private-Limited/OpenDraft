@@ -48,10 +48,12 @@ async def upload_asset(
     file_content: bytes,
     original_name: str,
     tags: list[str] | None = None,
+    *,
+    max_file_size: int | None = MAX_FILE_SIZE,
 ) -> dict:
     """Save an uploaded file to the assets directory and add it to the manifest."""
-    if len(file_content) > MAX_FILE_SIZE:
-        raise ValueError(f"File size exceeds maximum of {MAX_FILE_SIZE // (1024 * 1024)} MB")
+    if max_file_size is not None and len(file_content) > max_file_size:
+        raise ValueError(f"File size exceeds maximum of {max_file_size // (1024 * 1024)} MB")
 
     assets_path = _assets_dir(project_id)
     asset_id = str(uuid.uuid4())
@@ -98,14 +100,16 @@ async def put_asset_with_id(
     file_content: bytes,
     original_name: str,
     mime_type: str | None = None,
+    *,
+    max_file_size: int | None = MAX_FILE_SIZE,
 ) -> dict:
     """Store an asset under an id the client chose: a device syncing its project
     keeps the ids its documents already refer to. Idempotent, so a retried
     upload of the same picture is harmless; an existing id is left as it is."""
     if not _ASSET_ID_RE.match(asset_id):
         raise ValueError("Invalid asset id")
-    if len(file_content) > MAX_FILE_SIZE:
-        raise ValueError(f"File size exceeds maximum of {MAX_FILE_SIZE // (1024 * 1024)} MB")
+    if max_file_size is not None and len(file_content) > max_file_size:
+        raise ValueError(f"File size exceeds maximum of {max_file_size // (1024 * 1024)} MB")
     assets_path = _assets_dir(project_id)
     for entry in _read_manifest(project_id):
         if entry["id"] == asset_id:

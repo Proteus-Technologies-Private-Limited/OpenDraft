@@ -1,4 +1,5 @@
-"""Smoke test for the free-plan quota gate hook.
+"""Smoke test for cloud limits: the file limit, storage, uploads, account
+usage, and limits supplied by a plugin.
 
 Run from project root:
     venv/bin/python test-script/test_quota.py
@@ -51,6 +52,7 @@ os.environ["OPENDRAFT_DATA_DIR"] = str(_data_dir)
 os.environ["COLLAB_JWT_SECRET"] = "sekret"
 os.environ["COLLAB_DB_PATH"] = str(_collab_db)
 os.environ["FREE_PLAN_FILE_LIMIT"] = "3"  # smaller for fast test
+os.environ["MAX_UPLOAD_MB"] = "1"
 
 import jwt  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -108,6 +110,57 @@ def main():
     )
     assert r.status_code == 402, f"duplicate should 402, got {r.status_code}"
     print("  ok: duplicate also blocked")
+
+    assert body["kind"] == "files"
+
+    # Saving an existing script is never blocked, even at the limit
+    r = client.put(
+        f"/api/projects/test/scripts/{script_id}",
+        json={"content": {"type": "doc", "content": [{"type": "action", "content": [{"type": "text", "text": "Still saves."}]}]}},
+        headers=_auth(),
+    )
+    assert r.status_code == 200, f"save at the limit: {r.status_code} {r.text}"
+    print("  ok: saving an existing script at the limit still works")
+
+    # Account usage reports the limits
+    r = client.get("/api/account/usage", headers=_auth())
+    assert r.status_code == 200, r.text
+    usage = r.json()
+    assert usage["files"] == {"used": 3, "limit": 3}, usage
+    assert usage["storage_bytes"]["limit"] is None and usage["storage_bytes"]["used"] > 0, usage
+    assert usage["max_upload_bytes"] == 1024 * 1024, usage
+    print("  ok: account usage reports files, storage and the upload limit")
+
+    # Uploads over MAX_UPLOAD_MB are refused; smaller ones are stored
+    r = client.post("/api/projects/test/assets/upload", files={"file": ("big.png", b"x" * (1024 * 1024 + 1), "image/png")}, headers=_auth())
+    assert r.status_code == 402 and r.json()["detail"]["kind"] == "upload", f"{r.status_code} {r.text}"
+    r = client.post("/api/projects/test/assets/upload", files={"file": ("small.png", b"x" * 1000, "image/png")}, headers=_auth())
+    assert r.status_code == 200, f"small upload: {r.status_code} {r.text}"
+    print("  ok: oversized upload refused, small upload stored")
+
+    # A plugin can lift or set limits per account
+    from app.services.entitlements import CLOUD_FILES, STORAGE_BYTES, Entitlements, set_entitlements_provider
+    try:
+        set_entitlements_provider(lambda user: Entitlements("studio", "Studio", {CLOUD_FILES: None}))
+        r = client.post("/api/projects/test/scripts/", json={"title": "Script 4", "format": "json"}, headers=_auth())
+        assert r.status_code == 200, f"lifted limit: {r.status_code} {r.text}"
+        assert client.get("/api/account/usage", headers=_auth()).json()["files"]["limit"] is None
+        print("  ok: a plugin lifted the file limit")
+
+        set_entitlements_provider(lambda user: Entitlements("studio", "Studio", {CLOUD_FILES: None, STORAGE_BYTES: 10}))
+        r = client.post("/api/projects/test/scripts/", json={"title": "Script 5", "format": "json"}, headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["kind"] == "storage", f"{r.status_code} {r.text}"
+        assert "Studio" in r.json()["detail"]["message"]
+        print("  ok: a plugin's storage limit refused a new script")
+
+        def broken(user):
+            raise RuntimeError("provider down")
+        set_entitlements_provider(broken)
+        r = client.post("/api/projects/test/scripts/", json={"title": "Script 6", "format": "json"}, headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["limit"] == 3, f"{r.status_code} {r.text}"
+        print("  ok: a failing provider falls back to the server defaults")
+    finally:
+        set_entitlements_provider(None)
 
 
 if __name__ == "__main__":

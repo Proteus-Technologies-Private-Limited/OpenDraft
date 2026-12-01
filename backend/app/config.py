@@ -81,11 +81,18 @@ COLLAB_JWT_SECRET = os.environ.get("COLLAB_JWT_SECRET") or os.environ.get("JWT_S
 COLLAB_DB_PATH = os.environ.get("COLLAB_DB_PATH") or ""  # e.g. /data/collab/collab.sqlite3
 COLLAB_SERVER_URL = (os.environ.get("COLLAB_SERVER_URL") or "http://localhost:4000").rstrip("/")
 
-# Free-plan quota (per user)
-try:
-    FREE_PLAN_FILE_LIMIT = int(os.environ.get("FREE_PLAN_FILE_LIMIT", "5"))
-except ValueError:
-    FREE_PLAN_FILE_LIMIT = 5
+# Default account limits. Zero means unlimited.
+def _limit_setting(name: str, default: int) -> int:
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except ValueError:
+        return default
+    return value if value >= 0 else default
+
+
+FREE_PLAN_FILE_LIMIT = _limit_setting("FREE_PLAN_FILE_LIMIT", 5)
+FREE_PLAN_STORAGE_MB = _limit_setting("FREE_PLAN_STORAGE_MB", 0)
+MAX_UPLOAD_MB = _limit_setting("MAX_UPLOAD_MB", 50)
 
 # Deleted projects and scripts are kept in a per-user trash for this many days
 # so support can restore them, then purged. 0 deletes immediately, as before.

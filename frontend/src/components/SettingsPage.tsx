@@ -12,6 +12,7 @@ import { showToast } from './Toast';
 import { getApiBase } from '../config';
 import { getDeviceId } from '../services/deviceId';
 import BackupSettingsSection from './BackupSettingsSection';
+import AccountUsage from './AccountUsage';
 import AddOnsSettingsSection, { addOnName, useAddOns } from './AddOnsSettingsSection';
 import SaveSettingsSection from './SaveSettingsSection';
 import VoiceProviderSettings from './VoiceProviderSettings';
@@ -1236,6 +1237,7 @@ const SettingsPage: React.FC = () => {
                   </p>
 
                   <div className="settings-auth-card">
+                      <AccountUsage />
                       {/* Two-factor toggle */}
                       <div className="settings-account-block">
                         <div className="settings-account-row">

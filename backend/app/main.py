@@ -12,14 +12,13 @@ from fastapi.responses import FileResponse, JSONResponse
 
 import logging
 
-from app.api import scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin
+from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin
 from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
 from app.middleware.user_context import UserContextMiddleware
 from app.plugins import get_plugin_routers, run_hooks
 from app import frontend_plugins
 from app.services.user_migration import migrate_legacy_projects
-from app.services import quota_service  # noqa: F401 — registers default quota hook
 from app.services import activity_service, trash_service
 
 logger = logging.getLogger(__name__)
@@ -114,6 +113,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(account.router, prefix="/api", tags=["account"])
 
 # User-scoped file routers — require a verified user on every request. The
 # UserContextMiddleware has already pushed user_id into the ContextVar so
