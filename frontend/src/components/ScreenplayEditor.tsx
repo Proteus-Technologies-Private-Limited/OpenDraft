@@ -1765,8 +1765,12 @@ const ScreenplayEditor: React.FC = () => {
 
       // Fire-and-forget server cleanup (don't block signout)
       if (isCollabHost && projectId && scriptId) {
-        api.revokeAllCollabSessions(projectId, scriptId).catch(() => {});
-        if (docName) collabAuthApi.closeDocument(docName).catch(() => {});
+        // Revoke first: once the invites are gone the room closes even if
+        // the sign-in has already been cleared.
+        void api.revokeAllCollabSessions(projectId, scriptId)
+          .catch((err) => console.warn('[Collab] Could not revoke invites during sign-out:', err))
+          .then(() => (docName ? collabAuthApi.closeDocument(docName) : undefined))
+          .catch((err) => console.warn('[Collab] Could not close the room during sign-out:', err));
       }
     });
     return () => { setLogoutCollabTeardown(null); };
@@ -5957,13 +5961,19 @@ const ScreenplayEditor: React.FC = () => {
     setShareDialogOpen(true);
   }, []);
   const handleCollaborate = useCallback(async () => {
+    // Only the host can add people to a live session; a guest's invite
+    // would open a different, empty room.
+    if (collabMode && !isCollabHost) {
+      showToast(tg('editor:toast.onlyHostInvites'), 'info');
+      return;
+    }
     if (!currentProject || !currentScriptId) {
       showToast(tg('editor:toast.saveAsFirst'), 'info');
       useEditorStore.getState().setSaveAsOpen(true);
       return;
     }
     await openShareDialog();
-  }, [currentProject, currentScriptId, openShareDialog]);
+  }, [collabMode, isCollabHost, currentProject, currentScriptId, openShareDialog]);
   const handleDocumentSaved = useCallback((json: string) => { lastSavedJsonRef.current = json; }, []);
   const openJoinCollab = useCallback(() => setJoinCollabOpen(true), []);
   const navStyle = useMemo(() => ({ width: effectiveNavWidth, minWidth: effectiveNavWidth }), [effectiveNavWidth]);

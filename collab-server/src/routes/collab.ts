@@ -151,15 +151,19 @@ router.get('/sessions/:projectId/:scriptId', requireAuth, async (req, res) => {
   }
 });
 
-// ── Revoke a specific invite ─────────────────────────────────────────────────
+// ── Revoke one of the caller's invites ──────────────────────────────────────
 
 router.delete('/session/:token', requireAuth, async (req, res) => {
   try {
     const db = getDB();
-    await db.run(
-      'UPDATE collab_sessions SET active = 0 WHERE token = ?',
-      [req.params.token],
+    const result = await db.run(
+      'UPDATE collab_sessions SET active = 0 WHERE token = ? AND created_by = ?',
+      [req.params.token, req.user!.id],
     );
+    if (!result.changes) {
+      res.status(404).json({ error: 'No such invite of yours' });
+      return;
+    }
     res.json({ message: 'Session revoked' });
   } catch (err) {
     console.error('Revoke session error:', err);

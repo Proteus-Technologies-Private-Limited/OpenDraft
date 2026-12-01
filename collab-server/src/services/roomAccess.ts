@@ -25,10 +25,16 @@ export function sessionOpensRoom(session: RoomSession, documentName: string): bo
   return typeof documentName === 'string' && documentName === roomNameFor(session);
 }
 
-/** The parts of a room name, or null when it is not one. */
+/** The parts of a room name, or null when it is not one.
+ *
+ *  A room's saved state is stored under its name with '/' and '\\' turned
+ *  into '--', so names using either of those inside a part would reach
+ *  another room's file. Project ids, script ids and nonces never contain
+ *  them, so such names are refused. */
 export function parseRoomName(documentName: unknown): RoomSession | null {
   if (typeof documentName !== 'string') return null;
   const parts = documentName.split('/');
-  if (parts.length < 2 || parts.length > 3 || parts.some((p) => !p)) return null;
+  if (parts.length < 2 || parts.length > 3) return null;
+  if (parts.some((p) => !p || p.includes('--') || p.includes('\\') || p === '.' || p === '..')) return null;
   return { project_id: parts[0], script_id: parts[1], session_nonce: parts[2] || '' };
 }

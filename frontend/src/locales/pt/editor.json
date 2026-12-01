@@ -245,7 +245,8 @@
     "savedSuccessfully": "Salvo com sucesso",
     "backupExported": "Backup exportado",
     "backupFailed": "Falha ao exportar o backup: {{error}}",
-    "saveAsFirst": "Salve seu roteiro em um projeto primeiro — abrindo Salvar como..."
+    "saveAsFirst": "Salve seu roteiro em um projeto primeiro — abrindo Salvar como...",
+    "onlyHostInvites": "Só quem iniciou esta sessão em direto pode convidar outras pessoas."
   },
   "activity": {
     "starting": "Iniciando sessão de colaboração",

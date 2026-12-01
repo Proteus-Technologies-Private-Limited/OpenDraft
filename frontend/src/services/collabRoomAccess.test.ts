@@ -23,7 +23,7 @@ describe('collab room access', () => {
   it('reads room names and refuses anything else', () => {
     expect(parseRoomName('p1/s1/abc123')).toEqual(invite);
     expect(parseRoomName('p1/s1')).toEqual({ project_id: 'p1', script_id: 's1', session_nonce: '' });
-    for (const bad of ['', 'p1', 'p1//abc', '/s1/abc', 'a/b/c/d', 42, null, undefined]) {
+    for (const bad of ['', 'p1', 'p1//abc', '/s1/abc', 'a/b/c/d', 'p1--s1/abc', 'p1/s1--abc', 'p1\\s1/abc', '../s1', 'p1/..', 42, null, undefined]) {
       expect(parseRoomName(bad)).toBeNull();
     }
   });

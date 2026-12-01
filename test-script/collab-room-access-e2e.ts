@@ -188,8 +188,26 @@ async function main(): Promise<void> {
     assert.strictEqual((await call('POST', '/api/reset-document', { documentName: room, token: bobAgain.body.token })).status, 403);
     assert.strictEqual((await call('POST', '/api/reset-document', { documentName: room, token: host.body.token })).status, 200);
 
+    // Names that would reach this room's saved file under another spelling are refused.
+    for (const alias of [`p1--s1/${nonce}`, `p1\\s1/${nonce}`, `p1/s1--${nonce}`, `../p1/s1`]) {
+      assert.strictEqual((await call('POST', '/api/close-document', { documentName: alias })).status, 400, alias);
+      assert.strictEqual((await call('POST', '/api/reset-document', { documentName: alias, token: host.body.token })).status, 400, alias);
+    }
+
+    // Only the creator revokes an invite.
+    assert.strictEqual((await call('DELETE', `/api/collab/session/${guest.body.token}`, undefined, bob)).status, 404);
+    assert.strictEqual((await call('GET', `/api/collab/session/${guest.body.token}`)).status, 200);
+
+    // A room whose invites expired but were never revoked may still be in use.
+    const brief = await call('POST', '/api/collab/invite',
+      { project_id: 'p3', script_id: 's3', collaborator_name: 'Guest', role: 'editor', expires_in_hours: 0.0001 }, alice);
+    await new Promise((r) => setTimeout(r, 800));
+    const briefRoom = `p3/s3/${brief.body.session_nonce}`;
+    assert.strictEqual((await call('POST', '/api/close-document', { documentName: briefRoom })).status, 401,
+      'an expired but unrevoked room still needs its starter');
+
     // A room with live invites closes only for whoever started it.
-    assert.strictEqual((await call('POST', '/api/close-document', { documentName: room })).status, 403);
+    assert.strictEqual((await call('POST', '/api/close-document', { documentName: room })).status, 401);
     assert.strictEqual((await call('POST', '/api/close-document', { documentName: room }, bob)).status, 403);
     assert.strictEqual((await call('POST', '/api/close-document', { documentName: room }, alice)).status, 200);
     assert.strictEqual((await call('POST', '/api/close-document', { documentName: 'not-a-room' }, alice)).status, 400);
