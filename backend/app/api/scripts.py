@@ -6,7 +6,7 @@ from app.dependencies import require_verified_user
 from app.schemas.script import ScriptCreate, ScriptUpdate, ScriptMeta, ScriptResponse
 from app.services import activity_service, project_service, script_service
 from app.services.auth_service import AuthUser
-from app.services.quota_service import check_create_script, quota_write
+from app.services.quota_service import check_create_script, gate_create_script, quota_write
 
 router = APIRouter()
 
@@ -28,6 +28,7 @@ async def create_script(
     body: ScriptCreate,
     user: AuthUser = Depends(require_verified_user),
 ):
+    await gate_create_script(user)
     async with quota_write() as root:
         await check_create_script(user, root)
         project_id = _default_project_id()

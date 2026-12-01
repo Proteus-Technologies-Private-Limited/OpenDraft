@@ -28,7 +28,7 @@ const QuotaExceededDialog: React.FC<QuotaExceededDialogProps> = ({ detail, onClo
         style={{ maxWidth: 420 }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="dialog-header">{!detail.kind || detail.kind === 'files' ? t('quota.title') : t('settings:cloudUsage.limitReached')}</div>
+        <div className="dialog-header">{t('settings:cloudUsage.limitReached')}</div>
         <div className="dialog-body">
           <p style={{ margin: '0 0 12px' }}>{detail.message}</p>
           {(!detail.kind || detail.kind === 'files') && (
@@ -36,7 +36,7 @@ const QuotaExceededDialog: React.FC<QuotaExceededDialogProps> = ({ detail, onClo
               <Trans
                 ns="dialogs"
                 i18nKey="quota.usage"
-                values={{ current: detail.current, limit: detail.limit, plan: detail.current_plan }}
+                values={{ current: detail.current, limit: detail.limit, plan: detail.plan_label || detail.current_plan }}
                 components={{ strong: <strong /> }}
               />
             </p>

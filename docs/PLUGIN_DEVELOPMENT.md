@@ -199,9 +199,13 @@ set_entitlements_provider(limits_for)
 ```
 
 `None` in `limits` means unlimited; keys left out keep the server default. If
-the provider raises or returns an invalid limit, the server defaults apply.
-Creating a script and uploading an asset are checked; saving an existing
-script never is. A refusal is HTTP 402 with `error: "quota_exceeded"` and
+the provider raises or returns an invalid limit or label, the server defaults
+apply, so while a provider is failing every account has the default limits.
+Creating, duplicating and device-syncing a script, uploading an asset and
+restoring a version (which can bring deleted scripts back) are checked;
+saving an existing script never is. Storage counts each project, its version
+history included, but not the trash. The `quota:check:*` gates run before the
+account's write lock is taken. A refusal is HTTP 402 with `error: "quota_exceeded"` and
 `kind: "files" | "storage" | "upload"`. `GET /api/account/usage` reports what
 the account uses against its limits, and Settings → Account shows it when any
 limit is set.

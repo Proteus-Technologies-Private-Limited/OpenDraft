@@ -55,6 +55,10 @@ async def get_entitlements(user: AuthUser) -> Entitlements:
             supplied = await supplied
         if supplied is None:
             return defaults
+        if not isinstance(supplied, Entitlements) or not all(
+            isinstance(v, str) and v.strip() for v in (supplied.plan_id, supplied.plan_label)
+        ):
+            raise ValueError("A plan needs an id and a label")
         # Provider zero is a real cap. Only server config uses zero for unlimited.
         limits = {**defaults.limits, **supplied.limits}
         for key in _LIMIT_KEYS:

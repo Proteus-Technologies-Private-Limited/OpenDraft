@@ -10,7 +10,7 @@ from app.dependencies import require_verified_user
 from app.services import activity_service, asset_service
 from app.services.activity_service import project_name
 from app.services.auth_service import AuthUser
-from app.services.quota_service import check_upload_asset, quota_write, upload_limit
+from app.services.quota_service import check_upload_asset, gate_upload_asset, quota_write
 
 router = APIRouter()
 
@@ -43,24 +43,12 @@ def content_disposition(disposition: str, filename: str) -> str:
     return f"{disposition}; filename=\"{ascii_name}\"; filename*=UTF-8''{encoded}"
 
 
-async def _checked_content(file: UploadFile, user: AuthUser, root: Path) -> bytes:
-    """Read an upload after checking it against the account's limits.
-
-    When the size is not declared, read in chunks and stop as soon as the
-    upload limit is passed rather than holding the whole file first."""
+async def _read_checked(file: UploadFile, user: AuthUser, root: Path) -> bytes:
+    """Read an upload after checking its size against the account's limits.
+    Starlette has spooled the multipart body and set its size by now."""
     if file.size is not None:
         await check_upload_asset(user, root, file.size)
-        content = await file.read()
-    else:
-        limit = await upload_limit(user)
-        chunks: list[bytes] = []
-        size = 0
-        while chunk := await file.read(1024 * 1024):
-            size += len(chunk)
-            if limit is not None and size > limit:
-                await check_upload_asset(user, root, size)
-            chunks.append(chunk)
-        content = b"".join(chunks)
+    content = await file.read()
     if file.size != len(content):
         await check_upload_asset(user, root, len(content))
     return content
@@ -76,8 +64,9 @@ async def upload_asset(
     """Upload an asset file to a project. Tags is a comma-separated string."""
     try:
         tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
+        await gate_upload_asset(user, file.size or 0)
         async with quota_write() as root:
-            content = await _checked_content(file, user, root)
+            content = await _read_checked(file, user, root)
             entry = await asset_service.upload_asset(
                 project_id, content, file.filename or "unnamed", tag_list, max_file_size=None,
             )
@@ -100,11 +89,16 @@ async def put_device_asset(
     """Store a synced device's asset under its own id, so the documents that
     refer to it by id resolve in the cloud too. Idempotent."""
     try:
+        try:
+            return asset_service.get_asset_entry(project_id, asset_id)
+        except FileNotFoundError:
+            pass
+        await gate_upload_asset(user, file.size or 0)
         async with quota_write() as root:
             try:
                 return asset_service.get_asset_entry(project_id, asset_id)
             except FileNotFoundError:
-                content = await _checked_content(file, user, root)
+                content = await _read_checked(file, user, root)
             return await asset_service.put_asset_with_id(
                 project_id, asset_id, content, file.filename or "unnamed", file.content_type,
                 max_file_size=None,

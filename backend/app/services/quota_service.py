@@ -57,9 +57,19 @@ def _raise_walk_error(error: OSError) -> None:
         raise error
 
 
+# Kept in the account folder but not counted as storage: deleted items in the
+# trash (purged after TRASH_RETENTION_DAYS) and the server's own bookkeeping.
+# Version history inside each project (.git) does count.
+_NOT_COUNTED_DIRS = frozenset({".trash", ".locks", ".script-staging"})
+_NOT_COUNTED_FILES = frozenset({".quota.lock"})
+
+
 def _measure_root(root: Path) -> Usage:
     total_bytes = 0
-    for directory, _, names in os.walk(root, onerror=_raise_walk_error):
+    for directory, dirs, names in os.walk(root, onerror=_raise_walk_error):
+        if Path(directory) == root:
+            dirs[:] = [d for d in dirs if d not in _NOT_COUNTED_DIRS]
+            names = [n for n in names if n not in _NOT_COUNTED_FILES]
         for name in names:
             path = Path(directory) / name
             if path.is_symlink():
@@ -97,7 +107,7 @@ def _quota_error(plan: Entitlements, kind: str, limit: int, current: int) -> HTT
     }
     return HTTPException(402, {
         "error": "quota_exceeded", "kind": kind, "message": messages[kind],
-        "current_plan": plan.plan_id, "limit": limit, "current": current,
+        "current_plan": plan.plan_id, "plan_label": plan.plan_label, "limit": limit, "current": current,
     })
 
 
@@ -113,37 +123,45 @@ async def quota_write():
             invalidate_usage(root)
 
 
-async def check_create_script(user: AuthUser, root: Path) -> None:
-    plan = await get_entitlements(user)
-    file_limit = plan.limits[CLOUD_FILES]
-    storage_limit = plan.limits[STORAGE_BYTES]
-    if storage_limit is not None:
-        usage = await run_in_threadpool(measure_usage, (root,), fresh=True)
-        if usage.bytes >= storage_limit:
-            raise _quota_error(plan, "storage", storage_limit, usage.bytes)
-        count = usage.files
-    elif file_limit is not None:
-        count = await run_in_threadpool(_count_scripts, root)
-    else:
-        count = 0
-    if file_limit is not None and count >= file_limit:
-        raise _quota_error(plan, "files", file_limit, count)
+async def gate_create_script(user: AuthUser) -> None:
+    """Plugin gates for a new script. Run before quota_write(), so a slow gate
+    does not hold up the account's other writes."""
     await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
 
 
-async def upload_limit(user: AuthUser) -> int | None:
-    """The largest single upload the account allows, or None for no limit."""
-    return (await get_entitlements(user)).limits[MAX_UPLOAD_BYTES]
+async def gate_upload_asset(user: AuthUser, size: int) -> None:
+    """Plugin gates for a new asset. Run before quota_write()."""
+    await run_gate_hooks(QUOTA_CHECK_UPLOAD_ASSET, user=user, size=size)
+
+
+async def check_additions(user: AuthUser, root: Path, *, files: int = 0, size: int = 0) -> None:
+    """Refuse adding ``files`` scripts and ``size`` bytes when that would pass
+    the account's limits. Call inside quota_write()."""
+    plan = await get_entitlements(user)
+    file_limit = plan.limits[CLOUD_FILES] if files else None
+    storage_limit = plan.limits[STORAGE_BYTES]
+    if file_limit is None and storage_limit is None:
+        return
+    if storage_limit is not None:
+        usage = await run_in_threadpool(measure_usage, (root,), fresh=True)
+        if usage.bytes >= storage_limit or usage.bytes + max(size, 0) > storage_limit:
+            raise _quota_error(plan, "storage", storage_limit, usage.bytes)
+        count = usage.files
+    else:
+        count = await run_in_threadpool(_count_scripts, root)
+    if file_limit is not None and count + files > file_limit:
+        raise _quota_error(plan, "files", file_limit, count)
+
+
+async def check_create_script(user: AuthUser, root: Path, size: int = 0) -> None:
+    """Refuse a new script past the file or storage limit. Call inside quota_write()."""
+    await check_additions(user, root, files=1, size=size)
 
 
 async def check_upload_asset(user: AuthUser, root: Path, size: int) -> None:
+    """Refuse an upload past the upload or storage limit. Call inside quota_write()."""
     plan = await get_entitlements(user)
-    file_limit = plan.limits[MAX_UPLOAD_BYTES]
-    if file_limit is not None and size > file_limit:
-        raise _quota_error(plan, "upload", file_limit, size)
-    storage_limit = plan.limits[STORAGE_BYTES]
-    if storage_limit is not None:
-        usage = await run_in_threadpool(measure_usage, (root,), fresh=True)
-        if usage.bytes + size > storage_limit:
-            raise _quota_error(plan, "storage", storage_limit, usage.bytes)
-    await run_gate_hooks(QUOTA_CHECK_UPLOAD_ASSET, user=user, size=size)
+    upload_limit = plan.limits[MAX_UPLOAD_BYTES]
+    if upload_limit is not None and size > upload_limit:
+        raise _quota_error(plan, "upload", upload_limit, size)
+    await check_additions(user, root, size=size)

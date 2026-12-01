@@ -19,7 +19,8 @@
     "accountSwitch": "Synchroniser avec le compte connecté",
     "attentionMissing": "La copie cloud de ce projet a été supprimée.",
     "restart": "Démarrer une nouvelle copie cloud",
-    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture."
+    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture.",
+    "issueStorage": "Non envoyé, car votre stockage dans le cloud est plein ou le fichier est trop volumineux."
   },
   "welcome": {
     "subtitle": "L’écriture de scénario professionnelle, en open source.",

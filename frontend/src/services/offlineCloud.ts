@@ -10,7 +10,7 @@ import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, type ProjectInfo, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, quotaKind, type ProjectInfo, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi, type CloudRequestScope } from './cloudApi';
 import { isTauri } from './platform';
 import { scriptOpenAnywhere, scriptShowingNow } from './openDocuments';
@@ -398,6 +398,7 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
         // replaced either. Say why and what still works.
         if (error instanceof ApiError && error.status === 402) {
           console.warn('[cloud] no room for the kept copy of', scriptId, error);
+          if (quotaKind(error) !== 'files') throw new Error(t('toolbar:status.save.cloudCopyStorage'));
           throw new Error(t(choice === 'cloud'
             ? 'toolbar:status.save.cloudCopyQuotaDevice' : 'toolbar:status.save.cloudCopyQuotaCloud'));
         }

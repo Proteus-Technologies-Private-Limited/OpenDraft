@@ -2,9 +2,13 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.concurrency import run_in_threadpool
 
 from app.config import get_projects_dir
+from app.dependencies import require_verified_user
+from app.services.auth_service import AuthUser
+from app.services.quota_service import check_additions, quota_write
 from app.schemas.version import (
     CheckinRequest,
     DiffResponse,
@@ -121,14 +125,24 @@ async def delete_version(project_id: str, commit_hash: str):
 
 
 @router.post("/{project_id}/versions/restore/{commit_hash}", response_model=VersionCommitResponse)
-async def restore_version(project_id: str, commit_hash: str):
-    """Restore the project to a specific version (creates a new commit)."""
+async def restore_version(project_id: str, commit_hash: str, user: AuthUser = Depends(require_verified_user)):
+    """Restore the project to a specific version (creates a new commit).
+
+    Scripts deleted since that version come back, so the restore is checked
+    against the account's file and storage limits first."""
     path = _project_path(project_id)
 
-    try:
-        result = git_service.restore_version(path, commit_hash)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    async with quota_write() as root:
+        try:
+            scripts, added = await run_in_threadpool(git_service.restore_additions, path, commit_hash)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        if scripts or added > 0:
+            await check_additions(user, root, files=scripts, size=added)
+        try:
+            result = git_service.restore_version(path, commit_hash)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
     activity_service.record("version_restored", project=project_name(project_id), projectId=project_id,
                             version=commit_hash[:12])

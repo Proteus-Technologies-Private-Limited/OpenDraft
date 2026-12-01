@@ -19,7 +19,8 @@
     "accountSwitch": "Sync with the signed-in account",
     "attentionMissing": "The cloud copy of this project was deleted.",
     "restart": "Start a new cloud copy",
-    "updatesOnOpen": "Some screenplays update from the cloud when you open them."
+    "updatesOnOpen": "Some screenplays update from the cloud when you open them.",
+    "issueStorage": "Not uploaded because your cloud storage is full or the file is too large."
   },
   "welcome": {
     "subtitle": "Professional screenwriting, open source.",

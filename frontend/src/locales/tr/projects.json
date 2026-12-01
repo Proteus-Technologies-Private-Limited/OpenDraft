@@ -19,7 +19,8 @@
     "accountSwitch": "Oturum açık hesapla eşitle",
     "attentionMissing": "Bu projenin bulut kopyası silindi.",
     "restart": "Yeni bir bulut kopyası başlat",
-    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir."
+    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir.",
+    "issueStorage": "Bulut depolama alanınız dolu olduğu ya da dosya çok büyük olduğu için yüklenmedi."
   },
   "welcome": {
     "subtitle": "Profesyonel senaryo yazımı, açık kaynak.",

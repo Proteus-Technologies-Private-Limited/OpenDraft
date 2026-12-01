@@ -159,6 +159,48 @@ def main():
         r = client.post("/api/projects/test/scripts/", json={"title": "Script 6", "format": "json"}, headers=_auth())
         assert r.status_code == 402 and r.json()["detail"]["limit"] == 3, f"{r.status_code} {r.text}"
         print("  ok: a failing provider falls back to the server defaults")
+
+        set_entitlements_provider(lambda user: Entitlements("studio", None, {}))
+        r = client.post("/api/projects/test/scripts/", json={"title": "Script 7", "format": "json"}, headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["limit"] == 3, f"{r.status_code} {r.text}"
+        print("  ok: a plan without a label is ignored")
+    finally:
+        set_entitlements_provider(None)
+
+    # Restoring a version cannot bring scripts back past the limit.
+    r = client.post("/api/projects/", json={"name": "Restore"}, headers=_auth())
+    assert r.status_code == 200, r.text
+    try:
+        set_entitlements_provider(lambda user: Entitlements("studio", "Studio", {CLOUD_FILES: 8}))
+        listed = client.get("/api/projects/test/scripts/", headers=_auth()).json()
+        have = len(listed)
+        made = [client.post("/api/projects/restore/scripts/", json={"title": f"R{i}", "format": "json"}, headers=_auth()).json()["meta"]["id"]
+                for i in range(8 - have)]
+        r = client.post("/api/projects/restore/versions/checkin", json={"message": "all"}, headers=_auth())
+        assert r.status_code == 200, r.text
+        version = r.json()["hash"]
+        for sid in made:
+            assert client.delete(f"/api/projects/restore/scripts/{sid}", headers=_auth()).status_code == 200
+        client.post("/api/projects/restore/scripts/", json={"title": "Newer", "format": "json"}, headers=_auth())
+        r = client.post(f"/api/projects/restore/versions/restore/{version}", headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["kind"] == "files", f"{r.status_code} {r.text}"
+        assert client.get("/api/account/usage", headers=_auth()).json()["files"]["used"] <= 8
+        set_entitlements_provider(lambda user: Entitlements("studio", "Studio", {CLOUD_FILES: None}))
+        r = client.post(f"/api/projects/restore/versions/restore/{version}", headers=_auth())
+        assert r.status_code == 200, r.text
+        print("  ok: restoring a version is checked against the file limit")
+
+        # The trash does not count towards storage, so deleting frees space.
+        used = client.get("/api/account/usage", headers=_auth()).json()["storage_bytes"]["used"]
+        set_entitlements_provider(lambda user: Entitlements("studio", "Studio", {CLOUD_FILES: None, STORAGE_BYTES: used + 600_000}))
+        r = client.post("/api/projects/test/assets/upload", files={"file": ("a.png", b"x" * 500_000, "image/png")}, headers=_auth())
+        assert r.status_code == 200, r.text
+        r = client.post("/api/projects/test/assets/upload", files={"file": ("b.png", b"x" * 500_000, "image/png")}, headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["kind"] == "storage", r.text
+        assert client.delete("/api/projects/test", headers=_auth()).status_code == 200
+        r = client.post("/api/projects/restore/assets/upload", files={"file": ("b.png", b"x" * 500_000, "image/png")}, headers=_auth())
+        assert r.status_code == 200, f"after deleting, space is free again: {r.status_code} {r.text}"
+        print("  ok: deleted items in the trash do not use storage")
     finally:
         set_entitlements_provider(None)
 
