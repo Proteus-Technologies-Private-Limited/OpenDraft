@@ -244,7 +244,8 @@
     "savedSuccessfully": "Saved successfully",
     "backupExported": "Backup exported",
     "backupFailed": "Backup export failed: {{error}}",
-    "saveAsFirst": "Save your screenplay to a project first — opening Save As..."
+    "saveAsFirst": "Save your screenplay to a project first — opening Save As...",
+    "onlyHostInvites": "Only the person who started this live session can invite others to it."
   },
   "activity": {
     "starting": "Starting collaboration session",

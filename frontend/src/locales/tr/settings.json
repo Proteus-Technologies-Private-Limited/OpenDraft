@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "Bulut kullanımı",
+    "files": "Buluttaki senaryolar",
+    "storage": "Bulut depolama",
+    "limitReached": "Bulut sınırına ulaşıldı"
+  },
   "shortcutField": {
     "pressKeys": "Tuşlara basın…"
   },

@@ -3,6 +3,7 @@
  * revision, and acknowledging it never clears a newer local edit. */
 import { getApiBase } from '../config';
 import { showToast } from '../components/Toast';
+import { keepEditsBeside } from './liveScripts';
 import { t } from '../i18n';
 import { useSettingsStore, type CollabAuth } from '../stores/settingsStore';
 import { docHasAnyText } from '../utils/docText';
@@ -10,7 +11,7 @@ import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, type ProjectInfo, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, quotaKind, type ProjectInfo, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi, type CloudRequestScope } from './cloudApi';
 import { isTauri } from './platform';
 import { scriptOpenAnywhere, scriptShowingNow } from './openDocuments';
@@ -199,7 +200,10 @@ export const offlineCloud = {
       return [...remote, ...retained.flatMap(row => row ? [row.script.meta] : [])];
     }),
 
-  getScript: async (projectId: string, scriptId: string): Promise<ScriptResponse> => {
+  /** The script to open or read. ``checkLive`` (the default) first asks the
+   *  cloud whether a script with unsent edits has since gone live; reading
+   *  it for a copy does not need to. */
+  getScript: async (projectId: string, scriptId: string, options?: { checkLive?: boolean }): Promise<ScriptResponse> => {
     const scope = scopeForCloud();
     if (!scope) return cloudApi.getScript(projectId, scriptId);
     const key = [scope.key, projectId, scriptId] as const;
@@ -208,6 +212,32 @@ export const offlineCloud = {
       return undefined;
     });
     assertCurrent(scope);
+    if (options?.checkLive !== false && cached && cached.state !== 'synced' && navigator.onLine) {
+      // Shared since these edits were made: it is edited live now and the
+      // edits here cannot be sent, so open it live rather than locally.
+      const live = await cloudApi.getScript(projectId, scriptId, scope).catch(() => null);
+      assertCurrent(scope);
+      if (live?.live) {
+        // Keep this device's unsent edits beside it, then let them go here:
+        // they can no longer be uploaded to the live script.
+        const content = cached.script.content;
+        const kept = content
+          ? await keepEditsBeside(projectId, cached.script.meta.title, content, cached.script.meta.format)
+          : null;
+        if (kept || !content) {
+          // Only the row the copy was made from: anything saved here since stays.
+          const copied = JSON.stringify(content ?? null);
+          await editOfflineScript([...key], (current) => (current && (current.revision !== cached.revision
+            || JSON.stringify(current.script.content ?? null) !== copied) ? current : {
+            scope: scope.key, projectId, scriptId, revision: live.content_revision ?? cached.revision,
+            script: live, project: cached.project, state: 'synced', lastSynced: Date.now(),
+            base: live.content ?? undefined,
+          })).catch((error) => console.warn('[cloud] could not settle the live script copy:', error));
+          if (kept) showToast(t('projects:view.nowLive', { title: kept }), 'info');
+        }
+        return live;
+      }
+    }
     if (cached && (cached.state !== 'synced' || !navigator.onLine)) {
       showStatus(cached);
       if (cached.state === 'pending') wakeOfflineSync();
@@ -299,7 +329,7 @@ export const offlineCloud = {
   deleteProject: (projectId: string) => deleteCloudItem(projectId),
   duplicateScript: async (projectId: string, scriptId: string): Promise<ScriptResponse> => {
     const scope = isTauri() ? requireScope() : undefined;
-    const original = await offlineCloud.getScript(projectId, scriptId);
+    const original = await offlineCloud.getScript(projectId, scriptId, { checkLive: false });
     if (scope) assertCurrent(scope);
     return cloudApi.createScript(projectId, {
       title: `${original.meta.title} (copy)`, // i18n-ignore: stored as the new script's title.
@@ -398,6 +428,7 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
         // replaced either. Say why and what still works.
         if (error instanceof ApiError && error.status === 402) {
           console.warn('[cloud] no room for the kept copy of', scriptId, error);
+          if (quotaKind(error) !== 'files') throw new Error(t('toolbar:status.save.cloudCopyStorage'));
           throw new Error(t(choice === 'cloud'
             ? 'toolbar:status.save.cloudCopyQuotaDevice' : 'toolbar:status.save.cloudCopyQuotaCloud'));
         }

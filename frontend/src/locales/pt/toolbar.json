@@ -22,7 +22,8 @@
       "unsaved": "Alterações não salvas",
       "saving": "Salvando…",
       "saved": "Salvo",
-      "error": "Falha ao salvar"
+      "error": "Falha ao salvar",
+      "cloudCopyStorage": "Não foi possível manter esta cópia como um roteiro separado porque seu armazenamento na nuvem está cheio, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou libere espaço na nuvem e tente de novo."
     },
     "linked": {
       "notSaved": "não salvo no arquivo",

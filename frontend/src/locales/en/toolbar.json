@@ -22,7 +22,8 @@
       "unsaved": "Unsaved changes",
       "saving": "Saving…",
       "saved": "Saved",
-      "error": "Save failed"
+      "error": "Save failed",
+      "cloudCopyStorage": "This copy couldn’t be kept as a separate screenplay because your cloud storage is full, so nothing was replaced. Use Review and merge to combine the two versions, or free up cloud storage and try again."
     },
     "linked": {
       "notSaved": "not saved to file",

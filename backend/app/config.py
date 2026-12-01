@@ -2,6 +2,7 @@ import os
 import re
 import sys
 from contextvars import ContextVar
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -46,6 +47,20 @@ DEFAULT_PROJECT = "Default Project"
 # endpoints. Authenticated endpoints must always set this.
 current_user_id: ContextVar[str | None] = ContextVar("current_user_id", default=None)
 
+
+@dataclass(frozen=True)
+class SharedProjectScope:
+    """A request on a project another account shared with the caller.
+
+    ``ref`` is the id the caller uses for it (``~key``); ``root`` is the
+    owner's projects directory and ``project_id`` the owner's id for it."""
+    ref: str
+    root: Path
+    project_id: str
+
+
+current_shared_project: ContextVar[SharedProjectScope | None] = ContextVar("current_shared_project", default=None)
+
 _USER_ID_SAFE = re.compile(r"[^a-zA-Z0-9_-]")
 
 
@@ -61,6 +76,9 @@ def get_projects_dir() -> Path:
     request context, returns the legacy shared directory (pre-auth behavior)
     — but auth-required endpoints should never reach this branch.
     """
+    shared = current_shared_project.get()
+    if shared is not None:
+        return shared.root
     user_id = current_user_id.get()
     if user_id is None:
         # No authenticated user on this request — serve legacy files. Useful
@@ -68,6 +86,25 @@ def get_projects_dir() -> Path:
         # auth. Production endpoints gate on require_verified_user upstream.
         return PROJECTS_DIR_BASE / "users" / "legacy"
     return PROJECTS_DIR_BASE / "users" / _safe_user_id(user_id)
+
+
+def user_projects_dir(user_id: str) -> Path:
+    """The projects directory of a given account."""
+    return PROJECTS_DIR_BASE / "users" / _safe_user_id(user_id)
+
+
+def resolve_project_id(project_id: str) -> str:
+    """The on-disk id of a project as named in this request."""
+    shared = current_shared_project.get()
+    if shared is not None and project_id == shared.ref:
+        return shared.project_id
+    return project_id
+
+
+def project_dir(project_id: str) -> Path:
+    """The directory of a project as named in this request: the caller's own
+    project, or the owner's project when it was shared with the caller."""
+    return get_projects_dir() / resolve_project_id(project_id)
 
 # Demo mode — when True, the server shows a warning banner to users
 DEMO_MODE = os.environ.get("DEMO_MODE", "").lower() in ("1", "true", "yes")
@@ -81,24 +118,23 @@ COLLAB_JWT_SECRET = os.environ.get("COLLAB_JWT_SECRET") or os.environ.get("JWT_S
 COLLAB_DB_PATH = os.environ.get("COLLAB_DB_PATH") or ""  # e.g. /data/collab/collab.sqlite3
 COLLAB_SERVER_URL = (os.environ.get("COLLAB_SERVER_URL") or "http://localhost:4000").rstrip("/")
 
-# Free-plan quota (per user)
-try:
-    FREE_PLAN_FILE_LIMIT = int(os.environ.get("FREE_PLAN_FILE_LIMIT", "5"))
-except ValueError:
-    FREE_PLAN_FILE_LIMIT = 5
+# Default account limits. Zero means unlimited.
+def _limit_setting(name: str, default: int) -> int:
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except ValueError:
+        return default
+    return value if value >= 0 else default
+
+
+FREE_PLAN_FILE_LIMIT = _limit_setting("FREE_PLAN_FILE_LIMIT", 5)
+FREE_PLAN_STORAGE_MB = _limit_setting("FREE_PLAN_STORAGE_MB", 0)
+MAX_UPLOAD_MB = _limit_setting("MAX_UPLOAD_MB", 50)
 
 # Reader copies still shared at once (stopped ones do not count): per script,
-# and per user across all their scripts.
-try:
-    READER_COPIES_PER_SCRIPT = int(os.environ.get("READER_COPIES_PER_SCRIPT", "5"))
-except ValueError:
-    READER_COPIES_PER_SCRIPT = 5
-try:
-    READER_COPIES_PER_USER = int(
-        os.environ.get("READER_COPIES_PER_USER", str(READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT))
-    )
-except ValueError:
-    READER_COPIES_PER_USER = READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT
+# and per account across all its scripts. Zero means unlimited.
+READER_COPIES_PER_SCRIPT = _limit_setting("READER_COPIES_PER_SCRIPT", 5)
+READER_COPIES_PER_USER = _limit_setting("READER_COPIES_PER_USER", READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT)
 
 # Deleted projects and scripts are kept in a per-user trash for this many days
 # so support can restore them, then purged. 0 deletes immediately, as before.

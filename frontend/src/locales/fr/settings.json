@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "Utilisation du cloud",
+    "files": "Scénarios dans le cloud",
+    "storage": "Stockage dans le cloud",
+    "limitReached": "Limite du cloud atteinte"
+  },
   "shortcutField": {
     "pressKeys": "Appuyez sur les touches…"
   },

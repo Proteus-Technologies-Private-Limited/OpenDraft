@@ -1,12 +1,16 @@
 import unicodedata
+from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from starlette.responses import Response
 
-from app.services import activity_service, asset_service
+from app.dependencies import require_verified_user
+from app.services import activity_service, asset_service, shared_projects
 from app.services.activity_service import project_name
+from app.services.auth_service import AuthUser
+from app.services.quota_service import check_upload_asset, gate_upload_asset, quota_write
 
 router = APIRouter()
 
@@ -39,22 +43,34 @@ def content_disposition(disposition: str, filename: str) -> str:
     return f"{disposition}; filename=\"{ascii_name}\"; filename*=UTF-8''{encoded}"
 
 
+async def _read_checked(file: UploadFile, user: AuthUser, root: Path) -> bytes:
+    """Read an upload after checking its size against the account's limits.
+    Starlette has spooled the multipart body and set its size by now."""
+    if file.size is not None:
+        await check_upload_asset(user, root, file.size)
+    content = await file.read()
+    if file.size != len(content):
+        await check_upload_asset(user, root, len(content))
+    return content
+
+
 @router.post("/{project_id}/assets/upload")
 async def upload_asset(
     project_id: str,
     file: UploadFile = File(...),
     tags: str = Form(""),
+    user: AuthUser = Depends(require_verified_user),
 ):
     """Upload an asset file to a project. Tags is a comma-separated string."""
     try:
-        content = await file.read()
         tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
-        entry = await asset_service.upload_asset(
-            project_id,
-            content,
-            file.filename or "unnamed",
-            tag_list,
-        )
+        limits_for = await shared_projects.limits_account(user, project_id)
+        await gate_upload_asset(limits_for, file.size or 0)
+        async with quota_write() as root:
+            content = await _read_checked(file, limits_for, root)
+            entry = await asset_service.upload_asset(
+                project_id, content, file.filename or "unnamed", tag_list, max_file_size=None,
+            )
         activity_service.record("asset_uploaded", project=project_name(project_id), projectId=project_id,
                                 file=entry.get("original_name"), sizeBytes=entry.get("size_bytes"))
         return entry
@@ -69,15 +85,26 @@ async def put_device_asset(
     project_id: str,
     asset_id: str,
     file: UploadFile = File(...),
+    user: AuthUser = Depends(require_verified_user),
 ):
     """Store a synced device's asset under its own id, so the documents that
     refer to it by id resolve in the cloud too. Idempotent."""
     try:
-        content = await file.read()
-        entry = await asset_service.put_asset_with_id(
-            project_id, asset_id, content, file.filename or "unnamed", file.content_type,
-        )
-        return entry
+        try:
+            return asset_service.get_asset_entry(project_id, asset_id)
+        except FileNotFoundError:
+            pass
+        limits_for = await shared_projects.limits_account(user, project_id)
+        await gate_upload_asset(limits_for, file.size or 0)
+        async with quota_write() as root:
+            try:
+                return asset_service.get_asset_entry(project_id, asset_id)
+            except FileNotFoundError:
+                content = await _read_checked(file, limits_for, root)
+            return await asset_service.put_asset_with_id(
+                project_id, asset_id, content, file.filename or "unnamed", file.content_type,
+                max_file_size=None,
+            )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except ValueError as exc:

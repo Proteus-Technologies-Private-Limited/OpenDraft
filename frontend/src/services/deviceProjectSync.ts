@@ -8,7 +8,7 @@ import { prepareReviewSave } from '../utils/reviewSave';
 import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, api, quotaKind, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
 import { syncProjectExtras } from './deviceProjectExtras';
@@ -297,7 +297,7 @@ async function syncTitle(binding: DeviceBinding, scope: Scope, device: ScriptMet
 }
 
 function failureState(error: unknown): Verdict {
-  if (error instanceof ApiError && error.status === 402) return 'quota';
+  if (error instanceof ApiError && error.status === 402) return quotaKind(error) === 'files' ? 'quota' : 'storage';
   if (!(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)) return 'pending';
   return error.status === 412 ? 'conflict' : 'problem';
 }
@@ -351,7 +351,7 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
         await syncTitle(binding, scope, pair[0], pair[1], last.get(id)).catch(error =>
           console.warn('[cloud] could not sync the title of', id, error));
       }
-      if (verdict === 'conflict' || verdict === 'problem' || verdict === 'quota') {
+      if (verdict === 'conflict' || verdict === 'problem' || verdict === 'quota' || verdict === 'storage') {
         issues.push({ id, title: device.get(id)?.title ?? cloud.get(id)?.title ?? '', kind: verdict });
       }
     }

@@ -12,9 +12,12 @@ import Select from './Select';
 interface AssetManagerProps {
   projectId: string;
   embedded?: boolean;
+  /** Upload and tag assets (false where the project is someone else's to change). */
+  canUpload?: boolean;
+  canDelete?: boolean;
 }
 
-const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false }) => {
+const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false, canUpload = true, canDelete = true }) => {
   const { t } = useTranslation(['tools', 'common']);
   const { assets, setAssets, assetManagerOpen, setAssetManagerOpen } = useAssetStore();
   const [filterText, setFilterText] = useState('');
@@ -138,6 +141,7 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
   const content = (
     <div className="asset-manager-content">
       {/* Upload section */}
+      {canUpload && (
       <div
         className={`asset-upload-zone ${dragOver ? 'drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -157,17 +161,20 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
           {uploading ? t('assets.uploading') : t('assets.dropHere')}
         </div>
       </div>
+      )}
 
-      <div className="asset-tag-input-row">
-        <label>{t('assets.tagsForUpload')}</label>
-        <input
-          type="text"
-          placeholder={t('assets.tagsPlaceholder')}
-          value={tagInput}
-          onChange={(e) => setTagInput(e.target.value)}
-          className="asset-tag-input"
-        />
-      </div>
+      {canUpload && (
+        <div className="asset-tag-input-row">
+          <label>{t('assets.tagsForUpload')}</label>
+          <input
+            type="text"
+            placeholder={t('assets.tagsPlaceholder')}
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            className="asset-tag-input"
+          />
+        </div>
+      )}
 
       {/* Filter bar */}
       <div className="asset-filter-bar">
@@ -248,10 +255,11 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
                       <div
                         className="asset-tags-display"
                         onClick={() => {
+                          if (!canUpload) return;
                           setEditingTagsId(asset.id);
                           setEditTagsValue(asset.tags.join(', '));
                         }}
-                        title={t('assets.clickToEditTags')}
+                        title={canUpload ? t('assets.clickToEditTags') : undefined}
                       >
                         {asset.tags.length > 0
                           ? asset.tags.map((t) => (
@@ -271,14 +279,16 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
                     >
                       &#x2B07;
                     </button>
-                    <button
-                      className="asset-action-btn asset-action-delete"
-                      onClick={() => handleDelete(asset.id)}
-                      title={t('common:delete')}
-                      disabled={deletingId === asset.id}
-                    >
-                      {deletingId === asset.id ? '\u23f3' : '\u2715'}
-                    </button>
+                    {canDelete && (
+                      <button
+                        className="asset-action-btn asset-action-delete"
+                        onClick={() => handleDelete(asset.id)}
+                        title={t('common:delete')}
+                        disabled={deletingId === asset.id}
+                      >
+                        {deletingId === asset.id ? '\u23f3' : '\u2715'}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "ક્લાઉડ વપરાશ",
+    "files": "ક્લાઉડમાં સ્ક્રિપ્ટો",
+    "storage": "ક્લાઉડ સ્ટોરેજ",
+    "limitReached": "ક્લાઉડની મર્યાદા પહોંચી ગઈ"
+  },
   "shortcutField": {
     "pressKeys": "કી દબાવો…"
   },

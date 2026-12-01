@@ -157,7 +157,7 @@ export async function setLanguage(pref: LanguagePreference): Promise<void> {
 }
 
 /**
- * Let a plugin (OpenDraft-Pro, an add-on) bring its own words. The namespace
+ * Let a plugin or add-on bring its own words. The namespace
  * should be the plugin's id, so it can never collide with the app's own; keys
  * are then reached as `t('my-plugin:menu.export')`. A language the plugin does
  * not provide shows its English.

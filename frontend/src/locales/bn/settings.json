@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "ক্লাউডের ব্যবহার",
+    "files": "ক্লাউডে থাকা চিত্রনাট্য",
+    "storage": "ক্লাউড স্টোরেজ",
+    "limitReached": "ক্লাউডের সীমা পূর্ণ হয়েছে"
+  },
   "shortcutField": {
     "pressKeys": "কী চাপুন…"
   },

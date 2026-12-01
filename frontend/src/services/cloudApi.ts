@@ -79,6 +79,12 @@ export const cloudApi = {
 
   getProject: (id: string, scope?: CloudRequestScope) => request<ProjectInfo>(`/projects/${id}`, undefined, scope),
 
+  /** Join the live session a shared script is edited in. */
+  joinLiveScript: (projectId: string, scriptId: string) =>
+    request<{ collab_token: string }>(`/projects/${encodeURIComponent(projectId)}/scripts/${encodeURIComponent(scriptId)}/join`, {
+      method: 'POST',
+    }),
+
   updateProject: (
     id: string,
     data: { name?: string; color?: string; pinned?: boolean; sort_order?: number; properties?: Partial<ProjectProperties> },

@@ -22,7 +22,8 @@
       "unsaved": "Kaydedilmemiş değişiklikler",
       "saving": "Kaydediliyor…",
       "saved": "Kaydedildi",
-      "error": "Kayıt başarısız"
+      "error": "Kayıt başarısız",
+      "cloudCopyStorage": "Bulut depolama alanı dolu olduğu için bu kopya ayrı bir senaryo olarak tutulamadı, bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir’i kullanın ya da bulutta yer açıp yeniden deneyin."
     },
     "linked": {
       "notSaved": "dosyaya kaydedilmedi",

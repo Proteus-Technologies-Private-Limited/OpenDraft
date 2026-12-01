@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -25,7 +25,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { api } from '../services/api';
+import { ApiError, api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
 import { projectApi } from '../services/projectApi';
@@ -156,6 +156,7 @@ const NewDocumentButton: React.FC<{
   );
 };
 import { showToast } from './Toast';
+import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
 
@@ -189,6 +190,8 @@ interface SortableScriptRowProps {
   fileState?: LinkedFileState;
   /** Present where scripts can be saved to files (desktop, local project). */
   onFileAction?: (id: string, action: FileAction) => void;
+  /** In a project someone shared with you: only open and export. */
+  readOnly?: boolean;
 }
 
 const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
@@ -207,6 +210,7 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
   filePath,
   fileState,
   onFileAction,
+  readOnly = false,
 }) => {
   const { t } = useTranslation(['projects', 'common']);
   const {
@@ -216,7 +220,7 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: script.id, disabled: sortKey !== 'custom' });
+  } = useSortable({ id: script.id, disabled: sortKey !== 'custom' || readOnly });
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -291,7 +295,7 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
         ) : (
           <div
             className="project-script-title"
-            onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
+            onDoubleClick={(e) => { if (readOnly) return; e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
             title={t('list.doubleClickRename')}
           >
             {script.title}
@@ -328,23 +332,27 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
 
       {/* Actions */}
       <div className="script-item-actions">
-        <button
-          className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
-          onClick={() => onPin(script.id, !script.pinned)}
-          title={script.pinned ? t('list.unpin') : t('list.pin')}
-        >
-          &#x1F4CC;
-        </button>
-        <button
-          className="card-action-btn color-btn"
-          onClick={() => setShowColorPicker(!showColorPicker)}
-          title={t('list.setColor')}
-        >
-          <span
-            className="color-dot"
-            style={{ backgroundColor: script.color || '#666' }}
-          />
-        </button>
+        {!readOnly && (
+          <>
+            <button
+              className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
+              onClick={() => onPin(script.id, !script.pinned)}
+              title={script.pinned ? t('list.unpin') : t('list.pin')}
+            >
+              &#x1F4CC;
+            </button>
+            <button
+              className="card-action-btn color-btn"
+              onClick={() => setShowColorPicker(!showColorPicker)}
+              title={t('list.setColor')}
+            >
+              <span
+                className="color-dot"
+                style={{ backgroundColor: script.color || '#666' }}
+              />
+            </button>
+          </>
+        )}
         <button
           className="card-action-btn more-btn"
           onClick={() => setShowActions(!showActions)}
@@ -357,9 +365,13 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
       {/* Actions dropdown */}
       {showActions && (
         <div className="script-actions-dropdown" onClick={(e) => e.stopPropagation()}>
-          <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
-          <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
-          <div className="dropdown-separator" />
+          {!readOnly && (
+            <>
+              <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
+              <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
+              <div className="dropdown-separator" />
+            </>
+          )}
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'fdx'); setShowActions(false); }}>{t('view.exportAs', { format: 'FDX' })}</div>
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'fountain'); setShowActions(false); }}>{t('view.exportAs', { format: 'Fountain' })}</div>
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'pdf'); setShowActions(false); }}>{t('view.exportAs', { format: 'PDF' })}</div>
@@ -367,8 +379,12 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
           {onFileAction && (
             <FileMenuItems scriptId={script.id} filePath={filePath} onFileAction={onFileAction} close={() => setShowActions(false)} />
           )}
-          <div className="dropdown-separator" />
-          <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
+          {!readOnly && (
+            <>
+              <div className="dropdown-separator" />
+              <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
+            </>
+          )}
         </div>
       )}
 
@@ -407,6 +423,8 @@ interface ScriptCardProps {
   filePath?: string;
   fileState?: LinkedFileState;
   onFileAction?: (id: string, action: FileAction) => void;
+  /** In a project someone shared with you: only open and export. */
+  readOnly?: boolean;
 }
 
 const ScriptCard: React.FC<ScriptCardProps> = ({
@@ -423,6 +441,7 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
   filePath,
   fileState,
   onFileAction,
+  readOnly = false,
 }) => {
   const { t } = useTranslation(['projects', 'common']);
   const {
@@ -432,7 +451,7 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: script.id, disabled: sortKey !== 'custom' });
+  } = useSortable({ id: script.id, disabled: sortKey !== 'custom' || readOnly });
 
   const [showActions, setShowActions] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -514,20 +533,22 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
         ) : (
           <div
             className="script-card-title"
-            onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
+            onDoubleClick={(e) => { if (readOnly) return; e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
             title={t('list.doubleClickRename')}
           >
             {script.title}
           </div>
         )}
         <div className="script-card-actions">
-          <button
-            className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
-            onClick={(e) => { e.stopPropagation(); onPin(script.id, !script.pinned); }}
-            title={script.pinned ? t('list.unpin') : t('list.pin')}
-          >
-            &#x1F4CC;
-          </button>
+          {!readOnly && (
+            <button
+              className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
+              onClick={(e) => { e.stopPropagation(); onPin(script.id, !script.pinned); }}
+              title={script.pinned ? t('list.unpin') : t('list.pin')}
+            >
+              &#x1F4CC;
+            </button>
+          )}
           <button
             className="card-action-btn more-btn"
             onClick={(e) => { e.stopPropagation(); setShowActions(!showActions); }}
@@ -559,9 +580,13 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
       {/* Actions dropdown */}
       {showActions && (
         <div className="script-actions-dropdown script-card-dropdown" onClick={(e) => e.stopPropagation()}>
-          <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
-          <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
-          <div className="dropdown-separator" />
+          {!readOnly && (
+            <>
+              <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
+              <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
+              <div className="dropdown-separator" />
+            </>
+          )}
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'fdx'); setShowActions(false); }}>{t('view.exportAs', { format: 'FDX' })}</div>
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'fountain'); setShowActions(false); }}>{t('view.exportAs', { format: 'Fountain' })}</div>
           <div className="dropdown-item" onClick={() => { onExport(script.id, 'pdf'); setShowActions(false); }}>{t('view.exportAs', { format: 'PDF' })}</div>
@@ -569,8 +594,12 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
           {onFileAction && (
             <FileMenuItems scriptId={script.id} filePath={filePath} onFileAction={onFileAction} close={() => setShowActions(false)} />
           )}
-          <div className="dropdown-separator" />
-          <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
+          {!readOnly && (
+            <>
+              <div className="dropdown-separator" />
+              <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -602,6 +631,7 @@ const ProjectView: React.FC = () => {
   const [project, setProject] = useState<ProjectInfo | null>(null);
   const [scripts, setScripts] = useState<ScriptMeta[]>([]);
   const [versions, setVersions] = useState<VersionInfo[]>([]);
+  const [versionsRefused, setVersionsRefused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
   const [loading, setLoading] = useState(true);
 
@@ -622,6 +652,11 @@ const ProjectView: React.FC = () => {
   const canLinkFiles = isDesktopTauri() && !isCloud;
   const [fileLinks, setFileLinks] = useState<Record<string, string>>({});
   const fileStates = useLinkedFileStore((s) => s.byScript);
+  // A project someone shared with you: the owner's settings stay theirs, and
+  // its scripts open in their live session (services/liveScripts).
+  const sharedInfo = project?.shared;
+  const sharedProject = !!sharedInfo;
+  const canCreateScripts = !sharedInfo || sharedInfo.can_create_scripts;
   const projectFolder = typeof project?.properties?.folder_path === 'string' && project.properties.folder_path.trim()
     ? project.properties.folder_path
     : null;
@@ -682,8 +717,11 @@ const ProjectView: React.FC = () => {
     try {
       const v = await api.getVersions(projectId);
       setVersions(Array.isArray(v) ? v : []);
-    } catch {
-      // silently fail
+      setVersionsRefused(false);
+    } catch (err) {
+      // Someone who shares only some of a project's scripts with you keeps
+      // its history to themselves; anything else stays quiet as before.
+      setVersionsRefused(err instanceof ApiError && err.status === 403);
     }
   }, [projectId]);
 
@@ -838,6 +876,22 @@ const ProjectView: React.FC = () => {
 
   // ── Handlers ──
 
+  /** In a shared project a new screenplay is made on the server first, then
+   *  opened in its live session: it is never saved from this device directly. */
+  const handleCreateSharedScript = async () => {
+    if (!projectId) return;
+    try {
+      const resp = await client.createScript(projectId, {
+        title: 'Untitled Screenplay' /* i18n-ignore: stored as the document title */,
+        content: { type: 'doc', content: [{ type: 'action', content: [] }] },
+      });
+      await fetchScripts();
+      await openLiveScript(projectId, resp.meta.id, navigate);
+    } catch (err) {
+      showToast(translate('projects:view.sharedCreateFailed', { error: errorText(err) }), 'error');
+    }
+  };
+
   const handleCreateScript = () => {
     if (!projectId || !project) return;
     // Set project context but no script — Save will trigger Save As dialog
@@ -898,6 +952,14 @@ const ProjectView: React.FC = () => {
   const navigateToScript = useCallback((scriptId: string) => {
     if (!projectId) return;
     const script = scripts.find((s) => s.id === scriptId);
+    if (opensLive(projectId, script)) {
+      if (script?.format === 'treatment') {
+        showToast(translate('projects:view.sharedTreatment'), 'info');
+        return;
+      }
+      void openLiveScript(projectId, scriptId, navigate);
+      return;
+    }
     if (script?.format === 'treatment') {
       navigate(`/project/${projectId}/treatment/${scriptId}`, { state: { from: `/project/${projectId}` } });
     } else {
@@ -1221,8 +1283,8 @@ const ProjectView: React.FC = () => {
           ) : (
             <h1
               className="project-view-title"
-              onDoubleClick={() => { setEditProjectName(project?.name || ''); setEditingProjectName(true); }}
-              title={t('list.doubleClickRename')}
+              onDoubleClick={() => { if (sharedProject) return; setEditProjectName(project?.name || ''); setEditingProjectName(true); }}
+              title={sharedProject ? undefined : t('list.doubleClickRename')}
             >
               {project?.name || projectId}
             </h1>
@@ -1236,6 +1298,19 @@ const ProjectView: React.FC = () => {
               <span>{t('list.created', { date: formatDate(project.created_at) })}</span>
               <span className="project-card-dot">&middot;</span>
               <span>{t('list.modified', { date: formatDate(project.updated_at) })}</span>
+              {sharedInfo && (
+                <>
+                  <span className="project-card-dot">&middot;</span>
+                  <span
+                    className="source-badge source-badge--shared"
+                    title={t('list.sharedTitle', { name: sharedInfo.owner_name, role: t(`list.sharedRole.${sharedInfo.role}`) })}
+                  >
+                    <FaUserFriends /> <bdi>{t('list.sharedBadge', { name: sharedInfo.owner_name })}</bdi>
+                    <span className="project-card-dot">&middot;</span>
+                    {t(`list.sharedRole.${sharedInfo.role}`)}
+                  </span>
+                </>
+              )}
               {canLinkFiles && projectFolder && (
                 <>
                   <span className="project-card-dot">&middot;</span>
@@ -1282,12 +1357,14 @@ const ProjectView: React.FC = () => {
               {t('view.storage')}
             </button>
           )}
-          <button
-            className="project-action-btn"
-            onClick={() => setShowProperties(true)}
-          >
-            {t('view.properties')}
-          </button>
+          {!sharedProject && (
+            <button
+              className="project-action-btn"
+              onClick={() => setShowProperties(true)}
+            >
+              {t('view.properties')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -1312,16 +1389,26 @@ const ProjectView: React.FC = () => {
               <DeviceProjectSyncControl key={project.id} projectId={project.id} onSync={refreshSyncedScripts} />
             )}
             <div className="project-scripts-actions">
-              <NewDocumentButton
-                onCreateScreenplay={handleCreateScript}
-                onCreateTreatment={handleCreateTreatment}
-              />
-              <button
-                className="project-action-btn"
-                onClick={handleImportScript}
-              >
-                {t('common:import')}
-              </button>
+              {sharedProject ? (
+                canCreateScripts && (
+                  <button className="project-action-btn" onClick={() => void handleCreateSharedScript()}>
+                    {t('view.screenplay')}
+                  </button>
+                )
+              ) : (
+                <>
+                  <NewDocumentButton
+                    onCreateScreenplay={handleCreateScript}
+                    onCreateTreatment={handleCreateTreatment}
+                  />
+                  <button
+                    className="project-action-btn"
+                    onClick={handleImportScript}
+                  >
+                    {t('common:import')}
+                  </button>
+                </>
+              )}
               <Select
                 className="sort-select"
                 value={scriptSortKey}
@@ -1383,6 +1470,7 @@ const ProjectView: React.FC = () => {
                             onPin={handlePinScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
+                            readOnly={sharedProject}
                             onExport={handleExportScript}
                             onDelete={handleDeleteScript}
                             formatDate={formatDate}
@@ -1413,6 +1501,7 @@ const ProjectView: React.FC = () => {
                             onPin={handlePinScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
+                            readOnly={sharedProject}
                             onExport={handleExportScript}
                             onDelete={handleDeleteScript}
                             formatDate={formatDate}
@@ -1454,6 +1543,7 @@ const ProjectView: React.FC = () => {
                             onDelete={handleDeleteScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
+                            readOnly={sharedProject}
                             onExport={handleExportScript}
                             formatDate={formatDate}
                             formatSize={formatSize}
@@ -1487,6 +1577,7 @@ const ProjectView: React.FC = () => {
                             onDelete={handleDeleteScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
+                            readOnly={sharedProject}
                             onExport={handleExportScript}
                             formatDate={formatDate}
                             formatSize={formatSize}
@@ -1505,14 +1596,19 @@ const ProjectView: React.FC = () => {
         )}
 
         {activeTab === 'assets' && projectId && (
-          <AssetManager projectId={projectId} embedded />
+          <AssetManager
+            projectId={projectId}
+            embedded
+            canUpload={!sharedInfo || sharedInfo.role === 'editor'}
+            canDelete={!sharedInfo}
+          />
         )}
 
         {activeTab === 'versions' && (
           <div className="project-versions-tab">
             {versions.length === 0 ? (
               <div className="project-tab-empty">
-                {t('view.noVersions')}
+                {versionsRefused ? t('view.versionsOwnerOnly') : t('view.noVersions')}
               </div>
             ) : (
               <div className="project-versions-list">

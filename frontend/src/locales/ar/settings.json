@@ -1,4 +1,10 @@
 {
+  "cloudUsage": {
+    "title": "استخدام السحابة",
+    "files": "النصوص في السحابة",
+    "storage": "مساحة التخزين السحابي",
+    "limitReached": "تم بلوغ حد السحابة"
+  },
   "shortcutField": {
     "pressKeys": "اضغط المفاتيح…"
   },

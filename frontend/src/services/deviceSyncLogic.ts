@@ -55,7 +55,7 @@ export function effectiveBase(
   return real;
 }
 
-export type IssueKind = 'conflict' | 'quota' | 'problem';
+export type IssueKind = 'conflict' | 'quota' | 'storage' | 'problem';
 
 export interface DeviceSyncIssue {
   id: string;
@@ -63,14 +63,14 @@ export interface DeviceSyncIssue {
   kind: IssueKind;
 }
 
-export type Verdict = 'synced' | 'pending' | 'syncing' | 'conflict' | 'problem' | 'quota' | 'open';
+export type Verdict = 'synced' | 'pending' | 'syncing' | 'conflict' | 'problem' | 'quota' | 'storage' | 'open';
 
 /** The project-level state is the most serious of its screenplays'. A
  * screenplay that only waits to be opened is in step as far as syncing goes. */
 export function projectState(verdicts: Iterable<Verdict>): 'synced' | 'pending' | 'conflict' | 'problem' {
   const all = new Set(verdicts);
   if (all.has('conflict')) return 'conflict';
-  if (all.has('problem') || all.has('quota')) return 'problem';
+  if (all.has('problem') || all.has('quota') || all.has('storage')) return 'problem';
   if (all.has('pending')) return 'pending';
   return 'synced';
 }
@@ -89,6 +89,6 @@ export function reusable(
  * refused quota may clear when the writer upgrades or frees space, so it is asked again. */
 export function rememberFor(verdict: Verdict, now: number): number | null {
   if (verdict === 'conflict' || verdict === 'open') return Infinity;
-  if (verdict === 'quota') return now + 10 * 60_000;
+  if (verdict === 'quota' || verdict === 'storage') return now + 10 * 60_000;
   return null;
 }

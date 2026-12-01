@@ -19,7 +19,8 @@
     "accountSwitch": "Synchroniser avec le compte connecté",
     "attentionMissing": "La copie cloud de ce projet a été supprimée.",
     "restart": "Démarrer une nouvelle copie cloud",
-    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture."
+    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture.",
+    "issueStorage": "Non envoyé, car votre stockage dans le cloud est plein ou le fichier est trop volumineux."
   },
   "welcome": {
     "subtitle": "L’écriture de scénario professionnelle, en open source.",
@@ -329,6 +330,13 @@
       "title": "Supprimer le projet",
       "confirm": "Voulez-vous vraiment supprimer ce projet ? Cette action est irréversible.",
       "filesStay": "Les fichiers de scénario de <strong>{{folder}}</strong> ne sont pas supprimés : ils restent sur le disque."
+    },
+    "sharedBadge": "Partagé par {{name}}",
+    "sharedTitle": "{{name}} a partagé ce projet avec vous ({{role}})",
+    "sharedRole": {
+      "viewer": "Peut consulter",
+      "commenter": "Peut suggérer",
+      "editor": "Peut modifier"
     }
   },
   "view": {
@@ -412,7 +420,14 @@
       "prompt": "Nommez ce traitement :",
       "placeholder": "p. ex. Premier traitement, Version producteur…"
     },
-    "deleteScriptConfirm": "Voulez-vous vraiment supprimer ce scénario ? Cette action est irréversible."
+    "deleteScriptConfirm": "Voulez-vous vraiment supprimer ce scénario ? Cette action est irréversible.",
+    "sharedTreatment": "Seul le propriétaire du projet peut ouvrir les traitements d'un projet partagé.",
+    "liveJoinFailed": "Impossible d'ouvrir la session en direct : {{error}}",
+    "sharedCreateFailed": "Impossible de créer le scénario : {{error}}",
+    "nowLive": "Ce scénario est désormais partagé et modifié en direct. Vos dernières modifications ont été gardées sous « {{title}} ».",
+    "versionsOwnerOnly": "Seul le propriétaire du projet peut voir ses versions.",
+    "nowLiveNotKept": "Ce scénario est désormais partagé et modifié en direct, mais vos dernières modifications n’ont pas pu être gardées : {{error}}. Copiez-les avant de quitter ce scénario.",
+    "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer."
   },
   "merge": {
     "title": "Modifié sur deux appareils",

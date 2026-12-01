@@ -19,7 +19,8 @@
     "accountSwitch": "Sync with the signed-in account",
     "attentionMissing": "The cloud copy of this project was deleted.",
     "restart": "Start a new cloud copy",
-    "updatesOnOpen": "Some screenplays update from the cloud when you open them."
+    "updatesOnOpen": "Some screenplays update from the cloud when you open them.",
+    "issueStorage": "Not uploaded because your cloud storage is full or the file is too large."
   },
   "welcome": {
     "subtitle": "Professional screenwriting, open source.",
@@ -318,6 +319,13 @@
       "title": "Delete Project",
       "confirm": "Are you sure you want to delete this project? This cannot be undone.",
       "filesStay": "The script files in <strong>{{folder}}</strong> are not deleted — they stay on disk."
+    },
+    "sharedBadge": "Shared by {{name}}",
+    "sharedTitle": "{{name}} shared this project with you ({{role}})",
+    "sharedRole": {
+      "viewer": "Can view",
+      "commenter": "Can suggest",
+      "editor": "Can edit"
     }
   },
   "view": {
@@ -398,7 +406,14 @@
       "prompt": "Name this treatment:",
       "placeholder": "e.g. First Treatment, Producer Draft…"
     },
-    "deleteScriptConfirm": "Are you sure you want to delete this script? This cannot be undone."
+    "deleteScriptConfirm": "Are you sure you want to delete this script? This cannot be undone.",
+    "sharedTreatment": "Treatments in a shared project can only be opened by the project's owner.",
+    "liveJoinFailed": "Couldn't open the live session: {{error}}",
+    "sharedCreateFailed": "Couldn't create the screenplay: {{error}}",
+    "nowLive": "This script is now shared and edited live. Your latest changes were kept as “{{title}}”.",
+    "versionsOwnerOnly": "Only the project’s owner can see its versions.",
+    "nowLiveNotKept": "This script is now shared and edited live, but your latest changes couldn’t be kept: {{error}}. Copy them before leaving this script.",
+    "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing."
   },
   "merge": {
     "title": "Changed on two devices",

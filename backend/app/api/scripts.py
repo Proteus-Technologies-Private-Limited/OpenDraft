@@ -1,13 +1,14 @@
+import json
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 
 from app.config import DEFAULT_PROJECT
 from app.dependencies import require_verified_user
-from app.plugins import run_gate_hooks
 from app.schemas.script import ScriptCreate, ScriptUpdate, ScriptMeta, ScriptResponse
-from app.services import activity_service, project_service, script_service
+from app.services import activity_service, project_service, script_service, shared_projects
 from app.services.auth_service import AuthUser
-from app.services.quota_service import QUOTA_CHECK_CREATE_SCRIPT
+from app.services.quota_service import check_create_script, gate_create_script, quota_write
 
 router = APIRouter()
 
@@ -29,11 +30,13 @@ async def create_script(
     body: ScriptCreate,
     user: AuthUser = Depends(require_verified_user),
 ):
-    await run_gate_hooks(QUOTA_CHECK_CREATE_SCRIPT, user=user)
-    project_id = _default_project_id()
-    result = script_service.create_script(
-        project_id, body.title, body.content, body.format
-    )
+    await gate_create_script(user)
+    async with quota_write() as root:
+        await check_create_script(user, root, size=len(json.dumps(body.content).encode("utf-8")) if body.content is not None else 0)
+        project_id = _default_project_id()
+        result = script_service.create_script(
+            project_id, body.title, body.content, body.format
+        )
     activity_service.record("script_created", project=DEFAULT_PROJECT, projectId=project_id,
                             script=result["meta"].get("title"), scriptId=result["meta"].get("id"))
     return result
@@ -49,8 +52,10 @@ async def get_script(script_id: str):
 
 
 @router.put("/{script_id}", response_model=ScriptResponse)
-async def update_script(script_id: str, body: ScriptUpdate):
+async def update_script(script_id: str, body: ScriptUpdate, user: AuthUser = Depends(require_verified_user)):
     project_id = _default_project_id()
+    if body.content is not None:
+        await shared_projects.ensure_not_live(user, project_id, script_id)
     try:
         old_meta = script_service.read_meta(project_id, script_id) if body.title is not None else None
         result = await run_in_threadpool(
