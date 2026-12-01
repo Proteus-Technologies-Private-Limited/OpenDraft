@@ -272,7 +272,7 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
-import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
+import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
 import { reportSaveError } from '../stores/saveErrorStore';
@@ -4300,7 +4300,17 @@ const ScreenplayEditor: React.FC = () => {
             const pendingJson = JSON.stringify(pendingContent);
             if (pendingJson !== lastSavedJsonRef.current) {
               lastSavedJsonRef.current = pendingJson;
-              try { await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent }); } catch {}
+              try {
+                await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent });
+              } catch (err) {
+                // The script went live since it was opened: keep these edits
+                // beside it rather than lose them on the way out.
+                if (isScriptLiveError(err)) {
+                  await keepEditsBeside(currentProject.id, useEditorStore.getState().documentTitle, pendingContent);
+                } else {
+                  console.warn('[load] Could not save the previous script before switching:', err);
+                }
+              }
             }
           }
         }
@@ -5014,7 +5024,17 @@ const ScreenplayEditor: React.FC = () => {
             const pendingJson = JSON.stringify(pendingContent);
             if (pendingJson !== lastSavedJsonRef.current) {
               lastSavedJsonRef.current = pendingJson;
-              try { await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent }); } catch {}
+              try {
+                await scriptApi.saveScript(currentProject.id, currentScriptId, { content: pendingContent });
+              } catch (err) {
+                // The script went live since it was opened: keep these edits
+                // beside it rather than lose them on the way out.
+                if (isScriptLiveError(err)) {
+                  await keepEditsBeside(currentProject.id, useEditorStore.getState().documentTitle, pendingContent);
+                } else {
+                  console.warn('[load] Could not save the previous script before switching:', err);
+                }
+              }
             }
           }
         }
