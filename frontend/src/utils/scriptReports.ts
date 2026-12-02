@@ -358,14 +358,15 @@ export function characterMatcher(name: string): (text: string) => boolean {
   };
 }
 
-/** Names that are also everyday words, read as the word where a sentence begins. */
+/**
+ * Names that are also everyday words a sentence plausibly starts with, read as
+ * the word there: "Will she…", "Hope drains…", "Rain lashes the window." Plain
+ * names (Jack, Max, Frank) are not here: "Jack enters." is Jack.
+ */
 const WORD_NAMES = new Set([
   'will', 'hope', 'may', 'june', 'april', 'august', 'summer', 'autumn', 'winter', 'dawn', 'eve', 'grace', 'faith',
-  'joy', 'mark', 'bill', 'rose', 'art', 'ray', 'sky', 'frank', 'jack', 'max', 'pat', 'rich', 'rob', 'sue', 'sunny',
-  'chase', 'chance', 'chip', 'chuck', 'dash', 'drew', 'earnest', 'forest', 'guy', 'hazel', 'holly', 'honey', 'hunter',
-  'iris', 'ivy', 'jade', 'jay', 'jewel', 'king', 'lance', 'lily', 'mason', 'miles', 'misty', 'olive', 'page', 'pearl',
-  'penny', 'pierce', 'rain', 'reed', 'river', 'rocky', 'ruby', 'rusty', 'sage', 'sandy', 'skip', 'star', 'stone',
-  'storm', 'violet', 'wade', 'willow', 'wren', 'angel', 'amber', 'buck', 'cliff', 'dot', 'ginger', 'heather', 'poppy',
+  'joy', 'mark', 'bill', 'rose', 'art', 'sky', 'rain', 'storm', 'star', 'sunny', 'chance', 'page', 'rich', 'pat',
+  'guy', 'chase', 'drew', 'miles', 'ivy', 'holly', 'forest', 'river',
 ]);
 
 /** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */

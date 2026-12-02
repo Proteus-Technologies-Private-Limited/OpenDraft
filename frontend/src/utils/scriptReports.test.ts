@@ -168,6 +168,25 @@ describe('the built-in reports', () => {
       .toEqual([false, false, true, true]);
   });
 
+  it('counts a plain name at the start of a sentence', () => {
+    expect(characterMatcher('Jack')('Jack enters the room.')).toBe(true);
+    expect(characterMatcher('Max')('The door opens. Max looks up.')).toBe(true);
+    expect(characterMatcher('Will')('Will she come back?')).toBe(false);
+  });
+
+  it('finds a name wherever it sits among other characters', () => {
+    const dev = characterMatcher('Dev');
+    // A match skipped (before a number, or a word starting a sentence) does not hide the next one.
+    expect(dev('Room 12 for Dev 3, then Dev leaves.')).toBe(true);
+    expect(characterMatcher('Will')('Will Will stay?')).toBe(true);
+    expect(dev('DEV, DEV and DEV.')).toBe(true);
+    expect(dev('DEVDEV')).toBe(false);
+    // Letters outside the Basic Multilingual Plane are letters; an emoji is not.
+    expect(dev('𝒜Dev waits.')).toBe(false);
+    expect(dev('𝒜 Dev waits.')).toBe(true);
+    expect(characterMatcher('Will')('🙂Will stays.')).toBe(true);
+  });
+
   it('breakdown report: each tagged item with its scenes', () => {
     expect(report('breakdown').rows).toEqual([['Props', 'Kitchen knife', 2, '1, 2A', 'Rubber for stunts']]);
   });
