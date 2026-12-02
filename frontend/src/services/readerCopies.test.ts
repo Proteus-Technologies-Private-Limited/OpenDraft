@@ -6,15 +6,17 @@ vi.mock('./api', () => ({
   ApiError: class ApiError extends Error {
     status: number;
     body: unknown;
-    constructor(status: number, body: unknown, message: string) {
+    handled: boolean;
+    constructor(status: number, body: unknown, message: string, handled = false) {
       super(message);
       this.status = status;
       this.body = body;
+      this.handled = handled;
     }
   },
 }));
 vi.mock('../config', () => ({ getApiBase: () => 'https://open-draft.com/api' }));
-const { readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode, expiryChoiceFor } = await import('./readerCopies');
+const { readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode, expiryChoiceFor, refusalMessage } = await import('./readerCopies');
 const { sha256Hex } = await import('../utils/sha256');
 const { authedFetch } = await import('./authedFetch');
 const { handleNonOkResponse, ApiError } = await import('./api');
@@ -136,6 +138,21 @@ describe('reader copies', () => {
     expect(errorCode(new ApiError(400, { detail: { error: 'live_source_missing', message: 'x' } }, 'x'))).toBe('live_source_missing');
     expect(errorCode(new ApiError(400, { detail: 'Choose an expiry in the future.' }, 'x'))).toBeNull();
     expect(errorCode(new Error('offline'))).toBeNull();
+  });
+
+  it("shows a plugin gate's reason for refusing the writer, and nothing else", () => {
+    const refused = (body: unknown, status = 403, handled = false) => new ApiError(status, body, 'x', handled);
+    expect(refusalMessage(refused({ detail: { error: 'not_allowed', message: '  Ask the project owner.  ' } })))
+      .toBe('Ask the project owner.');
+    // Not a refusal: other statuses, plain details, missing or empty messages, errors another dialog handled.
+    expect(refusalMessage(refused({ detail: { error: 'x', message: 'Busy.' } }, 503))).toBeNull();
+    expect(refusalMessage(refused({ detail: 'Forbidden' }))).toBeNull();
+    expect(refusalMessage(refused({ detail: { error: 'x' } }))).toBeNull();
+    expect(refusalMessage(refused({ detail: { error: 'x', message: '   ' } }))).toBeNull();
+    expect(refusalMessage(refused({ detail: { error: 'x', message: 'y'.repeat(301) } }))).toBeNull();
+    expect(refusalMessage(refused({ detail: { error: 'email_not_verified', message: 'Verify.' } }, 403, true))).toBeNull();
+    expect(refusalMessage(refused(null))).toBeNull();
+    expect(refusalMessage(new Error('offline'))).toBeNull();
   });
 
   it("opens the expiry picker on the copy's own expiry", () => {

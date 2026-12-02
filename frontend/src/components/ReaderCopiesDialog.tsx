@@ -8,6 +8,8 @@
  * can change its expiry and stop sharing it.
  *
  * Plugin slot `reader-copy-row` is drawn under each copy, with `{ copy, refresh }`.
+ * When a plugin's gate refuses the writer with a 403 and a `detail.message`,
+ * that message is shown in place of the generic failure.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +18,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { ApiError, dispatchApiEvent } from '../services/api';
 import {
-  errorCode, expiryChoiceFor, expiryTime, readerCopies, readerLink,
+  errorCode, expiryChoiceFor, expiryTime, readerCopies, readerLink, refusalMessage,
   type Expiry, type ExpiryChoice, type ReaderCopyMode, type ReaderCopySummary, type ReaderFeedback,
 } from '../services/readerCopies';
 import { cloudCounterpart, supportsDeviceSync } from '../services/deviceProjectSync';
@@ -91,6 +93,12 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const linkFields = useRef(new Map<string, HTMLInputElement>());
 
   const fail = useCallback((err: unknown, fallback: Failure, live = false) => {
+    // A plugin that refuses the writer says why; show that rather than "could not".
+    const refused = refusalMessage(err);
+    if (refused) {
+      setError(refused);
+      return;
+    }
     const key = failureKey(err, fallback, live);
     setError(key && t(key));
   }, [t]);

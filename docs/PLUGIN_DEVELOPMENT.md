@@ -217,6 +217,11 @@ them). For a plugin:
   for its own cookie or header (see the `reader-gate` slot). A 401 or 403 it
   raises reaches the reading page as is, and never touches the visitor's own
   sign-in.
+- When `quota:check:create_reader_copy` refuses with a 403 whose `detail` is
+  `{"error": ..., "message": ...}`, the Share a Reader Copy dialog shows the
+  message as is, in place of its generic failure: write it for the writer,
+  in their language, in at most 300 characters. Any other refusal gets the
+  generic message.
 
 #### Account limits — `backend/app/services/entitlements.py`
 
