@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import secrets
 import uuid
@@ -135,16 +136,32 @@ def _write(path: Path, data: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-def _tokens(owner: str) -> list[str]:
-    """The writer's tokens. An index that exists but cannot be read is rebuilt
-    from the metas that name the writer, so their copies (live links among
-    them) are never dropped from it."""
-    path = _index_path(owner)
+def _indexed(path: Path) -> Optional[list[str]]:
+    """The tokens of a readable index: [] when there is none, None when it is damaged."""
     if not path.exists():
         return []
     index = _read(path)
     if index is not None and isinstance(index.get("tokens"), list):
         return [t for t in index["tokens"] if isinstance(t, str) and TOKEN_RE.match(t)]
+    return None
+
+
+def _tokens(owner: str, locked: bool = True) -> list[str]:
+    """The writer's tokens. An index that exists but cannot be read is rebuilt
+    from the metas that name the writer, so their copies (live links among
+    them) are never dropped from it.
+
+    The rebuild is a write, so it happens under the writer's lock: ``locked``
+    says the caller already holds it (a second FileLock on the same file would
+    wait on the first); otherwise it is taken here, and the index read again in
+    case another request rebuilt or changed it meanwhile."""
+    path = _index_path(owner)
+    tokens = _indexed(path)
+    if tokens is not None:
+        return tokens
+    if not locked:
+        with _lock(owner):
+            return _tokens(owner, locked=True)
     logger.warning("Rebuilding the unreadable reader-copy index of %s", owner)
     tokens = sorted(
         meta_path.name[: -len(".meta.json")]
@@ -190,9 +207,9 @@ def _summary(meta: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _metas(owner: str) -> list[dict[str, Any]]:
+def _metas(owner: str, locked: bool = True) -> list[dict[str, Any]]:
     out = []
-    for token in _tokens(owner):
+    for token in _tokens(owner, locked):
         meta = _read(_paths(token)[1])
         if meta and meta.get("owner") == owner:
             out.append(meta)
@@ -256,7 +273,8 @@ def create(
 
 def list_for(owner: str) -> list[dict[str, Any]]:
     """The owner's copies, newest first, revoked ones included."""
-    out = [_summary(m) for m in _metas(owner)]
+    # Read without the writer's lock; it is taken only to rebuild a damaged index.
+    out = [_summary(m) for m in _metas(owner, locked=False)]
     out.sort(key=lambda m: m["created_at"], reverse=True)
     return out
 
@@ -360,8 +378,15 @@ def add_feedback(token: str, paragraph: Any, text: Any, name: Any = "") -> dict[
             "text": text.strip(),
             "created_at": _now(),
         }
-        with notes_path.open("a", encoding="utf-8") as notes:
-            notes.write(json.dumps(item, ensure_ascii=False) + "\n")
+        line = json.dumps(item, ensure_ascii=False) + "\n"
+        with notes_path.open("a+b") as notes:
+            # A note cut short (a full disk) leaves no newline: start on a line
+            # of our own, or this note would be unreadable along with it.
+            if notes.seek(0, os.SEEK_END) > 0:
+                notes.seek(-1, os.SEEK_END)
+                if notes.read(1) != b"\n":
+                    line = "\n" + line
+            notes.write(line.encode("utf-8"))
         meta["feedback_count"] = count + 1
         _write(meta_path, meta)
     return item

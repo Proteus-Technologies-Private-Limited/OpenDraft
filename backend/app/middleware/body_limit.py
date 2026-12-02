@@ -27,6 +27,15 @@ async def _refuse(send: Send) -> None:
     await send({"type": "http.response.body", "body": _TOO_LARGE})
 
 
+def _route_path(scope: dict[str, Any]) -> str:
+    """The request path without the root_path the app is served or mounted under."""
+    path = scope.get("path", "")
+    root = scope.get("root_path", "")
+    if root and (path == root or path.startswith(root.rstrip("/") + "/")):
+        return path[len(root.rstrip("/")):] or "/"
+    return path
+
+
 class BodySizeLimitMiddleware:
     """`limits`: (method, path pattern, bytes) — the first match sets the limit."""
 
@@ -35,8 +44,11 @@ class BodySizeLimitMiddleware:
         self.limits = list(limits)
 
     def _limit(self, scope: dict[str, Any]) -> int | None:
+        # The path as the routes see it, without a root_path the app is served
+        # or mounted under: matching the full path would let such a host skip the limit.
+        path = _route_path(scope)
         for method, pattern, limit in self.limits:
-            if scope.get("method") == method and pattern.match(scope.get("path", "")):
+            if scope.get("method") == method and pattern.match(path):
                 return limit
         return None
 

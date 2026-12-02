@@ -321,3 +321,48 @@ def test_the_body_limit_stops_reading_a_chunked_body_at_the_limit():
     assert len(pulled) == 3
     assert sent[0]["status"] == 413
 
+
+
+def test_a_damaged_index_is_rebuilt_under_the_writers_lock(client, tmp_path, monkeypatch):
+    token = make(client)["token"]
+    (tmp_path / "reader_copies" / "owners" / f"{WRITER.id}.json").write_text("{broken", encoding="utf-8")
+    monkeypatch.setattr(copies, "LOCK_TIMEOUT", 0.1)
+    held = copies._lock(WRITER.id)
+    held.acquire()
+    try:
+        # Listing waits for the lock to rebuild, and says busy rather than racing a write.
+        assert client.get("/api/reader-copies").status_code == 503
+    finally:
+        held.release()
+    assert [c["token"] for c in client.get("/api/reader-copies").json()] == [token]
+
+
+def test_a_note_after_one_cut_short_is_still_read(client, tmp_path):
+    token = make(client)["token"]
+    client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "First."})
+    notes = tmp_path / "reader_copies" / f"{token}.notes.jsonl"
+    notes.write_bytes(notes.read_bytes() + b'{"id": "half", "te')  # a write cut short
+    client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Second."})
+    assert [n["text"] for n in client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"]] == ["First.", "Second."]
+
+
+def test_the_body_limit_matches_the_path_under_a_root_path():
+    import asyncio
+    import re as regex
+
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    async def app(scope, receive, send):
+        raise AssertionError("the body should have been refused")
+
+    limited = BodySizeLimitMiddleware(app, [("POST", regex.compile(r"^/x$"), 10)])
+    scope = {"type": "http", "method": "POST", "path": "/mounted/x", "root_path": "/mounted",
+             "headers": [(b"content-length", b"11")]}
+    asyncio.run(limited(scope, receive, send))
+    assert sent[0]["status"] == 413

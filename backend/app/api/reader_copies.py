@@ -134,7 +134,11 @@ async def create_copy(body: CreateCopy, user: AuthUser = Depends(require_verifie
 
 @router.get("")
 def list_copies(user: AuthUser = Depends(require_verified_user)) -> list[dict[str, Any]]:
-    return copies.list_for(user.id)
+    try:
+        return copies.list_for(user.id)
+    except FileLockTimeout:
+        # Only when a damaged index is being rebuilt under the writer's lock.
+        raise _busy()
 
 
 @router.get("/{token}/feedback")

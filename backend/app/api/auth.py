@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 
 from app.config import COLLAB_SERVER_URL, PROJECTS_DIR_BASE, _safe_user_id
 from app.dependencies import require_user
@@ -236,5 +237,7 @@ async def delete_account(
     """
     response = await _proxy(request, "DELETE", "account")
     if 200 <= response.status_code < 300:
-        _wipe_user_projects(user.id)
+        # File deletion, and a wait of up to LOCK_TIMEOUT for the writer's
+        # reader-copy lock: off the event loop.
+        await run_in_threadpool(_wipe_user_projects, user.id)
     return response
