@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 #: A project's or script's id on disk: word characters and hyphens only, so it
 #: is always a single path part (project ids are slugs of the project's name).
-_ID_RE = re.compile(r"^[\w-]{1,128}$")
+_ID_RE = re.compile(r"^[\w-]{1,%d}$" % copies.MAX_ID)
 
 
 class SourceUnavailable(Exception):
@@ -53,18 +53,41 @@ def _read_script(root: Path, project_id: str, script_id: str) -> dict[str, Any]:
     return content if isinstance(content, dict) else {}
 
 
-async def live_blocks(owner: str, source: dict[str, Any], user: Optional[AuthUser] = None) -> list[dict[str, str]]:
+async def _writer(owner: str, profile: Optional[dict[str, Any]]) -> AuthUser:
+    """The writer who shared a copy, for asking the shared-projects provider
+    about them. Their account when this server can read it; otherwise the
+    email and name kept with the copy when it was made (`profile`)."""
+    user = await run_in_threadpool(get_user_by_id, owner)
+    if user is not None:
+        return user
+    profile = profile if isinstance(profile, dict) else {}
+    logger.warning(
+        "Live reader copy: account %s could not be looked up here; asking about it %s",
+        owner, "with the details kept with the copy" if profile.get("email") else "by its id alone",
+    )
+    return AuthUser(
+        id=owner, email=str(profile.get("email") or ""), display_name=str(profile.get("display_name") or ""),
+        email_verified=True,
+    )
+
+
+async def live_blocks(
+    owner: str, source: dict[str, Any], user: Optional[AuthUser] = None, profile: Optional[dict[str, Any]] = None,
+) -> list[dict[str, str]]:
     """A live copy's paragraphs: its script as last saved, read as `owner`
-    (the writer who shares it; `user` when the caller already has them).
-    Raises SourceUnavailable, or ReaderCopyTooLarge for a script past the limits."""
+    (the writer who shares it; `user` when the caller already has them, else
+    looked up, falling back on the copy's `profile`). Raises SourceUnavailable,
+    ReaderCopyTooLarge for a script past the limits, or
+    shared_projects.ProviderUnavailable when the provider cannot say whether
+    the project is still shared (so a reader is told to try again, not that
+    the link is gone)."""
     project_id, script_id = source.get("project_id"), source.get("script_id")
     if not isinstance(project_id, str) or not isinstance(script_id, str) or not project_id or not script_id:
         raise SourceUnavailable(script_id)
     if shared_projects.is_shared_ref(project_id):
         if user is None or user.id != owner:
-            user = await run_in_threadpool(get_user_by_id, owner)
-            user = user or AuthUser(id=owner, email="", display_name="", email_verified=True)
-        shared = await shared_projects.shared_project_for(user, project_id)
+            user = await _writer(owner, profile)
+        shared = await shared_projects.shared_project_for(user, project_id, strict=True)
         if shared is None or (shared.script_ids is not None and script_id not in shared.script_ids):
             raise SourceUnavailable(script_id)
         root, project_id = user_projects_dir(shared.owner_id), shared.project_id
@@ -80,7 +103,7 @@ async def view(meta: dict[str, Any]) -> dict[str, Any]:
     blocks = None
     if meta.get("mode") == "live":
         try:
-            blocks = await live_blocks(meta["owner"], meta.get("source") or {})
+            blocks = await live_blocks(meta["owner"], meta.get("source") or {}, profile=meta.get("owner_profile"))
         except SourceUnavailable:
             raise KeyError(meta.get("token"))
     shown = await run_in_threadpool(copies.view, meta, blocks)
@@ -92,7 +115,8 @@ async def view(meta: dict[str, Any]) -> dict[str, Any]:
 async def open_copy(token: str) -> dict[str, Any]:
     """A shared copy as a reader sees it, frozen or live. KeyError when there
     is none, it was stopped or its script is unavailable; ReaderCopyExpired
-    past its expiry. For plugins that show a copy another way (an export, say):
+    past its expiry; shared_projects.ProviderUnavailable when a live copy's
+    shared project cannot be checked just now. For plugins that show a copy another way (an export, say):
     core's public routes also run the open gate first."""
     meta = await run_in_threadpool(copies.shared_meta, token)
     return await view(meta)

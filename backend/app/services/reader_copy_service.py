@@ -40,6 +40,7 @@ has been checked against ``TOKEN_RE``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -68,6 +69,9 @@ MAX_NAME = 80
 MAX_FEEDBACK_PER_COPY = 1_000
 #: How much of the paragraph a note keeps for the writer to read it against.
 MAX_QUOTED = 500
+#: A project's or script's id: as long as a file name can be (project ids are
+#: slugs of the project's name, with no length limit of their own).
+MAX_ID = 255
 LOCK_TIMEOUT = 10
 #: Element names are the app's own (sceneHeading, dialogue…); anything else is refused.
 BLOCK_TYPE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
@@ -93,6 +97,11 @@ class ReaderCopyLimit(ReaderCopyError):
     def __init__(self, kind: str, limit: int, current: int) -> None:
         super().__init__(kind)
         self.kind, self.limit, self.current = kind, limit, current
+
+
+class ReaderCopyChanged(ReaderCopyError):
+    """A note on a live copy's paragraph that the script no longer has: it was
+    saved again after the reader opened it, and the paragraph changed or went."""
 
 
 class ReaderCopyExpired(Exception):
@@ -334,10 +343,21 @@ def count_shared(owner: str, script_id: str) -> tuple[int, int]:
     return sum(1 for m in shared if (m.get("source") or {}).get("script_id") == script_id), len(shared)
 
 
+def _check_limits(owner: str, script_id: str, per_script: Optional[int], total: Optional[int]) -> None:
+    """ReaderCopyLimit when one more shared copy would pass a limit (None for none).
+    Called under the writer's lock."""
+    in_script, in_all = count_shared(owner, script_id)
+    if per_script is not None and in_script >= per_script:
+        raise ReaderCopyLimit("reader_copies_script", per_script, in_script)
+    if total is not None and in_all >= total:
+        raise ReaderCopyLimit("reader_copies", total, in_all)
+
+
 def create(
     owner: str, title: str, blocks: Any, source: dict[str, Any],
     per_script: Optional[int] = None, total: Optional[int] = None,
     mode: str = "frozen", expires_at: Optional[datetime] = None,
+    owner_profile: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
     """Make a new copy and return its summary, token included.
 
@@ -345,12 +365,18 @@ def create(
     needs a project; `blocks` are then the script as it is now, read by the
     caller (services/reader_copy_source), and only checked against the size
     limits. The shared-copy limits (None for none) are checked under the
-    writer's lock, so two requests at once cannot both pass them."""
+    writer's lock, so two requests at once cannot both pass them.
+
+    `owner_profile` (email, display name) is kept for a live copy of a project
+    shared with the writer, so the shared-projects provider can still be asked
+    about the writer when their account cannot be looked up at read time."""
     if mode not in MODES:
         raise ReaderCopyError("Unknown kind of reader copy.")
     clean = _clean_blocks(blocks, allow_empty=mode == "live")
     title = (title or "").strip()[:MAX_TITLE]
-    src = {k: str(v).strip()[:128] for k, v in (source or {}).items() if k in ("project_id", "script_id") and v}
+    src = {k: str(v).strip() for k, v in (source or {}).items() if k in ("project_id", "script_id") and v}
+    if any(len(v) > MAX_ID for v in src.values()):
+        raise ReaderCopyError("A project's or script's id is too long.")
     if not src.get("script_id"):
         raise ReaderCopyError("A reader copy is made from a saved script.")
     if mode == "live" and not src.get("project_id"):
@@ -363,12 +389,12 @@ def create(
         "mode": mode, "expires_at": expires,
         "paragraphs": len(clean), "source": src, "feedback_count": 0,
     }
+    if mode == "live" and owner_profile:
+        meta["owner_profile"] = {
+            k: str(owner_profile.get(k) or "")[:MAX_TITLE] for k in ("email", "display_name")
+        }
     with _lock(owner):
-        in_script, in_all = count_shared(owner, src["script_id"])
-        if per_script is not None and in_script >= per_script:
-            raise ReaderCopyLimit("reader_copies_script", per_script, in_script)
-        if total is not None and in_all >= total:
-            raise ReaderCopyLimit("reader_copies", total, in_all)
+        _check_limits(owner, src["script_id"], per_script, total)
         # The index first: a copy whose meta never got written is skipped when
         # listed, but one missing from the index could never be found again.
         _write(_index_path(owner), {"tokens": [*_tokens(owner), token]})
@@ -394,11 +420,26 @@ def _owned(owner: str, token: str) -> tuple[Path, Path, Path]:
     return paths
 
 
+def _locked_meta(owner: str, meta_path: Path, token: str) -> dict[str, Any]:
+    """The copy's meta read again under the writer's lock: KeyError when it was
+    deleted meanwhile, so a change never writes a meta for a copy that is gone."""
+    meta = _read(meta_path)
+    if not meta or meta.get("owner") != owner:
+        raise KeyError(token)
+    return meta
+
+
+def summary_for(owner: str, token: str) -> dict[str, Any]:
+    """One of the writer's copies, as listed. KeyError when it is not theirs."""
+    _, meta_path, _ = _owned(owner, token)
+    return _summary(_locked_meta(owner, meta_path, token))
+
+
 def revoke(owner: str, token: str) -> dict[str, Any]:
     """Stop the link working: the frozen paragraphs are deleted, the feedback kept."""
     content_path, meta_path, _ = _owned(owner, token)
     with _lock(owner):
-        meta = _read(meta_path) or {}
+        meta = _locked_meta(owner, meta_path, token)
         if not meta.get("revoked_at"):
             meta["revoked_at"] = _now()
             _write(meta_path, meta)
@@ -406,15 +447,22 @@ def revoke(owner: str, token: str) -> dict[str, Any]:
     return _summary(meta)
 
 
-def set_expiry(owner: str, token: str, expires_at: Optional[datetime]) -> dict[str, Any]:
-    """Set, move or remove a shared copy's expiry; an expired copy shared
-    again this way works once more, under the same limits as a new one."""
+def set_expiry(
+    owner: str, token: str, expires_at: Optional[datetime],
+    per_script: Optional[int] = None, total: Optional[int] = None,
+) -> dict[str, Any]:
+    """Set, move or remove a shared copy's expiry. An expired copy shared again
+    this way works once more, under the same limits as a new one (None for
+    none), checked under the writer's lock: ReaderCopyLimit past them."""
     _, meta_path, _ = _owned(owner, token)
     expires = _expiry(expires_at)
     with _lock(owner):
-        meta = _read(meta_path) or {}
+        meta = _locked_meta(owner, meta_path, token)
         if meta.get("revoked_at"):
             raise ReaderCopyError("This copy is no longer shared.")
+        if is_expired(meta):
+            # Not counted while expired: bringing it back takes a slot.
+            _check_limits(owner, str((meta.get("source") or {}).get("script_id") or ""), per_script, total)
         meta["expires_at"] = expires
         _write(meta_path, meta)
     return _summary(meta)
@@ -466,6 +514,7 @@ def delete_feedback(owner: str, token: str, feedback_id: str) -> dict[str, Any]:
     """Remove one note — spam, or one the writer has dealt with."""
     _, meta_path, notes_path = _owned(owner, token)
     with _lock(owner):
+        _locked_meta(owner, meta_path, token)
         notes = _notes(notes_path)
         kept = [n for n in notes if n.get("id") != feedback_id]
         if len(kept) == len(notes):
@@ -473,7 +522,7 @@ def delete_feedback(owner: str, token: str, feedback_id: str) -> dict[str, Any]:
         tmp = notes_path.with_suffix(".tmp")
         tmp.write_text("".join(json.dumps(n, ensure_ascii=False) + "\n" for n in kept), encoding="utf-8")
         tmp.replace(notes_path)
-        meta = _read(meta_path) or {}
+        meta = _locked_meta(owner, meta_path, token)
         meta["feedback_count"] = len(kept)
         _write(meta_path, meta)
     return _summary(meta)
@@ -517,11 +566,33 @@ def read(token: str) -> Optional[dict[str, Any]]:
     return view(meta)
 
 
+def paragraph_hash(text: str) -> str:
+    """What a reader's page sends to name the paragraph it saw: the SHA-256 of
+    its text (as the app's utils/sha256), lowercase hex."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _match_paragraph(blocks: list[dict[str, str]], paragraph: int, seen: str) -> int:
+    """The paragraph a reader meant, in a live copy saved again since they
+    opened it: where it was if it is unchanged, else the nearest one with the
+    same text. ReaderCopyChanged when there is none."""
+    if 0 <= paragraph < len(blocks) and paragraph_hash(str(blocks[paragraph].get("text") or "")) == seen:
+        return paragraph
+    same = [i for i, block in enumerate(blocks) if paragraph_hash(str(block.get("text") or "")) == seen]
+    if not same:
+        raise ReaderCopyChanged("This paragraph has changed since the page was opened.")
+    return min(same, key=lambda i: abs(i - paragraph))
+
+
 def add_feedback(
     token: str, paragraph: Any, text: Any, name: Any = "", live_blocks: Optional[list[dict[str, str]]] = None,
+    seen: Optional[str] = None,
 ) -> dict[str, Any]:
     """A reader's note on one paragraph of a shared copy, appended to its notes.
-    A live copy's paragraphs are passed in as the reader saw them (`live_blocks`)."""
+    A live copy's paragraphs are passed in as the script stands now
+    (`live_blocks`); `seen`, the paragraph_hash of the text the reader saw,
+    finds it again there if the script was saved since (ReaderCopyChanged when
+    it is gone)."""
     if not isinstance(text, str) or not text.strip():
         raise ReaderCopyError("Feedback cannot be empty.")
     if len(text) > MAX_FEEDBACK_TEXT:
@@ -543,7 +614,11 @@ def add_feedback(
             blocks = content.get("blocks") if content else None
         if not isinstance(blocks, list):
             raise KeyError(token)
-        if not isinstance(paragraph, int) or isinstance(paragraph, bool) or not 0 <= paragraph < len(blocks):
+        if not isinstance(paragraph, int) or isinstance(paragraph, bool):
+            raise ReaderCopyError("No such paragraph.")
+        if meta.get("mode") == "live" and seen:
+            paragraph = _match_paragraph(blocks, paragraph, seen)
+        if not 0 <= paragraph < len(blocks):
             raise ReaderCopyError("No such paragraph.")
         count = meta.get("feedback_count", 0)
         if count >= MAX_FEEDBACK_PER_COPY:

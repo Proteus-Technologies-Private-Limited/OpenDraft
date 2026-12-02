@@ -15,7 +15,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../services/api';
-import { readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
+import { errorCode, readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
 import { PluginSlot } from './PluginSlot';
 import { useSlotFilled } from './pluginSlotPanels';
 import '../styles/readerCopies.css';
@@ -37,6 +37,8 @@ const ReaderPage: React.FC = () => {
   const [sent, setSent] = useState<Set<number>>(new Set());
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  // Said at the top after a live copy is reloaded because it changed under a note.
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,11 +60,12 @@ const ReaderPage: React.FC = () => {
   }, []);
 
   const send = async (paragraph: number) => {
-    if (!draft.trim()) return;
+    if (!draft.trim() || !copy) return;
     setSending(true);
     setSendError(null);
+    setNotice(null);
     try {
-      await readerCopies.sendFeedback(token, paragraph, draft, name, headers);
+      await readerCopies.sendFeedback(token, paragraph, draft, name, headers, copy.blocks[paragraph]?.text);
       try { localStorage.setItem(NAME_KEY, name); } catch { /* not kept: the reader types it again */ }
       setSent((prev) => new Set(prev).add(paragraph));
       setDraft('');
@@ -70,7 +73,14 @@ const ReaderPage: React.FC = () => {
     } catch (err) {
       console.warn('[reader] could not send feedback', err);
       const status = err instanceof ApiError ? err.status : 0;
-      if ([401, 403, 404, 410].includes(status)) setFailure(readerFailure(err));
+      if (status === 409 && errorCode(err) === 'changed') {
+        // A live copy saved again, and this paragraph changed: show the script
+        // as it is now. The note stays in the box for the reader to place again.
+        setOpen(null);
+        setSent(new Set());
+        setNotice(t('readerPage.changed'));
+        retry();
+      } else if ([401, 403, 404, 410].includes(status)) setFailure(readerFailure(err));
       else setSendError(t(status === 429 ? 'readerPage.tooMany' : status === 503 ? 'readerPage.busy' : 'readerPage.sendFailed'));
     } finally {
       setSending(false);
@@ -103,6 +113,7 @@ const ReaderPage: React.FC = () => {
         <p>{copy.mode === 'live' ? t('readerPage.live') : t('readerPage.frozen', { date: new Date(copy.created_at).toLocaleString() })}</p>
         {copy.expires_at && <p>{t('readerPage.expires', { date: new Date(copy.expires_at).toLocaleString() })}</p>}
         <p className="reader-page-hint">{t('readerPage.hint')}</p>
+        {notice && <p className="reader-page-notice" role="status">{notice}</p>}
       </header>
       <article className="reader-script">
         {copy.blocks.map((block, index) => (

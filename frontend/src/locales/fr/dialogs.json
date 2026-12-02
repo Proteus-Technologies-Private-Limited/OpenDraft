@@ -138,6 +138,7 @@
     "live": "La dernière version enregistrée",
     "expires": "Le lien expire le {{date}}",
     "expired": "Ce lien a expiré. Demandez-en un nouveau à son auteur.",
-    "refused": "Cette copie de lecture ne peut pas être ouverte ici."
+    "refused": "Cette copie de lecture ne peut pas être ouverte ici.",
+    "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note."
   }
 }

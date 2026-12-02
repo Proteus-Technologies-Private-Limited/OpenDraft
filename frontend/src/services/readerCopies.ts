@@ -16,6 +16,7 @@ import { getApiBase } from '../config';
 import { authedFetch } from './authedFetch';
 import { ApiError, handleNonOkResponse } from './api';
 import { jsonBlockText } from '../utils/nodeText';
+import { sha256Hex } from '../utils/sha256';
 import { isNonPrintingType } from '../utils/nonPrinting';
 
 export interface ReaderBlock { type: string; text: string }
@@ -66,6 +67,22 @@ export interface NewReaderCopy {
  * the `reader-gate` slot), or any other error.
  */
 export type ReaderFailure = 'gone' | 'expired' | 'error' | { status: number; detail: unknown };
+
+/** The `error` code in a failed request's JSON detail (`{ error, message }`), if any. */
+export function errorCode(err: unknown): string | null {
+  const detail = err instanceof ApiError ? (err.body as { detail?: unknown } | null)?.detail : null;
+  const code = detail && typeof detail === 'object' ? (detail as { error?: unknown }).error : null;
+  return typeof code === 'string' ? code : null;
+}
+
+/** A local date (YYYY-MM-DD) for the expiry picker, from a stored ISO time. */
+export function expiryChoiceFor(expiresAt: string | null): Expiry {
+  if (!expiresAt) return { choice: 'never', date: '' };
+  const when = new Date(expiresAt);
+  if (Number.isNaN(when.getTime())) return { choice: 'never', date: '' };
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return { choice: 'date', date: `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}` };
+}
 
 export function readerFailure(err: unknown): ReaderFailure {
   const status = err instanceof ApiError ? err.status : 0;
@@ -181,8 +198,12 @@ export const readerCopies = {
   /** For anyone with the link: no account needed. `headers` are for a plugin's own check (`reader-gate`). */
   read: (token: string, headers?: Record<string, string>) =>
     call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, { headers }, false),
-  sendFeedback: (token: string, paragraph: number, text: string, name: string, headers?: Record<string, string>) =>
+  /** `seen` is the paragraph's text as the reader saw it: a live copy saved
+   * again since finds it there, or refuses the note (409, `changed`). */
+  sendFeedback: (token: string, paragraph: number, text: string, name: string, headers?: Record<string, string>, seen?: string) =>
     call<{ id: string }>(`/read/${encodeURIComponent(token)}/feedback`, {
-      method: 'POST', body: JSON.stringify({ paragraph, text, name }), headers,
+      method: 'POST',
+      body: JSON.stringify({ paragraph, text, name, ...(seen !== undefined ? { paragraph_hash: sha256Hex(seen) } : {}) }),
+      headers,
     }, false),
 };

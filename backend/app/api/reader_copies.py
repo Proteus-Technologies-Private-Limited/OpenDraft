@@ -28,6 +28,7 @@ from app.dependencies import client_ip, require_verified_user
 from app.plugins import run_gate_hooks, run_hooks
 from app.services import reader_copy_service as copies
 from app.services import reader_copy_source as source
+from app.services import shared_projects
 from app.services.auth_service import AuthUser
 from app.services.quota_service import gate_create_reader_copy, reader_copy_limits, reader_copy_quota_error
 
@@ -52,7 +53,7 @@ BODY_LIMITS = [
     ("POST", re.compile(r"^/api/read/[^/]+/feedback/?$"), MAX_FEEDBACK_BODY),
 ]
 
-Id = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
+Id = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=copies.MAX_ID)]
 
 
 class Block(BaseModel):
@@ -62,7 +63,7 @@ class Block(BaseModel):
 
 class Source(BaseModel):
     script_id: Id
-    project_id: Optional[Annotated[str, StringConstraints(strip_whitespace=True, max_length=128)]] = None
+    project_id: Optional[Annotated[str, StringConstraints(strip_whitespace=True, max_length=copies.MAX_ID)]] = None
 
 
 class CreateCopy(BaseModel):
@@ -87,6 +88,9 @@ class Expiry(BaseModel):
 
 class NewFeedback(BaseModel):
     paragraph: int
+    #: The SHA-256 (hex) of the paragraph's text as the reader saw it, so a note
+    #: on a live copy saved again since lands on that paragraph, or is refused.
+    paragraph_hash: Optional[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]] = None
     text: str = Field(max_length=copies.MAX_FEEDBACK_TEXT)
     name: str = Field(default="", max_length=copies.MAX_NAME)
 
@@ -149,6 +153,14 @@ def _expired() -> HTTPException:
     return HTTPException(status_code=410, detail={"error": "expired", "message": EXPIRED})
 
 
+def _live_source_missing() -> HTTPException:
+    return HTTPException(status_code=400, detail={"error": "live_source_missing", "message": LIVE_SOURCE_MISSING})
+
+
+def _changed(err: copies.ReaderCopyChanged) -> HTTPException:
+    return HTTPException(status_code=409, detail={"error": "changed", "message": str(err)})
+
+
 async def _revoked(owner: str, tokens: list[str], permanently: bool) -> None:
     for token in tokens:
         await run_hooks(READER_COPY_REVOKED, owner=owner, token=token, permanently=permanently)
@@ -176,20 +188,25 @@ async def create_copy(body: CreateCopy, user: AuthUser = Depends(require_verifie
     src = body.source.model_dump(exclude_none=True)
     await gate_create_reader_copy(user, body.source.script_id, body.source.project_id, body.mode)
     plan, per_script, total = await reader_copy_limits(user)
+    profile = None
     try:
         if body.mode == "live":
             # Read as the writer now, so a copy is only made of a script they can read.
             try:
                 blocks = await source.live_blocks(user.id, src, user)
             except source.SourceUnavailable:
-                raise HTTPException(status_code=400, detail=LIVE_SOURCE_MISSING)
+                raise _live_source_missing()
+            if shared_projects.is_shared_ref(src.get("project_id", "")):
+                profile = {"email": user.email, "display_name": user.display_name}
         else:
             blocks = [b.model_dump() for b in body.blocks or []]
         # File work and the writer's lock off the event loop; the limits are
         # counted inside, under that lock.
         made = await run_in_threadpool(
-            copies.create, user.id, body.title, blocks, src, per_script, total, body.mode, body.expires_at,
+            copies.create, user.id, body.title, blocks, src, per_script, total, body.mode, body.expires_at, profile,
         )
+    except shared_projects.ProviderUnavailable:
+        raise _busy()
     except copies.ReaderCopyLimit as err:
         raise reader_copy_quota_error(plan, err.kind, err.limit, err.current)
     except copies.ReaderCopyError as err:
@@ -231,12 +248,24 @@ def delete_feedback(token: str, feedback_id: str, user: AuthUser = Depends(requi
 
 
 @router.patch("/{token}")
-def set_expiry(token: str, body: Expiry, user: AuthUser = Depends(require_verified_user)) -> dict[str, Any]:
-    """Set, move or remove a shared copy's expiry (null for none)."""
+async def set_expiry(token: str, body: Expiry, user: AuthUser = Depends(require_verified_user)) -> dict[str, Any]:
+    """Set, move or remove a shared copy's expiry (null for none). An expired
+    copy brought back takes a slot again, so it passes the same gates and
+    limits as a new copy."""
     try:
-        return copies.set_expiry(user.id, token, body.expires_at)
+        current = await run_in_threadpool(copies.summary_for, user.id, token)
     except KeyError:
         raise _not_found()
+    if current["expired"] and not current["revoked_at"]:
+        src = current["source"]
+        await gate_create_reader_copy(user, src.get("script_id", ""), src.get("project_id"), current["mode"])
+    plan, per_script, total = await reader_copy_limits(user)
+    try:
+        return await run_in_threadpool(copies.set_expiry, user.id, token, body.expires_at, per_script, total)
+    except KeyError:
+        raise _not_found()
+    except copies.ReaderCopyLimit as err:
+        raise reader_copy_quota_error(plan, err.kind, err.limit, err.current)
     except copies.ReaderCopyError as err:
         raise _refused(err)
     except FileLockTimeout:
@@ -272,6 +301,8 @@ async def read_copy(token: str, request: Request) -> dict[str, Any]:
         copy = await source.view(meta)
     except KeyError:
         raise _not_shared()
+    except shared_projects.ProviderUnavailable:
+        raise _busy()
     except copies.ReaderCopyError as err:
         raise _refused(err)
     await run_hooks(READER_COPY_OPENED, token=token, request=request)
@@ -285,13 +316,20 @@ async def leave_feedback(token: str, body: NewFeedback, request: Request) -> dic
     try:
         blocks = None
         if meta.get("mode") == "live":
-            # The paragraph as the script stands now: the note keeps its opening.
-            blocks = await source.live_blocks(meta["owner"], meta.get("source") or {})
-        item = await run_in_threadpool(copies.add_feedback, token, body.paragraph, body.text, body.name, blocks)
+            # The script as it stands now: the paragraph the reader saw is found
+            # in it again (paragraph_hash), and the note keeps its opening.
+            blocks = await source.live_blocks(meta["owner"], meta.get("source") or {}, profile=meta.get("owner_profile"))
+        item = await run_in_threadpool(
+            copies.add_feedback, token, body.paragraph, body.text, body.name, blocks, body.paragraph_hash,
+        )
     except (KeyError, source.SourceUnavailable):
         raise _not_shared()
+    except shared_projects.ProviderUnavailable:
+        raise _busy()
     except copies.ReaderCopyExpired:
         raise _expired()
+    except copies.ReaderCopyChanged as err:
+        raise _changed(err)
     except copies.ReaderCopyError as err:
         raise _refused(err)
     except FileLockTimeout:

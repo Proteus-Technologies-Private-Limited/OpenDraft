@@ -175,7 +175,7 @@ wrapped in `try/catch`.
 | `script:after_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `quota:check:create_script` (gate) | `user` | `api/projects.py`, `api/scripts.py` (`services/quota_service.py`) |
 | `quota:check:upload_asset` (gate) | `user`, `size` | `api/assets.py` (`services/quota_service.py`) |
-| `quota:check:create_reader_copy` (gate) | `user`, `script_id`, `project_id`, `mode` | `api/reader_copies.py` (`services/quota_service.py`) |
+| `quota:check:create_reader_copy` (gate) | `user`, `script_id`, `project_id`, `mode` | `api/reader_copies.py` (`services/quota_service.py`), when a copy is made and when an expired one is brought back |
 | `reader_copy:created` | `user`, `token`, `script_id`, `project_id`, `mode` | `api/reader_copies.py`, after a copy is made |
 | `reader_copy:check:open` (gate) | `token`, `request`, `action` (`"read"` or `"feedback"`) | `api/reader_copies.py`, on both public routes once core has found the copy shared and not expired |
 | `reader_copy:opened` | `token`, `request` | `api/reader_copies.py`, after a copy is read |
@@ -195,17 +195,24 @@ paragraph feedback on. It is `frozen` (the paragraphs as they stood when
 shared) or `live` (the script as last saved, read again on every open, as the
 writer who shared it, so it stops showing once they can no longer read it). A
 copy may expire (`expires_at`); an expired copy answers 410, no longer counts
-toward the limits, and works again if the writer extends it. For a plugin:
+toward the limits, and works again if the writer extends it — which takes a
+slot again, so it passes the same gate and limits as a new copy (402 past
+them). For a plugin:
 
 - `reader_copy_source.open_copy(token)` — a shared copy as a reader sees it,
-  frozen or live. Raises `KeyError` (none, stopped, or its script unavailable)
-  or `reader_copy_service.ReaderCopyExpired`. It does not run the
+  frozen or live. Raises `KeyError` (none, stopped, or its script unavailable),
+  `reader_copy_service.ReaderCopyExpired`, or
+  `shared_projects.ProviderUnavailable` when a live copy of a shared project
+  cannot be checked just now (core's routes answer 503). It does not run the
   `reader_copy:check:open` gate; a plugin serving a copy another way runs its
   own check.
 - `api.reader_copies.stop_sharing_source(owner, project_id=None, script_id=None)`
   — stop sharing every copy `owner` made of a project or script and fire
   `reader_copy:revoked` for each, for example when a host withdraws the
   writer's access.
+- A shared-projects provider is asked about a live copy's writer as an
+  `AuthUser` from the account database; on a server that cannot read it, the
+  email and display name kept with the copy when it was made stand in.
 - The `reader_copy:check:open` gate gets the `Request`, so a plugin can look
   for its own cookie or header (see the `reader-gate` slot). A 401 or 403 it
   raises reaches the reading page as is, and never touches the visitor's own

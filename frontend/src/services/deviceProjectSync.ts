@@ -173,6 +173,15 @@ export async function deviceSyncEnabled(projectId: string): Promise<boolean> {
   return !!(await readBinding(projectId))?.enabled;
 }
 
+/** The cloud project a device project syncs to, for the signed-in account
+ * (its scripts keep their ids there); null when it does not sync with it. */
+export async function cloudCounterpart(projectId: string): Promise<string | null> {
+  const scope = scopeForCloud();
+  if (!scope || !supportsDeviceSync()) return null;
+  const binding = await readBinding(projectId);
+  return binding?.enabled && binding.scope === scope.key ? cloudProject(binding) : null;
+}
+
 export async function activeCloudCounterparts(): Promise<Set<string>> {
   const scope = scopeForCloud();
   if (!scope || !supportsDeviceSync()) return new Set();

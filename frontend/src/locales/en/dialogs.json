@@ -134,6 +134,7 @@
     "live": "The latest saved version",
     "expires": "Link expires {{date}}",
     "expired": "This link has expired. Ask the writer for a new one.",
-    "refused": "This reader copy cannot be opened here."
+    "refused": "This reader copy cannot be opened here.",
+    "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note."
   }
 }

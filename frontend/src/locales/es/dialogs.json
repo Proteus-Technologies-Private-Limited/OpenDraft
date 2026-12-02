@@ -138,6 +138,7 @@
     "live": "La última versión guardada",
     "expires": "El enlace caduca el {{date}}",
     "expired": "Este enlace ha caducado. Pide uno nuevo a quien lo escribió.",
-    "refused": "Esta copia de lectura no se puede abrir aquí."
+    "refused": "Esta copia de lectura no se puede abrir aquí.",
+    "changed": "El guionista guardó una versión nueva mientras leías y ese párrafo cambió. Esta es la versión más reciente: vuelve a buscar la línea para enviar tu nota."
   }
 }

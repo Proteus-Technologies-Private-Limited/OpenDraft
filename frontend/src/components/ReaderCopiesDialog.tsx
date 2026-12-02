@@ -16,8 +16,10 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { ApiError, dispatchApiEvent } from '../services/api';
 import {
-  expiryTime, readerCopies, readerLink, type Expiry, type ExpiryChoice, type ReaderCopyMode, type ReaderCopySummary, type ReaderFeedback,
+  errorCode, expiryChoiceFor, expiryTime, readerCopies, readerLink,
+  type Expiry, type ExpiryChoice, type ReaderCopyMode, type ReaderCopySummary, type ReaderFeedback,
 } from '../services/readerCopies';
+import { cloudCounterpart, supportsDeviceSync } from '../services/deviceProjectSync';
 import { PluginSlot } from './PluginSlot';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
@@ -64,7 +66,7 @@ function failureKey(err: unknown, fallback: Failure, live = false) {
     if (err.handled) return null;
     if (err.status === 503) return 'readerCopies.busy' as const;
     if (err.status === 413) return 'readerCopies.tooLong' as const;
-    if (err.status === 400 && fallback === 'readerCopies.makeFailed' && live) return 'readerCopies.liveUnavailable' as const;
+    if (live && fallback === 'readerCopies.makeFailed' && errorCode(err) === 'live_source_missing') return 'readerCopies.liveUnavailable' as const;
   }
   return fallback;
 }
@@ -84,8 +86,8 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [mode, setMode] = useState<ReaderCopyMode>('frozen');
   const [expiry, setExpiry] = useState<Expiry>(NO_EXPIRY);
-  // The copy whose expiry is being changed, and the choice so far.
-  const [editing, setEditing] = useState<{ token: string; expiry: Expiry } | null>(null);
+  // The copy whose expiry is being changed, the choice so far, and the one it opened with.
+  const [editing, setEditing] = useState<{ token: string; expiry: Expiry; initial: Expiry } | null>(null);
   const linkFields = useRef(new Map<string, HTMLInputElement>());
 
   const fail = useCallback((err: unknown, fallback: Failure, live = false) => {
@@ -115,8 +117,15 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
     setBusy(true);
     setError(null);
     try {
+      // On the server a device project is its synced cloud counterpart: a
+      // live copy is read from there, so one that does not sync cannot have one.
+      const sourceProject = projectId && supportsDeviceSync() ? await cloudCounterpart(projectId) : projectId;
+      if (mode === 'live' && !sourceProject) {
+        setError(t('readerCopies.liveUnavailable'));
+        return;
+      }
       const made = await readerCopies.create(documentTitle || t('readerPage.untitled'), editor.getJSON() as JSONContent,
-        { ...(projectId ? { project_id: projectId } : {}), script_id: scriptId }, { mode, expiresAt });
+        { ...(sourceProject ? { project_id: sourceProject } : {}), script_id: scriptId }, { mode, expiresAt });
       setCopies((prev) => [made, ...(Array.isArray(prev) ? prev : [])]);
       await copyLink(made.token);
     } catch (err) {
@@ -129,6 +138,11 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
 
   const saveExpiry = async () => {
     if (!editing) return;
+    // Unchanged: keep the copy's own expiry, not the end of the day it shows.
+    if (editing.expiry.choice === editing.initial.choice && editing.expiry.date === editing.initial.date) {
+      setEditing(null);
+      return;
+    }
     const expiresAt = expiryTime(editing.expiry);
     if (expiresAt === undefined) {
       setError(t('readerCopies.expiryPast'));
@@ -300,7 +314,10 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                             </button>
                             {!copy.revoked_at && editing?.token !== copy.token && (
                               <button type="button" className="dialog-btn"
-                                onClick={() => setEditing({ token: copy.token, expiry: NO_EXPIRY })}>
+                                onClick={() => {
+                                  const initial = expiryChoiceFor(copy.expires_at);
+                                  setEditing({ token: copy.token, expiry: initial, initial });
+                                }}>
                                 {t('readerCopies.changeExpiry')}
                               </button>
                             )}
@@ -321,7 +338,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                           {editing?.token === copy.token && (
                             <div className="reader-copy-actions">
                               <ExpiryPicker id={`reader-copy-expiry-${copy.token}`} value={editing.expiry}
-                                onChange={(next) => setEditing({ token: copy.token, expiry: next })} />
+                                onChange={(next) => setEditing({ ...editing, expiry: next })} />
                               <button type="button" className="dialog-btn" onClick={() => void saveExpiry()}>{t('readerCopies.saveExpiry')}</button>
                               <button type="button" className="dialog-btn" onClick={() => setEditing(null)}>{t('common:cancel')}</button>
                             </div>

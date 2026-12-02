@@ -14,7 +14,8 @@ vi.mock('./api', () => ({
   },
 }));
 vi.mock('../config', () => ({ getApiBase: () => 'https://open-draft.com/api' }));
-const { readerBlocks, readerLink, readerCopies, expiryTime, readerFailure } = await import('./readerCopies');
+const { readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode, expiryChoiceFor } = await import('./readerCopies');
+const { sha256Hex } = await import('../utils/sha256');
 const { authedFetch } = await import('./authedFetch');
 const { handleNonOkResponse, ApiError } = await import('./api');
 
@@ -113,6 +114,35 @@ describe('reader copies', () => {
     expect(expiryTime({ choice: 'date', date: '2026-11-30' }, now)).toBeUndefined();
     const end = new Date(expiryTime({ choice: 'date', date: '2026-12-31' }, now) as string);
     expect([end.getFullYear(), end.getMonth(), end.getDate(), end.getHours()]).toEqual([2026, 11, 31, 23]);
+  });
+
+  it("names the paragraph a reader saw, so a live copy saved since can find it", async () => {
+    const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      async () => new Response(JSON.stringify({ id: 'n' }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    try {
+      await readerCopies.sendFeedback('tok', 2, 'Tense.', 'Ann', undefined, 'Maya grips the knife.');
+      await readerCopies.sendFeedback('tok', 2, 'Tense.', 'Ann');
+      const bodies = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+      expect(bodies[0]).toEqual({ paragraph: 2, text: 'Tense.', name: 'Ann', paragraph_hash: sha256Hex('Maya grips the knife.') });
+      expect(bodies[1]).toEqual({ paragraph: 2, text: 'Tense.', name: 'Ann' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reads the server's error code, and only a structured one", () => {
+    expect(errorCode(new ApiError(400, { detail: { error: 'live_source_missing', message: 'x' } }, 'x'))).toBe('live_source_missing');
+    expect(errorCode(new ApiError(400, { detail: 'Choose an expiry in the future.' }, 'x'))).toBeNull();
+    expect(errorCode(new Error('offline'))).toBeNull();
+  });
+
+  it("opens the expiry picker on the copy's own expiry", () => {
+    expect(expiryChoiceFor(null)).toEqual({ choice: 'never', date: '' });
+    const at = new Date(2027, 0, 9, 14, 30);
+    expect(expiryChoiceFor(at.toISOString())).toEqual({ choice: 'date', date: '2027-01-09' });
+    expect(expiryChoiceFor('not a date')).toEqual({ choice: 'never', date: '' });
   });
 
   it("tells a reader's page why a copy cannot be shown", () => {

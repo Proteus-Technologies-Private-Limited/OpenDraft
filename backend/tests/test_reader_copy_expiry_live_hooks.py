@@ -102,17 +102,52 @@ def test_an_expired_link_says_so_and_takes_no_feedback(client):
     assert listed["expired"] is True and listed["revoked_at"] is None
 
 
-def test_an_expired_copy_frees_its_slot_and_extending_it_brings_the_link_back(client, monkeypatch):
+def test_an_expired_copy_frees_its_slot_and_extending_it_takes_one_again(client, monkeypatch):
     monkeypatch.setattr(config, "READER_COPIES_PER_SCRIPT", 1)
     token = make(client, expires_at=soon())["token"]
     assert client.post("/api/reader-copies", json={"title": "x", "blocks": BLOCKS, "source": {"script_id": "s1"}}).status_code == 402
     expire(client, token)
-    make(client)  # the expired copy no longer counts
+    other = make(client)["token"]  # the expired copy no longer counts
+    # Bringing it back would make two shared copies of a script allowed one.
+    refused = client.patch(f"/api/reader-copies/{token}", json={"expires_at": soon(days=30)})
+    assert refused.status_code == 402
+    assert client.get(f"/api/read/{token}").status_code == 410
+    client.delete(f"/api/reader-copies/{other}")
     extended = client.patch(f"/api/reader-copies/{token}", json={"expires_at": soon(days=30)})
     assert extended.status_code == 200 and extended.json()["expired"] is False
     assert client.get(f"/api/read/{token}").status_code == 200
+    # Moving the expiry of a copy that still counts needs no slot of its own.
     cleared = client.patch(f"/api/reader-copies/{token}", json={"expires_at": None})
-    assert cleared.json()["expires_at"] is None
+    assert cleared.status_code == 200 and cleared.json()["expires_at"] is None
+
+
+def test_bringing_back_an_expired_copy_passes_the_plugin_gate(client):
+    token = make(client, expires_at=soon())["token"]
+    seen = []
+
+    async def gate(**kwargs):
+        seen.append(kwargs)
+        raise HTTPException(status_code=402, detail="plan")
+
+    plugins.register_hook("quota:check:create_reader_copy", gate)
+    assert client.patch(f"/api/reader-copies/{token}", json={"expires_at": soon(days=30)}).status_code == 200
+    assert seen == []  # not expired: no new slot, no gate
+    expire(client, token)
+    assert client.patch(f"/api/reader-copies/{token}", json={"expires_at": soon(days=30)}).status_code == 402
+    assert seen[-1]["script_id"] == "s1" and seen[-1]["mode"] == "frozen"
+
+
+def test_a_change_to_a_copy_deleted_meanwhile_leaves_nothing_behind(client, monkeypatch):
+    token = make(client)["token"]
+    client.delete(f"/api/reader-copies/{token}")
+    paths = copies._paths(token)
+    client.delete(f"/api/reader-copies/{token}?permanently=true")
+    # As if each change had checked the copy was the writer's just before the delete.
+    monkeypatch.setattr(copies, "_owned", lambda owner, t: paths)
+    for change in (lambda: copies.set_expiry(WRITER.id, token, None), lambda: copies.revoke(WRITER.id, token)):
+        with pytest.raises(KeyError):
+            change()
+    assert not paths[1].exists()
 
 
 def test_only_the_writer_sets_the_expiry_of_a_shared_copy(client):
@@ -153,6 +188,33 @@ def test_feedback_on_a_live_copy_keeps_the_paragraph_it_was_left_on(client):
     note = client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"][0]
     assert note["paragraph_text"] == "Original line."
     assert client.post(f"/api/read/{token}/feedback", json={"paragraph": 1, "text": "No such"}).status_code == 400
+
+
+def test_a_note_on_a_live_copy_lands_on_the_paragraph_the_reader_saw(client):
+    scripts = save_script(client.root, WRITER.id, "p1", "s1", doc(("action", "First."), ("action", "Maya grips the knife.")))
+    token = make(client, mode="live", source={"project_id": "p1", "script_id": "s1"})["token"]
+    seen = copies.paragraph_hash("Maya grips the knife.")
+    # Saved again after the reader opened it: a new paragraph above theirs.
+    (scripts / "s1.json").write_text(json.dumps(doc(
+        ("sceneHeading", "INT. KITCHEN - NIGHT"), ("action", "First."), ("action", "Maya grips the knife."),
+    )), encoding="utf-8")
+    sent = client.post(f"/api/read/{token}/feedback", json={"paragraph": 1, "paragraph_hash": seen, "text": "Tense."})
+    assert sent.status_code == 200
+    note = client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"][0]
+    assert (note["paragraph"], note["paragraph_text"]) == (2, "Maya grips the knife.")
+    # Rewritten since: the note is refused rather than put on another line.
+    (scripts / "s1.json").write_text(json.dumps(doc(("action", "First."), ("action", "Maya drops the knife."))), encoding="utf-8")
+    changed = client.post(f"/api/read/{token}/feedback", json={"paragraph": 1, "paragraph_hash": seen, "text": "Tense."})
+    assert changed.status_code == 409 and changed.json()["detail"]["error"] == "changed"
+    assert client.get(f"/api/reader-copies/{token}/feedback").json()["feedback_count"] == 1
+
+
+def test_a_live_copy_of_a_project_with_a_long_name_can_be_made(client):
+    project = "a-" + "long-project-name-" * 10  # 182 characters, as _slugify can make
+    save_script(client.root, WRITER.id, project, "s1", doc(("action", "Here.")))
+    made = make(client, mode="live", source={"project_id": project, "script_id": "s1"})
+    assert made["source"]["project_id"] == project
+    assert client.get(f"/api/read/{made['token']}").status_code == 200
 
 
 def test_a_live_copy_stops_showing_once_its_script_is_gone(client):
@@ -208,6 +270,34 @@ def test_a_live_copy_of_a_shared_script_lasts_while_the_writer_can_read_it(clien
     assert client.get(f"/api/read/{token}").status_code == 404  # this script no longer shared with them
     provider.shared = None
     assert client.get(f"/api/read/{token}").status_code == 404  # the project no longer shared
+
+
+class EmailProvider(Provider):
+    """A provider that matches the writer by email, as some hosts do."""
+
+    def shared_project(self, user, key):
+        if isinstance(self.shared, Exception):
+            raise self.shared
+        return self.shared if self.shared and user.email == WRITER.email and key == self.shared.key else None
+
+
+def test_a_live_shared_copy_is_read_as_its_writer_when_their_account_cannot_be_looked_up(client, monkeypatch):
+    from app.services import reader_copy_source
+
+    monkeypatch.setattr(reader_copy_source, "get_user_by_id", lambda user_id: None)  # collab DB elsewhere
+    save_script(client.root, "owner-9", "theirs", "s1", doc(("action", "Shared text.")))
+    shared = SharedProject(key="k1", owner_id="owner-9", owner_name="Owner", project_id="theirs", role="viewer")
+    provider = EmailProvider(shared)
+    shared_projects.set_shared_projects_provider(provider)
+    token = make(client, mode="live", source={"project_id": "~k1", "script_id": "s1"})["token"]
+    assert client.get(f"/api/read/{token}").json()["blocks"] == [{"type": "action", "text": "Shared text."}]
+    assert client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Hi"}).status_code == 200
+    # The provider failing for a moment is not the share being withdrawn.
+    provider.shared = RuntimeError("provider down")
+    assert client.get(f"/api/read/{token}").status_code == 503
+    assert client.post(f"/api/read/{token}/feedback", json={"paragraph": 0, "text": "Hi"}).status_code == 503
+    provider.shared = shared
+    assert client.get(f"/api/read/{token}").status_code == 200
 
 
 def test_the_server_reads_a_script_as_the_app_does():

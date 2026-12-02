@@ -249,17 +249,18 @@ async def _scope_shared(user: AuthUser, project_id: str) -> SharedProject | None
     return shared if _valid(shared) else None
 
 
-async def shared_project_for(user: AuthUser, project_id: str) -> SharedProject | None:
+async def shared_project_for(user: AuthUser, project_id: str, *, strict: bool = False) -> SharedProject | None:
     """The project another account shared with ``user`` under the id
     ``project_id`` (``~key``), as the provider describes it now; None when it
-    is not shared with them (any more) or the provider cannot say. For work
-    done for an account outside its own requests, such as a link it shared."""
+    is not shared with them (any more) or the provider cannot say, or with
+    ``strict`` ProviderUnavailable when the provider fails. For work done for
+    an account outside its own requests, such as a link it shared."""
     if not is_shared_ref(project_id):
         return None
     key = project_id[len(SHARED_PREFIX):]
     if not _KEY_RE.match(key):
         return None
-    shared = await _call("shared_project", user, key)
+    shared = await _call("shared_project", user, key, strict=strict)
     if not _valid(shared) or shared.key != key or shared.owner_id == user.id:
         return None
     return shared

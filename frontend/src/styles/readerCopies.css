@@ -86,3 +86,4 @@
 .reader-copy-feedback blockquote { margin: 0 0 4px; font-family: var(--fd-mono, 'Courier Prime', monospace); font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
 .reader-copy-feedback .reader-copy-meta { display: block; margin-top: 2px; }
 .reader-copies-error { margin: 8px 0 0; font-size: 13px; color: #d14343; }
+.reader-page-header .reader-page-notice { margin-top: 8px; font-weight: 600; }

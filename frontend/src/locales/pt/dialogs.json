@@ -138,6 +138,7 @@
     "live": "A última versão salva",
     "expires": "O link expira em {{date}}",
     "expired": "Este link expirou. Peça um novo a quem o escreveu.",
-    "refused": "Esta cópia de leitura não pode ser aberta aqui."
+    "refused": "Esta cópia de leitura não pode ser aberta aqui.",
+    "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota."
   }
 }
