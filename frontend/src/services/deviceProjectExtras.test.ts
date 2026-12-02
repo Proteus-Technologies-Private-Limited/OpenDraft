@@ -1,10 +1,29 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./api', () => ({ api: {}, ApiError: class extends Error {} }));
-vi.mock('./cloudApi', () => ({ cloudApi: {} }));
+vi.mock('./api', () => ({
+  api: {},
+  quotaKind: (error: { status?: number; body?: { detail?: { kind?: string } } }) => (error?.status !== 402 ? null
+    : error.body?.detail?.kind === 'storage' || error.body?.detail?.kind === 'upload' ? error.body.detail.kind : 'files'),
+  ApiError: class extends Error {
+    status: number;
+    constructor(status: number) { super(String(status)); this.status = status; }
+  },
+}));
+vi.mock('./cloudApi', () => ({ cloudApi: {}, CloudUnreachable: class extends Error {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
 const { mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
+const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
+const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
+const { CloudUnreachable } = await import('./cloudApi');
+
+/** A pass's failure counts, held in memory, on a clock the test moves. */
+function tracker(clock = { now: 1_000_000 }) {
+  const saved = new Map<string, import('./syncAttempts').SyncAttempt>();
+  const attempts = new SyncAttempts([], async record => { saved.set(record.item, record); },
+    async item => { saved.delete(item); }, () => clock.now);
+  return { attempts, saved, clock };
+}
 
 const loc = (id: string, notes = '') => ({ id, name: id.toUpperCase(), notes }) as never;
 
@@ -67,7 +86,7 @@ describe('syncing project details', () => {
     const binding = { project_id: 'project' } as never;
     const scope = { isCurrent: () => true } as never;
 
-    await syncProjectExtras(binding, scope, 'sync-binding');
+    expect((await syncProjectExtras(binding, scope, 'sync-binding', tracker().attempts)).pending).toEqual(['details', 'locations']);
     // Nothing to send: the cloud already holds the merge of what was read…
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     // …and this device keeps the genre changed during the pass, with the cloud's logline.
@@ -97,10 +116,219 @@ describe('syncing project details', () => {
       details_base: JSON.stringify({ name: 'Film', color: '', 'p.logline': 'old' }),
     }));
     store.rememberProjectSyncBases = vi.fn(async () => {});
-    await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'sync-binding');
+    const { pending } = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+      'sync-binding', tracker().attempts);
+    expect(pending).toContain('details');
     expect(cloudApi.updateProject).not.toHaveBeenCalled();
     expect(api.updateProject).not.toHaveBeenCalled();
     expect(store.rememberProjectSyncBases).not.toHaveBeenCalledWith(expect.anything(),
       expect.objectContaining({ details_base: expect.any(String) }));
   });
 });
+
+describe('asset transfers', () => {
+  it('remembers successful transfers while reporting a failed upload or download for retry', async () => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const store = await import('./deviceSyncStore');
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const asset = (id: string) => ({ id, filename: id, mime_type: 'image/png' });
+    const project = { id: 'project', name: 'Film', properties: {} };
+    Object.assign(api, {
+      getProject: async () => project, listAssets: async () => [asset('first'), asset('second')],
+      getAssetBytes: async () => new Uint8Array(), importAsset: vi.fn(),
+    });
+    Object.assign(cloudApi, {
+      getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
+      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new CloudUnreachable('Failed to fetch')),
+      downloadAsset: vi.fn().mockRejectedValueOnce(new CloudUnreachable('Failed to fetch')),
+    });
+    Object.assign(store, {
+      readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
+    });
+    const binding = { project_id: 'project' } as never;
+    const scope = { isCurrent: () => true } as never;
+    const { attempts, saved, clock } = tracker();
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual(['assets']);
+    expect(store.rememberProjectSyncBases).toHaveBeenCalledWith(binding, { assets_synced: '["second"]' });
+    expect(saved.get('upload:first')).toMatchObject({ attempts: 1, problem: 'network' });
+
+    // Not tried again before the wait is over…
+    vi.mocked(cloudApi.putDeviceAsset).mockClear();
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual(['assets']);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalledWith('remote', 'first', expect.anything(), expect.anything(),
+      expect.anything(), expect.anything());
+    expect(cloudApi.downloadAsset).toHaveBeenCalledTimes(1);
+    // …and after it, the retry goes through and the count is cleared.
+    clock.now += 30_000;
+    expect((await syncProjectExtras(binding, scope, 'remote', attempts)).pending).toEqual([]);
+    expect(saved.size).toBe(0);
+  });
+});
+
+describe('failures that keep happening', () => {
+  const setup = async (upload: () => Promise<unknown>, size = 10) => {
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const store = await import('./deviceSyncStore');
+    const project = { id: 'project', name: 'Film', properties: {} };
+    Object.assign(api, {
+      getProject: async () => project, listAssets: async () => [{ id: 'still', filename: 'still.png', mime_type: 'image/png', size_bytes: size }],
+      getAssetBytes: async () => new Uint8Array(), importAsset: vi.fn(),
+    });
+    Object.assign(cloudApi, {
+      getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
+      listAssets: async () => [], putDeviceAsset: vi.fn(upload), downloadAsset: vi.fn(),
+    });
+    Object.assign(store, {
+      readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
+    });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    return { cloudApi, run: (attempts: import('./syncAttempts').SyncAttempts) =>
+      syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never, 'remote', attempts)
+        .then(result => result.pending) };
+  };
+  it('backs off between tries and stops at the limit, asking the writer instead', async () => {
+    const { cloudApi, run } = await setup(async () => { throw new ApiError(400); });
+    const { attempts, saved, clock } = tracker();
+    const waits = [30_000, 60_000, 120_000, 240_000];
+    for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
+      expect(await run(attempts)).toEqual(n < MAX_SYNC_ATTEMPTS ? ['assets'] : []);
+      expect(saved.get('upload:still')?.attempts).toBe(n);
+      if (n < MAX_SYNC_ATTEMPTS) clock.now += waits[n - 1];
+    }
+    expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(MAX_SYNC_ATTEMPTS);
+    clock.now += 3_600_000;
+    await run(attempts);
+    expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(MAX_SYNC_ATTEMPTS);
+    expect(saved.get('upload:still')).toMatchObject({ next_try: 0, label: 'still.png' });
+  });
+
+  it.each([[402, 'fileLimit'], [413, 'tooLarge'], [415, 'fileType']] as const)(
+    'goes straight to the limit when the cloud answers %i', async (status, problem) => {
+      const { cloudApi, run } = await setup(async () => { throw new ApiError(status); });
+      const { attempts, saved } = tracker();
+      expect(await run(attempts)).toEqual([]);
+      expect(saved.get('upload:still')).toMatchObject({ attempts: MAX_SYNC_ATTEMPTS, problem });
+      await run(attempts);
+      expect(cloudApi.putDeviceAsset).toHaveBeenCalledTimes(1);
+    });
+
+  it('does not try to send a file over the cloud limit', async () => {
+    const { cloudApi, run } = await setup(async () => ({}), 60 * 1024 * 1024);
+    const { attempts, saved } = tracker();
+    await run(attempts);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalled();
+    expect(saved.get('upload:still')).toMatchObject({ problem: 'tooLarge', attempts: MAX_SYNC_ATTEMPTS });
+  });
+
+  it('leaves a file the writer kept on this device alone, without counting it as pending', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    const kept = { item: 'upload:still', kind: 'upload', label: 'still.png', attempts: 5, last_try: 0, next_try: 0, problem: 'quota', kept: 1 } as const;
+    const attempts = new SyncAttempts([kept], async () => {}, async () => {});
+    expect(await run(attempts)).toEqual([]);
+    expect(cloudApi.putDeviceAsset).not.toHaveBeenCalled();
+  });
+
+  it('counts a failing part of the project on its own', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { getProject: async () => { throw new Error('offline'); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toEqual(['details']);
+    expect(saved.get('details')).toMatchObject({ kind: 'details', attempts: 1 });
+  });
+
+  it('counts a failure to read the asset lists as one item', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    Object.assign(cloudApi, { listAssets: async () => { throw new ApiError(500); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toEqual(['assets']);
+    expect(saved.get('assets')).toMatchObject({ kind: 'assets', attempts: 1, problem: 'network' });
+  });
+
+  it('does not list the assets again while they are fresh, unless a file retry is due', async () => {
+    const { cloudApi } = await setup(async () => { throw new Error('offline'); });
+    const listed = vi.fn(async () => []);
+    Object.assign(cloudApi, { listAssets: listed });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const { attempts, clock } = tracker();
+    const synced = new Set<string>();
+    const pass = async () => {
+      const result = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+        'remote', attempts, part => synced.has(part));
+      result.synced.forEach(part => synced.add(part));
+      return result.pending;
+    };
+    expect(await pass()).toEqual(['assets']); // the upload failed and waits 30 s
+    expect(listed).toHaveBeenCalledTimes(1);
+    clock.now += 10_000;
+    expect(await pass()).toEqual(['assets']); // still waiting: nothing is listed
+    expect(listed).toHaveBeenCalledTimes(1);
+    clock.now += 30_000;
+    await pass(); // the retry is due
+    expect(listed).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops the issue of a file deleted since it failed', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { listAssets: async () => [] });
+    const gone = { item: 'upload:still', kind: 'upload', label: 'still.png', attempts: 5, last_try: 0, next_try: 0, problem: 'quota', kept: 1 } as const;
+    const removed: string[] = [];
+    const attempts = new SyncAttempts([gone], async () => {}, async item => { removed.push(item); });
+    await run(attempts);
+    expect(removed).toEqual(['upload:still']);
+    expect(attempts.get('upload:still')).toBeUndefined();
+  });
+
+  it('clears an upload whose reply was lost once the cloud lists the file, and stops listing every pass', async () => {
+    const { cloudApi } = await setup(async () => { throw new CloudUnreachable('timed out'); });
+    const inCloud: unknown[] = [];
+    const listed = vi.fn(async () => inCloud);
+    Object.assign(cloudApi, { listAssets: listed });
+    const { syncProjectExtras } = await import('./deviceProjectExtras');
+    const { attempts, saved, clock } = tracker();
+    const synced = new Set<string>();
+    const pass = async () => {
+      const result = await syncProjectExtras({ project_id: 'project' } as never, { isCurrent: () => true } as never,
+        'remote', attempts, part => synced.has(part));
+      result.synced.forEach(part => synced.add(part));
+      return result.pending;
+    };
+    await pass();
+    expect(saved.get('upload:still')).toMatchObject({ attempts: 1, problem: 'network' });
+    // The server had stored it after all.
+    inCloud.push({ id: 'still', filename: 'still.png', mime_type: 'image/png' });
+    clock.now += 30_000;
+    expect(await pass()).toEqual([]);
+    expect(saved.has('upload:still')).toBe(false);
+    const after = listed.mock.calls.length;
+    for (let n = 0; n < 5; n++) { clock.now += 30_000; await pass(); }
+    // Nothing is waiting any more, so the fresh lists are not read again.
+    expect(listed.mock.calls.length).toBe(after);
+  });
+
+  it('counts a failure on this device to the limit instead of holding it as the network', async () => {
+    const { api } = await import('./api');
+    const { run } = await setup(async () => ({}));
+    Object.assign(api, { getAssetBytes: async () => { throw new Error('asset file missing'); } });
+    const { attempts, saved, clock } = tracker();
+    for (let n = 1; n <= MAX_SYNC_ATTEMPTS; n++) {
+      await run(attempts);
+      clock.now += 3_600_000;
+    }
+    expect(saved.get('upload:still')).toMatchObject({ problem: 'local', attempts: MAX_SYNC_ATTEMPTS });
+  });
+
+  it('keeps a location list another device wrote meanwhile as a retry, not a refusal', async () => {
+    const { cloudApi, run } = await setup(async () => ({}));
+    const store = await import('./deviceSyncStore');
+    Object.assign(store, { readDeviceLocationsRaw: async () => JSON.stringify([loc('a')]) });
+    Object.assign(cloudApi, { replaceLocationList: async () => { throw new ApiError(412); } });
+    const { attempts, saved } = tracker();
+    expect(await run(attempts)).toContain('locations');
+    expect(saved.has('locations')).toBe(false);
+  });
+});
+

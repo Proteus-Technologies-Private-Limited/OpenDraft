@@ -1,0 +1,87 @@
+/* Sync issues: items a device-project sync stopped retrying (components/SyncIssues.tsx). */
+:root {
+  --sync-attention: #f0b252;
+  --sync-attention-bg: rgba(240, 178, 82, 0.16);
+}
+[data-theme="light"] {
+  --sync-attention: #9a5b00;
+  --sync-attention-bg: rgba(217, 119, 6, 0.14);
+}
+
+.sync-issues-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600; line-height: 1;
+  padding: 2px 6px; border-radius: 9px;
+  color: var(--sync-attention); background: var(--sync-attention-bg);
+}
+
+.sync-item-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-size: 11px; line-height: 1.4;
+  padding: 1px 7px; border-radius: 9px; border: 1px solid var(--fd-border);
+  color: var(--fd-text-muted); background: transparent; white-space: nowrap;
+}
+.sync-item-pill--decision {
+  color: var(--sync-attention); background: var(--sync-attention-bg);
+  border-color: transparent; cursor: pointer;
+}
+.sync-item-pill--decision:hover, .sync-item-pill--decision:focus-visible { text-decoration: underline; }
+.sync-item-pill--kept { border-style: dashed; }
+
+.sync-issues-summary {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 6px 0 10px; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle);
+}
+.sync-issues-summary.attention { color: var(--sync-attention); background: var(--sync-attention-bg); }
+
+/* A side panel on wide screens, the full screen on a phone. */
+.sync-issues-overlay { justify-content: flex-end; align-items: stretch; padding: 0; }
+.sync-issues-panel {
+  width: min(420px, 100vw); height: 100%; overflow-y: auto;
+  padding: 16px 18px 24px; box-sizing: border-box;
+  background: var(--fd-dialog-bg, var(--fd-bg)); color: var(--fd-text);
+  border-left: 1px solid var(--fd-border); box-shadow: var(--fd-shadow, -8px 0 24px rgba(0, 0, 0, 0.25));
+}
+.sync-issues-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sync-issues-header h2 { margin: 0; font-size: 17px; }
+.sync-issues-close {
+  font-size: 22px; line-height: 1; padding: 2px 8px;
+  background: none; border: none; color: var(--fd-text-muted); cursor: pointer;
+}
+.sync-issues-filter { display: flex; gap: 4px; margin: 12px 0 4px; }
+.sync-issues-filter button {
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--fd-border); background: transparent; color: var(--fd-text-muted);
+}
+.sync-issues-filter button.active { color: var(--fd-text); border-color: var(--fd-accent); }
+.sync-issues-intro, .sync-issues-empty { margin: 10px 0 14px; font-size: 13px; color: var(--fd-text-muted); }
+.sync-issues-error { font-size: 13px; color: #d14343; }
+.sync-issues-group h3 { margin: 14px 0 6px; font-size: 13px; color: var(--fd-text-muted); font-weight: 600; }
+.sync-issues-group ul { list-style: none; margin: 0; padding: 0; }
+.sync-issue { border: 1px solid var(--fd-border); border-radius: 6px; margin-bottom: 8px; }
+.sync-issue.open { border-color: var(--sync-attention); }
+.sync-issue-summary {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center;
+  width: 100%; padding: 8px 10px; text-align: start; cursor: pointer;
+  font: inherit; background: none; border: none; color: var(--fd-text);
+}
+.sync-issue-summary svg { color: var(--sync-attention); grid-row: span 2; }
+.sync-issue-name { font-weight: 600; overflow-wrap: anywhere; }
+.sync-issue-problem { font-size: 12px; color: var(--fd-text-muted); }
+.sync-issue-detail { padding: 0 10px 10px; }
+.sync-issue-tries { margin: 0 0 8px; font-size: 12px; color: var(--fd-text-muted); }
+.sync-issue-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Still retrying, or kept on this device: one line each, no decision to open. */
+.sync-issue--quiet {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px;
+}
+.sync-issue--quiet .project-action-btn { grid-column: 2; grid-row: 1 / span 3; }
+.sync-issue-project { font-size: 12px; color: var(--fd-text-muted); }
+/* The status bar's cloud line when the open screenplay needs a decision. */
+.sync-status-decision {
+  display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 0;
+  font: inherit; cursor: pointer;
+}
+
+.auth-indicator__menu-item .sync-issues-badge { margin-inline-start: auto; }

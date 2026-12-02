@@ -32,6 +32,9 @@ import { projectApi } from '../services/projectApi';
 import { forgetLastSessionFor } from '../services/lastSession';
 import { supportsDeviceSync } from '../services/deviceProjectSync';
 import { DeviceProjectSyncControl } from './DeviceProjectSyncControl';
+import { SyncItemPill } from './SyncIssues';
+import { useProjectSyncItems } from '../hooks/useSyncIssues';
+import { needsDecision } from '../services/syncAttempts';
 import { useGoBackTo } from '../hooks/useGoBack';
 import type { ProjectInfo, ScriptMeta, VersionInfo } from '../services/api';
 import {
@@ -156,6 +159,7 @@ const NewDocumentButton: React.FC<{
   );
 };
 import { showToast } from './Toast';
+import AuthIndicator from './AuthIndicator';
 import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
@@ -196,6 +200,7 @@ interface SortableScriptRowProps {
 
 const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
   script,
+  projectId,
   source,
   sortKey,
   onNavigate,
@@ -321,6 +326,7 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
             {source === 'cloud' ? <FaCloud /> : <FaDesktop />}
             {source === 'cloud' ? t('list.cloudBadge') : t('list.localBadge')}
           </span>
+          <SyncItemPill projectId={projectId} items={[`script:${script.id}`, `title:${script.id}`]} />
           {filePath && (
             <>
               <span className="project-card-dot">&middot;</span>
@@ -444,6 +450,7 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
   readOnly = false,
 }) => {
   const { t } = useTranslation(['projects', 'common']);
+  const { projectId: routeProject } = useParams<{ projectId: string }>();
   const {
     attributes,
     listeners,
@@ -562,6 +569,7 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
         {script.preview || t('view.emptyScreenplay')}
       </div>
       <div className="script-card-meta">
+        {routeProject && <SyncItemPill projectId={routeProject} items={[`script:${script.id}`, `title:${script.id}`]} />}
         {script.page_count > 0 && <span>{t('view.pagesShort', { count: script.page_count })}</span>}
         <span>{formatDate(script.updated_at)}</span>
         {filePath ? (
@@ -619,6 +627,9 @@ const ProjectView: React.FC = () => {
   // Project's storage source — drives both the routing dispatchers (already
   // handled by projectApi) and the visual badges on individual scripts.
   const isCloud = useProjectStore((s) => projectId ? Boolean(s.cloudProjects[projectId]) : false);
+  // Assets waiting for the writer's decision, counted on the Assets tab.
+  const assetDecisions = useProjectSyncItems(projectId)
+    .filter((record) => (record.kind === 'upload' || record.kind === 'download') && needsDecision(record)).length;
   // The web app keeps every project on the server, so it is Cloud there even
   // before this browser has a marker for it (opened by link, or restored by
   // support after being deleted). Display only: routing still follows isCloud.
@@ -1365,6 +1376,7 @@ const ProjectView: React.FC = () => {
               {t('view.properties')}
             </button>
           )}
+          <AuthIndicator />
         </div>
       </div>
 
@@ -1377,6 +1389,7 @@ const ProjectView: React.FC = () => {
             onClick={() => setActiveTab(tab)}
           >
             {tab === 'scripts' ? t('view.tab.scripts') : tab === 'assets' ? t('view.tab.assets') : t('view.tab.versions')}
+            {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
           </button>
         ))}
       </div>

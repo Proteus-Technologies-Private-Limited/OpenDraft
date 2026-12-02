@@ -8,16 +8,17 @@ import { prepareReviewSave } from '../utils/reviewSave';
 import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, api, quotaKind, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
-import { syncProjectExtras } from './deviceProjectExtras';
+import { keepProjectPart, syncProjectExtras, type ProjectExtra } from './deviceProjectExtras';
+import { DeviceSyncMessage, itemId, itemKey, needsDecision, SyncAttempts, type SyncAttempt } from './syncAttempts';
 import { documentKey, findWindowWithDocument, scriptOpenAnywhere, scriptShowingNow } from './openDocuments';
 import { isTauri } from './platform';
 import {
-  activeBindings, disableBinding, enableBinding, forgetScriptBase, noteUploadHash, projectHasLinkedScripts,
-  pullDeviceContent, readBinding, readDeviceContent, readScriptBaseContent, readScriptBases, rememberBaseTitle,
-  rememberScriptBase, restartBinding,
+  activeBindings, clearSyncAttempt, disableBinding, enableBinding, forgetScriptBase, noteUploadHash,
+  projectHasLinkedScripts, pullDeviceContent, readBinding, readDeviceContent, readScriptBaseContent, readScriptBases,
+  readSyncAttempts, rememberBaseTitle, rememberScriptBase, restartBinding, writeSyncAttempt,
   tombstoneScript, updateBinding, type DeviceBinding, type ScriptBase,
 } from './deviceSyncStore';
 import {
@@ -36,7 +37,13 @@ export type DeviceSyncStatus = {
   issues: DeviceSyncIssue[];
   /** Some screenplays hold a newer cloud copy that arrives when they are opened. */
   onOpen: boolean;
+  pendingExtras: ProjectExtra[];
   attention: DeviceSyncAttention;
+  /** Items that failed: retrying, waiting for the writer's decision, or left out by the writer. */
+  items: SyncAttempt[];
+  projectName: string;
+  /** The cloud account the project syncs with; only the signed-in account's items count. */
+  scope: string;
 };
 export type { DeviceSyncIssue } from './deviceSyncLogic';
 const statuses = new Map<string, DeviceSyncStatus>();
@@ -45,16 +52,20 @@ const locks = new Map<string, Promise<unknown>>();
 // What the last pass concluded about a screenplay, so one that has not changed
 // on either side is not downloaded again every 30 seconds.
 const remembered = new Map<string, Remembered>();
-// When the project's details, locations and pictures last synced, per project.
-const extrasSynced = new Map<string, number>();
+// When each of the project's details, locations and assets last synced, per
+// project: a part is checked again after two minutes, not on every pass.
+const extrasSynced = new Map<string, { generation: string; parts: Partial<Record<ProjectExtra, number>> }>();
+const EXTRAS_FRESH_MS = 120_000;
 // What each open merge dialog was built on, by `projectId:scriptId`: the cloud
 // revision and this device's body. A merge is saved only over those exact
 // copies; a change to either meanwhile is merged in first.
 const mergedAgainst = new Map<string, { revision: string; device: string }>();
-const blank = () => ({ issues: [] as DeviceSyncIssue[], onOpen: false, attention: null as DeviceSyncAttention });
+const blank = () => ({
+  issues: [] as DeviceSyncIssue[], pendingExtras: [] as ProjectExtra[], onOpen: false, attention: null as DeviceSyncAttention,
+  items: [] as SyncAttempt[], projectName: '', scope: '',
+});
 
-/** A failure whose text is meant for the writer, unlike a network or server error. */
-export class DeviceSyncMessage extends Error {}
+export { DeviceSyncMessage };
 
 export const supportsDeviceSync = () => isTauri() && useStorageStatusStore.getState().mode === 'sqlite';
 const cloudProject = (binding: DeviceBinding) => `sync-${binding.binding_id}`;
@@ -63,10 +74,30 @@ function publish(projectId: string, status: DeviceSyncStatus) {
   const prev = statuses.get(projectId);
   if (prev && prev.state === status.state && prev.enabled === status.enabled && prev.lastSynced === status.lastSynced
     && prev.onOpen === status.onOpen && prev.attention === status.attention
+    && prev.projectName === status.projectName && prev.scope === status.scope
+    && JSON.stringify(prev.pendingExtras) === JSON.stringify(status.pendingExtras)
+    && JSON.stringify(prev.items) === JSON.stringify(status.items)
     && JSON.stringify(prev.issues) === JSON.stringify(status.issues)) return;
   statuses.set(projectId, status);
+  notifyAll();
+}
+
+function notifyAll() {
+  version += 1;
   for (const notify of listeners) notify();
 }
+
+/** A deleted project's sync status goes with it: no pill, badge or panel entry is left behind. */
+export function forgetDeviceSyncStatus(projectId: string) {
+  if (!statuses.delete(projectId)) return;
+  extrasSynced.delete(projectId);
+  for (const key of [...remembered.keys()]) if (key.startsWith(`${projectId}:`)) remembered.delete(key);
+  notifyAll();
+}
+
+let version = 0;
+/** Changes with every published status: a snapshot key for views that list across projects. */
+export const deviceSyncVersion = () => version;
 
 export function subscribeDeviceSync(notify: () => void) {
   listeners.add(notify);
@@ -77,6 +108,13 @@ export function deviceSyncStatus(projectId: string) {
   return statuses.get(projectId) ?? null;
 }
 
+/** The project's status when it syncs with the account signed in now; null otherwise,
+ * so another account's items show nowhere. */
+export function currentAccountSyncStatus(projectId: string) {
+  const status = statuses.get(projectId);
+  return status?.enabled && status.scope === scopeForCloud()?.key ? status : null;
+}
+
 export async function readDeviceSyncStatus(projectId: string) {
   if (!supportsDeviceSync()) return;
   const binding = await readBinding(projectId);
@@ -84,12 +122,13 @@ export async function readDeviceSyncStatus(projectId: string) {
     publish(projectId, { enabled: false, state: 'off', lastSynced: 0, ...blank() });
     return;
   }
+  const bound = { scope: binding.scope };
   const scope = scopeForCloud();
   const other = !!scope && binding.scope !== scope.key;
   if (other || !scope || !navigator.onLine || !statuses.has(projectId) || statuses.get(projectId)?.attention === 'account') {
     publish(projectId, {
       ...(statuses.get(projectId) ?? blank()), enabled: true, state: 'pending', lastSynced: binding.last_synced,
-      attention: other ? 'account' : null,
+      attention: other ? 'account' : null, ...bound,
     });
   }
 }
@@ -122,7 +161,7 @@ export async function setDeviceProjectSync(projectId: string, enabled: boolean):
     const project = await api.getProject(projectId);
     if (project.properties.folder_path || await projectHasLinkedScripts(projectId)) return 'linked';
     if (!scope.isCurrent() || !await enableBinding(projectId, scope.key, uuid(), uuid())) return 'account';
-    publish(projectId, { enabled: true, state: 'pending', lastSynced: 0, ...blank() });
+    publish(projectId, { enabled: true, state: 'pending', lastSynced: 0, ...blank(), scope: scope.key });
     wakeDeviceProjectSync();
     return 'ok';
   });
@@ -154,11 +193,9 @@ async function bindingStillActive(binding: DeviceBinding, scope: Scope) {
 }
 
 async function reconcileScript(
-  binding: DeviceBinding, scope: Scope, device: ScriptMeta | undefined, cloud: ScriptMeta | undefined,
+  binding: DeviceBinding, scope: Scope, id: string, device: ScriptMeta | undefined, cloud: ScriptMeta | undefined,
   recorded: ScriptBase | undefined, canPull: boolean, stillOpening = () => true, knownRemote?: ScriptResponse,
 ): Promise<Verdict> {
-  const id = device?.id ?? cloud?.id;
-  if (!id) return 'pending';
   // A screenplay deleted on one side is not deleted on the other. Remember that,
   // so what is left is settled and not a permanent conflict.
   const presence = classifyPresence(recorded, !!device, !!cloud);
@@ -296,8 +333,11 @@ async function syncTitle(binding: DeviceBinding, scope: Scope, device: ScriptMet
   }
 }
 
+/** How a failed screenplay reads for this pass. Every refusal, a full account
+ * included, is then counted as an item (`problemOf` names which limit), so none
+ * of these becomes a project-level issue. */
 function failureState(error: unknown): Verdict {
-  if (error instanceof ApiError && error.status === 402) return quotaKind(error) === 'files' ? 'quota' : 'storage';
+  if (error instanceof ApiError && error.status === 402) return 'quota';
   if (!(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)) return 'pending';
   return error.status === 412 ? 'conflict' : 'problem';
 }
@@ -307,7 +347,7 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
   if (!await bindingStillActive(binding, scope)) return;
   const before = statuses.get(projectId) ?? { ...blank(), enabled: true, state: 'pending' as const, lastSynced: binding.last_synced };
   const set = (state: State, lastSynced = binding.last_synced, extra: Partial<DeviceSyncStatus> = {}) =>
-    publish(projectId, { ...before, state, enabled: true, lastSynced, ...extra });
+    publish(projectId, { ...before, state, enabled: true, lastSynced, scope: binding.scope, ...extra });
   set('syncing');
   try {
     const project = await api.getProject(projectId);
@@ -327,48 +367,96 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
     const device = new Map(deviceScripts.map(meta => [meta.id, meta]));
     const cloud = new Map(cloudScripts.map(meta => [meta.id, meta]));
     const last = new Map(bases.map(base => [base.script_id, base]));
+    const attempts = new SyncAttempts(await readSyncAttempts(projectId),
+      record => writeSyncAttempt(projectId, record), item => clearSyncAttempt(projectId, item));
+    // An item waiting for its next try is pending; one at the limit needs the writer;
+    // one the writer chose to keep on this device is settled as far as the pass goes.
+    const waiting = (item: string): Verdict => (attempts.kept(item) ? 'synced' : attempts.retrying(item) ? 'pending' : 'problem');
     const verdicts: Verdict[] = [];
     const issues: DeviceSyncIssue[] = [];
     for (const id of new Set([...device.keys(), ...cloud.keys(), ...last.keys()])) {
       if (!await bindingStillActive(binding, scope)) return;
       const key = `${projectId}:${id}`;
+      const title = device.get(id)?.title ?? cloud.get(id)?.title ?? '';
+      const body = itemKey('script', id);
       const deviceStamp = device.get(id)?.updated_at;
       const cloudStamp = cloud.get(id)?.updated_at;
-      let verdict = reusable(remembered.get(key), deviceStamp, cloudStamp, Date.now());
+      let verdict: Verdict | null = attempts.due(body) ? reusable(remembered.get(key), deviceStamp, cloudStamp, Date.now()) : waiting(body);
       if (verdict === null) {
+        let failure: unknown;
         try {
-          verdict = await reconcileScript(binding, scope, device.get(id), cloud.get(id), last.get(id), false);
+          verdict = await reconcileScript(binding, scope, id, device.get(id), cloud.get(id), last.get(id), false);
         } catch (error) {
+          failure = error;
           verdict = failureState(error);
+        }
+        // A refusal or a failed request counts towards the limit; a conflict is the writer's already.
+        if (verdict === 'problem' || verdict === 'quota' || (failure !== undefined && verdict === 'pending')) {
+          await attempts.fail(body, 'script', title, failure ?? 'refused');
+          verdict = waiting(body);
+        } else if (verdict === 'synced') {
+          await attempts.succeed(body);
         }
         const until = rememberFor(verdict, Date.now());
         if (until === null) remembered.delete(key);
         else remembered.set(key, { device: deviceStamp ?? '', cloud: cloudStamp ?? '', verdict, until });
       }
-      verdicts.push(verdict);
       const pair = [device.get(id), cloud.get(id)] as const;
-      if (verdict === 'synced' && pair[0] && pair[1]) {
-        await syncTitle(binding, scope, pair[0], pair[1], last.get(id)).catch(error =>
-          console.warn('[cloud] could not sync the title of', id, error));
+      const titled = itemKey('title', id);
+      if (verdict === 'synced' && pair[0] && pair[1] && !attempts.kept(body)) {
+        if (!attempts.due(titled)) verdict = waiting(titled);
+        else {
+          try {
+            await syncTitle(binding, scope, pair[0], pair[1], last.get(id));
+            await attempts.succeed(titled);
+          } catch (error) {
+            // A title is retried separately from the screenplay body.
+            console.warn('[cloud] could not sync the title of', id, error);
+            await attempts.fail(titled, 'title', title, error);
+            verdict = waiting(titled);
+          }
+        }
       }
-      if (verdict === 'conflict' || verdict === 'problem' || verdict === 'quota' || verdict === 'storage') {
-        issues.push({ id, title: device.get(id)?.title ?? cloud.get(id)?.title ?? '', kind: verdict });
+      verdicts.push(verdict);
+      if (verdict === 'conflict') issues.push({ id, title, kind: verdict });
+    }
+    // Issues that outlive their screenplay are dropped: a title needs both copies
+    // to settle, and a body deleted on this device has nothing left to send
+    // (deleting does not cross over, so the other copy simply stays). A body
+    // only in the cloud that never reached this device is still coming down:
+    // it keeps its count, so a pull that keeps failing reaches the limit.
+    for (const record of attempts.all()) {
+      const id = itemId(record.item);
+      const deletedHere = !device.has(id) && (last.has(id) || !cloud.has(id));
+      if ((record.kind === 'title' && (!device.has(id) || !cloud.has(id)))
+        || (record.kind === 'script' && deletedHere)) {
+        await attempts.forget(record.item);
       }
     }
     if (!await bindingStillActive(binding, scope)) return;
-    // Then the rest of the project: details, locations and pictures. Their
-    // failures are logged and retried on the next pass; the status the writer
-    // sees is the screenplays'.
-    // At most every two minutes: they change far less often than screenplays.
-    if (Date.now() - (extrasSynced.get(projectId) ?? 0) > 120_000) {
-      if (await syncProjectExtras(binding, scope, remoteId) === 'synced') extrasSynced.set(projectId, Date.now());
-    }
+    // Each part of the extras is checked again two minutes after it last
+    // synced; one that failed waits out its own back-off inside.
+    const checked = extrasSynced.get(projectId);
+    const parts = checked?.generation === binding.generation ? checked.parts : {};
+    const fresh = (part: ProjectExtra) => Date.now() - (parts[part] ?? 0) < EXTRAS_FRESH_MS;
+    const { pending: pendingExtras, synced } = await syncProjectExtras(binding, scope, remoteId, attempts, fresh);
     if (!await bindingStillActive(binding, scope)) return;
+    const now = Date.now();
+    extrasSynced.set(projectId, {
+      generation: binding.generation,
+      parts: { ...parts, ...Object.fromEntries(synced.map(part => [part, now])) },
+    });
+    if (pendingExtras.length) verdicts.push('pending');
+    // Items left at the limit keep the project from reading as synced until the writer decides.
+    const items = attempts.all();
+    if (items.some(needsDecision)) verdicts.push('problem');
     const state = projectState(verdicts);
     const lastSynced = state === 'synced' ? Date.now() : binding.last_synced;
     if (state === 'synced') await updateBinding(binding, lastSynced);
     if (await bindingStillActive(binding, scope)) {
-      set(state, lastSynced, { issues, onOpen: verdicts.includes('open'), attention: null });
+      set(state, lastSynced, {
+        issues, pendingExtras, onOpen: verdicts.includes('open'), attention: null, items, projectName: project.name,
+      });
     }
   } catch (error) {
     if (!await bindingStillActive(binding, scope)) return;
@@ -393,6 +481,9 @@ export async function refreshDeviceScript(projectId: string, scriptId: string): 
   const work = serialize(projectId, async () => {
     try {
       if (!opening) return;
+      // Kept on this device, or waiting for the writer: opening it must not sync it behind their back.
+      const record = (await readSyncAttempts(projectId)).find(value => value.item === itemKey('script', scriptId));
+      if (record && (record.kept || needsDecision(record))) return;
       const base = (await readScriptBases(projectId)).find(value => value.script_id === scriptId);
       if (!base || !await bindingStillActive(binding, scope) || await projectHasLinkedScripts(projectId)) return;
       if ((await api.getProject(projectId)).properties.folder_path) return;
@@ -403,7 +494,7 @@ export async function refreshDeviceScript(projectId: string, scriptId: string): 
       // autosave, which would then upload the older text over the cloud's.
       const elsewhere = await findWindowWithDocument(documentKey(projectId, scriptId, null) ?? '').catch(() => null);
       const remote = await cloudApi.getScript(cloudProject(binding), scriptId, scope);
-      await reconcileScript(binding, scope, device, remote.meta, base, !elsewhere, () => {
+      await reconcileScript(binding, scope, scriptId, device, remote.meta, base, !elsewhere, () => {
         if (opening) clearTimeout(deadline);
         return opening;
       }, remote);
@@ -524,10 +615,6 @@ export async function resolveDeviceSyncIssue(
       }, sent.content);
     } else if (keep === 'device') {
       if (!device || !local) throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
-      if (remote && !sameText) {
-        // i18n-ignore: stored as the new screenplay's title.
-        await saveCopy(`${remote.meta.title} (cloud copy)`, remote.content, remote.meta.format);
-      }
       const body = prepareReviewSave(local.content ?? {});
       await noteUploadHash(binding, scriptId, digest(local.content));
       const sent = remote
@@ -538,6 +625,12 @@ export async function resolveDeviceSyncIssue(
         script_id: scriptId, content_hash: digest(sent.content), cloud_revision: sent.content_revision,
         device_updated: local.updated_at, cloud_updated: sent.meta.updated_at,
       }, sent.content);
+      // The cloud's text is kept as a screenplay of its own only once this
+      // device's has replaced it: a refused upload leaves nothing to save.
+      if (remote && !sameText) {
+        // i18n-ignore: stored as the new screenplay's title.
+        await saveCopy(`${remote.meta.title} (cloud copy)`, remote.content, remote.meta.format);
+      }
     } else {
       if (!remote?.content_revision) throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
       if (device && local) {
@@ -564,6 +657,100 @@ export async function resolveDeviceSyncIssue(
   wakeDeviceProjectSync();
 }
 
+export type SyncItemEntry = { projectId: string; projectName: string; record: SyncAttempt };
+
+/** Every failing item across the signed-in account's projects: retrying, waiting
+ * for a decision, or kept on this device. Another account's projects do not count. */
+export function syncItems(): SyncItemEntry[] {
+  const current = scopeForCloud()?.key;
+  const out: SyncItemEntry[] = [];
+  if (!current) return out;
+  for (const [projectId, status] of statuses) {
+    if (!status.enabled || status.scope !== current) continue;
+    for (const record of status.items) out.push({ projectId, projectName: status.projectName, record });
+  }
+  return out;
+}
+
+/** Every item across the signed-in account's projects that waits for the writer's decision. */
+export const syncItemsNeedingDecision = () => syncItems().filter(entry => needsDecision(entry.record));
+
+/** Drop the item from the project's published status at once, so the panel
+ * answers the click before the next pass confirms it. */
+function settleLocally(projectId: string, item: string, kept?: SyncAttempt) {
+  const status = statuses.get(projectId);
+  if (!status) return;
+  const items = status.items.filter(record => record.item !== item);
+  publish(projectId, { ...status, items: kept ? [...items, kept] : items });
+}
+
+/** Try an item again now, with its count back at zero; for a kept item, sync it again. */
+export async function retrySyncItem(projectId: string, item: string): Promise<void> {
+  await serialize(projectId, () => clearSyncAttempt(projectId, item));
+  remembered.delete(`${projectId}:${itemId(item)}`);
+  extrasSynced.delete(projectId);
+  settleLocally(projectId, item);
+  wakeDeviceProjectSync();
+}
+
+/** Leave an item out of sync: kept on this device only (a screenplay or a failed
+ * upload), or not fetched (a failed download). Remembered, so it no longer counts
+ * as pending; Retry now ("Sync it again") clears that. Only for the account the
+ * project syncs with. */
+export async function leaveOutSyncItem(projectId: string, item: string): Promise<void> {
+  const scope = scopeForCloud();
+  const binding = await readBinding(projectId);
+  if (!scope || !binding?.enabled || binding.scope !== scope.key) throw new DeviceSyncMessage(t('projects:sync.account'));
+  const record = statuses.get(projectId)?.items.find(value => value.item === item)
+    ?? (await readSyncAttempts(projectId)).find(value => value.item === item);
+  if (!record) {
+    settleLocally(projectId, item);
+    throw new DeviceSyncMessage(t('projects:syncIssues.gone'));
+  }
+  const kept = { ...record, kept: 1 };
+  await serialize(projectId, () => writeSyncAttempt(projectId, kept));
+  settleLocally(projectId, item, kept);
+  wakeDeviceProjectSync();
+}
+
+/** Settle a screenplay, its title, the project's details or its locations by
+ * keeping one side; the other side is brought in line with it. */
+export async function keepSyncItemSide(projectId: string, item: string, side: 'device' | 'cloud'): Promise<void> {
+  const kind = item.split(':')[0];
+  const id = itemId(item);
+  if (kind === 'script') {
+    await resolveDeviceSyncIssue(projectId, id, side);
+  } else {
+    const scope = scopeForCloud();
+    if (!scope || !supportsDeviceSync()) throw new DeviceSyncMessage(t('toolbar:status.save.cloudSignIn'));
+    await serialize(projectId, async () => {
+      const binding = await readBinding(projectId);
+      if (!binding?.enabled || binding.scope !== scope.key || !await bindingStillActive(binding, scope)) {
+        throw new DeviceSyncMessage(t('projects:sync.account'));
+      }
+      if (kind === 'title') {
+        const [here, there] = await Promise.all([api.listScripts(projectId), cloudApi.listScripts(cloudProject(binding), false, scope)]);
+        const mine = here.find(value => value.id === id);
+        const theirs = there.find(value => value.id === id);
+        if (!mine || !theirs) throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
+        const chosen = side === 'device' ? mine.title : theirs.title;
+        if (side === 'device') await cloudApi.saveScript(cloudProject(binding), id, { title: chosen }, scope);
+        else await api.saveScript(projectId, id, { title: chosen, skipFileSync: true });
+        await rememberBaseTitle(binding, id, chosen);
+      } else if (kind === 'details' || kind === 'locations') {
+        await keepProjectPart(binding, scope, cloudProject(binding), kind, side);
+        extrasSynced.delete(projectId);
+      } else {
+        throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
+      }
+    });
+  }
+  await serialize(projectId, () => clearSyncAttempt(projectId, item));
+  remembered.delete(`${projectId}:${id}`);
+  settleLocally(projectId, item);
+  wakeDeviceProjectSync();
+}
+
 /** Sync with the account that is signed in now: a new cloud counterpart, with
  * every screenplay on this device uploaded to it. Used when the project was
  * syncing with another account, or its cloud copy was deleted. */
@@ -576,7 +763,7 @@ export async function restartDeviceProjectSync(projectId: string): Promise<'ok' 
     if (project.properties.folder_path || await projectHasLinkedScripts(projectId)) return 'linked';
     if (!scope.isCurrent() || !await restartBinding(projectId, scope.key, uuid(), uuid())) return 'problem';
     for (const key of [...remembered.keys()]) if (key.startsWith(`${projectId}:`)) remembered.delete(key);
-    publish(projectId, { ...blank(), enabled: true, state: 'pending', lastSynced: 0 });
+    publish(projectId, { ...blank(), enabled: true, state: 'pending', lastSynced: 0, scope: scope.key });
     wakeDeviceProjectSync();
     return 'ok';
   });
@@ -627,7 +814,10 @@ export function startDeviceProjectSync() {
     for (const [id, status] of statuses) if (status.enabled) publish(id, { ...status, state: 'pending' });
   });
   useSettingsStore.subscribe((state, previous) => {
-    if (state.collabAuth !== previous.collabAuth) wake();
+    if (state.collabAuth === previous.collabAuth) return;
+    // The counts follow the account that is signed in now, at once.
+    notifyAll();
+    wake();
   });
   wake();
 }

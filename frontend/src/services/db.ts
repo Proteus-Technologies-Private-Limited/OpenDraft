@@ -139,6 +139,24 @@ async function migrate(db: Database): Promise<void> {
     }
   }
 
+  // One row per item that failed to sync and is waiting for another try, or for
+  // the writer's decision (services/syncAttempts). Kept with the sync bases so a
+  // restart does not reset the count.
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS device_sync_attempts (
+      project_id TEXT NOT NULL REFERENCES device_project_sync(project_id) ON DELETE CASCADE,
+      item TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      label TEXT NOT NULL DEFAULT '',
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_try INTEGER NOT NULL DEFAULT 0,
+      next_try INTEGER NOT NULL DEFAULT 0,
+      problem TEXT NOT NULL DEFAULT '',
+      kept INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (project_id, item)
+    );
+  `);
+
   // ── Delta versioning ──────────────────────────────────────────────────────
   // Each commit only stores scripts that changed. Unchanged scripts are
   // referenced by setting inherited=1 (content is NULL).

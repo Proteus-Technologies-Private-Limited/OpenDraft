@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { ELEMENT_LABELS, type BuiltInElementType, useEditorFields } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { offlineCloudStatus, subscribeOfflineCloud } from '../services/offlineCloud';
+import { useStuckScriptItem } from '../hooks/useSyncIssues';
+import { SyncDecisionStatus } from './SyncIssues';
 import { useLinkedFileStore } from '../stores/linkedFileStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { isTitlePageRuleId, titlePageRuleId, TITLE_PAGE_ELEMENTS } from '../stores/formattingTypes';
@@ -128,6 +130,12 @@ function SaveLine({ lead }: { lead: boolean }) {
     conflict: 'status.save.cloudConflict',
     problem: 'status.save.cloudProblem',
   } as const)[sync.state]);
+  const decision = useStuckScriptItem(projectId, scriptId);
+  // A screenplay that stopped syncing says so where the cloud's state is read,
+  // and the line opens the Sync issues panel.
+  if (decision && saveStatus !== 'unsaved' && saveStatus !== 'saving' && saveStatus !== 'error') {
+    return <>{lead && <span className="status-sep">&middot;</span>}<SyncDecisionStatus projectId={projectId} scriptId={scriptId} /></>;
+  }
   const label =
     saveStatus === 'unsaved' ? t('status.save.unsaved')
     : saveStatus === 'saving' ? t('status.save.saving')

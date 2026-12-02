@@ -19,9 +19,12 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { performLogout, useSigningOut } from '../services/collabAuth';
 import { showToast } from './Toast';
 import CollabLoginDialog from './CollabLoginDialog';
+import { SyncIssuesBadge } from './SyncIssues';
+import { openSyncIssues, useSyncIssueCount } from '../hooks/useSyncIssues';
 
 const AuthIndicator: React.FC = () => {
-  const { t } = useTranslation('collab');
+  const { t } = useTranslation(['collab', 'projects']);
+  const syncIssues = useSyncIssueCount();
   const collabAuth = useSettingsStore((s) => s.collabAuth);
   const authVerified = useSettingsStore((s) => s.authVerified);
   const signingOut = useSigningOut((s) => s.signingOut);
@@ -123,6 +126,7 @@ const AuthIndicator: React.FC = () => {
         <span className="auth-indicator__avatar" aria-hidden="true">{initial}</span>
         <span className="auth-indicator__name">{user.displayName || user.email}</span>
         {!user.emailVerified && <span className="auth-indicator__badge">{t('auth.verifyBadge')}</span>}
+        <SyncIssuesBadge />
       </button>
       {menuOpen && menuRect && createPortal(
         <div
@@ -131,6 +135,15 @@ const AuthIndicator: React.FC = () => {
           role="menu"
           style={{ position: 'fixed', top: menuRect.top, right: menuRect.right }}
         >
+          {syncIssues > 0 && (
+            <button
+              type="button"
+              className="auth-indicator__menu-item"
+              onClick={() => { setMenuOpen(false); openSyncIssues(); }}
+            >
+              {t('projects:syncIssues.menu', { count: syncIssues })}
+            </button>
+          )}
           <button
             type="button"
             className="auth-indicator__menu-item"

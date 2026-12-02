@@ -6,13 +6,14 @@ import {
   restartDeviceProjectSync, setDeviceProjectSync, subscribeDeviceSync, type DeviceSyncIssue,
 } from '../services/deviceProjectSync';
 import { MergeConflictDialog, type MergeOutcome } from './MergeConflictDialog';
+import { SyncIssuesSummary } from './SyncIssues';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
 
 type Outcome = 'account' | 'linked' | 'problem';
 
 export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: string; onSync: () => void }) {
-  const { t } = useTranslation(['projects', 'toolbar']);
+  const { t } = useTranslation(['projects', 'toolbar', 'story']);
   const status = useSyncExternalStore(subscribeDeviceSync, () => deviceSyncStatus(projectId));
   const account = useSettingsStore(state => state.collabAuth.user?.id);
   const accessToken = useSettingsStore(state => state.collabAuth.accessToken);
@@ -109,9 +110,16 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
         )}
         <span role="status">
           {summary}
+          {enabled && !error && !attention && (state === 'pending' || state === 'conflict' || state === 'problem')
+            && status?.pendingExtras.map(part => (
+              <span key={part}> · {t(({
+                details: 'properties.title', locations: 'story:navigator.tabs.locations', assets: 'view.tab.assets',
+              } as const)[part])}</span>
+            ))}
           {!!lastSynced && !error && <> · {t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() })}</>}
         </span>
       </div>
+      {enabled && !attention && <SyncIssuesSummary projectId={projectId} />}
       {enabled && !error && !attention && status?.onOpen && state === 'synced' && (
         <p className="device-sync-note">{t('sync.updatesOnOpen')}</p>
       )}
@@ -121,28 +129,19 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
             <li key={issue.id}>
               <span className="device-sync-issue-title">{issue.title || issue.id}</span>
               {' · '}
-              <span>{t(({
-                conflict: 'sync.issueConflict',
-                quota: 'sync.issueQuota',
-                storage: 'sync.issueStorage',
-                problem: 'sync.issueProblem',
-              } as const)[issue.kind])}</span>
-              {issue.kind !== 'quota' && issue.kind !== 'storage' && (
-                <>
-                  {' '}
-                  {issue.kind === 'conflict' && (
-                    <button className="project-action-btn" type="button" disabled={busy}
-                      onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
-                  )}
-                  <button className="project-action-btn" type="button" disabled={busy}
-                    onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
-                  <button className="project-action-btn" type="button" disabled={busy}
-                    onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
-                </>
-              )}
+              {/* Only conflicts are listed here: a refused screenplay, a full
+                  account included, is an item in Sync issues (SyncIssuesSummary). */}
+              <span>{t('sync.issueConflict')}</span>
+              {' '}
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
             </li>
           ))}
-          {issues.some(issue => issue.kind !== 'quota' && issue.kind !== 'storage') && <li className="device-sync-note">{t('sync.resolveNote')}</li>}
+          <li className="device-sync-note">{t('sync.resolveNote')}</li>
         </ul>
       )}
       {merge && (
