@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  BUILT_IN_REPORTS, collectReportScenes, cueName, formatEighths, reportToCsv, scriptHealthReport, type ReportInput,
+  characterMatcher, BUILT_IN_REPORTS, collectReportScenes, cueName, formatEighths, reportToCsv, scriptHealthReport, type ReportInput,
 } from './scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import type { CharacterProfile, TagCategory, TagItem } from '../stores/editorStore';
@@ -91,7 +91,100 @@ describe('the built-in reports', () => {
 
   it('cast report: profile text without its HTML', () => {
     const t = report('cast');
-    expect(t.rows.find((r) => r[0] === 'MAYA')).toEqual(['MAYA', 'Lead', 'Female', '34', 2, 'A cook & a liar.']);
+    expect(t.rows.find((r) => r[0] === 'MAYA')).toEqual(['MAYA', 'Lead', 'Female', '34', 2, 0, '', 'A cook & a liar.']);
+  });
+
+  it('cast report: scenes a character is in without a line, named in the action or tagged as Cast', () => {
+    const quiet: JSONContent = {
+      type: 'doc',
+      content: [
+        el('sceneHeading', 'INT. KITCHEN - NIGHT', { sceneNumber: '1' }),
+        el('action', 'DEV washes up. Maya watches from the door.'),
+        el('character', 'MAYA'),
+        el('dialogue', 'Leave it.'),
+        el('sceneHeading', 'EXT. ROOF - DAY', { sceneNumber: '2' }),
+        el('action', 'A man smokes beside Dev’s jacket.'),
+        el('sceneHeading', 'INT. HALL - DAY', { sceneNumber: '3' }),
+        el('action', 'Footsteps.', undefined, [{ type: 'productionTag', attrs: { tagId: 't-sam', categoryId: 'cast' } }]),
+        el('sceneHeading', 'INT. CAR - DAY', { sceneNumber: '4' }),
+        el('character', 'DEV'),
+        el('dialogue', 'Drive.'),
+      ],
+    };
+    const castTags = [{ id: 't-sam', categoryId: 'cast', name: 'Sam', text: 'Footsteps', notes: '', sceneId: null, elementType: 'action', createdAt: '' }] as TagItem[];
+    const man = [{ name: 'MAN', role: '', gender: '', age: '', description: '' }] as unknown as CharacterProfile[];
+    const t = BUILT_IN_REPORTS.find((r) => r.id === 'cast')!.build({ ...input, doc: quiet, tags: castTags, characterProfiles: man });
+    const row = (name: string) => t.rows.find((r) => r[0] === name)!;
+    // Named in capitals or as a name; a possessive counts.
+    expect(row('DEV').slice(4, 7)).toEqual([1, 2, '1, 2']);
+    // Speaking in scene 1 is not also a silent appearance there.
+    expect(row('MAYA').slice(4, 7)).toEqual([1, 0, '']);
+    // Tagged as Cast without being named.
+    expect(row('SAM').slice(4, 7)).toEqual([0, 1, '3']);
+    // "A man" is a word, not the character MAN.
+    expect(row('MAN').slice(4, 7)).toEqual([0, 0, '']);
+  });
+
+  it('cast report: a name that is also a word is not read into a scene', () => {
+    const doc: JSONContent = {
+      type: 'doc',
+      content: [
+        el('sceneHeading', 'INT. KITCHEN - NIGHT', { sceneNumber: '1' }),
+        el('action', 'Will she stay? Hope drains from her face. Rent is due May 1st.'),
+        el('sceneHeading', 'INT. HALL - NIGHT', { sceneNumber: '2' }),
+        el('action', 'She waits for Will. "Hope," she says.'),
+        el('sceneHeading', 'EXT. YARD - DAY', { sceneNumber: '3' }),
+        el('action', 'An empty yard.'),
+        el('sceneHeading', 'INT. CAR - DAY', { sceneNumber: '4', sceneDetails: { present: ['MAY'] } }),
+        el('character', 'WILL'),
+        el('dialogue', 'Go.'),
+        el('character', 'HOPE'),
+        el('dialogue', 'No.'),
+      ],
+    };
+    const t = BUILT_IN_REPORTS.find((r) => r.id === 'cast')!.build({ ...input, doc, tags: [], characterProfiles: [] });
+    const row = (name: string) => t.rows.find((r) => r[0] === name)!;
+    // At the start of a sentence a name could be the word: only "for Will" counts.
+    expect(row('WILL').slice(4, 7)).toEqual([1, 1, '2']);
+    expect(row('HOPE').slice(4, 7)).toEqual([1, 0, '']);
+    // A date is no appearance; the scene's details listing her is.
+    expect(row('MAY').slice(4, 7)).toEqual([0, 1, '4']);
+  });
+
+  it('finds a character the same way however many scenes it looks through', () => {
+    const named = characterMatcher('Dev');
+    expect(['DEV enters.', 'She calls Dev.', 'Dev waits.', 'They follow Dev’s car.', 'Room 12 for Dev 3.'].map(named))
+      .toEqual([true, true, true, true, false]);
+  });
+
+  it('counts a name that starts a sentence, unless the name is also an everyday word', () => {
+    const maya = characterMatcher('Maya');
+    expect([
+      'Maya sits at the table.', 'The door opens. Maya enters.', 'He waits... Maya never comes.', '(Maya watches.)',
+      'Maya’s bag falls.', 'Mr. Maya waves.',
+    ].map(maya)).toEqual([true, true, true, true, true, true]);
+    const will = characterMatcher('Will');
+    expect(['Will she stay?', 'The door opens. Will it hold?', 'She waits for Will.', 'Dr. Will arrives.'].map(will))
+      .toEqual([false, false, true, true]);
+  });
+
+  it('counts a plain name at the start of a sentence', () => {
+    expect(characterMatcher('Jack')('Jack enters the room.')).toBe(true);
+    expect(characterMatcher('Max')('The door opens. Max looks up.')).toBe(true);
+    expect(characterMatcher('Will')('Will she come back?')).toBe(false);
+  });
+
+  it('finds a name wherever it sits among other characters', () => {
+    const dev = characterMatcher('Dev');
+    // A match skipped (before a number, or a word starting a sentence) does not hide the next one.
+    expect(dev('Room 12 for Dev 3, then Dev leaves.')).toBe(true);
+    expect(characterMatcher('Will')('Will Will stay?')).toBe(true);
+    expect(dev('DEV, DEV and DEV.')).toBe(true);
+    expect(dev('DEVDEV')).toBe(false);
+    // Letters outside the Basic Multilingual Plane are letters; an emoji is not.
+    expect(dev('𝒜Dev waits.')).toBe(false);
+    expect(dev('𝒜 Dev waits.')).toBe(true);
+    expect(characterMatcher('Will')('🙂Will stays.')).toBe(true);
   });
 
   it('breakdown report: each tagged item with its scenes', () => {

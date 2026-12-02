@@ -215,14 +215,33 @@
     },
     "cast": {
       "label": "Rapport de distribution",
-      "description": "Fiches personnages avec rôle, genre, âge et scènes parlées",
+      "description": "Fiches personnages avec rôle, genre, âge, scènes parlées et scènes où ils apparaissent sans réplique",
       "columns": {
         "character": "Personnage",
         "role": "Rôle",
         "gender": "Genre",
         "age": "Âge",
         "speakingScenes": "Scènes parlées",
+        "silentScenes": "Scènes muettes",
+        "silentSceneNumbers": "Muet dans",
         "description": "Description"
+      }
+    },
+    "schedule": {
+      "label": "Plan de tournage",
+      "description": "Les scènes par jour de tournage dans l’ordre de tournage, avec huitièmes de page et distribution, et celles sans jour",
+      "dayN": "Jour {{number}}",
+      "dayTotal": "Total du jour",
+      "unscheduled": "Non planifiées",
+      "summary": "Jours : {{days}} · Pages planifiées : {{pages}} · Non planifiées : {{unscheduled}}",
+      "columns": {
+        "day": "Jour",
+        "date": "Date",
+        "scene": "Scène",
+        "set": "Décor",
+        "time": "Moment",
+        "pages": "Pages",
+        "cast": "Distribution"
       }
     },
     "breakdown": {
@@ -413,6 +432,8 @@
     "pdfUnreadable": "Ce fichier n’est pas un PDF lisible : il est peut-être endommagé.",
     "pdfNoText": "Ce PDF ne contient aucun texte à lire : il s’agit peut-être d’un scan. Seuls les PDF contenant du texte sélectionnable peuvent être importés.",
     "pdfNothingRecognised": "Aucun intitulé de scène ni dialogue n’a été reconnu : le PDF n’est peut-être pas mis en page comme un scénario.",
+    "rtfInvalid": "Ce fichier n’est pas au format RTF.",
+    "rtfNoText": "Ce RTF ne contient aucun texte à lire.",
     "docxTable": "Un tableau qui n’est pas une mise en page de dialogue simultané a été rencontré : les cellules ont été aplaties en action.",
     "docxNoDocument": "Fichier .docx invalide : word/document.xml manquant",
     "docxNoBody": "Fichier .docx invalide : <w:body> manquant",

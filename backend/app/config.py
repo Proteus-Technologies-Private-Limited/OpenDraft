@@ -131,6 +131,11 @@ FREE_PLAN_FILE_LIMIT = _limit_setting("FREE_PLAN_FILE_LIMIT", 5)
 FREE_PLAN_STORAGE_MB = _limit_setting("FREE_PLAN_STORAGE_MB", 0)
 MAX_UPLOAD_MB = _limit_setting("MAX_UPLOAD_MB", 50)
 
+# Reader copies still shared at once (stopped ones do not count): per script,
+# and per account across all its scripts. Zero means unlimited.
+READER_COPIES_PER_SCRIPT = _limit_setting("READER_COPIES_PER_SCRIPT", 5)
+READER_COPIES_PER_USER = _limit_setting("READER_COPIES_PER_USER", READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT)
+
 # Deleted projects and scripts are kept in a per-user trash for this many days
 # so support can restore them, then purged. 0 deletes immediately, as before.
 try:

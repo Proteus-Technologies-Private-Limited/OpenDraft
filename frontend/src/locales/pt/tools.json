@@ -175,7 +175,7 @@
   "pdfImport": {
     "importFailed": "Falha na importação: {{message}}",
     "title": "Pré-visualização da importação",
-    "help": "Confira como cada linha do PDF foi lida. Selecione linhas — Shift+clique para um intervalo, ⌘/Ctrl+clique ou marque para adicionar uma — e defina o tipo delas. Nada muda no roteiro aberto até você pressionar Importar.",
+    "help": "Confira como cada linha do {{format}} foi lida. Selecione linhas — Shift+clique para um intervalo, ⌘/Ctrl+clique ou marque para adicionar uma — e defina o tipo delas. Nada muda no roteiro aberto até você pressionar Importar.",
     "show": "Mostrar",
     "showLines": "Mostrar linhas",
     "filterAll": "Todas as linhas",
@@ -543,5 +543,27 @@
     "explanation": "Reformatar muda onde as páginas quebram, então o roteiro ficará um pouco mais longo. Você pode mudar isso a qualquer momento em Formatar › Modelo de formatação, e este roteiro mantém a opção que você escolher.",
     "keep": "Manter uma linha",
     "reformat": "Reformatar"
+  },
+  "schedule": {
+    "title": "Plano de filmagem",
+    "summary": "Dias: {{days}} · Páginas programadas: {{pages}} · Não programadas: {{unscheduled}}",
+    "empty": "Ainda não há dias de filmagem. Adicione um dia e coloque as cenas na ordem em que vai filmá-las.",
+    "dayN": "Dia {{number}}",
+    "dayName": "Nome do dia",
+    "date": "Data de filmagem",
+    "pages": "Páginas: {{pages}}",
+    "dayEarlier": "Filmar este dia antes",
+    "dayLater": "Filmar este dia depois",
+    "removeDay": "Remover {{day}}",
+    "dayEmpty": "Ainda não há cenas neste dia.",
+    "shootEarlier": "Filmar mais cedo no dia",
+    "shootLater": "Filmar mais tarde no dia",
+    "unschedule": "Tirar deste dia",
+    "missing": "Uma cena que não está mais no roteiro",
+    "addDay": "Adicionar dia de filmagem",
+    "unscheduled": "Não programadas ({{number}})",
+    "putOn": "Colocar a cena {{scene}} em um dia",
+    "putOnDay": "Colocar em um dia…",
+    "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Production reports: the script read back as tables a department can work
- * from — scenes, characters, locations, cast, and the tagged breakdown.
+ * from — scenes, characters, locations, cast, the shooting schedule and the
+ * tagged breakdown.
  *
  * Every report is a `ReportTable`, the same shape a plugin report returns
  * (plugins/registry), so the Reports dialog shows, and exports to CSV and PDF,
@@ -16,6 +17,9 @@ import { parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
+import { sceneUidOf } from './beatScenes';
+import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
+import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 
 export interface ReportInput {
   doc: JSONContent;
@@ -31,6 +35,8 @@ export interface ReportInput {
   healthFindings?: readonly HealthFinding[];
   /** False when the active format cannot use cue/dialogue structural checks. */
   healthDialogueChecks?: boolean;
+  /** The shoot days, for the shooting schedule. Absent reads as none. */
+  shootingSchedule?: ShootDay[];
 }
 
 /**
@@ -82,6 +88,10 @@ export interface ReportScene {
   prefix: string;
   location: string;
   timeOfDay: string;
+  /** The heading's stable id (sceneUid), when it has one of its own. */
+  uid: string | null;
+  /** Who the scene's details list as there (utils/sceneDetails), speaking or not. */
+  present: string[];
   /** Speakers, in order of first line. */
   speakers: string[];
   /** Speeches and words per speaker. */
@@ -89,6 +99,8 @@ export interface ReportScene {
   words: number;
   /** Tag ids marked anywhere in the scene. */
   tagIds: Set<string>;
+  /** The scene's description: every line that is not a cue, a parenthetical or dialogue. */
+  action: string;
   /** Page length, in eighths of a page. */
   eighths: number;
   /** Estimated screen time, in seconds. */
@@ -113,6 +125,8 @@ function collectTagIds(node: JSONContent, out: Set<string>): void {
  */
 export function collectReportScenes(doc: JSONContent, timing: TimingOptions): ReportScene[] {
   const scenes: ReportScene[] = [];
+  // A copied heading shares its id; it belongs to the first scene that has it.
+  const uids = new Set<string>();
   let current: ReportScene | null = null;
   let speaker = '';
 
@@ -146,6 +160,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
     } else if (type !== 'parenthetical') {
       // Any other element ends the speech; the next line needs its own cue.
       speaker = '';
+      current.action += `${text}\n`;
     }
   };
 
@@ -158,6 +173,9 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
       if (current) scenes.push(current);
       const parsed = parseHeading(heading);
       const number = node.attrs?.sceneNumber;
+      let uid = sceneUidOf(node.attrs);
+      if (uid && uids.has(uid)) uid = null;
+      if (uid) uids.add(uid);
       current = {
         index: scenes.length,
         nodeIndex,
@@ -166,10 +184,13 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
         prefix: parsed.prefix,
         location: parsed.location,
         timeOfDay: parsed.timeOfDay,
+        uid,
+        present: readSceneDetails(node.attrs?.[SCENE_DETAILS_ATTR]).present,
         speakers: [],
         dialogue: new Map(),
         words: countWords(heading),
         tagIds: new Set(),
+        action: '',
         eighths: 0,
         seconds: 0,
       };
@@ -304,23 +325,157 @@ function plainText(html: string): string {
     .replace(/\s+/g, ' ').trim();
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, gap: string, letter: string) => gap + letter.toUpperCase());
+
+/**
+ * A test for whether a scene's description names the character, built once per
+ * character. Capitals ("SARAH") count anywhere: that is how a character is
+ * introduced. Written as a name ("Sarah", "Sarah's") it counts too, but not
+ * before a number ("May 1st"), and for a name that is also an everyday word
+ * (WORD_NAMES) not at the start of a sentence, where the word is the likelier
+ * reading: "Will she…", "Hope drains…". A lower-case "man" is a word, not MAN.
+ */
+export function characterMatcher(name: string): (text: string) => boolean {
+  // The character before the name is matched, not looked behind at: Safari 15,
+  // the app's floor, cannot parse a lookbehind (test-script/ios15_compat_scan.mjs).
+  const word = (form: string) => new RegExp(`(^|[^\\p{L}\\p{N}])(${escapeRegExp(form)})(?![\\p{L}\\p{N}])`, 'gu');
+  const caps = word(name.toUpperCase());
+  const title = titleCase(name);
+  const named = title === name.toUpperCase() ? null : word(title);
+  const everyday = WORD_NAMES.has(name.toLowerCase());
+  return (text) => {
+    caps.lastIndex = 0;
+    if (caps.test(text)) return true;
+    if (!named) return false;
+    for (const m of text.matchAll(named)) {
+      const start = m.index + m[1].length;
+      if (BEFORE_NUMBER.test(text.slice(start + m[2].length))) continue;
+      if (everyday && startsSentence(text.slice(0, start))) continue;
+      return true;
+    }
+    return false;
+  };
+}
+
+/**
+ * Names that are also everyday words a sentence plausibly starts with, read as
+ * the word there: "Will she…", "Hope drains…", "Rain lashes the window." Plain
+ * names (Jack, Max, Frank) are not here: "Jack enters." is Jack.
+ */
+const WORD_NAMES = new Set([
+  'will', 'hope', 'may', 'june', 'april', 'august', 'summer', 'autumn', 'winter', 'dawn', 'eve', 'grace', 'faith',
+  'joy', 'mark', 'bill', 'rose', 'art', 'sky', 'rain', 'storm', 'star', 'sunny', 'chance', 'page', 'rich', 'pat',
+  'guy', 'chase', 'drew', 'miles', 'ivy', 'holly', 'forest', 'river',
+]);
+
+/** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */
+const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
+/** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
+const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
+
+function startsSentence(before: string): boolean {
+  return SENTENCE_START.test(before) && !ABBREVIATION.test(before);
+}
+
+const BEFORE_NUMBER = /^\s*\p{N}/u;
+
+/**
+ * The scenes each character is in without a line: listed in the scene's
+ * details as there, tagged there as Cast, or named in its description. Only
+ * characters the script knows (a profile, a line, a Cast tag, a scene's cast)
+ * are looked for.
+ */
+export function silentAppearances(scenes: ReportScene[], names: Iterable<string>, tags: TagItem[]): Map<string, ReportScene[]> {
+  const castTags = new Map<string, string>();
+  for (const tag of tags) {
+    if (tag.categoryId === 'cast') castTags.set(tag.id, cueName(tag.name || tag.text || ''));
+  }
+  const out = new Map<string, ReportScene[]>();
+  for (const name of names) {
+    const named = characterMatcher(name);
+    const silent = scenes.filter((scene) => !scene.dialogue.has(name) && (
+      scene.present.includes(name)
+      || [...scene.tagIds].some((id) => castTags.get(id) === name)
+      || named(scene.action)
+    ));
+    if (silent.length) out.set(name, silent);
+  }
+  return out;
+}
+
+/** Every character the script knows: a profile, a line, or a Cast tag. */
+function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
+  const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
+  return new Set<string>([
+    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => [...s.speakers, ...s.present]),
+    ...tagged.filter(Boolean),
+  ]);
+}
+
 function castReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const speaking = new Map<string, number>();
   for (const s of scenes) for (const name of s.speakers) speaking.set(name, (speaking.get(name) ?? 0) + 1);
-  const names = new Set<string>([...input.characterProfiles.map((p) => p.name.toUpperCase()), ...speaking.keys()]);
+  const names = knownCharacters(input, scenes);
+  const silent = silentAppearances(scenes, names, input.tags);
   const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
   const rows = [...names]
-    .sort((a, b) => (speaking.get(b) ?? 0) - (speaking.get(a) ?? 0) || a.localeCompare(b))
+    .sort((a, b) => (speaking.get(b) ?? 0) - (speaking.get(a) ?? 0)
+      || (silent.get(b)?.length ?? 0) - (silent.get(a)?.length ?? 0) || a.localeCompare(b))
     .map((name) => {
       const p = profiles.get(name);
-      return [name, p?.role ?? '', p?.gender ?? '', p?.age ?? '', speaking.get(name) ?? 0, plainText(p?.description ?? '')];
+      const quiet = (silent.get(name) ?? []).map((scene) => scene.number);
+      return [
+        name, p?.role ?? '', p?.gender ?? '', p?.age ?? '', speaking.get(name) ?? 0, quiet.length, quiet.join(', '),
+        plainText(p?.description ?? ''),
+      ];
     });
   return {
     title: t('messages:reports.cast.label'),
     summary: plural(rows.length, 'castMember'),
     columns: [
-      t('messages:reports.cast.columns.character'), t('messages:reports.cast.columns.role'), t('messages:reports.cast.columns.gender'), t('messages:reports.cast.columns.age'), t('messages:reports.cast.columns.speakingScenes'), t('messages:reports.cast.columns.description'),
+      t('messages:reports.cast.columns.character'), t('messages:reports.cast.columns.role'), t('messages:reports.cast.columns.gender'), t('messages:reports.cast.columns.age'), t('messages:reports.cast.columns.speakingScenes'), t('messages:reports.cast.columns.silentScenes'), t('messages:reports.cast.columns.silentSceneNumbers'), t('messages:reports.cast.columns.description'),
+    ],
+    rows,
+  };
+}
+
+/** The script's scenes as the shooting schedule shows them, cast in or out of dialogue. */
+export function scheduleScenes(input: ReportInput): ScheduleScene[] {
+  const scenes = collectReportScenes(input.doc, input.timing);
+  const silent = silentAppearances(scenes, knownCharacters(input, scenes), input.tags);
+  const quiet = new Map<number, string[]>();
+  for (const [name, list] of silent) for (const scene of list) quiet.set(scene.index, [...(quiet.get(scene.index) ?? []), name]);
+  return scenes.map((scene) => ({
+    uid: scene.uid, number: scene.number, heading: scene.heading, location: scene.location,
+    timeOfDay: scene.timeOfDay, prefix: scene.prefix, eighths: scene.eighths,
+    cast: [...scene.speakers, ...(quiet.get(scene.index) ?? []).sort()],
+  }));
+}
+
+function scheduleReport(input: ReportInput): ReportTable {
+  const { days, unscheduled } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const row = (day: string, date: string, s: ScheduleScene) => [
+    day, date, s.number, [s.prefix, s.location].filter(Boolean).join(' '), s.timeOfDay, formatEighths(s.eighths), s.cast.join(', '),
+  ];
+  const rows: Array<Array<string | number>> = [];
+  for (const d of days) {
+    const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+    for (const scene of d.scenes) rows.push(row(name, d.day.date, scene));
+    rows.push([name, d.day.date, t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']);
+  }
+  for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', scene));
+  const total = days.reduce((n, d) => n + d.eighths, 0);
+  return {
+    title: t('messages:reports.schedule.label'),
+    summary: t('messages:reports.schedule.summary', {
+      days: days.length, pages: formatEighths(total), unscheduled: unscheduled.length,
+    }),
+    columns: [
+      t('messages:reports.schedule.columns.day'), t('messages:reports.schedule.columns.date'), t('messages:reports.schedule.columns.scene'),
+      t('messages:reports.schedule.columns.set'), t('messages:reports.schedule.columns.time'), t('messages:reports.schedule.columns.pages'),
+      t('messages:reports.schedule.columns.cast'),
     ],
     rows,
   };
@@ -487,6 +642,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },

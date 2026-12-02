@@ -20,7 +20,8 @@ export type QuotaErrorDetail = {
   message: string;
   current_plan: string;
   plan_label?: string;
-  kind?: 'files' | 'storage' | 'upload';
+  /** Which limit: files, storage, an upload's size, or reader copies shared from one script or in all. */
+  kind?: 'files' | 'storage' | 'upload' | 'reader_copies_script' | 'reader_copies';
   limit: number;
   current: number;
 };

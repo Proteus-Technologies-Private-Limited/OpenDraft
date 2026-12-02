@@ -100,6 +100,7 @@ function metadataUnchanged(a: StoreState, b: StoreState): boolean {
     a.beats === b.beats &&
     a.beatColumns === b.beatColumns &&
     a.plotlines === b.plotlines &&
+    a.shootingSchedule === b.shootingSchedule &&
     a.beatArrangeMode === b.beatArrangeMode &&
     a.spellCheckEnabled === b.spellCheckEnabled &&
     a.grammarCheckEnabled === b.grammarCheckEnabled &&

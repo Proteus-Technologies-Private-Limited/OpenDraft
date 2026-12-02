@@ -18,10 +18,12 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 
 from app.config import COLLAB_SERVER_URL, PROJECTS_DIR_BASE, _safe_user_id
 from app.dependencies import require_user
 from app.services.auth_service import AuthUser
+from app.services import reader_copy_service
 
 logger = logging.getLogger(__name__)
 
@@ -207,6 +209,10 @@ def _wipe_user_projects(user_id: str) -> None:
             logger.info("Wiped user projects directory: %s", user_dir)
     except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
         logger.warning("Failed to wipe user projects for %s: %s", user_id, exc)
+    try:
+        reader_copy_service.delete_owner(user_id)
+    except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
+        logger.warning("Failed to delete reader copies for %s: %s", user_id, exc)
 
 
 @router.delete("/account")
@@ -231,5 +237,7 @@ async def delete_account(
     """
     response = await _proxy(request, "DELETE", "account")
     if 200 <= response.status_code < 300:
-        _wipe_user_projects(user.id)
+        # File deletion, and a wait of up to LOCK_TIMEOUT for the writer's
+        # reader-copy lock: off the event loop.
+        await run_in_threadpool(_wipe_user_projects, user.id)
     return response

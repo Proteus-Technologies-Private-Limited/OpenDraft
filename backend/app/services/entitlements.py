@@ -14,7 +14,10 @@ from app.services.auth_service import AuthUser
 CLOUD_FILES = "cloud_files"
 STORAGE_BYTES = "storage_bytes"
 MAX_UPLOAD_BYTES = "max_upload_bytes"
-_LIMIT_KEYS = (CLOUD_FILES, STORAGE_BYTES, MAX_UPLOAD_BYTES)
+#: Reader copies shared at once from one script, and from all the account's scripts.
+READER_COPIES_PER_SCRIPT = "reader_copies_per_script"
+READER_COPIES = "reader_copies"
+_LIMIT_KEYS = (CLOUD_FILES, STORAGE_BYTES, MAX_UPLOAD_BYTES, READER_COPIES_PER_SCRIPT, READER_COPIES)
 logger = logging.getLogger(__name__)
 
 
@@ -42,6 +45,8 @@ def default_entitlements() -> Entitlements:
         CLOUD_FILES: config.FREE_PLAN_FILE_LIMIT or None,
         STORAGE_BYTES: config.FREE_PLAN_STORAGE_MB * 1024 * 1024 or None,
         MAX_UPLOAD_BYTES: config.MAX_UPLOAD_MB * 1024 * 1024 or None,
+        READER_COPIES_PER_SCRIPT: config.READER_COPIES_PER_SCRIPT or None,
+        READER_COPIES: config.READER_COPIES_PER_USER or None,
     })
 
 

@@ -18,6 +18,7 @@ import LinkedFileSync from './components/LinkedFileSync';
 import PdfImportPreviewHost from './components/PdfImportPreview';
 import VerifyEmailRoute from './components/VerifyEmailRoute';
 import ResetPasswordRoute from './components/ResetPasswordRoute';
+import ReaderPage from './components/ReaderPage';
 import { pluginRegistry } from './plugins/registry';
 import { installFileDropGuard } from './utils/fileDropGuard';
 // Registers the core add-ons (off until the writer turns them on). Imported
@@ -54,6 +55,7 @@ function App() {
         <Route path="/" element={<ScreenplayEditor />} />
         <Route path="/verify" element={<VerifyEmailRoute />} />
         <Route path="/reset-password" element={<ResetPasswordRoute />} />
+        <Route path="/read/:token" element={<ReaderPage />} />
         <Route path="/projects" element={<ProjectListC />} />
         <Route path="/project/:projectId" element={<ProjectViewC />} />
         <Route path="/project/:projectId/edit/:scriptId" element={<ScreenplayEditor />} />

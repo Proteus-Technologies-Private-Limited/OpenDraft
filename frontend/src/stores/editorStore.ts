@@ -5,6 +5,7 @@ import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
+import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
 import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, type RevisionSettings } from '../editor/revisionColors';
@@ -953,6 +954,9 @@ interface EditorState {
   // headings; these are the plotlines themselves.
   plotlines: Plotline[];
   setPlotlines: (plotlines: Plotline[]) => void;
+  /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
+  shootingSchedule: ShootDay[];
+  setShootingSchedule: (days: unknown) => void;
   addPlotline: () => string;
   updatePlotline: (id: string, updates: Partial<Omit<Plotline, 'id'>>) => void;
   /** Removes the plotline and takes it off every beat. Scenes are the
@@ -1607,6 +1611,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   // Beats
   plotlines: [],
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
+  shootingSchedule: [],
+  setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
   addPlotline: () => {
     const p = newPlotline(get().plotlines);
     set((s) => ({ plotlines: [...s.plotlines, p] }));

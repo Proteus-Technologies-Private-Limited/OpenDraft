@@ -165,7 +165,7 @@
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",
     "title": "İçe aktarma önizlemesi",
-    "help": "PDF'nin her satırının nasıl okunduğunu kontrol edin. Satırları seçin — aralık için Shift+tıklama, birini eklemek için ⌘/Ctrl+tıklama veya işaretleme — sonra türlerini belirleyin. İçe aktar'a basana kadar açık senaryoda hiçbir şey değişmez.",
+    "help": "{{format}}'nin her satırının nasıl okunduğunu kontrol edin. Satırları seçin — aralık için Shift+tıklama, birini eklemek için ⌘/Ctrl+tıklama veya işaretleme — sonra türlerini belirleyin. İçe aktar'a basana kadar açık senaryoda hiçbir şey değişmez.",
     "show": "Göster",
     "showLines": "Satırları göster",
     "filterAll": "Tüm satırlar",
@@ -513,5 +513,27 @@
     "explanation": "Yeniden biçimlendirme sayfa sonlarının yerini değiştirir; bu yüzden senaryo biraz uzar. Bunu istediğiniz zaman Biçim › Biçimlendirme şablonu altından değiştirebilirsiniz ve bu senaryo seçtiğinizi korur.",
     "keep": "Bir satır kalsın",
     "reformat": "Yeniden biçimlendir"
+  },
+  "schedule": {
+    "title": "Çekim planı",
+    "summary": "Günler: {{days}} · Planlanan sayfa: {{pages}} · Planlanmamış: {{unscheduled}}",
+    "empty": "Henüz çekim günü yok. Bir gün ekleyin, sonra sahneleri çekeceğiniz sırayla o güne koyun.",
+    "dayN": "{{number}}. gün",
+    "dayName": "Gün adı",
+    "date": "Çekim tarihi",
+    "pages": "Sayfa: {{pages}}",
+    "dayEarlier": "Bu günü daha önce çek",
+    "dayLater": "Bu günü daha sonra çek",
+    "removeDay": "{{day}} kaldır",
+    "dayEmpty": "Bu günde henüz sahne yok.",
+    "shootEarlier": "Gün içinde daha önce çek",
+    "shootLater": "Gün içinde daha sonra çek",
+    "unschedule": "Bu günden çıkar",
+    "missing": "Artık senaryoda olmayan bir sahne",
+    "addDay": "Çekim günü ekle",
+    "unscheduled": "Planlanmamış ({{number}})",
+    "putOn": "{{scene}}. sahneyi bir güne koy",
+    "putOnDay": "Bir güne koy…",
+    "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
   }
 }

@@ -165,7 +165,7 @@
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",
     "title": "Import Preview",
-    "help": "Check how each line of the PDF was read. Select lines — shift-click for a range, ⌘/Ctrl-click or tick to add one — then set their type. Nothing changes in the open script until you press Import.",
+    "help": "Check how each line of the {{format}} was read. Select lines — shift-click for a range, ⌘/Ctrl-click or tick to add one — then set their type. Nothing changes in the open script until you press Import.",
     "show": "Show",
     "showLines": "Show lines",
     "filterAll": "All lines",
@@ -513,5 +513,27 @@
     "explanation": "Reformatting changes where pages break, so the script will get slightly longer. You can change it at any time under Format › Formatting Template, and this script keeps whichever you choose.",
     "keep": "Keep one line",
     "reformat": "Reformat"
+  },
+  "schedule": {
+    "title": "Shooting Schedule",
+    "summary": "Days: {{days}} · Scheduled pages: {{pages}} · Not scheduled: {{unscheduled}}",
+    "empty": "No shoot days yet. Add a day, then put scenes on it in the order you will shoot them.",
+    "dayN": "Day {{number}}",
+    "dayName": "Day name",
+    "date": "Shoot date",
+    "pages": "Pages: {{pages}}",
+    "dayEarlier": "Shoot this day earlier",
+    "dayLater": "Shoot this day later",
+    "removeDay": "Remove {{day}}",
+    "dayEmpty": "No scenes on this day yet.",
+    "shootEarlier": "Shoot earlier in the day",
+    "shootLater": "Shoot later in the day",
+    "unschedule": "Take off this day",
+    "missing": "A scene no longer in the script",
+    "addDay": "Add a shoot day",
+    "unscheduled": "Not scheduled ({{number}})",
+    "putOn": "Put scene {{scene}} on a day",
+    "putOnDay": "Put on a day…",
+    "sceneNotFound": "That scene changed in the script meanwhile. Try again."
   }
 }

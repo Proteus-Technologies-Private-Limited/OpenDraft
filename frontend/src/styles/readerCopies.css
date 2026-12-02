@@ -1,0 +1,84 @@
+/* A frozen reader copy (components/ReaderPage.tsx) and the writer's dialog
+   (components/ReaderCopiesDialog.tsx). The page is read outside the app, so it
+   follows the reader's own light or dark setting rather than the app theme. */
+.reader-page {
+  --reader-bg: #f4f3ef; --reader-paper: #fff; --reader-ink: #1b1b1b; --reader-muted: #5f5e57;
+  --reader-line: #dedcd4; --reader-accent: #2a6fd6; --reader-hover: rgba(42, 111, 214, 0.08);
+  min-height: 100vh; box-sizing: border-box; padding: 24px 16px 64px;
+  background: var(--reader-bg); color: var(--reader-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  .reader-page {
+    --reader-bg: #161616; --reader-paper: #202020; --reader-ink: #ecebe6; --reader-muted: #a8a69d;
+    --reader-line: #34332f; --reader-accent: #6ea4f2; --reader-hover: rgba(110, 164, 242, 0.12);
+  }
+}
+.reader-page--message { display: flex; align-items: center; justify-content: center; text-align: center; }
+.reader-page-header { max-width: 680px; margin: 0 auto 16px; }
+.reader-page-header h1 { margin: 0 0 4px; font-size: 22px; }
+.reader-page-header p { margin: 0; font-size: 13px; color: var(--reader-muted); }
+.reader-page-header .reader-page-hint { margin-top: 8px; }
+.reader-script {
+  max-width: 680px; margin: 0 auto; padding: 48px clamp(16px, 7%, 72px);
+  background: var(--reader-paper); border: 1px solid var(--reader-line); border-radius: 4px;
+  font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 15px; line-height: 1.35;
+}
+.reader-block { margin: 0; }
+.reader-block-text {
+  display: block; width: 100%; padding: 2px 6px; margin: 0 -6px; text-align: inherit;
+  font: inherit; color: inherit; background: none; border: none; border-radius: 3px; cursor: pointer;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.reader-block-text:hover, .reader-block-text:focus-visible, .reader-block.open .reader-block-text { background: var(--reader-hover); }
+.reader-sceneHeading { margin-top: 1.6em; font-weight: 700; text-transform: uppercase; }
+.reader-action, .reader-general, .reader-shot { margin-top: 1em; }
+.reader-character { margin: 1em 0 0 36%; text-transform: uppercase; }
+.reader-parenthetical { margin-left: 26%; margin-right: 22%; }
+.reader-dialogue { margin-left: 17%; margin-right: 20%; }
+.reader-transition { margin-top: 1em; text-align: right; text-transform: uppercase; }
+.reader-block-sent { display: inline-block; margin-left: 8px; font-family: system-ui, sans-serif; font-size: 11px; color: var(--reader-accent); }
+.reader-feedback {
+  display: grid; gap: 6px; margin: 6px 0 10px; padding: 10px; border: 1px solid var(--reader-line); border-radius: 6px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; background: var(--reader-paper);
+}
+.reader-feedback textarea, .reader-feedback input {
+  font: inherit; padding: 6px 8px; border: 1px solid var(--reader-line); border-radius: 4px;
+  background: var(--reader-bg); color: var(--reader-ink);
+}
+.reader-feedback textarea { min-height: 72px; resize: vertical; }
+.reader-feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.reader-feedback-actions button {
+  font: inherit; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--reader-line);
+  background: none; color: var(--reader-ink); cursor: pointer;
+}
+.reader-feedback-actions button[type="submit"] { background: var(--reader-accent); border-color: var(--reader-accent); color: #fff; }
+.reader-feedback-actions button:disabled { opacity: 0.5; cursor: default; }
+.reader-feedback-error { margin: 0; color: #c43c3c; font-size: 13px; }
+@media (max-width: 560px) {
+  .reader-script { padding: 24px 14px; font-size: 14px; }
+  .reader-character { margin-left: 28%; }
+  .reader-dialogue { margin-left: 10%; margin-right: 8%; }
+  .reader-parenthetical { margin-left: 18%; margin-right: 12%; }
+}
+
+/* The writer's dialog. */
+.reader-copies { width: min(640px, calc(100vw - 24px)); }
+.reader-copies .dialog-body { max-height: min(72vh, 720px); overflow-y: auto; }
+.reader-copies-intro, .reader-copies-empty { font-size: 13px; color: var(--fd-text-muted); margin: 0 0 12px; }
+.reader-copies-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.reader-copies-list > li { border-top: 1px solid var(--fd-border); padding: 10px 0; }
+.reader-copy-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.reader-copy-title { font-weight: 600; }
+.reader-copy-meta { font-size: 12px; color: var(--fd-text-muted); }
+.reader-copy-link { display: flex; gap: 6px; margin: 6px 0; }
+.reader-copy-link input {
+  flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 4px 6px; border-radius: 4px;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.reader-copy-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.reader-copy-feedback { list-style: none; margin: 8px 0 0; padding: 0; }
+.reader-copy-feedback li { padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; background: var(--fd-overlay-subtle); font-size: 13px; }
+.reader-copy-feedback blockquote { margin: 0 0 4px; font-family: var(--fd-mono, 'Courier Prime', monospace); font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.reader-copy-feedback .reader-copy-meta { display: block; margin-top: 2px; }
+.reader-copies-error { margin: 8px 0 0; font-size: 13px; color: #d14343; }

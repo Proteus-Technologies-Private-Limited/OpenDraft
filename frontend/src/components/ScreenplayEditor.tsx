@@ -230,6 +230,7 @@ function sayCannotBeSuggested(what: 'formatting' | 'lineBreak' | 'alternates' | 
         : tg('editor:blocked.formatting'), 'info');
 }
 import VersionHistory from './VersionHistory';
+import ParagraphHistoryDialog from './ParagraphHistoryDialog';
 import AssetManager from './AssetManager';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack, useGoBackTo } from '../hooks/useGoBack';
@@ -635,6 +636,8 @@ const ScreenplayEditor: React.FC = () => {
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
+  const paragraphHistoryOpen = useProjectStore((s) => s.paragraphHistoryOpen);
+  const setParagraphHistoryOpen = useProjectStore((s) => s.setParagraphHistoryOpen);
   const cloudSync = useSyncExternalStore(subscribeOfflineCloud, () =>
     offlineCloudStatus(currentProject?.id, currentScriptId));
   const [resolvingCloudConflict, setResolvingCloudConflict] = useState(false);
@@ -3349,6 +3352,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeats([]);
     store.setBeatColumns([]);
     store.setPlotlines([]);
+    store.setShootingSchedule([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -3913,6 +3917,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beats === prev.beats &&
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
+        state.shootingSchedule === prev.shootingSchedule &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4401,6 +4406,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeats([]);
           store.setBeatColumns([]);
           store.setPlotlines([]);
+          store.setShootingSchedule([]);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -4437,6 +4443,7 @@ const ScreenplayEditor: React.FC = () => {
             const beatColsArr = parseAttr(c._beatColumns);
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
+            store.setShootingSchedule(parseAttr(c._shootingSchedule));
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5084,6 +5091,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeats([]);
         store.setBeatColumns([]);
         store.setPlotlines([]);
+        store.setShootingSchedule([]);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));
@@ -5123,6 +5131,7 @@ const ScreenplayEditor: React.FC = () => {
           const beatCols2 = parseAttr2(c._beatColumns);
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
+          store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
           useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });
@@ -6705,6 +6714,7 @@ const ScreenplayEditor: React.FC = () => {
             setFormatPanelOpen(true);
           }}
           overrideSelection={ctxMenuState.savedSelection}
+          isCollabGuest={isCollabGuest}
         />
       )}
       {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}
@@ -6745,6 +6755,9 @@ const ScreenplayEditor: React.FC = () => {
         <GrammarRulesPanel onClose={() => setGrammarRulesPanelOpen(false)} />
       )}
       {!isHistoryMode && <VersionHistory />}
+      {!isHistoryMode && paragraphHistoryOpen && editor && (
+        <ParagraphHistoryDialog editor={editor} onClose={() => setParagraphHistoryOpen(false)} />
+      )}
       {!isHistoryMode && currentProject && <AssetManager projectId={currentProject.id} />}
       {!isHistoryMode && openFileOpen && (
         <OpenFile

@@ -14,10 +14,14 @@ from filelock import AsyncFileLock
 from app.config import get_projects_dir
 from app.plugins import run_gate_hooks
 from app.services.auth_service import AuthUser
-from app.services.entitlements import CLOUD_FILES, MAX_UPLOAD_BYTES, STORAGE_BYTES, Entitlements, get_entitlements
+from app.services.entitlements import (
+    CLOUD_FILES, MAX_UPLOAD_BYTES, READER_COPIES, READER_COPIES_PER_SCRIPT, STORAGE_BYTES, Entitlements,
+    get_entitlements,
+)
 
 QUOTA_CHECK_CREATE_SCRIPT = "quota:check:create_script"
 QUOTA_CHECK_UPLOAD_ASSET = "quota:check:upload_asset"
+QUOTA_CHECK_CREATE_READER_COPY = "quota:check:create_reader_copy"
 _USAGE_TTL = 30
 _MAX_CACHE_ENTRIES = 1024
 
@@ -107,6 +111,8 @@ def _quota_error(plan: Entitlements, kind: str, limit: int, current: int) -> HTT
         "files": f"You've reached the {plan.plan_label} plan limit of {limit} files.",
         "storage": f"There's not enough cloud storage on the {plan.plan_label} plan.",
         "upload": f"This file is too large for the {plan.plan_label} plan.",
+        "reader_copies_script": f"This script already has {current} shared copies. Stop sharing one to make another.",
+        "reader_copies": f"You already have {current} shared copies. Stop sharing one to make another.",
     }
     return HTTPException(402, {
         "error": "quota_exceeded", "kind": kind, "message": messages[kind],
@@ -168,3 +174,19 @@ async def check_upload_asset(user: AuthUser, root: Path, size: int) -> None:
     if upload_limit is not None and size > upload_limit:
         raise _quota_error(plan, "upload", upload_limit, size)
     await check_additions(user, root, size=size)
+
+
+async def gate_create_reader_copy(user: AuthUser, script_id: str) -> None:
+    """Plugin gates for a new reader copy."""
+    await run_gate_hooks(QUOTA_CHECK_CREATE_READER_COPY, user=user, script_id=script_id)
+
+
+async def reader_copy_limits(user: AuthUser):
+    """The account's plan and its shared-copy limits (per script, in all), None for unlimited."""
+    plan = await get_entitlements(user)
+    return plan, plan.limits.get(READER_COPIES_PER_SCRIPT), plan.limits.get(READER_COPIES)
+
+
+def reader_copy_quota_error(plan: Entitlements, kind: str, limit: int, current: int) -> HTTPException:
+    """402 for a reader copy past a limit: kind is reader_copies_script or reader_copies."""
+    return _quota_error(plan, kind, limit, current)

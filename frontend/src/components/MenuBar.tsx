@@ -234,6 +234,8 @@ import {
   FaSearchMinus,
   FaUpload,
   FaHistory,
+  FaCalendarAlt,
+  FaShareAlt,
   FaExchangeAlt,
   FaCompressArrowsAlt,
   FaExpandArrowsAlt,
@@ -267,6 +269,8 @@ import {
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
+import ShootingScheduleDialog from './ShootingScheduleDialog';
+import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1367,6 +1371,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -1952,6 +1958,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeats([]);
     store.setBeatColumns([]);
     store.setPlotlines([]);
+    store.setShootingSchedule([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -3225,6 +3232,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
             { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+            { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
             { separator: true, label: '' },
             {
               icon: <FaExchangeAlt />,
@@ -3298,6 +3306,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: `${mod}F`, action: () => setSearchOpen(true) },
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: `${mod}G`, action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
+        {
+          icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
+          action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
+          disabled: !editor || isCollabGuest,
+        },
         {
           // The same actions as the right-click menu's Alternates, which a
           // touch screen only opens with a three-finger tap — so this is how a
@@ -3750,6 +3763,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               icon: <FaTable />, label: t('menu:tools.reports'), action: () => setReportsOpen(true),
               title: t('menu:tools.reportsTip'),
               disabled: !editor,
+            },
+            {
+              icon: <FaCalendarAlt />, label: t('menu:tools.shootingSchedule'), action: () => setScheduleOpen(true),
+              title: t('menu:tools.shootingScheduleTip'),
+              disabled: !editor || isCollabGuest,
             },
           ],
         },
@@ -5325,6 +5343,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
     {scriptHealthOpen && <ScriptHealthDialog editor={editor} onClose={() => setScriptHealthOpen(false)} />}
+    {readerCopiesOpen && editor && (
+      <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
+    )}
+    {scheduleOpen && editor && (
+      <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+    )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}

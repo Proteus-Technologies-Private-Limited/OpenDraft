@@ -215,14 +215,33 @@
     },
     "cast": {
       "label": "Informe de reparto",
-      "description": "Fichas de personajes con papel, género, edad y escenas con diálogo",
+      "description": "Fichas de personajes con papel, género, edad, escenas con diálogo y escenas en las que aparecen sin hablar",
       "columns": {
         "character": "Personaje",
         "role": "Papel",
         "gender": "Género",
         "age": "Edad",
         "speakingScenes": "Escenas con diálogo",
+        "silentScenes": "Escenas sin diálogo",
+        "silentSceneNumbers": "Sin diálogo en",
         "description": "Descripción"
+      }
+    },
+    "schedule": {
+      "label": "Plan de rodaje",
+      "description": "Escenas por día de rodaje en orden de rodaje, con octavos de página y reparto, y las que aún no tienen día",
+      "dayN": "Día {{number}}",
+      "dayTotal": "Total del día",
+      "unscheduled": "Sin programar",
+      "summary": "Días: {{days}} · Páginas programadas: {{pages}} · Sin programar: {{unscheduled}}",
+      "columns": {
+        "day": "Día",
+        "date": "Fecha",
+        "scene": "Escena",
+        "set": "Decorado",
+        "time": "Momento",
+        "pages": "Páginas",
+        "cast": "Reparto"
       }
     },
     "breakdown": {
@@ -413,6 +432,8 @@
     "pdfUnreadable": "Este archivo no es un PDF legible: puede estar dañado.",
     "pdfNoText": "Este PDF no tiene texto que leer: puede ser un escaneo. Solo se pueden importar PDF con texto seleccionable.",
     "pdfNothingRecognised": "No se reconocieron encabezados de escena ni diálogo: es posible que el PDF no tenga el formato de un guion.",
+    "rtfInvalid": "Este archivo no está en formato RTF.",
+    "rtfNoText": "Este RTF no tiene texto que leer.",
     "docxTable": "Se encontró una tabla que no es un diseño de diálogo simultáneo: las celdas se aplanaron como acción.",
     "docxNoDocument": "No es un archivo .docx válido: falta word/document.xml",
     "docxNoBody": "No es un archivo .docx válido: falta <w:body>",

@@ -175,7 +175,7 @@
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",
     "title": "Aperçu de l’importation",
-    "help": "Vérifiez comment chaque ligne du PDF a été interprétée. Sélectionnez des lignes (Maj+clic pour une plage, ⌘/Ctrl+clic ou case à cocher pour en ajouter une), puis définissez leur type. Rien ne change dans le scénario ouvert tant que vous n’appuyez pas sur Importer.",
+    "help": "Vérifiez comment chaque ligne du {{format}} a été interprétée. Sélectionnez des lignes (Maj+clic pour une plage, ⌘/Ctrl+clic ou case à cocher pour en ajouter une), puis définissez leur type. Rien ne change dans le scénario ouvert tant que vous n’appuyez pas sur Importer.",
     "show": "Afficher",
     "showLines": "Afficher les lignes",
     "filterAll": "Toutes les lignes",
@@ -543,5 +543,27 @@
     "explanation": "La remise en forme modifie les sauts de page ; le scénario sera donc un peu plus long. Vous pouvez le changer à tout moment sous Format › Modèle de mise en forme, et ce scénario conserve celui que vous choisissez.",
     "keep": "Garder une ligne",
     "reformat": "Remettre en forme"
+  },
+  "schedule": {
+    "title": "Plan de tournage",
+    "summary": "Jours : {{days}} · Pages planifiées : {{pages}} · Non planifiées : {{unscheduled}}",
+    "empty": "Aucun jour de tournage pour l’instant. Ajoutez un jour, puis placez-y les scènes dans l’ordre où vous les tournerez.",
+    "dayN": "Jour {{number}}",
+    "dayName": "Nom du jour",
+    "date": "Date de tournage",
+    "pages": "Pages : {{pages}}",
+    "dayEarlier": "Tourner ce jour plus tôt",
+    "dayLater": "Tourner ce jour plus tard",
+    "removeDay": "Supprimer {{day}}",
+    "dayEmpty": "Aucune scène ce jour-là pour l’instant.",
+    "shootEarlier": "Tourner plus tôt dans la journée",
+    "shootLater": "Tourner plus tard dans la journée",
+    "unschedule": "Retirer de ce jour",
+    "missing": "Une scène qui n’est plus dans le scénario",
+    "addDay": "Ajouter un jour de tournage",
+    "unscheduled": "Non planifiées ({{number}})",
+    "putOn": "Placer la scène {{scene}} sur un jour",
+    "putOnDay": "Placer sur un jour…",
+    "sceneNotFound": "Cette scène a changé dans le scénario entre-temps. Réessayez."
   }
 }

@@ -30,7 +30,11 @@ const QuotaExceededDialog: React.FC<QuotaExceededDialogProps> = ({ detail, onClo
       >
         <div className="dialog-header">{t('settings:cloudUsage.limitReached')}</div>
         <div className="dialog-body">
-          <p style={{ margin: '0 0 12px' }}>{detail.message}</p>
+          <p style={{ margin: '0 0 12px' }}>
+            {detail.kind === 'reader_copies_script' || detail.kind === 'reader_copies'
+              ? t(detail.kind === 'reader_copies_script' ? 'readerCopies.limitScript' : 'readerCopies.limitAccount', { count: detail.current })
+              : detail.message}
+          </p>
           {(!detail.kind || detail.kind === 'files') && (
             <p style={{ margin: 0, fontSize: 13, color: 'var(--fd-text-muted)' }}>
               <Trans

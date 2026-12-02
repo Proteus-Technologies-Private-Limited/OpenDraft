@@ -206,14 +206,33 @@
     },
     "cast": {
       "label": "Oyuncu raporu",
-      "description": "Rol, cinsiyet, yaş ve konuştuğu sahnelerle karakter profilleri",
+      "description": "Rol, cinsiyet, yaş, konuştuğu sahneler ve repliksiz göründüğü sahnelerle karakter profilleri",
       "columns": {
         "character": "Karakter",
         "role": "Rol",
         "gender": "Cinsiyet",
         "age": "Yaş",
         "speakingScenes": "Konuştuğu sahneler",
+        "silentScenes": "Sessiz sahneler",
+        "silentSceneNumbers": "Sessiz olduğu sahneler",
         "description": "Açıklama"
+      }
+    },
+    "schedule": {
+      "label": "Çekim planı",
+      "description": "Çekim gününe ve çekim sırasına göre sahneler, sayfa sekizlikleri ve oyuncularla; henüz günü olmayan sahneler",
+      "dayN": "{{number}}. gün",
+      "dayTotal": "Gün toplamı",
+      "unscheduled": "Planlanmamış",
+      "summary": "Günler: {{days}} · Planlanan sayfa: {{pages}} · Planlanmamış: {{unscheduled}}",
+      "columns": {
+        "day": "Gün",
+        "date": "Tarih",
+        "scene": "Sahne",
+        "set": "Mekân",
+        "time": "Zaman",
+        "pages": "Sayfa",
+        "cast": "Oyuncular"
       }
     },
     "breakdown": {
@@ -396,6 +415,8 @@
     "pdfUnreadable": "Bu dosya okunabilir bir PDF değil — hasarlı olabilir.",
     "pdfNoText": "Bu PDF'de okunacak metin yok — taranmış olabilir. Yalnızca seçilebilir metni olan PDF'ler içe aktarılabilir.",
     "pdfNothingRecognised": "Sahne başlığı veya diyalog tanınmadı — PDF senaryo düzeninde olmayabilir.",
+    "rtfInvalid": "Bu dosya RTF biçiminde değil.",
+    "rtfNoText": "Bu RTF'de okunacak metin yok.",
     "docxTable": "Çift diyalog düzeni olmayan bir tabloyla karşılaşıldı — hücreler aksiyona dönüştürüldü.",
     "docxNoDocument": "Geçerli bir .docx dosyası değil: word/document.xml eksik",
     "docxNoBody": "Geçerli bir .docx dosyası değil: <w:body> eksik",

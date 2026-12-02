@@ -904,6 +904,7 @@ const ProjectView: React.FC = () => {
     edStore.setBeats([]);
     edStore.setBeatColumns([]);
     edStore.setPlotlines([]);
+    edStore.setShootingSchedule([]);
     edStore.setBeatArrangeMode('auto');
     edStore.setNotes([]);
     edStore.setGeneralNotes([]);
