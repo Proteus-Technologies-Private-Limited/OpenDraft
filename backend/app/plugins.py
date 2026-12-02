@@ -67,7 +67,20 @@ def register_hook(event: str, callback: Callable[..., Any]) -> None:
         quota:check:upload_asset — gate before an asset is stored (user, size);
                              raise HTTPException to refuse
         quota:check:create_reader_copy — gate before a reader copy is made
-                             (user, script_id); raise HTTPException to refuse
+                             (user, script_id, project_id, mode); raise
+                             HTTPException to refuse
+        reader_copy:created — after a reader copy is made
+                             (user, token, script_id, project_id, mode)
+        reader_copy:check:open — gate before a shared reader copy is read or
+                             given feedback, after core's own checks (token,
+                             request, action: "read" or "feedback"); raise
+                             HTTPException to refuse
+        reader_copy:opened — after a reader copy is read (token, request)
+        reader_copy:revoked — after a reader copy stops being shared, or is
+                             deleted (owner, token, permanently)
+
+    Callbacks are called with keyword arguments; accept ``**kwargs`` as well,
+    since an event may gain arguments.
 
     Register hooks before ``app.main`` is imported. Only this registry is
     called by core: a host that keeps its own list must forward to it.

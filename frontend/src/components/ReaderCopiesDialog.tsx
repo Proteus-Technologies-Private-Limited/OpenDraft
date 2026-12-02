@@ -1,9 +1,13 @@
 /**
  * File → Share a Reader Copy…
  *
- * Freeze the script as it stands into a copy on the writer's cloud account and
- * share its link (services/readerCopies). The writer sees each copy's link, the
- * feedback readers left on its paragraphs, and can stop sharing it.
+ * Share the script by a link on the writer's cloud account
+ * (services/readerCopies): a frozen copy of it as it stands (the default), or
+ * a live one that always shows it as last saved, with an optional expiry. The
+ * writer sees each copy's link, the feedback readers left on its paragraphs,
+ * can change its expiry and stop sharing it.
+ *
+ * Plugin slot `reader-copy-row` is drawn under each copy, with `{ copy, refresh }`.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +15,10 @@ import type { Editor, JSONContent } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { ApiError, dispatchApiEvent } from '../services/api';
-import { readerCopies, readerLink, type ReaderCopySummary, type ReaderFeedback } from '../services/readerCopies';
+import {
+  expiryTime, readerCopies, readerLink, type Expiry, type ExpiryChoice, type ReaderCopyMode, type ReaderCopySummary, type ReaderFeedback,
+} from '../services/readerCopies';
+import { PluginSlot } from './PluginSlot';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -21,14 +28,43 @@ const without = <T,>(map: Record<string, T>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(map).filter(([k]) => k !== key));
 
 type Failure = 'readerCopies.makeFailed' | 'readerCopies.loadFailed' | 'readerCopies.feedbackFailed'
-  | 'readerCopies.revokeFailed' | 'readerCopies.deleteNoteFailed' | 'readerCopies.deleteFailed';
+  | 'readerCopies.revokeFailed' | 'readerCopies.deleteNoteFailed' | 'readerCopies.deleteFailed'
+  | 'readerCopies.expiryFailed';
+
+const NO_EXPIRY: Expiry = { choice: 'never', date: '' };
+
+/** Today's date where the writer is, for the date field's lower bound. */
+function today(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+const ExpiryPicker: React.FC<{ value: Expiry; onChange: (value: Expiry) => void; id: string }> = ({ value, onChange, id }) => {
+  const { t } = useTranslation('dialogs');
+  return (
+    <span className="reader-copy-expiry">
+      <label htmlFor={`${id}-choice`}>{t('readerCopies.expiryLabel')}</label>
+      <select id={`${id}-choice`} value={value.choice} onChange={(e) => onChange({ ...value, choice: e.target.value as ExpiryChoice })}>
+        <option value="never">{t('readerCopies.expiryNever')}</option>
+        <option value="7">{t('readerCopies.expiry7')}</option>
+        <option value="30">{t('readerCopies.expiry30')}</option>
+        <option value="date">{t('readerCopies.expiryDate')}</option>
+      </select>
+      {value.choice === 'date' && (
+        <input type="date" min={today()} value={value.date} aria-label={t('readerCopies.expiryDateLabel')}
+          onChange={(e) => onChange({ ...value, date: e.target.value })} />
+      )}
+    </span>
+  );
+};
 
 /** What went wrong, in the writer's language; null when another dialog (sign-in, quota) already said so. */
-function failureKey(err: unknown, fallback: Failure) {
+function failureKey(err: unknown, fallback: Failure, live = false) {
   if (err instanceof ApiError) {
     if (err.handled) return null;
     if (err.status === 503) return 'readerCopies.busy' as const;
     if (err.status === 413) return 'readerCopies.tooLong' as const;
+    if (err.status === 400 && fallback === 'readerCopies.makeFailed' && live) return 'readerCopies.liveUnavailable' as const;
   }
   return fallback;
 }
@@ -46,10 +82,14 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const [copyByHand, setCopyByHand] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, ReaderFeedback[] | 'loading'>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [mode, setMode] = useState<ReaderCopyMode>('frozen');
+  const [expiry, setExpiry] = useState<Expiry>(NO_EXPIRY);
+  // The copy whose expiry is being changed, and the choice so far.
+  const [editing, setEditing] = useState<{ token: string; expiry: Expiry } | null>(null);
   const linkFields = useRef(new Map<string, HTMLInputElement>());
 
-  const fail = useCallback((err: unknown, fallback: Failure) => {
-    const key = failureKey(err, fallback);
+  const fail = useCallback((err: unknown, fallback: Failure, live = false) => {
+    const key = failureKey(err, fallback, live);
     setError(key && t(key));
   }, [t]);
 
@@ -67,18 +107,41 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
 
   const make = async () => {
     if (!scriptId) return;
+    const expiresAt = expiryTime(expiry);
+    if (expiresAt === undefined) {
+      setError(t('readerCopies.expiryPast'));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const made = await readerCopies.create(documentTitle || t('readerPage.untitled'), editor.getJSON() as JSONContent,
-        { ...(projectId ? { project_id: projectId } : {}), script_id: scriptId });
+        { ...(projectId ? { project_id: projectId } : {}), script_id: scriptId }, { mode, expiresAt });
       setCopies((prev) => [made, ...(Array.isArray(prev) ? prev : [])]);
       await copyLink(made.token);
     } catch (err) {
       console.error('[reader copies] could not make one', err);
-      fail(err, 'readerCopies.makeFailed');
+      fail(err, 'readerCopies.makeFailed', mode === 'live');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const saveExpiry = async () => {
+    if (!editing) return;
+    const expiresAt = expiryTime(editing.expiry);
+    if (expiresAt === undefined) {
+      setError(t('readerCopies.expiryPast'));
+      return;
+    }
+    setError(null);
+    try {
+      const updated = await readerCopies.setExpiry(editing.token, expiresAt);
+      setCopies((prev) => (Array.isArray(prev) ? prev.map((c) => (c.token === updated.token ? updated : c)) : prev));
+      setEditing(null);
+    } catch (err) {
+      console.error('[reader copies] could not change the expiry', err);
+      fail(err, 'readerCopies.expiryFailed');
     }
   };
 
@@ -170,6 +233,24 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
             </>
           ) : (
             <>
+              {scriptId && (
+                <div className="reader-copy-options">
+                  <fieldset className="reader-copy-mode">
+                    <legend>{t('readerCopies.modeLabel')}</legend>
+                    <label>
+                      <input type="radio" name="reader-copy-mode" checked={mode === 'frozen'} onChange={() => setMode('frozen')} />
+                      {' '}{t('readerCopies.modeFrozen')}
+                      <span className="reader-copy-meta"> — {t('readerCopies.modeFrozenHint')}</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="reader-copy-mode" checked={mode === 'live'} onChange={() => setMode('live')} />
+                      {' '}{t('readerCopies.modeLive')}
+                      <span className="reader-copy-meta"> — {t('readerCopies.modeLiveHint')}</span>
+                    </label>
+                  </fieldset>
+                  <ExpiryPicker id="reader-copy-new-expiry" value={expiry} onChange={setExpiry} />
+                </div>
+              )}
               <button type="button" className="dialog-btn dialog-btn-primary" disabled={busy || !scriptId} onClick={() => void make()}>
                 {t('readerCopies.make')}
               </button>
@@ -198,7 +279,10 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                             <span className="reader-copy-meta">
                               {t('readerCopies.made', { date: new Date(copy.created_at).toLocaleString() })}
                               {' · '}{t('readerCopies.feedbackCount', { count: copy.feedback_count })}
-                              {copy.revoked_at && <> · {t('readerCopies.notShared')}</>}
+                              {copy.mode === 'live' && <> · {t('readerCopies.liveBadge')}</>}
+                              {copy.revoked_at ? <> · {t('readerCopies.notShared')}</>
+                                : copy.expires_at && <> · {t(copy.expired ? 'readerCopies.expiredOn' : 'readerCopies.expiresOn',
+                                  { date: new Date(copy.expires_at).toLocaleString() })}</>}
                             </span>
                           </div>
                           {!copy.revoked_at && (
@@ -214,6 +298,12 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                               aria-expanded={Boolean(items)} onClick={() => void toggleFeedback(copy.token)}>
                               {t(items ? 'readerCopies.hideFeedback' : 'readerCopies.showFeedback')}
                             </button>
+                            {!copy.revoked_at && editing?.token !== copy.token && (
+                              <button type="button" className="dialog-btn"
+                                onClick={() => setEditing({ token: copy.token, expiry: NO_EXPIRY })}>
+                                {t('readerCopies.changeExpiry')}
+                              </button>
+                            )}
                             {confirming === copy.token ? (
                               <>
                                 <button type="button" className="dialog-btn"
@@ -228,6 +318,15 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                               </button>
                             )}
                           </div>
+                          {editing?.token === copy.token && (
+                            <div className="reader-copy-actions">
+                              <ExpiryPicker id={`reader-copy-expiry-${copy.token}`} value={editing.expiry}
+                                onChange={(next) => setEditing({ token: copy.token, expiry: next })} />
+                              <button type="button" className="dialog-btn" onClick={() => void saveExpiry()}>{t('readerCopies.saveExpiry')}</button>
+                              <button type="button" className="dialog-btn" onClick={() => setEditing(null)}>{t('common:cancel')}</button>
+                            </div>
+                          )}
+                          <PluginSlot slot="reader-copy-row" props={{ copy, refresh: load }} />
                           {items === 'loading' && <p role="status" className="reader-copy-meta">{t('readerCopies.loading')}</p>}
                           {Array.isArray(items) && (
                             <ul className="reader-copy-feedback">

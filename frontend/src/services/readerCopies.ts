@@ -1,28 +1,36 @@
 /**
- * Frozen reader copies (backend/app/services/reader_copy_service.py).
+ * Reader copies (backend/app/services/reader_copy_service.py).
  *
- * The writer freezes the script as it stands into a copy on their cloud
- * account and shares its link. Anyone with the link reads it in the browser
- * (ReaderPage) and can leave feedback on a paragraph, which comes back to the
- * writer here. Revoking the copy stops the link working.
+ * The writer shares a script by a link on their cloud account: either a
+ * frozen copy of it as it stands, or a live one that shows it as last saved.
+ * Anyone with the link reads it in the browser (ReaderPage) and can leave
+ * feedback on a paragraph, which comes back to the writer here. A copy can
+ * expire; revoking it stops the link working at once.
  *
- * Only what a reader sees leaves the device: each paragraph's element and
- * text. Notes, tags, profiles and the rest of the script stay behind.
+ * For a frozen copy only what a reader sees leaves the device: each
+ * paragraph's element and text. Notes, tags, profiles and the rest of the
+ * script stay behind. A live copy is read on the server the same way.
  */
 import type { JSONContent } from '@tiptap/react';
 import { getApiBase } from '../config';
 import { authedFetch } from './authedFetch';
-import { handleNonOkResponse } from './api';
+import { ApiError, handleNonOkResponse } from './api';
 import { jsonBlockText } from '../utils/nodeText';
 import { isNonPrintingType } from '../utils/nonPrinting';
 
 export interface ReaderBlock { type: string; text: string }
+
+export type ReaderCopyMode = 'frozen' | 'live';
 
 export interface ReaderCopySummary {
   token: string;
   title: string;
   created_at: string;
   revoked_at: string | null;
+  mode: ReaderCopyMode;
+  /** ISO time the link stops working, or null for never. */
+  expires_at: string | null;
+  expired: boolean;
   paragraphs: number;
   feedback_count: number;
   source: { project_id?: string; script_id?: string };
@@ -38,7 +46,53 @@ export interface ReaderFeedback {
   paragraph_type: string | null;
 }
 
-export interface ReaderCopy { title: string; created_at: string; blocks: ReaderBlock[] }
+export interface ReaderCopy {
+  title: string;
+  created_at: string;
+  mode: ReaderCopyMode;
+  expires_at: string | null;
+  blocks: ReaderBlock[];
+}
+
+export interface NewReaderCopy {
+  mode?: ReaderCopyMode;
+  /** ISO time with a time zone; omitted for no expiry. */
+  expiresAt?: string | null;
+}
+
+/**
+ * Why a reader's page cannot show a copy: gone (404), expired (410), refused
+ * by a server plugin's own check (401 or 403, with the server's detail, for
+ * the `reader-gate` slot), or any other error.
+ */
+export type ReaderFailure = 'gone' | 'expired' | 'error' | { status: number; detail: unknown };
+
+export function readerFailure(err: unknown): ReaderFailure {
+  const status = err instanceof ApiError ? err.status : 0;
+  if (status === 404) return 'gone';
+  if (status === 410) return 'expired';
+  if (status === 401 || status === 403) {
+    return { status, detail: ((err as ApiError).body as { detail?: unknown } | null)?.detail ?? null };
+  }
+  return 'error';
+}
+
+/** A link's expiry as the writer picks it: never, in 7 or 30 days, or at the end of a chosen day. */
+export type ExpiryChoice = 'never' | '7' | '30' | 'date';
+export interface Expiry { choice: ExpiryChoice; date: string }
+
+/** The expiry as the server takes it: null for none, undefined when the chosen date is not ahead. */
+export function expiryTime(expiry: Expiry, now = new Date()): string | null | undefined {
+  if (expiry.choice === 'never') return null;
+  if (expiry.choice === 'date') {
+    // The end of the chosen day, where the writer is.
+    const [y, m, d] = expiry.date.split('-').map(Number);
+    if (!y || !m || !d) return undefined;
+    const end = new Date(y, m - 1, d, 23, 59, 59, 999);
+    return end > now ? end.toISOString() : undefined;
+  }
+  return new Date(now.getTime() + Number(expiry.choice) * 86_400_000).toISOString();
+}
 
 /** Nodes that only hold paragraphs side by side: dual dialogue, and an AV script's rows of video and audio cells. */
 const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
@@ -68,15 +122,53 @@ export function readerLink(token: string, base = getApiBase(), here = typeof win
 
 async function call<T>(path: string, init: RequestInit = {}, signedIn = true): Promise<T> {
   const url = `${getApiBase()}${path}`;
-  const options = { ...init, headers: { 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) } };
+  const options: RequestInit = { ...init, headers: { 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) } };
+  // A reader's own requests carry the site's cookies, so a server plugin that
+  // put a check in front of a copy can recognise a reader it let through.
+  if (!signedIn) options.credentials = init.credentials ?? 'same-origin';
   const res = signedIn ? await authedFetch(url, options) : await fetch(url, options);
-  if (!res.ok) await handleNonOkResponse(res, 'Reader copies');
+  if (!res.ok) {
+    if (signedIn) await handleNonOkResponse(res, 'Reader copies');
+    throw await readerError(res);
+  }
   return res.json() as Promise<T>;
 }
 
+/**
+ * A reader's failed request, with the server's body. Kept apart from the
+ * app's own error handling: a 401 on a shared copy is the copy's own check
+ * (see `reader-gate`), not the visitor's account, so it must never sign
+ * anyone out or open a sign-in prompt.
+ */
+async function readerError(res: Response): Promise<ApiError> {
+  const text = await res.text().catch(() => '');
+  let body: unknown = text;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON: keep the text.
+  }
+  return new ApiError(res.status, body, `Reader copy request failed (${res.status})`);
+}
+
 export const readerCopies = {
-  create: (title: string, doc: JSONContent, source: { project_id?: string; script_id: string }) =>
-    call<ReaderCopySummary>('/reader-copies', { method: 'POST', body: JSON.stringify({ title, blocks: readerBlocks(doc), source }) }),
+  /** A live copy sends no paragraphs: the server reads the saved script. */
+  create: (title: string, doc: JSONContent, source: { project_id?: string; script_id: string }, options: NewReaderCopy = {}) => {
+    const mode = options.mode ?? 'frozen';
+    return call<ReaderCopySummary>('/reader-copies', {
+      method: 'POST',
+      body: JSON.stringify({
+        title, source, mode,
+        ...(mode === 'frozen' ? { blocks: readerBlocks(doc) } : {}),
+        ...(options.expiresAt ? { expires_at: options.expiresAt } : {}),
+      }),
+    });
+  },
+  /** Set, move or remove (null) a shared copy's expiry. */
+  setExpiry: (token: string, expiresAt: string | null) =>
+    call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, {
+      method: 'PATCH', body: JSON.stringify({ expires_at: expiresAt }),
+    }),
   list: () => call<ReaderCopySummary[]>('/reader-copies'),
   feedback: (token: string) =>
     call<ReaderCopySummary & { feedback: ReaderFeedback[] }>(`/reader-copies/${encodeURIComponent(token)}/feedback`),
@@ -86,10 +178,11 @@ export const readerCopies = {
   forget: (token: string) =>
     call<null>(`/reader-copies/${encodeURIComponent(token)}?permanently=true`, { method: 'DELETE' }),
   revoke: (token: string) => call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, { method: 'DELETE' }),
-  /** For anyone with the link: no account needed. */
-  read: (token: string) => call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, {}, false),
-  sendFeedback: (token: string, paragraph: number, text: string, name: string) =>
+  /** For anyone with the link: no account needed. `headers` are for a plugin's own check (`reader-gate`). */
+  read: (token: string, headers?: Record<string, string>) =>
+    call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, { headers }, false),
+  sendFeedback: (token: string, paragraph: number, text: string, name: string, headers?: Record<string, string>) =>
     call<{ id: string }>(`/read/${encodeURIComponent(token)}/feedback`, {
-      method: 'POST', body: JSON.stringify({ paragraph, text, name }),
+      method: 'POST', body: JSON.stringify({ paragraph, text, name }), headers,
     }, false),
 };

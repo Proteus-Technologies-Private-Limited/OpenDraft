@@ -57,7 +57,7 @@
   },
   "readerCopies": {
     "title": "Copies de lecture",
-    "intro": "Une copie de lecture fige le scénario tel qu’il est et vous donne un lien à envoyer. Toute personne qui a le lien peut le lire dans un navigateur, sans compte, et vous laisser une note sur n’importe quel paragraphe. Seul le texte part : notes, étiquettes et fiches restent ici. Les modifications suivantes ne la changent pas ; faites une nouvelle copie pour une nouvelle version.",
+    "intro": "Une copie de lecture vous donne un lien à envoyer. Toute personne disposant du lien peut lire le scénario dans un navigateur, sans compte, et vous laisser une note sur n’importe quel paragraphe. Seul le texte du scénario part : les notes, étiquettes et profils restent ici. Partagez ce brouillon tel qu’il est maintenant, ou une copie en direct qui montre toujours votre dernière version enregistrée.",
     "signIn": "Les copies de lecture sont conservées sur votre compte OpenDraft Cloud. Connectez-vous pour en faire une.",
     "signInButton": "Se connecter",
     "make": "Faire une copie de lecture de cette version",
@@ -97,7 +97,26 @@
     "saveFirst": "Enregistrez d’abord le scénario : une copie de lecture est conservée avec le scénario dont elle vient.",
     "delete": "Supprimer…",
     "confirmDelete": "La supprimer définitivement avec ses notes",
-    "deleteFailed": "Impossible de supprimer cette copie."
+    "deleteFailed": "Impossible de supprimer cette copie.",
+    "modeLabel": "Ce que voient les lecteurs",
+    "modeFrozen": "Ce brouillon tel qu’il est maintenant",
+    "modeFrozenHint": "les modifications ultérieures ne le changent pas",
+    "modeLive": "Toujours la dernière version enregistrée",
+    "modeLiveHint": "les lecteurs voient vos modifications une fois enregistrées",
+    "liveUnavailable": "Une copie en direct nécessite que ce scénario soit enregistré sur votre compte OpenDraft Cloud.",
+    "expiryLabel": "Le lien expire",
+    "expiryNever": "Jamais",
+    "expiry7": "Dans 7 jours",
+    "expiry30": "Dans 30 jours",
+    "expiryDate": "À une date…",
+    "expiryDateLabel": "Date d’expiration",
+    "expiryPast": "Choisissez une date d’expiration future.",
+    "liveBadge": "en direct",
+    "expiresOn": "expire le {{date}}",
+    "expiredOn": "a expiré le {{date}}",
+    "changeExpiry": "Modifier l’expiration…",
+    "saveExpiry": "Enregistrer",
+    "expiryFailed": "Impossible de modifier l’expiration."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -115,6 +134,10 @@
     "send": "Envoyer à l’auteur",
     "sendFailed": "Votre note n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.",
     "tooMany": "Trop de notes à la fois. Attendez une minute et réessayez.",
-    "busy": "La copie de l’auteur est occupée. Réessayez dans un instant."
+    "busy": "La copie de l’auteur est occupée. Réessayez dans un instant.",
+    "live": "La dernière version enregistrée",
+    "expires": "Le lien expire le {{date}}",
+    "expired": "Ce lien a expiré. Demandez-en un nouveau à son auteur.",
+    "refused": "Cette copie de lecture ne peut pas être ouverte ici."
   }
 }

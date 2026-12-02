@@ -77,6 +77,10 @@
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
 .reader-copy-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.reader-copy-options { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+.reader-copy-mode { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.reader-copy-mode legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.reader-copy-expiry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .reader-copy-feedback { list-style: none; margin: 8px 0 0; padding: 0; }
 .reader-copy-feedback li { padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; background: var(--fd-overlay-subtle); font-size: 13px; }
 .reader-copy-feedback blockquote { margin: 0 0 4px; font-family: var(--fd-mono, 'Courier Prime', monospace); font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }

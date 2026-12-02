@@ -1,17 +1,27 @@
-"""Frozen reader copies: a script as it stood at one moment, readable by anyone
-with its link, who can leave feedback on a paragraph.
+"""Reader copies: a script shared by a link that anyone can read, and leave
+feedback on a paragraph of.
 
-A copy holds only what a reader sees — each paragraph's element and text, as
-the writer's app sent them — never notes, tags, profiles or anything else the
-script carries. It never changes after it is made: later edits make a new copy.
+A copy is one of two kinds (``mode``):
+
+- ``frozen`` (the default): the script as it stood when shared. It holds only
+  what a reader sees — each paragraph's element and text, as the writer's app
+  sent them — never notes, tags, profiles or anything else the script carries.
+  It never changes after it is made: later edits make a new copy.
+- ``live``: the script as last saved, read again each time the link is opened
+  (services/reader_copy_source). It stores no paragraphs, only where they come
+  from, and stops showing the script once its writer can no longer read it.
+
+A copy may have an expiry (``expires_at``). Past it the link stops working,
+the copy no longer counts toward the writer's limits, and moving the expiry
+later (or removing it) brings the link back.
 
 Under ``<data>/reader_copies``:
 
-- ``<token>.json``: the paragraphs. Stopping sharing deletes this file, so the
-  link stops working at once.
-- ``<token>.meta.json``: who made it, from which script, its title, when,
-  whether it is still shared, and how many notes it has. Small, so listing and
-  counting a writer's copies stays cheap.
+- ``<token>.json``: a frozen copy's paragraphs. Stopping sharing deletes this
+  file, so the link stops working at once.
+- ``<token>.meta.json``: who made it, from which script, its title, its kind,
+  when, until when, whether it is still shared, and how many notes it has.
+  Small, so listing and counting a writer's copies stays cheap.
 - ``<token>.notes.jsonl``: the readers' notes, one per line, appended. Each
   keeps the start of the paragraph it is on (``MAX_QUOTED``), so the writer can
   read the notes in context after the paragraphs are gone.
@@ -61,6 +71,12 @@ MAX_QUOTED = 500
 LOCK_TIMEOUT = 10
 #: Element names are the app's own (sceneHeading, dialogue…); anything else is refused.
 BLOCK_TYPE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
+MODES = ("frozen", "live")
+# What a reader sees of a saved script (blocks_from_content), as the app's
+# readerBlocks() in services/readerCopies.ts: keep the two in step.
+_CONTAINERS = frozenset({"dualDialogue", "dualDialogueColumn", "avBlock", "avRow", "avCell"})
+_NON_PRINTING = frozenset({"section", "note"})
+_BREAK = "hardBreak"
 
 
 class ReaderCopyError(ValueError):
@@ -79,6 +95,11 @@ class ReaderCopyLimit(ReaderCopyError):
         self.kind, self.limit, self.current = kind, limit, current
 
 
+class ReaderCopyExpired(Exception):
+    """A copy still shared, but past its expiry. Not a KeyError: the link
+    exists, and a reader is told it has expired rather than that it is gone."""
+
+
 def _dir() -> Path:
     path = Path(config.PROJECTS_DIR_BASE) / "reader_copies"
     path.mkdir(parents=True, exist_ok=True)
@@ -87,6 +108,38 @@ def _dir() -> Path:
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _when(value: Any) -> Optional[datetime]:
+    """A stored ISO time, or None when there is none or it cannot be read."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def _expiry(expires_at: Optional[datetime]) -> Optional[str]:
+    """A new expiry as stored: None for none; it must carry a time zone and lie ahead."""
+    if expires_at is None:
+        return None
+    if not isinstance(expires_at, datetime) or expires_at.tzinfo is None:
+        raise ReaderCopyError("An expiry needs a date, time and time zone.")
+    if expires_at <= datetime.now(timezone.utc):
+        raise ReaderCopyError("Choose an expiry in the future.")
+    return expires_at.astimezone(timezone.utc).isoformat()
+
+
+def is_expired(meta: dict[str, Any]) -> bool:
+    expires = _when(meta.get("expires_at"))
+    return expires is not None and expires <= datetime.now(timezone.utc)
+
+
+def _shared(meta: dict[str, Any]) -> bool:
+    """Still shared and not expired: what counts toward the limits."""
+    return not meta.get("revoked_at") and not is_expired(meta)
 
 
 def _owner_key(owner: str) -> str:
@@ -172,8 +225,8 @@ def _tokens(owner: str, locked: bool = True) -> list[str]:
     return tokens
 
 
-def _clean_blocks(blocks: Any) -> list[dict[str, str]]:
-    if not isinstance(blocks, list) or not blocks:
+def _clean_blocks(blocks: Any, allow_empty: bool = False) -> list[dict[str, str]]:
+    if not isinstance(blocks, list) or (not blocks and not allow_empty):
         raise ReaderCopyError("A reader copy needs at least one paragraph.")
     if len(blocks) > MAX_BLOCKS:
         raise ReaderCopyTooLarge("This script is too long for a reader copy.")
@@ -195,12 +248,54 @@ def _clean_blocks(blocks: Any) -> list[dict[str, str]]:
     return out
 
 
+def _node_text(node: Any) -> str:
+    if not isinstance(node, dict):
+        return ""
+    if node.get("type") == _BREAK:
+        return "\n"
+    if isinstance(node.get("text"), str):
+        return node["text"]
+    children = node.get("content")
+    return "".join(_node_text(child) for child in children) if isinstance(children, list) else ""
+
+
+def blocks_from_content(content: Any) -> list[dict[str, str]]:
+    """What a reader sees of a saved script: its printing paragraphs, in order,
+    side-by-side ones one after the other, blank ones left out — the same as
+    the app sends for a frozen copy. Held to a copy's size limits."""
+    out: list[dict[str, str]] = []
+
+    def visit(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        kind = node.get("type")
+        kind = kind if isinstance(kind, str) else ""
+        if kind in _CONTAINERS:
+            for child in node.get("content") or []:
+                visit(child)
+            return
+        if kind.startswith("titlePage") or kind in _NON_PRINTING:
+            return
+        text = _node_text(node)
+        if text.strip():
+            out.append({"type": kind, "text": text})
+        if len(out) > MAX_BLOCKS:
+            raise ReaderCopyTooLarge("This script is too long for a reader copy.")
+
+    for node in (content.get("content") if isinstance(content, dict) else None) or []:
+        visit(node)
+    return _clean_blocks(out, allow_empty=True)
+
+
 def _summary(meta: dict[str, Any]) -> dict[str, Any]:
     return {
         "token": meta["token"],
         "title": meta.get("title", ""),
         "created_at": meta.get("created_at", ""),
         "revoked_at": meta.get("revoked_at"),
+        "mode": meta.get("mode") if meta.get("mode") in MODES else "frozen",
+        "expires_at": meta.get("expires_at"),
+        "expired": is_expired(meta),
         "paragraphs": meta.get("paragraphs", 0),
         "feedback_count": meta.get("feedback_count", 0),
         "source": meta.get("source") or {},
@@ -234,27 +329,38 @@ def _notes(notes_path: Path) -> list[dict[str, Any]]:
 
 
 def count_shared(owner: str, script_id: str) -> tuple[int, int]:
-    """Copies still shared: from this script, and from all the writer's scripts."""
-    live = [m for m in _metas(owner) if not m.get("revoked_at")]
-    return sum(1 for m in live if (m.get("source") or {}).get("script_id") == script_id), len(live)
+    """Copies still shared and not expired: from this script, and from all the writer's scripts."""
+    shared = [m for m in _metas(owner) if _shared(m)]
+    return sum(1 for m in shared if (m.get("source") or {}).get("script_id") == script_id), len(shared)
 
 
 def create(
     owner: str, title: str, blocks: Any, source: dict[str, Any],
     per_script: Optional[int] = None, total: Optional[int] = None,
+    mode: str = "frozen", expires_at: Optional[datetime] = None,
 ) -> dict[str, Any]:
-    """Freeze `blocks` as a new copy and return its summary, token included.
-    The shared-copy limits (None for none) are checked under the writer's
-    lock, so two requests at once cannot both pass them."""
-    clean = _clean_blocks(blocks)
+    """Make a new copy and return its summary, token included.
+
+    A frozen copy keeps `blocks`. A live copy keeps only its source, which
+    needs a project; `blocks` are then the script as it is now, read by the
+    caller (services/reader_copy_source), and only checked against the size
+    limits. The shared-copy limits (None for none) are checked under the
+    writer's lock, so two requests at once cannot both pass them."""
+    if mode not in MODES:
+        raise ReaderCopyError("Unknown kind of reader copy.")
+    clean = _clean_blocks(blocks, allow_empty=mode == "live")
     title = (title or "").strip()[:MAX_TITLE]
     src = {k: str(v).strip()[:128] for k, v in (source or {}).items() if k in ("project_id", "script_id") and v}
     if not src.get("script_id"):
         raise ReaderCopyError("A reader copy is made from a saved script.")
+    if mode == "live" and not src.get("project_id"):
+        raise ReaderCopyError("A live copy is made from a script saved in a project.")
+    expires = _expiry(expires_at)
     token = secrets.token_urlsafe(32)
     content_path, meta_path, _ = _paths(token)
     meta = {
         "token": token, "owner": owner, "title": title, "created_at": _now(), "revoked_at": None,
+        "mode": mode, "expires_at": expires,
         "paragraphs": len(clean), "source": src, "feedback_count": 0,
     }
     with _lock(owner):
@@ -266,7 +372,8 @@ def create(
         # The index first: a copy whose meta never got written is skipped when
         # listed, but one missing from the index could never be found again.
         _write(_index_path(owner), {"tokens": [*_tokens(owner), token]})
-        _write(content_path, {"token": token, "title": title, "created_at": meta["created_at"], "blocks": clean})
+        if mode == "frozen":
+            _write(content_path, {"token": token, "title": title, "created_at": meta["created_at"], "blocks": clean})
         _write(meta_path, meta)
     return _summary(meta)
 
@@ -297,6 +404,44 @@ def revoke(owner: str, token: str) -> dict[str, Any]:
             _write(meta_path, meta)
         content_path.unlink(missing_ok=True)
     return _summary(meta)
+
+
+def set_expiry(owner: str, token: str, expires_at: Optional[datetime]) -> dict[str, Any]:
+    """Set, move or remove a shared copy's expiry; an expired copy shared
+    again this way works once more, under the same limits as a new one."""
+    _, meta_path, _ = _owned(owner, token)
+    expires = _expiry(expires_at)
+    with _lock(owner):
+        meta = _read(meta_path) or {}
+        if meta.get("revoked_at"):
+            raise ReaderCopyError("This copy is no longer shared.")
+        meta["expires_at"] = expires
+        _write(meta_path, meta)
+    return _summary(meta)
+
+
+def revoke_for_source(owner: str, project_id: Optional[str] = None, script_id: Optional[str] = None) -> list[str]:
+    """Stop sharing every copy the writer made of a project, or of one script
+    (both given: of that script in that project). Returns the tokens stopped.
+    For a host that withdraws a writer's access to a script they shared."""
+    if not project_id and not script_id:
+        raise ReaderCopyError("Name a project or a script.")
+    stopped = []
+    with _lock(owner):
+        for meta in _metas(owner):
+            source = meta.get("source") or {}
+            if meta.get("revoked_at"):
+                continue
+            if project_id and source.get("project_id") != project_id:
+                continue
+            if script_id and source.get("script_id") != script_id:
+                continue
+            content_path, meta_path, _ = _paths(meta["token"])
+            meta["revoked_at"] = _now()
+            _write(meta_path, meta)
+            content_path.unlink(missing_ok=True)
+            stopped.append(meta["token"])
+    return stopped
 
 
 def forget(owner: str, token: str) -> None:
@@ -334,21 +479,49 @@ def delete_feedback(owner: str, token: str, feedback_id: str) -> dict[str, Any]:
     return _summary(meta)
 
 
+def shared_meta(token: str) -> dict[str, Any]:
+    """The meta of a copy that is still shared: KeyError when there is none or
+    it was stopped, ReaderCopyExpired when it is past its expiry."""
+    meta = _read(_paths(token)[1])
+    if not meta or meta.get("revoked_at") or not isinstance(meta.get("owner"), str):
+        raise KeyError(token)
+    if is_expired(meta):
+        raise ReaderCopyExpired(token)
+    return meta
+
+
+def view(meta: dict[str, Any], live_blocks: Optional[list[dict[str, str]]] = None) -> Optional[dict[str, Any]]:
+    """What a reader sees of a shared copy: a frozen copy's own paragraphs, or
+    a live copy's `live_blocks` as read from its script. None when a frozen
+    copy's paragraphs are missing, or a live copy's were not given."""
+    shown = {
+        "title": meta.get("title", ""), "created_at": meta.get("created_at", ""),
+        "mode": "live" if meta.get("mode") == "live" else "frozen", "expires_at": meta.get("expires_at"),
+    }
+    if shown["mode"] == "live":
+        return None if live_blocks is None else {**shown, "blocks": live_blocks}
+    content = _read(_paths(meta["token"])[0])
+    if not content or not isinstance(content.get("blocks"), list):
+        return None
+    return {**shown, "title": content.get("title", ""), "created_at": content.get("created_at", ""), "blocks": content["blocks"]}
+
+
 def read(token: str) -> Optional[dict[str, Any]]:
-    """The copy as a reader sees it, or None when there is none (or it was revoked)."""
+    """A frozen copy as a reader sees it, or None when there is none, it was
+    stopped, or it is live (reader_copy_source.open_copy reads those).
+    Raises ReaderCopyExpired past its expiry."""
     try:
-        content_path, meta_path, _ = _paths(token)
+        meta = shared_meta(token)
     except KeyError:
         return None
-    meta = _read(meta_path)
-    content = _read(content_path)
-    if not meta or meta.get("revoked_at") or not content or not isinstance(content.get("blocks"), list):
-        return None
-    return {"title": content.get("title", ""), "created_at": content.get("created_at", ""), "blocks": content["blocks"]}
+    return view(meta)
 
 
-def add_feedback(token: str, paragraph: Any, text: Any, name: Any = "") -> dict[str, Any]:
-    """A reader's note on one paragraph of a live copy, appended to its notes."""
+def add_feedback(
+    token: str, paragraph: Any, text: Any, name: Any = "", live_blocks: Optional[list[dict[str, str]]] = None,
+) -> dict[str, Any]:
+    """A reader's note on one paragraph of a shared copy, appended to its notes.
+    A live copy's paragraphs are passed in as the reader saw them (`live_blocks`)."""
     if not isinstance(text, str) or not text.strip():
         raise ReaderCopyError("Feedback cannot be empty.")
     if len(text) > MAX_FEEDBACK_TEXT:
@@ -359,10 +532,17 @@ def add_feedback(token: str, paragraph: Any, text: Any, name: Any = "") -> dict[
         raise KeyError(token)
     with _lock(owner):
         meta = _read(meta_path)
-        content = _read(content_path)
-        if not meta or meta.get("revoked_at") or not content:
+        if not meta or meta.get("revoked_at"):
             raise KeyError(token)
-        blocks = content.get("blocks") or []
+        if is_expired(meta):
+            raise ReaderCopyExpired(token)
+        if meta.get("mode") == "live":
+            blocks = live_blocks
+        else:
+            content = _read(content_path)
+            blocks = content.get("blocks") if content else None
+        if not isinstance(blocks, list):
+            raise KeyError(token)
         if not isinstance(paragraph, int) or isinstance(paragraph, bool) or not 0 <= paragraph < len(blocks):
             raise ReaderCopyError("No such paragraph.")
         count = meta.get("feedback_count", 0)
@@ -392,8 +572,9 @@ def add_feedback(token: str, paragraph: Any, text: Any, name: Any = "") -> dict[
     return item
 
 
-def delete_owner(owner: str) -> None:
-    """Everything a writer made, for account deletion: copies, notes, index, lock.
+def delete_owner(owner: str) -> list[str]:
+    """Everything a writer made, for account deletion: copies, notes, index,
+    lock. Returns the tokens deleted.
 
     The account is going either way, so a lock that stays busy does not stop
     it: the files are deleted anyway, the paragraphs first, so no link outlives
@@ -403,6 +584,7 @@ def delete_owner(owner: str) -> None:
         lock.acquire()
     except Timeout:
         logger.warning("Reader copies of %s were busy; deleting them without the lock", owner)
+    deleted = []
     try:
         for token in _tokens(owner):
             content_path, meta_path, notes_path = _paths(token)
@@ -410,8 +592,10 @@ def delete_owner(owner: str) -> None:
             if meta is None or meta.get("owner") == owner:
                 for path in (content_path, notes_path, meta_path):
                     path.unlink(missing_ok=True)
+                deleted.append(token)
         _index_path(owner).unlink(missing_ok=True)
     finally:
         if lock.is_locked:
             lock.release()
     _lock_path(owner).unlink(missing_ok=True)
+    return deleted

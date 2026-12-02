@@ -91,12 +91,22 @@ export interface PluginPanelProps {
 export interface PluginPanelEntry {
   id: string;
   /**
-   * `right-sidebar`: a vertical tab beside the script. `bottom-panel`: a tab
-   * under the script that opens the panel above the status bar. `toolbar`: an
-   * item the writer can place on the toolbar. `status-bar`: drawn at the end
-   * of the status bar. Every slot passes `{ editor }`.
+   * Editor slots, each passed `{ editor }`: `right-sidebar`, a vertical tab
+   * beside the script; `bottom-panel`, a tab under the script that opens the
+   * panel above the status bar; `toolbar`, an item the writer can place on the
+   * toolbar; `status-bar`, drawn at the end of the status bar.
+   *
+   * Reader-copy slots:
+   * - `reader-gate`: on a shared copy's reading page when the server refuses
+   *   it (HTTP 401 or 403), in place of core's message; passed
+   *   `{ token, status, detail, retry }` (`detail` is the server's, `retry`
+   *   loads the copy again).
+   * - `reader-page`: at the top of a copy's reading page; passed
+   *   `{ token, copy }`.
+   * - `reader-copy-row`: under each copy in the writer's Reader Copies
+   *   dialog; passed `{ copy, refresh }` (`refresh` reloads the list).
    */
-  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar';
+  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar' | 'reader-gate' | 'reader-page' | 'reader-copy-row';
   component: React.ComponentType<any>;
   label: string;
   /** Translation key; `label` is the English default. */

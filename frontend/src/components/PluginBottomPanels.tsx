@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 
 import { pluginRegistry, resolvePluginText, type PluginPanelEntry } from '../plugins/registry';
+import { PanelBoundary } from './PluginSlot';
+import { useSlotPanels } from './pluginSlotPanels';
 import { PLUGIN_PANEL_CLOSE_EVENT, PLUGIN_PANEL_OPEN_EVENT } from './PluginPanelTabs';
 import { isCloseRequestFor } from '../plugins/panelClose';
 import './PluginBottomPanels.css';
@@ -49,57 +51,6 @@ function writeHeight(height: number): void {
     globalThis.localStorage?.setItem(HEIGHT_KEY, String(height));
   } catch (err) {
     console.warn('[plugins] could not remember the bottom panel height', err);
-  }
-}
-
-/**
- * The panels a slot has right now, kept current as plugins come and go.
- * `onChange` hears each new list (to close a panel whose plugin went away).
- */
-function useSlotPanels(
-  slot: PluginPanelEntry['slot'],
-  onChange?: (panels: PluginPanelEntry[]) => void,
-): PluginPanelEntry[] {
-  const read = () => {
-    try {
-      return pluginRegistry.getPanels(slot);
-    } catch (err) {
-      console.error(`[plugins] could not read the ${slot} panels`, err);
-      return [];
-    }
-  };
-  const [panels, setPanels] = useState<PluginPanelEntry[]>(read);
-  const changed = useRef(onChange);
-  useEffect(() => { changed.current = onChange; });
-  useEffect(() => {
-    const sync = () => {
-      const next = read();
-      setPanels(next);
-      changed.current?.(next);
-    };
-    // Anything registered between the first render and this effect is picked up here.
-    sync();
-    return pluginRegistry.subscribe(sync);
-    // `read` only closes over `slot`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slot]);
-  return panels;
-}
-
-/** Catches a plugin panel that throws, so the rest of the editor keeps working. */
-class PanelBoundary extends React.Component<{ id: string; children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: unknown): void {
-    console.error(`[plugins] the "${this.props.id}" panel stopped working`, error);
-  }
-
-  render(): React.ReactNode {
-    return this.state.failed ? null : this.props.children;
   }
 }
 
