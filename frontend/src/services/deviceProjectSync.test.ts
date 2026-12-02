@@ -474,5 +474,76 @@ describe('items that keep failing', () => {
     await expect(sync.leaveOutSyncItem('project', 'upload:pic')).rejects.toBeInstanceOf(sync.DeviceSyncMessage);
     expect(mocks.attempts.get('upload:pic')).toMatchObject({ kept: 0 });
   });
-});
 
+  describe('a screenplay only in the cloud that cannot be brought onto this device', () => {
+    let restore: () => void = () => {};
+    beforeEach(async () => {
+      const { api } = await import('./api');
+      const store = await import('./deviceSyncStore');
+      const bases = vi.mocked(store.readScriptBases).getMockImplementation();
+      const scripts = vi.mocked(api.listScripts).getMockImplementation();
+      restore = () => {
+        vi.mocked(store.readScriptBases).mockImplementation(bases!);
+        vi.mocked(api.listScripts).mockImplementation(scripts!);
+      };
+      vi.mocked(store.readScriptBases).mockResolvedValue([]); // never synced here
+      vi.mocked(api.listScripts).mockResolvedValue([]);
+      mocks.device.content = null;
+    });
+    afterEach(() => restore());
+
+    it('keeps counting a refused pull until it needs a decision, rather than trying every pass', async () => {
+      mocks.getScript.mockReset().mockRejectedValue(new mocks.ApiError(403));
+      for (let pass_ = 0; pass_ < 6; pass_++) {
+        await pass();
+        await vi.advanceTimersByTimeAsync(600_000);
+      }
+      expect(mocks.getScript).toHaveBeenCalledTimes(5);
+      expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 5, problem: 'refused', next_try: 0 });
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'problem', items: [{ item: 'script:script' }] });
+    });
+
+    it('counts a pull that fails on this device (a full disk) as a local failure', async () => {
+      mocks.pull.mockReset().mockRejectedValue(new Error('No space left on device'));
+      await pass();
+      expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 1, problem: 'local' });
+    });
+  });
+
+  it('drops the count of a screenplay deleted on this device that was synced before', async () => {
+    const { api } = await import('./api');
+    stuck('script:script', { attempts: 2, next_try: Number.MAX_SAFE_INTEGER, problem: 'refused' });
+    vi.mocked(api.listScripts).mockResolvedValueOnce([]); // the base says it was here
+    await pass();
+    expect(mocks.attempts.has('script:script')).toBe(false);
+  });
+
+  it('lists a screenplay refused because the cloud storage is full as an item, never as an issue', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(402, { detail: { error: 'quota_exceeded', kind: 'storage' } }));
+    mocks.cloud.revision = 'r0';
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({
+      state: 'problem', issues: [], items: [{ item: 'script:script', attempts: 5, problem: 'quota' }],
+    });
+  });
+
+  it('asks at once about a screenplay whose cloud copy is edited in a live session', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(409, { detail: { error: 'script_is_live' } }));
+    mocks.cloud.revision = 'r0';
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(sync.deviceSyncStatus('project')).toMatchObject({
+      state: 'problem', issues: [], items: [{ item: 'script:script', attempts: 5, problem: 'live', next_try: 0 }],
+    });
+  });
+
+  it('keeps retrying while the cloud cannot say whether the screenplay is live', async () => {
+    mocks.upload.mockReset().mockRejectedValue(new mocks.ApiError(503, { detail: { error: 'sharing_unavailable' } }));
+    mocks.cloud.revision = 'r0';
+    mocks.cloud.content = mocks.base;
+    await pass();
+    expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 1, problem: 'network' });
+    expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending' });
+  });
+});

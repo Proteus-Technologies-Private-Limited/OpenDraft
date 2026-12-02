@@ -82,6 +82,14 @@ describe('the open screenplay', () => {
     expect(banner).toContain('Sync issues (1)');
   });
 
+  it('offers no retry for a screenplay whose cloud copy is edited in a live session, only keeping it here', () => {
+    state.items = [{ ...record('script:a', 5), problem: 'live' }];
+    const banner = html(createElement(DeviceSyncEditorNotice, { projectId: 'project', scriptId: 'a' }));
+    expect(banner).toContain('edited in a live session');
+    expect(banner).toContain('>Keep on this device only</button>');
+    expect(banner).not.toContain('>Retry now</button>');
+  });
+
   it('reads as needing a decision in the status bar, as a way into the panel', () => {
     state.items = [record('script:a', 5)];
     const status = html(createElement(SyncDecisionStatus, { projectId: 'project', scriptId: 'a' }));

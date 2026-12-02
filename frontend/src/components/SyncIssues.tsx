@@ -11,7 +11,7 @@ import {
   deviceSyncStatus, deviceSyncVersion, DeviceSyncMessage, keepSyncItemSide, leaveOutSyncItem, retrySyncItem,
   subscribeDeviceSync, syncItems, type SyncItemEntry,
 } from '../services/deviceProjectSync';
-import { MAX_SYNC_ATTEMPTS, needsDecision, type SyncAttempt } from '../services/syncAttempts';
+import { MAX_SYNC_ATTEMPTS, needsDecision, retryIsPointless, type SyncAttempt } from '../services/syncAttempts';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import {
@@ -223,11 +223,16 @@ type Decision = [DecisionLabel, (projectId: string, item: string) => Promise<voi
  * refused or could not be sent, not changed on both sides (that is a conflict,
  * settled in the merge dialog), so there is no other side to keep: it can be
  * tried again or kept on this device. A title, the details and the locations
- * exist on both sides, so either can be kept.
+ * exist on both sides, so either can be kept. A screenplay whose cloud copy is
+ * edited in a live session would only be refused again: it can be kept on this
+ * device, and synced again from there once that changes.
  */
 function decisions(record: SyncAttempt): Decision[] {
   const retry: Decision = ['syncIssues.retry', retrySyncItem];
   const keep = (side: 'device' | 'cloud', label: DecisionLabel): Decision => [label, (p, i) => keepSyncItemSide(p, i, side)];
+  if (retryIsPointless(record.problem) && (record.kind === 'script' || record.kind === 'upload')) {
+    return [['syncIssues.keepHere', leaveOutSyncItem]];
+  }
   switch (record.kind) {
     case 'upload': case 'script': return [retry, ['syncIssues.keepHere', leaveOutSyncItem]];
     case 'download': return [retry, ['syncIssues.dontFetch', leaveOutSyncItem]];

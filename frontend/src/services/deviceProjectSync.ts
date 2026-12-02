@@ -8,7 +8,7 @@ import { prepareReviewSave } from '../utils/reviewSave';
 import { autoMerge, withMergeCopies } from '../utils/scriptMerge';
 import { sha256Hex } from '../utils/sha256';
 import { uuid } from '../utils/uuid';
-import { ApiError, api, quotaKind, type ScriptMeta, type ScriptResponse } from './api';
+import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
 import { keepProjectPart, syncProjectExtras, type ProjectExtra } from './deviceProjectExtras';
@@ -333,8 +333,11 @@ async function syncTitle(binding: DeviceBinding, scope: Scope, device: ScriptMet
   }
 }
 
+/** How a failed screenplay reads for this pass. Every refusal, a full account
+ * included, is then counted as an item (`problemOf` names which limit), so none
+ * of these becomes a project-level issue. */
 function failureState(error: unknown): Verdict {
-  if (error instanceof ApiError && error.status === 402) return quotaKind(error) === 'files' ? 'quota' : 'storage';
+  if (error instanceof ApiError && error.status === 402) return 'quota';
   if (!(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)) return 'pending';
   return error.status === 412 ? 'conflict' : 'problem';
 }
@@ -388,7 +391,7 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
           verdict = failureState(error);
         }
         // A refusal or a failed request counts towards the limit; a conflict is the writer's already.
-        if (verdict === 'problem' || verdict === 'quota' || verdict === 'storage' || (failure !== undefined && verdict === 'pending')) {
+        if (verdict === 'problem' || verdict === 'quota' || (failure !== undefined && verdict === 'pending')) {
           await attempts.fail(body, 'script', title, failure ?? 'refused');
           verdict = waiting(body);
         } else if (verdict === 'synced') {
@@ -419,11 +422,14 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
     }
     // Issues that outlive their screenplay are dropped: a title needs both copies
     // to settle, and a body deleted on this device has nothing left to send
-    // (deleting does not cross over, so the other copy simply stays).
+    // (deleting does not cross over, so the other copy simply stays). A body
+    // only in the cloud that never reached this device is still coming down:
+    // it keeps its count, so a pull that keeps failing reaches the limit.
     for (const record of attempts.all()) {
       const id = itemId(record.item);
+      const deletedHere = !device.has(id) && (last.has(id) || !cloud.has(id));
       if ((record.kind === 'title' && (!device.has(id) || !cloud.has(id)))
-        || (record.kind === 'script' && !device.has(id))) {
+        || (record.kind === 'script' && deletedHere)) {
         await attempts.forget(record.item);
       }
     }

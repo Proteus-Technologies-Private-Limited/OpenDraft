@@ -129,28 +129,19 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
             <li key={issue.id}>
               <span className="device-sync-issue-title">{issue.title || issue.id}</span>
               {' · '}
-              <span>{t(({
-                conflict: 'sync.issueConflict',
-                quota: 'sync.issueQuota',
-                storage: 'sync.issueStorage',
-                problem: 'sync.issueProblem',
-              } as const)[issue.kind])}</span>
-              {issue.kind !== 'quota' && issue.kind !== 'storage' && (
-                <>
-                  {' '}
-                  {issue.kind === 'conflict' && (
-                    <button className="project-action-btn" type="button" disabled={busy}
-                      onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
-                  )}
-                  <button className="project-action-btn" type="button" disabled={busy}
-                    onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
-                  <button className="project-action-btn" type="button" disabled={busy}
-                    onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
-                </>
-              )}
+              {/* Only conflicts are listed here: a refused screenplay, a full
+                  account included, is an item in Sync issues (SyncIssuesSummary). */}
+              <span>{t('sync.issueConflict')}</span>
+              {' '}
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
             </li>
           ))}
-          {issues.some(issue => issue.kind !== 'quota' && issue.kind !== 'storage') && <li className="device-sync-note">{t('sync.resolveNote')}</li>}
+          <li className="device-sync-note">{t('sync.resolveNote')}</li>
         </ul>
       )}
       {merge && (

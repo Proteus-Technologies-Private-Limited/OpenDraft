@@ -8,8 +8,6 @@
     "account": "Connectez-vous au même compte cloud pour reprendre la synchronisation.",
     "linked": "Les projets contenant des fichiers liés ne peuvent pas être synchronisés avec le cloud.",
     "issueConflict": "Modifié ici et dans le cloud.",
-    "issueProblem": "Le cloud n’a pas accepté ce scénario.",
-    "issueQuota": "Non envoyé car la limite de scénarios de votre offre cloud est atteinte.",
     "keepDevice": "Garder la version de cet appareil",
     "keepCloud": "Utiliser la version du cloud",
     "resolveNote": "La version que vous ne gardez pas est enregistrée comme nouveau scénario.",
@@ -19,8 +17,7 @@
     "accountSwitch": "Synchroniser avec le compte connecté",
     "attentionMissing": "La copie cloud de ce projet a été supprimée.",
     "restart": "Démarrer une nouvelle copie cloud",
-    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture.",
-    "issueStorage": "Non envoyé, car votre stockage dans le cloud est plein ou le fichier est trop volumineux."
+    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture."
   },
   "welcome": {
     "subtitle": "L’écriture de scénario professionnelle, en open source.",
@@ -548,7 +545,8 @@
       "missing": "Ce fichier n’est plus dans le cloud",
       "refused": "Le cloud ne l’a pas accepté",
       "network": "Impossible de joindre le cloud",
-      "local": "Impossible de le lire ou de l’écrire sur cet appareil"
+      "local": "Impossible de le lire ou de l’écrire sur cet appareil",
+      "live": "Sa copie dans le cloud est modifiée dans une session en direct : les modifications de cet appareil ne peuvent pas être envoyées"
     },
     "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision.",
     "gone": "Cet élément est déjà synchronisé ou ne fait plus partie du projet.",

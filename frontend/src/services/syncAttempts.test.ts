@@ -12,7 +12,9 @@ vi.mock('./api', () => ({
 vi.mock('./cloudApi', () => ({ CloudUnreachable: class extends Error {} }));
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number, body?: unknown) => Error };
 const { CloudUnreachable } = await import('./cloudApi');
-const { MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, needsDecision, problemOf, recordFailure } = await import('./syncAttempts');
+const {
+  MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, isLiveRefusal, needsDecision, problemOf, recordFailure, retryIsPointless,
+} = await import('./syncAttempts');
 
 describe('sync attempts', () => {
   it('names what went wrong in terms the writer can act on', () => {
@@ -27,10 +29,27 @@ describe('sync attempts', () => {
     expect(problemOf(new ApiError(404), 'details')).toBe('refused');
     expect(problemOf(new ApiError(503), 'script')).toBe('network');
     expect(problemOf(new CloudUnreachable('cannot reach'), 'script')).toBe('network');
-    expect(problemOf(new TypeError('Failed to fetch'), 'upload')).toBe('network');
     // A missing file, a full disk or unreadable stored content failed here, not on the way.
     expect(problemOf(new Error('asset file missing'), 'upload')).toBe('local');
     expect(problemOf(new SyntaxError('Unexpected token'), 'script')).toBe('local');
+    // cloudApi turns every failed request into CloudUnreachable, so a bare TypeError
+    // is a bug in this app: it counts to the limit rather than being retried forever.
+    expect(problemOf(new TypeError("Cannot read properties of undefined (reading 'updated_at')"), 'script')).toBe('local');
+  });
+
+  it('tells a screenplay edited in a live session from other refusals, and goes to the limit at once', () => {
+    const live = new ApiError(409, { detail: { error: 'script_is_live', message: 'edited live' } });
+    expect(problemOf(live, 'script')).toBe('live');
+    expect(isLiveRefusal(live)).toBe(true);
+    expect(problemOf(new ApiError(409, { detail: 'Refusing to overwrite with an empty body' }), 'script')).toBe('refused');
+    expect(isLiveRefusal(new ApiError(409))).toBe(false);
+    // While sharing cannot be checked, saves wait: that is retried, not a decision.
+    expect(problemOf(new ApiError(503, { detail: { error: 'sharing_unavailable' } }), 'script')).toBe('network');
+    const record = recordFailure(undefined, 'script:a', 'script', 'Pilot', 'live', 1_000);
+    expect(record).toMatchObject({ attempts: MAX_SYNC_ATTEMPTS, next_try: 0 });
+    expect(needsDecision(record)).toBe(true);
+    expect(retryIsPointless('live')).toBe(true);
+    expect(retryIsPointless('refused')).toBe(false);
   });
 
   it('waits longer after each refusal and stops at the limit', () => {

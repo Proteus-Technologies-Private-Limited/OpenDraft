@@ -8,8 +8,6 @@
     "account": "Sign in to the same cloud account to resume syncing.",
     "linked": "Projects with linked files cannot use cloud sync.",
     "issueConflict": "Changed here and in the cloud.",
-    "issueProblem": "The cloud did not accept this screenplay.",
-    "issueQuota": "Not uploaded because your cloud plan’s screenplay limit is reached.",
     "keepDevice": "Keep this device’s version",
     "keepCloud": "Use the cloud version",
     "resolveNote": "The version you don’t keep is saved as a new screenplay.",
@@ -19,8 +17,7 @@
     "accountSwitch": "Sync with the signed-in account",
     "attentionMissing": "The cloud copy of this project was deleted.",
     "restart": "Start a new cloud copy",
-    "updatesOnOpen": "Some screenplays update from the cloud when you open them.",
-    "issueStorage": "Not uploaded because your cloud storage is full or the file is too large."
+    "updatesOnOpen": "Some screenplays update from the cloud when you open them."
   },
   "welcome": {
     "subtitle": "Professional screenwriting, open source.",
@@ -524,7 +521,8 @@
       "missing": "This file is no longer in the cloud",
       "refused": "The cloud did not accept it",
       "network": "Could not reach the cloud",
-      "local": "Could not read or write it on this device"
+      "local": "Could not read or write it on this device",
+      "live": "Its cloud copy is edited in a live session, so changes from this device cannot be sent"
     },
     "editorNotice": "This screenplay is not synced and needs a decision.",
     "gone": "This item has already synced or is no longer in the project.",

@@ -8,8 +8,6 @@
     "account": "Inicia sesión en la misma cuenta para reanudar la sincronización.",
     "linked": "Los proyectos con archivos enlazados no se pueden sincronizar con la nube.",
     "issueConflict": "Cambió aquí y en la nube.",
-    "issueProblem": "La nube no aceptó este guion.",
-    "issueQuota": "No se subió porque se alcanzó el límite de guiones de tu plan en la nube.",
     "keepDevice": "Conservar la versión de este dispositivo",
     "keepCloud": "Usar la versión de la nube",
     "resolveNote": "La versión que no conserves se guarda como un guion nuevo.",
@@ -19,8 +17,7 @@
     "accountSwitch": "Sincronizar con la cuenta iniciada",
     "attentionMissing": "Se eliminó la copia de este proyecto en la nube.",
     "restart": "Empezar una copia nueva en la nube",
-    "updatesOnOpen": "Algunos guiones se actualizan desde la nube al abrirlos.",
-    "issueStorage": "No se subió porque tu almacenamiento en la nube está lleno o el archivo es demasiado grande."
+    "updatesOnOpen": "Algunos guiones se actualizan desde la nube al abrirlos."
   },
   "welcome": {
     "subtitle": "Escritura de guiones profesional, de código abierto.",
@@ -548,7 +545,8 @@
       "missing": "Este archivo ya no está en la nube",
       "refused": "La nube no lo aceptó",
       "network": "No se pudo conectar con la nube",
-      "local": "No se pudo leer ni escribir en este dispositivo"
+      "local": "No se pudo leer ni escribir en este dispositivo",
+      "live": "Su copia en la nube se edita en una sesión en directo, así que no se pueden enviar los cambios de este dispositivo"
     },
     "editorNotice": "Este guion no está sincronizado y requiere una decisión.",
     "gone": "Este elemento ya se sincronizó o ya no está en el proyecto.",

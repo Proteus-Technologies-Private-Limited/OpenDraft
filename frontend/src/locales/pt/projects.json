@@ -8,8 +8,6 @@
     "account": "Entre na mesma conta na nuvem para retomar a sincronização.",
     "linked": "Projetos com arquivos vinculados não podem ser sincronizados com a nuvem.",
     "issueConflict": "Alterado aqui e na nuvem.",
-    "issueProblem": "A nuvem não aceitou este roteiro.",
-    "issueQuota": "Não foi enviado porque o limite de roteiros do seu plano na nuvem foi atingido.",
     "keepDevice": "Manter a versão deste dispositivo",
     "keepCloud": "Usar a versão da nuvem",
     "resolveNote": "A versão que você não mantiver é salva como um novo roteiro.",
@@ -19,8 +17,7 @@
     "accountSwitch": "Sincronizar com a conta conectada",
     "attentionMissing": "A cópia deste projeto na nuvem foi excluída.",
     "restart": "Começar uma nova cópia na nuvem",
-    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre.",
-    "issueStorage": "Não enviado porque seu armazenamento na nuvem está cheio ou o arquivo é grande demais."
+    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre."
   },
   "welcome": {
     "subtitle": "Roteiro profissional, código aberto.",
@@ -548,7 +545,8 @@
       "missing": "Este arquivo não está mais na nuvem",
       "refused": "A nuvem não aceitou",
       "network": "Não foi possível acessar a nuvem",
-      "local": "Não foi possível ler ou gravar neste dispositivo"
+      "local": "Não foi possível ler ou gravar neste dispositivo",
+      "live": "A cópia na nuvem é editada em uma sessão ao vivo, então as alterações deste dispositivo não podem ser enviadas"
     },
     "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão.",
     "gone": "Este item já foi sincronizado ou não está mais no projeto.",

@@ -22,6 +22,16 @@ const notConfigured = (): string => t('messages:cloud.notConfigured');
 /** The cloud could not be reached, or its answer could not be read: a failure another try may fix. */
 export class CloudUnreachable extends Error {}
 
+/** Read a response body. A connection dropped mid-body, or a body that is not
+ * what was asked for, is the network's doing, never this device's. */
+async function readBody<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch {
+    throw new CloudUnreachable(t('messages:cloud.invalidResponse'));
+  }
+}
+
 export interface CloudRequestScope {
   base: string;
   isCurrent: () => boolean;
@@ -54,12 +64,17 @@ async function request<T>(path: string, options?: RequestInit, scope?: CloudRequ
     || path.includes('/projects/sync-'))) {
     throw new ApiError(res.status, await res.json().catch(() => null), `Cloud API: ${res.status}`);
   }
-  if (!res.ok) await handleNonOkResponse(res, 'Cloud API', scope?.isCurrent);
-  try {
-    return await res.json();
-  } catch {
-    throw new CloudUnreachable(t('messages:cloud.invalidResponse'));
+  if (!res.ok) {
+    try {
+      await handleNonOkResponse(res, 'Cloud API', scope?.isCurrent);
+    } catch (err) {
+      // Anything but the server's answer (the account changed while it was read)
+      // says nothing about the request itself.
+      if (err instanceof ApiError) throw err;
+      throw new CloudUnreachable(err instanceof Error ? err.message : String(err));
+    }
   }
+  return readBody(() => res.json() as Promise<T>);
 }
 
 export const cloudApi = {
@@ -121,7 +136,7 @@ export const cloudApi = {
       throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
     }
     if (!res.ok) throw new ApiError(res.status, null, `Cloud asset: ${res.status}`);
-    return new Uint8Array(await res.arrayBuffer());
+    return new Uint8Array(await readBody(() => res.arrayBuffer()));
   },
 
   /** Store a device asset in the cloud under the same id (idempotent). */
@@ -138,7 +153,7 @@ export const cloudApi = {
       throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
     }
     if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null), `Cloud asset: ${res.status}`);
-    return res.json() as Promise<{ id: string }>;
+    return readBody(() => res.json() as Promise<{ id: string }>);
   },
 
   deleteProject: (id: string, scope?: CloudRequestScope) =>
@@ -225,7 +240,7 @@ export const cloudApi = {
       headers: { 'X-Device-Id': getDeviceId() },
     });
     if (!res.ok) await handleNonOkResponse(res, 'Cloud upload');
-    return res.json();
+    return readBody(() => res.json());
   },
 
   getAssetUrl: (projectId: string, assetId: string, _filename?: string): string => {

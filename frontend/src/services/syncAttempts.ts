@@ -7,7 +7,8 @@
  * restart does not start it over. Between tries the item waits longer each
  * time; at MAX_SYNC_ATTEMPTS it is no longer retried by itself and becomes a
  * sync issue the writer decides on. A failure that cannot change by retrying
- * (storage full, a file the cloud refuses, a picture gone from the cloud) goes
+ * (storage full, a file the cloud refuses, a picture gone from the cloud, a
+ * screenplay whose cloud copy is edited in a live session) goes
  * straight to the limit. A brief one (the network, a server error, a rate limit)
  * never does: it holds one short of the limit and keeps being retried at the
  * longest wait, so an outage does not turn into decisions for the writer. Only
@@ -26,7 +27,16 @@ export type SyncItemKind = 'script' | 'title' | 'upload' | 'download' | 'details
 /** Why an item did not sync, in terms the writer can act on. */
 export type SyncProblem = 'quota' | 'fileLimit' | 'tooLarge' | 'fileType' | 'missing' | 'refused' | 'network'
   /** Reading or writing it on this device failed: a missing file, a full disk, unreadable stored content. */
-  | 'local';
+  | 'local'
+  /** The cloud copy is shared and edited in a live session, so this device's text cannot be sent to it. */
+  | 'live';
+
+/** The cloud's 409 for a save to a script that is edited in a live session. */
+export function isLiveRefusal(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status !== 409) return false;
+  const detail = (error.body as { detail?: { error?: unknown } } | null)?.detail;
+  return !!detail && typeof detail === 'object' && detail.error === 'script_is_live';
+}
 
 export interface SyncAttempt {
   /** `script:<id>`, `title:<id>`, `upload:<asset id>`, `download:<asset id>`, `details`, `locations` or
@@ -50,15 +60,18 @@ export const itemKey = (kind: SyncItemKind, id?: string) => (id === undefined ? 
 export const itemId = (item: string) => item.slice(item.indexOf(':') + 1 || item.length);
 
 export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
-  // Only a request that never got an answer is the network's doing; anything
-  // else thrown here failed on this device, and counts to the limit.
-  if (error instanceof CloudUnreachable || error instanceof TypeError) return 'network';
+  // Only a request that never got an answer is the network's doing (cloudApi
+  // throws CloudUnreachable for those, a dropped body included); anything else
+  // thrown here, a bug in this app among them, failed on this device and counts
+  // to the limit.
+  if (error instanceof CloudUnreachable) return 'network';
   if (!(error instanceof ApiError)) return 'local';
   if (error.status === 402) {
     // Which account limit was reached: storage ('quota'), the number of files, or one upload's size.
-    const kind = quotaKind(error);
-    return kind === 'files' ? 'fileLimit' : kind === 'upload' ? 'tooLarge' : 'quota';
+    const limit = quotaKind(error);
+    return limit === 'files' ? 'fileLimit' : limit === 'upload' ? 'tooLarge' : 'quota';
   }
+  if (isLiveRefusal(error)) return 'live';
   if (error.status === 413) return 'tooLarge';
   if (error.status === 415) return 'fileType';
   if (error.status === 404 && kind === 'download') return 'missing';
@@ -68,7 +81,12 @@ export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
 
 /** Retrying cannot help: the same request would be refused the same way. */
 export const isPermanent = (problem: SyncProblem) =>
-  problem === 'quota' || problem === 'fileLimit' || problem === 'tooLarge' || problem === 'fileType' || problem === 'missing';
+  problem === 'quota' || problem === 'fileLimit' || problem === 'tooLarge' || problem === 'fileType' || problem === 'missing'
+  || problem === 'live';
+
+/** Trying the same thing again cannot work until something changes elsewhere, so
+ * "Retry now" is not offered; keeping it on this device ("Sync it again" later) is. */
+export const retryIsPointless = (problem: SyncProblem) => problem === 'live';
 
 /** Retrying is the answer: the network, the server, a rate limit or an expired sign-in. */
 export const isTransient = (problem: SyncProblem) => problem === 'network';

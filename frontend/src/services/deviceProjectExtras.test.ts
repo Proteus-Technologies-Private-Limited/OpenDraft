@@ -15,6 +15,7 @@ vi.mock('./deviceSyncStore', () => ({}));
 const { mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
 const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
+const { CloudUnreachable } = await import('./cloudApi');
 
 /** A pass's failure counts, held in memory, on a clock the test moves. */
 function tracker(clock = { now: 1_000_000 }) {
@@ -139,8 +140,8 @@ describe('asset transfers', () => {
     });
     Object.assign(cloudApi, {
       getProject: async () => project, readLocationList: async () => ({ locations: [], revision: 'r1' }),
-      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')),
-      downloadAsset: vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')),
+      listAssets: async () => [asset('third')], putDeviceAsset: vi.fn().mockRejectedValueOnce(new CloudUnreachable('Failed to fetch')),
+      downloadAsset: vi.fn().mockRejectedValueOnce(new CloudUnreachable('Failed to fetch')),
     });
     Object.assign(store, {
       readProjectSyncBases: async () => null, readDeviceLocationsRaw: async () => null, rememberProjectSyncBases: vi.fn(),
@@ -282,7 +283,7 @@ describe('failures that keep happening', () => {
   });
 
   it('clears an upload whose reply was lost once the cloud lists the file, and stops listing every pass', async () => {
-    const { cloudApi } = await setup(async () => { throw new TypeError('timed out'); });
+    const { cloudApi } = await setup(async () => { throw new CloudUnreachable('timed out'); });
     const inCloud: unknown[] = [];
     const listed = vi.fn(async () => inCloud);
     Object.assign(cloudApi, { listAssets: listed });

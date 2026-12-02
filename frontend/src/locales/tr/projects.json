@@ -8,8 +8,6 @@
     "account": "Eşitlemeyi sürdürmek için aynı bulut hesabına giriş yapın.",
     "linked": "Bağlantılı dosyaları olan projeler bulutla eşitlenemez.",
     "issueConflict": "Hem burada hem bulutta değişti.",
-    "issueProblem": "Bulut bu senaryoyu kabul etmedi.",
-    "issueQuota": "Bulut planınızın senaryo sınırına ulaşıldığı için yüklenmedi.",
     "keepDevice": "Bu cihazdaki sürümü koru",
     "keepCloud": "Bulut sürümünü kullan",
     "resolveNote": "Korumadığınız sürüm yeni bir senaryo olarak kaydedilir.",
@@ -19,8 +17,7 @@
     "accountSwitch": "Oturum açık hesapla eşitle",
     "attentionMissing": "Bu projenin bulut kopyası silindi.",
     "restart": "Yeni bir bulut kopyası başlat",
-    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir.",
-    "issueStorage": "Bulut depolama alanınız dolu olduğu ya da dosya çok büyük olduğu için yüklenmedi."
+    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir."
   },
   "welcome": {
     "subtitle": "Profesyonel senaryo yazımı, açık kaynak.",
@@ -524,7 +521,8 @@
       "missing": "Bu dosya artık bulutta değil",
       "refused": "Bulut bunu kabul etmedi",
       "network": "Buluta ulaşılamadı",
-      "local": "Bu cihazda okunamadı ya da yazılamadı"
+      "local": "Bu cihazda okunamadı ya da yazılamadı",
+      "live": "Buluttaki kopyası canlı bir oturumda düzenleniyor, bu yüzden bu cihazdaki değişiklikler gönderilemez"
     },
     "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor.",
     "gone": "Bu öğe zaten eşitlendi ya da artık projede değil.",
