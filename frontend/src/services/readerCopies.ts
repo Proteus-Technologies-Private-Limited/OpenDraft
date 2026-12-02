@@ -75,6 +75,24 @@ export function errorCode(err: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
+/** Longest refusal shown as is; anything longer is not a message meant for the writer. */
+const REFUSAL_MAX = 300;
+
+/**
+ * Why a plugin's gate refused the writer (a 403 with `detail.message`, such
+ * as `quota:check:create_reader_copy`), to show in place of the generic
+ * failure. Null for anything else, and for a 403 another dialog already
+ * handled (an unverified email).
+ */
+export function refusalMessage(err: unknown): string | null {
+  if (!(err instanceof ApiError) || err.handled || err.status !== 403) return null;
+  const detail = (err.body as { detail?: unknown } | null)?.detail;
+  const message = detail && typeof detail === 'object' ? (detail as { message?: unknown }).message : null;
+  if (typeof message !== 'string') return null;
+  const text = message.trim();
+  return text && text.length <= REFUSAL_MAX ? text : null;
+}
+
 /** A local date (YYYY-MM-DD) for the expiry picker, from a stored ISO time. */
 export function expiryChoiceFor(expiresAt: string | null): Expiry {
   if (!expiresAt) return { choice: 'never', date: '' };
