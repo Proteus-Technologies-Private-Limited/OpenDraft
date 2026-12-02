@@ -175,13 +175,48 @@ wrapped in `try/catch`.
 | `script:after_save` | `project_id`, `script_id`, `content` | `api/projects.py` |
 | `quota:check:create_script` (gate) | `user` | `api/projects.py`, `api/scripts.py` (`services/quota_service.py`) |
 | `quota:check:upload_asset` (gate) | `user`, `size` | `api/assets.py` (`services/quota_service.py`) |
-| `quota:check:create_reader_copy` (gate) | `user`, `script_id` | `api/reader_copies.py` (`services/quota_service.py`) |
+| `quota:check:create_reader_copy` (gate) | `user`, `script_id`, `project_id`, `mode` | `api/reader_copies.py` (`services/quota_service.py`), when a copy is made and when an expired one is brought back |
+| `reader_copy:created` | `user`, `token`, `script_id`, `project_id`, `mode` | `api/reader_copies.py`, after a copy is made |
+| `reader_copy:check:open` (gate) | `token`, `request`, `action` (`"read"` or `"feedback"`) | `api/reader_copies.py`, on both public routes once core has found the copy shared and not expired |
+| `reader_copy:opened` | `token`, `request` | `api/reader_copies.py`, after a copy is read |
+| `reader_copy:revoked` | `owner`, `token`, `permanently` | `api/reader_copies.py` (stopped, or deleted for good), `api/auth.py` (deleted with the account) |
 | `app:startup` | `app` | `main.py` lifespan, after core is set up and before requests are served |
 | `app:shutdown` | `app` | `main.py` lifespan, as the server stops |
 
 Ordinary hooks go through `run_hooks`: an exception is logged and swallowed, so
 the save goes on. Gate hooks go through `run_gate_hooks`: raise
-`HTTPException` to refuse the request.
+`HTTPException` to refuse the request. Callbacks get keyword arguments; accept
+`**kwargs` as well, since an event may gain arguments.
+
+#### Reader copies — `services/reader_copy_service.py`, `services/reader_copy_source.py`
+
+A reader copy is a script shared by a link that anyone can read and leave
+paragraph feedback on. It is `frozen` (the paragraphs as they stood when
+shared) or `live` (the script as last saved, read again on every open, as the
+writer who shared it, so it stops showing once they can no longer read it). A
+copy may expire (`expires_at`); an expired copy answers 410, no longer counts
+toward the limits, and works again if the writer extends it — which takes a
+slot again, so it passes the same gate and limits as a new copy (402 past
+them). For a plugin:
+
+- `reader_copy_source.open_copy(token)` — a shared copy as a reader sees it,
+  frozen or live. Raises `KeyError` (none, stopped, or its script unavailable),
+  `reader_copy_service.ReaderCopyExpired`, or
+  `shared_projects.ProviderUnavailable` when a live copy of a shared project
+  cannot be checked just now (core's routes answer 503). It does not run the
+  `reader_copy:check:open` gate; a plugin serving a copy another way runs its
+  own check.
+- `api.reader_copies.stop_sharing_source(owner, project_id=None, script_id=None)`
+  — stop sharing every copy `owner` made of a project or script and fire
+  `reader_copy:revoked` for each, for example when a host withdraws the
+  writer's access.
+- A shared-projects provider is asked about a live copy's writer as an
+  `AuthUser` from the account database; on a server that cannot read it, the
+  email and display name kept with the copy when it was made stand in.
+- The `reader_copy:check:open` gate gets the `Request`, so a plugin can look
+  for its own cookie or header (see the `reader-gate` slot). A 401 or 403 it
+  raises reaches the reading page as is, and never touches the visitor's own
+  sign-in.
 
 #### Account limits — `backend/app/services/entitlements.py`
 
@@ -279,6 +314,9 @@ calls. A host with its own registration module forwards to it.
 | panel `toolbar` | `components/Toolbar.tsx` | `{ editor }`; the writer places it via toolbar customisation (`components/layout/BarsTab.tsx`, ids `plugin:<panel id>`) — it is not added automatically |
 | panel `bottom-panel` | `components/PluginBottomPanels.tsx` | `{ editor }`; a tab strip above the status bar, the open panel above it at a height the writer drags or sets from the keyboard (remembered per device). Same open/close events as the sidebar. Nothing is drawn while no plugin has one |
 | panel `status-bar` | `components/PluginBottomPanels.tsx` (`PluginStatusBarItems`) | `{ editor }`; drawn at the end of the status bar |
+| panel `reader-gate` | `components/ReaderPage.tsx` | `{ token, status, detail, retry }`; on a reader copy's page when the server refuses it with 401 or 403 (a `reader_copy:check:open` gate), in place of core's message. `detail` is the server's; `retry(headers?)` loads the copy again, sending `headers` with this and every later request from the page. Requests also carry the site's cookies |
+| panel `reader-page` | `components/ReaderPage.tsx` | `{ token, copy }`; at the top of a reader copy's page |
+| panel `reader-copy-row` | `components/ReaderCopiesDialog.tsx` | `{ copy, refresh }`; under each copy in the writer's Reader Copies dialog. `refresh()` reloads the list |
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |

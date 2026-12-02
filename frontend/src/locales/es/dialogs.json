@@ -57,7 +57,7 @@
   },
   "readerCopies": {
     "title": "Copias de lectura",
-    "intro": "Una copia de lectura congela el guion tal como está y te da un enlace para enviar. Cualquiera con el enlace puede leerlo en un navegador, sin cuenta, y dejarte una nota en cualquier párrafo. Solo se envía el texto del guion: las notas, etiquetas y fichas se quedan aquí. Las ediciones posteriores no la cambian; haz una copia nueva para un nuevo borrador.",
+    "intro": "Una copia de lectura te da un enlace para enviar. Cualquiera con el enlace puede leer el guion en un navegador, sin cuenta, y dejarte una nota en cualquier párrafo. Solo se envía el texto del guion: las notas, etiquetas y perfiles se quedan aquí. Comparte este borrador tal como está ahora, o una copia en vivo que siempre muestra tu última versión guardada.",
     "signIn": "Las copias de lectura se guardan en tu cuenta de OpenDraft Cloud. Inicia sesión para hacer una.",
     "signInButton": "Iniciar sesión",
     "make": "Hacer una copia de lectura de este borrador",
@@ -97,7 +97,26 @@
     "saveFirst": "Guarda primero el guion: una copia de lectura se guarda con el guion del que sale.",
     "delete": "Eliminar…",
     "confirmDelete": "Eliminarla junto con sus notas",
-    "deleteFailed": "No se pudo eliminar esta copia."
+    "deleteFailed": "No se pudo eliminar esta copia.",
+    "modeLabel": "Qué ven los lectores",
+    "modeFrozen": "Este borrador tal como está ahora",
+    "modeFrozenHint": "los cambios posteriores no lo modifican",
+    "modeLive": "Siempre la última versión guardada",
+    "modeLiveHint": "los lectores ven tus cambios cuando se guardan",
+    "liveUnavailable": "Una copia en vivo necesita este guion guardado en tu cuenta de OpenDraft Cloud.",
+    "expiryLabel": "El enlace caduca",
+    "expiryNever": "Nunca",
+    "expiry7": "En 7 días",
+    "expiry30": "En 30 días",
+    "expiryDate": "En una fecha…",
+    "expiryDateLabel": "Fecha de caducidad",
+    "expiryPast": "Elige una fecha de caducidad futura.",
+    "liveBadge": "en vivo",
+    "expiresOn": "caduca el {{date}}",
+    "expiredOn": "caducó el {{date}}",
+    "changeExpiry": "Cambiar caducidad…",
+    "saveExpiry": "Guardar",
+    "expiryFailed": "No se pudo cambiar la caducidad."
   },
   "readerPage": {
     "untitled": "Guion sin título",
@@ -115,6 +134,11 @@
     "send": "Enviar a quien escribe",
     "sendFailed": "No se pudo enviar tu nota. Revisa tu conexión e inténtalo de nuevo.",
     "tooMany": "Demasiadas notas a la vez. Espera un minuto e inténtalo de nuevo.",
-    "busy": "La copia de quien escribe está ocupada. Inténtalo de nuevo en un momento."
+    "busy": "La copia de quien escribe está ocupada. Inténtalo de nuevo en un momento.",
+    "live": "La última versión guardada",
+    "expires": "El enlace caduca el {{date}}",
+    "expired": "Este enlace ha caducado. Pide uno nuevo a quien lo escribió.",
+    "refused": "Esta copia de lectura no se puede abrir aquí.",
+    "changed": "El guionista guardó una versión nueva mientras leías y ese párrafo cambió. Esta es la versión más reciente: vuelve a buscar la línea para enviar tu nota."
   }
 }

@@ -176,9 +176,13 @@ async def check_upload_asset(user: AuthUser, root: Path, size: int) -> None:
     await check_additions(user, root, size=size)
 
 
-async def gate_create_reader_copy(user: AuthUser, script_id: str) -> None:
-    """Plugin gates for a new reader copy."""
-    await run_gate_hooks(QUOTA_CHECK_CREATE_READER_COPY, user=user, script_id=script_id)
+async def gate_create_reader_copy(
+    user: AuthUser, script_id: str, project_id: str | None = None, mode: str = "frozen",
+) -> None:
+    """Plugin gates for a new reader copy (mode: frozen or live)."""
+    await run_gate_hooks(
+        QUOTA_CHECK_CREATE_READER_COPY, user=user, script_id=script_id, project_id=project_id, mode=mode,
+    )
 
 
 async def reader_copy_limits(user: AuthUser):

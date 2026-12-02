@@ -56,7 +56,7 @@
   },
   "readerCopies": {
     "title": "Reader Copies",
-    "intro": "A reader copy freezes the script as it is now and gives you a link to send. Anyone with the link can read it in a browser, without an account, and leave you a note on any paragraph. Only the script’s text goes: notes, tags and profiles stay here. Later edits do not change it; make a new copy for a new draft.",
+    "intro": "A reader copy gives you a link to send. Anyone with the link can read the script in a browser, without an account, and leave you a note on any paragraph. Only the script’s text goes: notes, tags and profiles stay here. Share this draft as it is now, or a live copy that always shows your latest saved version.",
     "signIn": "Reader copies are kept on your OpenDraft Cloud account. Sign in to make one.",
     "signInButton": "Sign in",
     "make": "Make a reader copy of this draft",
@@ -93,7 +93,26 @@
     "saveFirst": "Save the script first: a reader copy is kept with the script it came from.",
     "delete": "Delete…",
     "confirmDelete": "Delete it and its notes for good",
-    "deleteFailed": "Could not delete this copy."
+    "deleteFailed": "Could not delete this copy.",
+    "modeLabel": "What readers see",
+    "modeFrozen": "This draft as it is now",
+    "modeFrozenHint": "later edits do not change it",
+    "modeLive": "Always the latest saved version",
+    "modeLiveHint": "readers see your edits once they are saved",
+    "liveUnavailable": "A live copy needs this script saved to your OpenDraft Cloud account.",
+    "expiryLabel": "Link expires",
+    "expiryNever": "Never",
+    "expiry7": "In 7 days",
+    "expiry30": "In 30 days",
+    "expiryDate": "On a date…",
+    "expiryDateLabel": "Expiry date",
+    "expiryPast": "Choose an expiry date in the future.",
+    "liveBadge": "live",
+    "expiresOn": "expires {{date}}",
+    "expiredOn": "expired {{date}}",
+    "changeExpiry": "Change expiry…",
+    "saveExpiry": "Save",
+    "expiryFailed": "Could not change the expiry."
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -111,6 +130,11 @@
     "send": "Send to the writer",
     "sendFailed": "Your note could not be sent. Check your connection and try again.",
     "tooMany": "Too many notes at once. Wait a minute and try again.",
-    "busy": "The writer’s copy is busy. Try again in a moment."
+    "busy": "The writer’s copy is busy. Try again in a moment.",
+    "live": "The latest saved version",
+    "expires": "Link expires {{date}}",
+    "expired": "This link has expired. Ask the writer for a new one.",
+    "refused": "This reader copy cannot be opened here.",
+    "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note."
   }
 }

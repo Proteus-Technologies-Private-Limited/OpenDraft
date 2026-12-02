@@ -56,7 +56,7 @@
   },
   "readerCopies": {
     "title": "Okuma kopyaları",
-    "intro": "Okuma kopyası senaryoyu şu anki hâliyle dondurur ve gönderebileceğiniz bir bağlantı verir. Bağlantıya sahip herkes onu tarayıcıda, hesap olmadan okuyabilir ve herhangi bir paragrafa size not bırakabilir. Yalnızca senaryonun metni gider: notlar, etiketler ve profiller burada kalır. Sonraki düzenlemeler onu değiştirmez; yeni bir taslak için yeni bir kopya yapın.",
+    "intro": "Okuma kopyası size gönderebileceğiniz bir bağlantı verir. Bağlantıya sahip herkes senaryoyu hesap olmadan bir tarayıcıda okuyabilir ve herhangi bir paragrafa size not bırakabilir. Yalnızca senaryonun metni gider: notlar, etiketler ve profiller burada kalır. Bu taslağı şu anki hâliyle ya da her zaman son kaydedilen sürümü gösteren canlı bir kopya olarak paylaşın.",
     "signIn": "Okuma kopyaları OpenDraft Cloud hesabınızda tutulur. Kopya yapmak için oturum açın.",
     "signInButton": "Oturum aç",
     "make": "Bu taslağın okuma kopyasını yap",
@@ -93,7 +93,26 @@
     "saveFirst": "Önce senaryoyu kaydedin: okuma kopyası geldiği senaryoyla birlikte tutulur.",
     "delete": "Sil…",
     "confirmDelete": "Notlarıyla birlikte kalıcı olarak sil",
-    "deleteFailed": "Bu kopya silinemedi."
+    "deleteFailed": "Bu kopya silinemedi.",
+    "modeLabel": "Okuyucular ne görür",
+    "modeFrozen": "Bu taslağın şu anki hâli",
+    "modeFrozenHint": "sonraki düzenlemeler onu değiştirmez",
+    "modeLive": "Her zaman son kaydedilen sürüm",
+    "modeLiveHint": "okuyucular düzenlemelerinizi kaydedildikten sonra görür",
+    "liveUnavailable": "Canlı kopya için bu senaryonun OpenDraft Cloud hesabınıza kaydedilmiş olması gerekir.",
+    "expiryLabel": "Bağlantının süresi",
+    "expiryNever": "Hiçbir zaman dolmaz",
+    "expiry7": "7 gün sonra",
+    "expiry30": "30 gün sonra",
+    "expiryDate": "Bir tarihte…",
+    "expiryDateLabel": "Bitiş tarihi",
+    "expiryPast": "Gelecekte bir bitiş tarihi seçin.",
+    "liveBadge": "canlı",
+    "expiresOn": "{{date}} tarihinde sona eriyor",
+    "expiredOn": "{{date}} tarihinde sona erdi",
+    "changeExpiry": "Süreyi değiştir…",
+    "saveExpiry": "Kaydet",
+    "expiryFailed": "Süre değiştirilemedi."
   },
   "readerPage": {
     "untitled": "Başlıksız senaryo",
@@ -111,6 +130,11 @@
     "send": "Yazara gönder",
     "sendFailed": "Notunuz gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
     "tooMany": "Aynı anda çok fazla not. Bir dakika bekleyip tekrar deneyin.",
-    "busy": "Yazarın kopyası meşgul. Biraz sonra tekrar deneyin."
+    "busy": "Yazarın kopyası meşgul. Biraz sonra tekrar deneyin.",
+    "live": "Son kaydedilen sürüm",
+    "expires": "Bağlantı {{date}} tarihinde sona eriyor",
+    "expired": "Bu bağlantının süresi doldu. Yazardan yenisini isteyin.",
+    "refused": "Bu okuma kopyası burada açılamaz.",
+    "changed": "Siz okurken yazar yeni bir sürüm kaydetti ve o paragraf değişti. En son sürüm bu: notunuzu göndermek için satırı yeniden bulun."
   }
 }

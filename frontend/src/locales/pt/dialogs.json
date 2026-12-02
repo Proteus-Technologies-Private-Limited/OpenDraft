@@ -57,7 +57,7 @@
   },
   "readerCopies": {
     "title": "Cópias de leitura",
-    "intro": "Uma cópia de leitura congela o roteiro como está agora e dá um link para enviar. Qualquer pessoa com o link pode lê-lo no navegador, sem conta, e deixar uma nota em qualquer parágrafo. Só o texto do roteiro vai: notas, etiquetas e fichas ficam aqui. Edições posteriores não a alteram; faça uma nova cópia para um novo tratamento.",
+    "intro": "Uma cópia de leitura dá a você um link para enviar. Qualquer pessoa com o link pode ler o roteiro em um navegador, sem conta, e deixar uma nota em qualquer parágrafo. Só vai o texto do roteiro: notas, etiquetas e perfis ficam aqui. Compartilhe este rascunho como está agora, ou uma cópia ao vivo que sempre mostra sua última versão salva.",
     "signIn": "As cópias de leitura ficam na sua conta do OpenDraft Cloud. Entre para fazer uma.",
     "signInButton": "Entrar",
     "make": "Fazer uma cópia de leitura deste tratamento",
@@ -97,7 +97,26 @@
     "saveFirst": "Salve o roteiro primeiro: uma cópia de leitura fica com o roteiro de onde veio.",
     "delete": "Excluir…",
     "confirmDelete": "Excluí-la de vez, com as notas",
-    "deleteFailed": "Não foi possível excluir esta cópia."
+    "deleteFailed": "Não foi possível excluir esta cópia.",
+    "modeLabel": "O que os leitores veem",
+    "modeFrozen": "Este rascunho como está agora",
+    "modeFrozenHint": "edições posteriores não o alteram",
+    "modeLive": "Sempre a última versão salva",
+    "modeLiveHint": "os leitores veem suas edições depois de salvas",
+    "liveUnavailable": "Uma cópia ao vivo precisa deste roteiro salvo na sua conta do OpenDraft Cloud.",
+    "expiryLabel": "O link expira",
+    "expiryNever": "Nunca",
+    "expiry7": "Em 7 dias",
+    "expiry30": "Em 30 dias",
+    "expiryDate": "Em uma data…",
+    "expiryDateLabel": "Data de expiração",
+    "expiryPast": "Escolha uma data de expiração no futuro.",
+    "liveBadge": "ao vivo",
+    "expiresOn": "expira em {{date}}",
+    "expiredOn": "expirou em {{date}}",
+    "changeExpiry": "Alterar expiração…",
+    "saveExpiry": "Salvar",
+    "expiryFailed": "Não foi possível alterar a expiração."
   },
   "readerPage": {
     "untitled": "Roteiro sem título",
@@ -115,6 +134,11 @@
     "send": "Enviar para quem escreve",
     "sendFailed": "Não foi possível enviar sua nota. Verifique sua conexão e tente de novo.",
     "tooMany": "Notas demais de uma vez. Espere um minuto e tente de novo.",
-    "busy": "A cópia de quem escreve está ocupada. Tente de novo em instantes."
+    "busy": "A cópia de quem escreve está ocupada. Tente de novo em instantes.",
+    "live": "A última versão salva",
+    "expires": "O link expira em {{date}}",
+    "expired": "Este link expirou. Peça um novo a quem o escreveu.",
+    "refused": "Esta cópia de leitura não pode ser aberta aqui.",
+    "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota."
   }
 }

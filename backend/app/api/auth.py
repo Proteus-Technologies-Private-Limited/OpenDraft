@@ -24,6 +24,8 @@ from app.config import COLLAB_SERVER_URL, PROJECTS_DIR_BASE, _safe_user_id
 from app.dependencies import require_user
 from app.services.auth_service import AuthUser
 from app.services import reader_copy_service
+from app.api.reader_copies import READER_COPY_REVOKED
+from app.plugins import run_hooks
 
 logger = logging.getLogger(__name__)
 
@@ -193,13 +195,14 @@ async def revoke_device(device_id: str, request: Request) -> Response:
     return await _proxy(request, "DELETE", f"devices/{device_id}")
 
 
-def _wipe_user_projects(user_id: str) -> None:
+def _wipe_user_projects(user_id: str) -> list[str]:
     """Remove every screenplay/project owned by user_id from the on-disk store.
 
     This is the local Python backend's portion of account deletion — the
     collab server tears down the auth record, and this function tears down
     the per-user projects directory under <PROJECTS_DIR_BASE>/users/<id>/.
-    Best-effort: failures are logged but do not block deletion.
+    Best-effort: failures are logged but do not block deletion. Returns the
+    tokens of the reader copies deleted with the account.
     """
     try:
         safe_id = _safe_user_id(user_id)
@@ -210,9 +213,10 @@ def _wipe_user_projects(user_id: str) -> None:
     except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
         logger.warning("Failed to wipe user projects for %s: %s", user_id, exc)
     try:
-        reader_copy_service.delete_owner(user_id)
+        return reader_copy_service.delete_owner(user_id)
     except Exception as exc:  # noqa: BLE001 — never block account deletion on cleanup
         logger.warning("Failed to delete reader copies for %s: %s", user_id, exc)
+        return []
 
 
 @router.delete("/account")
@@ -239,5 +243,7 @@ async def delete_account(
     if 200 <= response.status_code < 300:
         # File deletion, and a wait of up to LOCK_TIMEOUT for the writer's
         # reader-copy lock: off the event loop.
-        await run_in_threadpool(_wipe_user_projects, user.id)
+        deleted = await run_in_threadpool(_wipe_user_projects, user.id)
+        for token in deleted:
+            await run_hooks(READER_COPY_REVOKED, owner=user.id, token=token, permanently=True)
     return response
