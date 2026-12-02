@@ -48,16 +48,26 @@ function isLeadByte(codepage: number, byte: number): boolean {
   return codepage === 932 ? (byte >= 0x81 && byte <= 0x9f) || (byte >= 0xe0 && byte <= 0xfc) : byte >= 0x81 && byte <= 0xfe;
 }
 
-/** Bytes in the document's code page. One that names none is tried as UTF-8
- * first (what many writers produce), then read as Windows-1252, RTF's default. */
-function decodeBytes(bytes: Uint8Array, codepage: number, named: boolean): string {
-  if (!named) {
-    try {
-      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    } catch {
-      // Not UTF-8: Windows-1252 below.
-    }
+/**
+ * Whether the bytes written as is (not as \'xx escapes) in a file that is one
+ * byte per character read as UTF-8, as many writers that name no code page
+ * produce. Decided once for the whole file: any run of an accented capital and
+ * a curly quote is valid UTF-8 on its own ("JOSÉ’S"), a whole file rarely is.
+ */
+function rawBytesAreUtf8(source: string): boolean {
+  if (!/[\x80-\xff]/.test(source) || /[^\x00-\xff]/.test(source)) return false;
+  const bytes = new Uint8Array(source.length);
+  for (let at = 0; at < source.length; at++) bytes[at] = source.charCodeAt(at);
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return true;
+  } catch {
+    return false;
   }
+}
+
+/** Bytes in the document's code page; Windows-1252, RTF's default, when it is unknown. */
+function decodeBytes(bytes: Uint8Array, codepage: number): string {
   if (codepage !== 1252) {
     try {
       return new TextDecoder(NAMED[codepage] ?? `windows-${codepage}`).decode(bytes);
@@ -96,6 +106,8 @@ interface Document {
 type ParaProps = Pick<Paragraph, 'left' | 'right' | 'first' | 'align' | 'before' | 'after' | 'pageBreakBefore'>;
 /** What a paragraph style (\sN in the stylesheet) sets. */
 interface Style { para: ParaProps; caps: boolean; size: number }
+/** What a style's own control words set, so a value equal to the default still wins over its parent's. */
+type StyleKey = keyof ParaProps | 'caps' | 'size';
 interface State {
   skip: boolean;
   hidden: boolean;
@@ -110,16 +122,24 @@ interface State {
   styleId: number;
   /** The style this one is based on (\sbasedon), whose settings it starts from. */
   basedOn: number | null;
+  /** In a stylesheet entry: what its own control words set. */
+  styleSet: readonly StyleKey[];
 }
 
 const plainPara = (): ParaProps => ({ left: 0, right: 0, first: 0, align: 'l', before: 0, after: 0, pageBreakBefore: false });
 
-/** A style's own settings over those of the style it is based on. */
-function inherit(own: Style, parent: Style | undefined): Style {
+/** The settings a style's own control words set (`set`), over those of the style it is based on. */
+function inherit(own: Style, set: readonly StyleKey[], parent: Style | undefined): Style {
   if (!parent) return own;
-  const plain = plainPara();
-  const changed = Object.fromEntries(Object.entries(own.para).filter(([key, value]) => plain[key as keyof ParaProps] !== value));
-  return { para: { ...parent.para, ...changed }, caps: own.caps || parent.caps, size: own.size !== 12 ? own.size : parent.size };
+  const para = { ...parent.para };
+  for (const key of set) {
+    if (key !== 'caps' && key !== 'size') Object.assign(para, { [key]: own.para[key] });
+  }
+  return {
+    para,
+    caps: set.includes('caps') ? own.caps : parent.caps,
+    size: set.includes('size') ? own.size : parent.size,
+  };
 }
 
 /** The paragraphs of an RTF document, with what decides their layout. */
@@ -130,11 +150,12 @@ export function readRtf(source: string): Document {
     marginTop: 1440, marginBottom: 1440, defaultTab: 720,
   };
   let codepage = 1252;
-  /** The document names its code page (\ansicpgN, \mac); otherwise UTF-8 is tried first. */
+  /** The document names its code page (\ansicpgN, \mac); otherwise bytes written as is may be UTF-8. */
   let named = false;
+  const rawUtf8 = rawBytesAreUtf8(source);
   let state: State = {
     skip: false, hidden: false, caps: false, size: 12, uc: 1, para: plainPara(), styles: false, styleEntry: false, styleId: 0,
-    basedOn: null,
+    basedOn: null, styleSet: [],
   };
   const stack: State[] = [];
   const styles = new Map<number, Style>();
@@ -146,6 +167,8 @@ export function readRtf(source: string): Document {
   let skipTrail = false;
   /** Bytes of the current code page waiting to be decoded together: a double-byte character spans two. */
   let bytes: number[] = [];
+  /** Whether `bytes` were written as is rather than as \'xx escapes; the two are decoded apart. */
+  let bytesRaw = false;
   let pendingBreak = false;
   /** The group just opened, until its first control word says whether it is a destination. */
   let groupStart = false;
@@ -153,7 +176,9 @@ export function readRtf(source: string): Document {
   const silent = () => state.skip || state.hidden || state.styles;
   const flush = () => {
     if (!bytes.length) return;
-    const chars = decodeBytes(new Uint8Array(bytes), codepage, named);
+    // Escapes are always in the code page; bytes written as is are UTF-8 when
+    // the document names no code page and the whole file reads as UTF-8.
+    const chars = decodeBytes(new Uint8Array(bytes), bytesRaw && rawUtf8 && !named ? 65001 : codepage);
     bytes = [];
     text += state.caps ? chars.toUpperCase() : chars;
   };
@@ -170,7 +195,7 @@ export function readRtf(source: string): Document {
     flush();
     text += state.caps ? chars.toUpperCase() : chars;
   };
-  const emitByte = (byte: number) => {
+  const emitByte = (byte: number, raw: boolean) => {
     if (silent()) return;
     if (skipTrail) { skipTrail = false; return; }
     if (fallback > 0) {
@@ -180,7 +205,13 @@ export function readRtf(source: string): Document {
       if (fallback === 0 && fallbackHalf) { skipTrail = true; fallbackHalf = false; }
       return;
     }
+    if (bytes.length && bytesRaw !== raw) flush();
+    bytesRaw = raw;
     bytes.push(byte);
+  };
+  /** In a stylesheet entry, note that its own control words set `key`. */
+  const styleSets = (key: StyleKey) => {
+    if (state.styleEntry) state.styleSet = [...state.styleSet, key];
   };
   const endParagraph = () => {
     flush();
@@ -196,7 +227,7 @@ export function readRtf(source: string): Document {
       flush();
       stack.push(state);
       state = { ...state, para: { ...state.para }, styleEntry: state.styles };
-      if (state.styleEntry) Object.assign(state, { para: plainPara(), caps: false, size: 12, styleId: 0, basedOn: null });
+      if (state.styleEntry) Object.assign(state, { para: plainPara(), caps: false, size: 12, styleId: 0, basedOn: null, styleSet: [] });
       skipTrail = false;
       groupStart = true;
       fallback = 0;
@@ -210,7 +241,7 @@ export function readRtf(source: string): Document {
       if (closing.styleEntry && !closing.skip) {
         const own = { para: closing.para, caps: closing.caps, size: closing.size };
         styles.set(closing.styleId, closing.basedOn === null || closing.basedOn === closing.styleId
-          ? own : inherit(own, styles.get(closing.basedOn)));
+          ? own : inherit(own, closing.styleSet, styles.get(closing.basedOn)));
       }
       skipTrail = false;
       groupStart = false;
@@ -221,7 +252,7 @@ export function readRtf(source: string): Document {
     if (ch === '\r' || ch === '\n') { i++; continue; }
     if (ch !== '\\') {
       // A byte above ASCII written as is, not escaped: it is in the document's code page.
-      if (ch.charCodeAt(0) >= 0x80 && ch.charCodeAt(0) <= 0xff) emitByte(ch.charCodeAt(0));
+      if (ch.charCodeAt(0) >= 0x80 && ch.charCodeAt(0) <= 0xff) emitByte(ch.charCodeAt(0), true);
       else emit(ch);
       groupStart = false;
       i++;
@@ -237,7 +268,7 @@ export function readRtf(source: string): Document {
     }
     if (next === "'") {
       const byte = parseInt(source.slice(i + 2, i + 4), 16);
-      if (!Number.isNaN(byte)) emitByte(byte);
+      if (!Number.isNaN(byte)) emitByte(byte, false);
       i += 4;
       groupStart = false;
       continue;
@@ -278,7 +309,7 @@ export function readRtf(source: string): Document {
       case 'margb': if (arg !== null) doc.marginBottom = arg; break;
       case 'deftab': if (arg) doc.defaultTab = arg; break;
       case 'pard': state.para = plainPara(); break;
-      case 'plain': state.caps = false; state.hidden = false; state.size = 12; break;
+      case 'plain': state.caps = false; state.hidden = false; state.size = 12; styleSets('caps'); styleSets('size'); break;
       case 's': {
         if (state.styles) { state.styleId = arg ?? 0; break; }
         // A paragraph style first, then the paragraph's own settings after it.
@@ -286,18 +317,18 @@ export function readRtf(source: string): Document {
         if (style) Object.assign(state, { para: { ...style.para }, caps: style.caps, size: style.size });
         break;
       }
-      case 'li': state.para.left = arg ?? 0; break;
-      case 'ri': state.para.right = arg ?? 0; break;
-      case 'fi': state.para.first = arg ?? 0; break;
-      case 'ql': state.para.align = 'l'; break;
-      case 'qr': state.para.align = 'r'; break;
-      case 'qc': state.para.align = 'c'; break;
-      case 'qj': state.para.align = 'j'; break;
-      case 'sb': state.para.before = arg ?? 0; break;
-      case 'sa': state.para.after = arg ?? 0; break;
-      case 'pagebb': state.para.pageBreakBefore = true; break;
-      case 'fs': state.size = (arg ?? 24) / 2; break;
-      case 'caps': state.caps = arg !== 0; break;
+      case 'li': state.para.left = arg ?? 0; styleSets('left'); break;
+      case 'ri': state.para.right = arg ?? 0; styleSets('right'); break;
+      case 'fi': state.para.first = arg ?? 0; styleSets('first'); break;
+      case 'ql': state.para.align = 'l'; styleSets('align'); break;
+      case 'qr': state.para.align = 'r'; styleSets('align'); break;
+      case 'qc': state.para.align = 'c'; styleSets('align'); break;
+      case 'qj': state.para.align = 'j'; styleSets('align'); break;
+      case 'sb': state.para.before = arg ?? 0; styleSets('before'); break;
+      case 'sa': state.para.after = arg ?? 0; styleSets('after'); break;
+      case 'pagebb': state.para.pageBreakBefore = true; styleSets('pageBreakBefore'); break;
+      case 'fs': state.size = (arg ?? 24) / 2; styleSets('size'); break;
+      case 'caps': state.caps = arg !== 0; styleSets('caps'); break;
       case 'v': state.hidden = arg !== 0; break;
       case 'uc': state.uc = arg ?? 1; break;
       case 'u': {

@@ -125,6 +125,15 @@ describe('reading RTF', () => {
     expect(texts(asBytes('{\\rtf1\\ansi \\pard Café\\par\n}'))).toEqual(['Café']);
   });
 
+  it('reads \\\'xx escapes in the code page, even in a file that names none', () => {
+    // É and ’ together are also valid UTF-8 (U+0252), so only the whole file can say UTF-8.
+    expect(texts('{\\rtf1\\ansi \\pard JOS\\\'c9\\\'92S car. \\\'c7\\\'a9\\par\n}')).toEqual(['JOSÉ’S car. Ç©']);
+    // Written as is in a UTF-8 file, beside an escape in the code page.
+    expect(texts(asBytes('{\\rtf1\\ansi \\pard Café \\\'93yes\\\'94\\par\n}'))).toEqual(['Café “yes”']);
+    // Bytes written as is in a file that is not UTF-8 as a whole are in the code page too.
+    expect(texts('{\\rtf1\\ansi \\pard JOS\xc9\x92S caf\xe9\\par\n}')).toEqual(['JOSÉ’S café']);
+  });
+
   it('reads the Mac\'s code page', () => {
     const quoted = '\\\'d2yes\\\'d3 it\\\'d5s';
     expect(texts(`{\\rtf1\\mac \\pard ${quoted}\\par\n}`)).toEqual(['“yes” it’s']);
@@ -136,6 +145,13 @@ describe('reading RTF', () => {
       + `\\pard\\plain\\s2 more\\par\n}`;
     const [para] = readRtf(styled).paragraphs;
     expect([para.text, para.left, para.right]).toEqual(['MORE', 2880, 1440]);
+  });
+
+  it('keeps a style\'s own settings over its parent\'s, even when they are the defaults', () => {
+    const styled = `{\\rtf1\\ansi{\\stylesheet{\\s1\\li2880\\caps\\fs20 Dialogue;}{\\s2\\li0\\caps0\\fs24\\sbasedon1 Action;}}\\margl2160 `
+      + `\\pard\\plain\\s2 plain\\par\n}`;
+    const [para] = readRtf(styled).paragraphs;
+    expect([para.text, para.left, para.size]).toEqual(['plain', 0, 12]);
   });
 
   it('drops the whole double-byte fallback of a \\u character, even when \\uc1 counts it as one', () => {
