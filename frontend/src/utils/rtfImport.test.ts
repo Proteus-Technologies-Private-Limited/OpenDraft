@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layOutRtf, parseRtfScreenplay, readRtf } from './rtfImport';
+import { fd, finalDraftRtf, longAction } from '../test/fixtures/finalDraftRtf';
 
 /** A paragraph as a screenwriting app saves one: indents in twips from the left margin. */
 const p = (text: string, props = '', before = 240) => `\\pard${props}\\sb${before} ${text}\\par\n`;
@@ -157,6 +158,69 @@ describe('reading RTF', () => {
   it('drops the whole double-byte fallback of a \\u character, even when \\uc1 counts it as one', () => {
     const japanese = `{\\rtf1\\ansi\\ansicpg932 \\pard \\uc1\\u12354\\'82\\'a0\\u12356\\'82\\'a2 end\\par\n}`;
     expect(texts(japanese)).toEqual(['あい end']);
+  });
+});
+
+describe('a Final Draft export', () => {
+  type Node = { type?: string; attrs?: Record<string, unknown>; content?: Array<{ text?: string }> };
+  const body = (rtf: string) => (parseRtfScreenplay(rtf).doc.content ?? []) as Node[];
+  const text = (node: Node) => (node.content ?? []).map((c) => c.text ?? '').join('');
+  const kinds = (rtf: string) => body(rtf).map((node) => [node.type, text(node)]);
+
+  it('keeps each action paragraph whole, at either right indent', () => {
+    const nodes = body(finalDraftRtf(fd.action(longAction(1), 720), fd.action(longAction(2), 1100), fd.action(longAction(3), 720)));
+    expect(nodes.map((node) => [node.type, text(node)])).toEqual([1, 2, 3].map((n) => ['action', longAction(n)]));
+  });
+
+  it('reads a cue typed in mixed case, and leaves a parenthetical as typed', () => {
+    expect(kinds(finalDraftRtf(
+      fd.heading('iNT. control room - night'),
+      fd.cue('Technician'), fd.paren('(beat)'), fd.dialogue('Take a look at this.'),
+      fd.cue("Supervisor (CONT'D)"), fd.dialogue('What is it?'),
+    ))).toEqual([
+      ['sceneHeading', 'INT. CONTROL ROOM - NIGHT'],
+      ['character', 'TECHNICIAN'], ['parenthetical', '(beat)'], ['dialogue', 'Take a look at this.'],
+      ['character', 'SUPERVISOR'], ['dialogue', 'What is it?'],
+    ]);
+  });
+
+  it('reads a cue the writer typed with the action\'s settings', () => {
+    expect(kinds(finalDraftRtf(
+      fd.cue('Max'), fd.dialogue('Look at the walls.'),
+      fd.actionThenCue('Lex walks up behind him.', 'LEX'), fd.dialogue('Recognise these?'),
+    ))).toEqual([
+      ['character', 'MAX'], ['dialogue', 'Look at the walls.'],
+      ['action', 'Lex walks up behind him.'], ['character', 'LEX'], ['dialogue', 'Recognise these?'],
+    ]);
+  });
+
+  it('keeps a centred title card centred, and right-aligned transitions as transitions', () => {
+    const nodes = body(finalDraftRtf(fd.action('The blades come down.'), fd.transition('SMASH CUT TO:'), fd.card('A Title', 'The Subtitle'),
+      fd.transition('CUT TO BLACK:')));
+    expect(nodes.map((node) => [node.type, text(node), node.attrs?.textAlign ?? null])).toEqual([
+      ['action', 'The blades come down.', null],
+      ['transition', 'SMASH CUT TO:', null],
+      ['action', 'A Title', 'center'],
+      ['action', 'The Subtitle', 'center'],
+      ['transition', 'CUT TO BLACK:', null],
+    ]);
+  });
+
+  it('carries a paragraph over a page break, and keeps every cue on the page of its speech', () => {
+    const parts: string[] = [fd.heading('ext. compound - day')];
+    for (let n = 1; n <= 60; n++) {
+      parts.push(fd.action(longAction(n), n % 2 ? 720 : 1100));
+      parts.push(fd.cue(n % 3 ? 'Miller' : 'Lex'), fd.dialogue(`Line ${n}, and a second sentence to make it run on a little.`));
+    }
+    const pages = layOutRtf(readRtf(finalDraftRtf(...parts)));
+    expect(pages.length).toBeGreaterThan(5);
+    const nodes = body(finalDraftRtf(...parts));
+    expect(nodes.filter((node) => node.type === 'action').map(text)).toEqual(Array.from({ length: 60 }, (_, i) => longAction(i + 1)));
+    nodes.forEach((node, i) => {
+      if (node.type === 'character') expect(nodes[i + 1]?.type).toBe('dialogue');
+      if (node.type === 'dialogue') expect(['character', 'parenthetical', 'dialogue']).toContain(nodes[i - 1]?.type);
+    });
+    expect(nodes.filter((node) => node.type === 'character')).toHaveLength(60);
   });
 });
 
