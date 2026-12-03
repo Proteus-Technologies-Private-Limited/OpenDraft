@@ -9,6 +9,9 @@ so the GitHub page says what changed without anyone writing it twice.
 
     release-notes.py 2.12.0 --check
         exit 1 unless MenuBar.tsx has a non-empty What's New entry for 2.12.0
+    release-notes.py 2.13.0-beta.2 --check
+        exit 1 unless the 2.13.0 entry has an item the previous beta's tag
+        did not have (needs the release tags: git fetch --tags)
     release-notes.py 2.12.0 --assets names.txt --repo owner/name > body.md
         the whole release description; names.txt holds one asset name a line
     release-notes.py 2.12.0 --notes-only
@@ -16,9 +19,14 @@ so the GitHub page says what changed without anyone writing it twice.
     release-notes.py 2.13.0-beta.1 --what-to-test
         plain text for TestFlight's What to Test (experimental releases)
 
-An experimental release (X.Y.Z-beta.N) has no What's New entry of its own:
-it shows the entry for the X.Y.Z it leads up to, if one has been written
-yet, under an "experimental" banner, and says so when there is none.
+An experimental release (X.Y.Z-beta.N) has no What's New entry of its own.
+It is written into the entry for the X.Y.Z it leads up to, and every beta has
+to add to that entry: --check refuses a beta whose entry has no item that the
+previous beta's tag (vX.Y.Z-beta.M, the highest M below N) lacked. An item
+reworded since then counts as new. The beta's release page and TestFlight
+notes list those items under "New in beta N", then the rest under earlier
+betas. The entry is read at the beta's own tag when it exists locally, and
+from the working tree before the tag is made (release.sh).
 
 The GitHub page is not shown inside the Apple apps, so text wrapped in
 <NotOnApple> is kept in its full, non-Apple wording here.
@@ -31,11 +39,13 @@ from __future__ import annotations
 import argparse
 import html.parser
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MENUBAR = ROOT / "frontend" / "src" / "components" / "MenuBar.tsx"
+MENUBAR_PATH = "frontend/src/components/MenuBar.tsx"
+MENUBAR = ROOT / MENUBAR_PATH
 
 BLOCK_START = "i18n-ignore-start: release notes"
 BLOCK_END = "i18n-ignore-end"
@@ -201,6 +211,115 @@ def whats_new(version: str, source: str | None = None) -> list[str]:
     return parser.items
 
 
+# ── What each beta adds ────────────────────────────────────────────────────
+
+
+def _git(*args: str) -> str | None:
+    """stdout of a git command run in the repository, or None if it fails."""
+    try:
+        done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
+                              text=True, timeout=120, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def tags_visible() -> bool:
+    """Whether this checkout has the release tags to compare betas with.
+
+    A shallow CI checkout has none; release.sh and the workflows that need
+    them fetch them (git fetch --tags, or checkout's fetch-depth: 0).
+    """
+    return bool((_git("tag", "--list", "v*") or "").strip())
+
+
+def previous_beta_tag(version: str) -> str | None:
+    """The highest vX.Y.Z-beta.M tag with M below this beta's N, if any."""
+    base, n = beta_parts(version) or (version, 0)
+    best: tuple[int, str] | None = None
+    for line in (_git("tag", "--list", f"v{base}-beta.*") or "").splitlines():
+        m = _BETA.match(line.strip().removeprefix("v"))
+        if m and int(m.group(2)) < n and (best is None or int(m.group(2)) > best[0]):
+            best = (int(m.group(2)), line.strip())
+    return best[1] if best else None
+
+
+def source_at(ref: str) -> str | None:
+    """MenuBar.tsx as it is at a git ref, or None if git cannot show it."""
+    return _git("show", f"{ref}:{MENUBAR_PATH}")
+
+
+def items_or_none(version: str, source: str) -> list[str]:
+    """The entry's items, or none if that source has no entry for it yet."""
+    try:
+        return whats_new(version, source)
+    except NotesError:
+        return []
+
+
+def split_beta(items: list[str], previous: list[str]) -> tuple[list[str], list[str]]:
+    """(items the previous beta did not have, items it already had)."""
+    before = set(previous)
+    return [i for i in items if i not in before], [i for i in items if i in before]
+
+
+class BetaNotes:
+    """What a beta's X.Y.Z entry holds, split by what this beta added."""
+
+    def __init__(self, version: str, items: list[str], new: list[str],
+                 earlier: list[str], previous_tag: str | None, history: bool):
+        self.version = version
+        self.items = items
+        self.new = new
+        self.earlier = earlier
+        self.previous_tag = previous_tag
+        self.history = history  # False: no tags here to compare with
+
+
+def beta_notes(version: str, source: str | None = None) -> BetaNotes:
+    """Read a beta's X.Y.Z entry and what it adds since the previous beta.
+
+    Raises NotesError if the entry is missing or empty.
+    """
+    base, _ = beta_parts(version) or (version, 0)
+    if not tags_visible():
+        own = source if source is not None else MENUBAR.read_text(encoding="utf-8")
+        items = whats_new(base, own)
+        return BetaNotes(version, items, items, [], None, history=False)
+    if source is None:
+        source = source_at(f"v{version}") or MENUBAR.read_text(encoding="utf-8")
+    items = whats_new(base, source)
+    previous_tag = previous_beta_tag(version)
+    previous: list[str] = []
+    if previous_tag:
+        previous_source = source_at(previous_tag)
+        if previous_source is None:
+            raise NotesError(f"cannot read {MENUBAR_PATH} at {previous_tag}")
+        previous = items_or_none(base, previous_source)
+    new, earlier = split_beta(items, previous)
+    return BetaNotes(version, items, new, earlier, previous_tag, history=True)
+
+
+def check_beta(version: str) -> BetaNotes:
+    """Refuse a beta that does not say what it adds."""
+    base, _ = beta_parts(version) or (version, 0)
+    if not tags_visible():
+        raise NotesError("no release tags in this checkout to compare the beta with; "
+                         "run git fetch --tags (CI: actions/checkout with fetch-depth: 0)")
+    try:
+        notes = beta_notes(version)
+    except NotesError as e:
+        raise NotesError(f"{e}. Every beta lists what is new in it: add the v{base} "
+                         f"entry to the What's New in {MENUBAR.name} first "
+                         f"(docs/RELEASE.md, \"Every beta says what is new in it\")") from None
+    if not notes.new:
+        raise NotesError(f"the v{base} entry in {MENUBAR.name} has nothing that "
+                         f"{notes.previous_tag} did not already have. Every beta lists what "
+                         f"is new in it: add this beta's changes to the v{base} entry first "
+                         f"(docs/RELEASE.md, \"Every beta says what is new in it\")")
+    return notes
+
+
 # ── The whole release description ──────────────────────────────────────────
 
 
@@ -231,6 +350,26 @@ def beta_banner(version: str, testflight_link: str | None) -> list[str]:
     ]
 
 
+def beta_sections(notes: BetaNotes) -> list[str]:
+    """A beta page's What's New: this beta's items first, then earlier ones."""
+    base, n = beta_parts(notes.version) or (notes.version, 0)
+    out: list[str] = []
+    # No tags to compare with, or a beta from before every beta had to add
+    # something: the whole entry, as before.
+    if not notes.history or not notes.new:
+        out += [f"## What's New So Far in {base}", ""]
+        out += [f"- {item}" for item in notes.items]
+        return out + [""]
+    out += [f"## New in Beta {n}", ""]
+    out += [f"- {item}" for item in notes.new]
+    out += [""]
+    if notes.earlier:
+        out += [f"## Already in Earlier Betas of {base}", ""]
+        out += [f"- {item}" for item in notes.earlier]
+        out += [""]
+    return out
+
+
 def release_body(version: str, assets: list[str], repo: str, tag: str,
                  source: str | None = None, allow_missing: bool = False,
                  testflight_link: str | None = None) -> str:
@@ -240,11 +379,13 @@ def release_body(version: str, assets: list[str], repo: str, tag: str,
     if beta:
         out += beta_banner(version, testflight_link)
     try:
-        items = whats_new(notes_version, source)
-        title = f"What's New So Far in {notes_version}" if beta else f"What's New in {version}"
-        out += [f"## {title}", ""]
-        out += [f"- {item}" for item in items]
-        out += [""]
+        if beta:
+            out += beta_sections(beta_notes(version, source))
+        else:
+            items = whats_new(notes_version, source)
+            out += [f"## What's New in {version}", ""]
+            out += [f"- {item}" for item in items]
+            out += [""]
     except NotesError as e:
         # A beta usually comes before its What's New is written.
         if not (allow_missing or beta):
@@ -306,8 +447,18 @@ def what_to_test(version: str, source: str | None = None) -> str:
     lines = [f"OpenDraft {version} is an experimental build: it has the newest work and may have"
              " bugs. Keep a backup of scripts you care about, and report problems on GitHub.", ""]
     try:
-        items = whats_new(base, source)
-        lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in items]]
+        if beta:
+            notes = beta_notes(version, source)
+            if notes.history and notes.new:
+                lines += ["New in this beta:", *[f"• {plain(i)}" for i in notes.new]]
+                if notes.earlier:
+                    lines += ["", f"Already in earlier betas of {base}:",
+                              *[f"• {plain(i)}" for i in notes.earlier]]
+            else:
+                lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in notes.items]]
+        else:
+            items = whats_new(base, source)
+            lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in items]]
     except NotesError:
         lines += ["Everything merged since the last release."]
     text = "\n".join(lines)
@@ -320,7 +471,8 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("version", help="X.Y.Z (a leading v is ignored)")
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="only check the What's New entry exists")
+    mode.add_argument("--check", action="store_true",
+                      help="only check the What's New entry exists (a beta: that it adds to it)")
     mode.add_argument("--notes-only", action="store_true", help="print just the What's New bullets")
     mode.add_argument("--what-to-test", action="store_true",
                       help="plain text for TestFlight's What to Test")
@@ -334,7 +486,12 @@ def main(argv: list[str]) -> int:
     version = args.version.removeprefix("v")
 
     try:
-        if args.check:
+        if args.check and beta_parts(version):
+            notes = check_beta(version)
+            since = f"since {notes.previous_tag}" if notes.previous_tag else "(first beta)"
+            print(f"What's New for v{version}: {len(notes.new)} new item(s) {since}, "
+                  f"{len(notes.items)} in the v{beta_parts(version)[0]} entry")
+        elif args.check:
             items = whats_new(version)
             print(f"What's New for v{version}: {len(items)} item(s)")
         elif args.notes_only:

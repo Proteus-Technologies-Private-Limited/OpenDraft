@@ -160,10 +160,34 @@ SKIP_PLATFORMS="windows linux" ./release.sh 2.18.0-beta.2   # works the same way
 and that no `vX.Y.Z-beta.M` with M ≥ N exists. It branches off `main` locally,
 sets the version to `X.Y.Z-beta.N` (tauri.conf.json, Cargo.toml/lock,
 backend, About dialog), commits, pushes **only the annotated tag**, and deletes
-the local branch. Nothing is merged, so there is no PR. A What's New entry is
-not required: the release page and TestFlight's What to Test show the
-`X.Y.Z` entry if it has been written yet, and otherwise say the build has
-everything merged since the last release (`release-notes.py`).
+the local branch. Nothing is merged, so there is no PR.
+
+### Every beta says what is new in it
+
+A beta has no What's New entry of its own: it is written into the `vX.Y.Z`
+entry in `frontend/src/components/MenuBar.tsx` (step 3 below), the same
+entry the stable release ships with. **Each beta must add to that entry**:
+it needs at least one item that the previous beta's tag did not have (the
+highest `vX.Y.Z-beta.M` below N). The first beta of a version needs the
+entry with at least one item. An item reworded since the previous beta
+counts as new. Merge the entry to `main` before cutting the beta.
+
+`release-notes.py X.Y.Z-beta.N --check` applies the rule, and it is enforced
+twice:
+
+- `release.sh` fetches the tags and refuses to cut the beta.
+- The `plan` job in `release.yml` fails a beta tag that breaks it before any
+  platform builds. This catches a tag pushed by hand. The tag is public by
+  then, so write the notes and tag the next beta number. A manual re-run of
+  an existing tag only warns.
+
+The release page lists this beta's items under **New in Beta N**, then the
+rest under **Already in Earlier Betas of X.Y.Z**. TestFlight's What to Test
+does the same. Both read the entry at the beta's own tag, so later edits on
+`main` do not change what an earlier beta says it shipped.
+
+Release tags can be pushed by anyone with write access to the repository.
+`main` is protected by the "Protect main" ruleset, but tags are not.
 
 ### Version and build numbers in the stores
 

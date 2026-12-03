@@ -122,6 +122,12 @@ jobs:
           test -n "$versions"
           for v in $versions; do python3 .github/scripts/release-notes.py "$v" --check; done
 
+      # Every beta has to add to its X.Y.Z What's New; release.sh and the
+      # release workflow refuse one that does not.
+      - name: Beta release notes rule
+        working-directory: .
+        run: python3 test-script/test_release_notes_beta.py
+
       - name: Build
         run: npm run build
 

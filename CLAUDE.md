@@ -110,6 +110,7 @@ See `docs/RELEASE.md` for the full checklist. Key points:
 - GitHub Actions builds **all platforms**: macOS (.dmg), Windows (.exe/.msi), Linux (.deb/.AppImage), Android (.apk/.aab), iOS (.ipa)
 - macOS builds are signed and notarized via Apple secrets in GitHub
 - Update "What's New" content in MenuBar.tsx and user-manual before releasing
+- **Every beta must add to What's New**: `X.Y.Z-beta.N` needs an item in the `vX.Y.Z` entry in MenuBar.tsx that the previous beta's tag did not have (the first beta: a non-empty entry). `release.sh` and the `plan` job refuse it otherwise (`release-notes.py --check`, `docs/RELEASE.md` "Every beta says what is new in it")
 - **Never name another mobile platform in an app's UI text** — no "Android" anywhere the iOS or Mac app shows it, and no "iOS", "iPhone" or "iPad" anywhere the Android app shows it. This covers release notes, What's New, the user manual, store notes, translations, toasts and dialogs. App Review rejects it under guideline 2.3.10, and store reviewers treat the reverse the same way. Write platform-neutral words ("phones and tablets", "the mobile app"), or gate the text by platform: `<NotOnApple>` in MenuBar.tsx and `data-platform="android"` in the manual for Android-only wording. See `docs/RELEASE.md` step 3
 
 ---
