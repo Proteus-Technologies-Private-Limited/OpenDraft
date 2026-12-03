@@ -123,10 +123,18 @@ if [ "$PRERELEASE" = "true" ]; then
     echo "Error: v${BASE_VERSION}-beta.${NEWER_BETA} already exists. Use beta.$((NEWER_BETA + 1))."
     exit 1
   fi
-  if ! python3 "$PROJECT_ROOT/.github/scripts/release-notes.py" "$BASE_VERSION" --check > /dev/null 2>&1; then
-    echo "  Note: no What's New for ${BASE_VERSION} yet. The beta's release page and"
-    echo "        TestFlight notes will say it has everything merged since the last release."
-    echo ""
+  # Every beta says what is new in it: the ${BASE_VERSION} What's New entry in
+  # MenuBar.tsx must hold an item the previous beta's tag did not. The release
+  # page and TestFlight's What to Test list those items first. CI's plan job
+  # refuses a beta tag that skips this too, so a tag pushed by hand gets no
+  # further. The tags are fetched because the comparison reads the previous
+  # beta's tag.
+  git fetch -q --tags origin
+  if ! python3 "$PROJECT_ROOT/.github/scripts/release-notes.py" "$NEW_VERSION" --check; then
+    echo "Error: write what is new in ${NEW_VERSION} into the ${BASE_VERSION} What's New in"
+    echo "       frontend/src/components/MenuBar.tsx and merge it to main first"
+    echo "       (docs/RELEASE.md, \"Every beta says what is new in it\")."
+    exit 1
   fi
 
   BETA_BRANCH="beta/v${NEW_VERSION}"

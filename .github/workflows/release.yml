@@ -153,6 +153,37 @@ jobs:
           echo "build_number=${BUILD}" >> "$GITHUB_OUTPUT"
           echo "${RELEASE_TAG}: $([ -n "$BETA" ] && echo experimental || echo stable), store build number ${BUILD}" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # ── Release notes, before anything builds ───────────────────────────
+      # A stable release needs its What's New entry in MenuBar.tsx. A beta
+      # needs an item in its X.Y.Z entry that the previous beta's tag did not
+      # have: every beta says what is new in it (release-notes.py --check,
+      # docs/RELEASE.md "Experimental releases"). release.sh checks the same
+      # before it tags; this catches a tag pushed by hand. All tags and history
+      # are fetched (blobs on demand) because the check reads the previous
+      # beta's tag. A manual re-run of an existing tag only warns: the tag
+      # cannot change, and older tags predate the rule.
+      - name: Check out the tag for the release notes
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Check the What's New
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          if python3 .github/scripts/release-notes.py "${RELEASE_TAG#v}" --check; then
+            exit 0
+          fi
+          if [ "$MANUAL" = "true" ]; then
+            echo "::warning::${RELEASE_TAG} does not meet the What's New rule; building anyway because this is a manual re-run of an existing tag"
+            exit 0
+          fi
+          echo "::error::${RELEASE_TAG} has no What's New of its own. Write it into MenuBar.tsx on main and tag the next number (docs/RELEASE.md)"
+          exit 1
+
       # One commit for the whole release, so every platform ships the same
       # Sidekick even if its main branch moves while the jobs run.
       - name: Pin the Sidekick commit
@@ -2311,12 +2342,16 @@ jobs:
       # Test and submits it for Beta App Review in one go, which altool alone
       # cannot. A stable release still uploads with altool and is submitted
       # for App Store review by hand (docs/RELEASE.md).
+      # Full history and tags (blobs on demand): What to Test lists what is
+      # new since the previous beta's tag first.
       - name: Check out the tag for the beta notes
         if: needs.plan.outputs.prerelease == 'true'
         uses: actions/checkout@v5
         with:
           ref: ${{ env.RELEASE_TAG }}
           path: release-src
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Write What to Test
         if: needs.plan.outputs.prerelease == 'true'
@@ -2484,10 +2519,14 @@ jobs:
     name: Publish Release & Update Links
 
     steps:
+      # With the tags and history (blobs on demand): a beta's notes are read
+      # at its own tag and split by what the previous beta's tag lacked.
       - name: Checkout main branch
         uses: actions/checkout@v5
         with:
           ref: main
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Get version from tag
         id: version
