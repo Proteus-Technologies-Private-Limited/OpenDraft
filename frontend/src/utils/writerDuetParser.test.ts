@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
-import { parseWriterDuet, parseWriterDuetJson } from './writerDuetParser';
+import { parseWriterDuet, parseWriterDuetJson, parseWriterDuetTemplate } from './writerDuetParser';
 import { titleNodeOf, bodyTypesOf } from '../test/titlePage';
 
 const bold = (s: string) => `\x01${s}\x02`;
@@ -149,5 +149,41 @@ describe('parseWriterDuet', () => {
 
   it('rejects JSON with no script in it', async () => {
     await expect(parseWriterDuet(await wdz({ hello: 'world' }))).rejects.toThrow(/no script in it/);
+  });
+});
+
+describe('parseWriterDuetTemplate', () => {
+  const template = (lines: Record<string, unknown>) => ({
+    b: {
+      '-': {
+        h: {
+          '-': {
+            a: 's',
+            l: '',
+            v: JSON.stringify({
+              data: {},
+              formatting: {
+                types: { Slugline: { bold: true } },
+                custom_line_types: { list: { Ward: { name: 'Ward', behaves_like: 'Action' } } },
+              },
+            }),
+          },
+          '-M001': { a: 'u', l: 'data', v: JSON.stringify(lines) },
+        },
+      },
+    },
+  });
+
+  it('reads the formatting and the lines to start from', async () => {
+    const result = await parseWriterDuetTemplate(await wdz(template({ a0: line('Slugline', '') })));
+    expect(result.format.rules.sceneHeading).toMatchObject({ bold: true });
+    expect(bodyTypesOf(result.doc as JSONContent)).toEqual(['sceneHeading']);
+  });
+
+  it('keeps a line of the writer’s own element as that element', async () => {
+    const result = await parseWriterDuetTemplate(await wdz(template({ a0: line('Ward', 'BED 4') })));
+    const node = (result.doc as JSONContent).content!.find((n) => n.type === 'customElement');
+    expect(node?.attrs).toEqual({ customTypeId: 'Ward' });
+    expect(result.warnings).toEqual([]);
   });
 });
