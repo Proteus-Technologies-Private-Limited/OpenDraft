@@ -55,7 +55,8 @@ function isLeadByte(codepage: number, byte: number): boolean {
  * a curly quote is valid UTF-8 on its own ("JOSÉ’S"), a whole file rarely is.
  */
 function rawBytesAreUtf8(source: string): boolean {
-  if (!/[\x80-\xff]/.test(source) || /[^\x00-\xff]/.test(source)) return false;
+  // Above 0xFF: not one byte per character.
+  if (!/[\x80-\xff]/.test(source) || /[\u0100-\uffff]/.test(source)) return false;
   const bytes = new Uint8Array(source.length);
   for (let at = 0; at < source.length; at++) bytes[at] = source.charCodeAt(at);
   try {
