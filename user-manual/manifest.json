@@ -1,11 +1,11 @@
 {
-  "version": "fff189df6ba2d5f3",
+  "version": "68d414e93699b2bd",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "f33037234f9fe02c"
+      "hash": "5590b9c3ba76e9b2"
     },
     {
       "slug": "getting-started.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "f3e658634d270eeb"
+      "hash": "5e94c3f8b82601bc"
     },
     {
       "slug": "table-read.html",
@@ -137,13 +137,13 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "671af48f999e98d6"
+      "hash": "4c693876ac1e33ad"
     },
     {
       "slug": "version-history.html",
       "title": "Version History",
       "section": "Projects & Files",
-      "hash": "7952142d94384c8f"
+      "hash": "592006f7cfec32fa"
     },
     {
       "slug": "backups.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "68d8e300339c8fba"
+      "hash": "11c9e692be95a906"
     },
     {
       "slug": "format-compatibility.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "1e41250a98136ee6"
+      "hash": "e6176fe20682a76e"
     },
     {
       "slug": "themes.html",
@@ -191,7 +191,7 @@
       "slug": "plugin-development.html",
       "title": "Plugin & Add-on Development",
       "section": "Developers",
-      "hash": "8916e2667541137b"
+      "hash": "33e7e051c397f51d"
     }
   ]
 }
