@@ -4708,6 +4708,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.17.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.18.0</div>
+              <ul className="about-list">
+                <li><strong>Scribe</strong> &mdash; Turn photos, scanned PDFs and audio recordings into screenplay text. Enable Scribe in <em>System Settings &rarr; Add-ons</em>, then choose <em>Tools &rarr; Text from Image</em> or <em>Transcribe Audio File</em>. Review and edit the result before inserting it as screenplay elements or Action paragraphs. Choose an on-device engine or a server in the add-on settings.</li>
+                <li><strong>Reader Copies</strong> &mdash; Share a frozen draft or the latest saved cloud version by link. Readers can leave notes on individual paragraphs in their browser without an account. Review feedback in OpenDraft and set an expiration date or stop sharing at any time.</li>
+                <li><strong>Shooting Schedule</strong> &mdash; Assign scenes to shoot days and see each day&rsquo;s page eighths and cast. Export the schedule as a CSV.</li>
+                <li><strong>Paragraph History and Silent Cast</strong> &mdash; Follow a single paragraph through earlier screenplay checkpoints. The Cast Report also shows characters who appear in a scene without speaking.</li>
+                <li><strong>RTF Import</strong> &mdash; Open screenplays saved in Rich Text Format, including files from other screenwriting apps and word processors.</li>
+                <li><strong>Shared Projects and Sync</strong> &mdash; Find projects shared with you alongside your own. See items that need attention in Sync Issues and decide what to retry or keep. Edits that could not reach a live session stay available on your device.</li>
+                <li><strong>Experimental Updates</strong> &mdash; Turn on <em>Help &rarr; Experimental Updates</em> in desktop download builds to try upcoming releases.</li>
+              </ul>
               <div className="about-subsection-title">v2.17.0</div>
               <ul className="about-list">
                 <li><strong>Sidekick</strong> &mdash; Open <em>Tools &rarr; Sidekick &rarr; Show Sidekick</em> to keep to-dos, ideas and cut passages with the screenplay. Choose a task type to file selected text or add a standalone idea. Find the original passage, restore a cut, or export a task list. Turn it on in <em>System Settings &rarr; Add-ons</em>.</li>
