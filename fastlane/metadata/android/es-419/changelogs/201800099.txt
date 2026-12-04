@@ -1,0 +1,4 @@
+• Scribe convierte fotos, PDF escaneados y grabaciones de audio en texto de guion editable.
+• Comparte copias de lectura por enlace y recibe comentarios en párrafos individuales.
+• Planifica los días de rodaje, lleva el control de los octavos de página y el elenco, y exporta el plan a CSV.
+• Revisa el historial de párrafos, importa guiones RTF y encuentra proyectos compartidos y problemas de sincronización.

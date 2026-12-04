@@ -1,0 +1,4 @@
+• Scribe convertit les photos, les PDF numérisés et les enregistrements audio en texte de scénario modifiable.
+• Partagez des copies de lecture par lien et recueillez des commentaires sur chaque paragraphe.
+• Planifiez les jours de tournage, suivez les huitièmes de page et la distribution, puis exportez le planning en CSV.
+• Consultez l’historique des paragraphes, importez des scénarios RTF et retrouvez les projets partagés et les problèmes de synchronisation.

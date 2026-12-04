@@ -1,0 +1,4 @@
+• Scribe trasforma foto, PDF scansionati e registrazioni audio in testo di sceneggiatura modificabile.
+• Condividi copie di lettura tramite link e raccogli note sui singoli paragrafi.
+• Pianifica le giornate di ripresa, tieni traccia degli ottavi di pagina e del cast ed esporta il piano in CSV.
+• Consulta la cronologia dei paragrafi, importa sceneggiature RTF e trova progetti condivisi e problemi di sincronizzazione.

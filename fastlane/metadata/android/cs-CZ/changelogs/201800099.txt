@@ -1,0 +1,4 @@
+• Scribe převádí fotografie, naskenované soubory PDF a zvukové nahrávky na upravitelný text scénáře.
+• Sdílejte kopie ke čtení odkazem a sbírejte poznámky ke konkrétním odstavcům.
+• Plánujte natáčecí dny, sledujte osminy stran a obsazení a exportujte plán do CSV.
+• Prohlížejte historii odstavců, importujte scénáře RTF a najděte sdílené projekty i potíže se synchronizací.

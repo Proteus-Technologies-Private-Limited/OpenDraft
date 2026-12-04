@@ -1,5 +1,5 @@
-Sidekick is now built in. Turn it on in Settings > Add-ons to keep to-dos, ideas and cut passages with your screenplay, and put an excerpt back when you need it.
-
-Design custom title pages with text, fields and images. Sync whole projects, including treatments, locations and assets, and review merged screenplay edits when changes overlap.
-
-The Notes button now opens and closes the panel. Selection with a mouse or trackpad, script recovery and returning to your account after sign-in expires are also improved.
+• Scribe turns photos, scanned PDFs and recordings into screenplay text. Turn it on in Settings > Add-ons, then review and edit the result before inserting it.
+• Share a frozen draft or the latest saved cloud version with a Reader Copy link. Readers can leave notes on individual paragraphs in their browser without an account.
+• Plan shoot days, see page eighths and cast, and export the shooting schedule as a CSV. The Cast Report now includes silent appearances.
+• Follow a paragraph through earlier checkpoints, import RTF screenplays, and find projects shared with you alongside your own. Sync Issues shows what needs a decision.
+• Sidekick keeps to-dos, ideas and cut passages with your script. You can also design custom title pages and sync whole projects across devices.

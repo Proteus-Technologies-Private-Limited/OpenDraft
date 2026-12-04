@@ -1,0 +1,4 @@
+• A Scribe fotókból, beolvasott PDF-ekből és hangfelvételekből szerkeszthető forgatókönyvszöveget készít.
+• Ossz meg olvasópéldányokat linken, és gyűjts megjegyzéseket az egyes bekezdésekhez.
+• Tervezd meg a forgatási napokat, kövesd az oldalnyolcadokat és a szereplőket, majd exportáld a tervet CSV-be.
+• Nézd meg a bekezdések előzményeit, importálj RTF-forgatókönyveket, és keresd meg a megosztott projekteket és a szinkronizálási hibákat.

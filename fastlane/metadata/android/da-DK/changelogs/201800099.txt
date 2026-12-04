@@ -1,0 +1,4 @@
+• Scribe omdanner fotos, scannede PDF-filer og lydoptagelser til manuskripttekst, du kan redigere.
+• Del læsekopier via et link, og få noter til enkelte afsnit.
+• Planlæg optagedage, se ottendedele af sider og medvirkende, og eksportér planen som CSV.
+• Se afsnitshistorik, importér RTF-manuskripter, og find delte projekter og synkroniseringsproblemer.
