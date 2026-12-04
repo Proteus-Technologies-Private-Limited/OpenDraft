@@ -1,0 +1,4 @@
+• Scribe wandelt Fotos, gescannte PDFs und Audioaufnahmen in bearbeitbaren Drehbuchtext um.
+• Teile Lesefassungen per Link und sammle Anmerkungen zu einzelnen Absätzen.
+• Plane Drehtage, erfasse Seitenachtel und Besetzung und exportiere Drehpläne als CSV.
+• Prüfe den Absatzverlauf, importiere RTF-Drehbücher und finde geteilte Projekte und Synchronisierungsprobleme.

@@ -1,0 +1,4 @@
+• Scribe turns photos, scanned PDFs and recordings into editable screenplay text.
+• Share Reader Copies by link and collect notes on individual paragraphs.
+• Plan shoot days, track page eighths and cast, and export schedules as CSV.
+• Review paragraph history, import RTF scripts, and find shared projects and sync issues.
