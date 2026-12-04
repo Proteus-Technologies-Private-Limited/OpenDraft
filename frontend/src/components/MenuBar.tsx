@@ -334,6 +334,7 @@ interface MenuBarProps {
    * on the next launch.
    */
   onDocumentSaved?: (savedJson: string) => void;
+  captureWritingSave?: () => (() => void) | undefined;
 }
 
 interface MenuItem {
@@ -398,6 +399,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   isCollabGuest,
   canEditDocumentFormat = true,
   onDocumentSaved,
+  captureWritingSave,
 }) => {
   // Re-renders the bar when the language changes; the strings come from the module-level t,
   // which also serves the handlers below at the moment they run.
@@ -652,7 +654,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // An automatic save never asks: until the writer has agreed to overwrite
       // another application's file once, it is skipped and the document stays
       // unsaved (ExternalSaveCancelled, below).
+      const writingSaved = captureWritingSave?.();
       await saveDocumentInPlace(origin.bookmark, await serializeForOrigin(origin.format), { name: origin.name, warnings: origin.warnings, background: auto });
+      writingSaved?.();
       // The writer may have opened something else while the write was in
       // flight; the status now belongs to that document, not this one.
       if (useEditorStore.getState().documentOrigin?.bookmark !== origin.bookmark) return true;
@@ -680,7 +684,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       return false;
     }
-  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved]);
+  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave]);
 
   // ── Save current editor content to backend ──
   const {
@@ -710,7 +714,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSaveStatus('saving');
     try {
       const content = buildSaveContent();
+      const writingSaved = content ? captureWritingSave?.() : undefined;
       await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      writingSaved?.();
       setSaveStatus('saved');
       // Tell the editor what is saved now. Without it the recovery snapshot
       // loop still compared against the previous save, wrote this very text
@@ -755,7 +761,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // get the blocking modal so the user can't miss them.
       reportSaveError(err, 'manual-save');
     }
-  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
 
   /**
    * Leave the editor for another screen of the app.

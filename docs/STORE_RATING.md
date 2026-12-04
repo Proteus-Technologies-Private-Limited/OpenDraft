@@ -1,7 +1,6 @@
 # Store rating requests (iOS and Android)
 
-OpenDraft asks for a store rating rarely, after a successful export, and only in
-the iOS and Android apps. Nothing is asked on desktop builds or in the browser.
+OpenDraft occasionally asks for a store rating in the iOS and Android apps.
 
 ## How it asks
 
@@ -29,8 +28,8 @@ went, so `true` means "asked", not "the sheet appeared".
 All of these must hold, checked by `shouldRequestReview`:
 
 - at least 4 launches and 5 days since first launch;
-- at least 2 exports since the last request (`saveFile` in `utils/fileOps.ts`
-  counts a finished export);
+- 1 export or screenplay edits saved on 2 distinct local calendar days since
+  the last request;
 - no earlier request for this app version;
 - at least 90 days since the last request, and no more than 3 requests ever.
 
@@ -38,11 +37,12 @@ All of these must hold, checked by `shouldRequestReview`:
 
 The sheet covers the app, so it waits for a quiet moment:
 
-- It is first considered 4 seconds after the export.
+- It is first considered 4 seconds after an export or after returning from the
+  editor to a project screen. Leaving the project screen cancels that opportunity.
 - It goes out only when nothing has been typed, tapped or scrolled for 4
   seconds and none of OpenDraft's dialogs or menus is open. While the writer is
   busy it looks again every 3 seconds, and after a minute it gives up. Nothing
-  is marked as asked then, so the next export tries again.
+  is marked as asked then, so the next eligible opportunity tries again.
 - A hidden page counts as busy, not done: on Android the share chooser is
   another activity and the page reports hidden until it closes, so the request
   waits for it rather than giving up.
@@ -60,14 +60,14 @@ A failed request is logged to the console and never shown to the writer.
 ## Privacy
 
 OpenDraft promises no tracking. The counters (`opendraft.storeReview.v1` in
-localStorage) are launches, exports, the date of the last request and the
-version that made it. They stay on the device.
+localStorage) include launches, exports, qualifying calendar days, and when
+and on what version the app last asked. They stay on the device.
 
-## Help → Rate OpenDraft…
+## Rate OpenDraft…
 
-The phone apps' manual route, always available. It opens the store's review
-page through the platform opener (`https://apps.apple.com/app/id6761807809?action=write-review`
-on iOS, the Play Store page on Android). Hidden everywhere else.
+On iOS and Android, **Help → Rate OpenDraft…** and **Settings → General → About Open Draft**
+open the store through the platform opener. iOS opens the App Store's review
+form and Android opens the Google Play listing.
 
 ## Release wiring
 

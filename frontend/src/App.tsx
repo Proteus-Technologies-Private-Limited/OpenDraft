@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ExternalSaveReview from './components/ExternalSaveReview';
-import { Routes, Route } from 'react-router-dom';
+import { matchPath, Routes, Route, useLocation } from 'react-router-dom';
 import ScreenplayEditor from './components/ScreenplayEditor';
 import TreatmentEditor from './components/TreatmentEditor';
 import ProjectList from './components/ProjectList';
@@ -21,6 +21,7 @@ import ResetPasswordRoute from './components/ResetPasswordRoute';
 import ReaderPage from './components/ReaderPage';
 import { pluginRegistry } from './plugins/registry';
 import { installFileDropGuard } from './utils/fileDropGuard';
+import { considerReviewOnProjects } from './services/storeReview';
 // Registers the core add-ons (off until the writer turns them on). Imported
 // here rather than in main.tsx so a host app that reuses this App gets them
 // too.
@@ -30,13 +31,26 @@ import './styles/avScript.css';
 import './styles/tableRead.css';
 import { SyncIssuesPanel } from './components/SyncIssues';
 
+function isProjectsScreen(path: string): boolean {
+  return !!(matchPath('/projects', path) || matchPath('/project/:projectId', path));
+}
+
 function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
   const pluginRoutes = pluginRegistry.getRoutes();
+  const { pathname } = useLocation();
+  const wasInEditor = useRef(false);
 
   // On every screen, a file dropped outside a drop target must not make the
   // web view navigate to it (and lose the app). See utils/fileDropGuard.
   useEffect(() => installFileDropGuard(window), []);
+  useEffect(() => {
+    if (wasInEditor.current && isProjectsScreen(pathname)) {
+      considerReviewOnProjects(() => isProjectsScreen(window.location.pathname));
+    }
+    wasInEditor.current = pathname === '/' || !!(matchPath('/project/:projectId/edit/:scriptId', pathname)
+      || matchPath('/collab/:collabToken', pathname));
+  }, [pathname]);
 
   // Plugins can swap built-in route components without
   // forking this file. Each lookup returns the registered override or

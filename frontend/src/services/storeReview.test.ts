@@ -13,10 +13,12 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: (cmd: string) => invoke(cmd) })
 import * as platform from './platform';
 import {
   REVIEW_RULES,
+  considerReviewOnProjects,
   freshState,
   loadState,
   openStoreReviewPage,
-  recordHappyMoment,
+  recordExport,
+  recordSavedWriting,
   recordSession,
   requestReviewNow,
   resetReviewTiming,
@@ -33,12 +35,12 @@ const KEY = 'opendraft.storeReview.v1';
 const due = (over: Partial<ReviewState> = {}): ReviewState => ({
   ...freshState(NOW - 10 * DAY),
   sessions: REVIEW_RULES.minSessions,
-  moments: REVIEW_RULES.minMoments,
+  moments: 1,
   ...over,
 });
 
 describe('shouldRequestReview', () => {
-  it('asks a writer who has used the app for a while and exported twice', () => {
+  it('qualifies a writer who has used the app for a while and exported once', () => {
     expect(shouldRequestReview(due(), NOW, '2.15.0')).toBe(true);
   });
 
@@ -50,8 +52,10 @@ describe('shouldRequestReview', () => {
     expect(shouldRequestReview(due({ sessions: REVIEW_RULES.minSessions - 1 }), NOW, '2.15.0')).toBe(false);
   });
 
-  it('needs enough exports since the last request', () => {
-    expect(shouldRequestReview(due({ moments: REVIEW_RULES.minMoments - 1 }), NOW, '2.15.0')).toBe(false);
+  it('qualifies writers with saved edits on two days even without an export', () => {
+    expect(shouldRequestReview(due({ moments: 0 }), NOW, '2.15.0')).toBe(false);
+    expect(shouldRequestReview(due({ moments: 0, writingDays: [20261119] }), NOW, '2.15.0')).toBe(false);
+    expect(shouldRequestReview(due({ moments: 0, writingDays: [20261119, 20261120] }), NOW, '2.15.0')).toBe(true);
   });
 
   it('asks at most once per version', () => {
@@ -74,6 +78,12 @@ describe('storage', () => {
 
   it('starts a first launch when nothing is stored', () => {
     expect(loadState(NOW)).toEqual(freshState(NOW));
+  });
+
+  it('reads existing counters and cooldowns from before writing days were recorded', () => {
+    const legacy = due({ asks: 1, lastAsked: NOW - 30 * DAY, askedVersion: '2.14.2' });
+    localStorage.setItem(KEY, JSON.stringify({ ...legacy, writingDays: undefined }));
+    expect(loadState(NOW)).toEqual(legacy);
   });
 
   it('starts again rather than trust corrupt data', () => {
@@ -105,6 +115,7 @@ describe('recording', () => {
   });
   afterEach(() => {
     resetReviewTiming();
+    vi.mocked(platform.getOS).mockReturnValue('ios');
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -112,7 +123,7 @@ describe('recording', () => {
   it('counts launches and exports on the phone apps', () => {
     recordSession(NOW);
     recordSession(NOW);
-    recordHappyMoment(NOW);
+    recordExport(NOW);
     const state = loadState(NOW);
     expect(state.sessions).toBe(2);
     expect(state.moments).toBe(1);
@@ -123,14 +134,17 @@ describe('recording', () => {
     recordSession(NOW);
     expect(localStorage.getItem(KEY)).toBeNull();
     vi.mocked(platform.isTauri).mockReturnValueOnce(false);
-    recordHappyMoment(NOW);
+    recordExport(NOW);
+    expect(localStorage.getItem(KEY)).toBeNull();
+    vi.mocked(platform.isMobileTauri).mockReturnValueOnce(false);
+    recordSavedWriting(NOW);
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
   it('asks once, after the delay, when an export makes the writer due', async () => {
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
-    recordHappyMoment(NOW);
-    recordHappyMoment(NOW); // a second export in the window must not queue a second ask
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
+    recordExport(NOW);
+    recordExport(NOW); // a second export in the window must not queue a second ask
     expect(invoke).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs + 10);
     expect(invoke).toHaveBeenCalledTimes(1);
@@ -143,12 +157,48 @@ describe('recording', () => {
     expect(after.lastAsked).toBe(NOW + REVIEW_RULES.delayMs);
   });
 
+  it.each(['ios', 'android'] as const)('counts distinct writing days and asks from projects on %s', async (os) => {
+    vi.mocked(platform.getOS).mockReturnValue(os);
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
+    const dayOne = new Date(2026, 10, 19, 10).getTime();
+    recordSavedWriting(dayOne);
+    recordSavedWriting(dayOne + 60_000);
+    considerReviewOnProjects(() => true);
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(loadState().writingDays).toHaveLength(1);
+    expect(invoke).not.toHaveBeenCalled();
+
+    recordSavedWriting(new Date(2026, 10, 20, 10).getTime());
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(invoke).not.toHaveBeenCalled();
+    considerReviewOnProjects(() => true);
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(loadState().writingDays).toEqual([]);
+    recordSavedWriting(dayOne);
+    expect(loadState().writingDays).toEqual([]);
+  });
+
+  it('keeps the writing days if the writer reopens an editor before the prompt', async () => {
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0, writingDays: [20261119, 20261120] })));
+    let onProjects = true;
+    considerReviewOnProjects(() => onProjects);
+    onProjects = false;
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(invoke).not.toHaveBeenCalled();
+    expect(loadState().writingDays).toHaveLength(2);
+    onProjects = true;
+    considerReviewOnProjects(() => onProjects);
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
   it('waits until the writer stops typing', async () => {
     const page = new EventTarget();
     vi.stubGlobal('window', page);
     vi.stubGlobal('document', { visibilityState: 'visible', querySelector: () => null });
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
-    recordHappyMoment(NOW);
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
+    recordExport(NOW);
     // Back to writing 3.5 s after the export.
     await vi.advanceTimersByTimeAsync(3500);
     page.dispatchEvent(new Event('keydown'));
@@ -162,18 +212,18 @@ describe('recording', () => {
     let dialog: object | null = {};
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('document', { visibilityState: 'visible', querySelector: () => dialog });
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
-    recordHappyMoment(NOW);
+    recordExport(NOW);
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.maxWaitMs + REVIEW_RULES.retryMs);
     expect(invoke).not.toHaveBeenCalled();
     expect(info).toHaveBeenCalledWith(expect.stringContaining('stayed busy'));
     const kept = loadState(Date.now());
     expect(kept.asks).toBe(0);
-    expect(kept.moments).toBe(REVIEW_RULES.minMoments);
+    expect(kept.moments).toBe(1);
     // The next export, with nothing open, asks.
     dialog = null;
-    recordHappyMoment(Date.now());
+    recordExport(Date.now());
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs + 10);
     expect(invoke).toHaveBeenCalledTimes(1);
     info.mockRestore();
@@ -182,11 +232,11 @@ describe('recording', () => {
   it('asks once the share sheet that covered the app has closed', async () => {
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('document', { visibilityState: 'visible', querySelector: () => null });
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
     // The native side reports the app covered twice, then free.
     invoke.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
-    recordHappyMoment(NOW);
+    recordExport(NOW);
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs + 10);
     expect(invoke).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.retryMs * 2);
@@ -197,13 +247,15 @@ describe('recording', () => {
     info.mockRestore();
   });
 
-  it('waits out a share chooser that hides the page, then asks', async () => {
+  it('asks on Android after the first export once the share chooser closes', async () => {
+    vi.mocked(platform.getOS).mockReturnValue('android');
     const page = { visibilityState: 'hidden', querySelectorAll: () => [] as Element[] };
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('document', page);
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
-    recordHappyMoment(NOW);
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
+    recordExport(NOW);
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs + REVIEW_RULES.retryMs * 3);
+    expect(loadState().moments).toBe(1);
     expect(invoke).not.toHaveBeenCalled();
     page.visibilityState = 'visible';
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.retryMs + 10);
@@ -214,8 +266,8 @@ describe('recording', () => {
     const hiddenMenu = { getClientRects: () => [] };
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('document', { visibilityState: 'visible', querySelectorAll: () => [hiddenMenu] });
-    localStorage.setItem(KEY, JSON.stringify(due({ moments: REVIEW_RULES.minMoments - 1 })));
-    recordHappyMoment(NOW);
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0 })));
+    recordExport(NOW);
     await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs + 10);
     expect(invoke).toHaveBeenCalledTimes(1);
   });

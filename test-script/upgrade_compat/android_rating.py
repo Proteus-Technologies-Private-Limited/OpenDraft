@@ -54,7 +54,7 @@ def main() -> int:
         return json.loads(app.js(f"return localStorage.getItem({json.dumps(KEY)}) || 'null';") or "null") or {}
 
     def set_due():
-        s = {"firstSeen": int(time.time() * 1000) - 10 * DAY, "sessions": 6, "moments": 1,
+        s = {"firstSeen": int(time.time() * 1000) - 10 * DAY, "sessions": 6, "moments": 0,
              "lastAsked": None, "askedVersion": None, "asks": 0}
         app.js(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(s))}); return true;")
 
