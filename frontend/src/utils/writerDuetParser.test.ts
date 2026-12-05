@@ -10,6 +10,7 @@ import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
 import { parseWriterDuet, parseWriterDuetJson, parseWriterDuetTemplate } from './writerDuetParser';
 import { titleNodeOf, bodyTypesOf } from '../test/titlePage';
+import { writerDuetTemplate, WRITERDUET_TEMPLATE_KEYS } from '../test/fixtures/writerDuetTemplate';
 
 const bold = (s: string) => `\x01${s}\x02`;
 const italic = (s: string) => `\x03${s}\x04`;
@@ -206,3 +207,49 @@ describe('parseWriterDuetTemplate', () => {
     expect(result.warnings).toEqual([]);
   });
 });
+
+describe('a WriterDuet template shaped like a real export', () => {
+  const { LOCATION, INSERT, REMOVED_A, REMOVED_B } = WRITERDUET_TEMPLATE_KEYS;
+
+  it('reads the page, the built-in elements and the writer’s own', async () => {
+    const { format, doc, warnings } = await parseWriterDuetTemplate(await writerDuetTemplate());
+    expect(format.pageLayout).toEqual({ leftMargin: 1.5, rightMargin: 1, topMargin: 72, bottomMargin: 72 });
+    expect(format.rules.sceneHeading).toMatchObject({
+      textTransform: 'uppercase', bold: true, textColor: '#f9f7f7', backgroundColor: '#003163', marginTop: 24,
+    });
+    expect(format.rules.character).toMatchObject({ textTransform: 'uppercase', leftIndent: 3.5, rightIndent: 7.25, marginTop: 12 });
+    expect(format.rules.dialogue).toMatchObject({ leftIndent: 2.5, rightIndent: 5.94, marginTop: 0 });
+    expect(format.rules.parenthetical).toMatchObject({ leftIndent: 3, rightIndent: 5.55 });
+    expect(format.rules.newAct).toMatchObject({ underline: true, textAlign: 'center', leftIndent: 1 });
+    expect(format.rules.note.textColor).toBe('#007f00');
+    expect(format.forceBreakBefore).toEqual(['newAct']);
+    expect(bodyTypesOf(doc as JSONContent)).toEqual(['sceneHeading']);
+    expect(warnings).toEqual([]);
+
+    // Removed types, Image and Outline are not imported.
+    expect(Object.keys(format.customRules).sort()).toEqual([INSERT, LOCATION].sort());
+    expect(format.customRules[LOCATION]).toMatchObject({
+      label: 'Location', textTransform: 'uppercase', italic: true, textColor: '#fffcfc', backgroundColor: '#161616',
+      leftIndent: 1.5, rightIndent: 7.5, marginTop: 12, nextOnEnter: 'action', nextOnTab: 'character',
+    });
+    expect([REMOVED_A, REMOVED_B].some((key) => key in format.customRules)).toBe(false);
+  });
+
+  it('never leads Enter or Tab to an element that was not imported', async () => {
+    const { format } = await parseWriterDuetTemplate(await writerDuetTemplate());
+    // Enter pointed at a removed type, Tab at Image: the element itself, and nothing.
+    expect(format.customRules[INSERT]).toMatchObject({ nextOnEnter: INSERT, nextOnTab: null });
+    const imported = new Set([...Object.keys(format.rules), ...Object.keys(format.customRules), 'action', 'character']);
+    for (const rule of Object.values(format.customRules)) {
+      expect(imported.has(rule.nextOnEnter as string)).toBe(true);
+      if (rule.nextOnTab) expect(imported.has(rule.nextOnTab)).toBe(true);
+    }
+  });
+
+  it('does not read an Object method name as an element', () => {
+    const result = parseWriterDuetJson({ data: { a0: line('constructor', 'Odd'), a1: line('toString', 'Lines') } });
+    expect(bodyTypesOf(result.doc as JSONContent)).toEqual(['action', 'action']);
+    expect(result.warnings.join(' ')).toContain('constructor');
+  });
+});
+
