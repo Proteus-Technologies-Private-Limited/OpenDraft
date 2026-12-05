@@ -8,16 +8,17 @@ import { CUSTOM_TYPE_TO_FDX } from './fdxParser';
 import { jsonBlockText } from './nodeText';
 import { sanitizeExportFilename } from './exportFilename';
 import { isNonPrintingType } from './nonPrinting';
-import { getLineSpacing, fdxSpacing } from './lineSpacing';
+import { getLineSpacing, fdxSpacing, lineSpacingResolver } from './lineSpacing';
 import { noteBlockText } from './noteContent';
 import type { FootnotePlan } from './footnotes';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { DEFAULT_TITLE_PAGE_CREDIT } from './titlePageBlocks';
 import { titlePageAttrsCarryData } from './titlePageRegion';
 import { readCustomTitleFields } from './customTitlePage';
 import {
   REVISION_COLORS, findRevisionColor, revisionMarkFor, type RevisionSettings,
 } from '../editor/revisionColors';
-import { withElementNumbers, elementNumberOf } from './elementNumbers';
+import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
 import {
   bookmarkOf, encodeAlternates, encodeSequence, FDX_ALTERNATES_ATTR, FDX_ALTERNATE_INDEX_ATTR,
   FDX_SEQUENCE_ATTR,
@@ -301,6 +302,9 @@ export interface FDXExportOptions {
   /** Plugins' own data for this script (`_pluginData`), written as
    *  `<OpenDraftPluginData>` so an OpenDraft re-import gets it back. */
   pluginData?: PluginDocumentData | null;
+  /** The script's own format, for a script that is not the one open in the
+   *  editor (a project's saved scripts). Absent: the editor's format. */
+  template?: FormattingTemplate | null;
 }
 
 export interface FDXRevisionState {
@@ -383,7 +387,8 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     visible: options.elementNumbersVisible !== false,
     // Without an explicit display choice, retain source references but do not
     // opt the document into the active template's automatic numbering.
-    ...(options.elementNumbersVisible === undefined ? {rules:{}} : {}),
+    ...(options.elementNumbersVisible === undefined ? {rules:{}}
+      : options.template ? { rules: numberingRulesOf(options.template.rules) } : {}),
     sceneNumbersVisible: options.sceneNumbersVisible !== false,
     // An inline number (PANEL 3) prints as the start of its line.
     inlineAsText: true,
@@ -414,7 +419,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   const rightIndent = pageLayout ? (pageLayout.pageWidth - pageLayout.rightMargin) : 7.25;
   // Line spacing (utils/lineSpacing) is Final Draft's own `Spacing`, so a
   // script opened up here opens up there — and comes back the same way.
-  const lineSpacing = getLineSpacing();
+  const lineSpacing = options.template ? lineSpacingResolver(options.template) : getLineSpacing();
   lines.push(buildElementSettings(leftIndent, rightIndent, docFont, docFontSize,
     (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId }))));
   lines.push('');

@@ -375,7 +375,6 @@
     "exportedAs": "Exporté en {{format}}",
     "exportFailed": "Échec de l’exportation : {{error}}",
     "readFileFailed": "Impossible de lire ce fichier.",
-    "importFailed": "Échec de l’importation : {{error}}",
     "size": {
       "bytes": "{{value}} o",
       "kb": "{{value}} Ko",
@@ -564,5 +563,48 @@
       "locations": "Impossible de régler la base des décors. Vérifiez votre connexion et réessayez.",
       "assets": "Impossible de lire les fichiers du projet. Vérifiez votre connexion et réessayez."
     }
+  },
+  "batchImport": {
+    "title": "Importer des scénarios",
+    "intro": "Chaque fichier devient un scénario de ce projet. Ajoutez d’autres fichiers, ou tout un dossier, à tout moment.",
+    "introFiles": "Chaque fichier devient un scénario de ce projet. Ajoutez d’autres fichiers à tout moment.",
+    "addFiles": "Ajouter des fichiers…",
+    "addFolder": "Ajouter un dossier…",
+    "empty": "Aucun fichier pour l’instant.",
+    "reviewNote": "Les PDF et RTF ne gardent que la position de chaque ligne. Vérifiez comment chacun a été lu, ou importez-le tel quel ; les autres fichiers continuent pendant ce temps.",
+    "wordNote": "Les documents Word sont lus au mieux. Vérifiez les scénarios une fois importés.",
+    "textNote": "Les fichiers texte d’un dossier vous attendent : ce peuvent être des notes plutôt que des scénarios. Importez ceux qui sont des scénarios.",
+    "status": {
+      "waiting": "En attente",
+      "importing": "Importation…",
+      "imported": "Importé",
+      "importedWithNotes": "Importé avec des remarques",
+      "review": "Prêt à vérifier",
+      "failed": "Échec : {{message}}",
+      "skipped": "Pas un scénario"
+    },
+    "review": "Vérifier…",
+    "importAsRead": "Importer tel quel",
+    "retry": "Réessayer",
+    "open": "Ouvrir",
+    "remove": "Retirer {{name}}",
+    "summary": "Importés : {{imported}} · À vérifier : {{review}} · Échecs : {{failed}}"
+  },
+  "batchExport": {
+    "open": "Exporter des scénarios…",
+    "title": "Exporter des scénarios",
+    "intro": "Chaque scénario est mis en page avec ses propres réglages et enregistré sous son propre nom, tous ensemble dans un fichier ZIP.",
+    "format": "Format",
+    "scripts": "Scénarios",
+    "all": "Tous",
+    "none": "Aucun",
+    "chosen_one": "{{count}} scénario choisi",
+    "chosen_many": "{{count}} de scénarios choisis",
+    "chosen_other": "{{count}} scénarios choisis",
+    "progress": "Exportation de {{done}} sur {{total}}…",
+    "export": "Exporter…",
+    "saved": "{{name}} enregistré.",
+    "failed": "Impossible d’exporter les scénarios : {{message}}",
+    "leftOut": "Ces scénarios n’ont pas pu être exportés et ne sont pas dans le ZIP :"
   }
 }

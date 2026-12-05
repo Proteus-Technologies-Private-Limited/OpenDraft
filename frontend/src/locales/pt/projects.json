@@ -375,7 +375,6 @@
     "exportedAs": "Exportado como {{format}}",
     "exportFailed": "Falha ao exportar: {{error}}",
     "readFileFailed": "Não foi possível ler esse arquivo.",
-    "importFailed": "Falha na importação: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,5 +563,48 @@
       "locations": "Não foi possível resolver o banco de locações. Verifique sua conexão e tente de novo.",
       "assets": "Não foi possível ler os arquivos do projeto. Verifique sua conexão e tente de novo."
     }
+  },
+  "batchImport": {
+    "title": "Importar roteiros",
+    "intro": "Cada arquivo vira um roteiro deste projeto. Adicione mais arquivos, ou uma pasta inteira, a qualquer momento.",
+    "introFiles": "Cada arquivo vira um roteiro deste projeto. Adicione mais arquivos a qualquer momento.",
+    "addFiles": "Adicionar arquivos…",
+    "addFolder": "Adicionar pasta…",
+    "empty": "Nenhum arquivo ainda.",
+    "reviewNote": "PDF e RTF guardam só a posição de cada linha. Confira como cada um foi lido, ou importe como foi lido; os outros arquivos continuam enquanto isso.",
+    "wordNote": "Documentos do Word são lidos por aproximação. Confira os roteiros depois de importados.",
+    "textNote": "Arquivos de texto de uma pasta esperam por você: podem ser anotações e não roteiros. Importe os que forem roteiros.",
+    "status": {
+      "waiting": "Aguardando",
+      "importing": "Importando…",
+      "imported": "Importado",
+      "importedWithNotes": "Importado com observações",
+      "review": "Pronto para conferir",
+      "failed": "Falhou: {{message}}",
+      "skipped": "Não é um roteiro"
+    },
+    "review": "Conferir…",
+    "importAsRead": "Importar como foi lido",
+    "retry": "Tentar de novo",
+    "open": "Abrir",
+    "remove": "Remover {{name}}",
+    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}"
+  },
+  "batchExport": {
+    "open": "Exportar roteiros…",
+    "title": "Exportar roteiros",
+    "intro": "Cada roteiro é diagramado com as próprias configurações e salvo com o próprio nome, todos juntos num arquivo ZIP.",
+    "format": "Formato",
+    "scripts": "Roteiros",
+    "all": "Todos",
+    "none": "Nenhum",
+    "chosen_one": "{{count}} roteiro escolhido",
+    "chosen_many": "{{count}} de roteiros escolhidos",
+    "chosen_other": "{{count}} roteiros escolhidos",
+    "progress": "Exportando {{done}} de {{total}}…",
+    "export": "Exportar…",
+    "saved": "{{name}} salvo.",
+    "failed": "Não foi possível exportar os roteiros: {{message}}",
+    "leftOut": "Estes roteiros não puderam ser exportados e não estão no ZIP:"
   }
 }

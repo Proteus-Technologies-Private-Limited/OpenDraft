@@ -191,12 +191,24 @@ export function findTemplate(id: string | null | undefined): FormattingTemplate 
   return resolveTemplate(id, useFormattingTemplateStore.getState().templates);
 }
 
+/**
+ * The format id a saved script names, and its snapshot read: `_templateId`,
+ * or for a script saved before that field existed, the snapshot's own id.
+ */
+function savedTemplateId(value: unknown, snapshot: unknown): { id: string | null; payload: unknown } {
+  let payload = snapshot;
+  if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch { payload = null; } }
+  const legacyId = value === undefined && payload && typeof payload === 'object' && 'id' in payload ? (payload as { id: unknown }).id : null;
+  const selected = value ?? legacyId;
+  return { id: typeof selected === 'string' && selected ? selected : null, payload };
+}
+
 /** Resolve a saved script independently of whichever document is open here. */
 export function templateForSavedContent(content: Record<string, unknown> | null | undefined): FormattingTemplate | null {
-  const id = content?._templateId;
-  if (typeof id !== 'string') return null;
+  const { id, payload } = savedTemplateId(content?._templateId, content?._templateSnapshot);
+  if (!id) return null;
   if (isSystemTemplateId(id)) return SYSTEM_TEMPLATES[id];
-  const snapshot = parseTemplateSnapshot(content?._templateSnapshot, id);
+  const snapshot = parseTemplateSnapshot(payload, id);
   return findTemplate(id) || (snapshot ? withMissingRulesOnce(snapshot) : null);
 }
 
@@ -268,11 +280,7 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
   documentTemplate: null,
   unreadableTemplateSnapshot: null,
   restoreDocumentTemplate: (value, snapshot) => {
-    let payload = snapshot;
-    if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch { payload = null; } }
-    const legacyId = value === undefined && payload && typeof payload === 'object' && 'id' in payload ? payload.id : null;
-    const selected = value ?? legacyId;
-    const id = typeof selected === 'string' && selected ? selected : null;
+    const { id, payload } = savedTemplateId(value, snapshot);
     const parsed = id && !isSystemTemplateId(id) ? parseTemplateSnapshot(payload, id) : null;
     const valid = snapshot == null || !!id && isSystemTemplateId(id) || !!parsed;
     set({
