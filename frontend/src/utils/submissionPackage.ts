@@ -16,10 +16,10 @@
  */
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
-import type { PageLayout } from '../stores/editorStore';
+import { resolveHeaderFooter, type HeaderFooterContent, type PageLayout } from '../stores/editorStore';
 import type { ProjectProperties, SubmissionEntry } from '../services/api';
 import type { PDFExportOptions } from './pdfExporter';
-import { buildTitlePageBlocks, type TitlePageFields } from './titlePageBlocks';
+import { titlePageLines, type TitlePageFields } from './titlePageBlocks';
 import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from './titlePageRegion';
 import { jsonBlockText } from './nodeText';
 import { blankLine, generalLine } from './storyExport';
@@ -105,13 +105,106 @@ export function projectFieldsOf(details: SubmissionDetails): Partial<ProjectProp
 const WRITER_FIELDS = ['tpCredit', 'tpWrittenBy', 'tpContact', 'tpCopyright', 'tpWgaRegistration'] as const;
 /** The same, by the `field` a title page line carries. */
 const WRITER_LINES = new Set(['credit', 'author', 'contact', 'copyright', 'wga']);
+/** Bottom-block lines a contact line goes after, and before. */
+const ABOVE_CONTACT = new Set(['draft', 'draftDate']);
+const BELOW_CONTACT = new Set(['copyright', 'wga', 'date']);
+
+const lineCount = (node: JSONContent) => jsonBlockText(node).split('\n').length;
+const isBlank = (node: JSONContent) => node.type === 'titlePage' && !jsonBlockText(node).trim();
+const fieldOf = (node: JSONContent) => String(node.attrs?.field ?? '');
+
+function blankLines(count: number, custom: boolean): JSONContent[] {
+  return Array.from({ length: Math.max(0, count) }, () => ({
+    type: 'titlePage', attrs: { field: 'blank', ...(custom ? { tpCustom: true } : {}) }, content: [],
+  }));
+}
+
+/** A title page line saying something else, in the writer's own formatting. */
+function withText(node: JSONContent, text: string): JSONContent {
+  const marks = node.content?.find((child) => child.type === 'text')?.marks;
+  return {
+    ...node,
+    content: generalLine(text).content?.map((child) => (child.type === 'text' && marks ? { ...child, marks } : child)),
+  };
+}
+
+/**
+ * Move the block holding `at` by `delta` lines through the blank lines above
+ * it, so a block that grew or shrank still ends where it did.
+ */
+function rebalance(nodes: JSONContent[], at: number, delta: number, custom: boolean): void {
+  let start = at;
+  while (start > 0 && !isBlank(nodes[start - 1])) start--;
+  let gap = start;
+  while (gap > 0 && isBlank(nodes[gap - 1])) gap--;
+  if (delta > 0) {
+    const take = Math.min(delta, start - gap - 1);
+    if (take > 0) nodes.splice(start - take, take);
+  } else if (delta < 0) {
+    nodes.splice(start, 0, ...blankLines(-delta, custom));
+  }
+}
+
+/** The title page without the writer, the source of the story kept. */
+function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean): JSONContent[] {
+  const basedOn = str(titleNode?.attrs?.tpBasedOn);
+  return page.flatMap((node): JSONContent[] => {
+    if (node === titleNode) {
+      const attrs = { ...node.attrs };
+      for (const key of WRITER_FIELDS) delete attrs[key];
+      return [{ ...node, attrs }];
+    }
+    if (!WRITER_LINES.has(fieldOf(node))) return [node];
+    // The laid-out page prints the source in the writer's block, under the name.
+    if (fieldOf(node) === 'author' && !node.attrs?.tpCustom && basedOn && jsonBlockText(node).includes(basedOn)) {
+      return [withText(node, basedOn), ...blankLines(lineCount(node) - basedOn.split('\n').length, custom)];
+    }
+    // Blank lines in its place, so the rest of the page stays where it was.
+    return blankLines(lineCount(node), custom);
+  });
+}
+
+/** The title page with `contact` as its contact block, added where it has none. */
+function contactPage(page: JSONContent[], titleNode: JSONContent | null, contact: string, custom: boolean, layout: PageLayout): JSONContent[] {
+  const lines = contact.split('\n').length;
+  const out = page.map((node) => (node === titleNode ? { ...node, attrs: { ...node.attrs, tpContact: contact } } : node));
+  if (out.some((node) => fieldOf(node) === 'contact')) {
+    let oldLines = 0;
+    const kept = out.flatMap((node): JSONContent[] => {
+      if (fieldOf(node) !== 'contact') return [node];
+      const first = oldLines === 0;
+      oldLines += lineCount(node);
+      return first ? [withText(node, contact)] : [];
+    });
+    const index = kept.findIndex((node) => fieldOf(node) === 'contact');
+    rebalance(kept, index, lines - oldLines, custom);
+    return kept;
+  }
+  const line: JSONContent = {
+    type: 'titlePage',
+    attrs: { field: 'contact', ...(custom ? { tpCustom: true } : {}) },
+    content: generalLine(contact).content,
+  };
+  let after = -1;
+  out.forEach((node, i) => { if (ABOVE_CONTACT.has(fieldOf(node))) after = i; });
+  const before = out.findIndex((node) => BELOW_CONTACT.has(fieldOf(node)));
+  const index = after >= 0 ? after + 1 : before;
+  if (index >= 0) {
+    out.splice(index, 0, line);
+    rebalance(out, index, lines, custom);
+    return out;
+  }
+  // No bottom block: the contact goes to the foot of the page, as laid out.
+  while (out.length > 0 && isBlank(out[out.length - 1])) out.pop();
+  const used = out.reduce((sum, node) => sum + lineCount(node), 0);
+  return [...out, ...blankLines(Math.max(2, titlePageLines(layout).pageLines - used - lines), custom), line];
+}
 
 /**
  * The script with its title page as this submission needs it: without the
- * writer, or with the representative's contact in place of the writer's. A
- * title page made from the Title Page dialog is laid out again from its
- * fields; one designed by hand, or imported line by line, keeps its layout and
- * loses (or has replaced) only the lines that name the writer.
+ * writer, or with the representative's contact in place of the writer's. Only
+ * the lines that name the writer change, in place: the page keeps its layout,
+ * its images and the writer's own formatting.
  */
 export function submissionScript(
   doc: JSONContent,
@@ -125,33 +218,41 @@ export function submissionScript(
   );
   if (region.length === 0) return doc;
   const page = nodes.slice(0, region.length);
-  const body = nodes.slice(region.length);
   const titleNode = titleNodeOf({ content: page });
-  const designed = page.some((node) => node.attrs?.tpCustom === true || node.type !== 'titlePage');
+  const custom = page.some((node) => node.attrs?.tpCustom === true);
+  const changed = options.anonymous
+    ? anonymousPage(page, titleNode, custom)
+    : contactPage(page, titleNode, options.contact ?? '', custom, layout);
+  return { ...doc, content: [...changed, ...nodes.slice(region.length)] };
+}
 
-  if (titleNode && !designed) {
-    const fields: TitlePageFields = { ...(titleNode.attrs as TitlePageFields) };
-    if (options.anonymous) for (const key of WRITER_FIELDS) delete fields[key];
-    else if (options.contact !== null) fields.tpContact = options.contact;
-    return { ...doc, content: [...(buildTitlePageBlocks(fields, layout) as JSONContent[]), ...body] };
-  }
+const BAND_SLOTS = ['left', 'center', 'right'] as const;
 
-  let replaced = false;
-  const kept = page.flatMap((node): JSONContent[] => {
-    const field = String(node.attrs?.field ?? '');
-    if (!WRITER_LINES.has(field)) return [node];
-    if (options.anonymous) return [];
-    if (field !== 'contact') return [node];
-    if (replaced) return [];
-    replaced = true;
-    return [{ ...node, content: generalLine(options.contact ?? '').content }];
+/** The page layout with any header or footer text that names the writer left out. */
+export function anonymousLayout(layout: PageLayout, details: Pick<SubmissionDetails, 'author' | 'contact'>): PageLayout {
+  const names = [details.author, ...details.contact.split('\n')]
+    .map((name) => name.trim().toLowerCase())
+    .filter((name) => name.length > 2);
+  const clean = (band: HeaderFooterContent): HeaderFooterContent => ({
+    ...band,
+    ...Object.fromEntries(BAND_SLOTS
+      .filter((slot) => names.some((name) => band[slot].toLowerCase().includes(name)))
+      .map((slot) => [slot, ''])),
   });
-  return { ...doc, content: [...kept, ...body] };
+  const { headerContent, footerContent } = resolveHeaderFooter(layout);
+  return { ...layout, headerContent: clean(headerContent), footerContent: clean(footerContent) };
+}
+
+/** Whether a header or footer prints words of its own, beyond its fields ({page}, {title}…). */
+export function layoutHasOwnText(layout: PageLayout): boolean {
+  const { headerContent, footerContent } = resolveHeaderFooter(layout);
+  return [headerContent, footerContent].some((band) =>
+    BAND_SLOTS.some((slot) => /\p{L}/u.test(band[slot].replace(/\{\w+\}/g, ''))));
 }
 
 /** The PDF options of a reading copy: the pages as a reader should see them. */
 export function readingCopyOptions(
-  base: Pick<PDFExportOptions, 'documentFont' | 'documentTitle'>,
+  base: Pick<PDFExportOptions, 'documentFont' | 'documentTitle' | 'onFontProgress'>,
   watermark: string | null,
 ): PDFExportOptions {
   return {

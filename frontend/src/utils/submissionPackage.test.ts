@@ -12,7 +12,7 @@ import { buildTitlePageBlocks } from './titlePageBlocks';
 import { jsonBlockText } from './nodeText';
 import {
   onePagerDocument, packageFileNames, packageProjectProperties, packageZip, projectFieldsOf, queryLetter, readingCopyOptions,
-  representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
+  anonymousLayout, layoutHasOwnText, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
 } from './submissionPackage';
 
 const TITLE_PAGE = {
@@ -119,6 +119,62 @@ describe('the script', () => {
     const withRep = submissionScript(designed, { anonymous: false, contact: 'Sam Reed\nsam@agency.example' }, DEFAULT_PAGE_LAYOUT);
     expect(pageText(withRep)).toBe('NIGHT SWIM\nby Jane Doe\nSam Reed\nsam@agency.example');
     expect(withRep.content?.[2].attrs).toEqual({ field: 'contact', tpCustom: true });
+  });
+
+  const lines = (doc: JSONContent) => (doc.content ?? []).filter((n) => n.type === 'titlePage')
+    .reduce((sum, n) => sum + jsonBlockText(n).split('\n').length, 0);
+
+  it('keeps the source, the writer’s formatting and the page’s length on an anonymous page', () => {
+    const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpBasedOn: 'Based on the novel by Ann Lee' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const draft = page.find((n) => n.attrs?.field === 'draft')!;
+    draft.content = [{ type: 'text', text: 'Second draft', marks: [{ type: 'bold' }] }];
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(doc)).toContain('Based on the novel by Ann Lee');
+    expect(pageText(doc)).not.toMatch(/Jane|Written by/);
+    expect(doc.content?.find((n) => n.attrs?.field === 'draft')?.content?.[0].marks).toEqual([{ type: 'bold' }]);
+    expect(lines(doc)).toBe(lines({ content: page }));
+    const title = doc.content?.find((n) => n.attrs?.field === 'title');
+    expect(title?.attrs).not.toHaveProperty('tpWrittenBy');
+    expect(title?.attrs).not.toHaveProperty('tpContact');
+  });
+
+  it('keeps the contact line’s formatting and the page’s length when the representative replaces it', () => {
+    const page = buildTitlePageBlocks(TITLE_PAGE, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const contact = page.find((n) => n.attrs?.field === 'contact')!;
+    contact.content = [{ type: 'text', text: 'jane@example.com\n555 0100', marks: [{ type: 'italic' }] }];
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: false, contact: 'Sam Reed\nBright Agency\nsam@agency.example' }, DEFAULT_PAGE_LAYOUT);
+    const replaced = doc.content?.find((n) => n.attrs?.field === 'contact');
+    expect(jsonBlockText(replaced)).toBe('Sam Reed\nBright Agency\nsam@agency.example');
+    expect(replaced?.content?.filter((c) => c.type === 'text').every((c) => c.marks?.[0].type === 'italic')).toBe(true);
+    expect(lines(doc)).toBe(lines({ content: page }));
+  });
+
+  it('adds the representative’s contact to a title page that had none', () => {
+    const noContact = { ...TITLE_PAGE, tpContact: '' };
+    const page = buildTitlePageBlocks(noContact, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: false, contact: 'Sam Reed' }, DEFAULT_PAGE_LAYOUT);
+    const fields = (doc.content ?? []).map((n) => n.attrs?.field).filter((f) => f && f !== 'blank');
+    expect(fields).toEqual(['title', 'author', 'draft', 'contact', 'copyright']);
+    expect(lines(doc)).toBe(lines({ content: page }));
+
+    const bare = buildTitlePageBlocks({ tpTitle: 'NIGHT SWIM', tpWrittenBy: 'Jane Doe' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const added = submissionScript({ type: 'doc', content: [...bare, ...body] }, { anonymous: false, contact: 'Sam Reed' }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(added)).toBe('NIGHT SWIM\nWritten by\nJane Doe\nSam Reed');
+    expect(lines(added)).toBeLessThanOrEqual(lines({ content: buildTitlePageBlocks({ ...TITLE_PAGE }, DEFAULT_PAGE_LAYOUT) as JSONContent[] }));
+    expect(added.content?.slice(-2)).toEqual(body);
+  });
+
+  it('leaves the writer out of the header and footer of an anonymous copy', () => {
+    const layout = {
+      ...DEFAULT_PAGE_LAYOUT,
+      headerContent: { left: 'Jane Doe', center: '{title}', right: '{page}.' },
+      footerContent: { left: 'Draft', center: '', right: 'JANE@EXAMPLE.COM' },
+    };
+    const clean = anonymousLayout(layout, DETAILS);
+    expect(clean.headerContent).toEqual({ left: '', center: '{title}', right: '{page}.' });
+    expect(clean.footerContent).toEqual({ left: 'Draft', center: '', right: '' });
+    expect(layoutHasOwnText(clean)).toBe(true);
+    expect(layoutHasOwnText(DEFAULT_PAGE_LAYOUT)).toBe(false);
   });
 
   it('prints as a clean reading copy, footed with the recipient when asked', () => {

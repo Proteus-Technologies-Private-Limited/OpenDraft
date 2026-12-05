@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
+import { activeTemplateHints, computeBreaks } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
@@ -1401,7 +1402,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
-  const [submissionDoc, setSubmissionDoc] = useState<JSONContent | null>(null);
+  const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -3313,7 +3314,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
           {
             icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
             title: t('menu:file.exportSubmissionTip'),
-            action: () => { if (editor) setSubmissionDoc(exportJSON(editor)); },
+            action: () => {
+              if (!editor) return;
+              // The reading copy prints no notes, so its length leaves out the endnote pages.
+              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+              setSubmission({ doc: exportJSON(editor), pages });
+            },
             disabled: !editor,
           },
           // AV formats are offered only for documents that have an AV body —
@@ -5490,8 +5496,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
-    {submissionDoc && (
-      <SubmissionPackageDialog doc={submissionDoc} onClose={() => setSubmissionDoc(null)} />
+    {submission && (
+      <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />

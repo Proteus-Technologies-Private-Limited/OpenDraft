@@ -15,8 +15,9 @@ import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
 import type { ProjectInfo } from '../services/api';
+import type { FontProgress } from '../utils/pdfUnicodeFont';
 import {
-  onePagerDocument, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
+  anonymousLayout, layoutHasOwnText, onePagerDocument, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
   submissionDetails, submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
 } from '../utils/submissionPackage';
@@ -24,6 +25,8 @@ import {
 interface Props {
   /** The script as it exports, suggestions left out. */
   doc: JSONContent;
+  /** The reading copy's length: the script's pages without endnotes, which it leaves out. */
+  pages: number;
   onClose: () => void;
 }
 
@@ -32,11 +35,10 @@ const LONG_LETTER = 250;
 type DetailKey = keyof SubmissionDetails;
 const MULTILINE: ReadonlySet<DetailKey> = new Set(['logline', 'comparables', 'synopsis', 'bio', 'contact', 'representation']);
 
-const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
+const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const { t } = useTranslation(['dialogs', 'common']);
-  const currentProject = useProjectStore((s) => s.currentProject);
+  const projectId = useProjectStore((s) => s.currentProject?.id);
   const documentTitle = useEditorStore((s) => s.documentTitle);
-  const pages = useEditorStore((s) => s.pageCount);
 
   // The project as it is saved now, not as it was when the editor opened it.
   const [project, setProject] = useState<ProjectInfo | null>(null);
@@ -46,14 +48,21 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
     const genres = useEditorStore.getState().scriptProfile.genres;
     // i18n-ignore: the script's own name when it has none, as every export names it
     const fallbackTitle = documentTitle || 'Untitled';
-    const load = currentProject ? projectApi.getProject(currentProject.id).catch(() => currentProject) : Promise.resolve(null);
-    void load.then((fresh) => {
+    // Without the saved project, nothing is written back to it: the details
+    // still start from what the editor holds.
+    const load = projectId
+      ? projectApi.getProject(projectId).then(
+        (fresh) => ({ fresh, properties: fresh.properties }),
+        () => ({ fresh: null, properties: useProjectStore.getState().currentProject?.properties ?? null }),
+      )
+      : Promise.resolve({ fresh: null, properties: null });
+    void load.then(({ fresh, properties }) => {
       if (cancelled) return;
       setProject(fresh);
-      setDetails(submissionDetails(doc, fresh?.properties ?? null, fallbackTitle, genres));
+      setDetails(submissionDetails(doc, properties, fallbackTitle, genres));
     });
     return () => { cancelled = true; };
-  }, [doc, currentProject, documentTitle]);
+  }, [doc, projectId, documentTitle]);
 
   const [choices, setChoices] = useState<SubmissionChoices>({
     script: true, onePager: true, letter: true, anonymous: false, repContact: false, watermark: false, recipient: '',
@@ -62,6 +71,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
   const [logIt, setLogIt] = useState(true);
   const [letterEdited, setLetterEdited] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fontProgress, setFontProgress] = useState<FontProgress | null>(null);
 
   const generated = useMemo(
     () => (details ? queryLetter(details, choices.recipient, pages) : ''),
@@ -77,7 +87,14 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
 
   const hasRep = !!details?.representation.trim();
   const hasRecipient = !!choices.recipient.trim();
-  const letterOn = choices.letter && !choices.anonymous;
+  // Anonymous applies to the script and the summary; with neither, nothing is.
+  const anonymous = choices.anonymous && (choices.script || choices.onePager);
+  const letterOn = choices.letter && !anonymous;
+  const pageLayout = useEditorStore((s) => s.pageLayout);
+  const layout = useMemo(
+    () => (details && anonymous ? anonymousLayout(pageLayout, details) : pageLayout),
+    [details, anonymous, pageLayout],
+  );
   const nothing = !choices.script && !choices.onePager && !letterOn;
 
   const save = async () => {
@@ -85,27 +102,28 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
     setBusy(true);
     try {
       const store = useEditorStore.getState();
-      const names = packageFileNames(details, choices);
+      const names = packageFileNames(details, { anonymous, recipient: choices.recipient });
       const { renderPDF } = await import('../utils/pdfExporter');
       const files: { name: string; data: Uint8Array | string }[] = [];
       const warnings: string[] = [];
       if (choices.script) {
         const script = submissionScript(
           doc,
-          { anonymous: choices.anonymous, contact: !choices.anonymous && choices.repContact && hasRep ? details.representation : null },
-          store.pageLayout,
+          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null },
+          layout,
         );
         const options = readingCopyOptions(
-          { documentFont: store.fontFamily, documentTitle: details.title },
+          { documentFont: store.fontFamily, documentTitle: details.title, onFontProgress: setFontProgress },
           choices.watermark && hasRecipient ? choices.recipient.trim() : null,
         );
-        const { bytes, warning } = await renderPDF(script, details.title, store.pageLayout, options);
+        const { bytes, warning } = await renderPDF(script, details.title, layout, options);
         files.push({ name: names.script, data: bytes });
         if (warning) warnings.push(warning);
       }
       if (choices.onePager) {
-        const { bytes, warning } = await renderPDF(onePagerDocument(details, choices.anonymous, pages), details.title, store.pageLayout, {
+        const { bytes, warning } = await renderPDF(onePagerDocument(details, anonymous, pages), details.title, store.pageLayout, {
           documentFont: store.fontFamily, documentTitle: details.title, includeTitlePage: false, showRevisionMarks: false, textColors: false,
+          onFontProgress: setFontProgress,
         });
         files.push({ name: names.onePager, data: bytes });
         if (warning) warnings.push(warning);
@@ -139,6 +157,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
       showToast(t('submission.failed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
       setBusy(false);
+      setFontProgress(null);
     }
   };
 
@@ -200,11 +219,11 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
                 {check(choices.script, (v) => choose('script', v), t('submission.script'))}
                 <div className="submission-sub">
                   {check(choices.anonymous, (v) => choose('anonymous', v), t('submission.anonymous'), !choices.script && !choices.onePager, t('submission.anonymousTip'))}
-                  {check(choices.repContact, (v) => choose('repContact', v), t('submission.repContact'), !choices.script || choices.anonymous || !hasRep)}
+                  {check(choices.repContact, (v) => choose('repContact', v), t('submission.repContact'), !choices.script || anonymous || !hasRep)}
                   {check(choices.watermark, (v) => choose('watermark', v), t('submission.watermark'), !choices.script || !hasRecipient)}
                 </div>
                 {check(choices.onePager, (v) => choose('onePager', v), t('submission.onePager'))}
-                {check(choices.letter, (v) => choose('letter', v), t('submission.query'), choices.anonymous)}
+                {check(choices.letter, (v) => choose('letter', v), t('submission.query'), anonymous)}
                 <div className="props-field">
                   <label className="props-label" htmlFor="submission-recipient">{t('submission.recipient')}</label>
                   <input id="submission-recipient" className="props-input" value={choices.recipient}
@@ -227,12 +246,22 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, onClose }) => {
                     </div>
                   </div>
                 )}
+                {anonymous && choices.script && layoutHasOwnText(layout) && (
+                  <p className="submission-note">{t('submission.headerNote')}</p>
+                )}
                 {nothing && <p className="submission-note">{t('submission.nothingChosen')}</p>}
               </section>
             </div>
           )}
         </div>
         <div className="dialog-actions">
+          {fontProgress && (
+            <span className="submission-progress" role="status">
+              {fontProgress.total
+                ? t('submission.fontProgress', { label: fontProgress.label, percent: Math.round((fontProgress.loaded / fontProgress.total) * 100) })
+                : t('submission.fontProgressUnknown', { label: fontProgress.label })}
+            </span>
+          )}
           <button onClick={onClose}>{t('common:close')}</button>
           <button className="dialog-primary" onClick={() => { void save(); }} disabled={!details || nothing || busy}>
             {t('submission.save')}
