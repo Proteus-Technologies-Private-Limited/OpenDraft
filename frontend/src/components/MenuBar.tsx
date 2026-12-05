@@ -1548,11 +1548,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
           setOpenSubmenu(null);
         }
       };
+      // A menu opened by pointer leaves focus where it was, so the menu's own
+      // keys never see Escape; close it here. Focus inside the menu means the
+      // keyboard opened it, and its handlers return focus to the trigger.
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        const focused = document.activeElement;
+        if (menuRef.current?.contains(focused) || dropdownRef.current?.contains(focused)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveMenu(null);
+        setOpenSubmenu(null);
+      };
       document.addEventListener('mousedown', handleClose);
       document.addEventListener('touchstart', handleClose);
+      window.addEventListener('keydown', handleEscape, true);
       cleanup = () => {
         document.removeEventListener('mousedown', handleClose);
         document.removeEventListener('touchstart', handleClose);
+        window.removeEventListener('keydown', handleEscape, true);
       };
     }, 10);
     let cleanup: (() => void) | null = null;
@@ -2806,9 +2820,24 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle, buildSaveContent, currentProject, currentScriptId]);
 
+  // The menu the pointer opened by moving onto its trigger while another was
+  // open. The click that follows on the same trigger leaves it open, rather
+  // than closing what the writer is reaching for.
+  const openedByHover = useRef<string | null>(null);
   const handleMenuClick = (label: string) => {
-    setActiveMenu((prev) => (prev === label ? null : label));
+    const keepOpen = openedByHover.current === label;
+    openedByHover.current = null;
+    setActiveMenu((prev) => (prev === label && !keepOpen ? null : label));
     setOpenSubmenu(null);
+  };
+  const handleMenuHover = (label: string) => {
+    if (!activeMenu || activeMenu === label) return;
+    openedByHover.current = label;
+    setActiveMenu(label);
+    setOpenSubmenu(null);
+  };
+  const handleMenuLeave = (label: string) => {
+    if (openedByHover.current === label) openedByHover.current = null;
   };
 
   /**
@@ -4464,9 +4493,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             title={menuIconsOnly ? menu.label : undefined}
             onMouseDown={keepEditorSelection}
             onClick={() => handleMenuClick(menu.id)}
-            onMouseEnter={() => {
-              if (activeMenu && activeMenu !== menu.id) { setActiveMenu(menu.id); setOpenSubmenu(null); }
-            }}
+            onMouseEnter={() => handleMenuHover(menu.id)}
+            onMouseLeave={() => handleMenuLeave(menu.id)}
           >
             {menuIcons[menu.id] && <span className="menu-icon">{menuIcons[menu.id]}</span>}
             <span className="menu-label">{menu.label}</span>
@@ -4478,9 +4506,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           className={`menu-item ${activeMenu === 'Help' ? 'active' : ''}`}
           onMouseDown={keepEditorSelection}
           onClick={() => handleMenuClick('Help')}
-          onMouseEnter={() => {
-            if (activeMenu && activeMenu !== 'Help') { setActiveMenu('Help'); setOpenSubmenu(null); }
-          }}
+          onMouseEnter={() => handleMenuHover('Help')}
+          onMouseLeave={() => handleMenuLeave('Help')}
           title={t('menu:help.menuTip')}
         >
           <span className="menu-icon"><FaQuestionCircle /></span>
