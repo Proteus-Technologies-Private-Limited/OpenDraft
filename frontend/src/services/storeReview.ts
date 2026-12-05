@@ -23,6 +23,8 @@ export interface ReviewState {
   sessions: number;
   /** Exports completed since the last request — what the writer was glad to get done. */
   moments: number;
+  /** Local calendar days when the app saved the writer's edits, since the last request. */
+  writingDays: number[];
   /** When a request was last made, or null. */
   lastAsked: number | null;
   /** The app version that last asked, so one version asks once. */
@@ -35,8 +37,7 @@ export interface ReviewState {
 export const REVIEW_RULES = {
   minSessions: 4,
   minDays: 5,
-  /** Exports since the last request. */
-  minMoments: 2,
+  minWritingDays: 2,
   minGapDays: 90,
   /** Apple allows three a year anyway; stop well before that matters. */
   maxAsks: 3,
@@ -46,7 +47,7 @@ export const REVIEW_RULES = {
   idleMs: 4000,
   /** How often to look again while the writer is busy. */
   retryMs: 3000,
-  /** Give up after this long; the exports stay counted for the next one. */
+  /** Give up after this long; the exports and saved writing days stay counted for the next try. */
   maxWaitMs: 60000,
 } as const;
 
@@ -54,7 +55,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const STORAGE_KEY = 'opendraft.storeReview.v1';
 
 export function freshState(now: number): ReviewState {
-  return { firstSeen: now, sessions: 0, moments: 0, lastAsked: null, askedVersion: null, asks: 0 };
+  return { firstSeen: now, sessions: 0, moments: 0, writingDays: [], lastAsked: null, askedVersion: null, asks: 0 };
 }
 
 /** The whole decision, free of storage and platform so it can be tested. */
@@ -64,8 +65,7 @@ export function shouldRequestReview(state: ReviewState, now: number, version: st
   if (state.lastAsked !== null && now - state.lastAsked < REVIEW_RULES.minGapDays * DAY) return false;
   if (now - state.firstSeen < REVIEW_RULES.minDays * DAY) return false;
   if (state.sessions < REVIEW_RULES.minSessions) return false;
-  if (state.moments < REVIEW_RULES.minMoments) return false;
-  return true;
+  return state.moments >= 1 || state.writingDays.length >= REVIEW_RULES.minWritingDays;
 }
 
 function isNumber(value: unknown): value is number {
@@ -83,6 +83,9 @@ export function loadState(now: number = Date.now()): ReviewState {
           firstSeen: parsed.firstSeen,
           sessions: isNumber(parsed.sessions) ? parsed.sessions : 0,
           moments: isNumber(parsed.moments) ? parsed.moments : 0,
+          writingDays: Array.isArray(parsed.writingDays)
+            ? [...new Set(parsed.writingDays.filter(isNumber))].slice(-REVIEW_RULES.minWritingDays)
+            : [],
           lastAsked: isNumber(parsed.lastAsked) ? parsed.lastAsked : null,
           askedVersion: typeof parsed.askedVersion === 'string' ? parsed.askedVersion : null,
           asks: isNumber(parsed.asks) ? parsed.asks : 0,
@@ -119,7 +122,21 @@ export function recordSession(now: number = Date.now()): void {
   saveState(state);
 }
 
+/** Call after a save succeeds, with the time of the edit included in that save. */
+export function recordSavedWriting(editedAt: number): void {
+  if (!canRequestReview()) return;
+  const state = loadState();
+  if (state.lastAsked !== null && editedAt <= state.lastAsked) return;
+  const date = new Date(editedAt);
+  const day = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  if (state.writingDays.includes(day) || state.writingDays.length >= REVIEW_RULES.minWritingDays) return;
+  saveState({ ...state, writingDays: [...state.writingDays, day] });
+}
+
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+/** Where the pending request may still go out; an export is good anywhere. */
+let pendingGuard: () => boolean = () => true;
+let requestInFlight = false;
 
 // ── Not in the writer's way ──────────────────────────────────────────────
 // The sheet covers the app, so it must never land on someone who has gone
@@ -172,37 +189,53 @@ export function writerIsIdle(now: number = Date.now()): boolean {
 export function resetReviewTiming(): void {
   if (pendingTimer) clearTimeout(pendingTimer);
   pendingTimer = null;
+  pendingGuard = () => true;
   lastActivity = 0;
   stopWatchingActivity();
 }
 
-/**
- * Note that the writer just exported a script, then — if they have been around
- * long enough — ask once the moment has passed and the writer is not busy.
- */
-export function recordHappyMoment(now: number = Date.now()): void {
+/** Count a completed export and wait for a quiet moment before asking. */
+export function recordExport(now: number = Date.now()): void {
   if (!canRequestReview()) return;
   const state = loadState(now);
-  state.moments += 1;
-  saveState(state);
-  if (!shouldRequestReview(state, now, getAppVersion())) return;
-  if (pendingTimer) return;
-  // The export itself was a tap: the quiet period counts from here.
+  saveState({ ...state, moments: state.moments + 1 });
+  scheduleReview(now);
+}
+
+/** Give eligible writers a quiet chance to rate from their projects. */
+export function considerReviewOnProjects(isStillOnProjects: () => boolean): void {
+  scheduleReview(Date.now(), isStillOnProjects);
+}
+
+function scheduleReview(now: number, canAskHere?: () => boolean): void {
+  if (!isStillDue(now)) return;
+  if (pendingTimer) {
+    // A request waiting on the projects screen would drop when the writer leaves it.
+    // An export has no such condition, so it takes the wait over.
+    if (!canAskHere) pendingGuard = () => true;
+    return;
+  }
+  pendingGuard = canAskHere ?? (() => true);
   lastActivity = Date.now();
   watchActivity();
   const giveUpAt = Date.now() + REVIEW_RULES.maxWaitMs;
+  const finish = () => {
+    pendingTimer = null;
+    stopWatchingActivity();
+  };
   const retryOrGiveUp = () => {
     if (Date.now() + REVIEW_RULES.retryMs <= giveUpAt) {
       pendingTimer = setTimeout(attempt, REVIEW_RULES.retryMs);
     } else {
-      // Busy the whole time: skip this one. Nothing is marked as asked, so
-      // the next export tries again.
       console.info('[storeReview] writer stayed busy; not asking this time');
-      stopWatchingActivity();
+      finish();
     }
   };
   const attempt = async () => {
-    pendingTimer = null;
+    if (!pendingGuard()) {
+      finish();
+      return;
+    }
     // Hidden is busy, not finished: on Android the export's share chooser is
     // another activity, and the page reports hidden until it closes.
     if (pageHidden() || !writerIsIdle()) {
@@ -217,15 +250,14 @@ export function recordHappyMoment(now: number = Date.now()): void {
       retryOrGiveUp();
       return;
     }
-    stopWatchingActivity();
+    finish();
   };
   pendingTimer = setTimeout(() => { void attempt(); }, REVIEW_RULES.delayMs);
 }
 
 /** Whether the rules still call for a request (visibility aside: hidden is waited out). */
-function isStillDue(): boolean {
-  if (!canRequestReview()) return false;
-  return shouldRequestReview(loadState(), Date.now(), getAppVersion());
+function isStillDue(now: number = Date.now()): boolean {
+  return canRequestReview() && shouldRequestReview(loadState(now), now, getAppVersion());
 }
 
 /**
@@ -234,6 +266,8 @@ function isStillDue(): boolean {
  * background, and a rating sheet over somebody else's app is a wasted request.
  */
 export async function requestReviewNow(now: number = Date.now()): Promise<boolean> {
+  if (requestInFlight) return false;
+  requestInFlight = true;
   try {
     if (!canRequestReview()) return false;
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return false;
@@ -253,8 +287,9 @@ export async function requestReviewNow(now: number = Date.now()): Promise<boolea
     // Counted as asked even though the platform may stay silent: that is its
     // rationing, and asking again sooner would not change the answer.
     saveState({
-      ...state,
+      ...loadState(now),
       moments: 0,
+      writingDays: [],
       lastAsked: now,
       askedVersion: version,
       asks: state.asks + 1,
@@ -264,6 +299,8 @@ export async function requestReviewNow(now: number = Date.now()): Promise<boolea
     // A missed request costs nothing; never bother the writer about it.
     console.warn('[storeReview] request failed:', err);
     return false;
+  } finally {
+    requestInFlight = false;
   }
 }
 

@@ -234,6 +234,7 @@ import ParagraphHistoryDialog from './ParagraphHistoryDialog';
 import AssetManager from './AssetManager';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack, useGoBackTo } from '../hooks/useGoBack';
+import { useWritingReview } from '../hooks/useWritingReview';
 import { setPendingSaveFlush, leaveEditor as leaveEditorScreen } from '../services/pendingSave';
 import OpenFile from './OpenFile';
 import type { OpenSource } from './OpenFile';
@@ -3423,6 +3424,7 @@ const ScreenplayEditor: React.FC = () => {
   // guard the auto-save would overwrite the old script with empty metadata.
   const scriptSwitchingRef = useRef(false);
   const isCollabGuest = collabMode && !isCollabHost;
+  const captureWritingSave = useWritingReview(editor, !isCollabGuest && !isHistoryMode);
 
   // Subscribed (not getState) so a rename is reflected in the next snapshot's
   // filename without waiting for an unrelated re-render.
@@ -3674,7 +3676,9 @@ const ScreenplayEditor: React.FC = () => {
         lastSavedJsonRef.current = json;
         lastSavedNonEmptyRef.current = docHasAnyText(content);
         setSaveStatus('saving');
+        const writingSaved = captureWritingSave();
         scriptApi.saveScript(currentProject.id, currentScriptId, { content }).then(() => {
+          writingSaved?.();
           setSaveStatus('saved');
         }).catch((err) => {
           if (isScriptLiveError(err)) {
@@ -3696,7 +3700,7 @@ const ScreenplayEditor: React.FC = () => {
       }
     }, autoSaveIntervalSeconds * 1000);
     return () => clearInterval(timer);
-  }, [editor, currentProject, currentScriptId, buildSaveContent, isCollabGuest, autoSaveLibrary, autoSaveIntervalSeconds]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, isCollabGuest, autoSaveLibrary, autoSaveIntervalSeconds, captureWritingSave]);
 
   // Let the scratch sweeper see the document on screen, so it never mistakes a
   // picture in the open screenplay for an orphan.
@@ -3889,7 +3893,9 @@ const ScreenplayEditor: React.FC = () => {
           lastSavedJsonRef.current = json;
           lastSavedNonEmptyRef.current = docHasAnyText(content);
           useEditorStore.getState().setSaveStatus('saving');
+          const writingSaved = captureWritingSave();
           scriptApi.saveScript(pid, sid, { content }).then(() => {
+            writingSaved?.();
             useEditorStore.getState().setSaveStatus('saved');
           }).catch((err) => {
             if (isScriptLiveError(err)) {
@@ -3933,7 +3939,7 @@ const ScreenplayEditor: React.FC = () => {
     });
 
     return () => { unsub(); unsubTemplate(); unsubLanguages(); unsubPluginData(); if (timer) clearTimeout(timer); };
-  }, [editor, hasSaveTarget, currentProject, currentScriptId, buildSaveContent, isCollabGuest, isHistoryMode, autoSaveLibrary]);
+  }, [editor, hasSaveTarget, currentProject, currentScriptId, buildSaveContent, isCollabGuest, isHistoryMode, autoSaveLibrary, captureWritingSave]);
 
   // A never-saved blank still needs to advertise its language choice as unsaved.
   // Documents with a save target use the normal metadata debounce above.
@@ -4033,8 +4039,10 @@ const ScreenplayEditor: React.FC = () => {
       const json = JSON.stringify(content);
       if (json === lastSavedJsonRef.current) return;
       lastSavedJsonRef.current = json;
+      const writingSaved = captureWritingSave();
       try {
         await scriptApi.saveScript(pid, sid, { content });
+        writingSaved?.();
       } catch (err) {
         // Bubble through console — the close handler decides what to do
         // about persistence failures (it asks the writer).
@@ -4118,7 +4126,7 @@ const ScreenplayEditor: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       unregisterFlush();
     };
-  }, [editor, currentProject, currentScriptId, buildSaveContent, isCollabGuest, autoSaveLibrary]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, isCollabGuest, autoSaveLibrary, captureWritingSave]);
 
   // --- Keep the open document across route changes ---
   // Going to Settings (or any other route) unmounts this component and destroys
@@ -6269,7 +6277,9 @@ const ScreenplayEditor: React.FC = () => {
             const content = buildSaveContent();
             if (!content || !currentProject || !currentScriptId) return;
             setSaveStatus('saving');
+            const writingSaved = captureWritingSave();
             scriptApi.saveScript(currentProject.id, currentScriptId, { content }).then(() => {
+              writingSaved?.();
               lastSavedJsonRef.current = JSON.stringify(content);
               setSaveStatus('saved');
               showToast(tg('editor:toast.savedSuccessfully'), 'success');
@@ -6322,7 +6332,7 @@ const ScreenplayEditor: React.FC = () => {
       )}
       {/* Attach the floating home before PanelSlot mounts, outside Focus Mode hiding. */}
       <div className="fold-panel-home" ref={scribbleHome} />
-      {!isHistoryMode && <MenuBar editor={editor} onDocumentSaved={handleDocumentSaved} onCollaborate={handleCollaborate} onJoinCollab={openJoinCollab} isCollabActive={collabMode} isCollabGuest={collabMode && !isCollabHost} canEditDocumentFormat={!collabMode || collabRole === 'editor'} />}
+      {!isHistoryMode && <MenuBar editor={editor} onDocumentSaved={handleDocumentSaved} captureWritingSave={captureWritingSave} onCollaborate={handleCollaborate} onJoinCollab={openJoinCollab} isCollabActive={collabMode} isCollabGuest={collabMode && !isCollabHost} canEditDocumentFormat={!collabMode || collabRole === 'editor'} />}
       {!isHistoryMode && <Toolbar editor={editor} />}
       {!isHistoryMode && <LayoutDialog />}
       <div className={`editor-layout${foldDock ? ' fold-layout' : ''}${foldNavigationClass}${companionDocked && foldState.fold === 'flat' ? ` fold-companion-${companionPlacement}` : ''}`} style={{ '--fold-nav-width': `${FOLD_NAV_WIDTH}px` } as React.CSSProperties}>
@@ -6808,6 +6818,7 @@ const ScreenplayEditor: React.FC = () => {
           onProjectReady={handlePromoteImagesInto}
           onClose={() => setSaveAsOpen(false)}
           buildContent={buildSaveContent}
+          captureWritingSave={captureWritingSave}
         />
       )}
       {!isHistoryMode && compareVersionOpen && (

@@ -173,6 +173,9 @@ def mark(left: float, top: float, size: float) -> str:
 # No prices and no competitor names in captions: App Review guideline 2.3.7 covers screenshots too.
 CAPTIONS = {
     "write": ("Screenwriting app", "Write your\nscreenplay.", "Free screenwriting software. Industry-standard script formatting that takes care of itself."),
+    "write-ios": ("Screenwriting app", "Write your\nscreenplay.", "Industry-standard formatting as you type. Draft on iPhone or iPad, even offline."),
+    "export-ios": ("Import & export", "Take your script\nwith you.", "Open and export FDX and Fountain. Share a formatted PDF when you're ready."),
+    "offline-ios": ("Offline writing", "Keep writing\noffline.", "Draft and navigate your screenplay on iPad without an internet connection."),
     "tableread": ("Table Read", "Hear every line\nread aloud.", "A voice for each character, with every word lit as it is spoken."),
     "cards": ("Index Cards", "See your story\nscene by scene.", "Colour-coded cards with a synopsis, a page count and a running time."),
     "outline": ("Outline", "Shape the\nwhole script.", "Acts, sequences and scenes in one list. Drag a scene to move it."),
@@ -238,12 +241,12 @@ def build_pages() -> dict:
     for size_name in ("iphone", "iphone-medium"):
         w, h = SIZES[size_name]
         pages[size_name] = [
-            ("01-write", portrait_page("write", "iphone-01-editor", w, h)),
-            ("02-table-read", portrait_page("tableread", "iphone-02-tableread", w, h)),
-            ("03-iphone-duo", duo_on_phone_page(w, h)),
+            ("01-write", portrait_page("write-ios", "iphone-01-editor", w, h)),
+            ("02-import-export", portrait_page("export-ios", "iphone-06-export", w, h)),
+            ("03-table-read", portrait_page("tableread", "iphone-02-tableread", w, h)),
             ("04-index-cards", portrait_page("cards", "iphone-03-cards", w, h)),
             ("05-outline", portrait_page("outline", "iphone-04-outline", w, h)),
-            ("06-free", portrait_page("free", "iphone-06-export", w, h)),
+            ("06-iphone-duo", duo_on_phone_page(w, h)),
         ]
 
     w, h = SIZES["duo"]
@@ -271,10 +274,10 @@ def build_pages() -> dict:
 
     w, h = SIZES["ipad"]
     pages["ipad"] = [
-        ("01-write", tablet_page("write", "ipad-01-editor", w, h)),
-        ("02-table-read", tablet_page("tableread", "ipad-03-tableread", w, h)),
-        ("03-index-cards", tablet_page("cards", "ipad-04-cards", w, h)),
-        ("04-navigator", tablet_page("navigator", "ipad-02-navigator", w, h)),
+        ("01-write", tablet_page("write-ios", "ipad-01-editor", w, h)),
+        ("02-offline", tablet_page("offline-ios", "ipad-02-navigator", w, h)),
+        ("03-table-read", tablet_page("tableread", "ipad-03-tableread", w, h)),
+        ("04-index-cards", tablet_page("cards", "ipad-04-cards", w, h)),
     ]
 
     # Captured from the Android emulator by android_shot.py; skipped until they exist so the Apple sets still build.

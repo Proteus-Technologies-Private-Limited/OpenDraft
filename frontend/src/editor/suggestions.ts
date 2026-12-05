@@ -199,7 +199,8 @@ export function onlyGivesSceneIds(tr: Transaction): boolean {
   });
 }
 
-function replacesWholeDoc(tr: Transaction): boolean {
+/** Whether a transaction swaps out the entire document, as opening another script does. */
+export function replacesWholeDoc(tr: Transaction): boolean {
   const size = tr.before.content.size;
   return tr.steps.some((s) => s instanceof ReplaceStep && s.from === 0 && s.to === size);
 }

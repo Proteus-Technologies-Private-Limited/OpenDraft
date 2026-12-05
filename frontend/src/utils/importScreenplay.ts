@@ -16,6 +16,7 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { spellChecker } from '../editor/spellchecker';
 import type { JSONContent } from '@tiptap/react';
 import { importedFormat, restoreImportedFormat, importedLineSpacingFormat } from './importedFormat';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { DEFAULT_PAGE_LAYOUT, type PageLayout } from '../stores/editorStore';
 import { parseFountain } from './fountainParser';
@@ -25,7 +26,7 @@ import { parseOSF, parseFadeIn, type DocumentFont } from './osfParser';
 import { COURIER_FONTS } from './fonts';
 import { parseOdraft } from './odraftFormat';
 import { parseHighland } from './highlandParser';
-import { parseWriterDuet } from './writerDuetParser';
+import { parseWriterDuet, parseWriterDuetTemplate } from './writerDuetParser';
 import { parseCeltx } from './celtxParser';
 import { hydrateEditorStoresFromContent } from './hydrateStores';
 import { restoreRevisionState } from './revisionState';
@@ -48,6 +49,7 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
   'txt',
   'highland',
   'wdz',
+  'wdt',
   'celtx',
 ] as const;
 
@@ -55,7 +57,7 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
  * Built-in extensions whose files are archives or binary rather than text, so
  * they have to be read as bytes.  Reading one as UTF-8 corrupts it.
  */
-export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'celtx'];
+export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx'];
 
 /**
  * The app each archive format comes from, so the "cannot be opened on this
@@ -65,6 +67,7 @@ const ARCHIVE_SOURCE_APPS: Record<string, string> = {
   fadein: 'Fade In',
   highland: 'Highland',
   wdz: 'WriterDuet',
+  wdt: 'WriterDuet',
   celtx: 'Celtx',
 };
 
@@ -140,6 +143,7 @@ const FORMAT_LABELS: Record<string, string> = {
   rtf: 'Rich Text Format (.rtf)',
   highland: 'Highland (.highland)',
   wdz: 'WriterDuet (.wdz)',
+  wdt: 'WriterDuet template (.wdt)',
   celtx: 'Celtx (.celtx)',
 };
 
@@ -248,6 +252,29 @@ export function fdxMetadata(parsed: ReturnType<typeof parseFDXFull>): Record<str
   if (hasPluginData(parsed.pluginData)) meta._pluginData = parsed.pluginData;
   if (Object.keys(meta).length > 0) meta._sceneHeadingSpaceBefore = null;
   return meta;
+}
+
+/**
+ * Make an imported file's own formatting the new script's: its page layout and
+ * element rules, as the metadata saved with the script and, when the import
+ * opens in the editor, in the stores. Null `template` follows the default.
+ */
+function adoptImportedFormat(
+  template: FormattingTemplate | null,
+  pageLayout: Partial<PageLayout> | undefined,
+  hydrateStores: boolean,
+  applyFonts: () => void = () => {},
+): Record<string, unknown> {
+  const metadata: Record<string, unknown> = { _pageLayout: { ...DEFAULT_PAGE_LAYOUT, ...pageLayout }, _sceneHeadingSpaceBefore: null };
+  if (template) { metadata._templateSnapshot = template; metadata._templateId = template.id; }
+  if (hydrateStores) {
+    resetStoresForImport();
+    applyFonts();
+    applyImportedLayout(pageLayout);
+    if (template) restoreImportedFormat(template);
+    else useFormattingTemplateStore.getState().restoreDocumentTemplate(null);
+  }
+  return metadata;
 }
 
 export function applyImportedLayout(layout?: Partial<PageLayout>): void {
@@ -401,16 +428,20 @@ async function parseScreenplayImportInternal(
   if (ext === 'fadein' || ext === 'osf') {
     const parsed = ext === 'fadein' ? await parseFadeIn(data as ArrayBuffer) : parseOSF(data as string);
     const template = parsed.elementRules && Object.keys(parsed.elementRules).length ? importedFormat(parsed.elementRules) : null;
-    const metadata: Record<string, unknown> = { _pageLayout: { ...DEFAULT_PAGE_LAYOUT, ...parsed.pageLayout }, _sceneHeadingSpaceBefore: null };
-    if (template) { metadata._templateSnapshot = template; metadata._templateId = template.id; }
-    if (hydrateStores) {
-      resetStoresForImport();
-      applyDocumentFont(parsed.documentFont);
-      applyImportedLayout(parsed.pageLayout ?? undefined);
-      if (template) restoreImportedFormat(template);
-      else useFormattingTemplateStore.getState().restoreDocumentTemplate(null);
-    }
+    const metadata = adoptImportedFormat(template, parsed.pageLayout ?? undefined, hydrateStores, () => applyDocumentFont(parsed.documentFont));
     return { doc: parsed.doc, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings, metadata };
+  }
+
+  // A WriterDuet template: a new script that starts as the template does, in its formatting.
+  if (ext === 'wdt') {
+    const parsed = await parseWriterDuetTemplate(data as ArrayBuffer);
+    const { rules, customRules, forceBreakBefore, lineHeightMultiplier, pageLayout } = parsed.format;
+    const template = importedFormat(rules, {
+      name: filename.replace(/^.*[\\/]/, '').replace(/\.wdt$/i, '') || formatLabel,
+      customRules, forceBreakBefore, lineHeightMultiplier,
+    });
+    const metadata = adoptImportedFormat(template, pageLayout, hydrateStores);
+    return { doc: parsed.doc as JSONContent, title: parsed.title, formatLabel, warnings: parsed.warnings, metadata };
   }
 
   // Other screenwriting apps' archives: Highland's zipped Fountain, WriterDuet's

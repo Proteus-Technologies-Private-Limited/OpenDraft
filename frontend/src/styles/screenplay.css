@@ -466,6 +466,13 @@ body {
 .menu-bar.chrome-comfortable { height: 44px; gap: 6px; padding: 0 10px; }
 
 .menu-triggers { display: flex; align-items: center; gap: inherit; flex-shrink: 0; }
+/* The project screens' bar: the app's name before its menus, as the editor has none. */
+.menu-bar-brand { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; flex-shrink: 0; font-weight: 600; color: var(--fd-text); }
+.menu-bar-brand img { width: 18px; height: 18px; border-radius: 4px; }
+.menu-bar.chrome-comfortable .menu-bar-brand img { width: 22px; height: 22px; }
+/* A project screen: the bar above, the page scrolling under it. */
+.project-screen { height: 100%; display: flex; flex-direction: column; background: var(--fd-bg); }
+.project-screen > :last-child { flex: 1; min-height: 0; }
 .menu-item:focus-visible, .menu-dropdown-item:focus-visible, .menu-fab:focus-visible {
   outline: 2px solid var(--fd-accent);
   outline-offset: -2px;
@@ -11428,11 +11435,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
     padding-top: max(env(safe-area-inset-top), 28px);
     padding-bottom: max(env(safe-area-inset-bottom), 24px);
   }
-  html.android .project-list-page {
-    padding-top: calc(40px + max(env(safe-area-inset-top), 28px));
-    padding-bottom: calc(40px + max(env(safe-area-inset-bottom), 24px));
-  }
-  html.android .project-view {
+  html.android .project-screen {
     padding-top: max(env(safe-area-inset-top), 28px);
     padding-bottom: max(env(safe-area-inset-bottom), 24px);
   }
@@ -14634,9 +14637,9 @@ del.suggestion-delete {
    unless html carries .ios-windowed. Every other surface that can reach that
    corner has to do the same:
 
-     · the full-screen routes — Projects, a project's files, Settings, the
-       treatment editor — which each put a "back" control there, the one way
-       off the screen;
+     · the full-screen routes — Settings and the treatment editor — which
+       each put a "back" control there, the one way off the screen (Projects
+       and a project's files have the menu bar above theirs);
      · the scene navigator when it is an overlay drawer rather than a docked
        column, where the tab strip lands in the corner;
      · the overlays that cover the menu bar entirely — fullscreen index cards
@@ -14651,12 +14654,6 @@ del.suggestion-delete {
    generic inset rules, and full-screen on a notched device they ran their top
    row under the status bar. */
 @supports (padding: env(safe-area-inset-top)) {
-  html.ios .project-source-bar > .project-source-tab:first-child,
-  /* :first-child — on the projects screen the corner belongs to the source
-     tabs whenever they are shown, and the back control sits below them. It
-     only needs the indent when it is the topmost row itself. */
-  html.ios .project-list-header:first-child > .screen-back-btn,
-  html.ios .project-view-header > .project-back-btn,
   html.ios .settings-header > .settings-back-btn,
   html.ios .treatment-header > .treatment-back-btn,
   html.ios .index-cards-fullscreen .index-cards-header > :first-child,
@@ -14667,11 +14664,25 @@ del.suggestion-delete {
 
   /* Routes: applied to the topmost child so the page's own padding survives,
      which matches how .app-container clears the status bar in the editor. */
-  html.ios .project-list-page > :first-child,
-  html.ios .project-view > .project-view-header,
   html.ios .settings-page > .settings-header,
   html.ios .treatment-editor-root > .treatment-header {
     margin-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* The project screens' menu bar is their top row, so the screen clears the
+     status bar and the bar keeps the window controls' corner, as in the editor.
+     The pages below only need the side inset of a notch in landscape. */
+  html.ios .project-screen {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  html.ios .project-screen > .menu-bar {
+    margin-left: env(safe-area-inset-left, 0px);
+    margin-right: env(safe-area-inset-right, 0px);
+  }
+  html.ios .project-source-bar > .project-source-tab:first-child,
+  html.ios .project-list-header:first-child > .screen-back-btn,
+  html.ios .project-view-header > .project-back-btn {
+    margin-left: env(safe-area-inset-left, 0px);
   }
 
   /* Overlays: these have no padding of their own, so the inset can go on the

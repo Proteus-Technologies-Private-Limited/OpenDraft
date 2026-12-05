@@ -155,6 +155,17 @@
     </ul>
     <p>WriterDuet does not publish its file format, so dual dialogue, scene numbers, comments and revision colours are not read from a <code>.wdz</code>. When you need those, use <strong>Export &gt; Final Draft</strong> in WriterDuet and import the <code>.fdx</code> instead. An element type OpenDraft does not recognise comes in as Action, and you are told which.</p>
 
+    <h3 id="import-wdt">WriterDuet template (.wdt)</h3>
+    <p>A WriterDuet template holds formatting, not a script. Importing one starts a new script laid out as the template is, and named after the file. The template&rsquo;s formatting becomes the script&rsquo;s own format, saved with it:</p>
+    <ul>
+      <li>Page margins</li>
+      <li>Each element&rsquo;s indents, alignment and space above</li>
+      <li>Capitals, bold, italic, underline, text and highlight colours, and fonts</li>
+      <li>Double spacing, and elements that start a new page</li>
+      <li>The template&rsquo;s own elements, each based on the element it behaves like, with what comes after Enter and Tab</li>
+    </ul>
+    <p>The paper size is not in the file, so the page is US Letter. WriterDuet&rsquo;s Image and Outline elements are left out.</p>
+
     <h3 id="import-celtx">Celtx (.celtx)</h3>
     <p>Open a project file from the desktop version of <a href="https://www.celtx.com/" target="_blank" rel="noopener">Celtx</a>. Imported:</p>
     <ul>
@@ -204,7 +215,7 @@
     <p>The preview appears wherever a PDF is imported: <strong>File &gt; Import</strong>, the welcome screen, dragging a PDF onto the editor, opening one from your computer or phone, and <strong>Import Script</strong> in a project.</p>
 
     <h3 id="import-rtf">Rich Text Format (.rtf)</h3>
-    <p>Import a screenplay saved as RTF from Final Draft, Movie Magic Screenwriter, Fade In or a word processor. Like a PDF, an RTF file keeps no screenplay elements, only how each paragraph is laid out, so OpenDraft lays the paragraphs out as they would print &mdash; with their indents (set directly or by a paragraph style), leading tabs, alignment, spacing and page breaks &mdash; and reads them the way it reads a PDF. A title page on its own first page comes in as the title page. The same <a href="#import-pdf-preview">Import Preview</a> opens first, so a misread kind of line can be fixed in one step.</p>
+    <p>Import a screenplay saved as RTF from Final Draft, Movie Magic Screenwriter, Fade In or a word processor. Like a PDF, an RTF file keeps no screenplay elements, only how each paragraph is laid out, so OpenDraft lays the paragraphs out as they would print &mdash; with their indents (set directly or by a paragraph style), leading tabs, alignment, spacing and page breaks &mdash; and reads them the way it reads a PDF, except that each paragraph stays whole however it wraps or wherever a page breaks it. Screenwriting apps save character names, scene headings and transitions as you typed them and show them in capitals only through the element&rsquo;s style, which an RTF does not carry, so OpenDraft puts them back in capitals. A character name typed with the action&rsquo;s settings is still read as a character when the speech follows it, and centred text stays centred. A title page on its own first page comes in as the title page. The same <a href="#import-pdf-preview">Import Preview</a> opens first, so a misread kind of line can be fixed in one step.</p>
     <p>Text in any code page comes across, Japanese, Chinese and Korean included. Fonts, colours, pictures, hidden text, headers and footers are not imported, and each cell of a table becomes a paragraph of its own, at the left margin. OpenDraft does not register itself to open <code>.rtf</code> files from your computer, since word processors use them too: import them with <strong>File &gt; Import</strong>, the welcome screen, by dragging the file onto the editor, or with <strong>Import Script</strong> in a project.</p>
 
     <h3 id="import-txt">Plain Text (.txt)</h3>

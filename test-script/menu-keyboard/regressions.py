@@ -526,6 +526,40 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    def test_pointer_switches_menus_and_escape_closes_them(self):
+        dropdown = self.page.locator(".menu-dropdown")
+        # With File open, the pointer reaches Help over its trigger: the hover
+        # opens Help and the click must not close it again.
+        self.row("File").click()
+        expect(dropdown).to_contain_text("New Script")
+        self.row("Help").click()
+        expect(dropdown).to_have_count(1)
+        expect(dropdown).to_contain_text("User Manual")
+        # A second click on the open menu's trigger still closes it.
+        self.row("Help").click()
+        expect(dropdown).to_have_count(0)
+        # Leaving a trigger opened by hover and coming back is a fresh click.
+        self.row("File").click()
+        self.row("Help").hover()
+        expect(dropdown).to_contain_text("User Manual")
+        self.page.mouse.move(700, 600)
+        self.row("Help").click()
+        expect(dropdown).to_have_count(0)
+        # Escape closes a menu the pointer opened, leaving the script's
+        # selection and focus where they were.
+        self.row("Edit").click()
+        expect(dropdown).to_have_count(1)
+        self.press("Escape")
+        expect(dropdown).to_have_count(0)
+        self.assertEqual(
+            self.page.evaluate(
+                "({from:testEditor.state.selection.from,to:testEditor.state.selection.to})"
+            ),
+            {"from": 1, "to": 10},
+        )
+        self.row("Help").click()
+        expect(dropdown).to_contain_text("User Manual")
+
     def test_hidden_toolbar_fab_and_layout_changes(self):
         self.page.evaluate("testStore.getState().setToolbarMode('hidden')")
         fab = self.page.get_by_role("button", name="Application menu", exact=True)
@@ -613,6 +647,41 @@ class MenuKeyboard(unittest.TestCase):
         self.press("ArrowRight")
         expect(self.row("Deeper menu")).to_be_focused()
 
+    def test_project_screens_bar_runs_file_commands_in_the_editor(self):
+        self.open("File")
+        self.press("m")
+        expect(self.row("Manage Projects…")).to_be_focused()
+        self.press("Enter")
+        self.page.wait_for_url("**/projects")
+        bar = self.page.locator(".project-screen > .menu-bar")
+        expect(bar.locator(".menu-bar-brand")).to_have_text("OpenDraft")
+        self.assertEqual(
+            bar.locator("[role=menubar] > [role=menuitem]").all_inner_texts(),
+            ["File", "Help"],
+        )
+        self.open("File")
+        expect(self.row("New Script")).to_be_focused()
+        expect(self.row("Manage Projects…")).to_have_count(0)
+        self.press("Escape")
+        self.open("Help")
+        self.press("a")
+        self.press("Enter")
+        expect(self.page.locator(".dialog-overlay")).to_be_visible()
+        self.assertTrue(self.page.url.endswith("/projects"))
+        self.page.get_by_role("button", name="Close", exact=True).click()
+        self.open("File")
+        self.press("o")
+        expect(self.row("Open Script…")).to_be_focused()
+        self.press("Enter")
+        # The editor opens and runs the command once, keeping the open script.
+        self.page.locator(".editor-main").wait_for()
+        expect(self.page.locator(".ProseMirror")).to_contain_text(
+            "Synthetic keyboard selection"
+        )
+        self.page.wait_for_function("testStore.getState().openFileOpen")
+        self.assertIsNone(
+            self.page.evaluate("testStore.getState().pendingAppCommand")
+        )
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

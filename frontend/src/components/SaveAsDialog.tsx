@@ -41,6 +41,7 @@ interface SaveAsDialogProps {
   ) => void;
   onClose: () => void;
   buildContent: () => Record<string, unknown> | undefined;
+  captureWritingSave?: () => (() => void) | undefined;
   /**
    * Runs once the destination project exists but BEFORE the document is
    * serialized, so images living outside a project can be moved into it and the
@@ -91,6 +92,7 @@ const SaveAsDialog: React.FC<SaveAsDialogProps> = ({
   onProjectReady,
   onClose,
   buildContent,
+  captureWritingSave,
 }) => {
   const { t } = useTranslation(['projects', 'common']);
   const [projects, setProjects] = useState<ProjectInfo[]>([]);
@@ -336,12 +338,14 @@ const SaveAsDialog: React.FC<SaveAsDialogProps> = ({
 
       // Create script in the project
       const content = buildContent();
+      const writingSaved = content ? captureWritingSave?.() : undefined;
       const scriptResp = await client.createScript(project.id, {
         title: trimmedFile,
         content: content || undefined,
       });
 
       saveLastProjectName(trimmedProject);
+      writingSaved?.();
       onSaved(project.id, trimmedProject, scriptResp.meta.id, trimmedFile, destination);
     } catch (err) {
       // AuthGate / QuotaExceededDialog already showed a dialog for these —
