@@ -155,6 +155,8 @@ export interface LinkPreview {
 export interface SubmissionUpdate {
   date: string;
   status: string;
+  /** 'followUp': the writer chased it up, the status unchanged. Absent: the status changed. */
+  kind?: 'followUp';
 }
 
 export interface SubmissionEntry {

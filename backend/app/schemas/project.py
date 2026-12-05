@@ -2,9 +2,10 @@ from pydantic import BaseModel
 
 
 class SubmissionUpdate(BaseModel):
-    """A change of a submission's status, and the day it happened."""
+    """A change of a submission's status, or a follow-up, and the day it happened."""
     date: str = ""
     status: str = ""
+    kind: str = ""               # "followUp": chased up, status unchanged
 
 
 class SubmissionEntry(BaseModel):

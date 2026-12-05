@@ -3,18 +3,23 @@
  * it is going, most recent first. Changing a status records the day it
  * changed; the details hold the rest of the entry and its history. The log is
  * the project's own (`properties.submissions`), the same one Project
- * Properties edits. See utils/submissionTracker.
+ * Properties edits. A submission still waiting after the writer's chosen
+ * number of weeks is marked for a follow-up, with a note drafted to send;
+ * marking it followed up keeps that in its history and starts the wait again.
+ * See utils/submissionTracker.
  */
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import { showToast } from './Toast';
+import { useSettingsStore } from '../stores/settingsStore';
+import { writeClipboard } from '../utils/clipboardCommands';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { projectApi } from '../services/projectApi';
 import type { ProjectInfo, SubmissionEntry } from '../services/api';
 import {
-  formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions, statusLabel, statusTone, submissionCounts,
-  submissionHistory, withStatus,
+  MAX_FOLLOW_UP_WEEKS, followUpDue, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions,
+  statusTone, submissionCounts, submissionHistory, updateLabel, withFollowUp, withStatus,
 } from '../utils/submissionTracker';
 
 interface Props {
@@ -24,12 +29,19 @@ interface Props {
 
 type TextField = 'submitted_to' | 'type' | 'date' | 'notes';
 
+/** Plain text as HTML, so a note pasted into an email keeps its lines. */
+const textAsHtml = (text: string) =>
+  text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!).replace(/\n/g, '<br>');
+
 const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   const { t, i18n } = useTranslation(['projects', 'common']);
   // Read once: the tab is remounted when Project Properties saves the log, so
   // a save of its own never resets a field the writer is still typing in.
   const [entries, setEntries] = useState<SubmissionEntry[]>(() => project.properties.submissions ?? []);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [followUp, setFollowUp] = useState<{ id: string; note: string } | null>(null);
+  const weeks = useSettingsStore((s) => s.followUpWeeks);
+  const setWeeks = useSettingsStore((s) => s.setFollowUpWeeks);
   // What the handlers read: the log and project as last rendered, or as just saved.
   const latest = useRef({ entries, project });
   useLayoutEffect(() => { latest.current = { entries, project }; }, [entries, project]);
@@ -74,6 +86,16 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   };
 
   const counts = submissionCounts(entries);
+  const today = new Date();
+  const due = (entry: SubmissionEntry) => followUpDue(entry, today, weeks) !== null;
+  const dueCount = entries.filter(due).length;
+  const markFollowedUp = (id: string) => {
+    setFollowUp(null);
+    save(change(id, (e) => withFollowUp(e, logDate(new Date()))));
+  };
+  const copyNote = async (note: string) => {
+    if (await writeClipboard(textAsHtml(note), note)) showToast(t('tracker.followUp.copied'), 'success');
+  };
   const date = (value: string) => formatLogDate(value, i18n.language);
   const nameOf = (entry: SubmissionEntry) => entry.submitted_to.trim() || t('tracker.unnamed');
 
@@ -100,7 +122,19 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
       <div className="submission-tracker-head">
         <span className="submission-tracker-summary">
           {t('tracker.summary', { open: counts.open, good: counts.good, closed: counts.closed })}
+          {dueCount > 0 && <strong className="submission-due-count"> · {t('tracker.followUp.summaryDue', { count: dueCount })}</strong>}
         </span>
+        <label className="submission-weeks">
+          {t('tracker.followUp.weeks')}
+          <input
+            type="number"
+            className="props-input"
+            min={1}
+            max={MAX_FOLLOW_UP_WEEKS}
+            value={weeks}
+            onChange={(e) => { if (e.target.value) setWeeks(Number(e.target.value)); }}
+          />
+        </label>
         <button type="button" className="project-action-btn" onClick={add}>{t('properties.submission.add')}</button>
       </div>
       {entries.length === 0 ? (
@@ -120,9 +154,11 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
           <tbody>
             {sortSubmissions(entries).map((entry) => {
               const open = openId === entry.id;
+              const isDue = due(entry);
+              const following = followUp?.id === entry.id ? followUp : null;
               return (
                 <React.Fragment key={entry.id}>
-                  <tr className={`submission-row submission-${statusTone(entry.status)}`}>
+                  <tr className={`submission-row submission-${statusTone(entry.status)}${isDue ? ' submission-due' : ''}`}>
                     <td className="submission-name">{nameOf(entry)}</td>
                     <td>{entry.type}</td>
                     <td>{date(entry.date)}</td>
@@ -134,7 +170,21 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                         onChange={(status) => save(change(entry.id, (e) => withStatus(e, status, logDate(new Date()))))}
                       />
                     </td>
-                    <td>{date(lastActivity(entry))}</td>
+                    <td>
+                      {isDue ? (
+                        <span className="submission-due-cell">
+                          <span>{t('tracker.followUp.due', { date: date(lastActivity(entry)) })}</span>
+                          <button
+                            type="button"
+                            className="project-action-btn"
+                            aria-expanded={!!following}
+                            onClick={() => setFollowUp(following ? null : { id: entry.id, note: followUpNote(entry, project.name, i18n.language) })}
+                          >
+                            {t('tracker.followUp.button')}
+                          </button>
+                        </span>
+                      ) : date(lastActivity(entry))}
+                    </td>
                     <td>
                       <button
                         type="button"
@@ -148,6 +198,30 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                       </button>
                     </td>
                   </tr>
+                  {following && (
+                    <tr className="submission-details submission-follow-up">
+                      <td colSpan={6}>
+                        <h4 id={`follow-up-${entry.id}`}>{t('tracker.followUp.title', { name: nameOf(entry) })}</h4>
+                        <label className="props-label" htmlFor={`follow-up-note-${entry.id}`}>{t('tracker.followUp.noteLabel')}</label>
+                        <textarea
+                          id={`follow-up-note-${entry.id}`}
+                          className="props-textarea"
+                          rows={7}
+                          value={following.note}
+                          onChange={(e) => setFollowUp({ id: entry.id, note: e.target.value })}
+                        />
+                        <div className="submission-follow-up-actions">
+                          <button type="button" className="project-action-btn" onClick={() => { void copyNote(following.note); }}>
+                            {t('tracker.followUp.copy')}
+                          </button>
+                          <button type="button" className="project-action-btn" onClick={() => markFollowedUp(entry.id)}>
+                            {t('tracker.followUp.mark')}
+                          </button>
+                          <button type="button" className="project-action-btn" onClick={() => setFollowUp(null)}>{t('common:cancel')}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   {open && (
                     <tr className="submission-details">
                       <td colSpan={6}>
@@ -161,7 +235,7 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                           <h4>{t('tracker.history')}</h4>
                           <ol>
                             {submissionHistory(entry).map((step, i) => (
-                              <li key={i}><span className="submission-history-date">{date(step.date)}</span> {statusLabel(step.status)}</li>
+                              <li key={i}><span className="submission-history-date">{date(step.date)}</span> {updateLabel(step)}</li>
                             ))}
                           </ol>
                         </div>

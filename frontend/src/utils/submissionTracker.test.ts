@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { SubmissionEntry } from '../services/api';
 import {
+  daysSince, followUpDue, followUpNote, updateLabel, withFollowUp,
   formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, sortSubmissions, statusLabel, statusTone,
   submissionCounts, submissionHistory, withStatus,
 } from './submissionTracker';
@@ -72,5 +73,50 @@ describe('the list', () => {
     expect(logDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
     expect(formatLogDate('2026-01-05', 'en-US')).toBe('Jan 5, 2026');
     expect(formatLogDate('last spring', 'en-US')).toBe('last spring');
+  });
+});
+
+describe('follow-ups', () => {
+  const today = new Date(2026, 11, 5, 9, 30);
+
+  it('counts days by the calendar, whatever the time of day', () => {
+    expect(daysSince('2026-12-05', today)).toBe(0);
+    expect(daysSince('2026-10-24', today)).toBe(42);
+    expect(daysSince('2026-03-01', new Date(2026, 3, 1, 0, 30))).toBe(31);
+    expect(daysSince('sometime', today)).toBeNull();
+  });
+
+  it('is due once a waiting submission has been quiet for the chosen weeks', () => {
+    expect(followUpDue(entry({ date: '2026-10-24', status: 'sent' }), today, 6)).toBe(6);
+    expect(followUpDue(entry({ date: '2026-10-25', status: 'sent' }), today, 6)).toBeNull();
+    expect(followUpDue(entry({ date: '2026-09-01', status: 'considering' }), today, 6)).toBe(13);
+    // Waiting on the script they asked for to be read.
+    expect(followUpDue(withStatus(entry({ date: '2026-08-01' }), 'requested', '2026-10-01'), today, 6)).toBe(9);
+  });
+
+  it('leaves alone what is going somewhere, what is over, and what was typed by hand', () => {
+    for (const status of ['meeting', 'offer', 'passed', 'Pending', '']) {
+      expect(followUpDue(entry({ date: '2026-01-01', status }), today, 6)).toBeNull();
+    }
+    expect(followUpDue(entry({ date: '', status: 'sent' }), today, 6)).toBeNull();
+  });
+
+  it('starts the wait again from a follow-up, keeping the status', () => {
+    const chased = withFollowUp(entry({ date: '2026-09-01', status: 'sent' }), '2026-11-20');
+    expect(chased.status).toBe('sent');
+    expect(chased.history).toEqual([
+      { date: '2026-09-01', status: 'sent' },
+      { date: '2026-11-20', status: 'sent', kind: 'followUp' },
+    ]);
+    expect(followUpDue(chased, today, 6)).toBeNull();
+    expect(followUpDue(chased, new Date(2027, 0, 1), 6)).toBe(6);
+    expect(chased.history!.map(updateLabel)).toEqual(['Sent', 'Followed up']);
+  });
+
+  it('drafts a note naming the script and when it went out', () => {
+    const note = followUpNote(entry({ date: '2026-10-14', submitted_to: 'Bright Lane Pictures' }), 'The Harbour Light', 'en-US');
+    expect(note).toMatch(/^Hi Bright Lane Pictures,\n\n/);
+    expect(note).toContain('The Harbour Light, which I sent on Oct 14, 2026.');
+    expect(followUpNote(entry({ submitted_to: ' ' }), 'X', 'en-US')).toMatch(/^Hi,\n\n/);
   });
 });

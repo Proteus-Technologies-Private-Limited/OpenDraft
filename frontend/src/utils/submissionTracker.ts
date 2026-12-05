@@ -20,6 +20,11 @@ export function isKnownStatus(status: string): status is SubmissionStatus {
   return (SUBMISSION_STATUSES as readonly string[]).includes(status);
 }
 
+/** What a step in the history says: its status, or that the writer followed up. */
+export function updateLabel(update: SubmissionUpdate): string {
+  return update.kind === 'followUp' ? t('projects:tracker.followUp.done') : statusLabel(update.status);
+}
+
 export function statusLabel(status: string): string {
   if (isKnownStatus(status)) return t(`projects:tracker.status.${status}`);
   return status.trim() || t('projects:tracker.status.none');
@@ -71,6 +76,45 @@ export function submissionCounts(entries: SubmissionEntry[]): Record<SubmissionT
   const counts: Record<SubmissionTone, number> = { open: 0, good: 0, closed: 0 };
   for (const entry of entries) counts[statusTone(entry.status)]++;
   return counts;
+}
+
+// ── Follow-ups ──────────────────────────────────────────────────────────────
+
+export const DEFAULT_FOLLOW_UP_WEEKS = 6;
+export const MAX_FOLLOW_UP_WEEKS = 52;
+
+/** Still waiting on the other side. A status typed by hand may as well mean "passed", so it is left alone. */
+const AWAITING: readonly string[] = ['sent', 'considering', 'requested'] satisfies SubmissionStatus[];
+
+/** Whole days from a logged date to `today`, by the calendar; null for a date that is not one. */
+export function daysSince(date: string, today: Date): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return null;
+  const then = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.floor((now - then) / 86_400_000);
+}
+
+/** How many whole weeks it has been quiet, when that is long enough to chase it up; otherwise null. */
+export function followUpDue(entry: SubmissionEntry, today: Date, weeks: number): number | null {
+  if (!AWAITING.includes(entry.status)) return null;
+  const days = daysSince(lastActivity(entry), today);
+  return days !== null && days >= weeks * 7 ? Math.floor(days / 7) : null;
+}
+
+/** The entry followed up on `date`: kept in its history, which starts the wait again. */
+export function withFollowUp(entry: SubmissionEntry, date: string): SubmissionEntry {
+  return { ...entry, history: [...submissionHistory(entry), { date, status: entry.status, kind: 'followUp' }] };
+}
+
+/** A short note to send, to start from. */
+export function followUpNote(entry: SubmissionEntry, title: string, locale?: string): string {
+  const name = entry.submitted_to.trim();
+  return t('projects:tracker.followUp.note', {
+    greeting: name ? t('projects:tracker.followUp.greeting', { name }) : t('projects:tracker.followUp.greetingBlank'),
+    title,
+    date: formatLogDate(entry.date, locale),
+  });
 }
 
 /** A new entry: sent today, to be filled in. */

@@ -582,6 +582,22 @@
       "offer": "Oferta",
       "passed": "Recusado",
       "none": "Sem status"
+    },
+    "followUp": {
+      "done": "Acompanhamento feito",
+      "due": "Sem resposta desde {{date}}",
+      "summaryDue": "Para acompanhar: {{count}}",
+      "button": "Acompanhar…",
+      "title": "Acompanhar com {{name}}",
+      "noteLabel": "Uma mensagem para enviar",
+      "copy": "Copiar mensagem",
+      "copied": "Mensagem copiada.",
+      "mark": "Marcar como acompanhado",
+      "weeks": "Sugerir um acompanhamento após estas semanas sem resposta",
+      "note": "{{greeting}}\n\nEspero que esteja bem. Escrevo para acompanhar {{title}}, que enviei em {{date}}. Gostaria muito de saber o que achou quando tiver a oportunidade, e posso enviar qualquer outra coisa de que precise.\n\nObrigado pelo seu tempo,",
+      "greeting": "Olá, {{name}},",
+      "greetingBlank": "Olá,",
+      "tabDue": "Para acompanhar: {{count}}"
     }
   }
 }

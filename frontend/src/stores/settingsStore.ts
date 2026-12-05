@@ -3,6 +3,7 @@ import { clearSignedOutAccount, recordSignedOutAccount } from '../services/signe
 import { parseShortcut } from '../utils/shortcuts';
 import { DEFAULT_ELEMENT_MENU_SHORTCUT } from '../utils/elementMenu';
 import { normalizeMacros, type Macro } from '../utils/macros';
+import { DEFAULT_FOLLOW_UP_WEEKS, MAX_FOLLOW_UP_WEEKS } from '../utils/submissionTracker';
 import { normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
 
 export interface CollabUser {
@@ -117,6 +118,9 @@ interface SettingsState {
   setAutoSaveFiles: (v: boolean) => void;
   /** Seconds between auto-saves, for both of the above. */
   autoSaveIntervalSeconds: number;
+  /** Weeks without a reply before the Submissions tab suggests following up. Per device. */
+  followUpWeeks: number;
+  setFollowUpWeeks: (weeks: number) => void;
   setAutoSaveIntervalSeconds: (s: number) => void;
   /**
    * Folder new projects are created in, each in a subfolder of its own;
@@ -211,6 +215,7 @@ const STORAGE_KEY_BACKUP_UNSAVED = 'opendraft:backupUnsavedDocs';
 const STORAGE_KEY_AUTO_SAVE_LIBRARY = 'opendraft:autoSaveLibrary';
 const STORAGE_KEY_AUTO_SAVE_FILES = 'opendraft:autoSaveFiles';
 const STORAGE_KEY_AUTO_SAVE_INTERVAL = 'opendraft:autoSaveIntervalSeconds';
+const STORAGE_KEY_FOLLOW_UP_WEEKS = 'opendraft:followUpWeeks';
 const STORAGE_KEY_DEFAULT_PROJECT_FOLDER = 'opendraft:defaultProjectFolder';
 const STORAGE_KEY_DEFAULT_FILE_FORMAT = 'opendraft:defaultFileFormat';
 const STORAGE_KEY_ELEMENT_MENU_ON_ENTER = 'opendraft:elementMenuOnEnter';
@@ -481,6 +486,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const clamped = Math.min(MAX_AUTO_SAVE_INTERVAL_SECONDS, Math.max(MIN_AUTO_SAVE_INTERVAL_SECONDS, sec));
     try { localStorage.setItem(STORAGE_KEY_AUTO_SAVE_INTERVAL, String(clamped)); } catch { /* ignore */ }
     set({ autoSaveIntervalSeconds: clamped });
+  },
+
+  followUpWeeks: loadClampedInt(STORAGE_KEY_FOLLOW_UP_WEEKS, DEFAULT_FOLLOW_UP_WEEKS, 1, MAX_FOLLOW_UP_WEEKS),
+  setFollowUpWeeks: (weeks) => {
+    const clamped = Math.min(MAX_FOLLOW_UP_WEEKS, Math.max(1, Math.round(weeks) || DEFAULT_FOLLOW_UP_WEEKS));
+    try { localStorage.setItem(STORAGE_KEY_FOLLOW_UP_WEEKS, String(clamped)); } catch { /* ignore */ }
+    set({ followUpWeeks: clamped });
   },
 
   defaultProjectFolder: loadString(STORAGE_KEY_DEFAULT_PROJECT_FOLDER, ''),
