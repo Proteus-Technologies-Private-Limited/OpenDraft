@@ -177,6 +177,8 @@
     "exportOutlineTip": "দৃশ্যের নম্বর, হেডিং ও সারসংক্ষেপ, অ্যাক্ট বা সেকশন অনুযায়ী, Markdown বা PDF হিসেবে",
     "exportBeatBoard": "বিট বোর্ড…",
     "exportBeatBoardTip": "প্রতিটি কলামের বিট ও তাদের সঙ্গে যুক্ত দৃশ্য, Markdown বা PDF হিসেবে",
+    "exportSubmission": "সাবমিশন প্যাকেজ…",
+    "exportSubmissionTip": "পড়ার কপি হিসেবে স্ক্রিপ্ট, এক পাতার সারসংক্ষেপ ও কোয়েরি চিঠি, একটি ZIP-এ",
     "avSpreadsheet": "AV স্প্রেডশিট (.xlsx)",
     "avSpreadsheet2": "AV স্প্রেডশিট (.csv)",
     "avPlainText": "AV সাধারণ টেক্সট (.txt)",

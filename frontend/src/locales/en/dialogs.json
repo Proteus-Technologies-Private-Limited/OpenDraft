@@ -136,5 +136,73 @@
     "expired": "This link has expired. Ask the writer for a new one.",
     "refused": "This reader copy cannot be opened here.",
     "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note."
+  },
+  "submission": {
+    "title": "Submission Package",
+    "intro": "What a query usually needs: the script as a PDF, a one-page summary and a query letter, saved together in one ZIP file.",
+    "about": "About the script",
+    "field": {
+      "title": "Title",
+      "author": "Written by",
+      "genre": "Genre",
+      "logline": "Logline",
+      "comparables": "Comparable titles",
+      "comparablesHint": "For example: Jaws meets Lost",
+      "synopsis": "Synopsis",
+      "bio": "About the writer",
+      "contact": "Your contact details",
+      "representation": "Representation",
+      "representationHint": "Your agent’s or manager’s name and contact details, if you have one"
+    },
+    "saveToProject": "Save these details to the project",
+    "include": "Include",
+    "script": "The script (PDF)",
+    "anonymous": "Anonymous: no name or contact details",
+    "anonymousTip": "For contests and fellowships that read without names. The title page, the summary and the file names leave out the writer.",
+    "repContact": "Put my representative’s contact details on the title page",
+    "onePager": "One-page summary (PDF)",
+    "query": "Query letter (text, to paste into an email)",
+    "recipient": "Recipient",
+    "recipientHint": "Name or company (optional)",
+    "watermark": "Put the recipient’s name at the foot of every script page",
+    "logSubmission": "Add to the project’s submission log",
+    "letter": "Query letter",
+    "letterWords": "Words: {{count}}",
+    "letterLong": "Most query letters stay under 250 words.",
+    "rewrite": "Rewrite from the details",
+    "save": "Save Package…",
+    "saved": "Saved {{name}}.",
+    "failed": "Could not make the package: {{message}}",
+    "logFailed": "The package was saved, but the submission log could not be updated: {{message}}",
+    "nothingChosen": "Choose at least one thing to include.",
+    "headerNote": "The header or footer prints text of its own. Check that it doesn't name you before sending.",
+    "fontProgress": "Downloading {{label}}… {{percent}}%",
+    "fontProgressUnknown": "Downloading {{label}}…",
+    "needsLogline": "Add a logline: the summary and the letter are built around it.",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "summary": {
+      "writtenBy": "Written by {{author}}",
+      "logline": "Logline",
+      "comparables": "Comparable titles",
+      "synopsis": "Synopsis",
+      "bio": "About the writer",
+      "representation": "Representation",
+      "contact": "Contact"
+    },
+    "letterText": {
+      "greeting": "Dear {{name}},",
+      "greetingBlank": "Dear [Name],",
+      "intro": "I’m looking for representation for {{title}}, a {{genre}} script ({{length}}).",
+      "introNoGenre": "I’m looking for representation for {{title}}, a script of {{length}}.",
+      "comparables": "Comparable titles: {{comparables}}.",
+      "ask": "May I send you the script?",
+      "closing": "Best regards,"
+    },
+    "log": {
+      "type": "Query package",
+      "status": "Prepared",
+      "notes": "Files: {{files}}"
+    }
   }
 }

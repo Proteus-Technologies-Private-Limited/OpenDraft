@@ -3570,6 +3570,31 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .reports-list { width: 100%; }
 }
 
+/* File → Export → Submission Package: the details on the left, what goes
+   in the package and the query letter on the right. */
+.submission-dialog { width: min(980px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.submission-body { overflow: auto; min-height: 0; }
+.submission-intro { margin: 0 0 12px; font-size: 13px; color: var(--fd-text-muted); }
+.submission-columns { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+.submission-columns h3 { margin: 0 0 10px; font-size: 14px; color: var(--fd-text); }
+.submission-package { display: flex; flex-direction: column; gap: 8px; }
+.submission-check { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--fd-text); margin-top: 8px; }
+.submission-package .submission-check { margin-top: 0; }
+.submission-check.disabled { opacity: .5; }
+.submission-sub { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
+.submission-note { margin: 8px 0 0; font-size: 12px; color: var(--fd-text); font-weight: 600; }
+.submission-letter textarea { font-size: 12px; line-height: 1.45; }
+.submission-letter-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
+.submission-letter-foot button {
+  height: 26px; padding: 0 10px; background: var(--fd-toolbar-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+.submission-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .submission-columns { grid-template-columns: 1fr; }
+  .submission-columns .props-grid { grid-template-columns: 1fr; }
+}
+
 /* File → Export → Outline / Beat Board: the parts to include beside the
    Markdown they export. */
 .story-export-options { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--fd-text); }

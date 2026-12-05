@@ -91,6 +91,8 @@
       "status": "Status",
       "logline": "Logline",
       "synopsis": "Synopsis",
+      "comparables": "Comparable titles",
+      "bio": "About the writer",
       "writtenBy": "Written By",
       "director": "Director",
       "producer": "Producer",
