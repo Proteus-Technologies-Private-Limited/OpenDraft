@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { AppCommand } from '../utils/appCommands';
 import { useShallow } from 'zustand/react/shallow';
 import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
@@ -1293,6 +1294,9 @@ interface EditorState {
    *  the user for a script format (without wiping the project context that
    *  ProjectView just established). */
   pendingFormatPromptInProject: boolean;
+  /** A File command chosen on a project screen, for the editor's menu bar to run once it opens. */
+  pendingAppCommand: AppCommand | null;
+  setPendingAppCommand: (command: AppCommand | null) => void;
   /**
    * A file in another application's format was just opened in place, and the
    * writer has not yet been told what saving back to it can carry. Lives here
@@ -2287,6 +2291,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSaveAsOpen: (open) => set({ saveAsOpen: open }),
   pendingFormatPromptInProject: false,
   setPendingFormatPromptInProject: (v) => set({ pendingFormatPromptInProject: v }),
+  pendingAppCommand: null,
+  setPendingAppCommand: (command) => set({ pendingAppCommand: command }),
   foreignFormatNotice: null,
   setForeignFormatNotice: (v) => set({ foreignFormatNotice: v }),
   postSaveAction: null,
