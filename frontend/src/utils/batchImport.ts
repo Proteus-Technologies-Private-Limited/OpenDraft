@@ -38,6 +38,15 @@ export function needsReview(ext: string): boolean {
 }
 
 /**
+ * A file the writer decides on before it goes in: a PDF or RTF to check, or a
+ * plain-text file found in a folder, which may as well be a README or notes as
+ * a Fountain script.
+ */
+function waitsForWriter(ext: string, fromFolder: boolean): boolean {
+  return needsReview(ext) || (fromFolder && ext === 'txt');
+}
+
+/**
  * New queue items for picked files. A file already queued (same name and
  * size, not failed) is not added twice.
  */
@@ -46,6 +55,7 @@ export function batchItems(
   extensions: string[],
   queued: BatchItem[],
   newId: () => string,
+  fromFolder = false,
 ): BatchItem[] {
   const key = (name: string, size: number | undefined) => `${name}\u0000${size ?? -1}`;
   const seen = new Set(queued.filter((i) => i.status !== 'failed').map((i) => key(i.name, i.bytes?.byteLength)));
@@ -55,14 +65,17 @@ export function batchItems(
     if (seen.has(k)) continue;
     seen.add(k);
     const ext = extensionOf(file.name);
-    const importable = !!file.bytes && extensions.includes(ext);
+    const known = extensions.includes(ext);
+    const importable = !!file.bytes && known;
     out.push({
       id: newId(),
       name: file.name,
       ext,
-      format: importable ? importFormatLabel(ext) : '',
-      status: !importable ? 'skipped' : needsReview(ext) ? 'review' : 'waiting',
+      format: known ? importFormatLabel(ext) : '',
+      // A file that could not be read is listed with why, not dropped.
+      status: file.error ? 'failed' : !importable ? 'skipped' : waitsForWriter(ext, fromFolder) ? 'review' : 'waiting',
       bytes: importable ? file.bytes : null,
+      ...(file.error ? { error: file.error } : {}),
       notes: [],
     });
   }
@@ -127,14 +140,20 @@ export function batchCounts(items: BatchItem[]): BatchCounts {
 
 /**
  * Why an item failed, in words for the writer, and whether the rest of the
- * queue should stop too. A full cloud (402) refuses every file after it the
- * same way, so they are not sent; the client has already shown its dialog,
- * and the server's own sentence says which limit was reached.
+ * queue should stop too. A full cloud (402: files or storage) refuses every
+ * file after it the same way, so they are not sent; the client has already
+ * shown its dialog, and the server's own sentence says which limit was reached.
  */
 export function batchFailure(err: unknown): { message: string; stopsQueue: boolean } {
-  if (quotaKind(err)) {
+  const kind = quotaKind(err);
+  if (kind) {
     const detail = ((err as ApiError).body as { detail?: { message?: unknown } } | null)?.detail;
-    return { message: typeof detail?.message === 'string' ? detail.message : (err as Error).message, stopsQueue: true };
+    return {
+      message: typeof detail?.message === 'string' ? detail.message : (err as Error).message,
+      // The account's file count or storage refuses every file after this one;
+      // an upload-size limit refuses only this file.
+      stopsQueue: kind !== 'upload',
+    };
   }
   return { message: err instanceof Error ? err.message : String(err), stopsQueue: false };
 }
