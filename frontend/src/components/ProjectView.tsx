@@ -159,7 +159,7 @@ const NewDocumentButton: React.FC<{
   );
 };
 import { showToast } from './Toast';
-import AuthIndicator from './AuthIndicator';
+import ProjectScreen from './ProjectScreen';
 import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
@@ -1251,13 +1251,16 @@ const ProjectView: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="project-view">
-        <div className="project-view-loading">{t('view.loading')}</div>
-      </div>
+      <ProjectScreen>
+        <div className="project-view">
+          <div className="project-view-loading">{t('view.loading')}</div>
+        </div>
+      </ProjectScreen>
     );
   }
 
   return (
+    <ProjectScreen>
     <div className="project-view">
       <div className="project-view-header">
         <button
@@ -1376,7 +1379,6 @@ const ProjectView: React.FC = () => {
               {t('view.properties')}
             </button>
           )}
-          <AuthIndicator />
         </div>
       </div>
 
@@ -1755,6 +1757,7 @@ const ProjectView: React.FC = () => {
         />
       )}
     </div>
+    </ProjectScreen>
   );
 };
 

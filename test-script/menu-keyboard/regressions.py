@@ -613,6 +613,41 @@ class MenuKeyboard(unittest.TestCase):
         self.press("ArrowRight")
         expect(self.row("Deeper menu")).to_be_focused()
 
+    def test_project_screens_bar_runs_file_commands_in_the_editor(self):
+        self.open("File")
+        self.press("m")
+        expect(self.row("Manage Projects…")).to_be_focused()
+        self.press("Enter")
+        self.page.wait_for_url("**/projects")
+        bar = self.page.locator(".project-screen > .menu-bar")
+        expect(bar.locator(".menu-bar-brand")).to_have_text("OpenDraft")
+        self.assertEqual(
+            bar.locator("[role=menubar] > [role=menuitem]").all_inner_texts(),
+            ["File", "Help"],
+        )
+        self.open("File")
+        expect(self.row("New Script")).to_be_focused()
+        expect(self.row("Manage Projects…")).to_have_count(0)
+        self.press("Escape")
+        self.open("Help")
+        self.press("a")
+        self.press("Enter")
+        expect(self.page.locator(".dialog-overlay")).to_be_visible()
+        self.assertTrue(self.page.url.endswith("/projects"))
+        self.page.get_by_role("button", name="Close", exact=True).click()
+        self.open("File")
+        self.press("o")
+        expect(self.row("Open Script…")).to_be_focused()
+        self.press("Enter")
+        # The editor opens and runs the command once, keeping the open script.
+        self.page.locator(".editor-main").wait_for()
+        expect(self.page.locator(".ProseMirror")).to_contain_text(
+            "Synthetic keyboard selection"
+        )
+        self.page.wait_for_function("testStore.getState().openFileOpen")
+        self.assertIsNone(
+            self.page.evaluate("testStore.getState().pendingAppCommand")
+        )
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

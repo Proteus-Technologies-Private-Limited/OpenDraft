@@ -35,7 +35,7 @@ import {
   LINKED_FILE_FORMATS, LINKED_FORMAT_LABELS, normalizeLinkedFormat, projectFolderName,
 } from '../utils/linkedFileFormat';
 import Select from './Select';
-import AuthIndicator from './AuthIndicator';
+import ProjectScreen from './ProjectScreen';
 import { forgetDeviceSyncStatus } from '../services/deviceProjectSync';
 
 /** The folder a project is kept in on disk (issue #135), or null. */
@@ -609,6 +609,7 @@ const ProjectList: React.FC = () => {
   };
 
   return (
+    <ProjectScreen>
     <div className="project-list-page">
       {!WEB_ONLY_CLOUD && (
         <div className="project-source-bar" role="tablist">
@@ -721,8 +722,6 @@ const ProjectList: React.FC = () => {
           >
             {t('list.newProject')}
           </button>
-          {/* The account, with the count of sync issues across every project. */}
-          <AuthIndicator />
         </div>
       </div>
 
@@ -940,6 +939,7 @@ const ProjectList: React.FC = () => {
         </ModalOverlay>
       )}
     </div>
+    </ProjectScreen>
   );
 };
 

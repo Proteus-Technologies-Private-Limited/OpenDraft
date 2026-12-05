@@ -92,6 +92,7 @@ import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
 import AuthIndicator from './AuthIndicator';
+import logoUrl from '../assets/opendraft-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import { flushPendingSave, setLeaveGuard, leaveEditor as leaveEditorScreen } from '../services/pendingSave';
 import { scriptApi } from '../services/scriptApi';
@@ -334,6 +335,12 @@ interface MenuBarProps {
    * on the next launch.
    */
   onDocumentSaved?: (savedJson: string) => void;
+  /**
+   * Where the bar is. On the project screens it holds only what applies with
+   * no script open: the OpenDraft name, File's opening commands, Help and the
+   * account. Those File commands open the editor and run there.
+   */
+  screen?: 'editor' | 'projects';
 }
 
 interface MenuItem {
@@ -398,7 +405,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   isCollabGuest,
   canEditDocumentFormat = true,
   onDocumentSaved,
+  screen = 'editor',
 }) => {
+  const inEditor = screen === 'editor';
   // Re-renders the bar when the language changes; the strings come from the module-level t,
   // which also serves the handlers below at the moment they run.
   const { i18n: menuI18n } = useTranslation('menu');
@@ -580,7 +589,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'pageLabels',
   );
   // Focus Mode puts the menus away the way Hidden does, without changing the saved choice.
-  const toolbarMode = focusMode ? 'hidden' : savedToolbarMode;
+  // Hidden is a way of writing; the project screens keep a bar, at touch size.
+  const toolbarMode = !inEditor
+    ? (savedToolbarMode === 'hidden' ? 'comfortable' : savedToolbarMode)
+    : focusMode ? 'hidden' : savedToolbarMode;
 
   const {
     currentProject,
@@ -1077,6 +1089,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // file from disk, an unsaved draft) is held in memory across the move by the
   // editor's session stash, so it needs no question.
   useEffect(() => {
+    if (!inEditor) return;
     return setLeaveGuard((go) => {
       const libraryScript =
         Boolean(currentProject && currentScriptId) && !useEditorStore.getState().documentOrigin;
@@ -1086,7 +1099,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       void flushPendingSave().then(go);
     });
-  }, [currentProject, currentScriptId, editorHasUnsavedChanges, confirmOrRun]);
+  }, [inEditor, currentProject, currentScriptId, editorHasUnsavedChanges, confirmOrRun]);
 
   // ── Auto-save for a file opened from disk ──
   // Opt-in (Settings → Saving): it rewrites the writer's own file unasked, and
@@ -1096,7 +1109,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const autoSaveFiles = useSettingsStore((s) => s.autoSaveFiles);
   const autoSaveIntervalSeconds = useSettingsStore((s) => s.autoSaveIntervalSeconds);
   useEffect(() => {
-    if (!hasFileOrigin || !autoSaveFiles || isCollabGuest) return;
+    if (!inEditor || !hasFileOrigin || !autoSaveFiles || isCollabGuest) return;
     let running = false;
     const timer = setInterval(() => {
       if (running) return;
@@ -1108,7 +1121,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         .finally(() => { running = false; });
     }, autoSaveIntervalSeconds * 1000);
     return () => clearInterval(timer);
-  }, [hasFileOrigin, autoSaveFiles, autoSaveIntervalSeconds, isCollabGuest, saveInPlace]);
+  }, [inEditor, hasFileOrigin, autoSaveFiles, autoSaveIntervalSeconds, isCollabGuest, saveInPlace]);
 
   // ── Page Setup ──
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
@@ -2150,7 +2163,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * covers those is the recovery snapshot, which is written on the way out.
    */
   useEffect(() => {
-    if (!isDesktopTauri()) return;
+    if (!inEditor || !isDesktopTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
 
@@ -2193,7 +2206,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       cancelled = true;
       unlisten?.();
     };
-  }, [editorHasUnsavedChanges, confirmOrRun, currentProject, currentScriptId, saveInPlace]);
+  }, [inEditor, editorHasUnsavedChanges, confirmOrRun, currentProject, currentScriptId, saveInPlace]);
 
   const handleExportFDX = useCallback(async () => {
     if (!editor) return;
@@ -2453,27 +2466,55 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // The bars' file buttons run the menu handlers (PR #217), so those actions
   // still go through the unsaved-changes guard, the file origin, the library
   // and the collaboration-guest check the menu items have.
-  useEffect(() => {
-    const onCommand = (event: Event) => {
-      const command = (event as CustomEvent<AppCommand>).detail;
-      try {
-        switch (command) {
-          case 'new-script': if (!isCollabGuest) handleNewScreenplay(); break;
-          case 'import-script': if (!isCollabGuest) confirmOrRun(handleImport); break;
-          case 'save-script': if (!isCollabGuest) void handleSave(); break;
-          case 'export-pdf': handleExportPDF(); break;
-          case 'reports': setReportsOpen(true); break;
-          case 'title-page': useEditorStore.getState().setTitlePageEditorOpen(true); break;
-          default: console.warn('[MenuBar] unknown app command', command);
-        }
-      } catch (err) {
-        console.error('[MenuBar] app command failed', command, err);
-        showToast(err instanceof Error ? err.message : String(err), 'error');
+  const runAppCommand = useCallback((command: AppCommand) => {
+    try {
+      switch (command) {
+        case 'new-script': if (!isCollabGuest) handleNewScreenplay(); break;
+        case 'import-script': if (!isCollabGuest) confirmOrRun(handleImport); break;
+        case 'import-docx': if (!isCollabGuest) handleImportDocx(); break;
+        case 'import-av': if (!isCollabGuest) confirmOrRun(handleImportAvSheet); break;
+        case 'open-script': if (!isCollabGuest) confirmOrRun(() => setOpenFileOpen(true)); break;
+        case 'open-file': if (!isCollabGuest) confirmOrRun(handleOpenInPlace); break;
+        case 'save-script': if (!isCollabGuest) void handleSave(); break;
+        case 'export-pdf': handleExportPDF(); break;
+        case 'reports': setReportsOpen(true); break;
+        case 'title-page': useEditorStore.getState().setTitlePageEditorOpen(true); break;
+        default: console.warn('[MenuBar] unknown app command', command);
       }
-    };
+    } catch (err) {
+      console.error('[MenuBar] app command failed', command, err);
+      showToast(err instanceof Error ? err.message : String(err), 'error');
+    }
+  }, [isCollabGuest, handleNewScreenplay, confirmOrRun, handleImport, handleImportDocx, handleImportAvSheet,
+    setOpenFileOpen, handleOpenInPlace, handleSave, handleExportPDF]);
+
+  useEffect(() => {
+    if (!inEditor) return;
+    const onCommand = (event: Event) => runAppCommand((event as CustomEvent<AppCommand>).detail);
     window.addEventListener(APP_COMMAND_EVENT, onCommand);
     return () => window.removeEventListener(APP_COMMAND_EVENT, onCommand);
-  }, [isCollabGuest, handleNewScreenplay, confirmOrRun, handleImport, handleSave, handleExportPDF]);
+  }, [inEditor, runAppCommand]);
+
+  // A command chosen on a project screen, run once the editor is ready.
+  const pendingAppCommand = useEditorStore((s) => s.pendingAppCommand);
+  useEffect(() => {
+    if (!inEditor || !editor) return;
+    // Read from the store, not this render: an effect run twice must not run the command twice.
+    const command = useEditorStore.getState().pendingAppCommand;
+    if (!command) return;
+    useEditorStore.getState().setPendingAppCommand(null);
+    runAppCommand(command);
+  }, [inEditor, pendingAppCommand, editor, runAppCommand]);
+
+  /** A file command: run here in the editor, or from a project screen, in the editor it opens. */
+  const fileCommand = (command: AppCommand) => () => {
+    if (inEditor) {
+      runAppCommand(command);
+    } else {
+      useEditorStore.getState().setPendingAppCommand(command);
+      navigate('/');
+    }
+  };
 
   const handleExportPDFWithChoice = useCallback(async (choice: PdfExportChoice) => {
     if (!editor) return;
@@ -2624,6 +2665,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   // ── Global keyboard shortcuts ──
   useEffect(() => {
+    if (!inEditor) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'F7' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
@@ -2678,7 +2720,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [editor, handleSave, handleSaveAs, handleNewScreenplay, handlePrint, isCollabGuest, setSearchOpen, setGoToPageOpen, setZoomLevel, setSpellModalOpen, setGrammarModalOpen]);
+  }, [inEditor, editor, handleSave, handleSaveAs, handleNewScreenplay, handlePrint, isCollabGuest, setSearchOpen, setGoToPageOpen, setZoomLevel, setSpellModalOpen, setGrammarModalOpen]);
 
   const handleExportDocx = useCallback(async () => {
     if (!editor) return;
@@ -3055,233 +3097,240 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   };
 
-  const menus: MenuSection[] = [
+  // File's opening commands: the whole of File on the project screens.
+  const openingItems: MenuItem[] = [
     {
-      id: 'File',
-      label: t('menu:file.file'),
-      items: [
-        {
-          icon: <FaPlus />,
-          // "Script", not "Screenplay": this opens the format picker, where the
-          // choice includes Stage Play, Radio Play, AV Script and two TV
-          // formats. Only one of the six is a screenplay. "Script" is already
-          // the app's word for the general thing — Script Notes, Script
-          // Statistics, Script Format Preferences.
-          label: t('menu:file.newScript'),
-          shortcut: `${mod}N`,
-          disabled: isCollabGuest,
-          action: handleNewScreenplay,
-        },
-        ...(canOpenWindow ? [{
-          icon: <FaFile />,
-          label: t('menu:file.newWindow'),
-          action: async () => {
-            try {
-              const { invoke } = await import('@tauri-apps/api/core');
-              await invoke('open_new_window');
-            } catch (err) {
-              showToast(t('menu:toasts.newWindowFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
-            }
-          },
-        }] : []),
+      icon: <FaPlus />,
+      // "Script", not "Screenplay": this opens the format picker, where the
+      // choice includes Stage Play, Radio Play, AV Script and two TV
+      // formats. Only one of the six is a screenplay. "Script" is already
+      // the app's word for the general thing — Script Notes, Script
+      // Statistics, Script Format Preferences.
+      label: t('menu:file.newScript'),
+      shortcut: inEditor ? `${mod}N` : undefined,
+      disabled: isCollabGuest,
+      action: fileCommand('new-script'),
+    },
+    ...(canOpenWindow ? [{
+      icon: <FaFile />,
+      label: t('menu:file.newWindow'),
+      action: async () => {
+        try {
+          const { invoke } = await import('@tauri-apps/api/core');
+          await invoke('open_new_window');
+        } catch (err) {
+          showToast(t('menu:toasts.newWindowFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+        }
+      },
+    }] : []),
+    { separator: true, label: '' },
+    {
+      icon: <FaFileImport />, label: t('menu:file.import'),
+      children: [
+        // Every format the picker takes, so Highland, WriterDuet and Celtx
+        // are found here rather than guessed at.
+        { icon: <FaFileCode />, label: t('menu:file.scriptFile'), action: fileCommand('import-script'), disabled: isCollabGuest },
+        { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
-        {
-          icon: <FaFileImport />, label: t('menu:file.import'),
-          children: [
-            // Every format the picker takes, so Highland, WriterDuet and Celtx
-            // are found here rather than guessed at.
-            { icon: <FaFileCode />, label: t('menu:file.scriptFile'), action: () => confirmOrRun(handleImport), disabled: isCollabGuest },
-            { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: handleImportDocx, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-            { separator: true, label: '' },
-            { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: () => confirmOrRun(handleImportAvSheet), disabled: isCollabGuest },
-          ],
-        },
-        // Opens the library — projects and scripts held by OpenDraft, on this
-        // device or in the cloud. Deliberately NOT "Open File…", which would sit
-        // directly above "Open from Files…" and claim the very thing that item
-        // does. Naming the object rather than the source keeps the common action
-        // short and lets the qualified one below carry the explanation.
-        { icon: <FaFolderOpen />, label: t('menu:file.openScript'), action: () => confirmOrRun(() => setOpenFileOpen(true)), disabled: isCollabGuest },
-        // Mobile only: edit a screenplay where it lives — Files/iCloud/Dropbox
-        // on iOS, the Storage Access Framework on Android — instead of
-        // importing a copy and exporting it back afterwards.
-        ...(supportsOpenInPlace() ? [{
-          icon: <FaFolderOpen />,
-          // "Files" is the app on iOS and Android; on desktop the same action
-          // is just opening a file from disk.
-          label: isDesktopTauri() ? t('menu:file.openFileFromDisk') : t('menu:file.openFromFiles'),
-          action: () => confirmOrRun(handleOpenInPlace),
-          disabled: isCollabGuest,
-        }] : []),
-        // Desktop: a folder of screenplay files becomes a project that keeps
-        // saving to them (issue #135).
-        ...(isDesktopTauri() ? [{
-          icon: <FaFolderOpen />,
-          label: t('menu:file.openFolderAsProject'),
-          action: () => { void handleOpenFolderAsProject(); },
-          disabled: isCollabGuest,
-        }] : []),
-        // Also under Tools, where it has always been — but File is where people
-        // look for their files, and a reviewer could not find delete at all.
-        { icon: <FaProjectDiagram />, label: t('menu:file.manageProjects'), action: goToProjects, disabled: isCollabGuest },
-        {
-          // "Close Script", not "Close": the menu bar lives inside the window on
-          // touch platforms, with no window chrome around it to make plain
-          // "Close" mean the document rather than the app (issue #78). Naming
-          // the script removes that reading entirely. Named the same way on
-          // every platform — one label set is easier to document and support
-          // than one that changes per device.
-          icon: <FaTimes />,
-          label: t('menu:file.closeScript'),
-          action: handleCloseDocument,
-          disabled: isCollabGuest,
-        },
-        // Both Save items name their destination when the two differ. A
-        // document opened in place has an origin file, so ⌘S overwrites it while
-        // Save As still files a copy in the library and never touches it — the
-        // one moment where saying where each one goes actually matters. With no
-        // origin both go to the library, so the qualifier would be noise.
-        {
-          icon: <FaSave />,
-          label: hasFileOrigin ? t('menu:file.saveToFile') : t('menu:file.saveScript'),
-          shortcut: `${mod}S`,
-          action: handleSave,
-          disabled: isCollabGuest,
-        },
-        {
-          icon: <FaSave />,
-          label: hasFileOrigin ? t('menu:file.saveToLibraryAs') : t('menu:file.saveScriptAs'),
-          shortcut: `⇧${mod}S`,
-          action: handleSaveAs,
-          disabled: isCollabGuest,
-        },
-        // Desktop: keep the script in a file of the writer's choosing — on a
-        // RAID, a network share, a project's own folder (issue #135).
-        ...(isDesktopTauri() ? [{
-          icon: <FaSave />,
-          label: t('menu:file.saveToFileAs'),
-          action: () => { void handleSaveToFileAs(); },
-          disabled: isCollabGuest,
-        }] : []),
-        { separator: true, label: '' },
-        // On its own, away from Close and Save, and confirmed by typing the
-        // script's name.
-        {
-          icon: <FaTrashAlt />,
-          label: t('menu:file.deleteScript'),
-          action: () => { void handleOpenDeleteScript(); },
-          disabled: !canDeleteScript,
-          title: canDeleteScript ? undefined : hasFileOrigin
-            ? t('menu:file.deleteScriptTipFromDisk')
-            : t('menu:file.deleteScriptTipUnsaved'),
-        },
-        { separator: true, label: '' },
-        {
-          icon: <FaFileExport />, label: t('menu:file.export'),
-          children: [
-            { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-            { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-            { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-            { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
-            {
-              icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
-              title: t('menu:file.pdfRevisedPagesOnlyTip'),
-            },
-            {
-              icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
-              title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
-              disabled: !editor,
-            },
-            {
-              icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
-              title: t('menu:file.sidesSelectedPagesTip'),
-              action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
-              disabled: !editor,
-            },
-            { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
-            { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-            // AV formats are offered only for documents that have an AV body —
-            // a spreadsheet of a screenplay would be meaningless.
-            ...(hasAv
-              ? [
-                  { separator: true, label: '' },
-                  { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
-                  { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
-                  { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
-                  { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
-                ]
-              : []),
-            // Formats plugins add, after the built-in ones.
-            ...(pluginRegistry.getExporters().length > 0
-              ? [
-                  { separator: true, label: '' },
-                  ...pluginRegistry.getExporters().map((exporter) => ({
-                    icon: <FaPuzzlePiece />,
-                    label: resolvePluginText(exporter.labelKey, exporter.label),
-                    action: () => { void handlePluginExport(exporter); },
-                    disabled: !editor,
-                  })),
-                ]
-              : []),
-          ],
-        },
-        { separator: true, label: '' },
-        {
-          icon: <FaCodeBranch />, label: t('menu:file.versions'),
-          disabled: isCollabGuest,
-          children: [
-            { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
-            { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
-            { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
-            { separator: true, label: '' },
-            {
-              icon: <FaExchangeAlt />,
-              checked: trackChangesEnabled,
-              label: trackChangesEnabled
-                ? `\u2713 ${t('menu:file.trackChanges')}`
-                : t('menu:file.trackChangesSinceCheckIn'),
-              action: handleTrackChangesToggle,
-            },
-            { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
-          ],
-        },
-        // App builds only: a browser tab has nothing that can hold on to a
-        // folder across a reload. Omitted rather than disabled — a permanently
-        // greyed submenu just invites bug reports.
-        ...(isNativeApp() && ['macos', 'ios', 'android'].includes(nativeOS()) ? [{ icon: <FaHistory />, label: t('menu:file.recoverOriginalFile'), action: () => setSourceBackupOpen(true) }] : []),
-        ...(backupsSupported() ? [
-          { separator: true, label: '' },
-          {
-            icon: <FaArchive />, label: t('menu:file.backups'),
-            disabled: isCollabGuest,
-            children: [
-              { icon: <FaArchive />, label: t('menu:file.backUpNow'), action: handleBackupNow, disabled: isCollabGuest },
-              { icon: <FaHistory />, label: t('menu:file.recoverBackup'), action: () => setRecoverBackupOpen(true) },
-              { separator: true, label: '' },
-              // No mobile equivalent: neither platform lets an app open the
-              // Files browser at a particular folder.
-              ...(supportsRevealBackup() ? [
-                { icon: <FaFolderOpen />, label: t('menu:file.openBackupFolder'), action: handleOpenBackupFolder },
-              ] : []),
-              { icon: <FaCog />, label: t('menu:file.backupSettings'), action: goToBackupSettings },
-            ],
-          },
-        ] : []),
-        { separator: true, label: '' },
-        { icon: <FaCog />, label: t('menu:file.pageSetup'), action: () => setPageSetupOpen(true), disabled: !canEditDocumentFormat },
-        // "Include Title Page" used to sit here. It moved to the Title Page
-        // dialog (Format ▸ Title Page): a bare entry in a long File menu is not
-        // where anyone looks for it — the writer who wants the title page kept
-        // out of a PDF is the writer already looking at their title page.
-        { icon: <FaPrint />, label: t('menu:file.print'), shortcut: `${mod}P`, action: () => { void handlePrint(); } },
-        {
-          icon: <FaPrint />, label: t('menu:file.printSelectedPages'),
-          title: t('menu:file.printSelectedPagesTip'),
-          action: () => { if (editor) { setSidesIntent('print'); setSidesDoc(exportJSON(editor)); } },
-          disabled: !editor,
-        },
+        { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
       ],
     },
+    // Opens the library — projects and scripts held by OpenDraft, on this
+    // device or in the cloud. Deliberately NOT "Open File…", which would sit
+    // directly above "Open from Files…" and claim the very thing that item
+    // does. Naming the object rather than the source keeps the common action
+    // short and lets the qualified one below carry the explanation.
+    { icon: <FaFolderOpen />, label: t('menu:file.openScript'), action: fileCommand('open-script'), disabled: isCollabGuest },
+    // Mobile only: edit a screenplay where it lives — Files/iCloud/Dropbox
+    // on iOS, the Storage Access Framework on Android — instead of
+    // importing a copy and exporting it back afterwards.
+    ...(supportsOpenInPlace() ? [{
+      icon: <FaFolderOpen />,
+      // "Files" is the app on iOS and Android; on desktop the same action
+      // is just opening a file from disk.
+      label: isDesktopTauri() ? t('menu:file.openFileFromDisk') : t('menu:file.openFromFiles'),
+      action: fileCommand('open-file'),
+      disabled: isCollabGuest,
+    }] : []),
+    // Desktop: a folder of screenplay files becomes a project that keeps
+    // saving to them (issue #135).
+    ...(isDesktopTauri() ? [{
+      icon: <FaFolderOpen />,
+      label: t('menu:file.openFolderAsProject'),
+      action: () => { void handleOpenFolderAsProject(); },
+      disabled: isCollabGuest,
+    }] : []),
+  ];
+
+  const fileMenu: MenuSection = {
+    id: 'File',
+    label: t('menu:file.file'),
+    items: inEditor ? [
+      ...openingItems,
+      // Also under Tools, where it has always been — but File is where people
+      // look for their files, and a reviewer could not find delete at all.
+      { icon: <FaProjectDiagram />, label: t('menu:file.manageProjects'), action: goToProjects, disabled: isCollabGuest },
+      {
+        // "Close Script", not "Close": the menu bar lives inside the window on
+        // touch platforms, with no window chrome around it to make plain
+        // "Close" mean the document rather than the app (issue #78). Naming
+        // the script removes that reading entirely. Named the same way on
+        // every platform — one label set is easier to document and support
+        // than one that changes per device.
+        icon: <FaTimes />,
+        label: t('menu:file.closeScript'),
+        action: handleCloseDocument,
+        disabled: isCollabGuest,
+      },
+      // Both Save items name their destination when the two differ. A
+      // document opened in place has an origin file, so ⌘S overwrites it while
+      // Save As still files a copy in the library and never touches it — the
+      // one moment where saying where each one goes actually matters. With no
+      // origin both go to the library, so the qualifier would be noise.
+      {
+        icon: <FaSave />,
+        label: hasFileOrigin ? t('menu:file.saveToFile') : t('menu:file.saveScript'),
+        shortcut: `${mod}S`,
+        action: handleSave,
+        disabled: isCollabGuest,
+      },
+      {
+        icon: <FaSave />,
+        label: hasFileOrigin ? t('menu:file.saveToLibraryAs') : t('menu:file.saveScriptAs'),
+        shortcut: `⇧${mod}S`,
+        action: handleSaveAs,
+        disabled: isCollabGuest,
+      },
+      // Desktop: keep the script in a file of the writer's choosing — on a
+      // RAID, a network share, a project's own folder (issue #135).
+      ...(isDesktopTauri() ? [{
+        icon: <FaSave />,
+        label: t('menu:file.saveToFileAs'),
+        action: () => { void handleSaveToFileAs(); },
+        disabled: isCollabGuest,
+      }] : []),
+      { separator: true, label: '' },
+      // On its own, away from Close and Save, and confirmed by typing the
+      // script's name.
+      {
+        icon: <FaTrashAlt />,
+        label: t('menu:file.deleteScript'),
+        action: () => { void handleOpenDeleteScript(); },
+        disabled: !canDeleteScript,
+        title: canDeleteScript ? undefined : hasFileOrigin
+          ? t('menu:file.deleteScriptTipFromDisk')
+          : t('menu:file.deleteScriptTipUnsaved'),
+      },
+      { separator: true, label: '' },
+      {
+        icon: <FaFileExport />, label: t('menu:file.export'),
+        children: [
+          { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
+          {
+            icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
+            title: t('menu:file.pdfRevisedPagesOnlyTip'),
+          },
+          {
+            icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
+            title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
+            disabled: !editor,
+          },
+          {
+            icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
+            title: t('menu:file.sidesSelectedPagesTip'),
+            action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
+            disabled: !editor,
+          },
+          { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
+          { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          // AV formats are offered only for documents that have an AV body —
+          // a spreadsheet of a screenplay would be meaningless.
+          ...(hasAv
+            ? [
+                { separator: true, label: '' },
+                { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
+                { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
+                { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
+                { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
+              ]
+            : []),
+          // Formats plugins add, after the built-in ones.
+          ...(pluginRegistry.getExporters().length > 0
+            ? [
+                { separator: true, label: '' },
+                ...pluginRegistry.getExporters().map((exporter) => ({
+                  icon: <FaPuzzlePiece />,
+                  label: resolvePluginText(exporter.labelKey, exporter.label),
+                  action: () => { void handlePluginExport(exporter); },
+                  disabled: !editor,
+                })),
+              ]
+            : []),
+        ],
+      },
+      { separator: true, label: '' },
+      {
+        icon: <FaCodeBranch />, label: t('menu:file.versions'),
+        disabled: isCollabGuest,
+        children: [
+          { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
+          { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+          { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
+          { separator: true, label: '' },
+          {
+            icon: <FaExchangeAlt />,
+            checked: trackChangesEnabled,
+            label: trackChangesEnabled
+              ? `\u2713 ${t('menu:file.trackChanges')}`
+              : t('menu:file.trackChangesSinceCheckIn'),
+            action: handleTrackChangesToggle,
+          },
+          { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
+        ],
+      },
+      // App builds only: a browser tab has nothing that can hold on to a
+      // folder across a reload. Omitted rather than disabled — a permanently
+      // greyed submenu just invites bug reports.
+      ...(isNativeApp() && ['macos', 'ios', 'android'].includes(nativeOS()) ? [{ icon: <FaHistory />, label: t('menu:file.recoverOriginalFile'), action: () => setSourceBackupOpen(true) }] : []),
+      ...(backupsSupported() ? [
+        { separator: true, label: '' },
+        {
+          icon: <FaArchive />, label: t('menu:file.backups'),
+          disabled: isCollabGuest,
+          children: [
+            { icon: <FaArchive />, label: t('menu:file.backUpNow'), action: handleBackupNow, disabled: isCollabGuest },
+            { icon: <FaHistory />, label: t('menu:file.recoverBackup'), action: () => setRecoverBackupOpen(true) },
+            { separator: true, label: '' },
+            // No mobile equivalent: neither platform lets an app open the
+            // Files browser at a particular folder.
+            ...(supportsRevealBackup() ? [
+              { icon: <FaFolderOpen />, label: t('menu:file.openBackupFolder'), action: handleOpenBackupFolder },
+            ] : []),
+            { icon: <FaCog />, label: t('menu:file.backupSettings'), action: goToBackupSettings },
+          ],
+        },
+      ] : []),
+      { separator: true, label: '' },
+      { icon: <FaCog />, label: t('menu:file.pageSetup'), action: () => setPageSetupOpen(true), disabled: !canEditDocumentFormat },
+      // "Include Title Page" used to sit here. It moved to the Title Page
+      // dialog (Format ▸ Title Page): a bare entry in a long File menu is not
+      // where anyone looks for it — the writer who wants the title page kept
+      // out of a PDF is the writer already looking at their title page.
+      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: `${mod}P`, action: () => { void handlePrint(); } },
+      {
+        icon: <FaPrint />, label: t('menu:file.printSelectedPages'),
+        title: t('menu:file.printSelectedPagesTip'),
+        action: () => { if (editor) { setSidesIntent('print'); setSidesDoc(exportJSON(editor)); } },
+        disabled: !editor,
+      },
+    ] : openingItems,
+  };
+
+  const menus: MenuSection[] = inEditor ? [
+    fileMenu,
     {
       id: 'Edit',
       label: t('menu:edit.edit'),
@@ -3896,7 +3945,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
       ],
     },
-  ];
+  ] : [fileMenu];
 
   // Help sits at the right-hand end of the bar, after the spacer.
   /**
@@ -4006,7 +4055,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       separator: c.separator,
       children: c.children ? mapPluginChildren(c.children) : undefined,
     }));
-  for (const menu of menus) {
+  // Plugin items are written for the editor; the project screens have none open.
+  for (const menu of inEditor ? menus : []) {
     const pluginItems = pluginRegistry.getMenuItems(menu.id as PluginMenuSection);
     if (pluginItems.length > 0) {
       menu.items.push({ separator: true, label: '' });
@@ -4448,6 +4498,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   const renderMenuItems = () => (
     <>
+      {!inEditor && (
+        <div className="menu-bar-brand">
+          <img src={logoUrl} alt="" />
+          <span className="menu-label">{/* i18n-ignore: product name */}OpenDraft</span>
+        </div>
+      )}
       <div className="menu-triggers" role="menubar" id={`${menuId}-bar`} aria-label={t('menu:applicationMenu')}>
         {menus.map((menu) => (
           <div
