@@ -273,6 +273,7 @@ import ShootingScheduleDialog from './ShootingScheduleDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
+import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
@@ -1375,6 +1376,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
+  const [submissionDoc, setSubmissionDoc] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -3213,6 +3215,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
               title: t('menu:file.exportBeatBoardTip'),
               action: () => setStoryExport('beatBoard'),
+              disabled: !editor,
+            },
+            {
+              icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
+              title: t('menu:file.exportSubmissionTip'),
+              action: () => { if (editor) setSubmissionDoc(exportJSON(editor)); },
               disabled: !editor,
             },
             // AV formats are offered only for documents that have an AV body —
@@ -5376,6 +5384,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
+    )}
+    {submissionDoc && (
+      <SubmissionPackageDialog doc={submissionDoc} onClose={() => setSubmissionDoc(null)} />
     )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />

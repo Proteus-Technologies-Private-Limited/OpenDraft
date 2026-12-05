@@ -179,6 +179,8 @@
     "exportOutlineTip": "Numéros, en-têtes et résumés des scènes, par acte ou par section, en Markdown ou en PDF",
     "exportBeatBoard": "Tableau de beats…",
     "exportBeatBoardTip": "Les beats de chaque colonne avec leurs scènes liées, en Markdown ou en PDF",
+    "exportSubmission": "Dossier d’envoi…",
+    "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
     "avSpreadsheet": "Tableur AV (.xlsx)",
     "avSpreadsheet2": "Tableur AV (.csv)",
     "avPlainText": "Texte brut AV (.txt)",

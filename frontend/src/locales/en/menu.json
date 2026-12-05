@@ -174,6 +174,8 @@
     "exportOutlineTip": "Scene numbers, headings and synopses, by act or section, as Markdown or PDF",
     "exportBeatBoard": "Beat Board…",
     "exportBeatBoardTip": "Each column’s beats with their linked scenes, as Markdown or PDF",
+    "exportSubmission": "Submission Package…",
+    "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "avSpreadsheet": "AV Spreadsheet (.xlsx)",
     "avSpreadsheet2": "AV Spreadsheet (.csv)",
     "avPlainText": "AV Plain Text (.txt)",

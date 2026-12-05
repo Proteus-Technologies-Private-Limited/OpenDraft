@@ -174,6 +174,8 @@
     "exportOutlineTip": "Sahne numaraları, başlıkları ve özetleri, perde ya da bölüme göre, Markdown veya PDF olarak",
     "exportBeatBoard": "Beat panosu…",
     "exportBeatBoardTip": "Her sütunun beat’leri ve bağlı sahneleri, Markdown veya PDF olarak",
+    "exportSubmission": "Gönderim paketi…",
+    "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "avSpreadsheet": "AV elektronik tablo (.xlsx)",
     "avSpreadsheet2": "AV elektronik tablo (.csv)",
     "avPlainText": "AV düz metin (.txt)",

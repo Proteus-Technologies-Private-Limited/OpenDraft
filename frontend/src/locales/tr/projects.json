@@ -91,6 +91,8 @@
       "status": "Durum",
       "logline": "Logline",
       "synopsis": "Sinopsis",
+      "comparables": "Benzer yapımlar",
+      "bio": "Yazar hakkında",
       "writtenBy": "Yazan",
       "director": "Yönetmen",
       "producer": "Yapımcı",

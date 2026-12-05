@@ -146,7 +146,7 @@ async function retainedProject(key: [string, string, string], cached?: ProjectIn
       genre: '', logline: '', synopsis: '', author: '', contact: '', copyright: '', draft: '', language: '', format: '',
       production_company: '', director: '', producer: '', status: '', target_length: '', notes: '',
       wga_registration: '', wga_registration_date: '', copyright_registration: '', copyright_year: '',
-      agent_name: '', agent_contact: '', manager_name: '', manager_contact: '', submissions: [],
+      agent_name: '', agent_contact: '', manager_name: '', manager_contact: '', comparables: '', bio: '', submissions: [],
     }, color: '', pinned: false, sort_order: 0 };
 }
 

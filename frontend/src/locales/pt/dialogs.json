@@ -140,5 +140,71 @@
     "expired": "Este link expirou. Peça um novo a quem o escreveu.",
     "refused": "Esta cópia de leitura não pode ser aberta aqui.",
     "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota."
+  },
+  "submission": {
+    "title": "Pacote de envio",
+    "intro": "O que uma consulta costuma pedir: o roteiro em PDF, um resumo de uma página e uma carta de apresentação, salvos juntos num arquivo ZIP.",
+    "about": "Sobre o roteiro",
+    "field": {
+      "title": "Título",
+      "author": "Escrito por",
+      "genre": "Gênero",
+      "logline": "Logline",
+      "comparables": "Títulos comparáveis",
+      "comparablesHint": "Por exemplo: Tubarão encontra Lost",
+      "synopsis": "Sinopse",
+      "bio": "Biografia",
+      "contact": "Seus contatos",
+      "representation": "Representação",
+      "representationHint": "O nome e os contatos do seu agente ou empresário, se tiver"
+    },
+    "saveToProject": "Salvar estes dados no projeto",
+    "include": "Incluir",
+    "script": "O roteiro (PDF)",
+    "anonymous": "Anônimo: sem nome nem contatos",
+    "anonymousTip": "Para concursos e bolsas que leem sem nomes. A folha de rosto, o resumo e os nomes dos arquivos deixam de fora o roteirista.",
+    "repContact": "Pôr os contatos do meu representante na folha de rosto",
+    "onePager": "Resumo de uma página (PDF)",
+    "query": "Carta de apresentação (texto, para colar num e-mail)",
+    "recipient": "Destinatário",
+    "recipientHint": "Nome ou empresa (opcional)",
+    "watermark": "Pôr o nome do destinatário no rodapé de cada página do roteiro",
+    "logSubmission": "Adicionar ao registro de envios do projeto",
+    "letter": "Carta de apresentação",
+    "letterWords": "Palavras: {{count}}",
+    "letterLong": "A maioria das cartas de apresentação fica abaixo de 250 palavras.",
+    "rewrite": "Reescrever a partir dos dados",
+    "save": "Salvar pacote…",
+    "saved": "{{name}} salvo.",
+    "failed": "Não foi possível criar o pacote: {{message}}",
+    "logFailed": "O pacote foi salvo, mas o registro de envios não pôde ser atualizado: {{message}}",
+    "nothingChosen": "Escolha pelo menos um item para incluir.",
+    "needsLogline": "Adicione uma logline: o resumo e a carta são construídos a partir dela.",
+    "pages_one": "{{count}} página",
+    "pages_many": "{{count}} de páginas",
+    "pages_other": "{{count}} páginas",
+    "summary": {
+      "writtenBy": "Escrito por {{author}}",
+      "logline": "Logline",
+      "comparables": "Títulos comparáveis",
+      "synopsis": "Sinopse",
+      "bio": "Biografia",
+      "representation": "Representação",
+      "contact": "Contato"
+    },
+    "letterText": {
+      "greeting": "Prezado(a) {{name}},",
+      "greetingBlank": "Prezado(a) [Nome],",
+      "intro": "Procuro representação para {{title}}, um roteiro de {{genre}} ({{length}}).",
+      "introNoGenre": "Procuro representação para {{title}}, um roteiro de {{length}}.",
+      "comparables": "Títulos comparáveis: {{comparables}}.",
+      "ask": "Posso enviar o roteiro?",
+      "closing": "Atenciosamente,"
+    },
+    "log": {
+      "type": "Pacote de consulta",
+      "status": "Preparado",
+      "notes": "Arquivos: {{files}}"
+    }
   }
 }
