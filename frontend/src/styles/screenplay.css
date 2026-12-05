@@ -9620,16 +9620,16 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
 }
 .props-submissions-header {
-  display: grid; grid-template-columns: 110px 1fr 100px 100px 1fr 28px;
+  display: grid; grid-template-columns: 110px minmax(0, 1.5fr) 100px 130px minmax(0, 1fr) 28px;
   gap: 6px; font-size: 10px; color: var(--fd-text-muted);
   text-transform: uppercase; letter-spacing: 0.3px; padding: 0 0 2px;
 }
 .props-submissions-row {
-  display: grid; grid-template-columns: 110px 1fr 100px 100px 1fr 28px;
+  display: grid; grid-template-columns: 110px minmax(0, 1.5fr) 100px 130px minmax(0, 1fr) 28px;
   gap: 6px; align-items: center;
 }
 .props-submissions-row .props-input {
-  height: 26px; font-size: 12px;
+  height: 26px; font-size: 12px; min-width: 0; width: 100%; box-sizing: border-box;
 }
 .props-submissions-remove {
   width: 24px; height: 24px; border: none; background: none;
@@ -9792,6 +9792,91 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   color: var(--fd-text-muted);
   white-space: nowrap;
   margin-left: 16px;
+}
+
+/* ============ SUBMISSIONS TAB ============ */
+.submission-tracker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.submission-tracker-summary {
+  font-size: 13px;
+  color: var(--fd-text-muted);
+}
+.submission-tracker-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--fd-text);
+}
+.submission-tracker-table th {
+  text-align: start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fd-text-muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fd-border);
+}
+.submission-tracker-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fd-border);
+  vertical-align: middle;
+}
+.submission-row td:first-child {
+  border-inline-start: 3px solid var(--fd-accent);
+}
+.submission-row.submission-good td:first-child {
+  border-inline-start-color: #3fa96b;
+}
+.submission-row.submission-closed td:first-child {
+  border-inline-start-color: var(--fd-text-dim);
+}
+.submission-row.submission-closed {
+  color: var(--fd-text-muted);
+}
+.submission-name {
+  font-weight: 600;
+}
+.submission-status {
+  min-width: 160px;
+}
+.submission-toggle {
+  background: none;
+  border: none;
+  color: var(--fd-text-muted);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.submission-details > td {
+  background: var(--fd-navigator-bg);
+  padding: 12px 16px;
+}
+.submission-history h4 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.submission-history ol {
+  margin: 0 0 12px;
+  padding-inline-start: 18px;
+}
+.submission-history-date {
+  color: var(--fd-text-muted);
+  margin-inline-end: 8px;
+}
+@media (max-width: 700px) {
+  .submission-tracker-table th:nth-child(2),
+  .submission-tracker-table td:nth-child(2),
+  .submission-tracker-table th:nth-child(5),
+  .submission-tracker-table td:nth-child(5) {
+    display: none;
+  }
+  .submission-status {
+    min-width: 0;
+  }
 }
 
 /* ============ ASSET MANAGER ============ */

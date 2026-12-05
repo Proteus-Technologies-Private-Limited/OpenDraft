@@ -6,6 +6,8 @@ import type { ProjectInfo, ProjectProperties, SubmissionEntry } from '../service
 import { api } from '../services/api';
 import { showToast } from './Toast';
 import Select from './Select';
+import SubmissionStatusSelect from './SubmissionStatusSelect';
+import { logDate, withStatus } from '../utils/submissionTracker';
 
 const EMPTY_PROPS: ProjectProperties = {
   genre: '', logline: '', synopsis: '', author: '', contact: '',
@@ -163,6 +165,13 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
     }));
   };
 
+  const changeStatus = (id: string, status: string) => {
+    setProps((prev) => ({
+      ...prev,
+      submissions: (prev.submissions || []).map((s) => (s.id === id ? withStatus(s, status, logDate(new Date())) : s)),
+    }));
+  };
+
   const removeSubmission = (id: string) => {
     setProps((prev) => ({
       ...prev,
@@ -253,11 +262,11 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
                           placeholder={t('properties.submission.typePlaceholder')}
                           onChange={(e) => updateSubmission(sub.id, 'type', e.target.value)}
                         />
-                        <input
+                        <SubmissionStatusSelect
                           className="props-input"
                           value={sub.status}
-                          placeholder={t('properties.submission.statusPlaceholder')}
-                          onChange={(e) => updateSubmission(sub.id, 'status', e.target.value)}
+                          aria-label={t('properties.submission.status')}
+                          onChange={(status) => changeStatus(sub.id, status)}
                         />
                         <input
                           className="props-input"

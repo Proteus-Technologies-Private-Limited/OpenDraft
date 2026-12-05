@@ -141,7 +141,6 @@
       "notes": "Notlar",
       "submittedToPlaceholder": "Şirket/Kişi",
       "typePlaceholder": "örn. Tanıtım yazısı",
-      "statusPlaceholder": "örn. Beklemede",
       "remove": "Kaydı kaldır",
       "add": "+ Gönderim ekle"
     }
@@ -386,7 +385,8 @@
     "tab": {
       "scripts": "Senaryolar",
       "assets": "Varlıklar",
-      "versions": "Sürümler"
+      "versions": "Sürümler",
+      "submissions": "Gönderimler"
     },
     "sort": {
       "title": "Başlık",
@@ -539,6 +539,25 @@
       "details": "Proje bilgileri için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    }
+  },
+  "tracker": {
+    "summary": "Bekleyen: {{open}} · İlgilenen: {{good}} · Reddeden: {{closed}}",
+    "empty": "Henüz kayıt yok. Senaryonun kimde olduğunu ve nasıl gittiğini izlemek için bir gönderim ekleyin.",
+    "lastUpdate": "Son gelişme",
+    "history": "Geçmiş",
+    "details": "{{name}} ayrıntıları",
+    "statusFor": "{{name}} durumu",
+    "unnamed": "Adsız",
+    "saveFailed": "Gönderim kaydı kaydedilemedi: {{message}}",
+    "status": {
+      "sent": "Gönderildi",
+      "considering": "Değerlendiriliyor",
+      "requested": "Senaryoyu istedi",
+      "meeting": "Toplantı",
+      "offer": "Teklif",
+      "passed": "Reddetti",
+      "none": "Durum yok"
     }
   }
 }

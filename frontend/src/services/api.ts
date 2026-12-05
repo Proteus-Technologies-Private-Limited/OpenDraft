@@ -151,6 +151,12 @@ export interface LinkPreview {
   site_name: string;
 }
 
+/** A change of a submission's status, and the day it happened. */
+export interface SubmissionUpdate {
+  date: string;
+  status: string;
+}
+
 export interface SubmissionEntry {
   id: string;
   date: string;
@@ -158,6 +164,8 @@ export interface SubmissionEntry {
   type: string;
   status: string;
   notes: string;
+  /** Each change of status, oldest first. Absent in logs kept before the tracker. */
+  history?: SubmissionUpdate[];
 }
 
 export interface ProjectProperties {
