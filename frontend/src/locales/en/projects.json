@@ -363,7 +363,6 @@
     "exportedAs": "Exported as {{format}}",
     "exportFailed": "Export failed: {{error}}",
     "readFileFailed": "Could not read that file.",
-    "importFailed": "Import failed: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -540,5 +539,29 @@
       "locations": "Could not settle the Location Database. Check your connection and try again.",
       "assets": "Could not read the project’s files. Check your connection and try again."
     }
+  },
+  "batchImport": {
+    "title": "Import Scripts",
+    "intro": "Each file becomes a script in this project. Add more files, or a whole folder, at any time.",
+    "addFiles": "Add Files…",
+    "addFolder": "Add Folder…",
+    "empty": "No files yet.",
+    "reviewNote": "PDF and RTF files keep only where each line sits. Check how each one was read, or import it as read; the other files carry on meanwhile.",
+    "wordNote": "Word documents are read by best guess. Check the scripts once they are in.",
+    "status": {
+      "waiting": "Waiting",
+      "importing": "Importing…",
+      "imported": "Imported",
+      "importedWithNotes": "Imported with notes",
+      "review": "Ready to check",
+      "failed": "Failed: {{message}}",
+      "skipped": "Not a script file"
+    },
+    "review": "Review…",
+    "importAsRead": "Import as read",
+    "retry": "Retry",
+    "open": "Open",
+    "remove": "Remove {{name}}",
+    "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}"
   }
 }

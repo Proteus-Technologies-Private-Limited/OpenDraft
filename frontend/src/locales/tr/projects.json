@@ -363,7 +363,6 @@
     "exportedAs": "{{format}} olarak dışa aktarıldı",
     "exportFailed": "Dışa aktarma başarısız: {{error}}",
     "readFileFailed": "Bu dosya okunamadı.",
-    "importFailed": "İçe aktarma başarısız: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -540,5 +539,29 @@
       "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
     }
+  },
+  "batchImport": {
+    "title": "Senaryoları içe aktar",
+    "intro": "Her dosya bu projede bir senaryo olur. İstediğiniz zaman başka dosyalar ya da bütün bir klasör ekleyin.",
+    "addFiles": "Dosya ekle…",
+    "addFolder": "Klasör ekle…",
+    "empty": "Henüz dosya yok.",
+    "reviewNote": "PDF ve RTF dosyaları yalnızca satırların konumunu saklar. Her birinin nasıl okunduğunu kontrol edin ya da okunduğu gibi içe aktarın; bu sırada diğer dosyalar devam eder.",
+    "wordNote": "Word belgeleri tahminle okunur. İçe aktarıldıktan sonra senaryoları kontrol edin.",
+    "status": {
+      "waiting": "Bekliyor",
+      "importing": "İçe aktarılıyor…",
+      "imported": "İçe aktarıldı",
+      "importedWithNotes": "Notlarla içe aktarıldı",
+      "review": "Kontrole hazır",
+      "failed": "Başarısız: {{message}}",
+      "skipped": "Senaryo dosyası değil"
+    },
+    "review": "Kontrol et…",
+    "importAsRead": "Okunduğu gibi aktar",
+    "retry": "Yeniden dene",
+    "open": "Aç",
+    "remove": "{{name}} kaldır",
+    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}"
   }
 }

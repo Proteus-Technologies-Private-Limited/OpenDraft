@@ -514,6 +514,85 @@ function openTextOrBinaryFileBrowser(
   });
 }
 
+// ── Open (several screenplay files) ─────────────────────────────────────────
+
+export interface PickedImportFile {
+  name: string;
+  /** Null for a file in a picked folder that is not one of `extensions`: listed, not read. */
+  bytes: ArrayBuffer | null;
+}
+
+/** Whether a whole folder can be picked: on desktop and in a browser, not on phones and tablets. */
+export function supportsFolderPick(): boolean {
+  return !isAndroidTauri() && !isIOSTauri();
+}
+
+/** Hidden files a folder carries (.DS_Store, ~$ lock files) are not the writer's. */
+const isHiddenName = (name: string) => name.startsWith('.') || name.startsWith('~$');
+
+/**
+ * Pick several screenplay files, or every file in a folder, for a batch import.
+ * Files of `extensions` are read as bytes; any other file in a folder is
+ * listed unread, so the writer sees it was skipped. Empty when cancelled.
+ *
+ * The Android picker hands back one file at a time, so there the writer adds
+ * files to the batch one by one. A folder is read one level deep.
+ */
+export async function pickImportFiles(extensions: string[], folder: boolean): Promise<PickedImportFile[]> {
+  const wanted = (name: string) => extensions.includes(extensionOf(name));
+
+  if (isAndroidTauri()) {
+    const picked = await pickAndroidFileBytes();
+    return picked ? [picked] : [];
+  }
+
+  if (isTauri() && !isIOSTauri()) {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const { invoke } = await import('@tauri-apps/api/core');
+    let paths: string[];
+    if (folder) {
+      const dir = await open({ directory: true, multiple: false });
+      if (typeof dir !== 'string') return [];
+      const entries = await invoke<Array<{ name: string; path: string; is_dir: boolean }>>('list_dir_entries', { path: dir, extension: null });
+      paths = entries.filter((e) => !e.is_dir && !isHiddenName(e.name)).map((e) => e.path).sort();
+    } else {
+      const selected = await open({ multiple: true, filters: [{ name: 'Screenplay', extensions }] });
+      if (!selected) return [];
+      paths = Array.isArray(selected) ? selected : [selected as string];
+    }
+    const out: PickedImportFile[] = [];
+    for (const path of paths) {
+      const name = path.split(/[/\\]/).pop() || 'file';
+      out.push({ name, bytes: wanted(name) ? await readBinaryPath(path) : null });
+    }
+    return out;
+  }
+
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    if (folder) input.webkitdirectory = true;
+    // iOS greys out everything an extension list names; see openTextOrBinaryFile.
+    else if (!isIOSTauri()) input.accept = extensions.map((e) => `.${e}`).join(',');
+    input.addEventListener('cancel', () => resolve([]));
+    input.onchange = async () => {
+      const files = Array.from(input.files || []).filter((file) => !isHiddenName(file.name));
+      if (folder) files.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
+      try {
+        resolve(await Promise.all(files.map(async (file) => ({
+          name: file.name,
+          bytes: wanted(file.name) ? await file.arrayBuffer() : null,
+        }))));
+      } catch (err) {
+        console.error('[import] could not read the chosen files', err);
+        resolve([]);
+      }
+    };
+    input.click();
+  });
+}
+
 // ── Open (font files) ───────────────────────────────────────────────────────
 
 export interface PickedFontFile {
