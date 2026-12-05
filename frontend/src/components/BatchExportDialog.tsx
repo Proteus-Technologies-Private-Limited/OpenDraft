@@ -29,7 +29,7 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(scripts.map((s) => s.id)));
   const [format, setFormat] = useState<SavedExportFormat>('pdf');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [failed, setFailed] = useState<Array<{ title: string; error: string }>>([]);
+  const [failed, setFailed] = useState<Array<{ id: string; title: string; error: string }>>([]);
 
   const toggle = (id: string) => setChosen((prev) => {
     const next = new Set(prev);
@@ -105,7 +105,7 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
           {failed.length > 0 && (
             <div className="batch-export-failed" role="alert">
               <p>{t('batchExport.leftOut')}</p>
-              <ul>{failed.map((f) => <li key={f.title}>{f.title}: {f.error}</li>)}</ul>
+              <ul>{failed.map((f) => <li key={f.id}>{f.title}: {f.error}</li>)}</ul>
             </div>
           )}
         </div>

@@ -33,7 +33,7 @@ const meta = (id: string, title: string): ScriptMeta => ({
   id, title, author: '', format: 'screenplay', created_at: '', updated_at: '', page_count: 1,
   size_bytes: 0, color: '', pinned: false, sort_order: 0, preview: '',
 });
-const scene = (text: string): JSONContent => ({ type: 'sceneHeading', content: [{ type: 'text', text }] });
+const scene = (text: string, attrs?: Record<string, unknown>): JSONContent => ({ type: 'sceneHeading', ...(attrs ? { attrs } : {}), content: [{ type: 'text', text }] });
 const action = (text: string): JSONContent => ({ type: 'action', content: [{ type: 'text', text }] });
 const doc = (...content: JSONContent[]): Record<string, unknown> => ({ type: 'doc', content });
 
@@ -84,6 +84,36 @@ describe('a saved script’s own settings', () => {
     expect(String(data)).toMatch(/<ElementSettings Type="Action">[\s\S]*?Spacing="2"/);
   });
 
+  it('prints the labels of locked pages, as the editor would', async () => {
+    const content = {
+      ...doc(scene('INT. A - DAY', { lockedPage: '12' }), action('One.'), scene('INT. B - DAY'), action('Two.'), scene('INT. C - DAY', { lockedPage: '13' })),
+      _templateId: OWN_FORMAT.id,
+      _templateSnapshot: OWN_FORMAT,
+    };
+    const { data } = await exportSavedScript(meta('s1', 'Locked'), content, 'pdf');
+    const text = pdfText(data);
+    expect(text).toContain('(12A.)');
+    expect(text).toContain('(13.)');
+    expect(text).not.toContain('(2.)');
+  });
+
+  it('reads the format of a script saved with only its snapshot, as the editor does', async () => {
+    const content = {
+      ...doc(scene('INT. A - DAY'), action('One.'), scene('INT. B - DAY'), action('Two.'), scene('INT. C - DAY')),
+      _templateSnapshot: JSON.stringify(OWN_FORMAT),
+    };
+    expect(pageCount((await exportSavedScript(meta('s1', 'Older'), content, 'pdf')).data)).toBe(3);
+  });
+
+  it('writes Final Draft in the writer’s font, with scene numbers shown as the PDF shows them', async () => {
+    const content = doc(scene('INT. A - DAY', { sceneNumber: '1' }), action('One.'));
+    const hidden = String((await exportSavedScript(meta('s1', 'A'), content, 'fdx')).data);
+    expect(hidden).not.toMatch(/Number="1"/);
+    const shown = String((await exportSavedScript(meta('s1', 'A'), { ...content, _sceneNumbersVisible: true }, 'fdx')).data);
+    expect(shown).toMatch(/Number="1"/);
+    expect(hidden).toMatch(/<Font[^>]*Size="12"/);
+  });
+
   it('keeps an .odraft file whole', async () => {
     const { data } = await exportSavedScript(meta('s1', 'Pilot'), { ...doc(scene('INT. A - DAY')), _notes: [] }, 'odraft');
     const file = JSON.parse(String(data));
@@ -111,7 +141,7 @@ describe('several scripts at once', () => {
       onProgress: (done) => progress.push(done),
     });
     expect(result.written).toBe(2);
-    expect(result.failed).toEqual([{ title: 'Broken', error: 'Script not found' }]);
+    expect(result.failed).toEqual([{ id: 'c', title: 'Broken', error: 'Script not found' }]);
     expect(progress).toEqual([1, 2, 3]);
     const zip = await JSZip.loadAsync(result.zip);
     expect(Object.keys(zip.files).sort()).toEqual(['Pilot (2).odraft', 'Pilot.odraft']);

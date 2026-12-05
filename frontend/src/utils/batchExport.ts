@@ -13,8 +13,8 @@ import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type Saved
 
 export interface BatchExportResult {
   zip: Uint8Array;
-  /** Titles of the scripts left out, with why. */
-  failed: Array<{ title: string; error: string }>;
+  /** The scripts left out, with why. */
+  failed: Array<{ id: string; title: string; error: string }>;
   /** What the exporter noted about the scripts it wrote. */
   warnings: string[];
   written: number;
@@ -46,7 +46,7 @@ export async function batchExport(
       written++;
     } catch (err) {
       console.error('[batch export] could not export', meta.title, err);
-      failed.push({ title: meta.title, error: err instanceof Error ? err.message : String(err) });
+      failed.push({ id: meta.id, title: meta.title, error: err instanceof Error ? err.message : String(err) });
     }
     onProgress?.(i + 1, scripts.length);
   }

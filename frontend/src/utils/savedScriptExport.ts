@@ -67,7 +67,10 @@ export async function exportSavedScript(
   const notes = parsed<NoteInfo[]>(content._notes, []);
   const generalNotes = parsed<GeneralNote[]>(content._generalNotes, []);
   const footnotes = buildExportFootnotePlan(doc, layout, notes, generalNotes);
-  const documentFont = useEditorStore.getState().fontFamily;
+  const { fontFamily: documentFont, fontSize } = useEditorStore.getState();
+  // Shown only when the script turned them on, the same for every format, as
+  // the editor does for a script that never set it.
+  const sceneNumbersVisible = content._sceneNumbersVisible === true;
 
   if (format === 'fdx') {
     const data = exportFDX(
@@ -77,10 +80,10 @@ export async function exportSavedScript(
       parsed<TagItem[]>(content._tags, []),
       parsed<BeatInfo[]>(content._beats, []),
       parsed<BeatColumn[]>(content._beatColumns, []),
-      layout, undefined, footnotes,
+      layout, { family: documentFont, size: fontSize }, footnotes,
       { mode: revisions.revisionMode, color: revisions.revisionColor, settings: revisions.revisionSettings },
       {
-        sceneNumbersVisible: content._sceneNumbersVisible !== false,
+        sceneNumbersVisible,
         elementNumbersVisible: content._elementNumbersVisible !== false,
         pluginData: normalizePluginData(content._pluginData),
         template,
@@ -92,7 +95,7 @@ export async function exportSavedScript(
   const { bytes, warning } = await renderPDF(doc, title, layout, {
     template,
     sceneHeadingSpaceBefore: resolveSceneHeadingSpaceBefore(content),
-    sceneNumbersVisible: content._sceneNumbersVisible === true,
+    sceneNumbersVisible,
     elementNumbersVisible: content._elementNumbersVisible !== false,
     documentTitle: title,
     documentFont,

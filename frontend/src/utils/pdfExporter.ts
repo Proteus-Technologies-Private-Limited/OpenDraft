@@ -52,6 +52,7 @@ import { noteEntryLabel } from './noteNumbering';
 import { getTextLines } from './wrapText';
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset, sliceParagraphRuns } from './paragraphPagination';
 import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
+import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
 import { composeTwoUp } from './pdfTwoUp';
 import { t } from '../i18n';
@@ -634,7 +635,8 @@ export interface PDFExportOptions {
   /**
    * Printed labels while pages are locked ("12", "12A", "13-14"), from the
    * editor's pagination — which this exporter's own matches page for page.
-   * Index 0 is script page 1. Absent: pages are numbered.
+   * Index 0 is script page 1. Null: pages are numbered. Absent: worked out
+   * from the blocks the script anchors and where this layout puts them.
    */
   pageLabels?: string[] | null;
   /**
@@ -1117,7 +1119,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * selected elements, and what on them to cross out.
    */
   const placements: Placement[] | null = options?.pageSelection ? [] : null;
+  /** The sheet each top-level block starts on, for locked page labels. */
+  const firstSheet = new Map<number, number>();
   const place = (srcIndex: number, top: number, bottom: number): void => {
+    if (!firstSheet.has(srcIndex)) firstSheet.set(srcIndex, pageNumber);
     placements?.push({ srcIndex, sheet: pageNumber, top, bottom });
   };
 
@@ -1664,6 +1669,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       }
       // The table paginates itself, so it is placed sheet by sheet: from where
       // it started to the foot of each page, and the last down to where it ended.
+      if (!firstSheet.has(node.srcIndex)) firstSheet.set(node.srcIndex, avStartSheet);
       if (placements) {
         for (let sheet = avStartSheet; sheet <= pageNumber; sheet++) {
           placements.push({
@@ -2034,7 +2040,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const hStart = hf.headerStartPage;
   const fStart = hf.footerStartPage;
 
-  const labels = options?.pageLabels ?? null;
+  // Labels from the editor's pagination when it gave them; otherwise from
+  // where this layout put the blocks the script anchors (a saved script
+  // exported without opening it), as the editor works them out.
+  const labels = options?.pageLabels !== undefined
+    ? options.pageLabels
+    : lockedLabelsFromSheets(doc.content ?? [], firstSheet, titleSheets, scriptPages);
   for (let sheet = 1; sheet <= totalSheets; sheet++) {
     if (sheet <= titleSheets) continue; // the title page is never numbered
     const p = printedPageNumber(sheet - titleSheets, hf.startingPageNumber);
@@ -2469,3 +2480,27 @@ function tintPage(pdf: jsPDF, sheet: number, hex: string, widthPt: number, heigh
 export async function downloadPDF(doc: JSONContent, title: string, layout: PageLayout, options?: PDFExportOptions): Promise<void> {
   await exportPDF(doc, title, layout, options);
 }
+
+/**
+ * Locked page labels from where the layout put each anchored block — the
+ * editor's `lockedLabelsFor`, for a script exported without being opened.
+ * Null when nothing is anchored.
+ */
+function lockedLabelsFromSheets(
+  content: JSONContent[],
+  firstSheet: ReadonlyMap<number, number>,
+  titleSheets: number,
+  pageCount: number,
+): string[] | null {
+  const anchors: PageAnchor[] = [];
+  const seen = new Set<string>();
+  content.forEach((node, index) => {
+    const anchor = lockedPageOf(node.attrs);
+    // A label seen twice (a block copied with its anchor) counts once.
+    if (!anchor || seen.has(anchor.label)) return;
+    seen.add(anchor.label);
+    anchors.push({ page: Math.max(1, (firstSheet.get(index) ?? 1) - titleSheets), label: anchor.label, mid: anchor.mid });
+  });
+  return anchors.length ? lockedPageLabels(pageCount, anchors) : null;
+}
+

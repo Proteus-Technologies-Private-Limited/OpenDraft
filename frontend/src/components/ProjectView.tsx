@@ -1108,7 +1108,7 @@ const ProjectView: React.FC = () => {
           const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
           await downloadFountain(content as JSONContent, resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
             revisionSettings: readRevisionState(content).revisionSettings,
-            sceneNumbersVisible: content._sceneNumbersVisible !== false,
+            sceneNumbersVisible: content._sceneNumbersVisible === true,
             pluginData: normalizePluginData(content._pluginData),
           });
         } else {
