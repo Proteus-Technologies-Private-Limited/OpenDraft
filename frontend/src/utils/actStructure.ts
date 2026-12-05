@@ -346,12 +346,18 @@ export function buildActInsertions(
  * Insert a plan's act markers into the editor as a single transaction, so one
  * Undo removes them all and collaborators receive one change. Returns false if
  * nothing could be inserted.
+ *
+ * `basis` is the script the plan's scene numbers were counted in. Fixing
+ * conflicts first can turn a line into a Scene Heading, which would shift every
+ * scene after it; since it only changes line types, never the number of lines,
+ * positions read from `basis` still hold. Without it, or if the line count
+ * differs, the current script is used.
  */
-export function insertActBreaks(editor: Editor, plan: ActPlanEntry[], outline: ActOutline): boolean {
+export function insertActBreaks(editor: Editor, plan: ActPlanEntry[], outline: ActOutline, basis?: JSONContent): boolean {
   if (!editor || editor.isDestroyed) return false;
   const { state } = editor;
   const doc = state.doc;
-  const json = doc.toJSON() as JSONContent;
+  const json = basis && (basis.content ?? []).length === doc.childCount ? basis : doc.toJSON() as JSONContent;
   const insertions = buildActInsertions(json, plan, outline);
   if (!insertions.length) return false;
 

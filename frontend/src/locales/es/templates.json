@@ -263,7 +263,8 @@
     "reapplied": "{{name}} aplicado de nuevo.",
     "reappliedWithActs": "{{name}} aplicado de nuevo, con cortes de acto añadidos.",
     "reapplyUndone": "Se deshizo la nueva aplicación.",
-    "reapplyUndoneEdited": "El guion se ha editado desde entonces, así que se ha dejado como está. Usa Deshacer en el menú Editar."
+    "reapplyUndoneEdited": "El guion se ha editado desde entonces, así que se ha dejado como está. Usa Deshacer en el menú Editar.",
+    "undoStale": "Ahora hay otro guion abierto, o el formato se cambió de nuevo, así que no se deshizo nada."
   },
   "acts": {
     "title": "Cortes de acto",

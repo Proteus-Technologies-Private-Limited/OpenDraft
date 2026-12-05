@@ -261,7 +261,8 @@
     "reapplied": "{{name}} yeniden uygulandı.",
     "reappliedWithActs": "{{name}} yeniden uygulandı ve perde araları eklendi.",
     "reapplyUndone": "Yeniden uygulama geri alındı.",
-    "reapplyUndoneEdited": "Senaryo o zamandan beri düzenlendi, bu yüzden olduğu gibi bırakıldı. Bunun yerine Düzen menüsündeki Geri Al'ı kullanın."
+    "reapplyUndoneEdited": "Senaryo o zamandan beri düzenlendi, bu yüzden olduğu gibi bırakıldı. Bunun yerine Düzen menüsündeki Geri Al'ı kullanın.",
+    "undoStale": "Şu anda başka bir senaryo açık ya da biçim yeniden değiştirildi, bu yüzden hiçbir şey geri alınmadı."
   },
   "acts": {
     "title": "Perde araları",

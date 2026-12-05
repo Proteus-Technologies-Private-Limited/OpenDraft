@@ -263,7 +263,8 @@
     "reapplied": "{{name}} réappliqué.",
     "reappliedWithActs": "{{name}} réappliqué, avec des coupures d'acte ajoutées.",
     "reapplyUndone": "Réapplication annulée.",
-    "reapplyUndoneEdited": "Le script a été modifié depuis, il a donc été laissé tel quel. Utilisez Annuler dans le menu Édition."
+    "reapplyUndoneEdited": "Le script a été modifié depuis, il a donc été laissé tel quel. Utilisez Annuler dans le menu Édition.",
+    "undoStale": "Un autre script est ouvert, ou le format a été changé de nouveau : rien n'a été annulé."
   },
   "acts": {
     "title": "Coupures d’acte",

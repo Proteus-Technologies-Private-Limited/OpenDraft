@@ -150,7 +150,8 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
     if (!isDocument && template.id === current.id && sameTemplateDefinition(template, current)) {
       let worthAsking = true;
       try {
-        worthAsking = detectTemplateConflicts(editor, template).hasConflicts || offersActBreaks(template, editor.getJSON());
+        worthAsking = detectTemplateConflicts(editor, template).hasConflicts
+          || (editor.isEditable && offersActBreaks(template, editor.getJSON()));
       } catch (err) {
         console.warn('[TemplateSelectDialog] could not check the script against its format; asking anyway', err);
       }

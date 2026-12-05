@@ -263,7 +263,8 @@
     "reapplied": "{{name}} reaplicado.",
     "reappliedWithActs": "{{name}} reaplicado, com quebras de ato adicionadas.",
     "reapplyUndone": "Reaplicação desfeita.",
-    "reapplyUndoneEdited": "O roteiro foi editado desde então, por isso ficou como está. Use Desfazer no menu Editar."
+    "reapplyUndoneEdited": "O roteiro foi editado desde então, por isso ficou como está. Use Desfazer no menu Editar.",
+    "undoStale": "Agora há outro roteiro aberto, ou o formato foi alterado de novo, por isso nada foi desfeito."
   },
   "acts": {
     "title": "Quebras de ato",

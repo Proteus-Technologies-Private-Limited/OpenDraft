@@ -159,7 +159,8 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
   const [fixConflicts, setFixConflicts] = useState(true);
 
   const outline = useMemo(() => actOutline(to), [to]);
-  const actsOffered = useMemo(() => offersActBreaks(to, json), [to, json]);
+  // Act breaks change the text, so a script open read-only is not offered them.
+  const actsOffered = useMemo(() => editor.isEditable && offersActBreaks(to, json), [editor, to, json]);
   // Re-applying the format the script already uses: the dialog is about what
   // re-applying fixes (conflicts), adds (act breaks) or, if the template's
   // definition moved on, restyles.
@@ -199,6 +200,7 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
       label: t('change.undo'),
       run: () => {
         const outcome = result.undo();
+        if (outcome === 'stale') { showToast(t('change.undoStale'), 'info'); return; }
         if (reapply) {
           if (outcome === 'full') showToast(t('change.reapplyUndone'), 'success');
           else if (outcome === 'formatOnly') showToast(t('change.reapplyUndoneEdited'), 'info');

@@ -126,6 +126,58 @@ describe('applyFormatChange', () => {
     expect(editor.state.doc.eq(before)).toBe(true);
   });
 
+  it('places acts by the scenes the plan was made from, even if a conflict fix adds a scene heading', () => {
+    const editor = fakeEditor(doc(
+      block('sceneHeading', 'INT. KITCHEN - NIGHT'),
+      block('shot', 'ANGLE ON THE DOOR'),
+      block('sceneHeading', 'EXT. STREET - NIGHT'),
+      block('action', 'She runs.'),
+    ));
+    const conflicts = {
+      hasConflicts: true,
+      formattingViolations: [],
+      disabledElements: [{ elementType: 'shot', elementLabel: 'Shot', nodeCount: 1, replacementType: 'sceneHeading' }],
+    };
+    const noShots = { ...ONE_HOUR_DRAMA_TEMPLATE, rules: { ...ONE_HOUR_DRAMA_TEMPLATE.rules, shot: { ...ONE_HOUR_DRAMA_TEMPLATE.rules.shot, enabled: false } } };
+    const result = applyFormatChange(editor, {
+      template: noShots, isDocumentTemplate: false, conflicts, acts: { plan, outline },
+    });
+    expect(result.ok).toBe(true);
+    // ACT ONE opens on the street, the plan's second scene, not on the converted shot.
+    expect(types(editor)).toEqual([
+      'newAct:TEASER',
+      'sceneHeading:INT. KITCHEN - NIGHT', 'sceneHeading:ANGLE ON THE DOOR',
+      'endOfAct:END OF TEASER', 'newAct:ACT ONE',
+      'sceneHeading:EXT. STREET - NIGHT', 'action:She runs.',
+      'endOfAct:END OF ACT ONE',
+    ]);
+  });
+
+  it('Undo after another script was opened in the same editor does nothing', () => {
+    const editor = fakeEditor(FILM);
+    const result = applyFormatChange(editor, {
+      template: ONE_HOUR_DRAMA_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: { plan, outline },
+    });
+    if (!result.ok) throw new Error('expected the change to apply');
+    const other = pmDoc(doc(block('sceneHeading', 'INT. OFFICE - DAY'), block('action', 'Phones ring.')));
+    editor.view.dispatch(editor.state.tr.replaceWith(0, editor.state.doc.content.size, other.content));
+    const loaded = editor.state.doc;
+    expect(result.undo()).toBe('stale');
+    expect(useFormattingTemplateStore.getState().activeTemplateId).toBe(ONE_HOUR_DRAMA_ID);
+    expect(editor.state.doc).toBe(loaded);
+  });
+
+  it('Undo after the format was changed again does nothing', () => {
+    const editor = fakeEditor(FILM);
+    const result = applyFormatChange(editor, {
+      template: ONE_HOUR_DRAMA_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: null,
+    });
+    if (!result.ok) throw new Error('expected the change to apply');
+    useFormattingTemplateStore.setState({ activeTemplateId: 'multicam-sitcom' });
+    expect(result.undo()).toBe('stale');
+    expect(useFormattingTemplateStore.getState().activeTemplateId).toBe('multicam-sitcom');
+  });
+
   it('a document format that will not validate changes nothing', () => {
     const editor = fakeEditor(FILM);
     const before = editor.state.doc;

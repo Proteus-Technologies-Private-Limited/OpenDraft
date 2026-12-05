@@ -261,7 +261,8 @@
     "reapplied": "{{name}} re-applied.",
     "reappliedWithActs": "{{name}} re-applied, and act breaks added.",
     "reapplyUndone": "Re-apply undone.",
-    "reapplyUndoneEdited": "The script has been edited since, so it was left as it is. Use Undo in the Edit menu instead."
+    "reapplyUndoneEdited": "The script has been edited since, so it was left as it is. Use Undo in the Edit menu instead.",
+    "undoStale": "Another script is open now, or the format was changed again, so nothing was undone."
   },
   "acts": {
     "title": "Act breaks",
