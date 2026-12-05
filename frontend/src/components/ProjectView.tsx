@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -156,6 +156,7 @@ const NewDocumentButton: React.FC<{
 };
 import { showToast } from './Toast';
 import ProjectScreen from './ProjectScreen';
+import type { MenuItem } from './MenuBar';
 import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
 import { labelSavedContent } from '../utils/elementNumbers';
@@ -1215,9 +1216,42 @@ const ProjectView: React.FC = () => {
     }
   };
 
+  /** Export the whole project as a zip: the header button and File both run this. */
+  const handleExportProject = () => {
+    if (!projectId) return;
+    exportProjectAsZip(projectId, client)
+      .then(({ saved, assetsOmitted, missingAssets }) => {
+        if (!saved) return;
+        if (assetsOmitted) {
+          showToast(translate('projects:view.zip.assetsOmitted'), 'info');
+        } else if (missingAssets.length > 0) {
+          showToast(translate('projects:view.zip.missingImages', { count: missingAssets.length }), 'info');
+        } else {
+          showToast(translate('projects:view.zip.done'), 'success');
+        }
+      })
+      .catch((err) => showToast(translate('projects:view.exportFailed', { error: err instanceof Error ? err.message : String(err) }), 'error'));
+  };
+
+  // This project's commands at the end of File, the same as the header's buttons.
+  const projectFileItems: MenuItem[] = [
+    {
+      icon: <FaFileArchive />,
+      label: translate('menu:file.exportProjectZip'),
+      action: handleExportProject,
+      disabled: !projectId || loading,
+    },
+    ...(!sharedProject ? [{
+      icon: <FaInfoCircle />,
+      label: translate('menu:file.projectProperties'),
+      action: () => setShowProperties(true),
+      disabled: !project,
+    }] : []),
+  ];
+
   if (loading) {
     return (
-      <ProjectScreen>
+      <ProjectScreen fileItems={projectFileItems}>
         <div className="project-view">
           <div className="project-view-loading">{t('view.loading')}</div>
         </div>
@@ -1226,7 +1260,7 @@ const ProjectView: React.FC = () => {
   }
 
   return (
-    <ProjectScreen>
+    <ProjectScreen fileItems={projectFileItems}>
     <div className="project-view">
       <div className="project-view-header">
         <button
@@ -1310,21 +1344,7 @@ const ProjectView: React.FC = () => {
         <div style={{ display: 'flex', gap: '8px' }}>
           <button
             className="project-action-btn"
-            onClick={() => {
-              if (!projectId) return;
-              exportProjectAsZip(projectId, client)
-                .then(({ saved, assetsOmitted, missingAssets }) => {
-                  if (!saved) return;
-                  if (assetsOmitted) {
-                    showToast(translate('projects:view.zip.assetsOmitted'), 'info');
-                  } else if (missingAssets.length > 0) {
-                    showToast(translate('projects:view.zip.missingImages', { count: missingAssets.length }), 'info');
-                  } else {
-                    showToast(translate('projects:view.zip.done'), 'success');
-                  }
-                })
-                .catch((err) => showToast(translate('projects:view.exportFailed', { error: err instanceof Error ? err.message : String(err) }), 'error'));
-            }}
+            onClick={handleExportProject}
           >
             {t('view.exportProject')}
           </button>

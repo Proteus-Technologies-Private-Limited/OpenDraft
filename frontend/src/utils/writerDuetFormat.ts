@@ -82,7 +82,9 @@ export interface WriterDuetFormat {
 
 /** The OpenDraft element a WriterDuet type is, or null when it has none. */
 export function writerDuetElement(type: string): string | null {
-  return WRITERDUET_LINE_TYPES[type.trim().toLowerCase()] ?? null;
+  const key = type.trim().toLowerCase();
+  // Own keys only: a type named "constructor" or "toString" is not an element.
+  return Object.hasOwn(WRITERDUET_LINE_TYPES, key) ? WRITERDUET_LINE_TYPES[key] : null;
 }
 
 export function writerDuetFormat(formatting: unknown): WriterDuetFormat {
@@ -142,13 +144,20 @@ export function writerDuetFormat(formatting: unknown): WriterDuetFormat {
     if (id && INDUSTRY_STANDARD_TEMPLATE.rules[id]) rules[id] = { ...rules[id], ...patchFor(type, id) };
   }
 
+  // The writer's own elements that are imported. Enter and Tab may only lead
+  // to one of these or to a built-in element: a removed type, or Image and
+  // Outline, has no element here to lead to.
+  const kept = Object.entries(customs).filter(
+    (pair): pair is [string, Json] => isObject(pair[1]) && !pair[1].removed && pair[1].typeId === undefined && !writerDuetElement(pair[0]),
+  );
+  const keptKeys = new Set(kept.map(([key]) => key));
+  const next = (value: unknown) => (typeof value !== 'string' ? null : keptKeys.has(value) ? value : writerDuetElement(value));
+
   const customRules: Record<string, FormattingElementRule> = {};
-  for (const [key, entry] of Object.entries(customs)) {
-    if (!isObject(entry) || entry.removed || entry.typeId !== undefined || writerDuetElement(key)) continue;
+  for (const [key, entry] of kept) {
     const label = typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : key;
     const base = writerDuetElement(String(entry.behaves_like ?? '')) ?? 'action';
     const baseRule = INDUSTRY_STANDARD_TEMPLATE.rules[base] ?? createDefaultRule(key, label, false);
-    const next = (value: unknown) => (typeof value === 'string' ? (customs[value] && !writerDuetElement(value) ? value : writerDuetElement(value)) : null);
     customRules[key] = {
       ...structuredClone(baseRule),
       ...patchFor(key, key),

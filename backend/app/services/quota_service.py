@@ -176,6 +176,27 @@ async def check_upload_asset(user: AuthUser, root: Path, size: int) -> None:
     await check_additions(user, root, size=size)
 
 
+async def check_planned_additions(user: AuthUser, *, files: int, size: int, largest_upload: int) -> None:
+    """Refuse a batch before any of it is written: ``files`` new scripts and
+    ``size`` bytes in all, the biggest single upload being ``largest_upload``.
+
+    For work that adds many files at once (opening an archive as a project),
+    so it can be turned away whole instead of failing part-way. The same
+    plugin gates and limits run as for one script or one upload; each write
+    that follows is still checked on its own, so this is a forecast, not a
+    reservation."""
+    if files > 0:
+        await gate_create_script(user)
+    if largest_upload > 0:
+        await gate_upload_asset(user, largest_upload)
+    plan = await get_entitlements(user)
+    upload_limit = plan.limits[MAX_UPLOAD_BYTES]
+    if upload_limit is not None and largest_upload > upload_limit:
+        raise _quota_error(plan, "upload", upload_limit, largest_upload)
+    async with quota_write() as root:
+        await check_additions(user, root, files=files, size=size)
+
+
 async def gate_create_reader_copy(
     user: AuthUser, script_id: str, project_id: str | None = None, mode: str = "frozen",
 ) -> None:
