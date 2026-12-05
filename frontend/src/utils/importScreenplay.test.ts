@@ -59,7 +59,8 @@ describe('extension helpers', () => {
     expect(importFormatLabel('fadein')).toBe('Fade In (.fadein)');
     expect(importFormatLabel('osf')).toBe('Open Screenplay Format (.osf)');
     expect(importFormatLabel('rtf')).toBe('Rich Text Format (.rtf)');
-    expect(importFormatLabel('docx')).toBe('.docx');
+    expect(importFormatLabel('docx')).toBe('Microsoft Word (.docx)');
+    expect(importFormatLabel('xyz')).toBe('.xyz');
     expect(importFormatLabel(null)).toBe('imported file');
   });
 

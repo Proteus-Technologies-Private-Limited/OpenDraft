@@ -42,6 +42,7 @@ import {
 } from '../utils/linkedFileFormat';
 import { SAVE_METADATA_KEYS } from '../utils/saveContent';
 import { t } from '../i18n';
+import { withTimeout as withTimeoutAfter, FILE_TIMEOUT_MS, timedOutMessage } from '../utils/withTimeout';
 
 // ── Platform ────────────────────────────────────────────────────────────────
 
@@ -51,16 +52,8 @@ export function linkingSupported(): boolean {
 }
 
 /** A slow or disconnected network share must not leave a save waiting forever. */
-const FILE_TIMEOUT_MS = 10_000;
-
 function withTimeout<T>(p: Promise<T>, label: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  return Promise.race([
-    p,
-    new Promise<T>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`${label} timed out — is the drive connected?`)), FILE_TIMEOUT_MS);
-    }),
-  ]).finally(() => { if (timer) clearTimeout(timer); });
+  return withTimeoutAfter(p, FILE_TIMEOUT_MS, timedOutMessage(label));
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {

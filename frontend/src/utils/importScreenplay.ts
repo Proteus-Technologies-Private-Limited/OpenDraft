@@ -28,6 +28,7 @@ import { parseOdraft } from './odraftFormat';
 import { parseHighland } from './highlandParser';
 import { parseWriterDuet, parseWriterDuetTemplate } from './writerDuetParser';
 import { parseCeltx } from './celtxParser';
+import { parseDocx } from './docxImporter';
 import { hydrateEditorStoresFromContent } from './hydrateStores';
 import { restoreRevisionState } from './revisionState';
 import { useEditorStore, DEFAULT_TAG_CATEGORIES } from '../stores/editorStore';
@@ -57,7 +58,14 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
  * Built-in extensions whose files are archives or binary rather than text, so
  * they have to be read as bytes.  Reading one as UTF-8 corrupts it.
  */
-export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx'];
+export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx', 'docx'];
+
+/**
+ * A Word document is read by best guess, so the editor's File > Import keeps
+ * it behind its own item and warning. Importing into a project, where several
+ * files are read at once and each is listed with its notes, takes it as well.
+ */
+const PROJECT_ONLY_EXTENSIONS = ['docx'];
 
 /**
  * The app each archive format comes from, so the "cannot be opened on this
@@ -85,7 +93,7 @@ function isBuiltInExtension(ext: string): boolean {
  * plugin, so a plugin cannot quietly change how an .fdx opens.
  */
 function pluginImporterFor(ext: string): PluginImporter | null {
-  if (!ext || isBuiltInExtension(ext)) return null;
+  if (!ext || isBuiltInExtension(ext) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
   return pluginRegistry.getImporterFor(ext);
 }
 
@@ -99,7 +107,8 @@ export function importExtensions(): string[] {
   for (const importer of pluginRegistry.getImporters()) {
     for (const e of importer.extensions) {
       const ext = e.toLowerCase();
-      if (!all.includes(ext)) all.push(ext);
+      // A plugin adds formats; it never takes over a built-in one, Word included.
+      if (!all.includes(ext) && !PROJECT_ONLY_EXTENSIONS.includes(ext)) all.push(ext);
     }
   }
   return all;
@@ -108,6 +117,11 @@ export function importExtensions(): string[] {
 /** Extensions that must be read as bytes — built-in archives and binary plugin formats. */
 export function binaryImportExtensions(): string[] {
   return importExtensions().filter((ext) => isBinaryImportExtension(ext));
+}
+
+/** Every extension a project's Import accepts: the importer's, and Word. */
+export function projectImportExtensions(): string[] {
+  return [...importExtensions(), ...PROJECT_ONLY_EXTENSIONS];
 }
 
 /** File-dialog filter matching {@link importExtensions}. */
@@ -145,6 +159,7 @@ const FORMAT_LABELS: Record<string, string> = {
   wdz: 'WriterDuet (.wdz)',
   wdt: 'WriterDuet template (.wdt)',
   celtx: 'Celtx (.celtx)',
+  docx: 'Microsoft Word (.docx)',
 };
 
 /** Human-readable name for the format an extension denotes. */
@@ -430,6 +445,12 @@ async function parseScreenplayImportInternal(
     const template = parsed.elementRules && Object.keys(parsed.elementRules).length ? importedFormat(parsed.elementRules) : null;
     const metadata = adoptImportedFormat(template, parsed.pageLayout ?? undefined, hydrateStores, () => applyDocumentFont(parsed.documentFont));
     return { doc: parsed.doc, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings, metadata };
+  }
+
+  if (ext === 'docx') {
+    const parsed = await parseDocx(data as ArrayBuffer);
+    if (hydrateStores) resetStoresForImport();
+    return { doc: parsed.doc as JSONContent, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings };
   }
 
   // A WriterDuet template: a new script that starts as the template does, in its formatting.
