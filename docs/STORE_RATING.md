@@ -38,7 +38,9 @@ All of these must hold, checked by `shouldRequestReview`:
 The sheet covers the app, so it waits for a quiet moment:
 
 - It is first considered 4 seconds after an export or after returning from the
-  editor to a project screen. Leaving the project screen cancels that opportunity.
+  editor to a project screen. Leaving the project screen cancels that opportunity,
+  unless an export is made meanwhile: that takes the wait over, since an export
+  is a good moment anywhere.
 - It goes out only when nothing has been typed, tapped or scrolled for 4
   seconds and none of OpenDraft's dialogs or menus is open. While the writer is
   busy it looks again every 3 seconds, and after a minute it gives up. Nothing

@@ -193,6 +193,16 @@ describe('recording', () => {
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
+  it('lets an export take over a projects prompt the writer has left behind', async () => {
+    localStorage.setItem(KEY, JSON.stringify(due({ moments: 0, writingDays: [20261119, 20261120] })));
+    let onProjects = true;
+    considerReviewOnProjects(() => onProjects);
+    onProjects = false;
+    recordExport(NOW); // exported from the editor within the wait: not tied to the projects screen
+    await vi.advanceTimersByTimeAsync(REVIEW_RULES.delayMs);
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
   it('waits until the writer stops typing', async () => {
     const page = new EventTarget();
     vi.stubGlobal('window', page);

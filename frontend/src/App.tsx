@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ExternalSaveReview from './components/ExternalSaveReview';
-import { matchPath, Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import ScreenplayEditor from './components/ScreenplayEditor';
 import TreatmentEditor from './components/TreatmentEditor';
 import ProjectList from './components/ProjectList';
@@ -22,6 +22,7 @@ import ReaderPage from './components/ReaderPage';
 import { pluginRegistry } from './plugins/registry';
 import { installFileDropGuard } from './utils/fileDropGuard';
 import { considerReviewOnProjects } from './services/storeReview';
+import { isEditorScreen, isProjectsScreen } from './utils/reviewScreens';
 // Registers the core add-ons (off until the writer turns them on). Imported
 // here rather than in main.tsx so a host app that reuses this App gets them
 // too.
@@ -30,10 +31,6 @@ import './styles/screenplay.css';
 import './styles/avScript.css';
 import './styles/tableRead.css';
 import { SyncIssuesPanel } from './components/SyncIssues';
-
-function isProjectsScreen(path: string): boolean {
-  return !!(matchPath('/projects', path) || matchPath('/project/:projectId', path));
-}
 
 function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
@@ -48,8 +45,7 @@ function App() {
     if (wasInEditor.current && isProjectsScreen(pathname)) {
       considerReviewOnProjects(() => isProjectsScreen(window.location.pathname));
     }
-    wasInEditor.current = pathname === '/' || !!(matchPath('/project/:projectId/edit/:scriptId', pathname)
-      || matchPath('/collab/:collabToken', pathname));
+    wasInEditor.current = isEditorScreen(pathname);
   }, [pathname]);
 
   // Plugins can swap built-in route components without

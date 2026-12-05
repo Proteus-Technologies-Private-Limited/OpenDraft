@@ -47,7 +47,7 @@ export const REVIEW_RULES = {
   idleMs: 4000,
   /** How often to look again while the writer is busy. */
   retryMs: 3000,
-  /** Give up after this long; the exports stay counted for the next one. */
+  /** Give up after this long; the exports and saved writing days stay counted for the next try. */
   maxWaitMs: 60000,
 } as const;
 
@@ -134,6 +134,8 @@ export function recordSavedWriting(editedAt: number): void {
 }
 
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+/** Where the pending request may still go out; an export is good anywhere. */
+let pendingGuard: () => boolean = () => true;
 let requestInFlight = false;
 
 // ── Not in the writer's way ──────────────────────────────────────────────
@@ -187,6 +189,7 @@ export function writerIsIdle(now: number = Date.now()): boolean {
 export function resetReviewTiming(): void {
   if (pendingTimer) clearTimeout(pendingTimer);
   pendingTimer = null;
+  pendingGuard = () => true;
   lastActivity = 0;
   stopWatchingActivity();
 }
@@ -204,9 +207,15 @@ export function considerReviewOnProjects(isStillOnProjects: () => boolean): void
   scheduleReview(Date.now(), isStillOnProjects);
 }
 
-function scheduleReview(now: number, canAskHere: () => boolean = () => true): void {
+function scheduleReview(now: number, canAskHere?: () => boolean): void {
   if (!isStillDue(now)) return;
-  if (pendingTimer) return;
+  if (pendingTimer) {
+    // A request waiting on the projects screen would drop when the writer leaves it.
+    // An export has no such condition, so it takes the wait over.
+    if (!canAskHere) pendingGuard = () => true;
+    return;
+  }
+  pendingGuard = canAskHere ?? (() => true);
   lastActivity = Date.now();
   watchActivity();
   const giveUpAt = Date.now() + REVIEW_RULES.maxWaitMs;
@@ -223,7 +232,7 @@ function scheduleReview(now: number, canAskHere: () => boolean = () => true): vo
     }
   };
   const attempt = async () => {
-    if (!canAskHere()) {
+    if (!pendingGuard()) {
       finish();
       return;
     }
