@@ -316,6 +316,13 @@ describe('importing into the cloud', () => {
     expect(cloud.calls.map((c) => c.name)).toEqual(['checkAdditions']);
   });
 
+  it('still imports from a server that predates the up-front check', async () => {
+    cloud.fail.checkAdditions = new (ApiError as unknown as new (s: number, b: unknown, m: string) => Error)(404, null, 'Not Found');
+    const result = await importProjectFromZip(await exported(), '', cloudZipImportClient());
+    expect(result.imported).toBe(3);
+    expect(cloud.calls.map((c) => c.name)).toContain('createProject');
+  });
+
   it('stops and removes the project when an image is refused for storage, showing the quota dialog', async () => {
     cloud.fail.putDeviceAsset = quotaError('storage');
     const err = await importProjectFromZip(await exported(), '', cloudZipImportClient()).catch((e) => e);

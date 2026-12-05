@@ -75,9 +75,19 @@ export function cloudZipImportClient(): ZipImportClient {
       }
     },
     checkQuota: async (plan) => {
-      await cloudApi.checkAdditions({
-        files: plan.files, bytes: plan.bytes, largest_upload_bytes: plan.largestUpload,
-      }, scope);
+      try {
+        await cloudApi.checkAdditions({
+          files: plan.files, bytes: plan.bytes, largest_upload_bytes: plan.largestUpload,
+        }, scope);
+      } catch (err) {
+        // A server from before this check has no such route. Go ahead: it
+        // still checks every script and image as it is written.
+        if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
+          console.warn('[zipImport] this server cannot check the archive against its limits first', err);
+          return;
+        }
+        throw err;
+      }
     },
   };
 }
