@@ -316,6 +316,29 @@ describe('importing into the cloud', () => {
     expect(cloud.calls.map((c) => c.name)).toEqual(['checkAdditions']);
   });
 
+  it('leaves imports onto this device alone: no cloud check, no limit', async () => {
+    // A cloud that would refuse everything: the device import must never ask it.
+    cloud.fail.checkAdditions = quotaError('files');
+    cloud.fail.createScript = quotaError('files');
+    cloud.fail.putDeviceAsset = quotaError('storage');
+    const zip = new JSZip();
+    zip.file('project.json', JSON.stringify({ name: 'Big Local', properties: {} }));
+    const titles = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+    titles.forEach((title, i) => {
+      zip.file(`scripts/${title}.meta.json`, JSON.stringify({ title, sort_order: i }));
+      zip.file(`scripts/${title}.json`, JSON.stringify(doc(title)));
+    });
+    zip.file('assets/index.json', JSON.stringify([{ id: 'a', filename: 'a.png', mime_type: 'image/png', path: 'assets/a__a.png' }]));
+    zip.file('assets/a__a.png', new Uint8Array([1, 2, 3]));
+    const local = makeBackend();
+    const result = await importProjectFromZip(await zip.generateAsync({ type: 'arraybuffer' }), '', local);
+    expect(result.imported).toBe(titles.length);
+    expect(result.assetsRestored).toBe(1);
+    expect(local.scripts.get(result.projectId)!.map((s) => s.meta.title)).toEqual(titles);
+    expect(cloud.calls).toEqual([]);
+    expect(apiEvents).toEqual([]);
+  });
+
   it('still imports from a server that predates the up-front check', async () => {
     cloud.fail.checkAdditions = new (ApiError as unknown as new (s: number, b: unknown, m: string) => Error)(404, null, 'Not Found');
     const result = await importProjectFromZip(await exported(), '', cloudZipImportClient());
