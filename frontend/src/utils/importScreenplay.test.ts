@@ -13,6 +13,7 @@ import {
 } from './importScreenplay';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { STAGE_PLAY_ID } from '../stores/templates/stagePlayTemplate';
 import { serializeOdraft } from './odraftFormat';
 import { titleRegionOf, bodyTypesOf } from '../test/titlePage';
@@ -173,6 +174,43 @@ describe('parseScreenplayImport', () => {
       expect(bodyTypesOf(result.doc)).toEqual(['sceneHeading', 'action']);
       expect(result.title).toBe('Night Swim');
       expect(result.formatLabel).toBe('Highland (.highland)');
+    });
+
+    it('opens a WriterDuet template (.wdt) as a new script in its own formatting', async () => {
+      const zip = new JSZip();
+      zip.file(
+        'script.json',
+        JSON.stringify({
+          b: {
+            '-': {
+              h: {
+                '-': {
+                  a: 's',
+                  l: '',
+                  v: JSON.stringify({
+                    data: { a0: { type: 'Slugline', content: {} } },
+                    formatting: {
+                      margins: { pages: { pageMargins: { left: 144, right: 96, top: 96, bottom: 96 } } },
+                      types: { Slugline: { bold: true } },
+                      custom_line_types: { list: { Ward: { name: 'Ward', behaves_like: 'Action' } } },
+                    },
+                  }),
+                },
+              },
+            },
+          },
+        }),
+      );
+      const result = await parseScreenplayImport('Hospital Drama.wdt', await zip.generateAsync({ type: 'arraybuffer' }));
+      expect(result.formatLabel).toBe('WriterDuet template (.wdt)');
+      expect(result.doc.content?.map((n) => n.type)).toEqual(['sceneHeading']);
+      const format = result.metadata?._templateSnapshot as FormattingTemplate;
+      expect(format.name).toBe('Hospital Drama');
+      expect(result.metadata?._templateId).toBe(format.id);
+      expect(format.rules.sceneHeading.bold).toBe(true);
+      expect(format.rules.Ward).toMatchObject({ label: 'Ward', isBuiltIn: false });
+      expect(result.metadata?._pageLayout).toMatchObject({ leftMargin: 1.5, rightMargin: 1, topMargin: 72 });
+      expect(useFormattingTemplateStore.getState().getActiveTemplate().id).toBe(format.id);
     });
 
     it('dispatches .celtx and locks production scene numbers', async () => {

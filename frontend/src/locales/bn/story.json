@@ -706,5 +706,32 @@
     "failed": "নতুন উইন্ডো খোলা যায়নি।",
     "popupsHint": "এই সাইটের জন্য পপ-আপ ব্লক থাকলে সেগুলোর অনুমতি দিয়ে আবার চেষ্টা করুন।",
     "panelFailed": "এই প্যানেলটি এখানে দেখানো যায়নি।"
+  },
+  "export": {
+    "outlineTitle": "আউটলাইন এক্সপোর্ট",
+    "beatBoardTitle": "বিট বোর্ড এক্সপোর্ট",
+    "outlineDocument": "{{title}}: আউটলাইন",
+    "beatBoardDocument": "{{title}}: বিট বোর্ড",
+    "groupBy": "যেভাবে সাজাবেন",
+    "groupActs": "অ্যাক্ট",
+    "groupSections": "সেকশন",
+    "groupScenes": "শুধু দৃশ্য",
+    "partsLabel": "যে অংশগুলো থাকবে",
+    "selectAll": "সব",
+    "selectNone": "কোনোটি নয়",
+    "preview": "প্রিভিউ",
+    "emptyOutline": "এখনও কোনো দৃশ্য নেই।",
+    "emptyBoard": "বিট বোর্ডে এখনও কোনো কলাম নেই।",
+    "nothingChosen": "এক্সপোর্টের জন্য অন্তত একটি অংশ বেছে নিন।",
+    "exportMarkdown": "Markdown এক্সপোর্ট",
+    "exportPdf": "PDF এক্সপোর্ট",
+    "exported": "{{name}} এক্সপোর্ট হয়েছে।",
+    "exportFailed": "এক্সপোর্ট করা যায়নি: {{message}}",
+    "beforeFirstAct": "প্রথম অ্যাক্টের আগে",
+    "outsideSections": "প্রথম সেকশনের আগে",
+    "allScenes": "সব দৃশ্য",
+    "missingScene": "মুছে ফেলা দৃশ্য",
+    "untitledBeat": "শিরোনামহীন বিট",
+    "linkedScenes": "দৃশ্য: {{scenes}}"
   }
 }

@@ -706,5 +706,32 @@
     "failed": "नई विंडो नहीं खुल सकी।",
     "popupsHint": "अगर इस साइट के लिए पॉप-अप ब्लॉक हैं, तो उन्हें अनुमति दें और फिर से कोशिश करें।",
     "panelFailed": "यह पैनल यहाँ नहीं दिखाया जा सका।"
+  },
+  "export": {
+    "outlineTitle": "आउटलाइन एक्सपोर्ट करें",
+    "beatBoardTitle": "बीट बोर्ड एक्सपोर्ट करें",
+    "outlineDocument": "{{title}}: आउटलाइन",
+    "beatBoardDocument": "{{title}}: बीट बोर्ड",
+    "groupBy": "इसके अनुसार समूह बनाएँ",
+    "groupActs": "ऐक्ट",
+    "groupSections": "सेक्शन",
+    "groupScenes": "सिर्फ़ सीन",
+    "partsLabel": "शामिल करने वाले हिस्से",
+    "selectAll": "सभी",
+    "selectNone": "कोई नहीं",
+    "preview": "पूर्वावलोकन",
+    "emptyOutline": "अभी कोई सीन नहीं है।",
+    "emptyBoard": "बीट बोर्ड में अभी कोई कॉलम नहीं है।",
+    "nothingChosen": "एक्सपोर्ट के लिए कम से कम एक हिस्सा चुनें।",
+    "exportMarkdown": "Markdown एक्सपोर्ट करें",
+    "exportPdf": "PDF एक्सपोर्ट करें",
+    "exported": "{{name}} एक्सपोर्ट हो गया।",
+    "exportFailed": "एक्सपोर्ट नहीं हो सका: {{message}}",
+    "beforeFirstAct": "पहले ऐक्ट से पहले",
+    "outsideSections": "पहले सेक्शन से पहले",
+    "allScenes": "सभी सीन",
+    "missingScene": "हटाया गया सीन",
+    "untitledBeat": "बिना शीर्षक का बीट",
+    "linkedScenes": "सीन: {{scenes}}"
   }
 }

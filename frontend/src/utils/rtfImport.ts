@@ -55,7 +55,8 @@ function isLeadByte(codepage: number, byte: number): boolean {
  * a curly quote is valid UTF-8 on its own ("JOSÉ’S"), a whole file rarely is.
  */
 function rawBytesAreUtf8(source: string): boolean {
-  if (!/[\x80-\xff]/.test(source) || /[^\x00-\xff]/.test(source)) return false;
+  // Above 0xFF: not one byte per character.
+  if (!/[\x80-\xff]/.test(source) || /[\u0100-\uffff]/.test(source)) return false;
   const bytes = new Uint8Array(source.length);
   for (let at = 0; at < source.length; at++) bytes[at] = source.charCodeAt(at);
   try {
@@ -90,9 +91,11 @@ interface Paragraph {
   /** Font size in points. */
   size: number;
   pageBreakBefore: boolean;
+  /** A character cue (markCues): kept on the same page as the start of its speech. */
+  cue?: boolean;
 }
 
-interface Document {
+export interface Document {
   paragraphs: Paragraph[];
   paperWidth: number;
   paperHeight: number;
@@ -372,9 +375,14 @@ export function layOutRtf(doc: Document): PdfPageText[] {
     y = top;
   };
 
-  for (const para of doc.paragraphs) {
+  doc.paragraphs.forEach((para, index) => {
     if (para.pageBreakBefore && lines.length) newPage();
     const size = para.size || 12;
+    // A cue with no room for the first line of its speech goes over with it.
+    const speech = para.cue ? doc.paragraphs[index + 1] : undefined;
+    if (speech && lines.length && y + (para.before + speech.before) / TWIPS_PER_POINT + size + (speech.size || 12) > bottom) {
+      newPage();
+    }
     const charW = size * 0.6;
     // Leading tabs indent the paragraph, as they do in a word processor.
     const tabs = /^\t*/.exec(para.text)?.[0].length ?? 0;
@@ -385,7 +393,7 @@ export function layOutRtf(doc: Document): PdfPageText[] {
     y += para.before / TWIPS_PER_POINT;
     if (!body.trim()) {
       y += size; // a blank paragraph is a blank line
-      continue;
+      return;
     }
     let firstLine = true;
     const place = (row: string[]) => {
@@ -395,7 +403,8 @@ export function layOutRtf(doc: Document): PdfPageText[] {
       const x = para.align === 'r' ? right - used : para.align === 'c' ? start + (right - start - used) / 2 : start;
       if (y + size > bottom) newPage();
       y += size;
-      lines.push({ y, fontSize: size, segments: [{ x, xEnd: x + used, text: textLine }] });
+      lines.push({ y, fontSize: size, segments: [{ x, xEnd: x + used, text: textLine }], paragraphStart: firstLine,
+        ...(para.align === 'c' ? { centred: true } : {}) });
       firstLine = false;
     };
     for (const hard of body.split('\n')) {
@@ -413,7 +422,7 @@ export function layOutRtf(doc: Document): PdfPageText[] {
       place(row);
     }
     y += para.after / TWIPS_PER_POINT;
-  }
+  });
   newPage();
   return pages;
 }
@@ -430,8 +439,60 @@ function bytesAsText(data: ArrayBuffer | Uint8Array): string {
   return out;
 }
 
+/**
+ * Character cues, found by where they sit, put in capitals and kept with
+ * their speech. Screenwriting apps keep a cue the way the writer typed it
+ * ("Technician") and show it in capitals through the element's style, which an
+ * RTF does not carry; a PDF prints the capitals, and that is what the layout
+ * reading looks for. A cue is a short line set further in than the action,
+ * with the speech straight after it, less indented and with no space before
+ * it. A cue typed with the action's settings, at the action's indent, is told
+ * by its capitals and the speech under it, and moved to the cue column.
+ */
+export function markCues(doc: Document): void {
+  // The action's column: the leftmost one, where headings and action sit.
+  const lefts = doc.paragraphs.filter((para) => para.align === 'l' && para.text.trim()).map((para) => para.left);
+  if (!lefts.length) return;
+  const action = Math.min(...lefts);
+  const speechAfter = (i: number, below: number) => {
+    const next = doc.paragraphs[i + 1];
+    return !!next && next.before === 0 && next.left > action && next.left < below && !!next.text.trim();
+  };
+  const short = (para: Paragraph) => {
+    const text = para.text.trim();
+    return !!text && !text.startsWith('(') && text.length <= 50 && !text.includes('\n') && para.align === 'l';
+  };
+  const columns = new Map<number, number>();
+  doc.paragraphs.forEach((para, i) => {
+    if (!short(para) || para.left <= action || !speechAfter(i, para.left)) return;
+    para.text = para.text.toUpperCase();
+    para.cue = true;
+    columns.set(para.left, (columns.get(para.left) ?? 0) + 1);
+  });
+  const cueLeft = [...columns].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (cueLeft === undefined) return;
+  doc.paragraphs.forEach((para, i) => {
+    const text = para.text.trim();
+    if (para.cue || para.left !== action || !short(para) || text.length > 30 || text !== text.toUpperCase()
+      || /[.!?:]$/.test(text) || !speechAfter(i, cueLeft)) return;
+    para.left = cueLeft;
+    para.first = 0;
+    para.cue = true;
+  });
+}
+
+/** Elements a screenplay shows in capitals, as their style does in the app that wrote the file. */
+const CAPITALISED = new Set(['sceneHeading', 'character', 'transition', 'shot']);
+
 export function parseRtfScreenplay(data: ArrayBuffer | Uint8Array | string): ParsedPdfScreenplay {
-  const pages = layOutRtf(readRtf(typeof data === 'string' ? data : bytesAsText(data)));
+  const doc = readRtf(typeof data === 'string' ? data : bytesAsText(data));
+  markCues(doc);
+  const pages = layOutRtf(doc);
   if (!pages.length) throw new Error(t('messages:import.rtfNoText'));
-  return screenplayFromPdfPages(pages);
+  const parsed = screenplayFromPdfPages(pages);
+  for (const node of parsed.doc.content ?? []) {
+    if (!CAPITALISED.has(node.type ?? '')) continue;
+    for (const child of node.content ?? []) if (child.type === 'text' && child.text) child.text = child.text.toUpperCase();
+  }
+  return parsed;
 }

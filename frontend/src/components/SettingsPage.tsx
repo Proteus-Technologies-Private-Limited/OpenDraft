@@ -28,6 +28,7 @@ import { formatDateTime } from '../i18n/format';
 import { buildLanguageOptions } from './languageOptions';
 import { LANGUAGES } from '../i18n/languages';
 import { confirmAction } from '../utils/confirmAction';
+import { canRequestReview, openStoreReviewPage } from '../services/storeReview';
 
 // The value stored is `hours`; the words shown for it are built from unit and count when rendering.
 const EXPIRY_OPTIONS: { hours: number; unit: 'minutes' | 'hours' | 'days'; count: number }[] = [
@@ -79,7 +80,7 @@ const PANE_ICONS: Record<Pane, string> = {
 };
 
 const SettingsPage: React.FC = () => {
-  const { t } = useTranslation(['settings', 'common']);
+  const { t } = useTranslation(['settings', 'common', 'menu']);
   const { preference: languagePreference, setLanguage } = useLanguage();
   const languageOptions = buildLanguageOptions((language) => t('language.system', { language }));
   const expiryLabel = (o: (typeof EXPIRY_OPTIONS)[number]): string =>
@@ -659,9 +660,15 @@ const SettingsPage: React.FC = () => {
     advanced: t('nav.advancedDesc'),
   };
   const showPrinting = printRoute() === 'dialog';
+  const showStoreReview = canRequestReview();
+  const aboutLabel = t('menu:help.aboutOpenDraft');
+  const rateLabel = t('menu:help.rateOpenDraft');
   // What the search box matches in each pane, beside its name: the headings and main labels inside it.
   const paneTerms: Record<Pane, string[]> = {
-    general: [t('language.title'), t('editing.title'), t('editing.menuOnEnter'), t('editing.shortcut')],
+    general: [
+      t('language.title'), t('editing.title'), t('editing.menuOnEnter'), t('editing.shortcut'),
+      ...(showStoreReview ? [aboutLabel, rateLabel] : []),
+    ],
     saving: [
       t('saving.title'), t('saving.library'), t('saving.every'), t('saving.projectFolders'), t('saving.newProjectsIn'),
       t('saving.projectsFolder'), t('saving.fileFormat'), translate('backup:backupSettings.title'),
@@ -836,6 +843,15 @@ const SettingsPage: React.FC = () => {
                 </div>
               </section>
             </>
+          )}
+
+          {current === 'general' && showStoreReview && (
+            <section className="settings-section">
+              <h3 className="settings-section-title">{aboutLabel}</h3>
+              <button type="button" className="dialog-btn" onClick={() => { void openStoreReviewPage(); }}>
+                {rateLabel}
+              </button>
+            </section>
           )}
 
           {current === 'saving' && (

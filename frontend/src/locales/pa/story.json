@@ -706,5 +706,32 @@
     "failed": "ਨਵੀਂ ਵਿੰਡੋ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ।",
     "popupsHint": "ਜੇ ਇਸ ਸਾਈਟ ਲਈ ਪੌਪ-ਅੱਪ ਬਲੌਕ ਹਨ, ਤਾਂ ਉਨ੍ਹਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "panelFailed": "ਇਹ ਪੈਨਲ ਇੱਥੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਿਆ।"
+  },
+  "export": {
+    "outlineTitle": "ਆਊਟਲਾਈਨ ਐਕਸਪੋਰਟ ਕਰੋ",
+    "beatBoardTitle": "ਬੀਟ ਬੋਰਡ ਐਕਸਪੋਰਟ ਕਰੋ",
+    "outlineDocument": "{{title}}: ਆਊਟਲਾਈਨ",
+    "beatBoardDocument": "{{title}}: ਬੀਟ ਬੋਰਡ",
+    "groupBy": "ਇਸ ਮੁਤਾਬਕ ਗਰੁੱਪ ਕਰੋ",
+    "groupActs": "ਐਕਟ",
+    "groupSections": "ਸੈਕਸ਼ਨ",
+    "groupScenes": "ਸਿਰਫ਼ ਸੀਨ",
+    "partsLabel": "ਸ਼ਾਮਲ ਕਰਨ ਵਾਲੇ ਹਿੱਸੇ",
+    "selectAll": "ਸਾਰੇ",
+    "selectNone": "ਕੋਈ ਨਹੀਂ",
+    "preview": "ਝਲਕ",
+    "emptyOutline": "ਹਾਲੇ ਕੋਈ ਸੀਨ ਨਹੀਂ।",
+    "emptyBoard": "ਬੀਟ ਬੋਰਡ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਕਾਲਮ ਨਹੀਂ।",
+    "nothingChosen": "ਐਕਸਪੋਰਟ ਲਈ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਹਿੱਸਾ ਚੁਣੋ।",
+    "exportMarkdown": "Markdown ਐਕਸਪੋਰਟ ਕਰੋ",
+    "exportPdf": "PDF ਐਕਸਪੋਰਟ ਕਰੋ",
+    "exported": "{{name}} ਐਕਸਪੋਰਟ ਹੋ ਗਿਆ।",
+    "exportFailed": "ਐਕਸਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕਿਆ: {{message}}",
+    "beforeFirstAct": "ਪਹਿਲੇ ਐਕਟ ਤੋਂ ਪਹਿਲਾਂ",
+    "outsideSections": "ਪਹਿਲੇ ਸੈਕਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ",
+    "allScenes": "ਸਾਰੇ ਸੀਨ",
+    "missingScene": "ਹਟਾਇਆ ਗਿਆ ਸੀਨ",
+    "untitledBeat": "ਬਿਨਾਂ ਨਾਮ ਦਾ ਬੀਟ",
+    "linkedScenes": "ਸੀਨ: {{scenes}}"
   }
 }

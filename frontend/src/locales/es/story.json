@@ -723,5 +723,32 @@
     "failed": "No se pudo abrir una ventana nueva.",
     "popupsHint": "Si las ventanas emergentes están bloqueadas para este sitio, permítelas y vuelve a intentarlo.",
     "panelFailed": "Este panel no se pudo mostrar aquí."
+  },
+  "export": {
+    "outlineTitle": "Exportar esquema",
+    "beatBoardTitle": "Exportar tablero de beats",
+    "outlineDocument": "{{title}}: esquema",
+    "beatBoardDocument": "{{title}}: tablero de beats",
+    "groupBy": "Agrupar por",
+    "groupActs": "Actos",
+    "groupSections": "Secciones",
+    "groupScenes": "Solo escenas",
+    "partsLabel": "Partes que incluir",
+    "selectAll": "Todas",
+    "selectNone": "Ninguna",
+    "preview": "Vista previa",
+    "emptyOutline": "Todavía no hay escenas.",
+    "emptyBoard": "El tablero de beats aún no tiene columnas.",
+    "nothingChosen": "Elige al menos una parte para exportar.",
+    "exportMarkdown": "Exportar Markdown",
+    "exportPdf": "Exportar PDF",
+    "exported": "{{name}} exportado.",
+    "exportFailed": "No se pudo exportar: {{message}}",
+    "beforeFirstAct": "Antes del primer acto",
+    "outsideSections": "Antes de la primera sección",
+    "allScenes": "Todas las escenas",
+    "missingScene": "escena eliminada",
+    "untitledBeat": "Beat sin título",
+    "linkedScenes": "Escenas: {{scenes}}"
   }
 }

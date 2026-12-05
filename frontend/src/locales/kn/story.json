@@ -706,5 +706,32 @@
     "failed": "ಹೊಸ ವಿಂಡೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ.",
     "popupsHint": "ಈ ಸೈಟ್‌ಗೆ ಪಾಪ್-ಅಪ್‌ಗಳನ್ನು ನಿರ್ಬಂಧಿಸಿದ್ದರೆ, ಅವುಗಳನ್ನು ಅನುಮತಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "panelFailed": "ಈ ಪ್ಯಾನೆಲ್ ಅನ್ನು ಇಲ್ಲಿ ತೋರಿಸಲಾಗಲಿಲ್ಲ."
+  },
+  "export": {
+    "outlineTitle": "ಔಟ್‌ಲೈನ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ",
+    "beatBoardTitle": "ಬೀಟ್ ಬೋರ್ಡ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ",
+    "outlineDocument": "{{title}}: ಔಟ್‌ಲೈನ್",
+    "beatBoardDocument": "{{title}}: ಬೀಟ್ ಬೋರ್ಡ್",
+    "groupBy": "ಇದರಂತೆ ಗುಂಪು ಮಾಡಿ",
+    "groupActs": "ಅಂಕಗಳು",
+    "groupSections": "ವಿಭಾಗಗಳು",
+    "groupScenes": "ದೃಶ್ಯಗಳು ಮಾತ್ರ",
+    "partsLabel": "ಸೇರಿಸಬೇಕಾದ ಭಾಗಗಳು",
+    "selectAll": "ಎಲ್ಲವೂ",
+    "selectNone": "ಯಾವುದೂ ಇಲ್ಲ",
+    "preview": "ಮುನ್ನೋಟ",
+    "emptyOutline": "ಇನ್ನೂ ದೃಶ್ಯಗಳಿಲ್ಲ.",
+    "emptyBoard": "ಬೀಟ್ ಬೋರ್ಡ್‌ನಲ್ಲಿ ಇನ್ನೂ ಕಾಲಮ್‌ಗಳಿಲ್ಲ.",
+    "nothingChosen": "ಎಕ್ಸ್‌ಪೋರ್ಟ್‌ಗೆ ಕನಿಷ್ಠ ಒಂದು ಭಾಗವನ್ನು ಆರಿಸಿ.",
+    "exportMarkdown": "Markdown ಎಕ್ಸ್‌ಪೋರ್ಟ್",
+    "exportPdf": "PDF ಎಕ್ಸ್‌ಪೋರ್ಟ್",
+    "exported": "{{name}} ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಆಯಿತು.",
+    "exportFailed": "ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಲಾಗಲಿಲ್ಲ: {{message}}",
+    "beforeFirstAct": "ಮೊದಲ ಅಂಕಕ್ಕೆ ಮುನ್ನ",
+    "outsideSections": "ಮೊದಲ ವಿಭಾಗಕ್ಕೆ ಮುನ್ನ",
+    "allScenes": "ಎಲ್ಲ ದೃಶ್ಯಗಳು",
+    "missingScene": "ಅಳಿಸಿದ ದೃಶ್ಯ",
+    "untitledBeat": "ಶೀರ್ಷಿಕೆರಹಿತ ಬೀಟ್",
+    "linkedScenes": "ದೃಶ್ಯಗಳು: {{scenes}}"
   }
 }

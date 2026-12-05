@@ -706,5 +706,32 @@
     "failed": "Yeni pencere açılamadı.",
     "popupsHint": "Bu site için açılır pencereler engelliyse, izin verip yeniden deneyin.",
     "panelFailed": "Bu panel burada gösterilemedi."
+  },
+  "export": {
+    "outlineTitle": "Ana hattı dışa aktar",
+    "beatBoardTitle": "Beat panosunu dışa aktar",
+    "outlineDocument": "{{title}}: ana hat",
+    "beatBoardDocument": "{{title}}: beat panosu",
+    "groupBy": "Grupla",
+    "groupActs": "Perdeler",
+    "groupSections": "Bölümler",
+    "groupScenes": "Yalnızca sahneler",
+    "partsLabel": "Dahil edilecek kısımlar",
+    "selectAll": "Tümü",
+    "selectNone": "Hiçbiri",
+    "preview": "Önizleme",
+    "emptyOutline": "Henüz sahne yok.",
+    "emptyBoard": "Beat panosunda henüz sütun yok.",
+    "nothingChosen": "Dışa aktarmak için en az bir kısım seçin.",
+    "exportMarkdown": "Markdown olarak dışa aktar",
+    "exportPdf": "PDF olarak dışa aktar",
+    "exported": "{{name}} dışa aktarıldı.",
+    "exportFailed": "Dışa aktarılamadı: {{message}}",
+    "beforeFirstAct": "Birinci perdeden önce",
+    "outsideSections": "İlk bölümden önce",
+    "allScenes": "Tüm sahneler",
+    "missingScene": "silinmiş sahne",
+    "untitledBeat": "Adsız beat",
+    "linkedScenes": "Sahneler: {{scenes}}"
   }
 }

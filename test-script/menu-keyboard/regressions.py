@@ -526,6 +526,40 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    def test_pointer_switches_menus_and_escape_closes_them(self):
+        dropdown = self.page.locator(".menu-dropdown")
+        # With File open, the pointer reaches Help over its trigger: the hover
+        # opens Help and the click must not close it again.
+        self.row("File").click()
+        expect(dropdown).to_contain_text("New Script")
+        self.row("Help").click()
+        expect(dropdown).to_have_count(1)
+        expect(dropdown).to_contain_text("User Manual")
+        # A second click on the open menu's trigger still closes it.
+        self.row("Help").click()
+        expect(dropdown).to_have_count(0)
+        # Leaving a trigger opened by hover and coming back is a fresh click.
+        self.row("File").click()
+        self.row("Help").hover()
+        expect(dropdown).to_contain_text("User Manual")
+        self.page.mouse.move(700, 600)
+        self.row("Help").click()
+        expect(dropdown).to_have_count(0)
+        # Escape closes a menu the pointer opened, leaving the script's
+        # selection and focus where they were.
+        self.row("Edit").click()
+        expect(dropdown).to_have_count(1)
+        self.press("Escape")
+        expect(dropdown).to_have_count(0)
+        self.assertEqual(
+            self.page.evaluate(
+                "({from:testEditor.state.selection.from,to:testEditor.state.selection.to})"
+            ),
+            {"from": 1, "to": 10},
+        )
+        self.row("Help").click()
+        expect(dropdown).to_contain_text("User Manual")
+
     def test_hidden_toolbar_fab_and_layout_changes(self):
         self.page.evaluate("testStore.getState().setToolbarMode('hidden')")
         fab = self.page.get_by_role("button", name="Application menu", exact=True)

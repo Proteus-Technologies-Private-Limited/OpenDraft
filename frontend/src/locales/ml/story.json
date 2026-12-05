@@ -706,5 +706,32 @@
     "failed": "പുതിയ വിൻഡോ തുറക്കാനായില്ല.",
     "popupsHint": "ഈ സൈറ്റിന് പോപ്പ്-അപ്പുകൾ തടഞ്ഞിട്ടുണ്ടെങ്കിൽ, അവ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.",
     "panelFailed": "ഈ പാനൽ ഇവിടെ കാണിക്കാനായില്ല."
+  },
+  "export": {
+    "outlineTitle": "ഔട്ട്‌ലൈൻ എക്സ്പോർട്ട് ചെയ്യുക",
+    "beatBoardTitle": "ബീറ്റ് ബോർഡ് എക്സ്പോർട്ട് ചെയ്യുക",
+    "outlineDocument": "{{title}}: ഔട്ട്‌ലൈൻ",
+    "beatBoardDocument": "{{title}}: ബീറ്റ് ബോർഡ്",
+    "groupBy": "ഇതനുസരിച്ച് ഗ്രൂപ്പ് ചെയ്യുക",
+    "groupActs": "ആക്ടുകൾ",
+    "groupSections": "വിഭാഗങ്ങൾ",
+    "groupScenes": "രംഗങ്ങൾ മാത്രം",
+    "partsLabel": "ഉൾപ്പെടുത്തേണ്ട ഭാഗങ്ങൾ",
+    "selectAll": "എല്ലാം",
+    "selectNone": "ഒന്നുമില്ല",
+    "preview": "പ്രിവ്യൂ",
+    "emptyOutline": "ഇതുവരെ രംഗങ്ങളില്ല.",
+    "emptyBoard": "ബീറ്റ് ബോർഡിൽ ഇതുവരെ കോളങ്ങളില്ല.",
+    "nothingChosen": "എക്സ്പോർട്ടിനായി കുറഞ്ഞത് ഒരു ഭാഗമെങ്കിലും തിരഞ്ഞെടുക്കുക.",
+    "exportMarkdown": "Markdown എക്സ്പോർട്ട്",
+    "exportPdf": "PDF എക്സ്പോർട്ട്",
+    "exported": "{{name}} എക്സ്പോർട്ട് ചെയ്തു.",
+    "exportFailed": "എക്സ്പോർട്ട് ചെയ്യാനായില്ല: {{message}}",
+    "beforeFirstAct": "ആദ്യ ആക്ടിന് മുമ്പ്",
+    "outsideSections": "ആദ്യ വിഭാഗത്തിന് മുമ്പ്",
+    "allScenes": "എല്ലാ രംഗങ്ങളും",
+    "missingScene": "നീക്കം ചെയ്ത രംഗം",
+    "untitledBeat": "പേരില്ലാത്ത ബീറ്റ്",
+    "linkedScenes": "രംഗങ്ങൾ: {{scenes}}"
   }
 }

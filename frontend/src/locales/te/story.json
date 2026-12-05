@@ -706,5 +706,32 @@
     "failed": "కొత్త విండోను తెరవలేకపోయాము.",
     "popupsHint": "ఈ సైట్‌కు పాప్-అప్‌లు బ్లాక్ చేయబడి ఉంటే, వాటిని అనుమతించి మళ్లీ ప్రయత్నించండి.",
     "panelFailed": "ఈ ప్యానెల్‌ను ఇక్కడ చూపలేకపోయాము."
+  },
+  "export": {
+    "outlineTitle": "అవుట్‌లైన్‌ను ఎగుమతి చేయి",
+    "beatBoardTitle": "బీట్ బోర్డ్‌ను ఎగుమతి చేయి",
+    "outlineDocument": "{{title}}: అవుట్‌లైన్",
+    "beatBoardDocument": "{{title}}: బీట్ బోర్డ్",
+    "groupBy": "ఇలా సమూహం చేయి",
+    "groupActs": "యాక్ట్‌లు",
+    "groupSections": "సెక్షన్‌లు",
+    "groupScenes": "సన్నివేశాలు మాత్రమే",
+    "partsLabel": "చేర్చాల్సిన భాగాలు",
+    "selectAll": "అన్నీ",
+    "selectNone": "ఏదీ కాదు",
+    "preview": "ప్రివ్యూ",
+    "emptyOutline": "ఇంకా సన్నివేశాలు లేవు.",
+    "emptyBoard": "బీట్ బోర్డ్‌లో ఇంకా కాలమ్‌లు లేవు.",
+    "nothingChosen": "ఎగుమతి కోసం కనీసం ఒక భాగాన్ని ఎంచుకోండి.",
+    "exportMarkdown": "Markdown ఎగుమతి",
+    "exportPdf": "PDF ఎగుమతి",
+    "exported": "{{name}} ఎగుమతి అయింది.",
+    "exportFailed": "ఎగుమతి చేయలేకపోయింది: {{message}}",
+    "beforeFirstAct": "మొదటి యాక్ట్‌కు ముందు",
+    "outsideSections": "మొదటి సెక్షన్‌కు ముందు",
+    "allScenes": "అన్ని సన్నివేశాలు",
+    "missingScene": "తొలగించిన సన్నివేశం",
+    "untitledBeat": "పేరు లేని బీట్",
+    "linkedScenes": "సన్నివేశాలు: {{scenes}}"
   }
 }

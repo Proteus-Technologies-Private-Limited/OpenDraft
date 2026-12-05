@@ -740,5 +740,32 @@
     "failed": "Не удалось открыть новое окно.",
     "popupsHint": "Если всплывающие окна для этого сайта заблокированы, разрешите их и повторите попытку.",
     "panelFailed": "Не удалось показать эту панель здесь."
+  },
+  "export": {
+    "outlineTitle": "Экспорт плана",
+    "beatBoardTitle": "Экспорт доски битов",
+    "outlineDocument": "{{title}}: план",
+    "beatBoardDocument": "{{title}}: доска битов",
+    "groupBy": "Группировать по",
+    "groupActs": "Актам",
+    "groupSections": "Разделам",
+    "groupScenes": "Только сцены",
+    "partsLabel": "Что включить",
+    "selectAll": "Все",
+    "selectNone": "Ничего",
+    "preview": "Предпросмотр",
+    "emptyOutline": "Сцен пока нет.",
+    "emptyBoard": "На доске битов пока нет столбцов.",
+    "nothingChosen": "Выберите хотя бы одну часть для экспорта.",
+    "exportMarkdown": "Экспорт в Markdown",
+    "exportPdf": "Экспорт в PDF",
+    "exported": "Файл {{name}} экспортирован.",
+    "exportFailed": "Не удалось экспортировать: {{message}}",
+    "beforeFirstAct": "До первого акта",
+    "outsideSections": "До первого раздела",
+    "allScenes": "Все сцены",
+    "missingScene": "удалённая сцена",
+    "untitledBeat": "Бит без названия",
+    "linkedScenes": "Сцены: {{scenes}}"
   }
 }

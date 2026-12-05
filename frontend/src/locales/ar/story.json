@@ -774,5 +774,32 @@
     "failed": "تعذّر فتح نافذة جديدة.",
     "popupsHint": "إذا كانت النوافذ المنبثقة محظورة لهذا الموقع، فاسمح بها وحاول مرة أخرى.",
     "panelFailed": "تعذّر عرض هذه اللوحة هنا."
+  },
+  "export": {
+    "outlineTitle": "تصدير المخطط",
+    "beatBoardTitle": "تصدير لوحة النقاط الدرامية",
+    "outlineDocument": "{{title}}: المخطط",
+    "beatBoardDocument": "{{title}}: لوحة النقاط الدرامية",
+    "groupBy": "التجميع حسب",
+    "groupActs": "الفصول",
+    "groupSections": "الأقسام",
+    "groupScenes": "المشاهد فقط",
+    "partsLabel": "الأجزاء المضمّنة",
+    "selectAll": "الكل",
+    "selectNone": "لا شيء",
+    "preview": "معاينة",
+    "emptyOutline": "لا توجد مشاهد بعد.",
+    "emptyBoard": "لا تحتوي لوحة النقاط الدرامية على أعمدة بعد.",
+    "nothingChosen": "اختر جزءًا واحدًا على الأقل للتصدير.",
+    "exportMarkdown": "تصدير Markdown",
+    "exportPdf": "تصدير PDF",
+    "exported": "تم تصدير {{name}}.",
+    "exportFailed": "تعذّر التصدير: {{message}}",
+    "beforeFirstAct": "قبل الفصل الأول",
+    "outsideSections": "قبل القسم الأول",
+    "allScenes": "كل المشاهد",
+    "missingScene": "مشهد محذوف",
+    "untitledBeat": "نقطة بلا عنوان",
+    "linkedScenes": "المشاهد: {{scenes}}"
   }
 }

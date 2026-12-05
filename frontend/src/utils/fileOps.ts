@@ -20,7 +20,7 @@ import {
 import { isTauri, getOS } from '../services/platform';
 import { t } from '../i18n';
 import { fileFormat, withFileDiagnostics, type FileOperationContext } from '../services/fileDiagnostics';
-import { recordHappyMoment } from '../services/storeReview';
+import { recordExport } from '../services/storeReview';
 
 interface FileFilter {
   name: string;
@@ -134,7 +134,7 @@ export async function saveFile(
   // nothing elsewhere). It must never turn a good export into a failure.
   if (saved && options.countsAsExport !== false) {
     try {
-      recordHappyMoment();
+      recordExport();
     } catch (err) {
       console.warn('[storeReview] could not record the export:', err);
     }

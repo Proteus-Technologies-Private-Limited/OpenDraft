@@ -41,6 +41,14 @@ export interface PdfLine {
   y: number;
   fontSize: number;
   segments: PdfSegment[];
+  /**
+   * Set by a source that knows its paragraphs (an RTF's \par), unset for a
+   * PDF: whether this line starts a paragraph or wraps the one before. When
+   * set, it is trusted over guessing from how far the line before reached.
+   */
+  paragraphStart?: boolean;
+  /** Set by a source that knows its alignment: the line is centred, whatever its case or indent. */
+  centred?: boolean;
 }
 
 export interface PdfPageText {
@@ -222,6 +230,8 @@ interface BodyLine {
   segments: PdfSegment[];
   /** Scene number printed beside the heading this line is, if any. */
   sceneNumber?: string;
+  paragraphStart?: boolean;
+  centred?: boolean;
 }
 
 interface PageCleanup {
@@ -310,7 +320,10 @@ function cleanPage(page: PdfPageText, index: number): PageCleanup {
 
     // Anything after (MORE) means it was not the end of the page after all.
     endsWithMore = false;
-    lines.push({ page: index, y: line.y, fontSize: line.fontSize, segments, sceneNumber });
+    lines.push({
+      page: index, y: line.y, fontSize: line.fontSize, segments, sceneNumber,
+      paragraphStart: line.paragraphStart, centred: line.centred,
+    });
   }
   return { lines, endsWithMore };
 }
@@ -364,6 +377,7 @@ function kindOf(line: BodyLine, g: Geometry): Kind {
   const text = textOf(line);
   const upper = isUppercase(text);
 
+  if (line.centred) return 'center';
   // Right-aligned and in capitals: a transition, wherever it starts.
   if (upper && dx >= 2.5 && Math.abs(endOf(line) - g.right) < 0.35 * PTS_PER_INCH && /[:.]$/.test(text)) {
     return 'right';
@@ -575,6 +589,7 @@ export function screenplayFromPdfPages(pages: PdfPageText[]): ParsedPdfScreenpla
    * dialogue paragraphs, for one.
    */
   const endedParagraph = (prev: BodyLine, line: BodyLine, kind: Kind): boolean => {
+    if (line.paragraphStart !== undefined) return line.paragraphStart;
     const limit = reach.get(kind);
     if (!limit) return false;
     const seg = prev.segments[prev.segments.length - 1];
@@ -607,7 +622,8 @@ export function screenplayFromPdfPages(pages: PdfPageText[]): ParsedPdfScreenpla
     const top = lines[0];
     const openSpeech = (current as Element | null)?.type === 'dialogue'
       || (current as Element | null)?.type === 'parenthetical';
-    const continuing = carryOver || (openSpeech && !!top && !!lastCue
+    // A source that knows its paragraphs says when one carries on over the page.
+    const continuing = carryOver || top?.paragraphStart === false || (openSpeech && !!top && !!lastCue
       && CONTD_SUFFIX_RE.test(textOf(top)) && sameCue(textOf(top), lastCue));
     carryOver = false;
     if (!continuing) flush();
@@ -648,9 +664,8 @@ export function screenplayFromPdfPages(pages: PdfPageText[]): ParsedPdfScreenpla
       const cur = current as Element | null;
       switch (kind) {
         case 'action': {
-          const continues = cur && !gapBefore && i > 0 && prev
-            && (cur.type === 'action' || cur.type === 'general')
-            && !endedParagraph(prev, line, 'action');
+          const continues = cur && (cur.type === 'action' || cur.type === 'general') && (line.paragraphStart === false
+            || (!gapBefore && i > 0 && prev && !endedParagraph(prev, line, 'action')));
           if (continues) {
             cur.lines.push(text);
           } else {
@@ -674,7 +689,8 @@ export function screenplayFromPdfPages(pages: PdfPageText[]): ParsedPdfScreenpla
           if (cur?.type === 'parenthetical' && !gapBefore && !/\)\s*$/.test(elementText(cur))) {
             cur.lines.push(text);
           } else if (cur?.type === 'dialogue' && (
-            (!gapBefore && !resumes && !(prev && kindOf(prev, g) === 'dialogue' && endedParagraph(prev, line, 'dialogue')))
+            line.paragraphStart === false
+            || (!gapBefore && !resumes && !(prev && kindOf(prev, g) === 'dialogue' && endedParagraph(prev, line, 'dialogue')))
             || (resumes && !/[.!?…"'”’)\]-]$/.test(elementText(cur))))) {
             // Wrapped lines of one speech — or, across a page, a sentence that
             // a (MORE) broke in the middle.

@@ -273,6 +273,7 @@ import RevisionSettingsDialog from './RevisionSettingsDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
+import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
@@ -341,6 +342,7 @@ interface MenuBarProps {
    * account. Those File commands open the editor and run there.
    */
   screen?: 'editor' | 'projects';
+  captureWritingSave?: () => (() => void) | undefined;
 }
 
 interface MenuItem {
@@ -406,6 +408,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   canEditDocumentFormat = true,
   onDocumentSaved,
   screen = 'editor',
+  captureWritingSave,
 }) => {
   const inEditor = screen === 'editor';
   // Re-renders the bar when the language changes; the strings come from the module-level t,
@@ -664,7 +667,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // An automatic save never asks: until the writer has agreed to overwrite
       // another application's file once, it is skipped and the document stays
       // unsaved (ExternalSaveCancelled, below).
+      const writingSaved = captureWritingSave?.();
       await saveDocumentInPlace(origin.bookmark, await serializeForOrigin(origin.format), { name: origin.name, warnings: origin.warnings, background: auto });
+      writingSaved?.();
       // The writer may have opened something else while the write was in
       // flight; the status now belongs to that document, not this one.
       if (useEditorStore.getState().documentOrigin?.bookmark !== origin.bookmark) return true;
@@ -692,7 +697,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       return false;
     }
-  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved]);
+  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave]);
 
   // ── Save current editor content to backend ──
   const {
@@ -722,7 +727,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSaveStatus('saving');
     try {
       const content = buildSaveContent();
+      const writingSaved = content ? captureWritingSave?.() : undefined;
       await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      writingSaved?.();
       setSaveStatus('saved');
       // Tell the editor what is saved now. Without it the recovery snapshot
       // loop still compared against the previous save, wrote this very text
@@ -767,7 +774,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // get the blocking modal so the user can't miss them.
       reportSaveError(err, 'manual-save');
     }
-  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
 
   /**
    * Leave the editor for another screen of the app.
@@ -1386,6 +1393,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
+  const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -1555,11 +1563,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
           setOpenSubmenu(null);
         }
       };
+      // A menu opened by pointer leaves focus where it was, so the menu's own
+      // keys never see Escape; close it here. Focus inside the menu means the
+      // keyboard opened it, and its handlers return focus to the trigger.
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        const focused = document.activeElement;
+        if (menuRef.current?.contains(focused) || dropdownRef.current?.contains(focused)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveMenu(null);
+        setOpenSubmenu(null);
+      };
       document.addEventListener('mousedown', handleClose);
       document.addEventListener('touchstart', handleClose);
+      window.addEventListener('keydown', handleEscape, true);
       cleanup = () => {
         document.removeEventListener('mousedown', handleClose);
         document.removeEventListener('touchstart', handleClose);
+        window.removeEventListener('keydown', handleEscape, true);
       };
     }, 10);
     let cleanup: (() => void) | null = null;
@@ -2506,6 +2528,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     runAppCommand(command);
   }, [inEditor, pendingAppCommand, editor, runAppCommand]);
 
+  // A command left behind by a navigation that never reached the editor is stale
+  // by the time a project screen shows again; it must not run at the next editor.
+  useEffect(() => {
+    if (!inEditor) useEditorStore.getState().setPendingAppCommand(null);
+  }, [inEditor]);
+
   /** A file command: run here in the editor, or from a project screen, in the editor it opens. */
   const fileCommand = (command: AppCommand) => () => {
     if (inEditor) {
@@ -2842,9 +2870,24 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle, buildSaveContent, currentProject, currentScriptId]);
 
+  // The menu the pointer opened by moving onto its trigger while another was
+  // open. The click that follows on the same trigger leaves it open, rather
+  // than closing what the writer is reaching for.
+  const openedByHover = useRef<string | null>(null);
   const handleMenuClick = (label: string) => {
-    setActiveMenu((prev) => (prev === label ? null : label));
+    const keepOpen = openedByHover.current === label;
+    openedByHover.current = null;
+    setActiveMenu((prev) => (prev === label && !keepOpen ? null : label));
     setOpenSubmenu(null);
+  };
+  const handleMenuHover = (label: string) => {
+    if (!activeMenu || activeMenu === label) return;
+    openedByHover.current = label;
+    setActiveMenu(label);
+    setOpenSubmenu(null);
+  };
+  const handleMenuLeave = (label: string) => {
+    if (openedByHover.current === label) openedByHover.current = null;
   };
 
   /**
@@ -3124,7 +3167,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
     }] : []),
     { separator: true, label: '' },
-    {
+    // Import opens a file input, which iOS (the app and Safari) only lets a tap
+    // open. A project screen runs the command after the editor has loaded,
+    // when the tap is long gone and the picker would silently not appear, so
+    // there Import stays in the editor's File menu.
+    ...(inEditor || nativeOS() !== 'ios' ? [{
       icon: <FaFileImport />, label: t('menu:file.import'),
       children: [
         // Every format the picker takes, so Highland, WriterDuet and Celtx
@@ -3134,7 +3181,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
       ],
-    },
+    }] : []),
     // Opens the library — projects and scripts held by OpenDraft, on this
     // device or in the cloud. Deliberately NOT "Open File…", which would sit
     // directly above "Open from Files…" and claim the very thing that item
@@ -3246,6 +3293,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { separator: true, label: '' },
+          {
+            icon: <FaListUl />, label: t('menu:file.exportOutline'),
+            title: t('menu:file.exportOutlineTip'),
+            action: () => setStoryExport('outline'),
+            disabled: !editor,
+          },
+          {
+            icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
+            title: t('menu:file.exportBeatBoardTip'),
+            action: () => setStoryExport('beatBoard'),
+            disabled: !editor,
+          },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
           ...(hasAv
@@ -4514,9 +4574,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             title={menuIconsOnly ? menu.label : undefined}
             onMouseDown={keepEditorSelection}
             onClick={() => handleMenuClick(menu.id)}
-            onMouseEnter={() => {
-              if (activeMenu && activeMenu !== menu.id) { setActiveMenu(menu.id); setOpenSubmenu(null); }
-            }}
+            onMouseEnter={() => handleMenuHover(menu.id)}
+            onMouseLeave={() => handleMenuLeave(menu.id)}
           >
             {menuIcons[menu.id] && <span className="menu-icon">{menuIcons[menu.id]}</span>}
             <span className="menu-label">{menu.label}</span>
@@ -4528,9 +4587,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           className={`menu-item ${activeMenu === 'Help' ? 'active' : ''}`}
           onMouseDown={keepEditorSelection}
           onClick={() => handleMenuClick('Help')}
-          onMouseEnter={() => {
-            if (activeMenu && activeMenu !== 'Help') { setActiveMenu('Help'); setOpenSubmenu(null); }
-          }}
+          onMouseEnter={() => handleMenuHover('Help')}
+          onMouseLeave={() => handleMenuLeave('Help')}
           title={t('menu:help.menuTip')}
         >
           <span className="menu-icon"><FaQuestionCircle /></span>
@@ -5414,6 +5472,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+    )}
+    {storyExport && (
+      <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
