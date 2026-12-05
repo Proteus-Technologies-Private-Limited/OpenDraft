@@ -594,7 +594,11 @@
     "open": "Exportar guiones…",
     "title": "Exportar guiones",
     "intro": "Cada guion se compone con sus propios ajustes y se guarda con su propio nombre, todos juntos en un archivo ZIP.",
-    "format": "Formato",
+    "formats": "Formatos",
+    "pdfOptions": "Para el PDF",
+    "readingCopy": "Copia de lectura: sin números de escena, marcas de revisión ni notas",
+    "watermark": "Marca de agua",
+    "watermarkHint": "El nombre del destinatario, en cada página",
     "scripts": "Guiones",
     "all": "Todos",
     "none": "Ninguno",
@@ -605,6 +609,17 @@
     "export": "Exportar…",
     "saved": "{{name}} guardado.",
     "failed": "No se pudieron exportar los guiones: {{message}}",
-    "leftOut": "Estos guiones no se pudieron exportar y no están en el ZIP:"
+    "leftOut": "Estos guiones no se pudieron exportar y no están en el ZIP:",
+    "preset": {
+      "title": "Ajustes guardados",
+      "run": "Exportar con «{{name}}»",
+      "remove": "Quitar el ajuste «{{name}}»",
+      "save": "Guardar como ajuste…",
+      "name": "Nombre del ajuste",
+      "saveConfirm": "Guardar ajuste",
+      "readingCopy": "copia de lectura",
+      "forRecipient": "para {{name}}",
+      "saved": "Ajuste «{{name}}» guardado."
+    }
   }
 }

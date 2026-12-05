@@ -24,10 +24,18 @@ import { renderPDF } from './pdfExporter';
 import { exportFDX } from './fdxExporter';
 import { serializeOdraft } from './odraftFormat';
 import { sanitizeExportFilename } from './exportFilename';
+import { READING_COPY, recipientWatermark } from './readingCopy';
+import type { SavedExportFormat } from './savedExportFormats';
 
-export type SavedExportFormat = 'pdf' | 'fdx' | 'odraft';
+export { SAVED_EXPORT_EXTENSIONS, SAVED_EXPORT_FORMATS, SAVED_EXPORT_LABELS, type SavedExportFormat } from './savedExportFormats';
 
-export const SAVED_EXPORT_EXTENSIONS: Record<SavedExportFormat, string> = { pdf: 'pdf', fdx: 'fdx', odraft: 'odraft' };
+/** How a PDF is printed for someone else; the other formats carry the script whole. */
+export interface SavedExportOptions {
+  /** The pages only, without the writer's working marks (utils/readingCopy). */
+  readingCopy?: boolean;
+  /** Laid across every page: whose copy it is. */
+  watermark?: string;
+}
 
 export interface SavedScriptFile {
   data: Uint8Array | string;
@@ -54,6 +62,7 @@ export async function exportSavedScript(
   meta: ScriptMeta,
   saved: Record<string, unknown>,
   format: SavedExportFormat,
+  options: SavedExportOptions = {},
 ): Promise<SavedScriptFile> {
   if (format === 'odraft') return { data: serializeOdraft(meta, saved) };
 
@@ -106,6 +115,8 @@ export async function exportSavedScript(
     includeTitlePage: useEditorStore.getState().includeTitlePageInOutput,
     // The writer's last answer in File → Export → PDF (#226).
     textColors: useSettingsStore.getState().pdfTextColors,
+    ...(options.readingCopy ? READING_COPY : {}),
+    watermark: recipientWatermark(options.watermark ?? ''),
   });
   return { data: bytes, warning };
 }

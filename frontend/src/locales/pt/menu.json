@@ -163,6 +163,7 @@
     "manageProjects": "Gerenciar projetos…",
     "importProjectZip": "Importar projeto de ZIP…",
     "exportProjectZip": "Exportar projeto como ZIP…",
+    "exportWithPreset": "Exportar roteiros com uma predefinição",
     "projectProperties": "Propriedades do projeto…",
     "closeScript": "Fechar roteiro",
     "saveToFile": "Salvar no arquivo",

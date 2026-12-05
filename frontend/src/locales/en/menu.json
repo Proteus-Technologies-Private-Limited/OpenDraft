@@ -158,6 +158,7 @@
     "manageProjects": "Manage Projects…",
     "importProjectZip": "Import Project from ZIP…",
     "exportProjectZip": "Export Project as ZIP…",
+    "exportWithPreset": "Export Scripts with Preset",
     "projectProperties": "Project Properties…",
     "closeScript": "Close Script",
     "saveToFile": "Save to File",
