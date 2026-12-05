@@ -59,8 +59,6 @@
     "defaultTooltipSet": "Open the New Screenplay picker on this format"
   },
   "conflict": {
-    "title": "Template Conflicts",
-    "intro": "Applying <strong>{{name}}</strong> requires resolving the following conflicts in your document.",
     "disabled": {
       "title": "Disabled Element Types",
       "desc": "These element types are disabled in the template but exist in your document. Choose a replacement for each."
@@ -73,9 +71,7 @@
       "desc": "These elements have inline formatting that conflicts with the template's locked rules. Check to strip conflicting marks.",
       "detail_one": "{{count}} element with {{marks}}",
       "detail_other": "{{count}} elements with {{marks}}"
-    },
-    "applyWithout": "Apply Without Resolving",
-    "resolveApply": "Resolve & Apply"
+    }
   },
   "prefs": {
     "title": "Script Format Preferences",
@@ -174,7 +170,7 @@
   },
   "select": {
     "title": "Script Format / Template",
-    "hint": "Choose a script format (screenplay, sitcom, drama, stage play, radio) or a custom formatting template. The template controls element-level formatting rules; for an empty document, choosing a script type also seeds starter content.",
+    "hint": "Choose a script format (screenplay, sitcom, drama, stage play, radio) or your own formatting template. A format restyles your script but never rewrites its text. An empty script also gets the format's starting outline; for a script with content you see what will change before anything is applied. With the script's current format selected, Re-apply fixes lines that break its rules and offers act breaks if the format uses acts.",
     "unreadable": "The saved format cannot be read by this version. Its original data is kept when you save. Update OpenDraft to use it; choosing another format replaces the saved definition.",
     "thisDocument": "This Document",
     "currentBadge": "current",
@@ -202,6 +198,84 @@
     "invalidDocumentApplied": "Invalid document format. The format was not applied.",
     "saved": "Template saved",
     "noLongerDefault": "No longer the default format for new scripts",
-    "nowDefault": "New scripts will start on \"{{name}}\""
+    "nowDefault": "New scripts will start on \"{{name}}\"",
+    "reapply": "Re-apply",
+    "reapplyTip": "Apply this format to the script again: lines that break its rules are fixed, and act breaks are offered if the format uses acts and the script has none.",
+    "alreadyMatches": "This script already follows {{name}}."
+  },
+  "change": {
+    "title": "Change format to {{name}}?",
+    "intro": "Switching from <strong>{{from}}</strong> to <strong>{{to}}</strong> restyles your script. Your text stays as it is.",
+    "whatChanges": "What changes in this script",
+    "noVisible": "Your pages will look the same: for everything in this script, this format uses the same layout as {{from}}.",
+    "noVisibleActs": "Your pages will look the same: for everything in this script, this format uses the same layout as {{from}}. What it adds is act structure; see Act breaks below.",
+    "elementWithCount": "{{label}} ({{count}})",
+    "field": {
+      "leftIndent": "Left indent {{from}} → {{to}}",
+      "rightIndent": "Right indent {{from}} → {{to}}",
+      "textAlign": "Alignment {{from}} → {{to}}",
+      "marginTop": "Blank lines before {{from}} → {{to}}",
+      "lineHeight": "Line spacing {{from}} → {{to}}",
+      "textTransform": "Case {{from}} → {{to}}",
+      "bold": "Bold {{from}} → {{to}}",
+      "italic": "Italic {{from}} → {{to}}",
+      "underline": "Underline {{from}} → {{to}}",
+      "strikethrough": "Strikethrough {{from}} → {{to}}",
+      "fontFamily": "Font {{from}} → {{to}}",
+      "fontSize": "Size {{from}} → {{to}}",
+      "numbering": "Numbering {{from}} → {{to}}"
+    },
+    "align": {
+      "left": "left",
+      "center": "centered",
+      "right": "right",
+      "justify": "justified"
+    },
+    "case": {
+      "uppercase": "UPPERCASE",
+      "lowercase": "lowercase",
+      "none": "as typed"
+    },
+    "value": {
+      "on": "on",
+      "off": "off",
+      "default": "default"
+    },
+    "lineSpacing": "Script line spacing {{from}}× → {{to}}×",
+    "breakAdded": "Each {{label}} starts on a new page ({{count}} in this script)",
+    "breakAddedNone": "Each {{label}} will start on a new page (none in this script yet)",
+    "breakRemoved": "{{label}} no longer starts a new page ({{count}} in this script)",
+    "pageTime": "Runtime estimate: {{from}} s → {{to}} s per page",
+    "modeEnforce": "Formatting becomes locked to the format's rules",
+    "modeOverride": "Formatting can be changed line by line",
+    "fixConflicts": "Fix these conflicts as part of the change",
+    "undoNote": "You can undo the change from the message that appears afterwards.",
+    "confirm": "Change Format",
+    "done": "Format changed to {{name}}.",
+    "doneWithActs": "Format changed to {{name}}, and act breaks added.",
+    "undo": "Undo",
+    "undone": "Format changed back to {{name}}.",
+    "undoneFormatOnly": "Format changed back to {{name}}. The script was edited since, so its text was kept; use Undo to remove the act breaks.",
+    "reapplyTitle": "Re-apply {{name}}?",
+    "reapplyIntro": "This brings the script back in line with {{name}}. Your text stays as it is.",
+    "reapplied": "{{name}} re-applied.",
+    "reappliedWithActs": "{{name}} re-applied, and act breaks added.",
+    "reapplyUndone": "Re-apply undone.",
+    "reapplyUndoneEdited": "The script has been edited since, so it was left as it is. Use Undo in the Edit menu instead."
+  },
+  "acts": {
+    "title": "Act breaks",
+    "descOffered": "{{name}} is written in acts, but your script has none. OpenDraft can add {{newAct}} and {{endOfAct}} markers at scene breaks. Your scenes and text are not changed.",
+    "addToggle": "Add act breaks",
+    "noScenes": "This script has no scene headings, so it becomes a single act.",
+    "nameLabel": "Name of act {{n}}",
+    "startOfScript": "Start of script",
+    "startsAtLabel": "Scene where {{name}} starts",
+    "sceneOption": "{{n}}. {{heading}} — p. {{page}}",
+    "removeLabel": "Remove {{name}}",
+    "add": "Add Act",
+    "problemUnnamed": "Every act needs a name.",
+    "problemOrder": "Each act must start on a later scene than the one before it.",
+    "noRoom": "Every act that can be split is down to one scene, so there is no scene left to start another act on."
   }
 }

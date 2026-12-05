@@ -59,8 +59,6 @@
     "defaultTooltipSet": "Ouvrir le sélecteur de nouveau scénario sur ce format"
   },
   "conflict": {
-    "title": "Conflits de modèle",
-    "intro": "L’application de <strong>{{name}}</strong> nécessite de résoudre les conflits suivants dans votre document.",
     "disabled": {
       "title": "Types d’éléments désactivés",
       "desc": "Ces types d’éléments sont désactivés dans le modèle mais présents dans votre document. Choisissez un remplaçant pour chacun."
@@ -75,9 +73,7 @@
       "detail_one": "{{count}} élément avec {{marks}}",
       "detail_many": "{{count}} d’éléments avec {{marks}}",
       "detail_other": "{{count}} éléments avec {{marks}}"
-    },
-    "applyWithout": "Appliquer sans résoudre",
-    "resolveApply": "Résoudre et appliquer"
+    }
   },
   "prefs": {
     "title": "Préférences de format du scénario",
@@ -176,7 +172,7 @@
   },
   "select": {
     "title": "Format de scénario / modèle",
-    "hint": "Choisissez un format de scénario (long métrage, sitcom, série dramatique, théâtre, radio) ou un modèle de mise en forme personnalisé. Le modèle régit les règles de mise en forme au niveau des éléments ; pour un document vide, choisir un type de scénario ajoute aussi un contenu de départ.",
+    "hint": "Choisissez un format de script (long métrage, sitcom, série dramatique, théâtre, radio) ou votre propre modèle de mise en forme. Un format change le style du script mais n'en réécrit jamais le texte. Un script vide reçoit aussi la trame de départ du format ; pour un script avec du contenu, vous voyez ce qui va changer avant toute application. Avec le format actuel du script sélectionné, Réappliquer corrige les lignes qui enfreignent ses règles et propose des coupures d'acte si le format utilise des actes.",
     "unreadable": "Le format enregistré ne peut pas être lu par cette version. Ses données d’origine sont conservées à l’enregistrement. Mettez OpenDraft à jour pour l’utiliser ; choisir un autre format remplace la définition enregistrée.",
     "thisDocument": "Ce document",
     "currentBadge": "actuel",
@@ -204,6 +200,84 @@
     "invalidDocumentApplied": "Format de document invalide. Le format n’a pas été appliqué.",
     "saved": "Modèle enregistré",
     "noLongerDefault": "N’est plus le format par défaut des nouveaux scénarios",
-    "nowDefault": "Les nouveaux scénarios commenceront avec « {{name}} »"
+    "nowDefault": "Les nouveaux scénarios commenceront avec « {{name}} »",
+    "reapply": "Réappliquer",
+    "reapplyTip": "Applique de nouveau ce format au script : les lignes qui enfreignent ses règles sont corrigées, et des coupures d'acte sont proposées si le format utilise des actes et que le script n'en a aucune.",
+    "alreadyMatches": "Ce script suit déjà {{name}}."
+  },
+  "change": {
+    "title": "Passer au format {{name}} ?",
+    "intro": "Passer de <strong>{{from}}</strong> à <strong>{{to}}</strong> change la présentation de votre script. Votre texte reste tel quel.",
+    "whatChanges": "Ce qui change dans ce script",
+    "noVisible": "Vos pages resteront identiques : pour tout ce que contient ce script, ce format utilise la même mise en page que {{from}}.",
+    "noVisibleActs": "Vos pages resteront identiques : pour tout ce que contient ce script, ce format utilise la même mise en page que {{from}}. Il ajoute une structure en actes ; voir Coupures d’acte ci-dessous.",
+    "elementWithCount": "{{label}} ({{count}})",
+    "field": {
+      "leftIndent": "Retrait gauche {{from}} → {{to}}",
+      "rightIndent": "Retrait droit {{from}} → {{to}}",
+      "textAlign": "Alignement {{from}} → {{to}}",
+      "marginTop": "Lignes vides avant {{from}} → {{to}}",
+      "lineHeight": "Interligne {{from}} → {{to}}",
+      "textTransform": "Casse {{from}} → {{to}}",
+      "bold": "Gras {{from}} → {{to}}",
+      "italic": "Italique {{from}} → {{to}}",
+      "underline": "Souligné {{from}} → {{to}}",
+      "strikethrough": "Barré {{from}} → {{to}}",
+      "fontFamily": "Police {{from}} → {{to}}",
+      "fontSize": "Taille {{from}} → {{to}}",
+      "numbering": "Numérotation {{from}} → {{to}}"
+    },
+    "align": {
+      "left": "gauche",
+      "center": "centré",
+      "right": "droite",
+      "justify": "justifié"
+    },
+    "case": {
+      "uppercase": "MAJUSCULES",
+      "lowercase": "minuscules",
+      "none": "telle que saisie"
+    },
+    "value": {
+      "on": "activé",
+      "off": "désactivé",
+      "default": "par défaut"
+    },
+    "lineSpacing": "Interligne du script {{from}}× → {{to}}×",
+    "breakAdded": "Chaque {{label}} commence sur une nouvelle page ({{count}} dans ce script)",
+    "breakAddedNone": "Chaque {{label}} commencera sur une nouvelle page (aucun dans ce script pour l’instant)",
+    "breakRemoved": "{{label}} ne commence plus sur une nouvelle page ({{count}} dans ce script)",
+    "pageTime": "Estimation de durée : {{from}} s → {{to}} s par page",
+    "modeEnforce": "La mise en forme est verrouillée sur les règles du format",
+    "modeOverride": "La mise en forme peut être modifiée ligne par ligne",
+    "fixConflicts": "Résoudre ces conflits lors du changement",
+    "undoNote": "Vous pourrez annuler le changement depuis le message qui s’affichera ensuite.",
+    "confirm": "Changer de format",
+    "done": "Format changé en {{name}}.",
+    "doneWithActs": "Format changé en {{name}}, avec des coupures d’acte ajoutées.",
+    "undo": "Annuler",
+    "undone": "Retour au format {{name}}.",
+    "undoneFormatOnly": "Retour au format {{name}}. Le script a été modifié depuis, son texte a donc été conservé ; utilisez Annuler pour retirer les coupures d’acte.",
+    "reapplyTitle": "Réappliquer {{name}} ?",
+    "reapplyIntro": "Le script est remis en accord avec {{name}}. Votre texte reste tel quel.",
+    "reapplied": "{{name}} réappliqué.",
+    "reappliedWithActs": "{{name}} réappliqué, avec des coupures d'acte ajoutées.",
+    "reapplyUndone": "Réapplication annulée.",
+    "reapplyUndoneEdited": "Le script a été modifié depuis, il a donc été laissé tel quel. Utilisez Annuler dans le menu Édition."
+  },
+  "acts": {
+    "title": "Coupures d’acte",
+    "descOffered": "{{name}} s’écrit en actes, mais votre script n’en a aucun. OpenDraft peut ajouter des marqueurs {{newAct}} et {{endOfAct}} aux changements de scène. Vos scènes et votre texte ne changent pas.",
+    "addToggle": "Ajouter des coupures d’acte",
+    "noScenes": "Ce script n’a pas d’en-tête de scène : il formera un seul acte.",
+    "nameLabel": "Nom de l’acte {{n}}",
+    "startOfScript": "Début du script",
+    "startsAtLabel": "Scène où commence {{name}}",
+    "sceneOption": "{{n}}. {{heading}} — p. {{page}}",
+    "removeLabel": "Retirer {{name}}",
+    "add": "Ajouter un acte",
+    "problemUnnamed": "Chaque acte doit avoir un nom.",
+    "problemOrder": "Chaque acte doit commencer sur une scène postérieure à celle du précédent.",
+    "noRoom": "Chaque acte divisible ne compte plus qu'une scène : il ne reste aucune scène où commencer un autre acte."
   }
 }

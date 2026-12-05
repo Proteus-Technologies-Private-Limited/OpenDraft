@@ -59,8 +59,6 @@
     "defaultTooltipSet": "Abrir o seletor de Novo roteiro neste formato"
   },
   "conflict": {
-    "title": "Conflitos do modelo",
-    "intro": "Aplicar <strong>{{name}}</strong> exige resolver os conflitos a seguir no seu documento.",
     "disabled": {
       "title": "Tipos de elemento desativados",
       "desc": "Esses tipos de elemento estão desativados no modelo, mas existem no seu documento. Escolha um substituto para cada um."
@@ -75,9 +73,7 @@
       "detail_one": "{{count}} elemento com {{marks}}",
       "detail_many": "{{count}} de elementos com {{marks}}",
       "detail_other": "{{count}} elementos com {{marks}}"
-    },
-    "applyWithout": "Aplicar sem resolver",
-    "resolveApply": "Resolver e aplicar"
+    }
   },
   "prefs": {
     "title": "Preferências de formato de roteiro",
@@ -176,7 +172,7 @@
   },
   "select": {
     "title": "Formato de roteiro / Modelo",
-    "hint": "Escolha um formato de roteiro (cinema, sitcom, drama, teatro, rádio) ou um modelo de formatação personalizado. O modelo controla as regras de formatação no nível do elemento; em um documento vazio, escolher um tipo de roteiro também cria um conteúdo inicial.",
+    "hint": "Escolha um formato de roteiro (longa-metragem, sitcom, drama, teatro, rádio) ou o seu próprio modelo de formatação. Um formato muda o estilo do roteiro, mas nunca reescreve o texto. Um roteiro vazio recebe também o esboço inicial do formato; num roteiro com conteúdo você vê o que vai mudar antes de qualquer alteração. Com o formato atual do roteiro selecionado, Reaplicar corrige as linhas que violam as regras e oferece quebras de ato se o formato usar atos.",
     "unreadable": "O formato salvo não pode ser lido por esta versão. Os dados originais são mantidos quando você salva. Atualize o OpenDraft para usá-lo; escolher outro formato substitui a definição salva.",
     "thisDocument": "Este documento",
     "currentBadge": "atual",
@@ -204,6 +200,84 @@
     "invalidDocumentApplied": "Formato de documento inválido. O formato não foi aplicado.",
     "saved": "Modelo salvo",
     "noLongerDefault": "Não é mais o formato padrão para novos roteiros",
-    "nowDefault": "Os novos roteiros começarão em \"{{name}}\""
+    "nowDefault": "Os novos roteiros começarão em \"{{name}}\"",
+    "reapply": "Reaplicar",
+    "reapplyTip": "Aplica este formato ao roteiro novamente: as linhas que violam as regras são corrigidas e são oferecidas quebras de ato se o formato usar atos e o roteiro não tiver nenhuma.",
+    "alreadyMatches": "Este roteiro já segue {{name}}."
+  },
+  "change": {
+    "title": "Mudar o formato para {{name}}?",
+    "intro": "Passar de <strong>{{from}}</strong> para <strong>{{to}}</strong> muda o estilo do seu roteiro. O seu texto fica como está.",
+    "whatChanges": "O que muda neste roteiro",
+    "noVisible": "As suas páginas vão ficar iguais: para tudo o que há neste roteiro, este formato usa o mesmo layout que {{from}}.",
+    "noVisibleActs": "As suas páginas vão ficar iguais: para tudo o que há neste roteiro, este formato usa o mesmo layout que {{from}}. O que ele acrescenta é a estrutura em atos; veja Quebras de ato abaixo.",
+    "elementWithCount": "{{label}} ({{count}})",
+    "field": {
+      "leftIndent": "Recuo esquerdo {{from}} → {{to}}",
+      "rightIndent": "Recuo direito {{from}} → {{to}}",
+      "textAlign": "Alinhamento {{from}} → {{to}}",
+      "marginTop": "Linhas em branco antes {{from}} → {{to}}",
+      "lineHeight": "Espaçamento entre linhas {{from}} → {{to}}",
+      "textTransform": "Maiúsculas {{from}} → {{to}}",
+      "bold": "Negrito {{from}} → {{to}}",
+      "italic": "Itálico {{from}} → {{to}}",
+      "underline": "Sublinhado {{from}} → {{to}}",
+      "strikethrough": "Tachado {{from}} → {{to}}",
+      "fontFamily": "Fonte {{from}} → {{to}}",
+      "fontSize": "Tamanho {{from}} → {{to}}",
+      "numbering": "Numeração {{from}} → {{to}}"
+    },
+    "align": {
+      "left": "esquerda",
+      "center": "centralizado",
+      "right": "direita",
+      "justify": "justificado"
+    },
+    "case": {
+      "uppercase": "MAIÚSCULAS",
+      "lowercase": "minúsculas",
+      "none": "como digitado"
+    },
+    "value": {
+      "on": "ligado",
+      "off": "desligado",
+      "default": "padrão"
+    },
+    "lineSpacing": "Espaçamento do roteiro {{from}}× → {{to}}×",
+    "breakAdded": "Cada {{label}} começa numa página nova ({{count}} neste roteiro)",
+    "breakAddedNone": "Cada {{label}} vai começar numa página nova (ainda nenhum neste roteiro)",
+    "breakRemoved": "{{label}} deixa de começar numa página nova ({{count}} neste roteiro)",
+    "pageTime": "Estimativa de duração: {{from}} s → {{to}} s por página",
+    "modeEnforce": "A formatação fica bloqueada pelas regras do formato",
+    "modeOverride": "A formatação pode ser alterada linha a linha",
+    "fixConflicts": "Resolver estes conflitos como parte da mudança",
+    "undoNote": "Você pode desfazer a mudança pela mensagem que aparece em seguida.",
+    "confirm": "Mudar formato",
+    "done": "Formato alterado para {{name}}.",
+    "doneWithActs": "Formato alterado para {{name}}, com quebras de ato adicionadas.",
+    "undo": "Desfazer",
+    "undone": "Formato voltou para {{name}}.",
+    "undoneFormatOnly": "Formato voltou para {{name}}. O roteiro foi editado depois, por isso o texto foi mantido; use Desfazer para remover as quebras de ato.",
+    "reapplyTitle": "Reaplicar {{name}}?",
+    "reapplyIntro": "Isto volta a alinhar o roteiro com {{name}}. O seu texto fica como está.",
+    "reapplied": "{{name}} reaplicado.",
+    "reappliedWithActs": "{{name}} reaplicado, com quebras de ato adicionadas.",
+    "reapplyUndone": "Reaplicação desfeita.",
+    "reapplyUndoneEdited": "O roteiro foi editado desde então, por isso ficou como está. Use Desfazer no menu Editar."
+  },
+  "acts": {
+    "title": "Quebras de ato",
+    "descOffered": "{{name}} é escrito em atos, mas o seu roteiro não tem nenhum. O OpenDraft pode adicionar marcadores de {{newAct}} e {{endOfAct}} nas mudanças de cena. As suas cenas e o seu texto não mudam.",
+    "addToggle": "Adicionar quebras de ato",
+    "noScenes": "Este roteiro não tem cabeçalhos de cena, por isso vira um único ato.",
+    "nameLabel": "Nome do ato {{n}}",
+    "startOfScript": "Início do roteiro",
+    "startsAtLabel": "Cena em que {{name}} começa",
+    "sceneOption": "{{n}}. {{heading}} — p. {{page}}",
+    "removeLabel": "Remover {{name}}",
+    "add": "Adicionar ato",
+    "problemUnnamed": "Cada ato precisa de um nome.",
+    "problemOrder": "Cada ato tem de começar numa cena posterior à do anterior.",
+    "noRoom": "Cada ato que pode ser dividido já tem só uma cena, por isso não sobra nenhuma cena para começar outro ato."
   }
 }

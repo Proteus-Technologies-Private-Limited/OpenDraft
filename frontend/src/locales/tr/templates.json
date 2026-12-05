@@ -59,8 +59,6 @@
     "defaultTooltipSet": "Yeni senaryo seçiciyi bu biçimde aç"
   },
   "conflict": {
-    "title": "Şablon çakışmaları",
-    "intro": "<strong>{{name}}</strong> şablonunu uygulamak için belgenizdeki aşağıdaki çakışmaların çözülmesi gerekir.",
     "disabled": {
       "title": "Devre dışı öğe türleri",
       "desc": "Bu öğe türleri şablonda devre dışı ama belgenizde var. Her biri için bir yedek seçin."
@@ -73,9 +71,7 @@
       "desc": "Bu öğelerde şablonun kilitli kurallarıyla çakışan satır içi biçimlendirme var. Çakışan işaretleri kaldırmak için işaretleyin.",
       "detail_one": "{{marks}} içeren {{count}} öğe",
       "detail_other": "{{marks}} içeren {{count}} öğe"
-    },
-    "applyWithout": "Çözmeden uygula",
-    "resolveApply": "Çöz ve uygula"
+    }
   },
   "prefs": {
     "title": "Senaryo biçimi tercihleri",
@@ -174,7 +170,7 @@
   },
   "select": {
     "title": "Senaryo biçimi / şablon",
-    "hint": "Bir senaryo biçimi (film, sitcom, drama, tiyatro, radyo) veya özel bir biçimlendirme şablonu seçin. Şablon öğe düzeyindeki biçimlendirme kurallarını belirler; boş bir belgede bir senaryo türü seçmek ayrıca başlangıç içeriği de ekler.",
+    "hint": "Bir senaryo biçimi (sinema, sitcom, dram, tiyatro, radyo) ya da kendi biçimlendirme şablonunuzu seçin. Biçim senaryonun görünümünü değiştirir ama metnini asla yeniden yazmaz. Boş bir senaryo biçimin başlangıç taslağını da alır; içeriği olan bir senaryoda hiçbir şey uygulanmadan önce neyin değişeceğini görürsünüz. Senaryonun geçerli biçimi seçiliyken Yeniden Uygula, kurallarına uymayan satırları düzeltir ve biçim perdeler kullanıyorsa perde araları önerir.",
     "unreadable": "Kayıtlı biçim bu sürümde okunamıyor. Kaydettiğinizde özgün verisi korunur. Kullanmak için OpenDraft'ı güncelleyin; başka bir biçim seçmek kayıtlı tanımın yerine geçer.",
     "thisDocument": "Bu belge",
     "currentBadge": "geçerli",
@@ -202,6 +198,84 @@
     "invalidDocumentApplied": "Geçersiz belge biçimi. Biçim uygulanmadı.",
     "saved": "Şablon kaydedildi",
     "noLongerDefault": "Artık yeni senaryolar için varsayılan biçim değil",
-    "nowDefault": "Yeni senaryolar “{{name}}” ile başlayacak"
+    "nowDefault": "Yeni senaryolar “{{name}}” ile başlayacak",
+    "reapply": "Yeniden Uygula",
+    "reapplyTip": "Bu biçimi senaryoya yeniden uygular: kurallarına uymayan satırlar düzeltilir, biçim perdeler kullanıyor ve senaryoda hiç yoksa perde araları önerilir.",
+    "alreadyMatches": "Bu senaryo zaten {{name}} biçimine uyuyor."
+  },
+  "change": {
+    "title": "Format {{name}} olarak değiştirilsin mi?",
+    "intro": "<strong>{{from}}</strong> formatından <strong>{{to}}</strong> formatına geçmek senaryonun görünümünü değiştirir. Metniniz olduğu gibi kalır.",
+    "whatChanges": "Bu senaryoda neler değişir",
+    "noVisible": "Sayfalarınız aynı görünecek: bu senaryodaki her şey için bu format {{from}} ile aynı düzeni kullanır.",
+    "noVisibleActs": "Sayfalarınız aynı görünecek: bu senaryodaki her şey için bu format {{from}} ile aynı düzeni kullanır. Eklediği şey perde yapısıdır; aşağıdaki Perde araları bölümüne bakın.",
+    "elementWithCount": "{{label}} ({{count}})",
+    "field": {
+      "leftIndent": "Sol girinti {{from}} → {{to}}",
+      "rightIndent": "Sağ girinti {{from}} → {{to}}",
+      "textAlign": "Hizalama {{from}} → {{to}}",
+      "marginTop": "Öncesinde boş satır {{from}} → {{to}}",
+      "lineHeight": "Satır aralığı {{from}} → {{to}}",
+      "textTransform": "Harf durumu {{from}} → {{to}}",
+      "bold": "Kalın {{from}} → {{to}}",
+      "italic": "İtalik {{from}} → {{to}}",
+      "underline": "Altı çizili {{from}} → {{to}}",
+      "strikethrough": "Üstü çizili {{from}} → {{to}}",
+      "fontFamily": "Yazı tipi {{from}} → {{to}}",
+      "fontSize": "Boyut {{from}} → {{to}}",
+      "numbering": "Numaralandırma {{from}} → {{to}}"
+    },
+    "align": {
+      "left": "sola",
+      "center": "ortalı",
+      "right": "sağa",
+      "justify": "iki yana"
+    },
+    "case": {
+      "uppercase": "BÜYÜK HARF",
+      "lowercase": "küçük harf",
+      "none": "yazıldığı gibi"
+    },
+    "value": {
+      "on": "açık",
+      "off": "kapalı",
+      "default": "varsayılan"
+    },
+    "lineSpacing": "Senaryo satır aralığı {{from}}× → {{to}}×",
+    "breakAdded": "Her {{label}} yeni sayfada başlar (bu senaryoda {{count}})",
+    "breakAddedNone": "Her {{label}} yeni sayfada başlayacak (bu senaryoda henüz yok)",
+    "breakRemoved": "{{label}} artık yeni sayfada başlamıyor (bu senaryoda {{count}})",
+    "pageTime": "Süre tahmini: sayfa başına {{from}} sn → {{to}} sn",
+    "modeEnforce": "Biçimlendirme formatın kurallarına kilitlenir",
+    "modeOverride": "Biçimlendirme satır satır değiştirilebilir",
+    "fixConflicts": "Bu çakışmaları değişiklikle birlikte düzelt",
+    "undoNote": "Değişikliği, ardından çıkacak mesajdan geri alabilirsiniz.",
+    "confirm": "Formatı Değiştir",
+    "done": "Format {{name}} olarak değiştirildi.",
+    "doneWithActs": "Format {{name}} olarak değiştirildi ve perde araları eklendi.",
+    "undo": "Geri al",
+    "undone": "Format yeniden {{name}} oldu.",
+    "undoneFormatOnly": "Format yeniden {{name}} oldu. Senaryo o zamandan beri düzenlendiği için metni korundu; perde aralarını kaldırmak için Geri al'ı kullanın.",
+    "reapplyTitle": "{{name}} yeniden uygulansın mı?",
+    "reapplyIntro": "Senaryo yeniden {{name}} biçimine uygun hale getirilir. Metniniz olduğu gibi kalır.",
+    "reapplied": "{{name}} yeniden uygulandı.",
+    "reappliedWithActs": "{{name}} yeniden uygulandı ve perde araları eklendi.",
+    "reapplyUndone": "Yeniden uygulama geri alındı.",
+    "reapplyUndoneEdited": "Senaryo o zamandan beri düzenlendi, bu yüzden olduğu gibi bırakıldı. Bunun yerine Düzen menüsündeki Geri Al'ı kullanın."
+  },
+  "acts": {
+    "title": "Perde araları",
+    "descOffered": "{{name}} perdeler halinde yazılır ama senaryonuzda hiç perde yok. OpenDraft sahne geçişlerine {{newAct}} ve {{endOfAct}} işaretleri ekleyebilir. Sahneleriniz ve metniniz değişmez.",
+    "addToggle": "Perde araları ekle",
+    "noScenes": "Bu senaryoda sahne başlığı yok, bu yüzden tek bir perde olacak.",
+    "nameLabel": "{{n}}. perdenin adı",
+    "startOfScript": "Senaryonun başı",
+    "startsAtLabel": "{{name}} perdesinin başladığı sahne",
+    "sceneOption": "{{n}}. {{heading}} — s. {{page}}",
+    "removeLabel": "{{name}} kaldır",
+    "add": "Perde Ekle",
+    "problemUnnamed": "Her perdenin bir adı olmalı.",
+    "problemOrder": "Her perde bir öncekinden daha sonraki bir sahnede başlamalı.",
+    "noRoom": "Bölünebilecek her perdede yalnızca bir sahne kaldı, bu yüzden başka bir perdeyi başlatacak sahne yok."
   }
 }

@@ -6,8 +6,10 @@
  * - System Standard: read-only templates (e.g. Industry Standard) — cannot be edited or deleted
  * - User Defined: custom templates created by the user — fully editable
  *
- * When applying a template, detects conflicts (disabled elements, locked formatting
- * violations) and shows a resolution dialog before applying.
+ * Applying a format to a script with content asks first: FormatChangeDialog
+ * says what will change, resolves conflicts (disabled elements, locked
+ * formatting), offers act breaks, and the change can be undone from its toast.
+ * An empty script takes the format — and its starting outline — at once.
  */
 
 import React, { useState, useEffect } from 'react';
@@ -20,9 +22,10 @@ import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import TemplateEditorDialog from './TemplateEditorDialog';
-import TemplateConflictDialog from './TemplateConflictDialog';
-import { detectTemplateConflicts, resolveTemplateConflicts, getEnabledElementOptions } from '../utils/templateConflicts';
-import type { TemplateConflicts } from '../utils/templateConflicts';
+import FormatChangeDialog from './FormatChangeDialog';
+import { detectTemplateConflicts } from '../utils/templateConflicts';
+import { setFormat } from '../utils/formatChange';
+import { offersActBreaks } from '../utils/actStructure';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -43,7 +46,6 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
     activeTemplateId,
     documentTemplate,
     unreadableTemplateSnapshot,
-    setActiveTemplateId,
     loadTemplates,
     createTemplate,
     updateTemplate,
@@ -62,13 +64,15 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
   const setSelectedId = (id: string | null) => setSelection({ id });
   const [editingDocument, setEditingDocument] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<FormattingTemplate | null>(null);
-  const [pendingConflicts, setPendingConflicts] = useState<TemplateConflicts | null>(null);
-  const [pendingTemplate, setPendingTemplate] = useState<FormattingTemplate | null>(null);
+  const [pendingChange, setPendingChange] = useState<{ from: FormattingTemplate; template: FormattingTemplate; isDocument: boolean } | null>(null);
 
   useEffect(() => { loadTemplates(); }, [loadTemplates]);
 
   // Resolve which ID is currently the "active" one (null = Industry Standard)
   const resolvedActiveId = activeTemplateId || INDUSTRY_STANDARD_ID;
+  // The script's own format is selected, so Apply would re-apply it.
+  const reapplying = !documentIsActive && selectedId !== DOCUMENT_FORMAT
+    && (selectedId || INDUSTRY_STANDARD_ID) === resolvedActiveId;
 
   // Resolve the selected template object — checks system templates first, then user-created.
   const getSelectedTemplate = (): FormattingTemplate => {
@@ -89,18 +93,12 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
     return false;
   };
 
-  const applyTemplate = (template: FormattingTemplate) => {
-    if (template === documentTemplate) {
-      if (!applyDocumentTemplate(template)) {
-        showToast(t('select.invalidDocumentApplied'), 'error');
-        return;
-      }
-    } else if (template.id === INDUSTRY_STANDARD_ID) {
-      setActiveTemplateId(null);
-    } else {
-      setActiveTemplateId(template.id);
+  /** An empty script: take the format at once and seed its starting outline. */
+  const applyToEmptyScript = (template: FormattingTemplate) => {
+    if (!setFormat(template, template === documentTemplate)) {
+      showToast(t('select.invalidDocumentApplied'), 'error');
+      return;
     }
-    // Seed starter content for empty docs (e.g. new-script flow). Existing content is left untouched.
     if (template.starterDocument && template.starterDocument.length > 0 && editor && !editor.isDestroyed && isEmptyDoc()) {
       try {
         editor.chain().focus().setContent({ type: 'doc', content: template.starterDocument as unknown as Record<string, unknown>[] }).run();
@@ -137,38 +135,33 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
 
   const handleApply = () => {
     const template = getSelectedTemplate();
+    const isDocument = template === documentTemplate;
 
-    // Detect conflicts if we have an editor with content
-    if (editor && !editor.isDestroyed) {
-      const conflicts = detectTemplateConflicts(editor, template);
-      if (conflicts.hasConflicts) {
-        setPendingTemplate(template);
-        setPendingConflicts(conflicts);
+    if (!editor || editor.isDestroyed || isEmptyDoc()) {
+      applyToEmptyScript(template);
+      return;
+    }
+
+    // Re-apply (the format already in use): brings the script back in line —
+    // lines that break the format's rules (say, after the template was edited
+    // to lock or drop an element) and the act breaks a format written in acts
+    // expects. If there is nothing of the sort, say so rather than ask.
+    const current = useFormattingTemplateStore.getState().getActiveTemplate();
+    if (!isDocument && template.id === current.id && sameTemplateDefinition(template, current)) {
+      let worthAsking = true;
+      try {
+        worthAsking = detectTemplateConflicts(editor, template).hasConflicts || offersActBreaks(template, editor.getJSON());
+      } catch (err) {
+        console.warn('[TemplateSelectDialog] could not check the script against its format; asking anyway', err);
+      }
+      if (!worthAsking) {
+        showToast(t('select.alreadyMatches', { name: templateName(template) }), 'info');
+        onClose();
         return;
       }
     }
 
-    applyTemplate(template);
-  };
-
-  const handleConflictResolve = (resolved: TemplateConflicts) => {
-    if (editor && pendingTemplate) {
-      resolveTemplateConflicts(editor, pendingTemplate, resolved);
-    }
-    if (pendingTemplate) applyTemplate(pendingTemplate);
-    setPendingConflicts(null);
-    setPendingTemplate(null);
-  };
-
-  const handleConflictSkip = () => {
-    if (pendingTemplate) applyTemplate(pendingTemplate);
-    setPendingConflicts(null);
-    setPendingTemplate(null);
-  };
-
-  const handleConflictCancel = () => {
-    setPendingConflicts(null);
-    setPendingTemplate(null);
+    setPendingChange({ from: current, template, isDocument });
   };
 
   // Split templates by category — SYSTEM_TEMPLATE_LIST owns the canonical order of script-type templates.
@@ -334,7 +327,13 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
         {/* Actions */}
         <div className="template-select-actions">
           <button className="dialog-btn" onClick={onClose}>{t('common:cancel')}</button>
-          <button className="dialog-btn dialog-btn-primary" onClick={handleApply}>{t('common:apply')}</button>
+          {/* The same button, named for what it does: picking the script's own
+              format re-applies it rather than switching. */}
+          {reapplying ? (
+            <button className="dialog-btn dialog-btn-primary" title={t('select.reapplyTip')} onClick={handleApply}>{t('select.reapply')}</button>
+          ) : (
+            <button className="dialog-btn dialog-btn-primary" onClick={handleApply}>{t('common:apply')}</button>
+          )}
         </div>
 
         {/* Template Editor sub-dialog */}
@@ -362,15 +361,15 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
           />
         )}
 
-        {/* Template Conflict Resolution sub-dialog */}
-        {pendingConflicts && pendingTemplate && (
-          <TemplateConflictDialog
-            conflicts={pendingConflicts}
-            enabledElements={getEnabledElementOptions(pendingTemplate)}
-            templateName={templateName(pendingTemplate)}
-            onResolve={handleConflictResolve}
-            onSkip={handleConflictSkip}
-            onCancel={handleConflictCancel}
+        {/* Confirm the change: what it does, conflicts, act breaks */}
+        {pendingChange && editor && (
+          <FormatChangeDialog
+            editor={editor}
+            from={pendingChange.from}
+            to={pendingChange.template}
+            isDocumentTemplate={pendingChange.isDocument}
+            onCancel={() => setPendingChange(null)}
+            onApplied={() => { setPendingChange(null); onClose(); }}
           />
         )}
       </div>
