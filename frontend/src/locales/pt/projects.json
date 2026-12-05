@@ -564,5 +564,32 @@
       "locations": "Não foi possível resolver o banco de locações. Verifique sua conexão e tente de novo.",
       "assets": "Não foi possível ler os arquivos do projeto. Verifique sua conexão e tente de novo."
     }
+  },
+  "seriesReports": {
+    "open": "Relatórios da série…",
+    "title": "Relatórios da série",
+    "loading": "Lendo roteiros: {{done}} de {{total}}…",
+    "leftOut": "Não puderam ser lidos, então não foram contados: {{titles}}",
+    "characters": {
+      "label": "Personagens por episódio",
+      "description": "Quem aparece em cada episódio, e em quantas cenas de cada um.",
+      "summary": "Personagens: {{characters}} · Episódios: {{episodes}}"
+    },
+    "locations": {
+      "label": "Locações por episódio",
+      "description": "Cada locação, os episódios em que volta, suas cenas e sua duração total.",
+      "summary": "Locações: {{locations}} · Episódios: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Episódios",
+      "description": "Páginas, cenas, personagens com fala, locações e tempo de tela estimado de cada episódio.",
+      "summary": "Episódios: {{episodes}} · Páginas: {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Episódio",
+      "episodes": "Episódios",
+      "locations": "Locações"
+    }
   }
 }

@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -54,6 +54,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useProjectStore } from '../stores/projectStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import SeriesReportsDialog from './SeriesReportsDialog';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -885,6 +886,10 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
+  // The project's scripts as a series' episodes, in the list's order (SeriesReportsDialog). Treatments are not episodes.
+  const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
+  const episodeScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
+  const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
 
   // ── Handlers ──
 
@@ -1275,6 +1280,12 @@ const ProjectView: React.FC = () => {
       action: handleExportProject,
       disabled: !projectId || loading,
     },
+    ...(episodeScripts.length > 0 ? [{
+      icon: <FaChartBar />,
+      label: translate('menu:file.seriesReports'),
+      action: () => setSeriesReportsOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
       label: translate('menu:file.projectProperties'),
@@ -1382,6 +1393,11 @@ const ProjectView: React.FC = () => {
           >
             {t('view.exportProject')}
           </button>
+          {episodeScripts.length > 0 && (
+            <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
+              {t('seriesReports.open')}
+            </button>
+          )}
           {canLinkFiles && (
             <button
               className="project-action-btn"
@@ -1769,6 +1785,15 @@ const ProjectView: React.FC = () => {
       )}
 
       {/* Properties Dialog */}
+      {seriesReportsOpen && projectId && (
+        <SeriesReportsDialog
+          projectName={project?.name ?? ''}
+          scripts={episodeScripts}
+          readScript={readEpisode}
+          onClose={() => setSeriesReportsOpen(false)}
+        />
+      )}
+
       {showProperties && project && (
         <ProjectPropertiesDialog
           project={project}

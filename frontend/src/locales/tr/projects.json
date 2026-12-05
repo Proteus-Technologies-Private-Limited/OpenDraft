@@ -540,5 +540,32 @@
       "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
     }
+  },
+  "seriesReports": {
+    "open": "Dizi Raporları…",
+    "title": "Dizi Raporları",
+    "loading": "Senaryolar okunuyor: {{done}} / {{total}}…",
+    "leftOut": "Okunamadığı için sayılmadı: {{titles}}",
+    "characters": {
+      "label": "Bölümlere Göre Karakterler",
+      "description": "Kim hangi bölümde ve her birinin kaç sahnesinde yer alıyor.",
+      "summary": "Karakterler: {{characters}} · Bölümler: {{episodes}}"
+    },
+    "locations": {
+      "label": "Bölümlere Göre Mekânlar",
+      "description": "Her mekân, geri döndüğü bölümler, sahneleri ve toplam uzunluğu.",
+      "summary": "Mekânlar: {{locations}} · Bölümler: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Bölümler",
+      "description": "Her bölümün sayfaları, sahneleri, konuşan karakterleri, mekânları ve tahmini süresi.",
+      "summary": "Bölümler: {{episodes}} · Sayfalar: {{pages}}",
+      "total": "Toplam"
+    },
+    "columns": {
+      "episode": "Bölüm",
+      "episodes": "Bölümler",
+      "locations": "Mekânlar"
+    }
   }
 }

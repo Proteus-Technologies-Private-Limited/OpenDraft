@@ -1,0 +1,95 @@
+/**
+ * Series reports: a project's scripts read as episodes — who is in which,
+ * where they happen, and how long each runs.
+ */
+import { describe, it, expect } from 'vitest';
+import type { JSONContent } from '@tiptap/react';
+import { DEFAULT_TIMING_OPTIONS, savedTimingOptions } from './scriptTiming';
+import { seriesCharacterReport, seriesEpisodeReport, seriesLocationReport, type Episode } from './seriesReports';
+
+const text = (type: string, value: string, attrs?: Record<string, unknown>): JSONContent => ({
+  type, ...(attrs ? { attrs } : {}), content: [{ type: 'text', text: value }],
+});
+const scene = (heading: string, ...lines: Array<[string, string]>): JSONContent[] => [
+  text('sceneHeading', heading),
+  text('action', 'Something happens.'),
+  ...lines.flatMap(([who, says]) => [text('character', who), text('dialogue', says)]),
+];
+const episode = (title: string, ...scenes: JSONContent[][]): Episode => ({
+  title, timing: DEFAULT_TIMING_OPTIONS, doc: { type: 'doc', content: scenes.flat() },
+});
+
+const PILOT = episode('Pilot',
+  scene('INT. HARBOUR OFFICE - DAY', ['MAYA', 'Where is he?'], ['SAM', 'Gone.']),
+  scene('EXT. LIGHTHOUSE - NIGHT', ['MAYA (V.O.)', 'Still burning.']),
+  scene('INT. HARBOUR OFFICE - NIGHT', ['SAM', 'She knows.']),
+);
+const EP2 = episode('Episode 2',
+  scene('EXT. LIGHTHOUSE - DAY', ['MAYA', 'Again.'], ['ELLEN', 'Go home.']),
+  scene('INT. FERRY - DAY', ['ELLEN', 'Tickets.']),
+);
+
+describe('characters across episodes', () => {
+  it('lists who is in each episode and in how many of its scenes, the regulars first', () => {
+    const table = seriesCharacterReport([PILOT, EP2]);
+    expect(table.columns.slice(-2)).toEqual(['Pilot', 'Episode 2']);
+    expect(table.rows).toEqual([
+      ['MAYA', 2, 3, 3, 2, 1],
+      ['ELLEN', 1, 2, 2, '', 2],
+      ['SAM', 1, 2, 2, 2, ''],
+    ]);
+    expect(table.summary).toBe('Characters: 3 · Episodes: 2');
+  });
+
+  it('counts someone the scene lists as there, though they say nothing', () => {
+    const silent = episode('Silent', [
+      text('sceneHeading', 'INT. FERRY - NIGHT', { sceneDetails: { present: ['Ellen'] } }),
+      text('action', 'Ellen watches the water.'),
+    ]);
+    expect(seriesCharacterReport([silent]).rows).toEqual([['ELLEN', 1, 1, 0, 1]]);
+  });
+});
+
+describe('locations across episodes', () => {
+  it('totals each location’s scenes and length over the series', () => {
+    const table = seriesLocationReport([PILOT, EP2]);
+    // Two scenes each: the one in more episodes first.
+    expect(table.rows).toEqual([
+      ['LIGHTHOUSE', 'EXT.', 2, 2, '2/8', 1, 1],
+      ['HARBOUR OFFICE', 'INT.', 1, 2, '2/8', 2, ''],
+      ['FERRY', 'INT.', 1, 1, '1/8', '', 1],
+    ]);
+  });
+});
+
+describe('episodes', () => {
+  it('gives each episode’s length and size, and the series’ totals', () => {
+    const table = seriesEpisodeReport([PILOT, EP2]);
+    expect(table.rows.map((r) => r.slice(0, 5))).toEqual([
+      ['Pilot', '3/8', 3, 2, 2],
+      ['Episode 2', '2/8', 2, 2, 2],
+      ['Total', '5/8', 5, 3, 3],
+    ]);
+    expect(table.summary).toBe('Episodes: 2 · Pages: 5/8');
+  });
+
+  it('measures each episode by its own pages, a longer one longer', () => {
+    const long = episode('Long', [text('sceneHeading', 'INT. HALL - DAY'), ...Array.from({ length: 80 }, () => text('action', 'A line of action that fills the page.'))]);
+    const [row] = seriesEpisodeReport([long]).rows;
+    expect(row[1]).toMatch(/^1( \d\/8)?$|^[2-9]/);
+  });
+
+  it('tells apart two episodes with the same title', () => {
+    expect(seriesEpisodeReport([PILOT, { ...EP2, title: 'Pilot' }]).rows.map((r) => r[0])).toEqual(['Pilot', 'Pilot (2)', 'Total']);
+  });
+});
+
+describe('timing a saved script', () => {
+  it('measures it by its own page size and pacing, not the open script’s', () => {
+    const letter = savedTimingOptions({ _pageLayout: { pageHeight: 11 } });
+    const legal = savedTimingOptions({ _pageLayout: JSON.stringify({ pageHeight: 14 }) });
+    expect(legal.linesPerPage).toBeGreaterThan(letter.linesPerPage);
+    expect(savedTimingOptions({}).pacingMultiplier).toBe(1);
+    expect(savedTimingOptions({ _scriptProfile: { pacing: 'brisk' } }).pacingMultiplier).toBeLessThan(1);
+  });
+});

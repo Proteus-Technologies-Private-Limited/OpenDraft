@@ -1,0 +1,71 @@
+/**
+ * A project's Series Reports…: its scripts read together as the episodes of
+ * one series (utils/seriesReports), in the shared ReportBrowser — who is in
+ * which episode, the locations that recur, and each episode's length.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ScriptMeta, ScriptResponse } from '../services/api';
+import { SERIES_REPORTS, type Episode } from '../utils/seriesReports';
+import { savedTimingOptions } from '../utils/scriptTiming';
+import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+
+interface Props {
+  projectName: string;
+  /** The project's scripts in its order; treatments are not episodes. */
+  scripts: ScriptMeta[];
+  readScript: (scriptId: string) => Promise<ScriptResponse>;
+  onClose: () => void;
+}
+
+const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts, readScript, onClose }) => {
+  const { t } = useTranslation(['projects']);
+  const [episodes, setEpisodes] = useState<Episode[] | null>(null);
+  const [done, setDone] = useState(0);
+  const [unread, setUnread] = useState<string[]>([]);
+
+  // Read once, one script at a time, as the batch export does.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const read: Episode[] = [];
+      const failed: string[] = [];
+      for (const [i, meta] of scripts.entries()) {
+        try {
+          const { content } = await readScript(meta.id);
+          const saved = (content ?? { type: 'doc', content: [] }) as Record<string, unknown>;
+          read.push({ title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
+        } catch (err) {
+          console.error('[series reports] could not read', meta.title, err);
+          failed.push(meta.title);
+        }
+        if (cancelled) return;
+        setDone(i + 1);
+      }
+      setUnread(failed);
+      setEpisodes(read);
+    })();
+    return () => { cancelled = true; };
+  }, [scripts, readScript]);
+
+  const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.map((r) => ({
+    key: r.id,
+    label: r.label,
+    description: r.description,
+    build: () => r.build(episodes ?? []),
+  })), [episodes]);
+
+  return (
+    <ReportBrowser
+      title={t('seriesReports.title')}
+      choices={choices}
+      initial="characters"
+      sourceTitle={projectName}
+      pending={episodes ? undefined : t('seriesReports.loading', { done, total: scripts.length })}
+      notice={unread.length ? t('seriesReports.leftOut', { titles: unread.join(', ') }) : undefined}
+      onClose={onClose}
+    />
+  );
+};
+
+export default SeriesReportsDialog;
