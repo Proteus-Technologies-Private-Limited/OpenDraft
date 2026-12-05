@@ -3167,11 +3167,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
     }] : []),
     { separator: true, label: '' },
-    // Import opens a file input, which iOS (the app and Safari) only lets a tap
-    // open. A project screen runs the command after the editor has loaded,
-    // when the tap is long gone and the picker would silently not appear, so
-    // there Import stays in the editor's File menu.
-    ...(inEditor || nativeOS() !== 'ios' ? [{
+    {
       icon: <FaFileImport />, label: t('menu:file.import'),
       children: [
         // Every format the picker takes, so Highland, WriterDuet and Celtx
@@ -3181,7 +3177,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
       ],
-    }] : []),
+    },
     // Opens the library — projects and scripts held by OpenDraft, on this
     // device or in the cloud. Deliberately NOT "Open File…", which would sit
     // directly above "Open from Files…" and claim the very thing that item
