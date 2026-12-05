@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaTimes } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
+import { showToast } from './Toast';
 import { pickImportFiles, supportsFolderPick, type PickedImportFile } from '../utils/fileOps';
 import { projectImportExtensions } from '../utils/importScreenplay';
 import { isImportCancelled } from '../utils/pdfImportReview';
@@ -83,8 +84,13 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
   };
 
   const add = async (folder: boolean) => {
-    const picked = await pickImportFiles(extensions, folder);
-    if (picked.length) setItems((prev) => [...prev, ...batchItems(picked, extensions, prev, newId)]);
+    try {
+      const picked = await pickImportFiles(extensions, folder);
+      if (picked.length) setItems((prev) => [...prev, ...batchItems(picked, extensions, prev, newId, folder)]);
+    } catch (err) {
+      console.error('[batch import] could not read the chosen files', err);
+      showToast(t('view.readFileFailed'), 'error');
+    }
   };
 
   const counts = batchCounts(items);
@@ -112,7 +118,7 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
       >
         <div className="dialog-header" id="batch-import-title">{t('batchImport.title')}</div>
         <div className="dialog-body batch-import-body">
-          <p className="batch-import-intro">{t('batchImport.intro')}</p>
+          <p className="batch-import-intro">{supportsFolderPick() ? t('batchImport.intro') : t('batchImport.introFiles')}</p>
           <div className="batch-import-add">
             <button type="button" onClick={() => { void add(false); }}>{t('batchImport.addFiles')}</button>
             {supportsFolderPick() && (
@@ -120,6 +126,7 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
             )}
           </div>
           {items.some((i) => needsReview(i.ext)) && <p className="batch-import-note">{t('batchImport.reviewNote')}</p>}
+          {items.some((i) => i.status === 'review' && !needsReview(i.ext)) && <p className="batch-import-note">{t('batchImport.textNote')}</p>}
           {items.some((i) => i.ext === 'docx' && i.status !== 'skipped') && <p className="batch-import-note">{t('batchImport.wordNote')}</p>}
           {items.length === 0 ? (
             <p className="batch-import-empty">{t('batchImport.empty')}</p>
@@ -135,21 +142,24 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
                   <div className="batch-import-actions">
                     {item.status === 'review' && (
                       <>
-                        <button type="button" disabled={reviewing !== null} onClick={() => { void review(item, true); }}>
-                          {t('batchImport.review')}
-                        </button>
+                        {needsReview(item.ext) && (
+                          <button type="button" disabled={reviewing !== null} onClick={() => { void review(item, true); }}>
+                            {t('batchImport.review')}
+                          </button>
+                        )}
                         <button type="button" disabled={reviewing !== null} onClick={() => { void review(item, false); }}>
                           {t('batchImport.importAsRead')}
                         </button>
                       </>
                     )}
-                    {item.status === 'failed' && (
+                    {item.status === 'failed' && item.bytes && (
                       <button type="button" onClick={() => update(item.id, { status: needsReview(item.ext) ? 'review' : 'waiting' })}>
                         {t('batchImport.retry')}
                       </button>
                     )}
                     {item.status === 'imported' && item.scriptId && (
-                      <button type="button" onClick={() => onOpenScript(item.scriptId!)}>{t('batchImport.open')}</button>
+                      // Opening a script leaves this screen, which would stop the files still to go in.
+                      <button type="button" disabled={busy} onClick={() => onOpenScript(item.scriptId!)}>{t('batchImport.open')}</button>
                     )}
                     {(item.status === 'waiting' || item.status === 'review' || item.status === 'failed' || item.status === 'skipped') && (
                       <button

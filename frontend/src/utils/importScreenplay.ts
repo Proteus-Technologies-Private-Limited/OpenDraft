@@ -93,7 +93,7 @@ function isBuiltInExtension(ext: string): boolean {
  * plugin, so a plugin cannot quietly change how an .fdx opens.
  */
 function pluginImporterFor(ext: string): PluginImporter | null {
-  if (!ext || isBuiltInExtension(ext)) return null;
+  if (!ext || isBuiltInExtension(ext) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
   return pluginRegistry.getImporterFor(ext);
 }
 
@@ -107,7 +107,8 @@ export function importExtensions(): string[] {
   for (const importer of pluginRegistry.getImporters()) {
     for (const e of importer.extensions) {
       const ext = e.toLowerCase();
-      if (!all.includes(ext)) all.push(ext);
+      // A plugin adds formats; it never takes over a built-in one, Word included.
+      if (!all.includes(ext) && !PROJECT_ONLY_EXTENSIONS.includes(ext)) all.push(ext);
     }
   }
   return all;

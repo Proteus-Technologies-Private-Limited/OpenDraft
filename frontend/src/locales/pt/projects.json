@@ -567,11 +567,13 @@
   "batchImport": {
     "title": "Importar roteiros",
     "intro": "Cada arquivo vira um roteiro deste projeto. Adicione mais arquivos, ou uma pasta inteira, a qualquer momento.",
+    "introFiles": "Cada arquivo vira um roteiro deste projeto. Adicione mais arquivos a qualquer momento.",
     "addFiles": "Adicionar arquivos…",
     "addFolder": "Adicionar pasta…",
     "empty": "Nenhum arquivo ainda.",
     "reviewNote": "PDF e RTF guardam só a posição de cada linha. Confira como cada um foi lido, ou importe como foi lido; os outros arquivos continuam enquanto isso.",
     "wordNote": "Documentos do Word são lidos por aproximação. Confira os roteiros depois de importados.",
+    "textNote": "Arquivos de texto de uma pasta esperam por você: podem ser anotações e não roteiros. Importe os que forem roteiros.",
     "status": {
       "waiting": "Aguardando",
       "importing": "Importando…",

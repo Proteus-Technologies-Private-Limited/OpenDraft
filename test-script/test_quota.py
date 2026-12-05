@@ -131,6 +131,22 @@ def main():
     assert usage["max_upload_bytes"] == 1024 * 1024, usage
     print("  ok: account usage reports files, storage and the upload limit")
 
+    # A batch (opening a project archive) is checked whole before anything is written
+    check = lambda **body: client.post("/api/account/check-additions", json=body, headers=_auth())
+    r = check(files=1, bytes=100)
+    assert r.status_code == 402 and r.json()["detail"]["kind"] == "files", f"{r.status_code} {r.text}"
+    assert r.json()["detail"]["error"] == "quota_exceeded"
+    r = check(files=0, bytes=100, largest_upload_bytes=100)
+    assert r.status_code == 200 and r.json() == {"fits": True}, f"{r.status_code} {r.text}"
+    r = check(largest_upload_bytes=1024 * 1024 + 1, bytes=1024 * 1024 + 1)
+    assert r.status_code == 402 and r.json()["detail"]["kind"] == "upload", f"{r.status_code} {r.text}"
+    r = check(files=-1)
+    assert r.status_code == 422, f"negative counts are refused: {r.status_code}"
+    r = client.post("/api/account/check-additions", json={"files": 1})
+    assert r.status_code == 401, f"signed out: {r.status_code}"
+    assert client.get("/api/account/usage", headers=_auth()).json()["files"]["used"] == 3
+    print("  ok: a batch over the file or upload limit is refused before it starts")
+
     # Uploads over MAX_UPLOAD_MB are refused; smaller ones are stored
     r = client.post("/api/projects/test/assets/upload", files={"file": ("big.png", b"x" * (1024 * 1024 + 1), "image/png")}, headers=_auth())
     assert r.status_code == 402 and r.json()["detail"]["kind"] == "upload", f"{r.status_code} {r.text}"
@@ -152,6 +168,9 @@ def main():
         assert r.status_code == 402 and r.json()["detail"]["kind"] == "storage", f"{r.status_code} {r.text}"
         assert "Studio" in r.json()["detail"]["message"]
         print("  ok: a plugin's storage limit refused a new script")
+        r = client.post("/api/account/check-additions", json={"files": 0, "bytes": 10_000}, headers=_auth())
+        assert r.status_code == 402 and r.json()["detail"]["kind"] == "storage", f"{r.status_code} {r.text}"
+        print("  ok: a batch over the storage limit is refused before it starts")
 
         def broken(user):
             raise RuntimeError("provider down")

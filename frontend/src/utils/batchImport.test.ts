@@ -6,7 +6,9 @@ import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { batchCounts, batchFailure, batchItems, fallbackTitle, importBatchItem, importData, type BatchItem } from './batchImport';
 import { ApiError } from '../services/api';
-import { projectImportExtensions } from './importScreenplay';
+import { importExtensions, importFormatLabel, isImportableExtension, projectImportExtensions } from './importScreenplay';
+import { topLevelFolderFiles } from './fileOps';
+import { pluginRegistry } from '../plugins/registry';
 
 const bytes = (text: string) => new TextEncoder().encode(text).buffer as ArrayBuffer;
 let next = 0;
@@ -106,6 +108,51 @@ describe('failures', () => {
   it('keeps any other failure to its own file', () => {
     expect(batchFailure(new Error('Not a valid .fadein archive'))).toEqual({ message: 'Not a valid .fadein archive', stopsQueue: false });
     expect(batchFailure(new ApiError(500, null, 'Server error')).stopsQueue).toBe(false);
+  });
+});
+
+describe('review follow-ups', () => {
+  it('lists a file that could not be read as failed, with why, and nothing to retry', () => {
+    const [item] = batchItems([{ name: 'Pilot.fdx', bytes: null, error: 'Permission denied' }], EXTENSIONS, [], newId);
+    expect(item).toMatchObject({ status: 'failed', error: 'Permission denied', bytes: null, format: 'Final Draft (.fdx)' });
+  });
+
+  it('holds plain text from a folder for the writer, but not text chosen as a file', () => {
+    const picked = [{ name: 'README.txt', bytes: bytes('notes') }];
+    expect(batchItems(picked, EXTENSIONS, [], newId, true)[0].status).toBe('review');
+    expect(batchItems(picked, EXTENSIONS, [], newId, false)[0].status).toBe('waiting');
+  });
+
+  it('stops the queue for a full account, not for one file over the upload size', () => {
+    const quota = (kind: string) => new ApiError(402, { detail: { error: 'quota_exceeded', kind, message: `${kind} limit` } }, 'x', true);
+    expect(batchFailure(quota('files')).stopsQueue).toBe(true);
+    expect(batchFailure(quota('storage')).stopsQueue).toBe(true);
+    expect(batchFailure(quota('upload'))).toEqual({ message: 'upload limit', stopsQueue: false });
+  });
+
+  it('takes only the files directly in a picked folder, none hidden', () => {
+    const file = (path: string) => ({ name: path.split('/').pop()!, webkitRelativePath: path });
+    const kept = topLevelFolderFiles([
+      file('Season/Pilot.fdx'), file('Season/Old/Pilot.fdx'), file('Season/.git/HEAD'),
+      file('Season/.DS_Store'), file('Season/~$Draft.docx'), file('Season/Episode 2.fountain'),
+    ]);
+    expect(kept.map((f) => f.webkitRelativePath)).toEqual(['Season/Episode 2.fountain', 'Season/Pilot.fdx']);
+  });
+
+  it('never lets a plugin take over Word', () => {
+    const doc = { type: 'doc', content: [] };
+    pluginRegistry.register({ id: 'word-claim', name: 'Word claim', version: '1', importers: [
+      { id: 'w', label: 'Plugin Word', extensions: ['docx', 'xyzzy'], binary: true, parse: async () => ({ doc }) },
+    ] });
+    try {
+      expect(importExtensions()).toContain('xyzzy');
+      expect(importExtensions()).not.toContain('docx');
+      expect(isImportableExtension('docx')).toBe(false);
+      expect(projectImportExtensions().filter((e) => e === 'docx')).toEqual(['docx']);
+      expect(importFormatLabel('docx')).toBe('Microsoft Word (.docx)');
+    } finally {
+      pluginRegistry.unregister('word-claim');
+    }
   });
 });
 

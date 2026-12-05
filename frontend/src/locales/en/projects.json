@@ -543,11 +543,13 @@
   "batchImport": {
     "title": "Import Scripts",
     "intro": "Each file becomes a script in this project. Add more files, or a whole folder, at any time.",
+    "introFiles": "Each file becomes a script in this project. Add more files at any time.",
     "addFiles": "Add Files…",
     "addFolder": "Add Folder…",
     "empty": "No files yet.",
     "reviewNote": "PDF and RTF files keep only where each line sits. Check how each one was read, or import it as read; the other files carry on meanwhile.",
     "wordNote": "Word documents are read by best guess. Check the scripts once they are in.",
+    "textNote": "Plain-text files from a folder wait for you: they may be notes rather than scripts. Import the ones that are scripts.",
     "status": {
       "waiting": "Waiting",
       "importing": "Importing…",

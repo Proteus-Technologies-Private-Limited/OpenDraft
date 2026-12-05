@@ -19,6 +19,7 @@ import {
 } from '../services/externalSave';
 import { isTauri, getOS } from '../services/platform';
 import { t } from '../i18n';
+import { withTimeout, FILE_TIMEOUT_MS, timedOutMessage } from './withTimeout';
 import { fileFormat, withFileDiagnostics, type FileOperationContext } from '../services/fileDiagnostics';
 import { recordExport } from '../services/storeReview';
 
@@ -518,8 +519,10 @@ function openTextOrBinaryFileBrowser(
 
 export interface PickedImportFile {
   name: string;
-  /** Null for a file in a picked folder that is not one of `extensions`: listed, not read. */
+  /** Null for a file in a picked folder that is not one of `extensions` (listed, not read), or one that could not be read. */
   bytes: ArrayBuffer | null;
+  /** Why the file could not be read; it is listed as failed rather than dropped. */
+  error?: string;
 }
 
 /** Whether a whole folder can be picked: on desktop and in a browser, not on phones and tablets. */
@@ -527,16 +530,45 @@ export function supportsFolderPick(): boolean {
   return !isAndroidTauri() && !isIOSTauri();
 }
 
-/** Hidden files a folder carries (.DS_Store, ~$ lock files) are not the writer's. */
+/** Hidden files and folders a folder carries (.DS_Store, .git, ~$ lock files) are not the writer's. */
 const isHiddenName = (name: string) => name.startsWith('.') || name.startsWith('~$');
+
+/**
+ * Of the files a browser's folder pick returns (every subfolder, with paths
+ * like "Season/Pilot.fdx"), the ones directly in the folder, not hidden.
+ */
+export function topLevelFolderFiles<T extends { name: string; webkitRelativePath?: string }>(files: T[]): T[] {
+  return files
+    .filter((file) => {
+      const parts = (file.webkitRelativePath || file.name).split('/');
+      return parts.length <= 2 && !parts.some(isHiddenName);
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Read each file on its own, so one that cannot be read is listed as failed rather than losing the rest. */
+async function readPicked(
+  name: string,
+  wanted: boolean,
+  read: () => Promise<ArrayBuffer>,
+): Promise<PickedImportFile> {
+  if (!wanted) return { name, bytes: null };
+  try {
+    return { name, bytes: await read() };
+  } catch (err) {
+    console.error('[import] could not read', name, err);
+    return { name, bytes: null, error: err instanceof Error ? err.message : String(err) };
+  }
+}
 
 /**
  * Pick several screenplay files, or every file in a folder, for a batch import.
  * Files of `extensions` are read as bytes; any other file in a folder is
- * listed unread, so the writer sees it was skipped. Empty when cancelled.
+ * listed unread, so the writer sees it was skipped. A folder is read one level
+ * deep, without hidden files or folders. Empty when cancelled.
  *
  * The Android picker hands back one file at a time, so there the writer adds
- * files to the batch one by one. A folder is read one level deep.
+ * files to the batch one by one.
  */
 export async function pickImportFiles(extensions: string[], folder: boolean): Promise<PickedImportFile[]> {
   const wanted = (name: string) => extensions.includes(extensionOf(name));
@@ -553,7 +585,10 @@ export async function pickImportFiles(extensions: string[], folder: boolean): Pr
     if (folder) {
       const dir = await open({ directory: true, multiple: false });
       if (typeof dir !== 'string') return [];
-      const entries = await invoke<Array<{ name: string; path: string; is_dir: boolean }>>('list_dir_entries', { path: dir, extension: null });
+      const entries = await withTimeout(
+        invoke<Array<{ name: string; path: string; is_dir: boolean }>>('list_dir_entries', { path: dir, extension: null }),
+        FILE_TIMEOUT_MS, timedOutMessage(dir),
+      );
       paths = entries.filter((e) => !e.is_dir && !isHiddenName(e.name)).map((e) => e.path).sort();
     } else {
       const selected = await open({ multiple: true, filters: [{ name: 'Screenplay', extensions }] });
@@ -563,7 +598,8 @@ export async function pickImportFiles(extensions: string[], folder: boolean): Pr
     const out: PickedImportFile[] = [];
     for (const path of paths) {
       const name = path.split(/[/\\]/).pop() || 'file';
-      out.push({ name, bytes: wanted(name) ? await readBinaryPath(path) : null });
+      out.push(await readPicked(name, wanted(name), () =>
+        withTimeout(readBinaryPath(path), FILE_TIMEOUT_MS, timedOutMessage(name))));
     }
     return out;
   }
@@ -577,17 +613,9 @@ export async function pickImportFiles(extensions: string[], folder: boolean): Pr
     else if (!isIOSTauri()) input.accept = extensions.map((e) => `.${e}`).join(',');
     input.addEventListener('cancel', () => resolve([]));
     input.onchange = async () => {
-      const files = Array.from(input.files || []).filter((file) => !isHiddenName(file.name));
-      if (folder) files.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
-      try {
-        resolve(await Promise.all(files.map(async (file) => ({
-          name: file.name,
-          bytes: wanted(file.name) ? await file.arrayBuffer() : null,
-        }))));
-      } catch (err) {
-        console.error('[import] could not read the chosen files', err);
-        resolve([]);
-      }
+      const all = Array.from(input.files || []);
+      const files = folder ? topLevelFolderFiles(all) : all.filter((file) => !isHiddenName(file.name));
+      resolve(await Promise.all(files.map((file) => readPicked(file.name, wanted(file.name), () => file.arrayBuffer()))));
     };
     input.click();
   });
