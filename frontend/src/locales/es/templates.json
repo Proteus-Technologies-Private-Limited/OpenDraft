@@ -59,8 +59,6 @@
     "defaultTooltipSet": "Abrir el selector de Nuevo guion en este formato"
   },
   "conflict": {
-    "title": "Conflictos de plantilla",
-    "intro": "Para aplicar <strong>{{name}}</strong> hay que resolver los siguientes conflictos de tu documento.",
     "disabled": {
       "title": "Tipos de elemento desactivados",
       "desc": "Estos tipos de elemento están desactivados en la plantilla, pero existen en tu documento. Elige un reemplazo para cada uno."
@@ -75,9 +73,7 @@
       "detail_one": "{{count}} elemento con {{marks}}",
       "detail_many": "{{count}} de elementos con {{marks}}",
       "detail_other": "{{count}} elementos con {{marks}}"
-    },
-    "applyWithout": "Aplicar sin resolver",
-    "resolveApply": "Resolver y aplicar"
+    }
   },
   "prefs": {
     "title": "Preferencias de formato de guion",
@@ -176,7 +172,7 @@
   },
   "select": {
     "title": "Formato de guion / plantilla",
-    "hint": "Elige un formato de guion (largometraje, comedia, drama, teatro, radio) o una plantilla de formato personalizada. La plantilla controla las reglas de formato de los elementos; en un documento vacío, elegir un tipo de guion también añade contenido inicial.",
+    "hint": "Elige un formato de guion (largometraje, sitcom, drama, teatro, radio) o tu propia plantilla de formato. Un formato cambia el estilo del guion pero nunca reescribe su texto. Un guion vacío recibe además el esquema inicial del formato; en un guion con contenido verás qué cambiará antes de aplicar nada. Con el formato actual del guion seleccionado, Volver a aplicar corrige las líneas que incumplen sus reglas y ofrece cortes de acto si el formato usa actos.",
     "unreadable": "Esta versión no puede leer el formato guardado. Sus datos originales se conservan al guardar. Actualiza OpenDraft para usarlo; si eliges otro formato, se reemplaza la definición guardada.",
     "thisDocument": "Este documento",
     "currentBadge": "actual",
@@ -204,6 +200,85 @@
     "invalidDocumentApplied": "Formato de documento no válido. El formato no se aplicó.",
     "saved": "Plantilla guardada",
     "noLongerDefault": "Ya no es el formato predeterminado de los guiones nuevos",
-    "nowDefault": "Los guiones nuevos empezarán con «{{name}}»"
+    "nowDefault": "Los guiones nuevos empezarán con «{{name}}»",
+    "reapply": "Volver a aplicar",
+    "reapplyTip": "Aplica de nuevo este formato al guion: se corrigen las líneas que incumplen sus reglas y se ofrecen cortes de acto si el formato usa actos y el guion no tiene ninguno.",
+    "alreadyMatches": "Este guion ya sigue {{name}}."
+  },
+  "change": {
+    "title": "¿Cambiar el formato a {{name}}?",
+    "intro": "Pasar de <strong>{{from}}</strong> a <strong>{{to}}</strong> cambia el estilo del guion. Tu texto se queda como está.",
+    "whatChanges": "Qué cambia en este guion",
+    "noVisible": "Tus páginas se verán igual: para todo lo que hay en este guion, este formato usa la misma maquetación que {{from}}.",
+    "noVisibleActs": "Tus páginas se verán igual: para todo lo que hay en este guion, este formato usa la misma maquetación que {{from}}. Lo que añade es la estructura en actos; consulta Cortes de acto más abajo.",
+    "elementWithCount": "{{label}} ({{count}})",
+    "field": {
+      "leftIndent": "Sangría izquierda {{from}} → {{to}}",
+      "rightIndent": "Sangría derecha {{from}} → {{to}}",
+      "textAlign": "Alineación {{from}} → {{to}}",
+      "marginTop": "Líneas en blanco antes {{from}} → {{to}}",
+      "lineHeight": "Interlineado {{from}} → {{to}}",
+      "textTransform": "Mayúsculas {{from}} → {{to}}",
+      "bold": "Negrita {{from}} → {{to}}",
+      "italic": "Cursiva {{from}} → {{to}}",
+      "underline": "Subrayado {{from}} → {{to}}",
+      "strikethrough": "Tachado {{from}} → {{to}}",
+      "fontFamily": "Fuente {{from}} → {{to}}",
+      "fontSize": "Tamaño {{from}} → {{to}}",
+      "numbering": "Numeración {{from}} → {{to}}"
+    },
+    "align": {
+      "left": "izquierda",
+      "center": "centrado",
+      "right": "derecha",
+      "justify": "justificado"
+    },
+    "case": {
+      "uppercase": "MAYÚSCULAS",
+      "lowercase": "minúsculas",
+      "none": "como se escribió"
+    },
+    "value": {
+      "on": "sí",
+      "off": "no",
+      "default": "predeterminado"
+    },
+    "lineSpacing": "Interlineado del guion {{from}}× → {{to}}×",
+    "breakAdded": "Cada {{label}} empieza en una página nueva ({{count}} en este guion)",
+    "breakAddedNone": "Cada {{label}} empezará en una página nueva (aún no hay ninguno en este guion)",
+    "breakRemoved": "{{label}} ya no empieza en una página nueva ({{count}} en este guion)",
+    "pageTime": "Estimación de duración: {{from}} s → {{to}} s por página",
+    "modeEnforce": "El formato queda bloqueado según las reglas del formato",
+    "modeOverride": "El formato se puede cambiar línea a línea",
+    "fixConflicts": "Resolver estos conflictos como parte del cambio",
+    "undoNote": "Podrás deshacer el cambio desde el mensaje que aparecerá después.",
+    "confirm": "Cambiar formato",
+    "done": "Formato cambiado a {{name}}.",
+    "doneWithActs": "Formato cambiado a {{name}} y cortes de acto añadidos.",
+    "undo": "Deshacer",
+    "undone": "Se ha vuelto al formato {{name}}.",
+    "undoneFormatOnly": "Se ha vuelto al formato {{name}}. El guion se editó después, así que su texto se ha conservado; usa Deshacer para quitar los cortes de acto.",
+    "reapplyTitle": "¿Volver a aplicar {{name}}?",
+    "reapplyIntro": "El guion vuelve a ajustarse a {{name}}. Tu texto se queda como está.",
+    "reapplied": "{{name}} aplicado de nuevo.",
+    "reappliedWithActs": "{{name}} aplicado de nuevo, con cortes de acto añadidos.",
+    "reapplyUndone": "Se deshizo la nueva aplicación.",
+    "reapplyUndoneEdited": "El guion se ha editado desde entonces, así que se ha dejado como está. Usa Deshacer en el menú Editar.",
+    "undoStale": "Ahora hay otro guion abierto, o el formato se cambió de nuevo, así que no se deshizo nada."
+  },
+  "acts": {
+    "title": "Cortes de acto",
+    "descOffered": "{{name}} se escribe en actos, pero tu guion no tiene ninguno. OpenDraft puede añadir marcadores de {{newAct}} y {{endOfAct}} en los cambios de escena. Tus escenas y tu texto no cambian.",
+    "addToggle": "Añadir cortes de acto",
+    "noScenes": "Este guion no tiene encabezados de escena, así que será un solo acto.",
+    "nameLabel": "Nombre del acto {{n}}",
+    "startOfScript": "Inicio del guion",
+    "startsAtLabel": "Escena en la que empieza {{name}}",
+    "sceneOption": "{{n}}. {{heading}} — pág. {{page}}",
+    "removeLabel": "Quitar {{name}}",
+    "add": "Añadir acto",
+    "problemUnnamed": "Cada acto necesita un nombre.",
+    "problemOrder": "Cada acto debe empezar en una escena posterior a la del anterior.",
+    "noRoom": "Cada acto que se puede dividir tiene ya una sola escena, así que no queda ninguna escena en la que empezar otro acto."
   }
 }
