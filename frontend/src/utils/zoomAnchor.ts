@@ -22,6 +22,17 @@ export interface ZoomAnchor {
 }
 
 /**
+ * Whether an input event is a touch with more than one finger, which belongs
+ * to a pinch rather than ending the hold on the writer's place. Read off the
+ * event, not with `instanceof TouchEvent`: desktop Firefox and Safari have no
+ * TouchEvent, so that test threw on every key, click and wheel event there.
+ */
+export function isMultiTouch(event: Event): boolean {
+  const touches = (event as Partial<TouchEvent>).touches;
+  return !!touches && touches.length > 1;
+}
+
+/**
  * The top-level child of `root` whose box spans `y` (viewport coordinates), or
  * the nearest one when `y` falls in a gap or beyond either end. Children of a
  * ProseMirror root are laid out top to bottom, so this is a binary search —
