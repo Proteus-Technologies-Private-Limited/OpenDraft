@@ -47,37 +47,10 @@ import {
   type ImportNode,
   type TextRun,
 } from './importArchive';
+import { writerDuetElement, writerDuetFormat, type WriterDuetFormat } from './writerDuetFormat';
 
 const MAIN_BRANCH = '-';
 const TITLE_BRANCH = 'titlePage';
-
-/** WriterDuet line type (lower-cased) → OpenDraft block type. */
-const LINE_TYPES: Record<string, string> = {
-  slugline: 'sceneHeading',
-  'scene heading': 'sceneHeading',
-  sceneheading: 'sceneHeading',
-  action: 'action',
-  character: 'character',
-  editdialogname: 'character',
-  dialogue: 'dialogue',
-  dialog: 'dialogue',
-  editdialogcontent: 'dialogue',
-  parenthetical: 'parenthetical',
-  editdialogparen: 'parenthetical',
-  transition: 'transition',
-  shot: 'shot',
-  // i18n-ignore import-format data key, not UI text
-  text: 'general',
-  general: 'general',
-  note: 'note',
-  lyrics: 'lyrics',
-  act: 'newAct',
-  'new act': 'newAct',
-  endact: 'endOfAct',
-  'end of act': 'endOfAct',
-  outline: 'section',
-  sequence: 'section',
-};
 
 /** Control characters that open and close an inline style. */
 const MARK_OPEN: Record<string, string> = { '\x01': 'bold', '\x03': 'italic', '\x05': 'underline' };
@@ -90,7 +63,26 @@ function isObject(value: unknown): value is Json {
 }
 
 export async function parseWriterDuet(data: ArrayBuffer): Promise<ArchiveImportResult> {
-  const zip = await loadImportArchive(data, 'WriterDuet', 'wdz');
+  return parseWriterDuetJson(await readWriterDuetArchive(data, 'wdz'));
+}
+
+/**
+ * A WriterDuet template (.wdt): the same archive as a script, holding the
+ * formatting and, usually, one empty line to start from. The result is that
+ * starting point and the formatting, for the importer to give the new script.
+ */
+export async function parseWriterDuetTemplate(data: ArrayBuffer): Promise<ArchiveImportResult & { format: WriterDuetFormat }> {
+  const parsed = await readWriterDuetArchive(data, 'wdt');
+  const branches = isObject(parsed) && isObject(parsed.b) ? parsed.b : null;
+  const main = branches ? selectScriptBranch(branches) : undefined;
+  const state = main !== undefined ? replayBranch(main) : isObject(parsed) ? parsed : {};
+  const format = writerDuetFormat(state.formatting);
+  return { ...parseWriterDuetJson(parsed, new Set(Object.keys(format.customRules))), format };
+}
+
+/** The archive's `script.json`, read. */
+async function readWriterDuetArchive(data: ArrayBuffer, ext: string): Promise<unknown> {
+  const zip = await loadImportArchive(data, 'WriterDuet', ext);
   const entry = findArchiveEntry(zip, /(^|\/)script\.json$/i) ?? findArchiveEntry(zip, /\.json$/i);
   if (!entry) {
     throw new Error(`Not a WriterDuet script: the file has no script.json${describeArchiveContents(zip)}.`);
@@ -104,11 +96,15 @@ export async function parseWriterDuet(data: ArrayBuffer): Promise<ArchiveImportR
       `Not a valid WriterDuet file: ${entry.name} is not readable JSON (${err instanceof Error ? err.message : String(err)}).`,
     );
   }
-  return parseWriterDuetJson(parsed);
+  return parsed;
 }
 
-/** Read the `script.json` object itself. Exported for the tests. */
-export function parseWriterDuetJson(parsed: unknown): ArchiveImportResult {
+/**
+ * Read the `script.json` object itself. Exported for the tests. Lines of a
+ * type in `customTypes` (the writer's own elements, from the formatting) come
+ * in as those elements rather than as Action.
+ */
+export function parseWriterDuetJson(parsed: unknown, customTypes: ReadonlySet<string> = new Set()): ArchiveImportResult {
   if (!isObject(parsed)) {
     throw new Error('Not a valid WriterDuet file: script.json does not hold a script.');
   }
@@ -140,7 +136,8 @@ export function parseWriterDuetJson(parsed: unknown): ArchiveImportResult {
 
   for (const line of orderedLines(scriptLines)) {
     const rawType = String(line.type);
-    let type = LINE_TYPES[rawType.trim().toLowerCase()];
+    const custom = customTypes.has(rawType);
+    let type = custom ? 'customElement' : writerDuetElement(rawType);
     if (!type) {
       if (rawType.trim().toLowerCase() === 'image') {
         warnings.push('Images in the WriterDuet script were not imported.');
@@ -152,6 +149,7 @@ export function parseWriterDuetJson(parsed: unknown): ArchiveImportResult {
 
     const node: ImportNode = { type, content: runsToContent(styledRuns(lineText(line))) };
     if (type === 'section') node.attrs = { level: 1 };
+    if (custom) node.attrs = { customTypeId: rawType };
     if (line.pb || pendingPageBreak) {
       // A break before a note or section would land somewhere unprinted; keep
       // it for the next element that reaches the page.
