@@ -143,7 +143,6 @@
       "notes": "Notas",
       "submittedToPlaceholder": "Empresa/Pessoa",
       "typePlaceholder": "ex.: Carta de apresentação",
-      "statusPlaceholder": "ex.: Pendente",
       "remove": "Remover entrada",
       "add": "+ Adicionar envio"
     }
@@ -400,7 +399,8 @@
     "tab": {
       "scripts": "Roteiros",
       "assets": "Recursos",
-      "versions": "Versões"
+      "versions": "Versões",
+      "submissions": "Envios"
     },
     "sort": {
       "title": "Título",
@@ -563,6 +563,25 @@
       "details": "Não foi possível resolver os dados do projeto. Verifique sua conexão e tente de novo.",
       "locations": "Não foi possível resolver o banco de locações. Verifique sua conexão e tente de novo.",
       "assets": "Não foi possível ler os arquivos do projeto. Verifique sua conexão e tente de novo."
+    }
+  },
+  "tracker": {
+    "summary": "Aguardando: {{open}} · Interessados: {{good}} · Recusados: {{closed}}",
+    "empty": "Nada registrado ainda. Adicione um envio para saber quem está com o roteiro e como está indo.",
+    "lastUpdate": "Última novidade",
+    "history": "Histórico",
+    "details": "Detalhes de {{name}}",
+    "statusFor": "Status de {{name}}",
+    "unnamed": "Sem nome",
+    "saveFailed": "Não foi possível salvar o registro de envios: {{message}}",
+    "status": {
+      "sent": "Enviado",
+      "considering": "Em análise",
+      "requested": "Pediram o roteiro",
+      "meeting": "Reunião",
+      "offer": "Oferta",
+      "passed": "Recusado",
+      "none": "Sem status"
     }
   }
 }

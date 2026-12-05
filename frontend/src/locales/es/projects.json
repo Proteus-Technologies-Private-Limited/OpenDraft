@@ -143,7 +143,6 @@
       "notes": "Notas",
       "submittedToPlaceholder": "Empresa/Persona",
       "typePlaceholder": "p. ej., Consulta",
-      "statusPlaceholder": "p. ej., Pendiente",
       "remove": "Quitar entrada",
       "add": "+ Añadir envío"
     }
@@ -400,7 +399,8 @@
     "tab": {
       "scripts": "Guiones",
       "assets": "Recursos",
-      "versions": "Versiones"
+      "versions": "Versiones",
+      "submissions": "Envíos"
     },
     "sort": {
       "title": "Título",
@@ -563,6 +563,25 @@
       "details": "No se pudieron resolver los datos del proyecto. Revisa tu conexión e inténtalo de nuevo.",
       "locations": "No se pudo resolver la base de localizaciones. Revisa tu conexión e inténtalo de nuevo.",
       "assets": "No se pudieron leer los archivos del proyecto. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "tracker": {
+    "summary": "En espera: {{open}} · Interesados: {{good}} · Rechazados: {{closed}}",
+    "empty": "Aún no hay nada registrado. Añade un envío para saber quién tiene el guion y cómo va.",
+    "lastUpdate": "Última novedad",
+    "history": "Historial",
+    "details": "Detalles de {{name}}",
+    "statusFor": "Estado de {{name}}",
+    "unnamed": "Sin nombre",
+    "saveFailed": "No se pudo guardar el registro de envíos: {{message}}",
+    "status": {
+      "sent": "Enviado",
+      "considering": "En consideración",
+      "requested": "Pidieron el guion",
+      "meeting": "Reunión",
+      "offer": "Oferta",
+      "passed": "Rechazado",
+      "none": "Sin estado"
     }
   }
 }
