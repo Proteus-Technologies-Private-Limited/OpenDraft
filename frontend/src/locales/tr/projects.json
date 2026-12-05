@@ -563,5 +563,21 @@
     "open": "Aç",
     "remove": "{{name}} kaldır",
     "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}"
+  },
+  "batchExport": {
+    "open": "Senaryoları dışa aktar…",
+    "title": "Senaryoları dışa aktar",
+    "intro": "Her senaryo kendi ayarlarıyla dizilir ve kendi adıyla, hepsi bir ZIP dosyasında kaydedilir.",
+    "format": "Biçim",
+    "scripts": "Senaryolar",
+    "all": "Tümü",
+    "none": "Hiçbiri",
+    "chosen_one": "{{count}} senaryo seçildi",
+    "chosen_other": "{{count}} senaryo seçildi",
+    "progress": "{{total}} senaryodan {{done}} tanesi dışa aktarılıyor…",
+    "export": "Dışa aktar…",
+    "saved": "{{name}} kaydedildi.",
+    "failed": "Senaryolar dışa aktarılamadı: {{message}}",
+    "leftOut": "Şu senaryolar dışa aktarılamadı ve ZIP’te yok:"
   }
 }

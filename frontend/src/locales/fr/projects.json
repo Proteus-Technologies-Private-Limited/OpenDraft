@@ -587,5 +587,22 @@
     "open": "Ouvrir",
     "remove": "Retirer {{name}}",
     "summary": "Importés : {{imported}} · À vérifier : {{review}} · Échecs : {{failed}}"
+  },
+  "batchExport": {
+    "open": "Exporter des scénarios…",
+    "title": "Exporter des scénarios",
+    "intro": "Chaque scénario est mis en page avec ses propres réglages et enregistré sous son propre nom, tous ensemble dans un fichier ZIP.",
+    "format": "Format",
+    "scripts": "Scénarios",
+    "all": "Tous",
+    "none": "Aucun",
+    "chosen_one": "{{count}} scénario choisi",
+    "chosen_many": "{{count}} de scénarios choisis",
+    "chosen_other": "{{count}} scénarios choisis",
+    "progress": "Exportation de {{done}} sur {{total}}…",
+    "export": "Exporter…",
+    "saved": "{{name}} enregistré.",
+    "failed": "Impossible d’exporter les scénarios : {{message}}",
+    "leftOut": "Ces scénarios n’ont pas pu être exportés et ne sont pas dans le ZIP :"
   }
 }

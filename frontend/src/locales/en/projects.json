@@ -563,5 +563,21 @@
     "open": "Open",
     "remove": "Remove {{name}}",
     "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}"
+  },
+  "batchExport": {
+    "open": "Export Scripts…",
+    "title": "Export Scripts",
+    "intro": "Each script is laid out with its own settings and saved under its own name, together in one ZIP file.",
+    "format": "Format",
+    "scripts": "Scripts",
+    "all": "All",
+    "none": "None",
+    "chosen_one": "{{count}} script chosen",
+    "chosen_other": "{{count}} scripts chosen",
+    "progress": "Exporting {{done}} of {{total}}…",
+    "export": "Export…",
+    "saved": "Saved {{name}}.",
+    "failed": "Could not export the scripts: {{message}}",
+    "leftOut": "These scripts could not be exported and are not in the ZIP:"
   }
 }

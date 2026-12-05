@@ -4,9 +4,10 @@ import jsPDF from 'jspdf';
 import type { JSONContent } from '@tiptap/react';
 import { resolveMoresContds, resolveHeaderFooter, printedPageNumber, resolveHFFields } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
-import { getSpaceBefore } from './elementSpacing';
-import { getLineSpacing } from './lineSpacing';
+import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
+import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { resolveImageUrl, loadImageData } from './imageAsset';
 import { jsonBlockRuns } from './nodeText';
 import { parseCssColor } from './inkColor';
@@ -50,7 +51,7 @@ import {
 import { noteEntryLabel } from './noteNumbering';
 import { getTextLines } from './wrapText';
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset, sliceParagraphRuns } from './paragraphPagination';
-import { withElementNumbers, elementNumberOf } from './elementNumbers';
+import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
 import { noteBlockText } from './noteContent';
 import { composeTwoUp } from './pdfTwoUp';
 import { t } from '../i18n';
@@ -658,6 +659,14 @@ export interface PDFExportOptions {
    */
   includeTitlePage?: boolean;
   /**
+   * The format to lay the script out by — its page breaks, spacing, line
+   * spacing and element numbering — for a script that is not the one open in
+   * the editor (a project's saved scripts). Absent: the editor's format.
+   */
+  template?: FormattingTemplate | null;
+  /** With `template`: the scene heading spacing the script pins, in points. */
+  sceneHeadingSpaceBefore?: number | null;
+  /**
    * Told how a font fetch is going, for the faces that are not in the bundle.
    *
    * Only CJK is: those families are 5-10 MB, far too large to ship to every
@@ -815,7 +824,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   doc = withElementNumbers(doc, {
     visible: options?.elementNumbersVisible !== false,
     // Omitted options preserve stored references without enabling counters.
-    ...(options?.elementNumbersVisible === undefined ? { rules: {} } : {}),
+    ...(options?.elementNumbersVisible === undefined ? { rules: {} }
+      : options.template ? { rules: numberingRulesOf(options.template.rules) } : {}),
     sceneNumbersVisible: options?.sceneNumbersVisible === true,
     // An inline number (PANEL 3) prints as the start of its line.
     inlineAsText: true,
@@ -849,7 +859,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const mc = resolveMoresContds(layout);
   // Line spacing (utils/lineSpacing): how far apart each element's lines are
   // drawn, from the same template the editor paginates with.
-  const lineSpacing = getLineSpacing();
+  const lineSpacing = options?.template ? lineSpacingResolver(options.template) : getLineSpacing();
   /** The pitch of an element's lines, in points — 12 at standard spacing. */
   const lineHeightPtOf = (n: { typeName: string; attrs?: Record<string, unknown> }): number =>
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
@@ -1361,10 +1371,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   }
 
   // Element ids the active template requires to start a new page (e.g. TV newAct).
-  const forceBreakIds = getForceBreakIds();
+  const forceBreakIds = options?.template ? new Set(options.template.forceBreakBefore ?? []) : getForceBreakIds();
   // Blank lines before each element, from the same template the editor
   // paginates with — resolved once so the whole document uses one answer.
-  const spaceBeforeLines = getSpaceBefore();
+  const spaceBeforeLines = options?.template
+    ? spaceBeforeFor(options.template, options.sceneHeadingSpaceBefore)
+    : getSpaceBefore();
 
   /**
    * Blank lines above an element, in points.

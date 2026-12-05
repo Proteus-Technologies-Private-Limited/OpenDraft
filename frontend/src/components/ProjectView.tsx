@@ -40,13 +40,11 @@ import type { ProjectInfo, ScriptMeta, VersionInfo } from '../services/api';
 import { projectImportExtensions } from '../utils/importScreenplay';
 import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
 import BatchImportDialog from './BatchImportDialog';
-import { downloadFDX } from '../utils/fdxExporter';
+import BatchExportDialog from './BatchExportDialog';
 import { downloadFountain } from '../utils/fountainExporter';
-import { exportPDF } from '../utils/pdfExporter';
-import { downloadOdraft } from '../utils/odraftFormat';
+import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type SavedExportFormat } from '../utils/savedScriptExport';
 import { exportProjectAsZip } from '../utils/zipExport';
-import { DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
-import { useSettingsStore } from '../stores/settingsStore';
+import { DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
@@ -158,7 +156,6 @@ import { showToast } from './Toast';
 import ProjectScreen from './ProjectScreen';
 import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
-import { labelSavedContent } from '../utils/elementNumbers';
 
 const ITEM_COLORS = [
   '#e06060', '#e89b4f', '#f4d35e', '#6abf69',
@@ -1105,44 +1102,22 @@ const ProjectView: React.FC = () => {
       try {
         const resp = await client.getScript(projectId, id);
         const saved = resp.content as Record<string, unknown>;
-        const title = resp.meta.title || 'Untitled'; // i18n-ignore: becomes the exported file's name
-        // Pending suggestions stay out of every file but .odraft (editor/suggestions).
-        const content = format === 'odraft'
-          ? saved
-          : { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
-
-        // Extract embedded metadata from content if present
-        const profiles = (content as any)?._characterProfiles;
-        const cats = (content as any)?._tagCategories;
-        const tags = (content as any)?._tags;
-
-        switch (format) {
-          case 'fdx':
-            {
-              const rev = readRevisionState(content);
-              await downloadFDX(labelSavedContent(content as Parameters<typeof downloadFDX>[0], content), title, profiles, cats, tags,
-                undefined, undefined, undefined, undefined, undefined,
-                { mode: rev.revisionMode, color: rev.revisionColor, settings: rev.revisionSettings },
-                { sceneNumbersVisible: (content as Record<string, unknown>)?._sceneNumbersVisible !== false, pluginData: normalizePluginData((content as Record<string, unknown>)?._pluginData) });
-            }
-            break;
-          case 'fountain':
-            await downloadFountain(content as any, title, {
-              revisionSettings: readRevisionState(content).revisionSettings,
-              sceneNumbersVisible: (content as Record<string, unknown>)?._sceneNumbersVisible !== false,
-              pluginData: normalizePluginData((content as Record<string, unknown>)?._pluginData),
-            });
-            break;
-          case 'pdf':
-            await exportPDF(labelSavedContent(content as any, content), title, DEFAULT_PAGE_LAYOUT, {
-              revisionSettings: readRevisionState(content).revisionSettings,
-              // The writer's last answer in File → Export → PDF (#226).
-              textColors: useSettingsStore.getState().pdfTextColors,
-            });
-            break;
-          case 'odraft':
-            await downloadOdraft(resp.meta, content);
-            break;
+        if (format === 'fountain') {
+          // Pending suggestions stay out of every file but .odraft (editor/suggestions).
+          const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
+          await downloadFountain(content as JSONContent, resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
+            revisionSettings: readRevisionState(content).revisionSettings,
+            sceneNumbersVisible: content._sceneNumbersVisible !== false,
+            pluginData: normalizePluginData(content._pluginData),
+          });
+        } else {
+          const kind = format as SavedExportFormat;
+          const { data, warning } = await exportSavedScript(resp.meta, saved, kind);
+          const [name] = uniqueFileNames([resp.meta.title], SAVED_EXPORT_EXTENSIONS[kind]);
+          const { saveFile } = await import('../utils/fileOps');
+          const savedFile = await saveFile(data, name, [{ name: format.toUpperCase(), extensions: [SAVED_EXPORT_EXTENSIONS[kind]] }]);
+          if (warning) showToast(warning, 'error');
+          if (!savedFile) return;
         }
         showToast(translate('projects:view.exportedAs', { format: format.toUpperCase() }), 'success');
       } catch (err) {
@@ -1152,7 +1127,7 @@ const ProjectView: React.FC = () => {
         );
       }
     },
-    [projectId],
+    [projectId, client],
   );
 
   const handleScriptDragEnd = useCallback(
@@ -1180,6 +1155,13 @@ const ProjectView: React.FC = () => {
         .catch(() => {});
     },
     [projectId, allSortedScripts, client],
+  );
+
+  // Several scripts in one format, in one ZIP (BatchExportDialog). Treatments are not scripts to print.
+  const [batchExportOpen, setBatchExportOpen] = useState(false);
+  const exportableScripts = React.useMemo(
+    () => allSortedScripts.filter((s) => s.format !== 'treatment'),
+    [allSortedScripts],
   );
 
   // A project's Import takes several files, or a folder of them (BatchImportDialog).
@@ -1328,6 +1310,11 @@ const ProjectView: React.FC = () => {
           >
             {t('view.exportProject')}
           </button>
+          {exportableScripts.length > 0 && (
+            <button className="project-action-btn" onClick={() => setBatchExportOpen(true)}>
+              {t('batchExport.open')}
+            </button>
+          )}
           {canLinkFiles && (
             <button
               className="project-action-btn"
@@ -1711,6 +1698,15 @@ const ProjectView: React.FC = () => {
           onClose={() => setShowStorage(false)}
           onProjectChanged={(updated) => setProject(updated)}
           onScriptsChanged={() => { void fetchScripts(); void fetchFileLinks(); }}
+        />
+      )}
+
+      {batchExportOpen && projectId && (
+        <BatchExportDialog
+          projectName={project?.name ?? ''}
+          scripts={exportableScripts}
+          readScript={(scriptId) => client.getScript(projectId, scriptId)}
+          onClose={() => setBatchExportOpen(false)}
         />
       )}
 

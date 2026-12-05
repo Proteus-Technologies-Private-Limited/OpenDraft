@@ -587,5 +587,22 @@
     "open": "Abrir",
     "remove": "Remover {{name}}",
     "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}"
+  },
+  "batchExport": {
+    "open": "Exportar roteiros…",
+    "title": "Exportar roteiros",
+    "intro": "Cada roteiro é diagramado com as próprias configurações e salvo com o próprio nome, todos juntos num arquivo ZIP.",
+    "format": "Formato",
+    "scripts": "Roteiros",
+    "all": "Todos",
+    "none": "Nenhum",
+    "chosen_one": "{{count}} roteiro escolhido",
+    "chosen_many": "{{count}} de roteiros escolhidos",
+    "chosen_other": "{{count}} roteiros escolhidos",
+    "progress": "Exportando {{done}} de {{total}}…",
+    "export": "Exportar…",
+    "saved": "{{name}} salvo.",
+    "failed": "Não foi possível exportar os roteiros: {{message}}",
+    "leftOut": "Estes roteiros não puderam ser exportados e não estão no ZIP:"
   }
 }
