@@ -123,6 +123,25 @@ describe('parseWriterDuet', () => {
     expect(doc.content?.[0].content?.[0].text).toBe('EXT. PARK - DAY');
   });
 
+  it('keeps every change pushed onto a line, not only the last', () => {
+    // As WriterDuet logs a title page edited after a Fountain import: the
+    // template's text is replaced by changes pushed onto the line's ".c",
+    // several of them in one batch with one timestamp.
+    const { title } = parseWriterDuetJson({
+      b: {
+        '-': branch({ a0: line('Slugline', 'INT. HOUSE - DAY') }),
+        titlePage: branch({ z0: line('Title', 'Title') }, {
+          '-P001': { a: 's', l: 'data/z0/.c/-P000', v: JSON.stringify([7, [['d', [7, 'x', 0, 5]]], 30]) },
+          '-P002': { a: 's', l: 'data/z0/.c/-P001', v: JSON.stringify([7, [['i', [7, 'x', 0, 'Test']]], 30]) },
+          '-P003': { a: 's', l: 'data/z0/.c/.', v: JSON.stringify([7, [['d', [7, 'x', 0, 3]]], 40]) },
+          '-P004': { a: 's', l: 'data/z0/.c/.', v: JSON.stringify([7, [['i', [7, 'x', 0, 'NON-OFFICIAL\n"Pilo']]], 40]) },
+          '-P005': { a: 's', l: 'data/z0/.c/.', v: JSON.stringify([7, [['i', [7, 'x', 19, '"']]], 40]) },
+        }),
+      },
+    });
+    expect(title).toBe('NON-OFFICIAL "Pilot"');
+  });
+
   it('reads a script.json that is already a snapshot', () => {
     const { doc } = parseWriterDuetJson({ data: { a: line('Action', 'Line one\nLine two') } });
     expect(doc.content?.[0]).toEqual({

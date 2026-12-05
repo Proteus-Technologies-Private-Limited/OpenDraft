@@ -237,6 +237,11 @@ function replayBranch(branch: unknown): Json {
     const value = decodeValue(op.v);
     const path = typeof op.l === 'string' ? op.l.replace(/^\/+|\/+$/g, '') : '';
     const segs = path ? path.split('/') : [];
+    // A path ending in "." adds an entry (a push) rather than naming one, so
+    // each such op keeps its own: under its log key, which also keeps them in
+    // order. Read as a key, every push overwrote the one before it, and of a
+    // line rewritten that way only the last change survived.
+    if (segs[segs.length - 1] === '.') segs[segs.length - 1] = key;
 
     if (op.a === 's') {
       if (segs.length === 0) {
