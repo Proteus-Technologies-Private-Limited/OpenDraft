@@ -523,6 +523,8 @@ export interface PickedImportFile {
   bytes: ArrayBuffer | null;
   /** Why the file could not be read; it is listed as failed rather than dropped. */
   error?: string;
+  /** Found in a folder rather than chosen by name (a picked folder, a shared folder). */
+  fromFolder?: boolean;
 }
 
 /** Whether a whole folder can be picked: on desktop and in a browser, not on phones and tablets. */
@@ -531,7 +533,7 @@ export function supportsFolderPick(): boolean {
 }
 
 /** Hidden files and folders a folder carries (.DS_Store, .git, ~$ lock files) are not the writer's. */
-const isHiddenName = (name: string) => name.startsWith('.') || name.startsWith('~$');
+export const isHiddenName = (name: string) => name.startsWith('.') || name.startsWith('~$');
 
 /**
  * Of the files a browser's folder pick returns (every subfolder, with paths

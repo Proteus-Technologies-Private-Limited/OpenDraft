@@ -564,6 +564,21 @@
     "retry": "Yeniden dene",
     "open": "Aç",
     "remove": "{{name}} kaldır",
-    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}"
+    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}",
+    "link": {
+      "add": "Bağlantıdan Ekle…",
+      "label": "Dropbox, Google Drive veya Google Docs bağlantıları, her satıra bir tane",
+      "note": "Her dosya, bağlantıya sahip herkesle paylaşılmış olmalıdır. Bir Dropbox klasör bağlantısı içindeki dosyaları getirir.",
+      "fetch": "Bağlantıları İçe Aktar",
+      "fetching": "İndiriliyor…",
+      "error": {
+        "unsupported": "Bu bir Dropbox, Google Drive veya Google Docs bağlantısı değil.",
+        "driveFolder": "Google Drive klasörleri içe aktarılamaz. Bunun yerine içindeki dosyaları ya da bir ZIP'ini paylaşın.",
+        "notShared": "İndirilemedi. Bağlantıya sahip herkesle paylaşıldığından emin olun.",
+        "tooLarge": "İçe aktarmak için çok büyük (100 MB üzeri).",
+        "signIn": "Bağlantıdan içe aktarmak için oturum açın.",
+        "network": "Bağlantıya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
+      }
+    }
   }
 }

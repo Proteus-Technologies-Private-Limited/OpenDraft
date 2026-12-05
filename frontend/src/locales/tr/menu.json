@@ -157,6 +157,7 @@
     "openFolderAsProject": "Klasörü proje olarak aç…",
     "manageProjects": "Projeleri yönet…",
     "importProjectZip": "Projeyi ZIP'ten içe aktar…",
+    "importFromLink": "Bağlantıdan İçe Aktar…",
     "exportProjectZip": "Projeyi ZIP olarak dışa aktar…",
     "projectProperties": "Proje Özellikleri…",
     "closeScript": "Senaryoyu kapat",

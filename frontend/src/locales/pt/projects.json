@@ -588,6 +588,21 @@
     "retry": "Tentar de novo",
     "open": "Abrir",
     "remove": "Remover {{name}}",
-    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}"
+    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}",
+    "link": {
+      "add": "Adicionar de um link…",
+      "label": "Links do Dropbox, Google Drive ou Google Docs, um por linha",
+      "note": "Cada arquivo precisa estar compartilhado com qualquer pessoa que tenha o link. Um link de pasta do Dropbox traz os arquivos dela.",
+      "fetch": "Importar links",
+      "fetching": "Baixando…",
+      "error": {
+        "unsupported": "Não é um link do Dropbox, Google Drive nem Google Docs.",
+        "driveFolder": "Pastas do Google Drive não podem ser importadas. Compartilhe os arquivos dela, ou um ZIP deles.",
+        "notShared": "Não foi possível baixar. Verifique se está compartilhado com qualquer pessoa que tenha o link.",
+        "tooLarge": "Grande demais para importar (mais de 100 MB).",
+        "signIn": "Entre na sua conta para importar de um link.",
+        "network": "Não foi possível acessar o link. Verifique sua conexão e tente novamente."
+      }
+    }
   }
 }

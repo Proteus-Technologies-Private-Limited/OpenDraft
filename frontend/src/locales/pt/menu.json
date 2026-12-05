@@ -162,6 +162,7 @@
     "openFolderAsProject": "Abrir pasta como projeto…",
     "manageProjects": "Gerenciar projetos…",
     "importProjectZip": "Importar projeto de ZIP…",
+    "importFromLink": "Importar de um link…",
     "exportProjectZip": "Exportar projeto como ZIP…",
     "projectProperties": "Propriedades do projeto…",
     "closeScript": "Fechar roteiro",

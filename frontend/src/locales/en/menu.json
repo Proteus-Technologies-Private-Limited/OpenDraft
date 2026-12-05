@@ -157,6 +157,7 @@
     "openFolderAsProject": "Open Folder as Project…",
     "manageProjects": "Manage Projects…",
     "importProjectZip": "Import Project from ZIP…",
+    "importFromLink": "Import from Link…",
     "exportProjectZip": "Export Project as ZIP…",
     "projectProperties": "Project Properties…",
     "closeScript": "Close Script",

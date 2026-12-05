@@ -162,6 +162,7 @@
     "openFolderAsProject": "Abrir carpeta como proyecto…",
     "manageProjects": "Administrar proyectos…",
     "importProjectZip": "Importar proyecto desde ZIP…",
+    "importFromLink": "Importar desde un enlace…",
     "exportProjectZip": "Exportar proyecto como ZIP…",
     "projectProperties": "Propiedades del proyecto…",
     "closeScript": "Cerrar guion",

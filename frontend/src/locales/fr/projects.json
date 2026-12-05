@@ -588,6 +588,21 @@
     "retry": "Réessayer",
     "open": "Ouvrir",
     "remove": "Retirer {{name}}",
-    "summary": "Importés : {{imported}} · À vérifier : {{review}} · Échecs : {{failed}}"
+    "summary": "Importés : {{imported}} · À vérifier : {{review}} · Échecs : {{failed}}",
+    "link": {
+      "add": "Ajouter depuis un lien…",
+      "label": "Liens Dropbox, Google Drive ou Google Docs, un par ligne",
+      "note": "Chaque fichier doit être partagé avec toute personne disposant du lien. Un lien vers un dossier Dropbox importe les fichiers qu’il contient.",
+      "fetch": "Importer les liens",
+      "fetching": "Téléchargement…",
+      "error": {
+        "unsupported": "Ce n’est pas un lien Dropbox, Google Drive ou Google Docs.",
+        "driveFolder": "Impossible d’importer un dossier Google Drive. Partagez plutôt ses fichiers, ou un ZIP de ceux-ci.",
+        "notShared": "Téléchargement impossible. Vérifiez qu’il est partagé avec toute personne disposant du lien.",
+        "tooLarge": "Trop volumineux pour être importé (plus de 100 Mo).",
+        "signIn": "Connectez-vous pour importer depuis un lien.",
+        "network": "Impossible d’accéder au lien. Vérifiez votre connexion et réessayez."
+      }
+    }
   }
 }

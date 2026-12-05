@@ -564,6 +564,21 @@
     "retry": "Retry",
     "open": "Open",
     "remove": "Remove {{name}}",
-    "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}"
+    "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}",
+    "link": {
+      "add": "Add from Link…",
+      "label": "Dropbox, Google Drive or Google Docs links, one per line",
+      "note": "Each file must be shared with anyone who has the link. A Dropbox folder link brings in the files in it.",
+      "fetch": "Import Links",
+      "fetching": "Downloading…",
+      "error": {
+        "unsupported": "Not a Dropbox, Google Drive or Google Docs link.",
+        "driveFolder": "Google Drive folders can’t be imported. Share the files in it, or a ZIP of them, instead.",
+        "notShared": "Couldn’t download this. Check that it’s shared with anyone who has the link.",
+        "tooLarge": "Too large to import (over 100 MB).",
+        "signIn": "Sign in to import from a link.",
+        "network": "Couldn’t reach the link. Check your connection and try again."
+      }
+    }
   }
 }

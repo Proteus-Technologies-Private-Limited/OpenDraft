@@ -167,6 +167,7 @@
     "openFolderAsProject": "Открыть папку как проект…",
     "manageProjects": "Управление проектами…",
     "importProjectZip": "Импортировать проект из ZIP…",
+    "importFromLink": "Импорт по ссылке…",
     "exportProjectZip": "Экспортировать проект в ZIP…",
     "projectProperties": "Свойства проекта…",
     "closeScript": "Закрыть сценарий",

@@ -292,7 +292,9 @@ export async function platformFetch(url: string, options?: RequestInit): Promise
     // (PICTURE_ACCEPT is how a download says so).
     const accept = pickHeader(options?.headers, 'Accept') ?? '';
     const binaryTransfer = bodyBase64 !== undefined || /octet-stream|image\//i.test(accept);
-    const result = await invoke<{ status: number; body: string; encoding?: string; content_type?: string | null }>('http_fetch', {
+    const result = await invoke<{
+      status: number; body: string; encoding?: string; content_type?: string | null; content_disposition?: string | null;
+    }>('http_fetch', {
       url,
       method,
       body: typeof raw === 'string' ? raw : undefined,
@@ -310,7 +312,10 @@ export async function platformFetch(url: string, options?: RequestInit): Promise
       : binary ? base64ToBytes(result.body) : result.body;
     return new Response(body as BodyInit | null, {
       status: result.status,
-      headers: { 'Content-Type': result.content_type || 'application/json' },
+      headers: {
+        'Content-Type': result.content_type || 'application/json',
+        ...(result.content_disposition ? { 'Content-Disposition': result.content_disposition } : {}),
+      },
     });
   } catch (err) {
     console.error(`[platformFetch] ${method} ${url} → invoke FAILED:`, err);
