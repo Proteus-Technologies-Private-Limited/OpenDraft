@@ -706,5 +706,32 @@
     "failed": "Could not open a new window.",
     "popupsHint": "If pop-ups are blocked for this site, allow them and try again.",
     "panelFailed": "This panel could not be shown here."
+  },
+  "export": {
+    "outlineTitle": "Export Outline",
+    "beatBoardTitle": "Export Beat Board",
+    "outlineDocument": "{{title}}: Outline",
+    "beatBoardDocument": "{{title}}: Beat Board",
+    "groupBy": "Group by",
+    "groupActs": "Acts",
+    "groupSections": "Sections",
+    "groupScenes": "Scenes only",
+    "partsLabel": "Parts to include",
+    "selectAll": "All",
+    "selectNone": "None",
+    "preview": "Preview",
+    "emptyOutline": "No scenes yet.",
+    "emptyBoard": "The Beat Board has no columns yet.",
+    "nothingChosen": "Choose at least one part to export.",
+    "exportMarkdown": "Export Markdown",
+    "exportPdf": "Export PDF",
+    "exported": "Exported {{name}}.",
+    "exportFailed": "Could not export: {{message}}",
+    "beforeFirstAct": "Before Act One",
+    "outsideSections": "Before the first section",
+    "allScenes": "All scenes",
+    "missingScene": "missing scene",
+    "untitledBeat": "Untitled beat",
+    "linkedScenes": "Scenes: {{scenes}}"
   }
 }

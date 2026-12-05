@@ -133,6 +133,7 @@
   "story:characters.field.image",
   "story:characters.sort.dialogues",
   "story:characters.sort.importance",
+  "story:export.groupSections",
   "story:locations.contact",
   "story:locations.notes",
   "story:locations.typeLabel",

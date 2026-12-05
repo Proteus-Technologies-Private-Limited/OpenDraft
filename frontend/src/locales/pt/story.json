@@ -723,5 +723,32 @@
     "failed": "Não foi possível abrir uma nova janela.",
     "popupsHint": "Se os pop-ups estiverem bloqueados para este site, permita-os e tente novamente.",
     "panelFailed": "Não foi possível mostrar este painel aqui."
+  },
+  "export": {
+    "outlineTitle": "Exportar escaleta",
+    "beatBoardTitle": "Exportar quadro de beats",
+    "outlineDocument": "{{title}}: escaleta",
+    "beatBoardDocument": "{{title}}: quadro de beats",
+    "groupBy": "Agrupar por",
+    "groupActs": "Atos",
+    "groupSections": "Seções",
+    "groupScenes": "Só cenas",
+    "partsLabel": "Partes a incluir",
+    "selectAll": "Todas",
+    "selectNone": "Nenhuma",
+    "preview": "Pré-visualização",
+    "emptyOutline": "Ainda não há cenas.",
+    "emptyBoard": "O quadro de beats ainda não tem colunas.",
+    "nothingChosen": "Escolha pelo menos uma parte para exportar.",
+    "exportMarkdown": "Exportar Markdown",
+    "exportPdf": "Exportar PDF",
+    "exported": "{{name}} exportado.",
+    "exportFailed": "Não foi possível exportar: {{message}}",
+    "beforeFirstAct": "Antes do primeiro ato",
+    "outsideSections": "Antes da primeira seção",
+    "allScenes": "Todas as cenas",
+    "missingScene": "cena removida",
+    "untitledBeat": "Beat sem título",
+    "linkedScenes": "Cenas: {{scenes}}"
   }
 }
