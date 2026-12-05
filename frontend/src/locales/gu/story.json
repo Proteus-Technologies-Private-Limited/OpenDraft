@@ -706,5 +706,32 @@
     "failed": "નવી વિન્ડો ખોલી શકાઈ નહીં.",
     "popupsHint": "જો આ સાઇટ માટે પૉપ-અપ અવરોધિત હોય, તો તેને મંજૂરી આપો અને ફરી પ્રયાસ કરો.",
     "panelFailed": "આ પેનલ અહીં બતાવી શકાઈ નહીં."
+  },
+  "export": {
+    "outlineTitle": "આઉટલાઇન એક્સપોર્ટ કરો",
+    "beatBoardTitle": "બીટ બોર્ડ એક્સપોર્ટ કરો",
+    "outlineDocument": "{{title}}: આઉટલાઇન",
+    "beatBoardDocument": "{{title}}: બીટ બોર્ડ",
+    "groupBy": "આ મુજબ જૂથ બનાવો",
+    "groupActs": "એક્ટ",
+    "groupSections": "સેક્શન",
+    "groupScenes": "ફક્ત દ્રશ્યો",
+    "partsLabel": "સામેલ કરવાના ભાગ",
+    "selectAll": "બધા",
+    "selectNone": "એક પણ નહીં",
+    "preview": "પૂર્વાવલોકન",
+    "emptyOutline": "હજુ કોઈ દ્રશ્ય નથી.",
+    "emptyBoard": "બીટ બોર્ડમાં હજુ કોઈ કૉલમ નથી.",
+    "nothingChosen": "એક્સપોર્ટ માટે ઓછામાં ઓછો એક ભાગ પસંદ કરો.",
+    "exportMarkdown": "Markdown એક્સપોર્ટ કરો",
+    "exportPdf": "PDF એક્સપોર્ટ કરો",
+    "exported": "{{name}} એક્સપોર્ટ થયું.",
+    "exportFailed": "એક્સપોર્ટ થઈ શક્યું નહીં: {{message}}",
+    "beforeFirstAct": "પહેલા એક્ટ પહેલાં",
+    "outsideSections": "પહેલા સેક્શન પહેલાં",
+    "allScenes": "બધાં દ્રશ્યો",
+    "missingScene": "કાઢી નાખેલું દ્રશ્ય",
+    "untitledBeat": "શીર્ષક વગરનું બીટ",
+    "linkedScenes": "દ્રશ્યો: {{scenes}}"
   }
 }

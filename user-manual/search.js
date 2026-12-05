@@ -136,8 +136,10 @@
     // Beat Board
     { page: 'Beat Board', title: 'Beat Board', section: '', text: 'Plan story structure beats organized by act. Story events turning points. Three-act structure.', url: 'beat-board.html' },
     { page: 'Beat Board', title: 'Working with Beats', section: 'Beats', text: 'Add beat button. Title short name inciting incident. Description what happens. Edit delete beats. Outline planning.', url: 'beat-board.html#working-with-beats' },
+    { page: 'Beat Board', title: 'Exporting the Beat Board', section: 'Export', text: 'File Export Beat Board Markdown PDF columns beats title description linked scene numbers missing scene choose columns preview share writers room Git', url: 'beat-board.html#export' },
     { page: 'Outline', title: 'Outline', section: '', text: 'Outline view View Panels Outline acts sequences sections scenes structure whole script synopsis page length jump to scene close', url: 'outline.html' },
     { page: 'Outline', title: 'Reordering Scenes in the Outline', section: 'Reorder', text: 'Drag scene row handle reorder move scene before after act break moves with scene undo one step FADE IN stays', url: 'outline.html#reorder' },
+    { page: 'Outline', title: 'Exporting the Outline', section: 'Export', text: 'File Export Outline Markdown PDF scene numbers headings synopses group by acts sections sequences choose parts preview share writers room Git handout', url: 'outline.html#export' },
     { page: 'Outline', title: 'Adding Acts, Sequences and Sections', section: 'Add', text: 'Plus Act act break Plus Sequence label current scene Sequence 1 Plus Section New Section Fountain heading', url: 'outline.html#add' },
     { page: 'Outline', title: 'Working With Sequences', section: 'Sequences', text: 'Sequence label group scenes rename pencil delete bin remove label colour picker dash collaborators copy scene', url: 'outline.html#sequences' },
     { page: 'Outline', title: 'Outline in Other Formats', section: 'Formats', text: 'Final Draft fdx Fountain Fade In OSF sequence labels sections act breaks round trip Sequence note', url: 'outline.html#formats' },

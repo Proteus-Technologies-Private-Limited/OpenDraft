@@ -723,5 +723,32 @@
     "failed": "Impossible d’ouvrir une nouvelle fenêtre.",
     "popupsHint": "Si les fenêtres pop-up sont bloquées pour ce site, autorisez-les et réessayez.",
     "panelFailed": "Ce panneau n’a pas pu être affiché ici."
+  },
+  "export": {
+    "outlineTitle": "Exporter le séquencier",
+    "beatBoardTitle": "Exporter le tableau de beats",
+    "outlineDocument": "{{title}} : séquencier",
+    "beatBoardDocument": "{{title}} : tableau de beats",
+    "groupBy": "Regrouper par",
+    "groupActs": "Actes",
+    "groupSections": "Sections",
+    "groupScenes": "Scènes seulement",
+    "partsLabel": "Parties à inclure",
+    "selectAll": "Toutes",
+    "selectNone": "Aucune",
+    "preview": "Aperçu",
+    "emptyOutline": "Aucune scène pour l’instant.",
+    "emptyBoard": "Le tableau de beats n’a pas encore de colonnes.",
+    "nothingChosen": "Choisissez au moins une partie à exporter.",
+    "exportMarkdown": "Exporter en Markdown",
+    "exportPdf": "Exporter en PDF",
+    "exported": "{{name}} exporté.",
+    "exportFailed": "Exportation impossible : {{message}}",
+    "beforeFirstAct": "Avant le premier acte",
+    "outsideSections": "Avant la première section",
+    "allScenes": "Toutes les scènes",
+    "missingScene": "scène supprimée",
+    "untitledBeat": "Beat sans titre",
+    "linkedScenes": "Scènes : {{scenes}}"
   }
 }

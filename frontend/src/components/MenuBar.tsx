@@ -272,6 +272,7 @@ import RevisionSettingsDialog from './RevisionSettingsDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
+import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
@@ -1379,6 +1380,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
+  const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -3235,6 +3237,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
             { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+            { separator: true, label: '' },
+            {
+              icon: <FaListUl />, label: t('menu:file.exportOutline'),
+              title: t('menu:file.exportOutlineTip'),
+              action: () => setStoryExport('outline'),
+              disabled: !editor,
+            },
+            {
+              icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
+              title: t('menu:file.exportBeatBoardTip'),
+              action: () => setStoryExport('beatBoard'),
+              disabled: !editor,
+            },
             // AV formats are offered only for documents that have an AV body —
             // a spreadsheet of a screenplay would be meaningless.
             ...(hasAv
@@ -5391,6 +5406,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+    )}
+    {storyExport && (
+      <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />

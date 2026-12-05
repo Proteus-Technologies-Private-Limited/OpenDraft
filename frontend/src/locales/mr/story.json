@@ -706,5 +706,32 @@
     "failed": "नवीन विंडो उघडता आली नाही.",
     "popupsHint": "या साइटसाठी पॉप-अप अवरोधित असल्यास, त्यांना परवानगी द्या आणि पुन्हा प्रयत्न करा.",
     "panelFailed": "हे पॅनेल येथे दाखवता आले नाही."
+  },
+  "export": {
+    "outlineTitle": "रूपरेषा एक्स्पोर्ट करा",
+    "beatBoardTitle": "बीट बोर्ड एक्स्पोर्ट करा",
+    "outlineDocument": "{{title}}: रूपरेषा",
+    "beatBoardDocument": "{{title}}: बीट बोर्ड",
+    "groupBy": "यानुसार गट करा",
+    "groupActs": "अंक",
+    "groupSections": "विभाग",
+    "groupScenes": "फक्त दृश्ये",
+    "partsLabel": "समाविष्ट करायचे भाग",
+    "selectAll": "सर्व",
+    "selectNone": "काहीही नाही",
+    "preview": "पूर्वावलोकन",
+    "emptyOutline": "अजून एकही दृश्य नाही.",
+    "emptyBoard": "बीट बोर्डवर अजून एकही स्तंभ नाही.",
+    "nothingChosen": "एक्स्पोर्टसाठी किमान एक भाग निवडा.",
+    "exportMarkdown": "Markdown एक्स्पोर्ट करा",
+    "exportPdf": "PDF एक्स्पोर्ट करा",
+    "exported": "{{name}} एक्स्पोर्ट झाले.",
+    "exportFailed": "एक्स्पोर्ट करता आले नाही: {{message}}",
+    "beforeFirstAct": "पहिल्या अंकाआधी",
+    "outsideSections": "पहिल्या विभागाआधी",
+    "allScenes": "सर्व दृश्ये",
+    "missingScene": "हटवलेले दृश्य",
+    "untitledBeat": "शीर्षकहीन बीट",
+    "linkedScenes": "दृश्ये: {{scenes}}"
   }
 }

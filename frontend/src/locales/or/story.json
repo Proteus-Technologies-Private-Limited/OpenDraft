@@ -706,5 +706,32 @@
     "failed": "ନୂଆ ୱିଣ୍ଡୋ ଖୋଲିହେଲା ନାହିଁ।",
     "popupsHint": "ଯଦି ଏହି ସାଇଟ୍ ପାଇଁ ପପ୍-ଅପ୍ ଅବରୋଧିତ ଅଛି, ସେଗୁଡ଼ିକୁ ଅନୁମତି ଦିଅନ୍ତୁ ଏବଂ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
     "panelFailed": "ଏହି ପ୍ୟାନେଲ୍ ଏଠାରେ ଦେଖାଯାଇପାରିଲା ନାହିଁ।"
+  },
+  "export": {
+    "outlineTitle": "ଆଉଟଲାଇନ୍ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ",
+    "beatBoardTitle": "ବିଟ୍ ବୋର୍ଡ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ",
+    "outlineDocument": "{{title}}: ଆଉଟଲାଇନ୍",
+    "beatBoardDocument": "{{title}}: ବିଟ୍ ବୋର୍ଡ",
+    "groupBy": "ଏହି ଅନୁସାରେ ଗୋଷ୍ଠୀ କରନ୍ତୁ",
+    "groupActs": "ଅଙ୍କ",
+    "groupSections": "ବିଭାଗ",
+    "groupScenes": "କେବଳ ଦୃଶ୍ୟ",
+    "partsLabel": "ସାମିଲ କରିବାକୁ ଥିବା ଅଂଶ",
+    "selectAll": "ସବୁ",
+    "selectNone": "କିଛି ନୁହେଁ",
+    "preview": "ପୂର୍ବାବଲୋକନ",
+    "emptyOutline": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଦୃଶ୍ୟ ନାହିଁ।",
+    "emptyBoard": "ବିଟ୍ ବୋର୍ଡରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସ୍ତମ୍ଭ ନାହିଁ।",
+    "nothingChosen": "ଏକ୍ସପୋର୍ଟ ପାଇଁ ଅତି କମରେ ଗୋଟିଏ ଅଂଶ ବାଛନ୍ତୁ।",
+    "exportMarkdown": "Markdown ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ",
+    "exportPdf": "PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ",
+    "exported": "{{name}} ଏକ୍ସପୋର୍ଟ ହେଲା।",
+    "exportFailed": "ଏକ୍ସପୋର୍ଟ କରିହେଲା ନାହିଁ: {{message}}",
+    "beforeFirstAct": "ପ୍ରଥମ ଅଙ୍କ ପୂର୍ବରୁ",
+    "outsideSections": "ପ୍ରଥମ ବିଭାଗ ପୂର୍ବରୁ",
+    "allScenes": "ସମସ୍ତ ଦୃଶ୍ୟ",
+    "missingScene": "ବିଲୋପ ହୋଇଥିବା ଦୃଶ୍ୟ",
+    "untitledBeat": "ନାମହୀନ ବିଟ୍",
+    "linkedScenes": "ଦୃଶ୍ୟ: {{scenes}}"
   }
 }

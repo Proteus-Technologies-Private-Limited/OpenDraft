@@ -706,5 +706,32 @@
     "failed": "پنجرهٔ جدید باز نشد.",
     "popupsHint": "اگر پنجره‌های بازشو برای این سایت مسدود است، آن‌ها را مجاز کنید و دوباره امتحان کنید.",
     "panelFailed": "این پانل اینجا نمایش داده نشد."
+  },
+  "export": {
+    "outlineTitle": "خروجی گرفتن از طرح کلی",
+    "beatBoardTitle": "خروجی گرفتن از تخته بیت‌ها",
+    "outlineDocument": "{{title}}: طرح کلی",
+    "beatBoardDocument": "{{title}}: تخته بیت‌ها",
+    "groupBy": "گروه‌بندی بر اساس",
+    "groupActs": "پرده‌ها",
+    "groupSections": "بخش‌ها",
+    "groupScenes": "فقط صحنه‌ها",
+    "partsLabel": "بخش‌های قابل درج",
+    "selectAll": "همه",
+    "selectNone": "هیچ‌کدام",
+    "preview": "پیش‌نمایش",
+    "emptyOutline": "هنوز صحنه‌ای نیست.",
+    "emptyBoard": "تخته بیت‌ها هنوز ستونی ندارد.",
+    "nothingChosen": "دست‌کم یک بخش را برای خروجی انتخاب کنید.",
+    "exportMarkdown": "خروجی Markdown",
+    "exportPdf": "خروجی PDF",
+    "exported": "{{name}} خروجی گرفته شد.",
+    "exportFailed": "خروجی گرفتن ممکن نشد: {{message}}",
+    "beforeFirstAct": "پیش از پرده اول",
+    "outsideSections": "پیش از نخستین بخش",
+    "allScenes": "همه صحنه‌ها",
+    "missingScene": "صحنه حذف‌شده",
+    "untitledBeat": "بیت بدون عنوان",
+    "linkedScenes": "صحنه‌ها: {{scenes}}"
   }
 }
