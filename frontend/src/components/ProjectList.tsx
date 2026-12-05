@@ -3,6 +3,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale } from '../i18n/format';
+import { t as translate } from '../i18n';
 import {
   DndContext,
   closestCenter,
@@ -17,8 +18,8 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends } from 'react-icons/fa';
-import { api } from '../services/api';
+import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends, FaFileArchive } from 'react-icons/fa';
+import { api, ApiError } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
 import { forgetLastSessionFor } from '../services/lastSession';
@@ -28,8 +29,9 @@ import { getApiBase } from '../config';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import type { ProjectInfo } from '../services/api';
-import { importProjectFromZip } from '../utils/zipImport';
+import { cloudZipImportClient, importProjectFromZip } from '../utils/zipImport';
 import { showToast } from './Toast';
+import type { MenuItem } from './MenuBar';
 import { useGoBack } from '../hooks/useGoBack';
 import {
   LINKED_FILE_FORMATS, LINKED_FORMAT_LABELS, normalizeLinkedFormat, projectFolderName,
@@ -596,6 +598,63 @@ const ProjectList: React.FC = () => {
     [navigate],
   );
 
+  /** Open a project zip as a new project, in whichever place this view shows:
+   *  this device, or the signed-in cloud account. The button and File both
+   *  run this. */
+  const handleImportProject = async () => {
+    const toCloud = source === 'cloud';
+    if (toCloud && !signedIn) {
+      window.dispatchEvent(new CustomEvent('opendraft:auth-required'));
+      return;
+    }
+    try {
+      const { openBinaryFile } = await import('../utils/fileOps');
+      const result = await openBinaryFile([
+        { name: t('list.zipArchive'), extensions: ['zip'] },
+      ]);
+      if (!result) return;
+      const res = await importProjectFromZip(
+        result.content,
+        result.name,
+        toCloud ? cloudZipImportClient() : undefined,
+      );
+      // ProjectView reads this marker to send the project's reads and writes
+      // to the cloud; set it before opening, not after the list reloads.
+      if (toCloud) markCloudProject(res.projectId);
+      await fetchProjects();
+      const problems: string[] = [];
+      if (res.failed.length > 0) {
+        problems.push(t('list.import.scriptsFailed', { count: res.failed.length, names: res.failed.join(', ') }));
+      }
+      if (res.assetsOmitted) problems.push(t('list.import.imagesOmitted'));
+      if (res.assetsFailed > 0) problems.push(t('list.import.imagesFailed', { count: res.assetsFailed }));
+      if (!res.propertiesRestored) problems.push(t('list.import.propertiesFailed'));
+      if (problems.length > 0) {
+        showToast(t('list.import.withProblems', { problems: problems.join('; ') }), 'info');
+      } else {
+        showToast(t('list.import.done'), 'success');
+      }
+      openProject(res.projectId);
+    } catch (err) {
+      console.error('[ProjectList] project import failed', err);
+      // Sign-in, quota and verify-email refusals already opened their own
+      // dialog; a toast on top would only repeat it as raw text.
+      if (err instanceof ApiError && err.handled) return;
+      showToast(
+        t('list.import.failed', { error: err instanceof Error ? err.message : String(err) }),
+        'error',
+      );
+    }
+  };
+
+  const projectListFileItems: MenuItem[] = [
+    {
+      icon: <FaFileArchive />,
+      label: translate('menu:file.importProjectZip'),
+      action: () => { void handleImportProject(); },
+    },
+  ];
+
   const formatDate = (iso: string): string => {
     try {
       return formatDateLocale(iso, {
@@ -609,7 +668,7 @@ const ProjectList: React.FC = () => {
   };
 
   return (
-    <ProjectScreen>
+    <ProjectScreen fileItems={projectListFileItems}>
     <div className="project-list-page">
       {!WEB_ONLY_CLOUD && (
         <div className="project-source-bar" role="tablist">
@@ -675,42 +734,12 @@ const ProjectList: React.FC = () => {
             <option value="updated">{t('list.sort.updated')}</option>
             <option value="color">{t('list.sort.color')}</option>
           </Select>
-          {source === 'local' && (
-            <button
-              className="project-new-btn project-secondary-btn"
-              onClick={async () => {
-                try {
-                  const { openBinaryFile } = await import('../utils/fileOps');
-                  const result = await openBinaryFile([
-                    { name: t('list.zipArchive'), extensions: ['zip'] },
-                  ]);
-                  if (!result) return;
-                  const res = await importProjectFromZip(result.content, result.name);
-                  await fetchProjects();
-                  const problems: string[] = [];
-                  if (res.failed.length > 0) {
-                    problems.push(t('list.import.scriptsFailed', { count: res.failed.length, names: res.failed.join(', ') }));
-                  }
-                  if (res.assetsOmitted) problems.push(t('list.import.imagesOmitted'));
-                  if (res.assetsFailed > 0) problems.push(t('list.import.imagesFailed', { count: res.assetsFailed }));
-                  if (!res.propertiesRestored) problems.push(t('list.import.propertiesFailed'));
-                  if (problems.length > 0) {
-                    showToast(t('list.import.withProblems', { problems: problems.join('; ') }), 'info');
-                  } else {
-                    showToast(t('list.import.done'), 'success');
-                  }
-                  openProject(res.projectId);
-                } catch (err) {
-                  showToast(
-                    t('list.import.failed', { error: err instanceof Error ? err.message : String(err) }),
-                    'error',
-                  );
-                }
-              }}
-            >
-              {t('list.importProject')}
-            </button>
-          )}
+          <button
+            className="project-new-btn project-secondary-btn"
+            onClick={handleImportProject}
+          >
+            {t('list.importProject')}
+          </button>
           <button
             className="project-new-btn"
             onClick={() => {

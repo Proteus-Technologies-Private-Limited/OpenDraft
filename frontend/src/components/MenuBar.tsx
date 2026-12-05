@@ -342,10 +342,15 @@ interface MenuBarProps {
    * account. Those File commands open the editor and run there.
    */
   screen?: 'editor' | 'projects';
+  /**
+   * Commands the screen adds to the end of File, such as a project's own export
+   * and properties. Only read on the project screens.
+   */
+  fileItems?: MenuItem[];
   captureWritingSave?: () => (() => void) | undefined;
 }
 
-interface MenuItem {
+export interface MenuItem {
   label: string;
   checked?: boolean;
   radio?: boolean;
@@ -408,6 +413,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   canEditDocumentFormat = true,
   onDocumentSaved,
   screen = 'editor',
+  fileItems,
   captureWritingSave,
 }) => {
   const inEditor = screen === 'editor';
@@ -3382,7 +3388,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
         action: () => { if (editor) { setSidesIntent('print'); setSidesDoc(exportJSON(editor)); } },
         disabled: !editor,
       },
-    ] : openingItems,
+    ] : [
+      ...openingItems,
+      ...(fileItems && fileItems.length > 0 ? [{ separator: true, label: '' }, ...fileItems] : []),
+    ],
   };
 
   const menus: MenuSection[] = inEditor ? [
@@ -4826,6 +4835,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Paragraph History and Silent Cast</strong> &mdash; Follow a single paragraph through earlier screenplay checkpoints. The Cast Report also shows characters who appear in a scene without speaking.</li>
                 <li><strong>RTF Import</strong> &mdash; Open screenplays saved in Rich Text Format, including files from other screenwriting apps and word processors.</li>
                 <li><strong>Shared Projects and Sync</strong> &mdash; Find projects shared with you alongside your own. See items that need attention in Sync Issues and decide what to retry or keep. Edits that could not reach a live session stay available on your device.</li>
+                <li><strong>A Menu Bar on the Project Screens</strong> &mdash; The Projects screen and each project have File, Help and your account across the top. Inside a project, <em>File &rarr; Export Project as ZIP&hellip;</em> saves the whole project as one file and <em>File &rarr; Project Properties&hellip;</em> opens its details. On the Projects screen, <em>File &rarr; Import Project from ZIP&hellip;</em> opens one as a new project, and now works for cloud projects too, images included.</li>
                 <li><strong>Experimental Updates</strong> &mdash; Turn on <em>Help &rarr; Experimental Updates</em> in desktop download builds to try upcoming releases.</li>
               </ul>
               <div className="about-subsection-title">v2.17.0</div>

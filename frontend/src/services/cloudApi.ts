@@ -156,6 +156,11 @@ export const cloudApi = {
     return readBody(() => res.json() as Promise<{ id: string }>);
   },
 
+  /** Whether a batch of new files fits the account's limits, before any is
+   *  written. Over a limit it rejects with the usual 402 (quota dialog shown). */
+  checkAdditions: (plan: { files: number; bytes: number; largest_upload_bytes: number }, scope?: CloudRequestScope) =>
+    request<{ fits: true }>('/account/check-additions', { method: 'POST', body: JSON.stringify(plan) }, scope),
+
   deleteProject: (id: string, scope?: CloudRequestScope) =>
     request<{ message: string }>(`/projects/${id}`, { method: 'DELETE' }, scope),
 

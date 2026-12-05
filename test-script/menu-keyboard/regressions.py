@@ -9,6 +9,7 @@ import json
 import os
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -682,6 +683,44 @@ class MenuKeyboard(unittest.TestCase):
         self.assertIsNone(
             self.page.evaluate("testStore.getState().pendingAppCommand")
         )
+
+    def test_project_view_file_menu_exports_and_opens_properties(self):
+        project = {
+            "id": "keyboard-project",
+            "name": "Keyboard Project",
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "properties": {},
+            "color": "",
+            "pinned": False,
+            "sort_order": 0,
+        }
+
+        def projects_api(route):
+            path = urlparse(route.request.url).path
+            if path.rstrip("/") == "/api/projects/keyboard-project":
+                route.fulfill(json=project)
+            else:
+                # Scripts, versions, links: an empty project.
+                route.fulfill(json=[])
+
+        self.page.route("http://127.0.0.1:8008/api/projects/**", projects_api)
+        base = os.environ.get("OPENDRAFT_TEST_URL", "http://127.0.0.1:5173/")
+        self.page.goto(base.rstrip("/") + "/project/keyboard-project")
+        self.page.locator(".project-view-header").wait_for()
+        self.open("File")
+        expect(self.row("New Script")).to_be_focused()
+        expect(self.row("Export Project as ZIP…")).to_be_visible()
+        self.row("Project Properties…").click()
+        expect(
+            self.page.locator(".dialog-header", has_text="Project Properties")
+        ).to_be_visible()
+        self.page.get_by_role("button", name="Cancel", exact=True).click()
+        self.open("File")
+        with self.page.expect_download() as download:
+            self.row("Export Project as ZIP…").click()
+        self.assertEqual(download.value.suggested_filename, "Keyboard Project.zip")
+        self.assertEqual(self.errors, [])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
