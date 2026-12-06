@@ -216,7 +216,9 @@
     "trackChanges": "Отслеживать изменения",
     "trackChangesSinceCheckIn": "Изменения с последней фиксации",
     "seriesReports": "Отчёты по сериалу…",
-    "renameAcrossScripts": "Переименовать во всех сценариях…"
+    "renameAcrossScripts": "Переименовать во всех сценариях…",
+    "projectFromZip": "Проект из ZIP…",
+    "scriptFromLink": "Сценарий по ссылке…"
   },
   "edit": {
     "edit": "Правка",
@@ -520,5 +522,8 @@
   },
   "errors": {
     "noDocument": "Нет открытого документа."
+  },
+  "project": {
+    "menu": "Проект"
   }
 }

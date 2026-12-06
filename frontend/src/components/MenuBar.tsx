@@ -349,6 +349,16 @@ interface MenuBarProps {
    * and properties. Only read on the project screens.
    */
   fileItems?: MenuItem[];
+  /**
+   * Imports the screen adds to File › Import, such as a project from a ZIP or
+   * a script from a link. Only read on the project screens.
+   */
+  importItems?: MenuItem[];
+  /**
+   * Menus the screen adds after File, such as an open project's own Project
+   * menu. Only read on the project screens.
+   */
+  extraMenus?: MenuSection[];
   captureWritingSave?: () => (() => void) | undefined;
 }
 
@@ -366,11 +376,13 @@ export interface MenuItem {
   title?: string;
 }
 
-interface MenuSection {
+export interface MenuSection {
   /** Stable English id: what the bar tracks and plugins target. `label` is only what is shown. */
   id: string;
   label: string;
   items: MenuItem[];
+  /** Shown before the label in the bar; the built-in menus have their own. */
+  icon?: React.ReactNode;
 }
 
 const DiagRow: React.FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
@@ -416,6 +428,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   onDocumentSaved,
   screen = 'editor',
   fileItems,
+  importItems,
+  extraMenus,
   captureWritingSave,
 }) => {
   const inEditor = screen === 'editor';
@@ -3185,6 +3199,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
+        ...(!inEditor && importItems && importItems.length > 0 ? [{ separator: true, label: '' }, ...importItems] : []),
       ],
     },
     // Opens the library — projects and scripts held by OpenDraft, on this
@@ -4024,7 +4039,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
       ],
     },
-  ] : [fileMenu];
+  ] : [fileMenu, ...(extraMenus ?? [])];
 
   // Help sits at the right-hand end of the bar, after the spacer.
   /**
@@ -4596,7 +4611,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             onMouseEnter={() => handleMenuHover(menu.id)}
             onMouseLeave={() => handleMenuLeave(menu.id)}
           >
-            {menuIcons[menu.id] && <span className="menu-icon">{menuIcons[menu.id]}</span>}
+            {(menuIcons[menu.id] ?? menu.icon) && <span className="menu-icon">{menuIcons[menu.id] ?? menu.icon}</span>}
             <span className="menu-label">{menu.label}</span>
           </div>
         ))}

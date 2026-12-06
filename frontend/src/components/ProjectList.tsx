@@ -18,7 +18,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends, FaFileArchive } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends, FaFileArchive, FaPlus } from 'react-icons/fa';
 import { api, ApiError } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
@@ -38,6 +38,8 @@ import {
 } from '../utils/linkedFileFormat';
 import Select from './Select';
 import ProjectScreen from './ProjectScreen';
+import PageMenuButton from './PageMenuButton';
+import { ColorSwatchRow, DragGrip, PinnedMark } from './ItemMenuParts';
 import { forgetDeviceSyncStatus } from '../services/deviceProjectSync';
 
 /** The folder a project is kept in on disk (issue #135), or null. */
@@ -55,12 +57,6 @@ type ProjectSource = 'local' | 'cloud';
 
 /** Web is always cloud; the toggle would be misleading. */
 const WEB_ONLY_CLOUD = isWeb();
-
-const ITEM_COLORS = [
-  '#e06060', '#e89b4f', '#f4d35e', '#6abf69',
-  '#4a9eff', '#6fa8dc', '#b58ee0', '#9370DB',
-  '#e06c9f', '#d4a373', '#95a5a6', '',
-];
 
 type SortKey = 'custom' | 'name' | 'created' | 'updated' | 'color';
 
@@ -106,7 +102,6 @@ const SortableCard: React.FC<SortableCardProps> = ({
   // the owner's, so only opening it is offered here.
   const shared = project.shared;
 
-  const [showColorPicker, setShowColorPicker] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(project.name);
@@ -142,11 +137,19 @@ const SortableCard: React.FC<SortableCardProps> = ({
     zIndex: isDragging ? 100 : undefined,
   };
 
+  // One line of details. Created, and whether the project is on this device
+  // or in the cloud (the switch above already says), are in its tooltip.
+  const detailsTitle = [
+    t('list.created', { date: formatDate(project.created_at) }),
+    t('list.modified', { date: formatDate(project.updated_at) }),
+    source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal'),
+  ].join('\n');
+
   return (
     <div
       ref={(node) => { setNodeRef(node); cardRef.current = node; }}
       style={style}
-      className={`project-card${project.pinned ? ' pinned' : ''}`}
+      className={`project-card${project.pinned ? ' pinned' : ''}${showActions ? ' menu-open' : ''}`}
     >
       {/* Color stripe */}
       {project.color && (
@@ -156,141 +159,103 @@ const SortableCard: React.FC<SortableCardProps> = ({
         />
       )}
 
-      {/* Drag handle */}
-      {sortKey === 'custom' && !shared && (
-        <div className="drag-handle" {...attributes} {...listeners} title={t('list.dragToReorder')}>
-          &#x2630;
-        </div>
-      )}
-
-      {/* Card body — clicking navigates, double-click name to rename */}
-      <div className="project-card-body" onClick={() => !editing && onNavigate(project.id)}>
-        {editing ? (
-          <input
-            className="inline-rename-input"
-            value={editName}
-            onChange={(e) => setEditName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleRenameSubmit();
-              if (e.key === 'Escape') { setEditName(project.name); setEditing(false); }
-            }}
-            onBlur={handleRenameSubmit}
-            onClick={(e) => e.stopPropagation()}
-            autoFocus
-          />
-        ) : (
-          <div
-            className="project-card-name"
-            onDoubleClick={(e) => { if (shared) return; e.stopPropagation(); setEditing(true); setEditName(project.name); }}
-            title={shared ? undefined : t('list.doubleClickRename')}
-          >
-            {project.name}
-          </div>
+      <div className="project-card-row">
+        {/* Drag handle: only where dragging does something */}
+        {sortKey === 'custom' && !shared && (
+          <DragGrip dragProps={{ ...attributes, ...listeners }} />
         )}
-        <div className="project-card-meta">
-          <span>
-            {t('list.screenplays', { count: project.script_count })}
-          </span>
-          <span className="project-card-dot">&middot;</span>
-          {shared ? (
-            <span
-              className="source-badge source-badge--shared"
-              title={t('list.sharedTitle', { name: shared.owner_name, role: t(`list.sharedRole.${shared.role}`) })}
-            >
-              <FaUserFriends /> <bdi>{t('list.sharedBadge', { name: shared.owner_name })}</bdi>
-              <span className="project-card-dot">&middot;</span>
-              {t(`list.sharedRole.${shared.role}`)}
-            </span>
-          ) : source === 'local' && folderOf(project) ? (
-            <span className="source-badge source-badge--local" title={t('list.savedTo', { folder: folderOf(project) })}>
-              <FaFolder /> {t('list.folderBadge')}
-            </span>
-          ) : (
-            <span
-              className={`source-badge source-badge--${source}`}
-              title={source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal')}
-            >
-              {source === 'cloud' ? <FaCloud /> : <FaDesktop />}
-              {source === 'cloud' ? t('list.cloudBadge') : t('list.localBadge')}
-            </span>
-          )}
-        </div>
-        <div className="project-card-meta">
-          <span>{t('list.created', { date: formatDate(project.created_at) })}</span>
-          <span className="project-card-dot">&middot;</span>
-          <span>{t('list.modified', { date: formatDate(project.updated_at) })}</span>
-        </div>
-      </div>
 
-      {/* Action buttons */}
-      {!shared && (
-        <div className="project-card-actions">
-          <button
-            className={`card-action-btn pin-btn${project.pinned ? ' active' : ''}`}
-            onClick={(e) => { e.stopPropagation(); onPin(project.id, !project.pinned); }}
-            title={project.pinned ? t('list.unpin') : t('list.pin')}
-          >
-            &#x1F4CC;
-          </button>
-          <button
-            className="card-action-btn color-btn"
-            onClick={(e) => { e.stopPropagation(); setShowColorPicker(!showColorPicker); }}
-            title={t('list.setColor')}
-          >
-            <span
-              className="color-dot"
-              style={{ backgroundColor: project.color || '#666' }}
+        {/* Card body — clicking navigates, double-click name to rename */}
+        <div className="project-card-body" onClick={() => !editing && onNavigate(project.id)}>
+          {editing ? (
+            <input
+              className="inline-rename-input"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleRenameSubmit();
+                if (e.key === 'Escape') { setEditName(project.name); setEditing(false); }
+              }}
+              onBlur={handleRenameSubmit}
+              onClick={(e) => e.stopPropagation()}
+              autoFocus
             />
-          </button>
+          ) : (
+            <div
+              className="project-card-name"
+              onDoubleClick={(e) => { if (shared) return; e.stopPropagation(); setEditing(true); setEditName(project.name); }}
+              title={shared ? undefined : t('list.doubleClickRename')}
+            >
+              <span className="project-card-name-text">{project.name}</span>
+              {project.pinned && <PinnedMark />}
+            </div>
+          )}
+          <div className="project-card-meta" title={detailsTitle}>
+            <span>{t('view.scripts', { count: project.script_count })}</span>
+            <span className="project-card-dot">&middot;</span>
+            <span>{t('list.modified', { date: formatDate(project.updated_at) })}</span>
+            {shared ? (
+              <>
+                <span className="project-card-dot">&middot;</span>
+                <span
+                  className="source-badge source-badge--shared"
+                  title={t('list.sharedTitle', { name: shared.owner_name, role: t(`list.sharedRole.${shared.role}`) })}
+                >
+                  <FaUserFriends /> <bdi>{t('list.sharedBadge', { name: shared.owner_name })}</bdi>
+                  <span className="project-card-dot">&middot;</span>
+                  {t(`list.sharedRole.${shared.role}`)}
+                </span>
+              </>
+            ) : source === 'local' && folderOf(project) ? (
+              <>
+                <span className="project-card-dot">&middot;</span>
+                <span className="source-badge source-badge--local" title={t('list.savedTo', { folder: folderOf(project) })}>
+                  <FaFolder /> {t('list.folderBadge')}
+                </span>
+              </>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Everything else is in the ⋮ menu */}
+        {!shared && (
           <button
-            className="card-action-btn more-btn"
+            type="button"
+            className={`card-action-btn more-btn${showActions ? ' active' : ''}`}
             onClick={(e) => { e.stopPropagation(); setShowActions((v) => !v); }}
             title={t('list.moreActions')}
+            aria-label={t('list.moreActions')}
             aria-haspopup="menu"
             aria-expanded={showActions}
           >
             &#x22EE;
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Actions dropdown — Rename and Delete are reachable regardless of
           whether the project has scripts. Confirmation for non-empty
           projects is handled by the parent's pendingDelete dialog. */}
       {showActions && !shared && (
-        <div className="script-actions-dropdown script-card-dropdown" onClick={(e) => e.stopPropagation()} role="menu">
-          <div
-            className="dropdown-item"
-            role="menuitem"
-            onClick={() => { setShowActions(false); setEditing(true); setEditName(project.name); }}
-          >
+        <div className="script-actions-dropdown project-card-menu" onClick={(e) => e.stopPropagation()} role="menu">
+          <button type="button" className="dropdown-item" role="menuitem"
+            onClick={() => { setShowActions(false); onNavigate(project.id); }}>
+            {t('list.open')}
+          </button>
+          <button type="button" className="dropdown-item" role="menuitem"
+            onClick={() => { setShowActions(false); setEditing(true); setEditName(project.name); }}>
             {t('common:rename')}
-          </div>
+          </button>
+          <button type="button" className="dropdown-item" role="menuitem"
+            onClick={() => { setShowActions(false); onPin(project.id, !project.pinned); }}>
+            {project.pinned ? t('list.unpin') : t('list.pin')}
+          </button>
+          <ColorSwatchRow value={project.color} onPick={(c) => { onColor(project.id, c); setShowActions(false); }} />
           <div className="dropdown-separator" />
-          <div
-            className="dropdown-item dropdown-item-danger"
-            role="menuitem"
-            onClick={() => { setShowActions(false); onDelete(project.id); }}
-          >
+          <button type="button" className="dropdown-item dropdown-item-danger" role="menuitem"
+            onClick={() => { setShowActions(false); onDelete(project.id); }}>
             {t('common:delete')}
-          </div>
-        </div>
-      )}
-
-      {/* Color picker dropdown */}
-      {showColorPicker && (
-        <div className="color-picker-dropdown" onClick={(e) => e.stopPropagation()}>
-          {ITEM_COLORS.map((c) => (
-            <button
-              key={c || 'none'}
-              className={`color-picker-swatch${project.color === c ? ' selected' : ''}`}
-              style={{ backgroundColor: c || '#555' }}
-              onClick={() => { onColor(project.id, c); setShowColorPicker(false); }}
-              title={c || t('list.noColor')}
-            >
-              {!c && <span className="color-none-x">&#x2715;</span>}
-            </button>
-          ))}
+          </button>
         </div>
       )}
     </div>
@@ -647,13 +612,21 @@ const ProjectList: React.FC = () => {
     }
   };
 
-  const projectListFileItems: MenuItem[] = [
+  // File › Import ▸ Project from ZIP… — the same command as + New Project ▾.
+  const projectListImportItems: MenuItem[] = [
     {
       icon: <FaFileArchive />,
-      label: translate('menu:file.importProjectZip'),
+      label: translate('menu:file.projectFromZip'),
       action: () => { void handleImportProject(); },
     },
   ];
+
+  const openNewProjectDialog = () => {
+    setNewLocation(canUseFolders && source === 'local' && defaultProjectFolder ? 'folder' : 'library');
+    setNewFolderPicked(null);
+    setNewFileFormat(normalizeLinkedFormat(defaultFileFormat));
+    setShowNewDialog(true);
+  };
 
   const formatDate = (iso: string): string => {
     try {
@@ -668,31 +641,8 @@ const ProjectList: React.FC = () => {
   };
 
   return (
-    <ProjectScreen fileItems={projectListFileItems}>
+    <ProjectScreen importItems={projectListImportItems}>
     <div className="project-list-page">
-      {!WEB_ONLY_CLOUD && (
-        <div className="project-source-bar" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={source === 'local'}
-            className={`project-source-tab ${source === 'local' ? 'active' : ''}`}
-            onClick={() => setSource('local')}
-          >
-            <FaDesktop /> {t('list.thisDevice')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={source === 'cloud'}
-            className={`project-source-tab ${source === 'cloud' ? 'active' : ''}`}
-            onClick={() => setSource('cloud')}
-          >
-            <FaCloud /> {/* i18n-ignore: product name */}OpenDraft Cloud
-          </button>
-        </div>
-      )}
-
       <div className="project-list-header">
         {/*
           The projects screen is a route of its own, so leaving it needs a
@@ -700,26 +650,52 @@ const ProjectList: React.FC = () => {
           chrome, which a Tauri window does not have, and the Android hardware
           Back button — leaving iPad users stuck here (issue #65).
         */}
-        <button
-          type="button"
-          className="screen-back-btn"
-          onClick={goBack}
-          title={t('list.backToScreenplay')}
-          aria-label={t('list.backToScreenplay')}
-        >
-          <FaArrowLeft />
-        </button>
         <div className="project-list-title-area">
+          <button
+            type="button"
+            className="screen-back-btn"
+            onClick={goBack}
+            title={t('list.backToScreenplay')}
+            aria-label={t('list.backToScreenplay')}
+          >
+            <FaArrowLeft />
+          </button>
           <h1 className="project-list-title">{t('list.title')}</h1>
-          <span className="project-list-subtitle">
-            {source === 'cloud' ? 'OpenDraft Cloud' /* i18n-ignore: product name */ : t('list.onThisDevice')}
-            {source === 'cloud' && getApiBase() && (
-              <>
-                {' · '}
-                <span title={t('list.serverTitle')}>{getApiBase()}</span>
-              </>
-            )}
-          </span>
+          {WEB_ONLY_CLOUD ? (
+            <span className="project-list-subtitle">
+              {'OpenDraft Cloud' /* i18n-ignore: product name */}
+              {getApiBase() && (
+                <>
+                  {' · '}
+                  <span title={t('list.serverTitle')}>{getApiBase()}</span>
+                </>
+              )}
+            </span>
+          ) : (
+            // Where the projects below are kept. It replaces the tab bar that
+            // sat above the header and the subtitle that repeated it.
+            <div className="project-switch" role="tablist" aria-label={t('list.whereKept')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={source === 'local'}
+                className={`project-switch-btn${source === 'local' ? ' active' : ''}`}
+                onClick={() => setSource('local')}
+              >
+                <FaDesktop aria-hidden="true" /> {t('list.thisDevice')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={source === 'cloud'}
+                className={`project-switch-btn${source === 'cloud' ? ' active' : ''}`}
+                onClick={() => setSource('cloud')}
+                title={getApiBase() ? `${t('list.serverTitle')}: ${getApiBase()}` : undefined}
+              >
+                <FaCloud aria-hidden="true" /> {/* i18n-ignore: product name */}OpenDraft Cloud
+              </button>
+            </div>
+          )}
         </div>
         <div className="project-list-controls">
           <Select
@@ -734,23 +710,22 @@ const ProjectList: React.FC = () => {
             <option value="updated">{t('list.sort.updated')}</option>
             <option value="color">{t('list.sort.color')}</option>
           </Select>
-          <button
-            className="project-new-btn project-secondary-btn"
-            onClick={handleImportProject}
-          >
-            {t('list.importProject')}
-          </button>
-          <button
-            className="project-new-btn"
-            onClick={() => {
-              setNewLocation(canUseFolders && source === 'local' && defaultProjectFolder ? 'folder' : 'library');
-              setNewFolderPicked(null);
-              setNewFileFormat(normalizeLinkedFormat(defaultFileFormat));
-              setShowNewDialog(true);
-            }}
-          >
-            {t('list.newProject')}
-          </button>
+          <div className="split-btn">
+            <button className="project-new-btn split-btn-main" onClick={openNewProjectDialog}>
+              {t('list.newProject')}
+            </button>
+            <PageMenuButton
+              className="project-new-btn split-btn-more"
+              label={null}
+              ariaLabel={t('list.moreNew')}
+              title={t('list.moreNew')}
+              align="right"
+              items={[
+                { icon: <FaPlus />, label: t('list.newProjectItem'), action: openNewProjectDialog },
+                { icon: <FaFileArchive />, label: translate('menu:file.importProjectZip'), action: () => { void handleImportProject(); } },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
