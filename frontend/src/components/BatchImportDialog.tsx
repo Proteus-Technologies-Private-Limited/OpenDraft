@@ -16,6 +16,7 @@ import { showToast } from './Toast';
 import { pickImportFiles, supportsFolderPick, type PickedImportFile } from '../utils/fileOps';
 import { projectImportExtensions } from '../utils/importScreenplay';
 import { isImportCancelled } from '../utils/pdfImportReview';
+import { filesFromLinks, linksIn } from '../utils/sharedLinks';
 import {
   addToQueue, batchCounts, batchFailure, batchItems, importBatchItem, needsReview, type BatchItem, type CreateScript,
 } from '../utils/batchImport';
@@ -29,9 +30,11 @@ interface Props {
   onImported: () => void;
   onOpenScript: (scriptId: string) => void;
   onClose: () => void;
+  /** Open with the box for shared links showing (File → Import from Link…). */
+  startWithLinks?: boolean;
 }
 
-const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, onImported, onOpenScript, onClose }) => {
+const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, onImported, onOpenScript, onClose, startWithLinks = false }) => {
   const { t } = useTranslation(['projects', 'common']);
   const extensions = projectImportExtensions();
   const nextId = useRef(0);
@@ -93,8 +96,26 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
     }
   };
 
+  const [linksOpen, setLinksOpen] = useState(startWithLinks);
+  const [linkText, setLinkText] = useState('');
+  const [fetching, setFetching] = useState(false);
+  const addLinks = async () => {
+    setFetching(true);
+    try {
+      const picked = await filesFromLinks(linkText, extensions);
+      setItems((prev) => addToQueue(prev, batchItems(picked, extensions, prev, newId)));
+      setLinkText('');
+      setLinksOpen(false);
+    } catch (err) {
+      console.error('[link import] could not add the links', err);
+      showToast(t('batchImport.link.failed'), 'error');
+    } finally {
+      setFetching(false);
+    }
+  };
+
   const counts = batchCounts(items);
-  const busy = counts.pending > 0 || reviewing !== null;
+  const busy = counts.pending > 0 || reviewing !== null || fetching;
 
   const statusText = (item: BatchItem): string => {
     switch (item.status) {
@@ -124,7 +145,26 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
             {supportsFolderPick() && (
               <button type="button" onClick={() => { void add(true); }}>{t('batchImport.addFolder')}</button>
             )}
+            {!linksOpen && <button type="button" onClick={() => setLinksOpen(true)}>{t('batchImport.link.add')}</button>}
           </div>
+          {linksOpen && (
+            <div className="batch-import-links">
+              <label htmlFor="batch-import-links">{t('batchImport.link.label')}</label>
+              <textarea
+                id="batch-import-links"
+                className="props-textarea"
+                rows={4}
+                autoFocus
+                value={linkText}
+                disabled={fetching}
+                onChange={(e) => setLinkText(e.target.value)}
+              />
+              <p className="batch-import-note">{t('batchImport.link.note')}</p>
+              <button type="button" disabled={fetching || linksIn(linkText).length === 0} onClick={() => { void addLinks(); }}>
+                {fetching ? t('batchImport.link.fetching') : t('batchImport.link.fetch')}
+              </button>
+            </div>
+          )}
           {items.some((i) => needsReview(i.ext)) && <p className="batch-import-note">{t('batchImport.reviewNote')}</p>}
           {items.some((i) => i.status === 'review' && !needsReview(i.ext)) && <p className="batch-import-note">{t('batchImport.textNote')}</p>}
           {items.some((i) => i.ext === 'docx' && i.status !== 'skipped') && <p className="batch-import-note">{t('batchImport.wordNote')}</p>}

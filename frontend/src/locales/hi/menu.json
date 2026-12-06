@@ -157,6 +157,7 @@
     "openFolderAsProject": "फ़ोल्डर को प्रोजेक्ट के रूप में खोलें…",
     "manageProjects": "प्रोजेक्ट प्रबंधित करें…",
     "importProjectZip": "ZIP से प्रोजेक्ट इम्पोर्ट करें…",
+    "importFromLink": "लिंक से इम्पोर्ट करें…",
     "exportProjectZip": "प्रोजेक्ट को ZIP के रूप में एक्सपोर्ट करें…",
     "exportWithPreset": "प्रीसेट से स्क्रिप्ट एक्सपोर्ट करें",
     "projectProperties": "प्रोजेक्ट गुण…",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "सीन नंबर, हेडिंग और सारांश, ऐक्ट या सेक्शन के अनुसार, Markdown या PDF में",
     "exportBeatBoard": "बीट बोर्ड…",
     "exportBeatBoardTip": "हर कॉलम के बीट उनसे जुड़े सीन के साथ, Markdown या PDF में",
+    "exportSubmission": "सबमिशन पैकेज…",
+    "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",
     "avSpreadsheet2": "AV स्प्रेडशीट (.csv)",
     "avPlainText": "AV सादा टेक्स्ट (.txt)",
@@ -201,7 +204,8 @@
     "avSpreadsheetXlsx": "AV स्प्रेडशीट (.xlsx)",
     "avSpreadsheetCsv": "AV स्प्रेडशीट (.csv)",
     "trackChanges": "बदलाव ट्रैक करें",
-    "trackChangesSinceCheckIn": "पिछले चेक-इन के बाद के बदलाव ट्रैक करें"
+    "trackChangesSinceCheckIn": "पिछले चेक-इन के बाद के बदलाव ट्रैक करें",
+    "seriesReports": "सीरीज़ रिपोर्ट…"
   },
   "edit": {
     "edit": "संपादन",

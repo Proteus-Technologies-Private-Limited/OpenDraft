@@ -1,6 +1,13 @@
 from pydantic import BaseModel
 
 
+class SubmissionUpdate(BaseModel):
+    """A change of a submission's status, or a follow-up, and the day it happened."""
+    date: str = ""
+    status: str = ""
+    kind: str = ""               # "followUp": chased up, status unchanged
+
+
 class SubmissionEntry(BaseModel):
     """A single submission log entry for tracking script submissions."""
     id: str = ""
@@ -9,6 +16,7 @@ class SubmissionEntry(BaseModel):
     type: str = ""               # e.g. General Meeting, Submission, Query
     status: str = ""             # e.g. Pending, Read request, Passed, Considering
     notes: str = ""
+    history: list[SubmissionUpdate] = []
 
 
 class ProjectProperties(BaseModel):
@@ -16,6 +24,8 @@ class ProjectProperties(BaseModel):
     genre: str = ""
     logline: str = ""
     synopsis: str = ""
+    comparables: str = ""        # comparable titles for a pitch
+    bio: str = ""                # a few lines about the writer
     author: str = ""
     contact: str = ""
     copyright: str = ""

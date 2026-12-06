@@ -151,6 +151,14 @@ export interface LinkPreview {
   site_name: string;
 }
 
+/** A change of a submission's status, and the day it happened. */
+export interface SubmissionUpdate {
+  date: string;
+  status: string;
+  /** 'followUp': the writer chased it up, the status unchanged. Absent: the status changed. */
+  kind?: 'followUp';
+}
+
 export interface SubmissionEntry {
   id: string;
   date: string;
@@ -158,12 +166,18 @@ export interface SubmissionEntry {
   type: string;
   status: string;
   notes: string;
+  /** Each change of status, oldest first. Absent in logs kept before the tracker. */
+  history?: SubmissionUpdate[];
 }
 
 export interface ProjectProperties {
   genre: string;
   logline: string;
   synopsis: string;
+  /** Comparable titles for a pitch: "Jaws meets Lost". */
+  comparables?: string;
+  /** A few lines about the writer, for a query letter or a one-page summary. */
+  bio?: string;
   author: string;
   contact: string;
   copyright: string;

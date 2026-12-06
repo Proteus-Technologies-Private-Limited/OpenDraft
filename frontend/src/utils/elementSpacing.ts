@@ -81,6 +81,16 @@ export function buildSpaceBefore(tpl: SpaceBeforeSource | null | undefined): Rec
 }
 
 /**
+ * A template's spacing with a document's scene-heading override (in points)
+ * applied — a document pinned to its original spacing (see the store field's
+ * note). Copied rather than mutated: the template map is memoized and shared.
+ */
+export function withSceneHeadingSpace(spaceBefore: Record<string, number>, override: number | null | undefined): Record<string, number> {
+  if (typeof override !== 'number') return spaceBefore;
+  return { ...spaceBefore, sceneHeading: Math.max(0, Math.round(override / LINE_HEIGHT_PT)) };
+}
+
+/**
  * Space before each element for a template, with a document's own scene
  * heading spacing (points) where it pins one.
  */
@@ -88,14 +98,7 @@ export function spaceBeforeFor(
   tpl: SpaceBeforeSource | null | undefined,
   sceneHeadingSpaceBefore: number | null | undefined,
 ): Record<string, number> {
-  const fromTemplate = buildSpaceBefore(tpl);
-  if (typeof sceneHeadingSpaceBefore !== 'number') return fromTemplate;
-  // A document pinned to its original spacing (see the store field's note).
-  // Copied rather than mutated — the template map is memoized and shared.
-  return {
-    ...fromTemplate,
-    sceneHeading: Math.max(0, Math.round(sceneHeadingSpaceBefore / LINE_HEIGHT_PT)),
-  };
+  return withSceneHeadingSpace(buildSpaceBefore(tpl), sceneHeadingSpaceBefore);
 }
 
 /**

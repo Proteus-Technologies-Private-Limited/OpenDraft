@@ -162,6 +162,7 @@
     "openFolderAsProject": "Abrir carpeta como proyecto…",
     "manageProjects": "Administrar proyectos…",
     "importProjectZip": "Importar proyecto desde ZIP…",
+    "importFromLink": "Importar desde un enlace…",
     "exportProjectZip": "Exportar proyecto como ZIP…",
     "exportWithPreset": "Exportar guiones con un ajuste guardado",
     "projectProperties": "Propiedades del proyecto…",
@@ -183,6 +184,8 @@
     "exportOutlineTip": "Números, encabezados y sinopsis de las escenas, por acto o sección, en Markdown o PDF",
     "exportBeatBoard": "Tablero de beats…",
     "exportBeatBoardTip": "Los beats de cada columna con sus escenas vinculadas, en Markdown o PDF",
+    "exportSubmission": "Paquete de envío…",
+    "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
     "avSpreadsheet": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheet2": "Hoja de cálculo AV (.csv)",
     "avPlainText": "Texto sin formato AV (.txt)",
@@ -206,7 +209,8 @@
     "avSpreadsheetXlsx": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheetCsv": "Hoja de cálculo AV (.csv)",
     "trackChanges": "Control de cambios",
-    "trackChangesSinceCheckIn": "Control de cambios desde la última versión registrada"
+    "trackChangesSinceCheckIn": "Control de cambios desde la última versión registrada",
+    "seriesReports": "Informes de la serie…"
   },
   "edit": {
     "edit": "Editar",

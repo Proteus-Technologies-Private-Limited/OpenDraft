@@ -6,6 +6,9 @@ import type { ProjectInfo, ProjectProperties, SubmissionEntry } from '../service
 import { api } from '../services/api';
 import { showToast } from './Toast';
 import Select from './Select';
+import SubmissionStatusSelect from './SubmissionStatusSelect';
+import { uuid } from '../utils/uuid';
+import { logDate, withStatus } from '../utils/submissionTracker';
 
 const EMPTY_PROPS: ProjectProperties = {
   genre: '', logline: '', synopsis: '', author: '', contact: '',
@@ -15,7 +18,7 @@ const EMPTY_PROPS: ProjectProperties = {
   wga_registration: '', wga_registration_date: '',
   copyright_registration: '', copyright_year: '',
   agent_name: '', agent_contact: '',
-  manager_name: '', manager_contact: '',
+  manager_name: '', manager_contact: '', comparables: '', bio: '',
   submissions: [],
 };
 
@@ -27,6 +30,8 @@ const FIELDS: FieldDef[] = [
   { key: 'status', label: () => translate('projects:properties.field.status'), type: 'select', options: ['', 'Concept', 'Outline', 'First Draft', 'Revision', 'Final Draft', 'In Development', 'Pre-Production', 'Production', 'Post-Production', 'Completed'] },
   { key: 'logline', label: () => translate('projects:properties.field.logline'), type: 'textarea' },
   { key: 'synopsis', label: () => translate('projects:properties.field.synopsis'), type: 'textarea' },
+  { key: 'comparables', label: () => translate('projects:properties.field.comparables'), type: 'textarea' },
+  { key: 'bio', label: () => translate('projects:properties.field.bio'), type: 'textarea' },
   { key: 'author', label: () => translate('projects:properties.field.writtenBy'), type: 'text' },
   { key: 'director', label: () => translate('projects:properties.field.director'), type: 'text' },
   { key: 'producer', label: () => translate('projects:properties.field.producer'), type: 'text' },
@@ -150,7 +155,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
   };
 
   const addSubmission = () => {
-    const entry: SubmissionEntry = { ...EMPTY_SUBMISSION, id: crypto.randomUUID() };
+    const entry: SubmissionEntry = { ...EMPTY_SUBMISSION, id: uuid() };
     setProps((prev) => ({ ...prev, submissions: [...(prev.submissions || []), entry] }));
   };
 
@@ -160,6 +165,13 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
       submissions: (prev.submissions || []).map((s) =>
         s.id === id ? { ...s, [field]: value } : s
       ),
+    }));
+  };
+
+  const changeStatus = (id: string, status: string) => {
+    setProps((prev) => ({
+      ...prev,
+      submissions: (prev.submissions || []).map((s) => (s.id === id ? withStatus(s, status, logDate(new Date())) : s)),
     }));
   };
 
@@ -201,7 +213,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
 
           {/* Two-column grid for fields */}
           <div className="props-grid">
-            {FIELDS.map((f) => renderField(f, props[f.key] as string, setField))}
+            {FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
           </div>
 
           {/* Registration & Legal — collapsible */}
@@ -217,7 +229,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
           {legalOpen && (
             <>
               <div className="props-grid">
-                {REGISTRATION_FIELDS.map((f) => renderField(f, props[f.key] as string, setField))}
+                {REGISTRATION_FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
               </div>
 
               {/* Submission Log */}
@@ -253,11 +265,11 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
                           placeholder={t('properties.submission.typePlaceholder')}
                           onChange={(e) => updateSubmission(sub.id, 'type', e.target.value)}
                         />
-                        <input
+                        <SubmissionStatusSelect
                           className="props-input"
                           value={sub.status}
-                          placeholder={t('properties.submission.statusPlaceholder')}
-                          onChange={(e) => updateSubmission(sub.id, 'status', e.target.value)}
+                          aria-label={t('properties.submission.status')}
+                          onChange={(status) => changeStatus(sub.id, status)}
                         />
                         <input
                           className="props-input"

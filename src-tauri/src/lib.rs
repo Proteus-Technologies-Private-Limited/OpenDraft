@@ -2380,6 +2380,8 @@ struct HttpFetchResponse {
     body: String,
     encoding: &'static str,
     content_type: Option<String>,
+    /// The file name a download carries, which a shared link's URL does not.
+    content_disposition: Option<String>,
 }
 
 /// Render a reqwest error with its full `source()` chain.
@@ -2495,10 +2497,12 @@ async fn http_fetch(
         })?;
 
     let status = resp.status().as_u16();
-    let content_type = resp.headers()
-        .get(reqwest::header::CONTENT_TYPE)
+    let header = |name: reqwest::header::HeaderName| resp.headers()
+        .get(name)
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
+    let content_type = header(reqwest::header::CONTENT_TYPE);
+    let content_disposition = header(reqwest::header::CONTENT_DISPOSITION);
     let bytes = resp.bytes().await
         .map_err(|e| format!("Failed to read response body: {}", describe_reqwest_error(&e, effective_timeout_secs)))?;
     let size = bytes.len();
@@ -2512,7 +2516,7 @@ async fn http_fetch(
 
     eprintln!("[http_fetch] {} {} → {} ({} bytes, {})", method_str, url, status, size, encoding);
 
-    Ok(HttpFetchResponse { status, body, encoding, content_type })
+    Ok(HttpFetchResponse { status, body, encoding, content_type, content_disposition })
 }
 
 // ── Link preview command ───────────────────────────────────────────────────

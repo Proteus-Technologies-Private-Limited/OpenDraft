@@ -204,6 +204,8 @@
         <tr><td><strong>Genre</strong></td><td>Comedy, Drama, Thriller, etc.</td></tr>
         <tr><td><strong>Logline</strong></td><td>A one-sentence summary of the story</td></tr>
         <tr><td><strong>Synopsis</strong></td><td>A longer summary of the story</td></tr>
+        <tr><td><strong>Comparable titles</strong></td><td>Films or shows yours is like, for a pitch (&ldquo;Jaws meets Lost&rdquo;)</td></tr>
+        <tr><td><strong>About the writer</strong></td><td>A few lines about you, for a query letter or a one-page summary</td></tr>
         <tr><td><strong>Author</strong></td><td>The screenwriter's name</td></tr>
         <tr><td><strong>Contact</strong></td><td>Contact information</td></tr>
         <tr><td><strong>Copyright</strong></td><td>Copyright notice</td></tr>
@@ -247,11 +249,11 @@
       <li><strong>Date</strong> &mdash; When the script was submitted</li>
       <li><strong>Submitted To</strong> &mdash; Company or person (e.g., &ldquo;Netflix&rdquo;, &ldquo;A24&rdquo;)</li>
       <li><strong>Type</strong> &mdash; Submission type (e.g., Query, General Meeting, Submission)</li>
-      <li><strong>Status</strong> &mdash; Current status (e.g., Pending, Read Request, Passed, Considering)</li>
+      <li><strong>Status</strong> &mdash; Where it stands: Sent, Considering, Requested the script, Meeting, Offer or Passed. A status typed by hand before these choices existed is kept as it was typed.</li>
       <li><strong>Notes</strong> &mdash; Any notes about the submission</li>
     </ul>
 
-    <p>Click <strong>+ Add Submission</strong> to add a new row. Click the <strong>&times;</strong> button to remove an entry. All data is saved with the project automatically.</p>
+    <p>Click <strong>+ Add Submission</strong> to add a new row. Click the <strong>&times;</strong> button to remove an entry. Click <strong>Save</strong> to keep your changes. The project&rsquo;s <a href="#submissions-tab">Submissions tab</a> shows the same log and is the quicker place to keep it up to date.</p>
 
     <div class="callout callout-info">
       <span class="callout-icon">&#8505;&#65039;</span>
@@ -303,6 +305,17 @@
       <li><strong>Add Files&hellip;</strong> and <strong>Add Folder&hellip;</strong> add more at any time. On phones and tablets a folder cannot be chosen.<span data-platform="android"> On Android, files are added one at a time.</span></li>
     </ul>
 
+    <h4 id="import-from-link">Importing from a Link</h4>
+    <p>Scripts kept in Dropbox or Google Drive can be imported from their share links, without downloading them first. Choose <strong>File &gt; Import from Link&hellip;</strong> in a project, or <strong>Add from Link&hellip;</strong> in the import list, paste one or more links, one per line, and click <strong>Import Links</strong>. The files join the list and go in like any others.</p>
+    <ul>
+      <li><strong>Dropbox</strong> &mdash; a link to a file, or to a folder: a folder link brings in the files directly in it, as <strong>Add Folder&hellip;</strong> does.</li>
+      <li><strong>Google Drive</strong> &mdash; a link to a file. A <strong>Google Docs</strong> document is brought in as a Word document.</li>
+      <li>Each file must be shared with <em>anyone who has the link</em>. A link to a private file, or one that no longer exists, is listed as <strong>Failed</strong> with the reason.</li>
+      <li>A link to a ZIP file brings in the files directly in it, the same way.</li>
+      <li>A Google Drive folder cannot be imported from its link. Share the files in it, or a ZIP of them, instead.</li>
+      <li>A file can be up to 25 MB, and a shared ZIP can hold up to 100 MB of scripts; only the files OpenDraft can import are taken out of it. Up to five links are downloaded at a time. In the web version, the OpenDraft server downloads the file for you (sign in first); it reaches only Dropbox and Google, and the server&rsquo;s administrator may set a different size limit. The desktop and mobile apps download it themselves.</li>
+    </ul>
+
     <h3 id="assets-tab">Assets Tab</h3>
     <p>Attach reference materials to your project:</p>
     <ul>
@@ -322,6 +335,25 @@
 
     <h3 id="versions-tab">Versions Tab</h3>
     <p>View the version history for the entire project. See <a href="version-history.html">Version History</a> for details.</p>
+
+    <h3 id="submissions-tab">Submissions Tab</h3>
+    <p>Everyone the script has gone to, from the project&rsquo;s <a href="#submission-log">Submission Log</a>, with whatever happened most recently at the top. Each row shows who has it, the type of submission, the date it went out, its status and the date of its last update. The line above the list counts the submissions still waiting, those where someone is interested (they requested the script, want a meeting or made an offer), and those that passed.</p>
+    <ul>
+      <li><strong>Update a status</strong> &mdash; Pick the new status in the row: <em>Sent</em>, <em>Considering</em>, <em>Requested the script</em>, <em>Meeting</em>, <em>Offer</em> or <em>Passed</em>. It is saved straight away, dated today.</li>
+      <li><strong>See the details</strong> &mdash; Click the arrow at the end of a row to change who it went to, the type, the date and your notes, and to see its history: every change of status and the day it happened. Changes are saved when you leave a field.</li>
+      <li><strong>Add a submission</strong> &mdash; Click <strong>+ Add Submission</strong>. It starts as sent today, with its details open to fill in.</li>
+      <li><strong>Remove one</strong> &mdash; Open its details and click <strong>Remove entry</strong>.</li>
+    </ul>
+    <p>The tab is not shown in a project someone else shared with you, since the log belongs to the project&rsquo;s owner.</p>
+
+    <h4 id="submission-follow-ups">Following Up</h4>
+    <p>A submission still waiting on the other side &mdash; <em>Sent</em>, <em>Considering</em> or <em>Requested the script</em> &mdash; with nothing new for six weeks is marked for a follow-up: its row shows <strong>No reply since</strong> and the date, the line above the list counts them, and so does the <strong>Submissions</strong> tab itself.</p>
+    <ul>
+      <li><strong>Follow Up&hellip;</strong> drafts a short note naming the project and the day it went out. Change it as you like, then <strong>Copy Note</strong> to paste it into an email.</li>
+      <li><strong>Mark as Followed Up</strong> keeps the follow-up in the submission&rsquo;s history, with today&rsquo;s date, and starts the wait again. The status stays as it was.</li>
+      <li>Change how long to wait with <strong>Suggest a follow-up after this many weeks without a reply</strong>, from 1 to 52. The choice is kept on this device, for every project.</li>
+      <li>A meeting, an offer or a pass is never marked, and neither is a status typed by hand in Project Properties: choose one of the statuses above to be reminded.</li>
+    </ul>
 
     <h2 id="export-scripts">Exporting Several Scripts</h2>
 
@@ -348,6 +380,15 @@
       <li><strong>File &gt; Export Scripts with Preset</strong>, inside a project, lists them too. Choosing one exports all the project&rsquo;s screenplays with it in one click.</li>
       <li>Presets are kept on this device and work in every project. Which scripts to export is not part of a preset.</li>
     </ul>
+
+    <h2 id="series-reports">Series Reports</h2>
+    <p>For a season or any set of episodes kept in one project, <strong>Series Reports&hellip;</strong> (or <strong>File &gt; Series Reports&hellip;</strong> inside the project) reads every screenplay in the project together, in the project&rsquo;s own order (the order you drag them into, whatever the list is sorted by), and reports on them as one series:</p>
+    <ul>
+      <li><strong>Characters Across Episodes</strong> &mdash; every character, how many episodes and scenes they are in and how many speeches they have, with a column for each episode giving their scenes in it. A character counts in a scene when they speak there or the scene&rsquo;s details list them as present. The regulars come first.</li>
+      <li><strong>Locations Across Episodes</strong> &mdash; every location, whether it is interior or exterior, how many episodes and scenes it is in and its total length in pages, with a column for each episode.</li>
+      <li><strong>Episodes</strong> &mdash; each episode&rsquo;s pages, scenes, speaking characters, locations and estimated screen time, with the series&rsquo; totals.</li>
+    </ul>
+    <p>Each script is measured by its own saved page size, format and pacing, whichever script is open in the editor. Like the reports of one script, each can be exported as CSV, for a spreadsheet, or as PDF, named after the project. Treatments are not counted, and a script that cannot be read is named and left out.</p>
 
     <h2 id="export-import-project">Exporting and Importing a Project</h2>
 

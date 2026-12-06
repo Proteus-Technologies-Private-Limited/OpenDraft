@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaFileExport, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -52,6 +52,10 @@ import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import SubmissionTracker from './SubmissionTracker';
+import { followUpDue } from '../utils/submissionTracker';
+import SeriesReportsDialog from './SeriesReportsDialog';
+import { episodeScripts } from '../utils/seriesReports';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -168,7 +172,7 @@ const ITEM_COLORS = [
   '#e06c9f', '#d4a373', '#95a5a6', '',
 ];
 
-type TabKey = 'scripts' | 'assets' | 'versions';
+type TabKey = 'scripts' | 'assets' | 'versions' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
 
 // ── Sortable script row ──────────────────────────────────────────────────
@@ -642,6 +646,11 @@ const ProjectView: React.FC = () => {
   const [versions, setVersions] = useState<VersionInfo[]>([]);
   const [versionsRefused, setVersionsRefused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
+  // Project Properties edits the same submission log; the tab reads it again when it does.
+  const [propertiesSaves, setPropertiesSaves] = useState(0);
+  const followUpWeeks = useSettingsStore((s) => s.followUpWeeks);
+  const followUpsDue = (project?.properties.submissions ?? [])
+    .filter((entry) => followUpDue(entry, new Date(), followUpWeeks) !== null).length;
   const [loading, setLoading] = useState(true);
 
   const [showProperties, setShowProperties] = useState(false);
@@ -882,6 +891,9 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
+  const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
+  const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
+  const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
 
   // ── Handlers ──
 
@@ -1171,7 +1183,7 @@ const ProjectView: React.FC = () => {
   );
 
   // A project's Import takes several files, or a folder of them (BatchImportDialog).
-  const [batchImport, setBatchImport] = useState<PickedImportFile[] | null>(null);
+  const [batchImport, setBatchImport] = useState<{ files: PickedImportFile[]; links?: boolean } | null>(null);
   const handleImportScript = async () => {
     const extensions = projectImportExtensions();
     let picked: PickedImportFile[];
@@ -1185,7 +1197,7 @@ const ProjectView: React.FC = () => {
     if (!picked.length || !projectId) return;
     const single = singleImport(picked, extensions);
     if (!single) {
-      setBatchImport(picked);
+      setBatchImport({ files: picked });
       return;
     }
     try {
@@ -1239,6 +1251,12 @@ const ProjectView: React.FC = () => {
 
   // This project's commands at the end of File, the same as the header's buttons.
   const projectFileItems: MenuItem[] = [
+    ...(!sharedProject ? [{
+      icon: <FaLink />,
+      label: translate('menu:file.importFromLink'),
+      action: () => setBatchImport({ files: [], links: true }),
+      disabled: !projectId || loading,
+    }] : []),
     {
       icon: <FaFileArchive />,
       label: translate('menu:file.exportProjectZip'),
@@ -1257,6 +1275,12 @@ const ProjectView: React.FC = () => {
       label: translate('menu:file.exportWithPreset'),
       disabled: loading,
       children: exportPresets.map((preset) => ({ label: preset.name, action: () => setBatchExport({ preset }) })),
+    }] : []),
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaChartBar />,
+      label: translate('menu:file.seriesReports'),
+      action: () => setSeriesReportsOpen(true),
+      disabled: loading,
     }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
@@ -1370,6 +1394,11 @@ const ProjectView: React.FC = () => {
               {t('batchExport.open')}
             </button>
           )}
+          {seriesEpisodes.length > 0 && (
+            <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
+              {t('seriesReports.open')}
+            </button>
+          )}
           {canLinkFiles && (
             <button
               className="project-action-btn"
@@ -1392,14 +1421,19 @@ const ProjectView: React.FC = () => {
 
       {/* Tabs */}
       <div className="project-view-tabs">
-        {(['scripts', 'assets', 'versions'] as TabKey[]).map((tab) => (
+        {(['scripts', 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
           <button
             key={tab}
             className={`project-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === 'scripts' ? t('view.tab.scripts') : tab === 'assets' ? t('view.tab.assets') : t('view.tab.versions')}
+            {t(`view.tab.${tab}`)}
             {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
+            {tab === 'submissions' && followUpsDue > 0 && (
+              <span className="sync-issues-badge" title={t('tracker.followUp.tabDue', { count: followUpsDue })} aria-label={t('tracker.followUp.tabDue', { count: followUpsDue })}>
+                {followUpsDue}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -1627,6 +1661,10 @@ const ProjectView: React.FC = () => {
           />
         )}
 
+        {activeTab === 'submissions' && project && !sharedProject && (
+          <SubmissionTracker key={`${project.id}:${propertiesSaves}`} project={project} onSaved={setProject} />
+        )}
+
         {activeTab === 'versions' && (
           <div className="project-versions-tab">
             {versions.length === 0 ? (
@@ -1769,7 +1807,8 @@ const ProjectView: React.FC = () => {
       {batchImport && projectId && (
         <BatchImportDialog
           projectId={projectId}
-          initial={batchImport}
+          initial={batchImport.files}
+          startWithLinks={batchImport.links}
           createScript={(id, data) => client.createScript(id, data)}
           onImported={() => { void fetchScripts(); }}
           onOpenScript={(scriptId) => {
@@ -1780,12 +1819,21 @@ const ProjectView: React.FC = () => {
         />
       )}
 
+      {seriesReportsOpen && projectId && (
+        <SeriesReportsDialog
+          projectName={project?.name ?? ''}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          onClose={() => setSeriesReportsOpen(false)}
+        />
+      )}
+
       {/* Properties Dialog */}
       {showProperties && project && (
         <ProjectPropertiesDialog
           project={project}
           onClose={() => setShowProperties(false)}
-          onSaved={(updated) => setProject(updated)}
+          onSaved={(updated) => { setProject(updated); setPropertiesSaves((n) => n + 1); }}
         />
       )}
     </div>

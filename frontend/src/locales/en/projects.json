@@ -91,6 +91,8 @@
       "status": "Status",
       "logline": "Logline",
       "synopsis": "Synopsis",
+      "comparables": "Comparable titles",
+      "bio": "About the writer",
       "writtenBy": "Written By",
       "director": "Director",
       "producer": "Producer",
@@ -141,7 +143,6 @@
       "notes": "Notes",
       "submittedToPlaceholder": "Company/Person",
       "typePlaceholder": "e.g. Query",
-      "statusPlaceholder": "e.g. Pending",
       "remove": "Remove entry",
       "add": "+ Add Submission"
     }
@@ -385,7 +386,8 @@
     "tab": {
       "scripts": "Scripts",
       "assets": "Assets",
-      "versions": "Versions"
+      "versions": "Versions",
+      "submissions": "Submissions"
     },
     "sort": {
       "title": "Title",
@@ -566,6 +568,25 @@
     "open": "Open",
     "remove": "Remove {{name}}",
     "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}",
+    "link": {
+      "add": "Add from Link…",
+      "label": "Dropbox, Google Drive or Google Docs links, one per line",
+      "note": "Each file must be shared with anyone who has the link. A Dropbox folder link brings in the files in it.",
+      "fetch": "Import Links",
+      "fetching": "Downloading…",
+      "error": {
+        "unsupported": "Not a Dropbox, Google Drive or Google Docs link.",
+        "driveFolder": "Google Drive folders can’t be imported. Share the files in it, or a ZIP of them, instead.",
+        "notShared": "Couldn’t download this. Check that it’s shared with anyone who has the link.",
+        "tooLarge": "Too large to import (over {{mb}} MB).",
+        "busy": "Too many downloads at once. Try this link again in a moment.",
+        "interrupted": "The download stopped part way. Try again, or share a smaller file.",
+        "badZip": "Couldn’t open this ZIP file.",
+        "signIn": "Sign in to import from a link.",
+        "network": "Couldn’t reach the link. Check your connection and try again."
+      },
+      "failed": "Couldn’t add the links. Try again."
+    },
     "showNotes": "Show notes"
   },
   "batchExport": {
@@ -598,6 +619,69 @@
       "readingCopy": "reading copy",
       "forRecipient": "for {{name}}",
       "saved": "Saved the preset “{{name}}”."
+    }
+  },
+  "tracker": {
+    "summary": "Waiting: {{open}} · Interested: {{good}} · Passed: {{closed}}",
+    "empty": "Nothing logged yet. Add a submission to keep track of who has the script and how it is going.",
+    "lastUpdate": "Last update",
+    "history": "History",
+    "details": "Details for {{name}}",
+    "statusFor": "Status for {{name}}",
+    "unnamed": "Unnamed",
+    "saveFailed": "Could not save the submission log: {{message}}",
+    "status": {
+      "sent": "Sent",
+      "considering": "Considering",
+      "requested": "Requested the script",
+      "meeting": "Meeting",
+      "offer": "Offer",
+      "passed": "Passed",
+      "none": "No status"
+    },
+    "followUp": {
+      "done": "Followed up",
+      "due": "No reply since {{date}}",
+      "summaryDue": "To follow up: {{count}}",
+      "button": "Follow Up…",
+      "title": "Follow up with {{name}}",
+      "noteLabel": "A note to send",
+      "copy": "Copy Note",
+      "copied": "Note copied.",
+      "copyFailed": "Could not copy the note. Select it and copy it yourself.",
+      "mark": "Mark as Followed Up",
+      "weeks": "Suggest a follow-up after this many weeks without a reply",
+      "note": "{{greeting}}\n\nI hope you’re well. I’m following up on {{title}}, which I sent on {{date}}. I’d be glad to hear what you think whenever you have the chance, and I’m happy to send anything else you need.\n\nThank you for your time,",
+      "greeting": "Hi {{name}},",
+      "greetingBlank": "Hi,",
+      "tabDue": "To follow up: {{count}}"
+    }
+  },
+  "seriesReports": {
+    "open": "Series Reports…",
+    "title": "Series Reports",
+    "loading": "Reading scripts: {{done}} of {{total}}…",
+    "leftOut": "Could not be read, so not counted: {{titles}}",
+    "characters": {
+      "label": "Characters Across Episodes",
+      "description": "Who appears in which episode, and in how many scenes of each.",
+      "summary": "Characters: {{characters}} · Episodes: {{episodes}}"
+    },
+    "locations": {
+      "label": "Locations Across Episodes",
+      "description": "Every location, the episodes it comes back in, its scenes and its total length.",
+      "summary": "Locations: {{locations}} · Episodes: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Episodes",
+      "description": "Each episode’s pages, scenes, speaking characters, locations and estimated screen time.",
+      "summary": "Episodes: {{episodes}} · Pages: {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Episode",
+      "episodes": "Episodes",
+      "locations": "Locations"
     }
   }
 }

@@ -93,6 +93,8 @@
       "status": "Situação",
       "logline": "Logline",
       "synopsis": "Sinopse",
+      "comparables": "Títulos comparáveis",
+      "bio": "Sobre o roteirista",
       "writtenBy": "Escrito por",
       "director": "Diretor",
       "producer": "Produtor",
@@ -143,7 +145,6 @@
       "notes": "Notas",
       "submittedToPlaceholder": "Empresa/Pessoa",
       "typePlaceholder": "ex.: Carta de apresentação",
-      "statusPlaceholder": "ex.: Pendente",
       "remove": "Remover entrada",
       "add": "+ Adicionar envio"
     }
@@ -399,7 +400,8 @@
     "tab": {
       "scripts": "Roteiros",
       "assets": "Recursos",
-      "versions": "Versões"
+      "versions": "Versões",
+      "submissions": "Envios"
     },
     "sort": {
       "title": "Título",
@@ -590,6 +592,25 @@
     "open": "Abrir",
     "remove": "Remover {{name}}",
     "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}",
+    "link": {
+      "add": "Adicionar de um link…",
+      "label": "Links do Dropbox, Google Drive ou Google Docs, um por linha",
+      "note": "Cada arquivo precisa estar compartilhado com qualquer pessoa que tenha o link. Um link de pasta do Dropbox traz os arquivos dela.",
+      "fetch": "Importar links",
+      "fetching": "Baixando…",
+      "error": {
+        "unsupported": "Não é um link do Dropbox, Google Drive nem Google Docs.",
+        "driveFolder": "Pastas do Google Drive não podem ser importadas. Compartilhe os arquivos dela, ou um ZIP deles.",
+        "notShared": "Não foi possível baixar. Verifique se está compartilhado com qualquer pessoa que tenha o link.",
+        "tooLarge": "Grande demais para importar (mais de {{mb}} MB).",
+        "busy": "Muitos downloads ao mesmo tempo. Tente este link de novo daqui a pouco.",
+        "interrupted": "O download parou no meio. Tente de novo ou compartilhe um arquivo menor.",
+        "badZip": "Não foi possível abrir este arquivo ZIP.",
+        "signIn": "Entre na sua conta para importar de um link.",
+        "network": "Não foi possível acessar o link. Verifique sua conexão e tente novamente."
+      },
+      "failed": "Não foi possível adicionar os links. Tente de novo."
+    },
     "showNotes": "Ver notas"
   },
   "batchExport": {
@@ -623,6 +644,69 @@
       "readingCopy": "cópia de leitura",
       "forRecipient": "para {{name}}",
       "saved": "Predefinição “{{name}}” salva."
+    }
+  },
+  "tracker": {
+    "summary": "Aguardando: {{open}} · Interessados: {{good}} · Recusados: {{closed}}",
+    "empty": "Nada registrado ainda. Adicione um envio para saber quem está com o roteiro e como está indo.",
+    "lastUpdate": "Última novidade",
+    "history": "Histórico",
+    "details": "Detalhes de {{name}}",
+    "statusFor": "Status de {{name}}",
+    "unnamed": "Sem nome",
+    "saveFailed": "Não foi possível salvar o registro de envios: {{message}}",
+    "status": {
+      "sent": "Enviado",
+      "considering": "Em análise",
+      "requested": "Pediram o roteiro",
+      "meeting": "Reunião",
+      "offer": "Oferta",
+      "passed": "Recusado",
+      "none": "Sem status"
+    },
+    "followUp": {
+      "done": "Acompanhamento feito",
+      "due": "Sem resposta desde {{date}}",
+      "summaryDue": "Para acompanhar: {{count}}",
+      "button": "Acompanhar…",
+      "title": "Acompanhar com {{name}}",
+      "noteLabel": "Uma mensagem para enviar",
+      "copy": "Copiar mensagem",
+      "copied": "Mensagem copiada.",
+      "copyFailed": "Não foi possível copiar a mensagem. Selecione-a e copie você mesmo.",
+      "mark": "Marcar como acompanhado",
+      "weeks": "Sugerir um acompanhamento após estas semanas sem resposta",
+      "note": "{{greeting}}\n\nEspero que esteja bem. Escrevo para acompanhar {{title}}, que enviei em {{date}}. Gostaria muito de saber o que achou quando tiver a oportunidade, e posso enviar qualquer outra coisa de que precise.\n\nObrigado pelo seu tempo,",
+      "greeting": "Olá, {{name}},",
+      "greetingBlank": "Olá,",
+      "tabDue": "Para acompanhar: {{count}}"
+    }
+  },
+  "seriesReports": {
+    "open": "Relatórios da série…",
+    "title": "Relatórios da série",
+    "loading": "Lendo roteiros: {{done}} de {{total}}…",
+    "leftOut": "Não puderam ser lidos, então não foram contados: {{titles}}",
+    "characters": {
+      "label": "Personagens por episódio",
+      "description": "Quem aparece em cada episódio, e em quantas cenas de cada um.",
+      "summary": "Personagens: {{characters}} · Episódios: {{episodes}}"
+    },
+    "locations": {
+      "label": "Locações por episódio",
+      "description": "Cada locação, os episódios em que volta, suas cenas e sua duração total.",
+      "summary": "Locações: {{locations}} · Episódios: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Episódios",
+      "description": "Páginas, cenas, personagens com fala, locações e tempo de tela estimado de cada episódio.",
+      "summary": "Episódios: {{episodes}} · Páginas: {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Episódio",
+      "episodes": "Episódios",
+      "locations": "Locações"
     }
   }
 }

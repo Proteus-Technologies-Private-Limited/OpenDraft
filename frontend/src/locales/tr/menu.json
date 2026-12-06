@@ -157,6 +157,7 @@
     "openFolderAsProject": "Klasörü proje olarak aç…",
     "manageProjects": "Projeleri yönet…",
     "importProjectZip": "Projeyi ZIP'ten içe aktar…",
+    "importFromLink": "Bağlantıdan İçe Aktar…",
     "exportProjectZip": "Projeyi ZIP olarak dışa aktar…",
     "exportWithPreset": "Senaryoları Hazır Ayarla Dışa Aktar",
     "projectProperties": "Proje Özellikleri…",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "Sahne numaraları, başlıkları ve özetleri, perde ya da bölüme göre, Markdown veya PDF olarak",
     "exportBeatBoard": "Beat panosu…",
     "exportBeatBoardTip": "Her sütunun beat’leri ve bağlı sahneleri, Markdown veya PDF olarak",
+    "exportSubmission": "Gönderim paketi…",
+    "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "avSpreadsheet": "AV elektronik tablo (.xlsx)",
     "avSpreadsheet2": "AV elektronik tablo (.csv)",
     "avPlainText": "AV düz metin (.txt)",
@@ -201,7 +204,8 @@
     "avSpreadsheetXlsx": "AV elektronik tablo (.xlsx)",
     "avSpreadsheetCsv": "AV elektronik tablo (.csv)",
     "trackChanges": "Değişiklikleri izle",
-    "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle"
+    "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle",
+    "seriesReports": "Dizi Raporları…"
   },
   "edit": {
     "edit": "Düzen",

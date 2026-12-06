@@ -167,6 +167,7 @@
     "openFolderAsProject": "Открыть папку как проект…",
     "manageProjects": "Управление проектами…",
     "importProjectZip": "Импортировать проект из ZIP…",
+    "importFromLink": "Импорт по ссылке…",
     "exportProjectZip": "Экспортировать проект в ZIP…",
     "exportWithPreset": "Экспорт сценариев по шаблону",
     "projectProperties": "Свойства проекта…",
@@ -188,6 +189,8 @@
     "exportOutlineTip": "Номера, заголовки и синопсисы сцен по актам или разделам, в Markdown или PDF",
     "exportBeatBoard": "Доска битов…",
     "exportBeatBoardTip": "Биты каждого столбца со связанными сценами, в Markdown или PDF",
+    "exportSubmission": "Пакет для отправки…",
+    "exportSubmissionTip": "Сценарий для чтения, синопсис на одну страницу и сопроводительное письмо в одном ZIP",
     "avSpreadsheet": "AV-таблица (.xlsx)",
     "avSpreadsheet2": "AV-таблица (.csv)",
     "avPlainText": "AV-текст (.txt)",
@@ -211,7 +214,8 @@
     "avSpreadsheetXlsx": "AV-таблица (.xlsx)",
     "avSpreadsheetCsv": "AV-таблица (.csv)",
     "trackChanges": "Отслеживать изменения",
-    "trackChangesSinceCheckIn": "Изменения с последней фиксации"
+    "trackChangesSinceCheckIn": "Изменения с последней фиксации",
+    "seriesReports": "Отчёты по сериалу…"
   },
   "edit": {
     "edit": "Правка",
