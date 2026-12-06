@@ -13,6 +13,10 @@
  * cannot say whether the window that wrote an entry still exists — a crash
  * leaves its entry behind — so the list of open windows is asked of Tauri and
  * anything not in it is discarded.
+ *
+ * A browser has no list of its tabs, so there a tab that is asked whether it
+ * shows a script answers over a BroadcastChannel, and a tab that is gone
+ * simply does not answer.
  */
 import { isTauri } from './platform';
 
@@ -158,6 +162,7 @@ const showingHere = new Map<string, number>();
 export function markDocumentShowing(projectId: string | null | undefined, scriptId: string | null | undefined): () => void {
   const key = documentKey(projectId ?? null, scriptId ?? null, null);
   if (!key) return () => {};
+  tabsChannel();
   showingHere.set(key, (showingHere.get(key) ?? 0) + 1);
   let released = false;
   return () => {
@@ -169,17 +174,61 @@ export function markDocumentShowing(projectId: string | null | undefined, script
   };
 }
 
+const TABS_CHANNEL = 'opendraft:open-documents';
+/** How long another tab has to say it shows a script. */
+export const TAB_ANSWER_MS = 250;
+
+type TabMessage = { type: 'ask'; id: string; key: string } | { type: 'showing'; id: string };
+
+let channel: BroadcastChannel | null = null;
+
 /**
- * Whether a script is open in an editor anywhere: in this window or in another
- * live window. A background merge must not write under an open editor, whose
- * next autosave would undo it.
+ * This tab's line to the app's other browser tabs, answering for the scripts
+ * it shows. None in the desktop and mobile apps, whose windows are listed
+ * instead, or where the browser has no BroadcastChannel.
+ */
+function tabsChannel(): BroadcastChannel | null {
+  if (channel) return channel;
+  if (isTauri() || typeof BroadcastChannel === 'undefined') return null;
+  const opened = new BroadcastChannel(TABS_CHANNEL);
+  opened.addEventListener('message', (event: MessageEvent<TabMessage>) => {
+    const message = event.data;
+    if (message?.type === 'ask' && showingHere.has(message.key)) opened.postMessage({ type: 'showing', id: message.id } satisfies TabMessage);
+  });
+  return (channel = opened);
+}
+
+/** Whether another browser tab of the app shows the document. */
+function shownInAnotherTab(key: string): Promise<boolean> {
+  const tabs = tabsChannel();
+  if (!tabs) return Promise.resolve(false);
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return new Promise((resolve) => {
+    const answer = (event: MessageEvent<TabMessage>) => {
+      if (event.data?.type === 'showing' && event.data.id === id) done(true);
+    };
+    const timer = setTimeout(() => done(false), TAB_ANSWER_MS);
+    const done = (shown: boolean) => {
+      clearTimeout(timer);
+      tabs.removeEventListener('message', answer);
+      resolve(shown);
+    };
+    tabs.addEventListener('message', answer);
+    tabs.postMessage({ type: 'ask', id, key } satisfies TabMessage);
+  });
+}
+
+/**
+ * Whether a script is open in an editor anywhere: in this window, in another
+ * live window, or in another browser tab. A background write must not land
+ * under an open editor, whose next autosave would undo it.
  */
 export async function scriptOpenAnywhere(projectId: string, scriptId: string): Promise<boolean> {
   const key = documentKey(projectId, scriptId, null);
   if (!key) return false;
   if (showingHere.has(key)) return true;
   try {
-    return !!await findWindowWithDocument(key);
+    return !!await findWindowWithDocument(key) || await shownInAnotherTab(key);
   } catch (err) {
     console.warn('[windows] could not check where a script is open:', err);
     return true; // unknown: treat as open, so nothing is written under it

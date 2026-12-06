@@ -75,6 +75,8 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
   const [ticks, setTicks] = useState<Map<string, boolean>>(new Map());
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  // Whether this rename already saved the project as it was, in Versions.
+  const [versioned, setVersioned] = useState(false);
 
   const editable = useMemo(() => scripts.filter((s) => !isLive(s)), [scripts, isLive]);
   const live = scripts.filter((s) => isLive(s)).map((s) => s.title);
@@ -90,6 +92,9 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
     setTicks(new Map());
     setSkipped(new Set());
   }, [kind, from]);
+
+  // Another name, or another new name, is another rename, with its own version.
+  useEffect(() => setVersioned(false), [kind, from, to]);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,11 +211,14 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
           failed.push(script.meta.title);
         }
       }
-      let versioned = false;
-      if (writes.length && checkin) {
+      // One version for the rename, before its first write: clicking Rename
+      // again for the scripts left over adds to the same rename.
+      let kept = versioned;
+      if (writes.length && checkin && !kept) {
         try {
           await checkin(t('projectRename.versionMessage', { from: normalize(from), to: normalize(target) }));
-          versioned = true;
+          setVersioned(true);
+          kept = true;
         } catch (err) {
           // Storage that keeps no versions refuses; the rename goes ahead.
           console.warn('[rename] no version recorded before renaming', err);
@@ -238,7 +246,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
       }
       if (renamed.length) {
         onRenamed();
-        showToast(t(versioned ? 'projectRename.doneVersioned' : 'projectRename.done', { scripts: renamed.length, places }), 'success');
+        showToast(t(kept ? 'projectRename.doneVersioned' : 'projectRename.done', { scripts: renamed.length, places }), 'success');
       }
       if (moved.length) showToast(t('projectRename.changedSince', { titles: moved.join(', ') }), 'error');
       if (open.length) showToast(t('projectRename.openElsewhere', { titles: open.join(', ') }), 'error');
