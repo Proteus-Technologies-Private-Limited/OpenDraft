@@ -572,13 +572,18 @@ body {
   position: fixed; min-width: 260px;
   background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border);
   border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.4);
-  padding: 4px 0; z-index: 2147483647;
+  z-index: 2147483647;
+  /* The frame. Open submenus are drawn in it, beside the scrolling list and
+     positioned fixed by positionSubmenu(): WebKit does not paint a fixed
+     element inside a scrolling box, so they must not be in the list. Nothing
+     here may create a containing block (transform, filter, contain), or the
+     fixed submenus would be placed and clipped against the frame. */
+}
+.menu-dropdown-list {
   /* A menu taller than the window scrolls rather than losing its last items
      off the bottom edge. max-height comes from JS, which knows where the top
-     of the dropdown landed. Submenus are positioned fixed by positionSubmenu()
-     so they escape this scroll container instead of being clipped by it —
-     nothing here may create a containing block (transform, filter, contain),
-     or fixed descendants would be clipped after all. */
+     of the dropdown landed. */
+  padding: 4px 0; border-radius: inherit;
   overflow-y: auto; overscroll-behavior: contain;
 }
 .menu-dropdown-item {
@@ -697,8 +702,8 @@ body {
   min-width: 240px; background: var(--fd-dropdown-bg);
   border: 1px solid var(--fd-border); border-radius: 6px;
   box-shadow: 0 4px 16px rgba(0,0,0,.4); padding: 4px 0; z-index: 2147483647;
-  /* Same bargain as the dropdown: scroll a long submenu (the Element list) and
-     let the next level out, since it is fixed too. */
+  /* Same bargain as the dropdown: a long submenu (the Element list) scrolls,
+     and the next level is drawn in the dropdown's frame, not inside it. */
   overflow-y: auto; overscroll-behavior: contain;
 }
 .menu-submenu.submenu-visible { display: block; }
@@ -11967,9 +11972,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
     width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     min-width: 0;
+    border-radius: 0;
+  }
+  .menu-dropdown-list {
     max-height: 70vh;
     overflow-y: auto;
-    border-radius: 0;
   }
   .menu-dropdown-item { padding: 10px 16px; font-size: 14px; min-height: 40px; }
   .menu-shortcut { display: none; }
@@ -12404,7 +12411,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   .beat-custom-canvas { min-height: 60vh; }
 
   /* Menu dropdown: phone max-height */
-  .menu-dropdown {
+  .menu-dropdown-list {
     max-height: calc(100vh - 80px);
   }
   .menu-dropdown-item { padding: 12px 16px; min-height: 44px; font-size: 14px; }
