@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV elektronik tablo (.csv)",
     "trackChanges": "Değişiklikleri izle",
     "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle",
-    "seriesReports": "Dizi Raporları…"
+    "seriesReports": "Dizi Raporları…",
+    "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…"
   },
   "edit": {
     "edit": "Düzen",

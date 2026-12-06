@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV స్ప్రెడ్‌షీట్ (.csv)",
     "trackChanges": "మార్పులను ట్రాక్ చేయి",
     "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి",
-    "seriesReports": "సిరీస్ నివేదికలు…"
+    "seriesReports": "సిరీస్ నివేదికలు…",
+    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…"
   },
   "edit": {
     "edit": "సవరించు",

@@ -708,5 +708,41 @@
       "episodes": "Épisodes",
       "locations": "Décors"
     }
+  },
+  "projectRename": {
+    "open": "Renommer dans tous les scripts…",
+    "title": "Renommer dans tous les scripts",
+    "intro": "Renommez un personnage ou un lieu dans tous les scripts de ce projet. Décochez un script pour l’exclure, ou ouvrez sa liste pour choisir les changements un par un : les noms de personnage et les en-têtes de scène sont choisis, les autres mentions sont à votre choix.",
+    "loading": "Lecture des scripts : {{done}} sur {{total}}…",
+    "what": "Que renommer",
+    "character": "Un personnage",
+    "location": "Un décor",
+    "from": "Nom",
+    "to": "Nouveau nom",
+    "none": "Introuvable dans les scripts.",
+    "summary": "Scripts : {{scripts}} · Changements choisis : {{chosen}}",
+    "allMentions": "Toutes les mentions",
+    "noMentions": "Aucune mention",
+    "kind": {
+      "cue": "Personnage",
+      "heading": "En-tête",
+      "mention": "Mention"
+    },
+    "apply": "Renommer",
+    "done": "Renommé — scripts : {{scripts}} · changements : {{places}}",
+    "changedSince": "Modifiés depuis l’ouverture, donc laissés tels quels : {{titles}}",
+    "failed": "Impossible d’enregistrer : {{titles}}",
+    "locationsFailed": "Impossible de mettre à jour la base des décors : {{message}}",
+    "live": "Les scripts en direct sont exclus ; renommez-y pendant qu’ils sont ouverts : {{titles}}",
+    "unread": "Illisibles, donc exclus : {{titles}}",
+    "scriptCount": "{{chosen}} sur {{total}} choisis",
+    "eachChange": "Choisir les changements un par un",
+    "detailsOnly": "Seules ses données de personnage changent : fiches, relations, étiquettes de distribution et détails de scène.",
+    "detailsKept": "Certains noms de personnage restent tels quels, donc ses données de personnage gardent l’ancien nom.",
+    "revisionMarked": "Le mode Révision est activé : le nouveau texte est marqué dans la couleur de révision.",
+    "locationMerge": "{{target}} figure déjà dans la base des lieux, donc les en-têtes renommés utiliseront sa fiche. Les scènes qui utilisaient un aspect de {{name}} montreront celui de {{target}} pour leur moment de la journée.",
+    "openElsewhere": "Ouverts dans un éditeur, donc laissés tels quels ; fermez-les et renommez à nouveau : {{titles}}",
+    "doneVersioned": "Renommé — scripts : {{scripts}} · changements : {{places}}. Le projet tel qu’il était est conservé dans Versions.",
+    "versionMessage": "Avant de renommer {{from}} en {{to}}"
   }
 }

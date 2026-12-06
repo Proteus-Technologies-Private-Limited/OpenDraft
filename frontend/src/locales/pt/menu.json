@@ -210,7 +210,8 @@
     "avSpreadsheetCsv": "Planilha AV (.csv)",
     "trackChanges": "Controlar alterações",
     "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in",
-    "seriesReports": "Relatórios da série…"
+    "seriesReports": "Relatórios da série…",
+    "renameAcrossScripts": "Renomear em todos os roteiros…"
   },
   "edit": {
     "edit": "Editar",

@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV स्प्रेडशीट (.csv)",
     "trackChanges": "बदल ट्रॅक करा",
     "trackChangesSinceCheckIn": "शेवटच्या चेक-इननंतरचे बदल ट्रॅक करा",
-    "seriesReports": "मालिका अहवाल…"
+    "seriesReports": "मालिका अहवाल…",
+    "renameAcrossScripts": "सर्व स्क्रिप्टमध्ये नाव बदला…"
   },
   "edit": {
     "edit": "संपादन",

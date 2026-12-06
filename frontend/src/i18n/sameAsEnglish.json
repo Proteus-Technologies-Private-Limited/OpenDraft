@@ -116,6 +116,7 @@
   "projects:deleteScript.pages_other",
   "projects:list.cloudBadge",
   "projects:list.localBadge",
+  "projects:projectRename.kind.mention",
   "projects:properties.field.agent",
   "projects:properties.field.copyright",
   "projects:properties.field.genre",

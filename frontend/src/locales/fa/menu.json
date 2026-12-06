@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "صفحه‌گسترده صدا و تصویر (.csv)",
     "trackChanges": "ردیابی تغییرات",
     "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه",
-    "seriesReports": "گزارش‌های سریال…"
+    "seriesReports": "گزارش‌های سریال…",
+    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…"
   },
   "edit": {
     "edit": "ویرایش",

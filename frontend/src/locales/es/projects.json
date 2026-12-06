@@ -708,5 +708,41 @@
       "episodes": "Episodios",
       "locations": "Localizaciones"
     }
+  },
+  "projectRename": {
+    "open": "Renombrar en todos los guiones…",
+    "title": "Renombrar en todos los guiones",
+    "intro": "Cambia el nombre de un personaje o un lugar en todos los guiones de este proyecto. Desmarca un guion para dejarlo fuera, o abre su lista para elegir los cambios uno a uno: los nombres de personaje y los encabezados de escena están elegidos; las demás menciones las eliges tú.",
+    "loading": "Leyendo guiones: {{done}} de {{total}}…",
+    "what": "Qué renombrar",
+    "character": "Un personaje",
+    "location": "Una localización",
+    "from": "Nombre",
+    "to": "Nombre nuevo",
+    "none": "No aparece en ningún guion.",
+    "summary": "Guiones: {{scripts}} · Cambios elegidos: {{chosen}}",
+    "allMentions": "Todas las menciones",
+    "noMentions": "Ninguna mención",
+    "kind": {
+      "cue": "Personaje",
+      "heading": "Encabezado",
+      "mention": "Mención"
+    },
+    "apply": "Renombrar",
+    "done": "Renombrado — guiones: {{scripts}} · cambios: {{places}}",
+    "changedSince": "Cambiaron desde que abriste esto, así que no se tocaron: {{titles}}",
+    "failed": "No se pudieron guardar: {{titles}}",
+    "locationsFailed": "No se pudo actualizar la base de localizaciones: {{message}}",
+    "live": "Los guiones en vivo quedan fuera; renómbralos allí mientras estén abiertos: {{titles}}",
+    "unread": "No se pudieron leer, así que quedan fuera: {{titles}}",
+    "scriptCount": "{{chosen}} de {{total}} elegidos",
+    "eachChange": "Elegir los cambios uno a uno",
+    "detailsOnly": "Solo cambian los datos del personaje: perfiles, relaciones, etiquetas de reparto y detalles de escena.",
+    "detailsKept": "Algunos nombres de personaje se quedan como están, así que sus datos de personaje conservan el nombre anterior.",
+    "revisionMarked": "El Modo revisión está activado: el texto nuevo se marca con el color de la revisión.",
+    "locationMerge": "{{target}} ya está en la Base de datos de lugares, así que los encabezados renombrados usarán su ficha. Las escenas que usaban un aspecto de {{name}} mostrarán el aspecto de {{target}} para su momento del día.",
+    "openElsewhere": "Abiertos en un editor, así que no se tocan; ciérralos y vuelve a cambiar el nombre: {{titles}}",
+    "doneVersioned": "Nombre cambiado — guiones: {{scripts}} · cambios: {{places}}. El proyecto tal como estaba se guarda en Versiones.",
+    "versionMessage": "Antes de cambiar {{from}} por {{to}}"
   }
 }

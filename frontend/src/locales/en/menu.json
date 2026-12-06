@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV Spreadsheet (.csv)",
     "trackChanges": "Track Changes",
     "trackChangesSinceCheckIn": "Track Changes Since Last Check-In",
-    "seriesReports": "Series Reports…"
+    "seriesReports": "Series Reports…",
+    "renameAcrossScripts": "Rename Across Scripts…"
   },
   "edit": {
     "edit": "Edit",

@@ -708,5 +708,41 @@
       "episodes": "Episódios",
       "locations": "Locações"
     }
+  },
+  "projectRename": {
+    "open": "Renomear em todos os roteiros…",
+    "title": "Renomear em todos os roteiros",
+    "intro": "Renomeie um personagem ou um local em todos os roteiros deste projeto. Desmarque um roteiro para deixá-lo de fora, ou abra a lista dele para escolher as mudanças uma a uma: nomes de personagem e cabeçalhos de cena já vêm escolhidos; as outras menções você escolhe.",
+    "loading": "Lendo roteiros: {{done}} de {{total}}…",
+    "what": "O que renomear",
+    "character": "Um personagem",
+    "location": "Uma locação",
+    "from": "Nome",
+    "to": "Novo nome",
+    "none": "Não aparece em nenhum roteiro.",
+    "summary": "Roteiros: {{scripts}} · Mudanças escolhidas: {{chosen}}",
+    "allMentions": "Todas as menções",
+    "noMentions": "Nenhuma menção",
+    "kind": {
+      "cue": "Personagem",
+      "heading": "Cabeçalho",
+      "mention": "Menção"
+    },
+    "apply": "Renomear",
+    "done": "Renomeado — roteiros: {{scripts}} · mudanças: {{places}}",
+    "changedSince": "Mudaram desde que você abriu isto, então não foram tocados: {{titles}}",
+    "failed": "Não foi possível salvar: {{titles}}",
+    "locationsFailed": "Não foi possível atualizar o banco de locações: {{message}}",
+    "live": "Roteiros ao vivo ficam de fora; renomeie lá enquanto estiverem abertos: {{titles}}",
+    "unread": "Não puderam ser lidos, então ficaram de fora: {{titles}}",
+    "scriptCount": "{{chosen}} de {{total}} escolhidas",
+    "eachChange": "Escolher as mudanças uma a uma",
+    "detailsOnly": "Só os dados do personagem mudam: perfis, relações, etiquetas de elenco e detalhes de cena.",
+    "detailsKept": "Alguns nomes de personagem ficam como estão, então os dados do personagem mantêm o nome antigo.",
+    "revisionMarked": "O Modo de revisão está ativado: o texto novo é marcado na cor da revisão.",
+    "locationMerge": "{{target}} já está no Banco de locais, então os cabeçalhos renomeados vão usar o registro dele. Cenas que usavam um visual de {{name}} vão mostrar o visual de {{target}} para o período do dia.",
+    "openElsewhere": "Abertos em um editor, então ficam como estão; feche-os e renomeie de novo: {{titles}}",
+    "doneVersioned": "Renomeado — roteiros: {{scripts}} · mudanças: {{places}}. O projeto como estava fica guardado em Versões.",
+    "versionMessage": "Antes de renomear {{from}} para {{to}}"
   }
 }

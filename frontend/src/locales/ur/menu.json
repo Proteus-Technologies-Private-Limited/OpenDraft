@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV اسپریڈ شیٹ (.csv)",
     "trackChanges": "تبدیلیوں کا سراغ",
     "trackChangesSinceCheckIn": "آخری چیک اِن کے بعد کی تبدیلیوں کا سراغ",
-    "seriesReports": "سیریز رپورٹس…"
+    "seriesReports": "سیریز رپورٹس…",
+    "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…"
   },
   "edit": {
     "edit": "ترمیم",

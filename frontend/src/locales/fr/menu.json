@@ -210,7 +210,8 @@
     "avSpreadsheetCsv": "Tableur AV (.csv)",
     "trackChanges": "Suivre les modifications",
     "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage",
-    "seriesReports": "Rapports de la série…"
+    "seriesReports": "Rapports de la série…",
+    "renameAcrossScripts": "Renommer dans tous les scripts…"
   },
   "edit": {
     "edit": "Édition",

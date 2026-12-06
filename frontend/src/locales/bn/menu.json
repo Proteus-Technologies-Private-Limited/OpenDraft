@@ -205,7 +205,8 @@
     "avSpreadsheetCsv": "AV স্প্রেডশিট (.csv)",
     "trackChanges": "পরিবর্তন ট্র্যাক",
     "trackChangesSinceCheckIn": "শেষ চেক-ইনের পর থেকে পরিবর্তন ট্র্যাক",
-    "seriesReports": "সিরিজ রিপোর্ট…"
+    "seriesReports": "সিরিজ রিপোর্ট…",
+    "renameAcrossScripts": "সব স্ক্রিপ্টে নাম বদলান…"
   },
   "edit": {
     "edit": "সম্পাদনা",

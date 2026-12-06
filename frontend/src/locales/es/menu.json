@@ -210,7 +210,8 @@
     "avSpreadsheetCsv": "Hoja de cálculo AV (.csv)",
     "trackChanges": "Control de cambios",
     "trackChangesSinceCheckIn": "Control de cambios desde la última versión registrada",
-    "seriesReports": "Informes de la serie…"
+    "seriesReports": "Informes de la serie…",
+    "renameAcrossScripts": "Renombrar en todos los guiones…"
   },
   "edit": {
     "edit": "Editar",

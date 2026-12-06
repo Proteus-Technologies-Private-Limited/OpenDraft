@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -56,6 +56,8 @@ import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import { episodeScripts } from '../utils/seriesReports';
+import ProjectRenameDialog from './ProjectRenameDialog';
+import { scriptOpenAnywhere } from '../services/openDocuments';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -894,6 +896,11 @@ const ProjectView: React.FC = () => {
   const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
+  // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
+  const [renameOpen, setRenameOpen] = useState(false);
+  const renameScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
+  const readForRename = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
+  const isLiveScript = React.useCallback((script: ScriptMeta) => opensLive(projectId, script), [projectId]);
 
   // ── Handlers ──
 
@@ -1282,6 +1289,12 @@ const ProjectView: React.FC = () => {
       action: () => setSeriesReportsOpen(true),
       disabled: loading,
     }] : []),
+    ...(!sharedProject && renameScripts.length > 0 ? [{
+      icon: <FaExchangeAlt />,
+      label: translate('menu:file.renameAcrossScripts'),
+      action: () => setRenameOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
       label: translate('menu:file.projectProperties'),
@@ -1397,6 +1410,11 @@ const ProjectView: React.FC = () => {
           {seriesEpisodes.length > 0 && (
             <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
               {t('seriesReports.open')}
+            </button>
+          )}
+          {!sharedProject && renameScripts.length > 0 && (
+            <button className="project-action-btn" onClick={() => setRenameOpen(true)}>
+              {t('projectRename.open')}
             </button>
           )}
           {canLinkFiles && (
@@ -1825,6 +1843,25 @@ const ProjectView: React.FC = () => {
           scripts={seriesEpisodes}
           readScript={readEpisode}
           onClose={() => setSeriesReportsOpen(false)}
+        />
+      )}
+
+      {renameOpen && projectId && (
+        <ProjectRenameDialog
+          scripts={renameScripts}
+          readScript={readForRename}
+          saveScript={(scriptId, content) => client.saveScript(projectId, scriptId, { content })}
+          locations={{
+            list: () => api.listLocations(projectId),
+            update: (id, patch) => api.updateLocation(projectId, id, patch),
+          }}
+          isLive={isLiveScript}
+          isOpen={(scriptId) => scriptOpenAnywhere(projectId, scriptId)}
+          // In the apps, versions are kept on the device, where a cloud
+          // project's scripts are not: checking it in would keep nothing.
+          checkin={isCloud && !isWeb() ? undefined : (message) => api.checkin(projectId, message)}
+          onRenamed={() => { void fetchScripts(); void fetchVersions(); }}
+          onClose={() => setRenameOpen(false)}
         />
       )}
 

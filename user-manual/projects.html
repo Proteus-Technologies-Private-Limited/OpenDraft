@@ -390,6 +390,22 @@
     </ul>
     <p>Each script is measured by its own saved page size, format and pacing, whichever script is open in the editor. Like the reports of one script, each can be exported as CSV, for a spreadsheet, or as PDF, named after the project. Treatments are not counted, and a script that cannot be read is named and left out.</p>
 
+    <h2 id="rename-across-scripts">Renaming Across Scripts</h2>
+    <p>To rename a character or a location in every script of a project at once &mdash; a recast, a change of setting between drafts &mdash; use <strong>Rename Across Scripts&hellip;</strong> (or <strong>File &gt; Rename Across Scripts&hellip;</strong> inside the project). It works like <a href="characters.html">Rename Character</a> in one script, for all of them.</p>
+    <ol>
+      <li>Choose <strong>A character</strong> or <strong>A location</strong>, pick the name from the list (or type it) and type the new name.</li>
+      <li>Every script the name is in is listed with a tick. Untick a script to leave it as it is.</li>
+      <li>To choose a script&rsquo;s changes one by one, open <strong>Choose changes one by one</strong> under it: each change is shown in its line, the name struck through and the new one beside it. A character&rsquo;s cues and a location&rsquo;s scene headings are ticked: cues keep their extensions, so <em>SARAH (V.O.)</em> becomes <em>SAM (V.O.)</em>. Other places the name appears &mdash; in action, dialogue or another heading &mdash; are listed unticked, since a name can also be an ordinary word; tick the ones to change, or use <strong>All mentions</strong>.</li>
+      <li>Click <strong>Rename</strong>. The new name is written the way the old one was: SARAH becomes SAM, Sarah becomes Sam.</li>
+    </ol>
+    <ul>
+      <li>Renaming a character also renames it in each scene&rsquo;s details (who is there, their costumes), its profile, relationships and Cast tags, in every script where all its cues are renamed. Where you leave some cues unticked, that script&rsquo;s character details keep the old name, and the list says so. A script that has the character only in its details is listed too. Renaming onto a character who already exists merges the two, as in one script.</li>
+      <li>Renaming a location also renames its record in the project&rsquo;s Location Database, keeping the old name as an alias, so its pictures, looks and notes stay with it. If the new name already has a record, the renamed headings use that one, and the dialog tells you before you rename.</li>
+      <li>In a script with Revision Mode on, the new text is marked in the revision colour, as a rename in the script itself would be.</li>
+      <li>Each script is read again just before it changes. One that has changed since you opened the dialog &mdash; edited on another device, say &mdash; or that is open in an editor is left as it is and named, so nothing is overwritten. The dialog stays open with just those scripts, so once they are closed you can click <strong>Rename</strong> again. Live scripts are left out too: rename in them while they are open.</li>
+      <li>Treatments are not changed. The rename is not part of any script&rsquo;s Undo, but in a project that keeps versions, the project is saved to <strong>Versions</strong> just before it, so you can restore it from there. In the desktop and mobile apps, a project kept in OpenDraft Cloud has no versions on the device, so nothing is saved there first.</li>
+    </ul>
+
     <h2 id="export-import-project">Exporting and Importing a Project</h2>
 
     <p><strong>Export Project</strong>, inside a project, saves the whole project as a single <code>.zip</code> file; <strong>File &gt; Export Project as ZIP&hellip;</strong> there does the same. <strong>Import Project</strong>, on the Projects screen, opens one as a new project, with its scripts, its properties and its images; <strong>File &gt; Import Project from ZIP&hellip;</strong> there does the same. The project is made where you are looking: when the Projects screen shows OpenDraft Cloud it goes into your cloud account (sign in first), and when it shows this device it stays on this device. In the cloud the whole project, its scripts and images together, has to fit your plan&rsquo;s file and storage limits: if it would not, nothing is imported and you are told which limit it would pass. Use them to move a project to another device or to keep a copy outside the app.</p>

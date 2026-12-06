@@ -225,7 +225,8 @@
     "avSpreadsheetCsv": "جدول AV (.csv)",
     "trackChanges": "تتبّع التغييرات",
     "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار",
-    "seriesReports": "تقارير المسلسل…"
+    "seriesReports": "تقارير المسلسل…",
+    "renameAcrossScripts": "إعادة التسمية في كل السيناريوهات…"
   },
   "edit": {
     "edit": "تحرير",

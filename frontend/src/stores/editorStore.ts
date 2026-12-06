@@ -1357,6 +1357,48 @@ function _pushBeatSnapshot(get: () => EditorState, force = false) {
   useEditorStore.setState({ _beatUndoStack: stack, _beatRedoStack: [], _beatSnapshotTime: now, canBeatUndo: true, canBeatRedo: false } as any);
 }
 
+/** A script's character data — profiles, relationships, cast tags — as saved with it and held by the store. */
+export interface CharacterData {
+  characterProfiles: CharacterProfile[];
+  characterRelationships: CharacterRelationship[];
+  tags: TagItem[];
+}
+
+/**
+ * The character data after `from` is renamed `to` (both canonical names).
+ * Renaming onto a character who already has a profile merges the two: the
+ * existing profile wins, empty fields are filled from the old one. Used by
+ * the editor's rename and by a project's rename of saved scripts.
+ */
+export function renameCharacterData(data: CharacterData, from: string, to: string): CharacterData {
+  const rn = (n: string) => (characterKey(n) === from ? to : n);
+  const source = data.characterProfiles.find((p) => p.name === from);
+  const target = data.characterProfiles.find((p) => p.name === to);
+  let characterProfiles = data.characterProfiles;
+  if (source && target) {
+    const merged: CharacterProfile = { ...target };
+    for (const [k, v] of Object.entries(source) as [keyof CharacterProfile, unknown][]) {
+      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes') continue;
+      if (typeof v === 'string' && v && !merged[k]) (merged as unknown as Record<string, unknown>)[k] = v;
+    }
+    merged.images = [...target.images, ...source.images.filter((i) => !target.images.includes(i))];
+    if (!target.voice && source.voice) merged.voice = source.voice;
+    merged.costumes = mergeCostumes(target.costumes ?? [], source.costumes ?? []);
+    characterProfiles = data.characterProfiles
+      .filter((p) => p.name !== from)
+      .map((p) => (p.name === to ? merged : p));
+  } else if (source) {
+    characterProfiles = data.characterProfiles.map((p) => (p.name === from ? { ...p, name: to } : p));
+  }
+  return {
+    characterProfiles,
+    characterRelationships: data.characterRelationships
+      .map((r) => ({ ...r, characterA: rn(r.characterA), characterB: rn(r.characterB) }))
+      .filter((r) => r.characterA !== r.characterB),
+    tags: data.tags.map((t) => (t.categoryId === 'cast' && characterKey(t.name) === from ? { ...t, name: to } : t)),
+  };
+}
+
 export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => ({
   activeElement: 'action',
   setActiveElement: (el) => set({ activeElement: el }),
@@ -1810,42 +1852,9 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
       const to = characterKey(newName);
       if (!from || !to || from === to) return {};
       const rn = (n: string) => (characterKey(n) === from ? to : n);
-
-      const source = s.characterProfiles.find((p) => p.name === from);
-      const target = s.characterProfiles.find((p) => p.name === to);
-      let characterProfiles = s.characterProfiles;
-      if (source && target) {
-        // Merge: the existing profile wins, empty fields are filled from the old one.
-        const merged: CharacterProfile = { ...target };
-        for (const [k, v] of Object.entries(source) as [keyof CharacterProfile, unknown][]) {
-          if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes') continue;
-          if (typeof v === 'string' && v && !merged[k]) (merged as unknown as Record<string, unknown>)[k] = v;
-        }
-        merged.images = [...target.images, ...source.images.filter((i) => !target.images.includes(i))];
-        if (!target.voice && source.voice) merged.voice = source.voice;
-        merged.costumes = mergeCostumes(target.costumes ?? [], source.costumes ?? []);
-        characterProfiles = s.characterProfiles
-          .filter((p) => p.name !== from)
-          .map((p) => (p.name === to ? merged : p));
-      } else if (source) {
-        characterProfiles = s.characterProfiles.map((p) => (p.name === from ? { ...p, name: to } : p));
-      }
-
-      const characterRelationships = s.characterRelationships
-        .map((r) => ({ ...r, characterA: rn(r.characterA), characterB: rn(r.characterB) }))
-        .filter((r) => r.characterA !== r.characterB);
-
-      const characters = Array.from(new Set(s.characters.map(rn)));
-
-      const tags = s.tags.map((t) =>
-        t.categoryId === 'cast' && characterKey(t.name) === from ? { ...t, name: to } : t,
-      );
-
       return {
-        characterProfiles,
-        characterRelationships,
-        characters,
-        tags,
+        ...renameCharacterData(s, from, to),
+        characters: Array.from(new Set(s.characters.map(rn))),
         selectedCharacter: s.selectedCharacter && characterKey(s.selectedCharacter) === from ? to : s.selectedCharacter,
       };
     }),
