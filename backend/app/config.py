@@ -136,6 +136,12 @@ MAX_UPLOAD_MB = _limit_setting("MAX_UPLOAD_MB", 50)
 READER_COPIES_PER_SCRIPT = _limit_setting("READER_COPIES_PER_SCRIPT", 5)
 READER_COPIES_PER_USER = _limit_setting("READER_COPIES_PER_USER", READER_COPIES_PER_SCRIPT * FREE_PLAN_FILE_LIMIT)
 
+# Import from Link on the web: the server fetches a shared file for the user.
+# Downloads one account may run at once, and the largest file passed on.
+# Zero means unlimited.
+LINK_IMPORTS_PER_USER = _limit_setting("LINK_IMPORTS_PER_USER", 5)
+LINK_IMPORT_MAX_MB = _limit_setting("LINK_IMPORT_MAX_MB", 25)
+
 # Deleted projects and scripts are kept in a per-user trash for this many days
 # so support can restore them, then purged. 0 deletes immediately, as before.
 try:

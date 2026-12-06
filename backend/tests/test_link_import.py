@@ -1,11 +1,19 @@
 """Importing a file shared by link: the server fetches only Dropbox and Google
-download hosts, every redirect included, and passes the file on with its name."""
+download hosts, every redirect included, and streams the file on with its
+name, within a size limit, a deadline and a number of downloads per account."""
+import asyncio
+
 import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app import config
 from app.api import link_import
+from app.dependencies import require_verified_user
+from app.services.auth_service import AuthUser
+
+USER = AuthUser(id="u1", email="writer@example.com", display_name="Writer", email_verified=True)
 
 
 def make_client(monkeypatch, handler):
@@ -15,6 +23,7 @@ def make_client(monkeypatch, handler):
     )
     app = FastAPI()
     app.include_router(link_import.router, prefix="/api/import")
+    app.dependency_overrides[require_verified_user] = lambda: USER
     return TestClient(app)
 
 
@@ -33,6 +42,11 @@ def test_follows_the_service_to_the_file_and_keeps_its_name(monkeypatch):
     assert resp.status_code == 200
     assert resp.content == b"<FinalDraft/>"
     assert resp.headers["content-disposition"] == 'attachment; filename="Pilot.fdx"'
+    # Passed on as bytes, never as whatever the service called them.
+    assert resp.headers["content-type"] == "application/octet-stream"
+    assert resp.headers["x-content-type-options"] == "nosniff"
+    assert resp.headers["x-download-type"] == "application/octet-stream"
+    assert link_import._running == {}
 
 
 @pytest.mark.parametrize("url", [
@@ -73,10 +87,51 @@ def test_a_page_instead_of_the_file_means_it_is_not_shared(monkeypatch, status, 
     assert resp.json()["detail"] == {"error": "not_shared"}
 
 
-def test_stops_reading_a_file_over_the_limit(monkeypatch):
-    monkeypatch.setattr(link_import, "MAX_BYTES", 10)
-    resp = make_client(monkeypatch, lambda r: httpx.Response(200, content=b"x" * 50, headers={"content-type": "application/zip"})).post(
+def test_refuses_a_file_that_says_it_is_over_the_limit(monkeypatch):
+    monkeypatch.setattr(config, "LINK_IMPORT_MAX_MB", 1)
+    big = b"x" * (1024 * 1024 + 1)
+    resp = make_client(monkeypatch, lambda r: httpx.Response(200, content=big, headers={"content-type": "application/zip"})).post(
         "/api/import/link", json={"url": DROPBOX}
     )
     assert resp.status_code == 413
-    assert resp.json()["detail"] == {"error": "too_large"}
+    assert resp.json()["detail"] == {"error": "too_large", "limit_mb": 1}
+    assert link_import._running == {}
+
+
+def test_cuts_off_a_file_that_runs_over_the_limit_unannounced(monkeypatch):
+    monkeypatch.setattr(config, "LINK_IMPORT_MAX_MB", 1)
+
+    async def body():
+        for _ in range(3):
+            yield b"x" * (512 * 1024)
+
+    client = make_client(monkeypatch, lambda r: httpx.Response(200, content=body(), headers={"content-type": "application/zip"}))
+    # The connection drops part way, so the app never takes it for the whole file.
+    with pytest.raises(link_import.LinkDownloadCutOff):
+        client.post("/api/import/link", json={"url": DROPBOX})
+    assert link_import._running == {}
+
+
+def test_gives_up_on_a_service_that_takes_too_long(monkeypatch):
+    monkeypatch.setattr(link_import, "_DEADLINE", 0.05)
+
+    async def slow(request):
+        await asyncio.sleep(1)
+        return httpx.Response(200, content=b"x")
+
+    resp = make_client(monkeypatch, slow).post("/api/import/link", json={"url": DROPBOX})
+    assert resp.status_code == 504
+    assert link_import._running == {}
+
+
+def test_runs_only_so_many_downloads_for_one_account_at_once(monkeypatch):
+    monkeypatch.setattr(config, "LINK_IMPORTS_PER_USER", 2)
+    client = make_client(monkeypatch, lambda r: httpx.Response(200, content=b"x", headers={"content-type": "application/pdf"}))
+    monkeypatch.setitem(link_import._running, USER.id, 2)
+    resp = client.post("/api/import/link", json={"url": DROPBOX})
+    assert resp.status_code == 429
+    assert resp.json()["detail"] == {"error": "busy"}
+    link_import._running[USER.id] = 1
+    assert client.post("/api/import/link", json={"url": DROPBOX}).status_code == 200
+    # Its own download is counted only while it runs.
+    assert link_import._running[USER.id] == 1

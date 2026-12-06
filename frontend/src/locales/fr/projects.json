@@ -600,10 +600,14 @@
         "unsupported": "Ce n’est pas un lien Dropbox, Google Drive ou Google Docs.",
         "driveFolder": "Impossible d’importer un dossier Google Drive. Partagez plutôt ses fichiers, ou un ZIP de ceux-ci.",
         "notShared": "Téléchargement impossible. Vérifiez qu’il est partagé avec toute personne disposant du lien.",
-        "tooLarge": "Trop volumineux pour être importé (plus de 100 Mo).",
+        "tooLarge": "Trop volumineux pour être importé (plus de {{mb}} Mo).",
+        "busy": "Trop de téléchargements en même temps. Réessayez ce lien dans un instant.",
+        "interrupted": "Le téléchargement s’est arrêté en cours de route. Réessayez, ou partagez un fichier plus petit.",
+        "badZip": "Impossible d’ouvrir ce fichier ZIP.",
         "signIn": "Connectez-vous pour importer depuis un lien.",
         "network": "Impossible d’accéder au lien. Vérifiez votre connexion et réessayez."
-      }
+      },
+      "failed": "Impossible d’ajouter les liens. Réessayez."
     },
     "showNotes": "Voir les notes"
   }

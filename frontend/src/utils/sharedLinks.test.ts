@@ -11,6 +11,7 @@ import { projectImportExtensions } from './importScreenplay';
 
 const bytes = (text: string) => new TextEncoder().encode(text).buffer as ArrayBuffer;
 const text = (buffer: ArrayBuffer | null) => new TextDecoder().decode(buffer!);
+const EXT = projectImportExtensions();
 
 describe('share links', () => {
   it('downloads a Dropbox file or folder, keeping its key', () => {
@@ -60,6 +61,15 @@ describe('share links', () => {
     expect(downloadName(null, 'application/octet-stream', '1aBcD')).toBe('1aBcD');
     expect(downloadName('attachment; filename="Pilot.fdx"', 'application/octet-stream', '1aBcD')).toBe('Pilot.fdx');
   });
+  it('reads a Google Doc link copied while signed in to several accounts', () => {
+    expect(parseShareLink('https://docs.google.com/document/u/1/d/1aBcD_eFgHiJkLmNoPq/edit')).toEqual({
+      url: 'https://docs.google.com/document/d/1aBcD_eFgHiJkLmNoPq/export?format=docx', folder: false, name: '1aBcD_eFgHiJkLmNoPq.docx',
+    });
+  });
+
+  it('keeps a name with a broken escape as written, rather than failing', () => {
+    expect(parseShareLink('https://www.dropbox.com/s/abc123/Pilot%E0%A4.fdx')).toMatchObject({ folder: false, name: 'Pilot%E0%A4.fdx' });
+  });
 });
 
 describe('a shared folder', () => {
@@ -70,7 +80,7 @@ describe('a shared folder', () => {
     zip.file('notes.txt', 'ideas');
     zip.file('Old/Pilot v1.fdx', 'old');
     zip.file('.DS_Store', 'x');
-    const files = await zipFolderFiles(await zip.generateAsync({ type: 'arraybuffer' }));
+    const files = await zipFolderFiles(await zip.generateAsync({ type: 'arraybuffer' }), EXT);
     expect(files.map((f) => f.name)).toEqual(['Episode 2.fountain', 'notes.txt', 'Pilot.fdx']);
     expect(text(files[2].bytes)).toBe('<FinalDraft/>');
     // Plain text from a folder waits for the writer, as a picked folder's does.
@@ -82,8 +92,23 @@ describe('a shared folder', () => {
     const zip = new JSZip();
     zip.file('Season 1/Pilot.fdx', 'x');
     zip.file('Season 1/Drafts/Old.fdx', 'y');
-    const files = await zipFolderFiles(await zip.generateAsync({ type: 'arraybuffer' }));
+    const files = await zipFolderFiles(await zip.generateAsync({ type: 'arraybuffer' }), EXT);
     expect(files.map((f) => f.name)).toEqual(['Pilot.fdx']);
+  });
+  it('unpacks only the files it can import, and lists the rest unread', async () => {
+    const zip = new JSZip();
+    zip.file('Pilot.fdx', 'x');
+    zip.file('Teaser.mov', 'not a script');
+    const files = await zipFolderFiles(await zip.generateAsync({ type: 'arraybuffer' }), EXT);
+    expect(files.map((f) => [f.name, f.bytes === null])).toEqual([['Pilot.fdx', false], ['Teaser.mov', true]]);
+  });
+
+  it('stops unpacking past its limit, and says a file is not a ZIP', async () => {
+    const zip = new JSZip();
+    zip.file('Pilot.fdx', 'x'.repeat(2 * 1024 * 1024));
+    const data = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+    await expect(zipFolderFiles(data, EXT, 1)).rejects.toThrow('Too large to import (over 1 MB).');
+    await expect(zipFolderFiles(bytes('not a zip'), EXT)).rejects.toThrow('Couldn’t open this ZIP file.');
   });
 });
 
@@ -97,7 +122,7 @@ describe('downloading (the web app, through its server)', () => {
       status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="Night Swim.fountain"' },
     }));
     vi.stubGlobal('fetch', fetch);
-    const [file] = await filesFromLinks(DRIVE);
+    const [file] = await filesFromLinks(DRIVE, EXT);
     expect(file).toMatchObject({ name: 'Night Swim.fountain' });
     expect(text(file.bytes)).toBe('Title: Night Swim');
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
@@ -111,7 +136,7 @@ describe('downloading (the web app, through its server)', () => {
       if (url.includes('dropbox')) return new Response(JSON.stringify({ detail: { error: 'not_shared' } }), { status: 422 });
       return new Response(bytes('INT. A'), { status: 200, headers: { 'Content-Type': 'text/plain' } });
     }));
-    const files = await filesFromLinks(`https://www.dropbox.com/s/abc/Private.fdx\n${DRIVE}\nhttps://drive.google.com/drive/folders/1aBcDeFgHiJkLmNo\nhttps://example.com/x.fdx`);
+    const files = await filesFromLinks(`https://www.dropbox.com/s/abc/Private.fdx\n${DRIVE}\nhttps://drive.google.com/drive/folders/1aBcDeFgHiJkLmNo\nhttps://example.com/x.fdx`, EXT);
     expect(files.map((f) => [f.name, f.error ?? null])).toEqual([
       ['https://www.dropbox.com/s/abc/Private.fdx', 'Couldn’t download this. Check that it’s shared with anyone who has the link.'],
       ['1aBcD_eFgHiJkLmNoPqRsTuVwXyZ.txt', null],
@@ -130,12 +155,52 @@ describe('downloading (the web app, through its server)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(data, {
       status: 200, headers: { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="Season 1.zip"' },
     })));
-    expect((await filesFromLinks(DRIVE)).map((f) => f.name)).toEqual(['Episode 2.fountain', 'Pilot.fdx']);
+    expect((await filesFromLinks(DRIVE, EXT)).map((f) => f.name)).toEqual(['Episode 2.fountain', 'Pilot.fdx']);
+  });
+
+  it('names a download by the type the service gave it, which the server passes on beside its plain bytes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(bytes('INT. A'), {
+      status: 200, headers: { 'Content-Type': 'application/octet-stream', 'X-Download-Type': 'text/plain; charset=utf-8' },
+    })));
+    expect((await filesFromLinks(DRIVE, EXT))[0].name).toBe('1aBcD_eFgHiJkLmNoPqRsTuVwXyZ.txt');
+  });
+
+  it('says why the server would not pass a file on, with its limit', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ detail: { error: 'too_large', limit_mb: 25 } }), { status: 413 })));
+    expect((await filesFromLinks(DRIVE, EXT))[0].error).toBe('Too large to import (over 25 MB).');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ detail: { error: 'busy' } }), { status: 429 })));
+    expect((await filesFromLinks(DRIVE, EXT))[0].error).toMatch(/Too many downloads at once/);
+  });
+
+  it('fails a download the server cut off part way', async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2, 3]));
+        controller.error(new TypeError('network error'));
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } })));
+    expect((await filesFromLinks(DRIVE, EXT))[0].error).toMatch(/stopped part way/);
+  });
+
+  it('downloads no more than five links at once', async () => {
+    let running = 0;
+    let most = 0;
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      most = Math.max(most, ++running);
+      await new Promise((r) => setTimeout(r, 5));
+      running--;
+      return new Response(bytes('INT. A'), { status: 200, headers: { 'Content-Type': 'text/plain' } });
+    }));
+    const links = Array.from({ length: 8 }, (_, i) => `https://drive.google.com/file/d/1aBcD_eFgHiJkLm${i}/view`).join('\n');
+    const files = await filesFromLinks(links, EXT);
+    expect(files.map((f) => f.name)).toEqual(Array.from({ length: 8 }, (_, i) => `1aBcD_eFgHiJkLm${i}.txt`));
+    expect(most).toBe(5);
   });
 
   it('treats a page in place of the file as not shared', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>Sign in</html>', { status: 200, headers: { 'Content-Type': 'text/html' } })));
-    const [file] = await filesFromLinks(DRIVE);
+    const [file] = await filesFromLinks(DRIVE, EXT);
     expect(file.error).toMatch(/shared with anyone/);
   });
 });

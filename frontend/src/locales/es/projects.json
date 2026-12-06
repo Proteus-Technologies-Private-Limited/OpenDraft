@@ -600,10 +600,14 @@
         "unsupported": "No es un enlace de Dropbox, Google Drive ni Google Docs.",
         "driveFolder": "No se pueden importar carpetas de Google Drive. Comparte los archivos que contiene, o un ZIP con ellos.",
         "notShared": "No se pudo descargar. Comprueba que esté compartido con cualquiera que tenga el enlace.",
-        "tooLarge": "Demasiado grande para importar (más de 100 MB).",
+        "tooLarge": "Demasiado grande para importar (más de {{mb}} MB).",
+        "busy": "Demasiadas descargas a la vez. Vuelve a probar este enlace en un momento.",
+        "interrupted": "La descarga se detuvo a medias. Vuelve a intentarlo o comparte un archivo más pequeño.",
+        "badZip": "No se pudo abrir este archivo ZIP.",
         "signIn": "Inicia sesión para importar desde un enlace.",
         "network": "No se pudo acceder al enlace. Comprueba tu conexión e inténtalo de nuevo."
-      }
+      },
+      "failed": "No se pudieron añadir los enlaces. Vuelve a intentarlo."
     },
     "showNotes": "Ver notas"
   }

@@ -115,8 +115,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    # A file downloaded for an Import carries its name here.
-    expose_headers=["Content-Disposition"],
+    # A file downloaded for an Import carries its name and its type here.
+    expose_headers=["Content-Disposition", "X-Download-Type"],
 )
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])

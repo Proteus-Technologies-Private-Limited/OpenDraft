@@ -576,10 +576,14 @@
         "unsupported": "Bu bir Dropbox, Google Drive veya Google Docs bağlantısı değil.",
         "driveFolder": "Google Drive klasörleri içe aktarılamaz. Bunun yerine içindeki dosyaları ya da bir ZIP'ini paylaşın.",
         "notShared": "İndirilemedi. Bağlantıya sahip herkesle paylaşıldığından emin olun.",
-        "tooLarge": "İçe aktarmak için çok büyük (100 MB üzeri).",
+        "tooLarge": "İçe aktarmak için çok büyük ({{mb}} MB üzeri).",
+        "busy": "Aynı anda çok fazla indirme var. Bu bağlantıyı birazdan yeniden deneyin.",
+        "interrupted": "İndirme yarıda kesildi. Yeniden deneyin ya da daha küçük bir dosya paylaşın.",
+        "badZip": "Bu ZIP dosyası açılamadı.",
         "signIn": "Bağlantıdan içe aktarmak için oturum açın.",
         "network": "Bağlantıya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
-      }
+      },
+      "failed": "Bağlantılar eklenemedi. Yeniden deneyin."
     },
     "showNotes": "Notları göster"
   }

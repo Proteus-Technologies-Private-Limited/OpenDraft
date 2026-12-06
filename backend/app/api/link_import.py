@@ -9,19 +9,34 @@ the links themselves.
 
 Failures are reported as a code the app puts into words: `unsupported` (not a
 share link of one of these services), `not_shared` (the link does not lead to
-the file: private, deleted, or a sign-in page) and `too_large`.
+the file: private, deleted, or a sign-in page), `too_large` and `busy` (the
+account already has as many downloads running as it may).
+
+The file is streamed through, never held whole: past the size limit or the
+deadline the download is cut off. It goes out as plain bytes with nosniff;
+the type the service gave is in `X-Download-Type`, for naming a file that
+arrives without a name.
 """
 
+import asyncio
+from collections import Counter
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel
+
+from app import config
+from app.dependencies import require_verified_user
+from app.services.auth_service import AuthUser
 
 router = APIRouter()
 
-MAX_BYTES = 100 * 1024 * 1024
-_TIMEOUT = 60
+_TIMEOUT = 30
+# The whole download, redirects and all.
+_DEADLINE = 120
 _MAX_REDIRECTS = 8
 _UA = "Mozilla/5.0 (compatible; OpenDraft/1.0)"
 _HOSTS = {
@@ -35,6 +50,9 @@ _HOSTS = {
 # Where those services hand the bytes over from.
 _HOST_SUFFIXES = (".dl.dropboxusercontent.com", ".googleusercontent.com")
 
+# Downloads running now, by account.
+_running: Counter[str] = Counter()
+
 
 def is_allowed(url: str) -> bool:
     parsed = urlparse(url)
@@ -42,12 +60,48 @@ def is_allowed(url: str) -> bool:
     return parsed.scheme == "https" and (host in _HOSTS or host.endswith(_HOST_SUFFIXES))
 
 
+def max_bytes() -> int | None:
+    return config.LINK_IMPORT_MAX_MB * 1024 * 1024 or None
+
+
 def _fail(status: int, code: str) -> HTTPException:
-    return HTTPException(status_code=status, detail={"error": code})
+    detail: dict[str, object] = {"error": code}
+    if code == "too_large":
+        detail["limit_mb"] = config.LINK_IMPORT_MAX_MB
+    return HTTPException(status_code=status, detail=detail)
 
 
 def _client() -> httpx.AsyncClient:
     return httpx.AsyncClient(follow_redirects=False, timeout=_TIMEOUT, headers={"User-Agent": _UA})
+
+
+async def _open(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    """The service's answer with the file, its body not yet read: every
+    redirect checked before it is followed."""
+    for _ in range(_MAX_REDIRECTS):
+        resp = await client.send(client.build_request("GET", url), stream=True)
+        if resp.is_redirect:
+            await resp.aclose()
+            url = urljoin(url, resp.headers.get("location", ""))
+            # A private file sends the reader to a sign-in page.
+            if not is_allowed(url):
+                raise _fail(422, "not_shared")
+            continue
+        # The services answer a link that does not lead to the file with a
+        # page, never with the file.
+        if resp.status_code != 200 or "text/html" in resp.headers.get("content-type", "").lower():
+            await resp.aclose()
+            raise _fail(422, "not_shared")
+        limit = max_bytes()
+        if limit and int(resp.headers.get("content-length") or 0) > limit:
+            await resp.aclose()
+            raise _fail(413, "too_large")
+        return resp
+    raise _fail(422, "not_shared")
+
+
+class LinkDownloadCutOff(Exception):
+    """A download passed the size limit or the deadline while streaming."""
 
 
 class LinkRequest(BaseModel):
@@ -55,35 +109,61 @@ class LinkRequest(BaseModel):
 
 
 @router.post("/link")
-async def download_link(body: LinkRequest) -> Response:
+async def download_link(body: LinkRequest, user: AuthUser = Depends(require_verified_user)) -> StreamingResponse:
     url = body.url.strip()
     if not is_allowed(url):
         raise _fail(400, "unsupported")
-    async with _client() as client:
-        for _ in range(_MAX_REDIRECTS):
-            async with client.stream("GET", url) as resp:
-                if resp.is_redirect:
-                    url = urljoin(url, resp.headers.get("location", ""))
-                    # A private file sends the reader to a sign-in page.
-                    if not is_allowed(url):
-                        raise _fail(422, "not_shared")
-                    continue
-                content_type = resp.headers.get("content-type", "")
-                # The services answer a link that does not lead to the file
-                # with a page, never with the file.
-                if resp.status_code != 200 or "text/html" in content_type.lower():
-                    raise _fail(422, "not_shared")
-                if int(resp.headers.get("content-length") or 0) > MAX_BYTES:
-                    raise _fail(413, "too_large")
-                data = bytearray()
-                async for chunk in resp.aiter_bytes():
-                    data.extend(chunk)
-                    if len(data) > MAX_BYTES:
-                        raise _fail(413, "too_large")
-                disposition = resp.headers.get("content-disposition")
-                return Response(
-                    content=bytes(data),
-                    media_type=content_type or "application/octet-stream",
-                    headers={"Content-Disposition": disposition} if disposition else None,
-                )
-    raise _fail(422, "not_shared")
+    allowed = config.LINK_IMPORTS_PER_USER
+    if allowed and _running[user.id] >= allowed:
+        raise _fail(429, "busy")
+    _running[user.id] += 1
+    client = _client()
+    resp: httpx.Response | None = None
+    finished = False
+
+    async def finish() -> None:
+        nonlocal finished
+        if finished:
+            return
+        finished = True
+        if resp is not None:
+            await resp.aclose()
+        await client.aclose()
+        _running[user.id] -= 1
+        if _running[user.id] <= 0:
+            del _running[user.id]
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + _DEADLINE
+    try:
+        async with asyncio.timeout_at(deadline):
+            resp = await _open(client, url)
+    except TimeoutError:
+        await finish()
+        raise _fail(504, "not_shared")
+    except BaseException:
+        await finish()
+        raise
+
+    async def stream():
+        limit = max_bytes()
+        sent = 0
+        try:
+            async for chunk in resp.aiter_bytes():
+                sent += len(chunk)
+                # Cut off: the connection drops, and the app reads a download
+                # that stops short as failed.
+                if (limit and sent > limit) or loop.time() > deadline:
+                    raise LinkDownloadCutOff(url)
+                yield chunk
+        finally:
+            await finish()
+
+    headers = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Download-Type": resp.headers.get("content-type", ""),
+    }
+    if disposition := resp.headers.get("content-disposition"):
+        headers["Content-Disposition"] = disposition
+    # finish() also runs after the response, should the stream never start.
+    return StreamingResponse(stream(), media_type="application/octet-stream", headers=headers, background=BackgroundTask(finish))

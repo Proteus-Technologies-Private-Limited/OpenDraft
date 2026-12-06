@@ -102,10 +102,13 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
   const addLinks = async () => {
     setFetching(true);
     try {
-      const picked = await filesFromLinks(linkText);
-      setItems((prev) => [...prev, ...batchItems(picked, extensions, prev, newId)]);
+      const picked = await filesFromLinks(linkText, extensions);
+      setItems((prev) => addToQueue(prev, batchItems(picked, extensions, prev, newId)));
       setLinkText('');
       setLinksOpen(false);
+    } catch (err) {
+      console.error('[link import] could not add the links', err);
+      showToast(t('batchImport.link.failed'), 'error');
     } finally {
       setFetching(false);
     }
