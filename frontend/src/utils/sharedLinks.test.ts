@@ -172,6 +172,20 @@ describe('downloading (the web app, through its server)', () => {
     expect((await filesFromLinks(DRIVE, EXT))[0].error).toMatch(/Too many downloads at once/);
   });
 
+  it('tells a service too slow to answer as a link it could not reach', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ detail: { error: 'timeout' } }), { status: 504 })));
+    expect((await filesFromLinks(DRIVE, EXT))[0].error).toMatch(/Couldn’t reach the link/);
+  });
+
+  it('on the web, takes a file as large as the server let through', async () => {
+    // The server keeps to the limit its administrator set; the app does not add its own.
+    const large = new ArrayBuffer(26 * 1024 * 1024);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(large, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="Pilot.fdx"' } })));
+    const [file] = await filesFromLinks(DRIVE, EXT);
+    expect(file.error).toBeUndefined();
+    expect(file.bytes?.byteLength).toBe(large.byteLength);
+  });
+
   it('fails a download the server cut off part way', async () => {
     const body = new ReadableStream({
       start(controller) {

@@ -9,8 +9,9 @@ the links themselves.
 
 Failures are reported as a code the app puts into words: `unsupported` (not a
 share link of one of these services), `not_shared` (the link does not lead to
-the file: private, deleted, or a sign-in page), `too_large` and `busy` (the
-account already has as many downloads running as it may).
+the file: private, deleted, or a sign-in page), `too_large`, `timeout` (the
+service took too long to answer) and `busy` (the account already has as many
+downloads running as it may).
 
 The file is streamed through, never held whole: past the size limit or the
 deadline the download is cut off. It goes out as plain bytes with nosniff;
@@ -20,6 +21,8 @@ arrives without a name.
 
 import asyncio
 from collections import Counter
+
+import anyio
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -126,12 +129,20 @@ async def download_link(body: LinkRequest, user: AuthUser = Depends(require_veri
         if finished:
             return
         finished = True
-        if resp is not None:
-            await resp.aclose()
-        await client.aclose()
+        # The slot is given back before anything is awaited: when the browser
+        # goes away mid-download the stream is cancelled, and an await in a
+        # cancelled scope is cancelled too, so a slot released after one would
+        # stay taken until the server restarts.
         _running[user.id] -= 1
         if _running[user.id] <= 0:
             del _running[user.id]
+        # The connections are closed even then.
+        with anyio.CancelScope(shield=True):
+            try:
+                if resp is not None:
+                    await resp.aclose()
+            finally:
+                await client.aclose()
 
     loop = asyncio.get_running_loop()
     deadline = loop.time() + _DEADLINE
@@ -140,7 +151,7 @@ async def download_link(body: LinkRequest, user: AuthUser = Depends(require_veri
             resp = await _open(client, url)
     except TimeoutError:
         await finish()
-        raise _fail(504, "not_shared")
+        raise _fail(504, "timeout")
     except BaseException:
         await finish()
         raise

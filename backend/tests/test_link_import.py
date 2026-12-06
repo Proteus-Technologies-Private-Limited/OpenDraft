@@ -121,7 +121,55 @@ def test_gives_up_on_a_service_that_takes_too_long(monkeypatch):
 
     resp = make_client(monkeypatch, slow).post("/api/import/link", json={"url": DROPBOX})
     assert resp.status_code == 504
+    assert resp.json()["detail"] == {"error": "timeout"}
     assert link_import._running == {}
+
+
+def test_a_download_the_reader_walks_away_from_gives_its_slot_back(monkeypatch):
+    """The browser goes away while the service is still sending. Closing the
+    service's connection awaits, as a real socket's does, inside the cancelled
+    stream: the slot must be given back all the same, or after five such the
+    account could import nothing more until the server restarted."""
+
+    class Stalled(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b"x" * 10
+            await asyncio.sleep(30)
+            yield b"y"
+
+        async def aclose(self):
+            await asyncio.sleep(0.01)
+
+    transport = httpx.MockTransport(lambda r: httpx.Response(200, stream=Stalled(), headers={"content-type": "application/pdf"}))
+    monkeypatch.setattr(link_import, "_client", lambda: httpx.AsyncClient(transport=transport, follow_redirects=False))
+    app = FastAPI()
+    app.include_router(link_import.router, prefix="/api/import")
+    app.dependency_overrides[require_verified_user] = lambda: USER
+
+    async def walk_away():
+        started = asyncio.Event()
+        requests = [{"type": "http.request", "body": b'{"url": "%s"}' % DROPBOX.encode(), "more_body": False}]
+
+        async def receive():
+            if requests:
+                return requests.pop(0)
+            await started.wait()
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            if message["type"] == "http.response.body":
+                started.set()
+
+        scope = {
+            "type": "http", "asgi": {"version": "3.0", "spec_version": "2.3"}, "http_version": "1.1", "method": "POST",
+            "scheme": "http", "path": "/api/import/link", "raw_path": b"/api/import/link", "query_string": b"",
+            "root_path": "", "headers": [(b"content-type", b"application/json")], "client": ("127.0.0.1", 1), "server": ("t", 80),
+        }
+        await asyncio.wait_for(app(scope, receive, send), 5)
+
+    for _ in range(config.LINK_IMPORTS_PER_USER + 1):
+        asyncio.run(walk_away())
+        assert link_import._running == {}
 
 
 def test_runs_only_so_many_downloads_for_one_account_at_once(monkeypatch):

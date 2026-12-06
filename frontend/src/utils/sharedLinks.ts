@@ -194,7 +194,10 @@ async function fetchDownload(url: string): Promise<Response> {
   }
 }
 
-const SERVER_CODES: Record<string, LinkFailure> = { unsupported: 'unsupported', not_shared: 'notShared', too_large: 'tooLarge', busy: 'busy' };
+// A service too slow to answer is told as a link that could not be reached, not as one that is not shared.
+const SERVER_CODES: Record<string, LinkFailure> = {
+  unsupported: 'unsupported', not_shared: 'notShared', too_large: 'tooLarge', busy: 'busy', timeout: 'network',
+};
 
 async function failureOf(res: Response): Promise<LinkImportError> {
   if (res.status === 401) return new LinkImportError('signIn');
@@ -222,7 +225,9 @@ export async function downloadShareLink(link: ShareLink, extensions: string[]): 
     console.error('[link import] download stopped short', link.url, err);
     throw new LinkImportError('interrupted');
   }
-  if (bytes.byteLength > MAX_LINK_MB * MB) throw new LinkImportError('tooLarge');
+  // The apps download it themselves, so they keep to their own limit; on the
+  // web the server keeps to the one its administrator set (LINK_IMPORT_MAX_MB).
+  if (isTauri() && bytes.byteLength > MAX_LINK_MB * MB) throw new LinkImportError('tooLarge');
   const name = downloadName(res.headers.get('Content-Disposition'), type, link.name);
   // A ZIP is a folder's files, a Dropbox folder's or one a writer zipped to share.
   if (link.folder || /\.zip$/i.test(name)) return zipFolderFiles(bytes, extensions);
