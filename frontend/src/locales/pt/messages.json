@@ -244,6 +244,18 @@
         "cast": "Elenco"
       }
     },
+    "dayOutOfDays": {
+      "label": "Dias de trabalho do elenco (Day Out of Days)",
+      "description": "O elenco diante dos dias de filmagem: quem começa, trabalha, fica em espera e termina quando",
+      "summary": "Elenco: {{cast}} · Dias de filmagem: {{days}} · SW início · W trabalho · WF fim · SWF um só dia · H espera",
+      "columns": {
+        "work": "Trabalho",
+        "hold": "Espera",
+        "total": "Total",
+        "start": "Início",
+        "finish": "Fim"
+      }
+    },
     "breakdown": {
       "label": "Relatório de decupagem",
       "description": "Objetos de cena, figurinos, veículos e mais, marcados, com suas cenas",

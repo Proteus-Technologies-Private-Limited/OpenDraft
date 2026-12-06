@@ -235,6 +235,18 @@
         "cast": "Cast"
       }
     },
+    "dayOutOfDays": {
+      "label": "Day Out of Days",
+      "description": "The cast against the shoot days: who starts, works, is held and finishes when",
+      "summary": "Cast: {{cast}} · Shoot days: {{days}} · SW start · W work · WF finish · SWF one day · H hold",
+      "columns": {
+        "work": "Work",
+        "hold": "Hold",
+        "total": "Total",
+        "start": "Start",
+        "finish": "Finish"
+      }
+    },
     "breakdown": {
       "label": "Breakdown Report",
       "description": "Tagged props, costumes, vehicles and more, with their scenes",

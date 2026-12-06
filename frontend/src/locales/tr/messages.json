@@ -235,6 +235,18 @@
         "cast": "Oyuncular"
       }
     },
+    "dayOutOfDays": {
+      "label": "Oyuncu Çalışma Günleri (Day Out of Days)",
+      "description": "Çekim günlerine göre oyuncular: kim ne zaman başlıyor, çalışıyor, bekliyor ve bitiriyor",
+      "summary": "Oyuncu: {{cast}} · Çekim günü: {{days}} · SW başlangıç · W çalışma · WF bitiş · SWF tek gün · H bekleme",
+      "columns": {
+        "work": "Çalışma",
+        "hold": "Bekleme",
+        "total": "Toplam",
+        "start": "Başlangıç",
+        "finish": "Bitiş"
+      }
+    },
     "breakdown": {
       "label": "Döküm raporu",
       "description": "Etiketlenmiş aksesuar, kostüm, araç ve daha fazlası; sahneleriyle birlikte",

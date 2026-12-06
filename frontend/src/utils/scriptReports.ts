@@ -492,6 +492,60 @@ function scheduleReport(input: ReportInput): ReportTable {
   };
 }
 
+/**
+ * The codes a Day Out of Days marks each shoot day with, as productions
+ * everywhere write them: start, work, finish, start-and-finish, hold.
+ */
+// i18n-ignore: industry-standard production codes, the same in every language
+export const DOOD_CODES = { start: 'SW', work: 'W', finish: 'WF', only: 'SWF', hold: 'H' } as const;
+
+/**
+ * Each cast member's shoot days from their first to their last: SW on the
+ * first, WF on the last, SWF when it is the only one, W on the days between
+ * that they work, and H (hold) on those they do not — still on the
+ * production, not on set. Indexes are into `dayCast`, one set of names per day.
+ */
+export function dayOutOfDays(dayCast: ReadonlyArray<ReadonlySet<string>>): Array<{ name: string; codes: string[]; work: number; hold: number; first: number; last: number }> {
+  const names = [...new Set(dayCast.flatMap((cast) => [...cast]))];
+  return names
+    .map((name) => {
+      const worked = dayCast.map((cast) => cast.has(name));
+      const first = worked.indexOf(true);
+      const last = worked.lastIndexOf(true);
+      const codes = worked.map((on, i) => {
+        if (i < first || i > last) return '';
+        if (first === last) return DOOD_CODES.only;
+        if (i === first) return DOOD_CODES.start;
+        if (i === last) return DOOD_CODES.finish;
+        return on ? DOOD_CODES.work : DOOD_CODES.hold;
+      });
+      const work = worked.filter(Boolean).length;
+      return { name, codes, work, hold: last - first + 1 - work, first, last };
+    })
+    .sort((a, b) => a.first - b.first || b.work - a.work || a.name.localeCompare(b.name));
+}
+
+/** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
+function dayOutOfDaysReport(input: ReportInput): ReportTable {
+  const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const label = (d: (typeof days)[number]) => d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+  const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((scene) => scene.cast))));
+  return {
+    title: t('messages:reports.dayOutOfDays.label'),
+    summary: t('messages:reports.dayOutOfDays.summary', { cast: people.length, days: days.length }),
+    columns: [
+      t('messages:reports.schedule.columns.cast'),
+      ...days.map(label),
+      t('messages:reports.dayOutOfDays.columns.work'), t('messages:reports.dayOutOfDays.columns.hold'),
+      t('messages:reports.dayOutOfDays.columns.total'), t('messages:reports.dayOutOfDays.columns.start'),
+      t('messages:reports.dayOutOfDays.columns.finish'),
+    ],
+    rows: people.map((p) => [
+      p.name, ...p.codes, p.work, p.hold, p.work + p.hold, label(days[p.first]), label(days[p.last]),
+    ]),
+  };
+}
+
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const categories = new Map(input.tagCategories.map((c) => [c.id, c]));
@@ -654,6 +708,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
+  { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },

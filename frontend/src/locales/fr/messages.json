@@ -244,6 +244,18 @@
         "cast": "Distribution"
       }
     },
+    "dayOutOfDays": {
+      "label": "Jours de travail des comédiens (Day Out of Days)",
+      "description": "La distribution face aux jours de tournage : qui commence, travaille, est en attente et termine quand",
+      "summary": "Distribution : {{cast}} · Jours de tournage : {{days}} · SW début · W travail · WF fin · SWF un seul jour · H attente",
+      "columns": {
+        "work": "Travail",
+        "hold": "Attente",
+        "total": "Total",
+        "start": "Début",
+        "finish": "Fin"
+      }
+    },
     "breakdown": {
       "label": "Rapport de dépouillement",
       "description": "Accessoires, costumes, véhicules et autres éléments balisés, avec leurs scènes",

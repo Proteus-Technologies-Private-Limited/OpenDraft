@@ -244,6 +244,18 @@
         "cast": "Reparto"
       }
     },
+    "dayOutOfDays": {
+      "label": "Días de trabajo del reparto (Day Out of Days)",
+      "description": "El reparto frente a los días de rodaje: quién empieza, trabaja, queda en espera y termina cada día",
+      "summary": "Reparto: {{cast}} · Días de rodaje: {{days}} · SW inicio · W trabajo · WF fin · SWF un solo día · H espera",
+      "columns": {
+        "work": "Trabajo",
+        "hold": "Espera",
+        "total": "Total",
+        "start": "Inicio",
+        "finish": "Fin"
+      }
+    },
     "breakdown": {
       "label": "Informe de desglose",
       "description": "Utilería, vestuario, vehículos y más etiquetados, con sus escenas",
