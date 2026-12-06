@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Five easy-to-miss OpenDraft features for your next draft - OpenDraft Blog</title>
+  <link rel="canonical" href="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/five-useful-opendraft-features.html">
+  <meta name="description" content="Try whole-scene alternates, pop-out panels, continuity notes, table reads and self-hosted co-writing in OpenDraft.">
+  <meta property="og:title" content="Five easy-to-miss OpenDraft features for your next draft">
+  <meta property="og:description" content="Try whole-scene alternates, pop-out panels, continuity notes, table reads and self-hosted co-writing in OpenDraft.">
+  <meta property="og:image" content="https://proteus-technologies-private-limited.github.io/OpenDraft/images/macos/scene_details.png">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-06">
+  <link rel="icon" type="image/png" href="https://proteus-technologies-private-limited.github.io/OpenDraft/images/OpenDraft-1024x1024.png">
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(14,14,18,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--color-text);
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--color-text);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* ── ARTICLE ── */
+    .article-header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 120px 24px 32px;
+    }
+    .breadcrumb {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-wrap: balance;
+    }
+    .article-header .lede {
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+    .meta {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .hero-figure {
+      max-width: 1000px;
+      margin: 8px auto 48px;
+      padding: 0 24px;
+    }
+
+    article {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      font-size: 16.5px;
+    }
+    article h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 56px 0 14px;
+      scroll-margin-top: 80px;
+    }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    figure { margin: 24px 0 32px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      text-align: center;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 24px;
+      border-top: 1px solid var(--color-border);
+      text-align: center;
+    }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: 20px;
+        gap: 14px;
+      }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .article-header .lede { font-size: 16.5px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+      article h2 { font-size: 21px; margin-top: 44px; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="../" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../">Home</a>
+        <a href="../#features">Features</a>
+        <a href="../#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Workflows</div>
+    <h1>Five easy-to-miss OpenDraft features for your next draft</h1>
+    <p class="lede">A rewrite often starts with a practical question. What if this scene ended differently? Was that character in the room when the secret came out? Does the exchange sound as good as it reads? Here are five tools in OpenDraft, the free, open-source screenwriting app, that can help you answer those questions as you work.</p>
+    <p class="meta"><time datetime="2026-12-06">6 December 2026</time></p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="The OpenDraft screenplay editor beside its Scene Details panel">
+    <figcaption>Scene Details keeps the current scene’s production information next to the page.</figcaption>
+  </figure>
+
+  <article>
+
+    <section aria-labelledby="scene-alternates">
+      <h2 id="scene-alternates">Try a different ending without losing the scene you have</h2>
+      <p>Right-click anywhere in the scene and choose Alternates → Add Scene Alternate. Try cutting the speech, changing the location, or letting the other character get the last word. The arrows beside the scene heading switch between versions right on the page.</p>
+      <p>Each version can keep its own notes and revision marks. The scene number stays the same, even in a locked script, and only the version you’re showing prints or exports. Create or switch alternates outside a live co-writing session. <a href="../user-manual/writing-screenplay.html#scene-alternates">Whole-scene alternates in the user manual</a>.</p>
+    </section>
+
+    <section aria-labelledby="pop-out-panels">
+      <h2 id="pop-out-panels">Put notes and reference material on a second screen</h2>
+      <p>Use the pop-out button on a panel such as Notes, Scene Details, or the Dialogue Tuner. Move it to a second display so you can keep a full screenplay page in view. If you use several panels together, group them as tabs in one window.</p>
+      <p>The pop-out stays linked to the draft. Jump from a note back to its place in the script or edit a character’s lines in the Dialogue Tuner as you work. Pop-outs are available in the desktop app and in desktop browsers that allow them. <a href="../user-manual/getting-started.html">Window and panel controls in the user manual</a>.</p>
+    </section>
+
+    <section aria-labelledby="scene-continuity">
+      <h2 id="scene-continuity">Check who’s in the room and what they’re wearing</h2>
+      <p>Scene Details follows your cursor. Open it to see the current scene’s location and its specific look, who is present, and the costumes they wear. You can record characters who never speak in the scene and list wardrobe changes in the order they happen.</p>
+      <p>Say a witness stands silently in the background when a secret is revealed. Record their presence here and you’ll have a place to check what they could have heard when you rewrite their next scene. The same panel holds production tags and shot references if you need them. <a href="../user-manual/scene-details.html">Scene Details in the user manual</a>.</p>
+    </section>
+
+    <section aria-labelledby="table-read">
+      <h2 id="table-read">Hear where the dialogue drags</h2>
+      <p>Open Tools → Table Read, assign voices to your characters, and start playback from the cursor. The preview highlights the words as they’re spoken. Try it after a dialogue pass. Two replies that sounded distinct in your head can land with the same rhythm out loud.</p>
+      <p>Use your device’s installed voices, or try Kokoro for English voices that run on your device after the initial model download. You can also connect an OpenAI-compatible speech server you run yourself. <a href="../user-manual/table-read.html">Table Read setup in the user manual</a>.</p>
+    </section>
+
+    <section aria-labelledby="self-hosted-cowriting">
+      <h2 id="self-hosted-cowriting">Run live co-writing on a server you control</h2>
+      <p>When a team wants to manage its own infrastructure, it can run the OpenDraft collaboration server and share a session link. Invite a writing partner to co-edit, give a reader Read Only access, or use Suggest access so you can accept or reject proposed changes one at a time.</p>
+      <p>A revision session can use all three roles. Two writers can edit the scene together while a reviewer suggests cuts and another reader follows along. When you’re drafting solo, you can work locally and offline. <a href="../user-manual/collaboration.html">Collaboration and invite permissions in the user manual</a>.</p>
+    </section>
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+
+</body>
+</html>
