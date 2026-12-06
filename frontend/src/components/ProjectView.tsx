@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaFileExport, FaInfoCircle } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -1242,6 +1242,13 @@ const ProjectView: React.FC = () => {
       action: handleExportProject,
       disabled: !projectId || loading,
     },
+    // The same as the header's Export Scripts… button.
+    ...(exportableScripts.length > 0 ? [{
+      icon: <FaFileExport />,
+      label: translate('projects:batchExport.open'),
+      action: () => setBatchExportOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
       label: translate('menu:file.projectProperties'),
