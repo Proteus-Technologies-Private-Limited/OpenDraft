@@ -157,6 +157,7 @@
     "openFolderAsProject": "ફોલ્ડરને પ્રોજેક્ટ તરીકે ખોલો…",
     "manageProjects": "પ્રોજેક્ટ મેનેજ કરો…",
     "importProjectZip": "ZIP માંથી પ્રોજેક્ટ ઇમ્પોર્ટ કરો…",
+    "importFromLink": "લિંકમાંથી ઇમ્પોર્ટ કરો…",
     "exportProjectZip": "પ્રોજેક્ટને ZIP તરીકે એક્સપોર્ટ કરો…",
     "exportWithPreset": "પ્રીસેટ સાથે સ્ક્રિપ્ટ એક્સપોર્ટ કરો",
     "projectProperties": "પ્રોજેક્ટ ગુણધર્મો…",

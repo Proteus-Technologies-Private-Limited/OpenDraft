@@ -157,6 +157,7 @@
     "openFolderAsProject": "ফোল্ডার প্রজেক্ট হিসেবে খুলুন…",
     "manageProjects": "প্রজেক্ট পরিচালনা…",
     "importProjectZip": "ZIP থেকে প্রজেক্ট ইমপোর্ট করুন…",
+    "importFromLink": "লিংক থেকে ইমপোর্ট…",
     "exportProjectZip": "প্রজেক্ট ZIP হিসেবে এক্সপোর্ট করুন…",
     "exportWithPreset": "প্রিসেট দিয়ে স্ক্রিপ্ট এক্সপোর্ট",
     "projectProperties": "প্রজেক্টের বৈশিষ্ট্য…",

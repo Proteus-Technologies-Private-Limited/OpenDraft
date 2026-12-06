@@ -73,7 +73,7 @@ export function batchItems(
       ext,
       format: known ? importFormatLabel(ext) : '',
       // A file that could not be read is listed with why, not dropped.
-      status: file.error ? 'failed' : !importable ? 'skipped' : waitsForWriter(ext, fromFolder) ? 'review' : 'waiting',
+      status: file.error ? 'failed' : !importable ? 'skipped' : waitsForWriter(ext, fromFolder || !!file.fromFolder) ? 'review' : 'waiting',
       bytes: importable ? file.bytes : null,
       ...(file.error ? { error: file.error } : {}),
       notes: [],

@@ -177,6 +177,7 @@
     "openFolderAsProject": "فتح مجلد كمشروع…",
     "manageProjects": "إدارة المشاريع…",
     "importProjectZip": "استيراد مشروع من ملف ZIP…",
+    "importFromLink": "استيراد من رابط…",
     "exportProjectZip": "تصدير المشروع كملف ZIP…",
     "exportWithPreset": "تصدير السيناريوهات بإعداد محفوظ",
     "projectProperties": "خصائص المشروع…",

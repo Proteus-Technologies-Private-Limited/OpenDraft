@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -1183,7 +1183,7 @@ const ProjectView: React.FC = () => {
   );
 
   // A project's Import takes several files, or a folder of them (BatchImportDialog).
-  const [batchImport, setBatchImport] = useState<PickedImportFile[] | null>(null);
+  const [batchImport, setBatchImport] = useState<{ files: PickedImportFile[]; links?: boolean } | null>(null);
   const handleImportScript = async () => {
     const extensions = projectImportExtensions();
     let picked: PickedImportFile[];
@@ -1197,7 +1197,7 @@ const ProjectView: React.FC = () => {
     if (!picked.length || !projectId) return;
     const single = singleImport(picked, extensions);
     if (!single) {
-      setBatchImport(picked);
+      setBatchImport({ files: picked });
       return;
     }
     try {
@@ -1251,6 +1251,12 @@ const ProjectView: React.FC = () => {
 
   // This project's commands at the end of File, the same as the header's buttons.
   const projectFileItems: MenuItem[] = [
+    ...(!sharedProject ? [{
+      icon: <FaLink />,
+      label: translate('menu:file.importFromLink'),
+      action: () => setBatchImport({ files: [], links: true }),
+      disabled: !projectId || loading,
+    }] : []),
     {
       icon: <FaFileArchive />,
       label: translate('menu:file.exportProjectZip'),
@@ -1801,7 +1807,8 @@ const ProjectView: React.FC = () => {
       {batchImport && projectId && (
         <BatchImportDialog
           projectId={projectId}
-          initial={batchImport}
+          initial={batchImport.files}
+          startWithLinks={batchImport.links}
           createScript={(id, data) => client.createScript(id, data)}
           onImported={() => { void fetchScripts(); }}
           onOpenScript={(scriptId) => {

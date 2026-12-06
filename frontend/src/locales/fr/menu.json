@@ -162,6 +162,7 @@
     "openFolderAsProject": "Ouvrir un dossier comme projet…",
     "manageProjects": "Gérer les projets…",
     "importProjectZip": "Importer un projet depuis un ZIP…",
+    "importFromLink": "Importer depuis un lien…",
     "exportProjectZip": "Exporter le projet en ZIP…",
     "exportWithPreset": "Exporter les scripts avec un préréglage",
     "projectProperties": "Propriétés du projet…",

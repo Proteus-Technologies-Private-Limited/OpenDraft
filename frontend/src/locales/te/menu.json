@@ -157,6 +157,7 @@
     "openFolderAsProject": "ఫోల్డర్‌ను ప్రాజెక్ట్‌గా తెరువు…",
     "manageProjects": "ప్రాజెక్ట్‌లను నిర్వహించు…",
     "importProjectZip": "ZIP నుండి ప్రాజెక్ట్‌ను దిగుమతి చేయండి…",
+    "importFromLink": "లింక్ నుండి దిగుమతి…",
     "exportProjectZip": "ప్రాజెక్ట్‌ను ZIPగా ఎగుమతి చేయండి…",
     "exportWithPreset": "ప్రీసెట్‌తో స్క్రిప్ట్‌లను ఎగుమతి చేయి",
     "projectProperties": "ప్రాజెక్ట్ లక్షణాలు…",

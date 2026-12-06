@@ -157,6 +157,7 @@
     "openFolderAsProject": "باز کردن پوشه به‌عنوان پروژه…",
     "manageProjects": "مدیریت پروژه‌ها…",
     "importProjectZip": "وارد کردن پروژه از ZIP…",
+    "importFromLink": "وارد کردن از پیوند…",
     "exportProjectZip": "خروجی گرفتن از پروژه به‌صورت ZIP…",
     "exportWithPreset": "خروجی گرفتن از فیلمنامه‌ها با پیش‌تنظیم",
     "projectProperties": "ویژگی‌های پروژه…",
