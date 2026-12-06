@@ -409,7 +409,8 @@
     "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Son değişiklikleriniz “{{title}}” olarak saklandı.",
     "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir.",
     "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın.",
-    "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın."
+    "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın.",
+    "importFailed": "İçe aktarma başarısız: {{error}}"
   },
   "merge": {
     "title": "İki cihazda değişti",
@@ -564,7 +565,8 @@
     "retry": "Yeniden dene",
     "open": "Aç",
     "remove": "{{name}} kaldır",
-    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}"
+    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}",
+    "showNotes": "Notları göster"
   },
   "batchExport": {
     "open": "Senaryoları dışa aktar…",

@@ -6,10 +6,17 @@ import { movePanelHost } from '../utils/movePanelHost';
 import { useSettingsStore } from '../stores/settingsStore';
 import { addToast, withoutErrors } from '../utils/toastQueue';
 
+/** A button on the toast — Undo, most often. Running it dismisses the toast. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
 interface ToastMessage {
   id: number;
   text: string;
   type: 'error' | 'success' | 'info';
+  action?: ToastAction;
 }
 
 let nextId = 0;
@@ -17,17 +24,17 @@ const listeners = new Set<(msg: ToastMessage) => void>();
 
 /** Explicit operation feedback only; editor transactions must not call this. */
 // eslint-disable-next-line react-refresh/only-export-components -- Preserve the existing public toast API.
-export function showToast(text: string, type: ToastMessage['type'] = 'info') {
-  const msg: ToastMessage = { id: ++nextId, text, type };
+export function showToast(text: string, type: ToastMessage['type'] = 'info', action?: ToastAction) {
+  const msg: ToastMessage = { id: ++nextId, text, type, ...(action ? { action } : {}) };
   listeners.forEach(fn => fn(msg));
 }
 
-/** Routine feedback expires after four seconds of unpaused viewing. */
+/** Routine feedback expires after four seconds of unpaused viewing; one offering an action, after ten. */
 const ToastItem: React.FC<{ message: ToastMessage; dismiss: (id: number) => void }> = ({ message, dismiss }) => {
   const { t } = useTranslation('common');
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const remaining = useRef(4000);
+  const remaining = useRef(message.action ? 10000 : 4000);
   useEffect(() => {
     if (message.type === 'error' || hovered || focused) return;
     const started = performance.now();
@@ -43,6 +50,11 @@ const ToastItem: React.FC<{ message: ToastMessage; dismiss: (id: number) => void
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     onClick={() => dismiss(message.id)}>
     <span>{message.text}</span>
+    {message.action && <button type="button" className="toast-action" onClick={event => {
+      event.stopPropagation();
+      try { message.action!.run(); } catch (err) { console.error('[Toast] action failed', err); }
+      dismiss(message.id);
+    }}>{message.action.label}</button>}
     <button type="button" aria-label={`${t('dismiss')}: ${message.text}`}>×</button>
   </div>;
 };

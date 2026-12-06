@@ -29,6 +29,7 @@ class TableReadService : Service() {
     private var focusRequested = false
     private var focusSuspended = false
     private var lastNotification = ""
+    private var lastStartId = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -107,20 +108,28 @@ class TableReadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         if (intent?.action == START) {
+            // Every startForegroundService must be answered with startForeground, even
+            // when the read was cancelled before this start arrived: an instance that
+            // left the foreground after its last read and stops without it is killed
+            // by the system (ForegroundServiceDidNotStartInTimeException).
+            startForeground(NOTIFICATION, notification())
             val entry = synchronized(lock) {
                 pending?.takeIf { it.session == intent.getStringExtra("session") }?.also { pending = null }
             }
             if (entry != null) {
                 labels = entry.labels
-                // A new start can arrive while the preceding read is stopping.
-                startForeground(NOTIFICATION, notification())
                 focusSuspended = false
                 loadingQueue = true
                 try { playback.load(entry.owner, entry.session, entry.lines, entry.index, entry.offset, entry.paused) }
                 finally { loadingQueue = false }
                 update()
-            } else if (playback.status == "idle") stopSelf(startId)
+            } else if (playback.status == "idle" || playback.status == "error") {
+                // Nothing left to read: leave the foreground again, as update() does.
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf(startId)
+            }
         } else if (intent != null && intent.getStringExtra("session") == playback.session) {
             control(intent.action ?: "")
         } else if (playback.status == "idle" || playback.status == "error") {
@@ -171,7 +180,10 @@ class TableReadService : Service() {
             .putLong(MediaMetadata.METADATA_KEY_NUM_TRACKS, playback.total.toLong()).build())
         if (playback.status == "idle" || playback.status == "error") {
             stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            // Only up to the latest start: a read started again meanwhile has its
+            // start still to be delivered, and stopping now would kill it before it
+            // could enter the foreground. Its onStartCommand stops the service if needed.
+            stopSelf(lastStartId)
         } else getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
     }
 
