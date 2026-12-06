@@ -268,7 +268,7 @@ import CompareVersionPicker from './CompareVersionPicker';
 import { recoverRejectedCollaboration } from '../services/rejectedCollabRecovery';
 import { reviewServerSupportsFormatting, reviewAuthToken, hasPendingFormat, isReviewRefusal, reviewCapability } from '../services/reviewProtocol';
 import ZoomPanel from './ZoomPanel';
-import { captureZoomAnchor, restoreZoomAnchor, type ZoomAnchor } from '../utils/zoomAnchor';
+import { captureZoomAnchor, isMultiTouch, restoreZoomAnchor, type ZoomAnchor } from '../utils/zoomAnchor';
 import { isNoteResolved } from '../utils/noteThreads';
 import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -1264,7 +1264,7 @@ const ScreenplayEditor: React.FC = () => {
     };
     const release = () => { postureAnchorHeldRef.current = false; zoomAnchorUntilRef.current = 0; };
     const onInput = (event: Event) => {
-      if (event instanceof TouchEvent && event.touches.length > 1) return;
+      if (isMultiTouch(event)) return;
       release();
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
@@ -1330,7 +1330,7 @@ const ScreenplayEditor: React.FC = () => {
     ro.observe(page);
     // The writer's own scrolling ends the hold.
     const release = (e: Event) => {
-      if (e instanceof TouchEvent && e.touches.length > 1) return;
+      if (isMultiTouch(e)) return;
       zoomAnchorUntilRef.current = 0;
       postureAnchorHeldRef.current = false;
     };
