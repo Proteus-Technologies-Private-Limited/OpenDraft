@@ -564,5 +564,32 @@
       "locations": "No se pudo resolver la base de localizaciones. Revisa tu conexión e inténtalo de nuevo.",
       "assets": "No se pudieron leer los archivos del proyecto. Revisa tu conexión e inténtalo de nuevo."
     }
+  },
+  "batchImport": {
+    "title": "Importar guiones",
+    "intro": "Cada archivo se convierte en un guion de este proyecto. Puedes añadir más archivos, o una carpeta entera, en cualquier momento.",
+    "introFiles": "Cada archivo se convierte en un guion de este proyecto. Puedes añadir más archivos en cualquier momento.",
+    "addFiles": "Añadir archivos…",
+    "addFolder": "Añadir carpeta…",
+    "empty": "Todavía no hay archivos.",
+    "reviewNote": "Los PDF y RTF solo guardan dónde está cada línea. Revisa cómo se leyó cada uno, o impórtalo tal como se leyó; los demás archivos siguen mientras tanto.",
+    "wordNote": "Los documentos de Word se leen a la mejor estimación. Revisa los guiones cuando estén dentro.",
+    "textNote": "Los archivos de texto de una carpeta te esperan: pueden ser notas y no guiones. Importa los que sean guiones.",
+    "status": {
+      "waiting": "En espera",
+      "importing": "Importando…",
+      "imported": "Importado",
+      "importedWithNotes": "Importado con notas",
+      "review": "Listo para revisar",
+      "failed": "Error: {{message}}",
+      "skipped": "No es un guion"
+    },
+    "review": "Revisar…",
+    "importAsRead": "Importar tal cual",
+    "retry": "Reintentar",
+    "open": "Abrir",
+    "remove": "Quitar {{name}}",
+    "summary": "Importados: {{imported}} · Por revisar: {{review}} · Con error: {{failed}}",
+    "showNotes": "Ver notas"
   }
 }

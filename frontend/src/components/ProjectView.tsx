@@ -37,13 +37,11 @@ import { useProjectSyncItems } from '../hooks/useSyncIssues';
 import { needsDecision } from '../services/syncAttempts';
 import { useGoBackTo } from '../hooks/useGoBack';
 import type { ProjectInfo, ScriptMeta, VersionInfo } from '../services/api';
-import {
-  parseScreenplayImport,
-  isImportCancelled,
-  extensionOf,
-  isBinaryImportExtension,
-  importAccept,
-} from '../utils/importScreenplay';
+import { projectImportExtensions } from '../utils/importScreenplay';
+import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
+import BatchImportDialog from './BatchImportDialog';
+import { importBatchItem, singleImport } from '../utils/batchImport';
+import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFDX } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportPDF } from '../utils/pdfExporter';
@@ -1187,46 +1185,33 @@ const ProjectView: React.FC = () => {
     [projectId, allSortedScripts, client],
   );
 
-  const handleImportScript = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = importAccept();
-    input.onchange = (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file || !projectId) return;
-      const fallbackTitle = file.name.replace(/\.\w+$/, '') || 'Untitled'; // i18n-ignore: stored as the script's title
-      const binary = isBinaryImportExtension(extensionOf(file.name));
-      const reader = new FileReader();
-      reader.onerror = () => {
-        console.error('Failed to read script file:', reader.error);
-        showToast(translate('projects:view.readFileFailed'), 'error');
-      };
-      reader.onload = async () => {
-        try {
-          // The script goes into the project, not into the open editor, so
-          // the file's beats/notes must not overwrite the current document.
-          const imported = await parseScreenplayImport(
-            file.name,
-            binary ? (reader.result as ArrayBuffer) : (reader.result as string),
-            { hydrateStores: false },
-          );
-          const resp = await client.createScript(projectId, {
-            title: imported.title || fallbackTitle,
-            // The file's revisions and scene numbering travel with it.
-            content: { ...(imported.doc as Record<string, unknown>), ...(imported.metadata ?? {}) },
-          });
-          await fetchScripts();
-          navigate(`/project/${projectId}/edit/${resp.meta.id}`, { state: { from: `/project/${projectId}` } });
-        } catch (err) {
-          if (isImportCancelled(err)) return;
-          console.error('Failed to import script:', err);
-          showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
-        }
-      };
-      if (binary) reader.readAsArrayBuffer(file);
-      else reader.readAsText(file);
-    };
-    input.click();
+  // A project's Import takes several files, or a folder of them (BatchImportDialog).
+  const [batchImport, setBatchImport] = useState<PickedImportFile[] | null>(null);
+  const handleImportScript = async () => {
+    const extensions = projectImportExtensions();
+    let picked: PickedImportFile[];
+    try {
+      picked = await pickImportFiles(extensions, false);
+    } catch (err) {
+      console.error('Failed to read script files:', err);
+      showToast(translate('projects:view.readFileFailed'), 'error');
+      return;
+    }
+    if (!picked.length || !projectId) return;
+    const single = singleImport(picked, extensions);
+    if (!single) {
+      setBatchImport(picked);
+      return;
+    }
+    try {
+      const { scriptId } = await importBatchItem(single, projectId, (id, data) => client.createScript(id, data), true);
+      await fetchScripts();
+      navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Failed to import script:', err);
+      showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
+    }
   };
 
   const formatSize = (bytes: number): string => {
@@ -1438,7 +1423,7 @@ const ProjectView: React.FC = () => {
                   />
                   <button
                     className="project-action-btn"
-                    onClick={handleImportScript}
+                    onClick={() => { void handleImportScript(); }}
                   >
                     {t('common:import')}
                   </button>
@@ -1765,6 +1750,20 @@ const ProjectView: React.FC = () => {
           onClose={() => setShowStorage(false)}
           onProjectChanged={(updated) => setProject(updated)}
           onScriptsChanged={() => { void fetchScripts(); void fetchFileLinks(); }}
+        />
+      )}
+
+      {batchImport && projectId && (
+        <BatchImportDialog
+          projectId={projectId}
+          initial={batchImport}
+          createScript={(id, data) => client.createScript(id, data)}
+          onImported={() => { void fetchScripts(); }}
+          onOpenScript={(scriptId) => {
+            setBatchImport(null);
+            navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+          }}
+          onClose={() => setBatchImport(null)}
         />
       )}
 
