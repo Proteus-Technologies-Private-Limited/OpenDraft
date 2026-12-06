@@ -1,13 +1,18 @@
 /**
  * A project's Rename Across Scripts…: a character or a location renamed in
  * every script of the project (utils/projectRename), each change previewed
- * first. Cues and scene headings are chosen to start with; other mentions are
- * listed for the writer to choose, as in a script's own Rename Character.
+ * first. Each script is ticked as a whole; its list of changes opens for
+ * choosing them one by one. Cues and scene headings are chosen to start with;
+ * other mentions are listed for the writer to choose, as in a script's own
+ * Rename Character.
  *
- * Scripts are read when the dialog opens and read again just before they are
- * changed: one that changed in between (edited elsewhere) is left alone and
- * named, rather than overwritten. Live scripts are left out — their text is
- * the collaboration session's, renamed there.
+ * The scripts are those of the moment the dialog opened, and the ticks stay
+ * as the writer left them while the project list refreshes behind it. Each
+ * script is read again just before it is changed: one that changed in
+ * between, or is open in an editor, is left alone and named, rather than
+ * overwritten. Live scripts are left out — their text is the collaboration
+ * session's, renamed there. Where the project keeps versions, it is checked
+ * in first, so the rename can be undone from Versions.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,9 +20,11 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import type { LocationEntry, ScriptMeta, ScriptResponse } from '../services/api';
 import { characterKey } from '../utils/nodeText';
-import { normalizeLocationName } from '../utils/locationData';
+import { locationNamed, normalizeLocationName } from '../utils/locationData';
+import { readRevisionState } from '../utils/revisionState';
 import {
-  applyRenameChanges, findRenameChanges, locationRenamePatch, namesInScript, type RenameChange, type RenameKind,
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData,
+  type RenameChange, type RenameKind,
 } from '../utils/projectRename';
 
 interface Props {
@@ -30,6 +37,10 @@ interface Props {
   };
   /** Scripts whose text is a live session's, and so not renamed here. */
   isLive: (script: ScriptMeta) => boolean;
+  /** Whether a script is open in an editor, here or in another window. */
+  isOpen: (scriptId: string) => Promise<boolean>;
+  /** Check the project in, so the rename can be undone from Versions. */
+  checkin: (message: string) => Promise<unknown>;
   onRenamed: () => void;
   onClose: () => void;
 }
@@ -41,19 +52,37 @@ interface Loaded {
 
 const keyOf = (scriptId: string, change: RenameChange) => `${scriptId}|${change.id}`;
 
-const ProjectRenameDialog: React.FC<Props> = ({ scripts, readScript, saveScript, locations, isLive, onRenamed, onClose }) => {
+const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, saveScript, locations, isLive, isOpen, checkin, onRenamed, onClose }) => {
   const { t } = useTranslation(['projects', 'tools', 'common']);
+  // The scripts as they were when the dialog opened: a refresh of the project
+  // list must not read them again and lose the writer's ticks.
+  const [scripts] = useState(opened);
   const [loaded, setLoaded] = useState<Loaded[] | null>(null);
+  const [records, setRecords] = useState<LocationEntry[]>([]);
   const [done, setDone] = useState(0);
   const [unread, setUnread] = useState<string[]>([]);
   const [kind, setKind] = useState<RenameKind>('character');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  // The writer's own ticks, by change; anything not ticked by hand follows its kind.
+  const [ticks, setTicks] = useState<Map<string, boolean>>(new Map());
+  const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
   const editable = useMemo(() => scripts.filter((s) => !isLive(s)), [scripts, isLive]);
   const live = scripts.filter((s) => isLive(s)).map((s) => s.title);
+
+  useEffect(() => {
+    locations.list().then(setRecords, (err) => console.error('[rename] could not read the Location Database', err));
+    // Read once, when the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A different name to rename starts its choices afresh.
+  useEffect(() => {
+    setTicks(new Map());
+    setSkipped(new Set());
+  }, [kind, from]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,51 +126,93 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts, readScript, saveScript,
 
   const preview = useMemo(() => (loaded && from.trim() && target && !error
     ? loaded
-      .map((script) => ({ script, changes: findRenameChanges(script.content, kind, from, target) }))
-      .filter((s) => s.changes.length > 0)
+      .map((script) => ({
+        script,
+        changes: findRenameChanges(script.content, kind, from, target),
+        details: kind === 'character' ? characterDetailChanges(script.content, from, target) : 0,
+        revision: readRevisionState(script.content).revisionMode,
+      }))
+      .filter((s) => s.changes.length > 0 || s.details > 0)
     : []), [loaded, from, target, error, kind]);
 
   // Cues and headings are chosen to start with; mentions are the writer's to choose.
-  useEffect(() => {
-    setChosen(new Set(preview.flatMap(({ script, changes }) =>
-      changes.filter((c) => c.kind !== 'mention').map((c) => keyOf(script.meta.id, c)))));
-  }, [preview]);
+  const ticked = (scriptId: string, change: RenameChange) => ticks.get(keyOf(scriptId, change)) ?? change.kind !== 'mention';
+  const chosenIn = (scriptId: string, changes: RenameChange[]) =>
+    new Set(skipped.has(scriptId) ? [] : changes.filter((c) => ticked(scriptId, c)).map((c) => c.id));
+  const plan = preview.map((item) => {
+    const chosen = chosenIn(item.script.meta.id, item.changes);
+    const details = !skipped.has(item.script.meta.id) && item.details > 0 && renamesCharacterData(item.changes, chosen);
+    return { ...item, chosen, keepsDetails: item.details > 0 && !skipped.has(item.script.meta.id) && !details, changing: chosen.size > 0 || details };
+  });
+  const chosenCount = plan.reduce((n, p) => n + p.chosen.size, 0);
+  const changingScripts = plan.filter((p) => p.changing).length;
 
-  const mentions = preview.flatMap(({ script, changes }) => changes.filter((c) => c.kind === 'mention').map((c) => keyOf(script.meta.id, c)));
-  const toggle = (key: string) => setChosen((prev) => {
-    const next = new Set(prev);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
+  const setTick = (keys: string[], value: boolean) => setTicks((prev) => {
+    const next = new Map(prev);
+    keys.forEach((key) => next.set(key, value));
     return next;
   });
+  const toggleScript = (scriptId: string) => setSkipped((prev) => {
+    const next = new Set(prev);
+    if (next.has(scriptId)) next.delete(scriptId);
+    else next.add(scriptId);
+    return next;
+  });
+  const mentions = preview.flatMap(({ script, changes }) => changes.filter((c) => c.kind === 'mention').map((c) => keyOf(script.meta.id, c)));
   const mergeInto = kind === 'character' && !!target && normalize(target) !== normalize(from) && names.character.includes(normalize(target));
+  const mergeLocation = kind === 'location' && !!target && normalize(target) !== normalize(from) && !!locationNamed(records, target);
 
   const rename = async () => {
     if (!loaded || error) return;
     setBusy(true);
     const renamed: string[] = [];
     const moved: string[] = [];
+    const open: string[] = [];
     const failed: string[] = [];
     let places = 0;
     try {
-      for (const script of loaded) {
-        const ids = new Set(findRenameChanges(script.content, kind, from, target)
-          .filter((c) => chosen.has(keyOf(script.meta.id, c))).map((c) => c.id));
-        const result = applyRenameChanges(script.content, kind, from, target, ids);
+      // What each script becomes, checked before anything is written.
+      const writes: Array<{ meta: ScriptMeta; content: Record<string, unknown>; changed: number }> = [];
+      for (const { script, chosen, changing } of plan) {
+        if (!changing) continue;
+        const result = applyRenameChanges(script.content, kind, from, target, chosen);
         if (!result.changed) continue;
         try {
+          // An open editor would save its own copy over the rename.
+          if (await isOpen(script.meta.id)) {
+            open.push(script.meta.title);
+            continue;
+          }
           // Read again: a script changed since the preview is not overwritten.
           const fresh = await readScript(script.meta.id);
           if (JSON.stringify(fresh.content ?? {}) !== JSON.stringify(script.content)) {
             moved.push(script.meta.title);
             continue;
           }
-          await saveScript(script.meta.id, result.content);
-          renamed.push(script.meta.title);
-          places += result.changed;
+          writes.push({ meta: script.meta, content: result.content, changed: result.changed });
         } catch (err) {
-          console.error('[rename] could not save', script.meta.title, err);
+          console.error('[rename] could not check', script.meta.title, err);
           failed.push(script.meta.title);
+        }
+      }
+      let versioned = false;
+      if (writes.length) {
+        try {
+          await checkin(t('projectRename.versionMessage', { from: normalize(from), to: normalize(target) }));
+          versioned = true;
+        } catch (err) {
+          // Storage that keeps no versions refuses; the rename goes ahead.
+          console.warn('[rename] no version recorded before renaming', err);
+        }
+      }
+      for (const write of writes) {
+        try {
+          await saveScript(write.meta.id, write.content);
+          renamed.push(write.meta.title);
+          places += write.changed;
+        } catch (err) {
+          console.error('[rename] could not save', write.meta.title, err);
+          failed.push(write.meta.title);
         }
       }
       if (kind === 'location' && renamed.length) {
@@ -155,11 +226,12 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts, readScript, saveScript,
       }
       if (renamed.length) {
         onRenamed();
-        showToast(t('projectRename.done', { scripts: renamed.length, places }), 'success');
+        showToast(t(versioned ? 'projectRename.doneVersioned' : 'projectRename.done', { scripts: renamed.length, places }), 'success');
       }
       if (moved.length) showToast(t('projectRename.changedSince', { titles: moved.join(', ') }), 'error');
+      if (open.length) showToast(t('projectRename.openElsewhere', { titles: open.join(', ') }), 'error');
       if (failed.length) showToast(t('projectRename.failed', { titles: failed.join(', ') }), 'error');
-      if (!moved.length && !failed.length) onClose();
+      if (!moved.length && !open.length && !failed.length) onClose();
     } finally {
       setBusy(false);
     }
@@ -220,40 +292,57 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts, readScript, saveScript,
               </div>
               {from.trim() && to && error && <p className="project-rename-note" role="alert">{error}</p>}
               {mergeInto && <p className="project-rename-note">{t('tools:renameCharacter.merge', { target: normalize(target), name: normalize(from) })}</p>}
+              {mergeLocation && <p className="project-rename-note">{t('projectRename.locationMerge', { target: normalize(target), name: normalize(from) })}</p>}
               {kind === 'character' && from.trim() && target && !error && <p className="project-rename-note">{t('tools:renameCharacter.summary.moves')}</p>}
               {from.trim() && target && !error && (preview.length === 0 ? (
                 <p className="project-rename-note">{t('projectRename.none')}</p>
               ) : (
                 <>
                   <div className="project-rename-summary">
-                    <span>{t('projectRename.summary', { scripts: preview.length, chosen: chosen.size })}</span>
+                    <span>{t('projectRename.summary', { scripts: changingScripts, chosen: chosenCount })}</span>
                     {mentions.length > 0 && (
                       <span className="story-export-all">
-                        <button type="button" disabled={busy} onClick={() => setChosen((prev) => new Set([...prev, ...mentions]))}>{t('projectRename.allMentions')}</button>
-                        <button type="button" disabled={busy} onClick={() => setChosen((prev) => new Set([...prev].filter((k) => !mentions.includes(k))))}>{t('projectRename.noMentions')}</button>
+                        <button type="button" disabled={busy} onClick={() => setTick(mentions, true)}>{t('projectRename.allMentions')}</button>
+                        <button type="button" disabled={busy} onClick={() => setTick(mentions, false)}>{t('projectRename.noMentions')}</button>
                       </span>
                     )}
                   </div>
                   <div className="project-rename-preview" aria-label={t('tools:renameCharacter.mentionsLabel')}>
-                    {preview.map(({ script, changes }) => (
-                      <section key={script.meta.id}>
-                        <h4>{script.meta.title}</h4>
-                        <ul>
-                          {changes.map((change) => {
-                            const key = keyOf(script.meta.id, change);
-                            return (
-                              <li key={key}>
-                                <label>
-                                  <input type="checkbox" checked={chosen.has(key)} disabled={busy} onChange={() => toggle(key)} />
-                                  <span className={`project-rename-kind-label project-rename-${change.kind}`}>{kindLabel(change)}</span>
-                                  {snippet(change)}
-                                </label>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </section>
-                    ))}
+                    {plan.map(({ script, changes, chosen, keepsDetails, details, revision }) => {
+                      const included = !skipped.has(script.meta.id);
+                      return (
+                        <section key={script.meta.id}>
+                          <label className="project-rename-script">
+                            <input type="checkbox" checked={included} disabled={busy} onChange={() => toggleScript(script.meta.id)} />
+                            <span className="project-rename-script-title">{script.meta.title}</span>
+                            <span className="project-rename-script-count">{t('projectRename.scriptCount', { chosen: chosen.size, total: changes.length })}</span>
+                          </label>
+                          {included && changes.length === 0 && details > 0 && <p className="project-rename-script-note">{t('projectRename.detailsOnly')}</p>}
+                          {included && keepsDetails && <p className="project-rename-script-note">{t('projectRename.detailsKept')}</p>}
+                          {included && revision && changes.length > 0 && <p className="project-rename-script-note">{t('projectRename.revisionMarked')}</p>}
+                          {included && changes.length > 0 && (
+                            <details>
+                              <summary>{t('projectRename.eachChange')}</summary>
+                              <ul>
+                                {changes.map((change) => {
+                                  const key = keyOf(script.meta.id, change);
+                                  return (
+                                    <li key={key}>
+                                      <label>
+                                        <input type="checkbox" checked={ticked(script.meta.id, change)} disabled={busy}
+                                          onChange={(e) => setTick([key], e.target.checked)} />
+                                        <span className={`project-rename-kind-label project-rename-${change.kind}`}>{kindLabel(change)}</span>
+                                        {snippet(change)}
+                                      </label>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </details>
+                          )}
+                        </section>
+                      );
+                    })}
                   </div>
                 </>
               ))}
@@ -267,7 +356,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts, readScript, saveScript,
           <button
             className="dialog-primary"
             onClick={() => { void rename(); }}
-            disabled={busy || !loaded || !!error || !from.trim() || unchanged || chosen.size === 0}
+            disabled={busy || !loaded || !!error || !from.trim() || unchanged || changingScripts === 0}
           >
             {t('projectRename.apply')}
           </button>

@@ -544,7 +544,7 @@
   "projectRename": {
     "open": "Tüm Senaryolarda Yeniden Adlandır…",
     "title": "Tüm Senaryolarda Yeniden Adlandır",
-    "intro": "Bir karakteri ya da mekânı projedeki tüm senaryolarda yeniden adlandırın. Her değişiklik önce listelenir: karakter adları ve sahne başlıkları seçili gelir, diğer anmaları siz seçersiniz.",
+    "intro": "Bu projedeki tüm senaryolarda bir karakterin ya da mekânın adını değiştirin. Bir senaryoyu dışarıda bırakmak için işaretini kaldırın ya da değişiklikleri tek tek seçmek için listesini açın: karakter adları ve sahne başlıkları seçilidir, diğer anılışları siz seçersiniz.",
     "loading": "Senaryolar okunuyor: {{done}} / {{total}}…",
     "what": "Neyi yeniden adlandırmak",
     "character": "Bir karakter",
@@ -566,6 +566,15 @@
     "failed": "Kaydedilemedi: {{titles}}",
     "locationsFailed": "Mekân veritabanı güncellenemedi: {{message}}",
     "live": "Canlı senaryolar dışarıda bırakıldı; açıkken orada yeniden adlandırın: {{titles}}",
-    "unread": "Okunamadığı için dışarıda bırakıldı: {{titles}}"
+    "unread": "Okunamadığı için dışarıda bırakıldı: {{titles}}",
+    "scriptCount": "{{total}} değişiklikten {{chosen}} seçili",
+    "eachChange": "Değişiklikleri tek tek seç",
+    "detailsOnly": "Yalnızca karakter bilgileri değişir: profiller, ilişkiler, oyuncu etiketleri ve sahne ayrıntıları.",
+    "detailsKept": "Bazı karakter adları olduğu gibi kalıyor, bu yüzden karakter bilgileri eski adı korur.",
+    "revisionMarked": "Revizyon Modu açık: yeni metin revizyon rengiyle işaretlenir.",
+    "locationMerge": "{{target}} Mekân Veritabanında zaten var, bu yüzden yeniden adlandırılan başlıklar onun kaydını kullanır. {{name}} görünümlerinden birini kullanan sahneler, günün o saati için {{target}} görünümünü gösterir.",
+    "openElsewhere": "Bir düzenleyicide açık oldukları için dokunulmadı; kapatıp yeniden adlandırın: {{titles}}",
+    "doneVersioned": "Yeniden adlandırıldı — senaryo: {{scripts}} · değişiklik: {{places}}. Projenin önceki hali Sürümler'de saklanıyor.",
+    "versionMessage": "{{from}}, {{to}} olarak yeniden adlandırılmadan önce"
   }
 }

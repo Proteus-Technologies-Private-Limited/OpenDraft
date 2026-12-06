@@ -4,7 +4,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { applyRenameChanges, findRenameChanges, locationRenamePatch, namesInScript, rewriteInline } from './projectRename';
+import {
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline,
+} from './projectRename';
 import type { LocationEntry } from '../services/api';
 
 const text = (value: string, marks?: JSONContent['marks']): JSONContent => ({ type: 'text', text: value, ...(marks ? { marks } : {}) });
@@ -93,6 +95,37 @@ describe('changing', () => {
     expect(content._characterProfiles).toEqual([{ name: 'SAM REED', role: 'Lead', images: [], costumes: [] }]);
     expect(content._characterRelationships).toEqual([{ characterA: 'SAM REED', characterB: 'SAM', label: 'sister' }]);
     expect(content._tags).toEqual([{ id: 't1', name: 'SAM REED', categoryId: 'cast' }]);
+  });
+
+  it('leaves the character’s details under the old name where some cues are not renamed', () => {
+    const before = SCRIPT();
+    const changes = findRenameChanges(before as JSONContent, 'character', 'SARAH', 'SAM REED');
+    const firstCue = new Set([changes.find((c) => c.kind === 'cue')!.id]);
+    expect(renamesCharacterData(changes, firstCue)).toBe(false);
+    const { content } = applyRenameChanges(before, 'character', 'SARAH', 'SAM REED', firstCue);
+    const blocks = (content as JSONContent).content!;
+    expect(blocks[2].content).toEqual([text('SAM REED (V.O.)')]);
+    expect(blocks[0].attrs).toEqual((before as JSONContent).content![0].attrs);
+    expect(content._characterProfiles).toEqual(before._characterProfiles);
+    expect(content._tags).toEqual(before._tags);
+  });
+
+  it('finds a script whose only trace of the character is its details, and renames them there', () => {
+    const detailsOnly = { type: 'doc', content: [block('action', 'Empty harbour.')], _characterProfiles: [{ name: 'SARAH', role: '', images: [], costumes: [] }] };
+    expect(findRenameChanges(detailsOnly as JSONContent, 'character', 'SARAH', 'SAM REED')).toEqual([]);
+    expect(characterDetailChanges(detailsOnly, 'SARAH', 'SAM REED')).toBe(1);
+    expect(applyRenameChanges(detailsOnly, 'character', 'SARAH', 'SAM REED', new Set()).content._characterProfiles)
+      .toEqual([{ name: 'SAM REED', role: '', images: [], costumes: [] }]);
+  });
+
+  it('marks the new text in the revision colour when Revision Mode is on', () => {
+    const before = { ...SCRIPT(), _revisionMode: true, _revisionColor: 'Blue' };
+    const changes = findRenameChanges(before as JSONContent, 'location', 'HARBOUR OFFICE', 'DOCK OFFICE');
+    const chosen = new Set(changes.filter((c) => c.kind === 'heading').map((c) => c.id));
+    const blocks = (applyRenameChanges(before, 'location', 'HARBOUR OFFICE', 'DOCK OFFICE', chosen).content as JSONContent).content!;
+    expect(blocks[0].content).toEqual([
+      text('INT. '), text('DOCK OFFICE', [{ type: 'textStyle', attrs: { revision: 'Blue' } }]), text(' - DAY'),
+    ]);
   });
 
   it('gives back the same script when nothing changes', () => {

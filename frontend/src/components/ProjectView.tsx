@@ -55,6 +55,7 @@ import { useProjectStore } from '../stores/projectStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import ProjectRenameDialog from './ProjectRenameDialog';
+import { scriptOpenAnywhere } from '../services/openDocuments';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -1796,7 +1797,9 @@ const ProjectView: React.FC = () => {
             update: (id, patch) => api.updateLocation(projectId, id, patch),
           }}
           isLive={isLiveScript}
-          onRenamed={() => { void fetchScripts(); }}
+          isOpen={(scriptId) => scriptOpenAnywhere(projectId, scriptId)}
+          checkin={(message) => api.checkin(projectId, message)}
+          onRenamed={() => { void fetchScripts(); void fetchVersions(); }}
           onClose={() => setRenameOpen(false)}
         />
       )}

@@ -544,7 +544,7 @@
   "projectRename": {
     "open": "Rename Across Scripts…",
     "title": "Rename Across Scripts",
-    "intro": "Rename a character or a location in every script in this project. Each change is listed first: cues and scene headings are chosen, other mentions are yours to choose.",
+    "intro": "Rename a character or a location in every script in this project. Untick a script to leave it out, or open its list to choose changes one by one: cues and scene headings are chosen, other mentions are yours to choose.",
     "loading": "Reading scripts: {{done}} of {{total}}…",
     "what": "What to rename",
     "character": "A character",
@@ -566,6 +566,15 @@
     "failed": "Could not be saved: {{titles}}",
     "locationsFailed": "The Location Database could not be updated: {{message}}",
     "live": "Live scripts are left out; rename there while they are open: {{titles}}",
-    "unread": "Could not be read, so left out: {{titles}}"
+    "unread": "Could not be read, so left out: {{titles}}",
+    "scriptCount": "{{chosen}} of {{total}} chosen",
+    "eachChange": "Choose changes one by one",
+    "detailsOnly": "Only its character details change: profiles, relationships, Cast tags and scene details.",
+    "detailsKept": "Some cues are left as they are, so its character details keep the old name.",
+    "revisionMarked": "Revision Mode is on: the new text is marked in the revision colour.",
+    "locationMerge": "{{target}} is already in the Location Database, so the renamed headings will use its record. Scenes that used one of {{name}}’s looks will show {{target}}’s look for their time of day.",
+    "openElsewhere": "Open in an editor, so left alone; close them and rename again: {{titles}}",
+    "doneVersioned": "Renamed — scripts: {{scripts}} · changes: {{places}}. The project as it was is kept in Versions.",
+    "versionMessage": "Before renaming {{from}} to {{to}}"
   }
 }

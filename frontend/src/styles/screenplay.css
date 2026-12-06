@@ -16707,8 +16707,14 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
 .project-rename-preview { border: 1px solid var(--fd-border); border-radius: 6px; max-height: 45vh; overflow: auto; }
 .project-rename-preview section + section { border-top: 1px solid var(--fd-border); }
-.project-rename-preview h4 { margin: 0; padding: 8px 10px 4px; font-size: 12px; color: var(--fd-text-muted); }
-.project-rename-preview ul { list-style: none; margin: 0; padding: 0 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.project-rename-preview section { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.project-rename-preview .project-rename-script { font-weight: 600; }
+.project-rename-script-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.project-rename-script-count { flex: none; font-size: 11px; font-weight: 400; color: var(--fd-text-muted); }
+.project-rename-script-note { margin: 0 0 0 24px; font-size: 12px; color: var(--fd-text-muted); }
+.project-rename-preview details { margin-inline-start: 24px; }
+.project-rename-preview summary { cursor: pointer; font-size: 12px; color: var(--fd-text-muted); }
+.project-rename-preview ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .project-rename-preview label { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--fd-text); }
 .project-rename-kind-label { flex: none; min-width: 5.5em; font-size: 11px; color: var(--fd-text-muted); }
 .project-rename-context { overflow-wrap: anywhere; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 12px; }

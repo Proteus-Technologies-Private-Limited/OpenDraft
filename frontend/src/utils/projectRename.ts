@@ -12,7 +12,11 @@
  *
  * Renaming a character also renames it in each scene's details, each shot's
  * costume choice, and the script's profiles, relationships and cast tags, as
- * the editor does.
+ * the editor does — in a script where every one of its cues is renamed, so
+ * the details never move to a name the script does not use.
+ *
+ * In a script with Revision Mode on, the new text is marked in its revision
+ * colour, as the editor marks a rename.
  */
 import type { JSONContent } from '@tiptap/react';
 import { characterNameInBlock, isAllLower, wholeWordMatches } from '../editor/characterRename';
@@ -21,6 +25,8 @@ import { renamedCharacterAttr } from './sceneDetails';
 import { locationNamed, normalizeLocationName, parseLocationFromHeading } from './locationData';
 import type { LocationEntry } from '../services/api';
 import { characterKey } from './nodeText';
+import { readRevisionState } from './revisionState';
+import { REVISION_ATTR, REVISION_CARRIER } from '../editor/revisionMarks';
 
 export type RenameKind = 'character' | 'location';
 
@@ -105,9 +111,20 @@ export function findRenameChanges(doc: JSONContent, kind: RenameKind, oldName: s
  * marks of the text it starts in. Ranges hold only letters and spaces, so
  * they never cross an inline node.
  */
-export function rewriteInline(children: JSONContent[], ranges: Array<{ at: number; end: number; replacement: string }>): JSONContent[] {
+export function rewriteInline(
+  children: JSONContent[],
+  ranges: Array<{ at: number; end: number; replacement: string }>,
+  revision: string | null = null,
+): JSONContent[] {
   const sorted = [...ranges].sort((a, b) => a.at - b.at);
   const out: JSONContent[] = [];
+  const replaced = (child: JSONContent, text: string): JSONContent => {
+    if (!revision) return { ...child, text };
+    const marks = child.marks ?? [];
+    const style = marks.find((m) => m.type === REVISION_CARRIER);
+    const others = marks.filter((m) => m !== style);
+    return { ...child, text, marks: [...others, { type: REVISION_CARRIER, attrs: { ...(style?.attrs ?? {}), [REVISION_ATTR]: revision } }] };
+  };
   const piece = (text: string, child: JSONContent) => {
     if (text) out.push({ ...child, text });
   };
@@ -137,7 +154,7 @@ export function rewriteInline(children: JSONContent[], ranges: Array<{ at: numbe
     while (r < sorted.length && sorted[r].at < start + text.length) {
       const range = sorted[r];
       piece(text.slice(cursor, range.at - start), child);
-      out.push({ ...child, text: range.replacement });
+      out.push(replaced(child, range.replacement));
       if (range.end <= start + text.length) {
         cursor = range.end - start;
         r++;
@@ -181,6 +198,56 @@ function cloneTo(root: JSONContent, path: number[]): JSONContent {
 }
 
 /**
+ * Whether a script's character details follow the rename: only when every
+ * cue is renamed, or the script would keep cues for a name whose profile,
+ * relationships and tags had moved away.
+ */
+export function renamesCharacterData(changes: readonly RenameChange[], chosen: ReadonlySet<string>): boolean {
+  return changes.every((c) => c.kind !== 'cue' || chosen.has(c.id));
+}
+
+/**
+ * The character's details renamed in `next` (a copy of `content` whose tree
+ * is copied as it is written to): scene details and shot costumes wherever
+ * they are, and the profiles, relationships and cast tags. How many changed.
+ */
+function renameCharacterDetails(content: Record<string, unknown>, next: Record<string, unknown>, from: string, to: string): number {
+  const root = next as JSONContent;
+  let changed = 0;
+  const walk = (node: JSONContent, path: number[]) => {
+    const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to);
+    if (update) {
+      const copy = cloneTo(root, path);
+      copy.attrs = { ...copy.attrs, [update.attr]: update.value };
+      changed++;
+    }
+    (node.content ?? []).forEach((child, i) => walk(child, [...path, i]));
+  };
+  walk(content as JSONContent, []);
+  const data: CharacterData = {
+    characterProfiles: parsed(content._characterProfiles, []),
+    characterRelationships: parsed(content._characterRelationships, []),
+    tags: parsed(content._tags, []),
+  };
+  const renamed = renameCharacterData(data, from, to);
+  const keys = { characterProfiles: '_characterProfiles', characterRelationships: '_characterRelationships', tags: '_tags' } as const;
+  for (const [field, saved] of Object.entries(keys) as Array<[keyof CharacterData, string]>) {
+    if (JSON.stringify(renamed[field]) !== JSON.stringify(data[field])) {
+      next[saved] = renamed[field];
+      changed++;
+    }
+  }
+  return changed;
+}
+
+/** How many of a script's character details a rename would change, its text aside. */
+export function characterDetailChanges(content: Record<string, unknown>, oldName: string, newName: string): number {
+  const from = characterKey(oldName);
+  const to = characterKey(newName);
+  return from && to && from !== to ? renameCharacterDetails(content, { ...content }, from, to) : 0;
+}
+
+/**
  * The script's content with the chosen changes made. Returns the new content
  * and how many places changed; the content comes back unchanged (the same
  * object) when nothing did.
@@ -193,9 +260,12 @@ export function applyRenameChanges(
   chosen: ReadonlySet<string>,
 ): { content: Record<string, unknown>; changed: number } {
   const doc = content as JSONContent;
-  const changes = findRenameChanges(doc, kind, oldName, newName).filter((c) => chosen.has(c.id));
+  const all = findRenameChanges(doc, kind, oldName, newName);
+  const changes = all.filter((c) => chosen.has(c.id));
   const next: Record<string, unknown> = { ...content };
   const root = next as JSONContent;
+  const revisions = readRevisionState(content);
+  const revision = revisions.revisionMode ? revisions.revisionColor : null;
   let changed = 0;
 
   const byBlock = new Map<string, Array<{ at: number; end: number; replacement: string }>>();
@@ -207,39 +277,14 @@ export function applyRenameChanges(
   }
   for (const [path, ranges] of byBlock) {
     const node = cloneTo(root, path ? path.split('.').map(Number) : []);
-    node.content = rewriteInline(node.content ?? [], ranges);
+    node.content = rewriteInline(node.content ?? [], ranges, revision);
     changed += ranges.length;
   }
 
-  if (kind === 'character') {
+  if (kind === 'character' && renamesCharacterData(all, chosen)) {
     const from = characterKey(oldName);
     const to = characterKey(newName);
-    if (from && to && from !== to) {
-      // Scene details and shot costumes, wherever they are.
-      const walk = (node: JSONContent, path: number[]) => {
-        const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to);
-        if (update) {
-          const copy = cloneTo(root, path);
-          copy.attrs = { ...copy.attrs, [update.attr]: update.value };
-          changed++;
-        }
-        (node.content ?? []).forEach((child, i) => walk(child, [...path, i]));
-      };
-      walk(doc, []);
-      const data: CharacterData = {
-        characterProfiles: parsed(content._characterProfiles, []),
-        characterRelationships: parsed(content._characterRelationships, []),
-        tags: parsed(content._tags, []),
-      };
-      const renamed = renameCharacterData(data, from, to);
-      const keys = { characterProfiles: '_characterProfiles', characterRelationships: '_characterRelationships', tags: '_tags' } as const;
-      for (const [field, saved] of Object.entries(keys) as Array<[keyof CharacterData, string]>) {
-        if (JSON.stringify(renamed[field]) !== JSON.stringify(data[field])) {
-          next[saved] = renamed[field];
-          changed++;
-        }
-      }
-    }
+    if (from && to && from !== to) changed += renameCharacterDetails(content, next, from, to);
   }
   return changed ? { content: next, changed } : { content, changed: 0 };
 }
