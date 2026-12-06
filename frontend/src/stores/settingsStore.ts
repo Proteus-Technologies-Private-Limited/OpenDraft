@@ -3,6 +3,8 @@ import { clearSignedOutAccount, recordSignedOutAccount } from '../services/signe
 import { parseShortcut } from '../utils/shortcuts';
 import { DEFAULT_ELEMENT_MENU_SHORTCUT } from '../utils/elementMenu';
 import { normalizeMacros, type Macro } from '../utils/macros';
+import { normalizeExportPresets, type ExportPreset } from '../utils/exportPresets';
+import { DEFAULT_FOLLOW_UP_WEEKS, MAX_FOLLOW_UP_WEEKS, clampFollowUpWeeks } from '../utils/submissionTracker';
 import { normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
 
 export interface CollabUser {
@@ -117,6 +119,9 @@ interface SettingsState {
   setAutoSaveFiles: (v: boolean) => void;
   /** Seconds between auto-saves, for both of the above. */
   autoSaveIntervalSeconds: number;
+  /** Weeks without a reply before the Submissions tab suggests following up. Per device. */
+  followUpWeeks: number;
+  setFollowUpWeeks: (weeks: number) => void;
   setAutoSaveIntervalSeconds: (s: number) => void;
   /**
    * Folder new projects are created in, each in a subfolder of its own;
@@ -156,6 +161,9 @@ interface SettingsState {
   /** The writer's macros (utils/macros), in menu order. Per device, not per script. */
   macros: Macro[];
   setMacros: (macros: Macro[]) => void;
+  /** A project's Export Scripts… choices kept by name (utils/exportPresets). Per device. */
+  exportPresets: ExportPreset[];
+  setExportPresets: (presets: ExportPreset[]) => void;
   /**
    * Whether File → Print prints the exported PDF rather than the page.
    *
@@ -211,6 +219,7 @@ const STORAGE_KEY_BACKUP_UNSAVED = 'opendraft:backupUnsavedDocs';
 const STORAGE_KEY_AUTO_SAVE_LIBRARY = 'opendraft:autoSaveLibrary';
 const STORAGE_KEY_AUTO_SAVE_FILES = 'opendraft:autoSaveFiles';
 const STORAGE_KEY_AUTO_SAVE_INTERVAL = 'opendraft:autoSaveIntervalSeconds';
+const STORAGE_KEY_FOLLOW_UP_WEEKS = 'opendraft:followUpWeeks';
 const STORAGE_KEY_DEFAULT_PROJECT_FOLDER = 'opendraft:defaultProjectFolder';
 const STORAGE_KEY_DEFAULT_FILE_FORMAT = 'opendraft:defaultFileFormat';
 const STORAGE_KEY_ELEMENT_MENU_ON_ENTER = 'opendraft:elementMenuOnEnter';
@@ -220,6 +229,7 @@ const STORAGE_KEY_PDF_TEXT_COLORS = 'opendraft:pdfTextColors';
 const STORAGE_KEY_DOCX_EXACT_HIGHLIGHTS = 'opendraft:docxExactHighlights';
 const STORAGE_KEY_ELEMENT_MENU_SHORTCUT = 'opendraft:elementMenuShortcut';
 const STORAGE_KEY_MACROS = 'opendraft:macros';
+const STORAGE_KEY_EXPORT_PRESETS = 'opendraft:exportPresets';
 const STORAGE_KEY_SMARTTYPE = 'opendraft:smartTypeLists';
 
 export const BACKUP_INTERVAL_OPTIONS = [5, 10, 15, 30, 60] as const;
@@ -287,6 +297,15 @@ function loadMacros(): Macro[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_MACROS);
     return raw ? normalizeMacros(JSON.parse(raw)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadExportPresets(): ExportPreset[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_EXPORT_PRESETS);
+    return raw ? normalizeExportPresets(JSON.parse(raw)) : [];
   } catch {
     return [];
   }
@@ -483,6 +502,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ autoSaveIntervalSeconds: clamped });
   },
 
+  followUpWeeks: loadClampedInt(STORAGE_KEY_FOLLOW_UP_WEEKS, DEFAULT_FOLLOW_UP_WEEKS, 1, MAX_FOLLOW_UP_WEEKS),
+  setFollowUpWeeks: (weeks) => {
+    const clamped = clampFollowUpWeeks(weeks);
+    try { localStorage.setItem(STORAGE_KEY_FOLLOW_UP_WEEKS, String(clamped)); } catch { /* ignore */ }
+    set({ followUpWeeks: clamped });
+  },
+
   defaultProjectFolder: loadString(STORAGE_KEY_DEFAULT_PROJECT_FOLDER, ''),
   setDefaultProjectFolder: (path) => {
     try { localStorage.setItem(STORAGE_KEY_DEFAULT_PROJECT_FOLDER, path); } catch { /* ignore */ }
@@ -548,6 +574,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const clean = normalizeMacros(macros);
     try { localStorage.setItem(STORAGE_KEY_MACROS, JSON.stringify(clean)); } catch { /* ignore */ }
     set({ macros: clean });
+  },
+
+  exportPresets: loadExportPresets(),
+  setExportPresets: (presets) => {
+    const clean = normalizeExportPresets(presets);
+    try { localStorage.setItem(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(clean)); } catch { /* ignore */ }
+    set({ exportPresets: clean });
   },
 }));
 

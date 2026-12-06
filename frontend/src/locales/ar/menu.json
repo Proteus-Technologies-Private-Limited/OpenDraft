@@ -177,8 +177,9 @@
     "openFolderAsProject": "فتح مجلد كمشروع…",
     "manageProjects": "إدارة المشاريع…",
     "importProjectZip": "استيراد مشروع من ملف ZIP…",
+    "importFromLink": "استيراد من رابط…",
     "exportProjectZip": "تصدير المشروع كملف ZIP…",
-    "renameAcrossScripts": "إعادة التسمية في كل السيناريوهات…",
+    "exportWithPreset": "تصدير السيناريوهات بإعداد محفوظ",
     "projectProperties": "خصائص المشروع…",
     "closeScript": "إغلاق السيناريو",
     "saveToFile": "حفظ في الملف",
@@ -198,6 +199,8 @@
     "exportOutlineTip": "أرقام المشاهد وعناوينها وملخصاتها، حسب الفصل أو القسم، بصيغة Markdown أو PDF",
     "exportBeatBoard": "لوحة النقاط الدرامية…",
     "exportBeatBoardTip": "نقاط كل عمود مع المشاهد المرتبطة بها، بصيغة Markdown أو PDF",
+    "exportSubmission": "حزمة التقديم…",
+    "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
     "avSpreadsheet": "جدول AV (.xlsx)",
     "avSpreadsheet2": "جدول AV (.csv)",
     "avPlainText": "نص AV عادي (.txt)",
@@ -221,7 +224,9 @@
     "avSpreadsheetXlsx": "جدول AV (.xlsx)",
     "avSpreadsheetCsv": "جدول AV (.csv)",
     "trackChanges": "تتبّع التغييرات",
-    "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار"
+    "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار",
+    "seriesReports": "تقارير المسلسل…",
+    "renameAcrossScripts": "إعادة التسمية في كل السيناريوهات…"
   },
   "edit": {
     "edit": "تحرير",

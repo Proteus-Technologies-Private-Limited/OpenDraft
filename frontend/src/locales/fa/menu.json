@@ -157,8 +157,9 @@
     "openFolderAsProject": "باز کردن پوشه به‌عنوان پروژه…",
     "manageProjects": "مدیریت پروژه‌ها…",
     "importProjectZip": "وارد کردن پروژه از ZIP…",
+    "importFromLink": "وارد کردن از پیوند…",
     "exportProjectZip": "خروجی گرفتن از پروژه به‌صورت ZIP…",
-    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…",
+    "exportWithPreset": "خروجی گرفتن از فیلمنامه‌ها با پیش‌تنظیم",
     "projectProperties": "ویژگی‌های پروژه…",
     "closeScript": "بستن فیلمنامه",
     "saveToFile": "ذخیره در فایل",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "شماره، سرصحنه و خلاصه صحنه‌ها، بر اساس پرده یا بخش، به صورت Markdown یا PDF",
     "exportBeatBoard": "تخته بیت‌ها…",
     "exportBeatBoardTip": "بیت‌های هر ستون همراه با صحنه‌های پیوندشده، به صورت Markdown یا PDF",
+    "exportSubmission": "بسته ارسال…",
+    "exportSubmissionTip": "فیلمنامه به‌صورت نسخه خواندنی، خلاصه یک‌صفحه‌ای و نامه معرفی، در یک فایل ZIP",
     "avSpreadsheet": "صفحه‌گسترده صدا و تصویر (.xlsx)",
     "avSpreadsheet2": "صفحه‌گسترده صدا و تصویر (.csv)",
     "avPlainText": "متن ساده صدا و تصویر (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "صفحه‌گسترده صدا و تصویر (.xlsx)",
     "avSpreadsheetCsv": "صفحه‌گسترده صدا و تصویر (.csv)",
     "trackChanges": "ردیابی تغییرات",
-    "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه"
+    "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه",
+    "seriesReports": "گزارش‌های سریال…",
+    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…"
   },
   "edit": {
     "edit": "ویرایش",

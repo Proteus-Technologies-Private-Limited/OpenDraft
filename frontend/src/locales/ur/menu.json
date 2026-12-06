@@ -157,8 +157,9 @@
     "openFolderAsProject": "فولڈر کو پروجیکٹ کے طور پر کھولیں…",
     "manageProjects": "پروجیکٹس کا انتظام…",
     "importProjectZip": "ZIP سے پروجیکٹ امپورٹ کریں…",
+    "importFromLink": "لنک سے درآمد کریں…",
     "exportProjectZip": "پروجیکٹ کو ZIP کے طور پر ایکسپورٹ کریں…",
-    "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…",
+    "exportWithPreset": "پری سیٹ کے ساتھ اسکرپٹس برآمد کریں",
     "projectProperties": "پروجیکٹ کی خصوصیات…",
     "closeScript": "اسکرپٹ بند کریں",
     "saveToFile": "فائل میں محفوظ کریں",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "مناظر کے نمبر، ہیڈنگز اور خلاصے، ایکٹ یا سیکشن کے لحاظ سے، Markdown یا PDF میں",
     "exportBeatBoard": "بیٹ بورڈ…",
     "exportBeatBoardTip": "ہر کالم کے بیٹس اپنے منسلک مناظر کے ساتھ، Markdown یا PDF میں",
+    "exportSubmission": "جمع کرانے کا پیکج…",
+    "exportSubmissionTip": "پڑھنے کی کاپی کے طور پر اسکرپٹ، ایک صفحے کا خلاصہ اور تعارفی خط، ایک ZIP میں",
     "avSpreadsheet": "AV اسپریڈ شیٹ (.xlsx)",
     "avSpreadsheet2": "AV اسپریڈ شیٹ (.csv)",
     "avPlainText": "AV سادہ متن (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "AV اسپریڈ شیٹ (.xlsx)",
     "avSpreadsheetCsv": "AV اسپریڈ شیٹ (.csv)",
     "trackChanges": "تبدیلیوں کا سراغ",
-    "trackChangesSinceCheckIn": "آخری چیک اِن کے بعد کی تبدیلیوں کا سراغ"
+    "trackChangesSinceCheckIn": "آخری چیک اِن کے بعد کی تبدیلیوں کا سراغ",
+    "seriesReports": "سیریز رپورٹس…",
+    "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…"
   },
   "edit": {
     "edit": "ترمیم",

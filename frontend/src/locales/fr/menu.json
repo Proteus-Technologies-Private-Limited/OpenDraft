@@ -162,8 +162,9 @@
     "openFolderAsProject": "Ouvrir un dossier comme projet…",
     "manageProjects": "Gérer les projets…",
     "importProjectZip": "Importer un projet depuis un ZIP…",
+    "importFromLink": "Importer depuis un lien…",
     "exportProjectZip": "Exporter le projet en ZIP…",
-    "renameAcrossScripts": "Renommer dans tous les scripts…",
+    "exportWithPreset": "Exporter les scripts avec un préréglage",
     "projectProperties": "Propriétés du projet…",
     "closeScript": "Fermer le scénario",
     "saveToFile": "Enregistrer dans le fichier",
@@ -183,6 +184,8 @@
     "exportOutlineTip": "Numéros, en-têtes et résumés des scènes, par acte ou par section, en Markdown ou en PDF",
     "exportBeatBoard": "Tableau de beats…",
     "exportBeatBoardTip": "Les beats de chaque colonne avec leurs scènes liées, en Markdown ou en PDF",
+    "exportSubmission": "Dossier d’envoi…",
+    "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
     "avSpreadsheet": "Tableur AV (.xlsx)",
     "avSpreadsheet2": "Tableur AV (.csv)",
     "avPlainText": "Texte brut AV (.txt)",
@@ -206,7 +209,9 @@
     "avSpreadsheetXlsx": "Tableur AV (.xlsx)",
     "avSpreadsheetCsv": "Tableur AV (.csv)",
     "trackChanges": "Suivre les modifications",
-    "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage"
+    "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage",
+    "seriesReports": "Rapports de la série…",
+    "renameAcrossScripts": "Renommer dans tous les scripts…"
   },
   "edit": {
     "edit": "Édition",

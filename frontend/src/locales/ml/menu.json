@@ -157,8 +157,9 @@
     "openFolderAsProject": "ഫോൾഡർ പ്രോജക്റ്റായി തുറക്കുക…",
     "manageProjects": "പ്രോജക്റ്റുകൾ നിയന്ത്രിക്കുക…",
     "importProjectZip": "ZIP-ൽ നിന്ന് പ്രോജക്റ്റ് ഇമ്പോർട്ട് ചെയ്യുക…",
+    "importFromLink": "ലിങ്കിൽ നിന്ന് ഇംപോർട്ട്…",
     "exportProjectZip": "പ്രോജക്റ്റ് ZIP ആയി എക്സ്പോർട്ട് ചെയ്യുക…",
-    "renameAcrossScripts": "എല്ലാ സ്ക്രിപ്റ്റുകളിലും പേര് മാറ്റുക…",
+    "exportWithPreset": "പ്രീസെറ്റ് ഉപയോഗിച്ച് സ്ക്രിപ്റ്റുകൾ എക്സ്പോർട്ട് ചെയ്യുക",
     "projectProperties": "പ്രോജക്റ്റ് പ്രോപ്പർട്ടികൾ…",
     "closeScript": "സ്ക്രിപ്റ്റ് അടയ്ക്കുക",
     "saveToFile": "ഫയലിലേക്ക് സേവ് ചെയ്യുക",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "രംഗ നമ്പറുകൾ, തലക്കെട്ടുകൾ, സംഗ്രഹങ്ങൾ, ആക്ട് അല്ലെങ്കിൽ വിഭാഗം അനുസരിച്ച്, Markdown അല്ലെങ്കിൽ PDF ആയി",
     "exportBeatBoard": "ബീറ്റ് ബോർഡ്…",
     "exportBeatBoardTip": "ഓരോ കോളത്തിലെയും ബീറ്റുകൾ അവയുമായി ബന്ധിപ്പിച്ച രംഗങ്ങൾക്കൊപ്പം, Markdown അല്ലെങ്കിൽ PDF ആയി",
+    "exportSubmission": "സമർപ്പണ പാക്കേജ്…",
+    "exportSubmissionTip": "വായനാ പകർപ്പായി സ്ക്രിപ്റ്റ്, ഒരു പേജ് സംഗ്രഹം, പരിചയ കത്ത്, ഒരേ ZIP-ൽ",
     "avSpreadsheet": "AV സ്പ്രെഡ്ഷീറ്റ് (.xlsx)",
     "avSpreadsheet2": "AV സ്പ്രെഡ്ഷീറ്റ് (.csv)",
     "avPlainText": "AV പ്ലെയിൻ ടെക്സ്റ്റ് (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "AV സ്പ്രെഡ്ഷീറ്റ് (.xlsx)",
     "avSpreadsheetCsv": "AV സ്പ്രെഡ്ഷീറ്റ് (.csv)",
     "trackChanges": "മാറ്റങ്ങൾ പിന്തുടരുക",
-    "trackChangesSinceCheckIn": "അവസാന ചെക്ക് ഇന്നിന് ശേഷമുള്ള മാറ്റങ്ങൾ പിന്തുടരുക"
+    "trackChangesSinceCheckIn": "അവസാന ചെക്ക് ഇന്നിന് ശേഷമുള്ള മാറ്റങ്ങൾ പിന്തുടരുക",
+    "seriesReports": "സീരീസ് റിപ്പോർട്ടുകൾ…",
+    "renameAcrossScripts": "എല്ലാ സ്ക്രിപ്റ്റുകളിലും പേര് മാറ്റുക…"
   },
   "edit": {
     "edit": "എഡിറ്റ്",

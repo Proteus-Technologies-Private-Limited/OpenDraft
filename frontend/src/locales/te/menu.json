@@ -157,8 +157,9 @@
     "openFolderAsProject": "ఫోల్డర్‌ను ప్రాజెక్ట్‌గా తెరువు…",
     "manageProjects": "ప్రాజెక్ట్‌లను నిర్వహించు…",
     "importProjectZip": "ZIP నుండి ప్రాజెక్ట్‌ను దిగుమతి చేయండి…",
+    "importFromLink": "లింక్ నుండి దిగుమతి…",
     "exportProjectZip": "ప్రాజెక్ట్‌ను ZIPగా ఎగుమతి చేయండి…",
-    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…",
+    "exportWithPreset": "ప్రీసెట్‌తో స్క్రిప్ట్‌లను ఎగుమతి చేయి",
     "projectProperties": "ప్రాజెక్ట్ లక్షణాలు…",
     "closeScript": "స్క్రిప్ట్ మూసివేయి",
     "saveToFile": "ఫైల్‌కు సేవ్ చేయి",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "సన్నివేశ సంఖ్యలు, శీర్షికలు, సారాంశాలు, యాక్ట్ లేదా సెక్షన్ వారీగా, Markdown లేదా PDF గా",
     "exportBeatBoard": "బీట్ బోర్డ్…",
     "exportBeatBoardTip": "ప్రతి కాలమ్‌లోని బీట్‌లు వాటికి లింక్ చేసిన సన్నివేశాలతో, Markdown లేదా PDF గా",
+    "exportSubmission": "సమర్పణ ప్యాకేజీ…",
+    "exportSubmissionTip": "చదివే కాపీగా స్క్రిప్ట్, ఒక పేజీ సారాంశం, పరిచయ లేఖ, ఒకే ZIP లో",
     "avSpreadsheet": "AV స్ప్రెడ్‌షీట్ (.xlsx)",
     "avSpreadsheet2": "AV స్ప్రెడ్‌షీట్ (.csv)",
     "avPlainText": "AV సాదా టెక్స్ట్ (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "AV స్ప్రెడ్‌షీట్ (.xlsx)",
     "avSpreadsheetCsv": "AV స్ప్రెడ్‌షీట్ (.csv)",
     "trackChanges": "మార్పులను ట్రాక్ చేయి",
-    "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి"
+    "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి",
+    "seriesReports": "సిరీస్ నివేదికలు…",
+    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…"
   },
   "edit": {
     "edit": "సవరించు",

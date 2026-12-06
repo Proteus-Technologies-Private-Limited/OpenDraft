@@ -35,11 +35,11 @@ import { jsonBlockText } from './nodeText';
 import { getTextLines } from './wrapText';
 import { isNonPrintingType } from './nonPrinting';
 import { dualColumnsOf, dualDialogueLineCount } from './dualDialogue';
-import { DEFAULT_SPACE_BEFORE } from './elementSpacing';
-import { CHARS_PER_LINE, activeTemplateHints, getPageMetrics } from '../editor/pagination';
+import { DEFAULT_SPACE_BEFORE, resolveSceneHeadingSpaceBefore, withSceneHeadingSpace } from './elementSpacing';
+import { CHARS_PER_LINE, activeTemplateHints, buildTemplateHints, getPageMetrics } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
-import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { PACING_OPTIONS, pacingMultiplier } from './scriptProfile';
+import { templateForSavedContent, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { PACING_OPTIONS, normalizeScriptProfile, pacingMultiplier } from './scriptProfile';
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -67,6 +67,8 @@ export interface SceneTiming {
 
 export interface TimingResult {
   scenes: SceneTiming[];
+  /** Whatever plays before the first scene heading — a cold open. */
+  preambleSeconds: number;
   totalSeconds: number;
 }
 
@@ -121,6 +123,35 @@ export function activeTimingOptions(layout?: PageLayout): TimingOptions {
   } catch (err) {
     console.warn('[scriptTiming] could not read template, using defaults', err);
   }
+  if (!(opts.linesPerPage > 0)) opts.linesPerPage = DEFAULT_TIMING_OPTIONS.linesPerPage;
+  if (!(opts.pacingMultiplier > 0)) opts.pacingMultiplier = 1;
+  return opts;
+}
+
+/**
+ * Timing for a saved script the editor does not have open — one episode of a
+ * project — by its own page layout, format and pacing, as the editor would
+ * time it once opened.
+ */
+export function savedTimingOptions(content: Record<string, unknown>): TimingOptions {
+  let saved: unknown = content._pageLayout;
+  if (typeof saved === 'string') {
+    try { saved = JSON.parse(saved); } catch { saved = null; }
+  }
+  const layout: PageLayout = { ...DEFAULT_PAGE_LAYOUT, ...(saved && typeof saved === 'object' ? saved as Partial<PageLayout> : {}) };
+  const template = templateForSavedContent(content);
+  const hints = buildTemplateHints(template);
+  const opts: TimingOptions = {
+    ...DEFAULT_TIMING_OPTIONS,
+    linesPerPage: getPageMetrics(layout).linesPerPage,
+    pacingMultiplier: pacingMultiplier(normalizeScriptProfile(content._scriptProfile).pacing),
+  };
+  if (template) {
+    opts.spaceBefore = hints.spaceBefore;
+    opts.lineHeightMultiplier = hints.lineHeightMultiplier;
+    if (typeof template.pageTimeSeconds === 'number' && template.pageTimeSeconds > 0) opts.pageTimeSeconds = template.pageTimeSeconds;
+  }
+  opts.spaceBefore = withSceneHeadingSpace(opts.spaceBefore, resolveSceneHeadingSpaceBefore(content));
   if (!(opts.linesPerPage > 0)) opts.linesPerPage = DEFAULT_TIMING_OPTIONS.linesPerPage;
   if (!(opts.pacingMultiplier > 0)) opts.pacingMultiplier = 1;
   return opts;
@@ -206,14 +237,15 @@ function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
 function timeMeasuredScenes(measured: ReturnType<typeof measureScriptLines>, opts: TimingOptions): TimingResult {
   const secondsPerLine = (opts.pageTimeSeconds / opts.linesPerPage) * (opts.pacingMultiplier || 1);
   const scenes: SceneTiming[] = [];
-  let cumulative = Math.round(measured.preambleLines * secondsPerLine);
+  const preambleSeconds = Math.round(measured.preambleLines * secondsPerLine);
+  let cumulative = preambleSeconds;
   for (const current of measured.scenes) {
     const scene = timeScene(current, secondsPerLine, scenes.length);
     cumulative += scene.finalSeconds;
     scene.cumulativeSeconds = cumulative;
     scenes.push(scene);
   }
-  return { scenes, totalSeconds: cumulative };
+  return { scenes, preambleSeconds, totalSeconds: cumulative };
 }
 
 export function computeSceneTiming(doc: JSONContent, opts: TimingOptions = activeTimingOptions()): TimingResult {

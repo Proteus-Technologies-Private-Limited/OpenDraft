@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 import logging
 
-from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, formatting_templates, locations, admin, reader_copies
+from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, link_import, formatting_templates, locations, admin, reader_copies
 from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
 from app.middleware.body_limit import BodySizeLimitMiddleware
@@ -115,6 +115,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # A file downloaded for an Import carries its name and its type here.
+    expose_headers=["Content-Disposition", "X-Download-Type"],
 )
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
@@ -144,6 +146,7 @@ app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 # Not user-scoped: export stubs, link previews, shared formatting templates.
 app.include_router(export.router, prefix="/api/export", tags=["export"])
 app.include_router(link_preview.router, prefix="/api/link", tags=["link-preview"])
+app.include_router(link_import.router, prefix="/api/import", tags=["import"], dependencies=_user_scoped)
 app.include_router(formatting_templates.router, prefix="/api/formatting-templates", tags=["formatting-templates"])
 # Reader copies: the writer's routes need a verified user; reading a copy and
 # leaving feedback need only its link.

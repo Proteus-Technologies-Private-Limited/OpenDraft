@@ -157,8 +157,9 @@
     "openFolderAsProject": "ফোল্ডার প্রজেক্ট হিসেবে খুলুন…",
     "manageProjects": "প্রজেক্ট পরিচালনা…",
     "importProjectZip": "ZIP থেকে প্রজেক্ট ইমপোর্ট করুন…",
+    "importFromLink": "লিংক থেকে ইমপোর্ট…",
     "exportProjectZip": "প্রজেক্ট ZIP হিসেবে এক্সপোর্ট করুন…",
-    "renameAcrossScripts": "সব স্ক্রিপ্টে নাম বদলান…",
+    "exportWithPreset": "প্রিসেট দিয়ে স্ক্রিপ্ট এক্সপোর্ট",
     "projectProperties": "প্রজেক্টের বৈশিষ্ট্য…",
     "closeScript": "স্ক্রিপ্ট বন্ধ করুন",
     "saveToFile": "ফাইলে সংরক্ষণ",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "দৃশ্যের নম্বর, হেডিং ও সারসংক্ষেপ, অ্যাক্ট বা সেকশন অনুযায়ী, Markdown বা PDF হিসেবে",
     "exportBeatBoard": "বিট বোর্ড…",
     "exportBeatBoardTip": "প্রতিটি কলামের বিট ও তাদের সঙ্গে যুক্ত দৃশ্য, Markdown বা PDF হিসেবে",
+    "exportSubmission": "সাবমিশন প্যাকেজ…",
+    "exportSubmissionTip": "পড়ার কপি হিসেবে স্ক্রিপ্ট, এক পাতার সারসংক্ষেপ ও কোয়েরি চিঠি, একটি ZIP-এ",
     "avSpreadsheet": "AV স্প্রেডশিট (.xlsx)",
     "avSpreadsheet2": "AV স্প্রেডশিট (.csv)",
     "avPlainText": "AV সাধারণ টেক্সট (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "AV স্প্রেডশিট (.xlsx)",
     "avSpreadsheetCsv": "AV স্প্রেডশিট (.csv)",
     "trackChanges": "পরিবর্তন ট্র্যাক",
-    "trackChangesSinceCheckIn": "শেষ চেক-ইনের পর থেকে পরিবর্তন ট্র্যাক"
+    "trackChangesSinceCheckIn": "শেষ চেক-ইনের পর থেকে পরিবর্তন ট্র্যাক",
+    "seriesReports": "সিরিজ রিপোর্ট…",
+    "renameAcrossScripts": "সব স্ক্রিপ্টে নাম বদলান…"
   },
   "edit": {
     "edit": "সম্পাদনা",

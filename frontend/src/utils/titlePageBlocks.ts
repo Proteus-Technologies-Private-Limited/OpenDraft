@@ -98,6 +98,13 @@ export function hasTitlePageContent(data: TitlePageFields): boolean {
   );
 }
 
+/** Where the title sits (~⅓ down) and the line the bottom block ends on. */
+export function titlePageLines(layout: PageLayout = DEFAULT_PAGE_LAYOUT): { titleLine: number; pageLines: number } {
+  const { linesPerPage } = getPageMetrics(layout);
+  const titleLine = Math.max(3, Math.round(linesPerPage / 3.6));
+  return { titleLine, pageLines: Math.max(titleLine + 4, linesPerPage - 4) };
+}
+
 /**
  * Lay the fields out as a run of `titlePage` nodes.
  *
@@ -120,9 +127,7 @@ export function buildTitlePageBlocks(
   if (!hasTitlePageContent(data)) return [];
 
   const { byLine, draftLine, copyrightLine } = deriveTitlePageLines(data);
-  const { linesPerPage } = getPageMetrics(layout);
-  const TITLE_LINE = Math.max(3, Math.round(linesPerPage / 3.6)); // title sits ~⅓ down
-  const PAGE_LINES = Math.max(TITLE_LINE + 4, linesPerPage - 4);  // bottom content ends here
+  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout);
 
   const blocks: TitlePageBlock[] = [];
 

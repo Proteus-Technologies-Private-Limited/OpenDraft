@@ -93,6 +93,8 @@
       "status": "État",
       "logline": "Logline",
       "synopsis": "Synopsis",
+      "comparables": "Titres comparables",
+      "bio": "Biographie",
       "writtenBy": "Écrit par",
       "director": "Réalisateur",
       "producer": "Producteur",
@@ -143,7 +145,6 @@
       "notes": "Notes",
       "submittedToPlaceholder": "Société/Personne",
       "typePlaceholder": "p. ex. Lettre de présentation",
-      "statusPlaceholder": "p. ex. En attente",
       "remove": "Supprimer l’entrée",
       "add": "+ Ajouter un envoi"
     }
@@ -375,7 +376,6 @@
     "exportedAs": "Exporté en {{format}}",
     "exportFailed": "Échec de l’exportation : {{error}}",
     "readFileFailed": "Impossible de lire ce fichier.",
-    "importFailed": "Échec de l’importation : {{error}}",
     "size": {
       "bytes": "{{value}} o",
       "kb": "{{value}} Ko",
@@ -400,7 +400,8 @@
     "tab": {
       "scripts": "Scénarios",
       "assets": "Ressources",
-      "versions": "Versions"
+      "versions": "Versions",
+      "submissions": "Envois"
     },
     "sort": {
       "title": "Titre",
@@ -424,7 +425,8 @@
     "nowLive": "Ce scénario est désormais partagé et modifié en direct. Vos dernières modifications ont été gardées sous « {{title}} ».",
     "versionsOwnerOnly": "Seul le propriétaire du projet peut voir ses versions.",
     "nowLiveNotKept": "Ce scénario est désormais partagé et modifié en direct, mais vos dernières modifications n’ont pas pu être gardées : {{error}}. Copiez-les avant de quitter ce scénario.",
-    "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer."
+    "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer.",
+    "importFailed": "Échec de l’importation : {{error}}"
   },
   "merge": {
     "title": "Modifié sur deux appareils",
@@ -563,6 +565,148 @@
       "details": "Impossible de régler les informations du projet. Vérifiez votre connexion et réessayez.",
       "locations": "Impossible de régler la base des décors. Vérifiez votre connexion et réessayez.",
       "assets": "Impossible de lire les fichiers du projet. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "batchImport": {
+    "title": "Importer des scénarios",
+    "intro": "Chaque fichier devient un scénario de ce projet. Ajoutez d’autres fichiers, ou tout un dossier, à tout moment.",
+    "introFiles": "Chaque fichier devient un scénario de ce projet. Ajoutez d’autres fichiers à tout moment.",
+    "addFiles": "Ajouter des fichiers…",
+    "addFolder": "Ajouter un dossier…",
+    "empty": "Aucun fichier pour l’instant.",
+    "reviewNote": "Les PDF et RTF ne gardent que la position de chaque ligne. Vérifiez comment chacun a été lu, ou importez-le tel quel ; les autres fichiers continuent pendant ce temps.",
+    "wordNote": "Les documents Word sont lus au mieux. Vérifiez les scénarios une fois importés.",
+    "textNote": "Les fichiers texte d’un dossier vous attendent : ce peuvent être des notes plutôt que des scénarios. Importez ceux qui sont des scénarios.",
+    "status": {
+      "waiting": "En attente",
+      "importing": "Importation…",
+      "imported": "Importé",
+      "importedWithNotes": "Importé avec des remarques",
+      "review": "Prêt à vérifier",
+      "failed": "Échec : {{message}}",
+      "skipped": "Pas un scénario"
+    },
+    "review": "Vérifier…",
+    "importAsRead": "Importer tel quel",
+    "retry": "Réessayer",
+    "open": "Ouvrir",
+    "remove": "Retirer {{name}}",
+    "summary": "Importés : {{imported}} · À vérifier : {{review}} · Échecs : {{failed}}",
+    "link": {
+      "add": "Ajouter depuis un lien…",
+      "label": "Liens Dropbox, Google Drive ou Google Docs, un par ligne",
+      "note": "Chaque fichier doit être partagé avec toute personne disposant du lien. Un lien vers un dossier Dropbox importe les fichiers qu’il contient.",
+      "fetch": "Importer les liens",
+      "fetching": "Téléchargement…",
+      "error": {
+        "unsupported": "Ce n’est pas un lien Dropbox, Google Drive ou Google Docs.",
+        "driveFolder": "Impossible d’importer un dossier Google Drive. Partagez plutôt ses fichiers, ou un ZIP de ceux-ci.",
+        "notShared": "Téléchargement impossible. Vérifiez qu’il est partagé avec toute personne disposant du lien.",
+        "tooLarge": "Trop volumineux pour être importé (plus de {{mb}} Mo).",
+        "busy": "Trop de téléchargements en même temps. Réessayez ce lien dans un instant.",
+        "interrupted": "Le téléchargement s’est arrêté en cours de route. Réessayez, ou partagez un fichier plus petit.",
+        "badZip": "Impossible d’ouvrir ce fichier ZIP.",
+        "signIn": "Connectez-vous pour importer depuis un lien.",
+        "network": "Impossible d’accéder au lien. Vérifiez votre connexion et réessayez."
+      },
+      "failed": "Impossible d’ajouter les liens. Réessayez."
+    },
+    "showNotes": "Voir les notes"
+  },
+  "batchExport": {
+    "open": "Exporter des scénarios…",
+    "title": "Exporter des scénarios",
+    "intro": "Chaque scénario est mis en page avec ses propres réglages et enregistré sous son propre nom, tous ensemble dans un fichier ZIP.",
+    "formats": "Formats",
+    "pdfOptions": "Pour le PDF",
+    "pdfOnly": "Ces options ne valent que pour les PDF : les fichiers Final Draft et OpenDraft sont écrits en entier.",
+    "readingCopy": "Copie de lecture : sans numéros de scène, marques de révision ni notes",
+    "watermark": "Filigrane",
+    "watermarkHint": "Le nom du destinataire, sur chaque page",
+    "scripts": "Scénarios",
+    "all": "Tous",
+    "none": "Aucun",
+    "chosen_one": "{{count}} scénario choisi",
+    "chosen_many": "{{count}} de scénarios choisis",
+    "chosen_other": "{{count}} scénarios choisis",
+    "progress": "Exportation de {{done}} sur {{total}}…",
+    "export": "Exporter…",
+    "saved": "{{name}} enregistré.",
+    "failed": "Impossible d’exporter les scénarios : {{message}}",
+    "leftOut": "Ces scénarios n’ont pas pu être exportés et ne sont pas dans le ZIP :",
+    "preset": {
+      "title": "Préréglages",
+      "run": "Exporter avec « {{name}} »",
+      "remove": "Supprimer le préréglage « {{name}} »",
+      "save": "Enregistrer comme préréglage…",
+      "name": "Nom du préréglage",
+      "saveConfirm": "Enregistrer le préréglage",
+      "readingCopy": "copie de lecture",
+      "forRecipient": "pour {{name}}",
+      "saved": "Préréglage « {{name}} » enregistré."
+    }
+  },
+  "tracker": {
+    "summary": "En attente : {{open}} · Intéressés : {{good}} · Refusés : {{closed}}",
+    "empty": "Rien n’est encore consigné. Ajoutez un envoi pour savoir qui a le scénario et où il en est.",
+    "lastUpdate": "Dernière nouvelle",
+    "history": "Historique",
+    "details": "Détails pour {{name}}",
+    "statusFor": "Statut pour {{name}}",
+    "unnamed": "Sans nom",
+    "saveFailed": "Impossible d’enregistrer le journal des envois : {{message}}",
+    "status": {
+      "sent": "Envoyé",
+      "considering": "À l’étude",
+      "requested": "Scénario demandé",
+      "meeting": "Rendez-vous",
+      "offer": "Offre",
+      "passed": "Refusé",
+      "none": "Sans statut"
+    },
+    "followUp": {
+      "done": "Relance faite",
+      "due": "Pas de réponse depuis le {{date}}",
+      "summaryDue": "À relancer : {{count}}",
+      "button": "Relancer…",
+      "title": "Relancer {{name}}",
+      "noteLabel": "Un message à envoyer",
+      "copy": "Copier le message",
+      "copied": "Message copié.",
+      "copyFailed": "Impossible de copier le message. Sélectionnez-le et copiez-le vous-même.",
+      "mark": "Marquer comme relancé",
+      "weeks": "Proposer une relance après ce nombre de semaines sans réponse",
+      "note": "{{greeting}}\n\nJ’espère que vous allez bien. Je me permets de revenir vers vous au sujet de {{title}}, que je vous ai envoyé le {{date}}. Je serais heureux d’avoir votre avis quand vous en aurez l’occasion, et je peux vous envoyer tout ce dont vous auriez besoin.\n\nMerci pour votre temps,",
+      "greeting": "Bonjour {{name}},",
+      "greetingBlank": "Bonjour,",
+      "tabDue": "À relancer : {{count}}"
+    }
+  },
+  "seriesReports": {
+    "open": "Rapports de la série…",
+    "title": "Rapports de la série",
+    "loading": "Lecture des scripts : {{done}} sur {{total}}…",
+    "leftOut": "Illisibles, donc non comptés : {{titles}}",
+    "characters": {
+      "label": "Personnages par épisode",
+      "description": "Qui apparaît dans quel épisode, et dans combien de scènes de chacun.",
+      "summary": "Personnages : {{characters}} · Épisodes : {{episodes}}"
+    },
+    "locations": {
+      "label": "Décors par épisode",
+      "description": "Chaque décor, les épisodes où il revient, ses scènes et sa longueur totale.",
+      "summary": "Décors : {{locations}} · Épisodes : {{episodes}}"
+    },
+    "episodes": {
+      "label": "Épisodes",
+      "description": "Pages, scènes, personnages parlants, décors et durée estimée de chaque épisode.",
+      "summary": "Épisodes : {{episodes}} · Pages : {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Épisode",
+      "episodes": "Épisodes",
+      "locations": "Décors"
     }
   },
   "projectRename": {

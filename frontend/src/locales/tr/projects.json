@@ -91,6 +91,8 @@
       "status": "Durum",
       "logline": "Logline",
       "synopsis": "Sinopsis",
+      "comparables": "Benzer yapımlar",
+      "bio": "Yazar hakkında",
       "writtenBy": "Yazan",
       "director": "Yönetmen",
       "producer": "Yapımcı",
@@ -141,7 +143,6 @@
       "notes": "Notlar",
       "submittedToPlaceholder": "Şirket/Kişi",
       "typePlaceholder": "örn. Tanıtım yazısı",
-      "statusPlaceholder": "örn. Beklemede",
       "remove": "Kaydı kaldır",
       "add": "+ Gönderim ekle"
     }
@@ -363,7 +364,6 @@
     "exportedAs": "{{format}} olarak dışa aktarıldı",
     "exportFailed": "Dışa aktarma başarısız: {{error}}",
     "readFileFailed": "Bu dosya okunamadı.",
-    "importFailed": "İçe aktarma başarısız: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -386,7 +386,8 @@
     "tab": {
       "scripts": "Senaryolar",
       "assets": "Varlıklar",
-      "versions": "Sürümler"
+      "versions": "Sürümler",
+      "submissions": "Gönderimler"
     },
     "sort": {
       "title": "Başlık",
@@ -410,7 +411,8 @@
     "nowLive": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor. Son değişiklikleriniz “{{title}}” olarak saklandı.",
     "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir.",
     "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın.",
-    "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın."
+    "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın.",
+    "importFailed": "İçe aktarma başarısız: {{error}}"
   },
   "merge": {
     "title": "İki cihazda değişti",
@@ -539,6 +541,147 @@
       "details": "Proje bilgileri için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    }
+  },
+  "batchImport": {
+    "title": "Senaryoları içe aktar",
+    "intro": "Her dosya bu projede bir senaryo olur. İstediğiniz zaman başka dosyalar ya da bütün bir klasör ekleyin.",
+    "introFiles": "Her dosya bu projede bir senaryo olur. İstediğiniz zaman başka dosyalar ekleyin.",
+    "addFiles": "Dosya ekle…",
+    "addFolder": "Klasör ekle…",
+    "empty": "Henüz dosya yok.",
+    "reviewNote": "PDF ve RTF dosyaları yalnızca satırların konumunu saklar. Her birinin nasıl okunduğunu kontrol edin ya da okunduğu gibi içe aktarın; bu sırada diğer dosyalar devam eder.",
+    "wordNote": "Word belgeleri tahminle okunur. İçe aktarıldıktan sonra senaryoları kontrol edin.",
+    "textNote": "Bir klasördeki düz metin dosyaları sizi bekler: senaryo değil not olabilirler. Senaryo olanları içe aktarın.",
+    "status": {
+      "waiting": "Bekliyor",
+      "importing": "İçe aktarılıyor…",
+      "imported": "İçe aktarıldı",
+      "importedWithNotes": "Notlarla içe aktarıldı",
+      "review": "Kontrole hazır",
+      "failed": "Başarısız: {{message}}",
+      "skipped": "Senaryo dosyası değil"
+    },
+    "review": "Kontrol et…",
+    "importAsRead": "Okunduğu gibi aktar",
+    "retry": "Yeniden dene",
+    "open": "Aç",
+    "remove": "{{name}} kaldır",
+    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}",
+    "link": {
+      "add": "Bağlantıdan Ekle…",
+      "label": "Dropbox, Google Drive veya Google Docs bağlantıları, her satıra bir tane",
+      "note": "Her dosya, bağlantıya sahip herkesle paylaşılmış olmalıdır. Bir Dropbox klasör bağlantısı içindeki dosyaları getirir.",
+      "fetch": "Bağlantıları İçe Aktar",
+      "fetching": "İndiriliyor…",
+      "error": {
+        "unsupported": "Bu bir Dropbox, Google Drive veya Google Docs bağlantısı değil.",
+        "driveFolder": "Google Drive klasörleri içe aktarılamaz. Bunun yerine içindeki dosyaları ya da bir ZIP'ini paylaşın.",
+        "notShared": "İndirilemedi. Bağlantıya sahip herkesle paylaşıldığından emin olun.",
+        "tooLarge": "İçe aktarmak için çok büyük ({{mb}} MB üzeri).",
+        "busy": "Aynı anda çok fazla indirme var. Bu bağlantıyı birazdan yeniden deneyin.",
+        "interrupted": "İndirme yarıda kesildi. Yeniden deneyin ya da daha küçük bir dosya paylaşın.",
+        "badZip": "Bu ZIP dosyası açılamadı.",
+        "signIn": "Bağlantıdan içe aktarmak için oturum açın.",
+        "network": "Bağlantıya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
+      },
+      "failed": "Bağlantılar eklenemedi. Yeniden deneyin."
+    },
+    "showNotes": "Notları göster"
+  },
+  "batchExport": {
+    "open": "Senaryoları dışa aktar…",
+    "title": "Senaryoları dışa aktar",
+    "intro": "Her senaryo kendi ayarlarıyla dizilir ve kendi adıyla, hepsi bir ZIP dosyasında kaydedilir.",
+    "formats": "Biçimler",
+    "pdfOptions": "PDF için",
+    "pdfOnly": "Bunlar yalnızca PDF’lere uygulanır: Final Draft ve OpenDraft dosyaları eksiksiz yazılır.",
+    "readingCopy": "Okuma kopyası: sahne numarası, revizyon işareti ve not olmadan",
+    "watermark": "Filigran",
+    "watermarkHint": "Alıcının adı, her sayfada",
+    "scripts": "Senaryolar",
+    "all": "Tümü",
+    "none": "Hiçbiri",
+    "chosen_one": "{{count}} senaryo seçildi",
+    "chosen_other": "{{count}} senaryo seçildi",
+    "progress": "{{total}} senaryodan {{done}} tanesi dışa aktarılıyor…",
+    "export": "Dışa aktar…",
+    "saved": "{{name}} kaydedildi.",
+    "failed": "Senaryolar dışa aktarılamadı: {{message}}",
+    "leftOut": "Şu senaryolar dışa aktarılamadı ve ZIP’te yok:",
+    "preset": {
+      "title": "Hazır ayarlar",
+      "run": "“{{name}}” ile dışa aktar",
+      "remove": "“{{name}}” hazır ayarını kaldır",
+      "save": "Hazır Ayar Olarak Kaydet…",
+      "name": "Hazır ayar adı",
+      "saveConfirm": "Hazır Ayarı Kaydet",
+      "readingCopy": "okuma kopyası",
+      "forRecipient": "{{name}} için",
+      "saved": "“{{name}}” hazır ayarı kaydedildi."
+    }
+  },
+  "tracker": {
+    "summary": "Bekleyen: {{open}} · İlgilenen: {{good}} · Reddeden: {{closed}}",
+    "empty": "Henüz kayıt yok. Senaryonun kimde olduğunu ve nasıl gittiğini izlemek için bir gönderim ekleyin.",
+    "lastUpdate": "Son gelişme",
+    "history": "Geçmiş",
+    "details": "{{name}} ayrıntıları",
+    "statusFor": "{{name}} durumu",
+    "unnamed": "Adsız",
+    "saveFailed": "Gönderim kaydı kaydedilemedi: {{message}}",
+    "status": {
+      "sent": "Gönderildi",
+      "considering": "Değerlendiriliyor",
+      "requested": "Senaryoyu istedi",
+      "meeting": "Toplantı",
+      "offer": "Teklif",
+      "passed": "Reddetti",
+      "none": "Durum yok"
+    },
+    "followUp": {
+      "done": "Takip edildi",
+      "due": "{{date}} tarihinden beri yanıt yok",
+      "summaryDue": "Takip edilecek: {{count}}",
+      "button": "Takip Et…",
+      "title": "{{name}} ile takip",
+      "noteLabel": "Gönderilecek not",
+      "copy": "Notu Kopyala",
+      "copied": "Not kopyalandı.",
+      "copyFailed": "Not kopyalanamadı. Seçip kendiniz kopyalayın.",
+      "mark": "Takip Edildi Olarak İşaretle",
+      "weeks": "Bu kadar hafta yanıt gelmezse takip öner",
+      "note": "{{greeting}}\n\nUmarım iyisinizdir. {{date}} tarihinde gönderdiğim {{title}} ile ilgili dönüş yapmak istedim. Fırsat bulduğunuzda düşüncelerinizi duymaktan memnun olurum; ihtiyaç duyduğunuz başka bir şey varsa seve seve gönderirim.\n\nZaman ayırdığınız için teşekkürler,",
+      "greeting": "Merhaba {{name}},",
+      "greetingBlank": "Merhaba,",
+      "tabDue": "Takip edilecek: {{count}}"
+    }
+  },
+  "seriesReports": {
+    "open": "Dizi Raporları…",
+    "title": "Dizi Raporları",
+    "loading": "Senaryolar okunuyor: {{done}} / {{total}}…",
+    "leftOut": "Okunamadığı için sayılmadı: {{titles}}",
+    "characters": {
+      "label": "Bölümlere Göre Karakterler",
+      "description": "Kim hangi bölümde ve her birinin kaç sahnesinde yer alıyor.",
+      "summary": "Karakterler: {{characters}} · Bölümler: {{episodes}}"
+    },
+    "locations": {
+      "label": "Bölümlere Göre Mekânlar",
+      "description": "Her mekân, geri döndüğü bölümler, sahneleri ve toplam uzunluğu.",
+      "summary": "Mekânlar: {{locations}} · Bölümler: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Bölümler",
+      "description": "Her bölümün sayfaları, sahneleri, konuşan karakterleri, mekânları ve tahmini süresi.",
+      "summary": "Bölümler: {{episodes}} · Sayfalar: {{pages}}",
+      "total": "Toplam"
+    },
+    "columns": {
+      "episode": "Bölüm",
+      "episodes": "Bölümler",
+      "locations": "Mekânlar"
     }
   },
   "projectRename": {

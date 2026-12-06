@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -37,23 +37,25 @@ import { useProjectSyncItems } from '../hooks/useSyncIssues';
 import { needsDecision } from '../services/syncAttempts';
 import { useGoBackTo } from '../hooks/useGoBack';
 import type { ProjectInfo, ScriptMeta, VersionInfo } from '../services/api';
-import {
-  parseScreenplayImport,
-  isImportCancelled,
-  extensionOf,
-  isBinaryImportExtension,
-  importAccept,
-} from '../utils/importScreenplay';
-import { downloadFDX } from '../utils/fdxExporter';
+import { projectImportExtensions } from '../utils/importScreenplay';
+import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
+import BatchImportDialog from './BatchImportDialog';
+import BatchExportDialog from './BatchExportDialog';
+import type { ExportPreset } from '../utils/exportPresets';
+import { importBatchItem, singleImport } from '../utils/batchImport';
+import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFountain } from '../utils/fountainExporter';
-import { exportPDF } from '../utils/pdfExporter';
-import { downloadOdraft } from '../utils/odraftFormat';
+import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type SavedExportFormat } from '../utils/savedScriptExport';
 import { exportProjectAsZip } from '../utils/zipExport';
-import { DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
-import { useSettingsStore } from '../stores/settingsStore';
+import { DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import SubmissionTracker from './SubmissionTracker';
+import { followUpDue } from '../utils/submissionTracker';
+import SeriesReportsDialog from './SeriesReportsDialog';
+import { episodeScripts } from '../utils/seriesReports';
 import ProjectRenameDialog from './ProjectRenameDialog';
 import { scriptOpenAnywhere } from '../services/openDocuments';
 import ProjectStorageDialog from './ProjectStorageDialog';
@@ -165,7 +167,6 @@ import ProjectScreen from './ProjectScreen';
 import type { MenuItem } from './MenuBar';
 import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
 import { readRevisionState } from '../utils/revisionState';
-import { labelSavedContent } from '../utils/elementNumbers';
 
 const ITEM_COLORS = [
   '#e06060', '#e89b4f', '#f4d35e', '#6abf69',
@@ -173,7 +174,7 @@ const ITEM_COLORS = [
   '#e06c9f', '#d4a373', '#95a5a6', '',
 ];
 
-type TabKey = 'scripts' | 'assets' | 'versions';
+type TabKey = 'scripts' | 'assets' | 'versions' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
 
 // ── Sortable script row ──────────────────────────────────────────────────
@@ -647,6 +648,11 @@ const ProjectView: React.FC = () => {
   const [versions, setVersions] = useState<VersionInfo[]>([]);
   const [versionsRefused, setVersionsRefused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
+  // Project Properties edits the same submission log; the tab reads it again when it does.
+  const [propertiesSaves, setPropertiesSaves] = useState(0);
+  const followUpWeeks = useSettingsStore((s) => s.followUpWeeks);
+  const followUpsDue = (project?.properties.submissions ?? [])
+    .filter((entry) => followUpDue(entry, new Date(), followUpWeeks) !== null).length;
   const [loading, setLoading] = useState(true);
 
   const [showProperties, setShowProperties] = useState(false);
@@ -887,6 +893,9 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
+  const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
+  const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
+  const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
   const [renameOpen, setRenameOpen] = useState(false);
   const renameScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
@@ -1117,44 +1126,22 @@ const ProjectView: React.FC = () => {
       try {
         const resp = await client.getScript(projectId, id);
         const saved = resp.content as Record<string, unknown>;
-        const title = resp.meta.title || 'Untitled'; // i18n-ignore: becomes the exported file's name
-        // Pending suggestions stay out of every file but .odraft (editor/suggestions).
-        const content = format === 'odraft'
-          ? saved
-          : { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
-
-        // Extract embedded metadata from content if present
-        const profiles = (content as any)?._characterProfiles;
-        const cats = (content as any)?._tagCategories;
-        const tags = (content as any)?._tags;
-
-        switch (format) {
-          case 'fdx':
-            {
-              const rev = readRevisionState(content);
-              await downloadFDX(labelSavedContent(content as Parameters<typeof downloadFDX>[0], content), title, profiles, cats, tags,
-                undefined, undefined, undefined, undefined, undefined,
-                { mode: rev.revisionMode, color: rev.revisionColor, settings: rev.revisionSettings },
-                { sceneNumbersVisible: (content as Record<string, unknown>)?._sceneNumbersVisible !== false, pluginData: normalizePluginData((content as Record<string, unknown>)?._pluginData) });
-            }
-            break;
-          case 'fountain':
-            await downloadFountain(content as any, title, {
-              revisionSettings: readRevisionState(content).revisionSettings,
-              sceneNumbersVisible: (content as Record<string, unknown>)?._sceneNumbersVisible !== false,
-              pluginData: normalizePluginData((content as Record<string, unknown>)?._pluginData),
-            });
-            break;
-          case 'pdf':
-            await exportPDF(labelSavedContent(content as any, content), title, DEFAULT_PAGE_LAYOUT, {
-              revisionSettings: readRevisionState(content).revisionSettings,
-              // The writer's last answer in File → Export → PDF (#226).
-              textColors: useSettingsStore.getState().pdfTextColors,
-            });
-            break;
-          case 'odraft':
-            await downloadOdraft(resp.meta, content);
-            break;
+        if (format === 'fountain') {
+          // Pending suggestions stay out of every file but .odraft (editor/suggestions).
+          const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
+          await downloadFountain(content as JSONContent, resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
+            revisionSettings: readRevisionState(content).revisionSettings,
+            sceneNumbersVisible: content._sceneNumbersVisible === true,
+            pluginData: normalizePluginData(content._pluginData),
+          });
+        } else {
+          const kind = format as SavedExportFormat;
+          const { data, warning } = await exportSavedScript(resp.meta, saved, kind);
+          const [name] = uniqueFileNames([resp.meta.title], SAVED_EXPORT_EXTENSIONS[kind]);
+          const { saveFile } = await import('../utils/fileOps');
+          const savedFile = await saveFile(data, name, [{ name: format.toUpperCase(), extensions: [SAVED_EXPORT_EXTENSIONS[kind]] }]);
+          if (warning) showToast(warning, 'error');
+          if (!savedFile) return;
         }
         showToast(translate('projects:view.exportedAs', { format: format.toUpperCase() }), 'success');
       } catch (err) {
@@ -1164,7 +1151,7 @@ const ProjectView: React.FC = () => {
         );
       }
     },
-    [projectId],
+    [projectId, client],
   );
 
   const handleScriptDragEnd = useCallback(
@@ -1194,46 +1181,41 @@ const ProjectView: React.FC = () => {
     [projectId, allSortedScripts, client],
   );
 
-  const handleImportScript = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = importAccept();
-    input.onchange = (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file || !projectId) return;
-      const fallbackTitle = file.name.replace(/\.\w+$/, '') || 'Untitled'; // i18n-ignore: stored as the script's title
-      const binary = isBinaryImportExtension(extensionOf(file.name));
-      const reader = new FileReader();
-      reader.onerror = () => {
-        console.error('Failed to read script file:', reader.error);
-        showToast(translate('projects:view.readFileFailed'), 'error');
-      };
-      reader.onload = async () => {
-        try {
-          // The script goes into the project, not into the open editor, so
-          // the file's beats/notes must not overwrite the current document.
-          const imported = await parseScreenplayImport(
-            file.name,
-            binary ? (reader.result as ArrayBuffer) : (reader.result as string),
-            { hydrateStores: false },
-          );
-          const resp = await client.createScript(projectId, {
-            title: imported.title || fallbackTitle,
-            // The file's revisions and scene numbering travel with it.
-            content: { ...(imported.doc as Record<string, unknown>), ...(imported.metadata ?? {}) },
-          });
-          await fetchScripts();
-          navigate(`/project/${projectId}/edit/${resp.meta.id}`, { state: { from: `/project/${projectId}` } });
-        } catch (err) {
-          if (isImportCancelled(err)) return;
-          console.error('Failed to import script:', err);
-          showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
-        }
-      };
-      if (binary) reader.readAsArrayBuffer(file);
-      else reader.readAsText(file);
-    };
-    input.click();
+  // Several scripts in one ZIP (BatchExportDialog), or straight away with a preset. Treatments are not scripts to print.
+  const [batchExport, setBatchExport] = useState<{ preset?: ExportPreset } | null>(null);
+  const exportPresets = useSettingsStore((s) => s.exportPresets);
+  const exportableScripts = React.useMemo(
+    () => allSortedScripts.filter((s) => s.format !== 'treatment'),
+    [allSortedScripts],
+  );
+
+  // A project's Import takes several files, or a folder of them (BatchImportDialog).
+  const [batchImport, setBatchImport] = useState<{ files: PickedImportFile[]; links?: boolean } | null>(null);
+  const handleImportScript = async () => {
+    const extensions = projectImportExtensions();
+    let picked: PickedImportFile[];
+    try {
+      picked = await pickImportFiles(extensions, false);
+    } catch (err) {
+      console.error('Failed to read script files:', err);
+      showToast(translate('projects:view.readFileFailed'), 'error');
+      return;
+    }
+    if (!picked.length || !projectId) return;
+    const single = singleImport(picked, extensions);
+    if (!single) {
+      setBatchImport({ files: picked });
+      return;
+    }
+    try {
+      const { scriptId } = await importBatchItem(single, projectId, (id, data) => client.createScript(id, data), true);
+      await fetchScripts();
+      navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Failed to import script:', err);
+      showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
+    }
   };
 
   const formatSize = (bytes: number): string => {
@@ -1276,12 +1258,37 @@ const ProjectView: React.FC = () => {
 
   // This project's commands at the end of File, the same as the header's buttons.
   const projectFileItems: MenuItem[] = [
+    ...(!sharedProject ? [{
+      icon: <FaLink />,
+      label: translate('menu:file.importFromLink'),
+      action: () => setBatchImport({ files: [], links: true }),
+      disabled: !projectId || loading,
+    }] : []),
     {
       icon: <FaFileArchive />,
       label: translate('menu:file.exportProjectZip'),
       action: handleExportProject,
       disabled: !projectId || loading,
     },
+    // The same as the header's Export Scripts… button.
+    ...(exportableScripts.length > 0 ? [{
+      icon: <FaFileExport />,
+      label: translate('projects:batchExport.open'),
+      action: () => setBatchExport({}),
+      disabled: loading,
+    }] : []),
+    ...(exportPresets.length > 0 && exportableScripts.length > 0 ? [{
+      icon: <FaFileExport />,
+      label: translate('menu:file.exportWithPreset'),
+      disabled: loading,
+      children: exportPresets.map((preset) => ({ label: preset.name, action: () => setBatchExport({ preset }) })),
+    }] : []),
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaChartBar />,
+      label: translate('menu:file.seriesReports'),
+      action: () => setSeriesReportsOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject && renameScripts.length > 0 ? [{
       icon: <FaExchangeAlt />,
       label: translate('menu:file.renameAcrossScripts'),
@@ -1395,6 +1402,16 @@ const ProjectView: React.FC = () => {
           >
             {t('view.exportProject')}
           </button>
+          {exportableScripts.length > 0 && (
+            <button className="project-action-btn" onClick={() => setBatchExport({})}>
+              {t('batchExport.open')}
+            </button>
+          )}
+          {seriesEpisodes.length > 0 && (
+            <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
+              {t('seriesReports.open')}
+            </button>
+          )}
           {!sharedProject && renameScripts.length > 0 && (
             <button className="project-action-btn" onClick={() => setRenameOpen(true)}>
               {t('projectRename.open')}
@@ -1422,14 +1439,19 @@ const ProjectView: React.FC = () => {
 
       {/* Tabs */}
       <div className="project-view-tabs">
-        {(['scripts', 'assets', 'versions'] as TabKey[]).map((tab) => (
+        {(['scripts', 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
           <button
             key={tab}
             className={`project-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === 'scripts' ? t('view.tab.scripts') : tab === 'assets' ? t('view.tab.assets') : t('view.tab.versions')}
+            {t(`view.tab.${tab}`)}
             {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
+            {tab === 'submissions' && followUpsDue > 0 && (
+              <span className="sync-issues-badge" title={t('tracker.followUp.tabDue', { count: followUpsDue })} aria-label={t('tracker.followUp.tabDue', { count: followUpsDue })}>
+                {followUpsDue}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -1456,7 +1478,7 @@ const ProjectView: React.FC = () => {
                   />
                   <button
                     className="project-action-btn"
-                    onClick={handleImportScript}
+                    onClick={() => { void handleImportScript(); }}
                   >
                     {t('common:import')}
                   </button>
@@ -1657,6 +1679,10 @@ const ProjectView: React.FC = () => {
           />
         )}
 
+        {activeTab === 'submissions' && project && !sharedProject && (
+          <SubmissionTracker key={`${project.id}:${propertiesSaves}`} project={project} onSaved={setProject} />
+        )}
+
         {activeTab === 'versions' && (
           <div className="project-versions-tab">
             {versions.length === 0 ? (
@@ -1786,6 +1812,40 @@ const ProjectView: React.FC = () => {
         />
       )}
 
+      {batchExport && projectId && (
+        <BatchExportDialog
+          projectName={project?.name ?? ''}
+          scripts={exportableScripts}
+          readScript={(scriptId) => client.getScript(projectId, scriptId)}
+          runPreset={batchExport.preset}
+          onClose={() => setBatchExport(null)}
+        />
+      )}
+
+      {batchImport && projectId && (
+        <BatchImportDialog
+          projectId={projectId}
+          initial={batchImport.files}
+          startWithLinks={batchImport.links}
+          createScript={(id, data) => client.createScript(id, data)}
+          onImported={() => { void fetchScripts(); }}
+          onOpenScript={(scriptId) => {
+            setBatchImport(null);
+            navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+          }}
+          onClose={() => setBatchImport(null)}
+        />
+      )}
+
+      {seriesReportsOpen && projectId && (
+        <SeriesReportsDialog
+          projectName={project?.name ?? ''}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          onClose={() => setSeriesReportsOpen(false)}
+        />
+      )}
+
       {/* Properties Dialog */}
       {renameOpen && projectId && (
         <ProjectRenameDialog
@@ -1808,7 +1868,7 @@ const ProjectView: React.FC = () => {
         <ProjectPropertiesDialog
           project={project}
           onClose={() => setShowProperties(false)}
-          onSaved={(updated) => setProject(updated)}
+          onSaved={(updated) => { setProject(updated); setPropertiesSaves((n) => n + 1); }}
         />
       )}
     </div>

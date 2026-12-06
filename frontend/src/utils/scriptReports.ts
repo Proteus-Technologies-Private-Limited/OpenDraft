@@ -124,6 +124,17 @@ function collectTagIds(node: JSONContent, out: Set<string>): void {
  * the two have to agree scene for scene.
  */
 export function collectReportScenes(doc: JSONContent, timing: TimingOptions): ReportScene[] {
+  return collectReportScript(doc, timing).scenes;
+}
+
+/** A script's length before its first scene heading — a cold open's. */
+export interface ReportPreamble {
+  eighths: number;
+  seconds: number;
+}
+
+/** The scenes of a script, as {@link collectReportScenes}, and what plays before them. */
+export function collectReportScript(doc: JSONContent, timing: TimingOptions): { scenes: ReportScene[]; preamble: ReportPreamble } {
   const scenes: ReportScene[] = [];
   // A copied heading shares its id; it belongs to the first scene that has it.
   const uids = new Set<string>();
@@ -211,7 +222,7 @@ export function collectReportScenes(doc: JSONContent, timing: TimingOptions): Re
     scene.eighths = Math.max(1, Math.round((auto / 60) * 8));
     scene.seconds = screen.scenes[i]?.finalSeconds ?? 0;
   });
-  return scenes;
+  return { scenes, preamble: { eighths: Math.round((pages.preambleSeconds / 60) * 8), seconds: screen.preambleSeconds } };
 }
 
 /** A page length in eighths, as a breakdown writes it: "1 3/8", "4/8". */

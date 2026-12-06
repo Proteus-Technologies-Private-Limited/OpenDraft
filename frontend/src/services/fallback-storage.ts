@@ -70,7 +70,7 @@ const EMPTY_PROPS: ProjectProperties = {
   wga_registration: '', wga_registration_date: '',
   copyright_registration: '', copyright_year: '',
   agent_name: '', agent_contact: '',
-  manager_name: '', manager_contact: '',
+  manager_name: '', manager_contact: '', comparables: '', bio: '',
   submissions: [],
 };
 

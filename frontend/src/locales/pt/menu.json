@@ -162,8 +162,9 @@
     "openFolderAsProject": "Abrir pasta como projeto…",
     "manageProjects": "Gerenciar projetos…",
     "importProjectZip": "Importar projeto de ZIP…",
+    "importFromLink": "Importar de um link…",
     "exportProjectZip": "Exportar projeto como ZIP…",
-    "renameAcrossScripts": "Renomear em todos os roteiros…",
+    "exportWithPreset": "Exportar roteiros com uma predefinição",
     "projectProperties": "Propriedades do projeto…",
     "closeScript": "Fechar roteiro",
     "saveToFile": "Salvar no arquivo",
@@ -183,6 +184,8 @@
     "exportOutlineTip": "Números, cabeçalhos e sinopses das cenas, por ato ou seção, em Markdown ou PDF",
     "exportBeatBoard": "Quadro de beats…",
     "exportBeatBoardTip": "Os beats de cada coluna com as cenas vinculadas, em Markdown ou PDF",
+    "exportSubmission": "Pacote de envio…",
+    "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "avSpreadsheet": "Planilha AV (.xlsx)",
     "avSpreadsheet2": "Planilha AV (.csv)",
     "avPlainText": "Texto simples AV (.txt)",
@@ -206,7 +209,9 @@
     "avSpreadsheetXlsx": "Planilha AV (.xlsx)",
     "avSpreadsheetCsv": "Planilha AV (.csv)",
     "trackChanges": "Controlar alterações",
-    "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in"
+    "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in",
+    "seriesReports": "Relatórios da série…",
+    "renameAcrossScripts": "Renomear em todos os roteiros…"
   },
   "edit": {
     "edit": "Editar",

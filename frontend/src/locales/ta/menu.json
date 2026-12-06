@@ -157,8 +157,9 @@
     "openFolderAsProject": "கோப்புறையை புராஜெக்டாகத் திற…",
     "manageProjects": "புராஜெக்ட்களை நிர்வகி…",
     "importProjectZip": "ZIP இலிருந்து திட்டத்தை இறக்குமதி செய்…",
+    "importFromLink": "இணைப்பிலிருந்து இறக்குமதி…",
     "exportProjectZip": "திட்டத்தை ZIP ஆக ஏற்றுமதி செய்…",
-    "renameAcrossScripts": "எல்லா ஸ்கிரிப்டுகளிலும் பெயர் மாற்று…",
+    "exportWithPreset": "முன்னமைவுடன் ஸ்கிரிப்டுகளை ஏற்றுமதி செய்",
     "projectProperties": "திட்டப் பண்புகள்…",
     "closeScript": "ஸ்கிரிப்டை மூடு",
     "saveToFile": "கோப்பில் சேமி",
@@ -178,6 +179,8 @@
     "exportOutlineTip": "காட்சி எண்கள், தலைப்புகள், சுருக்கங்கள், ஆக்ட் அல்லது பிரிவு வாரியாக, Markdown அல்லது PDF ஆக",
     "exportBeatBoard": "பீட் போர்டு…",
     "exportBeatBoardTip": "ஒவ்வொரு நெடுவரிசையின் பீட்களும் அவற்றுடன் இணைக்கப்பட்ட காட்சிகளும், Markdown அல்லது PDF ஆக",
+    "exportSubmission": "சமர்ப்பிப்புத் தொகுப்பு…",
+    "exportSubmissionTip": "வாசிப்புப் பிரதியாக ஸ்கிரிப்ட், ஒரு பக்கச் சுருக்கம், அறிமுகக் கடிதம், ஒரே ZIP-இல்",
     "avSpreadsheet": "AV ஸ்ப்ரெட்ஷீட் (.xlsx)",
     "avSpreadsheet2": "AV ஸ்ப்ரெட்ஷீட் (.csv)",
     "avPlainText": "AV எளிய உரை (.txt)",
@@ -201,7 +204,9 @@
     "avSpreadsheetXlsx": "AV ஸ்ப்ரெட்ஷீட் (.xlsx)",
     "avSpreadsheetCsv": "AV ஸ்ப்ரெட்ஷீட் (.csv)",
     "trackChanges": "மாற்றங்களைக் கண்காணி",
-    "trackChangesSinceCheckIn": "கடைசி செக்-இன்னிலிருந்து மாற்றங்களைக் கண்காணி"
+    "trackChangesSinceCheckIn": "கடைசி செக்-இன்னிலிருந்து மாற்றங்களைக் கண்காணி",
+    "seriesReports": "தொடர் அறிக்கைகள்…",
+    "renameAcrossScripts": "எல்லா ஸ்கிரிப்டுகளிலும் பெயர் மாற்று…"
   },
   "edit": {
     "edit": "திருத்து",

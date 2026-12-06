@@ -81,6 +81,27 @@ export function buildSpaceBefore(tpl: SpaceBeforeSource | null | undefined): Rec
 }
 
 /**
+ * A template's spacing with a document's scene-heading override (in points)
+ * applied — a document pinned to its original spacing (see the store field's
+ * note). Copied rather than mutated: the template map is memoized and shared.
+ */
+export function withSceneHeadingSpace(spaceBefore: Record<string, number>, override: number | null | undefined): Record<string, number> {
+  if (typeof override !== 'number') return spaceBefore;
+  return { ...spaceBefore, sceneHeading: Math.max(0, Math.round(override / LINE_HEIGHT_PT)) };
+}
+
+/**
+ * Space before each element for a template, with a document's own scene
+ * heading spacing (points) where it pins one.
+ */
+export function spaceBeforeFor(
+  tpl: SpaceBeforeSource | null | undefined,
+  sceneHeadingSpaceBefore: number | null | undefined,
+): Record<string, number> {
+  return withSceneHeadingSpace(buildSpaceBefore(tpl), sceneHeadingSpaceBefore);
+}
+
+/**
  * Space before each element for the active template.
  *
  * Read lazily and defensively, matching `getForceBreakIds` in pageBreaks.ts:
@@ -89,17 +110,10 @@ export function buildSpaceBefore(tpl: SpaceBeforeSource | null | undefined): Rec
  */
 export function getSpaceBefore(): Record<string, number> {
   try {
-    const fromTemplate = buildSpaceBefore(
+    return spaceBeforeFor(
       useFormattingTemplateStore.getState().getActiveTemplate(),
+      useEditorStore.getState().sceneHeadingSpaceBefore,
     );
-    const override = useEditorStore.getState().sceneHeadingSpaceBefore;
-    if (typeof override !== 'number') return fromTemplate;
-    // A document pinned to its original spacing (see the store field's note).
-    // Copied rather than mutated — the template map is memoized and shared.
-    return {
-      ...fromTemplate,
-      sceneHeading: Math.max(0, Math.round(override / LINE_HEIGHT_PT)),
-    };
   } catch (err) {
     console.warn('[elementSpacing] could not read template spacing, using defaults', err);
     return DEFAULT_SPACE_BEFORE;
