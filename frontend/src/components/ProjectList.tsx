@@ -38,6 +38,7 @@ import {
 } from '../utils/linkedFileFormat';
 import Select from './Select';
 import ProjectScreen from './ProjectScreen';
+import { useMenuInView } from '../hooks/useMenuInView';
 import PageMenuButton from './PageMenuButton';
 import { ColorSwatchRow, DragGrip, PinnedMark } from './ItemMenuParts';
 import { forgetDeviceSyncStatus } from '../services/deviceProjectSync';
@@ -103,6 +104,7 @@ const SortableCard: React.FC<SortableCardProps> = ({
   const shared = project.shared;
 
   const [showActions, setShowActions] = useState(false);
+  const menuRef = useMenuInView<HTMLDivElement>(showActions);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(project.name);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -237,7 +239,7 @@ const SortableCard: React.FC<SortableCardProps> = ({
           whether the project has scripts. Confirmation for non-empty
           projects is handled by the parent's pendingDelete dialog. */}
       {showActions && !shared && (
-        <div className="script-actions-dropdown project-card-menu" onClick={(e) => e.stopPropagation()} role="menu">
+        <div ref={menuRef} className="script-actions-dropdown project-card-menu" onClick={(e) => e.stopPropagation()} role="menu">
           <button type="button" className="dropdown-item" role="menuitem"
             onClick={() => { setShowActions(false); onNavigate(project.id); }}>
             {t('list.open')}

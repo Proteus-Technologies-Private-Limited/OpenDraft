@@ -9309,6 +9309,8 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   color: var(--fd-text-muted);
 }
 /* Grip, name and details, ⋮. Pin and colour are in the ⋮ menu. */
+/* A grid item never grows past its column for a long one-line name. */
+.project-list-grid > .project-card { min-width: 0; }
 .project-card-row { display: flex; align-items: flex-start; gap: 6px; }
 .project-card-row > .project-card-body { flex: 1; min-width: 0; }
 .project-card-row > .drag-grip { margin-inline-start: -8px; }
@@ -9317,6 +9319,9 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .project-card-meta { flex-wrap: wrap; }
 .project-card.menu-open { z-index: 10; }
 .project-card > .project-card-menu { top: 52px; right: 8px; margin-top: 0; }
+/* A ⋮ menu near the bottom of the screen opens upward (useMenuInView). */
+.script-actions-dropdown[data-drop='up'] { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 4px; }
+.project-card > .project-card-menu[data-drop='up'] { top: auto; bottom: calc(100% - 44px); }
 /* ⋮ on cards and rows: one size everywhere. */
 .project-card-row > .more-btn,
 .script-item-actions > .more-btn,
@@ -9689,8 +9694,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   margin-top: 4px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 2px 6px;
 }
+/* Each detail stays on one line; the line wraps between details. */
+.project-view-meta > * { white-space: nowrap; }
 /* Project properties dialog */
 .props-dialog {
   background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border);
@@ -9847,6 +9855,10 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .device-sync-chip.attention svg { color: var(--sync-attention); }
 .device-sync-chip-label { overflow: hidden; text-overflow: ellipsis; }
 .device-sync { margin-bottom: 20px; }
+/* Buttons in the panel stand out from its background, which is the same
+   colour as a plain button. */
+.device-sync-popover .project-action-btn { background: var(--fd-overlay-light); border-color: var(--fd-border); }
+.device-sync-popover .project-action-btn:hover { border-color: var(--fd-accent); }
 .device-sync.device-sync-popover {
   position: absolute; top: 100%; right: 0; z-index: 1000;
   margin: 6px 0 0; padding: 14px;
@@ -12277,7 +12289,9 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   .project-switch-btn { min-height: 40px; }
   .device-sync-chip { height: 40px; border-radius: 20px; }
   .project-view-header-actions .page-menu-trigger,
-  .project-scripts-toolbar .project-new-btn { min-height: 40px; }
+  .project-scripts-toolbar .project-new-btn,
+  .project-list-controls .project-new-btn { min-height: 40px; }
+  .project-scripts-toolbar .view-toggle-btn { min-width: 40px; height: 40px; }
   .item-color-row-swatches { grid-template-columns: repeat(6, 32px); gap: 8px; }
   .item-color-row .color-picker-swatch { width: 32px; height: 32px; }
   .script-actions-dropdown button.dropdown-item { min-height: 44px; }

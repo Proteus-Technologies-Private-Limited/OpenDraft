@@ -63,6 +63,7 @@ import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
 import { useLinkedFileStore, type LinkedFileState } from '../stores/linkedFileStore';
 import Select from './Select';
+import { useMenuInView } from '../hooks/useMenuInView';
 import PageMenuButton, { type PageMenuItem } from './PageMenuButton';
 import { ColorSwatchRow, DragGrip, PinnedMark } from './ItemMenuParts';
 import { showToast } from './Toast';
@@ -153,8 +154,9 @@ const ScriptActionsMenu: React.FC<{
   const { t } = useTranslation(['projects', 'common']);
   const [exportOpen, setExportOpen] = useState(false);
   const exportAs = (format: string) => { onExport(script.id, format); close(); };
+  const menuRef = useMenuInView<HTMLDivElement>(exportOpen);
   return (
-    <div className={className} role="menu" onClick={(e) => e.stopPropagation()}>
+    <div ref={menuRef} className={className} role="menu" onClick={(e) => e.stopPropagation()}>
       {!readOnly && (
         <>
           <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onStartRename(); close(); }}>{t('common:rename')}</button>
