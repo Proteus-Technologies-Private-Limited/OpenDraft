@@ -162,10 +162,11 @@ class TableReadServiceTest {
         val service = shadowOf(controller.get())
         controller.get().stopForeground(Service.STOP_FOREGROUND_REMOVE)
         send(request("stop")); shadowOf(Looper.getMainLooper()).idle()
-        ReflectionHelpers.setField(service, "lastForegroundNotification", null)
+        // Leaving the foreground nulls Robolectric's last notification but keeps its id.
+        ReflectionHelpers.setField(service, "lastForegroundNotificationId", 0)
         controller.startCommand(0, 4)
         // Android kills the app unless startForeground answers this start.
-        assertNotNull(service.lastForegroundNotification)
+        assertEquals(131, service.lastForegroundNotificationId)
         assertTrue(service.isForegroundStopped)
         assertTrue(service.isStoppedBySelf)
         assertEquals(4, service.stopSelfId)
