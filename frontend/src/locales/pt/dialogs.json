@@ -180,6 +180,7 @@
     "logFailed": "O pacote foi salvo, mas o registro de envios não pôde ser atualizado: {{message}}",
     "nothingChosen": "Escolha pelo menos um item para incluir.",
     "headerNote": "O cabeçalho ou o rodapé imprime texto próprio. Verifique se ele não o identifica antes de enviar.",
+    "titlePageNote": "A folha de rosto mantém linhas próprias. Verifique se nenhuma delas o identifica antes de enviar.",
     "fontProgress": "Baixando {{label}}… {{percent}}%",
     "fontProgressUnknown": "Baixando {{label}}…",
     "needsLogline": "Adicione uma logline: o resumo e a carta são construídos a partir dela.",

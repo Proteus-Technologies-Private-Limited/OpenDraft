@@ -109,7 +109,10 @@ const WRITER_LINES = new Set(['credit', 'author', 'contact', 'copyright', 'wga']
 const ABOVE_CONTACT = new Set(['draft', 'draftDate']);
 const BELOW_CONTACT = new Set(['copyright', 'wga', 'date']);
 
-const lineCount = (node: JSONContent) => jsonBlockText(node).split('\n').length;
+/** Lines a title page node takes: an image by its height, as the Title Page dialog lays it out. */
+const lineCount = (node: JSONContent) => (node.type === 'screenplayImage'
+  ? Math.max(1, Number(node.attrs?.heightLines) || 8)
+  : jsonBlockText(node).split('\n').length);
 const isBlank = (node: JSONContent) => node.type === 'titlePage' && !jsonBlockText(node).trim();
 const fieldOf = (node: JSONContent) => String(node.attrs?.field ?? '');
 
@@ -145,23 +148,65 @@ function rebalance(nodes: JSONContent[], at: number, delta: number, custom: bool
   }
 }
 
-/** The title page without the writer, the source of the story kept. */
-function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean): JSONContent[] {
+/**
+ * What names the writer, to look for on a page, in lower case: their name and
+ * each line of their contact details (a short one, like an initial, would
+ * match too much and is left out).
+ */
+export function writerNames(details: Pick<SubmissionDetails, 'author' | 'contact'>): string[] {
+  return [details.author, ...details.contact.split('\n')]
+    .map((name) => name.trim().toLowerCase())
+    .filter((name) => name.length > 2);
+}
+
+const namesWriter = (text: string, names: readonly string[]) => {
+  const lower = text.toLowerCase();
+  return names.some((name) => lower.includes(name));
+};
+
+/**
+ * The title page without the writer: the writer's own fields, and any other
+ * line that names them — a note, a line typed on a designed page, a source
+ * "based on" their own work — become blank lines, so the rest of the page
+ * stays where it was. The source of the story is kept when it names someone
+ * else.
+ */
+function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean, names: readonly string[]): JSONContent[] {
   const basedOn = str(titleNode?.attrs?.tpBasedOn);
   return page.flatMap((node): JSONContent[] => {
     if (node === titleNode) {
-      const attrs = { ...node.attrs };
+      const attrs: Record<string, unknown> = { ...node.attrs };
       for (const key of WRITER_FIELDS) delete attrs[key];
+      for (const [key, value] of Object.entries(attrs)) {
+        if (key.startsWith('tp') && typeof value === 'string' && namesWriter(value, names)) delete attrs[key];
+      }
       return [{ ...node, attrs }];
     }
-    if (!WRITER_LINES.has(fieldOf(node))) return [node];
-    // The laid-out page prints the source in the writer's block, under the name.
-    if (fieldOf(node) === 'author' && !node.attrs?.tpCustom && basedOn && jsonBlockText(node).includes(basedOn)) {
-      return [withText(node, basedOn), ...blankLines(lineCount(node) - basedOn.split('\n').length, custom)];
+    const text = jsonBlockText(node);
+    if (WRITER_LINES.has(fieldOf(node))) {
+      // The laid-out page prints the source in the writer's block, under the name.
+      if (fieldOf(node) === 'author' && !node.attrs?.tpCustom && basedOn && text.includes(basedOn) && !namesWriter(basedOn, names)) {
+        return [withText(node, basedOn), ...blankLines(lineCount(node) - basedOn.split('\n').length, custom)];
+      }
+      return blankLines(lineCount(node), custom);
     }
-    // Blank lines in its place, so the rest of the page stays where it was.
-    return blankLines(lineCount(node), custom);
+    return text.trim() && namesWriter(text, names) ? blankLines(lineCount(node), custom) : [node];
   });
+}
+
+/**
+ * Lines of the script's title page that say something of their own, beyond
+ * its title and draft: what a blind read should be checked for, since a name
+ * the writer goes by elsewhere cannot be recognised.
+ */
+export function titlePageOwnLines(doc: JSONContent): number {
+  const nodes = doc.content ?? [];
+  const region = findTitlePageRegion(
+    nodes.map((node) => titlePageNodeInfo(String(node.type ?? ''), jsonBlockText(node), node.attrs)),
+  );
+  return nodes.slice(0, region.length)
+    .filter((node) => jsonBlockText(node).trim() && !['title', 'draft', 'draftDate'].includes(fieldOf(node)))
+    .length;
 }
 
 /** The title page with `contact` as its contact block, added where it has none. */
@@ -208,7 +253,7 @@ function contactPage(page: JSONContent[], titleNode: JSONContent | null, contact
  */
 export function submissionScript(
   doc: JSONContent,
-  options: { anonymous: boolean; contact: string | null },
+  options: { anonymous: boolean; contact: string | null; writerNames?: readonly string[] },
   layout: PageLayout,
 ): JSONContent {
   if (!options.anonymous && options.contact === null) return doc;
@@ -221,7 +266,7 @@ export function submissionScript(
   const titleNode = titleNodeOf({ content: page });
   const custom = page.some((node) => node.attrs?.tpCustom === true);
   const changed = options.anonymous
-    ? anonymousPage(page, titleNode, custom)
+    ? anonymousPage(page, titleNode, custom, options.writerNames ?? [])
     : contactPage(page, titleNode, options.contact ?? '', custom, layout);
   return { ...doc, content: [...changed, ...nodes.slice(region.length)] };
 }
@@ -230,9 +275,7 @@ const BAND_SLOTS = ['left', 'center', 'right'] as const;
 
 /** The page layout with any header or footer text that names the writer left out. */
 export function anonymousLayout(layout: PageLayout, details: Pick<SubmissionDetails, 'author' | 'contact'>): PageLayout {
-  const names = [details.author, ...details.contact.split('\n')]
-    .map((name) => name.trim().toLowerCase())
-    .filter((name) => name.length > 2);
+  const names = writerNames(details);
   const clean = (band: HeaderFooterContent): HeaderFooterContent => ({
     ...band,
     ...Object.fromEntries(BAND_SLOTS
@@ -241,6 +284,16 @@ export function anonymousLayout(layout: PageLayout, details: Pick<SubmissionDeta
   });
   const { headerContent, footerContent } = resolveHeaderFooter(layout);
   return { ...layout, headerContent: clean(headerContent), footerContent: clean(footerContent) };
+}
+
+/**
+ * The summary's page: the script's size and margins, without its header and
+ * footer, which belong to the script — a running title, a draft line, or the
+ * writer's name on a blind read.
+ */
+export function summaryLayout(layout: PageLayout): PageLayout {
+  const empty: HeaderFooterContent = { left: '', center: '', right: '' };
+  return { ...layout, headerContent: empty, footerContent: empty };
 }
 
 /** Whether a header or footer prints words of its own, beyond its fields ({page}, {title}…). */

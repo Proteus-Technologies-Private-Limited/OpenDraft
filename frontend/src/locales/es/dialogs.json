@@ -180,6 +180,7 @@
     "logFailed": "El paquete se guardó, pero no se pudo actualizar el registro de envíos: {{message}}",
     "nothingChosen": "Elige al menos una cosa que incluir.",
     "headerNote": "El encabezado o el pie de página imprime texto propio. Comprueba que no te nombre antes de enviarlo.",
+    "titlePageNote": "La portada conserva líneas propias. Comprueba que ninguna te nombre antes de enviarla.",
     "fontProgress": "Descargando {{label}}… {{percent}} %",
     "fontProgressUnknown": "Descargando {{label}}…",
     "needsLogline": "Añade una logline: el resumen y la carta se construyen a partir de ella.",

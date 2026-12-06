@@ -176,6 +176,7 @@
     "logFailed": "The package was saved, but the submission log could not be updated: {{message}}",
     "nothingChosen": "Choose at least one thing to include.",
     "headerNote": "The header or footer prints text of its own. Check that it doesn't name you before sending.",
+    "titlePageNote": "The title page keeps lines of its own. Check that none of them names you before sending.",
     "fontProgress": "Downloading {{label}}… {{percent}}%",
     "fontProgressUnknown": "Downloading {{label}}…",
     "needsLogline": "Add a logline: the summary and the letter are built around it.",

@@ -8,11 +8,11 @@ import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import type { ProjectProperties } from '../services/api';
-import { buildTitlePageBlocks } from './titlePageBlocks';
+import { buildTitlePageBlocks, titlePageLines } from './titlePageBlocks';
 import { jsonBlockText } from './nodeText';
 import {
   onePagerDocument, packageFileNames, packageProjectProperties, packageZip, projectFieldsOf, queryLetter, readingCopyOptions,
-  anonymousLayout, layoutHasOwnText, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
+  anonymousLayout, layoutHasOwnText, summaryLayout, titlePageOwnLines, writerNames, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
 } from './submissionPackage';
 
 const TITLE_PAGE = {
@@ -278,3 +278,55 @@ describe('the project', () => {
   });
 });
 
+describe('a blind read, second review', () => {
+  const NAMES = writerNames({ author: 'Jane Doe', contact: 'jane@example.com\n555 0100' });
+  const lineCountOf = (doc: JSONContent) => (doc.content ?? []).filter((n) => n.type === 'titlePage' || n.type === 'screenplayImage')
+    .reduce((sum, n) => sum + (n.type === 'screenplayImage' ? Number(n.attrs?.heightLines) : jsonBlockText(n).split('\n').length), 0);
+
+  it('blanks every line that names the writer, not only the writer’s own fields', () => {
+    const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpBasedOn: 'Based on the novel by Jane Doe', tpNotes: 'A Jane Doe Production' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(doc)).not.toMatch(/jane|555 0100/i);
+    expect(pageText(doc)).toContain('Second draft');
+    expect(lineCountOf(doc)).toBe(lineCountOf({ content: page }));
+    const title = doc.content?.find((n) => n.attrs?.field === 'title');
+    expect(title?.attrs).not.toHaveProperty('tpNotes');
+    expect(title?.attrs).not.toHaveProperty('tpBasedOn');
+  });
+
+  it('keeps a source that names someone else', () => {
+    const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpBasedOn: 'Based on the novel by Ann Lee' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(doc)).toContain('Based on the novel by Ann Lee');
+  });
+
+  it('blanks a line typed on a designed page that names the writer', () => {
+    const line = (field: string, text: string): JSONContent => ({ type: 'titlePage', attrs: { field, tpCustom: true }, content: [{ type: 'text', text }] });
+    const designed: JSONContent = { type: 'doc', content: [line('title', 'NIGHT SWIM'), line('blank', 'A jane doe production'), line('blank', 'Draft for the fellowship'), ...body] };
+    const doc = submissionScript(designed, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(doc)).toBe('NIGHT SWIM\nDraft for the fellowship');
+    // What is left beyond the title is for the writer to check.
+    expect(titlePageOwnLines(doc)).toBe(1);
+  });
+
+  it('gives the summary the script’s page without its header and footer', () => {
+    const layout = { ...DEFAULT_PAGE_LAYOUT, headerContent: { left: 'Jane Doe', center: '', right: '{page}.' }, footerContent: { left: '', center: 'Draft', right: '' } };
+    const summary = summaryLayout(layout);
+    expect(summary.headerContent).toEqual({ left: '', center: '', right: '' });
+    expect(summary.footerContent).toEqual({ left: '', center: '', right: '' });
+    expect(summary.pageHeight).toBe(layout.pageHeight);
+    expect(layoutHasOwnText(summary)).toBe(false);
+  });
+
+  it('makes room for the representative’s contact below a title page picture by its real height', () => {
+    const page = buildTitlePageBlocks({ tpTitle: 'NIGHT SWIM', tpWrittenBy: 'Jane Doe' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    const image: JSONContent = { type: 'screenplayImage', attrs: { heightLines: 20 } };
+    const withImage = [...page, image];
+    const doc = submissionScript({ type: 'doc', content: [...withImage, ...body] }, { anonymous: false, contact: 'Sam Reed' }, DEFAULT_PAGE_LAYOUT);
+    const before = lineCountOf({ content: withImage });
+    // The contact goes below the picture and still on the page: the blank lines before it count the picture's 20 lines.
+    const all = lineCountOf(doc);
+    expect(all).toBeGreaterThan(before);
+    expect(all).toBe(titlePageLines(DEFAULT_PAGE_LAYOUT).pageLines);
+  });
+});

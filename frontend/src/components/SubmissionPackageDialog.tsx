@@ -16,8 +16,9 @@ import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
 import type { ProjectInfo } from '../services/api';
 import type { FontProgress } from '../utils/pdfUnicodeFont';
+import { uuid } from '../utils/uuid';
 import {
-  anonymousLayout, layoutHasOwnText, onePagerDocument, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
+  anonymousLayout, layoutHasOwnText, onePagerDocument, summaryLayout, titlePageOwnLines, writerNames, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
   submissionDetails, submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
 } from '../utils/submissionPackage';
@@ -96,6 +97,13 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
     [details, anonymous, pageLayout],
   );
   const nothing = !choices.script && !choices.onePager && !letterOn;
+  // What is left on a blind read's title page that may still name the writer some other way.
+  const anonymousOwnLines = useMemo(
+    () => (details && anonymous && choices.script
+      ? titlePageOwnLines(submissionScript(doc, { anonymous: true, contact: null, writerNames: writerNames(details) }, pageLayout))
+      : 0),
+    [details, anonymous, choices.script, doc, pageLayout],
+  );
 
   const save = async () => {
     if (!details || nothing) return;
@@ -109,7 +117,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       if (choices.script) {
         const script = submissionScript(
           doc,
-          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null },
+          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null, writerNames: writerNames(details) },
           layout,
         );
         const options = readingCopyOptions(
@@ -121,7 +129,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
         if (warning) warnings.push(warning);
       }
       if (choices.onePager) {
-        const { bytes, warning } = await renderPDF(onePagerDocument(details, anonymous, pages), details.title, store.pageLayout, {
+        const { bytes, warning } = await renderPDF(onePagerDocument(details, anonymous, pages), details.title, summaryLayout(store.pageLayout), {
           documentFont: store.fontFamily, documentTitle: details.title, includeTitlePage: false, showRevisionMarks: false, textColors: false,
           onFontProgress: setFontProgress,
         });
@@ -142,7 +150,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
             project.properties,
             details,
             saveToProject,
-            logIt ? submissionLogEntry(choices.recipient, files.map((f) => f.name), new Date(), crypto.randomUUID()) : null,
+            logIt ? submissionLogEntry(choices.recipient, files.map((f) => f.name), new Date(), uuid()) : null,
           );
           const updated = await projectApi.updateProject(project.id, { properties });
           setProject(updated);
@@ -249,6 +257,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                 {anonymous && choices.script && layoutHasOwnText(layout) && (
                   <p className="submission-note">{t('submission.headerNote')}</p>
                 )}
+                {anonymousOwnLines > 0 && <p className="submission-note">{t('submission.titlePageNote')}</p>}
                 {nothing && <p className="submission-note">{t('submission.nothingChosen')}</p>}
               </section>
             </div>
