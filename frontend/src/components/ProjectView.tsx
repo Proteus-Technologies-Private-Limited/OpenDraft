@@ -42,6 +42,8 @@ import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
 import BatchImportDialog from './BatchImportDialog';
 import BatchExportDialog from './BatchExportDialog';
 import type { ExportPreset } from '../utils/exportPresets';
+import { importBatchItem, singleImport } from '../utils/batchImport';
+import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type SavedExportFormat } from '../utils/savedScriptExport';
 import { exportProjectAsZip } from '../utils/zipExport';
@@ -1171,12 +1173,29 @@ const ProjectView: React.FC = () => {
   // A project's Import takes several files, or a folder of them (BatchImportDialog).
   const [batchImport, setBatchImport] = useState<PickedImportFile[] | null>(null);
   const handleImportScript = async () => {
+    const extensions = projectImportExtensions();
+    let picked: PickedImportFile[];
     try {
-      const picked = await pickImportFiles(projectImportExtensions(), false);
-      if (picked.length) setBatchImport(picked);
+      picked = await pickImportFiles(extensions, false);
     } catch (err) {
       console.error('Failed to read script files:', err);
       showToast(translate('projects:view.readFileFailed'), 'error');
+      return;
+    }
+    if (!picked.length || !projectId) return;
+    const single = singleImport(picked, extensions);
+    if (!single) {
+      setBatchImport(picked);
+      return;
+    }
+    try {
+      const { scriptId } = await importBatchItem(single, projectId, (id, data) => client.createScript(id, data), true);
+      await fetchScripts();
+      navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Failed to import script:', err);
+      showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
     }
   };
 
@@ -1226,6 +1245,13 @@ const ProjectView: React.FC = () => {
       action: handleExportProject,
       disabled: !projectId || loading,
     },
+    // The same as the header's Export Scripts… button.
+    ...(exportableScripts.length > 0 ? [{
+      icon: <FaFileExport />,
+      label: translate('projects:batchExport.open'),
+      action: () => setBatchExport({}),
+      disabled: loading,
+    }] : []),
     ...(exportPresets.length > 0 && exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
       label: translate('menu:file.exportWithPreset'),

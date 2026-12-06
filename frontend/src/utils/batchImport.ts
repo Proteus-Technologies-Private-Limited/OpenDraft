@@ -82,6 +82,27 @@ export function batchItems(
   return out;
 }
 
+/**
+ * One file chosen on its own goes straight in and opens, as Import always did:
+ * the queue is for several. A PDF or RTF still shows its import preview.
+ * Null when the file needs the queue to say what went wrong (it could not be
+ * read, or is not a script).
+ */
+export function singleImport(files: PickedImportFile[], extensions: string[]): BatchItem | null {
+  if (files.length !== 1) return null;
+  const [item] = batchItems(files, extensions, [], () => 'single');
+  return item && (item.status === 'waiting' || item.status === 'review') ? item : null;
+}
+
+/**
+ * The queue with newly picked files added. A file that failed and is picked
+ * again takes its failed row's place rather than being listed twice.
+ */
+export function addToQueue(queue: BatchItem[], added: BatchItem[]): BatchItem[] {
+  const names = new Set(added.map((item) => item.name));
+  return [...queue.filter((item) => !(item.status === 'failed' && names.has(item.name))), ...added];
+}
+
 /** The file as the importer reads it: bytes for an archive, text otherwise. */
 export function importData(item: BatchItem): ArrayBuffer | string {
   if (!item.bytes) throw new Error(`${item.name} was not read`);

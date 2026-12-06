@@ -423,7 +423,8 @@
     "nowLive": "Este roteiro agora é compartilhado e editado ao vivo. Suas últimas alterações foram mantidas como “{{title}}”.",
     "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele.",
     "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro.",
-    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando."
+    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando.",
+    "importFailed": "Falha na importação: {{error}}"
   },
   "merge": {
     "title": "Alterado em dois dispositivos",
@@ -588,7 +589,8 @@
     "retry": "Tentar de novo",
     "open": "Abrir",
     "remove": "Remover {{name}}",
-    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}"
+    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}",
+    "showNotes": "Ver notas"
   },
   "batchExport": {
     "open": "Exportar roteiros…",
