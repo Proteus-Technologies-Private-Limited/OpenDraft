@@ -30,7 +30,11 @@ class FoldableRegressions(unittest.TestCase):
         self.addCleanup(self.page.close)
         self.errors = []
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
-        self.page.add_init_script("localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));")
+        # The modules below are found by their resource entries. The dev
+        # editor loads more modules than Chromium's default 250 entries, and
+        # a module fetched after the buffer filled has none.
+        self.page.add_init_script("performance.setResourceTimingBufferSize(5000);"
+                                  "localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));")
         self.cdp = self.page.context.new_cdp_session(self.page)
         self.posture()
         self.page.goto(URL, wait_until='domcontentloaded', timeout=30000)
