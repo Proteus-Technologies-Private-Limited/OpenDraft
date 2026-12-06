@@ -141,7 +141,6 @@
       "notes": "নোট",
       "submittedToPlaceholder": "সংস্থা/ব্যক্তি",
       "typePlaceholder": "যেমন কোয়েরি",
-      "statusPlaceholder": "যেমন অপেক্ষমাণ",
       "remove": "এন্ট্রি সরান",
       "add": "+ জমা যোগ করুন"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "স্ক্রিপ্ট",
       "assets": "অ্যাসেট",
-      "versions": "ভার্সন"
+      "versions": "ভার্সন",
+      "submissions": "জমা"
     },
     "sort": {
       "title": "শিরোনাম",
@@ -598,6 +598,25 @@
       "readingCopy": "পড়ার কপি",
       "forRecipient": "{{name}}-এর জন্য",
       "saved": "প্রিসেট “{{name}}” সংরক্ষিত হয়েছে।"
+    }
+  },
+  "tracker": {
+    "summary": "অপেক্ষায়: {{open}} · আগ্রহী: {{good}} · ফিরিয়েছে: {{closed}}",
+    "empty": "এখনও কিছু লেখা হয়নি। স্ক্রিপ্ট কার কাছে আছে আর কতদূর এগোল তা জানতে একটি জমা যোগ করুন।",
+    "lastUpdate": "শেষ আপডেট",
+    "history": "ইতিহাস",
+    "details": "{{name}}-এর বিবরণ",
+    "statusFor": "{{name}}-এর অবস্থা",
+    "unnamed": "নামহীন",
+    "saveFailed": "জমার তালিকা সংরক্ষণ করা যায়নি: {{message}}",
+    "status": {
+      "sent": "পাঠানো হয়েছে",
+      "considering": "বিবেচনাধীন",
+      "requested": "স্ক্রিপ্ট চেয়েছে",
+      "meeting": "মিটিং",
+      "offer": "প্রস্তাব",
+      "passed": "ফিরিয়ে দিয়েছে",
+      "none": "কোনো অবস্থা নেই"
     }
   }
 }

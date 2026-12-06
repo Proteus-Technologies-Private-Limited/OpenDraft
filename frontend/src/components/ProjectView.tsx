@@ -52,6 +52,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import SubmissionTracker from './SubmissionTracker';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -168,7 +169,7 @@ const ITEM_COLORS = [
   '#e06c9f', '#d4a373', '#95a5a6', '',
 ];
 
-type TabKey = 'scripts' | 'assets' | 'versions';
+type TabKey = 'scripts' | 'assets' | 'versions' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
 
 // ── Sortable script row ──────────────────────────────────────────────────
@@ -642,6 +643,8 @@ const ProjectView: React.FC = () => {
   const [versions, setVersions] = useState<VersionInfo[]>([]);
   const [versionsRefused, setVersionsRefused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
+  // Project Properties edits the same submission log; the tab reads it again when it does.
+  const [propertiesSaves, setPropertiesSaves] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const [showProperties, setShowProperties] = useState(false);
@@ -1392,13 +1395,13 @@ const ProjectView: React.FC = () => {
 
       {/* Tabs */}
       <div className="project-view-tabs">
-        {(['scripts', 'assets', 'versions'] as TabKey[]).map((tab) => (
+        {(['scripts', 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
           <button
             key={tab}
             className={`project-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === 'scripts' ? t('view.tab.scripts') : tab === 'assets' ? t('view.tab.assets') : t('view.tab.versions')}
+            {t(`view.tab.${tab}`)}
             {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
           </button>
         ))}
@@ -1627,6 +1630,10 @@ const ProjectView: React.FC = () => {
           />
         )}
 
+        {activeTab === 'submissions' && project && !sharedProject && (
+          <SubmissionTracker key={`${project.id}:${propertiesSaves}`} project={project} onSaved={setProject} />
+        )}
+
         {activeTab === 'versions' && (
           <div className="project-versions-tab">
             {versions.length === 0 ? (
@@ -1785,7 +1792,7 @@ const ProjectView: React.FC = () => {
         <ProjectPropertiesDialog
           project={project}
           onClose={() => setShowProperties(false)}
-          onSaved={(updated) => setProject(updated)}
+          onSaved={(updated) => { setProject(updated); setPropertiesSaves((n) => n + 1); }}
         />
       )}
     </div>

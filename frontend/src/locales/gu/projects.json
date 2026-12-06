@@ -141,7 +141,6 @@
       "notes": "નોંધ",
       "submittedToPlaceholder": "કંપની/વ્યક્તિ",
       "typePlaceholder": "દા.ત. ક્વેરી",
-      "statusPlaceholder": "દા.ત. બાકી",
       "remove": "એન્ટ્રી દૂર કરો",
       "add": "+ સબમિશન ઉમેરો"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "સ્ક્રિપ્ટ",
       "assets": "ઍસેટ",
-      "versions": "વર્ઝન"
+      "versions": "વર્ઝન",
+      "submissions": "સબમિશન"
     },
     "sort": {
       "title": "શીર્ષક",
@@ -598,6 +598,25 @@
       "readingCopy": "વાંચવાની નકલ",
       "forRecipient": "{{name}} માટે",
       "saved": "પ્રીસેટ “{{name}}” સાચવ્યો."
+    }
+  },
+  "tracker": {
+    "summary": "રાહ જોવાય છે: {{open}} · રસ: {{good}} · ના પાડી: {{closed}}",
+    "empty": "હજી કંઈ નોંધાયું નથી. સ્ક્રિપ્ટ કોની પાસે છે અને વાત ક્યાં પહોંચી તે જાણવા એક સબમિશન ઉમેરો.",
+    "lastUpdate": "છેલ્લું અપડેટ",
+    "history": "ઇતિહાસ",
+    "details": "{{name}} ની વિગતો",
+    "statusFor": "{{name}} ની સ્થિતિ",
+    "unnamed": "નામ વગરનું",
+    "saveFailed": "સબમિશન લૉગ સાચવી શકાયો નહીં: {{message}}",
+    "status": {
+      "sent": "મોકલ્યું",
+      "considering": "વિચારણા હેઠળ",
+      "requested": "સ્ક્રિપ્ટ માંગી",
+      "meeting": "મીટિંગ",
+      "offer": "ઑફર",
+      "passed": "ના પાડી",
+      "none": "કોઈ સ્થિતિ નથી"
     }
   }
 }

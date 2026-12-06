@@ -149,7 +149,6 @@
       "notes": "ملاحظات",
       "submittedToPlaceholder": "شركة/شخص",
       "typePlaceholder": "مثال: استفسار",
-      "statusPlaceholder": "مثال: قيد الانتظار",
       "remove": "إزالة الإدخال",
       "add": "+ إضافة تقديم"
     }
@@ -441,7 +440,8 @@
     "tab": {
       "scripts": "السيناريوهات",
       "assets": "الأصول",
-      "versions": "الإصدارات"
+      "versions": "الإصدارات",
+      "submissions": "الإرسالات"
     },
     "sort": {
       "title": "العنوان",
@@ -698,6 +698,25 @@
       "readingCopy": "نسخة للقراءة",
       "forRecipient": "لـ{{name}}",
       "saved": "حُفظ الإعداد «{{name}}»."
+    }
+  },
+  "tracker": {
+    "summary": "بانتظار الرد: {{open}} · مهتمون: {{good}} · رفضوا: {{closed}}",
+    "empty": "لا شيء مسجّل بعد. أضف إرسالًا لتتابع من لديه السيناريو وإلى أين وصل.",
+    "lastUpdate": "آخر تحديث",
+    "history": "السجلّ",
+    "details": "تفاصيل {{name}}",
+    "statusFor": "حالة {{name}}",
+    "unnamed": "بلا اسم",
+    "saveFailed": "تعذّر حفظ سجلّ الإرسالات: {{message}}",
+    "status": {
+      "sent": "أُرسل",
+      "considering": "قيد الدراسة",
+      "requested": "طلبوا السيناريو",
+      "meeting": "اجتماع",
+      "offer": "عرض",
+      "passed": "رُفض",
+      "none": "بلا حالة"
     }
   }
 }

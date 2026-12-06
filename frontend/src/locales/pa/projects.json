@@ -141,7 +141,6 @@
       "notes": "ਨੋਟ",
       "submittedToPlaceholder": "ਕੰਪਨੀ/ਵਿਅਕਤੀ",
       "typePlaceholder": "ਜਿਵੇਂ ਪੁੱਛਗਿੱਛ",
-      "statusPlaceholder": "ਜਿਵੇਂ ਬਕਾਇਆ",
       "remove": "ਇੰਦਰਾਜ ਹਟਾਓ",
       "add": "+ ਜਮ੍ਹਾਂ ਕਰਨਾ ਜੋੜੋ"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "ਸਕ੍ਰਿਪਟਾਂ",
       "assets": "ਸੰਪਤੀਆਂ",
-      "versions": "ਵਰਜ਼ਨ"
+      "versions": "ਵਰਜ਼ਨ",
+      "submissions": "ਸਬਮਿਸ਼ਨ"
     },
     "sort": {
       "title": "ਸਿਰਲੇਖ",
@@ -598,6 +598,25 @@
       "readingCopy": "ਪੜ੍ਹਨ ਵਾਲੀ ਕਾਪੀ",
       "forRecipient": "{{name}} ਲਈ",
       "saved": "ਪ੍ਰੀਸੈੱਟ “{{name}}” ਸੰਭਾਲਿਆ ਗਿਆ।"
+    }
+  },
+  "tracker": {
+    "summary": "ਉਡੀਕ ਵਿੱਚ: {{open}} · ਦਿਲਚਸਪੀ: {{good}} · ਨਾਂਹ: {{closed}}",
+    "empty": "ਅਜੇ ਕੁਝ ਦਰਜ ਨਹੀਂ। ਸਕ੍ਰਿਪਟ ਕਿਸ ਕੋਲ ਹੈ ਅਤੇ ਗੱਲ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚੀ, ਇਹ ਜਾਣਨ ਲਈ ਇੱਕ ਸਬਮਿਸ਼ਨ ਜੋੜੋ।",
+    "lastUpdate": "ਆਖਰੀ ਅੱਪਡੇਟ",
+    "history": "ਇਤਿਹਾਸ",
+    "details": "{{name}} ਦੇ ਵੇਰਵੇ",
+    "statusFor": "{{name}} ਦੀ ਸਥਿਤੀ",
+    "unnamed": "ਬੇਨਾਮ",
+    "saveFailed": "ਸਬਮਿਸ਼ਨ ਲੌਗ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: {{message}}",
+    "status": {
+      "sent": "ਭੇਜਿਆ",
+      "considering": "ਵਿਚਾਰ ਅਧੀਨ",
+      "requested": "ਸਕ੍ਰਿਪਟ ਮੰਗੀ",
+      "meeting": "ਮੀਟਿੰਗ",
+      "offer": "ਪੇਸ਼ਕਸ਼",
+      "passed": "ਨਾਂਹ ਕੀਤੀ",
+      "none": "ਕੋਈ ਸਥਿਤੀ ਨਹੀਂ"
     }
   }
 }

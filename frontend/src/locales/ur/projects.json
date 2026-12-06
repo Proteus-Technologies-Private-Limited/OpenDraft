@@ -141,7 +141,6 @@
       "notes": "نوٹس",
       "submittedToPlaceholder": "کمپنی/شخص",
       "typePlaceholder": "مثلاً کوئری",
-      "statusPlaceholder": "مثلاً زیرِ التوا",
       "remove": "اندراج ہٹائیں",
       "add": "+ جمع کرانا شامل کریں"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "اسکرپٹس",
       "assets": "اثاثے",
-      "versions": "ورژنز"
+      "versions": "ورژنز",
+      "submissions": "ارسال"
     },
     "sort": {
       "title": "عنوان",
@@ -598,6 +598,25 @@
       "readingCopy": "پڑھنے کی کاپی",
       "forRecipient": "{{name}} کے لیے",
       "saved": "پری سیٹ “{{name}}” محفوظ ہو گیا۔"
+    }
+  },
+  "tracker": {
+    "summary": "منتظر: {{open}} · دلچسپی: {{good}} · انکار: {{closed}}",
+    "empty": "ابھی کچھ درج نہیں۔ اسکرپٹ کس کے پاس ہے اور بات کہاں تک پہنچی، یہ جاننے کے لیے ایک ارسال شامل کریں۔",
+    "lastUpdate": "آخری تازہ کاری",
+    "history": "تاریخچہ",
+    "details": "{{name}} کی تفصیلات",
+    "statusFor": "{{name}} کی حالت",
+    "unnamed": "بے نام",
+    "saveFailed": "ارسال کا ریکارڈ محفوظ نہیں ہو سکا: {{message}}",
+    "status": {
+      "sent": "بھیجا گیا",
+      "considering": "زیرِ غور",
+      "requested": "اسکرپٹ مانگا",
+      "meeting": "ملاقات",
+      "offer": "پیشکش",
+      "passed": "انکار",
+      "none": "کوئی حالت نہیں"
     }
   }
 }

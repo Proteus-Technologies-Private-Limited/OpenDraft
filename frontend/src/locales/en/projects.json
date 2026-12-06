@@ -141,7 +141,6 @@
       "notes": "Notes",
       "submittedToPlaceholder": "Company/Person",
       "typePlaceholder": "e.g. Query",
-      "statusPlaceholder": "e.g. Pending",
       "remove": "Remove entry",
       "add": "+ Add Submission"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "Scripts",
       "assets": "Assets",
-      "versions": "Versions"
+      "versions": "Versions",
+      "submissions": "Submissions"
     },
     "sort": {
       "title": "Title",
@@ -598,6 +598,25 @@
       "readingCopy": "reading copy",
       "forRecipient": "for {{name}}",
       "saved": "Saved the preset “{{name}}”."
+    }
+  },
+  "tracker": {
+    "summary": "Waiting: {{open}} · Interested: {{good}} · Passed: {{closed}}",
+    "empty": "Nothing logged yet. Add a submission to keep track of who has the script and how it is going.",
+    "lastUpdate": "Last update",
+    "history": "History",
+    "details": "Details for {{name}}",
+    "statusFor": "Status for {{name}}",
+    "unnamed": "Unnamed",
+    "saveFailed": "Could not save the submission log: {{message}}",
+    "status": {
+      "sent": "Sent",
+      "considering": "Considering",
+      "requested": "Requested the script",
+      "meeting": "Meeting",
+      "offer": "Offer",
+      "passed": "Passed",
+      "none": "No status"
     }
   }
 }

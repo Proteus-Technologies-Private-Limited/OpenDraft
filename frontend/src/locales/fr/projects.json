@@ -143,7 +143,6 @@
       "notes": "Notes",
       "submittedToPlaceholder": "Société/Personne",
       "typePlaceholder": "p. ex. Lettre de présentation",
-      "statusPlaceholder": "p. ex. En attente",
       "remove": "Supprimer l’entrée",
       "add": "+ Ajouter un envoi"
     }
@@ -399,7 +398,8 @@
     "tab": {
       "scripts": "Scénarios",
       "assets": "Ressources",
-      "versions": "Versions"
+      "versions": "Versions",
+      "submissions": "Envois"
     },
     "sort": {
       "title": "Titre",
@@ -623,6 +623,25 @@
       "readingCopy": "copie de lecture",
       "forRecipient": "pour {{name}}",
       "saved": "Préréglage « {{name}} » enregistré."
+    }
+  },
+  "tracker": {
+    "summary": "En attente : {{open}} · Intéressés : {{good}} · Refusés : {{closed}}",
+    "empty": "Rien n’est encore consigné. Ajoutez un envoi pour savoir qui a le scénario et où il en est.",
+    "lastUpdate": "Dernière nouvelle",
+    "history": "Historique",
+    "details": "Détails pour {{name}}",
+    "statusFor": "Statut pour {{name}}",
+    "unnamed": "Sans nom",
+    "saveFailed": "Impossible d’enregistrer le journal des envois : {{message}}",
+    "status": {
+      "sent": "Envoyé",
+      "considering": "À l’étude",
+      "requested": "Scénario demandé",
+      "meeting": "Rendez-vous",
+      "offer": "Offre",
+      "passed": "Refusé",
+      "none": "Sans statut"
     }
   }
 }

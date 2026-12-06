@@ -141,7 +141,6 @@
       "notes": "ଟିପ୍ପଣୀ",
       "submittedToPlaceholder": "କମ୍ପାନୀ/ବ୍ୟକ୍ତି",
       "typePlaceholder": "ଯେପରି କ୍ୱେରୀ",
-      "statusPlaceholder": "ଯେପରି ବିଚାରାଧୀନ",
       "remove": "ଭର୍ତ୍ତି ହଟାନ୍ତୁ",
       "add": "+ ଦାଖଲ ଯୋଡ଼ନ୍ତୁ"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "ସ୍କ୍ରିପ୍ଟ",
       "assets": "ଆସେଟ୍",
-      "versions": "ସଂସ୍କରଣ"
+      "versions": "ସଂସ୍କରଣ",
+      "submissions": "ଦାଖଲ"
     },
     "sort": {
       "title": "ଶୀର୍ଷକ",
@@ -598,6 +598,25 @@
       "readingCopy": "ପଢ଼ିବା କପି",
       "forRecipient": "{{name}} ପାଇଁ",
       "saved": "ପ୍ରିସେଟ୍ “{{name}}” ସଞ୍ଚୟ ହେଲା।"
+    }
+  },
+  "tracker": {
+    "summary": "ଅପେକ୍ଷାରେ: {{open}} · ଆଗ୍ରହୀ: {{good}} · ମନା: {{closed}}",
+    "empty": "ଏପର୍ଯ୍ୟନ୍ତ କିଛି ଲେଖାଯାଇନି। ସ୍କ୍ରିପ୍ଟ କାହା ପାଖରେ ଅଛି ଓ କଥା କେତେ ଦୂର ଗଲା ଜାଣିବାକୁ ଗୋଟିଏ ଦାଖଲ ଯୋଡ଼ନ୍ତୁ।",
+    "lastUpdate": "ଶେଷ ଅପଡେଟ୍",
+    "history": "ଇତିହାସ",
+    "details": "{{name}}ର ବିବରଣୀ",
+    "statusFor": "{{name}}ର ସ୍ଥିତି",
+    "unnamed": "ନାମହୀନ",
+    "saveFailed": "ଦାଖଲ ଲଗ୍ ସଞ୍ଚୟ ହୋଇପାରିଲା ନାହିଁ: {{message}}",
+    "status": {
+      "sent": "ପଠାଗଲା",
+      "considering": "ବିଚାରାଧୀନ",
+      "requested": "ସ୍କ୍ରିପ୍ଟ ମାଗିଲେ",
+      "meeting": "ବୈଠକ",
+      "offer": "ପ୍ରସ୍ତାବ",
+      "passed": "ମନା କଲେ",
+      "none": "କୌଣସି ସ୍ଥିତି ନାହିଁ"
     }
   }
 }

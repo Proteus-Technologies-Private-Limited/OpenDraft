@@ -141,7 +141,6 @@
       "notes": "یادداشت‌ها",
       "submittedToPlaceholder": "شرکت/شخص",
       "typePlaceholder": "مثلاً درخواست",
-      "statusPlaceholder": "مثلاً در انتظار",
       "remove": "برداشتن مورد",
       "add": "+ افزودن ارسال"
     }
@@ -385,7 +384,8 @@
     "tab": {
       "scripts": "فیلمنامه‌ها",
       "assets": "دارایی‌ها",
-      "versions": "نسخه‌ها"
+      "versions": "نسخه‌ها",
+      "submissions": "ارسال‌ها"
     },
     "sort": {
       "title": "عنوان",
@@ -598,6 +598,25 @@
       "readingCopy": "نسخهٔ خواندنی",
       "forRecipient": "برای {{name}}",
       "saved": "پیش‌تنظیم «{{name}}» ذخیره شد."
+    }
+  },
+  "tracker": {
+    "summary": "در انتظار: {{open}} · علاقه‌مند: {{good}} · رد شده: {{closed}}",
+    "empty": "هنوز چیزی ثبت نشده است. یک ارسال اضافه کنید تا بدانید فیلمنامه دست کیست و کار به کجا رسیده.",
+    "lastUpdate": "آخرین به‌روزرسانی",
+    "history": "تاریخچه",
+    "details": "جزئیات {{name}}",
+    "statusFor": "وضعیت {{name}}",
+    "unnamed": "بی‌نام",
+    "saveFailed": "ذخیرهٔ فهرست ارسال‌ها ممکن نشد: {{message}}",
+    "status": {
+      "sent": "ارسال شد",
+      "considering": "در حال بررسی",
+      "requested": "فیلمنامه را خواستند",
+      "meeting": "جلسه",
+      "offer": "پیشنهاد",
+      "passed": "رد شد",
+      "none": "بدون وضعیت"
     }
   }
 }
