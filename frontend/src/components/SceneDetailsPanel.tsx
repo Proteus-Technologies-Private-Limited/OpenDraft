@@ -21,7 +21,7 @@ import {
   SHOT_COSTUMES_ATTR,
   addPresentCharacter, addSceneCostume, collectSceneBriefs, costumesIn, moveSceneCostume,
   readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
-  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter,
+  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayAfter, withStoryDay,
   type SceneBrief, type SceneDetails,
 } from '../utils/sceneDetails';
 import { lookForScene, locationNamed } from '../utils/locationData';
@@ -312,6 +312,9 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   const brief = pluginBrief(scene, profiles, record);
   const assetUrl = (id: string) => (projectId ? api.getAssetUrl(projectId, id) : '');
   const prev = briefs[scene.index - 1];
+  // The story day of the nearest scene before this one that has one.
+  const dayBefore = briefs.slice(0, scene.index).reverse().find((b) => b.details.storyDay)?.details.storyDay ?? '';
+  const nextDay = storyDayAfter(dayBefore || scene.details.storyDay || '');
   const next = briefs[scene.index + 1];
 
   const castRow = (member: SceneBrief['cast'][number]) => {
@@ -485,6 +488,30 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           placeholder={t('sceneDetails.synopsisPlaceholder')}
           onCommit={(v) => writeSynopsis(scene, v)}
         />
+      </div>
+
+      <div className="sp-field">
+        <label className="sp-label" htmlFor={`sd-day-${scene.index}`}>{t('sceneDetails.storyDay')}</label>
+        <DraftText
+          id={`sd-day-${scene.index}`}
+          value={scene.details.storyDay ?? ''}
+          placeholder={t('sceneDetails.storyDayPlaceholder')}
+          onCommit={(v) => writeDetails(scene.pos, (d) => withStoryDay(d, v))}
+        />
+        {(dayBefore && dayBefore !== scene.details.storyDay) || (nextDay && nextDay !== scene.details.storyDay) ? (
+          <div className="sp-chips sp-story-days">
+            {dayBefore && dayBefore !== scene.details.storyDay && (
+              <button type="button" className="sp-btn" onClick={() => writeDetails(scene.pos, (d) => withStoryDay(d, dayBefore))}>
+                {t('sceneDetails.storyDaySame', { day: dayBefore })}
+              </button>
+            )}
+            {nextDay && nextDay !== scene.details.storyDay && (
+              <button type="button" className="sp-btn" onClick={() => writeDetails(scene.pos, (d) => withStoryDay(d, nextDay))}>
+                {t('sceneDetails.storyDayNext', { day: nextDay })}
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
 
       <div className="sp-sec">{t('sceneDetails.location')}</div>

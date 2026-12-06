@@ -256,6 +256,30 @@
         "notes": "Notas"
       }
     },
+    "storyDays": {
+      "label": "Dias da história",
+      "description": "As cenas dia a dia da história, quem está nelas e o que veste, e mudanças de figurino a verificar",
+      "summary": "Dias: {{days}} · Cenas sem dia: {{without}} · A verificar: {{checks}}",
+      "noDay": "(sem dia)",
+      "changed": "Veste {{to}} na cena {{scene}} depois de {{from}} na cena {{before}}.",
+      "columns": {
+        "day": "Dia",
+        "costumes": "Figurino (cena)",
+        "check": "A verificar"
+      }
+    },
+    "shotList": {
+      "label": "Lista de planos",
+      "description": "Cada plano, cena a cena, com os personagens que mostra, o que vestem e o que foi marcado nele",
+      "summary": "Planos: {{shots}} · Cenas com planos: {{scenes}}",
+      "columns": {
+        "scene": "Cena",
+        "shot": "Plano",
+        "description": "Descrição",
+        "characters": "Personagens",
+        "tagged": "Marcado"
+      }
+    },
     "notes": {
       "label": "Relatório de notas",
       "description": "Cada nota com suas respostas, quem a escreveu, a quem foi atribuída e se está resolvida",

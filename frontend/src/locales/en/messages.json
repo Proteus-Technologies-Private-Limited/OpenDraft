@@ -247,6 +247,30 @@
         "notes": "Notes"
       }
     },
+    "storyDays": {
+      "label": "Story Days",
+      "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",
+      "summary": "Story days: {{days}} · Scenes without one: {{without}} · To check: {{checks}}",
+      "noDay": "(no story day)",
+      "changed": "Wears {{to}} in scene {{scene}} after {{from}} in scene {{before}}.",
+      "columns": {
+        "day": "Story Day",
+        "costumes": "Costumes (scene)",
+        "check": "To Check"
+      }
+    },
+    "shotList": {
+      "label": "Shot List",
+      "description": "Every shot, scene by scene, with the characters it shows, what they wear and what is tagged in it",
+      "summary": "Shots: {{shots}} · Scenes with shots: {{scenes}}",
+      "columns": {
+        "scene": "Scene",
+        "shot": "Shot",
+        "description": "Description",
+        "characters": "Characters",
+        "tagged": "Tagged"
+      }
+    },
     "notes": {
       "label": "Notes Report",
       "description": "Every note with its replies, who wrote it, who it is assigned to, and whether it is resolved",

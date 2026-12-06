@@ -247,6 +247,30 @@
         "notes": "Notlar"
       }
     },
+    "storyDays": {
+      "label": "Hikâye Günleri",
+      "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",
+      "summary": "Gün: {{days}} · Günü olmayan sahne: {{without}} · Kontrol: {{checks}}",
+      "noDay": "(gün yok)",
+      "changed": "{{before}}. sahnede {{from}} giydikten sonra {{scene}}. sahnede {{to}} giyiyor.",
+      "columns": {
+        "day": "Gün",
+        "costumes": "Kostümler (sahne)",
+        "check": "Kontrol Et"
+      }
+    },
+    "shotList": {
+      "label": "Çekim Listesi",
+      "description": "Her çekim, sahne sahne: gösterdiği karakterler, ne giydikleri ve içinde etiketlenenler",
+      "summary": "Çekim: {{shots}} · Çekimli sahne: {{scenes}}",
+      "columns": {
+        "scene": "Sahne",
+        "shot": "Çekim",
+        "description": "Açıklama",
+        "characters": "Karakterler",
+        "tagged": "Etiketli"
+      }
+    },
     "notes": {
       "label": "Not raporu",
       "description": "Her not; yanıtları, yazanı, atandığı kişi ve çözülüp çözülmediğiyle birlikte",

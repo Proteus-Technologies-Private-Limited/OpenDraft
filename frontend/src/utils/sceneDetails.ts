@@ -12,7 +12,8 @@
  *   happens (a character can change costume within a scene);
  * - characters who are there without speaking;
  * - which of the location's looks the scene shows, and a note on how the place
- *   differs in this scene.
+ *   differs in this scene;
+ * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -46,6 +47,12 @@ export interface SceneDetails {
   lookId: string | null;
   /** What is different about the location in this scene. */
   setting: string;
+  /**
+   * The day of the story the scene happens on ("DAY 2", "NIGHT 1"), as the
+   * writer names it. Absent when none is given, so details written before
+   * story days existed read exactly as they did.
+   */
+  storyDay?: string;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -95,14 +102,40 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     : [];
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
+  const storyDay = cleanStoryDay(text(r.storyDay));
 
-  if (!Object.keys(costumes).length && !present.length && !lookId && !setting) return EMPTY_SCENE_DETAILS;
-  return { costumes, present, lookId, setting };
+  if (!Object.keys(costumes).length && !present.length && !lookId && !setting && !storyDay) return EMPTY_SCENE_DETAILS;
+  return { costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting;
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay;
+}
+
+// ── Story days ──────────────────────────────────────────────────────────────
+
+/** A story day as it is kept: one line, without spaces around it, in capitals as headings are. */
+export function cleanStoryDay(value: string): string {
+  return singleLine(value).trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+/** The scene with its story day set; an empty one clears it. */
+export function withStoryDay(d: SceneDetails, value: string): SceneDetails {
+  const storyDay = cleanStoryDay(value);
+  const next: SceneDetails = { ...d };
+  if (storyDay) next.storyDay = storyDay;
+  else delete next.storyDay;
+  return next;
+}
+
+/**
+ * The story day after `day`: its last number one higher ("DAY 2" → "DAY 3",
+ * "NIGHT 1" → "NIGHT 2"); empty when it ends in no number.
+ */
+export function storyDayAfter(day: string): string {
+  const match = /^(.*?)(\d+)$/.exec(cleanStoryDay(day));
+  return match ? `${match[1]}${Number(match[2]) + 1}` : '';
 }
 
 /** The value to store on the heading: null when there is nothing to keep. */

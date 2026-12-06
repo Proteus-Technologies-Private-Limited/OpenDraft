@@ -256,6 +256,30 @@
         "notes": "Notes"
       }
     },
+    "storyDays": {
+      "label": "Jours du récit",
+      "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",
+      "summary": "Jours : {{days}} · Scènes sans jour : {{without}} · À vérifier : {{checks}}",
+      "noDay": "(sans jour)",
+      "changed": "Porte {{to}} dans la scène {{scene}} après {{from}} dans la scène {{before}}.",
+      "columns": {
+        "day": "Jour",
+        "costumes": "Costumes (scène)",
+        "check": "À vérifier"
+      }
+    },
+    "shotList": {
+      "label": "Liste des plans",
+      "description": "Chaque plan, scène par scène, avec les personnages qu’il montre, ce qu’ils portent et ce qui y est étiqueté",
+      "summary": "Plans : {{shots}} · Scènes avec plans : {{scenes}}",
+      "columns": {
+        "scene": "Scène",
+        "shot": "Plan",
+        "description": "Description",
+        "characters": "Personnages",
+        "tagged": "Étiqueté"
+      }
+    },
     "notes": {
       "label": "Rapport des notes",
       "description": "Chaque note avec ses réponses, son auteur, la personne à qui elle est assignée et son état de résolution",

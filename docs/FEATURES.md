@@ -89,7 +89,8 @@ A complete list of features in OpenDraft.
 ## Analysis & Reports
 
 - **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks and unresolved script notes. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
-- **Reports** -- Scene, character, location, cast, breakdown and notes reports, exported as CSV or PDF
+- **Reports** -- Scene, character, location, cast, breakdown, story days (with costume continuity), shot list and notes reports, exported as CSV or PDF
+- **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
 
 ## Production Output
 

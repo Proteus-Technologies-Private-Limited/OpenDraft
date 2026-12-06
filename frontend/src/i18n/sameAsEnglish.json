@@ -107,6 +107,7 @@
   "messages:reports.scenes.summary",
   "messages:reports.schedule.columns.date",
   "messages:reports.schedule.columns.pages",
+  "messages:reports.shotList.columns.description",
   "messages:stats.bucket.p1to2",
   "messages:stats.bucket.p2to3",
   "messages:stats.bucket.p3to5",
