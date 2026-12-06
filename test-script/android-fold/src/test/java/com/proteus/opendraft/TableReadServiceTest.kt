@@ -1,6 +1,7 @@
 package com.proteus.opendraft
 
 import android.app.Application
+import android.app.Service
 import android.app.NotificationManager
 import android.content.Intent
 import android.media.AudioFocusRequest
@@ -150,6 +151,42 @@ class TableReadServiceTest {
             controller.destroy()
             assertTrue(shadowOf(engine).isShutdown)
         }
+    }
+
+    @Test fun aStartWhoseReadWasCancelledStillEntersTheForegroundBeforeStopping() {
+        // An instance that left the foreground after its last read gets a new
+        // startForegroundService, and the read is stopped before the start is delivered.
+        send(start())
+        val intent = shadowOf(app).nextStartedService
+        val controller = Robolectric.buildService(TableReadService::class.java, intent).create()
+        val service = shadowOf(controller.get())
+        controller.get().stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        send(request("stop")); shadowOf(Looper.getMainLooper()).idle()
+        ReflectionHelpers.setField(service, "lastForegroundNotification", null)
+        controller.startCommand(0, 4)
+        // Android kills the app unless startForeground answers this start.
+        assertNotNull(service.lastForegroundNotification)
+        assertTrue(service.isForegroundStopped)
+        assertTrue(service.isStoppedBySelf)
+        assertEquals(4, service.stopSelfId)
+        controller.destroy()
+    }
+
+    @Test fun finishingAReadStopsOnlyUpToTheLatestStart() {
+        ShadowTextToSpeech.addVoice(Voice("reader", Locale.US, Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet()))
+        send(start())
+        val controller = Robolectric.buildService(TableReadService::class.java, shadowOf(app).nextStartedService).create().startCommand(0, 3)
+        shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
+        val looper = shadowOf(Looper.getMainLooper()); looper.idle()
+        assertEquals("playing", snapshot().getString("status"))
+        send(request("stop")); looper.idle()
+        assertEquals("idle", snapshot().getString("status"))
+        val service = shadowOf(controller.get())
+        assertTrue(service.isForegroundStopped)
+        // stopSelf(id), not stopSelf(): a start sent after this one must not be cut off.
+        assertTrue(service.isStoppedBySelf)
+        assertEquals(3, service.stopSelfId)
+        controller.destroy()
     }
 
     @Test fun removingTheOwnerCancelsAQueueWhoseStartHasNotBeenDelivered() {
