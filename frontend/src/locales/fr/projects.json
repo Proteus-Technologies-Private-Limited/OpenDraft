@@ -423,7 +423,8 @@
     "nowLive": "Ce scénario est désormais partagé et modifié en direct. Vos dernières modifications ont été gardées sous « {{title}} ».",
     "versionsOwnerOnly": "Seul le propriétaire du projet peut voir ses versions.",
     "nowLiveNotKept": "Ce scénario est désormais partagé et modifié en direct, mais vos dernières modifications n’ont pas pu être gardées : {{error}}. Copiez-les avant de quitter ce scénario.",
-    "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer."
+    "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer.",
+    "importFailed": "Échec de l’importation : {{error}}"
   },
   "merge": {
     "title": "Modifié sur deux appareils",
@@ -603,6 +604,7 @@
         "signIn": "Connectez-vous pour importer depuis un lien.",
         "network": "Impossible d’accéder au lien. Vérifiez votre connexion et réessayez."
       }
-    }
+    },
+    "showNotes": "Voir les notes"
   }
 }

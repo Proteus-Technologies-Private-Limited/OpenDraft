@@ -423,7 +423,8 @@
     "nowLive": "Este roteiro agora é compartilhado e editado ao vivo. Suas últimas alterações foram mantidas como “{{title}}”.",
     "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele.",
     "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro.",
-    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando."
+    "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando.",
+    "importFailed": "Falha na importação: {{error}}"
   },
   "merge": {
     "title": "Alterado em dois dispositivos",
@@ -603,6 +604,7 @@
         "signIn": "Entre na sua conta para importar de um link.",
         "network": "Não foi possível acessar o link. Verifique sua conexão e tente novamente."
       }
-    }
+    },
+    "showNotes": "Ver notas"
   }
 }

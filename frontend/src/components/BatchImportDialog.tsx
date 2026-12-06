@@ -18,7 +18,7 @@ import { projectImportExtensions } from '../utils/importScreenplay';
 import { isImportCancelled } from '../utils/pdfImportReview';
 import { filesFromLinks, linksIn } from '../utils/sharedLinks';
 import {
-  batchCounts, batchFailure, batchItems, importBatchItem, needsReview, type BatchItem, type CreateScript,
+  addToQueue, batchCounts, batchFailure, batchItems, importBatchItem, needsReview, type BatchItem, type CreateScript,
 } from '../utils/batchImport';
 
 interface Props {
@@ -89,7 +89,7 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
   const add = async (folder: boolean) => {
     try {
       const picked = await pickImportFiles(extensions, folder);
-      if (picked.length) setItems((prev) => [...prev, ...batchItems(picked, extensions, prev, newId, folder)]);
+      if (picked.length) setItems((prev) => addToQueue(prev, batchItems(picked, extensions, prev, newId, folder)));
     } catch (err) {
       console.error('[batch import] could not read the chosen files', err);
       showToast(t('view.readFileFailed'), 'error');
@@ -175,7 +175,15 @@ const BatchImportDialog: React.FC<Props> = ({ projectId, initial, createScript, 
                     <span className="batch-import-name">{item.name}</span>
                     {item.format && <span className="batch-import-format">{item.format}</span>}
                   </div>
-                  <div className="batch-import-state" title={item.notes.join('\n') || undefined}>{statusText(item)}</div>
+                  <div className="batch-import-state">
+                    {statusText(item)}
+                    {item.status === 'imported' && item.notes.length > 0 && (
+                      <details className="batch-import-notes">
+                        <summary>{t('batchImport.showNotes')}</summary>
+                        <ul>{item.notes.map((note, i) => <li key={i}>{note}</li>)}</ul>
+                      </details>
+                    )}
+                  </div>
                   <div className="batch-import-actions">
                     {item.status === 'review' && (
                       <>

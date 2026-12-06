@@ -409,7 +409,8 @@
     "nowLive": "This script is now shared and edited live. Your latest changes were kept as “{{title}}”.",
     "versionsOwnerOnly": "Only the project’s owner can see its versions.",
     "nowLiveNotKept": "This script is now shared and edited live, but your latest changes couldn’t be kept: {{error}}. Copy them before leaving this script.",
-    "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing."
+    "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing.",
+    "importFailed": "Import failed: {{error}}"
   },
   "merge": {
     "title": "Changed on two devices",
@@ -579,6 +580,7 @@
         "signIn": "Sign in to import from a link.",
         "network": "Couldn’t reach the link. Check your connection and try again."
       }
-    }
+    },
+    "showNotes": "Show notes"
   }
 }
