@@ -49,10 +49,16 @@ export function formatLogDate(date: string, locale?: string): string {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(locale, { dateStyle: 'medium' });
 }
 
-/** The changes of status, oldest first, beginning with the one it was logged with. */
+/**
+ * The changes of status, oldest first, beginning with the one it was logged
+ * with. That first step is when the submission went out, so it takes the
+ * entry's own date: an entry added today and dated 1 October went out on
+ * 1 October, whenever it was written down. Later steps keep their own days.
+ */
 export function submissionHistory(entry: SubmissionEntry): SubmissionUpdate[] {
-  if (entry.history?.length) return entry.history;
-  return entry.status.trim() ? [{ date: entry.date, status: entry.status }] : [];
+  if (!entry.history?.length) return entry.status.trim() ? [{ date: entry.date, status: entry.status }] : [];
+  const [first, ...rest] = entry.history;
+  return [{ ...first, date: entry.date || first.date }, ...rest];
 }
 
 /** The entry with its status changed on `date`, the change kept in its history. */

@@ -6,8 +6,8 @@
  * No DOM here — a scroll container and a column of blocks are faked with just
  * the boxes the anchor reads.
  */
-import { describe, it, expect } from 'vitest';
-import { childAtY, captureZoomAnchor, restoreZoomAnchor } from './zoomAnchor';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { childAtY, captureZoomAnchor, isMultiTouch, restoreZoomAnchor } from './zoomAnchor';
 
 const VIEW_TOP = 100;
 const VIEW_HEIGHT = 800;
@@ -95,4 +95,18 @@ describe('zoom anchor', () => {
     expect(box.top + anchor.frac * box.height - VIEW_TOP).toBeCloseTo(790, 0);
   });
 
+});
+
+describe('multi-finger touches', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('tells a pinch from a key, a click or a wheel, in a browser with no TouchEvent (issue #229)', () => {
+    // Desktop Firefox and Safari: the keydown handler threw a ReferenceError on every key.
+    vi.stubGlobal('TouchEvent', undefined);
+    expect(isMultiTouch(new Event('keydown'))).toBe(false);
+    expect(isMultiTouch(new Event('wheel'))).toBe(false);
+    const touch = (fingers: number) => Object.assign(new Event('touchstart'), { touches: { length: fingers } });
+    expect(isMultiTouch(touch(1))).toBe(false);
+    expect(isMultiTouch(touch(2))).toBe(true);
+  });
 });

@@ -7,6 +7,7 @@ import { api } from '../services/api';
 import { showToast } from './Toast';
 import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
+import { uuid } from '../utils/uuid';
 import { logDate, withStatus } from '../utils/submissionTracker';
 
 const EMPTY_PROPS: ProjectProperties = {
@@ -152,7 +153,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
   };
 
   const addSubmission = () => {
-    const entry: SubmissionEntry = { ...EMPTY_SUBMISSION, id: crypto.randomUUID() };
+    const entry: SubmissionEntry = { ...EMPTY_SUBMISSION, id: uuid() };
     setProps((prev) => ({ ...prev, submissions: [...(prev.submissions || []), entry] }));
   };
 
