@@ -201,7 +201,8 @@
     "avSpreadsheetXlsx": "AV ஸ்ப்ரெட்ஷீட் (.xlsx)",
     "avSpreadsheetCsv": "AV ஸ்ப்ரெட்ஷீட் (.csv)",
     "trackChanges": "மாற்றங்களைக் கண்காணி",
-    "trackChangesSinceCheckIn": "கடைசி செக்-இன்னிலிருந்து மாற்றங்களைக் கண்காணி"
+    "trackChangesSinceCheckIn": "கடைசி செக்-இன்னிலிருந்து மாற்றங்களைக் கண்காணி",
+    "seriesReports": "தொடர் அறிக்கைகள்…"
   },
   "edit": {
     "edit": "திருத்து",

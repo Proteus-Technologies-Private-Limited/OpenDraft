@@ -201,7 +201,8 @@
     "avSpreadsheetXlsx": "صفحه‌گسترده صدا و تصویر (.xlsx)",
     "avSpreadsheetCsv": "صفحه‌گسترده صدا و تصویر (.csv)",
     "trackChanges": "ردیابی تغییرات",
-    "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه"
+    "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه",
+    "seriesReports": "گزارش‌های سریال…"
   },
   "edit": {
     "edit": "ویرایش",

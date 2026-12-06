@@ -635,5 +635,32 @@
       "greetingBlank": "Hi,",
       "tabDue": "To follow up: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "Series Reports…",
+    "title": "Series Reports",
+    "loading": "Reading scripts: {{done}} of {{total}}…",
+    "leftOut": "Could not be read, so not counted: {{titles}}",
+    "characters": {
+      "label": "Characters Across Episodes",
+      "description": "Who appears in which episode, and in how many scenes of each.",
+      "summary": "Characters: {{characters}} · Episodes: {{episodes}}"
+    },
+    "locations": {
+      "label": "Locations Across Episodes",
+      "description": "Every location, the episodes it comes back in, its scenes and its total length.",
+      "summary": "Locations: {{locations}} · Episodes: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Episodes",
+      "description": "Each episode’s pages, scenes, speaking characters, locations and estimated screen time.",
+      "summary": "Episodes: {{episodes}} · Pages: {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Episode",
+      "episodes": "Episodes",
+      "locations": "Locations"
+    }
   }
 }

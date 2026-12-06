@@ -201,7 +201,8 @@
     "avSpreadsheetXlsx": "AV Spreadsheet (.xlsx)",
     "avSpreadsheetCsv": "AV Spreadsheet (.csv)",
     "trackChanges": "Track Changes",
-    "trackChangesSinceCheckIn": "Track Changes Since Last Check-In"
+    "trackChangesSinceCheckIn": "Track Changes Since Last Check-In",
+    "seriesReports": "Series Reports…"
   },
   "edit": {
     "edit": "Edit",

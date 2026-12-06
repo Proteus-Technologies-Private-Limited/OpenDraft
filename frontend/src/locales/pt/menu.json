@@ -206,7 +206,8 @@
     "avSpreadsheetXlsx": "Planilha AV (.xlsx)",
     "avSpreadsheetCsv": "Planilha AV (.csv)",
     "trackChanges": "Controlar alterações",
-    "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in"
+    "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in",
+    "seriesReports": "Relatórios da série…"
   },
   "edit": {
     "edit": "Editar",

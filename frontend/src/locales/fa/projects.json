@@ -635,5 +635,32 @@
       "greetingBlank": "سلام،",
       "tabDue": "برای پیگیری: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "گزارش‌های سریال…",
+    "title": "گزارش‌های سریال",
+    "loading": "خواندن فیلمنامه‌ها: {{done}} از {{total}}…",
+    "leftOut": "خوانده نشد، پس شمرده نشد: {{titles}}",
+    "characters": {
+      "label": "شخصیت‌ها در قسمت‌ها",
+      "description": "چه کسی در کدام قسمت و در چند صحنهٔ آن حضور دارد.",
+      "summary": "شخصیت‌ها: {{characters}} · قسمت‌ها: {{episodes}}"
+    },
+    "locations": {
+      "label": "مکان‌ها در قسمت‌ها",
+      "description": "هر مکان، قسمت‌هایی که در آن تکرار می‌شود، صحنه‌ها و طول کل آن.",
+      "summary": "مکان‌ها: {{locations}} · قسمت‌ها: {{episodes}}"
+    },
+    "episodes": {
+      "label": "قسمت‌ها",
+      "description": "صفحه‌ها، صحنه‌ها، شخصیت‌های گویا، مکان‌ها و زمان تخمینی هر قسمت.",
+      "summary": "قسمت‌ها: {{episodes}} · صفحه‌ها: {{pages}}",
+      "total": "جمع"
+    },
+    "columns": {
+      "episode": "قسمت",
+      "episodes": "قسمت‌ها",
+      "locations": "مکان‌ها"
+    }
   }
 }

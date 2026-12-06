@@ -206,7 +206,8 @@
     "avSpreadsheetXlsx": "Tableur AV (.xlsx)",
     "avSpreadsheetCsv": "Tableur AV (.csv)",
     "trackChanges": "Suivre les modifications",
-    "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage"
+    "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage",
+    "seriesReports": "Rapports de la série…"
   },
   "edit": {
     "edit": "Édition",

@@ -635,5 +635,32 @@
       "greetingBlank": "নমস্কার,",
       "tabDue": "ফলো-আপ বাকি: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "সিরিজ রিপোর্ট…",
+    "title": "সিরিজ রিপোর্ট",
+    "loading": "স্ক্রিপ্ট পড়া হচ্ছে: {{total}}-এর মধ্যে {{done}}…",
+    "leftOut": "পড়া যায়নি, তাই গোনা হয়নি: {{titles}}",
+    "characters": {
+      "label": "পর্ব জুড়ে চরিত্র",
+      "description": "কে কোন পর্বে আছে, এবং তার কতগুলো দৃশ্যে।",
+      "summary": "চরিত্র: {{characters}} · পর্ব: {{episodes}}"
+    },
+    "locations": {
+      "label": "পর্ব জুড়ে লোকেশন",
+      "description": "প্রতিটি লোকেশন, যে পর্বগুলোতে তা ফিরে আসে, তার দৃশ্য ও মোট দৈর্ঘ্য।",
+      "summary": "লোকেশন: {{locations}} · পর্ব: {{episodes}}"
+    },
+    "episodes": {
+      "label": "পর্ব",
+      "description": "প্রতিটি পর্বের পাতা, দৃশ্য, কথা বলা চরিত্র, লোকেশন ও আনুমানিক সময়।",
+      "summary": "পর্ব: {{episodes}} · পাতা: {{pages}}",
+      "total": "মোট"
+    },
+    "columns": {
+      "episode": "পর্ব",
+      "episodes": "পর্ব",
+      "locations": "লোকেশন"
+    }
   }
 }

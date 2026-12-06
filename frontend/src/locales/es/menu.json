@@ -206,7 +206,8 @@
     "avSpreadsheetXlsx": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheetCsv": "Hoja de cálculo AV (.csv)",
     "trackChanges": "Control de cambios",
-    "trackChangesSinceCheckIn": "Control de cambios desde la última versión registrada"
+    "trackChangesSinceCheckIn": "Control de cambios desde la última versión registrada",
+    "seriesReports": "Informes de la serie…"
   },
   "edit": {
     "edit": "Editar",

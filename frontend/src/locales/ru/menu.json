@@ -211,7 +211,8 @@
     "avSpreadsheetXlsx": "AV-таблица (.xlsx)",
     "avSpreadsheetCsv": "AV-таблица (.csv)",
     "trackChanges": "Отслеживать изменения",
-    "trackChangesSinceCheckIn": "Изменения с последней фиксации"
+    "trackChangesSinceCheckIn": "Изменения с последней фиксации",
+    "seriesReports": "Отчёты по сериалу…"
   },
   "edit": {
     "edit": "Правка",

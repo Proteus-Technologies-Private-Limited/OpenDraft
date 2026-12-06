@@ -635,5 +635,32 @@
       "greetingBlank": "નમસ્તે,",
       "tabDue": "ફોલો-અપ બાકી: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "સિરીઝ રિપોર્ટ…",
+    "title": "સિરીઝ રિપોર્ટ",
+    "loading": "સ્ક્રિપ્ટ વંચાઈ રહી છે: {{total}} માંથી {{done}}…",
+    "leftOut": "વાંચી ન શકાઈ, તેથી ગણાઈ નથી: {{titles}}",
+    "characters": {
+      "label": "એપિસોડમાં પાત્રો",
+      "description": "કોણ કયા એપિસોડમાં છે, અને તેનાં કેટલાં દૃશ્યોમાં.",
+      "summary": "પાત્રો: {{characters}} · એપિસોડ: {{episodes}}"
+    },
+    "locations": {
+      "label": "એપિસોડમાં લોકેશન",
+      "description": "દરેક લોકેશન, જે એપિસોડમાં તે પાછું આવે છે, તેનાં દૃશ્યો અને કુલ લંબાઈ.",
+      "summary": "લોકેશન: {{locations}} · એપિસોડ: {{episodes}}"
+    },
+    "episodes": {
+      "label": "એપિસોડ",
+      "description": "દરેક એપિસોડનાં પાનાં, દૃશ્યો, બોલતાં પાત્રો, લોકેશન અને અંદાજિત સમય.",
+      "summary": "એપિસોડ: {{episodes}} · પાનાં: {{pages}}",
+      "total": "કુલ"
+    },
+    "columns": {
+      "episode": "એપિસોડ",
+      "episodes": "એપિસોડ",
+      "locations": "લોકેશન"
+    }
   }
 }

@@ -660,5 +660,32 @@
       "greetingBlank": "Hola:",
       "tabDue": "Por hacer seguimiento: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "Informes de la serie…",
+    "title": "Informes de la serie",
+    "loading": "Leyendo guiones: {{done}} de {{total}}…",
+    "leftOut": "No se pudieron leer, así que no se cuentan: {{titles}}",
+    "characters": {
+      "label": "Personajes por episodio",
+      "description": "Quién aparece en cada episodio y en cuántas escenas de cada uno.",
+      "summary": "Personajes: {{characters}} · Episodios: {{episodes}}"
+    },
+    "locations": {
+      "label": "Localizaciones por episodio",
+      "description": "Cada localización, los episodios en que vuelve, sus escenas y su duración total.",
+      "summary": "Localizaciones: {{locations}} · Episodios: {{episodes}}"
+    },
+    "episodes": {
+      "label": "Episodios",
+      "description": "Páginas, escenas, personajes con diálogo, localizaciones y duración estimada de cada episodio.",
+      "summary": "Episodios: {{episodes}} · Páginas: {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Episodio",
+      "episodes": "Episodios",
+      "locations": "Localizaciones"
+    }
   }
 }

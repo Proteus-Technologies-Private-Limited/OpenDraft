@@ -201,7 +201,8 @@
     "avSpreadsheetXlsx": "AV స్ప్రెడ్‌షీట్ (.xlsx)",
     "avSpreadsheetCsv": "AV స్ప్రెడ్‌షీట్ (.csv)",
     "trackChanges": "మార్పులను ట్రాక్ చేయి",
-    "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి"
+    "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి",
+    "seriesReports": "సిరీస్ నివేదికలు…"
   },
   "edit": {
     "edit": "సవరించు",

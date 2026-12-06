@@ -201,7 +201,8 @@
     "avSpreadsheetXlsx": "AV elektronik tablo (.xlsx)",
     "avSpreadsheetCsv": "AV elektronik tablo (.csv)",
     "trackChanges": "Değişiklikleri izle",
-    "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle"
+    "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle",
+    "seriesReports": "Dizi Raporları…"
   },
   "edit": {
     "edit": "Düzen",

@@ -660,5 +660,32 @@
       "greetingBlank": "Bonjour,",
       "tabDue": "À relancer : {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "Rapports de la série…",
+    "title": "Rapports de la série",
+    "loading": "Lecture des scripts : {{done}} sur {{total}}…",
+    "leftOut": "Illisibles, donc non comptés : {{titles}}",
+    "characters": {
+      "label": "Personnages par épisode",
+      "description": "Qui apparaît dans quel épisode, et dans combien de scènes de chacun.",
+      "summary": "Personnages : {{characters}} · Épisodes : {{episodes}}"
+    },
+    "locations": {
+      "label": "Décors par épisode",
+      "description": "Chaque décor, les épisodes où il revient, ses scènes et sa longueur totale.",
+      "summary": "Décors : {{locations}} · Épisodes : {{episodes}}"
+    },
+    "episodes": {
+      "label": "Épisodes",
+      "description": "Pages, scènes, personnages parlants, décors et durée estimée de chaque épisode.",
+      "summary": "Épisodes : {{episodes}} · Pages : {{pages}}",
+      "total": "Total"
+    },
+    "columns": {
+      "episode": "Épisode",
+      "episodes": "Épisodes",
+      "locations": "Décors"
+    }
   }
 }

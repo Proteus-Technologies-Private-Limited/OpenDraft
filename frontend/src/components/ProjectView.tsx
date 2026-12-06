@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaFileExport, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -54,6 +54,8 @@ import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
+import SeriesReportsDialog from './SeriesReportsDialog';
+import { episodeScripts } from '../utils/seriesReports';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -889,6 +891,9 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
+  const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
+  const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
+  const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
 
   // ── Handlers ──
 
@@ -1265,6 +1270,12 @@ const ProjectView: React.FC = () => {
       disabled: loading,
       children: exportPresets.map((preset) => ({ label: preset.name, action: () => setBatchExport({ preset }) })),
     }] : []),
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaChartBar />,
+      label: translate('menu:file.seriesReports'),
+      action: () => setSeriesReportsOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
       label: translate('menu:file.projectProperties'),
@@ -1375,6 +1386,11 @@ const ProjectView: React.FC = () => {
           {exportableScripts.length > 0 && (
             <button className="project-action-btn" onClick={() => setBatchExport({})}>
               {t('batchExport.open')}
+            </button>
+          )}
+          {seriesEpisodes.length > 0 && (
+            <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
+              {t('seriesReports.open')}
             </button>
           )}
           {canLinkFiles && (
@@ -1793,6 +1809,15 @@ const ProjectView: React.FC = () => {
             navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
           }}
           onClose={() => setBatchImport(null)}
+        />
+      )}
+
+      {seriesReportsOpen && projectId && (
+        <SeriesReportsDialog
+          projectName={project?.name ?? ''}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          onClose={() => setSeriesReportsOpen(false)}
         />
       )}
 

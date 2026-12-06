@@ -735,5 +735,32 @@
       "greetingBlank": "مرحبًا،",
       "tabDue": "للمتابعة: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "تقارير المسلسل…",
+    "title": "تقارير المسلسل",
+    "loading": "قراءة السيناريوهات: {{done}} من {{total}}…",
+    "leftOut": "تعذّرت قراءتها فلم تُحتسب: {{titles}}",
+    "characters": {
+      "label": "الشخصيات عبر الحلقات",
+      "description": "من يظهر في كل حلقة، وفي كم مشهدًا منها.",
+      "summary": "الشخصيات: {{characters}} · الحلقات: {{episodes}}"
+    },
+    "locations": {
+      "label": "المواقع عبر الحلقات",
+      "description": "كل موقع، والحلقات التي يعود فيها، ومشاهده وطوله الإجمالي.",
+      "summary": "المواقع: {{locations}} · الحلقات: {{episodes}}"
+    },
+    "episodes": {
+      "label": "الحلقات",
+      "description": "صفحات كل حلقة ومشاهدها وشخصياتها المتكلمة ومواقعها ومدتها التقديرية.",
+      "summary": "الحلقات: {{episodes}} · الصفحات: {{pages}}",
+      "total": "المجموع"
+    },
+    "columns": {
+      "episode": "الحلقة",
+      "episodes": "الحلقات",
+      "locations": "المواقع"
+    }
   }
 }

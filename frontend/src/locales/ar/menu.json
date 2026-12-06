@@ -221,7 +221,8 @@
     "avSpreadsheetXlsx": "جدول AV (.xlsx)",
     "avSpreadsheetCsv": "جدول AV (.csv)",
     "trackChanges": "تتبّع التغييرات",
-    "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار"
+    "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار",
+    "seriesReports": "تقارير المسلسل…"
   },
   "edit": {
     "edit": "تحرير",

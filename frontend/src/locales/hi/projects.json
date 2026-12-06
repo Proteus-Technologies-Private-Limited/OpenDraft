@@ -635,5 +635,32 @@
       "greetingBlank": "नमस्ते,",
       "tabDue": "फ़ॉलो-अप बाकी: {{count}}"
     }
+  },
+  "seriesReports": {
+    "open": "सीरीज़ रिपोर्ट…",
+    "title": "सीरीज़ रिपोर्ट",
+    "loading": "स्क्रिप्ट पढ़ी जा रही हैं: {{total}} में से {{done}}…",
+    "leftOut": "पढ़ी नहीं जा सकीं, इसलिए गिनी नहीं गईं: {{titles}}",
+    "characters": {
+      "label": "एपिसोड में किरदार",
+      "description": "कौन किस एपिसोड में है, और उसके कितने सीन में।",
+      "summary": "किरदार: {{characters}} · एपिसोड: {{episodes}}"
+    },
+    "locations": {
+      "label": "एपिसोड में लोकेशन",
+      "description": "हर लोकेशन, जिन एपिसोड में वह लौटती है, उसके सीन और कुल लंबाई।",
+      "summary": "लोकेशन: {{locations}} · एपिसोड: {{episodes}}"
+    },
+    "episodes": {
+      "label": "एपिसोड",
+      "description": "हर एपिसोड के पेज, सीन, बोलने वाले किरदार, लोकेशन और अनुमानित स्क्रीन समय।",
+      "summary": "एपिसोड: {{episodes}} · पेज: {{pages}}",
+      "total": "कुल"
+    },
+    "columns": {
+      "episode": "एपिसोड",
+      "episodes": "एपिसोड",
+      "locations": "लोकेशन"
+    }
   }
 }
