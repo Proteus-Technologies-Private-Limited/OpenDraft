@@ -184,6 +184,8 @@ describe('the script', () => {
       watermark: { text: 'Bright Lane Pictures', style: 'footer' },
     });
     expect(readingCopyOptions({}, null).watermark).toBeNull();
+    // A locked script keeps its page numbers (12A), as in Export Scripts.
+    expect(readingCopyOptions({}, null)).not.toHaveProperty('pageLabels');
   });
 });
 
@@ -292,6 +294,14 @@ describe('a blind read, second review', () => {
     const title = doc.content?.find((n) => n.attrs?.field === 'title');
     expect(title?.attrs).not.toHaveProperty('tpNotes');
     expect(title?.attrs).not.toHaveProperty('tpBasedOn');
+  });
+
+  it('looks for the writer as the title page names them, whatever the package details say', () => {
+    const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpNotes: 'Jane Doe\njane@example.com' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
+    // The details were changed in the dialog (a pen name), so they no longer name Jane Doe.
+    const penName = writerNames({ author: 'J. D. Harbour', contact: '' });
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: penName }, DEFAULT_PAGE_LAYOUT);
+    expect(pageText(doc)).not.toMatch(/jane/i);
   });
 
   it('keeps a source that names someone else', () => {

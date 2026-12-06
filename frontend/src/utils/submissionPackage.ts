@@ -19,6 +19,7 @@ import type { JSONContent } from '@tiptap/react';
 import { resolveHeaderFooter, type HeaderFooterContent, type PageLayout } from '../stores/editorStore';
 import type { ProjectProperties, SubmissionEntry } from '../services/api';
 import type { PDFExportOptions } from './pdfExporter';
+import { READING_COPY } from './readingCopy';
 import { titlePageLines, type TitlePageFields } from './titlePageBlocks';
 import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from './titlePageRegion';
 import { jsonBlockText } from './nodeText';
@@ -265,8 +266,13 @@ export function submissionScript(
   const page = nodes.slice(0, region.length);
   const titleNode = titleNodeOf({ content: page });
   const custom = page.some((node) => node.attrs?.tpCustom === true);
+  // The writer as the package's details give them, and as the title page itself does.
+  const names = [
+    ...(options.writerNames ?? []),
+    ...writerNames({ author: str(titleNode?.attrs?.tpWrittenBy), contact: str(titleNode?.attrs?.tpContact) }),
+  ];
   const changed = options.anonymous
-    ? anonymousPage(page, titleNode, custom, options.writerNames ?? [])
+    ? anonymousPage(page, titleNode, custom, names)
     : contactPage(page, titleNode, options.contact ?? '', custom, layout);
   return { ...doc, content: [...changed, ...nodes.slice(region.length)] };
 }
@@ -303,22 +309,20 @@ export function layoutHasOwnText(layout: PageLayout): boolean {
     BAND_SLOTS.some((slot) => /\p{L}/u.test(band[slot].replace(/\{\w+\}/g, ''))));
 }
 
-/** The PDF options of a reading copy: the pages as a reader should see them. */
+/**
+ * The PDF options of the package's script: a reading copy, as Export Scripts
+ * makes one (locked page numbers kept), always with its title page, since
+ * that is where a blind read is made anonymous and the representative's
+ * contact goes.
+ */
 export function readingCopyOptions(
   base: Pick<PDFExportOptions, 'documentFont' | 'documentTitle' | 'onFontProgress'>,
   watermark: string | null,
 ): PDFExportOptions {
   return {
     ...base,
-    sceneNumbersVisible: false,
-    elementNumbersVisible: false,
+    ...READING_COPY,
     includeTitlePage: true,
-    showRevisionMarks: false,
-    colorRevisedPages: false,
-    revisionColor: '',
-    textColors: false,
-    footnotes: null,
-    pageLabels: null,
     watermark: watermark ? { text: watermark, style: 'footer' } : null,
   };
 }
