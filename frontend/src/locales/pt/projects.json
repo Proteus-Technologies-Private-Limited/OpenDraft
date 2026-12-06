@@ -592,6 +592,7 @@
       "noteLabel": "Uma mensagem para enviar",
       "copy": "Copiar mensagem",
       "copied": "Mensagem copiada.",
+      "copyFailed": "Não foi possível copiar a mensagem. Selecione-a e copie você mesmo.",
       "mark": "Marcar como acompanhado",
       "weeks": "Sugerir um acompanhamento após estas semanas sem resposta",
       "note": "{{greeting}}\n\nEspero que esteja bem. Escrevo para acompanhar {{title}}, que enviei em {{date}}. Gostaria muito de saber o que achou quando tiver a oportunidade, e posso enviar qualquer outra coisa de que precise.\n\nObrigado pelo seu tempo,",

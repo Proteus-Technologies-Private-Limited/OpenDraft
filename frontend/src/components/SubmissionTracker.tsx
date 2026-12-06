@@ -19,7 +19,7 @@ import { projectApi } from '../services/projectApi';
 import { uuid } from '../utils/uuid';
 import type { ProjectInfo, SubmissionEntry } from '../services/api';
 import {
-  MAX_FOLLOW_UP_WEEKS, followUpDue, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions,
+  MAX_FOLLOW_UP_WEEKS, followUpDue, parseFollowUpWeeks, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions,
   statusTone, submissionCounts, submissionHistory, updateLabel, withFollowUp, withStatus,
 } from '../utils/submissionTracker';
 
@@ -43,6 +43,13 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   const [followUp, setFollowUp] = useState<{ id: string; note: string } | null>(null);
   const weeks = useSettingsStore((s) => s.followUpWeeks);
   const setWeeks = useSettingsStore((s) => s.setFollowUpWeeks);
+  // What is typed in the weeks box, taken when the writer leaves it, so typing 12 is never read as 1 on the way.
+  const [weeksText, setWeeksText] = useState<string | null>(null);
+  const commitWeeks = () => {
+    if (weeksText === null) return;
+    setWeeks(parseFollowUpWeeks(weeksText, weeks));
+    setWeeksText(null);
+  };
   // What the handlers read: the log and project as last rendered, or as just saved.
   const latest = useRef({ entries, project });
   useLayoutEffect(() => { latest.current = { entries, project }; }, [entries, project]);
@@ -111,7 +118,14 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
     update(id, (e) => withFollowUp(e, logDate(new Date())));
   };
   const copyNote = async (note: string) => {
-    if (await writeClipboard(textAsHtml(note), note)) showToast(t('tracker.followUp.copied'), 'success');
+    let copied = false;
+    try {
+      copied = await writeClipboard(textAsHtml(note), note);
+    } catch (err) {
+      console.error('[submissions] could not copy the note', err);
+    }
+    if (copied) showToast(t('tracker.followUp.copied'), 'success');
+    else showToast(t('tracker.followUp.copyFailed'), 'error');
   };
   const date = (value: string) => formatLogDate(value, i18n.language);
   const nameOf = (entry: SubmissionEntry) => entry.submitted_to.trim() || t('tracker.unnamed');
@@ -148,8 +162,10 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
             className="props-input"
             min={1}
             max={MAX_FOLLOW_UP_WEEKS}
-            value={weeks}
-            onChange={(e) => { if (e.target.value) setWeeks(Number(e.target.value)); }}
+            value={weeksText ?? String(weeks)}
+            onChange={(e) => setWeeksText(e.target.value)}
+            onBlur={commitWeeks}
+            onKeyDown={(e) => { if (e.key === 'Enter') commitWeeks(); }}
           />
         </label>
         <button type="button" className="project-action-btn" onClick={add}>{t('properties.submission.add')}</button>

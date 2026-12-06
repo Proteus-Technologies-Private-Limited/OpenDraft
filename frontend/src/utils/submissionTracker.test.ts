@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { SubmissionEntry } from '../services/api';
 import {
-  daysSince, followUpDue, followUpNote, updateLabel, withFollowUp,
+  clampFollowUpWeeks, parseFollowUpWeeks, daysSince, followUpDue, followUpNote, updateLabel, withFollowUp,
   formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, sortSubmissions, statusLabel, statusTone,
   submissionCounts, submissionHistory, withStatus,
 } from './submissionTracker';
@@ -118,6 +118,8 @@ describe('follow-ups', () => {
     expect(note).toMatch(/^Hi Bright Lane Pictures,\n\n/);
     expect(note).toContain('The Harbour Light, which I sent on Oct 14, 2026.');
     expect(followUpNote(entry({ submitted_to: ' ' }), 'X', 'en-US')).toMatch(/^Hi,\n\n/);
+  });
+});
 
 describe('when a submission went out', () => {
   it('dates the first step by the entry, for an entry added today and dated back', () => {
@@ -137,5 +139,23 @@ describe('when a submission went out', () => {
     const asked = withStatus({ ...newSubmission('n', '2026-12-06'), date: '2026-10-01' }, 'requested', '2026-11-20');
     expect(submissionHistory(asked)).toEqual([{ date: '2026-10-01', status: 'sent' }, { date: '2026-11-20', status: 'requested' }]);
     expect(lastActivity(asked)).toBe('2026-11-20');
+  });
+});
+
+describe('follow-ups, second review', () => {
+  it('flags an entry dated back on time, not weeks after it was written down', () => {
+    // Added on 6 December, dated 1 October, still Sent: quiet for nine weeks.
+    const added = { ...newSubmission('n', '2026-12-06'), date: '2026-10-01', submitted_to: 'Elm Street Films' };
+    expect(followUpDue(added, new Date(2026, 11, 6), 6)).toBe(9);
+  });
+
+  it('reads the weeks box when the writer leaves it, never on the way to a number', () => {
+    expect(parseFollowUpWeeks('12', 6)).toBe(12);
+    expect(parseFollowUpWeeks('0', 6)).toBe(1);
+    expect(parseFollowUpWeeks('612', 6)).toBe(52);
+    expect(parseFollowUpWeeks('', 8)).toBe(8);
+    expect(parseFollowUpWeeks('abc', 8)).toBe(8);
+    expect(clampFollowUpWeeks(0)).toBe(1);
+    expect(clampFollowUpWeeks(Number.NaN)).toBe(6);
   });
 });

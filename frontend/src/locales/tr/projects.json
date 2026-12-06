@@ -568,6 +568,7 @@
       "noteLabel": "Gönderilecek not",
       "copy": "Notu Kopyala",
       "copied": "Not kopyalandı.",
+      "copyFailed": "Not kopyalanamadı. Seçip kendiniz kopyalayın.",
       "mark": "Takip Edildi Olarak İşaretle",
       "weeks": "Bu kadar hafta yanıt gelmezse takip öner",
       "note": "{{greeting}}\n\nUmarım iyisinizdir. {{date}} tarihinde gönderdiğim {{title}} ile ilgili dönüş yapmak istedim. Fırsat bulduğunuzda düşüncelerinizi duymaktan memnun olurum; ihtiyaç duyduğunuz başka bir şey varsa seve seve gönderirim.\n\nZaman ayırdığınız için teşekkürler,",

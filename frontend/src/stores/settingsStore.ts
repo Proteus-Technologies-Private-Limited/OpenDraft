@@ -3,7 +3,7 @@ import { clearSignedOutAccount, recordSignedOutAccount } from '../services/signe
 import { parseShortcut } from '../utils/shortcuts';
 import { DEFAULT_ELEMENT_MENU_SHORTCUT } from '../utils/elementMenu';
 import { normalizeMacros, type Macro } from '../utils/macros';
-import { DEFAULT_FOLLOW_UP_WEEKS, MAX_FOLLOW_UP_WEEKS } from '../utils/submissionTracker';
+import { DEFAULT_FOLLOW_UP_WEEKS, MAX_FOLLOW_UP_WEEKS, clampFollowUpWeeks } from '../utils/submissionTracker';
 import { normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
 
 export interface CollabUser {
@@ -490,7 +490,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   followUpWeeks: loadClampedInt(STORAGE_KEY_FOLLOW_UP_WEEKS, DEFAULT_FOLLOW_UP_WEEKS, 1, MAX_FOLLOW_UP_WEEKS),
   setFollowUpWeeks: (weeks) => {
-    const clamped = Math.min(MAX_FOLLOW_UP_WEEKS, Math.max(1, Math.round(weeks) || DEFAULT_FOLLOW_UP_WEEKS));
+    const clamped = clampFollowUpWeeks(weeks);
     try { localStorage.setItem(STORAGE_KEY_FOLLOW_UP_WEEKS, String(clamped)); } catch { /* ignore */ }
     set({ followUpWeeks: clamped });
   },

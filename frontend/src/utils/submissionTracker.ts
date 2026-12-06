@@ -89,6 +89,18 @@ export function submissionCounts(entries: SubmissionEntry[]): Record<SubmissionT
 export const DEFAULT_FOLLOW_UP_WEEKS = 6;
 export const MAX_FOLLOW_UP_WEEKS = 52;
 
+/** A number of weeks to wait, kept between 1 and the most allowed: 0 is 1 week, nonsense the default. */
+export function clampFollowUpWeeks(weeks: number): number {
+  if (!Number.isFinite(weeks)) return DEFAULT_FOLLOW_UP_WEEKS;
+  return Math.min(MAX_FOLLOW_UP_WEEKS, Math.max(1, Math.round(weeks)));
+}
+
+/** What the weeks box holds once the writer leaves it: their number, or what it was when it holds none. */
+export function parseFollowUpWeeks(text: string, current: number): number {
+  const n = Number(text.trim());
+  return text.trim() === '' || !Number.isFinite(n) ? current : clampFollowUpWeeks(n);
+}
+
 /** Still waiting on the other side. A status typed by hand may as well mean "passed", so it is left alone. */
 const AWAITING: readonly string[] = ['sent', 'considering', 'requested'] satisfies SubmissionStatus[];
 
