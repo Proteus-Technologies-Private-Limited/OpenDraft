@@ -1,6 +1,6 @@
 /**
  * Export presets: a project's Export Scripts… choices kept under a name —
- * "PDF + Final Draft, reading copy, for Bright Lane" — to run again in one
+ * "PDF (reading copy, for Bright Lane) + Final Draft" — to run again in one
  * click. Kept on this device, like macros, for any project.
  */
 import { SAVED_EXPORT_FORMATS, SAVED_EXPORT_LABELS, type SavedExportFormat } from './savedExportFormats';
@@ -27,13 +27,21 @@ export function effectiveChoice(choice: ExportChoice): ExportChoice {
   return { formats, readingCopy: pdf && choice.readingCopy, watermark: pdf ? choice.watermark.trim() : '' };
 }
 
-/** A name that says what the preset writes, to start from. */
+/**
+ * A name that says what the preset writes, to start from. The PDF options are
+ * the PDF's alone, so beside another format they are named with it:
+ * "PDF (reading copy, for Bright Lane) + Final Draft".
+ */
 export function describeChoice(choice: ExportChoice): string {
   const { formats, readingCopy, watermark } = effectiveChoice(choice);
-  const parts = [formats.map((f) => SAVED_EXPORT_LABELS[f]).join(' + ')];
-  if (readingCopy) parts.push(t('projects:batchExport.preset.readingCopy'));
-  if (watermark) parts.push(t('projects:batchExport.preset.forRecipient', { name: watermark }));
-  return parts.join(', ');
+  const pdfOptions = [
+    ...(readingCopy ? [t('projects:batchExport.preset.readingCopy')] : []),
+    ...(watermark ? [t('projects:batchExport.preset.forRecipient', { name: watermark })] : []),
+  ];
+  if (formats.length === 1) return [SAVED_EXPORT_LABELS[formats[0]], ...pdfOptions].join(', ');
+  return formats
+    .map((f) => (f === 'pdf' && pdfOptions.length ? `${SAVED_EXPORT_LABELS.pdf} (${pdfOptions.join(', ')})` : SAVED_EXPORT_LABELS[f]))
+    .join(' + ');
 }
 
 export function choiceOf(preset: ExportPreset): ExportChoice {

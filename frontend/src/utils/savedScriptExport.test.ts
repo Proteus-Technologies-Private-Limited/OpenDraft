@@ -157,7 +157,9 @@ describe('several scripts at once', () => {
   it('names the archive by its format, or as scripts, and by whose copy it is', () => {
     const same = (s: string) => s;
     expect(batchExportName('Season Two', choice(['fdx']), same)).toBe('Season Two - Final Draft.zip');
-    expect(batchExportName('Season Two', choice(['fdx', 'pdf'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - Scripts - Bright Lane.zip');
+    expect(batchExportName('Season Two', choice(['pdf'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - PDF - Bright Lane.zip');
+    // Only the PDFs carry the name, so a mixed archive is not called theirs.
+    expect(batchExportName('Season Two', choice(['fdx', 'pdf'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - Scripts.zip');
     // A watermark is a PDF's: without one it names nobody.
     expect(batchExportName('Season Two', choice(['fdx'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - Final Draft.zip');
   });

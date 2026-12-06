@@ -598,6 +598,7 @@
     "intro": "Cada roteiro é diagramado com as próprias configurações e salvo com o próprio nome, todos juntos num arquivo ZIP.",
     "formats": "Formatos",
     "pdfOptions": "Para o PDF",
+    "pdfOnly": "Isto vale só para os PDFs: os arquivos do Final Draft e do OpenDraft são gravados completos.",
     "readingCopy": "Cópia de leitura: sem números de cena, marcas de revisão nem notas",
     "watermark": "Marca-d’água",
     "watermarkHint": "O nome do destinatário, em todas as páginas",

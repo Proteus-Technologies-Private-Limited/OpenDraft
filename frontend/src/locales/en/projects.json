@@ -574,6 +574,7 @@
     "intro": "Each script is laid out with its own settings and saved under its own name, together in one ZIP file.",
     "formats": "Formats",
     "pdfOptions": "For the PDF",
+    "pdfOnly": "These apply to the PDFs only: Final Draft and OpenDraft files are written whole.",
     "readingCopy": "Reading copy: no scene numbers, revision marks or notes",
     "watermark": "Watermark",
     "watermarkHint": "The recipient’s name, across every page",

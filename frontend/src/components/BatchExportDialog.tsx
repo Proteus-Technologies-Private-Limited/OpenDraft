@@ -17,6 +17,7 @@ import { batchExport, batchExportName, type BatchExportFailure } from '../utils/
 import { SAVED_EXPORT_FORMATS, SAVED_EXPORT_EXTENSIONS, SAVED_EXPORT_LABELS, type SavedExportFormat } from '../utils/savedExportFormats';
 import { DEFAULT_EXPORT_CHOICE, choiceOf, describeChoice, effectiveChoice, type ExportChoice, type ExportPreset } from '../utils/exportPresets';
 import { sanitizeExportFilename } from '../utils/exportFilename';
+import { uuid } from '../utils/uuid';
 
 interface Props {
   projectName: string;
@@ -94,7 +95,7 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
   const savePreset = () => {
     const name = (presetName ?? '').trim();
     if (!name) return;
-    setPresets([...presets, { id: crypto.randomUUID(), name, ...effectiveChoice(choice) }]);
+    setPresets([...presets, { id: uuid(), name, ...effectiveChoice(choice) }]);
     setPresetName(null);
     showToast(t('batchExport.preset.saved', { name }), 'success');
   };
@@ -157,6 +158,7 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
           {pdf && (
             <fieldset className="batch-export-pdf">
               <legend>{t('batchExport.pdfOptions')}</legend>
+              {choice.formats.length > 1 && <p className="batch-export-pdf-only">{t('batchExport.pdfOnly')}</p>}
               <label>
                 <input
                   type="checkbox"
@@ -193,7 +195,8 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') savePreset();
+                    // Enter that confirms a word in an input method is not the writer's Enter.
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) savePreset();
                     if (e.key === 'Escape') { e.stopPropagation(); setPresetName(null); }
                   }}
                 />

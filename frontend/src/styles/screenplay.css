@@ -3577,6 +3577,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .batch-export-formats legend, .batch-export-scripts legend, .batch-export-pdf legend, .batch-export-presets legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .batch-export-formats label, .batch-export-scripts label, .batch-export-pdf label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
 .batch-export-pdf .batch-export-watermark { flex-direction: column; gap: 4px; }
+.batch-export-pdf-only { margin: 0; font-size: 12px; color: var(--fd-text-muted); }
 .batch-export-presets ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .batch-export-presets li { display: inline-flex; align-items: center; border: 1px solid var(--fd-border); border-radius: 4px; background: var(--fd-toolbar-bg); }
 .batch-export-presets button { height: 28px; background: none; border: none; color: var(--fd-text); cursor: pointer; font-size: 12px; }

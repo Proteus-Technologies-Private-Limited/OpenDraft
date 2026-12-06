@@ -77,12 +77,15 @@ export async function batchExport(
 
 /**
  * The archive's name: the project, the format ("Season Two - PDF.zip") or
- * "Scripts" for several, and whose copy it is when watermarked.
+ * "Scripts" for several, and whose copy it is when everything in it is a
+ * watermarked PDF — beside a Final Draft or OpenDraft file, which is written
+ * whole, the archive is not a copy for one reader.
  */
 export function batchExportName(projectName: string, choice: ExportChoice, sanitize: (s: string) => string): string {
   const { formats, watermark } = effectiveChoice(choice);
   // i18n-ignore: written to disk, as the project export names its archive
   const label = formats.length === 1 ? SAVED_EXPORT_LABELS[formats[0]] : 'Scripts';
   // i18n-ignore: written to disk
-  return `${[sanitize(projectName || 'Project'), label, ...(watermark ? [sanitize(watermark)] : [])].join(' - ')}.zip`;
+  const forReader = watermark && formats.length === 1;
+  return `${[sanitize(projectName || 'Project'), label, ...(forReader ? [sanitize(watermark)] : [])].join(' - ')}.zip`;
 }

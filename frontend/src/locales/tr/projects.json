@@ -574,6 +574,7 @@
     "intro": "Her senaryo kendi ayarlarıyla dizilir ve kendi adıyla, hepsi bir ZIP dosyasında kaydedilir.",
     "formats": "Biçimler",
     "pdfOptions": "PDF için",
+    "pdfOnly": "Bunlar yalnızca PDF’lere uygulanır: Final Draft ve OpenDraft dosyaları eksiksiz yazılır.",
     "readingCopy": "Okuma kopyası: sahne numarası, revizyon işareti ve not olmadan",
     "watermark": "Filigran",
     "watermarkHint": "Alıcının adı, her sayfada",

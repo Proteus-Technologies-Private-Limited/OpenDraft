@@ -14,8 +14,11 @@ describe('export presets', () => {
   });
 
   it('starts with a name that says what it writes', () => {
+    expect(describeChoice({ formats: ['pdf'], readingCopy: true, watermark: 'Bright Lane' }))
+      .toBe('PDF, reading copy, for Bright Lane');
+    // The reading copy and the recipient are the PDF's, not the Final Draft file's.
     expect(describeChoice({ formats: ['fdx', 'pdf'], readingCopy: true, watermark: 'Bright Lane' }))
-      .toBe('PDF + Final Draft, reading copy, for Bright Lane');
+      .toBe('PDF (reading copy, for Bright Lane) + Final Draft');
     expect(describeChoice({ formats: ['odraft'], readingCopy: true, watermark: 'x' })).toBe('OpenDraft');
   });
 

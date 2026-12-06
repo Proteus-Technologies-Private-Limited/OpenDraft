@@ -598,6 +598,7 @@
     "intro": "Chaque scénario est mis en page avec ses propres réglages et enregistré sous son propre nom, tous ensemble dans un fichier ZIP.",
     "formats": "Formats",
     "pdfOptions": "Pour le PDF",
+    "pdfOnly": "Ces options ne valent que pour les PDF : les fichiers Final Draft et OpenDraft sont écrits en entier.",
     "readingCopy": "Copie de lecture : sans numéros de scène, marques de révision ni notes",
     "watermark": "Filigrane",
     "watermarkHint": "Le nom du destinataire, sur chaque page",

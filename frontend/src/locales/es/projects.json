@@ -598,6 +598,7 @@
     "intro": "Cada guion se compone con sus propios ajustes y se guarda con su propio nombre, todos juntos en un archivo ZIP.",
     "formats": "Formatos",
     "pdfOptions": "Para el PDF",
+    "pdfOnly": "Esto solo se aplica a los PDF: los archivos de Final Draft y OpenDraft se escriben completos.",
     "readingCopy": "Copia de lectura: sin números de escena, marcas de revisión ni notas",
     "watermark": "Marca de agua",
     "watermarkHint": "El nombre del destinatario, en cada página",
