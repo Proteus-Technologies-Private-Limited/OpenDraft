@@ -617,6 +617,23 @@
       "offer": "Offer",
       "passed": "Passed",
       "none": "No status"
+    },
+    "followUp": {
+      "done": "Followed up",
+      "due": "No reply since {{date}}",
+      "summaryDue": "To follow up: {{count}}",
+      "button": "Follow Up…",
+      "title": "Follow up with {{name}}",
+      "noteLabel": "A note to send",
+      "copy": "Copy Note",
+      "copied": "Note copied.",
+      "copyFailed": "Could not copy the note. Select it and copy it yourself.",
+      "mark": "Mark as Followed Up",
+      "weeks": "Suggest a follow-up after this many weeks without a reply",
+      "note": "{{greeting}}\n\nI hope you’re well. I’m following up on {{title}}, which I sent on {{date}}. I’d be glad to hear what you think whenever you have the chance, and I’m happy to send anything else you need.\n\nThank you for your time,",
+      "greeting": "Hi {{name}},",
+      "greetingBlank": "Hi,",
+      "tabDue": "To follow up: {{count}}"
     }
   }
 }

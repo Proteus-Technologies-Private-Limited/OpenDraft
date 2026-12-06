@@ -53,6 +53,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import SubmissionTracker from './SubmissionTracker';
+import { followUpDue } from '../utils/submissionTracker';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -645,6 +646,9 @@ const ProjectView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('scripts');
   // Project Properties edits the same submission log; the tab reads it again when it does.
   const [propertiesSaves, setPropertiesSaves] = useState(0);
+  const followUpWeeks = useSettingsStore((s) => s.followUpWeeks);
+  const followUpsDue = (project?.properties.submissions ?? [])
+    .filter((entry) => followUpDue(entry, new Date(), followUpWeeks) !== null).length;
   const [loading, setLoading] = useState(true);
 
   const [showProperties, setShowProperties] = useState(false);
@@ -1403,6 +1407,11 @@ const ProjectView: React.FC = () => {
           >
             {t(`view.tab.${tab}`)}
             {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
+            {tab === 'submissions' && followUpsDue > 0 && (
+              <span className="sync-issues-badge" title={t('tracker.followUp.tabDue', { count: followUpsDue })} aria-label={t('tracker.followUp.tabDue', { count: followUpsDue })}>
+                {followUpsDue}
+              </span>
+            )}
           </button>
         ))}
       </div>

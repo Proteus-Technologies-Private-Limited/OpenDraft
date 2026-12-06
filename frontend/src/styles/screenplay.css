@@ -9863,6 +9863,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 /* ============ SUBMISSIONS TAB ============ */
 .submission-tracker-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -9932,6 +9933,54 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .submission-history-date {
   color: var(--fd-text-muted);
   margin-inline-end: 8px;
+}
+.submission-row.submission-due td:first-child {
+  border-inline-start-color: #d9922e;
+}
+.submission-due-count {
+  color: var(--fd-text);
+}
+.submission-due-cell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.submission-due-cell > span {
+  color: #d9922e;
+  font-weight: 600;
+}
+/* The same amber, dark enough to read on a light page. */
+[data-theme="light"] .submission-due-cell > span {
+  color: #9a5a00;
+}
+[data-theme="light"] .submission-row.submission-due td:first-child {
+  border-inline-start-color: #b86e00;
+}
+.submission-weeks {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.submission-weeks input {
+  width: 64px;
+}
+.submission-follow-up h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.submission-follow-up textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.submission-follow-up-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 @media (max-width: 700px) {
   .submission-tracker-table th:nth-child(2),

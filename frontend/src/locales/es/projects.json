@@ -642,6 +642,23 @@
       "offer": "Oferta",
       "passed": "Rechazado",
       "none": "Sin estado"
+    },
+    "followUp": {
+      "done": "Seguimiento hecho",
+      "due": "Sin respuesta desde el {{date}}",
+      "summaryDue": "Por hacer seguimiento: {{count}}",
+      "button": "Hacer seguimiento…",
+      "title": "Seguimiento con {{name}}",
+      "noteLabel": "Una nota para enviar",
+      "copy": "Copiar nota",
+      "copied": "Nota copiada.",
+      "copyFailed": "No se pudo copiar la nota. Selecciónala y cópiala tú.",
+      "mark": "Marcar seguimiento hecho",
+      "weeks": "Sugerir un seguimiento tras estas semanas sin respuesta",
+      "note": "{{greeting}}\n\nEspero que estés bien. Te escribo para hacer seguimiento de {{title}}, que te envié el {{date}}. Me encantaría saber qué te parece cuando tengas ocasión, y con gusto te envío cualquier otra cosa que necesites.\n\nGracias por tu tiempo,",
+      "greeting": "Hola, {{name}}:",
+      "greetingBlank": "Hola:",
+      "tabDue": "Por hacer seguimiento: {{count}}"
     }
   }
 }

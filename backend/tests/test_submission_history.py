@@ -10,10 +10,16 @@ def test_a_submission_keeps_its_history():
         "history": [{"date": "2026-12-01", "status": "sent"}, {"date": "2026-12-05", "status": "requested"}],
     }
     props = ProjectProperties.model_validate({"submissions": [entry]})
-    assert props.model_dump()["submissions"][0]["history"] == entry["history"]
+    assert props.model_dump()["submissions"][0]["history"] == [{**h, "kind": ""} for h in entry["history"]]
 
 
 def test_a_log_kept_before_the_tracker_still_loads():
     props = ProjectProperties.model_validate({"submissions": [{"id": "b", "status": "Pending"}]})
     assert props.submissions[0].history == []
     assert props.submissions[0].status == "Pending"
+
+
+def test_a_follow_up_is_kept_apart_from_a_change_of_status():
+    history = [{"date": "2026-10-01", "status": "sent"}, {"date": "2026-11-15", "status": "sent", "kind": "followUp"}]
+    props = ProjectProperties.model_validate({"submissions": [{"id": "c", "status": "sent", "history": history}]})
+    assert [h["kind"] for h in props.model_dump()["submissions"][0]["history"]] == ["", "followUp"]

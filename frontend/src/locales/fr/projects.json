@@ -642,6 +642,23 @@
       "offer": "Offre",
       "passed": "Refusé",
       "none": "Sans statut"
+    },
+    "followUp": {
+      "done": "Relance faite",
+      "due": "Pas de réponse depuis le {{date}}",
+      "summaryDue": "À relancer : {{count}}",
+      "button": "Relancer…",
+      "title": "Relancer {{name}}",
+      "noteLabel": "Un message à envoyer",
+      "copy": "Copier le message",
+      "copied": "Message copié.",
+      "copyFailed": "Impossible de copier le message. Sélectionnez-le et copiez-le vous-même.",
+      "mark": "Marquer comme relancé",
+      "weeks": "Proposer une relance après ce nombre de semaines sans réponse",
+      "note": "{{greeting}}\n\nJ’espère que vous allez bien. Je me permets de revenir vers vous au sujet de {{title}}, que je vous ai envoyé le {{date}}. Je serais heureux d’avoir votre avis quand vous en aurez l’occasion, et je peux vous envoyer tout ce dont vous auriez besoin.\n\nMerci pour votre temps,",
+      "greeting": "Bonjour {{name}},",
+      "greetingBlank": "Bonjour,",
+      "tabDue": "À relancer : {{count}}"
     }
   }
 }
