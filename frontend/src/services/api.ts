@@ -174,6 +174,10 @@ export interface ProjectProperties {
   genre: string;
   logline: string;
   synopsis: string;
+  /** Comparable titles for a pitch: "Jaws meets Lost". */
+  comparables?: string;
+  /** A few lines about the writer, for a query letter or a one-page summary. */
+  bio?: string;
   author: string;
   contact: string;
   copyright: string;

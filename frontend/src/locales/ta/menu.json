@@ -178,6 +178,8 @@
     "exportOutlineTip": "காட்சி எண்கள், தலைப்புகள், சுருக்கங்கள், ஆக்ட் அல்லது பிரிவு வாரியாக, Markdown அல்லது PDF ஆக",
     "exportBeatBoard": "பீட் போர்டு…",
     "exportBeatBoardTip": "ஒவ்வொரு நெடுவரிசையின் பீட்களும் அவற்றுடன் இணைக்கப்பட்ட காட்சிகளும், Markdown அல்லது PDF ஆக",
+    "exportSubmission": "சமர்ப்பிப்புத் தொகுப்பு…",
+    "exportSubmissionTip": "வாசிப்புப் பிரதியாக ஸ்கிரிப்ட், ஒரு பக்கச் சுருக்கம், அறிமுகக் கடிதம், ஒரே ZIP-இல்",
     "avSpreadsheet": "AV ஸ்ப்ரெட்ஷீட் (.xlsx)",
     "avSpreadsheet2": "AV ஸ்ப்ரெட்ஷீட் (.csv)",
     "avPlainText": "AV எளிய உரை (.txt)",

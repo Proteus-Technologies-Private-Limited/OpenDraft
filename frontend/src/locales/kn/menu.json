@@ -178,6 +178,8 @@
     "exportOutlineTip": "ದೃಶ್ಯ ಸಂಖ್ಯೆಗಳು, ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಸಾರಾಂಶಗಳು, ಅಂಕ ಅಥವಾ ವಿಭಾಗದ ಪ್ರಕಾರ, Markdown ಅಥವಾ PDF ಆಗಿ",
     "exportBeatBoard": "ಬೀಟ್ ಬೋರ್ಡ್…",
     "exportBeatBoardTip": "ಪ್ರತಿ ಕಾಲಮ್‌ನ ಬೀಟ್‌ಗಳು ಅವುಗಳಿಗೆ ಜೋಡಿಸಿದ ದೃಶ್ಯಗಳೊಂದಿಗೆ, Markdown ಅಥವಾ PDF ಆಗಿ",
+    "exportSubmission": "ಸಲ್ಲಿಕೆ ಪ್ಯಾಕೇಜ್…",
+    "exportSubmissionTip": "ಓದುವ ಪ್ರತಿಯಾಗಿ ಸ್ಕ್ರಿಪ್ಟ್, ಒಂದು ಪುಟದ ಸಾರಾಂಶ ಮತ್ತು ಪರಿಚಯ ಪತ್ರ, ಒಂದೇ ZIP ನಲ್ಲಿ",
     "avSpreadsheet": "AV ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ (.xlsx)",
     "avSpreadsheet2": "AV ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ (.csv)",
     "avPlainText": "AV ಸರಳ ಪಠ್ಯ (.txt)",

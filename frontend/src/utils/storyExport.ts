@@ -202,14 +202,14 @@ export function storyMarkdown(title: string, parts: StoryPart[]): string {
 // ── PDF ─────────────────────────────────────────────────────────────────────
 
 /** A General line, its typed line breaks kept as breaks. */
-const line = (text: string, marks: string[] = []): JSONContent => ({
+export const generalLine = (text: string, marks: string[] = []): JSONContent => ({
   type: 'general',
   content: text.split(/\r?\n/).flatMap((piece, i): JSONContent[] => [
     ...(i > 0 ? [{ type: 'hardBreak' }] : []),
     ...(piece ? [{ type: 'text', text: piece, ...(marks.length ? { marks: marks.map((type) => ({ type })) } : {}) }] : []),
   ]),
 });
-const blank = (): JSONContent => ({ type: 'general', content: [] });
+export const blankLine = (): JSONContent => ({ type: 'general', content: [] });
 
 /**
  * The chosen parts as a document for the PDF exporter: plain General lines,
@@ -217,22 +217,22 @@ const blank = (): JSONContent => ({ type: 'general', content: [] });
  * numbered as the script numbers them.
  */
 export function storyDocument(title: string, parts: StoryPart[]): JSONContent {
-  const content: JSONContent[] = [line(title.toUpperCase(), ['bold'])];
+  const content: JSONContent[] = [generalLine(title.toUpperCase(), ['bold'])];
   for (const part of parts) {
     for (const block of part.blocks) {
-      content.push(blank());
+      content.push(blankLine());
       if (block.type === 'heading') {
-        content.push(line(block.level === 1 ? block.text.toUpperCase() : block.text, block.level === 1 ? ['bold', 'underline'] : ['bold']));
+        content.push(generalLine(block.level === 1 ? block.text.toUpperCase() : block.text, block.level === 1 ? ['bold', 'underline'] : ['bold']));
       } else if (block.type === 'text') {
-        content.push(line(block.text));
+        content.push(generalLine(block.text));
       } else if (block.type === 'scene') {
-        content.push(line(`${block.number}.  ${block.heading}`, ['bold']));
-        if (block.synopsis) content.push(line(block.synopsis));
+        content.push(generalLine(`${block.number}.  ${block.heading}`, ['bold']));
+        if (block.synopsis) content.push(generalLine(block.synopsis));
       } else {
-        content.push(line(block.title || t('story:export.untitledBeat'), ['bold']));
-        if (block.description) content.push(line(block.description));
+        content.push(generalLine(block.title || t('story:export.untitledBeat'), ['bold']));
+        if (block.description) content.push(generalLine(block.description));
         if (block.scenes.length > 0) {
-          content.push(line(t('story:export.linkedScenes', { scenes: block.scenes.join(', ') }), ['italic']));
+          content.push(generalLine(t('story:export.linkedScenes', { scenes: block.scenes.join(', ') }), ['italic']));
         }
       }
     }

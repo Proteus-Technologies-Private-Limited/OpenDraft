@@ -18,7 +18,7 @@ const EMPTY_PROPS: ProjectProperties = {
   wga_registration: '', wga_registration_date: '',
   copyright_registration: '', copyright_year: '',
   agent_name: '', agent_contact: '',
-  manager_name: '', manager_contact: '',
+  manager_name: '', manager_contact: '', comparables: '', bio: '',
   submissions: [],
 };
 
@@ -30,6 +30,8 @@ const FIELDS: FieldDef[] = [
   { key: 'status', label: () => translate('projects:properties.field.status'), type: 'select', options: ['', 'Concept', 'Outline', 'First Draft', 'Revision', 'Final Draft', 'In Development', 'Pre-Production', 'Production', 'Post-Production', 'Completed'] },
   { key: 'logline', label: () => translate('projects:properties.field.logline'), type: 'textarea' },
   { key: 'synopsis', label: () => translate('projects:properties.field.synopsis'), type: 'textarea' },
+  { key: 'comparables', label: () => translate('projects:properties.field.comparables'), type: 'textarea' },
+  { key: 'bio', label: () => translate('projects:properties.field.bio'), type: 'textarea' },
   { key: 'author', label: () => translate('projects:properties.field.writtenBy'), type: 'text' },
   { key: 'director', label: () => translate('projects:properties.field.director'), type: 'text' },
   { key: 'producer', label: () => translate('projects:properties.field.producer'), type: 'text' },
@@ -211,7 +213,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
 
           {/* Two-column grid for fields */}
           <div className="props-grid">
-            {FIELDS.map((f) => renderField(f, props[f.key] as string, setField))}
+            {FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
           </div>
 
           {/* Registration & Legal — collapsible */}
@@ -227,7 +229,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
           {legalOpen && (
             <>
               <div className="props-grid">
-                {REGISTRATION_FIELDS.map((f) => renderField(f, props[f.key] as string, setField))}
+                {REGISTRATION_FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
               </div>
 
               {/* Submission Log */}

@@ -24,6 +24,8 @@ class ProjectProperties(BaseModel):
     genre: str = ""
     logline: str = ""
     synopsis: str = ""
+    comparables: str = ""        # comparable titles for a pitch
+    bio: str = ""                # a few lines about the writer
     author: str = ""
     contact: str = ""
     copyright: str = ""

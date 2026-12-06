@@ -91,6 +91,8 @@
       "status": "অবস্থা",
       "logline": "লগলাইন",
       "synopsis": "সারসংক্ষেপ",
+      "comparables": "তুলনীয় শিরোনাম",
+      "bio": "লেখক সম্পর্কে",
       "writtenBy": "রচনা",
       "director": "পরিচালক",
       "producer": "প্রযোজক",

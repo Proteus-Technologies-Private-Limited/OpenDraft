@@ -93,6 +93,8 @@
       "status": "Estado",
       "logline": "Logline",
       "synopsis": "Sinopsis",
+      "comparables": "Títulos comparables",
+      "bio": "Sobre el guionista",
       "writtenBy": "Escrito por",
       "director": "Director",
       "producer": "Productor",

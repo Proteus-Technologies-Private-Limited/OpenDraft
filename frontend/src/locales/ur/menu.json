@@ -178,6 +178,8 @@
     "exportOutlineTip": "مناظر کے نمبر، ہیڈنگز اور خلاصے، ایکٹ یا سیکشن کے لحاظ سے، Markdown یا PDF میں",
     "exportBeatBoard": "بیٹ بورڈ…",
     "exportBeatBoardTip": "ہر کالم کے بیٹس اپنے منسلک مناظر کے ساتھ، Markdown یا PDF میں",
+    "exportSubmission": "جمع کرانے کا پیکج…",
+    "exportSubmissionTip": "پڑھنے کی کاپی کے طور پر اسکرپٹ، ایک صفحے کا خلاصہ اور تعارفی خط، ایک ZIP میں",
     "avSpreadsheet": "AV اسپریڈ شیٹ (.xlsx)",
     "avSpreadsheet2": "AV اسپریڈ شیٹ (.csv)",
     "avPlainText": "AV سادہ متن (.txt)",
