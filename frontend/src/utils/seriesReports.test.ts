@@ -4,8 +4,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { DEFAULT_TIMING_OPTIONS, savedTimingOptions } from './scriptTiming';
-import { seriesCharacterReport, seriesEpisodeReport, seriesLocationReport, type Episode } from './seriesReports';
+import type { ScriptMeta } from '../services/api';
+import { DEFAULT_TIMING_OPTIONS, computeSceneTiming, formatSceneDuration, savedTimingOptions } from './scriptTiming';
+import { episodeScripts, seriesCharacterReport, seriesEpisodeReport, seriesLocationReport, type Episode } from './seriesReports';
 
 const text = (type: string, value: string, attrs?: Record<string, unknown>): JSONContent => ({
   type, ...(attrs ? { attrs } : {}), content: [{ type: 'text', text: value }],
@@ -79,6 +80,17 @@ describe('episodes', () => {
     expect(row[1]).toMatch(/^1( \d\/8)?$|^[2-9]/);
   });
 
+  it('counts a cold open before the first scene heading in the episode’s length and time', () => {
+    const coldOpen = Array.from({ length: 40 }, () => text('action', 'The fog rolls over the harbour.'));
+    const withColdOpen = episode('Cold Open', coldOpen, ...[scene('INT. HARBOUR OFFICE - DAY', ['MAYA', 'Where is he?'])]);
+    const [row] = seriesEpisodeReport([withColdOpen]).rows;
+    const [bare] = seriesEpisodeReport([episode('Bare', scene('INT. HARBOUR OFFICE - DAY', ['MAYA', 'Where is he?']))]).rows;
+    // The same screen time the script's own Reports give it.
+    expect(row[5]).toBe(formatSceneDuration(computeSceneTiming(withColdOpen.doc, DEFAULT_TIMING_OPTIONS).totalSeconds));
+    expect(row[5]).not.toBe(bare[5]);
+    expect(row[1]).not.toBe(bare[1]);
+  });
+
   it('tells apart two episodes with the same title', () => {
     expect(seriesEpisodeReport([PILOT, { ...EP2, title: 'Pilot' }]).rows.map((r) => r[0])).toEqual(['Pilot', 'Pilot (2)', 'Total']);
   });
@@ -91,5 +103,22 @@ describe('timing a saved script', () => {
     expect(legal.linesPerPage).toBeGreaterThan(letter.linesPerPage);
     expect(savedTimingOptions({}).pacingMultiplier).toBe(1);
     expect(savedTimingOptions({ _scriptProfile: { pacing: 'brisk' } }).pacingMultiplier).toBeLessThan(1);
+  });
+
+  it('keeps the script’s own space above scene headings', () => {
+    const standard = savedTimingOptions({ _sceneHeadingSpaceBefore: null }).spaceBefore.sceneHeading;
+    expect(savedTimingOptions({ _sceneHeadingSpaceBefore: 12 }).spaceBefore.sceneHeading).toBe(1);
+    expect(savedTimingOptions({ _sceneHeadingSpaceBefore: 36 }).spaceBefore.sceneHeading).toBe(3);
+    expect(standard).toBe(DEFAULT_TIMING_OPTIONS.spaceBefore.sceneHeading);
+  });
+});
+
+describe('which scripts are episodes', () => {
+  const meta = (id: string, sort_order: number, extra: Partial<ScriptMeta> = {}) => ({ id, sort_order, format: 'screenplay', pinned: false, ...extra }) as ScriptMeta;
+
+  it('takes the project’s own order, whatever the list is pinned or sorted by, and leaves out treatments', () => {
+    const listed = [meta('c', 2, { pinned: true }), meta('t', 1, { format: 'treatment' }), meta('b', 3), meta('a', 0)];
+    expect(episodeScripts(listed).map((s) => s.id)).toEqual(['a', 'c', 'b']);
+    expect(listed.map((s) => s.id)).toEqual(['c', 't', 'b', 'a']);
   });
 });

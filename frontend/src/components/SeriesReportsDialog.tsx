@@ -12,14 +12,17 @@ import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 
 interface Props {
   projectName: string;
-  /** The project's scripts in its order; treatments are not episodes. */
+  /** The project's episodes in its order (utils/seriesReports, episodeScripts). */
   scripts: ScriptMeta[];
   readScript: (scriptId: string) => Promise<ScriptResponse>;
   onClose: () => void;
 }
 
-const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts, readScript, onClose }) => {
+const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, readScript, onClose }) => {
   const { t } = useTranslation(['projects']);
+  // The episodes as they were when the dialog opened: the project list
+  // refreshing in the background must not read every script again.
+  const [scripts] = useState(opened);
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [done, setDone] = useState(0);
   const [unread, setUnread] = useState<string[]>([]);

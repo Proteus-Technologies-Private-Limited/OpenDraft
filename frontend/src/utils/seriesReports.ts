@@ -10,7 +10,8 @@
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
-import { collectReportScenes, cueName, formatEighths, type ReportScene } from './scriptReports';
+import { collectReportScript, cueName, formatEighths, type ReportPreamble, type ReportScene } from './scriptReports';
+import type { ScriptMeta } from '../services/api';
 import { formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { t } from '../i18n';
 
@@ -23,6 +24,15 @@ export interface Episode {
 interface ReadEpisode {
   label: string;
   scenes: ReportScene[];
+  preamble: ReportPreamble;
+}
+
+/**
+ * A project's scripts as a series' episodes: in the project's own order,
+ * whatever the list is sorted or pinned by, leaving out treatments.
+ */
+export function episodeScripts(scripts: ScriptMeta[]): ScriptMeta[] {
+  return scripts.filter((s) => s.format !== 'treatment').sort((a, b) => a.sort_order - b.sort_order);
 }
 
 /** Episode labels for column headings: each script's title, made unique. */
@@ -37,12 +47,19 @@ function episodeLabels(titles: string[]): string[] {
   });
 }
 
+// Every report reads the same episodes; read them once per list.
+const readCache = new WeakMap<Episode[], ReadEpisode[]>();
+
 function readEpisodes(episodes: Episode[]): ReadEpisode[] {
+  const cached = readCache.get(episodes);
+  if (cached) return cached;
   const labels = episodeLabels(episodes.map((e) => e.title));
-  return episodes.map((episode, i) => ({
+  const read = episodes.map((episode, i) => ({
     label: labels[i],
-    scenes: collectReportScenes(episode.doc, episode.timing),
+    ...collectReportScript(episode.doc, episode.timing),
   }));
+  readCache.set(episodes, read);
+  return read;
 }
 
 /** Who is in a scene: who speaks, and who its details list as there. */
@@ -140,8 +157,9 @@ export function seriesEpisodeReport(episodes: Episode[]): ReportTable {
   const rows: Array<Array<string | number>> = read.map((episode) => {
     const cast = new Set(episode.scenes.flatMap((s) => s.speakers));
     const locations = new Set(episode.scenes.map(locationOf));
-    const time = episode.scenes.reduce((n, s) => n + s.seconds, 0);
-    const length = episode.scenes.reduce((n, s) => n + s.eighths, 0);
+    // A cold open before the first heading is in no scene, but it is in the episode.
+    const time = episode.scenes.reduce((n, s) => n + s.seconds, episode.preamble.seconds);
+    const length = episode.scenes.reduce((n, s) => n + s.eighths, episode.preamble.eighths);
     cast.forEach((c) => allCast.add(c));
     locations.forEach((l) => allLocations.add(l));
     eighths += length;

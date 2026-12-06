@@ -55,6 +55,7 @@ import { useProjectStore } from '../stores/projectStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import SeriesReportsDialog from './SeriesReportsDialog';
+import { episodeScripts } from '../utils/seriesReports';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -886,9 +887,8 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
-  // The project's scripts as a series' episodes, in the list's order (SeriesReportsDialog). Treatments are not episodes.
   const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
-  const episodeScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
+  const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
 
   // ── Handlers ──
@@ -1280,7 +1280,7 @@ const ProjectView: React.FC = () => {
       action: handleExportProject,
       disabled: !projectId || loading,
     },
-    ...(episodeScripts.length > 0 ? [{
+    ...(seriesEpisodes.length > 0 ? [{
       icon: <FaChartBar />,
       label: translate('menu:file.seriesReports'),
       action: () => setSeriesReportsOpen(true),
@@ -1393,7 +1393,7 @@ const ProjectView: React.FC = () => {
           >
             {t('view.exportProject')}
           </button>
-          {episodeScripts.length > 0 && (
+          {seriesEpisodes.length > 0 && (
             <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
               {t('seriesReports.open')}
             </button>
@@ -1788,7 +1788,7 @@ const ProjectView: React.FC = () => {
       {seriesReportsOpen && projectId && (
         <SeriesReportsDialog
           projectName={project?.name ?? ''}
-          scripts={episodeScripts}
+          scripts={seriesEpisodes}
           readScript={readEpisode}
           onClose={() => setSeriesReportsOpen(false)}
         />

@@ -35,7 +35,7 @@ import { jsonBlockText } from './nodeText';
 import { getTextLines } from './wrapText';
 import { isNonPrintingType } from './nonPrinting';
 import { dualColumnsOf, dualDialogueLineCount } from './dualDialogue';
-import { DEFAULT_SPACE_BEFORE } from './elementSpacing';
+import { DEFAULT_SPACE_BEFORE, resolveSceneHeadingSpaceBefore, withSceneHeadingSpace } from './elementSpacing';
 import { CHARS_PER_LINE, activeTemplateHints, buildTemplateHints, getPageMetrics } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
 import { templateForSavedContent, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
@@ -67,6 +67,8 @@ export interface SceneTiming {
 
 export interface TimingResult {
   scenes: SceneTiming[];
+  /** Whatever plays before the first scene heading — a cold open. */
+  preambleSeconds: number;
   totalSeconds: number;
 }
 
@@ -149,6 +151,7 @@ export function savedTimingOptions(content: Record<string, unknown>): TimingOpti
     opts.lineHeightMultiplier = hints.lineHeightMultiplier;
     if (typeof template.pageTimeSeconds === 'number' && template.pageTimeSeconds > 0) opts.pageTimeSeconds = template.pageTimeSeconds;
   }
+  opts.spaceBefore = withSceneHeadingSpace(opts.spaceBefore, resolveSceneHeadingSpaceBefore(content));
   if (!(opts.linesPerPage > 0)) opts.linesPerPage = DEFAULT_TIMING_OPTIONS.linesPerPage;
   if (!(opts.pacingMultiplier > 0)) opts.pacingMultiplier = 1;
   return opts;
@@ -234,14 +237,15 @@ function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
 function timeMeasuredScenes(measured: ReturnType<typeof measureScriptLines>, opts: TimingOptions): TimingResult {
   const secondsPerLine = (opts.pageTimeSeconds / opts.linesPerPage) * (opts.pacingMultiplier || 1);
   const scenes: SceneTiming[] = [];
-  let cumulative = Math.round(measured.preambleLines * secondsPerLine);
+  const preambleSeconds = Math.round(measured.preambleLines * secondsPerLine);
+  let cumulative = preambleSeconds;
   for (const current of measured.scenes) {
     const scene = timeScene(current, secondsPerLine, scenes.length);
     cumulative += scene.finalSeconds;
     scene.cumulativeSeconds = cumulative;
     scenes.push(scene);
   }
-  return { scenes, totalSeconds: cumulative };
+  return { scenes, preambleSeconds, totalSeconds: cumulative };
 }
 
 export function computeSceneTiming(doc: JSONContent, opts: TimingOptions = activeTimingOptions()): TimingResult {
