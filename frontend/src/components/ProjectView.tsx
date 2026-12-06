@@ -41,6 +41,7 @@ import { projectImportExtensions } from '../utils/importScreenplay';
 import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
 import BatchImportDialog from './BatchImportDialog';
 import BatchExportDialog from './BatchExportDialog';
+import type { ExportPreset } from '../utils/exportPresets';
 import { importBatchItem, singleImport } from '../utils/batchImport';
 import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFountain } from '../utils/fountainExporter';
@@ -48,6 +49,7 @@ import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type Saved
 import { exportProjectAsZip } from '../utils/zipExport';
 import { DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import ProjectStorageDialog from './ProjectStorageDialog';
@@ -1160,8 +1162,9 @@ const ProjectView: React.FC = () => {
     [projectId, allSortedScripts, client],
   );
 
-  // Several scripts in one format, in one ZIP (BatchExportDialog). Treatments are not scripts to print.
-  const [batchExportOpen, setBatchExportOpen] = useState(false);
+  // Several scripts in one ZIP (BatchExportDialog), or straight away with a preset. Treatments are not scripts to print.
+  const [batchExport, setBatchExport] = useState<{ preset?: ExportPreset } | null>(null);
+  const exportPresets = useSettingsStore((s) => s.exportPresets);
   const exportableScripts = React.useMemo(
     () => allSortedScripts.filter((s) => s.format !== 'treatment'),
     [allSortedScripts],
@@ -1246,8 +1249,14 @@ const ProjectView: React.FC = () => {
     ...(exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
       label: translate('projects:batchExport.open'),
-      action: () => setBatchExportOpen(true),
+      action: () => setBatchExport({}),
       disabled: loading,
+    }] : []),
+    ...(exportPresets.length > 0 && exportableScripts.length > 0 ? [{
+      icon: <FaFileExport />,
+      label: translate('menu:file.exportWithPreset'),
+      disabled: loading,
+      children: exportPresets.map((preset) => ({ label: preset.name, action: () => setBatchExport({ preset }) })),
     }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
@@ -1357,7 +1366,7 @@ const ProjectView: React.FC = () => {
             {t('view.exportProject')}
           </button>
           {exportableScripts.length > 0 && (
-            <button className="project-action-btn" onClick={() => setBatchExportOpen(true)}>
+            <button className="project-action-btn" onClick={() => setBatchExport({})}>
               {t('batchExport.open')}
             </button>
           )}
@@ -1747,12 +1756,13 @@ const ProjectView: React.FC = () => {
         />
       )}
 
-      {batchExportOpen && projectId && (
+      {batchExport && projectId && (
         <BatchExportDialog
           projectName={project?.name ?? ''}
           scripts={exportableScripts}
           readScript={(scriptId) => client.getScript(projectId, scriptId)}
-          onClose={() => setBatchExportOpen(false)}
+          runPreset={batchExport.preset}
+          onClose={() => setBatchExport(null)}
         />
       )}
 

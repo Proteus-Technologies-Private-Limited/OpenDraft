@@ -158,6 +158,7 @@
     "manageProjects": "مدیریت پروژه‌ها…",
     "importProjectZip": "وارد کردن پروژه از ZIP…",
     "exportProjectZip": "خروجی گرفتن از پروژه به‌صورت ZIP…",
+    "exportWithPreset": "خروجی گرفتن از فیلمنامه‌ها با پیش‌تنظیم",
     "projectProperties": "ویژگی‌های پروژه…",
     "closeScript": "بستن فیلمنامه",
     "saveToFile": "ذخیره در فایل",

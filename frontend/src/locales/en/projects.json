@@ -572,7 +572,12 @@
     "open": "Export Scripts…",
     "title": "Export Scripts",
     "intro": "Each script is laid out with its own settings and saved under its own name, together in one ZIP file.",
-    "format": "Format",
+    "formats": "Formats",
+    "pdfOptions": "For the PDF",
+    "pdfOnly": "These apply to the PDFs only: Final Draft and OpenDraft files are written whole.",
+    "readingCopy": "Reading copy: no scene numbers, revision marks or notes",
+    "watermark": "Watermark",
+    "watermarkHint": "The recipient’s name, across every page",
     "scripts": "Scripts",
     "all": "All",
     "none": "None",
@@ -582,6 +587,17 @@
     "export": "Export…",
     "saved": "Saved {{name}}.",
     "failed": "Could not export the scripts: {{message}}",
-    "leftOut": "These scripts could not be exported and are not in the ZIP:"
+    "leftOut": "These scripts could not be exported and are not in the ZIP:",
+    "preset": {
+      "title": "Presets",
+      "run": "Export with “{{name}}”",
+      "remove": "Remove the preset “{{name}}”",
+      "save": "Save as Preset…",
+      "name": "Preset name",
+      "saveConfirm": "Save Preset",
+      "readingCopy": "reading copy",
+      "forRecipient": "for {{name}}",
+      "saved": "Saved the preset “{{name}}”."
+    }
   }
 }

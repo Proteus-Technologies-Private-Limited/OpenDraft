@@ -122,18 +122,52 @@ describe('a saved script’s own settings', () => {
   });
 });
 
+describe('a copy for someone else', () => {
+  const numbered = { ...doc(scene('INT. HARBOUR - DAWN', { sceneNumber: '42' }), action('Fog.')), _sceneNumbersVisible: true };
+
+  it('prints a reading copy without the writer’s scene numbers', async () => {
+    expect(pdfText((await exportSavedScript(meta('s1', 'A'), numbered, 'pdf')).data)).toContain('(42)');
+    expect(pdfText((await exportSavedScript(meta('s1', 'A'), numbered, 'pdf', { readingCopy: true })).data)).not.toContain('(42)');
+  });
+
+  it('lays the recipient’s name across every page', async () => {
+    const plain = pdfText((await exportSavedScript(meta('s1', 'A'), numbered, 'pdf')).data);
+    const marked = pdfText((await exportSavedScript(meta('s1', 'A'), numbered, 'pdf', { watermark: '  Bright Lane  ' })).data);
+    expect(plain).not.toContain('(Bright Lane)');
+    expect(marked).toContain('(Bright Lane)');
+  });
+
+  it('leaves Final Draft and OpenDraft files whole', async () => {
+    const options = { readingCopy: true, watermark: 'Bright Lane' };
+    expect(String((await exportSavedScript(meta('s1', 'A'), numbered, 'fdx', options)).data)).toMatch(/Number="42"/);
+    expect(String((await exportSavedScript(meta('s1', 'A'), numbered, 'odraft', options)).data)).not.toContain('Bright Lane');
+  });
+});
+
 describe('several scripts at once', () => {
+  const choice = (formats: Array<'pdf' | 'fdx' | 'odraft'>, extra: { readingCopy?: boolean; watermark?: string } = {}) =>
+    ({ formats, readingCopy: false, watermark: '', ...extra });
+
   it('names each file after its script, uniquely', () => {
     expect(uniqueFileNames(['Pilot', 'pilot', 'Pilot', 'Ep: 2', ''], 'pdf')).toEqual([
       'Pilot.pdf', 'pilot (2).pdf', 'Pilot (3).pdf', 'Ep 2.pdf', 'Untitled.pdf',
     ]);
-    expect(batchExportName('Season Two', 'fdx', (s) => s)).toBe('Season Two - Final Draft.zip');
+  });
+
+  it('names the archive by its format, or as scripts, and by whose copy it is', () => {
+    const same = (s: string) => s;
+    expect(batchExportName('Season Two', choice(['fdx']), same)).toBe('Season Two - Final Draft.zip');
+    expect(batchExportName('Season Two', choice(['pdf'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - PDF - Bright Lane.zip');
+    // Only the PDFs carry the name, so a mixed archive is not called theirs.
+    expect(batchExportName('Season Two', choice(['fdx', 'pdf'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - Scripts.zip');
+    // A watermark is a PDF's: without one it names nobody.
+    expect(batchExportName('Season Two', choice(['fdx'], { watermark: 'Bright Lane' }), same)).toBe('Season Two - Final Draft.zip');
   });
 
   it('puts every script it can in the ZIP, and names the ones it cannot', async () => {
     const scripts = [meta('a', 'Pilot'), meta('b', 'Pilot'), meta('c', 'Broken')];
     const progress: number[] = [];
-    const result = await batchExport(scripts, 'odraft', {
+    const result = await batchExport(scripts, choice(['odraft']), {
       readScript: async (id): Promise<ScriptResponse> => {
         if (id === 'c') throw new Error('Script not found');
         return { meta: scripts.find((s) => s.id === id)!, content: doc(scene(`INT. ${id} - DAY`)) };
@@ -145,5 +179,28 @@ describe('several scripts at once', () => {
     expect(progress).toEqual([1, 2, 3]);
     const zip = await JSZip.loadAsync(result.zip);
     expect(Object.keys(zip.files).sort()).toEqual(['Pilot (2).odraft', 'Pilot.odraft']);
+  });
+
+  it('reads each script once and writes it in every format, with the PDF options for the PDF only', async () => {
+    const scripts = [meta('a', 'Pilot'), meta('b', 'Finale')];
+    const reads: string[] = [];
+    const calls: string[] = [];
+    const result = await batchExport(scripts, choice(['odraft', 'pdf', 'fdx'], { readingCopy: true, watermark: 'Bright Lane' }), {
+      readScript: async (id) => {
+        reads.push(id);
+        return { meta: scripts.find((s) => s.id === id)!, content: doc(scene('INT. A - DAY')) };
+      },
+      exportScript: async (m, _saved, format, options) => {
+        calls.push(`${m.title}.${format} ${JSON.stringify(options)}`);
+        if (m.title === 'Finale' && format === 'fdx') throw new Error('Could not write');
+        return { data: format };
+      },
+    });
+    expect(reads).toEqual(['a', 'b']);
+    expect(calls[0]).toBe('Pilot.pdf {"readingCopy":true,"watermark":"Bright Lane"}');
+    expect(result.written).toBe(5);
+    expect(result.failed).toEqual([{ id: 'b', title: 'Finale', format: 'fdx', error: 'Could not write' }]);
+    const zip = await JSZip.loadAsync(result.zip);
+    expect(Object.keys(zip.files).sort()).toEqual(['Finale.odraft', 'Finale.pdf', 'Pilot.fdx', 'Pilot.odraft', 'Pilot.pdf']);
   });
 });

@@ -3573,9 +3573,25 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 /* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
 .batch-export-dialog { width: min(560px, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; }
 .batch-export-body { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.batch-export-formats, .batch-export-scripts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--fd-text); }
-.batch-export-formats legend, .batch-export-scripts legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
-.batch-export-formats label, .batch-export-scripts label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.batch-export-formats, .batch-export-scripts, .batch-export-pdf, .batch-export-presets { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--fd-text); }
+.batch-export-formats legend, .batch-export-scripts legend, .batch-export-pdf legend, .batch-export-presets legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.batch-export-formats label, .batch-export-scripts label, .batch-export-pdf label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.batch-export-pdf .batch-export-watermark { flex-direction: column; gap: 4px; }
+.batch-export-pdf-only { margin: 0; font-size: 12px; color: var(--fd-text-muted); }
+.batch-export-presets ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.batch-export-presets li { display: inline-flex; align-items: center; border: 1px solid var(--fd-border); border-radius: 4px; background: var(--fd-toolbar-bg); }
+.batch-export-presets button { height: 28px; background: none; border: none; color: var(--fd-text); cursor: pointer; font-size: 12px; }
+.batch-export-preset-run { padding: 0 10px; font-weight: 600; }
+.batch-export-presets button:hover:not(:disabled) { background: var(--fd-menu-hover); }
+.batch-export-presets button:disabled { opacity: .45; cursor: not-allowed; }
+.batch-export-save-preset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--fd-text-muted); }
+.batch-export-save-preset .props-input { flex: 1 1 200px; min-width: 0; }
+.batch-export-save-preset button {
+  height: 28px; padding: 0 10px; background: var(--fd-toolbar-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+.batch-export-save-preset button:hover:not(:disabled) { background: var(--fd-menu-hover); }
+.batch-export-save-preset button:disabled { opacity: .45; cursor: not-allowed; }
 .batch-export-scripts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow: auto; }
 .batch-export-failed { font-size: 12px; color: var(--fd-text); }
 .batch-export-failed p { margin: 0 0 4px; font-weight: 600; }

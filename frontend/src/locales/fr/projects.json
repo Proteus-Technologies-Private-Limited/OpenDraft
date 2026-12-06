@@ -596,7 +596,12 @@
     "open": "Exporter des scénarios…",
     "title": "Exporter des scénarios",
     "intro": "Chaque scénario est mis en page avec ses propres réglages et enregistré sous son propre nom, tous ensemble dans un fichier ZIP.",
-    "format": "Format",
+    "formats": "Formats",
+    "pdfOptions": "Pour le PDF",
+    "pdfOnly": "Ces options ne valent que pour les PDF : les fichiers Final Draft et OpenDraft sont écrits en entier.",
+    "readingCopy": "Copie de lecture : sans numéros de scène, marques de révision ni notes",
+    "watermark": "Filigrane",
+    "watermarkHint": "Le nom du destinataire, sur chaque page",
     "scripts": "Scénarios",
     "all": "Tous",
     "none": "Aucun",
@@ -607,6 +612,17 @@
     "export": "Exporter…",
     "saved": "{{name}} enregistré.",
     "failed": "Impossible d’exporter les scénarios : {{message}}",
-    "leftOut": "Ces scénarios n’ont pas pu être exportés et ne sont pas dans le ZIP :"
+    "leftOut": "Ces scénarios n’ont pas pu être exportés et ne sont pas dans le ZIP :",
+    "preset": {
+      "title": "Préréglages",
+      "run": "Exporter avec « {{name}} »",
+      "remove": "Supprimer le préréglage « {{name}} »",
+      "save": "Enregistrer comme préréglage…",
+      "name": "Nom du préréglage",
+      "saveConfirm": "Enregistrer le préréglage",
+      "readingCopy": "copie de lecture",
+      "forRecipient": "pour {{name}}",
+      "saved": "Préréglage « {{name}} » enregistré."
+    }
   }
 }

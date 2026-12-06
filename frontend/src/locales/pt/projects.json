@@ -596,7 +596,12 @@
     "open": "Exportar roteiros…",
     "title": "Exportar roteiros",
     "intro": "Cada roteiro é diagramado com as próprias configurações e salvo com o próprio nome, todos juntos num arquivo ZIP.",
-    "format": "Formato",
+    "formats": "Formatos",
+    "pdfOptions": "Para o PDF",
+    "pdfOnly": "Isto vale só para os PDFs: os arquivos do Final Draft e do OpenDraft são gravados completos.",
+    "readingCopy": "Cópia de leitura: sem números de cena, marcas de revisão nem notas",
+    "watermark": "Marca-d’água",
+    "watermarkHint": "O nome do destinatário, em todas as páginas",
     "scripts": "Roteiros",
     "all": "Todos",
     "none": "Nenhum",
@@ -607,6 +612,17 @@
     "export": "Exportar…",
     "saved": "{{name}} salvo.",
     "failed": "Não foi possível exportar os roteiros: {{message}}",
-    "leftOut": "Estes roteiros não puderam ser exportados e não estão no ZIP:"
+    "leftOut": "Estes roteiros não puderam ser exportados e não estão no ZIP:",
+    "preset": {
+      "title": "Predefinições",
+      "run": "Exportar com “{{name}}”",
+      "remove": "Remover a predefinição “{{name}}”",
+      "save": "Salvar como predefinição…",
+      "name": "Nome da predefinição",
+      "saveConfirm": "Salvar predefinição",
+      "readingCopy": "cópia de leitura",
+      "forRecipient": "para {{name}}",
+      "saved": "Predefinição “{{name}}” salva."
+    }
   }
 }

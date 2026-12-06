@@ -163,6 +163,7 @@
     "manageProjects": "Administrar proyectos…",
     "importProjectZip": "Importar proyecto desde ZIP…",
     "exportProjectZip": "Exportar proyecto como ZIP…",
+    "exportWithPreset": "Exportar guiones con un ajuste guardado",
     "projectProperties": "Propiedades del proyecto…",
     "closeScript": "Cerrar guion",
     "saveToFile": "Guardar en archivo",

@@ -3,6 +3,7 @@ import { clearSignedOutAccount, recordSignedOutAccount } from '../services/signe
 import { parseShortcut } from '../utils/shortcuts';
 import { DEFAULT_ELEMENT_MENU_SHORTCUT } from '../utils/elementMenu';
 import { normalizeMacros, type Macro } from '../utils/macros';
+import { normalizeExportPresets, type ExportPreset } from '../utils/exportPresets';
 import { normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
 
 export interface CollabUser {
@@ -156,6 +157,9 @@ interface SettingsState {
   /** The writer's macros (utils/macros), in menu order. Per device, not per script. */
   macros: Macro[];
   setMacros: (macros: Macro[]) => void;
+  /** A project's Export Scripts… choices kept by name (utils/exportPresets). Per device. */
+  exportPresets: ExportPreset[];
+  setExportPresets: (presets: ExportPreset[]) => void;
   /**
    * Whether File → Print prints the exported PDF rather than the page.
    *
@@ -220,6 +224,7 @@ const STORAGE_KEY_PDF_TEXT_COLORS = 'opendraft:pdfTextColors';
 const STORAGE_KEY_DOCX_EXACT_HIGHLIGHTS = 'opendraft:docxExactHighlights';
 const STORAGE_KEY_ELEMENT_MENU_SHORTCUT = 'opendraft:elementMenuShortcut';
 const STORAGE_KEY_MACROS = 'opendraft:macros';
+const STORAGE_KEY_EXPORT_PRESETS = 'opendraft:exportPresets';
 const STORAGE_KEY_SMARTTYPE = 'opendraft:smartTypeLists';
 
 export const BACKUP_INTERVAL_OPTIONS = [5, 10, 15, 30, 60] as const;
@@ -287,6 +292,15 @@ function loadMacros(): Macro[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_MACROS);
     return raw ? normalizeMacros(JSON.parse(raw)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadExportPresets(): ExportPreset[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_EXPORT_PRESETS);
+    return raw ? normalizeExportPresets(JSON.parse(raw)) : [];
   } catch {
     return [];
   }
@@ -548,6 +562,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const clean = normalizeMacros(macros);
     try { localStorage.setItem(STORAGE_KEY_MACROS, JSON.stringify(clean)); } catch { /* ignore */ }
     set({ macros: clean });
+  },
+
+  exportPresets: loadExportPresets(),
+  setExportPresets: (presets) => {
+    const clean = normalizeExportPresets(presets);
+    try { localStorage.setItem(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(clean)); } catch { /* ignore */ }
+    set({ exportPresets: clean });
   },
 }));
 

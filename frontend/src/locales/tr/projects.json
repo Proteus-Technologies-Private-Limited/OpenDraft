@@ -572,7 +572,12 @@
     "open": "Senaryoları dışa aktar…",
     "title": "Senaryoları dışa aktar",
     "intro": "Her senaryo kendi ayarlarıyla dizilir ve kendi adıyla, hepsi bir ZIP dosyasında kaydedilir.",
-    "format": "Biçim",
+    "formats": "Biçimler",
+    "pdfOptions": "PDF için",
+    "pdfOnly": "Bunlar yalnızca PDF’lere uygulanır: Final Draft ve OpenDraft dosyaları eksiksiz yazılır.",
+    "readingCopy": "Okuma kopyası: sahne numarası, revizyon işareti ve not olmadan",
+    "watermark": "Filigran",
+    "watermarkHint": "Alıcının adı, her sayfada",
     "scripts": "Senaryolar",
     "all": "Tümü",
     "none": "Hiçbiri",
@@ -582,6 +587,17 @@
     "export": "Dışa aktar…",
     "saved": "{{name}} kaydedildi.",
     "failed": "Senaryolar dışa aktarılamadı: {{message}}",
-    "leftOut": "Şu senaryolar dışa aktarılamadı ve ZIP’te yok:"
+    "leftOut": "Şu senaryolar dışa aktarılamadı ve ZIP’te yok:",
+    "preset": {
+      "title": "Hazır ayarlar",
+      "run": "“{{name}}” ile dışa aktar",
+      "remove": "“{{name}}” hazır ayarını kaldır",
+      "save": "Hazır Ayar Olarak Kaydet…",
+      "name": "Hazır ayar adı",
+      "saveConfirm": "Hazır Ayarı Kaydet",
+      "readingCopy": "okuma kopyası",
+      "forRecipient": "{{name}} için",
+      "saved": "“{{name}}” hazır ayarı kaydedildi."
+    }
   }
 }

@@ -163,6 +163,7 @@
     "manageProjects": "Gérer les projets…",
     "importProjectZip": "Importer un projet depuis un ZIP…",
     "exportProjectZip": "Exporter le projet en ZIP…",
+    "exportWithPreset": "Exporter les scripts avec un préréglage",
     "projectProperties": "Propriétés du projet…",
     "closeScript": "Fermer le scénario",
     "saveToFile": "Enregistrer dans le fichier",
