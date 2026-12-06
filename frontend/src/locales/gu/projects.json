@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} તરીકે એક્સપોર્ટ થયું",
     "exportFailed": "એક્સપોર્ટ નિષ્ફળ: {{error}}",
     "readFileFailed": "તે ફાઇલ વાંચી શકાઈ નથી.",
+    "importFailed": "ઇમ્પોર્ટ નિષ્ફળ: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "ફરી પ્રયાસ કરો",
     "open": "ખોલો",
     "remove": "{{name}} દૂર કરો",
-    "summary": "આયાત: {{imported}} · તપાસવાની બાકી: {{review}} · નિષ્ફળ: {{failed}}"
+    "summary": "આયાત: {{imported}} · તપાસવાની બાકી: {{review}} · નિષ્ફળ: {{failed}}",
+    "showNotes": "નોંધો બતાવો"
   }
 }

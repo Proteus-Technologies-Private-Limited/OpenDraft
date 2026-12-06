@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} म्हणून एक्स्पोर्ट केले",
     "exportFailed": "एक्स्पोर्ट अयशस्वी: {{error}}",
     "readFileFailed": "ती फाइल वाचता आली नाही.",
+    "importFailed": "इम्पोर्ट अयशस्वी: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "पुन्हा प्रयत्न करा",
     "open": "उघडा",
     "remove": "{{name}} काढा",
-    "summary": "आयात: {{imported}} · तपासायचे: {{review}} · अयशस्वी: {{failed}}"
+    "summary": "आयात: {{imported}} · तपासायचे: {{review}} · अयशस्वी: {{failed}}",
+    "showNotes": "नोंदी दाखवा"
   }
 }

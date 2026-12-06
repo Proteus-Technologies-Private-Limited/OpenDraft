@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} ஆக ஏற்றுமதி செய்யப்பட்டது",
     "exportFailed": "ஏற்றுமதி தோல்வியடைந்தது: {{error}}",
     "readFileFailed": "அந்தக் கோப்பைப் படிக்க முடியவில்லை.",
+    "importFailed": "இறக்குமதி தோல்வியடைந்தது: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "மீண்டும் முயல்",
     "open": "திற",
     "remove": "{{name}} நீக்கு",
-    "summary": "இறக்குமதி: {{imported}} · சரிபார்க்க: {{review}} · தோல்வி: {{failed}}"
+    "summary": "இறக்குமதி: {{imported}} · சரிபார்க்க: {{review}} · தோல்வி: {{failed}}",
+    "showNotes": "குறிப்புகளைக் காட்டு"
   }
 }

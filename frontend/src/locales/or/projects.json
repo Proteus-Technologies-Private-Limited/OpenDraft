@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} ଭାବେ ଏକ୍ସପୋର୍ଟ ହେଲା",
     "exportFailed": "ଏକ୍ସପୋର୍ଟ ବିଫଳ ହେଲା: {{error}}",
     "readFileFailed": "ସେହି ଫାଇଲ୍ ପଢ଼ିହେଲା ନାହିଁ।",
+    "importFailed": "ଇମ୍ପୋର୍ଟ ବିଫଳ ହେଲା: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
     "open": "ଖୋଲନ୍ତୁ",
     "remove": "{{name}} ହଟାନ୍ତୁ",
-    "summary": "ଇମ୍ପୋର୍ଟ: {{imported}} · ଯାଞ୍ଚ ବାକି: {{review}} · ବିଫଳ: {{failed}}"
+    "summary": "ଇମ୍ପୋର୍ଟ: {{imported}} · ଯାଞ୍ଚ ବାକି: {{review}} · ବିଫଳ: {{failed}}",
+    "showNotes": "ଟିପ୍ପଣୀ ଦେଖାନ୍ତୁ"
   }
 }

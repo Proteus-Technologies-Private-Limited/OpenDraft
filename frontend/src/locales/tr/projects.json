@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} olarak dışa aktarıldı",
     "exportFailed": "Dışa aktarma başarısız: {{error}}",
     "readFileFailed": "Bu dosya okunamadı.",
+    "importFailed": "İçe aktarma başarısız: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "Yeniden dene",
     "open": "Aç",
     "remove": "{{name}} kaldır",
-    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}"
+    "summary": "İçe aktarılan: {{imported}} · Kontrol edilecek: {{review}} · Başarısız: {{failed}}",
+    "showNotes": "Notları göster"
   }
 }

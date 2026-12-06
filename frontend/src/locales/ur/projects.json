@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} کے طور پر ایکسپورٹ ہو گیا",
     "exportFailed": "ایکسپورٹ ناکام ہوا: {{error}}",
     "readFileFailed": "وہ فائل پڑھی نہیں جا سکی۔",
+    "importFailed": "امپورٹ ناکام ہوا: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "دوبارہ کوشش کریں",
     "open": "کھولیں",
     "remove": "{{name}} ہٹائیں",
-    "summary": "امپورٹ شدہ: {{imported}} · جانچنا باقی: {{review}} · ناکام: {{failed}}"
+    "summary": "امپورٹ شدہ: {{imported}} · جانچنا باقی: {{review}} · ناکام: {{failed}}",
+    "showNotes": "نوٹس دکھائیں"
   }
 }

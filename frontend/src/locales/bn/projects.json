@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} হিসেবে এক্সপোর্ট হয়েছে",
     "exportFailed": "এক্সপোর্ট ব্যর্থ হয়েছে: {{error}}",
     "readFileFailed": "ওই ফাইল পড়া যায়নি।",
+    "importFailed": "ইম্পোর্ট ব্যর্থ হয়েছে: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "আবার চেষ্টা করুন",
     "open": "খুলুন",
     "remove": "{{name}} সরান",
-    "summary": "ইমপোর্ট হয়েছে: {{imported}} · দেখা বাকি: {{review}} · ব্যর্থ: {{failed}}"
+    "summary": "ইমপোর্ট হয়েছে: {{imported}} · দেখা বাকি: {{review}} · ব্যর্থ: {{failed}}",
+    "showNotes": "নোট দেখান"
   }
 }

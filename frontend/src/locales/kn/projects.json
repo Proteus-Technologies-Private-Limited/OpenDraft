@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} ಆಗಿ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಲಾಗಿದೆ",
     "exportFailed": "ಎಕ್ಸ್‌ಪೋರ್ಟ್ ವಿಫಲವಾಯಿತು: {{error}}",
     "readFileFailed": "ಆ ಫೈಲ್ ಓದಲು ಆಗಲಿಲ್ಲ.",
+    "importFailed": "ಇಂಪೋರ್ಟ್ ವಿಫಲವಾಯಿತು: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "open": "ತೆರೆಯಿರಿ",
     "remove": "{{name}} ತೆಗೆದುಹಾಕಿ",
-    "summary": "ಆಮದು: {{imported}} · ಪರಿಶೀಲನೆ ಬಾಕಿ: {{review}} · ವಿಫಲ: {{failed}}"
+    "summary": "ಆಮದು: {{imported}} · ಪರಿಶೀಲನೆ ಬಾಕಿ: {{review}} · ವಿಫಲ: {{failed}}",
+    "showNotes": "ಟಿಪ್ಪಣಿಗಳನ್ನು ತೋರಿಸಿ"
   }
 }

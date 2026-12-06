@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} के रूप में एक्सपोर्ट हो गया",
     "exportFailed": "एक्सपोर्ट विफल रहा: {{error}}",
     "readFileFailed": "वह फ़ाइल पढ़ी नहीं जा सकी।",
+    "importFailed": "इम्पोर्ट विफल रहा: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "फिर कोशिश करें",
     "open": "खोलें",
     "remove": "{{name}} हटाएँ",
-    "summary": "इम्पोर्ट हुए: {{imported}} · जाँचने बाकी: {{review}} · विफल: {{failed}}"
+    "summary": "इम्पोर्ट हुए: {{imported}} · जाँचने बाकी: {{review}} · विफल: {{failed}}",
+    "showNotes": "नोट्स दिखाएँ"
   }
 }

@@ -40,6 +40,8 @@ import type { ProjectInfo, ScriptMeta, VersionInfo } from '../services/api';
 import { projectImportExtensions } from '../utils/importScreenplay';
 import { pickImportFiles, type PickedImportFile } from '../utils/fileOps';
 import BatchImportDialog from './BatchImportDialog';
+import { importBatchItem, singleImport } from '../utils/batchImport';
+import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFDX } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportPDF } from '../utils/pdfExporter';
@@ -1186,12 +1188,29 @@ const ProjectView: React.FC = () => {
   // A project's Import takes several files, or a folder of them (BatchImportDialog).
   const [batchImport, setBatchImport] = useState<PickedImportFile[] | null>(null);
   const handleImportScript = async () => {
+    const extensions = projectImportExtensions();
+    let picked: PickedImportFile[];
     try {
-      const picked = await pickImportFiles(projectImportExtensions(), false);
-      if (picked.length) setBatchImport(picked);
+      picked = await pickImportFiles(extensions, false);
     } catch (err) {
       console.error('Failed to read script files:', err);
       showToast(translate('projects:view.readFileFailed'), 'error');
+      return;
+    }
+    if (!picked.length || !projectId) return;
+    const single = singleImport(picked, extensions);
+    if (!single) {
+      setBatchImport(picked);
+      return;
+    }
+    try {
+      const { scriptId } = await importBatchItem(single, projectId, (id, data) => client.createScript(id, data), true);
+      await fetchScripts();
+      navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Failed to import script:', err);
+      showToast(translate('projects:view.importFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
     }
   };
 

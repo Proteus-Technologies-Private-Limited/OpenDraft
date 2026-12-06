@@ -387,6 +387,7 @@
     "exportedAs": "Экспортировано как {{format}}",
     "exportFailed": "Не удалось экспортировать: {{error}}",
     "readFileFailed": "Не удалось прочитать файл.",
+    "importFailed": "Не удалось импортировать: {{error}}",
     "size": {
       "bytes": "{{value}} Б",
       "kb": "{{value}} КБ",
@@ -612,6 +613,7 @@
     "retry": "Повторить",
     "open": "Открыть",
     "remove": "Убрать {{name}}",
-    "summary": "Импортировано: {{imported}} · На проверку: {{review}} · С ошибкой: {{failed}}"
+    "summary": "Импортировано: {{imported}} · На проверку: {{review}} · С ошибкой: {{failed}}",
+    "showNotes": "Показать заметки"
   }
 }

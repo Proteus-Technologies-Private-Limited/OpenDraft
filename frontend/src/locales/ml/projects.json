@@ -363,6 +363,7 @@
     "exportedAs": "{{format}} ആയി എക്സ്പോർട്ട് ചെയ്തു",
     "exportFailed": "എക്സ്പോർട്ട് പരാജയപ്പെട്ടു: {{error}}",
     "readFileFailed": "ആ ഫയൽ വായിക്കാനായില്ല.",
+    "importFailed": "ഇമ്പോർട്ട് പരാജയപ്പെട്ടു: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "വീണ്ടും ശ്രമിക്കുക",
     "open": "തുറക്കുക",
     "remove": "{{name}} നീക്കം ചെയ്യുക",
-    "summary": "ഇമ്പോർട്ട്: {{imported}} · പരിശോധിക്കാൻ: {{review}} · പരാജയം: {{failed}}"
+    "summary": "ഇമ്പോർട്ട്: {{imported}} · പരിശോധിക്കാൻ: {{review}} · പരാജയം: {{failed}}",
+    "showNotes": "കുറിപ്പുകൾ കാണിക്കുക"
   }
 }

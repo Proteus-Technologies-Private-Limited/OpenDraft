@@ -375,6 +375,7 @@
     "exportedAs": "Exportado como {{format}}",
     "exportFailed": "Falha ao exportar: {{error}}",
     "readFileFailed": "Não foi possível ler esse arquivo.",
+    "importFailed": "Falha na importação: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -588,6 +589,7 @@
     "retry": "Tentar de novo",
     "open": "Abrir",
     "remove": "Remover {{name}}",
-    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}"
+    "summary": "Importados: {{imported}} · A conferir: {{review}} · Com falha: {{failed}}",
+    "showNotes": "Ver notas"
   }
 }

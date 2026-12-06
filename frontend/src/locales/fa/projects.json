@@ -363,6 +363,7 @@
     "exportedAs": "به‌صورت {{format}} خروجی گرفته شد",
     "exportFailed": "خروجی گرفتن ناموفق بود: {{error}}",
     "readFileFailed": "خواندن آن فایل ممکن نشد.",
+    "importFailed": "درون‌ریزی ناموفق بود: {{error}}",
     "size": {
       "bytes": "{{value}} بایت",
       "kb": "{{value}} کیلوبایت",
@@ -564,6 +565,7 @@
     "retry": "تلاش دوباره",
     "open": "باز کردن",
     "remove": "حذف {{name}}",
-    "summary": "وارد شده: {{imported}} · برای بررسی: {{review}} · ناموفق: {{failed}}"
+    "summary": "وارد شده: {{imported}} · برای بررسی: {{review}} · ناموفق: {{failed}}",
+    "showNotes": "نمایش یادداشت‌ها"
   }
 }

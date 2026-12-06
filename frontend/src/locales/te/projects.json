@@ -363,6 +363,7 @@
     "exportedAs": "{{format}}గా ఎగుమతి చేయబడింది",
     "exportFailed": "ఎగుమతి విఫలమైంది: {{error}}",
     "readFileFailed": "ఆ ఫైల్‌ను చదవలేకపోయాం.",
+    "importFailed": "దిగుమతి విఫలమైంది: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -564,6 +565,7 @@
     "retry": "మళ్లీ ప్రయత్నించు",
     "open": "తెరువు",
     "remove": "{{name}} తీసివేయి",
-    "summary": "దిగుమతి: {{imported}} · సరిచూడాల్సినవి: {{review}} · విఫలం: {{failed}}"
+    "summary": "దిగుమతి: {{imported}} · సరిచూడాల్సినవి: {{review}} · విఫలం: {{failed}}",
+    "showNotes": "గమనికలు చూపించు"
   }
 }

@@ -3591,6 +3591,9 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .batch-import-name { overflow-wrap: anywhere; }
 .batch-import-format { font-size: 11px; color: var(--fd-text-muted); }
 .batch-import-state { font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.batch-import-notes { margin-top: 4px; font-weight: 400; color: var(--fd-text); }
+.batch-import-notes summary { cursor: pointer; color: var(--fd-accent); }
+.batch-import-notes ul { margin: 4px 0 0; padding-inline-start: 16px; font-size: 12px; color: var(--fd-text-muted); }
 .batch-import-imported .batch-import-state, .batch-import-review .batch-import-state { color: var(--fd-text); font-weight: 600; }
 .batch-import-skipped { opacity: .6; }
 .batch-import-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }

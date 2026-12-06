@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { batchCounts, batchFailure, batchItems, fallbackTitle, importBatchItem, importData, type BatchItem } from './batchImport';
+import { addToQueue, batchCounts, batchFailure, batchItems, fallbackTitle, importBatchItem, importData, singleImport, type BatchItem } from './batchImport';
 import { ApiError } from '../services/api';
 import { importExtensions, importFormatLabel, isImportableExtension, projectImportExtensions } from './importScreenplay';
 import { topLevelFolderFiles } from './fileOps';
@@ -156,3 +156,28 @@ describe('review follow-ups', () => {
   });
 });
 
+describe('second review', () => {
+  it('imports one file chosen on its own straight away, a PDF through its preview', () => {
+    expect(singleImport([{ name: 'Pilot.fdx', bytes: bytes('<FinalDraft/>') }], EXTENSIONS)).toMatchObject({ name: 'Pilot.fdx', status: 'waiting' });
+    expect(singleImport([{ name: 'Pilot.pdf', bytes: bytes('%PDF') }], EXTENSIONS)).toMatchObject({ status: 'review' });
+  });
+
+  it('sends several files, or one it cannot import, to the queue to say why', () => {
+    const two = [{ name: 'a.fdx', bytes: bytes('x') }, { name: 'b.fdx', bytes: bytes('y') }];
+    expect(singleImport(two, EXTENSIONS)).toBeNull();
+    expect(singleImport([{ name: 'Pilot.fdx', bytes: null, error: 'Permission denied' }], EXTENSIONS)).toBeNull();
+    expect(singleImport([{ name: 'poster.png', bytes: null }], EXTENSIONS)).toBeNull();
+    expect(singleImport([], EXTENSIONS)).toBeNull();
+  });
+
+  it('puts a file picked again in place of its failed row', () => {
+    const [failed] = batchItems([{ name: 'Pilot.fdx', bytes: null, error: 'Permission denied' }], EXTENSIONS, [], newId);
+    const [other] = batchItems([{ name: 'Finale.fdx', bytes: bytes('x') }], EXTENSIONS, [], newId);
+    const queue = [failed, other];
+    const again = batchItems([{ name: 'Pilot.fdx', bytes: bytes('<FinalDraft/>') }], EXTENSIONS, queue, newId);
+    expect(addToQueue(queue, again).map((i) => [i.name, i.status])).toEqual([['Finale.fdx', 'waiting'], ['Pilot.fdx', 'waiting']]);
+    // A file that went in is not replaced by picking it again.
+    const done: BatchItem = { ...other, status: 'imported' };
+    expect(addToQueue([done], []).map((i) => i.status)).toEqual(['imported']);
+  });
+});

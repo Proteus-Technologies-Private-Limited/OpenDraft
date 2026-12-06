@@ -411,6 +411,7 @@
     "exportedAs": "صُدّر بصيغة {{format}}",
     "exportFailed": "فشل التصدير: {{error}}",
     "readFileFailed": "تعذّرت قراءة هذا الملف.",
+    "importFailed": "فشل الاستيراد: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -660,6 +661,7 @@
     "retry": "إعادة المحاولة",
     "open": "فتح",
     "remove": "إزالة {{name}}",
-    "summary": "المستورد: {{imported}} · للمراجعة: {{review}} · الفاشل: {{failed}}"
+    "summary": "المستورد: {{imported}} · للمراجعة: {{review}} · الفاشل: {{failed}}",
+    "showNotes": "عرض الملاحظات"
   }
 }
