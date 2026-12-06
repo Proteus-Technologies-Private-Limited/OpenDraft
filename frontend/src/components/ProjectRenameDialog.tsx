@@ -315,7 +315,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
                           <label className="project-rename-script">
                             <input type="checkbox" checked={included} disabled={busy} onChange={() => toggleScript(script.meta.id)} />
                             <span className="project-rename-script-title">{script.meta.title}</span>
-                            <span className="project-rename-script-count">{t('projectRename.scriptCount', { chosen: chosen.size, total: changes.length })}</span>
+                            {changes.length > 0 && <span className="project-rename-script-count">{t('projectRename.scriptCount', { chosen: chosen.size, total: changes.length })}</span>}
                           </label>
                           {included && changes.length === 0 && details > 0 && <p className="project-rename-script-note">{t('projectRename.detailsOnly')}</p>}
                           {included && keepsDetails && <p className="project-rename-script-note">{t('projectRename.detailsKept')}</p>}
