@@ -168,6 +168,7 @@
     "manageProjects": "Управление проектами…",
     "importProjectZip": "Импортировать проект из ZIP…",
     "exportProjectZip": "Экспортировать проект в ZIP…",
+    "renameAcrossScripts": "Переименовать во всех сценариях…",
     "projectProperties": "Свойства проекта…",
     "closeScript": "Закрыть сценарий",
     "saveToFile": "Сохранить в файл",

@@ -540,5 +540,32 @@
       "locations": "Mekân Veritabanı için karar uygulanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "assets": "Projenin dosyaları okunamadı. Bağlantınızı kontrol edip tekrar deneyin."
     }
+  },
+  "projectRename": {
+    "open": "Tüm Senaryolarda Yeniden Adlandır…",
+    "title": "Tüm Senaryolarda Yeniden Adlandır",
+    "intro": "Bir karakteri ya da mekânı projedeki tüm senaryolarda yeniden adlandırın. Her değişiklik önce listelenir: karakter adları ve sahne başlıkları seçili gelir, diğer anmaları siz seçersiniz.",
+    "loading": "Senaryolar okunuyor: {{done}} / {{total}}…",
+    "what": "Neyi yeniden adlandırmak",
+    "character": "Bir karakter",
+    "location": "Bir mekân",
+    "from": "Ad",
+    "to": "Yeni ad",
+    "none": "Hiçbir senaryoda bulunamadı.",
+    "summary": "Senaryolar: {{scripts}} · Seçilen değişiklik: {{chosen}}",
+    "allMentions": "Tüm anmalar",
+    "noMentions": "Anma yok",
+    "kind": {
+      "cue": "Karakter",
+      "heading": "Başlık",
+      "mention": "Anma"
+    },
+    "apply": "Yeniden Adlandır",
+    "done": "Yeniden adlandırıldı — senaryolar: {{scripts}} · değişiklik: {{places}}",
+    "changedSince": "Açtığınızdan beri değişti, dokunulmadı: {{titles}}",
+    "failed": "Kaydedilemedi: {{titles}}",
+    "locationsFailed": "Mekân veritabanı güncellenemedi: {{message}}",
+    "live": "Canlı senaryolar dışarıda bırakıldı; açıkken orada yeniden adlandırın: {{titles}}",
+    "unread": "Okunamadığı için dışarıda bırakıldı: {{titles}}"
   }
 }

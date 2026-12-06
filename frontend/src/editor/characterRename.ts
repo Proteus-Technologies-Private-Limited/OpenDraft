@@ -112,11 +112,73 @@ function parenRanges(text: string): Array<[number, number]> {
   return out;
 }
 
+/** A name found in one block's text, at `at`..`end` of it. */
+export interface BlockNameMatch {
+  at: number;
+  end: number;
+  text: string;
+  replacement: string;
+  kind: 'cue' | 'mention';
+}
+
+/**
+ * Where the character `oldKey` is named in one block, given its text as
+ * `blockString` builds it, and what each becomes as `newName`. A cue of this
+ * character yields its name, outside the extensions; a cue of anyone else
+ * yields nothing; any other block yields the whole-word mentions not written
+ * all in lower case (so the name WILL does not take the verb "will").
+ * `skippedCue`: a cue of this character the name could not be found in.
+ *
+ * Shared by the editor's rename and a project's rename of saved scripts.
+ */
+export function characterNameInBlock(
+  blockType: string,
+  text: string,
+  oldKey: string,
+  newName: string,
+): { matches: BlockNameMatch[]; skippedCue: boolean } {
+  const matches: BlockNameMatch[] = [];
+  const isCue = blockType === 'character';
+  if (isCue && characterKey(text.replace(/\n/g, ' ').replace(/￼/g, '')) !== oldKey) return { matches, skippedCue: false };
+  const parens = isCue ? parenRanges(text) : [];
+  for (const m of wholeWordMatches(text, oldKey, newName)) {
+    if (isCue) {
+      // The name is the part of the cue outside its extensions.
+      if (parens.some(([a, b]) => m.at < b && m.end > a)) continue;
+      matches.push({ ...m, kind: 'cue' });
+      return { matches, skippedCue: false };
+    }
+    if (isAllLower(m.text)) continue;
+    matches.push({ ...m, kind: 'mention' });
+  }
+  return { matches, skippedCue: isCue };
+}
+
+/** Every whole-word, case-insensitive occurrence of `name` in `text`, with its replacement in the same case style. */
+export function wholeWordMatches(text: string, name: string, newName: string): Array<Omit<BlockNameMatch, 'kind'>> {
+  const out: Array<Omit<BlockNameMatch, 'kind'>> = [];
+  if (!name.trim() || !newName.trim()) return out;
+  const pattern = namePattern(name);
+  const target = newName.trim().replace(/\s+/g, ' ');
+  let m: RegExpExecArray | null;
+  while ((m = pattern.exec(text)) !== null) {
+    const at = m.index;
+    if (followsWordChar(text, at)) {
+      // Mid-word: retry from the next position, as a lookbehind would have.
+      pattern.lastIndex = at + 1;
+      continue;
+    }
+    out.push({ at, end: at + m[0].length, text: m[0], replacement: matchCase(m[0], target) });
+  }
+  return out;
+}
+
+export { isAllLower };
+
 /**
  * Every place the character named `oldName` would change if renamed to
  * `newName`. Cues are found by their canonical key, so `Sarah (cont'd)` is a
- * cue of SARAH; mentions are whole-word matches outside cues that are not
- * written all in lower case (so the name WILL does not take the verb "will").
+ * cue of SARAH; mentions are whole-word matches outside cues.
  */
 export function findCharacterRenameMatches(doc: PMNode, oldName: string, newName: string): RenameMatches {
   const oldKey = characterKey(oldName);
@@ -124,46 +186,20 @@ export function findCharacterRenameMatches(doc: PMNode, oldName: string, newName
   const mentions: RenameMatch[] = [];
   let skippedCues = 0;
   if (!oldKey || !newName.trim()) return { cues, mentions, skippedCues };
-  const pattern = namePattern(oldKey);
-  const target = newName.trim().replace(/\s+/g, ' ');
 
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
     const start = pos + 1;
     const text = blockString(node);
     const context = text.replace(/[\n￼]/g, ' ');
-    const isCue = node.type.name === 'character';
-    if (isCue && characterKey(node.textContent) !== oldKey) return false;
-
-    const parens = isCue ? parenRanges(text) : [];
-    let foundCue = false;
-    pattern.lastIndex = 0;
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(text)) !== null) {
-      const at = m.index;
-      const end = at + m[0].length;
-      if (followsWordChar(text, at)) {
-        // Mid-word: retry from the next position, as the lookbehind would have.
-        pattern.lastIndex = at + 1;
-        continue;
-      }
-      if (isCue) {
-        // The name is the part of the cue outside its extensions.
-        if (parens.some(([a, b]) => at < b && end > a)) continue;
-        cues.push({
-          from: start + at, to: start + end, text: m[0], replacement: matchCase(m[0], target),
-          kind: 'cue', blockType: node.type.name, context, contextOffset: at,
-        });
-        foundCue = true;
-        break;
-      }
-      if (isAllLower(m[0])) continue;
-      mentions.push({
-        from: start + at, to: start + end, text: m[0], replacement: matchCase(m[0], target),
-        kind: 'mention', blockType: node.type.name, context, contextOffset: at,
+    const found = characterNameInBlock(node.type.name, text, oldKey, newName);
+    if (found.skippedCue) skippedCues++;
+    for (const m of found.matches) {
+      (m.kind === 'cue' ? cues : mentions).push({
+        from: start + m.at, to: start + m.end, text: m.text, replacement: m.replacement,
+        kind: m.kind, blockType: node.type.name, context, contextOffset: m.at,
       });
     }
-    if (isCue && !foundCue) skippedCues++;
     return false;
   });
 

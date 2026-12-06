@@ -540,5 +540,32 @@
       "locations": "Could not settle the Location Database. Check your connection and try again.",
       "assets": "Could not read the project’s files. Check your connection and try again."
     }
+  },
+  "projectRename": {
+    "open": "Rename Across Scripts…",
+    "title": "Rename Across Scripts",
+    "intro": "Rename a character or a location in every script in this project. Each change is listed first: cues and scene headings are chosen, other mentions are yours to choose.",
+    "loading": "Reading scripts: {{done}} of {{total}}…",
+    "what": "What to rename",
+    "character": "A character",
+    "location": "A location",
+    "from": "Name",
+    "to": "New name",
+    "none": "Not found in any script.",
+    "summary": "Scripts: {{scripts}} · Changes chosen: {{chosen}}",
+    "allMentions": "All mentions",
+    "noMentions": "No mentions",
+    "kind": {
+      "cue": "Cue",
+      "heading": "Heading",
+      "mention": "Mention"
+    },
+    "apply": "Rename",
+    "done": "Renamed — scripts: {{scripts}} · changes: {{places}}",
+    "changedSince": "Changed since you opened this, so left alone: {{titles}}",
+    "failed": "Could not be saved: {{titles}}",
+    "locationsFailed": "The Location Database could not be updated: {{message}}",
+    "live": "Live scripts are left out; rename there while they are open: {{titles}}",
+    "unread": "Could not be read, so left out: {{titles}}"
   }
 }

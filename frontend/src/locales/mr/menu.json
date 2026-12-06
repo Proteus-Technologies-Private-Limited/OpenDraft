@@ -158,6 +158,7 @@
     "manageProjects": "प्रकल्प व्यवस्थापित करा…",
     "importProjectZip": "ZIP मधून प्रोजेक्ट इम्पोर्ट करा…",
     "exportProjectZip": "प्रोजेक्ट ZIP म्हणून एक्सपोर्ट करा…",
+    "renameAcrossScripts": "सर्व स्क्रिप्टमध्ये नाव बदला…",
     "projectProperties": "प्रोजेक्ट गुणधर्म…",
     "closeScript": "स्क्रिप्ट बंद करा",
     "saveToFile": "फाइलमध्ये सेव्ह करा",

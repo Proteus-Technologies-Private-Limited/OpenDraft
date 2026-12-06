@@ -158,6 +158,7 @@
     "manageProjects": "پروجیکٹس کا انتظام…",
     "importProjectZip": "ZIP سے پروجیکٹ امپورٹ کریں…",
     "exportProjectZip": "پروجیکٹ کو ZIP کے طور پر ایکسپورٹ کریں…",
+    "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…",
     "projectProperties": "پروجیکٹ کی خصوصیات…",
     "closeScript": "اسکرپٹ بند کریں",
     "saveToFile": "فائل میں محفوظ کریں",

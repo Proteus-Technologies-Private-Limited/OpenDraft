@@ -564,5 +564,32 @@
       "locations": "Impossible de régler la base des décors. Vérifiez votre connexion et réessayez.",
       "assets": "Impossible de lire les fichiers du projet. Vérifiez votre connexion et réessayez."
     }
+  },
+  "projectRename": {
+    "open": "Renommer dans tous les scripts…",
+    "title": "Renommer dans tous les scripts",
+    "intro": "Renommez un personnage ou un décor dans tous les scripts du projet. Chaque changement est d’abord listé : les noms de personnage et les en-têtes de scène sont cochés, les autres mentions sont à vous de choisir.",
+    "loading": "Lecture des scripts : {{done}} sur {{total}}…",
+    "what": "Que renommer",
+    "character": "Un personnage",
+    "location": "Un décor",
+    "from": "Nom",
+    "to": "Nouveau nom",
+    "none": "Introuvable dans les scripts.",
+    "summary": "Scripts : {{scripts}} · Changements choisis : {{chosen}}",
+    "allMentions": "Toutes les mentions",
+    "noMentions": "Aucune mention",
+    "kind": {
+      "cue": "Personnage",
+      "heading": "En-tête",
+      "mention": "Mention"
+    },
+    "apply": "Renommer",
+    "done": "Renommé — scripts : {{scripts}} · changements : {{places}}",
+    "changedSince": "Modifiés depuis l’ouverture, donc laissés tels quels : {{titles}}",
+    "failed": "Impossible d’enregistrer : {{titles}}",
+    "locationsFailed": "Impossible de mettre à jour la base des décors : {{message}}",
+    "live": "Les scripts en direct sont exclus ; renommez-y pendant qu’ils sont ouverts : {{titles}}",
+    "unread": "Illisibles, donc exclus : {{titles}}"
   }
 }

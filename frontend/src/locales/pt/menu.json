@@ -163,6 +163,7 @@
     "manageProjects": "Gerenciar projetos…",
     "importProjectZip": "Importar projeto de ZIP…",
     "exportProjectZip": "Exportar projeto como ZIP…",
+    "renameAcrossScripts": "Renomear em todos os roteiros…",
     "projectProperties": "Propriedades do projeto…",
     "closeScript": "Fechar roteiro",
     "saveToFile": "Salvar no arquivo",

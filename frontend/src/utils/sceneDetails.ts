@@ -186,6 +186,28 @@ export function renameCharacterInDetails(d: SceneDetails, from: string, to: stri
 }
 
 /**
+ * The attribute a scene heading's details or a shot's costume choice needs
+ * after `a` is renamed `b` (canonical names), or null when it names neither.
+ * Shared by the editor's rename and a project's rename of saved scripts.
+ */
+export function renamedCharacterAttr(type: string, attrs: Record<string, unknown> | undefined, a: string, b: string): { attr: string; value: unknown } | null {
+  if (type === 'sceneHeading') {
+    const before = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
+    const after = renameCharacterInDetails(before, a, b);
+    return after !== before ? { attr: SCENE_DETAILS_ATTR, value: sceneDetailsAttr(after) } : null;
+  }
+  if (type === 'shot') {
+    const picked = readShotCostumes(attrs?.[SHOT_COSTUMES_ATTR]);
+    if (!picked[a]) return null;
+    const next = { ...picked };
+    if (!next[b]) next[b] = picked[a];
+    delete next[a];
+    return { attr: SHOT_COSTUMES_ATTR, value: Object.keys(next).length ? next : null };
+  }
+  return null;
+}
+
+/**
  * Rename a character in every scene's details and every shot's costume
  * choice, on the document as `tr` has it now (after the cues were rewritten).
  * Returns how many nodes changed.
@@ -196,20 +218,9 @@ export function renameCharacterInScript(tr: Transaction, from: string, to: strin
   if (!a || !b || a === b) return 0;
   const updates: { pos: number; attr: string; value: unknown }[] = [];
   tr.doc.descendants((node, pos) => {
-    if (node.type.name === 'sceneHeading') {
-      const before = readSceneDetails(node.attrs[SCENE_DETAILS_ATTR]);
-      const after = renameCharacterInDetails(before, a, b);
-      if (after !== before) updates.push({ pos, attr: SCENE_DETAILS_ATTR, value: sceneDetailsAttr(after) });
-      return false;
-    }
-    if (node.type.name === 'shot') {
-      const picked = readShotCostumes(node.attrs[SHOT_COSTUMES_ATTR]);
-      if (picked[a]) {
-        const next = { ...picked };
-        if (!next[b]) next[b] = picked[a];
-        delete next[a];
-        updates.push({ pos, attr: SHOT_COSTUMES_ATTR, value: Object.keys(next).length ? next : null });
-      }
+    if (node.type.name === 'sceneHeading' || node.type.name === 'shot') {
+      const update = renamedCharacterAttr(node.type.name, node.attrs, a, b);
+      if (update) updates.push({ pos, ...update });
       return false;
     }
     return !node.isTextblock;

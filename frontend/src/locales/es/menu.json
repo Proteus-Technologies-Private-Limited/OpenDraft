@@ -163,6 +163,7 @@
     "manageProjects": "Administrar proyectos…",
     "importProjectZip": "Importar proyecto desde ZIP…",
     "exportProjectZip": "Exportar proyecto como ZIP…",
+    "renameAcrossScripts": "Renombrar en todos los guiones…",
     "projectProperties": "Propiedades del proyecto…",
     "closeScript": "Cerrar guion",
     "saveToFile": "Guardar en archivo",

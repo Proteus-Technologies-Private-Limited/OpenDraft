@@ -158,6 +158,7 @@
     "manageProjects": "ప్రాజెక్ట్‌లను నిర్వహించు…",
     "importProjectZip": "ZIP నుండి ప్రాజెక్ట్‌ను దిగుమతి చేయండి…",
     "exportProjectZip": "ప్రాజెక్ట్‌ను ZIPగా ఎగుమతి చేయండి…",
+    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…",
     "projectProperties": "ప్రాజెక్ట్ లక్షణాలు…",
     "closeScript": "స్క్రిప్ట్ మూసివేయి",
     "saveToFile": "ఫైల్‌కు సేవ్ చేయి",

@@ -158,6 +158,7 @@
     "manageProjects": "مدیریت پروژه‌ها…",
     "importProjectZip": "وارد کردن پروژه از ZIP…",
     "exportProjectZip": "خروجی گرفتن از پروژه به‌صورت ZIP…",
+    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…",
     "projectProperties": "ویژگی‌های پروژه…",
     "closeScript": "بستن فیلمنامه",
     "saveToFile": "ذخیره در فایل",

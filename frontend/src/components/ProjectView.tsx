@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
+import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaFileArchive, FaInfoCircle } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -54,6 +54,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useProjectStore } from '../stores/projectStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import ProjectRenameDialog from './ProjectRenameDialog';
 import ProjectStorageDialog from './ProjectStorageDialog';
 import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
@@ -885,6 +886,11 @@ const ProjectView: React.FC = () => {
     () => [...pinnedScripts, ...unpinnedScripts],
     [pinnedScripts, unpinnedScripts],
   );
+  // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
+  const [renameOpen, setRenameOpen] = useState(false);
+  const renameScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
+  const readForRename = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
+  const isLiveScript = React.useCallback((script: ScriptMeta) => opensLive(projectId, script), [projectId]);
 
   // ── Handlers ──
 
@@ -1275,6 +1281,12 @@ const ProjectView: React.FC = () => {
       action: handleExportProject,
       disabled: !projectId || loading,
     },
+    ...(!sharedProject && renameScripts.length > 0 ? [{
+      icon: <FaExchangeAlt />,
+      label: translate('menu:file.renameAcrossScripts'),
+      action: () => setRenameOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject ? [{
       icon: <FaInfoCircle />,
       label: translate('menu:file.projectProperties'),
@@ -1382,6 +1394,11 @@ const ProjectView: React.FC = () => {
           >
             {t('view.exportProject')}
           </button>
+          {!sharedProject && renameScripts.length > 0 && (
+            <button className="project-action-btn" onClick={() => setRenameOpen(true)}>
+              {t('projectRename.open')}
+            </button>
+          )}
           {canLinkFiles && (
             <button
               className="project-action-btn"
@@ -1769,6 +1786,21 @@ const ProjectView: React.FC = () => {
       )}
 
       {/* Properties Dialog */}
+      {renameOpen && projectId && (
+        <ProjectRenameDialog
+          scripts={renameScripts}
+          readScript={readForRename}
+          saveScript={(scriptId, content) => client.saveScript(projectId, scriptId, { content })}
+          locations={{
+            list: () => api.listLocations(projectId),
+            update: (id, patch) => api.updateLocation(projectId, id, patch),
+          }}
+          isLive={isLiveScript}
+          onRenamed={() => { void fetchScripts(); }}
+          onClose={() => setRenameOpen(false)}
+        />
+      )}
+
       {showProperties && project && (
         <ProjectPropertiesDialog
           project={project}

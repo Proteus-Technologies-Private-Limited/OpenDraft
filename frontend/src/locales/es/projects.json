@@ -564,5 +564,32 @@
       "locations": "No se pudo resolver la base de localizaciones. Revisa tu conexión e inténtalo de nuevo.",
       "assets": "No se pudieron leer los archivos del proyecto. Revisa tu conexión e inténtalo de nuevo."
     }
+  },
+  "projectRename": {
+    "open": "Renombrar en todos los guiones…",
+    "title": "Renombrar en todos los guiones",
+    "intro": "Renombra un personaje o una localización en todos los guiones del proyecto. Cada cambio aparece antes: los nombres de personaje y los encabezados de escena van marcados; las demás menciones las eliges tú.",
+    "loading": "Leyendo guiones: {{done}} de {{total}}…",
+    "what": "Qué renombrar",
+    "character": "Un personaje",
+    "location": "Una localización",
+    "from": "Nombre",
+    "to": "Nombre nuevo",
+    "none": "No aparece en ningún guion.",
+    "summary": "Guiones: {{scripts}} · Cambios elegidos: {{chosen}}",
+    "allMentions": "Todas las menciones",
+    "noMentions": "Ninguna mención",
+    "kind": {
+      "cue": "Personaje",
+      "heading": "Encabezado",
+      "mention": "Mención"
+    },
+    "apply": "Renombrar",
+    "done": "Renombrado — guiones: {{scripts}} · cambios: {{places}}",
+    "changedSince": "Cambiaron desde que abriste esto, así que no se tocaron: {{titles}}",
+    "failed": "No se pudieron guardar: {{titles}}",
+    "locationsFailed": "No se pudo actualizar la base de localizaciones: {{message}}",
+    "live": "Los guiones en vivo quedan fuera; renómbralos allí mientras estén abiertos: {{titles}}",
+    "unread": "No se pudieron leer, así que quedan fuera: {{titles}}"
   }
 }

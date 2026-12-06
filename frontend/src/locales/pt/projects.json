@@ -564,5 +564,32 @@
       "locations": "Não foi possível resolver o banco de locações. Verifique sua conexão e tente de novo.",
       "assets": "Não foi possível ler os arquivos do projeto. Verifique sua conexão e tente de novo."
     }
+  },
+  "projectRename": {
+    "open": "Renomear em todos os roteiros…",
+    "title": "Renomear em todos os roteiros",
+    "intro": "Renomeie um personagem ou uma locação em todos os roteiros do projeto. Cada mudança aparece antes: nomes de personagem e cabeçalhos de cena vêm marcados; as outras menções você escolhe.",
+    "loading": "Lendo roteiros: {{done}} de {{total}}…",
+    "what": "O que renomear",
+    "character": "Um personagem",
+    "location": "Uma locação",
+    "from": "Nome",
+    "to": "Novo nome",
+    "none": "Não aparece em nenhum roteiro.",
+    "summary": "Roteiros: {{scripts}} · Mudanças escolhidas: {{chosen}}",
+    "allMentions": "Todas as menções",
+    "noMentions": "Nenhuma menção",
+    "kind": {
+      "cue": "Personagem",
+      "heading": "Cabeçalho",
+      "mention": "Menção"
+    },
+    "apply": "Renomear",
+    "done": "Renomeado — roteiros: {{scripts}} · mudanças: {{places}}",
+    "changedSince": "Mudaram desde que você abriu isto, então não foram tocados: {{titles}}",
+    "failed": "Não foi possível salvar: {{titles}}",
+    "locationsFailed": "Não foi possível atualizar o banco de locações: {{message}}",
+    "live": "Roteiros ao vivo ficam de fora; renomeie lá enquanto estiverem abertos: {{titles}}",
+    "unread": "Não puderam ser lidos, então ficaram de fora: {{titles}}"
   }
 }
