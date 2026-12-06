@@ -74,3 +74,24 @@ describe('the list', () => {
     expect(formatLogDate('last spring', 'en-US')).toBe('last spring');
   });
 });
+
+describe('when a submission went out', () => {
+  it('dates the first step by the entry, for an entry added today and dated back', () => {
+    const added = { ...newSubmission('n', '2026-12-06'), date: '2026-10-01' };
+    expect(submissionHistory(added)[0]).toEqual({ date: '2026-10-01', status: 'sent' });
+    expect(lastActivity(added)).toBe('2026-10-01');
+  });
+
+  it('dates a status picked for a new row in Project Properties by the row’s date', () => {
+    const row = entry({ date: '2026-10-01', status: '', history: undefined });
+    const picked = withStatus(row, 'sent', '2026-12-06');
+    expect(submissionHistory(picked)).toEqual([{ date: '2026-10-01', status: 'sent' }]);
+    expect(lastActivity(picked)).toBe('2026-10-01');
+  });
+
+  it('keeps the day of every later change', () => {
+    const asked = withStatus({ ...newSubmission('n', '2026-12-06'), date: '2026-10-01' }, 'requested', '2026-11-20');
+    expect(submissionHistory(asked)).toEqual([{ date: '2026-10-01', status: 'sent' }, { date: '2026-11-20', status: 'requested' }]);
+    expect(lastActivity(asked)).toBe('2026-11-20');
+  });
+});

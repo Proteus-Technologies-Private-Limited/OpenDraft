@@ -11,6 +11,7 @@ import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import { showToast } from './Toast';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { projectApi } from '../services/projectApi';
+import { uuid } from '../utils/uuid';
 import type { ProjectInfo, SubmissionEntry } from '../services/api';
 import {
   formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions, statusLabel, statusTone, submissionCounts,
@@ -35,16 +36,31 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   useLayoutEffect(() => { latest.current = { entries, project }; }, [entries, project]);
   const saving = useRef<Promise<void>>(Promise.resolve());
 
-  // One save at a time, each of the whole log as it stands, since the server
-  // replaces the properties rather than merging them.
-  const save = (next: SubmissionEntry[]) => {
+  // The entry being typed in, saved when its field is left.
+  const typing = useRef<string | null>(null);
+
+  /**
+   * A change to the log, made here at once and then to the log as it is
+   * saved now — read again first, since another device may have changed it
+   * since this tab read it, and the server replaces the properties rather
+   * than merging them. Each change is by entry id, so it lands on the right
+   * entry in either. One save at a time.
+   */
+  const save = (change: (log: SubmissionEntry[]) => SubmissionEntry[]) => {
+    const next = change(latest.current.entries);
     setEntries(next);
     latest.current.entries = next;
     saving.current = saving.current.then(async () => {
       try {
-        const { project: current } = latest.current;
-        const updated = await projectApi.updateProject(current.id, { properties: { ...current.properties, submissions: next } });
+        const fresh = await projectApi.getProject(latest.current.project.id);
+        const updated = await projectApi.updateProject(fresh.id, {
+          properties: { ...fresh.properties, submissions: change(fresh.properties.submissions ?? []) },
+        });
         latest.current.project = updated;
+        // The log as saved, other devices' changes included; an entry still being typed in stays as typed.
+        const saved = updated.properties.submissions ?? [];
+        const local = latest.current.entries.find((e) => e.id === typing.current);
+        setEntries(saved.map((e) => (local && e.id === local.id ? local : e)));
         onSaved(updated);
       } catch (err) {
         console.error('[submissions] could not save the log', err);
@@ -53,23 +69,24 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
     });
   };
 
-  const change = (id: string, update: (entry: SubmissionEntry) => SubmissionEntry) =>
-    latest.current.entries.map((entry) => (entry.id === id ? update(entry) : entry));
-  // Typing changes the entry here; it is saved when the field is left.
-  const edited = useRef(false);
+  const update = (id: string, apply: (entry: SubmissionEntry) => SubmissionEntry) =>
+    save((log) => log.map((entry) => (entry.id === id ? apply(entry) : entry)));
   const edit = (id: string, field: TextField, value: string) => {
-    edited.current = true;
-    setEntries(change(id, (e) => ({ ...e, [field]: value })));
+    typing.current = id;
+    setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, [field]: value } : e)));
   };
   const commit = () => {
-    if (!edited.current) return;
-    edited.current = false;
-    save(latest.current.entries);
+    const id = typing.current;
+    const local = latest.current.entries.find((e) => e.id === id);
+    typing.current = null;
+    if (!id || !local) return;
+    const { submitted_to, type, date, notes } = local;
+    update(id, (e) => ({ ...e, submitted_to, type, date, notes }));
   };
 
   const add = () => {
-    const entry = newSubmission(crypto.randomUUID(), logDate(new Date()));
-    save([...latest.current.entries, entry]);
+    const entry = newSubmission(uuid(), logDate(new Date()));
+    save((log) => [...log, entry]);
     setOpenId(entry.id);
   };
 
@@ -131,7 +148,7 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                         className="submission-status"
                         value={entry.status}
                         aria-label={t('tracker.statusFor', { name: nameOf(entry) })}
-                        onChange={(status) => save(change(entry.id, (e) => withStatus(e, status, logDate(new Date()))))}
+                        onChange={(status) => update(entry.id, (e) => withStatus(e, status, logDate(new Date())))}
                       />
                     </td>
                     <td>{date(lastActivity(entry))}</td>
@@ -168,7 +185,7 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                         <button
                           type="button"
                           className="project-action-btn submission-remove"
-                          onClick={() => { setOpenId(null); save(latest.current.entries.filter((e) => e.id !== entry.id)); }}
+                          onClick={() => { setOpenId(null); save((log) => log.filter((e) => e.id !== entry.id)); }}
                         >
                           {t('properties.submission.remove')}
                         </button>
