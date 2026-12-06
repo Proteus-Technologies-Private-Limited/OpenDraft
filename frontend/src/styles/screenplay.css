@@ -3570,6 +3570,19 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .reports-list { width: 100%; }
 }
 
+/* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
+.batch-export-dialog { width: min(560px, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; }
+.batch-export-body { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.batch-export-formats, .batch-export-scripts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--fd-text); }
+.batch-export-formats legend, .batch-export-scripts legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.batch-export-formats label, .batch-export-scripts label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.batch-export-scripts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow: auto; }
+.batch-export-failed { font-size: 12px; color: var(--fd-text); }
+.batch-export-failed p { margin: 0 0 4px; font-weight: 600; }
+.batch-export-failed ul { margin: 0; padding-left: 18px; }
+.batch-export-buttons { display: flex; gap: 8px; }
+.batch-export-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
 /* A project's Import: the queue of files, each with its format and how it went. */
 .batch-import-dialog { width: min(760px, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; }
 .batch-import-body { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }

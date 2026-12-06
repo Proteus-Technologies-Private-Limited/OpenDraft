@@ -375,7 +375,6 @@
     "exportedAs": "Exportado como {{format}}",
     "exportFailed": "Error al exportar: {{error}}",
     "readFileFailed": "No se pudo leer ese archivo.",
-    "importFailed": "Error al importar: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -424,7 +423,8 @@
     "nowLive": "Este guion ahora está compartido y se edita en vivo. Tus últimos cambios se guardaron como «{{title}}».",
     "versionsOwnerOnly": "Solo el propietario del proyecto puede ver sus versiones.",
     "nowLiveNotKept": "Este guion ahora está compartido y se edita en vivo, pero no se pudieron conservar tus últimos cambios: {{error}}. Cópialos antes de salir de este guion.",
-    "liveSavePaused": "No guardado: este guion ahora se edita en una sesión en vivo. Vuelve a abrirlo desde su proyecto para seguir editando."
+    "liveSavePaused": "No guardado: este guion ahora se edita en una sesión en vivo. Vuelve a abrirlo desde su proyecto para seguir editando.",
+    "importFailed": "Error al importar: {{error}}"
   },
   "merge": {
     "title": "Cambiado en dos dispositivos",
@@ -591,5 +591,22 @@
     "remove": "Quitar {{name}}",
     "summary": "Importados: {{imported}} · Por revisar: {{review}} · Con error: {{failed}}",
     "showNotes": "Ver notas"
+  },
+  "batchExport": {
+    "open": "Exportar guiones…",
+    "title": "Exportar guiones",
+    "intro": "Cada guion se compone con sus propios ajustes y se guarda con su propio nombre, todos juntos en un archivo ZIP.",
+    "format": "Formato",
+    "scripts": "Guiones",
+    "all": "Todos",
+    "none": "Ninguno",
+    "chosen_one": "{{count}} guion elegido",
+    "chosen_many": "{{count}} de guiones elegidos",
+    "chosen_other": "{{count}} guiones elegidos",
+    "progress": "Exportando {{done}} de {{total}}…",
+    "export": "Exportar…",
+    "saved": "{{name}} guardado.",
+    "failed": "No se pudieron exportar los guiones: {{message}}",
+    "leftOut": "Estos guiones no se pudieron exportar y no están en el ZIP:"
   }
 }

@@ -363,7 +363,6 @@
     "exportedAs": "Exported as {{format}}",
     "exportFailed": "Export failed: {{error}}",
     "readFileFailed": "Could not read that file.",
-    "importFailed": "Import failed: {{error}}",
     "size": {
       "bytes": "{{value}} B",
       "kb": "{{value}} KB",
@@ -410,7 +409,8 @@
     "nowLive": "This script is now shared and edited live. Your latest changes were kept as “{{title}}”.",
     "versionsOwnerOnly": "Only the project’s owner can see its versions.",
     "nowLiveNotKept": "This script is now shared and edited live, but your latest changes couldn’t be kept: {{error}}. Copy them before leaving this script.",
-    "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing."
+    "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing.",
+    "importFailed": "Import failed: {{error}}"
   },
   "merge": {
     "title": "Changed on two devices",
@@ -567,5 +567,21 @@
     "remove": "Remove {{name}}",
     "summary": "Imported: {{imported}} · To check: {{review}} · Failed: {{failed}}",
     "showNotes": "Show notes"
+  },
+  "batchExport": {
+    "open": "Export Scripts…",
+    "title": "Export Scripts",
+    "intro": "Each script is laid out with its own settings and saved under its own name, together in one ZIP file.",
+    "format": "Format",
+    "scripts": "Scripts",
+    "all": "All",
+    "none": "None",
+    "chosen_one": "{{count}} script chosen",
+    "chosen_other": "{{count}} scripts chosen",
+    "progress": "Exporting {{done}} of {{total}}…",
+    "export": "Export…",
+    "saved": "Saved {{name}}.",
+    "failed": "Could not export the scripts: {{message}}",
+    "leftOut": "These scripts could not be exported and are not in the ZIP:"
   }
 }

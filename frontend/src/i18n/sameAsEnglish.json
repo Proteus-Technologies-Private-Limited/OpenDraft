@@ -103,6 +103,7 @@
   "messages:stats.bucket.p2to3",
   "messages:stats.bucket.p3to5",
   "messages:stats.bucket.under1",
+  "projects:batchExport.format",
   "projects:deleteScript.pages_other",
   "projects:list.cloudBadge",
   "projects:list.localBadge",
