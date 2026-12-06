@@ -937,12 +937,12 @@ body {
 
 .script-diff-overlay {
   position: fixed; inset: 0; z-index: 200;
-  background: var(--fd-background);
+  background: var(--fd-bg);
 }
 .script-diff-view {
   display: flex; flex-direction: column;
   height: 100%; width: 100%;
-  background: var(--fd-background); color: var(--fd-text);
+  background: var(--fd-bg); color: var(--fd-text);
 }
 .script-diff-header {
   display: flex; align-items: center; gap: 14px;
@@ -1145,7 +1145,7 @@ body {
 .treatment-editor-root {
   position: fixed; inset: 0;
   display: flex; flex-direction: column;
-  background: var(--fd-background);
+  background: var(--fd-bg);
   z-index: 1;
 }
 .treatment-header {
@@ -1196,7 +1196,7 @@ body {
   flex-shrink: 0;
 }
 .treatment-element-select {
-  background: var(--fd-background); border: 1px solid var(--fd-border);
+  background: var(--fd-bg); border: 1px solid var(--fd-border);
   color: var(--fd-text); padding: 4px 8px;
   border-radius: 3px; font-size: 12px;
   margin-right: 8px;

@@ -3,6 +3,8 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
 import SourceBackupRecovery from './SourceBackupRecovery';
+import ScriptDiffView from './ScriptDiffView';
+import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
@@ -1801,6 +1803,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
     );
   };
 
+  const [fileComparison, setFileComparison] = useState<FileComparison | null>(null);
+  const handleCompareWithFile = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const file = await openTextOrBinaryFile(importFilters(), binaryImportExtensions());
+      if (!file) return;
+      setFileComparison(await compareWithFile(file.name, file.bytes ?? file.text ?? '', editor.getJSON()));
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Compare with file failed:', err);
+      showToast(t('menu:toasts.compareFileFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+
   const handleImport = useCallback(async () => {
     if (!editor) return;
     try {
@@ -3365,6 +3381,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             action: handleTrackChangesToggle,
           },
           { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
+          { icon: <FaFileSignature />, label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
         ],
       },
       // App builds only: a browser tab has nothing that can hold on to a
@@ -4814,6 +4831,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
         && editor.commands.setElementNumber(value, numberDialog.position)}
     />}
     {sourceBackupOpen && <SourceBackupRecovery onClose={() => setSourceBackupOpen(false)} />}
+    {fileComparison && (
+      <div className="script-diff-overlay">
+        <ScriptDiffView
+          docA={fileComparison.mine}
+          docB={fileComparison.theirs}
+          labelA={documentTitle}
+          labelB={fileComparison.name}
+          onClose={() => setFileComparison(null)}
+        />
+      </div>
+    )}
     <RecoverBackupDialog
       open={recoverBackupOpen}
       onClose={() => setRecoverBackupOpen(false)}
