@@ -332,3 +332,26 @@ export function locationRenamePatch(
     },
   };
 }
+
+/**
+ * The scripts a rename dialog stays open on after a rename that left some
+ * alone: the renamed ones drop out, and one that changed in the meantime is
+ * shown as it is now. `ticks` loses the choices made against a changed
+ * script's old text (keyed `scriptId|changeId`), so they start afresh.
+ */
+export function remainingAfterRename<T extends { meta: { id: string }; content: Record<string, unknown> }>(
+  scripts: readonly T[],
+  ticks: ReadonlyMap<string, boolean>,
+  renamed: ReadonlySet<string>,
+  refreshed: ReadonlyMap<string, Record<string, unknown>>,
+): { scripts: T[]; ticks: Map<string, boolean> } {
+  return {
+    scripts: scripts
+      .filter((s) => !renamed.has(s.meta.id))
+      .map((s) => (refreshed.has(s.meta.id) ? { ...s, content: refreshed.get(s.meta.id)! } : s)),
+    ticks: new Map([...ticks].filter(([key]) => {
+      const scriptId = key.slice(0, key.indexOf('|'));
+      return !renamed.has(scriptId) && !refreshed.has(scriptId);
+    })),
+  };
+}

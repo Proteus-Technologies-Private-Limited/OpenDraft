@@ -13,6 +13,10 @@
  * overwritten. Live scripts are left out — their text is the collaboration
  * session's, renamed there. Where the project keeps versions, it is checked
  * in first, so the rename can be undone from Versions.
+ *
+ * After a rename that left some scripts alone, the dialog stays open on what
+ * is left: the renamed scripts drop out of it, and one that changed is shown
+ * as it is now, so Rename can simply be clicked again.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +27,7 @@ import { characterKey } from '../utils/nodeText';
 import { locationNamed, normalizeLocationName } from '../utils/locationData';
 import { readRevisionState } from '../utils/revisionState';
 import {
-  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData,
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, remainingAfterRename, renamesCharacterData,
   type RenameChange, type RenameKind,
 } from '../utils/projectRename';
 
@@ -39,8 +43,11 @@ interface Props {
   isLive: (script: ScriptMeta) => boolean;
   /** Whether a script is open in an editor, here or in another window. */
   isOpen: (scriptId: string) => Promise<boolean>;
-  /** Check the project in, so the rename can be undone from Versions. */
-  checkin: (message: string) => Promise<unknown>;
+  /**
+   * Check the project in, so the rename can be undone from Versions. Absent
+   * where the project's versions are not kept with its scripts.
+   */
+  checkin?: (message: string) => Promise<unknown>;
   onRenamed: () => void;
   onClose: () => void;
 }
@@ -166,6 +173,9 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
     if (!loaded || error) return;
     setBusy(true);
     const renamed: string[] = [];
+    const renamedIds = new Set<string>();
+    // A script that changed since it was read, as it is now.
+    const refreshed = new Map<string, Record<string, unknown>>();
     const moved: string[] = [];
     const open: string[] = [];
     const failed: string[] = [];
@@ -187,6 +197,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
           const fresh = await readScript(script.meta.id);
           if (JSON.stringify(fresh.content ?? {}) !== JSON.stringify(script.content)) {
             moved.push(script.meta.title);
+            refreshed.set(script.meta.id, (fresh.content ?? { type: 'doc', content: [] }) as Record<string, unknown>);
             continue;
           }
           writes.push({ meta: script.meta, content: result.content, changed: result.changed });
@@ -196,7 +207,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
         }
       }
       let versioned = false;
-      if (writes.length) {
+      if (writes.length && checkin) {
         try {
           await checkin(t('projectRename.versionMessage', { from: normalize(from), to: normalize(target) }));
           versioned = true;
@@ -209,6 +220,7 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
         try {
           await saveScript(write.meta.id, write.content);
           renamed.push(write.meta.title);
+          renamedIds.add(write.meta.id);
           places += write.changed;
         } catch (err) {
           console.error('[rename] could not save', write.meta.title, err);
@@ -231,7 +243,14 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
       if (moved.length) showToast(t('projectRename.changedSince', { titles: moved.join(', ') }), 'error');
       if (open.length) showToast(t('projectRename.openElsewhere', { titles: open.join(', ') }), 'error');
       if (failed.length) showToast(t('projectRename.failed', { titles: failed.join(', ') }), 'error');
-      if (!moved.length && !open.length && !failed.length) onClose();
+      if (!moved.length && !open.length && !failed.length) {
+        onClose();
+        return;
+      }
+      // Staying open on what is left, so Rename can be clicked again.
+      const left = remainingAfterRename(loaded, ticks, renamedIds, refreshed);
+      setLoaded(left.scripts);
+      setTicks(left.ticks);
     } finally {
       setBusy(false);
     }

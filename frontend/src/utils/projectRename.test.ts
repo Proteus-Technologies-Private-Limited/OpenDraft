@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline,
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline, remainingAfterRename,
 } from './projectRename';
 import type { LocationEntry } from '../services/api';
 
@@ -166,5 +166,21 @@ describe('the Location Database', () => {
   it('changes nothing when no record has the old name, or one already has the new', () => {
     expect(locationRenamePatch([entry('l1', 'FERRY')], 'HARBOUR OFFICE', 'DOCK OFFICE')).toBeNull();
     expect(locationRenamePatch([entry('l1', 'HARBOUR OFFICE'), entry('l2', 'DOCK OFFICE')], 'HARBOUR OFFICE', 'DOCK OFFICE')).toBeNull();
+  });
+});
+
+describe('after a rename that left some scripts alone', () => {
+  const script = (id: string, text: string) => ({ meta: { id }, content: { type: 'doc', content: [{ type: 'action', content: [{ type: 'text', text }] }] } as Record<string, unknown> });
+
+  it('drops the renamed scripts and shows a changed one as it is now, its choices afresh', () => {
+    const scripts = [script('a', 'SARAH'), script('b', 'SARAH waits.'), script('c', 'SARAH runs.')];
+    const ticks = new Map([['a|0:0', false], ['b|0:0', true], ['c|0:0', true]]);
+    const now = script('b', 'Later, SARAH waits.').content;
+    const left = remainingAfterRename(scripts, ticks, new Set(['a']), new Map([['b', now]]));
+    expect(left.scripts.map((s) => s.meta.id)).toEqual(['b', 'c']);
+    expect(left.scripts[0].content).toBe(now);
+    // The open script, left alone, keeps the writer's choices.
+    expect(left.scripts[1]).toBe(scripts[2]);
+    expect([...left.ticks]).toEqual([['c|0:0', true]]);
   });
 });

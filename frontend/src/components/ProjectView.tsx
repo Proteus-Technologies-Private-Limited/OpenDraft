@@ -1846,7 +1846,6 @@ const ProjectView: React.FC = () => {
         />
       )}
 
-      {/* Properties Dialog */}
       {renameOpen && projectId && (
         <ProjectRenameDialog
           scripts={renameScripts}
@@ -1858,12 +1857,15 @@ const ProjectView: React.FC = () => {
           }}
           isLive={isLiveScript}
           isOpen={(scriptId) => scriptOpenAnywhere(projectId, scriptId)}
-          checkin={(message) => api.checkin(projectId, message)}
+          // In the apps, versions are kept on the device, where a cloud
+          // project's scripts are not: checking it in would keep nothing.
+          checkin={isCloud && !isWeb() ? undefined : (message) => api.checkin(projectId, message)}
           onRenamed={() => { void fetchScripts(); void fetchVersions(); }}
           onClose={() => setRenameOpen(false)}
         />
       )}
 
+      {/* Properties Dialog */}
       {showProperties && project && (
         <ProjectPropertiesDialog
           project={project}
