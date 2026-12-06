@@ -168,7 +168,8 @@
     "expandSynopsis": "Sinopsisi genişlet",
     "timeline": "Zaman çizelgesi",
     "showTimeline": "Sahne zaman çizelgesini göster",
-    "hideTimeline": "Sahne zaman çizelgesini gizle"
+    "hideTimeline": "Sahne zaman çizelgesini gizle",
+    "print": "Yazdır…"
   },
   "outline": {
     "title": "Ana hat",
@@ -733,5 +734,14 @@
     "missingScene": "silinmiş sahne",
     "untitledBeat": "Adsız beat",
     "linkedScenes": "Sahneler: {{scenes}}"
+  },
+  "cards": {
+    "title": "Kartları Yazdır",
+    "intro": "{{count}} sahnenin her biri için bir kart: sahnenin renginde numarası, başlığı ve özeti.",
+    "paper": "Şuna yazdır",
+    "paperCards": "3 × 5 kartlar, sayfa başına bir",
+    "paperSheet": "Düz kâğıt, sayfa başına dört kart, kesmek için",
+    "showLengths": "Her sahnenin uzunluğunu ve ekran süresini göster",
+    "length": "{{pages}} sayfa · {{time}}"
   }
 }

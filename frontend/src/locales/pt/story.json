@@ -172,7 +172,8 @@
     "expandSynopsis": "Expandir sinopse",
     "timeline": "Linha do tempo",
     "showTimeline": "Mostrar a linha do tempo das cenas",
-    "hideTimeline": "Ocultar a linha do tempo das cenas"
+    "hideTimeline": "Ocultar a linha do tempo das cenas",
+    "print": "Imprimir…"
   },
   "outline": {
     "title": "Escaleta",
@@ -750,5 +751,14 @@
     "missingScene": "cena removida",
     "untitledBeat": "Beat sem título",
     "linkedScenes": "Cenas: {{scenes}}"
+  },
+  "cards": {
+    "title": "Imprimir fichas",
+    "intro": "Uma ficha para cada uma das {{count}} cenas: o número na cor da cena, o cabeçalho e a sinopse.",
+    "paper": "Imprimir em",
+    "paperCards": "Fichas de 3 × 5, uma por folha",
+    "paperSheet": "Papel comum, quatro fichas por folha, para recortar",
+    "showLengths": "Mostrar a duração e o tempo de tela de cada cena",
+    "length": "{{pages}} páginas · {{time}}"
   }
 }

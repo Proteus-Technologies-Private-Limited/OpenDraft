@@ -6,6 +6,7 @@ import { computeSceneLengths, activeTemplateHints } from '../editor/pagination';
 import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
 import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import SynopsisModal from './SynopsisModal';
+import IndexCardPrintDialog from './IndexCardPrintDialog';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
 
@@ -104,6 +105,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
   const lastClientPosRef = useRef<{ x: number; y: number } | null>(null);
 
   // Synopsis modal state
+  const [printOpen, setPrintOpen] = useState(false);
   const [synopsisModal, setSynopsisModal] = useState<{ sceneIdx: number; id: string; heading: string; synopsis: string; color: string } | null>(null);
 
   const handleSaveSynopsis = useCallback(
@@ -599,6 +601,11 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
         <span className="index-cards-title">{t('indexCards.title')}</span>
         <span className="index-cards-count">{t('indexCards.sceneCount', { count: scenes.length })}</span>
         <div className="index-cards-actions">
+          {!dragMode && scenes.length > 0 && (
+            <button className="ic-action-btn" onClick={() => setPrintOpen(true)} title={t('cards.title')}>
+              {t('indexCards.print')}
+            </button>
+          )}
           {variant === 'view' && (
             <button
               className={`ic-action-btn${timelineOpen ? ' active' : ''}`}
@@ -803,6 +810,8 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
           onRequestClose={() => setTimelineOpen(false)}
         />
       )}
+
+      {printOpen && <IndexCardPrintDialog editor={editor} onClose={() => setPrintOpen(false)} />}
 
       {/* Synopsis modal */}
       {synopsisModal && (

@@ -168,7 +168,8 @@
     "expandSynopsis": "Expand synopsis",
     "timeline": "Timeline",
     "showTimeline": "Show the scene timeline",
-    "hideTimeline": "Hide the scene timeline"
+    "hideTimeline": "Hide the scene timeline",
+    "print": "Print…"
   },
   "outline": {
     "title": "Outline",
@@ -733,5 +734,14 @@
     "missingScene": "missing scene",
     "untitledBeat": "Untitled beat",
     "linkedScenes": "Scenes: {{scenes}}"
+  },
+  "cards": {
+    "title": "Print Index Cards",
+    "intro": "One card for each of the {{count}} scenes: its number in the scene’s colour, its heading and its synopsis.",
+    "paper": "Print on",
+    "paperCards": "3 × 5 index cards, one to a sheet",
+    "paperSheet": "Plain paper, four cards to a sheet, to cut out",
+    "showLengths": "Show each scene’s length and screen time",
+    "length": "{{pages}} pages · {{time}}"
   }
 }

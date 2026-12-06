@@ -428,6 +428,7 @@
     "zipUnreadable_one": "Could not read script: {{names}}",
     "zipUnreadable_other": "Could not read scripts: {{names}}",
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",
+    "sheetSize": "The pages do not fit the sheet they are to be printed on.",
     "twoUpStructure": "Could not put the pages two to a sheet: the PDF had an unexpected structure.",
     "twoUpPageStructure": "Could not put the pages two to a sheet: page {{page}} had an unexpected structure.",
     "avEmpty": "This document has no AV content to export.",
