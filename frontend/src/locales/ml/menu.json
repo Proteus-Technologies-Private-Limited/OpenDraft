@@ -179,6 +179,8 @@
     "exportOutlineTip": "രംഗ നമ്പറുകൾ, തലക്കെട്ടുകൾ, സംഗ്രഹങ്ങൾ, ആക്ട് അല്ലെങ്കിൽ വിഭാഗം അനുസരിച്ച്, Markdown അല്ലെങ്കിൽ PDF ആയി",
     "exportBeatBoard": "ബീറ്റ് ബോർഡ്…",
     "exportBeatBoardTip": "ഓരോ കോളത്തിലെയും ബീറ്റുകൾ അവയുമായി ബന്ധിപ്പിച്ച രംഗങ്ങൾക്കൊപ്പം, Markdown അല്ലെങ്കിൽ PDF ആയി",
+    "exportBreakdownSheets": "ബ്രേക്ക്ഡൗൺ ഷീറ്റുകൾ…",
+    "exportBreakdownSheetsTip": "ഓരോ രംഗവും സ്വന്തം പേജിൽ: അഭിനേതാക്കൾ, വേഷങ്ങൾ, അതിൽ ടാഗ് ചെയ്ത എല്ലാം, PDF ആയി",
     "exportSubmission": "സമർപ്പണ പാക്കേജ്…",
     "exportSubmissionTip": "വായനാ പകർപ്പായി സ്ക്രിപ്റ്റ്, ഒരു പേജ് സംഗ്രഹം, പരിചയ കത്ത്, ഒരേ ZIP-ൽ",
     "avSpreadsheet": "AV സ്പ്രെഡ്ഷീറ്റ് (.xlsx)",

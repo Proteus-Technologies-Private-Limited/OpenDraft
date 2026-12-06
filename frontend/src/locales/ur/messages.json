@@ -247,6 +247,28 @@
         "notes": "نوٹس"
       }
     },
+    "wordUsage": {
+      "label": "الفاظ کا استعمال",
+      "description": "وہ الفاظ جن پر اسکرپٹ ٹکا ہے: کتنی بار، کتنے مناظر میں، اور سب سے زیادہ کون بولتا ہے",
+      "summary": "الفاظ: {{words}} · استعمال: {{uses}}",
+      "columns": {
+        "word": "لفظ",
+        "uses": "استعمال",
+        "scenes": "مناظر",
+        "dialogue": "مکالمے میں",
+        "action": "ایکشن میں",
+        "mostBy": "سب سے زیادہ کہنے والا"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "دہرائے گئے جملے",
+      "description": "تین سے چھ الفاظ کے جملے جو اسکرپٹ ایک سے زیادہ بار استعمال کرتا ہے، اور کہاں",
+      "summary": "جملے: {{phrases}}",
+      "columns": {
+        "phrase": "جملہ",
+        "sceneNumbers": "منظر نمبر"
+      }
+    },
     "notes": {
       "label": "نوٹس رپورٹ",
       "description": "ہر نوٹ اس کے جوابات کے ساتھ، کس نے لکھا، کسے تفویض ہے، اور حل ہوا یا نہیں",
@@ -484,5 +506,19 @@
     "kokoroUnknown": "نامعلوم خرابی",
     "backgroundStopped": "پڑھنا جاری نہیں رہ سکا۔ سسٹم کی آواز چیک کریں اور دوبارہ کوشش کریں۔",
     "systemStopped": "سسٹم کا اسپیچ انجن جواب دینا بند ہو گیا: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: بریک ڈاؤن شیٹ",
+    "location": "مقام",
+    "timeOfDay": "دن کا وقت",
+    "length": "لمبائی",
+    "lengthValue": "{{pages}} صفحات · {{time}}",
+    "synopsis": "خلاصہ",
+    "setting": "ماحول",
+    "cast": "کاسٹ",
+    "notSpeaking": "{{name}} (بغیر مکالمے)",
+    "wearing": "{{name}}، پہنے ہوئے {{costumes}}",
+    "nothingTagged": "اس منظر میں ابھی کچھ ٹیگ نہیں ہوا۔",
+    "noScenes": "اسکرپٹ میں ابھی بریک ڈاؤن کے لیے کوئی منظر نہیں۔"
   }
 }

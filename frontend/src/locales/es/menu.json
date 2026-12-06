@@ -184,6 +184,8 @@
     "exportOutlineTip": "Números, encabezados y sinopsis de las escenas, por acto o sección, en Markdown o PDF",
     "exportBeatBoard": "Tablero de beats…",
     "exportBeatBoardTip": "Los beats de cada columna con sus escenas vinculadas, en Markdown o PDF",
+    "exportBreakdownSheets": "Hojas de desglose…",
+    "exportBreakdownSheetsTip": "Cada escena en su propia página: reparto, vestuario y todo lo etiquetado en ella, en PDF",
     "exportSubmission": "Paquete de envío…",
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
     "avSpreadsheet": "Hoja de cálculo AV (.xlsx)",

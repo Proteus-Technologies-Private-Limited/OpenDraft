@@ -256,6 +256,28 @@
         "notes": "Notas"
       }
     },
+    "wordUsage": {
+      "label": "Uso de palavras",
+      "description": "As palavras em que o roteiro se apoia: quantas vezes, em quantas cenas e quem mais as diz",
+      "summary": "Palavras: {{words}} · Usos: {{uses}}",
+      "columns": {
+        "word": "Palavra",
+        "uses": "Usos",
+        "scenes": "Cenas",
+        "dialogue": "No diálogo",
+        "action": "Na ação",
+        "mostBy": "Quem mais diz"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Frases repetidas",
+      "description": "Frases de três a seis palavras que o roteiro usa mais de uma vez, e onde",
+      "summary": "Frases: {{phrases}}",
+      "columns": {
+        "phrase": "Frase",
+        "sceneNumbers": "Números das cenas"
+      }
+    },
     "notes": {
       "label": "Relatório de notas",
       "description": "Cada nota com suas respostas, quem a escreveu, a quem foi atribuída e se está resolvida",
@@ -502,5 +524,19 @@
     "kokoroUnknown": "erro desconhecido",
     "backgroundStopped": "Não foi possível continuar a leitura. Verifique a voz do sistema e tente novamente.",
     "systemStopped": "O mecanismo de fala do sistema parou de responder: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: folha de decupagem",
+    "location": "Locação",
+    "timeOfDay": "Período do dia",
+    "length": "Duração",
+    "lengthValue": "{{pages}} páginas · {{time}}",
+    "synopsis": "Sinopse",
+    "setting": "Ambientação",
+    "cast": "Elenco",
+    "notSpeaking": "{{name}} (sem falas)",
+    "wearing": "{{name}}, usando {{costumes}}",
+    "nothingTagged": "Nada marcado nesta cena ainda.",
+    "noScenes": "O roteiro ainda não tem cenas para decupar."
   }
 }

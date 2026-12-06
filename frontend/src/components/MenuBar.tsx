@@ -1801,6 +1801,42 @@ const MenuBar: React.FC<MenuBarProps> = ({
     );
   };
 
+  // File → Export → Breakdown Sheets: every scene's needs on a page of its own (utils/breakdownSheets).
+  const handleExportBreakdownSheets = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const [{ breakdownSheetDocument, breakdownLayout }, { exportPDF }, { activeTimingOptions }] = await Promise.all([
+        import('../utils/breakdownSheets'), import('../utils/pdfExporter'), import('../utils/scriptTiming'),
+      ]);
+      // i18n-ignore: the script's own name when it has none, as every export names it
+      const title = s.documentTitle || 'Untitled';
+      const doc = breakdownSheetDocument({
+        doc: exportJSON(editor),
+        characterProfiles: s.characterProfiles,
+        tags: s.tags,
+        tagCategories: s.tagCategories,
+        timing: activeTimingOptions(s.pageLayout),
+      }, title);
+      if (!doc.content?.length) {
+        showToast(t('messages:breakdownSheets.noScenes'), 'info');
+        return;
+      }
+      // i18n-ignore: the file name is written to disk, in the form the other exports use
+      const warning = await exportPDF(doc, `${sanitizeExportFilename(title)} - Breakdown Sheets`, breakdownLayout(s.pageLayout), {
+        documentTitle: title,
+        documentFont: s.fontFamily,
+        includeTitlePage: false,
+        showRevisionMarks: false,
+        textColors: false,
+      });
+      if (warning) showToast(warning, 'error');
+    } catch (err) {
+      console.error('Breakdown sheets export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+
   const handleImport = useCallback(async () => {
     if (!editor) return;
     try {
@@ -3309,6 +3345,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
             title: t('menu:file.exportBeatBoardTip'),
             action: () => setStoryExport('beatBoard'),
+            disabled: !editor,
+          },
+          {
+            icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
+            title: t('menu:file.exportBreakdownSheetsTip'),
+            action: () => { void handleExportBreakdownSheets(); },
             disabled: !editor,
           },
           {

@@ -247,6 +247,28 @@
         "notes": "Notes"
       }
     },
+    "wordUsage": {
+      "label": "Word Usage",
+      "description": "The words the script leans on: how often, in how many scenes, and who says them most",
+      "summary": "Words: {{words}} · Uses: {{uses}}",
+      "columns": {
+        "word": "Word",
+        "uses": "Uses",
+        "scenes": "Scenes",
+        "dialogue": "In Dialogue",
+        "action": "In Action",
+        "mostBy": "Said Most By"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Repeated Phrases",
+      "description": "Phrases of three to six words the script uses more than once, and where",
+      "summary": "Phrases: {{phrases}}",
+      "columns": {
+        "phrase": "Phrase",
+        "sceneNumbers": "Scene Numbers"
+      }
+    },
     "notes": {
       "label": "Notes Report",
       "description": "Every note with its replies, who wrote it, who it is assigned to, and whether it is resolved",
@@ -484,5 +506,19 @@
     "kokoroUnknown": "unknown error",
     "backgroundStopped": "The read could not continue. Check the system voice and try again.",
     "systemStopped": "The system speech engine stopped responding: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: Breakdown Sheet",
+    "location": "Location",
+    "timeOfDay": "Time of day",
+    "length": "Length",
+    "lengthValue": "{{pages}} pages · {{time}}",
+    "synopsis": "Synopsis",
+    "setting": "Setting",
+    "cast": "Cast",
+    "notSpeaking": "{{name}} (not speaking)",
+    "wearing": "{{name}}, wearing {{costumes}}",
+    "nothingTagged": "Nothing tagged in this scene yet.",
+    "noScenes": "The script has no scenes to break down yet."
   }
 }

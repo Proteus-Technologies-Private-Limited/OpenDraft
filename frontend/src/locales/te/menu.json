@@ -179,6 +179,8 @@
     "exportOutlineTip": "సన్నివేశ సంఖ్యలు, శీర్షికలు, సారాంశాలు, యాక్ట్ లేదా సెక్షన్ వారీగా, Markdown లేదా PDF గా",
     "exportBeatBoard": "బీట్ బోర్డ్…",
     "exportBeatBoardTip": "ప్రతి కాలమ్‌లోని బీట్‌లు వాటికి లింక్ చేసిన సన్నివేశాలతో, Markdown లేదా PDF గా",
+    "exportBreakdownSheets": "బ్రేక్‌డౌన్ షీట్‌లు…",
+    "exportBreakdownSheetsTip": "ప్రతి సన్నివేశం తన పేజీలో: తారాగణం, దుస్తులు, అందులో ట్యాగ్ చేసిన ప్రతిదీ, PDFగా",
     "exportSubmission": "సమర్పణ ప్యాకేజీ…",
     "exportSubmissionTip": "చదివే కాపీగా స్క్రిప్ట్, ఒక పేజీ సారాంశం, పరిచయ లేఖ, ఒకే ZIP లో",
     "avSpreadsheet": "AV స్ప్రెడ్‌షీట్ (.xlsx)",

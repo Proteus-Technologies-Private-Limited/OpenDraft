@@ -283,6 +283,28 @@
         "notes": "ملاحظات"
       }
     },
+    "wordUsage": {
+      "label": "استخدام الكلمات",
+      "description": "الكلمات التي يتكئ عليها النص: كم مرة، وفي كم مشهد، ومن يقولها أكثر",
+      "summary": "الكلمات: {{words}} · الاستخدامات: {{uses}}",
+      "columns": {
+        "word": "الكلمة",
+        "uses": "الاستخدامات",
+        "scenes": "المشاهد",
+        "dialogue": "في الحوار",
+        "action": "في الوصف",
+        "mostBy": "أكثر من يقولها"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "العبارات المكررة",
+      "description": "عبارات من ثلاث إلى ست كلمات يستخدمها النص أكثر من مرة، وأين",
+      "summary": "العبارات: {{phrases}}",
+      "columns": {
+        "phrase": "العبارة",
+        "sceneNumbers": "أرقام المشاهد"
+      }
+    },
     "notes": {
       "label": "تقرير الملاحظات",
       "description": "كل ملاحظة مع ردودها، ومن كتبها، ومن أُسندت إليه، وهل حُلّت",
@@ -556,5 +578,19 @@
     "kokoroUnknown": "خطأ غير معروف",
     "backgroundStopped": "تعذّرت متابعة القراءة. تحقّق من صوت النظام وحاول مجددًا.",
     "systemStopped": "توقف محرك الكلام في النظام عن الاستجابة: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ورقة تفصيل",
+    "location": "المكان",
+    "timeOfDay": "وقت اليوم",
+    "length": "الطول",
+    "lengthValue": "{{pages}} صفحات · {{time}}",
+    "synopsis": "الملخص",
+    "setting": "الأجواء",
+    "cast": "الممثلون",
+    "notSpeaking": "{{name}} (بلا حوار)",
+    "wearing": "{{name}}، يرتدي {{costumes}}",
+    "nothingTagged": "لا شيء موسوم في هذا المشهد بعد.",
+    "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد."
   }
 }

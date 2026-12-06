@@ -189,6 +189,8 @@
     "exportOutlineTip": "Номера, заголовки и синопсисы сцен по актам или разделам, в Markdown или PDF",
     "exportBeatBoard": "Доска битов…",
     "exportBeatBoardTip": "Биты каждого столбца со связанными сценами, в Markdown или PDF",
+    "exportBreakdownSheets": "Листы разработки…",
+    "exportBreakdownSheetsTip": "Каждая сцена на отдельной странице: актёры, костюмы и всё отмеченное в ней, в PDF",
     "exportSubmission": "Пакет для отправки…",
     "exportSubmissionTip": "Сценарий для чтения, синопсис на одну страницу и сопроводительное письмо в одном ZIP",
     "avSpreadsheet": "AV-таблица (.xlsx)",

@@ -256,6 +256,28 @@
         "notes": "Notes"
       }
     },
+    "wordUsage": {
+      "label": "Usage des mots",
+      "description": "Les mots sur lesquels le script s’appuie : combien de fois, dans combien de scènes, et qui les dit le plus",
+      "summary": "Mots : {{words}} · Emplois : {{uses}}",
+      "columns": {
+        "word": "Mot",
+        "uses": "Emplois",
+        "scenes": "Scènes",
+        "dialogue": "En dialogue",
+        "action": "En action",
+        "mostBy": "Dit le plus par"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Expressions répétées",
+      "description": "Les expressions de trois à six mots que le script emploie plus d’une fois, et où",
+      "summary": "Expressions : {{phrases}}",
+      "columns": {
+        "phrase": "Expression",
+        "sceneNumbers": "Numéros de scène"
+      }
+    },
     "notes": {
       "label": "Rapport des notes",
       "description": "Chaque note avec ses réponses, son auteur, la personne à qui elle est assignée et son état de résolution",
@@ -502,5 +524,19 @@
     "kokoroUnknown": "erreur inconnue",
     "backgroundStopped": "La lecture n’a pas pu continuer. Vérifiez la voix système et réessayez.",
     "systemStopped": "Le moteur de synthèse vocale du système a cessé de répondre : {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}} : fiche de dépouillement",
+    "location": "Décor",
+    "timeOfDay": "Moment de la journée",
+    "length": "Durée",
+    "lengthValue": "{{pages}} pages · {{time}}",
+    "synopsis": "Synopsis",
+    "setting": "Ambiance",
+    "cast": "Distribution",
+    "notSpeaking": "{{name}} (sans réplique)",
+    "wearing": "{{name}}, en {{costumes}}",
+    "nothingTagged": "Rien n’est encore étiqueté dans cette scène.",
+    "noScenes": "Le script n’a pas encore de scènes à dépouiller."
   }
 }
