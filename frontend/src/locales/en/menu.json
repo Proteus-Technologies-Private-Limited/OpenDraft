@@ -206,7 +206,9 @@
     "trackChanges": "Track Changes",
     "trackChangesSinceCheckIn": "Track Changes Since Last Check-In",
     "seriesReports": "Series Reports…",
-    "renameAcrossScripts": "Rename Across Scripts…"
+    "renameAcrossScripts": "Rename Across Scripts…",
+    "projectFromZip": "Project from ZIP…",
+    "scriptFromLink": "Script from Link…"
   },
   "edit": {
     "edit": "Edit",
@@ -506,5 +508,8 @@
   },
   "errors": {
     "noDocument": "No document is open."
+  },
+  "project": {
+    "menu": "Project"
   }
 }

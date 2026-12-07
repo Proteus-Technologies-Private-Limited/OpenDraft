@@ -17,7 +17,14 @@
     "accountSwitch": "المزامنة مع الحساب المسجّل دخوله",
     "attentionMissing": "حُذفت النسخة السحابية من هذا المشروع.",
     "restart": "بدء نسخة سحابية جديدة",
-    "updatesOnOpen": "تُحدَّث بعض النصوص من السحابة عند فتحها."
+    "updatesOnOpen": "تُحدَّث بعض النصوص من السحابة عند فتحها.",
+    "panel": "المزامنة السحابية",
+    "chipConflicts_zero": "تعارضات المزامنة: {{count}}",
+    "chipConflicts_one": "تعارضات المزامنة: {{count}}",
+    "chipConflicts_two": "تعارضات المزامنة: {{count}}",
+    "chipConflicts_few": "تعارضات المزامنة: {{count}}",
+    "chipConflicts_many": "تعارضات المزامنة: {{count}}",
+    "chipConflicts_other": "تعارضات المزامنة: {{count}}"
   },
   "welcome": {
     "subtitle": "كتابة سيناريو احترافية، مفتوحة المصدر.",
@@ -368,7 +375,13 @@
       "viewer": "يمكنه العرض",
       "commenter": "يمكنه الاقتراح",
       "editor": "يمكنه التحرير"
-    }
+    },
+    "whereKept": "مكان حفظ المشاريع",
+    "moreNew": "طرق أخرى لإضافة مشروع",
+    "newProjectItem": "مشروع جديد…",
+    "open": "فتح",
+    "color": "اللون",
+    "pinnedMark": "مثبّت"
   },
   "view": {
     "file": {
@@ -468,7 +481,14 @@
     "versionsOwnerOnly": "لا يرى إصدارات المشروع إلا مالكه.",
     "nowLiveNotKept": "أصبح هذا السيناريو مشتركًا ويُحرَّر مباشرة، لكن تعذّر حفظ أحدث تغييراتك: {{error}}. انسخها قبل مغادرة هذا السيناريو.",
     "liveSavePaused": "لم يُحفظ: يُحرَّر هذا السيناريو الآن في جلسة مباشرة. أعد فتحه من مشروعه لمتابعة التحرير.",
-    "importFailed": "فشل الاستيراد: {{error}}"
+    "importFailed": "فشل الاستيراد: {{error}}",
+    "allScripts": "كل النصوص",
+    "newMenu": "+ جديد",
+    "importFile": "استيراد ملف…",
+    "importFromLink": "استيراد من رابط…",
+    "projectMenu": "المشروع",
+    "storageMenu": "التخزين…",
+    "exportMenu": "تصدير"
   },
   "merge": {
     "title": "تغيّر على جهازين",

@@ -17,7 +17,10 @@
     "accountSwitch": "Oturum açık hesapla eşitle",
     "attentionMissing": "Bu projenin bulut kopyası silindi.",
     "restart": "Yeni bir bulut kopyası başlat",
-    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir."
+    "updatesOnOpen": "Bazı senaryolar açıldığında buluttan güncellenir.",
+    "panel": "Bulut eşitleme",
+    "chipConflicts_one": "Eşitleme çakışmaları: {{count}}",
+    "chipConflicts_other": "Eşitleme çakışmaları: {{count}}"
   },
   "welcome": {
     "subtitle": "Profesyonel senaryo yazımı, açık kaynak.",
@@ -324,7 +327,13 @@
       "viewer": "Görüntüleyebilir",
       "commenter": "Öneride bulunabilir",
       "editor": "Düzenleyebilir"
-    }
+    },
+    "whereKept": "Projelerin tutulduğu yer",
+    "moreNew": "Proje eklemenin başka yolları",
+    "newProjectItem": "Yeni proje…",
+    "open": "Aç",
+    "color": "Renk",
+    "pinnedMark": "Sabitlendi"
   },
   "view": {
     "file": {
@@ -412,7 +421,14 @@
     "versionsOwnerOnly": "Projenin sürümlerini yalnızca sahibi görebilir.",
     "nowLiveNotKept": "Bu senaryo artık paylaşılıyor ve canlı düzenleniyor, ancak son değişiklikleriniz saklanamadı: {{error}}. Bu senaryodan çıkmadan önce onları kopyalayın.",
     "liveSavePaused": "Kaydedilmedi: bu senaryo artık canlı bir oturumda düzenleniyor. Düzenlemeye devam etmek için projesinden yeniden açın.",
-    "importFailed": "İçe aktarma başarısız: {{error}}"
+    "importFailed": "İçe aktarma başarısız: {{error}}",
+    "allScripts": "Tüm senaryolar",
+    "newMenu": "+ Yeni",
+    "importFile": "Dosya içe aktar…",
+    "importFromLink": "Bağlantıdan İçe Aktar…",
+    "projectMenu": "Proje",
+    "storageMenu": "Depolama…",
+    "exportMenu": "Dışa aktar"
   },
   "merge": {
     "title": "İki cihazda değişti",
