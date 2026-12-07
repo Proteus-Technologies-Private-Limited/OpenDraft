@@ -3114,6 +3114,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const open = isSubmenuOpen(path);
       const submenuId = `${id}-submenu`;
       const flyout = !inlineSubmenus && flyoutHost != null;
+      // Flyouts are siblings in the frame, in no useful DOM order (React
+      // places a nested portal before its parent's), so stack them by depth:
+      // a deeper level is always drawn over the one it came from, as it was
+      // when each submenu sat inside its row.
+      const depth = path.split(SUBMENU_SEP).length;
       const submenu = (
         <div
           id={submenuId}
@@ -3122,6 +3127,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           data-menu-owner={id}
           hidden={!open}
           className={`menu-submenu ${open ? 'submenu-visible' : ''}`}
+          style={flyout ? { zIndex: depth } : undefined}
           ref={(el) => { if (el && open) positionSubmenu(el); }}
         >
           {renderMenuNodes(item.children, path, label, indexPath)}

@@ -702,7 +702,8 @@ body {
   min-width: 240px; background: var(--fd-dropdown-bg);
   border: 1px solid var(--fd-border); border-radius: 6px;
   box-shadow: 0 4px 16px rgba(0,0,0,.4); padding: 4px 0; z-index: 2147483647;
-  /* Same bargain as the dropdown: a long submenu (the Element list) scrolls,
+  /* A flyout drawn in the frame gets an inline z-index of its depth instead,
+     inside the frame's own stacking context. Same bargain as the dropdown: a long submenu (the Element list) scrolls,
      and the next level is drawn in the dropdown's frame, not inside it. */
   overflow-y: auto; overscroll-behavior: contain;
 }

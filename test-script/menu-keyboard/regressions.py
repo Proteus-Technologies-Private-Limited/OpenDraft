@@ -582,6 +582,33 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    def test_deeper_flyout_is_drawn_over_the_one_it_came_from(self):
+        # A short, narrow window (a phone on its side): the third level has
+        # to overlap the levels it came from. Flyouts are siblings in the
+        # dropdown's frame, so the deeper one must still be drawn on top, or
+        # its rows sit under its parent and a tap opens the parent's rows.
+        self.page.set_viewport_size({"width": 914, "height": 411})
+        self.row("Format").click()
+        for label in ("AV Script", "Columns", "Column Width"):
+            self.row(label).click()
+            expect(self.row(label)).to_have_attribute("aria-expanded", "true")
+        stack = self.page.evaluate("""() => {
+            const open = [...document.querySelectorAll('.menu-submenu.submenu-visible')];
+            const depth = (s) => { let d = 0; for (let o = s; o; d++) {
+              const row = document.getElementById(o.dataset.menuOwner);
+              o = row && row.closest('.menu-submenu'); } return d; };
+            open.sort((a, b) => depth(a) - depth(b));
+            const deepest = open[open.length - 1], r = deepest.getBoundingClientRect();
+            const covered = [];
+            for (const fy of [0.1, 0.5, 0.9]) for (const fx of [0.1, 0.5, 0.9]) {
+              const x = r.left + r.width * fx, y = r.top + r.height * fy;
+              const hit = document.elementFromPoint(x, y);
+              if (!hit || !deepest.contains(hit)) covered.push([Math.round(x), Math.round(y)]);
+            }
+            return {levels: open.length, covered};
+        }""")
+        self.assertEqual(stack, {"levels": 3, "covered": []})
+
     def test_pointer_switches_menus_and_escape_closes_them(self):
         dropdown = self.page.locator(".menu-dropdown")
         # With File open, the pointer reaches Help over its trigger: the hover
