@@ -737,11 +737,15 @@
   },
   "cards": {
     "title": "Kartları Yazdır",
-    "intro": "{{count}} sahnenin her biri için bir kart: sahnenin renginde numarası, başlığı ve özeti.",
+    "intro": "Seçilen her sahne için bir kart: sahnenin renginde numarası, başlığı ve özeti.",
     "paper": "Şuna yazdır",
     "paperCards": "3 × 5 kartlar, sayfa başına bir",
+    "paperA6": "A6 kartlar, her sayfaya bir",
     "paperSheet": "Düz kâğıt, sayfa başına dört kart, kesmek için",
+    "sheetFallback": "Senaryonun kâğıdı sayfa başına dört kart için küçük, bu yüzden kartlar {{paper}} kâğıda basılacak.",
     "showLengths": "Her sahnenin uzunluğunu ve ekran süresini göster",
-    "length": "{{pages}} sayfa · {{time}}"
+    "length_one": "{{pages}} sayfa · {{time}}",
+    "length_other": "{{pages}} sayfa · {{time}}",
+    "continued": "(devam)"
   }
 }

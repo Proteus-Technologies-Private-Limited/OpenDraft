@@ -13,7 +13,7 @@ if (testWindow && typeof testWindow.atob !== 'function') {
   testWindow.btoa = btoa;
 }
 
-const { cardLayout, cardSheet, indexCardDocument, indexCards } = await import('./indexCardPrint');
+const { cardLayout, cardSheet, indexCardDocument, indexCards, numberInk, sheetPaperFallback, wrapLines } = await import('./indexCardPrint');
 const { gridLayout } = await import('./pdfTwoUp');
 const { renderPDF } = await import('./pdfExporter');
 const { DEFAULT_TIMING_OPTIONS } = await import('./scriptTiming');
@@ -33,13 +33,16 @@ const SCRIPT: JSONContent = {
   ],
 };
 
-const render = async (paper: 'cards' | 'sheet', lengths = true) => {
-  const cards = indexCards(SCRIPT, DEFAULT_TIMING_OPTIONS);
-  const { bytes } = await renderPDF(indexCardDocument(cards, { lengths }), 'Cards', cardLayout(DEFAULT_PAGE_LAYOUT), {
-    includeTitlePage: false, showRevisionMarks: false, textColors: true, sheet: cardSheet(DEFAULT_PAGE_LAYOUT, paper),
+type Paper = 'cards' | 'a6' | 'sheet';
+const render = async (paper: Paper, lengths = true, script = SCRIPT, layout = DEFAULT_PAGE_LAYOUT, textColors = true) => {
+  const cards = indexCards(script, DEFAULT_TIMING_OPTIONS);
+  const { bytes } = await renderPDF(indexCardDocument(cards, { lengths, paper }), 'Cards', cardLayout(layout, paper), {
+    includeTitlePage: false, showRevisionMarks: false, textColors, sheet: cardSheet(layout, paper),
   });
   return pdfjs.getDocument({ data: bytes }).promise;
 };
+const A4 = { ...DEFAULT_PAGE_LAYOUT, pageWidth: 8.27, pageHeight: 11.69 };
+const A5 = { ...DEFAULT_PAGE_LAYOUT, pageWidth: 5.83, pageHeight: 8.27 };
 const textOf = async (doc: Awaited<ReturnType<typeof render>>, n: number) =>
   (await (await doc.getPage(n)).getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join(' ').replace(/\s+/g, ' ');
 
@@ -55,11 +58,12 @@ describe('the cards', () => {
   });
 
   it('starts every card on its own page, its number in the scene’s colour', () => {
-    const doc = indexCardDocument(indexCards(SCRIPT, DEFAULT_TIMING_OPTIONS), { lengths: false });
+    const doc = indexCardDocument(indexCards(SCRIPT, DEFAULT_TIMING_OPTIONS), { lengths: false, paper: 'cards' });
     const starts = (doc.content ?? []).filter((n) => n.content?.[0]?.text?.includes(' '));
     expect(starts).toHaveLength(3);
     expect(starts.map((n) => n.attrs?.startsNewPage === true)).toEqual([false, true, true]);
     expect(starts[0].content![0].marks).toContainEqual({ type: 'highlight', attrs: { color: '#2563eb' } });
+    expect(starts[0].content![0].marks).toContainEqual({ type: 'textStyle', attrs: { color: '#ffffff' } });
     expect(starts[2].content![0].marks).toEqual([{ type: 'bold' }]);
   });
 });
@@ -70,8 +74,9 @@ describe('printed', () => {
     expect(pdf.numPages).toBe(3);
     const view = (await pdf.getPage(1)).view;
     expect([view[2], view[3]]).toEqual([360, 216]);
-    expect(await textOf(pdf, 1)).toMatch(/12 .*INT\. HARBOUR OFFICE - DAY.*1\/8 pages · 0:0\d.*Maya waits for news of the ferry\./);
-    expect(await textOf(pdf, 3)).toMatch(/3 .*INT\. FERRY - DAY/);
+    expect(await textOf(pdf, 1)).toMatch(/^\s*12\s+INT\. HARBOUR OFFICE - DAY.*1\/8 pages · 0:0\d.*Maya waits for news of the ferry\./);
+    // The card opens with the scene's number, not a page number.
+    expect(await textOf(pdf, 3)).toMatch(/^\s*3\s+INT\. FERRY - DAY/);
   });
 
   it('on plain paper: four to a landscape sheet of the script’s paper', async () => {
@@ -82,6 +87,83 @@ describe('printed', () => {
     const text = await textOf(pdf, 1);
     for (const heading of ['INT. HARBOUR OFFICE - DAY', 'EXT. LIGHTHOUSE - NIGHT', 'INT. FERRY - DAY']) expect(text).toContain(heading);
     expect(text).not.toContain('pages ·');
+  });
+});
+
+describe('paper', () => {
+  it('prints A6 cards one to a page', async () => {
+    const pdf = await render('a6');
+    expect(pdf.numPages).toBe(3);
+    const view = (await pdf.getPage(1)).view;
+    expect([Math.round(view[2]), Math.round(view[3])]).toEqual([420, 298]);
+  });
+
+  it('puts four cards on a landscape A4 sheet for an A4 script', async () => {
+    const pdf = await render('sheet', true, SCRIPT, A4);
+    const view = (await pdf.getPage(1)).view;
+    expect([Math.round(view[2]), Math.round(view[3])]).toEqual([842, 595]);
+  });
+
+  it('falls back to A4 or Letter when the script’s paper is too small for four cards', async () => {
+    expect(sheetPaperFallback(DEFAULT_PAGE_LAYOUT)).toBeNull();
+    expect(sheetPaperFallback(A4)).toBeNull();
+    expect(sheetPaperFallback(A5)).toBe('A4');
+    expect(sheetPaperFallback({ ...DEFAULT_PAGE_LAYOUT, pageWidth: 5.5, pageHeight: 8.5 })).toBe('Letter');
+    const pdf = await render('sheet', true, SCRIPT, A5);
+    const view = (await pdf.getPage(1)).view;
+    expect([Math.round(view[2]), Math.round(view[3])]).toEqual([842, 595]);
+  });
+});
+
+describe('the scene number', () => {
+  it('is white on a dark colour and black on a light one', () => {
+    expect(numberInk('#000000')).toBe('#ffffff');
+    expect(numberInk('#4b0082')).toBe('#ffffff');
+    expect(numberInk('#2563eb')).toBe('#ffffff');
+    expect(numberInk('#fde047')).toBe('#000000');
+    expect(numberInk('#ffffff')).toBe('#000000');
+  });
+
+  const fills = async (textColors: boolean) => {
+    const black = { type: 'doc', content: [T('sceneHeading', 'INT. CELLAR - NIGHT', { sceneColor: '#000000' }), T('action', 'Dark.')] };
+    const page = await (await render('cards', false, black, DEFAULT_PAGE_LAYOUT, textColors)).getPage(1);
+    const ops = await page.getOperatorList();
+    return ops.fnArray.flatMap((fn, i) => (fn === pdfjs.OPS.setFillRGBColor ? [String(ops.argsArray[i])] : []));
+  };
+
+  it('prints white on a black badge', async () => {
+    const used = await fills(true);
+    expect(used.some((c) => /^(#ffffff|255,255,255)$/i.test(c))).toBe(true);
+  });
+
+  it('prints no colour when the writer prints in black and white', async () => {
+    const used = await fills(false);
+    expect(used.some((c) => /^(#ffffff|255,255,255)$/i.test(c))).toBe(false);
+  });
+});
+
+describe('a long synopsis', () => {
+  const long = Array.from({ length: 120 }, (_, i) => `Sentence ${i + 1} of the synopsis.`).join(' ');
+  const script = { type: 'doc', content: [T('sceneHeading', 'INT. HARBOUR OFFICE - DAY', { synopsis: long, sceneColor: '#2563eb' }), T('action', 'Wait.'), T('sceneHeading', 'EXT. QUAY - DAY'), T('action', 'Go.')] };
+
+  it('carries on to cards that repeat the number and heading, marked as continued, without running over', async () => {
+    const doc = indexCardDocument(indexCards(script, DEFAULT_TIMING_OPTIONS), { lengths: true, paper: 'cards' });
+    const cards = (doc.content ?? []).filter((n) => n.attrs?.startsNewPage).length + 1;
+    const pdf = await render('cards', true, script);
+    // Each card is one page: no card's text spilled onto a page of its own.
+    expect(pdf.numPages).toBe(cards);
+    expect(cards).toBeGreaterThan(3);
+    const texts = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => textOf(pdf, i + 1)));
+    for (const text of texts.slice(1, -1)) expect(text).toMatch(/^\s*1\s+INT\. HARBOUR OFFICE - DAY \(cont’d\)/);
+    expect(texts[texts.length - 1]).toMatch(/^\s*2\s+EXT\. QUAY - DAY/);
+    const all = texts.join(' ');
+    for (let i = 1; i <= 120; i++) expect(all).toContain(`Sentence ${i} of`);
+  });
+
+  it('wraps at spaces, counts wide characters twice, and keeps typed line breaks', () => {
+    expect(wrapLines('one two three four', 9).map((l) => l.text)).toEqual(['one two', 'three', 'four']);
+    expect(wrapLines('渡船离开港口', 6).map((l) => l.text)).toEqual(['渡船离', '开港口']);
+    expect(wrapLines('a\nb', 9)).toEqual([{ text: 'a', endsParagraph: true }, { text: 'b', endsParagraph: true }]);
   });
 });
 

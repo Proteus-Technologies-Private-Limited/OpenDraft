@@ -806,6 +806,13 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
 }
 
 /**
+ * jsPDF turns a `format` to portrait unless told otherwise, so a page wider
+ * than it is tall — a landscape layout, an index card — has to say so.
+ * Portrait pages say nothing, as they always did.
+ */
+const landscapeOption = (width: number, height: number) => (width > height ? { orientation: 'landscape' as const } : {});
+
+/**
  * Lay the script out as a PDF and hand back the bytes.
  *
  * Split out from exportPDF because the file is no longer only ever destined
@@ -815,13 +822,6 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
  * pagination, fonts, headers, footnotes — lives here, so print and export can
  * never drift apart.
  */
-/**
- * jsPDF turns a `format` to portrait unless told otherwise, so a page wider
- * than it is tall — a landscape layout, an index card — has to say so.
- * Portrait pages say nothing, as they always did.
- */
-const landscapeOption = (width: number, height: number) => (width > height ? { orientation: 'landscape' as const } : {});
-
 export async function renderPDF(doc: JSONContent, title: string, layout: PageLayout, options?: PDFExportOptions): Promise<RenderedPDF> {
   setFontScale(fontScaleOf(layout));
   try {

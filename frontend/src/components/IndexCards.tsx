@@ -6,7 +6,7 @@ import { computeSceneLengths, activeTemplateHints } from '../editor/pagination';
 import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
 import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import SynopsisModal from './SynopsisModal';
-import IndexCardPrintDialog from './IndexCardPrintDialog';
+import StoryExportDialog from './StoryExportDialog';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
 
@@ -104,8 +104,8 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
   const scrollRafRef = useRef<number>(0);
   const lastClientPosRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Synopsis modal state
   const [printOpen, setPrintOpen] = useState(false);
+  // Synopsis modal state
   const [synopsisModal, setSynopsisModal] = useState<{ sceneIdx: number; id: string; heading: string; synopsis: string; color: string } | null>(null);
 
   const handleSaveSynopsis = useCallback(
@@ -811,7 +811,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
         />
       )}
 
-      {printOpen && <IndexCardPrintDialog editor={editor} onClose={() => setPrintOpen(false)} />}
+      {printOpen && <StoryExportDialog editor={editor} kind="indexCards" onClose={() => setPrintOpen(false)} />}
 
       {/* Synopsis modal */}
       {synopsisModal && (

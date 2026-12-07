@@ -3685,19 +3685,15 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .submission-columns .props-grid { grid-template-columns: 1fr; }
 }
 
-/* File → Export → Outline / Beat Board: the parts to include beside the
-   Markdown they export. */
-.index-card-print-dialog { width: min(460px, 94vw); }
-.index-card-print-body { display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--fd-text); }
-.index-card-print-note { margin: 0; color: var(--fd-text-muted); }
-.index-card-print-paper { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.index-card-print-paper legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
-.index-card-print-paper label, .index-card-print-option { display: flex; align-items: flex-start; gap: 6px; }
+/* File → Export → Outline / Beat Board / Index Cards: the parts to include
+   beside the Markdown they export, and the cards' paper. */
 .story-export-options { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--fd-text); }
 .story-export-grouping { display: flex; flex-direction: column; gap: 4px; }
 .story-export-parts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
 .story-export-parts legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .story-export-parts label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.story-export-note { margin: 0; color: var(--fd-text-muted); }
+.story-export-check { display: flex; align-items: flex-start; gap: 6px; }
 .story-export-all { display: flex; gap: 6px; }
 .story-export-all button {
   height: 26px; padding: 0 10px; background: var(--fd-toolbar-bg); color: var(--fd-text);

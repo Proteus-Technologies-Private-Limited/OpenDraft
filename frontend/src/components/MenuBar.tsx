@@ -275,7 +275,6 @@ import ShootingScheduleDialog from './ShootingScheduleDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
-import IndexCardPrintDialog from './IndexCardPrintDialog';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1417,7 +1416,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
-  const [indexCardPrintOpen, setIndexCardPrintOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -3419,7 +3417,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           {
             icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
             title: t('menu:file.exportIndexCardsTip'),
-            action: () => setIndexCardPrintOpen(true),
+            action: () => setStoryExport('indexCards'),
             disabled: !editor,
           },
           {
@@ -5613,7 +5611,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}
-    {indexCardPrintOpen && <IndexCardPrintDialog editor={editor} onClose={() => setIndexCardPrintOpen(false)} />}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}

@@ -1,11 +1,13 @@
 /**
- * File → Export → Outline… and Beat Board…
+ * File → Export → Outline…, Beat Board… and Index Cards… (also Print… on the
+ * Index Cards view).
  *
  * The outline (by act, by section, or as one list of scenes) or the Beat
  * Board (column by column), previewed as the Markdown it exports, with the
  * parts to include chosen first — the writer shares only what is under
  * discussion. Saved as Markdown, or as a PDF printed by the script's own
- * exporter (utils/storyExport).
+ * exporter (utils/storyExport). The Index Cards are the outline's scenes, one
+ * to a card (utils/indexCardPrint), saved as a PDF or sent to the printer.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/react';
@@ -14,13 +16,17 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { docJSON } from '../hooks/useEditorTransactions';
+import { useSettingsStore } from '../stores/settingsStore';
 import { sanitizeExportFilename } from '../utils/exportFilename';
+import { activeTimingOptions } from '../utils/scriptTiming';
+import { isDesktopTauri, printRoute } from '../services/platform';
+import { cardLayout, cardSheet, indexCardDocument, indexCards, sheetPaperFallback, type CardPaper } from '../utils/indexCardPrint';
 import {
   beatBoardParts, numberedScenes, outlineGroupings, outlineParts, storyDocument, storyMarkdown,
   type OutlineGrouping, type StoryPart,
 } from '../utils/storyExport';
 
-export type StoryExportKind = 'outline' | 'beatBoard';
+export type StoryExportKind = 'outline' | 'beatBoard' | 'indexCards';
 
 interface Props {
   editor: Editor | null;
@@ -29,7 +35,7 @@ interface Props {
 }
 
 const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t } = useTranslation(['story', 'common', 'tools', 'menu']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const beats = useEditorStore((s) => s.beats);
   const beatColumns = useEditorStore((s) => s.beatColumns);
@@ -41,18 +47,62 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
   const [grouping, setGrouping] = useState<OutlineGrouping>(groupings[0]);
 
   const parts = useMemo<StoryPart[]>(
-    () => (kind === 'outline' ? outlineParts(doc, grouping) : beatBoardParts(beatColumns, beats, numberedScenes(doc))),
+    () => (kind === 'beatBoard' ? beatBoardParts(beatColumns, beats, numberedScenes(doc)) : outlineParts(doc, grouping)),
     [kind, doc, grouping, beatColumns, beats],
   );
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(parts.map((p) => p.key)));
   useEffect(() => { setChosen(new Set(parts.map((p) => p.key))); }, [parts]);
 
-  const title = kind === 'outline'
-    ? t('export.outlineDocument', { title: scriptTitle })
-    : t('export.beatBoardDocument', { title: scriptTitle });
+  const title = kind === 'beatBoard'
+    ? t('export.beatBoardDocument', { title: scriptTitle })
+    : t('export.outlineDocument', { title: scriptTitle });
   const included = parts.filter((p) => chosen.has(p.key));
   const markdown = storyMarkdown(title, included);
   const [busy, setBusy] = useState(false);
+
+  const allCards = useMemo(() => (kind === 'indexCards' ? indexCards(doc, activeTimingOptions()) : []), [kind, doc]);
+  const [paper, setPaper] = useState<CardPaper>('cards');
+  const [lengths, setLengths] = useState(true);
+  const pageLayout = useEditorStore((s) => s.pageLayout);
+  const fallback = sheetPaperFallback(pageLayout);
+  // i18n-ignore: paper sizes are named as Page Setup names them
+  const fallbackPaper = fallback === 'A4' ? 'A4' : fallback === 'Letter' ? 'US Letter' : null;
+
+  /** The chosen parts' scenes as cards, rendered as a PDF. */
+  const renderCards = async () => {
+    const numbers = new Set(included.flatMap((p) => p.blocks.flatMap((b) => (b.type === 'scene' ? [b.number] : []))));
+    const store = useEditorStore.getState();
+    const { renderPDF } = await import('../utils/pdfExporter');
+    // i18n-ignore: the file name is written to disk, in the form the other exports use
+    const name = `${sanitizeExportFilename(scriptTitle)} - Index Cards`;
+    return renderPDF(indexCardDocument(allCards.filter((c) => numbers.has(c.number)), { lengths, paper }), name, cardLayout(store.pageLayout, paper), {
+      documentTitle: scriptTitle,
+      documentFont: store.fontFamily,
+      includeTitlePage: false,
+      showRevisionMarks: false,
+      // The scene colours, on the card numbers — unless the writer prints in black and white.
+      textColors: useSettingsStore.getState().pdfTextColors,
+      sheet: cardSheet(store.pageLayout, paper),
+    });
+  };
+
+  const printCards = async () => {
+    setBusy(true);
+    try {
+      const route = printRoute();
+      showToast(route === 'ios-share-sheet' ? t('menu:toasts.preparingPagesShare') : t('menu:toasts.preparingPages'));
+      const { bytes, filename, warning } = await renderCards();
+      const { printPDFOnRoute } = await import('../utils/printPdf');
+      const outcome = await printPDFOnRoute(bytes, filename, route, isDesktopTauri());
+      if (warning) showToast(warning, 'error');
+      else if (outcome === 'opened-externally') showToast(t('menu:toasts.openedPagesAsPdf'));
+    } catch (err) {
+      console.error('[story export] print failed', err);
+      showToast(t('tools:sides.printFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggle = (key: string) => setChosen((prev) => {
     const next = new Set(prev);
@@ -65,8 +115,13 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
     setBusy(true);
     try {
       // i18n-ignore: the file name is written to disk, in the form the other exports use
-      const base = `${sanitizeExportFilename(scriptTitle)} - ${kind === 'outline' ? 'Outline' : 'Beat Board'}`;
-      if (format === 'markdown') {
+      const base = `${sanitizeExportFilename(scriptTitle)} - ${kind === 'beatBoard' ? 'Beat Board' : 'Outline'}`;
+      if (kind === 'indexCards') {
+        const { bytes, filename, warning } = await renderCards();
+        const { saveFile } = await import('../utils/fileOps');
+        await saveFile(bytes, filename, [{ name: 'PDF', extensions: ['pdf'] }]);
+        if (warning) showToast(warning, 'error');
+      } else if (format === 'markdown') {
         const { saveFile } = await import('../utils/fileOps');
         const saved = await saveFile(markdown, `${base}.md`, [{ name: 'Markdown', extensions: ['md'] }]);
         if (saved) showToast(t('export.exported', { name: `${base}.md` }), 'success');
@@ -90,9 +145,9 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
     }
   };
 
-  const empty = kind === 'outline'
-    ? !parts.some((p) => p.blocks.some((b) => b.type === 'scene'))
-    : parts.length === 0;
+  const empty = kind === 'beatBoard'
+    ? parts.length === 0
+    : !parts.some((p) => p.blocks.some((b) => b.type === 'scene'));
   const groupLabel: Record<OutlineGrouping, string> = {
     acts: t('export.groupActs'),
     sections: t('export.groupSections'),
@@ -109,11 +164,32 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
         aria-labelledby="story-export-title"
       >
         <div className="dialog-header" id="story-export-title">
-          {kind === 'outline' ? t('export.outlineTitle') : t('export.beatBoardTitle')}
+          {{ outline: t('export.outlineTitle'), beatBoard: t('export.beatBoardTitle'), indexCards: t('cards.title') }[kind]}
         </div>
         <div className="dialog-body reports-body">
           <div className="story-export-options">
-            {kind === 'outline' && groupings.length > 1 && (
+            {kind === 'indexCards' && !empty && (
+              <>
+                <p className="story-export-note">{t('cards.intro')}</p>
+                <fieldset className="story-export-parts">
+                  <legend>{t('cards.paper')}</legend>
+                  {(['cards', 'a6', 'sheet'] as const).map((option) => (
+                    <label key={option}>
+                      <input type="radio" name="index-card-paper" checked={paper === option} disabled={busy} onChange={() => setPaper(option)} />
+                      {{ cards: t('cards.paperCards'), a6: t('cards.paperA6'), sheet: t('cards.paperSheet') }[option]}
+                    </label>
+                  ))}
+                  {paper === 'sheet' && fallbackPaper && (
+                    <p className="story-export-note">{t('cards.sheetFallback', { paper: fallbackPaper })}</p>
+                  )}
+                </fieldset>
+                <label className="story-export-check">
+                  <input type="checkbox" checked={lengths} disabled={busy} onChange={(e) => setLengths(e.target.checked)} />
+                  {t('cards.showLengths')}
+                </label>
+              </>
+            )}
+            {kind !== 'beatBoard' && groupings.length > 1 && (
               <label className="story-export-grouping">
                 {t('export.groupBy')}
                 <select className="dialog-input" value={grouping} onChange={(e) => setGrouping(e.target.value as OutlineGrouping)}>
@@ -139,7 +215,7 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
           </div>
           <div className="reports-preview">
             {empty ? (
-              <p className="reports-empty">{kind === 'outline' ? t('export.emptyOutline') : t('export.emptyBoard')}</p>
+              <p className="reports-empty">{kind === 'beatBoard' ? t('export.emptyBoard') : t('export.emptyOutline')}</p>
             ) : included.length === 0 ? (
               <p className="reports-empty">{t('export.nothingChosen')}</p>
             ) : (
@@ -149,7 +225,11 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:close')}</button>
-          <button onClick={() => { void exportAs('markdown'); }} disabled={empty || included.length === 0 || busy}>{t('export.exportMarkdown')}</button>
+          {kind === 'indexCards' ? (
+            <button onClick={() => { void printCards(); }} disabled={empty || included.length === 0 || busy}>{t('tools:sides.print')}</button>
+          ) : (
+            <button onClick={() => { void exportAs('markdown'); }} disabled={empty || included.length === 0 || busy}>{t('export.exportMarkdown')}</button>
+          )}
           <button className="dialog-primary" onClick={() => { void exportAs('pdf'); }} disabled={empty || included.length === 0 || busy}>{t('export.exportPdf')}</button>
         </div>
       </div>
