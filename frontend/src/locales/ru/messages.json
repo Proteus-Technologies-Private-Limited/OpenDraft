@@ -178,7 +178,15 @@
       "reply_one": "{{count}} ответ",
       "reply_few": "{{count}} ответа",
       "reply_many": "{{count}} ответов",
-      "reply_other": "{{count}} ответа"
+      "reply_other": "{{count}} ответа",
+      "shootDay_one": "{{count}} съёмочный день",
+      "shootDay_few": "{{count}} съёмочных дня",
+      "shootDay_many": "{{count}} съёмочных дней",
+      "shootDay_other": "{{count}} съёмочного дня",
+      "emptyDay_one": "{{count}} день без сцен, отмечен H",
+      "emptyDay_few": "{{count}} дня без сцен, отмечены H",
+      "emptyDay_many": "{{count}} дней без сцен, отмечены H",
+      "emptyDay_other": "{{count}} дня без сцен, отмечены H"
     },
     "scenes": {
       "label": "Отчёт по сценам",
@@ -256,7 +264,8 @@
     "dayOutOfDays": {
       "label": "Рабочие дни актёров (Day Out of Days)",
       "description": "Актёры по съёмочным дням: кто когда начинает, работает, ждёт и заканчивает",
-      "summary": "Актёров: {{cast}} · Съёмочных дней: {{days}} · SW начало · W работа · WF конец · SWF один день · H ожидание",
+      "summary": "{{cast}} · {{days}} · SW начало · W работа · WF конец · SWF один день · H ожидание",
+      "noSchedule": "Съёмочных дней пока нет. Запланируйте их в {{path}}.",
       "columns": {
         "work": "Работа",
         "hold": "Ожидание",

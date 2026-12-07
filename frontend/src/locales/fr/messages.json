@@ -169,7 +169,13 @@
       "note_other": "{{count}} notes",
       "reply_one": "{{count}} réponse",
       "reply_many": "{{count}} de réponses",
-      "reply_other": "{{count}} réponses"
+      "reply_other": "{{count}} réponses",
+      "shootDay_one": "{{count}} jour de tournage",
+      "shootDay_many": "{{count}} de jours de tournage",
+      "shootDay_other": "{{count}} jours de tournage",
+      "emptyDay_one": "{{count}} jour sans scène, marqué H",
+      "emptyDay_many": "{{count}} de jours sans scène, marqués H",
+      "emptyDay_other": "{{count}} jours sans scène, marqués H"
     },
     "scenes": {
       "label": "Rapport des scènes",
@@ -247,7 +253,8 @@
     "dayOutOfDays": {
       "label": "Jours de travail des comédiens (Day Out of Days)",
       "description": "La distribution face aux jours de tournage : qui commence, travaille, est en attente et termine quand",
-      "summary": "Distribution : {{cast}} · Jours de tournage : {{days}} · SW début · W travail · WF fin · SWF un seul jour · H attente",
+      "summary": "{{cast}} · {{days}} · SW début · W travail · WF fin · SWF un seul jour · H attente",
+      "noSchedule": "Aucun jour de tournage pour l’instant. Planifiez-les dans {{path}}.",
       "columns": {
         "work": "Travail",
         "hold": "Attente",

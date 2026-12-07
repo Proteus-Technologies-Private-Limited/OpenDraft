@@ -160,7 +160,11 @@
       "note_one": "{{count}} یادداشت",
       "note_other": "{{count}} یادداشت",
       "reply_one": "{{count}} پاسخ",
-      "reply_other": "{{count}} پاسخ"
+      "reply_other": "{{count}} پاسخ",
+      "shootDay_one": "{{count}} روز فیلم‌برداری",
+      "shootDay_other": "{{count}} روز فیلم‌برداری",
+      "emptyDay_one": "{{count}} روز بدون صحنه، با علامت H",
+      "emptyDay_other": "{{count}} روز بدون صحنه، با علامت H"
     },
     "scenes": {
       "label": "گزارش سکانس‌ها",
@@ -238,7 +242,8 @@
     "dayOutOfDays": {
       "label": "روزهای کاری بازیگران (Day Out of Days)",
       "description": "بازیگران در برابر روزهای فیلم‌برداری: چه کسی کی شروع می‌کند، کار می‌کند، منتظر است و تمام می‌کند",
-      "summary": "بازیگران: {{cast}} · روزهای فیلم‌برداری: {{days}} · SW شروع · W کار · WF پایان · SWF یک روز · H انتظار",
+      "summary": "{{cast}} · {{days}} · SW شروع · W کار · WF پایان · SWF یک روز · H انتظار",
+      "noSchedule": "هنوز روز فیلم‌برداری‌ای نیست. آن‌ها را در {{path}} برنامه‌ریزی کنید.",
       "columns": {
         "work": "کار",
         "hold": "انتظار",

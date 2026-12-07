@@ -20,6 +20,7 @@ import type { HealthFinding } from './scriptHealth';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { dayOutOfDays } from './dayOutOfDays';
 
 export interface ReportInput {
   doc: JSONContent;
@@ -233,7 +234,8 @@ export function formatEighths(eighths: number): string {
   return rest === 0 ? String(whole) : `${whole} ${rest}/8`;
 }
 
-type CountKey = 'scene' | 'speakingCharacter' | 'location' | 'castMember' | 'taggedItem' | 'category' | 'openNote' | 'note' | 'reply';
+type CountKey = 'scene' | 'speakingCharacter' | 'location' | 'castMember' | 'taggedItem' | 'category' | 'openNote' | 'note' | 'reply'
+  | 'shootDay' | 'emptyDay';
 /** "3 scenes" / "1 scene" in the interface language, plural forms included. */
 const plural = (n: number, what: CountKey): string => {
   switch (what) {
@@ -245,6 +247,8 @@ const plural = (n: number, what: CountKey): string => {
     case 'category': return t('messages:reports.count.category', { count: n });
     case 'openNote': return t('messages:reports.count.openNote', { count: n });
     case 'note': return t('messages:reports.count.note', { count: n });
+    case 'shootDay': return t('messages:reports.count.shootDay', { count: n });
+    case 'emptyDay': return t('messages:reports.count.emptyDay', { count: n });
     default: return t('messages:reports.count.reply', { count: n });
   }
 };
@@ -492,57 +496,33 @@ function scheduleReport(input: ReportInput): ReportTable {
   };
 }
 
-/**
- * The codes a Day Out of Days marks each shoot day with, as productions
- * everywhere write them: start, work, finish, start-and-finish, hold.
- */
-// i18n-ignore: industry-standard production codes, the same in every language
-export const DOOD_CODES = { start: 'SW', work: 'W', finish: 'WF', only: 'SWF', hold: 'H' } as const;
-
-/**
- * Each cast member's shoot days from their first to their last: SW on the
- * first, WF on the last, SWF when it is the only one, W on the days between
- * that they work, and H (hold) on those they do not — still on the
- * production, not on set. Indexes are into `dayCast`, one set of names per day.
- */
-export function dayOutOfDays(dayCast: ReadonlyArray<ReadonlySet<string>>): Array<{ name: string; codes: string[]; work: number; hold: number; first: number; last: number }> {
-  const names = [...new Set(dayCast.flatMap((cast) => [...cast]))];
-  return names
-    .map((name) => {
-      const worked = dayCast.map((cast) => cast.has(name));
-      const first = worked.indexOf(true);
-      const last = worked.lastIndexOf(true);
-      const codes = worked.map((on, i) => {
-        if (i < first || i > last) return '';
-        if (first === last) return DOOD_CODES.only;
-        if (i === first) return DOOD_CODES.start;
-        if (i === last) return DOOD_CODES.finish;
-        return on ? DOOD_CODES.work : DOOD_CODES.hold;
-      });
-      const work = worked.filter(Boolean).length;
-      return { name, codes, work, hold: last - first + 1 - work, first, last };
-    })
-    .sort((a, b) => a.first - b.first || b.work - a.work || a.name.localeCompare(b.name));
-}
-
 /** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
 function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
-  const label = (d: (typeof days)[number]) => d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+  // A day is its number, with its name and date when it has them: names can repeat ("Mon"), numbers cannot.
+  const label = (d: (typeof days)[number]) => [String(d.number), d.day.label, d.day.date].filter(Boolean).join(' · ');
   const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((scene) => scene.cast))));
+  const empty = days.filter((d) => d.scenes.length === 0).length;
+  const summary = days.length === 0
+    ? t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') })
+    : [
+      t('messages:reports.dayOutOfDays.summary', { cast: plural(people.length, 'castMember'), days: plural(days.length, 'shootDay') }),
+      ...(empty ? [plural(empty, 'emptyDay')] : []),
+    ].join(' · ');
   return {
     title: t('messages:reports.dayOutOfDays.label'),
-    summary: t('messages:reports.dayOutOfDays.summary', { cast: people.length, days: days.length }),
+    summary,
     columns: [
-      t('messages:reports.schedule.columns.cast'),
+      '#', t('messages:reports.schedule.columns.cast'),
       ...days.map(label),
       t('messages:reports.dayOutOfDays.columns.work'), t('messages:reports.dayOutOfDays.columns.hold'),
       t('messages:reports.dayOutOfDays.columns.total'), t('messages:reports.dayOutOfDays.columns.start'),
       t('messages:reports.dayOutOfDays.columns.finish'),
     ],
-    rows: people.map((p) => [
-      p.name, ...p.codes, p.work, p.hold, p.work + p.hold, label(days[p.first]), label(days[p.last]),
+    rows: people.map((p, i) => [
+      i + 1, p.name, ...p.codes, p.work, p.hold, p.work + p.hold, label(days[p.first]), label(days[p.last]),
     ]),
+    repeatColumns: 2,
   };
 }
 
@@ -734,7 +714,9 @@ export function reportToCsv(table: ReportTable): string {
 
 /**
  * A report as a landscape PDF table, wrapped to the page and repeating its
- * header on every page.
+ * header on every page. A table too wide for the page, and that names columns
+ * to repeat, is split into vertical sections that follow each other, each
+ * with those leading columns again.
  */
 export async function reportToPdf(table: ReportTable, scriptTitle: string): Promise<Uint8Array> {
   const { default: jsPDF } = await import('jspdf');
@@ -750,65 +732,92 @@ export async function reportToPdf(table: ReportTable, scriptTitle: string): Prom
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(fontSize);
   // Columns share the width by how much they hold, within limits, so a
-  // heading column gets room and a count column does not hog it.
+  // heading column gets room and a count column does not hog it. A header
+  // can wrap between its words; a cell's value is kept whole where it fits.
   const measure = (s: string) => pdf.getTextWidth(s);
   const natural = table.columns.map((col, c) => {
-    const widest = Math.max(measure(col), ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
-    return Math.min(Math.max(widest + pad * 2, 36), usable * 0.4);
+    const widest = Math.max(...col.split(/\s+/).map(measure), ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
+    // A point of slack, so text exactly as wide as its column is not wrapped by rounding.
+    return Math.min(Math.max(widest + pad * 2 + 1, 36), usable * 0.4);
   });
-  const total = natural.reduce((a, b) => a + b, 0);
-  const widths = natural.map((w) => (w / total) * usable);
+  const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
+  const all = table.columns.map((_, c) => c);
+  const lead = all.slice(0, Math.min(table.repeatColumns ?? 0, all.length - 1));
+  const sections: number[][] = [];
+  if (!lead.length || sum(all) <= usable) {
+    sections.push(all);
+  } else {
+    let part: number[] = [];
+    for (const c of all.slice(lead.length)) {
+      if (part.length && sum([...lead, ...part, c]) > usable) {
+        sections.push([...lead, ...part]);
+        part = [];
+      }
+      part.push(c);
+    }
+    sections.push([...lead, ...part]);
+  }
 
   const wrap = (text: string, width: number): string[] =>
     pdf.splitTextToSize(text, Math.max(8, width - pad * 2)) as string[];
 
   let y = margin;
-  const header = () => {
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(13);
-    pdf.text(table.title, margin, y + 12);
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9);
-    const sub = [scriptTitle, table.summary].filter(Boolean).join(' — ');
-    if (sub) pdf.text(sub, margin, y + 26);
-    y += 36;
-    pdf.setFontSize(fontSize);
-    pdf.setFont('helvetica', 'bold');
-    const cells = table.columns.map((col, c) => wrap(col, widths[c]));
-    const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
-    pdf.setFillColor(235, 235, 235);
-    pdf.rect(margin, y, usable, h, 'F');
-    let x = margin;
-    cells.forEach((lines, c) => {
-      lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
-      x += widths[c];
-    });
-    y += h;
-    pdf.setFont('helvetica', 'normal');
-  };
+  sections.forEach((cols, section) => {
+    // One section fills the width, as a table always has; sections of a split table keep their natural widths.
+    const scale = sections.length === 1 ? usable / sum(cols) : Math.min(1, usable / sum(cols));
+    const widths = cols.map((c) => natural[c] * scale);
+    const tableW = widths.reduce((a, b) => a + b, 0);
+    const header = () => {
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(13);
+      pdf.text(table.title, margin, y + 12);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9);
+      const sub = [scriptTitle, table.summary].filter(Boolean).join(' — ');
+      if (sub) pdf.text(sub, margin, y + 26);
+      y += 36;
+      pdf.setFontSize(fontSize);
+      pdf.setFont('helvetica', 'bold');
+      const cells = cols.map((c, i) => wrap(table.columns[c], widths[i]));
+      const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
+      pdf.setFillColor(235, 235, 235);
+      pdf.rect(margin, y, tableW, h, 'F');
+      let x = margin;
+      cells.forEach((lines, i) => {
+        lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+        x += widths[i];
+      });
+      y += h;
+      pdf.setFont('helvetica', 'normal');
+    };
 
-  header();
-  if (table.rows.length === 0) {
-    pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
-  }
-  table.rows.forEach((row, r) => {
-    const cells = row.map((v, c) => wrap(String(v ?? ''), widths[c]));
-    const h = Math.max(1, ...cells.map((l) => l.length)) * lineH + pad * 2;
-    if (y + h > pageH - margin) {
+    if (section > 0) {
       pdf.addPage();
       y = margin;
-      header();
     }
-    if (r % 2 === 1) {
-      pdf.setFillColor(248, 248, 248);
-      pdf.rect(margin, y, usable, h, 'F');
+    header();
+    if (table.rows.length === 0) {
+      pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
     }
-    let x = margin;
-    cells.forEach((lines, c) => {
-      lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
-      x += widths[c];
+    table.rows.forEach((row, r) => {
+      const cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+      const h = Math.max(1, ...cells.map((l) => l.length)) * lineH + pad * 2;
+      if (y + h > pageH - margin) {
+        pdf.addPage();
+        y = margin;
+        header();
+      }
+      if (r % 2 === 1) {
+        pdf.setFillColor(248, 248, 248);
+        pdf.rect(margin, y, tableW, h, 'F');
+      }
+      let x = margin;
+      cells.forEach((lines, i) => {
+        lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+        x += widths[i];
+      });
+      y += h;
     });
-    y += h;
   });
 
   const pages = pdf.getNumberOfPages();

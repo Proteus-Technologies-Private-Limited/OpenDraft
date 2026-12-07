@@ -196,7 +196,19 @@
       "reply_two": "ردان",
       "reply_few": "{{count}} ردود",
       "reply_many": "{{count}} ردًا",
-      "reply_other": "{{count}} رد"
+      "reply_other": "{{count}} رد",
+      "shootDay_zero": "لا أيام تصوير",
+      "shootDay_one": "يوم تصوير واحد",
+      "shootDay_two": "يوما تصوير",
+      "shootDay_few": "{{count}} أيام تصوير",
+      "shootDay_many": "{{count}} يومَ تصوير",
+      "shootDay_other": "{{count}} يوم تصوير",
+      "emptyDay_zero": "لا أيام بلا مشاهد",
+      "emptyDay_one": "يوم واحد بلا مشاهد، مُعلَّم H",
+      "emptyDay_two": "يومان بلا مشاهد، مُعلَّمان H",
+      "emptyDay_few": "{{count}} أيام بلا مشاهد، مُعلَّمة H",
+      "emptyDay_many": "{{count}} يومًا بلا مشاهد، مُعلَّمة H",
+      "emptyDay_other": "{{count}} يوم بلا مشاهد، مُعلَّمة H"
     },
     "scenes": {
       "label": "تقرير المشاهد",
@@ -274,7 +286,8 @@
     "dayOutOfDays": {
       "label": "أيام عمل الممثلين (Day Out of Days)",
       "description": "الممثلون مقابل أيام التصوير: من يبدأ ويعمل وينتظر وينهي ومتى",
-      "summary": "الممثلون: {{cast}} · أيام التصوير: {{days}} · SW بداية · W عمل · WF نهاية · SWF يوم واحد · H انتظار",
+      "summary": "{{cast}} · {{days}} · SW بداية · W عمل · WF نهاية · SWF يوم واحد · H انتظار",
+      "noSchedule": "لا أيام تصوير بعد. خطّطها في {{path}}.",
       "columns": {
         "work": "عمل",
         "hold": "انتظار",

@@ -160,7 +160,11 @@
       "note_one": "{{count}} note",
       "note_other": "{{count}} notes",
       "reply_one": "{{count}} reply",
-      "reply_other": "{{count}} replies"
+      "reply_other": "{{count}} replies",
+      "shootDay_one": "{{count}} shoot day",
+      "shootDay_other": "{{count}} shoot days",
+      "emptyDay_one": "{{count}} day with no scenes, marked H",
+      "emptyDay_other": "{{count}} days with no scenes, marked H"
     },
     "scenes": {
       "label": "Scene Report",
@@ -238,7 +242,8 @@
     "dayOutOfDays": {
       "label": "Day Out of Days",
       "description": "The cast against the shoot days: who starts, works, is held and finishes when",
-      "summary": "Cast: {{cast}} · Shoot days: {{days}} · SW start · W work · WF finish · SWF one day · H hold",
+      "summary": "{{cast}} · {{days}} · SW start · W work · WF finish · SWF one day · H hold",
+      "noSchedule": "No shoot days yet. Plan them in {{path}}.",
       "columns": {
         "work": "Work",
         "hold": "Hold",

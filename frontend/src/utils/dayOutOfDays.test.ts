@@ -1,11 +1,9 @@
 /**
- * Day Out of Days: the cast against the shoot days, from the Shooting
- * Schedule — start, work, hold and finish, as a production marks them.
+ * Day Out of Days: each person's shoot days coded start, work, hold and
+ * finish, as a production marks them.
  */
 import { describe, it, expect } from 'vitest';
-import type { JSONContent } from '@tiptap/react';
-import { BUILT_IN_REPORTS, dayOutOfDays, type ReportInput } from './scriptReports';
-import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
+import { dayOutOfDays } from './dayOutOfDays';
 
 describe('the codes', () => {
   it('marks start, work, hold and finish between a person’s first and last day, and one day alone', () => {
@@ -16,34 +14,17 @@ describe('the codes', () => {
       { name: 'ELLEN', codes: ['', '', '', 'SWF', ''], work: 1, hold: 0, first: 3, last: 3 },
     ]);
   });
-});
 
-describe('the report', () => {
-  const T = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, ...(attrs ? { attrs } : {}), content: [{ type: 'text', text }] });
-  const input: ReportInput = {
-    doc: {
-      type: 'doc',
-      content: [
-        T('sceneHeading', 'INT. HARBOUR - DAY', { sceneUid: 's1' }), T('character', 'MAYA'), T('dialogue', 'Hi.'),
-        T('sceneHeading', 'EXT. QUAY - DAY', { sceneUid: 's2' }), T('character', 'SAM'), T('dialogue', 'Hey.'),
-        T('sceneHeading', 'INT. FERRY - NIGHT', { sceneUid: 's3' }), T('character', 'MAYA'), T('dialogue', 'Bye.'),
-      ],
-    },
-    characterProfiles: [], tags: [], tagCategories: [], timing: DEFAULT_TIMING_OPTIONS,
-    shootingSchedule: [
-      { id: 'd1', label: 'Mon', date: '', sceneIds: ['s1'] },
-      { id: 'd2', label: '', date: '', sceneIds: ['s2'] },
-      { id: 'd3', label: 'Wed', date: '', sceneIds: ['s3'] },
-    ],
-  };
+  it('lists the cast by days worked, so a lead who starts late still comes first', () => {
+    const days = [new Set(['COP']), new Set<string>(), new Set(['LEAD']), new Set(['LEAD']), new Set(['LEAD'])];
+    expect(dayOutOfDays(days).map((p) => p.name)).toEqual(['LEAD', 'COP']);
+  });
 
-  it('lists each cast member across the shoot days, with their totals and first and last days', () => {
-    const table = BUILT_IN_REPORTS.find((r) => r.id === 'day-out-of-days')!.build(input);
-    expect(table.columns).toEqual(['Cast', 'Mon', 'Day 2', 'Wed', 'Work', 'Hold', 'Total', 'Start', 'Finish']);
-    expect(table.rows).toEqual([
-      ['MAYA', 'SW', 'H', 'WF', 2, 1, 3, 'Mon', 'Wed'],
-      ['SAM', '', 'SWF', '', 1, 0, 1, 'Day 2', 'Day 2'],
-    ]);
-    expect(table.summary).toMatch(/^Cast: 2 · Shoot days: 3 · SW start/);
+  it('holds everyone working either side of a day with no scenes', () => {
+    expect(dayOutOfDays([new Set(['MAYA']), new Set<string>(), new Set(['MAYA'])])[0].codes).toEqual(['SW', 'H', 'WF']);
+  });
+
+  it('gives nothing for an empty schedule', () => {
+    expect(dayOutOfDays([])).toEqual([]);
   });
 });

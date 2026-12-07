@@ -160,7 +160,11 @@
       "note_one": "{{count}} नोट",
       "note_other": "{{count}} नोट",
       "reply_one": "{{count}} जवाब",
-      "reply_other": "{{count}} जवाब"
+      "reply_other": "{{count}} जवाब",
+      "shootDay_one": "{{count}} शूटिंग दिन",
+      "shootDay_other": "{{count}} शूटिंग दिन",
+      "emptyDay_one": "बिना सीन के {{count}} दिन, H चिह्नित",
+      "emptyDay_other": "बिना सीन के {{count}} दिन, H चिह्नित"
     },
     "scenes": {
       "label": "सीन रिपोर्ट",
@@ -238,7 +242,8 @@
     "dayOutOfDays": {
       "label": "कलाकारों के काम के दिन (Day Out of Days)",
       "description": "शूटिंग के दिनों के सामने कलाकार: कौन कब शुरू करता है, काम करता है, होल्ड पर है और ख़त्म करता है",
-      "summary": "कलाकार: {{cast}} · शूटिंग के दिन: {{days}} · SW शुरुआत · W काम · WF समाप्ति · SWF एक ही दिन · H होल्ड",
+      "summary": "{{cast}} · {{days}} · SW शुरुआत · W काम · WF समाप्ति · SWF एक ही दिन · H होल्ड",
+      "noSchedule": "अभी कोई शूटिंग दिन नहीं है। {{path}} में योजना बनाएँ।",
       "columns": {
         "work": "काम",
         "hold": "होल्ड",

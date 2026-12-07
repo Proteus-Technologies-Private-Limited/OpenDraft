@@ -160,7 +160,11 @@
       "note_one": "{{count}} ಟಿಪ್ಪಣಿ",
       "note_other": "{{count}} ಟಿಪ್ಪಣಿಗಳು",
       "reply_one": "{{count}} ಉತ್ತರ",
-      "reply_other": "{{count}} ಉತ್ತರಗಳು"
+      "reply_other": "{{count}} ಉತ್ತರಗಳು",
+      "shootDay_one": "{{count}} ಶೂಟಿಂಗ್ ದಿನ",
+      "shootDay_other": "{{count}} ಶೂಟಿಂಗ್ ದಿನಗಳು",
+      "emptyDay_one": "ದೃಶ್ಯವಿಲ್ಲದ {{count}} ದಿನ, H ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ",
+      "emptyDay_other": "ದೃಶ್ಯವಿಲ್ಲದ {{count}} ದಿನಗಳು, H ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ"
     },
     "scenes": {
       "label": "ಸೀನ್ ವರದಿ",
@@ -238,7 +242,8 @@
     "dayOutOfDays": {
       "label": "ಕಲಾವಿದರ ಕೆಲಸದ ದಿನಗಳು (Day Out of Days)",
       "description": "ಚಿತ್ರೀಕರಣ ದಿನಗಳ ಎದುರು ಕಲಾವಿದರು: ಯಾರು ಯಾವಾಗ ಆರಂಭಿಸುತ್ತಾರೆ, ಕೆಲಸ ಮಾಡುತ್ತಾರೆ, ಕಾಯುತ್ತಾರೆ, ಮುಗಿಸುತ್ತಾರೆ",
-      "summary": "ಕಲಾವಿದರು: {{cast}} · ಚಿತ್ರೀಕರಣ ದಿನಗಳು: {{days}} · SW ಆರಂಭ · W ಕೆಲಸ · WF ಮುಕ್ತಾಯ · SWF ಒಂದೇ ದಿನ · H ಕಾಯುವಿಕೆ",
+      "summary": "{{cast}} · {{days}} · SW ಆರಂಭ · W ಕೆಲಸ · WF ಮುಕ್ತಾಯ · SWF ಒಂದೇ ದಿನ · H ಕಾಯುವಿಕೆ",
+      "noSchedule": "ಇನ್ನೂ ಶೂಟಿಂಗ್ ದಿನಗಳಿಲ್ಲ. {{path}} ನಲ್ಲಿ ಯೋಜಿಸಿ.",
       "columns": {
         "work": "ಕೆಲಸ",
         "hold": "ಕಾಯುವಿಕೆ",
