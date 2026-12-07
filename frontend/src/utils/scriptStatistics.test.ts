@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseHeading } from './scriptStatistics';
+import type { JSONContent } from '@tiptap/react';
+import { computeCharacterPresence, parseHeading, sortPresence } from './scriptStatistics';
 
 describe('parseHeading', () => {
   it('splits prefix, location and time', () => {
@@ -67,5 +68,48 @@ describe('parseHeading with SmartType lists', () => {
 
   it('does not change dot-separated time parsing for callers without saved times', () => {
     expect(parseHeading('INT. ROOM. NOON')).toEqual({ prefix: 'INT.', location: 'ROOM. NOON', timeOfDay: '' });
+  });
+});
+
+describe('character presence', () => {
+  const T = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
+  const scene = (n: number, ...lines: Array<[string, string]>) => [
+    T('sceneHeading', `INT. ROOM ${n} - DAY`), ...lines.flatMap(([who, said]) => [T('character', who), T('dialogue', said)]),
+  ];
+  const doc: JSONContent = {
+    type: 'doc',
+    content: [
+      ...scene(1, ['COP', 'Stop.']),
+      ...scene(2, ['MAYA', 'One two three.'], ['MAYA (V.O.)', 'Four.'], ['COP', 'Go.']),
+      ...scene(3),
+      ...scene(4, ['ZED', 'Hi.']),
+      ...scene(5),
+      ...scene(6, ['MAYA', 'Back.'], ['ZED', 'Bye.']),
+    ],
+  };
+
+  it('counts each character’s speeches and words in every scene, and where they drop out longest', () => {
+    const maya = computeCharacterPresence(doc, []).find((e) => e.name === 'MAYA')!;
+    expect(maya.speeches).toEqual([0, 2, 0, 0, 0, 1]);
+    expect(maya.words).toEqual([0, 4, 0, 0, 0, 1]);
+    expect([maya.first, maya.last]).toEqual([1, 5]);
+    // Scenes 3 to 5 (indexes 2–4) without a line.
+    expect(maya.longestAbsence).toEqual({ from: 2, length: 3 });
+    const zed = computeCharacterPresence(doc, []).find((e) => e.name === 'ZED')!;
+    expect(zed.longestAbsence).toEqual({ from: 4, length: 1 });
+    // Scenes 1 and 2, one after the other: never absent in between.
+    expect(computeCharacterPresence(doc, []).find((e) => e.name === 'COP')!.longestAbsence).toBeNull();
+  });
+
+  it('lists by most scenes, ties by who speaks first, as before', () => {
+    expect(computeCharacterPresence(doc, []).map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
+  });
+
+  it('sorts by first and last appearance, by dialogue and by name', () => {
+    const entries = computeCharacterPresence(doc, []);
+    expect(sortPresence(entries, 'first').map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
+    expect(sortPresence(entries, 'last').map((e) => e.name)).toEqual(['MAYA', 'ZED', 'COP']);
+    expect(sortPresence(entries, 'dialogue').map((e) => e.name)).toEqual(['MAYA', 'COP', 'ZED']);
+    expect(sortPresence(entries, 'name').map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
   });
 });

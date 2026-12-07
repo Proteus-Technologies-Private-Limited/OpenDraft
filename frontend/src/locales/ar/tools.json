@@ -96,7 +96,26 @@
       "sceneLabel": "المشهد {{number}}"
     },
     "presence": {
-      "title": "حضور الشخصيات حسب المشهد"
+      "title": "حضور الشخصيات حسب المشهد",
+      "order": "الترتيب",
+      "orders": {
+        "scenes": "الأكثر مشاهد",
+        "first": "أول ظهور",
+        "last": "آخر ظهور",
+        "dialogue": "الأكثر حوارًا",
+        "name": "الاسم"
+      },
+      "showEveryone": "إظهار الجميع ({{count}})",
+      "absence": "أطول غياب",
+      "absenceTip": "أكثر المشاهد المتتالية بلا سطر، بين أول مشهد للشخصية وآخره",
+      "absenceRange": "لا سطور من المشهد {{from}} إلى {{to}}",
+      "cellTip": "المشهد {{scene}}: {{speeches}}، {{words}}",
+      "speeches_zero": "لا مقاطع حوار",
+      "speeches_one": "مقطع حوار واحد",
+      "speeches_two": "مقطعا حوار",
+      "speeches_few": "{{count}} مقاطع حوار",
+      "speeches_many": "{{count}} مقطع حوار",
+      "speeches_other": "{{count}} مقطع حوار"
     },
     "timing": {
       "title": "تقرير التوقيت — تقريبًا {{time}}",

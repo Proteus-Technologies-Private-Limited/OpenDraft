@@ -84,7 +84,22 @@
       "sceneLabel": "سین {{number}}"
     },
     "presence": {
-      "title": "ہر سین میں کرداروں کی موجودگی"
+      "title": "ہر سین میں کرداروں کی موجودگی",
+      "order": "ترتیب",
+      "orders": {
+        "scenes": "سب سے زیادہ مناظر",
+        "first": "پہلی موجودگی",
+        "last": "آخری موجودگی",
+        "dialogue": "سب سے زیادہ مکالمہ",
+        "name": "نام"
+      },
+      "showEveryone": "سب دکھائیں ({{count}})",
+      "absence": "سب سے لمبی غیر حاضری",
+      "absenceTip": "کردار کے پہلے اور آخری منظر کے درمیان بغیر مکالمے کے مسلسل سب سے زیادہ مناظر",
+      "absenceRange": "منظر {{from}} سے {{to}} تک کوئی مکالمہ نہیں",
+      "cellTip": "منظر {{scene}}: {{speeches}}، {{words}}",
+      "speeches_one": "{{count}} مکالمہ",
+      "speeches_other": "{{count}} مکالمے"
     },
     "timing": {
       "title": "ٹائمنگ رپورٹ — متوقع {{time}}",

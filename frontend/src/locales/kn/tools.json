@@ -84,7 +84,22 @@
       "sceneLabel": "ಸೀನ್ {{number}}"
     },
     "presence": {
-      "title": "ಸೀನ್ ಪ್ರಕಾರ ಪಾತ್ರಗಳ ಉಪಸ್ಥಿತಿ"
+      "title": "ಸೀನ್ ಪ್ರಕಾರ ಪಾತ್ರಗಳ ಉಪಸ್ಥಿತಿ",
+      "order": "ಕ್ರಮ",
+      "orders": {
+        "scenes": "ಹೆಚ್ಚು ದೃಶ್ಯಗಳು",
+        "first": "ಮೊದಲ ಹಾಜರಿ",
+        "last": "ಕೊನೆಯ ಹಾಜರಿ",
+        "dialogue": "ಹೆಚ್ಚು ಸಂಭಾಷಣೆ",
+        "name": "ಹೆಸರು"
+      },
+      "showEveryone": "ಎಲ್ಲರನ್ನೂ ತೋರಿಸಿ ({{count}})",
+      "absence": "ಅತಿ ದೀರ್ಘ ಗೈರು",
+      "absenceTip": "ಪಾತ್ರದ ಮೊದಲ ಮತ್ತು ಕೊನೆಯ ದೃಶ್ಯಗಳ ನಡುವೆ ಸಂಭಾಷಣೆ ಇಲ್ಲದ ಸತತ ಹೆಚ್ಚು ದೃಶ್ಯಗಳು",
+      "absenceRange": "ದೃಶ್ಯ {{from}} ರಿಂದ {{to}} ರವರೆಗೆ ಸಂಭಾಷಣೆ ಇಲ್ಲ",
+      "cellTip": "ದೃಶ್ಯ {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} ಸಂಭಾಷಣೆ",
+      "speeches_other": "{{count}} ಸಂಭಾಷಣೆಗಳು"
     },
     "timing": {
       "title": "ಸಮಯದ ವರದಿ — ಅಂದಾಜು {{time}}",
