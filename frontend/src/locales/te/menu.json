@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} నోట్(లు)తో దిగుమతి అయింది. వివరాల కోసం కన్సోల్ చూడండి.",
     "importFailed": "దిగుమతి విఫలమైంది: {{message}}",
     "compareFileFailed": "ఈ ఫైల్‌తో పోల్చలేకపోయాం: {{message}}",
+    "compareFileNotes": "{{notes}} గమనికలతో చదవబడింది, మొదటిది: {{first}} మిగతావి కన్సోల్‌లో ఉన్నాయి.",
     "importedAvYaml": "AV YAML నుండి {{rows}} షాట్(లు) దిగుమతి అయ్యాయి",
     "importedAvSheetBodies": "{{bodies}} బాడీలలో {{rows}} షాట్(లు) దిగుమతి అయ్యాయి; {{columns}} కాలమ్(లు) సరిపోలాయి: {{roles}}",
     "importedAvSheet": "{{rows}} షాట్(లు) దిగుమతి అయ్యాయి; {{columns}} కాలమ్(లు) సరిపోలాయి: {{roles}}",

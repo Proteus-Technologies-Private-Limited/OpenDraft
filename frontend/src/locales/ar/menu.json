@@ -110,6 +110,7 @@
     "importedWithNotes": "تم الاستيراد مع {{notes}} ملاحظة. راجع وحدة التحكم للتفاصيل.",
     "importFailed": "فشل الاستيراد: {{message}}",
     "compareFileFailed": "تعذّرت المقارنة مع هذا الملف: {{message}}",
+    "compareFileNotes": "قُرئ مع {{notes}} ملاحظة، الأولى: {{first}} البقية في وحدة التحكم.",
     "importedAvYaml": "استُوردت {{rows}} لقطة من AV YAML",
     "importedAvSheetBodies": "استُوردت {{rows}} لقطة عبر {{bodies}} متون؛ طُوبقت {{columns}} أعمدة: {{roles}}",
     "importedAvSheet": "استُوردت {{rows}} لقطة؛ طُوبقت {{columns}} أعمدة: {{roles}}",

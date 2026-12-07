@@ -98,6 +98,7 @@
     "importedWithNotes": "Importado com {{notes}} nota(s). Veja o console para detalhes.",
     "importFailed": "Falha na importação: {{message}}",
     "compareFileFailed": "Não foi possível comparar com este arquivo: {{message}}",
+    "compareFileNotes": "Lido com {{notes}} observação(ões), a primeira: {{first}} As demais estão no console.",
     "importedAvYaml": "{{rows}} plano(s) importado(s) do YAML de AV",
     "importedAvSheetBodies": "{{rows}} plano(s) importado(s) em {{bodies}} corpos; {{columns}} coluna(s) correspondida(s): {{roles}}",
     "importedAvSheet": "{{rows}} plano(s) importado(s); {{columns}} coluna(s) correspondida(s): {{roles}}",

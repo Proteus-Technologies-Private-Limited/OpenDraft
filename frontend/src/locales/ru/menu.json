@@ -102,6 +102,7 @@
     "importedWithNotes": "Импортировано, примечаний: {{notes}}. Подробности в консоли.",
     "importFailed": "Не удалось импортировать: {{message}}",
     "compareFileFailed": "Не удалось сравнить с этим файлом: {{message}}",
+    "compareFileNotes": "Прочитано с замечаниями ({{notes}}), первое: {{first}} Остальные — в консоли.",
     "importedAvYaml": "Из AV YAML импортировано кадров: {{rows}}",
     "importedAvSheetBodies": "Импортировано кадров: {{rows}}, блоков: {{bodies}}; сопоставлено столбцов: {{columns}} ({{roles}})",
     "importedAvSheet": "Импортировано кадров: {{rows}}; сопоставлено столбцов: {{columns}} ({{roles}})",

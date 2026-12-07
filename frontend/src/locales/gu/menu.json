@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} નોંધ સાથે ઇમ્પોર્ટ થયું. વિગતો માટે કન્સોલ જુઓ.",
     "importFailed": "ઇમ્પોર્ટ નિષ્ફળ: {{message}}",
     "compareFileFailed": "આ ફાઇલ સાથે સરખામણી થઈ શકી નહીં: {{message}}",
+    "compareFileNotes": "{{notes}} નોંધ સાથે વંચાયું, પહેલી: {{first}} બાકીની કન્સોલમાં છે.",
     "importedAvYaml": "AV YAML માંથી {{rows}} શોટ ઇમ્પોર્ટ થયા",
     "importedAvSheetBodies": "{{bodies}} ભાગોમાં {{rows}} શોટ ઇમ્પોર્ટ થયા; {{columns}} કૉલમ મળી: {{roles}}",
     "importedAvSheet": "{{rows}} શોટ ઇમ્પોર્ટ થયા; {{columns}} કૉલમ મળી: {{roles}}",

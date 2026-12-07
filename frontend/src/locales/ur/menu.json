@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} نوٹ(س) کے ساتھ امپورٹ ہوا۔ تفصیل کے لیے کنسول دیکھیں۔",
     "importFailed": "امپورٹ ناکام ہوا: {{message}}",
     "compareFileFailed": "اس فائل سے موازنہ نہیں ہو سکا: {{message}}",
+    "compareFileNotes": "{{notes}} نوٹس کے ساتھ پڑھا گیا، پہلا: {{first}} باقی کنسول میں ہیں۔",
     "importedAvYaml": "AV YAML سے {{rows}} شاٹ(س) امپورٹ ہوئے",
     "importedAvSheetBodies": "{{bodies}} حصوں میں {{rows}} شاٹ(س) امپورٹ ہوئے؛ {{columns}} کالم(ز) ملے: {{roles}}",
     "importedAvSheet": "{{rows}} شاٹ(س) امپورٹ ہوئے؛ {{columns}} کالم(ز) ملے: {{roles}}",

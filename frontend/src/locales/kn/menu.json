@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} ಟಿಪ್ಪಣಿ(ಗಳು) ಸಹಿತ ಇಂಪೋರ್ಟ್ ಮಾಡಲಾಗಿದೆ. ವಿವರಗಳಿಗೆ ಕನ್ಸೋಲ್ ನೋಡಿ.",
     "importFailed": "ಇಂಪೋರ್ಟ್ ವಿಫಲವಾಯಿತು: {{message}}",
     "compareFileFailed": "ಈ ಫೈಲ್‌ನೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಲಿಲ್ಲ: {{message}}",
+    "compareFileNotes": "{{notes}} ಟಿಪ್ಪಣಿಗಳೊಂದಿಗೆ ಓದಲಾಗಿದೆ, ಮೊದಲನೆಯದು: {{first}} ಉಳಿದವು ಕನ್ಸೋಲ್‌ನಲ್ಲಿವೆ.",
     "importedAvYaml": "AV YAML ನಿಂದ {{rows}} ಶಾಟ್(ಗಳು) ಇಂಪೋರ್ಟ್ ಮಾಡಲಾಗಿದೆ",
     "importedAvSheetBodies": "{{bodies}} ಭಾಗಗಳಾದ್ಯಂತ {{rows}} ಶಾಟ್(ಗಳು) ಇಂಪೋರ್ಟ್ ಮಾಡಲಾಗಿದೆ; {{columns}} ಕಾಲಮ್(ಗಳು) ಹೊಂದಿಕೆಯಾದವು: {{roles}}",
     "importedAvSheet": "{{rows}} ಶಾಟ್(ಗಳು) ಇಂಪೋರ್ಟ್ ಮಾಡಲಾಗಿದೆ; {{columns}} ಕಾಲಮ್(ಗಳು) ಹೊಂದಿಕೆಯಾದವು: {{roles}}",

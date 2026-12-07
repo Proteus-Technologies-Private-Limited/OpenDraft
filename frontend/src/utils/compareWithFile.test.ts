@@ -9,6 +9,7 @@ import { computeScriptDiff } from './scriptDiff';
 import { exportFountain } from './fountainExporter';
 import { useEditorStore } from '../stores/editorStore';
 import { SUGGEST_INSERT } from '../editor/suggestions';
+import { usePluginDataStore } from '../stores/pluginDataStore';
 
 const T = (type: string, text: string, marks?: JSONContent['marks']): JSONContent => ({
   type, content: [{ type: 'text', text, ...(marks ? { marks } : {}) }],
@@ -50,12 +51,22 @@ describe('comparing with a file', () => {
   });
 
   it('leaves the open script and its settings alone', async () => {
-    useEditorStore.setState({ documentTitle: 'Pilot' });
+    // What an import resets (resetStoresForImport): a comparison must leave it all as it was.
+    const note = { id: 'n1', content: 'Keep me', createdAt: '' };
+    const beat = { id: 'b1', title: 'Act one turn' };
+    useEditorStore.setState({ documentTitle: 'Pilot', notes: [note] as never, beats: [beat] as never, shootingSchedule: [{ id: 'd1', label: 'Mon', date: '', sceneIds: [] }] });
+    usePluginDataStore.getState().setAll({ keep: { a: 1 } });
     const before = JSON.stringify(useEditorStore.getState().pageLayout);
     await compareWithFile('Other.fountain', 'Title: Other\n\nEXT. FERRY - NIGHT\n\nFog.\n', MINE);
-    expect(useEditorStore.getState().documentTitle).toBe('Pilot');
-    expect(JSON.stringify(useEditorStore.getState().pageLayout)).toBe(before);
+    const after = useEditorStore.getState();
+    expect(after.documentTitle).toBe('Pilot');
+    expect(after.notes).toEqual([note]);
+    expect(after.beats).toEqual([beat]);
+    expect(after.shootingSchedule).toHaveLength(1);
+    expect(usePluginDataStore.getState().data).toEqual({ keep: { a: 1 } });
+    expect(JSON.stringify(after.pageLayout)).toBe(before);
   });
+
 
   it('compares the script as it prints, without pending suggestions', async () => {
     const suggested = doc(

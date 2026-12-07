@@ -1809,12 +1809,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
     try {
       const file = await openTextOrBinaryFile(importFilters(), binaryImportExtensions());
       if (!file) return;
-      setFileComparison(await compareWithFile(file.name, file.bytes ?? file.text ?? '', editor.getJSON()));
+      const comparison = await compareWithFile(file.name, file.bytes ?? file.text ?? '', editor.getJSON());
+      setFileComparison(comparison);
+      if (comparison.warnings.length > 0) {
+        showToast(t('menu:toasts.compareFileNotes', { notes: comparison.warnings.length, first: comparison.warnings[0] }), 'info');
+        for (const w of comparison.warnings) console.warn('[Compare with file]', w);
+      }
     } catch (err) {
       if (isImportCancelled(err)) return;
       console.error('Compare with file failed:', err);
       showToast(t('menu:toasts.compareFileFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
+  }, [editor]);
+  // Back to the script, where the writer was: the comparison never had it.
+  const closeFileComparison = useCallback(() => {
+    setFileComparison(null);
+    editor?.commands.focus();
   }, [editor]);
 
   const handleImport = useCallback(async () => {
@@ -3381,7 +3391,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             action: handleTrackChangesToggle,
           },
           { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
-          { icon: <FaFileSignature />, label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
+          { icon: <FaClone />, label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
         ],
       },
       // App builds only: a browser tab has nothing that can hold on to a
@@ -4831,16 +4841,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
         && editor.commands.setElementNumber(value, numberDialog.position)}
     />}
     {sourceBackupOpen && <SourceBackupRecovery onClose={() => setSourceBackupOpen(false)} />}
+    {/* A modal over the script: focus moves into it and stays there, so nothing
+        typed reaches a script the writer cannot see; Escape closes it. */}
     {fileComparison && (
-      <div className="script-diff-overlay">
+      <ModalOverlay
+        className="script-diff-overlay"
+        dialogLabel={t('menu:file.compareWithFile')}
+        onClick={(e) => { if (e.target === e.currentTarget) closeFileComparison(); }}
+      >
         <ScriptDiffView
           docA={fileComparison.mine}
           docB={fileComparison.theirs}
           labelA={documentTitle}
           labelB={fileComparison.name}
-          onClose={() => setFileComparison(null)}
+          onClose={closeFileComparison}
         />
-      </div>
+      </ModalOverlay>
     )}
     <RecoverBackupDialog
       open={recoverBackupOpen}

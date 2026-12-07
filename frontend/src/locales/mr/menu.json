@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} टिपांसह इम्पोर्ट केले. तपशीलांसाठी कन्सोल पाहा.",
     "importFailed": "इम्पोर्ट अयशस्वी: {{message}}",
     "compareFileFailed": "या फाइलशी तुलना करता आली नाही: {{message}}",
+    "compareFileNotes": "{{notes}} नोंदींसह वाचले, पहिली: {{first}} बाकीच्या कन्सोलमध्ये आहेत.",
     "importedAvYaml": "AV YAML मधून {{rows}} शॉट इम्पोर्ट केले",
     "importedAvSheetBodies": "{{bodies}} भागांमधून {{rows}} शॉट इम्पोर्ट केले; {{columns}} स्तंभ जुळले: {{roles}}",
     "importedAvSheet": "{{rows}} शॉट इम्पोर्ट केले; {{columns}} स्तंभ जुळले: {{roles}}",

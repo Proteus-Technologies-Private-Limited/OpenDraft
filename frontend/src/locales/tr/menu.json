@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} notla içe aktarıldı. Ayrıntılar için konsola bakın.",
     "importFailed": "İçe aktarma başarısız: {{message}}",
     "compareFileFailed": "Bu dosyayla karşılaştırılamadı: {{message}}",
+    "compareFileNotes": "{{notes}} notla okundu, ilki: {{first}} Diğerleri konsolda.",
     "importedAvYaml": "AV YAML dosyasından {{rows}} çekim içe aktarıldı",
     "importedAvSheetBodies": "{{bodies}} gövdede {{rows}} çekim içe aktarıldı; eşleşen sütun sayısı: {{columns}} ({{roles}})",
     "importedAvSheet": "{{rows}} çekim içe aktarıldı; eşleşen sütun sayısı: {{columns}} ({{roles}})",

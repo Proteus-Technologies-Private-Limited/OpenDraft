@@ -94,6 +94,7 @@
     "importedWithNotes": "{{notes}} ଟିପ୍ପଣୀ ସହ ଇମ୍ପୋର୍ଟ ହେଲା। ବିବରଣୀ ପାଇଁ କନ୍ସୋଲ୍ ଦେଖନ୍ତୁ।",
     "importFailed": "ଇମ୍ପୋର୍ଟ ବିଫଳ ହେଲା: {{message}}",
     "compareFileFailed": "ଏହି ଫାଇଲ ସହ ତୁଳନା ହୋଇପାରିଲା ନାହିଁ: {{message}}",
+    "compareFileNotes": "{{notes}}ଟି ନୋଟ୍ ସହ ପଢ଼ାଗଲା, ପ୍ରଥମଟି: {{first}} ବାକି କନସୋଲରେ ଅଛି।",
     "importedAvYaml": "AV YAML ରୁ {{rows}} ସଟ୍ ଇମ୍ପୋର୍ଟ ହେଲା",
     "importedAvSheetBodies": "{{bodies}} ମୂଳ ଭାଗରେ {{rows}} ସଟ୍ ଇମ୍ପୋର୍ଟ ହେଲା; {{columns}} ସ୍ତମ୍ଭ ମେଳ ଖାଇଲା: {{roles}}",
     "importedAvSheet": "{{rows}} ସଟ୍ ଇମ୍ପୋର୍ଟ ହେଲା; {{columns}} ସ୍ତମ୍ଭ ମେଳ ଖାଇଲା: {{roles}}",

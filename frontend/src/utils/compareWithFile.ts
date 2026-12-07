@@ -19,6 +19,8 @@ export interface FileComparison {
   name: string;
   mine: JSONContent;
   theirs: JSONContent;
+  /** What the importer could not carry over from the file, as Import reports it. */
+  warnings: string[];
 }
 
 const scriptBody = (doc: JSONContent): JSONContent => ({
@@ -27,7 +29,7 @@ const scriptBody = (doc: JSONContent): JSONContent => ({
 });
 
 export async function compareWithFile(name: string, data: string | ArrayBuffer, script: JSONContent): Promise<FileComparison> {
-  const imported = await parseScreenplayImport(name, data, { hydrateStores: false });
+  const imported = await parseScreenplayImport(name, data, { hydrateStores: false, reviewPurpose: 'compare' });
   // As it prints: a collaborator's pending suggestions are not the script's yet.
-  return { name, mine: scriptBody(withoutSuggestionsJSON(script)), theirs: scriptBody(imported.doc) };
+  return { name, mine: scriptBody(withoutSuggestionsJSON(script)), theirs: scriptBody(imported.doc), warnings: imported.warnings };
 }

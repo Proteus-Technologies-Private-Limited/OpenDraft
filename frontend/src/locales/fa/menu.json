@@ -94,6 +94,7 @@
     "importedWithNotes": "با {{notes}} یادداشت درون‌ریزی شد. جزئیات در کنسول است.",
     "importFailed": "درون‌ریزی ناموفق بود: {{message}}",
     "compareFileFailed": "مقایسه با این فایل ممکن نشد: {{message}}",
+    "compareFileNotes": "با {{notes}} یادداشت خوانده شد، نخستین: {{first}} بقیه در کنسول است.",
     "importedAvYaml": "{{rows}} نما از AV YAML درون‌ریزی شد",
     "importedAvSheetBodies": "{{rows}} نما در {{bodies}} بدنه درون‌ریزی شد؛ {{columns}} ستون تطبیق یافت: {{roles}}",
     "importedAvSheet": "{{rows}} نما درون‌ریزی شد؛ {{columns}} ستون تطبیق یافت: {{roles}}",

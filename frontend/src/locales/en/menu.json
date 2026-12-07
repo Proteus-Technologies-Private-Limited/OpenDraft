@@ -94,6 +94,7 @@
     "importedWithNotes": "Imported with {{notes}} note(s). See console for details.",
     "importFailed": "Import failed: {{message}}",
     "compareFileFailed": "Couldn’t compare with this file: {{message}}",
+    "compareFileNotes": "Read with {{notes}} note(s), the first: {{first}} See the console for the rest.",
     "importedAvYaml": "Imported {{rows}} shot(s) from AV YAML",
     "importedAvSheetBodies": "Imported {{rows}} shot(s) across {{bodies}} bodies; matched {{columns}} column(s): {{roles}}",
     "importedAvSheet": "Imported {{rows}} shot(s); matched {{columns}} column(s): {{roles}}",
