@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: برگه تفکیک",
     "location": "لوکیشن",
     "timeOfDay": "زمان روز",
-    "length": "طول",
-    "lengthValue": "{{pages}} صفحه · {{time}}",
+    "length": "طول (صفحه · زمان روی پرده)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "خلاصه",
     "setting": "فضا",
     "cast": "بازیگران",
     "notSpeaking": "{{name}} (بدون دیالوگ)",
     "wearing": "{{name}}، با {{costumes}}",
     "nothingTagged": "هنوز چیزی در این صحنه برچسب نخورده است.",
-    "noScenes": "فیلمنامه هنوز صحنه‌ای برای تفکیک ندارد."
+    "noScenes": "فیلمنامه هنوز صحنه‌ای برای تفکیک ندارد.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

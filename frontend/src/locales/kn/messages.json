@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ಬ್ರೇಕ್‌ಡೌನ್ ಶೀಟ್",
     "location": "ಲೊಕೇಶನ್",
     "timeOfDay": "ದಿನದ ಸಮಯ",
-    "length": "ಉದ್ದ",
-    "lengthValue": "{{pages}} ಪುಟಗಳು · {{time}}",
+    "length": "ಉದ್ದ (ಪುಟಗಳು · ತೆರೆಯ ಸಮಯ)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "ಸಾರಾಂಶ",
     "setting": "ವಾತಾವರಣ",
     "cast": "ಕಲಾವಿದರು",
     "notSpeaking": "{{name}} (ಸಂಭಾಷಣೆ ಇಲ್ಲ)",
     "wearing": "{{name}}, ಧರಿಸಿರುವುದು {{costumes}}",
     "nothingTagged": "ಈ ದೃಶ್ಯದಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಟ್ಯಾಗ್ ಮಾಡಿಲ್ಲ.",
-    "noScenes": "ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ಬ್ರೇಕ್‌ಡೌನ್ ಮಾಡಲು ಇನ್ನೂ ದೃಶ್ಯಗಳಿಲ್ಲ."
+    "noScenes": "ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ಬ್ರೇಕ್‌ಡೌನ್ ಮಾಡಲು ಇನ್ನೂ ದೃಶ್ಯಗಳಿಲ್ಲ.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

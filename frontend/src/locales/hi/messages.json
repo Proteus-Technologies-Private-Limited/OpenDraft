@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ब्रेकडाउन शीट",
     "location": "लोकेशन",
     "timeOfDay": "दिन का समय",
-    "length": "लंबाई",
-    "lengthValue": "{{pages}} पेज · {{time}}",
+    "length": "लंबाई (पेज · स्क्रीन टाइम)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "सारांश",
     "setting": "माहौल",
     "cast": "कलाकार",
     "notSpeaking": "{{name}} (बिना संवाद)",
     "wearing": "{{name}}, पहने हुए {{costumes}}",
     "nothingTagged": "इस सीन में अभी कुछ टैग नहीं किया गया है।",
-    "noScenes": "स्क्रिप्ट में अभी ब्रेकडाउन के लिए कोई सीन नहीं है।"
+    "noScenes": "स्क्रिप्ट में अभी ब्रेकडाउन के लिए कोई सीन नहीं है।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

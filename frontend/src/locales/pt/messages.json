@@ -529,14 +529,15 @@
     "sheetTitle": "{{title}}: folha de decupagem",
     "location": "Locação",
     "timeOfDay": "Período do dia",
-    "length": "Duração",
-    "lengthValue": "{{pages}} páginas · {{time}}",
+    "length": "Duração (páginas · tempo de tela)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Sinopse",
     "setting": "Ambientação",
     "cast": "Elenco",
     "notSpeaking": "{{name}} (sem falas)",
     "wearing": "{{name}}, usando {{costumes}}",
     "nothingTagged": "Nada marcado nesta cena ainda.",
-    "noScenes": "O roteiro ainda não tem cenas para decupar."
+    "noScenes": "O roteiro ainda não tem cenas para decupar.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

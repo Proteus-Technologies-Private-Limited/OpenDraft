@@ -529,14 +529,15 @@
     "sheetTitle": "{{title}} : fiche de dépouillement",
     "location": "Décor",
     "timeOfDay": "Moment de la journée",
-    "length": "Durée",
-    "lengthValue": "{{pages}} pages · {{time}}",
+    "length": "Durée (pages · temps à l’écran)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Synopsis",
     "setting": "Ambiance",
     "cast": "Distribution",
     "notSpeaking": "{{name}} (sans réplique)",
     "wearing": "{{name}}, en {{costumes}}",
     "nothingTagged": "Rien n’est encore étiqueté dans cette scène.",
-    "noScenes": "Le script n’a pas encore de scènes à dépouiller."
+    "noScenes": "Le script n’a pas encore de scènes à dépouiller.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

@@ -4,8 +4,14 @@
  * says more than once — the "again?" a reader notices before the writer does.
  *
  * Only what is read or heard counts: action, dialogue and the like. Scene
- * headings, cues and transitions repeat by design, and the characters' own
- * names are left out of the word list for the same reason.
+ * headings, cues, transitions and parentheticals ("beat", "pause") repeat by
+ * design, and the characters' own names are left out of the word list for
+ * the same reason.
+ *
+ * Common words are left out two ways: a list for English, the language most
+ * scripts are written in, and, in a script long enough to tell, any word in
+ * a large share of its passages — the "is", "de" or "है" of whatever
+ * language it is in.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
@@ -24,7 +30,13 @@ theirs them themselves then there these they this those through to too under unt
 when where which while who whom why will with would you your yours yourself yourselves im youre dont cant
 wont isnt its thats theres hes shes theyre were ive youve weve id youd hed shed wed ill youll hell shell
 well yeah oh uh um okay ok got get gets go goes going gonna wanna one two back like just
+beat pause continued contd more
 `.trim().split(/\s+/));
+
+/** A script needs this many passages before how widely a word is spread says it is common. */
+const COMMON_MIN_PASSAGES = 30;
+/** A word in at least this share of the passages is the language's own glue, not the script's. */
+const COMMON_SHARE = 0.35;
 
 /** The most a report lists; a script's long tail of words used twice says little. */
 const MAX_ROWS = 300;
@@ -32,21 +44,44 @@ const MAX_ROWS = 300;
 const PHRASE_MAX = 6;
 const PHRASE_MIN = 3;
 
-/** Elements written to be read or heard, rather than to label or join. */
-const SKIPPED = new Set(['sceneHeading', 'character', 'transition', 'titlePage']);
-const DIALOGUE = new Set(['dialogue', 'parenthetical', 'lyrics']);
+/** Elements written to be read or heard, rather than to label, join or direct. */
+const SKIPPED = new Set(['sceneHeading', 'character', 'transition', 'titlePage', 'parenthetical']);
+const DIALOGUE = new Set(['dialogue', 'lyrics']);
+
+/** Where a sentence ends, in the scripts OpenDraft writes. A phrase never runs across one. */
+const SENTENCE_END = /[.!?…।॥؟。！？]+/u;
+
+interface Token {
+  word: string;
+  /** Written with a capital, as a name is — "Will", not "will". */
+  capital: boolean;
+}
 
 interface Passage {
   scene: string;
   /** Who says it; empty for action and the like. */
   speaker: string;
-  words: string[];
+  /** Its sentences, each a run of words. */
+  sentences: Token[][];
 }
 
 let segmenter: Intl.Segmenter | null | undefined;
 
-/** The words of a passage, lower-cased: by the locale's own word breaks where the browser has them. */
-export function wordsOf(text: string): string[] {
+/**
+ * A word as the list keeps it: lower-cased, a French or Italian elided article
+ * taken off ("l'homme" → "homme", "c'est" → "est") and any other apostrophe
+ * dropped ("don't" → "dont").
+ */
+function cleanWord(raw: string): string {
+  const parts = raw.split(/['’]/);
+  const word = parts.length === 2 && parts[0].length <= 2 && parts[1].length >= 3 && /[^aeiou]$/i.test(parts[0])
+    ? parts[1]
+    : parts.join('');
+  // toLowerCase, not toLocaleLowerCase: a Turkish interface would read "IT" as "ıt".
+  return word.toLowerCase();
+}
+
+function tokensOf(text: string): Token[] {
   if (segmenter === undefined) {
     segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
   }
@@ -54,8 +89,13 @@ export function wordsOf(text: string): string[] {
     ? [...segmenter.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment)
     : text.match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’]*/gu) ?? [];
   return raw
-    .map((w) => w.replace(/[’']/g, '').toLocaleLowerCase())
-    .filter((w) => w && !/^\p{N}+$/u.test(w));
+    .map((w) => ({ word: cleanWord(w), capital: /^\p{Lu}/u.test(w) }))
+    .filter((t) => t.word && !/^\p{N}+$/u.test(t.word));
+}
+
+/** The words of a passage, lower-cased: by the locale's own word breaks where the browser has them. */
+export function wordsOf(text: string): string[] {
+  return tokensOf(text).map((t) => t.word);
 }
 
 /** Every passage the script reads or speaks, with its scene and speaker. */
@@ -74,11 +114,12 @@ function passages(doc: JSONContent, input: ReportInput): Passage[] {
       speaker = cueName(jsonBlockText(node));
       return;
     }
+    if (type === 'parenthetical') return;
     if (SKIPPED.has(type) || isNonPrintingType(type)) return;
     const isDialogue = DIALOGUE.has(type);
     if (!isDialogue) speaker = '';
-    const words = wordsOf(jsonBlockText(node));
-    if (words.length) out.push({ scene, speaker: isDialogue ? speaker : '', words });
+    const sentences = jsonBlockText(node).split(SENTENCE_END).map(tokensOf).filter((s) => s.length);
+    if (sentences.length) out.push({ scene, speaker: isDialogue ? speaker : '', sentences });
   };
   (doc.content ?? []).forEach((node, i) => {
     if (sceneAt.has(i)) {
@@ -92,12 +133,25 @@ function passages(doc: JSONContent, input: ReportInput): Passage[] {
   return out;
 }
 
-/** The words of the characters' names, which the word list leaves out. */
+/** The words of the characters' names, which the word list leaves out where they are written as names. */
 function nameWords(input: ReportInput, found: Passage[]): Set<string> {
   const names = new Set<string>();
   for (const p of found) if (p.speaker) names.add(p.speaker);
   for (const profile of input.characterProfiles) if (profile.name) names.add(profile.name);
   return new Set([...names].flatMap((name) => wordsOf(name)));
+}
+
+/**
+ * Words common to so many passages that they are the language's own, not
+ * the script's: none in a script too short to tell.
+ */
+function commonWords(found: Passage[]): Set<string> {
+  if (found.length < COMMON_MIN_PASSAGES) return new Set();
+  const spread = new Map<string, number>();
+  for (const p of found) {
+    for (const word of new Set(p.sentences.flatMap((s) => s.map((t) => t.word)))) spread.set(word, (spread.get(word) ?? 0) + 1);
+  }
+  return new Set([...spread].filter(([, n]) => n / found.length >= COMMON_SHARE).map(([word]) => word));
 }
 
 const sceneList = (scenes: Set<string>) => [...scenes].join(', ');
@@ -106,12 +160,12 @@ const sceneList = (scenes: Set<string>) => [...scenes].join(', ');
 export function wordUsageReport(input: ReportInput): ReportTable {
   const found = passages(input.doc, input);
   const names = nameWords(input, found);
+  const common = commonWords(found);
   const byWord = new Map<string, { uses: number; dialogue: number; scenes: Set<string>; speakers: Map<string, number> }>();
-  let total = 0;
   for (const p of found) {
-    for (const word of p.words) {
-      if (STOP_WORDS.has(word) || names.has(word) || (word.length < 3 && /^[a-z]+$/.test(word))) continue;
-      total++;
+    for (const { word, capital } of p.sentences.flat()) {
+      // A name only where it is written as one: a character called WILL leaves "will" alone.
+      if (STOP_WORDS.has(word) || common.has(word) || (capital && names.has(word)) || (word.length < 3 && /^[a-z]+$/.test(word))) continue;
       const entry = byWord.get(word) ?? { uses: 0, dialogue: 0, scenes: new Set<string>(), speakers: new Map<string, number>() };
       entry.uses++;
       if (p.scene) entry.scenes.add(p.scene);
@@ -122,8 +176,8 @@ export function wordUsageReport(input: ReportInput): ReportTable {
       byWord.set(word, entry);
     }
   }
-  const rows = [...byWord.entries()]
-    .filter(([, e]) => e.uses > 1)
+  const listed = [...byWord.entries()].filter(([, e]) => e.uses > 1);
+  const rows = listed
     .sort((a, b) => b[1].uses - a[1].uses || a[0].localeCompare(b[0]))
     .slice(0, MAX_ROWS)
     .map(([word, e]) => {
@@ -132,7 +186,8 @@ export function wordUsageReport(input: ReportInput): ReportTable {
     });
   return {
     title: t('messages:reports.wordUsage.label'),
-    summary: t('messages:reports.wordUsage.summary', { words: byWord.size, uses: total }),
+    // What the table lists: words used more than once, and how often in all.
+    summary: t('messages:reports.wordUsage.summary', { words: listed.length, uses: listed.reduce((n, [, e]) => n + e.uses, 0) }),
     columns: [
       t('messages:reports.wordUsage.columns.word'), t('messages:reports.wordUsage.columns.uses'),
       t('messages:reports.wordUsage.columns.scenes'), t('messages:reports.wordUsage.columns.dialogue'),
@@ -143,30 +198,44 @@ export function wordUsageReport(input: ReportInput): ReportTable {
 }
 
 /**
- * Phrases of three to six words the script uses more than once, longest
- * first; a phrase that only ever comes as part of a longer one is that one.
+ * Phrases of three to six words the script uses more than once, within a
+ * sentence, longest first; a phrase that only ever comes as part of a longer
+ * one is that one.
  */
 export function repeatedPhrasesReport(input: ReportInput): ReportTable {
   const found = passages(input.doc, input);
-  const counts = new Map<string, { uses: number; scenes: Set<string>; size: number }>();
+  const counts = new Map<string, { uses: number; scenes: Set<string>; words: string[] }>();
   for (const p of found) {
-    for (let size = PHRASE_MAX; size >= PHRASE_MIN; size--) {
-      for (let i = 0; i + size <= p.words.length; i++) {
-        const words = p.words.slice(i, i + size);
-        if (words.every((w) => STOP_WORDS.has(w))) continue;
-        const phrase = words.join(' ');
-        const entry = counts.get(phrase) ?? { uses: 0, scenes: new Set<string>(), size };
-        entry.uses++;
-        if (p.scene) entry.scenes.add(p.scene);
-        counts.set(phrase, entry);
+    for (const sentence of p.sentences) {
+      const words = sentence.map((t) => t.word);
+      for (let size = PHRASE_MIN; size <= PHRASE_MAX; size++) {
+        for (let i = 0; i + size <= words.length; i++) {
+          const run = words.slice(i, i + size);
+          if (run.every((w) => STOP_WORDS.has(w))) continue;
+          const phrase = run.join(' ');
+          const entry = counts.get(phrase) ?? { uses: 0, scenes: new Set<string>(), words: run };
+          entry.uses++;
+          if (p.scene) entry.scenes.add(p.scene);
+          counts.set(phrase, entry);
+        }
       }
     }
   }
-  const repeated = [...counts.entries()].filter(([, e]) => e.uses > 1);
-  const kept = repeated.filter(([phrase, e]) => !repeated.some(([longer, l]) =>
-    l.size > e.size && l.uses === e.uses && ` ${longer} `.includes(` ${phrase} `)));
+  const repeated = [...counts].filter(([, e]) => e.uses > 1);
+  // Each phrase hides the two one word shorter inside it when they are used
+  // no more often than it is: the chain covers every shorter piece, in time
+  // that grows with the number of phrases, not its square.
+  const hidden = new Set<string>();
+  for (const [, e] of repeated) {
+    if (e.words.length <= PHRASE_MIN) continue;
+    for (const piece of [e.words.slice(1), e.words.slice(0, -1)]) {
+      const key = piece.join(' ');
+      if (counts.get(key)?.uses === e.uses) hidden.add(key);
+    }
+  }
+  const kept = repeated.filter(([phrase]) => !hidden.has(phrase));
   const rows = kept
-    .sort((a, b) => b[1].uses - a[1].uses || b[1].size - a[1].size || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1].uses - a[1].uses || b[1].words.length - a[1].words.length || a[0].localeCompare(b[0]))
     .slice(0, MAX_ROWS)
     .map(([phrase, e]) => [phrase, e.uses, sceneList(e.scenes)]);
   return {

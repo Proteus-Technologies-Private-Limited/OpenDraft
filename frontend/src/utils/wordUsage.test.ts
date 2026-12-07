@@ -59,3 +59,59 @@ describe('repeated phrases', () => {
     expect(repeatedPhrasesReport(input(T('sceneHeading', 'INT. ROOM - DAY'), T('action', 'Once upon a time.'))).rows).toEqual([]);
   });
 });
+
+describe('what counts as a word', () => {
+  it('takes off a French elided article but keeps an English contraction whole, and lower-cases as English does', () => {
+    expect(wordsOf("C'est l'homme. It's IT.")).toEqual(['est', 'homme', 'its', 'it']);
+  });
+
+  it('leaves parentheticals out: "beat" is a direction, not a word the script leans on', () => {
+    const table = wordUsageReport(input(
+      T('sceneHeading', 'INT. ROOM - DAY'),
+      T('character', 'MAYA'), T('parenthetical', '(beat)'), T('dialogue', 'Listen.'),
+      T('character', 'MAYA'), T('parenthetical', '(beat)'), T('dialogue', 'Listen.'),
+    ));
+    expect(table.rows.map((r) => r[0])).toEqual(['listen']);
+  });
+
+  it('leaves a name out only where it is written as one: a character HOPE leaves "hope" alone', () => {
+    const table = wordUsageReport(input(
+      T('sceneHeading', 'INT. ROOM - DAY'),
+      T('character', 'HOPE'), T('dialogue', 'There is hope. No hope left.'),
+      T('action', 'Hope leaves.'),
+    ));
+    expect(table.rows.find((r) => r[0] === 'hope')).toEqual(['hope', 2, 1, 2, 0, 'HOPE (2)']);
+  });
+
+  it('in a long script, leaves out the words in most passages, in any language', () => {
+    const lines = Array.from({ length: 40 }, (_, i) => T('action', `Que la casa ${i % 5 ? 'azul' : 'roja'} que espera.`));
+    const words = wordUsageReport(input(T('sceneHeading', 'INT. CASA - DÍA'), ...lines)).rows.map((r) => r[0]);
+    expect(words).not.toContain('que');
+    expect(words).not.toContain('casa');
+    expect(words).toContain('roja');
+  });
+
+  it('sums up only what the table lists', () => {
+    expect(wordUsageReport(SCRIPT).summary).toBe('Words: 3 · Uses: 12');
+  });
+});
+
+describe('repeated phrases, within a sentence', () => {
+  it('never runs a phrase across the end of a sentence', () => {
+    const phrases = repeatedPhrasesReport(input(
+      T('sceneHeading', 'INT. ROOM - DAY'),
+      T('action', 'She waits. Rain falls hard.'),
+      T('action', 'She waits. Rain falls hard.'),
+    )).rows.map((r) => r[0]);
+    expect(phrases).toEqual(['rain falls hard']);
+  });
+
+  it('keeps up with a long script said twice over', () => {
+    // About 120 pages of distinct sentences, then all of them again: every phrase in it repeats.
+    const sentence = (i: number) => Array.from({ length: 12 }, (_, k) => `w${(i * 7919 + k * 104729) % 9973}`).join(' ');
+    const half = Array.from({ length: 1500 }, (_, i) => T('action', `${sentence(i)}.`));
+    const started = performance.now();
+    repeatedPhrasesReport(input(T('sceneHeading', 'INT. ROOM - DAY'), ...half, ...half));
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+});

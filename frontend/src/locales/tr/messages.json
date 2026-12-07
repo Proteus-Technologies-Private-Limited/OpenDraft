@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: Döküm Sayfası",
     "location": "Mekân",
     "timeOfDay": "Günün saati",
-    "length": "Uzunluk",
-    "lengthValue": "{{pages}} sayfa · {{time}}",
+    "length": "Uzunluk (sayfa · ekran süresi)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Özet",
     "setting": "Ortam",
     "cast": "Oyuncular",
     "notSpeaking": "{{name}} (konuşmuyor)",
     "wearing": "{{name}}, giydiği: {{costumes}}",
     "nothingTagged": "Bu sahnede henüz etiketlenmiş bir şey yok.",
-    "noScenes": "Senaryoda henüz dökümü çıkarılacak sahne yok."
+    "noScenes": "Senaryoda henüz dökümü çıkarılacak sahne yok.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

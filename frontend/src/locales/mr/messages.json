@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ब्रेकडाउन शीट",
     "location": "लोकेशन",
     "timeOfDay": "दिवसाची वेळ",
-    "length": "लांबी",
-    "lengthValue": "{{pages}} पाने · {{time}}",
+    "length": "लांबी (पाने · स्क्रीन वेळ)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "सारांश",
     "setting": "वातावरण",
     "cast": "कलाकार",
     "notSpeaking": "{{name}} (संवादाशिवाय)",
     "wearing": "{{name}}, परिधान {{costumes}}",
     "nothingTagged": "या दृश्यात अजून काहीही टॅग केलेले नाही.",
-    "noScenes": "स्क्रिप्टमध्ये अजून ब्रेकडाउनसाठी दृश्ये नाहीत."
+    "noScenes": "स्क्रिप्टमध्ये अजून ब्रेकडाउनसाठी दृश्ये नाहीत.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

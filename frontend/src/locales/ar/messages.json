@@ -583,14 +583,15 @@
     "sheetTitle": "{{title}}: ورقة تفصيل",
     "location": "المكان",
     "timeOfDay": "وقت اليوم",
-    "length": "الطول",
-    "lengthValue": "{{pages}} صفحات · {{time}}",
+    "length": "الطول (صفحات · مدة العرض)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "الملخص",
     "setting": "الأجواء",
     "cast": "الممثلون",
     "notSpeaking": "{{name}} (بلا حوار)",
     "wearing": "{{name}}، يرتدي {{costumes}}",
     "nothingTagged": "لا شيء موسوم في هذا المشهد بعد.",
-    "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد."
+    "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

@@ -529,14 +529,15 @@
     "sheetTitle": "{{title}}: hoja de desglose",
     "location": "Localización",
     "timeOfDay": "Momento del día",
-    "length": "Duración",
-    "lengthValue": "{{pages}} páginas · {{time}}",
+    "length": "Duración (páginas · tiempo en pantalla)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Sinopsis",
     "setting": "Ambientación",
     "cast": "Reparto",
     "notSpeaking": "{{name}} (sin diálogo)",
     "wearing": "{{name}}, con {{costumes}}",
     "nothingTagged": "Aún no hay nada etiquetado en esta escena.",
-    "noScenes": "El guion aún no tiene escenas que desglosar."
+    "noScenes": "El guion aún no tiene escenas que desglosar.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

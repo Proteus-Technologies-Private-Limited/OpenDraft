@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: Breakdown Sheet",
     "location": "Location",
     "timeOfDay": "Time of day",
-    "length": "Length",
-    "lengthValue": "{{pages}} pages · {{time}}",
+    "length": "Length (pages · screen time)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Synopsis",
     "setting": "Setting",
     "cast": "Cast",
     "notSpeaking": "{{name}} (not speaking)",
     "wearing": "{{name}}, wearing {{costumes}}",
     "nothingTagged": "Nothing tagged in this scene yet.",
-    "noScenes": "The script has no scenes to break down yet."
+    "noScenes": "The script has no scenes to break down yet.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

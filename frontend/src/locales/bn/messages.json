@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ব্রেকডাউন শিট",
     "location": "লোকেশন",
     "timeOfDay": "দিনের সময়",
-    "length": "দৈর্ঘ্য",
-    "lengthValue": "{{pages}} পৃষ্ঠা · {{time}}",
+    "length": "দৈর্ঘ্য (পৃষ্ঠা · স্ক্রিন টাইম)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "সারাংশ",
     "setting": "পরিবেশ",
     "cast": "কাস্ট",
     "notSpeaking": "{{name}} (সংলাপ নেই)",
     "wearing": "{{name}}, পরনে {{costumes}}",
     "nothingTagged": "এই দৃশ্যে এখনও কিছু ট্যাগ করা হয়নি।",
-    "noScenes": "স্ক্রিপ্টে এখনও ব্রেকডাউনের মতো কোনো দৃশ্য নেই।"
+    "noScenes": "স্ক্রিপ্টে এখনও ব্রেকডাউনের মতো কোনো দৃশ্য নেই।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

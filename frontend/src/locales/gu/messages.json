@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: બ્રેકડાઉન શીટ",
     "location": "લોકેશન",
     "timeOfDay": "દિવસનો સમય",
-    "length": "લંબાઈ",
-    "lengthValue": "{{pages}} પાના · {{time}}",
+    "length": "લંબાઈ (પાના · સ્ક્રીન સમય)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "સારાંશ",
     "setting": "વાતાવરણ",
     "cast": "કલાકારો",
     "notSpeaking": "{{name}} (સંવાદ વિના)",
     "wearing": "{{name}}, પહેરેલું {{costumes}}",
     "nothingTagged": "આ દ્રશ્યમાં હજી કંઈ ટૅગ થયું નથી.",
-    "noScenes": "સ્ક્રિપ્ટમાં હજી બ્રેકડાઉન માટે કોઈ દ્રશ્ય નથી."
+    "noScenes": "સ્ક્રિપ્ટમાં હજી બ્રેકડાઉન માટે કોઈ દ્રશ્ય નથી.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

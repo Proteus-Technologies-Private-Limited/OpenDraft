@@ -67,7 +67,7 @@ describe('breakdown sheets', () => {
     ]));
     // Cast tags are the cast: not listed twice.
     expect(first.filter((l) => l.includes('MAYA')).length).toBe(1);
-    expect(first.some((l) => /^Length: 1\/8 pages · 0:\d\d$/.test(l))).toBe(true);
+    expect(first.some((l) => /^Length \(pages · screen time\): 1\/8 · 0:\d\d$/.test(l))).toBe(true);
   });
 
   it('starts every sheet on a page of its own, and says when nothing is tagged', () => {
@@ -77,6 +77,37 @@ describe('breakdown sheets', () => {
     expect(lines(doc).slice(-1)).toEqual(['Nothing tagged in this scene yet.']);
     // The first scene has a tagged prop, so it says nothing of the kind.
     expect(lines(doc).filter((l) => l === 'Nothing tagged in this scene yet.')).toHaveLength(1);
+  });
+
+  it('lists cast who never speak, as the Cast Report does, and a Cast tag counts as tagged', () => {
+    const doc = breakdownSheetDocument({
+      ...INPUT,
+      doc: { type: 'doc', content: [
+        T('sceneHeading', 'EXT. QUAY - NIGHT'),
+        { type: 'action', content: [{ type: 'text', text: 'BOB', marks: [{ type: 'productionTag', attrs: { tagId: 'bob' } }] }, { type: 'text', text: ' waits in the fog.' }] },
+      ] },
+      tags: [{ id: 'bob', categoryId: 'cast', name: 'BOB', text: 'BOB', notes: '', sceneId: null, elementType: 'action' }] as never,
+    }, 'Harbour');
+    expect(lines(doc)).toContain('• BOB (not speaking)');
+    expect(lines(doc)).not.toContain('Nothing tagged in this scene yet.');
+  });
+
+  it('finds a speaker’s costumes whatever the cue’s extension, with when each change happens, and counts a tag once in any case', () => {
+    const doc = breakdownSheetDocument({
+      ...INPUT,
+      doc: { type: 'doc', content: [
+        T('sceneHeading', 'INT. FERRY - DAY', { sceneDetails: { present: [], costumes: { SAM: [{ costumeId: 'coat', when: '' }, { costumeId: 'suit', when: 'after the fight' }] }, lookId: null, setting: '' } }),
+        T('character', 'SAM (YOUNG)'), T('dialogue', 'Hi.'),
+        { type: 'action', content: [{ type: 'text', text: 'gun', marks: [{ type: 'productionTag', attrs: { tagId: 'g1' } }] }, { type: 'text', text: ' and ' }, { type: 'text', text: 'Gun', marks: [{ type: 'productionTag', attrs: { tagId: 'g2' } }] }] },
+      ] },
+      characterProfiles: [{ name: 'SAM', costumes: [{ id: 'coat', name: 'Coat' }, { id: 'suit', name: 'Suit' }] } as never],
+      tags: [
+        { id: 'g1', categoryId: 'props', name: 'Gun', text: 'gun', notes: '', sceneId: null, elementType: 'action' },
+        { id: 'g2', categoryId: 'props', name: 'gun', text: 'Gun', notes: '', sceneId: null, elementType: 'action' },
+      ] as never,
+    }, 'Harbour');
+    expect(lines(doc)).toContain('• SAM (YOUNG), wearing Coat, Suit (after the fight)');
+    expect(lines(doc).filter((l) => /^• gun$/i.test(l))).toHaveLength(1);
   });
 
   it('prints one page a scene, without the script’s header', async () => {

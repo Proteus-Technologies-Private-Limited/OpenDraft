@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: பிரேக்டவுன் தாள்",
     "location": "இடம்",
     "timeOfDay": "நாளின் நேரம்",
-    "length": "நீளம்",
-    "lengthValue": "{{pages}} பக்கங்கள் · {{time}}",
+    "length": "நீளம் (பக்கங்கள் · திரை நேரம்)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "சுருக்கம்",
     "setting": "சூழல்",
     "cast": "நடிகர்கள்",
     "notSpeaking": "{{name}} (வசனமின்றி)",
     "wearing": "{{name}}, அணிந்திருப்பது {{costumes}}",
     "nothingTagged": "இந்தக் காட்சியில் இன்னும் எதுவும் குறிக்கப்படவில்லை.",
-    "noScenes": "ஸ்கிரிப்டில் பிரேக்டவுன் செய்ய இன்னும் காட்சிகள் இல்லை."
+    "noScenes": "ஸ்கிரிப்டில் பிரேக்டவுன் செய்ய இன்னும் காட்சிகள் இல்லை.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ਬ੍ਰੇਕਡਾਊਨ ਸ਼ੀਟ",
     "location": "ਲੋਕੇਸ਼ਨ",
     "timeOfDay": "ਦਿਨ ਦਾ ਸਮਾਂ",
-    "length": "ਲੰਬਾਈ",
-    "lengthValue": "{{pages}} ਪੰਨੇ · {{time}}",
+    "length": "ਲੰਬਾਈ (ਪੰਨੇ · ਸਕਰੀਨ ਸਮਾਂ)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "ਸਾਰ",
     "setting": "ਮਾਹੌਲ",
     "cast": "ਕਲਾਕਾਰ",
     "notSpeaking": "{{name}} (ਬਿਨਾਂ ਸੰਵਾਦ)",
     "wearing": "{{name}}, ਪਹਿਨਿਆ {{costumes}}",
     "nothingTagged": "ਇਸ ਸੀਨ ਵਿੱਚ ਅਜੇ ਕੁਝ ਵੀ ਟੈਗ ਨਹੀਂ ਹੋਇਆ।",
-    "noScenes": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਅਜੇ ਬ੍ਰੇਕਡਾਊਨ ਲਈ ਕੋਈ ਸੀਨ ਨਹੀਂ।"
+    "noScenes": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਅਜੇ ਬ੍ਰੇਕਡਾਊਨ ਲਈ ਕੋਈ ਸੀਨ ਨਹੀਂ।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

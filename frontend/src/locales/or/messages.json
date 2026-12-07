@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: ବ୍ରେକଡାଉନ୍ ସିଟ୍",
     "location": "ଲୋକେସନ୍",
     "timeOfDay": "ଦିନର ସମୟ",
-    "length": "ଲମ୍ବ",
-    "lengthValue": "{{pages}} ପୃଷ୍ଠା · {{time}}",
+    "length": "ଲମ୍ବ (ପୃଷ୍ଠା · ସ୍କ୍ରିନ୍ ସମୟ)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "ସାରାଂଶ",
     "setting": "ପରିବେଶ",
     "cast": "କଳାକାର",
     "notSpeaking": "{{name}} (ସଂଳାପ ବିନା)",
     "wearing": "{{name}}, ପିନ୍ଧିଛନ୍ତି {{costumes}}",
     "nothingTagged": "ଏହି ଦୃଶ୍ୟରେ ଏଯାଏଁ କିଛି ଟ୍ୟାଗ୍ ହୋଇନାହିଁ।",
-    "noScenes": "ସ୍କ୍ରିପ୍ଟରେ ଏଯାଏଁ ବ୍ରେକଡାଉନ୍ ପାଇଁ କୌଣସି ଦୃଶ୍ୟ ନାହିଁ।"
+    "noScenes": "ସ୍କ୍ରିପ୍ଟରେ ଏଯାଏଁ ବ୍ରେକଡାଉନ୍ ପାଇଁ କୌଣସି ଦୃଶ୍ୟ ନାହିଁ।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

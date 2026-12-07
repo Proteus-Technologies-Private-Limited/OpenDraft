@@ -547,14 +547,15 @@
     "sheetTitle": "{{title}}: лист разработки",
     "location": "Место",
     "timeOfDay": "Время суток",
-    "length": "Длина",
-    "lengthValue": "{{pages}} стр. · {{time}}",
+    "length": "Длина (страницы · экранное время)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "Синопсис",
     "setting": "Обстановка",
     "cast": "Актёры",
     "notSpeaking": "{{name}} (без реплик)",
     "wearing": "{{name}}, в: {{costumes}}",
     "nothingTagged": "В этой сцене пока ничего не отмечено.",
-    "noScenes": "В сценарии пока нет сцен для разработки."
+    "noScenes": "В сценарии пока нет сцен для разработки.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

@@ -511,14 +511,15 @@
     "sheetTitle": "{{title}}: బ్రేక్‌డౌన్ షీట్",
     "location": "లొకేషన్",
     "timeOfDay": "రోజులో సమయం",
-    "length": "నిడివి",
-    "lengthValue": "{{pages}} పేజీలు · {{time}}",
+    "length": "నిడివి (పేజీలు · స్క్రీన్ సమయం)",
+    "lengthValue": "{{pages}} · {{time}}",
     "synopsis": "సారాంశం",
     "setting": "వాతావరణం",
     "cast": "తారాగణం",
     "notSpeaking": "{{name}} (సంభాషణ లేదు)",
     "wearing": "{{name}}, ధరించినది {{costumes}}",
     "nothingTagged": "ఈ సన్నివేశంలో ఇంకా ఏదీ ట్యాగ్ చేయలేదు.",
-    "noScenes": "స్క్రిప్ట్‌లో బ్రేక్‌డౌన్ చేయడానికి ఇంకా సన్నివేశాలు లేవు."
+    "noScenes": "స్క్రిప్ట్‌లో బ్రేక్‌డౌన్ చేయడానికి ఇంకా సన్నివేశాలు లేవు.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }
