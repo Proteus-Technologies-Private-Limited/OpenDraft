@@ -17,7 +17,11 @@
     "accountSwitch": "Synchroniser avec le compte connecté",
     "attentionMissing": "La copie cloud de ce projet a été supprimée.",
     "restart": "Démarrer une nouvelle copie cloud",
-    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture."
+    "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture.",
+    "panel": "Synchronisation cloud",
+    "chipConflicts_one": "Conflits de synchronisation : {{count}}",
+    "chipConflicts_many": "Conflits de synchronisation : {{count}}",
+    "chipConflicts_other": "Conflits de synchronisation : {{count}}"
   },
   "welcome": {
     "subtitle": "L’écriture de scénario professionnelle, en open source.",
@@ -335,7 +339,13 @@
       "viewer": "Peut consulter",
       "commenter": "Peut suggérer",
       "editor": "Peut modifier"
-    }
+    },
+    "whereKept": "Où sont gardés les projets",
+    "moreNew": "Autres façons d’ajouter un projet",
+    "newProjectItem": "Nouveau projet…",
+    "open": "Ouvrir",
+    "color": "Couleur",
+    "pinnedMark": "Épinglé"
   },
   "view": {
     "file": {
@@ -426,7 +436,14 @@
     "versionsOwnerOnly": "Seul le propriétaire du projet peut voir ses versions.",
     "nowLiveNotKept": "Ce scénario est désormais partagé et modifié en direct, mais vos dernières modifications n’ont pas pu être gardées : {{error}}. Copiez-les avant de quitter ce scénario.",
     "liveSavePaused": "Non enregistré : ce scénario est désormais modifié dans une session en direct. Rouvrez-le depuis son projet pour continuer.",
-    "importFailed": "Échec de l’importation : {{error}}"
+    "importFailed": "Échec de l’importation : {{error}}",
+    "allScripts": "Tous les scénarios",
+    "newMenu": "+ Nouveau",
+    "importFile": "Importer un fichier…",
+    "importFromLink": "Importer depuis un lien…",
+    "projectMenu": "Projet",
+    "storageMenu": "Stockage…",
+    "exportMenu": "Exporter"
   },
   "merge": {
     "title": "Modifié sur deux appareils",

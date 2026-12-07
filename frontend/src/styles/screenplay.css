@@ -1119,33 +1119,48 @@ body {
 .diff-el-transition .diff-block-content { text-align: right; }
 .diff-el-parenthetical .diff-block-content { margin-left: 1.5in; font-style: italic; }
 
-/* ============ NEW DOCUMENT DROPDOWN ============ */
-.new-document-dropdown {
-  position: relative;
-  display: inline-block;
-}
-.new-document-menu {
-  position: absolute; top: 100%; left: 0;
-  margin-top: 4px; z-index: 1000;
+/* ============ PAGE MENU BUTTON ============ */
+/* A button on a page that opens a list of commands: Project ▾, + New ▾,
+   + New Project ▾ (PageMenuButton.tsx). Items with children open in place. */
+.page-menu { position: relative; display: inline-flex; }
+.page-menu-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.page-menu-chevron { font-size: 9px; flex-shrink: 0; }
+.page-menu-list {
+  position: absolute; top: 100%; margin-top: 4px; z-index: 1000;
+  min-width: 240px; max-width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain;
   background: var(--fd-dropdown-bg);
   border: 1px solid var(--fd-border);
   border-radius: 6px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  min-width: 280px;
-  overflow: hidden;
+  padding: 4px 0;
 }
-.new-document-menu button {
-  display: flex; flex-direction: column; align-items: flex-start;
-  width: 100%; padding: 10px 14px;
-  background: none; border: none; text-align: left;
-  cursor: pointer; color: var(--fd-text);
-  gap: 2px;
-  transition: background 0.1s;
+.page-menu-list--left { left: 0; }
+.page-menu-list--right { right: 0; }
+.page-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 7px 14px;
+  background: none; border: none; text-align: start;
+  font-family: inherit; font-size: 13px; line-height: 1.35;
+  color: var(--fd-text); cursor: pointer;
 }
-.new-document-menu button:hover { background: var(--fd-overlay-subtle); }
-.new-document-menu button + button { border-top: 1px solid var(--fd-overlay-subtle); }
-.new-document-menu strong { font-size: 13px; font-weight: 600; }
-.new-document-menu span { font-size: 11px; color: var(--fd-text-muted); }
+.page-menu-item:hover:not(:disabled),
+.page-menu-item:focus-visible,
+.page-menu-item.expanded { background: var(--fd-menu-hover); outline: none; }
+.page-menu-item:disabled { opacity: 0.45; cursor: default; }
+.page-menu-icon { width: 16px; flex-shrink: 0; display: flex; justify-content: center; color: var(--fd-text-muted); font-size: 12px; }
+.page-menu-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.page-menu-hint { font-size: 11px; color: var(--fd-text-muted); }
+.page-menu-arrow { margin-inline-start: auto; padding-inline-start: 8px; font-size: 10px; color: var(--fd-text-muted); }
+.page-menu-group { background: var(--fd-overlay-subtle); }
+.page-menu-group .page-menu-item { padding-inline-start: 40px; }
+/* + New Project and its ▾, drawn as one button. */
+.split-btn { display: inline-flex; align-items: stretch; }
+.split-btn .split-btn-main { border-start-end-radius: 0; border-end-end-radius: 0; }
+.split-btn .split-btn-more {
+  border-start-start-radius: 0; border-end-start-radius: 0;
+  padding: 0 11px; border-inline-start: 1px solid rgba(255, 255, 255, 0.28);
+}
 
 /* ============ TREATMENT EDITOR ============ */
 .treatment-editor-root {
@@ -9051,35 +9066,23 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   overflow-y: auto;
   box-sizing: border-box;
 }
-/* Top-level scope switch — sits above the title so the user picks "where"
-   first, then operates on whatever's inside. */
-.project-source-bar {
-  display: flex;
-  gap: 0;
-  max-width: 1200px;
-  margin: 0 auto 24px;
-  border-bottom: 1px solid var(--fd-border);
+/* Where the projects are kept: This device | OpenDraft Cloud, beside the
+   title. It replaced a tab bar above the header. */
+.project-switch {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--fd-border); border-radius: 8px;
+  background: var(--fd-navigator-bg);
 }
-.project-source-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 20px;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  color: var(--fd-text-muted);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+.project-switch-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 0 12px;
+  background: none; border: none; border-radius: 6px;
+  font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+  color: var(--fd-text-muted); cursor: pointer;
+  transition: color 0.15s, background 0.15s;
 }
-.project-source-tab:hover { color: var(--fd-text); }
-.project-source-tab.active {
-  color: var(--fd-accent);
-  border-bottom-color: var(--fd-accent);
-}
+.project-switch-btn:hover { color: var(--fd-text); }
+.project-switch-btn.active { color: var(--fd-accent); background: var(--fd-overlay-light); }
 
 /* Secondary action buttons (e.g. Import Project) — visually subordinate to
    the primary "+ New Project" button so the hierarchy reads at a glance. */
@@ -9175,9 +9178,12 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .project-list-title-area {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
 }
+.project-list-title-area .project-list-title { margin: 0; }
 .project-list-title {
   font-size: 28px;
   font-weight: 700;
@@ -9308,6 +9314,49 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .project-card-dot {
   color: var(--fd-text-muted);
 }
+/* Grip, name and details, ⋮. Pin and colour are in the ⋮ menu. */
+/* A grid item never grows past its column for a long one-line name. */
+.project-list-grid > .project-card { min-width: 0; }
+.project-card-row { display: flex; align-items: flex-start; gap: 6px; }
+.project-card-row > .project-card-body { flex: 1; min-width: 0; }
+.project-card-row > .drag-grip { margin-inline-start: -8px; }
+.project-card-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.project-card-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-card-meta { flex-wrap: wrap; }
+.project-card.menu-open { z-index: 10; }
+.project-card > .project-card-menu { top: 52px; right: 8px; margin-top: 0; }
+/* A ⋮ menu near the bottom of the screen opens upward (useMenuInView). */
+.script-actions-dropdown[data-drop='up'] { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 4px; }
+.project-card > .project-card-menu[data-drop='up'] { top: auto; bottom: calc(100% - 44px); }
+/* ⋮ on cards and rows: one size everywhere. */
+.project-card-row > .more-btn,
+.script-item-actions > .more-btn,
+.script-card-actions > .more-btn { min-width: 32px; min-height: 32px; }
+.more-btn.active { background: var(--fd-overlay-light); color: var(--fd-text); }
+/* The pin beside a pinned name. */
+.item-pinned-mark { flex-shrink: 0; font-size: 11px; color: #f4d35e; }
+/* The handle that drags a card or row in Custom Order. touch-action lets a
+   finger drag it instead of scrolling the page. */
+.drag-grip {
+  display: flex; align-items: center; justify-content: center;
+  width: 24px; height: 32px; padding: 0;
+  background: none; border: none; font-size: 13px;
+  touch-action: none;
+}
+/* Buttons in the ⋮ menus look like the rows they replaced. */
+.script-actions-dropdown button.dropdown-item {
+  display: flex; align-items: center; width: 100%;
+  background: none; border: none; text-align: start; font-family: inherit;
+}
+.script-actions-dropdown button.dropdown-item:hover { background: var(--fd-overlay-subtle); }
+.script-actions-dropdown button.dropdown-item-danger:hover { background: rgba(255, 107, 107, 0.1); }
+.dropdown-subgroup { background: var(--fd-overlay-subtle); }
+.script-actions-dropdown .dropdown-subgroup button.dropdown-item { padding-inline-start: 28px; }
+/* Colour, inside an item's ⋮ menu. */
+.item-color-row { padding: 6px 14px 10px; }
+.item-color-row-label { font-size: 12px; color: var(--fd-text-muted); margin-bottom: 7px; }
+.item-color-row-swatches { display: grid; grid-template-columns: repeat(6, 24px); gap: 6px; }
+.item-color-row .color-picker-swatch { width: 24px; height: 24px; padding: 0; }
 .project-card-actions {
   display: flex;
   gap: 4px;
@@ -9561,24 +9610,10 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   gap: 2px;
   flex-shrink: 0;
 }
-.card-drag-handle {
-  cursor: grab;
-  font-size: 14px;
-  color: var(--fd-text-muted);
-  padding: 2px 4px;
-  border-radius: 3px;
-  user-select: none;
-  flex-shrink: 0;
-  opacity: 0.5;
-  transition: opacity 0.15s;
-}
-.card-drag-handle:hover {
-  opacity: 1;
-  background: var(--fd-overlay-light);
-}
-.card-drag-handle:active {
-  cursor: grabbing;
-}
+.script-card-header > .drag-grip { margin-inline-start: -6px; height: 24px; }
+.script-card-title { display: flex; align-items: center; gap: 6px; }
+.script-card-title-text,
+.project-script-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .script-card-dropdown {
   right: 8px;
   top: auto;
@@ -9665,8 +9700,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   margin-top: 4px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 2px 6px;
 }
+/* Each detail stays on one line; the line wraps between details. */
+.project-view-meta > * { white-space: nowrap; }
 /* Project properties dialog */
 .props-dialog {
   background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border);
@@ -9796,8 +9834,45 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   gap: 8px;
   margin-bottom: 20px;
 }
-/* Cloud sync for a device project: what did not sync, and how to settle it. */
+/* The open project's header: its name and details, then the sync chip and
+   Project ▾. */
+.project-view-heading { flex: 1; min-width: 0; }
+.project-view-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; }
+/* The Scripts tab's toolbar: + New ▾ at the start, sort and view at the end. */
+.project-scripts-toolbar { align-items: center; flex-wrap: wrap; }
+.project-scripts-toolbar .project-new-btn { height: 32px; padding: 0 14px; }
+.project-scripts-toolbar-end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.project-scripts-toolbar .view-toggle-group { margin-left: 0; }
+.project-scripts-toolbar .view-toggle-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; }
+/* Cloud sync for a device project: a chip in the header that opens the panel
+   below — what did not sync, and how to settle it. */
+.device-sync-chip-wrap { position: relative; }
+.device-sync-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; max-width: 260px; padding: 0 12px;
+  border: 1px solid var(--fd-border); border-radius: 16px;
+  background: none; color: var(--fd-text-muted);
+  font-family: inherit; font-size: 12px; white-space: nowrap; cursor: pointer;
+}
+.device-sync-chip:hover { color: var(--fd-text); border-color: var(--fd-accent); }
+.device-sync-chip svg { flex-shrink: 0; }
+.device-sync-chip.on svg { color: #6abf69; }
+.device-sync-chip.attention { color: var(--sync-attention); background: var(--sync-attention-bg); border-color: var(--sync-attention); }
+.device-sync-chip.attention svg { color: var(--sync-attention); }
+.device-sync-chip-label { overflow: hidden; text-overflow: ellipsis; }
 .device-sync { margin-bottom: 20px; }
+/* Buttons in the panel stand out from its background, which is the same
+   colour as a plain button. */
+.device-sync-popover .project-action-btn { background: var(--fd-overlay-light); border-color: var(--fd-border); }
+.device-sync-popover .project-action-btn:hover { border-color: var(--fd-accent); }
+.device-sync.device-sync-popover {
+  position: absolute; top: 100%; right: 0; z-index: 1000;
+  margin: 6px 0 0; padding: 14px;
+  width: min(440px, calc(100vw - 24px)); box-sizing: border-box;
+  background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-size: 13px; color: var(--fd-text);
+}
 .device-sync .project-scripts-actions { margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
 .device-sync-issues { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--fd-text); }
 .device-sync-issues li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--fd-border); }
@@ -9848,6 +9923,10 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   color: var(--fd-text);
   margin-bottom: 4px;
   line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .project-script-meta {
   font-size: 13px;
@@ -12086,23 +12165,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   .asset-manager.dialog { width: calc(100vw - 24px); max-width: 720px; }
 
   /* Project list: compact, full-width controls so the page is usable on
-     phones. Source tabs become a row of equal-width pills above the title;
-     the title row stacks; sort + buttons line up underneath. */
+     phones. Back and the title on one line, the This device | Cloud switch
+     full width under them; sort + New Project line up underneath. */
   .project-list-page { padding: 16px 12px; }
-  .project-source-bar {
-    margin-bottom: 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .project-source-bar::-webkit-scrollbar { display: none; }
-  .project-source-tab {
-    flex: 1 1 50%;
-    justify-content: center;
-    padding: 12px 10px;
-    font-size: 14px;
-    min-height: 44px;
-    white-space: nowrap;
-  }
+  .project-switch { flex: 1 1 100%; }
+  .project-switch-btn { flex: 1 1 50%; min-height: 40px; font-size: 14px; }
   .project-list-header {
     margin-bottom: 20px;
     flex-direction: column;
@@ -12112,31 +12179,23 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   /* The stretch above is for the title and the controls; a back control
      stretched to the full width of the screen reads as a banner rather than a
      button, so keep it its own size at the leading edge. */
-  .project-list-header > .screen-back-btn { align-self: flex-start; }
+  .project-list-header .screen-back-btn { align-self: flex-start; }
   .project-list-title { font-size: 22px; }
   .project-list-controls {
     flex-wrap: wrap;
     gap: 8px;
   }
   .project-list-controls .sort-select { flex: 1 1 100%; height: 44px; font-size: 14px; }
-  .project-list-controls .project-new-btn,
-  .project-list-controls .project-secondary-btn {
-    flex: 1 1 calc(50% - 4px);
+  .project-list-controls .project-new-btn {
     min-width: 0;
     height: 44px;
     font-size: 14px;
   }
+  .project-list-controls .split-btn { flex: 1 1 100%; }
+  .project-list-controls .split-btn .split-btn-main { flex: 1 1 auto; }
+  .project-list-controls .split-btn .split-btn-more { width: 48px; padding: 0; }
   .project-list-grid { grid-template-columns: 1fr; gap: 12px; }
   .project-card { padding: 16px; }
-  .project-card-actions {
-    /* Larger tap targets on touch devices. */
-    gap: 6px;
-  }
-  .project-card-actions .card-action-btn {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-  }
   /* Always show the more-actions / dropdown menu items at full width on
      mobile so a fat finger can hit them. */
   .script-card-dropdown { right: 8px; min-width: 200px; }
@@ -12149,6 +12208,10 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 
   /* Project view: compact */
   .project-view-header { padding: 14px 16px; gap: 12px; flex-wrap: wrap; }
+  /* The scripts toolbar: + New ▾ on its own line start, sort and view at the
+     end; on a narrow phone they wrap to a second line. */
+  .project-scripts-toolbar .project-new-btn { height: 40px; }
+  .project-scripts-toolbar .view-toggle-btn { min-width: 40px; height: 40px; }
   .project-view-title { font-size: 18px; }
   .project-view-tabs { padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
   .project-view-tabs::-webkit-scrollbar { display: none; }
@@ -12208,6 +12271,40 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Phones (and a folded foldable's outer screen): the header's sync chip and
+   Project ▾ get a line of their own, and the sync panel spans that line
+   instead of hanging off the chip, so it never runs off the left edge. */
+@media (max-width: 600px) {
+  .project-view-heading { flex: 1 1 calc(100% - 120px); }
+  .project-view-header-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .project-view-header-actions .device-sync-chip-wrap { position: static; margin-inline-end: auto; }
+  .device-sync.device-sync-popover { left: 0; right: 0; width: auto; }
+  .device-sync-chip { max-width: 100%; }
+  .project-scripts-toolbar-end { margin-inline-start: 0; flex: 1 1 100%; }
+  .project-scripts-toolbar-end .sort-select { flex: 1; height: 40px; }
+}
+
+/* Touch screens, whatever their width (tablets, an unfolded foldable): every
+   control on the project screens is a full 44px finger target. */
+@media (pointer: coarse) {
+  .project-card-row > .more-btn,
+  .script-item-actions > .more-btn,
+  .script-card-actions > .more-btn { min-width: 44px; min-height: 44px; font-size: 18px; }
+  .drag-grip { width: 32px; height: 44px; font-size: 15px; }
+  .script-card-header > .drag-grip { height: 44px; }
+  .page-menu-item { min-height: 44px; font-size: 14px; }
+  .project-switch-btn { min-height: 40px; }
+  .device-sync-chip { height: 40px; border-radius: 20px; }
+  .project-view-header-actions .page-menu-trigger,
+  .project-scripts-toolbar .project-new-btn,
+  .project-list-controls .project-new-btn { min-height: 40px; }
+  .project-scripts-toolbar .view-toggle-btn { min-width: 40px; height: 40px; }
+  .item-color-row-swatches { grid-template-columns: repeat(6, 32px); gap: 8px; }
+  .item-color-row .color-picker-swatch { width: 32px; height: 32px; }
+  .script-actions-dropdown button.dropdown-item { min-height: 44px; }
+}
+
 
 /* ── Phone portrait (≤480px) ── */
 @media (max-width: 480px) {
@@ -14971,8 +15068,7 @@ del.suggestion-delete {
     margin-left: env(safe-area-inset-left, 0px);
     margin-right: env(safe-area-inset-right, 0px);
   }
-  html.ios .project-source-bar > .project-source-tab:first-child,
-  html.ios .project-list-header:first-child > .screen-back-btn,
+  html.ios .project-list-header:first-child .screen-back-btn,
   html.ios .project-view-header > .project-back-btn {
     margin-left: env(safe-area-inset-left, 0px);
   }
