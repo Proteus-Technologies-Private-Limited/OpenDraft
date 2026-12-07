@@ -208,7 +208,9 @@
     "trackChanges": "మార్పులను ట్రాక్ చేయి",
     "trackChangesSinceCheckIn": "చివరి చెక్-ఇన్ తర్వాత మార్పులను ట్రాక్ చేయి",
     "seriesReports": "సిరీస్ నివేదికలు…",
-    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…"
+    "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…",
+    "projectFromZip": "ZIP నుండి ప్రాజెక్ట్…",
+    "scriptFromLink": "లింక్ నుండి స్క్రిప్ట్…"
   },
   "edit": {
     "edit": "సవరించు",
@@ -508,5 +510,8 @@
   },
   "errors": {
     "noDocument": "డాక్యుమెంట్ ఏదీ తెరిచి లేదు."
+  },
+  "project": {
+    "menu": "ప్రాజెక్ట్"
   }
 }

@@ -208,7 +208,9 @@
     "trackChanges": "ਤਬਦੀਲੀਆਂ ਟ੍ਰੈਕ ਕਰੋ",
     "trackChangesSinceCheckIn": "ਪਿਛਲੇ ਚੈੱਕ-ਇਨ ਤੋਂ ਬਾਅਦ ਦੀਆਂ ਤਬਦੀਲੀਆਂ ਟ੍ਰੈਕ ਕਰੋ",
     "seriesReports": "ਸੀਰੀਜ਼ ਰਿਪੋਰਟਾਂ…",
-    "renameAcrossScripts": "ਸਾਰੀਆਂ ਸਕ੍ਰਿਪਟਾਂ ਵਿੱਚ ਨਾਂ ਬਦਲੋ…"
+    "renameAcrossScripts": "ਸਾਰੀਆਂ ਸਕ੍ਰਿਪਟਾਂ ਵਿੱਚ ਨਾਂ ਬਦਲੋ…",
+    "projectFromZip": "ZIP ਤੋਂ ਪ੍ਰੋਜੈਕਟ…",
+    "scriptFromLink": "ਲਿੰਕ ਤੋਂ ਸਕ੍ਰਿਪਟ…"
   },
   "edit": {
     "edit": "ਸੋਧੋ",
@@ -508,5 +510,8 @@
   },
   "errors": {
     "noDocument": "ਕੋਈ ਦਸਤਾਵੇਜ਼ ਖੁੱਲ੍ਹਾ ਨਹੀਂ ਹੈ।"
+  },
+  "project": {
+    "menu": "ਪ੍ਰੋਜੈਕਟ"
   }
 }

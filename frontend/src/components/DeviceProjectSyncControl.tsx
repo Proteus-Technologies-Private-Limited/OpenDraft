@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FaCloud, FaExclamationTriangle } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import { dispatchApiEvent } from '../services/api';
 import {
@@ -18,6 +19,9 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
   const account = useSettingsStore(state => state.collabAuth.user?.id);
   const accessToken = useSettingsStore(state => state.collabAuth.accessToken);
   const [busy, setBusy] = useState(false);
+  // The panel opens from a chip in the project's header.
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<Outcome | string | null>(null);
   const [merge, setMerge] = useState<null | {
     issue: DeviceSyncIssue; title: string;
@@ -93,56 +97,105 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
       problem: 'toolbar:status.save.cloudProblem',
     } as const)[state ?? 'off']);
 
+  // Anything the writer has to look at turns the chip amber.
+  const needsAttention = !!error || !!attention || issues.length > 0 || state === 'conflict' || state === 'problem';
+  const chipLabel = !enabled
+    ? t('sync.start')
+    : issues.length > 0
+      ? t('sync.chipConflicts', { count: issues.length })
+      : needsAttention
+        ? t('toolbar:status.save.cloudProblem')
+        : state === 'syncing'
+          ? t('toolbar:status.save.cloudSyncing')
+          : state === 'pending'
+            ? t('sync.waiting')
+            : t('toolbar:status.save.cloudSynced');
+  const chipTitle = [summary, lastSynced && !error ? t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() }) : '']
+    .filter(Boolean).join('\n');
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      // The merge dialog is a modal of its own; clicking in it keeps the panel.
+      if (merge) return;
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !merge) setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, merge]);
+
   return (
-    <div className="device-sync">
-      <div className="project-scripts-actions">
-        <button className="project-action-btn" type="button" disabled={busy || !status}
-          onClick={toggle}>
-          {t(enabled ? 'sync.stop' : 'sync.start')}
-        </button>
-        {enabled && attention === 'account' && (
-          <button className="project-action-btn" type="button" disabled={busy}
-            onClick={() => void run(() => restartDeviceProjectSync(projectId))}>{t('sync.accountSwitch')}</button>
-        )}
-        {enabled && attention === 'missing' && (
-          <button className="project-action-btn" type="button" disabled={busy}
-            onClick={() => void run(() => restartDeviceProjectSync(projectId))}>{t('sync.restart')}</button>
-        )}
-        <span role="status">
-          {summary}
-          {enabled && !error && !attention && (state === 'pending' || state === 'conflict' || state === 'problem')
-            && status?.pendingExtras.map(part => (
-              <span key={part}> · {t(({
-                details: 'properties.title', locations: 'story:navigator.tabs.locations', assets: 'view.tab.assets',
-              } as const)[part])}</span>
-            ))}
-          {!!lastSynced && !error && <> · {t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() })}</>}
-        </span>
-      </div>
-      {enabled && !attention && <SyncIssuesSummary projectId={projectId} />}
-      {enabled && !error && !attention && status?.onOpen && state === 'synced' && (
-        <p className="device-sync-note">{t('sync.updatesOnOpen')}</p>
-      )}
-      {enabled && !attention && issues.length > 0 && (
-        <ul className="device-sync-issues" aria-label={t('sync.conflict')}>
-          {issues.map(issue => (
-            <li key={issue.id}>
-              <span className="device-sync-issue-title">{issue.title || issue.id}</span>
-              {' · '}
-              {/* Only conflicts are listed here: a refused screenplay, a full
-                  account included, is an item in Sync issues (SyncIssuesSummary). */}
-              <span>{t('sync.issueConflict')}</span>
-              {' '}
+    <div className="device-sync-chip-wrap" ref={wrapRef}>
+      <button
+        type="button"
+        className={`device-sync-chip${enabled ? ' on' : ''}${needsAttention ? ' attention' : ''}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={chipTitle}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {needsAttention ? <FaExclamationTriangle aria-hidden="true" /> : <FaCloud aria-hidden="true" />}
+        <span className="device-sync-chip-label">{chipLabel}</span>
+      </button>
+      {open && (
+        <div className="device-sync device-sync-popover" role="dialog" aria-label={t('sync.panel')}>
+          <div className="project-scripts-actions">
+            <button className="project-action-btn" type="button" disabled={busy || !status}
+              onClick={toggle}>
+              {t(enabled ? 'sync.stop' : 'sync.start')}
+            </button>
+            {enabled && attention === 'account' && (
               <button className="project-action-btn" type="button" disabled={busy}
-                onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
+                onClick={() => void run(() => restartDeviceProjectSync(projectId))}>{t('sync.accountSwitch')}</button>
+            )}
+            {enabled && attention === 'missing' && (
               <button className="project-action-btn" type="button" disabled={busy}
-                onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
-              <button className="project-action-btn" type="button" disabled={busy}
-                onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
-            </li>
-          ))}
-          <li className="device-sync-note">{t('sync.resolveNote')}</li>
-        </ul>
+                onClick={() => void run(() => restartDeviceProjectSync(projectId))}>{t('sync.restart')}</button>
+            )}
+            <span role="status">
+              {summary}
+              {enabled && !error && !attention && (state === 'pending' || state === 'conflict' || state === 'problem')
+                && status?.pendingExtras.map(part => (
+                  <span key={part}> · {t(({
+                    details: 'properties.title', locations: 'story:navigator.tabs.locations', assets: 'view.tab.assets',
+                  } as const)[part])}</span>
+                ))}
+              {!!lastSynced && !error && <> · {t('toolbar:status.save.cloudLastSync', { time: new Date(lastSynced).toLocaleString() })}</>}
+            </span>
+          </div>
+          {enabled && !attention && <SyncIssuesSummary projectId={projectId} />}
+          {enabled && !error && !attention && status?.onOpen && state === 'synced' && (
+            <p className="device-sync-note">{t('sync.updatesOnOpen')}</p>
+          )}
+          {enabled && !attention && issues.length > 0 && (
+            <ul className="device-sync-issues" aria-label={t('sync.conflict')}>
+              {issues.map(issue => (
+                <li key={issue.id}>
+                  <span className="device-sync-issue-title">{issue.title || issue.id}</span>
+                  {' · '}
+                  {/* Only conflicts are listed here: a refused screenplay, a full
+                      account included, is an item in Sync issues (SyncIssuesSummary). */}
+                  <span>{t('sync.issueConflict')}</span>
+                  {' '}
+                  <button className="project-action-btn" type="button" disabled={busy}
+                    onClick={() => openMerge(issue)}>{t('merge.reviewMerge')}</button>
+                  <button className="project-action-btn" type="button" disabled={busy}
+                    onClick={() => resolve(issue, 'device')}>{t('sync.keepDevice')}</button>
+                  <button className="project-action-btn" type="button" disabled={busy}
+                    onClick={() => resolve(issue, 'cloud')}>{t('sync.keepCloud')}</button>
+                </li>
+              ))}
+              <li className="device-sync-note">{t('sync.resolveNote')}</li>
+            </ul>
+          )}
+        </div>
       )}
       {merge && (
         <MergeConflictDialog title={merge.title || merge.issue.title} base={merge.base} device={merge.device}

@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaCloud, FaDesktop, FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink } from 'react-icons/fa';
+import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBookOpen } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -63,6 +63,25 @@ import DeleteEmptyProjectDialog from './DeleteEmptyProjectDialog';
 import { isDesktopTauri, isWeb } from '../services/platform';
 import { useLinkedFileStore, type LinkedFileState } from '../stores/linkedFileStore';
 import Select from './Select';
+import { useMenuInView } from '../hooks/useMenuInView';
+import PageMenuButton, { type PageMenuItem } from './PageMenuButton';
+import { ColorSwatchRow, DragGrip, PinnedMark } from './ItemMenuParts';
+import { showToast } from './Toast';
+import ProjectScreen from './ProjectScreen';
+import type { MenuItem, MenuSection } from './MenuBar';
+import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
+import { readRevisionState } from '../utils/revisionState';
+
+/** Drops separators at either end of a menu and any two in a row. */
+function tidySeparators(items: MenuItem[]): MenuItem[] {
+  const out: MenuItem[] = [];
+  for (const item of items) {
+    if (item.separator && (out.length === 0 || out[out.length - 1].separator)) continue;
+    out.push(item);
+  }
+  while (out.length > 0 && out[out.length - 1].separator) out.pop();
+  return out;
+}
 
 /** What can be done with a script's file on disk from its menu (issue #135). */
 type FileAction = 'reveal' | 'link' | 'unlink';
@@ -103,76 +122,85 @@ const FileMenuItems: React.FC<{
     <div className="dropdown-separator" />
     {filePath ? (
       <>
-        <div className="dropdown-item" onClick={() => { onFileAction(scriptId, 'reveal'); close(); }}>{t('view.file.show')}</div>
-        <div className="dropdown-item" onClick={() => { onFileAction(scriptId, 'unlink'); close(); }}>{t('view.file.stopSaving')}</div>
+        <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onFileAction(scriptId, 'reveal'); close(); }}>{t('view.file.show')}</button>
+        <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onFileAction(scriptId, 'unlink'); close(); }}>{t('view.file.stopSaving')}</button>
       </>
     ) : (
-      <div className="dropdown-item" onClick={() => { onFileAction(scriptId, 'link'); close(); }}>{t('view.file.saveToFile')}</div>
+      <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onFileAction(scriptId, 'link'); close(); }}>{t('view.file.saveToFile')}</button>
     )}
   </>
   );
 };
 
-/** Dropdown button: "+ New Document" → Screenplay | Treatment. */
-const NewDocumentButton: React.FC<{
-  onCreateScreenplay: () => void;
-  onCreateTreatment: () => void;
-}> = ({ onCreateScreenplay, onCreateTreatment }) => {
-  const { t } = useTranslation('projects');
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, [open]);
-
+/**
+ * A script's ⋮ menu, the same in list and card view. Pin and colour live here
+ * rather than as buttons on every row; the four exports open in place under
+ * one Export entry.
+ */
+const ScriptActionsMenu: React.FC<{
+  script: ScriptMeta;
+  readOnly: boolean;
+  className: string;
+  filePath?: string;
+  onFileAction?: (id: string, action: FileAction) => void;
+  onStartRename: () => void;
+  onDuplicate: (id: string) => void;
+  onPin: (id: string, pinned: boolean) => void;
+  onColor?: (id: string, color: string) => void;
+  onExport: (id: string, format: string) => void;
+  onDelete: (id: string) => void;
+  close: () => void;
+}> = ({ script, readOnly, className, filePath, onFileAction, onStartRename, onDuplicate, onPin, onColor, onExport, onDelete, close }) => {
+  const { t } = useTranslation(['projects', 'common']);
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportAs = (format: string) => { onExport(script.id, format); close(); };
+  const menuRef = useMenuInView<HTMLDivElement>(exportOpen);
   return (
-    <div className="new-document-dropdown" ref={ref}>
+    <div ref={menuRef} className={className} role="menu" onClick={(e) => e.stopPropagation()}>
+      {!readOnly && (
+        <>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onStartRename(); close(); }}>{t('common:rename')}</button>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onDuplicate(script.id); close(); }}>{t('view.duplicate')}</button>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => { onPin(script.id, !script.pinned); close(); }}>
+            {script.pinned ? t('list.unpin') : t('list.pin')}
+          </button>
+          {onColor && <ColorSwatchRow value={script.color} onPick={(c) => { onColor(script.id, c); close(); }} />}
+          <div className="dropdown-separator" />
+        </>
+      )}
       <button
-        className="project-action-btn"
-        onClick={() => setOpen((v) => !v)}
+        type="button"
+        className={`dropdown-item dropdown-item-group${exportOpen ? ' expanded' : ''}`}
+        role="menuitem"
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={exportOpen}
+        onClick={() => setExportOpen((v) => !v)}
       >
-        {t('view.newDocument')}
+        <span>{t('view.exportMenu')}</span>
+        <span className="page-menu-arrow" aria-hidden="true">{exportOpen ? '\u25BE' : '\u25B8'}</span>
       </button>
-      {open && (
-        <div className="new-document-menu" role="menu">
-          <button
-            role="menuitem"
-            onClick={() => { setOpen(false); onCreateScreenplay(); }}
-          >
-            <strong>{t('view.screenplay')}</strong>
-            <span>{t('view.screenplayHint')}</span>
-          </button>
-          <button
-            role="menuitem"
-            onClick={() => { setOpen(false); onCreateTreatment(); }}
-          >
-            <strong>{t('view.treatment')}</strong>
-            <span>{t('view.treatmentHint')}</span>
-          </button>
+      {exportOpen && (
+        <div className="dropdown-subgroup" role="group">
+          {/* i18n-ignore-start: file format names read the same in every language */}
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('fdx')}>FDX</button>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('fountain')}>Fountain</button>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('pdf')}>PDF</button>
+          <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('odraft')}>.odraft</button>
+          {/* i18n-ignore-end */}
         </div>
+      )}
+      {onFileAction && (
+        <FileMenuItems scriptId={script.id} filePath={filePath} onFileAction={onFileAction} close={close} />
+      )}
+      {!readOnly && (
+        <>
+          <div className="dropdown-separator" />
+          <button type="button" className="dropdown-item dropdown-item-danger" role="menuitem" onClick={() => { onDelete(script.id); close(); }}>{t('common:delete')}</button>
+        </>
       )}
     </div>
   );
 };
-import { showToast } from './Toast';
-import ProjectScreen from './ProjectScreen';
-import type { MenuItem } from './MenuBar';
-import { errorText, openLiveScript, opensLive } from '../services/liveScripts';
-import { readRevisionState } from '../utils/revisionState';
-
-const ITEM_COLORS = [
-  '#e06060', '#e89b4f', '#f4d35e', '#6abf69',
-  '#4a9eff', '#6fa8dc', '#b58ee0', '#9370DB',
-  '#e06c9f', '#d4a373', '#95a5a6', '',
-];
 
 type TabKey = 'scripts' | 'assets' | 'versions' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
@@ -231,7 +259,6 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
     isDragging,
   } = useSortable({ id: script.id, disabled: sortKey !== 'custom' || readOnly });
 
-  const [showColorPicker, setShowColorPicker] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(script.title);
@@ -266,6 +293,16 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
     zIndex: isDragging ? 100 : undefined,
   };
 
+  // One line of details: pages, when it changed, and anything that needs the
+  // writer (a sync problem, the file it is saved to). Created, size and where
+  // it is stored are in the line's tooltip.
+  const detailsTitle = [
+    t('list.created', { date: formatDate(script.created_at) }),
+    t('list.modified', { date: formatDate(script.updated_at) }),
+    formatSize(script.size_bytes),
+    source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal'),
+  ].join('\n');
+
   return (
     <div
       ref={(node) => { setNodeRef(node); (rowRef as React.MutableRefObject<HTMLDivElement | null>).current = node; }}
@@ -280,11 +317,9 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
         />
       )}
 
-      {/* Drag handle */}
-      {sortKey === 'custom' && (
-        <div className="drag-handle" {...attributes} {...listeners} title={t('list.dragToReorder')}>
-          &#x2630;
-        </div>
+      {/* Drag handle: only where dragging does something */}
+      {sortKey === 'custom' && !readOnly && (
+        <DragGrip dragProps={{ ...attributes, ...listeners }} />
       )}
 
       <div className="project-script-info" onClick={() => { if (showActions) { setShowActions(false); return; } if (!editing) onNavigate(script.id); }}>
@@ -307,29 +342,18 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
             onDoubleClick={(e) => { if (readOnly) return; e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
             title={t('list.doubleClickRename')}
           >
-            {script.title}
+            <span className="project-script-title-text">{script.title}</span>
+            {script.pinned && <PinnedMark />}
           </div>
         )}
-        <div className="project-script-meta">
-          <span>{t('list.created', { date: formatDate(script.created_at) })}</span>
-          <span className="project-card-dot">&middot;</span>
-          <span>{t('list.modified', { date: formatDate(script.updated_at) })}</span>
+        <div className="project-script-meta" title={detailsTitle}>
           {script.page_count > 0 && (
             <>
-              <span className="project-card-dot">&middot;</span>
               <span>{t('view.pagesShort', { count: script.page_count })}</span>
+              <span className="project-card-dot">&middot;</span>
             </>
           )}
-          <span className="project-card-dot">&middot;</span>
-          <span>{formatSize(script.size_bytes)}</span>
-          <span className="project-card-dot">&middot;</span>
-          <span
-            className={`source-badge source-badge--${source}`}
-            title={source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal')}
-          >
-            {source === 'cloud' ? <FaCloud /> : <FaDesktop />}
-            {source === 'cloud' ? t('list.cloudBadge') : t('list.localBadge')}
-          </span>
+          <span>{t('list.modified', { date: formatDate(script.updated_at) })}</span>
           <SyncItemPill projectId={projectId} items={[`script:${script.id}`, `title:${script.id}`]} />
           {filePath && (
             <>
@@ -340,78 +364,36 @@ const SortableScriptRow: React.FC<SortableScriptRowProps> = ({
         </div>
       </div>
 
-      {/* Actions */}
+      {/* Everything else is in the ⋮ menu */}
       <div className="script-item-actions">
-        {!readOnly && (
-          <>
-            <button
-              className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
-              onClick={() => onPin(script.id, !script.pinned)}
-              title={script.pinned ? t('list.unpin') : t('list.pin')}
-            >
-              &#x1F4CC;
-            </button>
-            <button
-              className="card-action-btn color-btn"
-              onClick={() => setShowColorPicker(!showColorPicker)}
-              title={t('list.setColor')}
-            >
-              <span
-                className="color-dot"
-                style={{ backgroundColor: script.color || '#666' }}
-              />
-            </button>
-          </>
-        )}
         <button
-          className="card-action-btn more-btn"
+          type="button"
+          className={`card-action-btn more-btn${showActions ? ' active' : ''}`}
           onClick={() => setShowActions(!showActions)}
           title={t('list.moreActions')}
+          aria-label={t('list.moreActions')}
+          aria-haspopup="menu"
+          aria-expanded={showActions}
         >
           &#x22EE;
         </button>
       </div>
 
-      {/* Actions dropdown */}
       {showActions && (
-        <div className="script-actions-dropdown" onClick={(e) => e.stopPropagation()}>
-          {!readOnly && (
-            <>
-              <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
-              <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
-              <div className="dropdown-separator" />
-            </>
-          )}
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'fdx'); setShowActions(false); }}>{t('view.exportAs', { format: 'FDX' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'fountain'); setShowActions(false); }}>{t('view.exportAs', { format: 'Fountain' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'pdf'); setShowActions(false); }}>{t('view.exportAs', { format: 'PDF' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'odraft'); setShowActions(false); }}>{t('view.exportAs', { format: '.odraft' })}</div>
-          {onFileAction && (
-            <FileMenuItems scriptId={script.id} filePath={filePath} onFileAction={onFileAction} close={() => setShowActions(false)} />
-          )}
-          {!readOnly && (
-            <>
-              <div className="dropdown-separator" />
-              <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
-            </>
-          )}
-        </div>
-      )}
-
-      {showColorPicker && (
-        <div className="color-picker-dropdown" onClick={(e) => e.stopPropagation()}>
-          {ITEM_COLORS.map((c) => (
-            <button
-              key={c || 'none'}
-              className={`color-picker-swatch${script.color === c ? ' selected' : ''}`}
-              style={{ backgroundColor: c || '#555' }}
-              onClick={() => { onColor(script.id, c); setShowColorPicker(false); }}
-              title={c || t('list.noColor')}
-            >
-              {!c && <span className="color-none-x">&#x2715;</span>}
-            </button>
-          ))}
-        </div>
+        <ScriptActionsMenu
+          script={script}
+          readOnly={readOnly}
+          className="script-actions-dropdown"
+          filePath={filePath}
+          onFileAction={onFileAction}
+          onStartRename={() => { setEditing(true); setEditTitle(script.title); }}
+          onDuplicate={onDuplicate}
+          onPin={onPin}
+          onColor={onColor}
+          onExport={onExport}
+          onDelete={onDelete}
+          close={() => setShowActions(false)}
+        />
       )}
     </div>
   );
@@ -425,6 +407,7 @@ interface ScriptCardProps {
   sortKey: ScriptSortKey;
   onNavigate: (id: string) => void;
   onPin: (id: string, pinned: boolean) => void;
+  onColor: (id: string, color: string) => void;
   onRename: (id: string, title: string) => void;
   onDuplicate: (id: string) => void;
   onExport: (id: string, format: string) => void;
@@ -443,6 +426,7 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
   sortKey,
   onNavigate,
   onPin,
+  onColor,
   onRename,
   onDuplicate,
   onExport,
@@ -517,16 +501,8 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
       )}
       <div className="script-card-header">
         {/* Drag handle — only in custom sort */}
-        {sortKey === 'custom' && (
-          <div
-            className="card-drag-handle"
-            {...attributes}
-            {...listeners}
-            title={t('list.dragToReorder')}
-            onClick={(e) => e.stopPropagation()}
-          >
-            &#x2630;
-          </div>
+        {sortKey === 'custom' && !readOnly && (
+          <DragGrip dragProps={{ ...attributes, ...listeners }} />
         )}
         {editing ? (
           <input
@@ -547,23 +523,19 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
             onDoubleClick={(e) => { if (readOnly) return; e.stopPropagation(); setEditing(true); setEditTitle(script.title); }}
             title={t('list.doubleClickRename')}
           >
-            {script.title}
+            <span className="script-card-title-text">{script.title}</span>
+            {script.pinned && <PinnedMark />}
           </div>
         )}
         <div className="script-card-actions">
-          {!readOnly && (
-            <button
-              className={`card-action-btn pin-btn${script.pinned ? ' active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); onPin(script.id, !script.pinned); }}
-              title={script.pinned ? t('list.unpin') : t('list.pin')}
-            >
-              &#x1F4CC;
-            </button>
-          )}
           <button
-            className="card-action-btn more-btn"
+            type="button"
+            className={`card-action-btn more-btn${showActions ? ' active' : ''}`}
             onClick={(e) => { e.stopPropagation(); setShowActions(!showActions); }}
             title={t('list.moreActions')}
+            aria-label={t('list.moreActions')}
+            aria-haspopup="menu"
+            aria-expanded={showActions}
           >
             &#x22EE;
           </button>
@@ -572,47 +544,36 @@ const ScriptCard: React.FC<ScriptCardProps> = ({
       <div className="script-card-preview">
         {script.preview || t('view.emptyScreenplay')}
       </div>
-      <div className="script-card-meta">
+      <div
+        className="script-card-meta"
+        title={[
+          t('list.created', { date: formatDate(script.created_at) }),
+          t('list.modified', { date: formatDate(script.updated_at) }),
+          source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal'),
+        ].join('\n')}
+      >
         {routeProject && <SyncItemPill projectId={routeProject} items={[`script:${script.id}`, `title:${script.id}`]} />}
         {script.page_count > 0 && <span>{t('view.pagesShort', { count: script.page_count })}</span>}
         <span>{formatDate(script.updated_at)}</span>
-        {filePath ? (
-          <FileBadge path={filePath} state={fileState} />
-        ) : (
-          <span
-            className={`source-badge source-badge--${source}`}
-            title={source === 'cloud' ? t('list.storedCloud') : t('list.storedLocal')}
-          >
-            {source === 'cloud' ? <FaCloud /> : <FaDesktop />}
-            {source === 'cloud' ? t('list.cloudBadge') : t('list.localBadge')}
-          </span>
-        )}
+        {filePath && <FileBadge path={filePath} state={fileState} />}
       </div>
 
       {/* Actions dropdown */}
       {showActions && (
-        <div className="script-actions-dropdown script-card-dropdown" onClick={(e) => e.stopPropagation()}>
-          {!readOnly && (
-            <>
-              <div className="dropdown-item" onClick={() => { setEditing(true); setEditTitle(script.title); setShowActions(false); }}>{t('common:rename')}</div>
-              <div className="dropdown-item" onClick={() => { onDuplicate(script.id); setShowActions(false); }}>{t('view.duplicate')}</div>
-              <div className="dropdown-separator" />
-            </>
-          )}
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'fdx'); setShowActions(false); }}>{t('view.exportAs', { format: 'FDX' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'fountain'); setShowActions(false); }}>{t('view.exportAs', { format: 'Fountain' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'pdf'); setShowActions(false); }}>{t('view.exportAs', { format: 'PDF' })}</div>
-          <div className="dropdown-item" onClick={() => { onExport(script.id, 'odraft'); setShowActions(false); }}>{t('view.exportAs', { format: '.odraft' })}</div>
-          {onFileAction && (
-            <FileMenuItems scriptId={script.id} filePath={filePath} onFileAction={onFileAction} close={() => setShowActions(false)} />
-          )}
-          {!readOnly && (
-            <>
-              <div className="dropdown-separator" />
-              <div className="dropdown-item dropdown-item-danger" onClick={() => { onDelete(script.id); setShowActions(false); }}>{t('common:delete')}</div>
-            </>
-          )}
-        </div>
+        <ScriptActionsMenu
+          script={script}
+          readOnly={readOnly}
+          className="script-actions-dropdown script-card-dropdown"
+          filePath={filePath}
+          onFileAction={onFileAction}
+          onStartRename={() => { setEditing(true); setEditTitle(script.title); }}
+          onDuplicate={onDuplicate}
+          onPin={onPin}
+          onColor={onColor}
+          onExport={onExport}
+          onDelete={onDelete}
+          close={() => setShowActions(false)}
+        />
       )}
     </div>
   );
@@ -1239,7 +1200,7 @@ const ProjectView: React.FC = () => {
     }
   };
 
-  /** Export the whole project as a zip: the header button and File both run this. */
+  /** Export the whole project as a zip, from the Project menu. */
   const handleExportProject = () => {
     if (!projectId) return;
     exportProjectAsZip(projectId, client)
@@ -1256,21 +1217,36 @@ const ProjectView: React.FC = () => {
       .catch((err) => showToast(translate('projects:view.exportFailed', { error: err instanceof Error ? err.message : String(err) }), 'error'));
   };
 
-  // This project's commands at the end of File, the same as the header's buttons.
-  const projectFileItems: MenuItem[] = [
+  // The open project's own commands. One list, shown twice: as the Project
+  // menu in the menu bar and as the Project ▾ button in the header.
+  const projectMenuItems: MenuItem[] = tidySeparators([
     ...(!sharedProject ? [{
-      icon: <FaLink />,
-      label: translate('menu:file.importFromLink'),
-      action: () => setBatchImport({ files: [], links: true }),
-      disabled: !projectId || loading,
+      icon: <FaInfoCircle />,
+      label: translate('menu:file.projectProperties'),
+      action: () => setShowProperties(true),
+      disabled: !project,
     }] : []),
-    {
-      icon: <FaFileArchive />,
-      label: translate('menu:file.exportProjectZip'),
-      action: handleExportProject,
-      disabled: !projectId || loading,
-    },
-    // The same as the header's Export Scripts… button.
+    ...(canLinkFiles ? [{
+      icon: <FaHdd />,
+      label: t('view.storageMenu'),
+      title: t('view.storageTitle'),
+      action: () => setShowStorage(true),
+      disabled: !project,
+    }] : []),
+    { separator: true, label: '' },
+    ...(!sharedProject && renameScripts.length > 0 ? [{
+      icon: <FaExchangeAlt />,
+      label: translate('menu:file.renameAcrossScripts'),
+      action: () => setRenameOpen(true),
+      disabled: loading,
+    }] : []),
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaChartBar />,
+      label: translate('menu:file.seriesReports'),
+      action: () => setSeriesReportsOpen(true),
+      disabled: loading,
+    }] : []),
+    { separator: true, label: '' },
     ...(exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
       label: translate('projects:batchExport.open'),
@@ -1283,29 +1259,38 @@ const ProjectView: React.FC = () => {
       disabled: loading,
       children: exportPresets.map((preset) => ({ label: preset.name, action: () => setBatchExport({ preset }) })),
     }] : []),
-    ...(seriesEpisodes.length > 0 ? [{
-      icon: <FaChartBar />,
-      label: translate('menu:file.seriesReports'),
-      action: () => setSeriesReportsOpen(true),
-      disabled: loading,
-    }] : []),
-    ...(!sharedProject && renameScripts.length > 0 ? [{
-      icon: <FaExchangeAlt />,
-      label: translate('menu:file.renameAcrossScripts'),
-      action: () => setRenameOpen(true),
-      disabled: loading,
-    }] : []),
-    ...(!sharedProject ? [{
-      icon: <FaInfoCircle />,
-      label: translate('menu:file.projectProperties'),
-      action: () => setShowProperties(true),
-      disabled: !project,
-    }] : []),
+    {
+      icon: <FaFileArchive />,
+      label: translate('menu:file.exportProjectZip'),
+      action: handleExportProject,
+      disabled: !projectId || loading,
+    },
+  ]);
+  const projectMenus: MenuSection[] = [{
+    id: 'Project',
+    label: translate('menu:project.menu'),
+    icon: <FaFolder />,
+    items: projectMenuItems,
+  }];
+  // File › Import ▸ Script from Link… — the same command as + New ▾.
+  const projectImportItems: MenuItem[] = !sharedProject ? [{
+    icon: <FaLink />,
+    label: translate('menu:file.scriptFromLink'),
+    action: () => setBatchImport({ files: [], links: true }),
+    disabled: !projectId || loading,
+  }] : [];
+  // + New ▾ on the Scripts tab: everything that adds a script.
+  const newScriptItems: PageMenuItem[] = [
+    { icon: <FaFileAlt />, label: t('view.screenplay'), hint: t('view.screenplayHint'), action: handleCreateScript },
+    { icon: <FaBookOpen />, label: t('view.treatment'), hint: t('view.treatmentHint'), action: handleCreateTreatment },
+    { separator: true, label: '' },
+    { icon: <FaFileImport />, label: t('view.importFile'), action: () => { void handleImportScript(); } },
+    { icon: <FaLink />, label: t('view.importFromLink'), action: () => setBatchImport({ files: [], links: true }) },
   ];
 
   if (loading) {
     return (
-      <ProjectScreen fileItems={projectFileItems}>
+      <ProjectScreen importItems={projectImportItems} extraMenus={projectMenus}>
         <div className="project-view">
           <div className="project-view-loading">{t('view.loading')}</div>
         </div>
@@ -1314,7 +1299,7 @@ const ProjectView: React.FC = () => {
   }
 
   return (
-    <ProjectScreen fileItems={projectFileItems}>
+    <ProjectScreen importItems={projectImportItems} extraMenus={projectMenus}>
     <div className="project-view">
       <div className="project-view-header">
         <button
@@ -1323,7 +1308,7 @@ const ProjectView: React.FC = () => {
         >
           &#x2190; {t('list.title')}
         </button>
-        <div>
+        <div className="project-view-heading">
           {editingProjectName ? (
             <input
               className="inline-rename-input project-view-title-input"
@@ -1395,44 +1380,14 @@ const ProjectView: React.FC = () => {
             </div>
           )}
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            className="project-action-btn"
-            onClick={handleExportProject}
-          >
-            {t('view.exportProject')}
-          </button>
-          {exportableScripts.length > 0 && (
-            <button className="project-action-btn" onClick={() => setBatchExport({})}>
-              {t('batchExport.open')}
-            </button>
+        <div className="project-view-header-actions">
+          {/* Cloud sync for a project kept on this device: a status chip that
+              opens the full control, instead of a row on the Scripts tab. */}
+          {!isCloud && project && supportsDeviceSync() && (
+            <DeviceProjectSyncControl key={project.id} projectId={project.id} onSync={refreshSyncedScripts} />
           )}
-          {seriesEpisodes.length > 0 && (
-            <button className="project-action-btn" onClick={() => setSeriesReportsOpen(true)}>
-              {t('seriesReports.open')}
-            </button>
-          )}
-          {!sharedProject && renameScripts.length > 0 && (
-            <button className="project-action-btn" onClick={() => setRenameOpen(true)}>
-              {t('projectRename.open')}
-            </button>
-          )}
-          {canLinkFiles && (
-            <button
-              className="project-action-btn"
-              onClick={() => setShowStorage(true)}
-              title={t('view.storageTitle')}
-            >
-              {t('view.storage')}
-            </button>
-          )}
-          {!sharedProject && (
-            <button
-              className="project-action-btn"
-              onClick={() => setShowProperties(true)}
-            >
-              {t('view.properties')}
-            </button>
+          {projectMenuItems.length > 0 && (
+            <PageMenuButton label={t('view.projectMenu')} items={projectMenuItems} align="right" />
           )}
         </div>
       </div>
@@ -1460,10 +1415,7 @@ const ProjectView: React.FC = () => {
       <div className="project-view-body">
         {activeTab === 'scripts' && (
           <div className="project-scripts-tab">
-            {!isCloud && project && supportsDeviceSync() && (
-              <DeviceProjectSyncControl key={project.id} projectId={project.id} onSync={refreshSyncedScripts} />
-            )}
-            <div className="project-scripts-actions">
+            <div className="project-scripts-actions project-scripts-toolbar">
               {sharedProject ? (
                 canCreateScripts && (
                   <button className="project-action-btn" onClick={() => void handleCreateSharedScript()}>
@@ -1471,49 +1423,47 @@ const ProjectView: React.FC = () => {
                   </button>
                 )
               ) : (
-                <>
-                  <NewDocumentButton
-                    onCreateScreenplay={handleCreateScript}
-                    onCreateTreatment={handleCreateTreatment}
-                  />
-                  <button
-                    className="project-action-btn"
-                    onClick={() => { void handleImportScript(); }}
-                  >
-                    {t('common:import')}
-                  </button>
-                </>
+                <PageMenuButton className="project-new-btn" label={t('view.newMenu')} items={newScriptItems} />
               )}
-              <Select
-                className="sort-select"
-                value={scriptSortKey}
-                onChange={(e) =>
-                  setScriptSortKey(e.target.value as ScriptSortKey)
-                }
-              >
-                <option value="custom">{t('list.sort.custom')}</option>
-                <option value="title">{t('view.sort.title')}</option>
-                <option value="created">{t('list.sort.created')}</option>
-                <option value="updated">{t('list.sort.updated')}</option>
-                <option value="color">{t('list.sort.color')}</option>
-                <option value="size">{t('view.sort.size')}</option>
-                <option value="pages">{t('view.sort.pages')}</option>
-              </Select>
-              <div className="view-toggle-group">
-                <button
-                  className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`}
-                  onClick={() => setViewMode('list')}
-                  title={t('view.listView')}
+              <div className="project-scripts-toolbar-end">
+                <Select
+                  aria-label={t('open.sortLabel')}
+                  className="sort-select"
+                  value={scriptSortKey}
+                  onChange={(e) =>
+                    setScriptSortKey(e.target.value as ScriptSortKey)
+                  }
                 >
-                  &#x2630;
-                </button>
-                <button
-                  className={`view-toggle-btn${viewMode === 'card' ? ' active' : ''}`}
-                  onClick={() => setViewMode('card')}
-                  title={t('view.cardView')}
-                >
-                  &#x25A6;
-                </button>
+                  <option value="custom">{t('list.sort.custom')}</option>
+                  <option value="title">{t('view.sort.title')}</option>
+                  <option value="created">{t('list.sort.created')}</option>
+                  <option value="updated">{t('list.sort.updated')}</option>
+                  <option value="color">{t('list.sort.color')}</option>
+                  <option value="size">{t('view.sort.size')}</option>
+                  <option value="pages">{t('view.sort.pages')}</option>
+                </Select>
+                <div className="view-toggle-group" role="group">
+                  <button
+                    type="button"
+                    className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`}
+                    onClick={() => setViewMode('list')}
+                    title={t('view.listView')}
+                    aria-label={t('view.listView')}
+                    aria-pressed={viewMode === 'list'}
+                  >
+                    <FaThList aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-toggle-btn${viewMode === 'card' ? ' active' : ''}`}
+                    onClick={() => setViewMode('card')}
+                    title={t('view.cardView')}
+                    aria-label={t('view.cardView')}
+                    aria-pressed={viewMode === 'card'}
+                  >
+                    <FaThLarge aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
             {scripts.length === 0 ? (
@@ -1543,6 +1493,7 @@ const ProjectView: React.FC = () => {
                             sortKey={scriptSortKey}
                             onNavigate={navigateToScript}
                             onPin={handlePinScript}
+                            onColor={handleColorScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
                             readOnly={sharedProject}
@@ -1560,7 +1511,7 @@ const ProjectView: React.FC = () => {
                 )}
                 {unpinnedScripts.length > 0 && (
                   <>
-                    <div className="section-header">{t('view.allScreenplays')}</div>
+                    <div className="section-header">{t('view.allScripts')}</div>
                     <SortableContext
                       items={unpinnedScripts.map((s) => s.id)}
                       strategy={rectSortingStrategy}
@@ -1574,6 +1525,7 @@ const ProjectView: React.FC = () => {
                             sortKey={scriptSortKey}
                             onNavigate={navigateToScript}
                             onPin={handlePinScript}
+                            onColor={handleColorScript}
                             onRename={handleRenameScript}
                             onDuplicate={handleDuplicateScript}
                             readOnly={sharedProject}
@@ -1633,7 +1585,7 @@ const ProjectView: React.FC = () => {
                 )}
                 {unpinnedScripts.length > 0 && (
                   <>
-                    <div className="section-header">{t('view.allScreenplays')}</div>
+                    <div className="section-header">{t('view.allScripts')}</div>
                     <SortableContext
                       items={unpinnedScripts.map((s) => s.id)}
                       strategy={verticalListSortingStrategy}

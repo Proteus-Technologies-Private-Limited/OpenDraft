@@ -33,6 +33,10 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
         self.page.set_default_timeout(10000)
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        # The modules are found by their resource entries. The dev editor loads more
+        # modules than Chromium's default 250 entries; one fetched after the buffer
+        # filled has none.
+        self.page.add_init_script("performance.setResourceTimingBufferSize(5000);")
         self.page.add_init_script("""
             localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));
             localStorage.setItem('opendraft:hiddenModeIntroShown','1');
