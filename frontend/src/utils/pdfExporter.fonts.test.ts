@@ -42,6 +42,12 @@ const STUB_UNICODE_M = 7.5;
 
 vi.mock('jspdf', () => {
   class FakeJsPDF {
+    // Document info and bookmarks (utils/pdfDocumentInfo), which these tests do not look at.
+    outline = { root: { children: [] }, add: () => ({}), objStart: () => {}, makeString: (s: string) => s };
+    setDocumentProperties() { return this; }
+    viewerPreferences() { return this; }
+    setLanguage() { return this; }
+    setDisplayMode() { return this; }
     private font = 'courier';
     private style = 'normal';
     constructor() {}

@@ -9,7 +9,7 @@ import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './p
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { resolveImageUrl, loadImageData } from './imageAsset';
-import { jsonBlockRuns } from './nodeText';
+import { jsonBlockRuns, jsonBlockText } from './nodeText';
 import { parseCssColor } from './inkColor';
 import { lineRevision, revisionMarkXPt } from './revisionPdf';
 import { blockRevision } from './revisionExport';
@@ -55,7 +55,8 @@ import { withElementNumbers, elementNumberOf, numberingRulesOf } from './element
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
 import { composeTwoUp } from './pdfTwoUp';
-import { t } from '../i18n';
+import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
+import { getLanguage, t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
 
 // --- Constants matching pagination.ts ---
@@ -2118,6 +2119,17 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   }
 
   if (selection?.twoUp) composeTwoUp(pdf, pageWidthPt, pageHeightPt);
+
+  // Bookmarks for the acts and scenes, on the pages they ended up on, and the
+  // file's title, author and language for viewers, search and screen readers.
+  const content = doc.content ?? [];
+  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, !!options?.sceneNumbersVisible), keep, !!selection?.twoUp));
+  setDocumentInfo(pdf, {
+    title: docTitle,
+    author: titlePageAuthor(content),
+    language: scriptLanguage(content.map((n) => jsonBlockText(n)).join('\n'), getLanguage()),
+    encrypted: !!encryption,
+  });
 
   return {
     bytes: new Uint8Array(pdf.output('arraybuffer')),
