@@ -16,7 +16,7 @@
 import JSZip from 'jszip';
 import { getApiBase } from '../config';
 import { authedFetch } from '../services/authedFetch';
-import { isTauri, platformFetch } from '../services/platform';
+import { isTauri, PAYLOAD_TOO_LARGE, platformFetch } from '../services/platform';
 import { isHiddenName, type PickedImportFile } from './fileOps';
 import { extensionOf } from './importScreenplay';
 import { t } from '../i18n';
@@ -182,7 +182,9 @@ export async function zipFolderFiles(bytes: ArrayBuffer, extensions: string[], m
 
 async function fetchDownload(url: string): Promise<Response> {
   try {
-    if (isTauri()) return await platformFetch(url, { headers: { Accept: 'application/octet-stream' } });
+    // The apps download it themselves, and stop reading past their own limit;
+    // on the web the server keeps to the one its administrator set (LINK_IMPORT_MAX_MB).
+    if (isTauri()) return await platformFetch(url, { headers: { Accept: 'application/octet-stream' }, maxBytes: MAX_LINK_MB * MB });
     return await authedFetch(`${getApiBase()}/import/link`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -201,6 +203,7 @@ const SERVER_CODES: Record<string, LinkFailure> = {
 
 async function failureOf(res: Response): Promise<LinkImportError> {
   if (res.status === 401) return new LinkImportError('signIn');
+  if (isTauri() && res.status === PAYLOAD_TOO_LARGE) return new LinkImportError('tooLarge');
   if (!isTauri()) {
     const body = await res.json().catch(() => null) as { detail?: { error?: string; limit_mb?: number } } | null;
     const code = SERVER_CODES[body?.detail?.error ?? ''];
@@ -225,9 +228,6 @@ export async function downloadShareLink(link: ShareLink, extensions: string[]): 
     console.error('[link import] download stopped short', link.url, err);
     throw new LinkImportError('interrupted');
   }
-  // The apps download it themselves, so they keep to their own limit; on the
-  // web the server keeps to the one its administrator set (LINK_IMPORT_MAX_MB).
-  if (isTauri() && bytes.byteLength > MAX_LINK_MB * MB) throw new LinkImportError('tooLarge');
   const name = downloadName(res.headers.get('Content-Disposition'), type, link.name);
   // A ZIP is a folder's files, a Dropbox folder's or one a writer zipped to share.
   if (link.folder || /\.zip$/i.test(name)) return zipFolderFiles(bytes, extensions);

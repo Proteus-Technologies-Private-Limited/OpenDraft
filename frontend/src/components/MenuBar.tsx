@@ -349,6 +349,16 @@ interface MenuBarProps {
    * and properties. Only read on the project screens.
    */
   fileItems?: MenuItem[];
+  /**
+   * Imports the screen adds to File › Import, such as a project from a ZIP or
+   * a script from a link. Only read on the project screens.
+   */
+  importItems?: MenuItem[];
+  /**
+   * Menus the screen adds after File, such as an open project's own Project
+   * menu. Only read on the project screens.
+   */
+  extraMenus?: MenuSection[];
   captureWritingSave?: () => (() => void) | undefined;
 }
 
@@ -366,11 +376,13 @@ export interface MenuItem {
   title?: string;
 }
 
-interface MenuSection {
+export interface MenuSection {
   /** Stable English id: what the bar tracks and plugins target. `label` is only what is shown. */
   id: string;
   label: string;
   items: MenuItem[];
+  /** Shown before the label in the bar; the built-in menus have their own. */
+  icon?: React.ReactNode;
 }
 
 const DiagRow: React.FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
@@ -416,6 +428,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   onDocumentSaved,
   screen = 'editor',
   fileItems,
+  importItems,
+  extraMenus,
   captureWritingSave,
 }) => {
   const inEditor = screen === 'editor';
@@ -1555,6 +1569,37 @@ const MenuBar: React.FC<MenuBarProps> = ({
   ]);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  /**
+   * Where open submenus are drawn: the dropdown's frame, beside its scrolling
+   * list rather than inside it.
+   *
+   * A menu taller than the window scrolls (see `dropdownPos.maxHeight`), and
+   * WebKit — the Mac, iPad and iPhone apps, and Safari — does not paint a
+   * `position: fixed` element that sits inside a scrolling box, whatever its
+   * containing block. Chromium does, so on the desktop apps' WebKit a long
+   * menu's submenus opened (the arrow turned) and nothing showed: File and
+   * Format in comfortable density, on a laptop-height window. Portalled into
+   * the frame, a flyout is still inside the dropdown for outside clicks, focus
+   * and styling, but no longer inside the scroller.
+   */
+  const [flyoutHost, setFlyoutHost] = useState<HTMLDivElement | null>(null);
+  const attachDropdown = useCallback((el: HTMLDivElement | null) => {
+    dropdownRef.current = el;
+    setFlyoutHost(el);
+  }, []);
+  /** Below this width submenus open inline, stacked in the list (the CSS
+   *  breakpoint for `.menu-submenu`), so they stay where they are. */
+  const [inlineSubmenus, setInlineSubmenus] = useState(() => {
+    try { return window.matchMedia('(max-width: 768px)').matches; } catch { return false; }
+  });
+  useEffect(() => {
+    let query: MediaQueryList;
+    try { query = window.matchMedia('(max-width: 768px)'); } catch { return; }
+    const update = () => setInlineSubmenus(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
 
   useEffect(() => {
     if (!activeMenu) return;
@@ -2980,14 +3025,45 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const isSubmenuOpen = (path: string) =>
     openSubmenu === path || (openSubmenu != null && openSubmenu.startsWith(path + SUBMENU_SEP));
 
-  // Mouse: hover switches submenu (desktop) — no pointerleave to avoid layout shift
+  /**
+   * Mouse hover moves the open trail to `next`, as desktop menus do.
+   *
+   * Going deeper — into the open submenu, or opening one when none is open —
+   * happens at once. Leaving an open submenu for another row waits a moment
+   * and is called off if the pointer reaches the submenu meanwhile: the
+   * straight line from a row to its flyout crosses the rows below it, and
+   * without the wait that diagonal opened the next row's submenu instead (or
+   * closed this one) on the way. No pointerleave, to avoid layout shift.
+   */
+  const SUBMENU_SWITCH_DELAY_MS = 250;
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const openSubmenuNow = useRef<string | null>(null);
+  openSubmenuNow.current = openSubmenu;
+  const cancelHover = () => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = undefined;
+  };
+  const hoverTo = (next: string | null) => {
+    cancelHover();
+    const current = openSubmenuNow.current;
+    if (current == null || next === current || (next != null && next.startsWith(current + SUBMENU_SEP))) {
+      setOpenSubmenu(next);
+      return;
+    }
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = undefined;
+      setOpenSubmenu(next);
+    }, SUBMENU_SWITCH_DELAY_MS);
+  };
+  // A pending switch never outlives the menu it was meant for.
+  useEffect(() => cancelHover, [activeMenu]);
   const handleSubmenuPointerEnter = (path: string, e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse') setOpenSubmenu(path);
+    if (e.pointerType === 'mouse') hoverTo(path);
   };
   /** Hovering a plain row closes anything open *below* its own level, and
    *  leaves its ancestors alone — at depth 0 that is the old "close all". */
   const handleItemPointerEnter = (parentPath: string, e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse') setOpenSubmenu(parentPath || null);
+    if (e.pointerType === 'mouse') hoverTo(parentPath || null);
   };
   // Touch: tap toggles submenu (mobile) — closing falls back to the parent
   // level so a tap on an inner submenu does not dismiss the whole trail.
@@ -3018,7 +3094,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * stacked layout.
    */
   const positionSubmenu = useCallback((el: HTMLElement) => {
-    const row = el.parentElement;
+    // The row that owns it: its parent when inline, found by id when the
+    // flyout is drawn in the dropdown's frame.
+    const row = (el.dataset.menuOwner && document.getElementById(el.dataset.menuOwner)) || el.parentElement;
     if (!row) return;
     if (window.matchMedia('(max-width: 768px)').matches) {
       el.style.position = '';
@@ -3046,12 +3124,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, []);
 
   // An open menu survives a resize/fold. Reapply or clear the flyout styles
-  // when crossing the same breakpoint used by the inline-submenu CSS.
+  // when crossing the same breakpoint used by the inline-submenu CSS. A
+  // flyout is fixed, so scrolling a long menu (or a long submenu) would leave
+  // it behind its row; follow the row instead.
   useEffect(() => {
     if (!openSubmenu) return;
-    const reposition = () => document.querySelectorAll<HTMLElement>('.menu-submenu').forEach(positionSubmenu);
+    const reposition = () => document.querySelectorAll<HTMLElement>('.menu-submenu.submenu-visible').forEach(positionSubmenu);
+    const frame = dropdownRef.current;
     window.addEventListener('resize', reposition);
-    return () => window.removeEventListener('resize', reposition);
+    frame?.addEventListener('scroll', reposition, true);
+    return () => {
+      window.removeEventListener('resize', reposition);
+      frame?.removeEventListener('scroll', reposition, true);
+    };
   }, [openSubmenu, positionSubmenu]);
 
   /**
@@ -3077,6 +3162,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (item.children && item.children.length > 0) {
       const path = submenuPath(parentPath, item.label);
       const open = isSubmenuOpen(path);
+      const submenuId = `${id}-submenu`;
+      const flyout = !inlineSubmenus && flyoutHost != null;
+      // Flyouts are siblings in the frame, in no useful DOM order (React
+      // places a nested portal before its parent's), so stack them by depth:
+      // a deeper level is always drawn over the one it came from, as it was
+      // when each submenu sat inside its row.
+      const depth = path.split(SUBMENU_SEP).length;
+      const submenu = (
+        <div
+          id={submenuId}
+          role="menu"
+          aria-labelledby={id}
+          data-menu-owner={id}
+          hidden={!open}
+          className={`menu-submenu ${open ? 'submenu-visible' : ''}`}
+          style={flyout ? { zIndex: depth } : undefined}
+          ref={(el) => { if (el && open) positionSubmenu(el); }}
+        >
+          {renderMenuNodes(item.children, path, label, indexPath)}
+        </div>
+      );
       return (
         // Never marked `disabled` here: the class kills pointer events, and a
         // parent that cannot be opened hides its children instead of
@@ -3089,36 +3195,32 @@ const MenuBar: React.FC<MenuBarProps> = ({
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls={`${id}-submenu`}
+          aria-controls={submenuId}
+          // Drawn in the dropdown's frame, the submenu is no longer this
+          // row's DOM child; keep it the row's child for assistive tech.
+          aria-owns={flyout ? submenuId : undefined}
           data-menu-path={path}
           data-menu-parent={parentPath}
-          onKeyDown={keyboard.onItemKeyDown}
+          onKeyDown={(e) => { cancelHover(); keyboard.onItemKeyDown(e); }}
           onFocus={keyboard.onItemFocus}
           className={`menu-dropdown-item has-children ${open ? 'submenu-open' : ''}`}
           title={item.title}
           onPointerEnter={(e) => handleSubmenuPointerEnter(path, e)}
           onTouchEnd={(e) => handleSubmenuTouchEnd(parentPath, path, e)}
+          // A click opens the submenu, and never closes it. The usual way
+          // there is a hover that has already opened it, and a click that
+          // toggled shut what the writer was reaching for. Touch (above) and
+          // the keyboard handle their own opening and closing.
           onClick={(e) => {
             e.stopPropagation();
-            setOpenSubmenu((prev) => (prev === path || (prev != null && prev.startsWith(path + SUBMENU_SEP))
-              ? (parentPath || null)
-              : path));
+            cancelHover();
+            setOpenSubmenu(path);
           }}
         >
           {item.icon && <span className="menu-dropdown-icon">{item.icon}</span>}
           <span>{item.checked ? `✓ ${label}` : item.label}</span>
           <span className="menu-submenu-arrow">{open ? '\u25BE' : '\u25B8'}</span>
-          <div
-            id={`${id}-submenu`}
-            role="menu"
-            aria-labelledby={id}
-            data-menu-owner={id}
-            hidden={!open}
-            className={`menu-submenu ${open ? 'submenu-visible' : ''}`}
-            ref={(el) => { if (el && open) positionSubmenu(el); }}
-          >
-            {renderMenuNodes(item.children, path, label, indexPath)}
-          </div>
+          {flyout ? createPortal(submenu, flyoutHost) : submenu}
         </div>
       );
     }
@@ -3221,6 +3323,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
+        ...(!inEditor && importItems && importItems.length > 0 ? [{ separator: true, label: '' }, ...importItems] : []),
       ],
     },
     // Opens the library — projects and scripts held by OpenDraft, on this
@@ -4066,7 +4169,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
       ],
     },
-  ] : [fileMenu];
+  ] : [fileMenu, ...(extraMenus ?? [])];
 
   // Help sits at the right-hand end of the bar, after the spacer.
   /**
@@ -4200,8 +4303,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const menuItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
   // `maxHeight` keeps a long menu (Format, on a short window in comfortable
   // density) inside the viewport instead of running off the bottom where the
-  // last few items cannot be reached at all. Submenus are positioned fixed, so
-  // they still fly out past the scroll container.
+  // last few items cannot be reached at all. Only the list scrolls: submenus
+  // are drawn beside it in the dropdown's frame, positioned fixed.
   const [dropdownPos, setDropdownPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight?: number }>({ top: 0, left: 0 });
 
   useEffect(() => {
@@ -4638,7 +4741,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             onMouseEnter={() => handleMenuHover(menu.id)}
             onMouseLeave={() => handleMenuLeave(menu.id)}
           >
-            {menuIcons[menu.id] && <span className="menu-icon">{menuIcons[menu.id]}</span>}
+            {(menuIcons[menu.id] ?? menu.icon) && <span className="menu-icon">{menuIcons[menu.id] ?? menu.icon}</span>}
             <span className="menu-label">{menu.label}</span>
           </div>
         ))}
@@ -4723,16 +4826,24 @@ const MenuBar: React.FC<MenuBarProps> = ({
       </div>
     )}
     {activeMenuData && createPortal(
+      // The frame is positioned; the list inside it scrolls; open submenus are
+      // drawn in the frame beside the list (see `flyoutHost`).
       <div
-        ref={dropdownRef}
-        id={`${menuId}-popup`}
-        role="menu"
-        aria-labelledby={`${menuId}-top-${activeMenu}`}
+        ref={attachDropdown}
         className={`menu-dropdown${toolbarMode === 'comfortable' ? ' menu-dropdown--comfortable' : ''}${dropdownPos.bottom != null ? ' menu-dropdown--above' : ''}`}
         onMouseDown={keepEditorSelection}
-        style={{ top: dropdownPos.top, bottom: dropdownPos.bottom, left: dropdownPos.left, maxHeight: dropdownPos.maxHeight }}
+        style={{ top: dropdownPos.top, bottom: dropdownPos.bottom, left: dropdownPos.left }}
       >
-        {renderMenuNodes(activeMenuData.items, '', activeMenuData.label)}
+        <div
+          id={`${menuId}-popup`}
+          role="menu"
+          aria-labelledby={`${menuId}-top-${activeMenu}`}
+          className="menu-dropdown-list"
+          // Less the frame's 1px border top and bottom.
+          style={{ maxHeight: dropdownPos.maxHeight != null ? dropdownPos.maxHeight - 2 : undefined }}
+        >
+          {renderMenuNodes(activeMenuData.items, '', activeMenuData.label)}
+        </div>
       </div>,
       document.body,
     )}

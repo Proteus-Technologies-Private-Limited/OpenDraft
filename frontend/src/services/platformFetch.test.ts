@@ -148,7 +148,19 @@ describe('platformFetch binary bodies', () => {
     expect(lastPayload().timeoutSecs).toBe(300);
   });
 
-  it('accepts a 204 with no body', async () => {
+  it('passes a download limit on, and answers 413 with no body when it is passed', async () => {
+    const { platformFetch, PAYLOAD_TOO_LARGE } = await loadPlatform();
+    invoke.mockResolvedValue({ status: 200, body: '', encoding: 'text', too_large: true });
+    const res = await platformFetch('https://www.dropbox.com/s/abc/Big.zip?dl=1', { maxBytes: 1024 });
+    expect(lastPayload().maxBytes).toBe(1024);
+    expect(res.status).toBe(PAYLOAD_TOO_LARGE);
+    expect(await res.text()).toBe('');
+    invoke.mockResolvedValue({ status: 200, body: 'INT. A', encoding: 'text' });
+    await platformFetch('https://open-draft.com/api/x');
+    expect(lastPayload().maxBytes).toBeUndefined();
+  });
+
+    it('accepts a 204 with no body', async () => {
     invoke.mockResolvedValue({ status: 204, body: '', encoding: 'text' });
     const { platformFetch } = await loadPlatform();
     const res = await platformFetch('https://open-draft.com/api/x', { method: 'DELETE' });

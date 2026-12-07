@@ -18,7 +18,7 @@
  * is left: the renamed scripts drop out of it, and one that changed is shown
  * as it is now, so Rename can simply be clicked again.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
@@ -27,7 +27,7 @@ import { characterKey } from '../utils/nodeText';
 import { locationNamed, normalizeLocationName } from '../utils/locationData';
 import { readRevisionState } from '../utils/revisionState';
 import {
-  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, remainingAfterRename, renamesCharacterData,
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, remainingAfterRename, renamesCharacterData, renameVersionId,
   type RenameChange, type RenameKind,
 } from '../utils/projectRename';
 
@@ -73,6 +73,11 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
   const [to, setTo] = useState('');
   // The writer's own ticks, by change; anything not ticked by hand follows its kind.
   const [ticks, setTicks] = useState<Map<string, boolean>>(new Map());
+  // The rename already kept in Versions. Rename clicked again for what an
+  // earlier click left alone needs no second version: the first one holds the
+  // project from before either click, and a second would hold it half renamed
+  // under the same name.
+  const versionedRename = useRef<string | null>(null);
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
@@ -206,11 +211,13 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
           failed.push(script.meta.title);
         }
       }
-      let versioned = false;
-      if (writes.length && checkin) {
+      const renameId = renameVersionId(kind, from, target);
+      let versioned = versionedRename.current === renameId;
+      if (writes.length && checkin && !versioned) {
         try {
           await checkin(t('projectRename.versionMessage', { from: normalize(from), to: normalize(target) }));
           versioned = true;
+          versionedRename.current = renameId;
         } catch (err) {
           // Storage that keeps no versions refuses; the rename goes ahead.
           console.warn('[rename] no version recorded before renaming', err);

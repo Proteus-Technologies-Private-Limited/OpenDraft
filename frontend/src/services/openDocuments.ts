@@ -158,27 +158,87 @@ const showingHere = new Map<string, number>();
 export function markDocumentShowing(projectId: string | null | undefined, scriptId: string | null | undefined): () => void {
   const key = documentKey(projectId ?? null, scriptId ?? null, null);
   if (!key) return () => {};
-  showingHere.set(key, (showingHere.get(key) ?? 0) + 1);
+  const count = (showingHere.get(key) ?? 0) + 1;
+  showingHere.set(key, count);
+  if (count === 1) holdTabLock(key);
   let released = false;
   return () => {
     if (released) return;
     released = true;
     const left = (showingHere.get(key) ?? 1) - 1;
-    if (left > 0) showingHere.set(key, left);
-    else showingHere.delete(key);
+    if (left > 0) {
+      showingHere.set(key, left);
+    } else {
+      showingHere.delete(key);
+      dropTabLock(key);
+    }
   };
 }
 
+/*
+ * Browser tabs. Tabs of the web app are not Tauri windows, so the window
+ * claims above cannot see them, and a script open in a second tab would have
+ * its next autosave write back over a background change made from this one.
+ *
+ * So a tab showing a script holds a shared Web Lock named after it, and the
+ * check asks the browser which locks are held. The browser releases a tab's
+ * locks when the tab closes or crashes, so there is nothing stale to clear,
+ * and a tab in the background still holds its lock. Browsers without Web Locks
+ * see only their own tab, as before.
+ */
+const TAB_LOCK_PREFIX = 'opendraft:showing:';
+/** Ends the request for each lock this tab holds, which releases it. */
+const tabLocks = new Map<string, () => void>();
+
+function lockManager(): LockManager | null {
+  if (isTauri()) return null;
+  try {
+    return typeof navigator !== 'undefined' && navigator.locks ? navigator.locks : null;
+  } catch {
+    return null;
+  }
+}
+
+function holdTabLock(key: string): void {
+  const locks = lockManager();
+  if (!locks || tabLocks.has(key)) return;
+  let release: () => void = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  tabLocks.set(key, release);
+  locks.request(TAB_LOCK_PREFIX + key, { mode: 'shared' }, () => held).catch((err) => {
+    tabLocks.delete(key);
+    console.warn('[windows] could not tell other tabs this script is open:', err);
+  });
+}
+
+function dropTabLock(key: string): void {
+  const release = tabLocks.get(key);
+  if (!release) return;
+  tabLocks.delete(key);
+  release();
+}
+
+/** Whether another tab of the web app is showing this script. */
+async function shownInAnotherTab(key: string): Promise<boolean> {
+  const locks = lockManager();
+  if (!locks) return false;
+  const { held = [] } = await locks.query();
+  // This tab's own lock counts only while it shows the script, and that was
+  // checked first; anything else with the name is another tab's.
+  return held.some((lock) => lock.name === TAB_LOCK_PREFIX + key);
+}
+
 /**
- * Whether a script is open in an editor anywhere: in this window or in another
- * live window. A background merge must not write under an open editor, whose
- * next autosave would undo it.
+ * Whether a script is open in an editor anywhere: in this window, in another
+ * live window, or in another tab of the web app. A background merge must not
+ * write under an open editor, whose next autosave would undo it.
  */
 export async function scriptOpenAnywhere(projectId: string, scriptId: string): Promise<boolean> {
   const key = documentKey(projectId, scriptId, null);
   if (!key) return false;
   if (showingHere.has(key)) return true;
   try {
+    if (await shownInAnotherTab(key)) return true;
     return !!await findWindowWithDocument(key);
   } catch (err) {
     console.warn('[windows] could not check where a script is open:', err);
