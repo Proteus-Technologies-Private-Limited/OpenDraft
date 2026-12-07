@@ -29,6 +29,16 @@ def launch_browser(playwright):
     )
 
 
+# The foldable run pins the window with a device-metrics override, which
+# set_viewport_size() cannot change; tests that need a given window size
+# (a long menu that scrolls, flyouts that must overlap) run in the plain
+# Chromium and WebKit jobs instead.
+needs_window_size = unittest.skipIf(
+    os.environ.get("OPENDRAFT_MENU_FOLDABLE") == "1",
+    "the foldable run fixes the window size",
+)
+
+
 class MenuKeyboard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -527,6 +537,90 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    @needs_window_size
+    def test_long_menu_submenus_show_and_stay_open(self):
+        # Comfortable density on a laptop-height window: Format is taller than
+        # the window, so its list scrolls. WebKit does not paint a fixed
+        # flyout inside a scrolling box (it hit-tests it, so a click test
+        # alone would pass), which left every submenu of a long menu blank in
+        # the Mac and iPad apps. The flyout must be drawn outside the list.
+        self.page.set_viewport_size({"width": 1200, "height": 520})
+        self.page.evaluate("testStore.getState().setToolbarMode('comfortable')")
+        self.row("Format").click()
+        list_box = self.page.locator(".menu-dropdown-list")
+        self.assertTrue(list_box.evaluate("el => el.scrollHeight > el.clientHeight"))
+        self.row("Style").hover()
+        style = self.page.locator(".menu-submenu.submenu-visible")
+        expect(style).to_have_count(1)
+        expect(style).to_be_visible()
+        self.assertEqual(
+            style.evaluate(
+                "el => [!!el.closest('.menu-dropdown'), !!el.closest('.menu-dropdown-list')]"
+            ),
+            [True, False],
+        )
+        # The flyout sits beside its row, and is announced as its child.
+        row_box = self.row("Style").bounding_box()
+        box = style.bounding_box()
+        self.assertLessEqual(abs(box["x"] - (row_box["x"] + row_box["width"])), 2)
+        self.assertEqual(
+            self.row("Style").get_attribute("aria-owns"), style.get_attribute("id")
+        )
+        # Clicking the row the hover opened leaves it open.
+        self.row("Style").click()
+        expect(style).to_be_visible()
+        expect(self.row("Style")).to_have_attribute("aria-expanded", "true")
+        # Heading for the flyout across the next row with a submenu does not
+        # swap it for that row's submenu.
+        alignment = self.row("Alignment").bounding_box()
+        bold = self.row("Bold").bounding_box()
+        self.page.mouse.move(
+            alignment["x"] + alignment["width"] - 6,
+            alignment["y"] + alignment["height"] / 2,
+        )
+        self.page.mouse.move(bold["x"] + 20, bold["y"] + bold["height"] / 2)
+        self.page.wait_for_timeout(400)
+        expect(self.row("Style")).to_have_attribute("aria-expanded", "true")
+        expect(self.row("Alignment")).to_have_attribute("aria-expanded", "false")
+        # Resting on another row does switch, after the pause.
+        self.row("Alignment").hover()
+        expect(self.row("Alignment")).to_have_attribute("aria-expanded", "true")
+        expect(self.row("Style")).to_have_attribute("aria-expanded", "false")
+        # The submenu's commands still run.
+        self.row("Style").hover()
+        self.row("Bold").click()
+        self.assertEqual(
+            self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
+        )
+
+    @needs_window_size
+    def test_deeper_flyout_is_drawn_over_the_one_it_came_from(self):
+        # A short, narrow window (a phone on its side): the third level has
+        # to overlap the levels it came from. Flyouts are siblings in the
+        # dropdown's frame, so the deeper one must still be drawn on top, or
+        # its rows sit under its parent and a tap opens the parent's rows.
+        self.page.set_viewport_size({"width": 914, "height": 411})
+        self.row("Format").click()
+        for label in ("AV Script", "Columns", "Column Width"):
+            self.row(label).click()
+            expect(self.row(label)).to_have_attribute("aria-expanded", "true")
+        stack = self.page.evaluate("""() => {
+            const open = [...document.querySelectorAll('.menu-submenu.submenu-visible')];
+            const depth = (s) => { let d = 0; for (let o = s; o; d++) {
+              const row = document.getElementById(o.dataset.menuOwner);
+              o = row && row.closest('.menu-submenu'); } return d; };
+            open.sort((a, b) => depth(a) - depth(b));
+            const deepest = open[open.length - 1], r = deepest.getBoundingClientRect();
+            const covered = [];
+            for (const fy of [0.1, 0.5, 0.9]) for (const fx of [0.1, 0.5, 0.9]) {
+              const x = r.left + r.width * fx, y = r.top + r.height * fy;
+              const hit = document.elementFromPoint(x, y);
+              if (!hit || !deepest.contains(hit)) covered.push([Math.round(x), Math.round(y)]);
+            }
+            return {levels: open.length, covered};
+        }""")
+        self.assertEqual(stack, {"levels": 3, "covered": []})
+
     def test_pointer_switches_menus_and_escape_closes_them(self):
         dropdown = self.page.locator(".menu-dropdown")
         # With File open, the pointer reaches Help over its trigger: the hover
@@ -684,7 +778,9 @@ class MenuKeyboard(unittest.TestCase):
             self.page.evaluate("testStore.getState().pendingAppCommand")
         )
 
-    def test_project_view_file_menu_exports_and_opens_properties(self):
+    def test_project_view_project_menu_exports_and_opens_properties(self):
+        # The open project's own commands live in the Project menu (the same
+        # list as the header's Project ▾); File keeps the app-wide commands.
         project = {
             "id": "keyboard-project",
             "name": "Keyboard Project",
@@ -710,13 +806,17 @@ class MenuKeyboard(unittest.TestCase):
         self.page.locator(".project-view-header").wait_for()
         self.open("File")
         expect(self.row("New Script")).to_be_focused()
+        expect(self.row("Export Project as ZIP…")).to_have_count(0)
+        self.press("Escape")
+        self.open("Project")
+        expect(self.row("Project Properties…")).to_be_focused()
         expect(self.row("Export Project as ZIP…")).to_be_visible()
         self.row("Project Properties…").click()
         expect(
             self.page.locator(".dialog-header", has_text="Project Properties")
         ).to_be_visible()
         self.page.get_by_role("button", name="Cancel", exact=True).click()
-        self.open("File")
+        self.open("Project")
         with self.page.expect_download() as download:
             self.row("Export Project as ZIP…").click()
         self.assertEqual(download.value.suggested_filename, "Keyboard Project.zip")

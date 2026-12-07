@@ -209,7 +209,9 @@
     "trackChanges": "மாற்றங்களைக் கண்காணி",
     "trackChangesSinceCheckIn": "கடைசி செக்-இன்னிலிருந்து மாற்றங்களைக் கண்காணி",
     "seriesReports": "தொடர் அறிக்கைகள்…",
-    "renameAcrossScripts": "எல்லா ஸ்கிரிப்டுகளிலும் பெயர் மாற்று…"
+    "renameAcrossScripts": "எல்லா ஸ்கிரிப்டுகளிலும் பெயர் மாற்று…",
+    "projectFromZip": "ZIP இலிருந்து திட்டம்…",
+    "scriptFromLink": "இணைப்பிலிருந்து ஸ்கிரிப்ட்…"
   },
   "edit": {
     "edit": "திருத்து",
@@ -509,5 +511,8 @@
   },
   "errors": {
     "noDocument": "எந்த ஆவணமும் திறக்கப்படவில்லை."
+  },
+  "project": {
+    "menu": "திட்டம்"
   }
 }

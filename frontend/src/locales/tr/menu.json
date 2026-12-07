@@ -209,7 +209,9 @@
     "trackChanges": "Değişiklikleri izle",
     "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle",
     "seriesReports": "Dizi Raporları…",
-    "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…"
+    "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…",
+    "projectFromZip": "ZIP'ten proje…",
+    "scriptFromLink": "Bağlantıdan senaryo…"
   },
   "edit": {
     "edit": "Düzen",
@@ -509,5 +511,8 @@
   },
   "errors": {
     "noDocument": "Açık belge yok."
+  },
+  "project": {
+    "menu": "Proje"
   }
 }

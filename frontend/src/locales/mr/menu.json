@@ -209,7 +209,9 @@
     "trackChanges": "बदल ट्रॅक करा",
     "trackChangesSinceCheckIn": "शेवटच्या चेक-इननंतरचे बदल ट्रॅक करा",
     "seriesReports": "मालिका अहवाल…",
-    "renameAcrossScripts": "सर्व स्क्रिप्टमध्ये नाव बदला…"
+    "renameAcrossScripts": "सर्व स्क्रिप्टमध्ये नाव बदला…",
+    "projectFromZip": "ZIP मधून प्रकल्प…",
+    "scriptFromLink": "लिंकवरून स्क्रिप्ट…"
   },
   "edit": {
     "edit": "संपादन",
@@ -509,5 +511,8 @@
   },
   "errors": {
     "noDocument": "कोणताही दस्तऐवज उघडलेला नाही."
+  },
+  "project": {
+    "menu": "प्रकल्प"
   }
 }

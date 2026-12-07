@@ -214,7 +214,9 @@
     "trackChanges": "Controlar alterações",
     "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in",
     "seriesReports": "Relatórios da série…",
-    "renameAcrossScripts": "Renomear em todos os roteiros…"
+    "renameAcrossScripts": "Renomear em todos os roteiros…",
+    "projectFromZip": "Projeto de ZIP…",
+    "scriptFromLink": "Roteiro de um link…"
   },
   "edit": {
     "edit": "Editar",
@@ -516,5 +518,8 @@
   },
   "errors": {
     "noDocument": "Nenhum documento está aberto."
+  },
+  "project": {
+    "menu": "Projeto"
   }
 }

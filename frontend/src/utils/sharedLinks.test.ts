@@ -5,6 +5,9 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import JSZip from 'jszip';
+
+const invoke = vi.fn();
+vi.mock('@tauri-apps/api/core', () => ({ invoke: (...a: unknown[]) => invoke(...a) }));
 import { dispositionFileName, downloadName, filesFromLinks, linksIn, parseShareLink, zipFolderFiles } from './sharedLinks';
 import { batchItems } from './batchImport';
 import { projectImportExtensions } from './importScreenplay';
@@ -216,5 +219,17 @@ describe('downloading (the web app, through its server)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>Sign in</html>', { status: 200, headers: { 'Content-Type': 'text/html' } })));
     const [file] = await filesFromLinks(DRIVE, EXT);
     expect(file.error).toMatch(/shared with anyone/);
+  });
+});
+
+describe('downloading (the desktop and mobile apps, themselves)', () => {
+  afterEach(() => { delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__; invoke.mockReset(); });
+
+  it('asks the app to stop reading past the limit, and says the file is too large', async () => {
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
+    invoke.mockResolvedValue({ status: 200, body: '', encoding: 'text', too_large: true });
+    const [file] = await filesFromLinks('https://www.dropbox.com/s/abc123/Season.zip', EXT);
+    expect(invoke.mock.calls[0][1]).toMatchObject({ maxBytes: 25 * 1024 * 1024 });
+    expect(file.error).toBe('Too large to import (over 25 MB).');
   });
 });

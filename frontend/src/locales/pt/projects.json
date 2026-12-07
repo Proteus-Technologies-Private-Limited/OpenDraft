@@ -17,7 +17,11 @@
     "accountSwitch": "Sincronizar com a conta conectada",
     "attentionMissing": "A cópia deste projeto na nuvem foi excluída.",
     "restart": "Começar uma nova cópia na nuvem",
-    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre."
+    "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre.",
+    "panel": "Sincronização na nuvem",
+    "chipConflicts_one": "Conflitos de sincronização: {{count}}",
+    "chipConflicts_many": "Conflitos de sincronização: {{count}}",
+    "chipConflicts_other": "Conflitos de sincronização: {{count}}"
   },
   "welcome": {
     "subtitle": "Roteiro profissional, código aberto.",
@@ -335,7 +339,13 @@
       "viewer": "Pode ver",
       "commenter": "Pode sugerir",
       "editor": "Pode editar"
-    }
+    },
+    "whereKept": "Onde os projetos ficam guardados",
+    "moreNew": "Mais formas de adicionar um projeto",
+    "newProjectItem": "Novo projeto…",
+    "open": "Abrir",
+    "color": "Cor",
+    "pinnedMark": "Fixado"
   },
   "view": {
     "file": {
@@ -426,7 +436,14 @@
     "versionsOwnerOnly": "Só o proprietário do projeto pode ver as versões dele.",
     "nowLiveNotKept": "Este roteiro agora é compartilhado e editado ao vivo, mas não foi possível manter suas últimas alterações: {{error}}. Copie-as antes de sair deste roteiro.",
     "liveSavePaused": "Não salvo: este roteiro agora é editado em uma sessão ao vivo. Abra-o de novo pelo projeto para continuar editando.",
-    "importFailed": "Falha na importação: {{error}}"
+    "importFailed": "Falha na importação: {{error}}",
+    "allScripts": "Todos os roteiros",
+    "newMenu": "+ Novo",
+    "importFile": "Importar arquivo…",
+    "importFromLink": "Importar de um link…",
+    "projectMenu": "Projeto",
+    "storageMenu": "Armazenamento…",
+    "exportMenu": "Exportar"
   },
   "merge": {
     "title": "Alterado em dois dispositivos",

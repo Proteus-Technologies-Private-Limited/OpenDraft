@@ -334,6 +334,17 @@ export function locationRenamePatch(
 }
 
 /**
+ * Names one rename — kind, old name and new name, compared as the dialog
+ * compares them — so a dialog that stays open keeps a single version per
+ * rename: clicking Rename again for the scripts left alone needs none, but a
+ * different rename in the same dialog gets its own.
+ */
+export function renameVersionId(kind: RenameKind, from: string, to: string): string {
+  const name = kind === 'character' ? characterKey : normalizeLocationName;
+  return `${kind}|${name(from)}|${name(to)}`;
+}
+
+/**
  * The scripts a rename dialog stays open on after a rename that left some
  * alone: the renamed ones drop out, and one that changed in the meantime is
  * shown as it is now. `ticks` loses the choices made against a changed

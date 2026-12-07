@@ -229,7 +229,9 @@
     "trackChanges": "تتبّع التغييرات",
     "trackChangesSinceCheckIn": "تتبّع التغييرات منذ آخر تسجيل إصدار",
     "seriesReports": "تقارير المسلسل…",
-    "renameAcrossScripts": "إعادة التسمية في كل السيناريوهات…"
+    "renameAcrossScripts": "إعادة التسمية في كل السيناريوهات…",
+    "projectFromZip": "مشروع من ملف ZIP…",
+    "scriptFromLink": "سيناريو من رابط…"
   },
   "edit": {
     "edit": "تحرير",
@@ -537,5 +539,8 @@
   },
   "errors": {
     "noDocument": "لا يوجد مستند مفتوح."
+  },
+  "project": {
+    "menu": "المشروع"
   }
 }
