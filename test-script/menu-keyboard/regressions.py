@@ -778,7 +778,9 @@ class MenuKeyboard(unittest.TestCase):
             self.page.evaluate("testStore.getState().pendingAppCommand")
         )
 
-    def test_project_view_file_menu_exports_and_opens_properties(self):
+    def test_project_view_project_menu_exports_and_opens_properties(self):
+        # The open project's own commands live in the Project menu (the same
+        # list as the header's Project ▾); File keeps the app-wide commands.
         project = {
             "id": "keyboard-project",
             "name": "Keyboard Project",
@@ -804,13 +806,17 @@ class MenuKeyboard(unittest.TestCase):
         self.page.locator(".project-view-header").wait_for()
         self.open("File")
         expect(self.row("New Script")).to_be_focused()
+        expect(self.row("Export Project as ZIP…")).to_have_count(0)
+        self.press("Escape")
+        self.open("Project")
+        expect(self.row("Project Properties…")).to_be_focused()
         expect(self.row("Export Project as ZIP…")).to_be_visible()
         self.row("Project Properties…").click()
         expect(
             self.page.locator(".dialog-header", has_text="Project Properties")
         ).to_be_visible()
         self.page.get_by_role("button", name="Cancel", exact=True).click()
-        self.open("File")
+        self.open("Project")
         with self.page.expect_download() as download:
             self.row("Export Project as ZIP…").click()
         self.assertEqual(download.value.suggested_filename, "Keyboard Project.zip")

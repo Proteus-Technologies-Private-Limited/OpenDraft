@@ -1200,7 +1200,7 @@ const ProjectView: React.FC = () => {
     }
   };
 
-  /** Export the whole project as a zip: the header button and File both run this. */
+  /** Export the whole project as a zip, from the Project menu. */
   const handleExportProject = () => {
     if (!projectId) return;
     exportProjectAsZip(projectId, client)
@@ -1217,7 +1217,6 @@ const ProjectView: React.FC = () => {
       .catch((err) => showToast(translate('projects:view.exportFailed', { error: err instanceof Error ? err.message : String(err) }), 'error'));
   };
 
-  // This project's commands at the end of File, the same as the header's buttons.
   // The open project's own commands. One list, shown twice: as the Project
   // menu in the menu bar and as the Project ▾ button in the header.
   const projectMenuItems: MenuItem[] = tidySeparators([
