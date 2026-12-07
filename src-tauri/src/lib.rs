@@ -2382,6 +2382,27 @@ struct HttpFetchResponse {
     content_type: Option<String>,
     /// The file name a download carries, which a shared link's URL does not.
     content_disposition: Option<String>,
+    /// The body passed the caller's `max_bytes`: it was not read to the end,
+    /// and `body` is empty.
+    too_large: bool,
+}
+
+/// A response's body, read chunk by chunk, or `None` once it is longer than
+/// `max_bytes` — said up front in Content-Length, or found while reading — so
+/// a large download is never held whole only to be refused.
+async fn read_capped(mut resp: reqwest::Response, max_bytes: Option<u64>) -> Result<Option<Vec<u8>>, reqwest::Error> {
+    let Some(max) = max_bytes else { return Ok(Some(resp.bytes().await?.to_vec())) };
+    if resp.content_length().is_some_and(|len| len > max) {
+        return Ok(None);
+    }
+    let mut body = Vec::new();
+    while let Some(chunk) = resp.chunk().await? {
+        if (body.len() + chunk.len()) as u64 > max {
+            return Ok(None);
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(Some(body))
 }
 
 /// Render a reqwest error with its full `source()` chain.
@@ -2434,6 +2455,9 @@ async fn http_fetch(
     // Seconds before the request is given up, capped; HTTP_FETCH_TIMEOUT_SECS
     // when not given. Picture uploads and downloads ask for longer.
     timeout_secs: Option<u64>,
+    // The longest body the caller will take; past it the reading stops and
+    // the response comes back with `too_large`. No limit when not given.
+    max_bytes: Option<u64>,
 ) -> Result<HttpFetchResponse, String> {
     let method_str = method.as_deref().unwrap_or("GET");
     eprintln!("[http_fetch] {} {}", method_str, url);
@@ -2503,10 +2527,14 @@ async fn http_fetch(
         .map(str::to_string);
     let content_type = header(reqwest::header::CONTENT_TYPE);
     let content_disposition = header(reqwest::header::CONTENT_DISPOSITION);
-    let bytes = resp.bytes().await
-        .map_err(|e| format!("Failed to read response body: {}", describe_reqwest_error(&e, effective_timeout_secs)))?;
+    let Some(bytes) = read_capped(resp, max_bytes).await
+        .map_err(|e| format!("Failed to read response body: {}", describe_reqwest_error(&e, effective_timeout_secs)))?
+    else {
+        eprintln!("[http_fetch] {} {} → {} (over {} bytes, not read)", method_str, url, status, max_bytes.unwrap_or_default());
+        return Ok(HttpFetchResponse { status, body: String::new(), encoding: "text", content_type, content_disposition, too_large: true });
+    };
     let size = bytes.len();
-    let (body, encoding) = match String::from_utf8(bytes.to_vec()) {
+    let (body, encoding) = match String::from_utf8(bytes) {
         Ok(text) => (text, "text"),
         Err(not_text) => {
             use base64::Engine as _;
@@ -2516,7 +2544,7 @@ async fn http_fetch(
 
     eprintln!("[http_fetch] {} {} → {} ({} bytes, {})", method_str, url, status, size, encoding);
 
-    Ok(HttpFetchResponse { status, body, encoding, content_type, content_disposition })
+    Ok(HttpFetchResponse { status, body, encoding, content_type, content_disposition, too_large: false })
 }
 
 // ── Link preview command ───────────────────────────────────────────────────
@@ -3847,5 +3875,74 @@ mod content_uri_frame_tests {
         assert_eq!(len, 65_534);
         assert!(std::str::from_utf8(&framed[2..2 + len]).is_ok());
         assert_eq!(&framed[2 + len..], &[1]);
+    }
+}
+
+#[cfg(test)]
+mod http_fetch_tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    /// A one-request HTTP server answering with `response`; its address.
+    fn serve_once(response: Vec<u8>) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 4096];
+            let _ = stream.read(&mut request);
+            let _ = stream.write_all(&response);
+        });
+        format!("http://{}/file", addr)
+    }
+
+    fn fetch(url: String, max_bytes: Option<u64>) -> HttpFetchResponse {
+        tauri::async_runtime::block_on(http_fetch(url, None, None, None, None, None, None, None, max_bytes)).unwrap()
+    }
+
+    fn with_length(body: &[u8]) -> Vec<u8> {
+        let mut r = format!("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).into_bytes();
+        r.extend_from_slice(body);
+        r
+    }
+
+    fn chunked(chunks: &[&[u8]]) -> Vec<u8> {
+        let mut r = b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n".to_vec();
+        for c in chunks {
+            r.extend_from_slice(format!("{:x}\r\n", c.len()).as_bytes());
+            r.extend_from_slice(c);
+            r.extend_from_slice(b"\r\n");
+        }
+        r.extend_from_slice(b"0\r\n\r\n");
+        r
+    }
+
+    #[test]
+    fn reads_a_body_within_the_limit() {
+        let res = fetch(serve_once(with_length(b"INT. HARBOUR")), Some(100));
+        assert!(!res.too_large);
+        assert_eq!(res.body, "INT. HARBOUR");
+    }
+
+    #[test]
+    fn refuses_a_body_that_says_it_is_over_the_limit() {
+        let res = fetch(serve_once(with_length(&[b'x'; 200])), Some(100));
+        assert!(res.too_large);
+        assert_eq!(res.status, 200);
+        assert!(res.body.is_empty());
+    }
+
+    #[test]
+    fn stops_reading_a_body_that_runs_over_the_limit_unannounced() {
+        let res = fetch(serve_once(chunked(&[&[b'x'; 60], &[b'x'; 60]])), Some(100));
+        assert!(res.too_large);
+        assert!(res.body.is_empty());
+    }
+
+    #[test]
+    fn reads_everything_without_a_limit() {
+        let res = fetch(serve_once(chunked(&[&[b'x'; 60], &[b'x'; 60]])), None);
+        assert!(!res.too_large);
+        assert_eq!(res.body.len(), 120);
     }
 }
