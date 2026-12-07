@@ -181,10 +181,12 @@ const ScriptActionsMenu: React.FC<{
       </button>
       {exportOpen && (
         <div className="dropdown-subgroup" role="group">
+          {/* i18n-ignore-start: file format names read the same in every language */}
           <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('fdx')}>FDX</button>
           <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('fountain')}>Fountain</button>
           <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('pdf')}>PDF</button>
           <button type="button" className="dropdown-item" role="menuitem" onClick={() => exportAs('odraft')}>.odraft</button>
+          {/* i18n-ignore-end */}
         </div>
       )}
       {onFileAction && (
