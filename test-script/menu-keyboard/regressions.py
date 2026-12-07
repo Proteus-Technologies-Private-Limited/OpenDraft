@@ -29,6 +29,16 @@ def launch_browser(playwright):
     )
 
 
+# The foldable run pins the window with a device-metrics override, which
+# set_viewport_size() cannot change; tests that need a given window size
+# (a long menu that scrolls, flyouts that must overlap) run in the plain
+# Chromium and WebKit jobs instead.
+needs_window_size = unittest.skipIf(
+    os.environ.get("OPENDRAFT_MENU_FOLDABLE") == "1",
+    "the foldable run fixes the window size",
+)
+
+
 class MenuKeyboard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -527,6 +537,7 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    @needs_window_size
     def test_long_menu_submenus_show_and_stay_open(self):
         # Comfortable density on a laptop-height window: Format is taller than
         # the window, so its list scrolls. WebKit does not paint a fixed
@@ -582,6 +593,7 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator(".ProseMirror strong").inner_text(), "Synthetic"
         )
 
+    @needs_window_size
     def test_deeper_flyout_is_drawn_over_the_one_it_came_from(self):
         # A short, narrow window (a phone on its side): the third level has
         # to overlap the levels it came from. Flyouts are siblings in the
