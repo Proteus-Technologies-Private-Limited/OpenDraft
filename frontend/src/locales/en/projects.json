@@ -17,7 +17,10 @@
     "accountSwitch": "Sync with the signed-in account",
     "attentionMissing": "The cloud copy of this project was deleted.",
     "restart": "Start a new cloud copy",
-    "updatesOnOpen": "Some screenplays update from the cloud when you open them."
+    "updatesOnOpen": "Some screenplays update from the cloud when you open them.",
+    "panel": "Cloud sync",
+    "chipConflicts_one": "{{count}} sync conflict",
+    "chipConflicts_other": "{{count}} sync conflicts"
   },
   "welcome": {
     "subtitle": "Professional screenwriting, open source.",
@@ -324,7 +327,13 @@
       "viewer": "Can view",
       "commenter": "Can suggest",
       "editor": "Can edit"
-    }
+    },
+    "whereKept": "Where projects are kept",
+    "moreNew": "More ways to add a project",
+    "newProjectItem": "New Project…",
+    "open": "Open",
+    "color": "Color",
+    "pinnedMark": "Pinned"
   },
   "view": {
     "file": {
@@ -412,7 +421,14 @@
     "versionsOwnerOnly": "Only the project’s owner can see its versions.",
     "nowLiveNotKept": "This script is now shared and edited live, but your latest changes couldn’t be kept: {{error}}. Copy them before leaving this script.",
     "liveSavePaused": "Not saved: this script is now edited in a live session. Reopen it from its project to keep editing.",
-    "importFailed": "Import failed: {{error}}"
+    "importFailed": "Import failed: {{error}}",
+    "allScripts": "All Scripts",
+    "newMenu": "+ New",
+    "importFile": "Import File…",
+    "importFromLink": "Import from Link…",
+    "projectMenu": "Project",
+    "storageMenu": "Storage…",
+    "exportMenu": "Export"
   },
   "merge": {
     "title": "Changed on two devices",
