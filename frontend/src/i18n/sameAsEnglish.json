@@ -18,6 +18,7 @@
   "messages:reports.locations.columns.intExt",
   "messages:reports.notes.general",
   "messages:reports.scenes.columns.intExt",
+  "projects:list.color",
   "projects:list.localBadge",
   "projects:list.sort.color",
   "projects:properties.field.director",

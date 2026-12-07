@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline, remainingAfterRename,
+  applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline, remainingAfterRename, renameVersionId,
 } from './projectRename';
 import type { LocationEntry } from '../services/api';
 
@@ -182,5 +182,15 @@ describe('after a rename that left some scripts alone', () => {
     // The open script, left alone, keeps the writer's choices.
     expect(left.scripts[1]).toBe(scripts[2]);
     expect([...left.ticks]).toEqual([['c|0:0', true]]);
+  });
+});
+
+describe('renameVersionId', () => {
+  it('names the same rename the same way however it is typed, and a different rename differently', () => {
+    expect(renameVersionId('character', 'Sarah', 'Sam Reed')).toBe(renameVersionId('character', 'SARAH', 'SAM REED'));
+    expect(renameVersionId('location', 'harbour office', 'Dock Office')).toBe(renameVersionId('location', 'HARBOUR OFFICE', 'DOCK OFFICE'));
+    expect(renameVersionId('character', 'SARAH', 'SAM')).not.toBe(renameVersionId('character', 'SARAH', 'SAM REED'));
+    expect(renameVersionId('character', 'TOM', 'SAM REED')).not.toBe(renameVersionId('character', 'SARAH', 'SAM REED'));
+    expect(renameVersionId('character', 'DOCKS', 'PIER')).not.toBe(renameVersionId('location', 'DOCKS', 'PIER'));
   });
 });

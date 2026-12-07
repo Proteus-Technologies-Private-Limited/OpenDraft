@@ -23,6 +23,10 @@ class ReviewRegressions(unittest.TestCase):
     def context(self, **options):
         context = self.browser.new_context(**options)
         self.addCleanup(context.close)
+        # The modules are found by their resource entries. The dev editor loads more
+        # modules than Chromium's default 250 entries; one fetched after the buffer
+        # filled has none.
+        context.add_init_script("performance.setResourceTimingBufferSize(5000);")
         self.errors = []
         context.on('page', lambda page: page.on('pageerror', lambda error: self.errors.append(str(error))))
         return context

@@ -272,7 +272,19 @@ async function encodeBinaryBody(body: BodyInit): Promise<{ base64: string; conte
 /** Statuses whose Response may not carry a body (the constructor throws). */
 const NULL_BODY_STATUS = new Set([101, 103, 204, 205, 304]);
 
-export async function platformFetch(url: string, options?: RequestInit): Promise<Response> {
+/** What `platformFetch` answers when a download passes `maxBytes`. */
+export const PAYLOAD_TOO_LARGE = 413;
+
+export interface PlatformFetchOptions extends RequestInit {
+  /**
+   * The longest body to take, for a download of unknown size. In the apps the
+   * reading stops past it, so the file is never held whole, and the answer is
+   * an empty {@link PAYLOAD_TOO_LARGE}. A browser reads it all (the caller checks).
+   */
+  maxBytes?: number;
+}
+
+export async function platformFetch(url: string, options?: PlatformFetchOptions): Promise<Response> {
   if (!isTauri()) return fetch(url, options);
 
   const method = options?.method || 'GET';
@@ -293,7 +305,7 @@ export async function platformFetch(url: string, options?: RequestInit): Promise
     const accept = pickHeader(options?.headers, 'Accept') ?? '';
     const binaryTransfer = bodyBase64 !== undefined || /octet-stream|image\//i.test(accept);
     const result = await invoke<{
-      status: number; body: string; encoding?: string; content_type?: string | null; content_disposition?: string | null;
+      status: number; body: string; encoding?: string; content_type?: string | null; content_disposition?: string | null; too_large?: boolean;
     }>('http_fetch', {
       url,
       method,
@@ -303,7 +315,12 @@ export async function platformFetch(url: string, options?: RequestInit): Promise
       authorization: pickHeader(options?.headers, 'Authorization'),
       headers: collectExtraHeaders(options?.headers),
       timeoutSecs: binaryTransfer ? BINARY_TRANSFER_TIMEOUT_SECS : undefined,
+      maxBytes: options?.maxBytes,
     });
+    if (result.too_large) {
+      console.log(`[platformFetch] ${method} ${url} → over ${options?.maxBytes} bytes, not read`);
+      return new Response(null, { status: PAYLOAD_TOO_LARGE });
+    }
 
     const binary = result.encoding === 'base64';
     console.log(`[platformFetch] ${method} ${url} → ${result.status} (${result.body.length} ${binary ? 'base64 chars' : 'bytes'})`);

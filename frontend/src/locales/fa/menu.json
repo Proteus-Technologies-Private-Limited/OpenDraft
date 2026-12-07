@@ -206,7 +206,9 @@
     "trackChanges": "ردیابی تغییرات",
     "trackChangesSinceCheckIn": "ردیابی تغییرات از آخرین ثبت نسخه",
     "seriesReports": "گزارش‌های سریال…",
-    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…"
+    "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…",
+    "projectFromZip": "پروژه از ZIP…",
+    "scriptFromLink": "فیلمنامه از پیوند…"
   },
   "edit": {
     "edit": "ویرایش",
@@ -506,5 +508,8 @@
   },
   "errors": {
     "noDocument": "هیچ سندی باز نیست."
+  },
+  "project": {
+    "menu": "پروژه"
   }
 }

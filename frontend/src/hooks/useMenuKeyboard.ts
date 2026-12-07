@@ -20,6 +20,13 @@ const visible = (element: HTMLElement) => element.getClientRects().length > 0 &&
 const rows = (menu: HTMLElement) => Array.from(menu.children)
   .flatMap(child => child.getAttribute('role') === 'group' ? Array.from(child.children) : [child])
   .filter((child): child is HTMLElement => child instanceof HTMLElement && child.matches(itemSelector) && visible(child));
+/** A row's submenu, found by id: on the desktop it is drawn in the dropdown's
+ *  frame rather than inside the row (MenuBar's `flyoutHost`). */
+const submenuOf = (row: HTMLElement) => row.getAttribute('aria-haspopup') === 'menu'
+  ? document.getElementById(row.getAttribute('aria-controls') ?? '')
+  : null;
+/** The dropdown's own list of rows, inside its frame. */
+const listOf = (dropdown: HTMLElement | null) => dropdown?.querySelector<HTMLElement>(':scope > [role="menu"]') ?? null;
 const focus = (element: HTMLElement | null | undefined) => {
   element?.focus({ preventScroll: true });
   element?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -73,7 +80,7 @@ export function useMenuKeyboard({ activeMenu, hidden, menuRef, dropdownRef, trig
     else focus(next);
   };
   const openChild = (row: HTMLElement) => {
-    const child = row.querySelector<HTMLElement>(':scope > [role="menu"]');
+    const child = submenuOf(row);
     if (!child) return;
     setOpenSubmenu(row.dataset.menuPath ?? null);
     request(child.id, 'first');
@@ -164,7 +171,8 @@ export function useMenuKeyboard({ activeMenu, hidden, menuRef, dropdownRef, trig
         parent = owner ? document.getElementById(owner) : null;
       }
       lastFocus.current = null;
-      focus(parent ?? (dropdownRef.current ? rows(dropdownRef.current)[0] : fallback()));
+      const list = listOf(dropdownRef.current);
+      focus(parent ?? (list ? rows(list)[0] : fallback()));
     }
   });
 
@@ -227,7 +235,7 @@ export function useMenuKeyboard({ activeMenu, hidden, menuRef, dropdownRef, trig
     const rtl = getComputedStyle(row).direction === 'rtl';
     const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
     const backward = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
-    const child = row.querySelector<HTMLElement>(':scope > [role="menu"]');
+    const child = submenuOf(row);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') focus(choices[(index + (event.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length]);
     else if (event.key === 'Home' || event.key === 'End') focus(event.key === 'Home' ? choices[0] : choices.at(-1));
     else if (event.key === 'Enter' || event.key === ' ') {
