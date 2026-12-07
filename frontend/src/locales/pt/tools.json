@@ -277,7 +277,11 @@
     "next": "Próxima ▶",
     "replaceCurrent": "Substituir a ocorrência atual",
     "replaceAllMatches": "Substituir todas as ocorrências",
-    "replaceAll": "Substituir tudo"
+    "replaceAll": "Substituir tudo",
+    "lookIn": "Em:",
+    "everywhere": "Em tudo",
+    "spokenBy": "Dito por:",
+    "anyone": "Qualquer um"
   },
   "spellCheck": {
     "title": "Ortografia",

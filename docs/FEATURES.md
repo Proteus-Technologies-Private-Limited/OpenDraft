@@ -82,7 +82,7 @@ A complete list of features in OpenDraft.
 
 ## Editing Tools
 
-- **Search & Replace** -- Find and replace across your screenplay
+- **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Production Tags** -- Tag elements for production planning
 

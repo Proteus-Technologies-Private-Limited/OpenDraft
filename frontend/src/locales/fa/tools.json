@@ -264,7 +264,11 @@
     "next": "بعدی ◀",
     "replaceCurrent": "جایگزینی مورد فعلی",
     "replaceAllMatches": "جایگزینی همهٔ موارد",
-    "replaceAll": "جایگزینی همه"
+    "replaceAll": "جایگزینی همه",
+    "lookIn": "در:",
+    "everywhere": "همه‌جا",
+    "spokenBy": "گوینده:",
+    "anyone": "هر کسی"
   },
   "spellCheck": {
     "title": "املا",

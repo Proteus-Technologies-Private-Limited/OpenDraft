@@ -264,7 +264,11 @@
     "next": "ਅਗਲਾ ▶",
     "replaceCurrent": "ਮੌਜੂਦਾ ਮੇਲ ਬਦਲੋ",
     "replaceAllMatches": "ਸਾਰੇ ਮੇਲ ਬਦਲੋ",
-    "replaceAll": "ਸਭ ਬਦਲੋ"
+    "replaceAll": "ਸਭ ਬਦਲੋ",
+    "lookIn": "ਕਿੱਥੇ:",
+    "everywhere": "ਹਰ ਥਾਂ",
+    "spokenBy": "ਕੌਣ ਬੋਲੇ:",
+    "anyone": "ਕੋਈ ਵੀ"
   },
   "spellCheck": {
     "title": "ਸਪੈਲਿੰਗ",

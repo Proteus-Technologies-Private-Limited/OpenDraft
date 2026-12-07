@@ -264,7 +264,11 @@
     "next": "পরের ▶",
     "replaceCurrent": "বর্তমান মিল প্রতিস্থাপন করুন",
     "replaceAllMatches": "সব মিল প্রতিস্থাপন করুন",
-    "replaceAll": "সব প্রতিস্থাপন"
+    "replaceAll": "সব প্রতিস্থাপন",
+    "lookIn": "কোথায়:",
+    "everywhere": "সব জায়গায়",
+    "spokenBy": "কে বলছে:",
+    "anyone": "যে কেউ"
   },
   "spellCheck": {
     "title": "বানান",

@@ -11,10 +11,74 @@
  * `NIGHTFALL` and matches a search for "nightfall" that the writer never typed.
  */
 import type { Node as PMNode } from '@tiptap/pm/model';
+import { characterKey } from '../utils/nodeText';
 
 export interface MatchResult {
   from: number;
   to: number;
+}
+
+/**
+ * Where to look: only in one kind of element (dialogue, action, scene
+ * headings…), and for dialogue, only one character's lines. Null for each
+ * means anywhere.
+ */
+export interface SearchScope {
+  element: string | null;
+  speaker: string | null;
+}
+
+/** Elements that belong to the speech of the character cue above them. */
+const SPOKEN = new Set(['dialogue', 'parenthetical', 'lyrics']);
+
+/**
+ * Who speaks each text block, keyed by the position before it: the character
+ * cue above it (extensions dropped, so "MAYA (V.O.)" is MAYA) for dialogue,
+ * parentheticals and lyrics; nobody for anything else. Each column of dual
+ * dialogue has its own speaker.
+ */
+export function blockSpeakers(doc: PMNode): Map<number, string> {
+  const speakers = new Map<number, string>();
+  let speaker = '';
+  doc.descendants((node, pos) => {
+    if (node.type.name === 'dualDialogue' || node.type.name === 'dualDialogueColumn') {
+      speaker = '';
+      return true;
+    }
+    if (!node.isTextblock) return true;
+    const type = node.type.name;
+    if (type === 'character') speaker = characterKey(node.textContent);
+    else if (!SPOKEN.has(type)) speaker = '';
+    speakers.set(pos, SPOKEN.has(type) ? speaker : '');
+    return false;
+  });
+  return speakers;
+}
+
+/** The characters who speak in the script, for choosing whose lines to search. */
+export function scriptSpeakers(doc: PMNode): string[] {
+  return [...new Set([...blockSpeakers(doc).values()].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+/** The element types the script's text is in, for choosing where to search. */
+export function scriptElements(doc: PMNode): string[] {
+  const types = new Set<string>();
+  doc.descendants((node) => {
+    if (node.isTextblock) {
+      if (node.textContent.trim()) types.add(node.type.name);
+      return false;
+    }
+    return true;
+  });
+  return [...types];
+}
+
+/** Whether a match starting at `from` lies where `scope` says to look. */
+function inScope(doc: PMNode, from: number, scope: SearchScope, speakers: Map<number, string> | null): boolean {
+  const $pos = doc.resolve(from);
+  if (scope.element && $pos.parent.type.name !== scope.element) return false;
+  if (scope.speaker && speakers?.get($pos.before()) !== scope.speaker) return false;
+  return true;
 }
 
 /**
@@ -54,6 +118,7 @@ export function findAllMatches(
   searchTerm: string,
   matchCase: boolean,
   wholeWord: boolean,
+  scope: SearchScope = { element: null, speaker: null },
 ): MatchResult[] {
   if (!searchTerm) return [];
 
@@ -94,5 +159,7 @@ export function findAllMatches(
     }
   }
 
-  return results;
+  if (!scope.element && !scope.speaker) return results;
+  const speakers = scope.speaker ? blockSpeakers(doc) : null;
+  return results.filter((m) => inScope(doc, m.from, scope, speakers));
 }

@@ -264,7 +264,11 @@
     "next": "తదుపరి ▶",
     "replaceCurrent": "ప్రస్తుత సరిపోలికను భర్తీ చేయి",
     "replaceAllMatches": "అన్ని సరిపోలికలను భర్తీ చేయి",
-    "replaceAll": "అన్నీ భర్తీ చేయి"
+    "replaceAll": "అన్నీ భర్తీ చేయి",
+    "lookIn": "ఎక్కడ:",
+    "everywhere": "అన్నిచోట్లా",
+    "spokenBy": "ఎవరు చెప్పారు:",
+    "anyone": "ఎవరైనా"
   },
   "spellCheck": {
     "title": "స్పెల్లింగ్",

@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useEditorStore } from '../stores/editorStore';
-import { findAllMatches, type MatchResult } from '../editor/searchMap';
+import { findAllMatches, scriptElements, scriptSpeakers, type MatchResult, type SearchScope } from '../editor/searchMap';
+import { elementLabel } from '../editor/elementLabels';
+
+/** Elements whose lines belong to a speaker, so "Spoken by" applies to them. */
+const SPOKEN_ELEMENTS = new Set(['dialogue', 'parenthetical', 'lyrics']);
 
 const searchPluginKey = new PluginKey('searchHighlight');
 
@@ -43,6 +47,8 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
   const [replaceTerm, setReplaceTerm] = useState('');
   const [matchCase, setMatchCase] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
+  const [element, setElement] = useState<string | null>(null);
+  const [speaker, setSpeaker] = useState<string | null>(null);
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [currentIndex, setCurrentIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,6 +109,8 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
       clearDecorations();
       setSearchTerm('');
       setReplaceTerm('');
+      setElement(null);
+      setSpeaker(null);
       setMatches([]);
       setCurrentIndex(-1);
     }
@@ -134,10 +142,28 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
     [editor],
   );
 
+  // The script's elements and speakers, for the "In" and "Spoken by" menus;
+  // read when the panel opens, as typing in the script does not need them.
+  const [choices, setChoices] = useState<{ elements: string[]; speakers: string[] }>({ elements: [], speakers: [] });
+  useEffect(() => {
+    if (!editor || !searchOpen) return;
+    setChoices({ elements: scriptElements(editor.state.doc), speakers: scriptSpeakers(editor.state.doc) });
+  }, [editor, searchOpen]);
+  const scope = useMemo<SearchScope>(() => ({
+    element,
+    speaker: !element || SPOKEN_ELEMENTS.has(element) ? speaker : null,
+  }), [element, speaker]);
+
+  /** Every match of the term, with the options and scope chosen, in the script as it is now. */
+  const search = useCallback(
+    () => (editor ? findAllMatches(editor.state.doc, searchTerm, matchCase, wholeWord, scope) : []),
+    [editor, searchTerm, matchCase, wholeWord, scope],
+  );
+
   // Re-run search whenever term/options change
   useEffect(() => {
     if (!editor || !searchOpen) return;
-    const found = findAllMatches(editor.state.doc, searchTerm, matchCase, wholeWord);
+    const found = search();
     setMatches(found);
     const idx = found.length > 0 ? 0 : -1;
     setCurrentIndex(idx);
@@ -146,13 +172,13 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
       scrollToMatch(found[0]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, matchCase, wholeWord, editor, searchOpen]);
+  }, [search, editor, searchOpen]);
 
   // Also refresh when editor content changes
   useEffect(() => {
     if (!editor || !searchOpen || !searchTerm) return;
     const onUpdate = () => {
-      const found = findAllMatches(editor.state.doc, searchTerm, matchCase, wholeWord);
+      const found = search();
       setMatches(found);
       setCurrentIndex((prev) => {
         const next = Math.min(prev, found.length - 1);
@@ -163,7 +189,7 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
     };
     editor.on('update', onUpdate);
     return () => { editor.off('update', onUpdate); };
-  }, [editor, searchOpen, searchTerm, matchCase, wholeWord, updateDecorations]);
+  }, [editor, searchOpen, searchTerm, search, updateDecorations]);
 
   const scrollToMatch = useCallback(
     (match: MatchResult) => {
@@ -215,13 +241,13 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
       .run();
 
     // Re-search after replacement
-    const found = findAllMatches(editor.state.doc, searchTerm, matchCase, wholeWord);
+    const found = search();
     setMatches(found);
     const nextIdx = found.length > 0 ? Math.min(currentIndex, found.length - 1) : -1;
     setCurrentIndex(nextIdx);
     updateDecorations(found, nextIdx);
     if (nextIdx >= 0) scrollToMatch(found[nextIdx]);
-  }, [editor, matches, currentIndex, replaceTerm, searchTerm, matchCase, wholeWord, updateDecorations, scrollToMatch]);
+  }, [editor, matches, currentIndex, replaceTerm, search, updateDecorations, scrollToMatch]);
 
   const replaceAll = useCallback(() => {
     if (!editor || matches.length === 0) return;
@@ -239,11 +265,11 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
     editor.view.dispatch(tr);
 
     // Clear results
-    const found = findAllMatches(editor.state.doc, searchTerm, matchCase, wholeWord);
+    const found = search();
     setMatches(found);
     setCurrentIndex(found.length > 0 ? 0 : -1);
     updateDecorations(found, found.length > 0 ? 0 : -1);
-  }, [editor, matches, replaceTerm, searchTerm, matchCase, wholeWord, updateDecorations]);
+  }, [editor, matches, replaceTerm, search, updateDecorations]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -366,6 +392,24 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
             />
             {t('search.wholeWord')}
           </label>
+        </div>
+        <div className="search-scope">
+          <label>
+            {t('search.lookIn')}
+            <select value={element ?? ''} onChange={(e) => setElement(e.target.value || null)}>
+              <option value="">{t('search.everywhere')}</option>
+              {choices.elements.map((id) => <option key={id} value={id}>{elementLabel(id)}</option>)}
+            </select>
+          </label>
+          {(!element || SPOKEN_ELEMENTS.has(element)) && choices.speakers.length > 0 && (
+            <label>
+              {t('search.spokenBy')}
+              <select value={speaker ?? ''} onChange={(e) => setSpeaker(e.target.value || null)}>
+                <option value="">{t('search.anyone')}</option>
+                {choices.speakers.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+          )}
         </div>
         <div className="search-actions">
           <button

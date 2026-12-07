@@ -277,7 +277,11 @@
     "next": "Suiv. ▶",
     "replaceCurrent": "Remplacer l’occurrence actuelle",
     "replaceAllMatches": "Remplacer toutes les occurrences",
-    "replaceAll": "Tout remplacer"
+    "replaceAll": "Tout remplacer",
+    "lookIn": "Dans :",
+    "everywhere": "Partout",
+    "spokenBy": "Dit par :",
+    "anyone": "N’importe qui"
   },
   "spellCheck": {
     "title": "Orthographe",
