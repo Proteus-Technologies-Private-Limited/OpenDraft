@@ -22,7 +22,7 @@ export interface PdfBookmark {
 /**
  * A scene heading as its bookmark reads: "12. INT. HARBOUR - DAY" when the
  * PDF prints scene numbers, the heading alone when it does not — or when the
- * heading already says it ("SCENE 1" in a radio play).
+ * heading already opens with it ("SCENE 1" in a radio play, "1. KITCHEN").
  */
 function sceneTitle(node: JSONContent, numbers: boolean): string {
   const heading = singleLine(jsonBlockText(node)).trim();
@@ -30,7 +30,9 @@ function sceneTitle(node: JSONContent, numbers: boolean): string {
   const number = numbers && (typeof raw === 'string' || typeof raw === 'number') ? String(raw).trim() : '';
   if (!number) return heading;
   const escaped = number.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|\\s)${escaped}(\\s|$)`, 'u').test(heading) ? heading : `${number}. ${heading}`;
+  // "1. KITCHEN", or a word and the number ("SCENE 1"); a number further in ("INT. ROOM 1") is part of the place.
+  const says = new RegExp(`^(?:\\S+\\s+)?${escaped}(?:[.:\\s]|$)`, 'u');
+  return says.test(heading) ? heading : `${number}. ${heading}`;
 }
 
 /**

@@ -46,6 +46,15 @@ describe('bookmarks from the script', () => {
     ]);
   });
 
+  it('numbers a heading that has the same number in its place, and not one that opens with it', () => {
+    const sheet = new Map([[0, 1], [1, 1], [2, 1]]);
+    expect(scriptBookmarks([
+      T('sceneHeading', 'INT. ROOM 1 - DAY', { sceneNumber: '1' }),
+      T('sceneHeading', 'SCENE 2 - KITCHEN', { sceneNumber: '2' }),
+      T('sceneHeading', '3. THE YARD', { sceneNumber: '3' }),
+    ], sheet, true).map((b) => b.title)).toEqual(['1. INT. ROOM 1 - DAY', 'SCENE 2 - KITCHEN', '3. THE YARD']);
+  });
+
   it('leaves the numbers off when the PDF does not print them', () => {
     expect(scriptBookmarks(content, sheets, false)[1].children[0].title).toBe('INT. HARBOUR - DAY');
   });
