@@ -160,7 +160,15 @@
       "note_one": "{{count}} not",
       "note_other": "{{count}} not",
       "reply_one": "{{count}} yanıt",
-      "reply_other": "{{count}} yanıt"
+      "reply_other": "{{count}} yanıt",
+      "storyDay_one": "{{count}} gün",
+      "storyDay_other": "{{count}} gün",
+      "sceneWithoutDay_one": "günü olmayan {{count}} sahne",
+      "sceneWithoutDay_other": "günü olmayan {{count}} sahne",
+      "changeToCheck_one": "kontrol edilecek {{count}} değişiklik",
+      "changeToCheck_other": "kontrol edilecek {{count}} değişiklik",
+      "shot_one": "{{count}} çekim",
+      "shot_other": "{{count}} çekim"
     },
     "scenes": {
       "label": "Sahne raporu",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "Hikâye Günleri",
       "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",
-      "summary": "Gün: {{days}} · Günü olmayan sahne: {{without}} · Kontrol: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(gün yok)",
       "changed": "{{before}}. sahnede {{from}} giydikten sonra {{scene}}. sahnede {{to}} giyiyor.",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "Çekim Listesi",
       "description": "Her çekim, sahne sahne: gösterdiği karakterler, ne giydikleri ve içinde etiketlenenler",
-      "summary": "Çekim: {{shots}} · Çekimli sahne: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Sahne",
         "shot": "Çekim",

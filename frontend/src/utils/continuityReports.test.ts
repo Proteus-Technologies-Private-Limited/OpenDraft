@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { shotListReport, storyDaysReport } from './continuityReports';
-import { readSceneDetails, storyDayAfter, withStoryDay, EMPTY_SCENE_DETAILS } from './sceneDetails';
+import { isEmptySceneDetails, readSceneDetails, storyDayAfter, storyDayChoices, withStoryDay, EMPTY_SCENE_DETAILS } from './sceneDetails';
 import type { ReportInput } from './scriptReports';
 
 const T = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, ...(attrs ? { attrs } : {}), content: [{ type: 'text', text }] });
@@ -57,6 +57,35 @@ describe('a scene’s story day', () => {
     expect(storyDayAfter('night 9')).toBe('NIGHT 10');
     expect(storyDayAfter('THE NEXT MORNING')).toBe('');
   });
+
+  it('counts on in the digits the day is written in, keeping its width', () => {
+    expect(storyDayAfter('DAY 09')).toBe('DAY 10');
+    expect(storyDayAfter('DAY 99')).toBe('DAY 100');
+    expect(storyDayAfter('দিন ১')).toBe('দিন ২');
+    expect(storyDayAfter('روز ۹')).toBe('روز ۱۰');
+    expect(storyDayAfter('اليوم ١٩')).toBe('اليوم ٢٠');
+    expect(storyDayAfter('दिन ०९')).toBe('दिन १०');
+  });
+
+  it('offers the day before and the day after it, but not the day the scene already has', () => {
+    expect(storyDayChoices(['DAY 1', undefined], undefined)).toEqual({ same: 'DAY 1', next: 'DAY 2' });
+    expect(storyDayChoices(['DAY 1', 'DAY 2'], 'DAY 2')).toEqual({ same: '', next: 'DAY 3' });
+    expect(storyDayChoices(['DAY 1'], 'DAY 2')).toEqual({ same: 'DAY 1', next: '' });
+    expect(storyDayChoices([], 'NIGHT 4')).toEqual({ same: '', next: 'NIGHT 5' });
+    expect(storyDayChoices([], undefined)).toEqual({ same: '', next: '' });
+  });
+
+  it('leaves the details as they are when the day does not change', () => {
+    const d = withStoryDay(EMPTY_SCENE_DETAILS, 'DAY 2');
+    expect(withStoryDay(d, ' day 2 ')).toBe(d);
+    expect(withStoryDay(EMPTY_SCENE_DETAILS, '')).toBe(EMPTY_SCENE_DETAILS);
+  });
+
+  it('keeps keys from a newer version through a read and an edit', () => {
+    const d = readSceneDetails({ costumes: {}, present: [], lookId: null, setting: '', props: ['radio'] });
+    expect(withStoryDay(d, 'DAY 3')).toEqual({ costumes: {}, present: [], lookId: null, setting: '', props: ['radio'], storyDay: 'DAY 3' });
+    expect(isEmptySceneDetails(d)).toBe(false);
+  });
 });
 
 describe('story days', () => {
@@ -68,7 +97,7 @@ describe('story days', () => {
       ['NIGHT 1', 'MAYA', '3', 'Blue dress (3)', ''],
       ['(no story day)', '', '4', '', ''],
     ]);
-    expect(table.summary).toBe('Story days: 2 · Scenes without one: 1 · To check: 1');
+    expect(table.summary).toBe('2 story days · 1 scene without a story day · 1 change to check');
   });
 });
 
@@ -79,6 +108,52 @@ describe('shot list', () => {
       ['1', 2, 'The radio', '', 'Radio'],
       ['2', 1, 'WIDE: MAYA and SAM on the quay', 'MAYA (Blue dress), SAM', ''],
     ]);
-    expect(shotListReport(INPUT).summary).toBe('Shots: 3 · Scenes with shots: 2');
+    expect(shotListReport(INPUT).summary).toBe('3 shots · 2 scenes');
+  });
+});
+
+describe('a character under more than one cue, a deleted costume and a heading with no text', () => {
+  const input: ReportInput = {
+    ...INPUT,
+    doc: {
+      type: 'doc',
+      content: [
+        heading('INT. FLAT - DAY', 'DAY 1', { MAYA: ['coat'] }),
+        T('character', 'MAYA (ON TV)'), T('dialogue', 'Tonight.'),
+        T('character', 'MAYA'), T('dialogue', 'Turn it off.'),
+        T('shot', 'CLOSE ON MAYA'),
+        heading('INT. HALL - DAY', 'DAY 1', { MAYA: ['gone', 'coat'] }),
+        T('character', 'MAYA'), T('dialogue', 'Keys.'),
+        heading('INT. STAIRS - DAY', 'DAY 1', { MAYA: ['gone'] }),
+        T('character', 'MAYA'), T('dialogue', 'Late.'),
+        T('sceneHeading', ''),
+        T('shot', 'MAYA runs'),
+      ],
+    },
+  };
+
+  it('lists the character once, skips the deleted costume and flags nothing', () => {
+    expect(storyDaysReport(input).rows).toEqual([
+      ['DAY 1', 'MAYA', '1, 2, 3', 'Yellow raincoat (1); Yellow raincoat (2)', ''],
+    ]);
+  });
+
+  it('puts a shot under a heading with no text in no scene', () => {
+    expect(shotListReport(input).rows).toEqual([
+      ['1', 1, 'CLOSE ON MAYA', 'MAYA (Yellow raincoat)', ''],
+      ['', 1, 'MAYA runs', '', ''],
+    ]);
+  });
+
+  it('compares costumes by id, not by name', () => {
+    const twoCoats: ReportInput = {
+      ...input,
+      characterProfiles: [{ name: 'MAYA', costumes: [{ id: 'coat', name: 'Coat' }, { id: 'coat2', name: 'Coat' }] } as never],
+      doc: { type: 'doc', content: [
+        heading('INT. FLAT - DAY', 'DAY 1', { MAYA: ['coat'] }), T('character', 'MAYA'), T('dialogue', 'Hi.'),
+        heading('INT. HALL - DAY', 'DAY 1', { MAYA: ['coat2'] }), T('character', 'MAYA'), T('dialogue', 'Bye.'),
+      ] },
+    };
+    expect(storyDaysReport(twoCoats).rows[0][4]).toBe('Wears Coat in scene 2 after Coat in scene 1.');
   });
 });

@@ -111,7 +111,7 @@ export interface ReportScene {
 const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** Every tag id marked in a node's text. */
-function collectTagIds(node: JSONContent, out: Set<string>): void {
+export function collectTagIds(node: JSONContent, out: Set<string>): void {
   for (const mark of node.marks ?? []) {
     if (mark.type === 'productionTag' && typeof mark.attrs?.tagId === 'string') out.add(mark.attrs.tagId);
   }
@@ -234,9 +234,10 @@ export function formatEighths(eighths: number): string {
   return rest === 0 ? String(whole) : `${whole} ${rest}/8`;
 }
 
-type CountKey = 'scene' | 'speakingCharacter' | 'location' | 'castMember' | 'taggedItem' | 'category' | 'openNote' | 'note' | 'reply';
+type CountKey = 'scene' | 'speakingCharacter' | 'location' | 'castMember' | 'taggedItem' | 'category' | 'openNote' | 'note' | 'reply'
+  | 'storyDay' | 'sceneWithoutDay' | 'changeToCheck' | 'shot';
 /** "3 scenes" / "1 scene" in the interface language, plural forms included. */
-const plural = (n: number, what: CountKey): string => {
+export const plural = (n: number, what: CountKey): string => {
   switch (what) {
     case 'scene': return t('messages:reports.count.scene', { count: n });
     case 'speakingCharacter': return t('messages:reports.count.speakingCharacter', { count: n });
@@ -246,6 +247,10 @@ const plural = (n: number, what: CountKey): string => {
     case 'category': return t('messages:reports.count.category', { count: n });
     case 'openNote': return t('messages:reports.count.openNote', { count: n });
     case 'note': return t('messages:reports.count.note', { count: n });
+    case 'storyDay': return t('messages:reports.count.storyDay', { count: n });
+    case 'sceneWithoutDay': return t('messages:reports.count.sceneWithoutDay', { count: n });
+    case 'changeToCheck': return t('messages:reports.count.changeToCheck', { count: n });
+    case 'shot': return t('messages:reports.count.shot', { count: n });
     default: return t('messages:reports.count.reply', { count: n });
   }
 };

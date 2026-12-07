@@ -160,7 +160,15 @@
       "note_one": "{{count}} یادداشت",
       "note_other": "{{count}} یادداشت",
       "reply_one": "{{count}} پاسخ",
-      "reply_other": "{{count}} پاسخ"
+      "reply_other": "{{count}} پاسخ",
+      "storyDay_one": "{{count}} روز",
+      "storyDay_other": "{{count}} روز",
+      "sceneWithoutDay_one": "{{count}} صحنه بدون روز",
+      "sceneWithoutDay_other": "{{count}} صحنه بدون روز",
+      "changeToCheck_one": "{{count}} تغییر برای بررسی",
+      "changeToCheck_other": "{{count}} تغییر برای بررسی",
+      "shot_one": "{{count}} نما",
+      "shot_other": "{{count}} نما"
     },
     "scenes": {
       "label": "گزارش سکانس‌ها",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "روزهای داستان",
       "description": "صحنه‌ها روز به روز در داستان، چه کسانی در آن‌ها هستند و چه می‌پوشند، و تغییر لباس‌هایی که باید بررسی شوند",
-      "summary": "روزها: {{days}} · صحنه‌های بدون روز: {{without}} · برای بررسی: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(بدون روز)",
       "changed": "در صحنه {{scene}} {{to}} می‌پوشد، پس از {{from}} در صحنه {{before}}.",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "فهرست نماها",
       "description": "هر نما، صحنه به صحنه، با شخصیت‌هایی که نشان می‌دهد، لباس‌هایشان و آنچه در آن برچسب خورده",
-      "summary": "نماها: {{shots}} · صحنه‌های دارای نما: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "صحنه",
         "shot": "نما",

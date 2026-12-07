@@ -160,7 +160,15 @@
       "note_one": "{{count}} ਨੋਟ",
       "note_other": "{{count}} ਨੋਟ",
       "reply_one": "{{count}} ਜਵਾਬ",
-      "reply_other": "{{count}} ਜਵਾਬ"
+      "reply_other": "{{count}} ਜਵਾਬ",
+      "storyDay_one": "{{count}} ਦਿਨ",
+      "storyDay_other": "{{count}} ਦਿਨ",
+      "sceneWithoutDay_one": "ਬਿਨਾਂ ਦਿਨ ਦੇ {{count}} ਸੀਨ",
+      "sceneWithoutDay_other": "ਬਿਨਾਂ ਦਿਨ ਦੇ {{count}} ਸੀਨ",
+      "changeToCheck_one": "ਜਾਂਚਣ ਲਈ {{count}} ਬਦਲਾਅ",
+      "changeToCheck_other": "ਜਾਂਚਣ ਲਈ {{count}} ਬਦਲਾਅ",
+      "shot_one": "{{count}} ਸ਼ੌਟ",
+      "shot_other": "{{count}} ਸ਼ੌਟ"
     },
     "scenes": {
       "label": "ਸੀਨ ਰਿਪੋਰਟ",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "ਕਹਾਣੀ ਦੇ ਦਿਨ",
       "description": "ਕਹਾਣੀ ਦੇ ਦਿਨ-ਬ-ਦਿਨ ਸੀਨ, ਉਨ੍ਹਾਂ ਵਿੱਚ ਕੌਣ ਹੈ ਅਤੇ ਕੀ ਪਹਿਨਿਆ ਹੈ, ਅਤੇ ਜਾਂਚਣ ਯੋਗ ਪੁਸ਼ਾਕ ਬਦਲਾਅ",
-      "summary": "ਦਿਨ: {{days}} · ਬਿਨਾਂ ਦਿਨ ਦੇ ਸੀਨ: {{without}} · ਜਾਂਚੋ: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(ਕੋਈ ਦਿਨ ਨਹੀਂ)",
       "changed": "ਸੀਨ {{before}} ਵਿੱਚ {{from}} ਤੋਂ ਬਾਅਦ ਸੀਨ {{scene}} ਵਿੱਚ {{to}} ਪਹਿਨਿਆ ਹੈ।",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "ਸ਼ੌਟ ਸੂਚੀ",
       "description": "ਹਰ ਸ਼ੌਟ, ਸੀਨ-ਦਰ-ਸੀਨ, ਦਿਖਾਏ ਕਿਰਦਾਰਾਂ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਪੁਸ਼ਾਕਾਂ ਅਤੇ ਉਸ ਵਿੱਚ ਟੈਗ ਕੀਤੀਆਂ ਚੀਜ਼ਾਂ ਨਾਲ",
-      "summary": "ਸ਼ੌਟ: {{shots}} · ਸ਼ੌਟਾਂ ਵਾਲੇ ਸੀਨ: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "ਸੀਨ",
         "shot": "ਸ਼ੌਟ",

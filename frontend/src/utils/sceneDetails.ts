@@ -66,10 +66,18 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+
+/** Keys this version does not know, kept as they came so a newer version's details survive an edit here. */
+function unknownKeys(r: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(r).filter(([key]) => !KNOWN_KEYS.has(key)));
+}
+
 /**
  * A heading's scene details, whatever the file or a collaborator sent. Anything
  * malformed is dropped rather than repaired: a costume without an id cannot be
- * shown, and a name that is not a string cannot be matched.
+ * shown, and a name that is not a string cannot be matched. Keys from a newer
+ * version are kept untouched.
  */
 export function readSceneDetails(raw: unknown): SceneDetails {
   let value = raw;
@@ -103,14 +111,14 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
-
-  if (!Object.keys(costumes).length && !present.length && !lookId && !setting && !storyDay) return EMPTY_SCENE_DETAILS;
-  return { costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay;
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+    && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 
 // ── Story days ──────────────────────────────────────────────────────────────
@@ -123,19 +131,48 @@ export function cleanStoryDay(value: string): string {
 /** The scene with its story day set; an empty one clears it. */
 export function withStoryDay(d: SceneDetails, value: string): SceneDetails {
   const storyDay = cleanStoryDay(value);
+  if (storyDay === (d.storyDay ?? '')) return d;
   const next: SceneDetails = { ...d };
   if (storyDay) next.storyDay = storyDay;
   else delete next.storyDay;
   return next;
 }
 
+const DIGIT = /^\p{Nd}$/u;
+const isDigit = (cp: number) => DIGIT.test(String.fromCodePoint(cp));
+
+/** The code point of zero in a decimal digit's script. Each script's digits run 0–9 in a block of ten. */
+function zeroOf(cp: number): number {
+  let start = cp;
+  while (isDigit(start - 1)) start--;
+  return cp - ((cp - start) % 10);
+}
+
 /**
- * The story day after `day`: its last number one higher ("DAY 2" → "DAY 3",
- * "NIGHT 1" → "NIGHT 2"); empty when it ends in no number.
+ * The story day after `day`: its last number one higher, in the same digits
+ * and at least as many of them ("DAY 2" → "DAY 3", "NIGHT 1" → "NIGHT 2",
+ * "DAY 09" → "DAY 10", "দিন ১" → "দিন ২"); empty when it ends in no number.
  */
 export function storyDayAfter(day: string): string {
-  const match = /^(.*?)(\d+)$/.exec(cleanStoryDay(day));
-  return match ? `${match[1]}${Number(match[2]) + 1}` : '';
+  const match = /^(.*?)(\p{Nd}+)$/u.exec(cleanStoryDay(day));
+  if (!match) return '';
+  const digits = [...match[2]];
+  const zero = zeroOf(digits[digits.length - 1].codePointAt(0)!);
+  const value = digits.reduce((n, c) => n * 10 + c.codePointAt(0)! - zeroOf(c.codePointAt(0)!), 0) + 1;
+  const next = [...value.toString().padStart(digits.length, '0')].map((c) => String.fromCodePoint(zero + Number(c))).join('');
+  return `${match[1]}${next}`;
+}
+
+/**
+ * The story days the Scene Details buttons offer a scene: the day of the
+ * nearest scene before it that has one ("Same as before"), and the day after
+ * that ("Next"). Either is empty when there is none to offer or the scene
+ * already has it.
+ */
+export function storyDayChoices(daysBefore: Array<string | undefined>, own: string | undefined): { same: string; next: string } {
+  const before = [...daysBefore].reverse().find(Boolean) ?? '';
+  const next = storyDayAfter(before || own || '');
+  return { same: before === (own ?? '') ? '' : before, next: next === (own ?? '') ? '' : next };
 }
 
 /** The value to store on the heading: null when there is nothing to keep. */

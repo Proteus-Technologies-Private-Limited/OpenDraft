@@ -169,7 +169,19 @@
       "note_other": "{{count}} notas",
       "reply_one": "{{count}} respuesta",
       "reply_many": "{{count}} de respuestas",
-      "reply_other": "{{count}} respuestas"
+      "reply_other": "{{count}} respuestas",
+      "storyDay_one": "{{count}} día",
+      "storyDay_many": "{{count}} de días",
+      "storyDay_other": "{{count}} días",
+      "sceneWithoutDay_one": "{{count}} escena sin día",
+      "sceneWithoutDay_many": "{{count}} de escenas sin día",
+      "sceneWithoutDay_other": "{{count}} escenas sin día",
+      "changeToCheck_one": "{{count}} cambio por revisar",
+      "changeToCheck_many": "{{count}} de cambios por revisar",
+      "changeToCheck_other": "{{count}} cambios por revisar",
+      "shot_one": "{{count}} plano",
+      "shot_many": "{{count}} de planos",
+      "shot_other": "{{count}} planos"
     },
     "scenes": {
       "label": "Informe de escenas",
@@ -259,7 +271,7 @@
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",
-      "summary": "Días: {{days}} · Escenas sin día: {{without}} · Por revisar: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(sin día)",
       "changed": "Lleva {{to}} en la escena {{scene}} después de {{from}} en la escena {{before}}.",
       "columns": {
@@ -271,7 +283,7 @@
     "shotList": {
       "label": "Lista de planos",
       "description": "Cada plano, escena por escena, con los personajes que muestra, lo que llevan y lo etiquetado en él",
-      "summary": "Planos: {{shots}} · Escenas con planos: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Escena",
         "shot": "Plano",

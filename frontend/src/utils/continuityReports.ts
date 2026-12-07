@@ -9,9 +9,8 @@
  * - Shot List: every Shot in the script, scene by scene, with the
  *   characters it shows and what they wear, and what is tagged in it.
  */
-import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
-import { collectReportScenes, type ReportInput, type ReportScene } from './scriptReports';
+import { collectReportScenes, collectTagIds, plural, type ReportInput, type ReportScene } from './scriptReports';
 import {
   costumesIn, readSceneDetails, readShotCostumes, SCENE_DETAILS_ATTR, SHOT_COSTUMES_ATTR, shotCostumeFor, shotShowsCharacter,
   type SceneDetails,
@@ -22,19 +21,19 @@ import { t } from '../i18n';
 interface DetailedScene {
   scene: ReportScene;
   details: SceneDetails;
-  /** Speakers in order, then those there without a line. */
+  /** Speakers in order, then those there without a line, by character key ("MAYA (ON TV)" is MAYA). */
   cast: string[];
 }
 
 function detailedScenes(input: ReportInput): DetailedScene[] {
   return collectReportScenes(input.doc, input.timing).map((scene) => {
     const details = readSceneDetails(input.doc.content?.[scene.nodeIndex]?.attrs?.[SCENE_DETAILS_ATTR]);
-    const silent = scene.present.map(characterKey).filter((name) => name && !scene.speakers.includes(name));
-    return { scene, details, cast: [...new Set([...scene.speakers, ...silent])] };
+    const cast = [...scene.speakers, ...scene.present].map(characterKey).filter(Boolean);
+    return { scene, details, cast: [...new Set(cast)] };
   });
 }
 
-/** A costume's name from the character's profile; empty for one no longer there. */
+/** A costume's name from the character's profile; empty for one deleted since. */
 function costumeNamer(input: ReportInput): (character: string, costumeId: string) => string {
   const profiles = new Map(input.characterProfiles.map((p) => [characterKey(p.name), p]));
   return (character, costumeId) => profiles.get(character)?.costumes?.find((c) => c.id === costumeId)?.name ?? '';
@@ -66,17 +65,20 @@ export function storyDaysReport(input: ReportInput): ReportTable {
       const inScenes = dayScenes.filter((s) => s.cast.includes(character));
       const worn: string[] = [];
       const notes: string[] = [];
-      let last: { costume: string; scene: string } | null = null;
+      let last: { id: string; name: string; scene: string } | null = null;
       for (const s of inScenes) {
-        const refs = costumesIn(s.details, character);
-        if (!refs.length) continue;
-        const names = refs.map((ref) => nameOf(character, ref.costumeId) || ref.costumeId);
-        worn.push(`${names.join(' → ')} (${s.scene.number})`);
+        // A costume deleted from the profile is skipped, as the panel skips it.
+        const wornHere = costumesIn(s.details, character)
+          .map((ref) => ({ id: ref.costumeId, name: nameOf(character, ref.costumeId) }))
+          .filter((c) => c.name);
+        if (!wornHere.length) continue;
+        worn.push(`${wornHere.map((c) => c.name).join(' → ')} (${s.scene.number})`);
         // A day with no story day of its own is no day to check against.
-        if (day && last && last.costume !== names[0]) {
-          notes.push(t('messages:reports.storyDays.changed', { from: last.costume, before: last.scene, to: names[0], scene: s.scene.number }));
+        if (day && last && last.id !== wornHere[0].id) {
+          notes.push(t('messages:reports.storyDays.changed', { from: last.name, before: last.scene, to: wornHere[0].name, scene: s.scene.number }));
         }
-        last = { costume: names[names.length - 1], scene: s.scene.number };
+        const end = wornHere[wornHere.length - 1];
+        last = { id: end.id, name: end.name, scene: s.scene.number };
       }
       checks += notes.length;
       rows.push([
@@ -94,9 +96,9 @@ export function storyDaysReport(input: ReportInput): ReportTable {
   return {
     title: t('messages:reports.storyDays.label'),
     summary: t('messages:reports.storyDays.summary', {
-      days: order.filter(Boolean).length,
-      without: days.get('')?.length ?? 0,
-      checks,
+      days: plural(order.filter(Boolean).length, 'storyDay'),
+      without: plural(days.get('')?.length ?? 0, 'sceneWithoutDay'),
+      checks: plural(checks, 'changeToCheck'),
     }),
     columns: [
       t('messages:reports.storyDays.columns.day'), t('messages:reports.characters.columns.character'),
@@ -105,15 +107,6 @@ export function storyDaysReport(input: ReportInput): ReportTable {
     ],
     rows,
   };
-}
-
-/** The tag ids marked anywhere in a node. */
-function tagIdsIn(node: JSONContent, out = new Set<string>()): Set<string> {
-  for (const mark of node.marks ?? []) {
-    if (mark.type === 'productionTag' && typeof mark.attrs?.tagId === 'string') out.add(mark.attrs.tagId);
-  }
-  for (const child of node.content ?? []) tagIdsIn(child, out);
-  return out;
 }
 
 /**
@@ -132,8 +125,9 @@ export function shotListReport(input: ReportInput): ReportTable {
   let current: DetailedScene | null = null;
   let shotIndex = 0;
   (input.doc.content ?? []).forEach((node, i) => {
-    if (byNode.has(i)) {
-      current = byNode.get(i)!;
+    // A heading with no text is no scene in Reports; its shots belong to none rather than the scene before.
+    if (node.type === 'sceneHeading') {
+      current = byNode.get(i) ?? null;
       shotIndex = 0;
       return;
     }
@@ -148,14 +142,16 @@ export function shotListReport(input: ReportInput): ReportTable {
         return costumeName ? `${name} (${costumeName})` : name;
       })
       : [];
-    const tagged = [...new Set([...tagIdsIn(node)].map((id) => tags.get(id) ?? '').filter(Boolean))];
+    const tagIds = new Set<string>();
+    collectTagIds(node, tagIds);
+    const tagged = [...new Set([...tagIds].map((id) => tags.get(id) ?? '').filter(Boolean))];
     if (scene) withShots.add(scene.scene.number);
     rows.push([scene?.scene.number ?? '', shotIndex + 1, text, characters.join(', '), tagged.join(', ')]);
     shotIndex++;
   });
   return {
     title: t('messages:reports.shotList.label'),
-    summary: t('messages:reports.shotList.summary', { shots: rows.length, scenes: withShots.size }),
+    summary: t('messages:reports.shotList.summary', { shots: plural(rows.length, 'shot'), scenes: plural(withShots.size, 'scene') }),
     columns: [
       t('messages:reports.shotList.columns.scene'), t('messages:reports.shotList.columns.shot'),
       t('messages:reports.shotList.columns.description'), t('messages:reports.shotList.columns.characters'),

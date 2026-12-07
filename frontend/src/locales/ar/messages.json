@@ -196,7 +196,31 @@
       "reply_two": "ردان",
       "reply_few": "{{count}} ردود",
       "reply_many": "{{count}} ردًا",
-      "reply_other": "{{count}} رد"
+      "reply_other": "{{count}} رد",
+      "storyDay_zero": "لا أيام",
+      "storyDay_one": "يوم واحد",
+      "storyDay_two": "يومان",
+      "storyDay_few": "{{count}} أيام",
+      "storyDay_many": "{{count}} يومًا",
+      "storyDay_other": "{{count}} يوم",
+      "sceneWithoutDay_zero": "لا مشاهد بلا يوم",
+      "sceneWithoutDay_one": "مشهد واحد بلا يوم",
+      "sceneWithoutDay_two": "مشهدان بلا يوم",
+      "sceneWithoutDay_few": "{{count}} مشاهد بلا يوم",
+      "sceneWithoutDay_many": "{{count}} مشهدًا بلا يوم",
+      "sceneWithoutDay_other": "{{count}} مشهد بلا يوم",
+      "changeToCheck_zero": "لا تغييرات للمراجعة",
+      "changeToCheck_one": "تغيير واحد للمراجعة",
+      "changeToCheck_two": "تغييران للمراجعة",
+      "changeToCheck_few": "{{count}} تغييرات للمراجعة",
+      "changeToCheck_many": "{{count}} تغييرًا للمراجعة",
+      "changeToCheck_other": "{{count}} تغيير للمراجعة",
+      "shot_zero": "لا لقطات",
+      "shot_one": "لقطة واحدة",
+      "shot_two": "لقطتان",
+      "shot_few": "{{count}} لقطات",
+      "shot_many": "{{count}} لقطة",
+      "shot_other": "{{count}} لقطة"
     },
     "scenes": {
       "label": "تقرير المشاهد",
@@ -286,7 +310,7 @@
     "storyDays": {
       "label": "أيام القصة",
       "description": "المشاهد يومًا بيوم في القصة، ومن فيها وما يرتدون، وتغييرات الأزياء التي تستحق المراجعة",
-      "summary": "الأيام: {{days}} · مشاهد بلا يوم: {{without}} · للمراجعة: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(بلا يوم)",
       "changed": "يرتدي {{to}} في المشهد {{scene}} بعد {{from}} في المشهد {{before}}.",
       "columns": {
@@ -298,7 +322,7 @@
     "shotList": {
       "label": "قائمة اللقطات",
       "description": "كل لقطة، مشهدًا بمشهد، مع الشخصيات التي تظهرها وما ترتديه وما وُسم فيها",
-      "summary": "اللقطات: {{shots}} · مشاهد فيها لقطات: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "المشهد",
         "shot": "اللقطة",

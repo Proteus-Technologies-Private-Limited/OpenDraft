@@ -160,7 +160,15 @@
       "note_one": "{{count}} കുറിപ്പ്",
       "note_other": "{{count}} കുറിപ്പുകൾ",
       "reply_one": "{{count}} മറുപടി",
-      "reply_other": "{{count}} മറുപടികൾ"
+      "reply_other": "{{count}} മറുപടികൾ",
+      "storyDay_one": "{{count}} ദിവസം",
+      "storyDay_other": "{{count}} ദിവസങ്ങൾ",
+      "sceneWithoutDay_one": "ദിവസമില്ലാത്ത {{count}} രംഗം",
+      "sceneWithoutDay_other": "ദിവസമില്ലാത്ത {{count}} രംഗങ്ങൾ",
+      "changeToCheck_one": "പരിശോധിക്കാൻ {{count}} മാറ്റം",
+      "changeToCheck_other": "പരിശോധിക്കാൻ {{count}} മാറ്റങ്ങൾ",
+      "shot_one": "{{count}} ഷോട്ട്",
+      "shot_other": "{{count}} ഷോട്ടുകൾ"
     },
     "scenes": {
       "label": "സീൻ റിപ്പോർട്ട്",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "കഥയിലെ ദിവസങ്ങൾ",
       "description": "കഥയിലെ ദിവസം തിരിച്ച് രംഗങ്ങൾ, അവയിൽ ആരൊക്കെ, എന്ത് ധരിക്കുന്നു, പരിശോധിക്കേണ്ട വേഷമാറ്റങ്ങൾ",
-      "summary": "ദിവസങ്ങൾ: {{days}} · ദിവസമില്ലാത്ത രംഗങ്ങൾ: {{without}} · പരിശോധിക്കാൻ: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(ദിവസമില്ല)",
       "changed": "രംഗം {{before}}-ൽ {{from}} കഴിഞ്ഞ് രംഗം {{scene}}-ൽ {{to}} ധരിക്കുന്നു.",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "ഷോട്ട് ലിസ്റ്റ്",
       "description": "ഓരോ ഷോട്ടും, രംഗം തിരിച്ച്, കാണിക്കുന്ന കഥാപാത്രങ്ങൾ, അവരുടെ വേഷം, അതിൽ ടാഗ് ചെയ്തവ സഹിതം",
-      "summary": "ഷോട്ടുകൾ: {{shots}} · ഷോട്ടുള്ള രംഗങ്ങൾ: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "രംഗം",
         "shot": "ഷോട്ട്",

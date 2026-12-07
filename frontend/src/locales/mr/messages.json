@@ -160,7 +160,15 @@
       "note_one": "{{count}} टीप",
       "note_other": "{{count}} टिपा",
       "reply_one": "{{count}} उत्तर",
-      "reply_other": "{{count}} उत्तरे"
+      "reply_other": "{{count}} उत्तरे",
+      "storyDay_one": "{{count}} दिवस",
+      "storyDay_other": "{{count}} दिवस",
+      "sceneWithoutDay_one": "दिवस नसलेले {{count}} दृश्य",
+      "sceneWithoutDay_other": "दिवस नसलेली {{count}} दृश्ये",
+      "changeToCheck_one": "तपासण्यासाठी {{count}} बदल",
+      "changeToCheck_other": "तपासण्यासाठी {{count}} बदल",
+      "shot_one": "{{count}} शॉट",
+      "shot_other": "{{count}} शॉट"
     },
     "scenes": {
       "label": "सीन अहवाल",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "कथेचे दिवस",
       "description": "कथेच्या दिवसानुसार दृश्ये, त्यात कोण आहे आणि काय परिधान केले आहे, आणि तपासण्याजोगे पोशाख बदल",
-      "summary": "दिवस: {{days}} · दिवस नसलेली दृश्ये: {{without}} · तपासा: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(दिवस नाही)",
       "changed": "दृश्य {{before}} मध्ये {{from}} नंतर दृश्य {{scene}} मध्ये {{to}} परिधान केले आहे.",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "शॉट यादी",
       "description": "प्रत्येक शॉट, दृश्यानुसार, दिसणारी पात्रे, त्यांचे पोशाख आणि त्यात टॅग केलेले सर्व",
-      "summary": "शॉट: {{shots}} · शॉट असलेली दृश्ये: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "दृश्य",
         "shot": "शॉट",

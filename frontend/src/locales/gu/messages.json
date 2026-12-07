@@ -160,7 +160,15 @@
       "note_one": "{{count}} નોંધ",
       "note_other": "{{count}} નોંધ",
       "reply_one": "{{count}} જવાબ",
-      "reply_other": "{{count}} જવાબ"
+      "reply_other": "{{count}} જવાબ",
+      "storyDay_one": "{{count}} દિવસ",
+      "storyDay_other": "{{count}} દિવસ",
+      "sceneWithoutDay_one": "દિવસ વિનાનું {{count}} દ્રશ્ય",
+      "sceneWithoutDay_other": "દિવસ વિનાનાં {{count}} દ્રશ્યો",
+      "changeToCheck_one": "તપાસવા માટે {{count}} ફેરફાર",
+      "changeToCheck_other": "તપાસવા માટે {{count}} ફેરફાર",
+      "shot_one": "{{count}} શૉટ",
+      "shot_other": "{{count}} શૉટ"
     },
     "scenes": {
       "label": "સીન રિપોર્ટ",
@@ -250,7 +258,7 @@
     "storyDays": {
       "label": "વાર્તાના દિવસો",
       "description": "વાર્તાના દિવસ પ્રમાણે દ્રશ્યો, તેમાં કોણ છે અને શું પહેર્યું છે, અને તપાસવા જેવા પોશાક ફેરફારો",
-      "summary": "દિવસો: {{days}} · દિવસ વિનાનાં દ્રશ્યો: {{without}} · તપાસો: {{checks}}",
+      "summary": "{{days}} · {{without}} · {{checks}}",
       "noDay": "(દિવસ નથી)",
       "changed": "દ્રશ્ય {{before}}માં {{from}} પછી દ્રશ્ય {{scene}}માં {{to}} પહેર્યું છે.",
       "columns": {
@@ -262,7 +270,7 @@
     "shotList": {
       "label": "શૉટ યાદી",
       "description": "દરેક શૉટ, દ્રશ્ય પ્રમાણે, દેખાતાં પાત્રો, તેમના પોશાક અને તેમાં ટૅગ કરેલું બધું",
-      "summary": "શૉટ: {{shots}} · શૉટવાળાં દ્રશ્યો: {{scenes}}",
+      "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "દ્રશ્ય",
         "shot": "શૉટ",
