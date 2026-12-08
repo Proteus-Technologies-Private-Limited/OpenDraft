@@ -161,6 +161,10 @@
       "note_other": "{{count}}টি নোট",
       "reply_one": "{{count}}টি উত্তর",
       "reply_other": "{{count}}টি উত্তর",
+      "shootDay_one": "{{count}}টি শুটিং দিন",
+      "shootDay_other": "{{count}}টি শুটিং দিন",
+      "emptyDay_one": "দৃশ্য ছাড়া {{count}}টি দিন, H চিহ্নিত",
+      "emptyDay_other": "দৃশ্য ছাড়া {{count}}টি দিন, H চিহ্নিত",
       "storyDay_one": "{{count}}টি দিন",
       "storyDay_other": "{{count}}টি দিন",
       "sceneWithoutDay_one": "দিন ছাড়া {{count}}টি দৃশ্য",
@@ -241,6 +245,19 @@
         "time": "সময়",
         "pages": "পাতা",
         "cast": "অভিনেতা"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "কাস্টের কাজের দিন (Day Out of Days)",
+      "description": "শুটিংয়ের দিনের বিপরীতে কাস্ট: কে কবে শুরু করে, কাজ করে, অপেক্ষায় থাকে আর শেষ করে",
+      "summary": "{{cast}} · {{days}} · SW শুরু · W কাজ · WF শেষ · SWF এক দিন · H অপেক্ষা",
+      "noSchedule": "এখনও কোনো শুটিং দিন নেই। {{path}}-এ পরিকল্পনা করুন।",
+      "columns": {
+        "work": "কাজ",
+        "hold": "অপেক্ষা",
+        "total": "মোট",
+        "start": "শুরু",
+        "finish": "শেষ"
       }
     },
     "breakdown": {

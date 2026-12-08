@@ -302,3 +302,51 @@ describe('Script Health production report', () => {
   });
 
 });
+
+describe('Day Out of Days', () => {
+  const dood = (shootingSchedule: ReportInput['shootingSchedule'], extra: JSONContent[] = []) => BUILT_IN_REPORTS.find((r) => r.id === 'day-out-of-days')!.build({
+    doc: {
+      type: 'doc',
+      content: [
+        el('sceneHeading', 'INT. HARBOUR - DAY', { sceneUid: 's1' }), el('character', 'MAYA'), el('dialogue', 'Hi.'),
+        el('sceneHeading', 'EXT. QUAY - DAY', { sceneUid: 's2' }), el('character', 'SAM'), el('dialogue', 'Hey.'),
+        el('sceneHeading', 'INT. FERRY - NIGHT', { sceneUid: 's3' }), el('character', 'MAYA'), el('dialogue', 'Bye.'), el('action', 'ELLEN watches.'),
+        ...extra,
+      ],
+    },
+    characterProfiles: [{ name: 'ELLEN' } as CharacterProfile], tags: [], tagCategories: [], timing: DEFAULT_TIMING_OPTIONS,
+    shootingSchedule,
+  });
+
+  it('heads each day with its number, name and date, numbers the cast by days worked, and refers to days the same way', () => {
+    const table = dood([
+      { id: 'd1', label: 'Mon', date: '2027-03-01', sceneIds: ['s1'] },
+      { id: 'd2', label: '', date: '2027-03-02', sceneIds: ['s2'] },
+      { id: 'd3', label: 'Mon', date: '', sceneIds: ['s3'] },
+    ]);
+    expect(table.columns).toEqual(['#', 'Cast', '1 · Mon · 2027-03-01', '2 · 2027-03-02', '3 · Mon', 'Work', 'Hold', 'Total', 'Start', 'Finish']);
+    expect(table.rows).toEqual([
+      [1, 'MAYA', 'SW', 'H', 'WF', 2, 1, 3, '1 · Mon · 2027-03-01', '3 · Mon'],
+      [2, 'SAM', '', 'SWF', '', 1, 0, 1, '2 · 2027-03-02', '2 · 2027-03-02'],
+      [3, 'ELLEN', '', '', 'SWF', 1, 0, 1, '3 · Mon', '3 · Mon'],
+    ]);
+    expect(table.summary).toMatch(/^3 cast members · 3 shoot days · SW start/);
+    expect(table.repeatColumns).toBe(2);
+  });
+
+  it('says when a day has no scenes left, and why its column is all holds', () => {
+    const table = dood([
+      { id: 'd1', label: '', date: '', sceneIds: ['s1'] },
+      { id: 'd2', label: '', date: '', sceneIds: ['deleted'] },
+      { id: 'd3', label: '', date: '', sceneIds: ['s3'] },
+    ]);
+    expect(table.rows[0]).toEqual([1, 'MAYA', 'SW', 'H', 'WF', 2, 1, 3, '1', '3']);
+    expect(table.summary).toMatch(/· 1 day with no scenes, marked H$/);
+  });
+
+  it('points to the Shooting Schedule when there are no shoot days', () => {
+    const table = dood([]);
+    expect(table.rows).toEqual([]);
+    expect(table.summary).toBe('No shoot days yet. Plan them in Tools > Analytics > Shooting Schedule.');
+  });
+});

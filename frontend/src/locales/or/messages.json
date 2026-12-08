@@ -161,6 +161,10 @@
       "note_other": "{{count}} ଟିପ୍ପଣୀ",
       "reply_one": "{{count}} ଉତ୍ତର",
       "reply_other": "{{count}} ଉତ୍ତର",
+      "shootDay_one": "{{count}}ଟି ସୁଟିଂ ଦିନ",
+      "shootDay_other": "{{count}}ଟି ସୁଟିଂ ଦିନ",
+      "emptyDay_one": "ଦୃଶ୍ୟ ବିନା {{count}}ଟି ଦିନ, H ଚିହ୍ନିତ",
+      "emptyDay_other": "ଦୃଶ୍ୟ ବିନା {{count}}ଟି ଦିନ, H ଚିହ୍ନିତ",
       "storyDay_one": "{{count}}ଟି ଦିନ",
       "storyDay_other": "{{count}}ଟି ଦିନ",
       "sceneWithoutDay_one": "ଦିନ ବିନା {{count}}ଟି ଦୃଶ୍ୟ",
@@ -241,6 +245,19 @@
         "time": "ସମୟ",
         "pages": "ପୃଷ୍ଠା",
         "cast": "କଳାକାର"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "କଳାକାରଙ୍କ କାମ ଦିନ (Day Out of Days)",
+      "description": "ସୁଟିଂ ଦିନ ବିପକ୍ଷରେ କଳାକାର: କିଏ କେବେ ଆରମ୍ଭ କରେ, କାମ କରେ, ଅପେକ୍ଷାରେ ରହେ ଓ ଶେଷ କରେ",
+      "summary": "{{cast}} · {{days}} · SW ଆରମ୍ଭ · W କାମ · WF ଶେଷ · SWF ଗୋଟିଏ ଦିନ · H ଅପେକ୍ଷା",
+      "noSchedule": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସୁଟିଂ ଦିନ ନାହିଁ। {{path}} ରେ ଯୋଜନା କରନ୍ତୁ।",
+      "columns": {
+        "work": "କାମ",
+        "hold": "ଅପେକ୍ଷା",
+        "total": "ମୋଟ",
+        "start": "ଆରମ୍ଭ",
+        "finish": "ଶେଷ"
       }
     },
     "breakdown": {
