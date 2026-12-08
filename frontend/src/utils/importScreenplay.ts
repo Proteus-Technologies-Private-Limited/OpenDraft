@@ -33,7 +33,7 @@ import { hydrateEditorStoresFromContent } from './hydrateStores';
 import { restoreRevisionState } from './revisionState';
 import { useEditorStore, DEFAULT_TAG_CATEGORIES } from '../stores/editorStore';
 import { pluginRegistry, type PluginImporter } from '../plugins/registry';
-import { reviewPdfImport } from './pdfImportReview';
+import { reviewPdfImport, type PdfReviewPurpose } from './pdfImportReview';
 import { t } from '../i18n';
 
 export { ImportCancelledError, isImportCancelled } from './pdfImportReview';
@@ -368,6 +368,8 @@ export interface ParseScreenplayOptions {
    * ImportCancelledError (see isImportCancelled) — callers say nothing then.
    */
   review?: boolean;
+  /** What the preview tells the writer the file is for: opening it (the default) or comparing against it. */
+  reviewPurpose?: PdfReviewPurpose;
 }
 
 /**
@@ -382,7 +384,7 @@ async function parseScreenplayImportInternal(
   data: string | ArrayBuffer,
   options: ParseScreenplayOptions = {},
 ): Promise<ImportedScreenplay> {
-  const { hydrateStores = true, review = true } = options;
+  const { hydrateStores = true, review = true, reviewPurpose = 'import' } = options;
   const ext = extensionOf(filename);
   const formatLabel = importFormatLabel(ext);
 
@@ -415,7 +417,7 @@ async function parseScreenplayImportInternal(
       : (await import('./rtfImport')).parseRtfScreenplay(data as ArrayBuffer | string);
     // The preview comes before anything touches the stores: Cancel must leave
     // the open script exactly as it was.
-    if (review) parsed.doc = await reviewPdfImport(filename, parsed);
+    if (review) parsed.doc = await reviewPdfImport(filename, parsed, reviewPurpose);
     // A shooting script's scene numbers come across as printed. Production
     // numbering (12A, gaps) is shown and locked exactly as an .fdx's would be.
     const numbering = importedSceneNumbering(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });

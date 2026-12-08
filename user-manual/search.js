@@ -253,6 +253,7 @@
     { page: 'Managing Projects', title: 'Assets Tab', section: 'Assets', text: 'Upload files drag drop. Images documents videos. Tag assets organize. Preview images videos. Download filter search. Reference materials mood boards.', url: 'projects.html#assets-tab' },
 
     // Version History
+    { page: 'Version History', title: 'Comparing with a File', section: 'Compare with File', text: 'Compare with File draft sent back co-writer producer Final Draft PDF Word Fountain diff what changed added cut rewritten moved without opening. File Versions.', url: 'version-history.html#compare-file' },
     { page: 'Version History', title: 'Version History', section: '', text: 'Check in drafts compare versions restore previous work. Built-in version control Git. Time machine screenplay.', url: 'version-history.html' },
     { page: 'Version History', title: 'One Paragraph’s History', section: 'Version History', text: 'Paragraph history line history selected paragraph checkpoints earlier text restore this text undo Edit menu right-click older versions of a line.', url: 'version-history.html#paragraph-history' },
     { page: 'Version History', title: 'Checking In', section: 'Check In', text: 'File check in. Brief message describe changes. Finished scene rewrite. Snapshot saved version.', url: 'version-history.html#check-in' },
