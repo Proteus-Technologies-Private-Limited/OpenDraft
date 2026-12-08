@@ -243,7 +243,8 @@
     "spellCheck": "املا کی جانچ…",
     "autoWritingSuggestions": "خودکار تحریری تجاویز",
     "writingSuggestions": "تحریری تجاویز…",
-    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…"
+    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…",
+    "insertSymbol": "علامت ڈالیں…"
   },
   "format": {
     "format": "فارمیٹ",
@@ -405,7 +406,8 @@
     "showElementNumbersTip": "ان عناصر کے ساتھ نمبر جنہیں یہ فارمیٹ نمبر دیتا ہے، مثلاً ڈائیلاگ کی ہر لائن",
     "showElementNumbersTipNone": "{{name}} کسی عنصر کو نمبر نہیں دیتا۔ عناصر کی نمبرنگ… میں کسی عنصر کے لیے نمبرنگ چالو کریں۔",
     "unlockPagesTip": "صفحہ نمبروں کو دوبارہ آزادانہ چلنے دیں؛ A صفحات کو نئے نمبر مل جائیں گے",
-    "lockPagesTip": "ہر صفحہ نمبر اپنی جگہ رکھیں؛ نیا متن A صفحات پر جائے گا"
+    "lockPagesTip": "ہر صفحہ نمبر اپنی جگہ رکھیں؛ نیا متن A صفحات پر جائے گا",
+    "nameIdeas": "کرداروں کے ناموں کے خیالات…"
   },
   "help": {
     "help": "مدد",

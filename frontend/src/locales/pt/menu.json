@@ -248,7 +248,8 @@
     "spellCheck": "Verificar ortografia…",
     "autoWritingSuggestions": "Sugestões de escrita automáticas",
     "writingSuggestions": "Sugestões de escrita…",
-    "grammarSpellingSettings": "Configurações de gramática e ortografia…"
+    "grammarSpellingSettings": "Configurações de gramática e ortografia…",
+    "insertSymbol": "Inserir símbolo…"
   },
   "format": {
     "format": "Formatar",
@@ -410,7 +411,8 @@
     "showElementNumbersTip": "Números ao lado dos elementos que este formato numera, como cada fala de diálogo",
     "showElementNumbersTipNone": "{{name}} não numera nenhum elemento. Ative a numeração de um elemento em Numeração de elementos…",
     "unlockPagesTip": "Deixa os números de página fluírem de novo; as páginas A são renumeradas",
-    "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A"
+    "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A",
+    "nameIdeas": "Ideias de nomes para personagens…"
   },
   "help": {
     "help": "Ajuda",

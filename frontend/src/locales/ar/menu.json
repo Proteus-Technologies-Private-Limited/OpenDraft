@@ -263,7 +263,8 @@
     "spellCheck": "التدقيق الإملائي…",
     "autoWritingSuggestions": "اقتراحات الكتابة التلقائية",
     "writingSuggestions": "اقتراحات الكتابة…",
-    "grammarSpellingSettings": "إعدادات القواعد والإملاء…"
+    "grammarSpellingSettings": "إعدادات القواعد والإملاء…",
+    "insertSymbol": "إدراج رمز…"
   },
   "format": {
     "format": "تنسيق",
@@ -425,7 +426,8 @@
     "showElementNumbersTip": "أرقام بجانب العناصر التي يرقّمها هذا التنسيق، مثل كل سطر حوار",
     "showElementNumbersTipNone": "{{name}} لا يرقّم أي عنصر. فعّل الترقيم لعنصر في «ترقيم العناصر…»",
     "unlockPagesTip": "دع أرقام الصفحات تتدفق من جديد؛ وتُعاد ترقيم صفحات A",
-    "lockPagesTip": "أبقِ كل رقم صفحة في مكانه؛ وينساب النص الجديد إلى صفحات A"
+    "lockPagesTip": "أبقِ كل رقم صفحة في مكانه؛ وينساب النص الجديد إلى صفحات A",
+    "nameIdeas": "أفكار لأسماء الشخصيات…"
   },
   "help": {
     "help": "مساعدة",

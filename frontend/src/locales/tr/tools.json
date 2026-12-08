@@ -535,5 +535,41 @@
     "putOn": "{{scene}}. sahneyi bir güne koy",
     "putOnDay": "Bir güne koy…",
     "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
+  },
+  "insertText": {
+    "noLine": "Önce imleci senaryonun bir satırına koyun."
+  },
+  "symbols": {
+    "title": "Sembol Ekle",
+    "intro": "İmlecin olduğu yere eklemek için bir sembole tıklayın.",
+    "groups": {
+      "recent": "Son kullanılanlar",
+      "punctuation": "Noktalama",
+      "letters": "Aksanlı harfler",
+      "music": "Müzik ve işaretler",
+      "currency": "Para birimleri",
+      "math": "Sayılar ve matematik",
+      "arrows": "Oklar ve şekiller"
+    }
+  },
+  "nameIdeas": {
+    "title": "Karakter Adı Fikirleri",
+    "gender": "Cinsiyet",
+    "any": "Herhangi",
+    "female": "Kadın",
+    "male": "Erkek",
+    "country": "Ülke",
+    "anyCountry": "Herhangi bir ülke",
+    "startsWith": "Şununla başlar",
+    "withSurname": "Soyadıyla",
+    "loading": "Adlar yükleniyor…",
+    "loadFailed": "Adlar yüklenemedi.",
+    "none": "Eşleşen ad yok.",
+    "insert": "Ekle",
+    "copy": "Kopyala",
+    "copied": "{{name}} kopyalandı",
+    "copyFailed": "Ad kopyalanamadı.",
+    "more": "Başka Fikirler",
+    "source": "Yedi ülkenin resmî istatistiklerinden yaygın adlar; soyadları ABD nüfus sayımından. Kaynaklar kılavuzda."
   }
 }

@@ -243,7 +243,8 @@
     "spellCheck": "Spell Check…",
     "autoWritingSuggestions": "Auto Writing Suggestions",
     "writingSuggestions": "Writing Suggestions…",
-    "grammarSpellingSettings": "Grammar & Spelling Settings…"
+    "grammarSpellingSettings": "Grammar & Spelling Settings…",
+    "insertSymbol": "Insert Symbol…"
   },
   "format": {
     "format": "Format",
@@ -405,7 +406,8 @@
     "showElementNumbersTip": "Numbers beside the elements this format numbers, such as every line of dialogue",
     "showElementNumbersTipNone": "{{name}} numbers no elements. Turn numbering on for an element in Element Numbering…",
     "unlockPagesTip": "Let page numbers flow again; A pages are renumbered",
-    "lockPagesTip": "Keep every page number where it is; new text spills onto A pages"
+    "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
+    "nameIdeas": "Character Name Ideas…"
   },
   "help": {
     "help": "Help",

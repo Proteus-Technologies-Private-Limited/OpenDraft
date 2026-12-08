@@ -156,25 +156,34 @@ function inlineContent(schema: Schema, text: string): PMNode[] {
 }
 
 /**
+ * `text` typed in at the cursor, in place of a selection, with the cursor
+ * after it; null where there is no line to type in (no text element, or a
+ * selection across elements).
+ */
+export function insertTextTransaction(state: EditorState, text: string): Transaction | null {
+  const { $from, $to } = state.selection;
+  if (!text || !$from.parent.isTextblock || !$from.sameParent($to)) return null;
+  const content = inlineContent(state.schema, text);
+  const tr = state.tr.replaceWith($from.pos, $to.pos, content);
+  const end = $from.pos + content.reduce((n, c) => n + c.nodeSize, 0);
+  tr.setSelection(TextSelection.create(tr.doc, end));
+  return tr.scrollIntoView();
+}
+
+/**
  * The transaction that inserts `macro` at the selection, or null when it
  * cannot go there (no text, an element type this script does not have, or a
  * caret outside a text element). The caret ends after the inserted text.
  */
 export function macroTransaction(state: EditorState, macro: Macro): Transaction | null {
   if (!macro.text) return null;
+  if (!macro.elementType) return insertTextTransaction(state, macro.text);
   const { schema } = state;
   const { $from, $to } = state.selection;
   // Inside one text element only: a selection across elements is not a place to type.
   if (!$from.parent.isTextblock || !$from.sameParent($to)) return null;
   const content = inlineContent(schema, macro.text);
   const tr = state.tr;
-
-  if (!macro.elementType) {
-    tr.replaceWith($from.pos, $to.pos, content);
-    const end = $from.pos + content.reduce((n, c) => n + c.nodeSize, 0);
-    tr.setSelection(TextSelection.create(tr.doc, end));
-    return tr.scrollIntoView();
-  }
 
   const type = schema.nodes[macro.elementType];
   if (!type || !type.isTextblock) return null;

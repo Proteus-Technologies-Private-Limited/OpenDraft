@@ -243,7 +243,8 @@
     "spellCheck": "Yazım denetimi…",
     "autoWritingSuggestions": "Otomatik yazım önerileri",
     "writingSuggestions": "Yazım önerileri…",
-    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…"
+    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
+    "insertSymbol": "Sembol Ekle…"
   },
   "format": {
     "format": "Biçim",
@@ -405,7 +406,8 @@
     "showElementNumbersTip": "Bu biçimin numaraladığı öğelerin (örneğin her diyalog satırı) yanında numaralar",
     "showElementNumbersTipNone": "{{name}} hiçbir öğeyi numaralamıyor. Öğe numaralandırma… bölümünden bir öğe için numaralamayı açın",
     "unlockPagesTip": "Sayfa numaraları yeniden aksın; A sayfaları yeniden numaralanır",
-    "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar"
+    "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar",
+    "nameIdeas": "Karakter Adı Fikirleri…"
   },
   "help": {
     "help": "Yardım",

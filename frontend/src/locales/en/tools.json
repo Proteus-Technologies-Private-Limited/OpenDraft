@@ -535,5 +535,41 @@
     "putOn": "Put scene {{scene}} on a day",
     "putOnDay": "Put on a day…",
     "sceneNotFound": "That scene changed in the script meanwhile. Try again."
+  },
+  "insertText": {
+    "noLine": "Put the cursor in a line of the script first."
+  },
+  "symbols": {
+    "title": "Insert Symbol",
+    "intro": "Click a symbol to put it in at the cursor.",
+    "groups": {
+      "recent": "Recently used",
+      "punctuation": "Punctuation",
+      "letters": "Accented letters",
+      "music": "Music and marks",
+      "currency": "Currency",
+      "math": "Numbers and maths",
+      "arrows": "Arrows and shapes"
+    }
+  },
+  "nameIdeas": {
+    "title": "Character Name Ideas",
+    "gender": "Gender",
+    "any": "Any",
+    "female": "Female",
+    "male": "Male",
+    "country": "Country",
+    "anyCountry": "Any country",
+    "startsWith": "Starts with",
+    "withSurname": "With a surname",
+    "loading": "Loading names…",
+    "loadFailed": "Could not load the names.",
+    "none": "No names match.",
+    "insert": "Insert",
+    "copy": "Copy",
+    "copied": "Copied {{name}}",
+    "copyFailed": "Could not copy the name.",
+    "more": "More Ideas",
+    "source": "Common names from the official statistics of seven countries; surnames from the US census. The manual lists the sources."
   }
 }

@@ -1,0 +1,1002 @@
+# The most common first names across the countries in README.md, most common first.
+# Each line: name, F or M, then the countries where it is among the 300 most common, most common there first.
+Maria	F	BR NO US IE CA GB FR
+Ana	F	BR US
+Mary	F	US IE CA NO GB
+Marie	F	FR CA NO US IE
+Sandra	F	CA BR US IE FR NO
+Sarah	F	IE CA US FR GB NO
+Anne	F	NO FR IE CA US
+Emma	F	IE NO GB CA FR US
+Catherine	F	IE FR CA US GB
+Amanda	F	BR CA US IE NO
+Jennifer	F	CA US IE FR GB
+Patricia	F	US CA FR IE
+Jessica	F	GB CA US IE FR
+Linda	F	US CA NO IE FR
+Emily	F	GB CA IE US NO
+Elizabeth	F	US CA IE GB
+Laura	F	IE CA US FR GB NO
+Sophie	F	GB FR IE CA
+Francisca	F	BR
+Anna	F	NO IE US CA GB FR
+Olivia	F	GB CA IE NO FR
+Lisa	F	US CA IE FR NO
+Michelle	F	IE CA US FR NO GB
+Vanessa	F	BR CA FR IE US
+Margaret	F	US IE CA
+Karen	F	CA US IE NO
+Adriana	F	BR
+Christine	F	FR CA US NO IE
+Antônia	F	BR
+Nicole	F	FR CA US IE GB
+Charlotte	F	GB CA FR NO IE US
+Juliana	F	BR
+Susan	F	CA US IE
+Aline	F	BR FR
+Julie	F	FR NO CA US IE
+Márcia	F	BR
+Isabelle	F	FR GB IE CA
+Chloe	F	GB IE CA
+Amy	F	IE GB US CA
+Rebecca	F	IE US GB CA NO
+Fernanda	F	BR
+Grace	F	GB IE CA US
+Patrícia	F	BR
+Barbara	F	US CA IE FR
+Eva	F	NO GB FR IE US CA
+Camila	F	BR
+Hannah	F	GB IE CA NO
+Ella	F	GB IE NO CA US
+Bruna	F	BR
+Jéssica	F	BR
+Rachel	F	IE CA US GB FR
+Ann	F	IE NO US CA
+Amelia	F	GB IE CA NO
+Alice	F	GB US FR IE CA NO
+Mia	F	GB IE NO CA FR
+Luciana	F	BR
+Letícia	F	BR
+Caroline	F	IE FR NO CA US
+Júlia	F	BR
+Megan	F	GB CA IE US
+Sharon	F	US CA IE
+Louise	F	IE FR US GB CA NO
+Mariana	F	BR
+Lauren	F	GB IE CA US
+Helen	F	US IE CA NO
+Nancy	F	US CA GB
+Lucy	F	GB IE US CA
+Deborah	F	CA US IE FR
+Katie	F	GB IE US CA
+Victoria	F	CA GB NO US IE FR
+Lily	F	GB IE CA FR
+Jacqueline	F	FR CA IE US
+Ava	F	GB IE CA
+Nathalie	F	FR NO
+Melissa	F	CA US GB IE
+Martine	F	FR NO
+Sara	F	NO CA US GB IE FR
+Julia	F	CA US IE FR GB NO
+Ruth	F	US IE CA NO
+Stephanie	F	CA US IE GB
+Carol	F	US CA IE
+Niamh	F	IE GB
+Donna	F	US CA IE
+Danielle	F	FR CA IE GB US
+Claire	F	IE FR CA US
+Leah	F	GB IE CA NO US
+Sylvie	F	FR
+Ellen	F	NO IE US GB CA
+Annie	F	FR US GB IE CA
+Aoife	F	IE GB
+Sophia	F	GB CA IE
+Ruby	F	GB US IE CA
+Elisabeth	F	NO FR
+Angela	F	US CA IE
+Emilie	F	FR NO
+Holly	F	GB IE CA US
+Ciara	F	IE GB
+Florence	F	GB FR US
+Kathleen	F	US CA IE
+Isabella	F	GB CA IE NO
+Nina	F	NO FR GB US IE
+Ellie	F	GB IE CA
+Andrea	F	CA NO US IE
+Ingrid	F	NO FR
+Alexandra	F	CA GB FR IE NO
+Christina	F	CA US IE NO
+Heather	F	CA US IE GB
+Evelyn	F	GB US CA IE NO
+Françoise	F	FR
+Anita	F	NO US IE CA FR
+Brenda	F	US CA IE
+Erin	F	GB CA IE US
+Denise	F	IE US CA FR
+Nora	F	NO IE CA US FR
+Rose	F	US GB IE FR CA
+Katherine	F	CA US GB IE
+Monique	F	FR CA
+Kelly	F	CA US IE FR
+Samantha	F	CA IE GB US
+Heidi	F	NO GB CA US IE
+Inger	F	NO
+Audrey	F	FR IE CA US
+Dorothy	F	US CA
+Ida	F	NO US
+Abigail	F	GB CA IE
+Molly	F	GB IE
+Shannon	F	GB CA IE US
+Kari	F	NO
+Pauline	F	FR IE US CA
+Kimberly	F	US CA
+Sofia	F	GB NO CA IE FR
+Marianne	F	NO FR
+Ashley	F	CA US
+Sinead	F	IE
+Pamela	F	US CA IE
+Elaine	F	IE US CA
+Betty	F	US CA
+Marit	F	NO
+Fiona	F	IE CA
+Chantal	F	FR CA
+Eleanor	F	GB US IE CA
+Janet	F	US CA IE
+Monica	F	NO US CA IE
+Shirley	F	US CA IE
+Clara	F	FR US IE GB CA
+Diane	F	US CA FR IE
+Kristin	F	NO US CA
+Cynthia	F	US CA FR
+Valérie	F	FR
+Martha	F	US GB IE CA NO
+Jane	F	US IE CA NO
+Judith	F	CA US
+Liv	F	NO
+Teresa	F	US IE CA
+Sandrine	F	FR
+Kate	F	IE GB CA
+Stéphanie	F	FR
+Amber	F	GB CA US IE
+Isla	F	GB IE CA
+Georgia	F	GB IE US CA
+Véronique	F	FR
+Jade	F	FR GB IE CA
+Marion	F	FR US CA NO IE
+Irene	F	US NO CA IE
+Freya	F	GB IE
+Joanne	F	CA IE US
+Céline	F	FR
+Tara	F	IE CA US GB
+Suzanne	F	IE CA US FR
+Elise	F	NO FR GB
+Natalie	F	CA GB IE US NO
+Maya	F	GB CA IE NO
+Evie	F	GB IE
+Daisy	F	GB IE US
+Lorraine	F	IE CA US
+Joan	F	US CA IE
+Camille	F	FR
+Astrid	F	NO
+Paula	F	IE US CA
+Cheryl	F	CA US
+Hilde	F	NO
+Brigitte	F	FR
+Debra	F	US CA
+Bernadette	F	FR IE
+Alicia	F	GB FR US CA IE
+Frances	F	US IE CA
+Deirdre	F	IE
+Zoe	F	GB IE CA
+Sabrina	F	FR CA IE
+Yvonne	F	IE US CA FR NO
+Bonnie	F	US CA GB IE
+Carolyn	F	US CA
+Wendy	F	CA US IE
+Aisling	F	IE
+Thea	F	NO GB
+Rita	F	US NO CA IE
+Geraldine	F	IE US FR
+Jasmine	F	GB CA IE
+Millie	F	GB IE
+Janice	F	CA US IE
+Orla	F	IE GB
+Tina	F	US NO CA
+Poppy	F	GB
+Diana	F	CA US NO
+Mathilde	F	FR NO
+Cindy	F	CA US FR
+Kathryn	F	CA US IE GB
+Lola	F	GB FR
+Elodie	F	FR GB
+Nadine	F	FR IE
+Bente	F	NO
+Corinne	F	FR
+Silje	F	NO
+Dominique	F	FR
+Lillian	F	US NO CA
+Léa	F	FR
+Phoebe	F	GB
+Manon	F	FR
+Christiane	F	FR
+Camilla	F	NO
+Hanne	F	NO
+Aurélie	F	FR
+Elin	F	NO
+Tracy	F	CA US IE
+Caitlin	F	GB IE CA
+Berit	F	NO
+Josephine	F	US IE GB CA
+Laurence	F	FR
+Jean	F	US IE CA
+Randi	F	NO
+Mona	F	NO
+Tone	F	NO
+Bethany	F	GB
+Lucie	F	FR GB
+Joyce	F	US CA
+Tammy	F	US CA
+Alison	F	IE CA
+Natasha	F	GB CA IE
+Theresa	F	US CA IE
+Kristine	F	NO
+Valerie	F	CA IE US
+Chloé	F	FR
+Solveig	F	NO
+Virginie	F	FR
+Lena	F	NO IE GB US
+Michèle	F	FR
+Lydia	F	GB FR US CA IE
+Madison	F	CA GB IE
+Bridget	F	IE
+Courtney	F	GB CA US
+Isabel	F	GB IE CA NO
+Rosie	F	GB IE
+Virginia	F	US CA
+Hanna	F	NO GB IE
+Siobhan	F	IE
+Edith	F	US FR GB
+Sienna	F	GB IE
+Robyn	F	IE GB CA
+Gloria	F	US CA
+Tove	F	NO
+Christelle	F	FR
+Carole	F	FR CA US
+Sheila	F	CA US IE
+Nadia	F	FR CA GB
+Veronica	F	US NO IE CA
+Hélène	F	FR
+Marilyn	F	US CA
+Wenche	F	NO
+Laila	F	NO GB
+Emilia	F	GB IE NO CA
+Jenny	F	NO US CA
+Lilly	F	GB NO IE
+Nicola	F	IE GB
+Hege	F	NO
+Melanie	F	CA US IE
+Kayla	F	CA IE GB
+Caoimhe	F	IE
+Lori	F	US CA
+Colette	F	FR IE
+Bjørg	F	NO
+Sonia	F	FR CA US
+Hazel	F	IE US GB CA
+Lise	F	NO FR
+Roisin	F	IE
+Esther	F	US GB IE CA
+Naomi	F	GB IE CA US
+Helene	F	NO
+Eileen	F	IE US
+Scarlett	F	GB CA
+Jeanne	F	FR US
+Layla	F	GB IE CA
+Martina	F	IE
+Elsie	F	GB US
+Madeleine	F	GB FR NO CA
+Claudine	F	FR
+Paige	F	GB CA
+Mari	F	NO
+Annette	F	US IE NO CA FR
+Karin	F	NO
+Sylvia	F	US CA IE FR
+Karine	F	FR
+Doris	F	US CA
+Tiffany	F	US CA
+Shauna	F	IE
+Aurora	F	NO GB
+Maisie	F	GB IE
+Laetitia	F	FR
+Brooke	F	GB CA IE
+Cécile	F	FR
+Kim	F	US IE CA
+Ragnhild	F	NO
+Elena	F	GB NO FR CA
+Ada	F	NO GB IE
+Anaïs	F	FR
+Line	F	NO
+Sofie	F	NO
+Matilda	F	GB
+Dawn	F	US CA IE
+Béatrice	F	FR
+Crystal	F	US CA
+Judy	F	US CA
+Stine	F	NO
+Delphine	F	FR
+Miriam	F	IE NO US
+Lois	F	US GB CA
+Evelyne	F	FR
+Connie	F	US GB CA
+Beverly	F	US CA
+Aine	F	IE
+Laurie	F	CA US FR
+Lina	F	FR NO
+Eve	F	GB IE
+Mila	F	GB FR CA
+Tanya	F	CA IE US
+Mélanie	F	FR
+Zara	F	GB IE
+Juliette	F	FR
+May	F	NO
+Helena	F	IE NO GB
+Malin	F	NO
+Willow	F	GB IE
+Saoirse	F	IE
+Maja	F	NO IE GB
+Marine	F	FR
+Ivy	F	GB CA
+Annick	F	FR
+Erica	F	US CA IE
+Alyssa	F	CA GB
+Lynn	F	CA US IE
+Cassandra	F	CA FR US
+Imogen	F	GB
+Harriet	F	GB
+Iris	F	GB NO FR
+Fatima	F	GB FR NO
+Robin	F	US CA
+Lene	F	NO
+Frida	F	NO
+Gillian	F	IE CA
+Alma	F	NO US
+Kristina	F	NO CA US
+Carla	F	US FR IE CA
+Gerd	F	NO
+Sissel	F	NO
+Trine	F	NO
+Justine	F	FR
+Amalie	F	NO
+April	F	US CA GB
+Stella	F	CA US NO
+Taylor	F	CA GB IE
+Aimee	F	GB IE
+Vilde	F	NO
+Kathy	F	US CA
+Summer	F	GB
+Mette	F	NO
+Luna	F	GB FR NO
+Tracey	F	IE CA US
+Therese	F	NO IE
+June	F	US NO CA
+Kirsten	F	NO
+Turid	F	NO
+Abbie	F	GB IE
+Rosa	F	US GB
+Aud	F	NO
+Carmen	F	US
+Lara	F	GB IE
+Chelsea	F	GB CA
+Gabrielle	F	FR GB CA
+Gail	F	CA US
+Leslie	F	US CA
+Johanna	F	NO IE FR
+Anne-Marie	F	FR
+Violet	F	GB CA US
+Michele	F	US CA IE
+Sadie	F	IE GB CA
+Elsa	F	FR NO
+Maeve	F	IE GB
+Peggy	F	US
+Josiane	F	FR
+Fabienne	F	FR
+Åse	F	NO
+Pascale	F	FR
+Beatrice	F	GB US
+Marjorie	F	US FR CA
+Mildred	F	US
+Darlene	F	CA US
+Joanna	F	CA IE
+Stacey	F	CA US IE
+Jeanette	F	NO US
+Clodagh	F	IE
+Jocelyne	F	FR
+Norma	F	US CA
+Cara	F	IE GB
+Gunn	F	NO
+Edel	F	IE NO
+Myriam	F	FR
+Anette	F	NO
+Linn	F	NO
+Brittany	F	CA US
+Jorunn	F	NO
+Agnes	F	NO US
+Else	F	NO
+Mireille	F	FR
+Maureen	F	CA US IE
+Cecilie	F	NO
+Sherry	F	US CA
+Faye	F	IE GB
+Jamie	F	US CA
+Siri	F	NO
+Marte	F	NO
+Cathy	F	US FR CA
+Rosemary	F	CA US IE
+Inès	F	FR
+Carrie	F	US CA
+Unni	F	NO
+Amandine	F	FR
+Georgina	F	GB IE
+Eimear	F	IE
+Annabelle	F	GB
+Margot	F	FR GB
+Aria	F	GB CA
+Grethe	F	NO
+Marina	F	FR
+Claudia	F	US GB
+Allison	F	CA US
+Leanne	F	IE CA
+Maryam	F	GB
+Grete	F	NO
+Lindsay	F	CA
+Kimberley	F	CA GB
+Muriel	F	FR
+Joëlle	F	FR
+Isobel	F	GB IE
+Grainne	F	IE
+Gemma	F	IE GB
+Eloise	F	GB FR
+Colleen	F	CA US
+Agnès	F	FR
+Harper	F	GB IE
+Natalia	F	NO GB
+Estelle	F	FR
+Wanda	F	US CA
+Eliza	F	GB
+Reidun	F	NO
+Faith	F	GB CA
+Jenna	F	CA
+Jill	F	US CA
+Sigrid	F	NO
+Alisha	F	GB
+Celine	F	NO IE
+Yvette	F	FR
+Karoline	F	NO
+Gro	F	NO
+Josette	F	FR
+Erika	F	CA US
+Tamara	F	CA US
+Hollie	F	GB IE
+Kjersti	F	NO
+Elisa	F	FR
+Geneviève	F	FR
+Eli	F	NO
+Fanny	F	FR
+Clare	F	IE
+Vivian	F	US CA
+Océane	F	FR
+Hedda	F	NO
+Janne	F	NO
+Constance	F	US CA FR
+Selma	F	NO
+Susanne	F	NO
+Francesca	F	GB
+Phyllis	F	US
+Lynda	F	CA
+Dana	F	US CA
+Lana	F	FR GB
+Maryse	F	FR
+Siv	F	NO
+Sally	F	US IE
+Amélie	F	FR
+Maren	F	NO
+Penelope	F	GB CA
+José	M	BR FR
+John	M	IE US CA NO GB
+João	M	BR
+James	M	US IE GB CA FR
+Daniel	M	GB IE CA FR US BR NO
+David	M	CA IE US FR GB NO
+Michael	M	CA IE US GB FR NO
+Antônio	M	BR
+Thomas	M	GB IE NO US CA FR
+Robert	M	US CA IE FR GB NO
+William	M	US CA GB IE NO FR
+Joseph	M	CA US GB IE FR
+Francisco	M	BR US
+Lucas	M	BR GB FR CA NO IE
+Carlos	M	BR US
+Patrick	M	IE FR CA US GB NO
+Paulo	M	BR
+Paul	M	IE US CA FR NO GB
+Gabriel	M	BR FR GB CA NO IE US
+Pedro	M	BR US
+Richard	M	US CA IE FR GB NO
+Jack	M	GB IE US CA
+Marcos	M	BR
+Luiz	M	BR
+Christopher	M	CA US IE GB FR NO
+Mark	M	IE US CA GB
+Luis	M	BR US
+Matthew	M	CA GB US IE
+Kevin	M	IE CA US FR NO GB
+Adam	M	GB IE CA US NO FR
+Jean	M	FR CA
+Bruno	M	BR FR
+Joshua	M	GB CA US IE
+Rafael	M	BR US FR GB
+Brian	M	IE CA US
+George	M	GB US CA IE
+Charles	M	US CA GB FR IE
+Anthony	M	US IE CA FR GB
+Benjamin	M	GB CA FR US NO IE
+Stephen	M	IE CA US GB
+Ryan	M	CA GB IE US FR
+Andrew	M	CA IE US GB
+Oliver	M	GB NO IE CA
+Martin	M	NO IE US CA FR GB
+Samuel	M	GB US CA IE FR NO
+Alexander	M	GB CA NO IE US
+Eric	M	FR US CA IE GB
+Marcelo	M	BR
+Edward	M	US GB IE CA
+Peter	M	CA IE US GB NO
+Jason	M	CA US IE GB FR
+Sean	M	IE CA US GB
+Harry	M	GB IE US CA NO
+Kenneth	M	US CA NO IE
+Eduardo	M	BR US
+Christian	M	FR NO CA GB IE US
+Felipe	M	BR
+Noah	M	GB CA IE NO FR
+Liam	M	IE GB CA NO FR
+Raimundo	M	BR
+Rodrigo	M	BR
+Jacob	M	GB CA US IE NO
+Michel	M	FR CA
+Steven	M	US CA IE FR GB
+Jonathan	M	CA US IE FR GB NO
+Nathan	M	GB CA IE FR US
+Jan	M	NO IE
+Dylan	M	GB IE CA FR
+Aaron	M	IE GB CA US FR
+Luke	M	GB IE CA
+Donald	M	US CA
+Ethan	M	GB CA IE FR
+Philippe	M	FR
+Charlie	M	GB IE US CA
+Timothy	M	US CA IE GB
+Gary	M	US CA IE
+Alain	M	FR
+Conor	M	IE GB
+Alan	M	IE CA US FR GB
+Henry	M	GB US CA IE NO
+Ronald	M	US CA
+Arthur	M	GB US FR CA IE NO
+Bernard	M	FR IE US CA
+Nicolas	M	FR CA
+Shane	M	IE CA US GB
+Louis	M	FR GB US IE CA
+Raymond	M	US CA IE FR NO
+Scott	M	US CA IE GB
+Pierre	M	FR CA
+Jeffrey	M	CA US IE
+Gregory	M	US CA FR IE
+Vincent	M	FR IE US CA GB
+Nicholas	M	CA US GB IE
+Bjørn	M	NO
+Leo	M	GB IE CA US NO
+Frank	M	US NO CA GB IE
+Oscar	M	GB IE NO US FR
+Per	M	NO
+Tom	M	NO FR IE US GB
+Jamie	M	IE GB CA US
+Kyle	M	CA GB IE US
+Christophe	M	FR
+Roger	M	US NO FR CA IE
+Ole	M	NO
+Alex	M	IE GB US CA FR
+Jordan	M	GB CA IE FR US
+Max	M	GB IE CA FR NO US
+Lars	M	NO
+Jake	M	GB IE CA
+Muhammad	M	GB CA NO IE
+Francis	M	IE FR US CA GB
+Philip	M	IE CA US NO GB
+Tyler	M	CA GB IE US
+Brandon	M	CA US GB IE
+Keith	M	IE US CA
+Justin	M	CA US IE GB
+Douglas	M	CA US
+Alfie	M	GB IE
+Evan	M	IE CA GB FR
+Adrian	M	NO IE CA US GB
+Laurent	M	FR
+Marc	M	FR CA US IE
+Erik	M	NO CA US
+Mohammed	M	GB NO
+Frédéric	M	FR
+Pascal	M	FR
+Julien	M	FR
+Stéphane	M	FR
+Sebastian	M	NO GB CA IE
+Sébastien	M	FR
+Callum	M	GB IE CA
+Gérard	M	FR
+Olivier	M	FR
+Alexandre	M	FR CA
+Simon	M	IE FR NO CA GB
+Denis	M	FR IE CA
+Jeremy	M	CA US FR
+Thierry	M	FR
+Owen	M	GB CA IE
+Bradley	M	CA GB US IE
+Tommy	M	GB NO IE US
+Ben	M	GB IE US
+Lewis	M	GB US IE
+Andreas	M	NO
+Ian	M	IE CA US
+Isaac	M	GB CA IE FR US
+Claude	M	FR US
+Hugo	M	FR GB IE NO
+Larry	M	US CA
+Dennis	M	US CA NO
+Kjell	M	NO
+Jacques	M	FR
+Albert	M	US GB CA FR NO IE
+Connor	M	GB CA IE
+Knut	M	NO
+Svein	M	NO
+Logan	M	GB CA IE FR
+Victor	M	US FR CA NO IE GB
+Morten	M	NO
+Cameron	M	GB CA IE
+Geir	M	NO
+Gerard	M	IE
+Aidan	M	IE GB CA
+Derek	M	IE CA US
+Kieran	M	IE GB
+Damien	M	FR IE
+Barry	M	IE CA US
+Hans	M	NO
+Darren	M	IE CA US
+Leon	M	GB IE NO US
+Marius	M	NO FR
+Wayne	M	CA US IE
+Tor	M	NO
+Cian	M	IE GB
+Carl	M	US CA NO IE
+Jon	M	NO US
+Theo	M	GB IE NO
+Jerome	M	FR US
+François	M	FR
+Terje	M	NO
+Dominique	M	FR
+Zachary	M	GB CA US IE
+Anders	M	NO
+Didier	M	FR
+Eoin	M	IE
+Archie	M	GB IE
+Niall	M	IE GB
+Roy	M	US NO CA IE
+Magnus	M	NO
+Brendan	M	IE CA
+Jose	M	US
+Declan	M	IE GB CA
+Arne	M	NO
+Rune	M	NO
+Mason	M	GB CA IE
+Karl	M	NO IE US CA
+Kristian	M	NO
+Marcus	M	NO CA US GB IE
+Jonas	M	NO
+Antoine	M	FR
+Maxime	M	FR
+Henrik	M	NO
+Finn	M	IE NO GB
+Guillaume	M	FR
+Craig	M	CA US IE GB
+Gerald	M	US CA IE
+Ciaran	M	IE GB
+Theodore	M	GB CA US IE
+André	M	FR
+Darragh	M	IE
+Guy	M	FR US CA
+Jean-Pierre	M	FR
+Luca	M	GB IE CA FR
+Colin	M	IE CA
+Mathias	M	NO FR
+Walter	M	US CA
+Trond	M	NO
+Rory	M	IE GB
+Odd	M	NO
+Jesse	M	CA US GB IE
+Ronan	M	IE FR
+Joe	M	US GB IE
+Tobias	M	NO GB
+Mohamed	M	FR GB NO
+Bryan	M	CA US IE FR
+Freddie	M	GB IE US
+Romain	M	FR
+Sam	M	GB IE US
+Harrison	M	GB CA IE
+Stian	M	NO
+Robin	M	NO FR GB CA IE
+Kai	M	GB NO IE CA
+Mohammad	M	GB NO CA
+Bruce	M	US CA
+Fredrik	M	NO
+Frederick	M	GB CA US IE
+Dean	M	IE CA US GB
+Elias	M	NO GB CA FR
+Bobby	M	US GB IE
+Emil	M	NO
+Billy	M	US GB IE
+Joel	M	GB CA US
+Olav	M	NO
+Glenn	M	CA US NO IE
+Jayden	M	GB CA IE
+Gilles	M	FR
+Serge	M	FR
+Franck	M	FR
+Shawn	M	CA US
+Riley	M	GB CA IE
+Tore	M	NO
+Eirik	M	NO
+Espen	M	NO
+Terry	M	US CA
+Lawrence	M	US CA
+Tony	M	US FR CA IE NO
+Emmanuel	M	FR GB
+Alfred	M	US GB NO CA
+Jerry	M	US CA
+Håkon	M	NO
+Harold	M	US CA
+Lee	M	IE US GB CA
+Øyvind	M	NO
+Harvey	M	GB US IE CA
+Danny	M	US CA IE GB
+Mathieu	M	FR
+Johan	M	NO FR
+Maurice	M	FR IE US CA
+Jean-Claude	M	FR
+Gavin	M	IE CA
+Noel	M	IE
+Johnny	M	US NO
+Gordon	M	CA US IE
+Xavier	M	FR CA GB
+Ralph	M	US GB CA
+Ali	M	GB NO CA FR
+Clément	M	FR
+Andre	M	NO CA US
+Julian	M	CA NO IE FR US
+Stanley	M	US GB CA
+Finley	M	GB
+Harald	M	NO
+Yves	M	FR
+Nils	M	NO
+Cedric	M	FR
+Ross	M	IE CA GB US
+Oisin	M	IE
+Alexis	M	FR
+Austin	M	CA GB IE
+Enzo	M	FR GB
+Raphaël	M	FR
+Cillian	M	IE
+Joël	M	FR
+Antonio	M	US CA FR
+Leonard	M	US CA IE
+Quentin	M	FR
+Felix	M	GB NO US CA
+Colm	M	IE
+Tristan	M	CA FR GB IE
+Trevor	M	CA IE
+Patrice	M	FR
+Neil	M	IE CA US
+Jørgen	M	NO
+Axel	M	FR NO
+Fabrice	M	FR
+Dominic	M	GB CA IE
+Cathal	M	IE
+Jimmy	M	US FR
+Frode	M	NO
+Marcel	M	FR CA
+Elijah	M	GB CA IE
+Rolf	M	NO
+Sylvain	M	FR
+Arnaud	M	FR
+Florian	M	FR
+Sander	M	NO
+Eugene	M	US IE
+Gunnar	M	NO
+Leif	M	NO
+Hervé	M	FR
+Elliot	M	GB IE
+Helge	M	NO
+Gilbert	M	FR US
+Nathaniel	M	CA GB US
+Øystein	M	NO
+Juan	M	US
+Morgan	M	GB FR IE
+Corey	M	GB CA US IE
+Kristoffer	M	NO
+Théo	M	FR
+Cody	M	CA GB IE US
+Steve	M	US FR CA
+Aiden	M	CA GB IE
+Johannes	M	NO
+Petter	M	NO
+Kjetil	M	NO
+Caleb	M	CA GB IE
+Ludovic	M	FR
+Randy	M	US CA
+Allan	M	CA US FR
+Steinar	M	NO
+Phillip	M	US CA
+Toby	M	GB
+Todd	M	US CA
+Einar	M	NO
+René	M	FR
+Blake	M	GB CA IE
+Ruben	M	GB NO US FR
+Markus	M	NO
+Russell	M	US CA
+Sondre	M	NO
+Curtis	M	US CA GB
+Jean-Luc	M	FR
+Benoît	M	FR
+Fred	M	US NO
+Jay	M	GB US CA IE
+Micheal	M	CA US IE
+Ivan	M	IE NO CA US
+Valentin	M	FR
+Travis	M	US CA GB
+Norman	M	CA US
+Ibrahim	M	GB FR NO CA
+Rhys	M	GB IE
+Dale	M	US CA
+Ola	M	NO
+Kim	M	NO
+Léo	M	FR
+Jakob	M	NO
+Hugh	M	IE CA US
+Fionn	M	IE
+Håvard	M	NO
+Lukas	M	NO GB CA IE
+Jude	M	GB IE
+Arild	M	NO
+Aleksander	M	NO
+Teddy	M	GB FR IE
+Adrien	M	FR
+Stig	M	NO
+Stein	M	NO
+Roman	M	GB CA
+Ernest	M	US CA
+Filip	M	NO IE GB
+Fabien	M	FR
+Pål	M	NO
+Dag	M	NO
+Roland	M	FR US
+Reuben	M	GB IE
+Mickael	M	FR
+Vidar	M	NO
+Jackson	M	CA GB IE
+Simen	M	NO
+Howard	M	US CA
+Ahmed	M	GB NO FR
+Tomas	M	IE NO GB
+Herman	M	NO US
+Georges	M	FR
+Loïc	M	FR
+Jules	M	FR
+Chris	M	US
+Lionel	M	FR
+Sverre	M	NO
+Wesley	M	CA US IE
+Ronnie	M	GB US
+Even	M	NO
+Jens	M	NO
+Vegard	M	NO
+Carter	M	CA GB
+Manuel	M	US FR
+Oskar	M	NO GB IE
+Louie	M	GB
+Graham	M	IE CA
+Eivind	M	NO
+Jeffery	M	US CA
+Mitchell	M	CA GB US
+Damian	M	IE CA
+Willie	M	US
+Glen	M	CA IE US
+Cyril	M	FR
+Reece	M	GB IE
+Henri	M	FR
+Baptiste	M	FR
+Troy	M	US CA
+Levi	M	GB CA IE
+Tadhg	M	IE
+Nolan	M	CA FR
+Jean-François	M	FR
+Kian	M	GB IE
+Ivar	M	NO
+Omar	M	GB CA NO
+Eoghan	M	IE
+Calvin	M	US CA IE
+Sindre	M	NO
+Cormac	M	IE
+Sigurd	M	NO
+Chad	M	US CA
+Isak	M	NO
+Allen	M	US CA
+Mathis	M	FR
+Jean-Marc	M	FR
+Warren	M	US CA IE
+Rodney	M	US CA
+Cole	M	CA GB
+Mario	M	US CA
+Magne	M	NO
+Edwin	M	US CA
+Hunter	M	CA GB
+Mats	M	NO
+Donal	M	IE
+Joakim	M	NO
+Jean-Paul	M	FR
+Yannick	M	FR
+Harley	M	GB
+Padraig	M	IE
+Yann	M	FR
+Shaun	M	IE GB CA
+Jean-Michel	M	FR
+Killian	M	IE FR
+Taylor	M	GB CA
+Hayden	M	GB CA
+Matthieu	M	FR
+Marvin	M	US
+Thor	M	NO
+Erlend	M	NO
+Arlo	M	GB IE
+Elliott	M	GB
+Geoffrey	M	CA FR IE
+Frankie	M	GB IE
+Aksel	M	NO
+Mike	M	US
+Melvin	M	US
+Rowan	M	GB IE CA
+Spencer	M	CA GB
+Jeremiah	M	IE
+Rémi	M	FR
+Earl	M	US CA
+Kåre	M	NO
+Seamus	M	IE
+Egil	M	NO
+Josh	M	IE GB
+Ollie	M	GB IE
+Ellis	M	GB
+Torbjørn	M	NO
+Dan	M	US NO
+Baby	M	CA
+Brent	M	CA US
+Clarence	M	US
+Aurélien	M	FR
+Alf	M	NO
+Luc	M	FR
+Dermot	M	IE
+Roar	M	NO
+Sonny	M	GB IE
+Jean-Marie	M	FR
+Jaxon	M	GB CA IE
+Miguel	M	US
+Jean-Louis	M	FR
+Rayan	M	FR GB
+Eddie	M	US
+Myles	M	GB IE CA
+Randall	M	US CA

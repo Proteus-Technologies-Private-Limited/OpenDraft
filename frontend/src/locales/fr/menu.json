@@ -248,7 +248,8 @@
     "spellCheck": "Vérifier l’orthographe…",
     "autoWritingSuggestions": "Suggestions d’écriture automatiques",
     "writingSuggestions": "Suggestions d’écriture…",
-    "grammarSpellingSettings": "Réglages de grammaire et d’orthographe…"
+    "grammarSpellingSettings": "Réglages de grammaire et d’orthographe…",
+    "insertSymbol": "Insérer un symbole…"
   },
   "format": {
     "format": "Format",
@@ -410,7 +411,8 @@
     "showElementNumbersTip": "Numéros à côté des éléments que ce format numérote, comme chaque réplique",
     "showElementNumbersTipNone": "{{name}} ne numérote aucun élément. Activez la numérotation d’un élément dans Numérotation des éléments…",
     "unlockPagesTip": "Libérer de nouveau la numérotation des pages ; les pages A sont renumérotées",
-    "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A"
+    "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
+    "nameIdeas": "Idées de noms de personnages…"
   },
   "help": {
     "help": "Aide",

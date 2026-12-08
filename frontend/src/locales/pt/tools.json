@@ -565,5 +565,41 @@
     "putOn": "Colocar a cena {{scene}} em um dia",
     "putOnDay": "Colocar em um dia…",
     "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
+  },
+  "insertText": {
+    "noLine": "Primeiro coloque o cursor numa linha do roteiro."
+  },
+  "symbols": {
+    "title": "Inserir símbolo",
+    "intro": "Clique num símbolo para inseri-lo no cursor.",
+    "groups": {
+      "recent": "Usados recentemente",
+      "punctuation": "Pontuação",
+      "letters": "Letras acentuadas",
+      "music": "Música e sinais",
+      "currency": "Moedas",
+      "math": "Números e matemática",
+      "arrows": "Setas e formas"
+    }
+  },
+  "nameIdeas": {
+    "title": "Ideias de nomes para personagens",
+    "gender": "Gênero",
+    "any": "Qualquer",
+    "female": "Feminino",
+    "male": "Masculino",
+    "country": "País",
+    "anyCountry": "Qualquer país",
+    "startsWith": "Começa com",
+    "withSurname": "Com sobrenome",
+    "loading": "Carregando nomes…",
+    "loadFailed": "Não foi possível carregar os nomes.",
+    "none": "Nenhum nome corresponde.",
+    "insert": "Inserir",
+    "copy": "Copiar",
+    "copied": "{{name}} copiado",
+    "copyFailed": "Não foi possível copiar o nome.",
+    "more": "Mais ideias",
+    "source": "Nomes comuns das estatísticas oficiais de sete países; sobrenomes do censo dos EUA. O manual lista as fontes."
   }
 }
