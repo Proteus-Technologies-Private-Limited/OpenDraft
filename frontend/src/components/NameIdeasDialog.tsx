@@ -12,7 +12,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { insertAtCursor } from './insertAtCursor';
 import { getLanguage } from '../i18n';
-import { loadNameLists, nameCountries, nameIdeas, seededRandom, type NameIdea, type NameLists } from '../utils/nameIdeas';
+import { ARAB_WORLD, loadNameLists, nameCountries, nameIdeas, seededRandom, type NameIdea, type NameLists } from '../utils/nameIdeas';
 
 interface Props {
   editor: Editor | null;
@@ -22,13 +22,21 @@ interface Props {
 const IDEAS = 12;
 
 /** A country's name in the interface language, or its code where the browser cannot name it. */
-function countryNamer(): (code: string) => string {
+function countryNamer(arabWorld: string): (code: string) => string {
+  let names: Intl.DisplayNames | null = null;
   try {
-    const names = new Intl.DisplayNames([getLanguage()], { type: 'region' });
-    return (code) => names.of(code) ?? code;
+    names = new Intl.DisplayNames([getLanguage()], { type: 'region' });
   } catch {
-    return (code) => code;
+    // No region names in this browser: codes are shown instead.
   }
+  return (code) => {
+    if (code === ARAB_WORLD) return arabWorld;
+    try {
+      return names?.of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
 }
 
 const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
@@ -50,7 +58,7 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
   }, []);
 
   const countries = useMemo(() => (lists ? nameCountries(lists.first) : []), [lists]);
-  const countryName = countryNamer();
+  const countryName = countryNamer(t('nameIdeas.arabWorld'));
   const ideas = useMemo(
     () => (lists ? nameIdeas(lists, { sex, country, startsWith }, IDEAS, withSurname, seededRandom(seed)) : []),
     [lists, sex, country, startsWith, withSurname, seed],

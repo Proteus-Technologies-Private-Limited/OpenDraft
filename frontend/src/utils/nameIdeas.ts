@@ -5,16 +5,22 @@
  * for, so they cost nothing until a writer opens Character Name Ideas.
  */
 
-export interface FirstName {
+/** The region code the lists use for names common across the Arab world. */
+export const ARAB_WORLD = 'ARAB';
+
+export interface Surname {
   name: string;
-  sex: 'F' | 'M';
-  /** ISO codes of the countries it is common in, most common there first. */
+  /** ISO codes of the countries it is common in (or ARAB_WORLD). */
   countries: string[];
+}
+
+export interface FirstName extends Surname {
+  sex: 'F' | 'M';
 }
 
 export interface NameLists {
   first: FirstName[];
-  surnames: string[];
+  surnames: Surname[];
 }
 
 export interface NameFilter {
@@ -31,17 +37,21 @@ export interface NameIdea {
 }
 
 const lines = (text: string) => text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+const codes = (field = '') => field.split(' ').filter(Boolean);
 
 export function parseFirstNames(text: string): FirstName[] {
   return lines(text).flatMap((line) => {
-    const [name, sex, countries = ''] = line.split('\t');
+    const [name, sex, countries] = line.split('\t');
     if (!name || (sex !== 'F' && sex !== 'M')) return [];
-    return [{ name, sex, countries: countries.split(' ').filter(Boolean) }];
+    return [{ name, sex, countries: codes(countries) }];
   });
 }
 
-export function parseSurnames(text: string): string[] {
-  return lines(text);
+export function parseSurnames(text: string): Surname[] {
+  return lines(text).map((line) => {
+    const [name, countries] = line.split('\t');
+    return { name, countries: codes(countries) };
+  });
 }
 
 let loading: Promise<NameLists> | null = null;
@@ -75,15 +85,30 @@ export function matchingNames(first: FirstName[], filter: NameFilter): FirstName
 }
 
 /**
+ * The surnames to pair with `first`: those of the country asked for, or else
+ * of the first country the first name is common in that has surnames, so a
+ * French first name gets a French surname. All of them where none match.
+ */
+function surnamesFor(surnames: Surname[], first: FirstName, country: string | null): Surname[] {
+  for (const code of country ? [country] : first.countries) {
+    const match = surnames.filter((s) => s.countries.includes(code));
+    if (match.length) return match;
+  }
+  return surnames;
+}
+
+/**
  * `count` different names matching `filter`, picked at random (`random`
- * returns 0 to 1, as Math.random does), each with a surname when asked.
+ * returns 0 to 1, as Math.random does), each with a surname from its country
+ * when asked.
  */
 export function nameIdeas(lists: NameLists, filter: NameFilter, count: number, withSurname: boolean, random: () => number = Math.random): NameIdea[] {
   const pool = [...matchingNames(lists.first, filter)];
   const ideas: NameIdea[] = [];
   while (ideas.length < count && pool.length > 0) {
     const [pick] = pool.splice(Math.floor(random() * pool.length), 1);
-    const surname = withSurname && lists.surnames.length ? lists.surnames[Math.floor(random() * lists.surnames.length)] : '';
+    const choices = withSurname ? surnamesFor(lists.surnames, pick, filter.country) : [];
+    const surname = choices.length ? choices[Math.floor(random() * choices.length)].name : '';
     ideas.push({ first: pick.name, surname, sex: pick.sex });
   }
   return ideas;

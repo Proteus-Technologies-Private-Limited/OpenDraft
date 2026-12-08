@@ -560,6 +560,7 @@
     "male": "Erkek",
     "country": "Ülke",
     "anyCountry": "Herhangi bir ülke",
+    "arabWorld": "Arap dünyası",
     "startsWith": "Şununla başlar",
     "withSurname": "Soyadıyla",
     "loading": "Adlar yükleniyor…",
@@ -570,6 +571,6 @@
     "copied": "{{name}} kopyalandı",
     "copyFailed": "Ad kopyalanamadı.",
     "more": "Başka Fikirler",
-    "source": "Yedi ülkenin resmî istatistiklerinden yaygın adlar; soyadları ABD nüfus sayımından. Kaynaklar kılavuzda."
+    "source": "Dünyanın en yaygın adları, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   }
 }

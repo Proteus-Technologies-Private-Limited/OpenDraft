@@ -560,6 +560,7 @@
     "male": "Male",
     "country": "Country",
     "anyCountry": "Any country",
+    "arabWorld": "Arab world",
     "startsWith": "Starts with",
     "withSurname": "With a surname",
     "loading": "Loading names…",
@@ -570,6 +571,6 @@
     "copied": "Copied {{name}}",
     "copyFailed": "Could not copy the name.",
     "more": "More Ideas",
-    "source": "Common names from the official statistics of seven countries; surnames from the US census. The manual lists the sources."
+    "source": "The world's most common names, from official statistics and Wikipedia. The manual lists the sources."
   }
 }

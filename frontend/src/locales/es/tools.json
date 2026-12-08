@@ -590,6 +590,7 @@
     "male": "Masculino",
     "country": "País",
     "anyCountry": "Cualquier país",
+    "arabWorld": "Mundo árabe",
     "startsWith": "Empieza por",
     "withSurname": "Con apellido",
     "loading": "Cargando nombres…",
@@ -600,6 +601,6 @@
     "copied": "{{name}} copiado",
     "copyFailed": "No se pudo copiar el nombre.",
     "more": "Más ideas",
-    "source": "Nombres frecuentes de las estadísticas oficiales de siete países; apellidos del censo de EE. UU. El manual indica las fuentes."
+    "source": "Los nombres más frecuentes del mundo, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
   }
 }

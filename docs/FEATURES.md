@@ -83,7 +83,7 @@ A complete list of features in OpenDraft.
 ## Editing Tools
 
 - **Insert Symbol** -- Dashes, curly quotes, accented letters, music notes, currency and more, one click each, with the last used first
-- **Character Name Ideas** -- Names to choose from by gender, country and first letters, from the 1,000 most common first names in the official statistics of seven countries and the 1,000 most common US surnames
+- **Character Name Ideas** -- Names to choose from by gender, country and first letters, from the world's 5,000 most common female and male first names and 5,000 most common surnames, with surnames matched to the first name's country
 - **Search & Replace** -- Find and replace across your screenplay
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Production Tags** -- Tag elements for production planning
