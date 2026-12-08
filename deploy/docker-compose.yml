@@ -8,6 +8,7 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site.d:/etc/caddy/site.d:ro
       - caddy_data:/data
       - caddy_config:/config
     environment:
