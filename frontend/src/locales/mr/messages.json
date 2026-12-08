@@ -160,7 +160,15 @@
       "note_one": "{{count}} टीप",
       "note_other": "{{count}} टिपा",
       "reply_one": "{{count}} उत्तर",
-      "reply_other": "{{count}} उत्तरे"
+      "reply_other": "{{count}} उत्तरे",
+      "storyDay_one": "{{count}} दिवस",
+      "storyDay_other": "{{count}} दिवस",
+      "sceneWithoutDay_one": "दिवस नसलेले {{count}} दृश्य",
+      "sceneWithoutDay_other": "दिवस नसलेली {{count}} दृश्ये",
+      "changeToCheck_one": "तपासण्यासाठी {{count}} बदल",
+      "changeToCheck_other": "तपासण्यासाठी {{count}} बदल",
+      "shot_one": "{{count}} शॉट",
+      "shot_other": "{{count}} शॉट"
     },
     "scenes": {
       "label": "सीन अहवाल",
@@ -245,6 +253,52 @@
         "scenes": "सीन",
         "sceneNumbers": "सीन क्रमांक",
         "notes": "टिपा"
+      }
+    },
+    "storyDays": {
+      "label": "कथेचे दिवस",
+      "description": "कथेच्या दिवसानुसार दृश्ये, त्यात कोण आहे आणि काय परिधान केले आहे, आणि तपासण्याजोगे पोशाख बदल",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(दिवस नाही)",
+      "changed": "दृश्य {{before}} मध्ये {{from}} नंतर दृश्य {{scene}} मध्ये {{to}} परिधान केले आहे.",
+      "columns": {
+        "day": "दिवस",
+        "costumes": "पोशाख (दृश्य)",
+        "check": "तपासा"
+      }
+    },
+    "shotList": {
+      "label": "शॉट यादी",
+      "description": "प्रत्येक शॉट, दृश्यानुसार, दिसणारी पात्रे, त्यांचे पोशाख आणि त्यात टॅग केलेले सर्व",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "दृश्य",
+        "shot": "शॉट",
+        "description": "वर्णन",
+        "characters": "पात्रे",
+        "tagged": "टॅग केलेले"
+      }
+    },
+    "wordUsage": {
+      "label": "शब्द वापर",
+      "description": "ज्या शब्दांवर स्क्रिप्ट अवलंबून आहे: किती वेळा, किती दृश्यांत आणि कोण सर्वाधिक बोलतो",
+      "summary": "शब्द: {{words}} · वापर: {{uses}}",
+      "columns": {
+        "word": "शब्द",
+        "uses": "वापर",
+        "scenes": "दृश्ये",
+        "dialogue": "संवादात",
+        "action": "अ‍ॅक्शनमध्ये",
+        "mostBy": "सर्वाधिक बोलणारा"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "पुनरावृत्त वाक्प्रचार",
+      "description": "तीन ते सहा शब्दांचे वाक्प्रचार जे स्क्रिप्ट एकापेक्षा जास्त वेळा वापरते, आणि कुठे",
+      "summary": "वाक्प्रचार: {{phrases}}",
+      "columns": {
+        "phrase": "वाक्प्रचार",
+        "sceneNumbers": "दृश्य क्रमांक"
       }
     },
     "notes": {
@@ -428,6 +482,7 @@
     "zipUnreadable_one": "स्क्रिप्ट वाचता आली नाही: {{names}}",
     "zipUnreadable_other": "स्क्रिप्ट्स वाचता आल्या नाहीत: {{names}}",
     "twoUpPageSize": "पृष्ठ आकार वैध नाही, म्हणून पृष्ठे एका शीटवर दोन अशी ठेवता येत नाहीत.",
+    "sheetSize": "पाने ज्या शीटवर प्रिंट करायची आहेत त्यात बसत नाहीत.",
     "twoUpStructure": "पृष्ठे एका शीटवर दोन अशी ठेवता आली नाहीत: PDF ची रचना अनपेक्षित होती.",
     "twoUpPageStructure": "पृष्ठे एका शीटवर दोन अशी ठेवता आली नाहीत: पृष्ठ {{page}} ची रचना अनपेक्षित होती.",
     "avEmpty": "या दस्तऐवजात एक्स्पोर्ट करण्यासाठी AV मजकूर नाही.",
@@ -484,5 +539,20 @@
     "kokoroUnknown": "अज्ञात त्रुटी",
     "backgroundStopped": "वाचन पुढे चालू ठेवता आले नाही. सिस्टीमचा आवाज तपासा आणि पुन्हा प्रयत्न करा.",
     "systemStopped": "सिस्टीम स्पीच इंजिनने प्रतिसाद देणे थांबवले: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ब्रेकडाउन शीट",
+    "location": "लोकेशन",
+    "timeOfDay": "दिवसाची वेळ",
+    "length": "लांबी (पाने · स्क्रीन वेळ)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "सारांश",
+    "setting": "वातावरण",
+    "cast": "कलाकार",
+    "notSpeaking": "{{name}} (संवादाशिवाय)",
+    "wearing": "{{name}}, परिधान {{costumes}}",
+    "nothingTagged": "या दृश्यात अजून काहीही टॅग केलेले नाही.",
+    "noScenes": "स्क्रिप्टमध्ये अजून ब्रेकडाउनसाठी दृश्ये नाहीत.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

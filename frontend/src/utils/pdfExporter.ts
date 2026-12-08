@@ -54,7 +54,7 @@ import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset, slicePar
 import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
-import { composeTwoUp } from './pdfTwoUp';
+import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { getLanguage, t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
@@ -700,6 +700,12 @@ export interface PDFExportOptions {
    * date) in place and drops only `{page}` and `{pages}`.
    */
   pageNumbers?: boolean;
+  /**
+   * Put the finished pages in a grid of cells on each sheet, each page scaled
+   * to its cell — index cards, one or four to a sheet. See pdfTwoUp.
+   * Absent: one page per sheet, as laid out.
+   */
+  sheet?: SheetGrid | null;
 }
 
 export interface PdfWatermark {
@@ -801,6 +807,13 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
 }
 
 /**
+ * jsPDF turns a `format` to portrait unless told otherwise, so a page wider
+ * than it is tall — a landscape layout, an index card — has to say so.
+ * Portrait pages say nothing, as they always did.
+ */
+const landscapeOption = (width: number, height: number) => (width > height ? { orientation: 'landscape' as const } : {});
+
+/**
  * Lay the script out as a PDF and hand back the bytes.
  *
  * Split out from exportPDF because the file is no longer only ever destined
@@ -838,6 +851,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const pdf = new jsPDF({
       unit: 'pt',
       format: [layout.pageWidth * PTS_PER_INCH, layout.pageHeight * PTS_PER_INCH],
+      ...landscapeOption(layout.pageWidth, layout.pageHeight),
     });
     return { bytes: new Uint8Array(pdf.output('arraybuffer')), filename };
   }
@@ -868,9 +882,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
 
   const encryption = pdfEncryption(options?.security);
+  /** A new page's arguments: its size, and for a landscape page its orientation. */
+  const pageFormat: [[number, number]] | [[number, number], 'landscape'] = pageWidthPt > pageHeightPt
+    ? [[pageWidthPt, pageHeightPt], 'landscape']
+    : [[pageWidthPt, pageHeightPt]];
   const pdf = new jsPDF({
     unit: 'pt',
     format: [pageWidthPt, pageHeightPt],
+    ...landscapeOption(pageWidthPt, pageHeightPt),
     ...(encryption ? { encryption } : {}),
   });
 
@@ -1232,7 +1251,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // Start the screenplay on a fresh sheet. This is physical page 2 of the
     // file; it is script page 1, and the header/footer pass below numbers it
     // that way so the PDF agrees with the page count in the editor.
-    pdf.addPage([pageWidthPt, pageHeightPt]);
+    pdf.addPage(...pageFormat);
     pageNumber = 2;
     currentY = topMarginPt;
   }
@@ -1337,7 +1356,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
 
   function newPage(): void {
     flushFootnotes();
-    pdf.addPage([pageWidthPt, pageHeightPt]);
+    pdf.addPage(...pageFormat);
     pageNumber++;
     currentY = topMarginPt;
   }
@@ -2002,7 +2021,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const endnoteLeftPt = FD_INDENTS.action[0] * PTS_PER_INCH;
     const endnoteRightPt = FD_INDENTS.action[1] * PTS_PER_INCH;
     for (const page of buildEndnotePages(plan.endnoteEntries, linesPerPage, pendingSlices)) {
-      pdf.addPage([pageWidthPt, pageHeightPt]);
+      pdf.addPage(...pageFormat);
       pageNumber++;
       let y = topMarginPt + LINE_HEIGHT_PT;
       if (page.hasHeading) {
@@ -2119,6 +2138,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   }
 
   if (selection?.twoUp) composeTwoUp(pdf, pageWidthPt, pageHeightPt);
+  const sheet = options?.sheet;
+  if (sheet) composeGrid(pdf, pageWidthPt, pageHeightPt, sheet);
 
   // Bookmarks for the acts and scenes, on the pages they ended up on, and the
   // file's title, author and language for viewers, search and screen readers.

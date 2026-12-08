@@ -168,7 +168,8 @@
     "expandSynopsis": "ਸਾਰਾਂਸ਼ ਫੈਲਾਓ",
     "timeline": "ਟਾਈਮਲਾਈਨ",
     "showTimeline": "ਦ੍ਰਿਸ਼ ਟਾਈਮਲਾਈਨ ਦਿਖਾਓ",
-    "hideTimeline": "ਦ੍ਰਿਸ਼ ਟਾਈਮਲਾਈਨ ਲੁਕਾਓ"
+    "hideTimeline": "ਦ੍ਰਿਸ਼ ਟਾਈਮਲਾਈਨ ਲੁਕਾਓ",
+    "print": "ਪ੍ਰਿੰਟ…"
   },
   "outline": {
     "title": "ਆਊਟਲਾਈਨ",
@@ -653,6 +654,10 @@
     "goToScene": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਇਸ ਸੀਨ 'ਤੇ ਜਾਓ",
     "synopsis": "ਸਾਰਾਂਸ਼",
     "synopsisPlaceholder": "ਇਸ ਸੀਨ ਵਿੱਚ ਕੀ ਹੁੰਦਾ ਹੈ?",
+    "storyDay": "ਕਹਾਣੀ ਦਾ ਦਿਨ",
+    "storyDayPlaceholder": "ਜਿਵੇਂ ਦਿਨ 1, ਰਾਤ 1",
+    "storyDaySame": "ਪਹਿਲਾਂ ਵਾਂਗ: {{day}}",
+    "storyDayNext": "ਅਗਲਾ: {{day}}",
     "location": "ਲੋਕੇਸ਼ਨ",
     "noLocation": "ਸੀਨ ਹੈਡਿੰਗ ਵਿੱਚ ਕੋਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ।",
     "locationNotRecorded": "ਅਜੇ ਲੋਕੇਸ਼ਨ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਵਿੱਚ ਨਹੀਂ।",
@@ -733,5 +738,18 @@
     "missingScene": "ਹਟਾਇਆ ਗਿਆ ਸੀਨ",
     "untitledBeat": "ਬਿਨਾਂ ਨਾਮ ਦਾ ਬੀਟ",
     "linkedScenes": "ਸੀਨ: {{scenes}}"
+  },
+  "cards": {
+    "title": "ਕਾਰਡ ਪ੍ਰਿੰਟ ਕਰੋ",
+    "intro": "ਚੁਣੇ ਹਰ ਸੀਨ ਲਈ ਇੱਕ ਕਾਰਡ: ਸੀਨ ਦੇ ਰੰਗ ਵਿੱਚ ਉਸਦਾ ਨੰਬਰ, ਸਿਰਲੇਖ ਅਤੇ ਸਾਰ।",
+    "paper": "ਇਸ ’ਤੇ ਪ੍ਰਿੰਟ ਕਰੋ",
+    "paperCards": "3 × 5 ਕਾਰਡ, ਹਰ ਸ਼ੀਟ ’ਤੇ ਇੱਕ",
+    "paperA6": "A6 ਕਾਰਡ, ਹਰ ਸ਼ੀਟ ’ਤੇ ਇੱਕ",
+    "paperSheet": "ਸਾਦਾ ਕਾਗਜ਼, ਹਰ ਸ਼ੀਟ ’ਤੇ ਚਾਰ ਕਾਰਡ, ਕੱਟਣ ਲਈ",
+    "sheetFallback": "ਸਕ੍ਰਿਪਟ ਦਾ ਕਾਗ਼ਜ਼ ਇੱਕ ਸ਼ੀਟ ’ਤੇ ਚਾਰ ਕਾਰਡਾਂ ਲਈ ਛੋਟਾ ਹੈ, ਇਸ ਲਈ ਉਹ {{paper}} ’ਤੇ ਛਪਣਗੇ।",
+    "showLengths": "ਹਰ ਸੀਨ ਦੀ ਲੰਬਾਈ ਅਤੇ ਸਕਰੀਨ ਸਮਾਂ ਦਿਖਾਓ",
+    "length_one": "{{pages}} ਪੰਨੇ · {{time}}",
+    "length_other": "{{pages}} ਪੰਨੇ · {{time}}",
+    "continued": "(ਜਾਰੀ)"
   }
 }
