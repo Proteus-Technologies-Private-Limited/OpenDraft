@@ -78,7 +78,7 @@ A complete list of features in OpenDraft.
 - **Microsoft Word (.docx)** -- Import and export
 - **OpenDraft (.odraft)** -- Lossless export: the script plus its notes, tags, beats, character profiles and images
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
-- **PDF** -- Export with proper screenplay formatting, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
+- **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
 - **Highland (.highland), WriterDuet (.wdz), Celtx (.celtx)** -- Import, for writers switching from those apps
 - **Open in place** -- Edit a `.fdx`, `.fountain`, `.fadein`, `.osf`, `.odraft` or `.txt` where it lives and save straight back to it, on desktop and mobile
 

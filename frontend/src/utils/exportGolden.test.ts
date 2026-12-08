@@ -35,6 +35,17 @@ const fmt = (v: unknown): string => {
 
 vi.mock('jspdf', () => {
   class FakeJsPDF {
+    // Bookmarks (utils/pdfDocumentInfo), logged with their page as they are added.
+    outline = {
+      root: { children: [] },
+      add: (_parent: unknown, title: string, options: unknown) => { calls.push(`outline.add(${fmt(title)}, ${fmt(options)})`); return {}; },
+      objStart: () => {},
+      makeString: (s: string) => s,
+    };
+    setDocumentProperties() { return this; }
+    viewerPreferences() { return this; }
+    setLanguage() { return this; }
+    setDisplayMode() { return this; }
     private font = 'courier';
     private style = 'normal';
     internal = { pages: [null, []] as unknown[] };
