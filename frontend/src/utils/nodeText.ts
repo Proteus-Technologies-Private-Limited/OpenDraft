@@ -223,3 +223,12 @@ export function singleLine(text: string): string {
 export function characterKey(raw: string): string {
   return singleLine(raw).replace(/\s*\([^)]*\)\s*/g, '').trim().toUpperCase();
 }
+
+/** A block's element id: its type, or a custom element's own id. */
+export function elementIdOf(node: PMNode): string {
+  if (node.type.name === 'customElement') {
+    const id = node.attrs.customTypeId;
+    if (typeof id === 'string' && id) return id;
+  }
+  return node.type.name;
+}

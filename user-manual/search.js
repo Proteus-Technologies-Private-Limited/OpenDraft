@@ -103,7 +103,7 @@
     // Find & Replace
     { page: 'Find & Replace', title: 'Find & Replace', section: '', text: 'Search screenplay replace text quickly. Cmd F open find.', url: 'find-replace.html' },
     { page: 'Find & Replace', title: 'Finding Text', section: 'Find', text: 'Cmd F open find replace panel. Type search term. Matches highlighted real-time. Arrow buttons jump between matches. Draggable panel move anywhere.', url: 'find-replace.html#finding-text' },
-    { page: 'Find & Replace', title: 'Search Options', section: 'Options', text: 'Match case Sarah SARAH. Whole word matching. Case-insensitive search.', url: 'find-replace.html#search-options' },
+    { page: 'Find & Replace', title: 'Search Options', section: 'Options', text: 'Match case Sarah SARAH. Whole word matching. Case-insensitive search. In: only dialogue action scene headings element type. Spoken by one character lines.', url: 'find-replace.html#search-options' },
     { page: 'Find & Replace', title: 'Replacing Text', section: 'Replace', text: 'Replace field replacement text. Replace current match. Replace all every match. Rename character old name new name.', url: 'find-replace.html#replacing-text' },
 
     // Spell Check

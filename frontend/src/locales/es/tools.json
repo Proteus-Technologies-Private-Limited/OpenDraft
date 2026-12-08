@@ -280,7 +280,11 @@
     "next": "Siguiente ▶",
     "replaceCurrent": "Reemplazar la coincidencia actual",
     "replaceAllMatches": "Reemplazar todas las coincidencias",
-    "replaceAll": "Reemplazar todo"
+    "replaceAll": "Reemplazar todo",
+    "lookIn": "En:",
+    "everywhere": "En todo",
+    "spokenBy": "Dicho por:",
+    "anyone": "Cualquiera"
   },
   "spellCheck": {
     "title": "Ortografía",

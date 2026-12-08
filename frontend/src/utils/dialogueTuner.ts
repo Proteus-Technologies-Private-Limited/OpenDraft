@@ -14,7 +14,7 @@ import type { EditorState, Transaction } from '@tiptap/pm/state';
 import { characterKey, singleLine } from './nodeText';
 
 /** Elements that belong to a speech after its cue. */
-const SPEECH_TYPES = new Set(['dialogue', 'parenthetical', 'lyrics']);
+export const SPEECH_TYPES: ReadonlySet<string> = new Set(['dialogue', 'parenthetical', 'lyrics']);
 
 /** Stand-in for an inline node that is not text or a line break (a footnote marker, an image). */
 export const OBJECT_CHAR = '￼';
@@ -80,6 +80,28 @@ function flatten(doc: PMNode): Flat[] {
     return true;
   });
   return out;
+}
+
+/**
+ * Every text element in order, with the speaker of the cue it is under: a
+ * cue sets the speaker, and anything but speech ends it. Each column of dual
+ * dialogue has its own, so leaving a column, or entering one, ends it too —
+ * a line with no cue after a dual block is nobody's.
+ */
+export function speakerBlocks(doc: PMNode): Array<Flat & { speaker: string }> {
+  let speaker = '';
+  let column: PMNode | null = null;
+  return flatten(doc).map((f) => {
+    const inColumn = f.parent.type.name === 'dualDialogueColumn' ? f.parent : null;
+    if (inColumn !== column) {
+      speaker = '';
+      column = inColumn;
+    }
+    const type = f.node.type.name;
+    if (type === 'character') speaker = characterKey(f.node.textContent);
+    else if (!SPEECH_TYPES.has(type)) speaker = '';
+    return { ...f, speaker };
+  });
 }
 
 /** Speakers in the script, most speeches first, then by name. */
@@ -153,10 +175,9 @@ export function collectSpeeches(doc: PMNode, name: string): Speech[] {
 /** The speaker of the cue, dialogue or parenthetical holding `pos`, or ''. */
 export function speakerAt(doc: PMNode, pos: number): string {
   let speaker = '';
-  for (const { node, pos: p } of flatten(doc)) {
-    if (p > pos) break;
-    if (node.type.name === 'character') speaker = characterKey(node.textContent);
-    else if (!SPEECH_TYPES.has(node.type.name)) speaker = '';
+  for (const block of speakerBlocks(doc)) {
+    if (block.pos > pos) break;
+    speaker = block.speaker;
   }
   return speaker;
 }
