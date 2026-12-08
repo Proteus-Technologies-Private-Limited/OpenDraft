@@ -265,6 +265,13 @@
   color: var(--fd-text-muted);
 }
 
+.stats-presence-tip {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
 .stats-presence-controls label {
   display: inline-flex;
   align-items: center;

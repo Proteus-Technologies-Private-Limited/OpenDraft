@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import '../styles/statistics.css';
 import WritingHeatmap from './WritingHeatmap';
+import Select from './Select';
 
 interface Props {
   editor: Editor;
@@ -48,6 +49,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
   const charPresence = useMemo(() => computeCharacterPresence(doc, characterProfiles), [doc, characterProfiles]);
   const [presenceOrder, setPresenceOrder] = useState<PresenceOrder>('scenes');
   const [presenceAll, setPresenceAll] = useState(false);
+  const [presenceTip, setPresenceTip] = useState<{ name: string; text: string } | null>(null);
   const presenceRows = useMemo(() => {
     const sorted = sortPresence(charPresence, presenceOrder);
     return presenceAll ? sorted : sorted.slice(0, PRESENCE_ROWS);
@@ -330,7 +332,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
             <div className="stats-presence-controls">
               <label>
                 {t('statistics.presence.order')}
-                <select value={presenceOrder} onChange={(e) => setPresenceOrder(e.target.value as PresenceOrder)}>
+                <Select value={presenceOrder} onChange={(e) => setPresenceOrder(e.target.value as PresenceOrder)}>
                   {PRESENCE_ORDERS.map((order) => (
                     <option key={order} value={order}>{{
                       scenes: t('statistics.presence.orders.scenes'),
@@ -340,7 +342,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                       name: t('statistics.presence.orders.name'),
                     }[order]}</option>
                   ))}
-                </select>
+                </Select>
               </label>
               {charPresence.length > PRESENCE_ROWS && (
                 <label>
@@ -366,6 +368,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                   {presenceRows.map((cp) => {
                     const gap = cp.longestAbsence;
                     const inGap = (i: number) => !!gap && i >= gap.from && i < gap.from + gap.length;
+                    const absenceTip = gap ? t('statistics.presence.absenceRange', { from: pacingData[gap.from].number, to: pacingData[gap.from + gap.length - 1].number }) : undefined;
                     return (
                       <tr key={cp.name}>
                         <td className="stats-presence-name-col">
@@ -374,34 +377,45 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                         </td>
                         <td
                           className="stats-presence-absence-col"
-                          title={gap ? t('statistics.presence.absenceRange', { from: pacingData[gap.from].number, to: pacingData[gap.from + gap.length - 1].number }) : undefined}
+                          title={absenceTip}
+                          aria-label={absenceTip}
+                          onClick={() => absenceTip && setPresenceTip({ name: cp.name, text: absenceTip })}
                         >
                           {gap ? t('messages:reports.count.scene', { count: gap.length }) : '—'}
                         </td>
-                        {cp.scenes.map((present, i) => (
-                          <td
-                            key={i}
-                            className={`stats-presence-cell${inGap(i) ? ' stats-presence-gap' : ''}`}
-                            title={present ? t('statistics.presence.cellTip', {
-                              scene: pacingData[i].number,
-                              speeches: t('statistics.presence.speeches', { count: cp.speeches[i] }),
-                              words: t('statistics.dialogue.wordsValue', { count: cp.words[i] }),
-                            }) : undefined}
-                          >
-                            {present && (
-                              <span
-                                className="stats-presence-dot"
-                                style={{ background: cp.color || '#3b82f6', width: dotSize(cp.speeches[i]), height: dotSize(cp.speeches[i]) }}
-                              />
-                            )}
-                          </td>
-                        ))}
+                        {cp.scenes.map((present, i) => {
+                          const tip = present ? t('statistics.presence.cellTip', {
+                            scene: pacingData[i].number,
+                            speeches: t('statistics.presence.speeches', { count: cp.speeches[i] }),
+                            words: t('statistics.dialogue.wordsValue', { count: cp.words[i] }),
+                          }) : undefined;
+                          return (
+                            <td
+                              key={i}
+                              className={`stats-presence-cell${inGap(i) ? ' stats-presence-gap' : ''}`}
+                              title={tip}
+                              aria-label={tip}
+                              onClick={() => tip && setPresenceTip({ name: cp.name, text: tip })}
+                            >
+                              {present && (
+                                <span
+                                  className="stats-presence-dot"
+                                  style={{ background: cp.color || '#3b82f6', width: dotSize(cp.speeches[i]), height: dotSize(cp.speeches[i]) }}
+                                />
+                              )}
+                            </td>
+                          );
+                        })}
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
+            {/* Tooltips never show on touch: a tapped cell's details appear here instead. */}
+            <p className="stats-presence-tip" aria-live="polite">
+              {presenceTip && <><strong>{presenceTip.name}</strong> {presenceTip.text}</>}
+            </p>
           </div>
         )}
 

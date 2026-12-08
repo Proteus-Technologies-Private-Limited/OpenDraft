@@ -430,7 +430,11 @@ export function computeCharacterPresence(
 const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const sceneCount = (e: CharacterPresenceEntry) => e.scenes.filter(Boolean).length;
 
-/** The presence map's characters in `order`; ties go to more scenes, then who speaks first, then the name. */
+/**
+ * The presence map's characters in `order`; ties go to more scenes, then the earlier first scene.
+ * Ties after that keep the order `entries` came in (the sort is stable): first appearance, as the map
+ * always listed them, since computeCharacterPresence builds entries in the order characters first speak.
+ */
 export function sortPresence(entries: CharacterPresenceEntry[], order: PresenceOrder): CharacterPresenceEntry[] {
   const key: Record<PresenceOrder, (a: CharacterPresenceEntry, b: CharacterPresenceEntry) => number> = {
     scenes: (a, b) => sceneCount(b) - sceneCount(a),
@@ -439,5 +443,5 @@ export function sortPresence(entries: CharacterPresenceEntry[], order: PresenceO
     dialogue: (a, b) => total(b.words) - total(a.words),
     name: (a, b) => a.name.localeCompare(b.name),
   };
-  return [...entries].sort((a, b) => key[order](a, b) || sceneCount(b) - sceneCount(a) || a.first - b.first || a.name.localeCompare(b.name));
+  return [...entries].sort((a, b) => key[order](a, b) || sceneCount(b) - sceneCount(a) || a.first - b.first);
 }

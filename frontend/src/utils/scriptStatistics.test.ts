@@ -105,6 +105,16 @@ describe('character presence', () => {
     expect(computeCharacterPresence(doc, []).map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
   });
 
+  it('breaks a full tie by who speaks first, not by name, except in Name order', () => {
+    const tied: JSONContent = { type: 'doc', content: [...scene(1, ['ZED', 'Hi.'], ['ADA', 'Yo.'])] };
+    const entries = computeCharacterPresence(tied, []);
+    expect(entries.map((e) => e.name)).toEqual(['ZED', 'ADA']);
+    for (const order of ['first', 'last', 'dialogue'] as const) {
+      expect(sortPresence(entries, order).map((e) => e.name)).toEqual(['ZED', 'ADA']);
+    }
+    expect(sortPresence(entries, 'name').map((e) => e.name)).toEqual(['ADA', 'ZED']);
+  });
+
   it('sorts by first and last appearance, by dialogue and by name', () => {
     const entries = computeCharacterPresence(doc, []);
     expect(sortPresence(entries, 'first').map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
