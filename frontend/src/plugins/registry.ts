@@ -191,6 +191,12 @@ export interface ReportTable {
   rows: Array<Array<string | number>>;
   /** One line under the title — totals, or what the report counts. */
   summary?: string;
+  /**
+   * How many leading columns identify a row (a number, a name). A table too
+   * wide for a PDF page is split into sections that each repeat them;
+   * without it the columns are narrowed to fit one page.
+   */
+  repeatColumns?: number;
 }
 
 export interface PluginReport {

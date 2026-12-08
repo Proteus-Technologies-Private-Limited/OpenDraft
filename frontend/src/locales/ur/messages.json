@@ -161,6 +161,10 @@
       "note_other": "{{count}} نوٹس",
       "reply_one": "{{count}} جواب",
       "reply_other": "{{count}} جوابات",
+      "shootDay_one": "{{count}} شوٹنگ دن",
+      "shootDay_other": "{{count}} شوٹنگ دن",
+      "emptyDay_one": "بغیر منظر کے {{count}} دن، H سے نشان زد",
+      "emptyDay_other": "بغیر منظر کے {{count}} دن، H سے نشان زد",
       "storyDay_one": "{{count}} دن",
       "storyDay_other": "{{count}} دن",
       "sceneWithoutDay_one": "بغیر دن کے {{count}} منظر",
@@ -241,6 +245,19 @@
         "time": "وقت",
         "pages": "صفحات",
         "cast": "کاسٹ"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "کاسٹ کے کام کے دن (Day Out of Days)",
+      "description": "شوٹنگ کے دنوں کے مقابل کاسٹ: کون کب شروع کرتا ہے، کام کرتا ہے، انتظار میں ہے اور ختم کرتا ہے",
+      "summary": "{{cast}} · {{days}} · SW آغاز · W کام · WF اختتام · SWF ایک دن · H انتظار",
+      "noSchedule": "ابھی کوئی شوٹنگ دن نہیں۔ {{path}} میں منصوبہ بنائیں۔",
+      "columns": {
+        "work": "کام",
+        "hold": "انتظار",
+        "total": "کل",
+        "start": "آغاز",
+        "finish": "اختتام"
       }
     },
     "breakdown": {

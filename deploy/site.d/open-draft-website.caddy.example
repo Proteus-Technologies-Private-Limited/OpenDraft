@@ -1,0 +1,17 @@
+# OpenDraft's website, served under the app's host from its GitHub Pages build
+# (.github/workflows/deploy-manual.yml). The app keeps the root and every route
+# below is one the app does not use. Pages' canonical links, sitemap.xml and
+# robots.txt all name https://open-draft.com, and the Pages copy sends visitors
+# here, so this is the address search engines index.
+
+# Pages would answer these with a redirect to its own address.
+redir /about /about/ 308
+redir /blog /blog/ 308
+redir /user-manual /user-manual/ 308
+
+@website path /about/* /blog/* /user-manual/* /images/* /faq.html /report-issue.html /robots.txt /sitemap.xml
+handle @website {
+	rewrite * /OpenDraft{uri}
+	# An https upstream gets its own name as Host, which Pages needs.
+	reverse_proxy https://proteus-technologies-private-limited.github.io
+}

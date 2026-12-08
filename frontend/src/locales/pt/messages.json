@@ -170,6 +170,12 @@
       "reply_one": "{{count}} resposta",
       "reply_many": "{{count}} de respostas",
       "reply_other": "{{count}} respostas",
+      "shootDay_one": "{{count}} dia de filmagem",
+      "shootDay_many": "{{count}} de dias de filmagem",
+      "shootDay_other": "{{count}} dias de filmagem",
+      "emptyDay_one": "{{count}} dia sem cenas, marcado H",
+      "emptyDay_many": "{{count}} de dias sem cenas, marcados H",
+      "emptyDay_other": "{{count}} dias sem cenas, marcados H",
       "storyDay_one": "{{count}} dia",
       "storyDay_many": "{{count}} de dias",
       "storyDay_other": "{{count}} dias",
@@ -254,6 +260,19 @@
         "time": "Período",
         "pages": "Páginas",
         "cast": "Elenco"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "Dias de trabalho do elenco (Day Out of Days)",
+      "description": "O elenco diante dos dias de filmagem: quem começa, trabalha, fica em espera e termina quando",
+      "summary": "{{cast}} · {{days}} · SW início · W trabalho · WF fim · SWF um só dia · H espera",
+      "noSchedule": "Ainda não há dias de filmagem. Planeje-os em {{path}}.",
+      "columns": {
+        "work": "Trabalho",
+        "hold": "Espera",
+        "total": "Total",
+        "start": "Início",
+        "finish": "Fim"
       }
     },
     "breakdown": {

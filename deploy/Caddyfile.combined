@@ -9,6 +9,10 @@
 	# of letting the editor's catch-all render an empty page.
 	@admin path /admin /admin/*
 	redir @admin https://{$COLLAB_HOST}{uri} 302
+	# Extra routes for this host, one file per concern, without editing this
+	# file (git pull would conflict). Any site.d/*.caddy is read; none is
+	# shipped, so a fresh install serves only the app. See site.d/README.md.
+	import site.d/*.caddy
 	reverse_proxy opendraft:8080
 }
 
