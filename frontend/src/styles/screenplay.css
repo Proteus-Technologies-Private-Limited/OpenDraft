@@ -3303,6 +3303,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .search-options { display: flex; gap: 16px; margin-bottom: 10px; }
 .search-checkbox { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fd-text-muted); cursor: pointer; }
 .search-checkbox input { cursor: pointer; }
+/* Where to look: one kind of element, and for dialogue one character's lines. */
+.search-scope { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
+.search-scope label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fd-text-muted); min-width: 0; }
+.search-scope-select { height: 28px; max-width: 160px; }
 .search-actions { display: flex; gap: 6px; }
 .search-actions button {
   flex: 1; height: 28px; background: var(--fd-toolbar-bg); color: var(--fd-text);
@@ -12143,6 +12147,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
   .search-actions { flex-wrap: wrap; }
   .search-actions button { height: 36px; }
+  .search-scope-select { height: 36px; font-size: 14px; }
 
   /* Version history: full-width */
   .version-history-panel {

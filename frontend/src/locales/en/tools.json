@@ -267,7 +267,11 @@
     "next": "Next ▶",
     "replaceCurrent": "Replace current match",
     "replaceAllMatches": "Replace all matches",
-    "replaceAll": "Replace All"
+    "replaceAll": "Replace All",
+    "lookIn": "In:",
+    "everywhere": "Everywhere",
+    "spokenBy": "Spoken by:",
+    "anyone": "Anyone"
   },
   "spellCheck": {
     "title": "Spelling",
