@@ -567,5 +567,33 @@
     "copyFailed": "Could not copy the name.",
     "more": "More Ideas",
     "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
+  },
+  "shorten": {
+    "title": "Shorten Script",
+    "intro": "Lines the script can lose without changing its margins. Closing up extra spaces changes no words; a short last line goes if you trim that many characters from its paragraph.",
+    "failed": "The script could not be measured: {{message}}",
+    "pagesNow_one": "{{count}} page now",
+    "pagesNow_other": "{{count}} pages now",
+    "pagesSpaces_one": "{{count}} page with the extra spaces closed up",
+    "pagesSpaces_other": "{{count}} pages with the extra spaces closed up",
+    "pagesAll_one": "{{count}} page with every short last line trimmed as well",
+    "pagesAll_other": "{{count}} pages with every short last line trimmed as well",
+    "readOnly": "This script is read-only here, so extra spaces can be found but not closed up.",
+    "spacesHeading": "Extra spaces",
+    "spacesIntro": "Two or more spaces between words. Closing them up saves a line in each of these paragraphs.",
+    "noSpaces": "No paragraph would lose a line by closing up spaces.",
+    "spacesCount_one": "{{count}} extra space",
+    "spacesCount_other": "{{count}} extra spaces",
+    "fix": "Close Up",
+    "fixAll": "Close Up All",
+    "closedUp_one": "Closed up {{count}} extra space.",
+    "closedUp_other": "Closed up {{count}} extra spaces.",
+    "shortHeading": "Short last lines",
+    "limit": "Last lines of up to this many characters:",
+    "shortIntro": "Each paragraph ends with a line this short. Trim that many characters anywhere in it and the line goes.",
+    "noShort": "No paragraph ends with a line that short.",
+    "chars_one": "{{count}} character",
+    "chars_other": "{{count}} characters",
+    "lastLine": "“{{text}}”"
   }
 }

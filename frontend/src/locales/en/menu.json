@@ -413,7 +413,9 @@
     "showElementNumbersTipNone": "{{name}} numbers no elements. Turn numbering on for an element in Element Numbering…",
     "unlockPagesTip": "Let page numbers flow again; A pages are renumbered",
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
-    "nameIdeas": "Character Name Ideas…"
+    "nameIdeas": "Character Name Ideas…",
+    "shortenScript": "Shorten Script…",
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
   },
   "help": {
     "help": "Help",

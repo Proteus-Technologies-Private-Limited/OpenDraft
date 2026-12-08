@@ -567,5 +567,33 @@
     "copyFailed": "Ad kopyalanamadı.",
     "more": "Başka Fikirler",
     "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
+  },
+  "shorten": {
+    "title": "Senaryoyu Kısalt",
+    "intro": "Senaryonun kenar boşluklarını değiştirmeden kaybedebileceği satırlar. Fazla boşlukları kaldırmak hiçbir kelimeyi değiştirmez; kısa bir son satır, paragrafından o kadar karakter kısaltırsanız gider.",
+    "failed": "Senaryo ölçülemedi: {{message}}",
+    "pagesNow_one": "Şu an {{count}} sayfa",
+    "pagesNow_other": "Şu an {{count}} sayfa",
+    "pagesSpaces_one": "Fazla boşluklar kaldırılınca {{count}} sayfa",
+    "pagesSpaces_other": "Fazla boşluklar kaldırılınca {{count}} sayfa",
+    "pagesAll_one": "Her kısa son satır da kısaltılınca {{count}} sayfa",
+    "pagesAll_other": "Her kısa son satır da kısaltılınca {{count}} sayfa",
+    "readOnly": "Bu senaryo burada salt okunur; fazla boşluklar bulunur ama kaldırılamaz.",
+    "spacesHeading": "Fazla boşluklar",
+    "spacesIntro": "Kelimeler arasında iki veya daha fazla boşluk. Bunları kaldırmak bu paragrafların her birinde bir satır kazandırır.",
+    "noSpaces": "Boşluk kaldırarak satır kaybedecek paragraf yok.",
+    "spacesCount_one": "{{count}} fazla boşluk",
+    "spacesCount_other": "{{count}} fazla boşluk",
+    "fix": "Kaldır",
+    "fixAll": "Tümünü Kaldır",
+    "closedUp_one": "{{count}} fazla boşluk kaldırıldı.",
+    "closedUp_other": "{{count}} fazla boşluk kaldırıldı.",
+    "shortHeading": "Kısa son satırlar",
+    "limit": "En fazla bu kadar karakterli son satırlar:",
+    "shortIntro": "Bu paragrafların her biri bu kadar kısa bir satırla bitiyor. Herhangi bir yerinden o kadar karakter kısaltın, satır gider.",
+    "noShort": "Bu kadar kısa bir satırla biten paragraf yok.",
+    "chars_one": "{{count}} karakter",
+    "chars_other": "{{count}} karakter",
+    "lastLine": "“{{text}}”"
   }
 }
