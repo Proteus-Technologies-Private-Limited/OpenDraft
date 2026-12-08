@@ -559,15 +559,49 @@ export async function createLocalStorage() {
     // ── Versions (delta-based) ────────────────────────────────────────────
 
     async checkin(projectId: string, message: string): Promise<VersionInfo> {
-      // Get all current scripts with content
-      const scripts = await db.select<any[]>(
+      const scripts = await db.select<Array<{ id: string; title: string; content: string | null }>>(
         `SELECT s.id, s.title, sc.content
          FROM scripts s
          LEFT JOIN script_content sc ON sc.script_id = s.id
          WHERE s.project_id = $1`,
         [projectId],
       );
+      return storage._writeCommit(projectId, message, now(), scripts);
+    },
 
+    /**
+     * Write a check-in brought in from a project archive, under its own date,
+     * so the history reads as it did where it was made. Archives are written
+     * oldest first, so each one is the latest when it arrives.
+     */
+    async importVersion(
+      projectId: string,
+      version: { message: string; date: string; scripts: Array<{ script_id: string; title: string; content: Record<string, unknown> | null }> },
+    ): Promise<VersionInfo> {
+      return storage._writeCommit(projectId, version.message, version.date || now(), version.scripts.map((s) => ({
+        id: s.script_id, title: s.title, content: s.content ? JSON.stringify(s.content) : '',
+      })));
+    },
+
+    /** Every script at a check-in, as the project archive carries it. */
+    async getVersionScripts(_projectId: string, hash: string) {
+      return (await storage._resolveVersionScripts(hash)).map((s) => {
+        let content: Record<string, unknown> | null = null;
+        try { content = s.content ? JSON.parse(s.content) : null; } catch { /* invalid JSON */ }
+        return { script_id: s.script_id, title: s.title, content };
+      });
+    },
+
+    /**
+     * Internal: record a check-in of `scripts`. A script whose text is the
+     * same as at the latest check-in before it is stored as `inherited`.
+     */
+    async _writeCommit(
+      projectId: string,
+      message: string,
+      ts: string,
+      scripts: Array<{ id: string; title: string; content: string | null }>,
+    ): Promise<VersionInfo> {
       // Get the latest commit to compare against
       const lastCommits = await db.select<any[]>(
         `SELECT id FROM version_commits WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1`,
@@ -588,7 +622,6 @@ export async function createLocalStorage() {
       }
 
       const commitId = uuid();
-      const ts = now();
 
       await db.execute(
         'INSERT INTO version_commits (id, project_id, message, created_at) VALUES ($1, $2, $3, $4)',
@@ -989,7 +1022,7 @@ export async function createLocalStorage() {
      */
     async importAsset(
       projectId: string,
-      asset: { id: string; filename: string; mime_type: string; bytes: Uint8Array },
+      asset: { id: string; filename: string; mime_type: string; bytes: Uint8Array; original_name?: string; tags?: string[] },
     ): Promise<void> {
       const existing = await db.select<any[]>(
         'SELECT id FROM assets WHERE id = $1 AND project_id = $2',
@@ -1005,9 +1038,9 @@ export async function createLocalStorage() {
         await db.execute(
           'INSERT INTO assets (id, project_id, filename, original_name, mime_type, size_bytes, tags, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
           [
-            asset.id, projectId, asset.filename, asset.filename,
+            asset.id, projectId, asset.filename, asset.original_name || asset.filename,
             asset.mime_type || 'application/octet-stream',
-            asset.bytes.byteLength, '[]', now(),
+            asset.bytes.byteLength, JSON.stringify(asset.tags ?? []), now(),
           ],
         );
       }

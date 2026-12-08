@@ -187,3 +187,26 @@ describeSqlite('local storage deleteVersion', () => {
     await expect(storage.deleteVersion(PROJECT, 'nope')).rejects.toThrow(/not found/i);
   });
 });
+
+describeSqlite('local storage version history from a project archive', () => {
+  it('writes check-ins under their own dates, and reads every script back, deleted ones too', async () => {
+    const { storage, textAt } = await setup();
+    const at = (text: string) => ({ text });
+    const first = await storage.importVersion(PROJECT, { message: 'First draft', date: '2025-03-01T09:00:00.000Z', scripts: [
+      { script_id: 'a', title: 'A', content: at('a1') },
+      { script_id: 'gone', title: 'Cut Scene', content: at('cut') },
+    ] });
+    const second = await storage.importVersion(PROJECT, { message: 'Second draft', date: '2025-04-01T09:00:00.000Z', scripts: [
+      { script_id: 'a', title: 'A', content: at('a1') }, // unchanged: stored once, inherited here
+      { script_id: 'b', title: 'B', content: at('b1') },
+    ] });
+
+    expect((await storage.getVersions(PROJECT)).map((v) => [v.message, v.date]))
+      .toEqual([['Second draft', '2025-04-01T09:00:00.000Z'], ['First draft', '2025-03-01T09:00:00.000Z']]);
+    expect(await textAt(second.hash, 'a')).toBe('a1');
+    expect(await storage.getVersionScripts(PROJECT, first.hash)).toEqual([
+      { script_id: 'a', title: 'A', content: { text: 'a1' } },
+      { script_id: 'gone', title: 'Cut Scene', content: { text: 'cut' } },
+    ]);
+  });
+});
