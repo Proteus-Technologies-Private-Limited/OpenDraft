@@ -87,3 +87,6 @@ fastlane/keys/
 # Videos
 Videos/
 
+
+# Per-server Caddy routes (deploy/site.d/README.md); examples stay tracked
+deploy/site.d/*.caddy
