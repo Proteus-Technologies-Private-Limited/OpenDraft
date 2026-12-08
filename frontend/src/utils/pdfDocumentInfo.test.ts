@@ -145,6 +145,18 @@ describe('text for the PDF', () => {
     expect(scriptLanguage('INT. CASA - DIA. Você não sabe o que é isso? É uma carta do banco, e os meninos da escola estão lá fora.')).toBe('pt');
     expect(scriptLanguage('Я не знаю, что это. Он говорит, что ты и мы там, а вы здесь. Как это так? Это не он.')).toBe('ru');
   });
+
+  it('does not let a neighbour\u2019s word that the app\u2019s languages use too take a script\u2019s language away', () => {
+    // "il", "non" and "du" are everyday French; "да", "та" and "той" everyday Russian.
+    const french = 'INT. APPARTEMENT - NUIT. Il pleut. Claire ferme la fenêtre. CLAIRE : Non, il ne viendra pas. Il me l\u2019a dit. '
+      + 'MARC : Il a promis du pain et du vin. CLAIRE : Il promet beaucoup. Non, merci, je le connais.';
+    expect(scriptLanguage(french)).toBe('fr');
+    expect(scriptLanguage(Array(20).fill(french).join(' '))).toBe('fr');
+    const russian = 'ИНТ. КУХНЯ - НОЧЬ. МАША: Да, да, я знаю. Та женщина была здесь? ПЕТЯ: Да. Той ночью она не спала, и я тоже. МАША: Да ну, ты шутишь. Что это?';
+    expect(scriptLanguage(russian)).toBe('ru');
+    expect(scriptLanguage('INT. HOUSE - NIGHT. Do not let the old dog die. You and I will see what is in the box, and it is late.')).toBe('en');
+    expect(scriptLanguage('INT. CASA - NOITE. Você não sabe? É o carro das meninas, e o pai da Ana está lá fora com um amigo.')).toBe('pt');
+  });
 });
 
 describe('an exported PDF', () => {

@@ -186,7 +186,10 @@ export function titlePageAuthor(content: JSONContent[]): string {
  * of them uses names it; one several share tells them apart by the short
  * words every text is full of. Neighbours the app has no language for (in
  * UNDECLARED) are counted too, so an Italian script is not taken for
- * Portuguese: one of them winning leaves the language off.
+ * Portuguese: one of them winning leaves the language off. Their words must
+ * be ones the app's languages do not use every day ("il" and "du" are
+ * French, "die" English, "das" Portuguese, "да" Russian), or they would take
+ * a script's language away from it.
  */
 const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<string, string[]> }> = [
   { test: /\p{Script=Bengali}/u, only: 'bn' },
@@ -208,8 +211,8 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
   } },
   { test: /\p{Script=Cyrillic}/u, words: {
     ru: ['и', 'не', 'что', 'в', 'на', 'я', 'это', 'он', 'ты', 'как', 'мы', 'вы'],
-    uk: ['і', 'та', 'що', 'це', 'він', 'ти', 'як', 'ми', 'ви', 'але', 'є', 'мене'],
-    bg: ['да', 'се', 'е', 'това', 'какво', 'съм', 'си', 'ще', 'той', 'са', 'във', 'който'],
+    uk: ['і', 'що', 'це', 'він', 'ти', 'як', 'ми', 'ви', 'але', 'є', 'мене', 'цей'],
+    bg: ['се', 'е', 'това', 'какво', 'съм', 'си', 'ще', 'са', 'във', 'който', 'беше', 'нещо'],
   } },
   { test: /\p{Script=Latin}/u, words: {
     en: ['the', 'and', 'you', 'to', 'of', 'is', 'it', 'what', 'that', 'in', 'with', 'are'],
@@ -217,8 +220,8 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
     fr: ['le', 'la', 'les', 'et', 'est', 'je', 'vous', 'que', 'pas', 'une', 'des', 'qui'],
     pt: ['o', 'que', 'não', 'de', 'e', 'um', 'uma', 'você', 'do', 'da', 'os', 'é'],
     tr: ['ve', 'bir', 'bu', 'ne', 'için', 'ben', 'sen', 'mi', 'değil', 'çok', 'var', 'gibi'],
-    it: ['il', 'di', 'che', 'non', 'è', 'per', 'sono', 'questo', 'cosa', 'ti', 'ci', 'perché'],
-    de: ['der', 'die', 'und', 'ist', 'nicht', 'ich', 'du', 'das', 'ein', 'sie', 'mit', 'auf'],
+    it: ['gli', 'della', 'anche', 'niente', 'molto', 'che', 'è', 'per', 'sono', 'questo', 'perché', 'ancora'],
+    de: ['der', 'und', 'ist', 'nicht', 'auch', 'noch', 'ich', 'ein', 'sie', 'mit', 'auf', 'wir'],
     nl: ['het', 'een', 'ik', 'niet', 'dat', 'van', 'wat', 'zijn', 'maar', 'hij', 'ook', 'nog'],
   } },
 ];
