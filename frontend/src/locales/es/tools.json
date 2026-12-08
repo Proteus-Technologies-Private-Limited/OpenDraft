@@ -572,5 +572,30 @@
     "putOn": "Asignar la escena {{scene}} a un día",
     "putOnDay": "Asignar a un día…",
     "sceneNotFound": "Esa escena cambió en el guion mientras tanto. Inténtalo de nuevo."
+  },
+  "insertText": {
+    "noLine": "Primero pon el cursor en una línea del guion.",
+    "readOnly": "Este guion es de solo lectura, así que no se puede insertar nada."
+  },
+  "nameIdeas": {
+    "title": "Ideas de nombres para personajes",
+    "gender": "Género",
+    "any": "Cualquiera",
+    "female": "Femenino",
+    "male": "Masculino",
+    "country": "País",
+    "anyCountry": "Cualquier país",
+    "arabWorld": "Mundo árabe",
+    "startsWith": "Empieza por",
+    "withSurname": "Con apellido",
+    "loading": "Cargando nombres…",
+    "loadFailed": "No se pudieron cargar los nombres.",
+    "none": "Ningún nombre coincide.",
+    "insert": "Insertar",
+    "copy": "Copiar",
+    "copied": "{{name}} copiado",
+    "copyFailed": "No se pudo copiar el nombre.",
+    "more": "Más ideas",
+    "source": "Nombres frecuentes de {{count}} países, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
   }
 }

@@ -542,5 +542,30 @@
     "putOn": "Put scene {{scene}} on a day",
     "putOnDay": "Put on a day…",
     "sceneNotFound": "That scene changed in the script meanwhile. Try again."
+  },
+  "insertText": {
+    "noLine": "Put the cursor in a line of the script first.",
+    "readOnly": "This script is read-only, so nothing can be put into it."
+  },
+  "nameIdeas": {
+    "title": "Character Name Ideas",
+    "gender": "Gender",
+    "any": "Any",
+    "female": "Female",
+    "male": "Male",
+    "country": "Country",
+    "anyCountry": "Any country",
+    "arabWorld": "Arab world",
+    "startsWith": "Starts with",
+    "withSurname": "With a surname",
+    "loading": "Loading names…",
+    "loadFailed": "Could not load the names.",
+    "none": "No names match.",
+    "insert": "Insert",
+    "copy": "Copy",
+    "copied": "Copied {{name}}",
+    "copyFailed": "Could not copy the name.",
+    "more": "More Ideas",
+    "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
   }
 }

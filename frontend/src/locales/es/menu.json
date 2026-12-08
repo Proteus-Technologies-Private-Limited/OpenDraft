@@ -417,7 +417,8 @@
     "showElementNumbersTip": "Números junto a los elementos que este formato numera, como cada línea de diálogo",
     "showElementNumbersTipNone": "{{name}} no numera ningún elemento. Activa la numeración de un elemento en Numeración de elementos…",
     "unlockPagesTip": "Deja que los números de página fluyan de nuevo; las páginas A se renumeran",
-    "lockPagesTip": "Mantiene cada número de página donde está; el texto nuevo pasa a páginas A"
+    "lockPagesTip": "Mantiene cada número de página donde está; el texto nuevo pasa a páginas A",
+    "nameIdeas": "Ideas de nombres para personajes…"
   },
   "help": {
     "help": "Ayuda",

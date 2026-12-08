@@ -572,5 +572,30 @@
     "putOn": "Placer la scène {{scene}} sur un jour",
     "putOnDay": "Placer sur un jour…",
     "sceneNotFound": "Cette scène a changé dans le scénario entre-temps. Réessayez."
+  },
+  "insertText": {
+    "noLine": "Placez d’abord le curseur sur une ligne du scénario.",
+    "readOnly": "Ce script est en lecture seule, rien ne peut donc y être inséré."
+  },
+  "nameIdeas": {
+    "title": "Idées de noms de personnages",
+    "gender": "Genre",
+    "any": "Tous",
+    "female": "Féminin",
+    "male": "Masculin",
+    "country": "Pays",
+    "anyCountry": "Tous les pays",
+    "arabWorld": "Monde arabe",
+    "startsWith": "Commence par",
+    "withSurname": "Avec un nom de famille",
+    "loading": "Chargement des noms…",
+    "loadFailed": "Impossible de charger les noms.",
+    "none": "Aucun nom ne correspond.",
+    "insert": "Insérer",
+    "copy": "Copier",
+    "copied": "{{name}} copié",
+    "copyFailed": "Impossible de copier le nom.",
+    "more": "Autres idées",
+    "source": "Des noms courants de {{count}} pays, issus des statistiques officielles et de Wikipédia. Le manuel cite les sources."
   }
 }

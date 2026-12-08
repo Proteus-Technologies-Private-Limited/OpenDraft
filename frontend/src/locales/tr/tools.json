@@ -542,5 +542,30 @@
     "putOn": "{{scene}}. sahneyi bir güne koy",
     "putOnDay": "Bir güne koy…",
     "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
+  },
+  "insertText": {
+    "noLine": "Önce imleci senaryonun bir satırına koyun.",
+    "readOnly": "Bu senaryo salt okunur, bu yüzden içine bir şey eklenemez."
+  },
+  "nameIdeas": {
+    "title": "Karakter Adı Fikirleri",
+    "gender": "Cinsiyet",
+    "any": "Herhangi",
+    "female": "Kadın",
+    "male": "Erkek",
+    "country": "Ülke",
+    "anyCountry": "Herhangi bir ülke",
+    "arabWorld": "Arap dünyası",
+    "startsWith": "Şununla başlar",
+    "withSurname": "Soyadıyla",
+    "loading": "Adlar yükleniyor…",
+    "loadFailed": "Adlar yüklenemedi.",
+    "none": "Eşleşen ad yok.",
+    "insert": "Ekle",
+    "copy": "Kopyala",
+    "copied": "{{name}} kopyalandı",
+    "copyFailed": "Ad kopyalanamadı.",
+    "more": "Başka Fikirler",
+    "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   }
 }

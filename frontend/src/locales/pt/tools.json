@@ -572,5 +572,30 @@
     "putOn": "Colocar a cena {{scene}} em um dia",
     "putOnDay": "Colocar em um dia…",
     "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
+  },
+  "insertText": {
+    "noLine": "Primeiro coloque o cursor numa linha do roteiro.",
+    "readOnly": "Este roteiro é somente leitura, então nada pode ser inserido nele."
+  },
+  "nameIdeas": {
+    "title": "Ideias de nomes para personagens",
+    "gender": "Gênero",
+    "any": "Qualquer",
+    "female": "Feminino",
+    "male": "Masculino",
+    "country": "País",
+    "anyCountry": "Qualquer país",
+    "arabWorld": "Mundo árabe",
+    "startsWith": "Começa com",
+    "withSurname": "Com sobrenome",
+    "loading": "Carregando nomes…",
+    "loadFailed": "Não foi possível carregar os nomes.",
+    "none": "Nenhum nome corresponde.",
+    "insert": "Inserir",
+    "copy": "Copiar",
+    "copied": "{{name}} copiado",
+    "copyFailed": "Não foi possível copiar o nome.",
+    "more": "Mais ideias",
+    "source": "Nomes comuns de {{count}} países, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
   }
 }
