@@ -78,9 +78,10 @@ def fold(s: str) -> str:
 
 
 # Entries in name statistics that are not names: placeholders for an unnamed baby, and the
-# abbreviations old registers wrote names in (Wm for William, Md for Mohammad).
+# abbreviations old registers wrote names in (Wm for William, Md for Mohammad), and the
+# Arabic prefixes Wikipedia lists on their own (Abd, as in Abd al-Rahman).
 NOT_NAMES = {'baby', 'infant', 'unknown', 'unnamed', 'noname', 'male', 'female', 'boy', 'girl', 'child', 'twin',
-             'wm', 'md', 'mohd', 'muhd', 'chas', 'geo', 'jas', 'jno', 'thos', 'robt', 'saml', 'benj', 'richd', 'ab'}
+             'wm', 'md', 'mohd', 'muhd', 'chas', 'geo', 'jas', 'jno', 'thos', 'robt', 'saml', 'benj', 'richd', 'ab', 'abd'}
 
 
 def latin(s: str) -> bool:
@@ -779,7 +780,7 @@ def main():
     last = surnames(src)
     (out / 'surnames.txt').write_text(
         f'# Common surnames from {countries(last, 1)} countries, by the sources in README.md, most common first.\n'
-        '# ODbL 1.0: see LICENSE.md.\n'
+        '# CC BY-SA 4.0: see LICENSE.md.\n'
         f'# Each line: surname, then the countries where it is among the {COUNTRY_TOP} most common.\n'
         + '\n'.join(last) + '\n', encoding='utf-8')
     print(f'{len(first)} first names, {len(last)} surnames written to {out}')

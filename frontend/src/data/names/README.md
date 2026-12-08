@@ -1,6 +1,6 @@
 # Name lists
 
-Plain text lists that **Tools > Character Name Ideas…** draws from. Anyone can read or reuse them. Lines starting with `#` are comments.
+Plain text lists that **Tools > Character Name Ideas…** draws from. Lines starting with `#` are comments. They are not under OpenDraft's MIT licence: [`LICENSE.md`](LICENSE.md) gives the terms for reusing them.
 
 - **`first-names.txt`:** 5,000 common female first names and 5,000 common male first names from 134 countries and the Arab world, most common first. Each line is tab-separated: the name, `F` or `M`, then the countries where it is among the 300 most common (ISO 3166 codes, or `ARAB` for the Arab world), most common there first.
 - **`surnames.txt`:** 5,000 common surnames from 75 countries and the Arab world, most common first. Each line is tab-separated: the surname, then its countries, as above.
@@ -9,7 +9,7 @@ The app pairs a first name with a surname from the same country. A country with 
 
 The lists are not the whole world's most common names: they cover the countries their sources cover, each counted once.
 
-**Licences:** `first-names.txt` is under CC BY-SA 4.0 and `surnames.txt` under ODbL 1.0, as the sources they include require. [`LICENSE.md`](LICENSE.md) gives the terms and the sources' own.
+**Licence:** both files are under CC BY-SA 4.0, as the Wikipedia material they include requires. [`LICENSE.md`](LICENSE.md) gives the terms and the sources' own.
 
 ## How the names are ranked
 
@@ -38,7 +38,7 @@ Every source is published for reuse. Each is credited here as its licence asks.
 | US | United States | US Census Bureau: [1990 first names](https://www2.census.gov/topics/genealogy/1990surnames/) and [2010 surnames](https://www2.census.gov/topics/genealogy/2010surnames/names.zip) | Population, 1990 / 2010 | Public domain (US government work) |
 | GB | United Kingdom | Office for National Statistics: [Baby names in England and Wales, 1996 to 2025](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesinenglandandwalesfrom1996); NISRA: [Northern Ireland baby names, full list 1997–2024](https://www.nisra.gov.uk/statistics/births-deaths-and-marriages/baby-names) | Births, 1996–2025 | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Contains public sector information licensed under the Open Government Licence v3.0. |
 | FR | France (first names) | INSEE: [Fichier des prénoms](https://www.insee.fr/fr/statistiques/7633685) (`dpt2022`) | Births, 1940–2022 | [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Source: INSEE, Fichier des prénoms. |
-| FR | France (surnames) | [Liste des patronymes](https://www.data.gouv.fr/fr/datasets/5bc35259634f41122d982759/), published on data.gouv.fr by one of its users, counted from the SIRENE business register | Surnames of people registered in SIRENE | [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Contains information from Liste des patronymes, made available under the ODbL. |
+| FR | France (surnames) | [Liste des patronymes](https://www.data.gouv.fr/fr/datasets/5bc35259634f41122d982759/), published on data.gouv.fr by one of its users, counted from the SIRENE business register | Surnames of people registered in SIRENE | [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Source: Liste des patronymes, data.gouv.fr, from the SIRENE register. |
 | IE | Ireland | Central Statistics Office: VSA50 (boys), VSA60 (girls) and VSA110 (surnames), [data.cso.ie](https://data.cso.ie/) | Births, 1964–2024 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: CSO Ireland. |
 | CA | Canada (Ontario) | Government of Ontario: [Ontario top baby names](https://data.ontario.ca/dataset/ontario-top-baby-names-female) (female and male) | Births, 1940 on | [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). Contains information licensed under the Open Government Licence – Ontario. |
 | NO | Norway | Statistics Norway: [table 10501](https://www.ssb.no/en/statbank/table/10501) | Population | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: Statistics Norway. |
@@ -64,7 +64,7 @@ For the countries above without official statistics, and for the Arab world and 
 - Lists of most common surnames in [Asia](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Asia), [Europe](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Europe), [North America](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_North_America), [Oceania](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Oceania) and [South America](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_South_America)
 - [List of common Chinese surnames](https://en.wikipedia.org/wiki/List_of_common_Chinese_surnames), [List of the most common surnames in Japan](https://en.wikipedia.org/wiki/List_of_most_common_surnames_in_Japan), [Croatian surnames](https://en.wikipedia.org/wiki/Croatian_name), [List of the most common surnames in Germany](https://en.wikipedia.org/wiki/List_of_the_most_common_surnames_in_Germany)
 
-Wikipedia's text is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The names were taken from these pages, with credit to their authors through the links above (each page's history lists them), and ranked and merged with the other sources as described above. Because of them, `first-names.txt` is shared under CC BY-SA 4.0.
+Wikipedia's text is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The names were taken from these pages, with credit to their authors through the links above (each page's history lists them), and ranked and merged with the other sources as described above. Because of them, both lists are shared under CC BY-SA 4.0.
 
 ## Not included
 

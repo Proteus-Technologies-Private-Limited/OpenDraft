@@ -39,7 +39,7 @@ describe('the name lists', () => {
 
   it('hold no placeholders or abbreviations, and no accents a name does not have', () => {
     const all = new Set([...first.map((n) => n.name), ...surnames.map((s) => s.name)]);
-    for (const junk of ['Baby', 'Infant', 'Unknown', 'Wm', 'Md', 'Ab', 'Maríano', 'Ortíz']) expect(all.has(junk)).toBe(false);
+    for (const junk of ['Baby', 'Infant', 'Unknown', 'Wm', 'Md', 'Ab', 'Abd', 'Maríano', 'Ortíz']) expect(all.has(junk)).toBe(false);
     for (const name of ['Mariano', 'Ortiz']) expect(all.has(name)).toBe(true);
   });
 
