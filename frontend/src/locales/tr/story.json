@@ -168,7 +168,8 @@
     "expandSynopsis": "Sinopsisi genişlet",
     "timeline": "Zaman çizelgesi",
     "showTimeline": "Sahne zaman çizelgesini göster",
-    "hideTimeline": "Sahne zaman çizelgesini gizle"
+    "hideTimeline": "Sahne zaman çizelgesini gizle",
+    "print": "Yazdır…"
   },
   "outline": {
     "title": "Ana hat",
@@ -653,6 +654,10 @@
     "goToScene": "Senaryoda bu sahneye git",
     "synopsis": "Sinopsis",
     "synopsisPlaceholder": "Bu sahnede ne oluyor?",
+    "storyDay": "Hikâye günü",
+    "storyDayPlaceholder": "ör. GÜN 1, GECE 1",
+    "storyDaySame": "Öncekiyle aynı: {{day}}",
+    "storyDayNext": "Sonraki: {{day}}",
     "location": "Mekân",
     "noLocation": "Sahne başlığında mekân adı yok.",
     "locationNotRecorded": "Henüz Mekân profilleri'nde yok.",
@@ -733,5 +738,18 @@
     "missingScene": "silinmiş sahne",
     "untitledBeat": "Adsız beat",
     "linkedScenes": "Sahneler: {{scenes}}"
+  },
+  "cards": {
+    "title": "Kartları Yazdır",
+    "intro": "Seçilen her sahne için bir kart: sahnenin renginde numarası, başlığı ve özeti.",
+    "paper": "Şuna yazdır",
+    "paperCards": "3 × 5 kartlar, sayfa başına bir",
+    "paperA6": "A6 kartlar, her sayfaya bir",
+    "paperSheet": "Düz kâğıt, sayfa başına dört kart, kesmek için",
+    "sheetFallback": "Senaryonun kâğıdı sayfa başına dört kart için küçük, bu yüzden kartlar {{paper}} kâğıda basılacak.",
+    "showLengths": "Her sahnenin uzunluğunu ve ekran süresini göster",
+    "length_one": "{{pages}} sayfa · {{time}}",
+    "length_other": "{{pages}} sayfa · {{time}}",
+    "continued": "(devam)"
   }
 }

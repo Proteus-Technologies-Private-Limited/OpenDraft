@@ -224,6 +224,14 @@ describe('reviewPdfImport', () => {
     expect(await reviewPdfImport('a.pdf', parsedScript())).toBe(approved);
   });
 
+  it('tells the preview what the document is for: an import unless said otherwise', async () => {
+    const purposes: string[] = [];
+    unregister = setPdfImportReviewer(async ({ purpose, parsed }) => { purposes.push(purpose); return parsed.doc; });
+    await reviewPdfImport('a.pdf', parsedScript());
+    await reviewPdfImport('a.pdf', parsedScript(), 'compare');
+    expect(purposes).toEqual(['import', 'compare']);
+  });
+
   it('rejects with a cancellation the callers can tell apart', async () => {
     unregister = setPdfImportReviewer(async () => null);
     const err = await reviewPdfImport('a.pdf', parsedScript()).catch((e: unknown) => e);
