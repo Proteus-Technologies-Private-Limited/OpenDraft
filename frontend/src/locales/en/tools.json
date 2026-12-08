@@ -40,7 +40,7 @@
     },
     "dialogue": {
       "title": "Dialogue Distribution",
-      "wordsValue_one": "{{count}} words",
+      "wordsValue_one": "{{count}} word",
       "wordsValue_other": "{{count}} words",
       "wordsLabel": "Words",
       "percentOfDialogue": "% of dialogue",
@@ -84,7 +84,22 @@
       "sceneLabel": "Scene {{number}}"
     },
     "presence": {
-      "title": "Character Presence by Scene"
+      "title": "Character Presence by Scene",
+      "order": "Order",
+      "orders": {
+        "scenes": "Most scenes",
+        "first": "First appearance",
+        "last": "Last appearance",
+        "dialogue": "Most dialogue",
+        "name": "Name"
+      },
+      "showEveryone": "Show everyone ({{count}})",
+      "absence": "Longest absence",
+      "absenceTip": "The most scenes in a row without a line, between a character’s first and last",
+      "absenceRange": "No lines from scene {{from}} to {{to}}",
+      "cellTip": "Scene {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} speech",
+      "speeches_other": "{{count}} speeches"
     },
     "timing": {
       "title": "Timing Report — Est. {{time}}",

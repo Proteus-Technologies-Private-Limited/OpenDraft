@@ -84,7 +84,22 @@
       "sceneLabel": "સીન {{number}}"
     },
     "presence": {
-      "title": "સીન પ્રમાણે કેરેક્ટરની હાજરી"
+      "title": "સીન પ્રમાણે કેરેક્ટરની હાજરી",
+      "order": "ક્રમ",
+      "orders": {
+        "scenes": "સૌથી વધુ દ્રશ્યો",
+        "first": "પ્રથમ હાજરી",
+        "last": "છેલ્લી હાજરી",
+        "dialogue": "સૌથી વધુ સંવાદ",
+        "name": "નામ"
+      },
+      "showEveryone": "બધાને બતાવો ({{count}})",
+      "absence": "સૌથી લાંબી ગેરહાજરી",
+      "absenceTip": "પાત્રના પહેલા અને છેલ્લા દ્રશ્ય વચ્ચે સંવાદ વિનાના સળંગ સૌથી વધુ દ્રશ્યો",
+      "absenceRange": "દ્રશ્ય {{from}} થી {{to}} સુધી કોઈ સંવાદ નથી",
+      "cellTip": "દ્રશ્ય {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} સંવાદ",
+      "speeches_other": "{{count}} સંવાદ"
     },
     "timing": {
       "title": "ટાઇમિંગ રિપોર્ટ — અંદાજે {{time}}",

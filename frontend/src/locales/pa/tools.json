@@ -84,7 +84,22 @@
       "sceneLabel": "ਸੀਨ {{number}}"
     },
     "presence": {
-      "title": "ਸੀਨ ਅਨੁਸਾਰ ਕਿਰਦਾਰ ਦੀ ਹਾਜ਼ਰੀ"
+      "title": "ਸੀਨ ਅਨੁਸਾਰ ਕਿਰਦਾਰ ਦੀ ਹਾਜ਼ਰੀ",
+      "order": "ਕ੍ਰਮ",
+      "orders": {
+        "scenes": "ਸਭ ਤੋਂ ਵੱਧ ਸੀਨ",
+        "first": "ਪਹਿਲੀ ਹਾਜ਼ਰੀ",
+        "last": "ਆਖ਼ਰੀ ਹਾਜ਼ਰੀ",
+        "dialogue": "ਸਭ ਤੋਂ ਵੱਧ ਸੰਵਾਦ",
+        "name": "ਨਾਮ"
+      },
+      "showEveryone": "ਸਾਰੇ ਵਿਖਾਓ ({{count}})",
+      "absence": "ਸਭ ਤੋਂ ਲੰਮੀ ਗ਼ੈਰਹਾਜ਼ਰੀ",
+      "absenceTip": "ਕਿਰਦਾਰ ਦੇ ਪਹਿਲੇ ਅਤੇ ਆਖ਼ਰੀ ਸੀਨ ਵਿਚਕਾਰ ਬਿਨਾਂ ਸੰਵਾਦ ਦੇ ਲਗਾਤਾਰ ਸਭ ਤੋਂ ਵੱਧ ਸੀਨ",
+      "absenceRange": "ਸੀਨ {{from}} ਤੋਂ {{to}} ਤੱਕ ਕੋਈ ਸੰਵਾਦ ਨਹੀਂ",
+      "cellTip": "ਸੀਨ {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} ਸੰਵਾਦ",
+      "speeches_other": "{{count}} ਸੰਵਾਦ"
     },
     "timing": {
       "title": "ਸਮਾਂ ਰਿਪੋਰਟ — ਅੰਦਾਜ਼ਨ {{time}}",

@@ -87,7 +87,23 @@
       "sceneLabel": "Cena {{number}}"
     },
     "presence": {
-      "title": "Presença dos personagens por cena"
+      "title": "Presença dos personagens por cena",
+      "order": "Ordem",
+      "orders": {
+        "scenes": "Mais cenas",
+        "first": "Primeira aparição",
+        "last": "Última aparição",
+        "dialogue": "Mais diálogo",
+        "name": "Nome"
+      },
+      "showEveryone": "Mostrar todos ({{count}})",
+      "absence": "Ausência mais longa",
+      "absenceTip": "O maior número de cenas seguidas sem uma fala, entre a primeira e a última do personagem",
+      "absenceRange": "Sem falas da cena {{from}} à {{to}}",
+      "cellTip": "Cena {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} fala",
+      "speeches_many": "{{count}} de falas",
+      "speeches_other": "{{count}} falas"
     },
     "timing": {
       "title": "Relatório de duração — Est. {{time}}",

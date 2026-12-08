@@ -3,7 +3,7 @@
  * No React, no side-effects — just data in, stats out.
  */
 import type { JSONContent } from '@tiptap/react';
-import { jsonBlockText, singleLine } from './nodeText';
+import { jsonBlockText, shownSceneNumber, singleLine } from './nodeText';
 import type { CharacterProfile } from '../stores/editorStore';
 import { isNonPrintingType } from './nonPrinting';
 import { t } from '../i18n';
@@ -114,6 +114,8 @@ export interface SceneBreakdownStats {
 
 export interface PacingDataPoint {
   sceneIndex: number;
+  /** The scene's number as the editor shows it. */
+  number: string;
   heading: string;
   dialogueWords: number;
   actionWords: number;
@@ -124,7 +126,22 @@ export interface CharacterPresenceEntry {
   name: string;
   color: string;
   scenes: boolean[]; // true if character appears in scene at that index
+  /** Speeches in each scene, by scene index. */
+  speeches: number[];
+  /** Words spoken in each scene, by scene index. */
+  words: number[];
+  /** Index of the first and last scene the character speaks in. */
+  first: number;
+  last: number;
+  /**
+   * The longest run of scenes between the first and the last without a line
+   * from the character — where they drop out of the story — or null.
+   */
+  longestAbsence: { from: number; length: number } | null;
 }
+
+/** How the presence map lists its characters. */
+export type PresenceOrder = 'scenes' | 'first' | 'last' | 'dialogue' | 'name';
 
 // ── Computation functions ────────────────────────────────────────────
 
@@ -132,6 +149,8 @@ export interface CharacterPresenceEntry {
  * Walk the document and extract per-scene data in one pass.
  */
 interface SceneData {
+  /** The scene's number as the editor shows it. */
+  number: string;
   heading: string;
   prefix: string;
   location: string;
@@ -166,6 +185,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
       const headingText = singleLine(text);
       const parsed = parseHeading(headingText);
       current = {
+        number: shownSceneNumber(node.attrs, scenes.length),
         heading: headingText,
         prefix: parsed.prefix,
         location: parsed.location,
@@ -364,6 +384,7 @@ export function computePacingData(doc: JSONContent): PacingDataPoint[] {
     for (const data of scene.dialogueByCharacter.values()) dialogueWords += data.words;
     return {
       sceneIndex: i,
+      number: scene.number,
       heading: scene.heading,
       dialogueWords,
       actionWords: scene.actionWords,
@@ -377,30 +398,50 @@ export function computeCharacterPresence(
   characterProfiles: CharacterProfile[],
 ): CharacterPresenceEntry[] {
   const scenes = extractSceneData(doc);
-  const allCharacters = new Map<string, { color: string; scenesPresent: Set<number> }>();
+  const colors = new Map(characterProfiles.map((p) => [p.name.toUpperCase(), p.color]));
+  const names: string[] = [];
+  for (const scene of scenes) for (const name of scene.dialogueByCharacter.keys()) if (!names.includes(name)) names.push(name);
 
-  const profileMap = new Map<string, CharacterProfile>();
-  for (const p of characterProfiles) profileMap.set(p.name.toUpperCase(), p);
-
-  scenes.forEach((scene, sceneIdx) => {
-    for (const name of scene.dialogueByCharacter.keys()) {
-      let entry = allCharacters.get(name);
-      if (!entry) {
-        const profile = profileMap.get(name);
-        entry = { color: profile?.color || '#666', scenesPresent: new Set() };
-        allCharacters.set(name, entry);
-      }
-      entry.scenesPresent.add(sceneIdx);
+  const entries = names.map((name): CharacterPresenceEntry => {
+    const lines = scenes.map((scene) => scene.dialogueByCharacter.get(name));
+    const present = lines.map(Boolean);
+    const first = present.indexOf(true);
+    const last = present.lastIndexOf(true);
+    let longestAbsence: CharacterPresenceEntry['longestAbsence'] = null;
+    let run = 0;
+    for (let i = first + 1; i < last; i++) {
+      run = present[i] ? 0 : run + 1;
+      if (run > (longestAbsence?.length ?? 0)) longestAbsence = { from: i - run + 1, length: run };
     }
+    return {
+      name,
+      color: colors.get(name) || '#666',
+      scenes: present,
+      speeches: lines.map((l) => l?.lines ?? 0),
+      words: lines.map((l) => l?.words ?? 0),
+      first,
+      last,
+      longestAbsence,
+    };
   });
+  return sortPresence(entries, 'scenes');
+}
 
-  // Sort by most appearances
-  const entries = Array.from(allCharacters.entries())
-    .sort((a, b) => b[1].scenesPresent.size - a[1].scenesPresent.size);
+const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const sceneCount = (e: CharacterPresenceEntry) => e.scenes.filter(Boolean).length;
 
-  return entries.map(([name, data]) => ({
-    name,
-    color: data.color,
-    scenes: scenes.map((_, i) => data.scenesPresent.has(i)),
-  }));
+/**
+ * The presence map's characters in `order`; ties go to more scenes, then the earlier first scene.
+ * Ties after that keep the order `entries` came in (the sort is stable): first appearance, as the map
+ * always listed them, since computeCharacterPresence builds entries in the order characters first speak.
+ */
+export function sortPresence(entries: CharacterPresenceEntry[], order: PresenceOrder): CharacterPresenceEntry[] {
+  const key: Record<PresenceOrder, (a: CharacterPresenceEntry, b: CharacterPresenceEntry) => number> = {
+    scenes: (a, b) => sceneCount(b) - sceneCount(a),
+    first: (a, b) => a.first - b.first,
+    last: (a, b) => b.last - a.last,
+    dialogue: (a, b) => total(b.words) - total(a.words),
+    name: (a, b) => a.name.localeCompare(b.name),
+  };
+  return [...entries].sort((a, b) => key[order](a, b) || sceneCount(b) - sceneCount(a) || a.first - b.first);
 }

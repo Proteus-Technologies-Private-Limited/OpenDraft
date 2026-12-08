@@ -87,7 +87,23 @@
       "sceneLabel": "Scène {{number}}"
     },
     "presence": {
-      "title": "Présence des personnages par scène"
+      "title": "Présence des personnages par scène",
+      "order": "Ordre",
+      "orders": {
+        "scenes": "Plus de scènes",
+        "first": "Première apparition",
+        "last": "Dernière apparition",
+        "dialogue": "Plus de dialogue",
+        "name": "Nom"
+      },
+      "showEveryone": "Afficher tout le monde ({{count}})",
+      "absence": "Plus longue absence",
+      "absenceTip": "Le plus de scènes d’affilée sans une réplique, entre la première et la dernière du personnage",
+      "absenceRange": "Aucune réplique de la scène {{from}} à la scène {{to}}",
+      "cellTip": "Scène {{scene}} : {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} réplique",
+      "speeches_many": "{{count}} de répliques",
+      "speeches_other": "{{count}} répliques"
     },
     "timing": {
       "title": "Rapport de minutage – estim. {{time}}",

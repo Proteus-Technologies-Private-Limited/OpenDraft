@@ -84,7 +84,22 @@
       "sceneLabel": "Sahne {{number}}"
     },
     "presence": {
-      "title": "Sahneye göre karakter varlığı"
+      "title": "Sahneye göre karakter varlığı",
+      "order": "Sıralama",
+      "orders": {
+        "scenes": "En çok sahne",
+        "first": "İlk görünüş",
+        "last": "Son görünüş",
+        "dialogue": "En çok diyalog",
+        "name": "Ad"
+      },
+      "showEveryone": "Herkesi göster ({{count}})",
+      "absence": "En uzun yokluk",
+      "absenceTip": "Karakterin ilk ve son sahnesi arasında repliksiz art arda en çok sahne",
+      "absenceRange": "{{from}}. sahneden {{to}}. sahneye kadar replik yok",
+      "cellTip": "Sahne {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} replik",
+      "speeches_other": "{{count}} replik"
     },
     "timing": {
       "title": "Süre raporu — tahmini {{time}}",

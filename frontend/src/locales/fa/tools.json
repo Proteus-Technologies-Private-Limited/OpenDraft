@@ -84,7 +84,22 @@
       "sceneLabel": "سکانس {{number}}"
     },
     "presence": {
-      "title": "حضور شخصیت‌ها به تفکیک سکانس"
+      "title": "حضور شخصیت‌ها به تفکیک سکانس",
+      "order": "ترتیب",
+      "orders": {
+        "scenes": "بیشترین صحنه",
+        "first": "نخستین حضور",
+        "last": "آخرین حضور",
+        "dialogue": "بیشترین دیالوگ",
+        "name": "نام"
+      },
+      "showEveryone": "نمایش همه ({{count}})",
+      "absence": "طولانی‌ترین غیبت",
+      "absenceTip": "بیشترین صحنه‌های پیاپی بدون دیالوگ، میان نخستین و آخرین صحنهٔ شخصیت",
+      "absenceRange": "بدون دیالوگ از صحنهٔ {{from}} تا {{to}}",
+      "cellTip": "صحنهٔ {{scene}}: {{speeches}}، {{words}}",
+      "speeches_one": "{{count}} دیالوگ",
+      "speeches_other": "{{count}} دیالوگ"
     },
     "timing": {
       "title": "گزارش زمان‌بندی — تقریباً {{time}}",

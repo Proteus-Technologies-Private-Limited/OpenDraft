@@ -90,7 +90,24 @@
       "sceneLabel": "Сцена {{number}}"
     },
     "presence": {
-      "title": "Присутствие персонажей по сценам"
+      "title": "Присутствие персонажей по сценам",
+      "order": "Порядок",
+      "orders": {
+        "scenes": "Больше всего сцен",
+        "first": "Первое появление",
+        "last": "Последнее появление",
+        "dialogue": "Больше всего реплик",
+        "name": "Имя"
+      },
+      "showEveryone": "Показать всех ({{count}})",
+      "absence": "Самое долгое отсутствие",
+      "absenceTip": "Больше всего сцен подряд без реплик между первой и последней сценой персонажа",
+      "absenceRange": "Нет реплик со сцены {{from}} по {{to}}",
+      "cellTip": "Сцена {{scene}}: {{speeches}}, {{words}}",
+      "speeches_one": "{{count}} реплика",
+      "speeches_few": "{{count}} реплики",
+      "speeches_many": "{{count}} реплик",
+      "speeches_other": "{{count}} реплики"
     },
     "timing": {
       "title": "Отчёт по хронометражу — ≈ {{time}}",

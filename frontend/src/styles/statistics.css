@@ -243,6 +243,41 @@
   border-radius: 2px;
 }
 
+/* The longest run of scenes a character is out of, shaded across the row. */
+.stats-presence-gap {
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.stats-presence-absence-col {
+  font-size: 10px;
+  color: var(--fd-text-muted);
+  padding-right: 8px !important;
+  font-weight: 400 !important;
+}
+
+.stats-presence-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-presence-tip {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-presence-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* ── Empty state ─────────────────────────────────────────────── */
 
 .stats-empty {
