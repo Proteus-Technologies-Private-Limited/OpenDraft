@@ -3,6 +3,8 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
 import SourceBackupRecovery from './SourceBackupRecovery';
+import ScriptDiffView from './ScriptDiffView';
+import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
@@ -1846,6 +1848,66 @@ const MenuBar: React.FC<MenuBarProps> = ({
     );
   };
 
+  // File → Export → Breakdown Sheets: every scene's needs on a page of its own (utils/breakdownSheets).
+  const handleExportBreakdownSheets = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const [{ breakdownSheetDocument, breakdownLayout }, { exportPDF }, { activeTimingOptions }] = await Promise.all([
+        import('../utils/breakdownSheets'), import('../utils/pdfExporter'), import('../utils/scriptTiming'),
+      ]);
+      // i18n-ignore: the script's own name when it has none, as every export names it
+      const title = s.documentTitle || 'Untitled';
+      const doc = breakdownSheetDocument({
+        doc: exportJSON(editor),
+        characterProfiles: s.characterProfiles,
+        tags: s.tags,
+        tagCategories: s.tagCategories,
+        timing: activeTimingOptions(s.pageLayout),
+      }, title);
+      if (!doc.content?.length) {
+        showToast(t('messages:breakdownSheets.noScenes'), 'info');
+        return;
+      }
+      // i18n-ignore: the file name is written to disk, in the form the other exports use
+      const warning = await exportPDF(doc, `${sanitizeExportFilename(title)} - Breakdown Sheets`, breakdownLayout(s.pageLayout), {
+        documentTitle: title,
+        documentFont: s.fontFamily,
+        includeTitlePage: false,
+        showRevisionMarks: false,
+        textColors: false,
+      });
+      if (warning) showToast(warning, 'error');
+    } catch (err) {
+      console.error('Breakdown sheets export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+
+  const [fileComparison, setFileComparison] = useState<FileComparison | null>(null);
+  const handleCompareWithFile = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const file = await openTextOrBinaryFile(importFilters(), binaryImportExtensions());
+      if (!file) return;
+      const comparison = await compareWithFile(file.name, file.bytes ?? file.text ?? '', editor.getJSON());
+      setFileComparison(comparison);
+      if (comparison.warnings.length > 0) {
+        showToast(t('menu:toasts.compareFileNotes', { notes: comparison.warnings.length, first: comparison.warnings[0] }), 'info');
+        for (const w of comparison.warnings) console.warn('[Compare with file]', w);
+      }
+    } catch (err) {
+      if (isImportCancelled(err)) return;
+      console.error('Compare with file failed:', err);
+      showToast(t('menu:toasts.compareFileFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+  // Back to the script, where the writer was: the comparison never had it.
+  const closeFileComparison = useCallback(() => {
+    setFileComparison(null);
+    editor?.commands.focus();
+  }, [editor]);
+
   const handleImport = useCallback(async () => {
     if (!editor) return;
     try {
@@ -3415,6 +3477,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           },
           {
+            icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
+            title: t('menu:file.exportIndexCardsTip'),
+            action: () => setStoryExport('indexCards'),
+            disabled: !editor,
+          },
+          {
+            icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
+            title: t('menu:file.exportBreakdownSheetsTip'),
+            action: () => { void handleExportBreakdownSheets(); },
+            disabled: !editor,
+          },
+          {
             icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
             title: t('menu:file.exportSubmissionTip'),
             action: () => {
@@ -3468,6 +3542,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             action: handleTrackChangesToggle,
           },
           { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
+          { icon: <FaClone />, label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
         ],
       },
       // App builds only: a browser tab has nothing that can hold on to a
@@ -4925,6 +5000,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
         && editor.commands.setElementNumber(value, numberDialog.position)}
     />}
     {sourceBackupOpen && <SourceBackupRecovery onClose={() => setSourceBackupOpen(false)} />}
+    {/* A modal over the script: focus moves into it and stays there, so nothing
+        typed reaches a script the writer cannot see; Escape closes it. */}
+    {fileComparison && (
+      <ModalOverlay
+        className="script-diff-overlay"
+        dialogLabel={t('menu:file.compareWithFile')}
+        onClick={(e) => { if (e.target === e.currentTarget) closeFileComparison(); }}
+      >
+        <ScriptDiffView
+          docA={fileComparison.mine}
+          docB={fileComparison.theirs}
+          labelA={documentTitle}
+          labelB={fileComparison.name}
+          onClose={closeFileComparison}
+        />
+      </ModalOverlay>
+    )}
     <RecoverBackupDialog
       open={recoverBackupOpen}
       onClose={() => setRecoverBackupOpen(false)}

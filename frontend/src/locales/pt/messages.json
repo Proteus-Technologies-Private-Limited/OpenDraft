@@ -175,7 +175,19 @@
       "shootDay_other": "{{count}} dias de filmagem",
       "emptyDay_one": "{{count}} dia sem cenas, marcado H",
       "emptyDay_many": "{{count}} de dias sem cenas, marcados H",
-      "emptyDay_other": "{{count}} dias sem cenas, marcados H"
+      "emptyDay_other": "{{count}} dias sem cenas, marcados H",
+      "storyDay_one": "{{count}} dia",
+      "storyDay_many": "{{count}} de dias",
+      "storyDay_other": "{{count}} dias",
+      "sceneWithoutDay_one": "{{count}} cena sem dia",
+      "sceneWithoutDay_many": "{{count}} de cenas sem dia",
+      "sceneWithoutDay_other": "{{count}} cenas sem dia",
+      "changeToCheck_one": "{{count}} mudança a verificar",
+      "changeToCheck_many": "{{count}} de mudanças a verificar",
+      "changeToCheck_other": "{{count}} mudanças a verificar",
+      "shot_one": "{{count}} plano",
+      "shot_many": "{{count}} de planos",
+      "shot_other": "{{count}} planos"
     },
     "scenes": {
       "label": "Relatório de cenas",
@@ -273,6 +285,52 @@
         "scenes": "Cenas",
         "sceneNumbers": "Números das cenas",
         "notes": "Notas"
+      }
+    },
+    "storyDays": {
+      "label": "Dias da história",
+      "description": "As cenas dia a dia da história, quem está nelas e o que veste, e mudanças de figurino a verificar",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(sem dia)",
+      "changed": "Veste {{to}} na cena {{scene}} depois de {{from}} na cena {{before}}.",
+      "columns": {
+        "day": "Dia",
+        "costumes": "Figurino (cena)",
+        "check": "A verificar"
+      }
+    },
+    "shotList": {
+      "label": "Lista de planos",
+      "description": "Cada plano, cena a cena, com os personagens que mostra, o que vestem e o que foi marcado nele",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Cena",
+        "shot": "Plano",
+        "description": "Descrição",
+        "characters": "Personagens",
+        "tagged": "Marcado"
+      }
+    },
+    "wordUsage": {
+      "label": "Uso de palavras",
+      "description": "As palavras em que o roteiro se apoia: quantas vezes, em quantas cenas e quem mais as diz",
+      "summary": "Palavras: {{words}} · Usos: {{uses}}",
+      "columns": {
+        "word": "Palavra",
+        "uses": "Usos",
+        "scenes": "Cenas",
+        "dialogue": "No diálogo",
+        "action": "Na ação",
+        "mostBy": "Quem mais diz"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Frases repetidas",
+      "description": "Frases de três a seis palavras que o roteiro usa mais de uma vez, e onde",
+      "summary": "Frases: {{phrases}}",
+      "columns": {
+        "phrase": "Frase",
+        "sceneNumbers": "Números das cenas"
       }
     },
     "notes": {
@@ -465,6 +523,7 @@
     "zipUnreadable_many": "Não foi possível ler os roteiros: {{names}}",
     "zipUnreadable_other": "Não foi possível ler os roteiros: {{names}}",
     "twoUpPageSize": "O tamanho da página não é válido, então não é possível colocar duas páginas por folha.",
+    "sheetSize": "As páginas não cabem na folha em que serão impressas.",
     "twoUpStructure": "Não foi possível colocar duas páginas por folha: o PDF tinha uma estrutura inesperada.",
     "twoUpPageStructure": "Não foi possível colocar duas páginas por folha: a página {{page}} tinha uma estrutura inesperada.",
     "avEmpty": "Este documento não tem conteúdo AV para exportar.",
@@ -521,5 +580,20 @@
     "kokoroUnknown": "erro desconhecido",
     "backgroundStopped": "Não foi possível continuar a leitura. Verifique a voz do sistema e tente novamente.",
     "systemStopped": "O mecanismo de fala do sistema parou de responder: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: folha de decupagem",
+    "location": "Locação",
+    "timeOfDay": "Período do dia",
+    "length": "Duração (páginas · tempo de tela)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Sinopse",
+    "setting": "Ambientação",
+    "cast": "Elenco",
+    "notSpeaking": "{{name}} (sem falas)",
+    "wearing": "{{name}}, usando {{costumes}}",
+    "nothingTagged": "Nada marcado nesta cena ainda.",
+    "noScenes": "O roteiro ainda não tem cenas para decupar.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

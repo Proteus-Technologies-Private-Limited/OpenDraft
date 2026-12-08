@@ -164,7 +164,15 @@
       "shootDay_one": "{{count}} शूटिंग दिन",
       "shootDay_other": "{{count}} शूटिंग दिन",
       "emptyDay_one": "बिना सीन के {{count}} दिन, H चिह्नित",
-      "emptyDay_other": "बिना सीन के {{count}} दिन, H चिह्नित"
+      "emptyDay_other": "बिना सीन के {{count}} दिन, H चिह्नित",
+      "storyDay_one": "{{count}} दिन",
+      "storyDay_other": "{{count}} दिन",
+      "sceneWithoutDay_one": "बिना दिन के {{count}} सीन",
+      "sceneWithoutDay_other": "बिना दिन के {{count}} सीन",
+      "changeToCheck_one": "जाँचने को {{count}} बदलाव",
+      "changeToCheck_other": "जाँचने को {{count}} बदलाव",
+      "shot_one": "{{count}} शॉट",
+      "shot_other": "{{count}} शॉट"
     },
     "scenes": {
       "label": "सीन रिपोर्ट",
@@ -262,6 +270,52 @@
         "scenes": "सीन",
         "sceneNumbers": "सीन नंबर",
         "notes": "नोट्स"
+      }
+    },
+    "storyDays": {
+      "label": "कहानी के दिन",
+      "description": "कहानी के दिन-ब-दिन सीन, उनमें कौन है और क्या पहने है, और जाँचने लायक पोशाक बदलाव",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(कोई दिन नहीं)",
+      "changed": "सीन {{before}} में {{from}} के बाद सीन {{scene}} में {{to}} पहना है।",
+      "columns": {
+        "day": "दिन",
+        "costumes": "पोशाक (सीन)",
+        "check": "जाँचें"
+      }
+    },
+    "shotList": {
+      "label": "शॉट लिस्ट",
+      "description": "हर शॉट, सीन दर सीन, दिखाए गए किरदारों, उनकी पोशाक और उसमें टैग की गई चीज़ों के साथ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "सीन",
+        "shot": "शॉट",
+        "description": "विवरण",
+        "characters": "किरदार",
+        "tagged": "टैग किया गया"
+      }
+    },
+    "wordUsage": {
+      "label": "शब्द उपयोग",
+      "description": "वे शब्द जिन पर स्क्रिप्ट टिकी है: कितनी बार, कितने सीन में, और कौन सबसे ज़्यादा बोलता है",
+      "summary": "शब्द: {{words}} · उपयोग: {{uses}}",
+      "columns": {
+        "word": "शब्द",
+        "uses": "उपयोग",
+        "scenes": "सीन",
+        "dialogue": "संवाद में",
+        "action": "एक्शन में",
+        "mostBy": "सबसे ज़्यादा कहने वाला"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "दोहराए गए वाक्यांश",
+      "description": "तीन से छह शब्दों के वाक्यांश जो स्क्रिप्ट एक से ज़्यादा बार इस्तेमाल करती है, और कहाँ",
+      "summary": "वाक्यांश: {{phrases}}",
+      "columns": {
+        "phrase": "वाक्यांश",
+        "sceneNumbers": "सीन नंबर"
       }
     },
     "notes": {
@@ -445,6 +499,7 @@
     "zipUnreadable_one": "स्क्रिप्ट पढ़ी नहीं जा सकी: {{names}}",
     "zipUnreadable_other": "स्क्रिप्ट पढ़ी नहीं जा सकीं: {{names}}",
     "twoUpPageSize": "पेज का आकार मान्य नहीं है, इसलिए पेजों को दो-दो करके एक शीट पर नहीं रखा जा सकता।",
+    "sheetSize": "पेज उस शीट में नहीं आते जिस पर उन्हें प्रिंट होना है।",
     "twoUpStructure": "पेजों को दो-दो करके एक शीट पर नहीं रखा जा सका: PDF का ढाँचा अपेक्षित नहीं था।",
     "twoUpPageStructure": "पेजों को दो-दो करके एक शीट पर नहीं रखा जा सका: पेज {{page}} का ढाँचा अपेक्षित नहीं था।",
     "avEmpty": "इस दस्तावेज़ में एक्सपोर्ट करने लायक AV सामग्री नहीं है।",
@@ -501,5 +556,20 @@
     "kokoroUnknown": "अज्ञात त्रुटि",
     "backgroundStopped": "पढ़ना जारी नहीं रह सका। सिस्टम की आवाज़ जाँचें और फिर प्रयास करें।",
     "systemStopped": "सिस्टम स्पीच इंजन ने जवाब देना बंद कर दिया: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ब्रेकडाउन शीट",
+    "location": "लोकेशन",
+    "timeOfDay": "दिन का समय",
+    "length": "लंबाई (पेज · स्क्रीन टाइम)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "सारांश",
+    "setting": "माहौल",
+    "cast": "कलाकार",
+    "notSpeaking": "{{name}} (बिना संवाद)",
+    "wearing": "{{name}}, पहने हुए {{costumes}}",
+    "nothingTagged": "इस सीन में अभी कुछ टैग नहीं किया गया है।",
+    "noScenes": "स्क्रिप्ट में अभी ब्रेकडाउन के लिए कोई सीन नहीं है।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

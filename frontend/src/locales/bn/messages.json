@@ -164,7 +164,15 @@
       "shootDay_one": "{{count}}টি শুটিং দিন",
       "shootDay_other": "{{count}}টি শুটিং দিন",
       "emptyDay_one": "দৃশ্য ছাড়া {{count}}টি দিন, H চিহ্নিত",
-      "emptyDay_other": "দৃশ্য ছাড়া {{count}}টি দিন, H চিহ্নিত"
+      "emptyDay_other": "দৃশ্য ছাড়া {{count}}টি দিন, H চিহ্নিত",
+      "storyDay_one": "{{count}}টি দিন",
+      "storyDay_other": "{{count}}টি দিন",
+      "sceneWithoutDay_one": "দিন ছাড়া {{count}}টি দৃশ্য",
+      "sceneWithoutDay_other": "দিন ছাড়া {{count}}টি দৃশ্য",
+      "changeToCheck_one": "যাচাইয়ের জন্য {{count}}টি পরিবর্তন",
+      "changeToCheck_other": "যাচাইয়ের জন্য {{count}}টি পরিবর্তন",
+      "shot_one": "{{count}}টি শট",
+      "shot_other": "{{count}}টি শট"
     },
     "scenes": {
       "label": "সিন রিপোর্ট",
@@ -262,6 +270,52 @@
         "scenes": "সিন",
         "sceneNumbers": "সিন নম্বর",
         "notes": "নোট"
+      }
+    },
+    "storyDays": {
+      "label": "গল্পের দিন",
+      "description": "গল্পের দিন অনুযায়ী দৃশ্য, কে আছে ও কী পরেছে, আর যাচাইয়ের মতো পোশাক বদল",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(দিন নেই)",
+      "changed": "দৃশ্য {{before}}-এ {{from}}-এর পর দৃশ্য {{scene}}-এ {{to}} পরেছে।",
+      "columns": {
+        "day": "দিন",
+        "costumes": "পোশাক (দৃশ্য)",
+        "check": "যাচাই করুন"
+      }
+    },
+    "shotList": {
+      "label": "শট তালিকা",
+      "description": "প্রতিটি শট, দৃশ্য ধরে, দেখানো চরিত্র, তাদের পোশাক আর এতে ট্যাগ করা জিনিস সহ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "দৃশ্য",
+        "shot": "শট",
+        "description": "বর্ণনা",
+        "characters": "চরিত্র",
+        "tagged": "ট্যাগ করা"
+      }
+    },
+    "wordUsage": {
+      "label": "শব্দের ব্যবহার",
+      "description": "যে শব্দগুলোর ওপর স্ক্রিপ্ট ভর করে: কতবার, কতগুলো দৃশ্যে, আর কে সবচেয়ে বেশি বলে",
+      "summary": "শব্দ: {{words}} · ব্যবহার: {{uses}}",
+      "columns": {
+        "word": "শব্দ",
+        "uses": "ব্যবহার",
+        "scenes": "দৃশ্য",
+        "dialogue": "সংলাপে",
+        "action": "অ্যাকশনে",
+        "mostBy": "সবচেয়ে বেশি বলে"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "পুনরাবৃত্ত বাক্যাংশ",
+      "description": "তিন থেকে ছয় শব্দের বাক্যাংশ যা স্ক্রিপ্ট একাধিকবার ব্যবহার করে, এবং কোথায়",
+      "summary": "বাক্যাংশ: {{phrases}}",
+      "columns": {
+        "phrase": "বাক্যাংশ",
+        "sceneNumbers": "দৃশ্য নম্বর"
       }
     },
     "notes": {
@@ -445,6 +499,7 @@
     "zipUnreadable_one": "স্ক্রিপ্ট পড়া যায়নি: {{names}}",
     "zipUnreadable_other": "স্ক্রিপ্ট পড়া যায়নি: {{names}}",
     "twoUpPageSize": "পৃষ্ঠার আকার বৈধ নয়, তাই পৃষ্ঠাগুলো এক শিটে দুটি করে বসানো যায় না।",
+    "sheetSize": "পৃষ্ঠাগুলো যে শিটে প্রিন্ট হবে তাতে আঁটছে না।",
     "twoUpStructure": "পৃষ্ঠাগুলো এক শিটে দুটি করে বসানো যায়নি: PDF-এর কাঠামো অপ্রত্যাশিত ছিল।",
     "twoUpPageStructure": "পৃষ্ঠাগুলো এক শিটে দুটি করে বসানো যায়নি: পৃষ্ঠা {{page}}-এর কাঠামো অপ্রত্যাশিত ছিল।",
     "avEmpty": "এই ডকুমেন্টে এক্সপোর্ট করার মতো AV কনটেন্ট নেই।",
@@ -501,5 +556,20 @@
     "kokoroUnknown": "অজানা ত্রুটি",
     "backgroundStopped": "পড়া চালিয়ে যাওয়া যায়নি। সিস্টেমের কণ্ঠ পরীক্ষা করে আবার চেষ্টা করুন।",
     "systemStopped": "সিস্টেম স্পিচ ইঞ্জিন সাড়া দেওয়া বন্ধ করেছে: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ব্রেকডাউন শিট",
+    "location": "লোকেশন",
+    "timeOfDay": "দিনের সময়",
+    "length": "দৈর্ঘ্য (পৃষ্ঠা · স্ক্রিন টাইম)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "সারাংশ",
+    "setting": "পরিবেশ",
+    "cast": "কাস্ট",
+    "notSpeaking": "{{name}} (সংলাপ নেই)",
+    "wearing": "{{name}}, পরনে {{costumes}}",
+    "nothingTagged": "এই দৃশ্যে এখনও কিছু ট্যাগ করা হয়নি।",
+    "noScenes": "স্ক্রিপ্টে এখনও ব্রেকডাউনের মতো কোনো দৃশ্য নেই।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

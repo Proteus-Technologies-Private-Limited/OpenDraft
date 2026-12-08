@@ -131,6 +131,7 @@
     { page: 'Index Cards', title: 'Index Cards', section: '', text: 'Visual card-based scene browser. Corkboard view. Drag-and-drop scene reordering.', url: 'index-cards.html' },
     { page: 'Index Cards', title: 'Scene Cards', section: 'Cards', text: 'Each card shows scene heading location time. Synopsis brief summary. Click synopsis type description.', url: 'index-cards.html#scene-cards' },
     { page: 'Index Cards', title: 'Reorder Scenes', section: 'Reorder', text: 'Drag-and-drop scene reordering. Click hold card drag new position. Moves actual scene content. Undo Cmd Z.', url: 'index-cards.html#reorder-scenes' },
+    { page: 'Index Cards', title: 'Printing the Cards', section: 'Print', text: 'Print index cards PDF 3 x 5 A6 card stock four to a sheet plain paper cut out dashed lines scene colour number heading synopsis length screen time File Export Index Cards.', url: 'index-cards.html#print' },
     { page: 'Index Cards', title: 'Fullscreen Mode', section: 'Fullscreen', text: 'Fullscreen toggle expand index cards entire window. Distraction-free story structure corkboard.', url: 'index-cards.html#fullscreen' },
 
     // Beat Board
@@ -191,6 +192,8 @@
     { page: 'Script Statistics & Timing', title: 'Pacing Chart', section: 'Pacing', text: 'Pacing chart dialogue versus action density. Area chart rhythm peaks valleys. Dialogue-heavy action-heavy sections.', url: 'script-statistics.html#pacing' },
     { page: 'Script Statistics & Timing', title: 'Character Presence Map', section: 'Presence', text: 'Character presence map heatmap grid. Rows characters columns scenes. Who appears where. Protagonist disappearing stretches.', url: 'script-statistics.html#character-presence' },
     { page: 'Script Statistics & Timing', title: 'Day Out of Days', section: 'Reports', text: 'Day Out of Days DOOD cast shoot days start work hold finish SW W WF SWF H shooting schedule production report CSV PDF.', url: 'script-statistics.html#reports' },
+    { page: 'Script Statistics & Timing', title: 'Word Usage and Repeated Phrases', section: 'Reports', text: 'Word usage overused words frequency vocabulary repeated phrases repetition dialogue action said most by Reports CSV PDF.', url: 'script-statistics.html#reports' },
+    { page: 'Script Statistics & Timing', title: 'Breakdown Sheets', section: 'Breakdown Sheets', text: 'Breakdown sheets one page per scene production cast costumes props tagged elements location time of day eighths File Export PDF.', url: 'script-statistics.html#breakdown-sheets' },
     { page: 'Script Statistics & Timing', title: 'Reports', section: 'Reports', text: 'Tools Analytics Reports. Scene report, character report, location report, cast report, breakdown report of tagged props costumes, notes report, open notes with replies and resolved status. Export CSV spreadsheet scheduling, export PDF. Eighths of a page.', url: 'script-statistics.html#reports' },
     { page: 'Script Statistics', title: 'Shooting Schedule', section: 'Script Statistics', text: 'Shooting schedule shoot days stripboard shooting order eighths pages per day date cast silent scenes not scheduled export CSV PDF production plan.', url: 'script-statistics.html#shooting-schedule' },
     { page: 'Script Statistics & Timing', title: 'Script Timing', section: 'Timing', text: 'Estimated runtime screenplay. One page one minute. Printed lines white space blank lines. Story time without end credits. Status bar Est runtime. Scene navigator timing badge.', url: 'script-statistics.html#timing' },
@@ -207,6 +210,8 @@
     // Locations
     { page: 'Scene Details', title: 'Scene Details', section: '', text: 'Scene Details panel View Panels follows the cursor. Scene the cursor is in synopsis location look setting characters costumes tags shots. Previous next scene.', url: 'scene-details.html' },
     { page: 'Scene Details', title: 'Costumes in a Scene', section: 'Costumes', text: 'What each character wears in this scene in order. Costume change during the scene when does the change happen. New costume. Reorder remove. People who do not speak present non-speaking extras.', url: 'scene-details.html#costumes' },
+    { page: 'Scene Details', title: 'Story Day', section: 'Story Day', text: 'Story day DAY 1 NIGHT 1 timeline continuity same as before next day costumes Story Days report change of costume.', url: 'scene-details.html#story-day' },
+    { page: 'Scene Details', title: 'Shot List', section: 'Shots', text: 'Shot list report every shot scene by scene characters costumes tagged print export CSV PDF.', url: 'scene-details.html#shots' },
     { page: 'Scene Details', title: 'Location and Look', section: 'Location', text: 'Location card look as the heading says day night. Setting in this scene what is different. Add location to Location Profiles.', url: 'scene-details.html#location' },
     { page: 'Scene Details', title: 'Shots', section: 'Shots', text: 'Shot lines in the scene with references location look characters costume per shot. Add-on buttons make clip video.', url: 'scene-details.html#shots' },
     { page: 'Scene Details', title: 'Tagged in This Scene', section: 'Tags', text: 'Production tags in the scene by category props set dressing sound.', url: 'scene-details.html#tags' },
@@ -252,6 +257,7 @@
     { page: 'Managing Projects', title: 'Assets Tab', section: 'Assets', text: 'Upload files drag drop. Images documents videos. Tag assets organize. Preview images videos. Download filter search. Reference materials mood boards.', url: 'projects.html#assets-tab' },
 
     // Version History
+    { page: 'Version History', title: 'Comparing with a File', section: 'Compare with File', text: 'Compare with File draft sent back co-writer producer Final Draft PDF Word Fountain diff what changed added cut rewritten moved without opening. File Versions.', url: 'version-history.html#compare-file' },
     { page: 'Version History', title: 'Version History', section: '', text: 'Check in drafts compare versions restore previous work. Built-in version control Git. Time machine screenplay.', url: 'version-history.html' },
     { page: 'Version History', title: 'One Paragraph’s History', section: 'Version History', text: 'Paragraph history line history selected paragraph checkpoints earlier text restore this text undo Edit menu right-click older versions of a line.', url: 'version-history.html#paragraph-history' },
     { page: 'Version History', title: 'Checking In', section: 'Check In', text: 'File check in. Brief message describe changes. Finished scene rewrite. Snapshot saved version.', url: 'version-history.html#check-in' },

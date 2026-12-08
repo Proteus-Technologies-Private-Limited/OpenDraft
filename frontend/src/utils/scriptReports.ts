@@ -21,6 +21,8 @@ import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { dayOutOfDays } from './dayOutOfDays';
+import { shotListReport, storyDaysReport } from './continuityReports';
+import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 
 export interface ReportInput {
   doc: JSONContent;
@@ -111,7 +113,7 @@ export interface ReportScene {
 const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** Every tag id marked in a node's text. */
-function collectTagIds(node: JSONContent, out: Set<string>): void {
+export function collectTagIds(node: JSONContent, out: Set<string>): void {
   for (const mark of node.marks ?? []) {
     if (mark.type === 'productionTag' && typeof mark.attrs?.tagId === 'string') out.add(mark.attrs.tagId);
   }
@@ -235,9 +237,9 @@ export function formatEighths(eighths: number): string {
 }
 
 type CountKey = 'scene' | 'speakingCharacter' | 'location' | 'castMember' | 'taggedItem' | 'category' | 'openNote' | 'note' | 'reply'
-  | 'shootDay' | 'emptyDay';
+  | 'shootDay' | 'emptyDay' | 'storyDay' | 'sceneWithoutDay' | 'changeToCheck' | 'shot';
 /** "3 scenes" / "1 scene" in the interface language, plural forms included. */
-const plural = (n: number, what: CountKey): string => {
+export const plural = (n: number, what: CountKey): string => {
   switch (what) {
     case 'scene': return t('messages:reports.count.scene', { count: n });
     case 'speakingCharacter': return t('messages:reports.count.speakingCharacter', { count: n });
@@ -249,6 +251,10 @@ const plural = (n: number, what: CountKey): string => {
     case 'note': return t('messages:reports.count.note', { count: n });
     case 'shootDay': return t('messages:reports.count.shootDay', { count: n });
     case 'emptyDay': return t('messages:reports.count.emptyDay', { count: n });
+    case 'storyDay': return t('messages:reports.count.storyDay', { count: n });
+    case 'sceneWithoutDay': return t('messages:reports.count.sceneWithoutDay', { count: n });
+    case 'changeToCheck': return t('messages:reports.count.changeToCheck', { count: n });
+    case 'shot': return t('messages:reports.count.shot', { count: n });
     default: return t('messages:reports.count.reply', { count: n });
   }
 };
@@ -690,6 +696,10 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
+  { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
+  { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
+  { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
+  { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];

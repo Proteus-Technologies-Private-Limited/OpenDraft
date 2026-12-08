@@ -12,7 +12,8 @@
  *   happens (a character can change costume within a scene);
  * - characters who are there without speaking;
  * - which of the location's looks the scene shows, and a note on how the place
- *   differs in this scene.
+ *   differs in this scene;
+ * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -46,6 +47,12 @@ export interface SceneDetails {
   lookId: string | null;
   /** What is different about the location in this scene. */
   setting: string;
+  /**
+   * The day of the story the scene happens on ("DAY 2", "NIGHT 1"), as the
+   * writer names it. Absent when none is given, so details written before
+   * story days existed read exactly as they did.
+   */
+  storyDay?: string;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -59,10 +66,20 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+/** Never kept: names that mean an object's prototype to code that copies keys one by one. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Keys this version does not know, kept as they came so a newer version's details survive an edit here. */
+function unknownKeys(r: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(r).filter(([key]) => !KNOWN_KEYS.has(key) && !UNSAFE_KEYS.has(key)));
+}
+
 /**
  * A heading's scene details, whatever the file or a collaborator sent. Anything
  * malformed is dropped rather than repaired: a costume without an id cannot be
- * shown, and a name that is not a string cannot be matched.
+ * shown, and a name that is not a string cannot be matched. Keys from a newer
+ * version are kept untouched.
  */
 export function readSceneDetails(raw: unknown): SceneDetails {
   let value = raw;
@@ -95,14 +112,74 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     : [];
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
-
-  if (!Object.keys(costumes).length && !present.length && !lookId && !setting) return EMPTY_SCENE_DETAILS;
-  return { costumes, present, lookId, setting };
+  const storyDay = cleanStoryDay(text(r.storyDay));
+  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting;
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+    && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
+}
+
+// ── Story days ──────────────────────────────────────────────────────────────
+
+/** A story day as it is kept: one line, without spaces around it, in capitals as headings are. */
+export function cleanStoryDay(value: string): string {
+  return singleLine(value).trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+/** The scene with its story day set; an empty one clears it. */
+export function withStoryDay(d: SceneDetails, value: string): SceneDetails {
+  const storyDay = cleanStoryDay(value);
+  if (storyDay === (d.storyDay ?? '')) return d;
+  const next: SceneDetails = { ...d };
+  if (storyDay) next.storyDay = storyDay;
+  else delete next.storyDay;
+  return next;
+}
+
+const DIGIT = /^\p{Nd}$/u;
+const isDigit = (cp: number) => DIGIT.test(String.fromCodePoint(cp));
+
+/** The code point of zero in a decimal digit's script. Each script's digits run 0–9 in a block of ten. */
+function zeroOf(cp: number): number {
+  let start = cp;
+  while (isDigit(start - 1)) start--;
+  return cp - ((cp - start) % 10);
+}
+
+/**
+ * The story day after `day`: its last number one higher, in the same digits
+ * and at least as many of them ("DAY 2" → "DAY 3", "NIGHT 1" → "NIGHT 2",
+ * "DAY 09" → "DAY 10", "দিন ১" → "দিন ২"); empty when it ends in no number.
+ */
+export function storyDayAfter(day: string): string {
+  const match = /^(.*?)(\p{Nd}+)$/u.exec(cleanStoryDay(day));
+  if (!match) return '';
+  const digits = [...match[2]].map((c) => c.codePointAt(0)!);
+  const zero = zeroOf(digits[digits.length - 1]);
+  // Counted digit by digit, carrying, so a number of any length counts on
+  // exactly: a Number would lose it past 15 digits and write it as 1e+21.
+  const values = digits.map((cp) => cp - zeroOf(cp));
+  let i = values.length - 1;
+  while (i >= 0 && values[i] === 9) values[i--] = 0;
+  if (i < 0) values.unshift(1);
+  else values[i]++;
+  return `${match[1]}${values.map((v) => String.fromCodePoint(zero + v)).join('')}`;
+}
+
+/**
+ * The story days the Scene Details buttons offer a scene: the day of the
+ * nearest scene before it that has one ("Same as before"), and the day after
+ * that ("Next") — or, when no scene before it has a day, the day after its
+ * own. Either is empty when there is none to offer or the scene already has it.
+ */
+export function storyDayChoices(daysBefore: Array<string | undefined>, own: string | undefined): { same: string; next: string } {
+  const before = [...daysBefore].reverse().find(Boolean) ?? '';
+  const next = storyDayAfter(before || own || '');
+  return { same: before === (own ?? '') ? '' : before, next: next === (own ?? '') ? '' : next };
 }
 
 /** The value to store on the heading: null when there is nothing to keep. */

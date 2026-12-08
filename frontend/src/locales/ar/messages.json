@@ -208,7 +208,31 @@
       "emptyDay_two": "يومان بلا مشاهد، مُعلَّمان H",
       "emptyDay_few": "{{count}} أيام بلا مشاهد، مُعلَّمة H",
       "emptyDay_many": "{{count}} يومًا بلا مشاهد، مُعلَّمة H",
-      "emptyDay_other": "{{count}} يوم بلا مشاهد، مُعلَّمة H"
+      "emptyDay_other": "{{count}} يوم بلا مشاهد، مُعلَّمة H",
+      "storyDay_zero": "لا أيام",
+      "storyDay_one": "يوم واحد",
+      "storyDay_two": "يومان",
+      "storyDay_few": "{{count}} أيام",
+      "storyDay_many": "{{count}} يومًا",
+      "storyDay_other": "{{count}} يوم",
+      "sceneWithoutDay_zero": "لا مشاهد بلا يوم",
+      "sceneWithoutDay_one": "مشهد واحد بلا يوم",
+      "sceneWithoutDay_two": "مشهدان بلا يوم",
+      "sceneWithoutDay_few": "{{count}} مشاهد بلا يوم",
+      "sceneWithoutDay_many": "{{count}} مشهدًا بلا يوم",
+      "sceneWithoutDay_other": "{{count}} مشهد بلا يوم",
+      "changeToCheck_zero": "لا تغييرات للمراجعة",
+      "changeToCheck_one": "تغيير واحد للمراجعة",
+      "changeToCheck_two": "تغييران للمراجعة",
+      "changeToCheck_few": "{{count}} تغييرات للمراجعة",
+      "changeToCheck_many": "{{count}} تغييرًا للمراجعة",
+      "changeToCheck_other": "{{count}} تغيير للمراجعة",
+      "shot_zero": "لا لقطات",
+      "shot_one": "لقطة واحدة",
+      "shot_two": "لقطتان",
+      "shot_few": "{{count}} لقطات",
+      "shot_many": "{{count}} لقطة",
+      "shot_other": "{{count}} لقطة"
     },
     "scenes": {
       "label": "تقرير المشاهد",
@@ -306,6 +330,52 @@
         "scenes": "المشاهد",
         "sceneNumbers": "أرقام المشاهد",
         "notes": "ملاحظات"
+      }
+    },
+    "storyDays": {
+      "label": "أيام القصة",
+      "description": "المشاهد يومًا بيوم في القصة، ومن فيها وما يرتدون، وتغييرات الأزياء التي تستحق المراجعة",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(بلا يوم)",
+      "changed": "يرتدي {{to}} في المشهد {{scene}} بعد {{from}} في المشهد {{before}}.",
+      "columns": {
+        "day": "اليوم",
+        "costumes": "الأزياء (المشهد)",
+        "check": "للمراجعة"
+      }
+    },
+    "shotList": {
+      "label": "قائمة اللقطات",
+      "description": "كل لقطة، مشهدًا بمشهد، مع الشخصيات التي تظهرها وما ترتديه وما وُسم فيها",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "المشهد",
+        "shot": "اللقطة",
+        "description": "الوصف",
+        "characters": "الشخصيات",
+        "tagged": "الموسوم"
+      }
+    },
+    "wordUsage": {
+      "label": "استخدام الكلمات",
+      "description": "الكلمات التي يتكئ عليها النص: كم مرة، وفي كم مشهد، ومن يقولها أكثر",
+      "summary": "الكلمات: {{words}} · الاستخدامات: {{uses}}",
+      "columns": {
+        "word": "الكلمة",
+        "uses": "الاستخدامات",
+        "scenes": "المشاهد",
+        "dialogue": "في الحوار",
+        "action": "في الوصف",
+        "mostBy": "أكثر من يقولها"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "العبارات المكررة",
+      "description": "عبارات من ثلاث إلى ست كلمات يستخدمها النص أكثر من مرة، وأين",
+      "summary": "العبارات: {{phrases}}",
+      "columns": {
+        "phrase": "العبارة",
+        "sceneNumbers": "أرقام المشاهد"
       }
     },
     "notes": {
@@ -525,6 +595,7 @@
     "zipUnreadable_many": "تعذّرت قراءة السيناريوهات: {{names}}",
     "zipUnreadable_other": "تعذّرت قراءة السيناريوهات: {{names}}",
     "twoUpPageSize": "حجم الصفحة غير صالح، لذا لا يمكن وضع صفحتين في الورقة.",
+    "sheetSize": "الصفحات لا تتسع في الورقة التي ستُطبع عليها.",
     "twoUpStructure": "تعذّر وضع صفحتين في الورقة: بنية PDF غير متوقعة.",
     "twoUpPageStructure": "تعذّر وضع صفحتين في الورقة: بنية الصفحة {{page}} غير متوقعة.",
     "avEmpty": "لا يحتوي هذا المستند على محتوى AV للتصدير.",
@@ -581,5 +652,20 @@
     "kokoroUnknown": "خطأ غير معروف",
     "backgroundStopped": "تعذّرت متابعة القراءة. تحقّق من صوت النظام وحاول مجددًا.",
     "systemStopped": "توقف محرك الكلام في النظام عن الاستجابة: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ورقة تفصيل",
+    "location": "المكان",
+    "timeOfDay": "وقت اليوم",
+    "length": "الطول (صفحات · مدة العرض)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "الملخص",
+    "setting": "الأجواء",
+    "cast": "الممثلون",
+    "notSpeaking": "{{name}} (بلا حوار)",
+    "wearing": "{{name}}، يرتدي {{costumes}}",
+    "nothingTagged": "لا شيء موسوم في هذا المشهد بعد.",
+    "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }
