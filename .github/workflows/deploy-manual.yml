@@ -36,17 +36,42 @@ jobs:
           cp -r user-manual _site/user-manual
           cp -r images _site/images
 
-      # GitHub Pages serves no sitemap of its own, and a robots.txt under
-      # /OpenDraft/ is ignored (crawlers only read one at the domain root), so
-      # this file is submitted by hand in Google Search Console instead.
+      # The site's public address is https://open-draft.com: the web server
+      # there serves this Pages output under /about/, /blog/, /user-manual/,
+      # /images/, /faq.html, /report-issue.html, /robots.txt and /sitemap.xml
+      # (deploy/site.d/open-draft-website.caddy.example), while the web app
+      # keeps the root. Every canonical link already names open-draft.com; this
+      # sends anyone, crawlers included, who lands on the old GitHub Pages
+      # address to the same page there. It checks the hostname, so the copy
+      # served through open-draft.com never redirects.
+      - name: Redirect the GitHub Pages address to open-draft.com
+        run: |
+          set -euo pipefail
+          script='<script>(function(l){if(/\.github\.io$/.test(l.hostname)){var p=l.pathname.replace(/^\/OpenDraft(?=\/|$)/,"");if(p===""||p==="/"||p==="/index.html")p="/about/";l.replace("https://open-draft.com"+p+l.search+l.hash);}})(location);</script>'
+          count=0
+          while IFS= read -r -d '' f; do
+            SCRIPT="$script" perl -0pi -e 's/<head>/<head>\n  $ENV{SCRIPT}/' "$f"
+            grep -q 'l.replace("https://open-draft.com"' "$f" || { echo "::error::no redirect added to $f"; exit 1; }
+            count=$((count + 1))
+          done < <(find _site -name '*.html' -print0)
+          echo "redirect added to $count pages"
+          # Links written for the old address would send crawlers back to it.
+          if grep -rl --include='*.html' 'proteus-technologies-private-limited.github.io/OpenDraft' _site; then
+            echo "::error::pages above still link to the GitHub Pages address; use https://open-draft.com/"
+            exit 1
+          fi
+
+      # Served at https://open-draft.com/sitemap.xml, beside robots.txt, which
+      # names it. The landing page is at /about/; the root index.html only
+      # answers the old address, so it is left out.
       - name: Generate sitemap.xml
         run: |
           set -euo pipefail
-          base="https://proteus-technologies-private-limited.github.io/OpenDraft/"
+          base="https://open-draft.com/"
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            for src in landing/index.html landing/faq.html landing/report-issue.html landing/blog/*.html user-manual/*.html; do
+            for src in landing/about/index.html landing/faq.html landing/report-issue.html landing/blog/*.html user-manual/*.html; do
               path="${src#landing/}"
               path="${path%index.html}"
               lastmod="$(git log -1 --format=%cs -- "$src")"

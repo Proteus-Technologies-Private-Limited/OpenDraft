@@ -1,0 +1,14 @@
+# Served at https://open-draft.com/robots.txt. The web app shares that host, so
+# its private and per-user pages are kept out of search: shared reader copies,
+# collaboration invites, projects, settings and account links.
+User-agent: *
+Disallow: /api/
+Disallow: /read/
+Disallow: /collab/
+Disallow: /project/
+Disallow: /projects
+Disallow: /settings
+Disallow: /verify
+Disallow: /reset-password
+
+Sitemap: https://open-draft.com/sitemap.xml

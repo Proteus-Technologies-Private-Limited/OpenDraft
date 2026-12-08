@@ -27,8 +27,7 @@ const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const MANUAL_BASE = `${RAW_BASE}user-manual/`;
 
 /** The published manual, for the "open in browser" escape hatch. */
-export const MANUAL_WEB_URL =
-  'https://proteus-technologies-private-limited.github.io/OpenDraft/user-manual/';
+export const MANUAL_WEB_URL = 'https://open-draft.com/user-manual/';
 
 /**
  * Attribute holding the repo-relative path of an image that lives in the local
