@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Free Final Draft Alternative: Switch Without Losing Your Scripts - OpenDraft Blog</title>
+  <link rel="canonical" href="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/free-final-draft-alternative.html">
+  <meta name="description" content="Looking for a free alternative to Final Draft? OpenDraft opens your .fdx files with revision colours, bookmarks and locked scene numbers intact, saves back to .fdx, and runs on Mac, Windows, Linux, phones, tablets and the browser. Here is what carries over, what doesn't, and how to switch.">
+  <meta property="og:title" content="A free Final Draft alternative: what carries over from your .fdx, and how to switch">
+  <meta property="og:description" content="Open your Final Draft scripts in OpenDraft, keep writing with the same Tab and Enter flow, and send .fdx back to anyone still on Final Draft. Free and open source, on every device.">
+  <meta property="og:image" content="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/images/convert-final-draft/2-final-draft-script-opened-in-browser.jpg">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-08">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "A free Final Draft alternative: what carries over from your .fdx, and how to switch",
+    "description": "OpenDraft is a free, open-source alternative to Final Draft that opens and saves .fdx files, including revision colours, bookmarks and locked scene numbers.",
+    "image": "https://proteus-technologies-private-limited.github.io/OpenDraft/blog/images/convert-final-draft/2-final-draft-script-opened-in-browser.jpg",
+    "datePublished": "2026-12-08",
+    "author": { "@type": "Organization", "name": "Proteus Technologies" },
+    "publisher": { "@type": "Organization", "name": "OpenDraft" },
+    "mainEntityOfPage": "https://proteus-technologies-private-limited.github.io/OpenDraft/blog/free-final-draft-alternative.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Is there a free version of Final Draft?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Final Draft is paid software with a trial. OpenDraft is a free, open-source app that opens and saves Final Draft .fdx files, so you can keep working with Final Draft users without buying it." } },
+      { "@type": "Question", "name": "Can I open a Final Draft file without Final Draft?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the .fdx in OpenDraft, in the browser at open-draft.com or in the desktop or mobile app. The file is read on your own device and is not uploaded." } },
+      { "@type": "Question", "name": "Will my co-writer on Final Draft be able to open my script?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save or export as Final Draft (.fdx) and send that file. Revision marks, bookmarks, title page text, headers and footers and locked scene numbers go with it." } }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-surface-2: #1c1c25;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --color-warn: #e0b04a;
+      --color-warn-bg: rgba(224,176,74,0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(14,14,18,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--color-text);
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--color-text);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* ── ARTICLE ── */
+    .article-header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 120px 24px 32px;
+    }
+    .breadcrumb {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-wrap: balance;
+    }
+    .article-header .lede {
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+    .meta {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .hero-figure {
+      max-width: 1000px;
+      margin: 8px auto 48px;
+      padding: 0 24px;
+    }
+
+    article {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      font-size: 16.5px;
+    }
+    article h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 56px 0 14px;
+      scroll-margin-top: 80px;
+    }
+    article h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 10px;
+    }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    article code {
+      font-family: var(--font-mono);
+      background: rgba(255,255,255,0.07);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+    article pre {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0 0 18px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    article pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+    article blockquote {
+      border-left: 3px solid var(--color-accent);
+      padding: 4px 0 4px 18px;
+      margin: 0 0 18px;
+      font-style: italic;
+      color: var(--color-text);
+    }
+
+    figure { margin: 24px 0 32px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      text-align: center;
+    }
+
+    .step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 10px;
+      vertical-align: 3px;
+    }
+
+    .callout {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 0 0 20px;
+      font-size: 15px;
+    }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+    .callout-title { font-weight: 600; color: var(--color-text); margin-bottom: 6px; }
+    .callout.warn { border-color: rgba(224,176,74,0.35); background: var(--color-warn-bg); }
+    .callout.warn .callout-title { color: var(--color-warn); }
+
+    .settings {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 20px;
+      font-size: 15px;
+    }
+    .settings th, .settings td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+    .settings th { color: var(--color-text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .settings td:first-child { white-space: nowrap; color: var(--color-text); font-weight: 500; }
+
+    .toc {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 0 0 32px;
+      background: var(--color-surface);
+    }
+    .toc-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-secondary); margin-bottom: 8px; }
+    .toc ol { margin: 0 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 24px;
+      border-top: 1px solid var(--color-border);
+      text-align: center;
+    }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: 20px;
+        gap: 14px;
+      }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .article-header .lede { font-size: 16.5px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+      article h2 { font-size: 21px; margin-top: 44px; }
+      .settings td:first-child { white-space: normal; }
+    }
+    .callout.answer { border-color: rgba(196,85,206,0.45); background: rgba(196,85,206,0.07); }
+    .callout.answer .callout-title { color: var(--color-accent); }
+    .callout.answer ol, .callout.answer ul { margin-bottom: 0; }
+    .compare { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14.5px; }
+    .compare th, .compare td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+    .compare th { color: var(--color-text-secondary); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .compare td:first-child { color: var(--color-text); font-weight: 600; }
+    .table-wrap { overflow-x: auto; margin: 0 0 20px; }
+    .table-wrap .compare { margin: 0; min-width: 560px; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="../" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../">Home</a>
+        <a href="../#features">Features</a>
+        <a href="../#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Guides</div>
+    <h1>A free Final Draft alternative: what carries over from your .fdx, and how to switch</h1>
+    <p class="lede">If Final Draft is out of budget, or you&rsquo;re tired of paying for every upgrade, you don&rsquo;t have to give up your scripts or the people you write with. This guide covers what OpenDraft keeps when it opens a Final Draft file, what it doesn&rsquo;t, and how to switch in about five minutes.</p>
+    <p class="meta">8 December 2026 &middot; 7 minute read &middot; checked against OpenDraft 2.18</p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="images/convert-final-draft/2-final-draft-script-opened-in-browser.jpg" width="1512" height="759" alt="A Final Draft script opened in OpenDraft in the browser, formatted as it prints">
+    <figcaption>A Final Draft script opened in OpenDraft in the browser, with no install and no account.</figcaption>
+  </figure>
+
+  <article>
+    <div class="callout">
+      <p class="callout-title">Who wrote this</p>
+      <p>This guide is by the team behind OpenDraft, so read it with that in mind. We say plainly where Final Draft is still the better choice, and every claim about OpenDraft links to the part of its manual that explains it.</p>
+    </div>
+
+    <div class="callout answer">
+      <p class="callout-title">The short answer</p>
+      <ul>
+        <li><strong>OpenDraft is free and open source (MIT)</strong>, with no paid tier, no trial and no account. It runs in the browser and as an app on Mac, Windows, Linux, phones and tablets, and it works offline.</li>
+        <li><strong>It opens and saves Final Draft (.fdx) files</strong>, including revision colours and marks, bookmarks, title page text, headers and footers, and locked scene numbers.</li>
+        <li><strong>Final Draft is still the right choice</strong> if your production requires it by name, or you rely on its alt dialogue or exact page-for-page matching with other Final Draft users.</li>
+      </ul>
+    </div>
+
+    <div class="toc">
+      <div class="toc-title">On this page</div>
+      <ol>
+        <li><a href="#compare">Final Draft and OpenDraft side by side</a></li>
+        <li><a href="#fdx">What carries over from an .fdx</a></li>
+        <li><a href="#writing">Writing feels familiar</a></li>
+        <li><a href="#production">Production revisions</a></li>
+        <li><a href="#limits">Where Final Draft is still better</a></li>
+        <li><a href="#switch">How to switch, step by step</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol>
+    </div>
+
+    <h2 id="compare">Final Draft and OpenDraft side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th></th><th>Final Draft 13</th><th>OpenDraft</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td>Paid licence, US$249.99 list price, often on sale (<a href="https://www.finaldraft.com/pricing/" target="_blank" rel="noopener">pricing</a>)</td><td>Free, with every feature</td></tr>
+          <tr><td>Source code</td><td>Closed</td><td>Open source, MIT licence (<a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank" rel="noopener">GitHub</a>)</td></tr>
+          <tr><td>Platforms</td><td>Mac and Windows</td><td>Browser, Mac, Windows, Linux, phones and tablets</td></tr>
+          <tr><td>Final Draft files</td><td>Native</td><td>Opens and saves .fdx</td></tr>
+          <tr><td>Other formats</td><td>Imports and exports several</td><td>Opens Fountain, Fade In, Highland, WriterDuet, Celtx and PDF scripts; exports PDF, Word and Fountain</td></tr>
+          <tr><td>Co-writing</td><td>Real-time collaboration</td><td>Real-time collaboration through an invite link, which you can also run on your own server</td></tr>
+          <tr><td>Revisions</td><td>Revision colours, locked pages and scene numbers</td><td>The same, plus a revised-pages-only PDF</td></tr>
+          <tr><td>Planning</td><td>Beat Board, Story Map, index cards</td><td>Beat board, index cards, outline, character and location profiles</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fdx">What carries over from an .fdx</h2>
+    <p>OpenDraft reads the Final Draft file itself, not a PDF of it, so the script arrives as editable elements rather than a picture of pages. When you open an .fdx you keep:</p>
+    <ul>
+      <li><strong>Every standard element</strong>: scene headings, action, characters, dialogue, parentheticals, transitions, shots, general text, lyrics, act breaks and dual dialogue. The <a href="../user-manual/format-compatibility.html">format compatibility table</a> lists each one.</li>
+      <li><strong>Revisions</strong>: each Final Draft revision set is matched to its colour (&ldquo;Blue Rev.&rdquo;, &ldquo;Second Pink&rdquo;), with its marks, whether Revision Mode was on, and which set was active.</li>
+      <li><strong>Bookmarks</strong>, which come back as Final Draft bookmarks when you save.</li>
+      <li><strong>Locked scene numbers</strong>, including A and B scenes.</li>
+      <li><strong>Title page text, headers and footers</strong>, and the page size and margins.</li>
+    </ul>
+    <p>Saving goes the other way just as directly: <strong>File &rarr; Save</strong> keeps an .fdx an .fdx. Before it overwrites a file that came from another app, OpenDraft asks first and keeps a backup of the original, so a first try can&rsquo;t damage the script.</p>
+    <div class="callout">
+      <p class="callout-title">Keep an .odraft copy too</p>
+      <p>OpenDraft has things no Final Draft file has a place for: script notes with replies, tags, plotlines and character profiles. Use <strong>File &rarr; Save to Library As</strong> to keep a full OpenDraft copy alongside the .fdx you share.</p>
+    </div>
+
+    <h2 id="writing">Writing feels familiar</h2>
+    <p>The flow you know from Final Draft works the same way. <strong>Enter</strong> starts a new line in the element that usually comes next: action after a scene heading, dialogue after a character name, a scene heading after a transition. On a blank line, Enter opens a menu so you can pick a different element. <strong>Tab</strong> moves to the next element. As you type a character name, scene heading or transition, suggestions appear from the names and locations already in the script, much like SmartType.</p>
+    <ul>
+      <li><strong>&#8984;1 to &#8984;8</strong> (Ctrl on Windows and Linux) switch the current line to scene heading, action, character, dialogue, parenthetical, transition, general or shot. The toolbar shows each shortcut, so you don&rsquo;t need to learn them first. See <a href="../user-manual/keyboard-shortcuts.html">keyboard shortcuts</a>.</li>
+      <li><strong>Macros</strong> insert text you type often, such as CONTINUOUS or a character with an extension, with one shortcut.</li>
+      <li><strong>(MORE) and CONT&rsquo;D</strong> are added automatically at page breaks and between speeches.</li>
+      <li><strong>Page, Phone and Speed views</strong> show real pages, a reflowed narrow view, or one continuous sheet without page breaks. The pages and exports are the same in all three.</li>
+    </ul>
+
+    <h2 id="production">Production revisions</h2>
+    <p>If your script is already with cast and crew, the tools you need are there. <a href="../user-manual/revision-mode.html">Revision Mode</a> marks every change with an asterisk in the margin, in the standard colour sequence: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon and Cherry.</p>
+    <ul>
+      <li><strong>Lock Pages</strong> keeps page numbers fixed, so new text spills onto 12A and 12B rather than pushing everything along.</li>
+      <li><strong>Lock Scene Numbers</strong> gives inserted scenes numbers like 12A, and leaves OMITTED in place of deleted ones.</li>
+      <li><strong>File &rarr; Export &rarr; PDF (Revised Pages Only)</strong> writes just the changed pages, and can tint each one with its revision colour for anyone without coloured paper.</li>
+    </ul>
+
+    <h2 id="limits">Where Final Draft is still better</h2>
+    <p>Switching isn&rsquo;t right for everyone. Stay with Final Draft, or keep it alongside, if:</p>
+    <ul>
+      <li><strong>Your production or contract names Final Draft.</strong> Some studios and shows require it, and a free app doesn&rsquo;t change that.</li>
+      <li><strong>You rely on Final Draft&rsquo;s alt dialogue.</strong> Its format for alternate lines isn&rsquo;t documented, so OpenDraft&rsquo;s own alternates are kept in a part of the file only OpenDraft reads. Final Draft shows the line you chose, and saving again from Final Draft drops the others.</li>
+      <li><strong>Every page has to match another Final Draft user&rsquo;s exactly.</strong> Two different apps can break a page a line apart. With pages locked the numbering is fixed, but if exact matching matters, check a printed draft side by side.</li>
+      <li><strong>You want a company&rsquo;s phone support.</strong> OpenDraft&rsquo;s support is the <a href="../user-manual/">manual</a>, the <a href="../faq.html">FAQ</a> and <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/issues" target="_blank" rel="noopener">GitHub issues</a>.</li>
+    </ul>
+
+    <h2 id="switch">How to switch, step by step</h2>
+    <p><span class="step">1</span><strong>Try it in the browser first.</strong> Go to <a href="https://open-draft.com" target="_blank" rel="noopener">open-draft.com</a>. There&rsquo;s nothing to install and no sign-up, and your script is read on your own computer rather than uploaded.</p>
+    <p><span class="step">2</span><strong>Open your .fdx.</strong> Use <strong>File &rarr; Open</strong> and choose the Final Draft file. Scroll through it, and check the title page and any revision colours.</p>
+    <p><span class="step">3</span><strong>Install the app if you like it.</strong> Download it for <a href="../#download">Mac, Windows or Linux</a>, or get it from the App Store or Google Play. The apps work offline.</p>
+    <p><span class="step">4</span><strong>Keep sharing .fdx.</strong> Anyone still on Final Draft can keep working with you: save as Final Draft and send the file. For readers who only need to read, export a PDF, or <a href="../user-manual/collaboration.html">share a read-only copy</a>.</p>
+    <p>Only have a PDF of the script? <a href="convert-pdf-screenplay-to-final-draft.html">Turn a PDF into an editable script</a> first. Want to compare more apps? See <a href="best-free-screenwriting-software.html">the best free screenwriting software</a>.</p>
+
+    <h2 id="faq">Questions</h2>
+
+    <h3>Is there a free version of Final Draft?</h3>
+    <p>No. Final Draft is paid software with a trial. OpenDraft is free, opens and saves .fdx files, and lets you keep working with Final Draft users without buying it.</p>
+
+    <h3>Can I open a Final Draft file without Final Draft?</h3>
+    <p>Yes. Open it in OpenDraft, in the browser or the app. If you only need a PDF or Word copy, see <a href="convert-final-draft-to-pdf-or-word.html">how to convert an .fdx to PDF or Word</a>.</p>
+
+    <h3>Will my co-writer on Final Draft be able to open my script?</h3>
+    <p>Yes. Save as Final Draft (.fdx) and send the file. Revision marks, bookmarks, title page text, headers and footers and locked scene numbers go with it.</p>
+
+    <h3>Is OpenDraft really free, or is there a catch?</h3>
+    <p>It&rsquo;s free and open source under the MIT licence, with no paid tier holding features back, no adverts and no tracking. Optional add-ons, such as the AI assistant, are off until you turn them on.</p>
+
+    <h3>Does it work offline?</h3>
+    <p>Yes. The desktop and mobile apps save to your own device and need no connection. A connection is only needed for live co-writing.</p>
+
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+
+</body>
+</html>
