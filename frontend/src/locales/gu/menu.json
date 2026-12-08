@@ -183,6 +183,8 @@
     "exportBeatBoardTip": "દરેક કૉલમનાં બીટ તેમની સાથે જોડાયેલાં દ્રશ્યો સાથે, Markdown અથવા PDF તરીકે",
     "exportIndexCards": "કાર્ડ…",
     "exportIndexCardsTip": "દરેક દ્રશ્ય એક કાર્ડ પર, 3 × 5 કાર્ડ પર અથવા દરેક શીટ પર ચાર, PDF તરીકે",
+    "exportBreakdownSheets": "બ્રેકડાઉન શીટ…",
+    "exportBreakdownSheetsTip": "દરેક દ્રશ્ય પોતાના પાના પર: કલાકારો, પોશાક અને તેમાં ટૅગ કરેલું બધું, PDF તરીકે",
     "exportSubmission": "સબમિશન પેકેજ…",
     "exportSubmissionTip": "વાંચન નકલ તરીકે સ્ક્રિપ્ટ, એક પાનાનો સારાંશ અને પરિચય પત્ર, એક ZIPમાં",
     "avSpreadsheet": "AV સ્પ્રેડશીટ (.xlsx)",

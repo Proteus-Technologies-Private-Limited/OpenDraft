@@ -193,6 +193,8 @@
     "exportBeatBoardTip": "Биты каждого столбца со связанными сценами, в Markdown или PDF",
     "exportIndexCards": "Карточки…",
     "exportIndexCardsTip": "Каждая сцена на карточке, на карточках 3 × 5 или по четыре на листе, в PDF",
+    "exportBreakdownSheets": "Листы разработки…",
+    "exportBreakdownSheetsTip": "Каждая сцена на отдельной странице: актёры, костюмы и всё отмеченное в ней, в PDF",
     "exportSubmission": "Пакет для отправки…",
     "exportSubmissionTip": "Сценарий для чтения, синопсис на одну страницу и сопроводительное письмо в одном ZIP",
     "avSpreadsheet": "AV-таблица (.xlsx)",

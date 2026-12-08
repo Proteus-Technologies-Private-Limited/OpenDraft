@@ -57,7 +57,7 @@ AS = Arc Studio, HL = Highland, CX = Celtx.
 | 14 | **Suggest mode for collaborators** (proposed edits accepted/rejected by the owner) | WD, AS | ✅ Done — `editor/suggestions.ts`, Suggest invite role, enforced by `collab-server/src/services/suggestionGuard.ts` | L | Core |
 | 15 | **Dictation / speech to script** | FD (mobile), WD | Missing | M | Core |
 | 16 | **Graphic novel / comic template** | FD, FI | ✅ Done — `stores/templates/comicTemplate.ts` | S | Core |
-| 17 | **Breakdown → schedule** (stripboard, shooting schedule, call sheets, DOOD) | CX, WD Pro, StudioBinder | Missing (tags exist) | L | **Plugin** |
+| 17 | **Breakdown → schedule** (stripboard, shooting schedule, call sheets, DOOD) | CX, WD Pro, StudioBinder | Partly done — the Shooting Schedule and Breakdown Sheets (File → Export → Breakdown Sheets, `utils/breakdownSheets.ts`) are in core; stripboard and call sheets remain | L | Core for schedule and breakdown sheets; **Plugin** for the rest |
 | 18 | **AI writing assistant** (bring-your-own-key, local model option) | AS, WD, CX | In review — PR #180, to be repackaged as an opt-in add-on | L | Core add-on (advanced: plugin) |
 | 19 | **Import from WriterDuet / Highland / Celtx native files** | — (switching aid) | ✅ Done — `highlandParser.ts`, `writerDuetParser.ts`, `celtxParser.ts`; `.wdz` is reverse-engineered and untested against a real file | M | Core |
 

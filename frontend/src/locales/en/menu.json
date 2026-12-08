@@ -183,6 +183,8 @@
     "exportBeatBoardTip": "Each column’s beats with their linked scenes, as Markdown or PDF",
     "exportIndexCards": "Index Cards…",
     "exportIndexCardsTip": "Every scene on a card, on 3 × 5 cards or four to a sheet, as PDF",
+    "exportBreakdownSheets": "Breakdown Sheets…",
+    "exportBreakdownSheetsTip": "Every scene on a page of its own: cast, costumes and every element tagged in it, as PDF",
     "exportSubmission": "Submission Package…",
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "avSpreadsheet": "AV Spreadsheet (.xlsx)",

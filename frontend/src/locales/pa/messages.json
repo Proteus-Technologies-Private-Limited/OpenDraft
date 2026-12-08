@@ -247,6 +247,28 @@
         "notes": "ਨੋਟ"
       }
     },
+    "wordUsage": {
+      "label": "ਸ਼ਬਦ ਵਰਤੋਂ",
+      "description": "ਉਹ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ’ਤੇ ਸਕ੍ਰਿਪਟ ਟਿਕੀ ਹੈ: ਕਿੰਨੀ ਵਾਰ, ਕਿੰਨੇ ਸੀਨਾਂ ਵਿੱਚ, ਅਤੇ ਸਭ ਤੋਂ ਵੱਧ ਕੌਣ ਬੋਲਦਾ ਹੈ",
+      "summary": "ਸ਼ਬਦ: {{words}} · ਵਰਤੋਂ: {{uses}}",
+      "columns": {
+        "word": "ਸ਼ਬਦ",
+        "uses": "ਵਰਤੋਂ",
+        "scenes": "ਸੀਨ",
+        "dialogue": "ਸੰਵਾਦ ਵਿੱਚ",
+        "action": "ਐਕਸ਼ਨ ਵਿੱਚ",
+        "mostBy": "ਸਭ ਤੋਂ ਵੱਧ ਕਹਿਣ ਵਾਲਾ"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "ਦੁਹਰਾਏ ਵਾਕੰਸ਼",
+      "description": "ਤਿੰਨ ਤੋਂ ਛੇ ਸ਼ਬਦਾਂ ਦੇ ਵਾਕੰਸ਼ ਜੋ ਸਕ੍ਰਿਪਟ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਵਰਤਦੀ ਹੈ, ਅਤੇ ਕਿੱਥੇ",
+      "summary": "ਵਾਕੰਸ਼: {{phrases}}",
+      "columns": {
+        "phrase": "ਵਾਕੰਸ਼",
+        "sceneNumbers": "ਸੀਨ ਨੰਬਰ"
+      }
+    },
     "notes": {
       "label": "ਨੋਟ ਰਿਪੋਰਟ",
       "description": "ਹਰ ਨੋਟ ਉਸਦੇ ਜਵਾਬਾਂ ਸਮੇਤ, ਕਿਸਨੇ ਲਿਖਿਆ, ਕਿਸਨੂੰ ਸੌਂਪਿਆ ਹੈ, ਅਤੇ ਹੱਲ ਹੋਇਆ ਹੈ ਜਾਂ ਨਹੀਂ",
@@ -485,5 +507,20 @@
     "kokoroUnknown": "ਅਣਜਾਣ ਗਲਤੀ",
     "backgroundStopped": "ਪੜ੍ਹਨਾ ਜਾਰੀ ਨਹੀਂ ਰਹਿ ਸਕਿਆ। ਸਿਸਟਮ ਦੀ ਆਵਾਜ਼ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "systemStopped": "ਸਿਸਟਮ ਸਪੀਚ ਇੰਜਣ ਨੇ ਜਵਾਬ ਦੇਣਾ ਬੰਦ ਕਰ ਦਿੱਤਾ: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ਬ੍ਰੇਕਡਾਊਨ ਸ਼ੀਟ",
+    "location": "ਲੋਕੇਸ਼ਨ",
+    "timeOfDay": "ਦਿਨ ਦਾ ਸਮਾਂ",
+    "length": "ਲੰਬਾਈ (ਪੰਨੇ · ਸਕਰੀਨ ਸਮਾਂ)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "ਸਾਰ",
+    "setting": "ਮਾਹੌਲ",
+    "cast": "ਕਲਾਕਾਰ",
+    "notSpeaking": "{{name}} (ਬਿਨਾਂ ਸੰਵਾਦ)",
+    "wearing": "{{name}}, ਪਹਿਨਿਆ {{costumes}}",
+    "nothingTagged": "ਇਸ ਸੀਨ ਵਿੱਚ ਅਜੇ ਕੁਝ ਵੀ ਟੈਗ ਨਹੀਂ ਹੋਇਆ।",
+    "noScenes": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਅਜੇ ਬ੍ਰੇਕਡਾਊਨ ਲਈ ਕੋਈ ਸੀਨ ਨਹੀਂ।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

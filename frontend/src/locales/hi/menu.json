@@ -183,6 +183,8 @@
     "exportBeatBoardTip": "हर कॉलम के बीट उनसे जुड़े सीन के साथ, Markdown या PDF में",
     "exportIndexCards": "कार्ड…",
     "exportIndexCardsTip": "हर सीन एक कार्ड पर, 3 × 5 कार्ड पर या हर शीट पर चार, PDF में",
+    "exportBreakdownSheets": "ब्रेकडाउन शीट…",
+    "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
     "exportSubmission": "सबमिशन पैकेज…",
     "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",
