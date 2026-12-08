@@ -2146,7 +2146,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Bookmarks for the acts and scenes, on the pages they ended up on, and the
   // file's title, author and language for viewers, search and screen readers.
   const content = doc.content ?? [];
-  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible), keep,
+  // Scenes struck through on sides get no bookmark: they are not what the sides are for.
+  const struck = selection?.crossOutOthers ? (i: number) => !selection.keep(i) : undefined;
+  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible, struck), keep,
     (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
   // The file is named as it is saved ("… - Sides"), and credits the writer only when it prints their title page.
   const titlePagePrinted = titleSheets > 0 && (!keep || keep.has(1));
