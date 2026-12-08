@@ -3,7 +3,7 @@
  * No React, no side-effects — just data in, stats out.
  */
 import type { JSONContent } from '@tiptap/react';
-import { jsonBlockText, singleLine } from './nodeText';
+import { jsonBlockText, shownSceneNumber, singleLine } from './nodeText';
 import type { CharacterProfile } from '../stores/editorStore';
 import { isNonPrintingType } from './nonPrinting';
 import { t } from '../i18n';
@@ -114,6 +114,8 @@ export interface SceneBreakdownStats {
 
 export interface PacingDataPoint {
   sceneIndex: number;
+  /** The scene's number as the editor shows it. */
+  number: string;
   heading: string;
   dialogueWords: number;
   actionWords: number;
@@ -147,6 +149,8 @@ export type PresenceOrder = 'scenes' | 'first' | 'last' | 'dialogue' | 'name';
  * Walk the document and extract per-scene data in one pass.
  */
 interface SceneData {
+  /** The scene's number as the editor shows it. */
+  number: string;
   heading: string;
   prefix: string;
   location: string;
@@ -181,6 +185,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
       const headingText = singleLine(text);
       const parsed = parseHeading(headingText);
       current = {
+        number: shownSceneNumber(node.attrs, scenes.length),
         heading: headingText,
         prefix: parsed.prefix,
         location: parsed.location,
@@ -379,6 +384,7 @@ export function computePacingData(doc: JSONContent): PacingDataPoint[] {
     for (const data of scene.dialogueByCharacter.values()) dialogueWords += data.words;
     return {
       sceneIndex: i,
+      number: scene.number,
       heading: scene.heading,
       dialogueWords,
       actionWords: scene.actionWords,

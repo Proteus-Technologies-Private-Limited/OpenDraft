@@ -13,7 +13,7 @@ import type { JSONContent } from '@tiptap/react';
 import type { BeatColumn, BeatInfo } from '../stores/editorStore';
 import { computeScriptStructure, type StructureScene, type StructureSection } from './scriptStructure';
 import { sceneUidOf } from './beatScenes';
-import { singleLine } from './nodeText';
+import { shownSceneNumber, singleLine } from './nodeText';
 import { t } from '../i18n';
 
 export type StoryBlock =
@@ -42,9 +42,7 @@ function outlineScenes(doc: JSONContent): OutlineScene[] {
   return (doc.content ?? [])
     .filter((node) => node.type === 'sceneHeading')
     .map((node, index) => ({
-      number: node.attrs?.sceneNumber != null && String(node.attrs.sceneNumber).trim()
-        ? String(node.attrs.sceneNumber)
-        : String(index + 1),
+      number: shownSceneNumber(node.attrs, index),
       synopsis: singleLine(String(node.attrs?.synopsis ?? '')).trim(),
     }));
 }
@@ -137,9 +135,7 @@ export function numberedScenes(doc: JSONContent): NumberedScene[] {
       let uid = sceneUidOf(node.attrs);
       if (uid && seen.has(uid)) uid = null;
       if (uid) seen.add(uid);
-      const number = node.attrs?.sceneNumber != null && String(node.attrs.sceneNumber).trim()
-        ? String(node.attrs.sceneNumber)
-        : String(index + 1);
+      const number = shownSceneNumber(node.attrs, index);
       return { uid, number };
     });
 }

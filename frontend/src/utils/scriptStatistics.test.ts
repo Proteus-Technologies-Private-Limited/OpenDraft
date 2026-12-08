@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { computeCharacterPresence, parseHeading, sortPresence } from './scriptStatistics';
+import { computeCharacterPresence, computePacingData, parseHeading, sortPresence } from './scriptStatistics';
 
 describe('parseHeading', () => {
   it('splits prefix, location and time', () => {
@@ -111,5 +111,22 @@ describe('character presence', () => {
     expect(sortPresence(entries, 'last').map((e) => e.name)).toEqual(['MAYA', 'ZED', 'COP']);
     expect(sortPresence(entries, 'dialogue').map((e) => e.name)).toEqual(['MAYA', 'COP', 'ZED']);
     expect(sortPresence(entries, 'name').map((e) => e.name)).toEqual(['COP', 'MAYA', 'ZED']);
+  });
+});
+
+describe('scene numbers on the charts', () => {
+  const T = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, attrs, content: [{ type: 'text', text }] });
+
+  it('are the numbers the editor shows: locked numbers kept, an empty heading counted', () => {
+    const doc: JSONContent = {
+      type: 'doc',
+      content: [
+        T('sceneHeading', 'INT. A - DAY'),
+        { type: 'sceneHeading', content: [] },
+        T('sceneHeading', 'INT. B - DAY', { sceneNumber: '12A' }),
+        T('sceneHeading', 'INT. C - DAY', { sceneNumber: ' ' }),
+      ],
+    };
+    expect(computePacingData(doc).map((s) => [s.sceneIndex, s.number])).toEqual([[0, '1'], [1, '2'], [2, '12A'], [3, '4']]);
   });
 });

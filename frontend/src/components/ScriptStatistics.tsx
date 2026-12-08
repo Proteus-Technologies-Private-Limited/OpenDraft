@@ -311,7 +311,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                 />
                 <YAxis tick={{ fontSize: 10 }} label={{ value: t('statistics.dialogue.wordsLabel'), angle: -90, position: 'insideLeft', fontSize: 10 }} />
                 <Tooltip
-                  labelFormatter={(v: any) => sceneHeadings[v as number] || t('statistics.pacing.sceneLabel', { number: (v as number) + 1 })}
+                  labelFormatter={(v: any) => sceneHeadings[v as number] || t('statistics.pacing.sceneLabel', { number: pacingData[v as number]?.number ?? (v as number) + 1 })}
                   formatter={((value: any, name: any) => [t('statistics.dialogue.wordsValue', { count: Number(value) }), name === 'dialogueWords' ? t('statistics.series.dialogue') : t('statistics.series.action')]) as any}
                   contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: 4, fontSize: 12 }}
                 />
@@ -355,9 +355,9 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                   <tr>
                     <th className="stats-presence-name-col">{t('statistics.dialogue.columns.character')}</th>
                     <th className="stats-presence-absence-col" title={t('statistics.presence.absenceTip')}>{t('statistics.presence.absence')}</th>
-                    {pacingData.map((_, i) => (
-                      <th key={i} className="stats-presence-scene-col" title={sceneHeadings[i]}>
-                        {i + 1}
+                    {pacingData.map((scene, i) => (
+                      <th key={i} className="stats-presence-scene-col" title={scene.heading}>
+                        {scene.number}
                       </th>
                     ))}
                   </tr>
@@ -374,7 +374,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                         </td>
                         <td
                           className="stats-presence-absence-col"
-                          title={gap ? t('statistics.presence.absenceRange', { from: gap.from + 1, to: gap.from + gap.length }) : undefined}
+                          title={gap ? t('statistics.presence.absenceRange', { from: pacingData[gap.from].number, to: pacingData[gap.from + gap.length - 1].number }) : undefined}
                         >
                           {gap ? t('messages:reports.count.scene', { count: gap.length }) : '—'}
                         </td>
@@ -383,7 +383,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                             key={i}
                             className={`stats-presence-cell${inGap(i) ? ' stats-presence-gap' : ''}`}
                             title={present ? t('statistics.presence.cellTip', {
-                              scene: i + 1,
+                              scene: pacingData[i].number,
                               speeches: t('statistics.presence.speeches', { count: cp.speeches[i] }),
                               words: t('statistics.dialogue.wordsValue', { count: cp.words[i] }),
                             }) : undefined}
