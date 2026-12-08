@@ -742,19 +742,28 @@ export async function reportToPdf(table: ReportTable, scriptTitle: string): Prom
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(fontSize);
   // Columns share the width by how much they hold, within limits, so a
-  // heading column gets room and a count column does not hog it. A header
-  // can wrap between its words; a cell's value is kept whole where it fits.
+  // heading column gets room and a count column does not hog it.
   const measure = (s: string) => pdf.getTextWidth(s);
+  const repeat = Math.max(0, Math.min(Math.floor(table.repeatColumns ?? 0) || 0, table.columns.length - 1));
+  // A table that repeats columns may be split, so its headers wrap between
+  // words and its values are kept whole, with a point of slack against
+  // rounding. Every other table keeps the widths it always had.
   const natural = table.columns.map((col, c) => {
-    const widest = Math.max(...col.split(/\s+/).map(measure), ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
-    // A point of slack, so text exactly as wide as its column is not wrapped by rounding.
-    return Math.min(Math.max(widest + pad * 2 + 1, 36), usable * 0.4);
+    const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
+    const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
+    return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), usable * 0.4);
   });
   const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
   const all = table.columns.map((_, c) => c);
-  const lead = all.slice(0, Math.min(table.repeatColumns ?? 0, all.length - 1));
+  const lead = all.slice(0, repeat);
+  const split = lead.length > 0 && sum(all) > usable;
+  if (split) {
+    // Repeated columns take at most a third of the page, so each section has room for the rest.
+    const leadScale = Math.min(1, usable / 3 / sum(lead));
+    lead.forEach((c) => { natural[c] *= leadScale; });
+  }
   const sections: number[][] = [];
-  if (!lead.length || sum(all) <= usable) {
+  if (!split) {
     sections.push(all);
   } else {
     let part: number[] = [];

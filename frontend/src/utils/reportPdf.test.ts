@@ -59,8 +59,36 @@ describe('a wide report as PDF', () => {
     expect(pages).toHaveLength(1);
   });
 
+  it('ignores a negative or fractional number of columns to repeat', async () => {
+    const plain = await read({ ...table, repeatColumns: undefined });
+    expect(await read({ ...table, repeatColumns: -2 })).toEqual(plain);
+    expect(await read({ ...table, repeatColumns: 0.5 })).toEqual(plain);
+  });
+
+  it('gives repeated columns at most a third of the page, so wide ones do not split the days a page each', async () => {
+    const long = 'A NAME LONG ENOUGH TO TAKE A GREAT DEAL OF THE PAGE WIDTH';
+    const pages = await read({ ...table, columns: [long, long, ...table.columns.slice(2)], rows: table.rows.map((r) => [long, long, ...r.slice(2)]) });
+    expect(pages.length).toBeLessThanOrEqual((await read(table)).length + 1);
+  });
+
   it('keeps a table that fits on one page width as it was', async () => {
     const pages = await read({ title: 'Small', columns: ['#', 'Cast', '1', '2'], rows: [[1, 'MAYA', 'SW', 'WF']], repeatColumns: 2 });
     expect(pages).toHaveLength(1);
+  });
+});
+
+describe('a report that repeats no columns', () => {
+  it('is laid out exactly as before, its headers on one line', async () => {
+    const [page] = await read({
+      title: 'Cast Report',
+      columns: ['Character', 'Role', 'Gender', 'Age', 'Speaking Scenes', 'Silent Scenes', 'Silent In', 'Description'],
+      rows: [['MAYA', 'Lead', 'Female', '30s', 12, 3, '4, 9, 15', 'A ferry captain who has never left the harbour'], ['SAM', 'Supporting', 'Male', '20s', 5, 0, '', 'Her deckhand']],
+    });
+    // Where the columns stood before tables could repeat columns.
+    const header = page.filter((i) => Math.round(i.y * 100) / 100 === 528.5).map((i) => [i.str, Math.round(i.x * 100) / 100]);
+    expect(header).toEqual([
+      ['Character', 39], ['Role', 100.46], ['Gender', 167.14], ['Age', 218.52],
+      ['Speaking Scenes', 269.91], ['Silent Scenes', 372.13], ['Silent In', 454.34], ['Description', 506.46],
+    ]);
   });
 });
