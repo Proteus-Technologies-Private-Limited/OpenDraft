@@ -67,10 +67,12 @@ function text(value: unknown): string {
 }
 
 const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+/** Never kept: names that mean an object's prototype to code that copies keys one by one. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /** Keys this version does not know, kept as they came so a newer version's details survive an edit here. */
 function unknownKeys(r: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(r).filter(([key]) => !KNOWN_KEYS.has(key)));
+  return Object.fromEntries(Object.entries(r).filter(([key]) => !KNOWN_KEYS.has(key) && !UNSAFE_KEYS.has(key)));
 }
 
 /**
@@ -156,18 +158,23 @@ function zeroOf(cp: number): number {
 export function storyDayAfter(day: string): string {
   const match = /^(.*?)(\p{Nd}+)$/u.exec(cleanStoryDay(day));
   if (!match) return '';
-  const digits = [...match[2]];
-  const zero = zeroOf(digits[digits.length - 1].codePointAt(0)!);
-  const value = digits.reduce((n, c) => n * 10 + c.codePointAt(0)! - zeroOf(c.codePointAt(0)!), 0) + 1;
-  const next = [...value.toString().padStart(digits.length, '0')].map((c) => String.fromCodePoint(zero + Number(c))).join('');
-  return `${match[1]}${next}`;
+  const digits = [...match[2]].map((c) => c.codePointAt(0)!);
+  const zero = zeroOf(digits[digits.length - 1]);
+  // Counted digit by digit, carrying, so a number of any length counts on
+  // exactly: a Number would lose it past 15 digits and write it as 1e+21.
+  const values = digits.map((cp) => cp - zeroOf(cp));
+  let i = values.length - 1;
+  while (i >= 0 && values[i] === 9) values[i--] = 0;
+  if (i < 0) values.unshift(1);
+  else values[i]++;
+  return `${match[1]}${values.map((v) => String.fromCodePoint(zero + v)).join('')}`;
 }
 
 /**
  * The story days the Scene Details buttons offer a scene: the day of the
  * nearest scene before it that has one ("Same as before"), and the day after
- * that ("Next"). Either is empty when there is none to offer or the scene
- * already has it.
+ * that ("Next") — or, when no scene before it has a day, the day after its
+ * own. Either is empty when there is none to offer or the scene already has it.
  */
 export function storyDayChoices(daysBefore: Array<string | undefined>, own: string | undefined): { same: string; next: string } {
   const before = [...daysBefore].reverse().find(Boolean) ?? '';

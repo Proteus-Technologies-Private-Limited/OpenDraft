@@ -67,6 +67,12 @@ describe('a scene’s story day', () => {
     expect(storyDayAfter('दिन ०९')).toBe('दिन १०');
   });
 
+  it('counts on exactly however long the number, without throwing', () => {
+    expect(storyDayAfter('DAY 1234567890123456789012')).toBe('DAY 1234567890123456789013');
+    expect(storyDayAfter('DAY 9999999999999999')).toBe('DAY 10000000000000000');
+    expect(storyDayAfter('DAY 1234567890123456993')).toBe('DAY 1234567890123456994');
+  });
+
   it('offers the day before and the day after it, but not the day the scene already has', () => {
     expect(storyDayChoices(['DAY 1', undefined], undefined)).toEqual({ same: 'DAY 1', next: 'DAY 2' });
     expect(storyDayChoices(['DAY 1', 'DAY 2'], 'DAY 2')).toEqual({ same: '', next: 'DAY 3' });
@@ -85,6 +91,12 @@ describe('a scene’s story day', () => {
     const d = readSceneDetails({ costumes: {}, present: [], lookId: null, setting: '', props: ['radio'] });
     expect(withStoryDay(d, 'DAY 3')).toEqual({ costumes: {}, present: [], lookId: null, setting: '', props: ['radio'], storyDay: 'DAY 3' });
     expect(isEmptySceneDetails(d)).toBe(false);
+  });
+
+  it('never keeps a key that names a prototype', () => {
+    const d = readSceneDetails(JSON.parse('{"setting":"x","__proto__":{"polluted":1},"constructor":1,"prototype":1,"props":[]}'));
+    expect(Object.keys(d).sort()).toEqual(['costumes', 'lookId', 'present', 'props', 'setting']);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });
 
