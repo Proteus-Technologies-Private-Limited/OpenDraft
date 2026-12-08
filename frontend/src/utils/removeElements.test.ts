@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest';
+import { EditorState } from '@tiptap/pm/state';
+import { testSchema, block, marked, doc } from '../test/screenplaySchema';
+import { countElements, DIALOGUE_ONLY, removeElementsTransaction } from './removeElements';
+
+const state = (...blocks: ReturnType<typeof block>[]) =>
+  EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(...blocks)) });
+const types = (s: EditorState | { doc: EditorState['doc'] }) => {
+  const out: string[] = [];
+  s.doc.forEach((n) => out.push(n.type.name));
+  return out;
+};
+
+const scene = () => state(
+  block('sceneHeading', 'INT. KITCHEN - DAY'),
+  block('action', 'Ana pours coffee.'),
+  block('character', 'ANA'),
+  block('parenthetical', '(tired)'),
+  block('dialogue', 'Morning.'),
+  block('note', 'Make this funnier.'),
+  block('transition', 'CUT TO:'),
+);
+
+describe('remove elements', () => {
+  it('counts the removable elements a script has', () => {
+    expect(countElements(scene().doc)).toEqual({ action: 1, parenthetical: 1, note: 1, transition: 1 });
+  });
+
+  it('removes every element of the chosen types and nothing else', () => {
+    const tr = removeElementsTransaction(scene(), ['parenthetical', 'note'])!;
+    expect(types(tr)).toEqual(['sceneHeading', 'action', 'character', 'dialogue', 'transition']);
+  });
+
+  it('leaves the dialogue, its parentheticals and the scene headings for a dialogue-only copy', () => {
+    const tr = removeElementsTransaction(scene(), DIALOGUE_ONLY)!;
+    expect(types(tr)).toEqual(['sceneHeading', 'character', 'parenthetical', 'dialogue']);
+  });
+
+  it('reaches inside dual dialogue, and drops a container its removal empties', () => {
+    const dual = {
+      type: 'dualDialogue',
+      content: [
+        { type: 'dualDialogueColumn', content: [block('character', 'ANA'), block('parenthetical', '(quietly)'), block('dialogue', 'Now?')] },
+        { type: 'dualDialogueColumn', content: [block('character', 'BEN'), block('dialogue', 'Now.')] },
+      ],
+    };
+    const s = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(block('sceneHeading', 'INT. CAR - NIGHT'), dual)) });
+    const tr = removeElementsTransaction(s, ['parenthetical'])!;
+    const columns = tr.doc.child(1).content.content.map((col) => col.content.content.map((n) => n.type.name));
+    expect(columns).toEqual([['character', 'dialogue'], ['character', 'dialogue']]);
+    const leading = EditorState.create({
+      schema: testSchema,
+      doc: testSchema.nodeFromJSON(doc(block('action', 'Rain.'), block('sceneHeading', 'INT. CAR - NIGHT'))),
+    });
+    expect(types(removeElementsTransaction(leading, ['action'])!)).toEqual(['sceneHeading']);
+  });
+
+  it('refuses to leave the script empty', () => {
+    expect(removeElementsTransaction(state(block('action', 'Rain.'), block('note', 'Hm.')), ['action', 'note'])).toBeNull();
+  });
+
+  it('takes the script notes’ highlights off with the notes', () => {
+    const noted = state(block('sceneHeading', 'INT. CAR - NIGHT'), marked('action', 'Rain.', { type: 'scriptNote', attrs: { noteId: 'n1', color: '#ff0' } }));
+    const hasNote = (d: EditorState['doc']) => d.rangeHasMark(0, d.content.size, testSchema.marks.scriptNote);
+    expect(hasNote(removeElementsTransaction(noted, [])!.doc)).toBe(true);
+    expect(hasNote(removeElementsTransaction(noted, [], true)!.doc)).toBe(false);
+  });
+});

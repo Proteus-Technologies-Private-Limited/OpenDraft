@@ -418,7 +418,11 @@
     "showElementNumbersTipNone": "{{name}} ne numérote aucun élément. Activez la numérotation d’un élément dans Numérotation des éléments…",
     "unlockPagesTip": "Libérer de nouveau la numérotation des pages ; les pages A sont renumérotées",
     "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
-    "nameIdeas": "Idées de noms de personnages…"
+    "nameIdeas": "Idées de noms de personnages…",
+    "storyboard": "Scénarimage…",
+    "storyboardTip": "Des images pour chaque scène et chaque plan",
+    "removeElements": "Supprimer des éléments…",
+    "removeElementsTip": "Retirer du scénario tous les éléments d’un type, ou en faire une copie sans eux"
   },
   "help": {
     "help": "Aide",

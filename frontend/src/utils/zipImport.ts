@@ -15,6 +15,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import type { AssetIndexEntry } from './zipExport';
 import { uuid } from './uuid';
 import { t } from '../i18n';
+import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 
 /** The part of `api` the import writes through. */
 export interface ZipImportClient {
@@ -205,6 +206,14 @@ export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjec
         ...attrs,
         assetId: idMap.get(attrs.assetId),
         ...('projectId' in attrs ? { projectId: newProjectId } : {}),
+      };
+    }
+    // Storyboard frames on a scene heading or shot (utils/storyboard).
+    const frames = storyboardFramesIn(out.attrs as Record<string, unknown> | undefined);
+    if (frames.some((f) => idMap.has(f.assetId))) {
+      out.attrs = {
+        ...(out.attrs as Record<string, unknown>),
+        [STORYBOARD_ATTR]: frames.map((f) => (idMap.has(f.assetId) ? { ...f, assetId: idMap.get(f.assetId)!, projectId: newProjectId } : f)),
       };
     }
     return out;

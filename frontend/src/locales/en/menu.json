@@ -413,7 +413,11 @@
     "showElementNumbersTipNone": "{{name}} numbers no elements. Turn numbering on for an element in Element Numbering…",
     "unlockPagesTip": "Let page numbers flow again; A pages are renumbered",
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
-    "nameIdeas": "Character Name Ideas…"
+    "nameIdeas": "Character Name Ideas…",
+    "storyboard": "Storyboard…",
+    "storyboardTip": "Picture frames for each scene and shot",
+    "removeElements": "Remove Elements…",
+    "removeElementsTip": "Take every element of a type out of the script, or make a copy without them"
   },
   "help": {
     "help": "Help",
