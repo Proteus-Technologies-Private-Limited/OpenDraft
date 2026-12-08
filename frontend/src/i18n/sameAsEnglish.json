@@ -93,6 +93,7 @@
   "menu:view.compact",
   "menu:view.page",
   "menu:view.suggestions",
+  "messages:breakdownSheets.synopsis",
   "messages:elements.action",
   "messages:elements.dialogue",
   "messages:elements.transition",

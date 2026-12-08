@@ -172,7 +172,8 @@
     "expandSynopsis": "Expandir sinopsis",
     "timeline": "Línea de tiempo",
     "showTimeline": "Mostrar la línea de tiempo de escenas",
-    "hideTimeline": "Ocultar la línea de tiempo de escenas"
+    "hideTimeline": "Ocultar la línea de tiempo de escenas",
+    "print": "Imprimir…"
   },
   "outline": {
     "title": "Esquema",
@@ -754,5 +755,19 @@
     "missingScene": "escena eliminada",
     "untitledBeat": "Beat sin título",
     "linkedScenes": "Escenas: {{scenes}}"
+  },
+  "cards": {
+    "title": "Imprimir fichas",
+    "intro": "Una ficha por cada escena elegida: su número en el color de la escena, su encabezado y su sinopsis.",
+    "paper": "Imprimir en",
+    "paperCards": "Fichas de 3 × 5, una por hoja",
+    "paperA6": "Fichas A6, una por hoja",
+    "paperSheet": "Papel normal, cuatro fichas por hoja, para recortar",
+    "sheetFallback": "El papel del guion es demasiado pequeño para cuatro fichas por hoja, así que se imprimirán en {{paper}}.",
+    "showLengths": "Mostrar la duración y el tiempo en pantalla de cada escena",
+    "length_one": "{{pages}} página · {{time}}",
+    "length_many": "{{pages}} páginas · {{time}}",
+    "length_other": "{{pages}} páginas · {{time}}",
+    "continued": "(cont.)"
   }
 }

@@ -279,6 +279,28 @@
         "tagged": "Etiketli"
       }
     },
+    "wordUsage": {
+      "label": "Kelime Kullanımı",
+      "description": "Senaryonun dayandığı kelimeler: kaç kez, kaç sahnede ve en çok kimin söylediği",
+      "summary": "Kelime: {{words}} · Kullanım: {{uses}}",
+      "columns": {
+        "word": "Kelime",
+        "uses": "Kullanım",
+        "scenes": "Sahne",
+        "dialogue": "Diyalogda",
+        "action": "Aksiyonda",
+        "mostBy": "En Çok Söyleyen"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Tekrarlanan İfadeler",
+      "description": "Senaryonun birden fazla kez kullandığı üç ila altı kelimelik ifadeler ve nerede oldukları",
+      "summary": "İfade: {{phrases}}",
+      "columns": {
+        "phrase": "İfade",
+        "sceneNumbers": "Sahne Numaraları"
+      }
+    },
     "notes": {
       "label": "Not raporu",
       "description": "Her not; yanıtları, yazanı, atandığı kişi ve çözülüp çözülmediğiyle birlikte",
@@ -460,6 +482,7 @@
     "zipUnreadable_one": "Senaryo okunamadı: {{names}}",
     "zipUnreadable_other": "Senaryolar okunamadı: {{names}}",
     "twoUpPageSize": "Sayfa boyutu geçerli değil; bu yüzden sayfalar kâğıt başına ikiye yerleştirilemiyor.",
+    "sheetSize": "Sayfalar, yazdırılacakları kâğıda sığmıyor.",
     "twoUpStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: PDF beklenmedik bir yapıya sahipti.",
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
@@ -516,5 +539,20 @@
     "kokoroUnknown": "bilinmeyen hata",
     "backgroundStopped": "Okumaya devam edilemedi. Sistem sesini kontrol edip tekrar deneyin.",
     "systemStopped": "Sistem konuşma motoru yanıt vermeyi durdurdu: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: Döküm Sayfası",
+    "location": "Mekân",
+    "timeOfDay": "Günün saati",
+    "length": "Uzunluk (sayfa · ekran süresi)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Özet",
+    "setting": "Ortam",
+    "cast": "Oyuncular",
+    "notSpeaking": "{{name}} (konuşmuyor)",
+    "wearing": "{{name}}, giydiği: {{costumes}}",
+    "nothingTagged": "Bu sahnede henüz etiketlenmiş bir şey yok.",
+    "noScenes": "Senaryoda henüz dökümü çıkarılacak sahne yok.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }
