@@ -91,6 +91,23 @@ describe('what counts as a word', () => {
     expect(words).toContain('roja');
   });
 
+  it('keeps a word an English script overuses, however widely it is spread', () => {
+    const lines = Array.from({ length: 32 }, (_, i) => T('action', i < 12 ? 'The phone buzzes on the table.' : `She looks out at the sea ${i}.`));
+    const words = wordUsageReport(input(T('sceneHeading', 'INT. KITCHEN - DAY'), ...lines)).rows.map((r) => r[0]);
+    expect(words).toEqual(expect.arrayContaining(['phone', 'buzzes', 'table']));
+  });
+
+  it('leaves a character’s name out in a script that has no capitals', () => {
+    const words = wordUsageReport(input(
+      T('sceneHeading', 'INT. घर - दिन'),
+      T('action', 'राज दरवाज़ा खोलता है। राज दरवाज़ा बंद करता है।'),
+      T('character', 'राज'),
+      T('dialogue', 'दरवाज़ा फिर खुला।'),
+    )).rows.map((r) => r[0]);
+    expect(words).toContain('दरवाज़ा');
+    expect(words).not.toContain('राज');
+  });
+
   it('sums up only what the table lists', () => {
     expect(wordUsageReport(SCRIPT).summary).toBe('Words: 3 · Uses: 12');
   });
@@ -104,6 +121,16 @@ describe('repeated phrases, within a sentence', () => {
       T('action', 'She waits. Rain falls hard.'),
     )).rows.map((r) => r[0]);
     expect(phrases).toEqual(['rain falls hard']);
+  });
+
+  it('ends a sentence at the Urdu full stop', () => {
+    const phrases = repeatedPhrasesReport(input(
+      T('sceneHeading', 'INT. کمرہ - دن'),
+      T('action', 'وہ انتظار کرتی ہے۔ بارش تیز ہوتی ہے۔'),
+      T('action', 'وہ انتظار کرتی ہے۔ بارش تیز ہوتی ہے۔'),
+    )).rows.map((r) => r[0]);
+    expect(phrases).toEqual(expect.arrayContaining(['وہ انتظار کرتی ہے', 'بارش تیز ہوتی ہے']));
+    expect(phrases.some((p) => String(p).includes('ہے بارش'))).toBe(false);
   });
 
   it('keeps up with a long script said twice over', () => {

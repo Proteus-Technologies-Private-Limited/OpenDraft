@@ -29,7 +29,10 @@ const field = (label: string, value: string): JSONContent[] => (value.trim() ? [
  */
 function castLines(scene: ReportScene, cast: string[], input: ReportInput, details: ReturnType<typeof readSceneDetails>): string[] {
   const profiles = new Map(input.characterProfiles.map((p) => [characterKey(p.name), p]));
-  return cast.map((name) => {
+  // Someone who speaks under one cue ("SAM (YOUNG)") and is named in the action as SAM is one person, speaking.
+  const speaking = new Set(scene.speakers.map(characterKey));
+  const people = cast.filter((name) => scene.speakers.includes(name) || !speaking.has(characterKey(name)));
+  return people.map((name) => {
     // A cue's own extension ("SAM (YOUNG)") is part of who speaks, not of whose costumes these are.
     const key = characterKey(name);
     const costumes = (details.costumes[key] ?? []).flatMap((ref, i) => {

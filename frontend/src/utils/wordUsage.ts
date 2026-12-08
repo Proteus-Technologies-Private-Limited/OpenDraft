@@ -9,9 +9,10 @@
  * the same reason.
  *
  * Common words are left out two ways: a list for English, the language most
- * scripts are written in, and, in a script long enough to tell, any word in
- * a large share of its passages — the "is", "de" or "है" of whatever
- * language it is in.
+ * scripts are written in, and, in a script in another language that is long
+ * enough to tell, any word in a large share of its passages — the "de" or
+ * "है" of whatever language it is in. An English script is left to the list
+ * alone, so a word it really does overuse is never taken for glue.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
@@ -37,6 +38,12 @@ beat pause continued contd more
 const COMMON_MIN_PASSAGES = 30;
 /** A word in at least this share of the passages is the language's own glue, not the script's. */
 const COMMON_SHARE = 0.35;
+/**
+ * Below this share of English common words, the script is in another
+ * language. English prose runs at 30% and more; Spanish or French, whose
+ * "a", "no" or "me" the list happens to share, at a few per cent.
+ */
+const ENGLISH_SHARE = 0.2;
 
 /** The most a report lists; a script's long tail of words used twice says little. */
 const MAX_ROWS = 300;
@@ -49,11 +56,15 @@ const SKIPPED = new Set(['sceneHeading', 'character', 'transition', 'titlePage',
 const DIALOGUE = new Set(['dialogue', 'lyrics']);
 
 /** Where a sentence ends, in the scripts OpenDraft writes. A phrase never runs across one. */
-const SENTENCE_END = /[.!?…।॥؟。！？]+/u;
+const SENTENCE_END = /[.!?…।॥؟۔。！？]+/u;
 
 interface Token {
   word: string;
-  /** Written with a capital, as a name is — "Will", not "will". */
+  /**
+   * Written as a name can be: with a capital ("Will", not "will"), or in a
+   * script that has no capitals (Devanagari, Arabic, Chinese…), where any
+   * word may be one.
+   */
   capital: boolean;
 }
 
@@ -89,7 +100,7 @@ function tokensOf(text: string): Token[] {
     ? [...segmenter.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment)
     : text.match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’]*/gu) ?? [];
   return raw
-    .map((w) => ({ word: cleanWord(w), capital: /^\p{Lu}/u.test(w) }))
+    .map((w) => ({ word: cleanWord(w), capital: !/^\p{Ll}/u.test(w) }))
     .filter((t) => t.word && !/^\p{N}+$/u.test(t.word));
 }
 
@@ -143,10 +154,13 @@ function nameWords(input: ReportInput, found: Passage[]): Set<string> {
 
 /**
  * Words common to so many passages that they are the language's own, not
- * the script's: none in a script too short to tell.
+ * the script's: none in an English script, which the list covers, or in one
+ * too short to tell.
  */
 function commonWords(found: Passage[]): Set<string> {
   if (found.length < COMMON_MIN_PASSAGES) return new Set();
+  const tokens = found.flatMap((p) => p.sentences.flat());
+  if (tokens.filter((tk) => STOP_WORDS.has(tk.word)).length >= tokens.length * ENGLISH_SHARE) return new Set();
   const spread = new Map<string, number>();
   for (const p of found) {
     for (const word of new Set(p.sentences.flatMap((s) => s.map((t) => t.word)))) spread.set(word, (spread.get(word) ?? 0) + 1);

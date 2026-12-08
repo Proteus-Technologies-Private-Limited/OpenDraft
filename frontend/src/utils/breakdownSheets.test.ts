@@ -98,15 +98,19 @@ describe('breakdown sheets', () => {
       doc: { type: 'doc', content: [
         T('sceneHeading', 'INT. FERRY - DAY', { sceneDetails: { present: [], costumes: { SAM: [{ costumeId: 'coat', when: '' }, { costumeId: 'suit', when: 'after the fight' }] }, lookId: null, setting: '' } }),
         T('character', 'SAM (YOUNG)'), T('dialogue', 'Hi.'),
+        // Named in the action too: still the one SAM, speaking, not a second SAM who doesn't.
+        { type: 'action', content: [{ type: 'text', text: 'SAM', marks: [{ type: 'productionTag', attrs: { tagId: 'sam' } }] }, { type: 'text', text: ' sits.' }] },
         { type: 'action', content: [{ type: 'text', text: 'gun', marks: [{ type: 'productionTag', attrs: { tagId: 'g1' } }] }, { type: 'text', text: ' and ' }, { type: 'text', text: 'Gun', marks: [{ type: 'productionTag', attrs: { tagId: 'g2' } }] }] },
       ] },
       characterProfiles: [{ name: 'SAM', costumes: [{ id: 'coat', name: 'Coat' }, { id: 'suit', name: 'Suit' }] } as never],
       tags: [
+        { id: 'sam', categoryId: 'cast', name: 'SAM', text: 'SAM', notes: '', sceneId: null, elementType: 'action' },
         { id: 'g1', categoryId: 'props', name: 'Gun', text: 'gun', notes: '', sceneId: null, elementType: 'action' },
         { id: 'g2', categoryId: 'props', name: 'gun', text: 'Gun', notes: '', sceneId: null, elementType: 'action' },
       ] as never,
     }, 'Harbour');
     expect(lines(doc)).toContain('• SAM (YOUNG), wearing Coat, Suit (after the fight)');
+    expect(lines(doc).some((l) => l.includes('not speaking'))).toBe(false);
     expect(lines(doc).filter((l) => /^• gun$/i.test(l))).toHaveLength(1);
   });
 
