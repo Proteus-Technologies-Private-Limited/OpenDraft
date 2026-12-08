@@ -52,7 +52,37 @@ describe('find within a kind of element', () => {
   });
 
   it('offers the script’s elements and speakers', () => {
-    expect(scriptElements(script)).toEqual(['sceneHeading', 'action', 'character', 'dialogue', 'parenthetical']);
+    expect(scriptElements(script).map((e) => e.id)).toEqual(['sceneHeading', 'action', 'character', 'dialogue', 'parenthetical']);
     expect(scriptSpeakers(script)).toEqual(['MAYA', 'SAM']);
+  });
+});
+
+describe('find in a script with custom elements and dual dialogue', () => {
+  const custom = (id: string, label: string, text: string) => ({ type: 'customElement', attrs: { customTypeId: id, customLabel: label }, content: [{ type: 'text', text }] });
+  const comic = pmDoc(doc(
+    custom('panel', 'Panel', 'A harbour at dawn.'),
+    custom('caption', 'Caption', 'The harbour never sleeps.'),
+    {
+      type: 'dualDialogue',
+      content: [
+        { type: 'dualDialogueColumn', content: [block('character', 'SAM'), block('dialogue', 'Harbour!')] },
+        { type: 'dualDialogueColumn', content: [block('character', 'MAYA'), block('dialogue', 'Harbour?')] },
+      ],
+    },
+    // A line with no cue after the dual block is nobody's, not MAYA's.
+    block('dialogue', 'Harbour, then.'),
+  ));
+  const blockIn = (m: { from: number }) => comic.resolve(m.from).parent.textContent;
+
+  it('lists each custom element by its own id and name, and keeps to one of them', () => {
+    expect(scriptElements(comic)).toEqual([
+      { id: 'panel', customLabel: 'Panel' }, { id: 'caption', customLabel: 'Caption' }, { id: 'character' }, { id: 'dialogue' },
+    ]);
+    expect(findAllMatches(comic, 'harbour', false, false, { element: 'caption', speaker: null }).map(blockIn)).toEqual(['The harbour never sleeps.']);
+  });
+
+  it('credits no one with a cue-less line after dual dialogue', () => {
+    expect(findAllMatches(comic, 'harbour', false, false, { element: null, speaker: 'MAYA' }).map(blockIn)).toEqual(['Harbour?']);
+    expect(scriptSpeakers(comic)).toEqual(['MAYA', 'SAM']);
   });
 });

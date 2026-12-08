@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useEditorStore } from '../stores/editorStore';
-import { findAllMatches, scriptElements, scriptSpeakers, type MatchResult, type SearchScope } from '../editor/searchMap';
+import { findAllMatches, scriptElements, scriptSpeakers, type MatchResult, type ScriptElement, type SearchScope } from '../editor/searchMap';
 import { elementLabel } from '../editor/elementLabels';
+import { SPEECH_TYPES } from '../utils/dialogueTuner';
+import Select from './Select';
 
-/** Elements whose lines belong to a speaker, so "Spoken by" applies to them. */
-const SPOKEN_ELEMENTS = new Set(['dialogue', 'parenthetical', 'lyrics']);
+/** How long the script must rest before the "In" and "Spoken by" lists are read again. */
+const CHOICES_DELAY_MS = 300;
 
 const searchPluginKey = new PluginKey('searchHighlight');
 
@@ -142,16 +144,35 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
     [editor],
   );
 
-  // The script's elements and speakers, for the "In" and "Spoken by" menus;
-  // read when the panel opens, as typing in the script does not need them.
-  const [choices, setChoices] = useState<{ elements: string[]; speakers: string[] }>({ elements: [], speakers: [] });
+  // The script's elements and speakers, for the "In" and "Spoken by" menus:
+  // read when the panel opens, and again once the script rests after a change
+  // (a Replace All that renames a character, a new element), so they never
+  // offer what is gone. A choice that is gone goes back to anywhere.
+  const [choices, setChoices] = useState<{ elements: ScriptElement[]; speakers: string[] }>({ elements: [], speakers: [] });
+  const readChoices = useCallback(() => {
+    if (!editor) return;
+    const next = { elements: scriptElements(editor.state.doc), speakers: scriptSpeakers(editor.state.doc) };
+    setChoices(next);
+    setElement((e) => (e && !next.elements.some((el) => el.id === e) ? null : e));
+    setSpeaker((s) => (s && !next.speakers.includes(s) ? null : s));
+  }, [editor]);
   useEffect(() => {
     if (!editor || !searchOpen) return;
-    setChoices({ elements: scriptElements(editor.state.doc), speakers: scriptSpeakers(editor.state.doc) });
-  }, [editor, searchOpen]);
+    readChoices();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onUpdate = () => {
+      clearTimeout(timer);
+      timer = setTimeout(readChoices, CHOICES_DELAY_MS);
+    };
+    editor.on('update', onUpdate);
+    return () => {
+      clearTimeout(timer);
+      editor.off('update', onUpdate);
+    };
+  }, [editor, searchOpen, readChoices]);
   const scope = useMemo<SearchScope>(() => ({
     element,
-    speaker: !element || SPOKEN_ELEMENTS.has(element) ? speaker : null,
+    speaker: !element || SPEECH_TYPES.has(element) ? speaker : null,
   }), [element, speaker]);
 
   /** Every match of the term, with the options and scope chosen, in the script as it is now. */
@@ -396,18 +417,18 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor }) => {
         <div className="search-scope">
           <label>
             {t('search.lookIn')}
-            <select value={element ?? ''} onChange={(e) => setElement(e.target.value || null)}>
+            <Select className="search-scope-select" value={element ?? ''} onChange={(e) => setElement(e.target.value || null)}>
               <option value="">{t('search.everywhere')}</option>
-              {choices.elements.map((id) => <option key={id} value={id}>{elementLabel(id)}</option>)}
-            </select>
+              {choices.elements.map((el) => <option key={el.id} value={el.id}>{el.customLabel ?? elementLabel(el.id)}</option>)}
+            </Select>
           </label>
-          {(!element || SPOKEN_ELEMENTS.has(element)) && choices.speakers.length > 0 && (
+          {(!element || SPEECH_TYPES.has(element)) && choices.speakers.length > 0 && (
             <label>
               {t('search.spokenBy')}
-              <select value={speaker ?? ''} onChange={(e) => setSpeaker(e.target.value || null)}>
+              <Select className="search-scope-select" value={speaker ?? ''} onChange={(e) => setSpeaker(e.target.value || null)}>
                 <option value="">{t('search.anyone')}</option>
                 {choices.speakers.map((name) => <option key={name} value={name}>{name}</option>)}
-              </select>
+              </Select>
             </label>
           )}
         </div>

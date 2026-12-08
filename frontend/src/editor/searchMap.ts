@@ -11,7 +11,8 @@
  * `NIGHTFALL` and matches a search for "nightfall" that the writer never typed.
  */
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { characterKey } from '../utils/nodeText';
+import { SPEECH_TYPES, speakerBlocks } from '../utils/dialogueTuner';
+import { elementIdOf as getElementId } from '../utils/nodeText';
 
 export interface MatchResult {
   from: number;
@@ -20,65 +21,48 @@ export interface MatchResult {
 
 /**
  * Where to look: only in one kind of element (dialogue, action, scene
- * headings…), and for dialogue, only one character's lines. Null for each
- * means anywhere.
+ * headings, or a custom element by its id), and for speech, only one
+ * character's lines. Null for each means anywhere.
  */
 export interface SearchScope {
   element: string | null;
   speaker: string | null;
 }
 
-/** Elements that belong to the speech of the character cue above them. */
-const SPOKEN = new Set(['dialogue', 'parenthetical', 'lyrics']);
+export interface ScriptElement {
+  /** A built-in element's type, or a custom element's id. */
+  id: string;
+  /** A custom element's own name; built-in ones are named by the app. */
+  customLabel?: string;
+}
 
-/**
- * Who speaks each text block, keyed by the position before it: the character
- * cue above it (extensions dropped, so "MAYA (V.O.)" is MAYA) for dialogue,
- * parentheticals and lyrics; nobody for anything else. Each column of dual
- * dialogue has its own speaker.
- */
-export function blockSpeakers(doc: PMNode): Map<number, string> {
-  const speakers = new Map<number, string>();
-  let speaker = '';
-  doc.descendants((node, pos) => {
-    if (node.type.name === 'dualDialogue' || node.type.name === 'dualDialogueColumn') {
-      speaker = '';
-      return true;
-    }
+/** The kinds of element the script has text in, for choosing where to search. */
+export function scriptElements(doc: PMNode): ScriptElement[] {
+  const found = new Map<string, ScriptElement>();
+  doc.descendants((node) => {
     if (!node.isTextblock) return true;
-    const type = node.type.name;
-    if (type === 'character') speaker = characterKey(node.textContent);
-    else if (!SPOKEN.has(type)) speaker = '';
-    speakers.set(pos, SPOKEN.has(type) ? speaker : '');
+    const id = getElementId(node);
+    if (node.textContent.trim() && !found.has(id)) {
+      const label = node.type.name === 'customElement' ? (node.attrs as { customLabel?: string }).customLabel : undefined;
+      found.set(id, label ? { id, customLabel: label } : { id });
+    }
     return false;
   });
-  return speakers;
+  return [...found.values()];
 }
 
 /** The characters who speak in the script, for choosing whose lines to search. */
 export function scriptSpeakers(doc: PMNode): string[] {
-  return [...new Set([...blockSpeakers(doc).values()].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const names = speakerBlocks(doc).filter((b) => SPEECH_TYPES.has(b.node.type.name)).map((b) => b.speaker);
+  return [...new Set(names.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
-/** The element types the script's text is in, for choosing where to search. */
-export function scriptElements(doc: PMNode): string[] {
-  const types = new Set<string>();
-  doc.descendants((node) => {
-    if (node.isTextblock) {
-      if (node.textContent.trim()) types.add(node.type.name);
-      return false;
-    }
-    return true;
-  });
-  return [...types];
-}
-
-/** Whether a match starting at `from` lies where `scope` says to look. */
-function inScope(doc: PMNode, from: number, scope: SearchScope, speakers: Map<number, string> | null): boolean {
-  const $pos = doc.resolve(from);
-  if (scope.element && $pos.parent.type.name !== scope.element) return false;
-  if (scope.speaker && speakers?.get($pos.before()) !== scope.speaker) return false;
-  return true;
+/** The text spans of the blocks `scope` covers, in document order: one walk, however many matches. */
+function scopeSpans(doc: PMNode, scope: SearchScope): Array<[number, number]> {
+  return speakerBlocks(doc)
+    .filter(({ node, speaker }) => (!scope.element || getElementId(node) === scope.element)
+      && (!scope.speaker || (SPEECH_TYPES.has(node.type.name) && speaker === scope.speaker)))
+    .map(({ node, pos }) => [pos + 1, pos + node.nodeSize - 1]);
 }
 
 /**
@@ -160,6 +144,11 @@ export function findAllMatches(
   }
 
   if (!scope.element && !scope.speaker) return results;
-  const speakers = scope.speaker ? blockSpeakers(doc) : null;
-  return results.filter((m) => inScope(doc, m.from, scope, speakers));
+  // Matches and spans are both in document order, so one pass pairs them.
+  const spans = scopeSpans(doc, scope);
+  let i = 0;
+  return results.filter((m) => {
+    while (i < spans.length && spans[i][1] < m.from) i++;
+    return i < spans.length && spans[i][0] <= m.from;
+  });
 }

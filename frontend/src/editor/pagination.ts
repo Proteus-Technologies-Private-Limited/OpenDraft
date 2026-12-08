@@ -5,7 +5,7 @@ import type { EditorView } from '@tiptap/pm/view';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import type { PageLayout } from '../stores/editorStore';
 import { resolveMoresContds } from '../stores/editorStore';
-import { singleLine } from '../utils/nodeText';
+import { elementIdOf as getElementId, singleLine } from '../utils/nodeText';
 // Line counting lives with the PDF exporter's word wrapper — the two must
 // agree exactly or the editor paginates differently from the exported file.
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '../utils/paragraphPagination';
@@ -103,15 +103,6 @@ export function activeTemplateHints(): TemplateHints {
     console.warn('[pagination] could not read template hints', err);
     return EMPTY_HINTS;
   }
-}
-
-/** Resolve the effective element id for a top-level node (built-in name or customTypeId). */
-function getElementId(node: PmNode): string {
-  if (node.type.name === 'customElement') {
-    const t = (node.attrs as { customTypeId?: string }).customTypeId;
-    if (t) return t;
-  }
-  return node.type.name;
 }
 
 /** The columns of a dual-dialogue node, for {@link dualDialogueLineCount}. */
