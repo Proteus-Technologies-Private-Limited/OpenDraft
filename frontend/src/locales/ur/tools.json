@@ -267,7 +267,11 @@
     "next": "اگلا ◀",
     "replaceCurrent": "موجودہ مطابقت تبدیل کریں",
     "replaceAllMatches": "تمام مطابقتیں تبدیل کریں",
-    "replaceAll": "سب تبدیل کریں"
+    "replaceAll": "سب تبدیل کریں",
+    "lookIn": "کہاں:",
+    "everywhere": "ہر جگہ",
+    "spokenBy": "کون بولے:",
+    "anyone": "کوئی بھی"
   },
   "spellCheck": {
     "title": "املا",

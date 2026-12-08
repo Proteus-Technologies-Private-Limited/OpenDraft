@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Import &amp; Export - OpenDraft User Manual</title>
   <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, PDF, RTF and plain text formats.">
-  <link rel="canonical" href="https://proteus-technologies-private-limited.github.io/OpenDraft/user-manual/import-export.html">
+  <link rel="canonical" href="https://open-draft.com/user-manual/import-export.html">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="../images/OpenDraft.png">
 </head>
@@ -23,7 +23,7 @@
     <span class="search-shortcut">/</span>
   </div>
   <nav class="header-nav">
-    <a href="../">Home</a>
+    <a href="../about/">Home</a>
     <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
     <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
   </nav>
@@ -112,7 +112,7 @@
     <p>OpenDraft can import screenplays from other software. Go to <strong>File &gt; Import</strong> and select a file.</p>
 
     <h3 id="import-fdx">Final Draft (.fdx)</h3>
-    <p>Import scripts from Final Draft, the industry-standard screenwriting software. You don&rsquo;t need Final Draft installed, so this is also a free way to turn an .fdx file into a PDF or Word file: see <a href="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/convert-final-draft-to-pdf-or-word.html" target="_blank" rel="noopener">How to convert Final Draft to PDF or Word</a>. OpenDraft preserves:</p>
+    <p>Import scripts from Final Draft, the industry-standard screenwriting software. You don&rsquo;t need Final Draft installed, so this is also a free way to turn an .fdx file into a PDF or Word file: see <a href="https://open-draft.com/blog/convert-final-draft-to-pdf-or-word.html" target="_blank" rel="noopener">How to convert Final Draft to PDF or Word</a>. OpenDraft preserves:</p>
     <ul>
       <li>All screenplay elements and formatting</li>
       <li>Character profiles</li>
@@ -185,7 +185,7 @@
     </div>
 
     <h3 id="import-pdf">PDF (.pdf)</h3>
-    <p>Import a screenplay you only have as a PDF &mdash; a script someone sent you, or one from an application you no longer use. (To turn it into a Final Draft file, see <a href="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/convert-pdf-screenplay-to-final-draft.html" target="_blank" rel="noopener">How to convert a PDF screenplay to Final Draft</a>.) A PDF holds no screenplay elements, only text placed on the page, so OpenDraft reads each line by where it sits: the indent of a character cue, a parenthetical or dialogue, and what the line says, the way you read a script yourself. It brings back:</p>
+    <p>Import a screenplay you only have as a PDF &mdash; a script someone sent you, or one from an application you no longer use. (To turn it into a Final Draft file, see <a href="https://open-draft.com/blog/convert-pdf-screenplay-to-final-draft.html" target="_blank" rel="noopener">How to convert a PDF screenplay to Final Draft</a>.) A PDF holds no screenplay elements, only text placed on the page, so OpenDraft reads each line by where it sits: the indent of a character cue, a parenthetical or dialogue, and what the line says, the way you read a script yourself. It brings back:</p>
     <ul>
       <li>Scene headings, action, character cues, parentheticals, dialogue, transitions and shots</li>
       <li>Scene numbers printed in the margins, kept on their headings &mdash; production numbering such as 12A is shown and locked, as it would be from Final Draft</li>
@@ -331,6 +331,8 @@
       <li>Turn off tag highlights (<strong>View &gt; Tag Highlights</strong>)</li>
       <li>Check your <a href="page-setup.html">Page Setup</a> settings</li>
     </ul>
+
+    <p><strong>Bookmarks and document details.</strong> Every PDF OpenDraft writes has bookmarks in the viewer&rsquo;s sidebar: one for each act, with its scenes under it (or one for each scene, in a script without acts), so a reader can jump to any scene. A bookmark carries the scene&rsquo;s number when the PDF prints scene numbers. Sides and revised pages keep the bookmarks of the scenes on the pages they include, on the pages they are now on, including a scene that starts on a page left out. The PDF also carries its title (the name it is exported under, such as &ldquo;Ferry - Sides&rdquo;, which the viewer shows instead of the file name), the author from the title page when the title page is printed (a copy without it carries no name), and its language for screen readers. The language is set only when the script&rsquo;s own text makes it clear, whatever language the app is in: most of its letters must be in one alphabet, and where several languages share it (English, Spanish, French, Portuguese and Turkish, say) its common words must clearly be one language&rsquo;s. Otherwise it is left unset. A password-protected PDF keeps its bookmarks and title, encrypted with the rest, but leaves out the language.</p>
 
     <h3 id="export-pdf-options">PDF Export Options</h3>
     <p>The <strong>Export PDF</strong> dialog opens before the file is written. Use it to print part of the script, or to change how this one copy looks, without making a copy of the script first:</p>

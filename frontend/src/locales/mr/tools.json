@@ -267,7 +267,11 @@
     "next": "पुढील ▶",
     "replaceCurrent": "सध्याची जुळणी बदला",
     "replaceAllMatches": "सर्व जुळण्या बदला",
-    "replaceAll": "सर्व बदला"
+    "replaceAll": "सर्व बदला",
+    "lookIn": "कुठे:",
+    "everywhere": "सगळीकडे",
+    "spokenBy": "कोण बोलते:",
+    "anyone": "कोणीही"
   },
   "spellCheck": {
     "title": "स्पेलिंग",

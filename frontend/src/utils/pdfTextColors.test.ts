@@ -25,6 +25,12 @@ const hex = (r: number | string, g?: number, b?: number): string => {
 
 vi.mock('jspdf', () => {
   class FakeJsPDF {
+    // Document info and bookmarks (utils/pdfDocumentInfo), which these tests do not look at.
+    outline = { root: { children: [] }, add: () => ({}), objStart: () => {}, makeString: (s: string) => s };
+    setDocumentProperties() { return this; }
+    viewerPreferences() { return this; }
+    setLanguage() { return this; }
+    setDisplayMode() { return this; }
     private font = 'courier';
     private textColor = '#000000';
     private fillColor = '#000000';

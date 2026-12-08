@@ -319,7 +319,11 @@
     "next": "◀ التالي",
     "replaceCurrent": "استبدال المطابقة الحالية",
     "replaceAllMatches": "استبدال كل المطابقات",
-    "replaceAll": "استبدال الكل"
+    "replaceAll": "استبدال الكل",
+    "lookIn": "في:",
+    "everywhere": "في كل مكان",
+    "spokenBy": "يقولها:",
+    "anyone": "أي شخص"
   },
   "spellCheck": {
     "title": "الإملاء",
