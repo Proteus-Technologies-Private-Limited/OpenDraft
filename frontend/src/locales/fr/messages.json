@@ -468,6 +468,7 @@
     "zipUnreadable_many": "Impossible de lire les scénarios : {{names}}",
     "zipUnreadable_other": "Impossible de lire les scénarios : {{names}}",
     "twoUpPageSize": "La taille de page n’est pas valide ; les pages ne peuvent donc pas être placées deux par feuille.",
+    "sheetSize": "Les pages ne tiennent pas sur la feuille où elles doivent être imprimées.",
     "twoUpStructure": "Impossible de placer les pages deux par feuille : le PDF avait une structure inattendue.",
     "twoUpPageStructure": "Impossible de placer les pages deux par feuille : la page {{page}} avait une structure inattendue.",
     "avEmpty": "Ce document ne contient aucun contenu AV à exporter.",

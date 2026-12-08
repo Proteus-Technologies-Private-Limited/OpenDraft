@@ -131,6 +131,7 @@
     { page: 'Index Cards', title: 'Index Cards', section: '', text: 'Visual card-based scene browser. Corkboard view. Drag-and-drop scene reordering.', url: 'index-cards.html' },
     { page: 'Index Cards', title: 'Scene Cards', section: 'Cards', text: 'Each card shows scene heading location time. Synopsis brief summary. Click synopsis type description.', url: 'index-cards.html#scene-cards' },
     { page: 'Index Cards', title: 'Reorder Scenes', section: 'Reorder', text: 'Drag-and-drop scene reordering. Click hold card drag new position. Moves actual scene content. Undo Cmd Z.', url: 'index-cards.html#reorder-scenes' },
+    { page: 'Index Cards', title: 'Printing the Cards', section: 'Print', text: 'Print index cards PDF 3 x 5 A6 card stock four to a sheet plain paper cut out dashed lines scene colour number heading synopsis length screen time File Export Index Cards.', url: 'index-cards.html#print' },
     { page: 'Index Cards', title: 'Fullscreen Mode', section: 'Fullscreen', text: 'Fullscreen toggle expand index cards entire window. Distraction-free story structure corkboard.', url: 'index-cards.html#fullscreen' },
 
     // Beat Board

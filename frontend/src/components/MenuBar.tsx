@@ -3477,6 +3477,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           },
           {
+            icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
+            title: t('menu:file.exportIndexCardsTip'),
+            action: () => setStoryExport('indexCards'),
+            disabled: !editor,
+          },
+          {
             icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
             title: t('menu:file.exportBreakdownSheetsTip'),
             action: () => { void handleExportBreakdownSheets(); },

@@ -181,6 +181,8 @@
     "exportOutlineTip": "सीन नंबर, हेडिंग और सारांश, ऐक्ट या सेक्शन के अनुसार, Markdown या PDF में",
     "exportBeatBoard": "बीट बोर्ड…",
     "exportBeatBoardTip": "हर कॉलम के बीट उनसे जुड़े सीन के साथ, Markdown या PDF में",
+    "exportIndexCards": "कार्ड…",
+    "exportIndexCardsTip": "हर सीन एक कार्ड पर, 3 × 5 कार्ड पर या हर शीट पर चार, PDF में",
     "exportBreakdownSheets": "ब्रेकडाउन शीट…",
     "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
     "exportSubmission": "सबमिशन पैकेज…",

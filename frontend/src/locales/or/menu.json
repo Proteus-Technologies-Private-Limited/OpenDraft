@@ -181,6 +181,8 @@
     "exportOutlineTip": "ଦୃଶ୍ୟର ନମ୍ବର, ହେଡିଂ ଓ ସାରାଂଶ, ଅଙ୍କ ବା ବିଭାଗ ଅନୁସାରେ, Markdown ବା PDF ରେ",
     "exportBeatBoard": "ବିଟ୍ ବୋର୍ଡ…",
     "exportBeatBoardTip": "ପ୍ରତ୍ୟେକ ସ୍ତମ୍ଭର ବିଟ୍ ସେଗୁଡ଼ିକ ସହ ଯୋଡ଼ା ଦୃଶ୍ୟ ସହିତ, Markdown ବା PDF ରେ",
+    "exportIndexCards": "କାର୍ଡ…",
+    "exportIndexCardsTip": "ପ୍ରତ୍ୟେକ ଦୃଶ୍ୟ ଗୋଟିଏ କାର୍ଡରେ, 3 × 5 କାର୍ଡରେ ବା ପ୍ରତି ସିଟ୍‌ରେ ଚାରିଟି, PDF ଭାବେ",
     "exportBreakdownSheets": "ବ୍ରେକଡାଉନ୍ ସିଟ୍…",
     "exportBreakdownSheetsTip": "ପ୍ରତ୍ୟେକ ଦୃଶ୍ୟ ନିଜ ପୃଷ୍ଠାରେ: କଳାକାର, ପୋଷାକ ଓ ସେଥିରେ ଟ୍ୟାଗ୍ ହୋଇଥିବା ସବୁକିଛି, PDF ଭାବେ",
     "exportSubmission": "ସବମିସନ୍ ପ୍ୟାକେଜ୍…",

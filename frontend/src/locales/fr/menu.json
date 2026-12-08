@@ -186,6 +186,8 @@
     "exportOutlineTip": "Numéros, en-têtes et résumés des scènes, par acte ou par section, en Markdown ou en PDF",
     "exportBeatBoard": "Tableau de beats…",
     "exportBeatBoardTip": "Les beats de chaque colonne avec leurs scènes liées, en Markdown ou en PDF",
+    "exportIndexCards": "Fiches…",
+    "exportIndexCardsTip": "Chaque scène sur une fiche, sur fiches 3 × 5 ou quatre par feuille, en PDF",
     "exportBreakdownSheets": "Fiches de dépouillement…",
     "exportBreakdownSheetsTip": "Chaque scène sur sa propre page : distribution, costumes et tout ce qui y est étiqueté, en PDF",
     "exportSubmission": "Dossier d’envoi…",

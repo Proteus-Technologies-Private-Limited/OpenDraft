@@ -172,7 +172,8 @@
     "expandSynopsis": "Développer le synopsis",
     "timeline": "Chronologie",
     "showTimeline": "Afficher la chronologie des scènes",
-    "hideTimeline": "Masquer la chronologie des scènes"
+    "hideTimeline": "Masquer la chronologie des scènes",
+    "print": "Imprimer…"
   },
   "outline": {
     "title": "Séquencier",
@@ -750,5 +751,19 @@
     "missingScene": "scène supprimée",
     "untitledBeat": "Beat sans titre",
     "linkedScenes": "Scènes : {{scenes}}"
+  },
+  "cards": {
+    "title": "Imprimer les fiches",
+    "intro": "Une fiche pour chaque scène choisie : son numéro dans la couleur de la scène, son en-tête et son synopsis.",
+    "paper": "Imprimer sur",
+    "paperCards": "Fiches 3 × 5, une par feuille",
+    "paperA6": "Fiches A6, une par feuille",
+    "paperSheet": "Papier ordinaire, quatre fiches par feuille, à découper",
+    "sheetFallback": "Le papier du scénario est trop petit pour quatre fiches par feuille ; elles seront imprimées en {{paper}}.",
+    "showLengths": "Afficher la longueur et la durée à l’écran de chaque scène",
+    "length_one": "{{pages}} page · {{time}}",
+    "length_many": "{{pages}} pages · {{time}}",
+    "length_other": "{{pages}} pages · {{time}}",
+    "continued": "(suite)"
   }
 }

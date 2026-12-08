@@ -181,6 +181,8 @@
     "exportOutlineTip": "ದೃಶ್ಯ ಸಂಖ್ಯೆಗಳು, ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಸಾರಾಂಶಗಳು, ಅಂಕ ಅಥವಾ ವಿಭಾಗದ ಪ್ರಕಾರ, Markdown ಅಥವಾ PDF ಆಗಿ",
     "exportBeatBoard": "ಬೀಟ್ ಬೋರ್ಡ್…",
     "exportBeatBoardTip": "ಪ್ರತಿ ಕಾಲಮ್‌ನ ಬೀಟ್‌ಗಳು ಅವುಗಳಿಗೆ ಜೋಡಿಸಿದ ದೃಶ್ಯಗಳೊಂದಿಗೆ, Markdown ಅಥವಾ PDF ಆಗಿ",
+    "exportIndexCards": "ಕಾರ್ಡ್‌ಗಳು…",
+    "exportIndexCardsTip": "ಪ್ರತಿ ದೃಶ್ಯ ಒಂದು ಕಾರ್ಡ್‌ನಲ್ಲಿ, 3 × 5 ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ ಅಥವಾ ಪ್ರತಿ ಹಾಳೆಗೆ ನಾಲ್ಕು, PDF ಆಗಿ",
     "exportBreakdownSheets": "ಬ್ರೇಕ್‌ಡೌನ್ ಶೀಟ್‌ಗಳು…",
     "exportBreakdownSheetsTip": "ಪ್ರತಿ ದೃಶ್ಯ ತನ್ನದೇ ಪುಟದಲ್ಲಿ: ಕಲಾವಿದರು, ವೇಷಭೂಷಣ ಮತ್ತು ಅದರಲ್ಲಿ ಟ್ಯಾಗ್ ಮಾಡಿದ ಎಲ್ಲವೂ, PDF ಆಗಿ",
     "exportSubmission": "ಸಲ್ಲಿಕೆ ಪ್ಯಾಕೇಜ್…",
