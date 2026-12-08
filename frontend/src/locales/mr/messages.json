@@ -161,6 +161,10 @@
       "note_other": "{{count}} टिपा",
       "reply_one": "{{count}} उत्तर",
       "reply_other": "{{count}} उत्तरे",
+      "shootDay_one": "{{count}} शूटिंग दिवस",
+      "shootDay_other": "{{count}} शूटिंग दिवस",
+      "emptyDay_one": "दृश्य नसलेले {{count}} दिवस, H चिन्हांकित",
+      "emptyDay_other": "दृश्य नसलेले {{count}} दिवस, H चिन्हांकित",
       "storyDay_one": "{{count}} दिवस",
       "storyDay_other": "{{count}} दिवस",
       "sceneWithoutDay_one": "दिवस नसलेले {{count}} दृश्य",
@@ -241,6 +245,19 @@
         "time": "वेळ",
         "pages": "पाने",
         "cast": "कलाकार"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "कलाकारांचे कामाचे दिवस (Day Out of Days)",
+      "description": "चित्रीकरणाच्या दिवसांसमोर कलाकार: कोण कधी सुरू करतो, काम करतो, थांबून राहतो आणि संपवतो",
+      "summary": "{{cast}} · {{days}} · SW सुरुवात · W काम · WF शेवट · SWF एकच दिवस · H प्रतीक्षा",
+      "noSchedule": "अद्याप शूटिंग दिवस नाहीत. {{path}} मध्ये नियोजन करा.",
+      "columns": {
+        "work": "काम",
+        "hold": "प्रतीक्षा",
+        "total": "एकूण",
+        "start": "सुरुवात",
+        "finish": "शेवट"
       }
     },
     "breakdown": {

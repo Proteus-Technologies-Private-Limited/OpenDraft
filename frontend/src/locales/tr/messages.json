@@ -161,6 +161,10 @@
       "note_other": "{{count}} not",
       "reply_one": "{{count}} yanıt",
       "reply_other": "{{count}} yanıt",
+      "shootDay_one": "{{count}} çekim günü",
+      "shootDay_other": "{{count}} çekim günü",
+      "emptyDay_one": "sahnesiz {{count}} gün, H ile işaretli",
+      "emptyDay_other": "sahnesiz {{count}} gün, H ile işaretli",
       "storyDay_one": "{{count}} gün",
       "storyDay_other": "{{count}} gün",
       "sceneWithoutDay_one": "günü olmayan {{count}} sahne",
@@ -241,6 +245,19 @@
         "time": "Zaman",
         "pages": "Sayfa",
         "cast": "Oyuncular"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "Oyuncu Çalışma Günleri (Day Out of Days)",
+      "description": "Çekim günlerine göre oyuncular: kim ne zaman başlıyor, çalışıyor, bekliyor ve bitiriyor",
+      "summary": "{{cast}} · {{days}} · SW başlangıç · W çalışma · WF bitiş · SWF tek gün · H bekleme",
+      "noSchedule": "Henüz çekim günü yok. {{path}} bölümünden planlayın.",
+      "columns": {
+        "work": "Çalışma",
+        "hold": "Bekleme",
+        "total": "Toplam",
+        "start": "Başlangıç",
+        "finish": "Bitiş"
       }
     },
     "breakdown": {

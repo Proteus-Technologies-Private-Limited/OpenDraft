@@ -161,6 +161,10 @@
       "note_other": "{{count}} నోట్స్",
       "reply_one": "{{count}} రిప్లై",
       "reply_other": "{{count}} రిప్లైలు",
+      "shootDay_one": "{{count}} షూటింగ్ రోజు",
+      "shootDay_other": "{{count}} షూటింగ్ రోజులు",
+      "emptyDay_one": "సన్నివేశం లేని {{count}} రోజు, H గా గుర్తించబడింది",
+      "emptyDay_other": "సన్నివేశాలు లేని {{count}} రోజులు, H గా గుర్తించబడ్డాయి",
       "storyDay_one": "{{count}} రోజు",
       "storyDay_other": "{{count}} రోజులు",
       "sceneWithoutDay_one": "రోజు లేని {{count}} సన్నివేశం",
@@ -241,6 +245,19 @@
         "time": "సమయం",
         "pages": "పేజీలు",
         "cast": "నటులు"
+      }
+    },
+    "dayOutOfDays": {
+      "label": "తారాగణం పని దినాలు (Day Out of Days)",
+      "description": "షూటింగ్ రోజులకు ఎదురుగా తారాగణం: ఎవరు ఎప్పుడు మొదలుపెడతారు, పని చేస్తారు, వేచి ఉంటారు, ముగిస్తారు",
+      "summary": "{{cast}} · {{days}} · SW ప్రారంభం · W పని · WF ముగింపు · SWF ఒకే రోజు · H వేచి ఉండటం",
+      "noSchedule": "ఇంకా షూటింగ్ రోజులు లేవు. {{path}} లో ప్లాన్ చేయండి.",
+      "columns": {
+        "work": "పని",
+        "hold": "వేచి",
+        "total": "మొత్తం",
+        "start": "ప్రారంభం",
+        "finish": "ముగింపు"
       }
     },
     "breakdown": {
