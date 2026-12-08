@@ -22,7 +22,7 @@ import {
   REVIEW_TYPES, REVIEW_TYPE_LABELS,
   reviewRowsFrom, sceneOrdinals, clickSelect, selectSameType, selectSameLook,
   setTypeOf, countChanged, applyReviewedTypes, setPdfImportReviewer,
-  type ClickModifiers, type PdfImportReviewRequest, type SelectionState,
+  type ClickModifiers, type PdfImportReviewRequest, type PdfReviewPurpose, type SelectionState,
 } from '../utils/pdfImportReview';
 
 /** Rows drawn above and below the visible window, so a fast scroll does not show blanks. */
@@ -39,9 +39,12 @@ interface DialogProps {
   parsed: ParsedPdfScreenplay;
   onImport: (doc: JSONContent) => void;
   onCancel: () => void;
+  /** Compare with File reads the file through the same preview, but only to compare against it. */
+  purpose?: PdfReviewPurpose;
 }
 
-export const PdfImportPreviewDialog: React.FC<DialogProps> = ({ filename, parsed, onImport, onCancel }) => {
+export const PdfImportPreviewDialog: React.FC<DialogProps> = ({ filename, parsed, onImport, onCancel, purpose = 'import' }) => {
+  const comparing = purpose === 'compare';
   const { t } = useTranslation(['tools', 'common']);
   const rowPrefix = useId();
   const rows = useMemo(() => reviewRowsFrom(parsed), [parsed]);
@@ -237,11 +240,11 @@ export const PdfImportPreviewDialog: React.FC<DialogProps> = ({ filename, parsed
         aria-labelledby="pdf-review-title"
       >
         <div className="dialog-header" id="pdf-review-title">
-          {t('pdfImport.title')} <span className="pdf-review-file">{filename}</span>
+          {comparing ? t('pdfImport.compareTitle') : t('pdfImport.title')} <span className="pdf-review-file">{filename}</span>
         </div>
         <div className="dialog-body pdf-review-body">
           <p className="pdf-review-help">
-            {t('pdfImport.help', { format: /\.rtf$/i.test(filename) ? 'RTF' : 'PDF' })}
+            {t(comparing ? 'pdfImport.compareHelp' : 'pdfImport.help', { format: /\.rtf$/i.test(filename) ? 'RTF' : 'PDF' })}
           </p>
           {parsed.warnings.map((w) => <p key={w} className="pdf-review-warning" role="status">{w}</p>)}
 
@@ -374,7 +377,7 @@ export const PdfImportPreviewDialog: React.FC<DialogProps> = ({ filename, parsed
             {t('pdfImport.lineCount', { count: bodyCount })}{changed > 0 ? ` · ${t('pdfImport.changedCount', { count: changed })}` : ''}
           </span>
           <button onClick={onCancel}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={doImport}>{t('common:import')}</button>
+          <button className="dialog-primary" onClick={doImport}>{comparing ? t('pdfImport.compare') : t('common:import')}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -422,6 +425,7 @@ const PdfImportPreviewHost: React.FC = () => {
       key={current.id}
       filename={current.request.filename}
       parsed={current.request.parsed}
+      purpose={current.request.purpose}
       onImport={(doc) => finish(current, doc)}
       onCancel={cancel}
     />

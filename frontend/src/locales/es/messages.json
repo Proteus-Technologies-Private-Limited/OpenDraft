@@ -169,7 +169,19 @@
       "note_other": "{{count}} notas",
       "reply_one": "{{count}} respuesta",
       "reply_many": "{{count}} de respuestas",
-      "reply_other": "{{count}} respuestas"
+      "reply_other": "{{count}} respuestas",
+      "storyDay_one": "{{count}} día",
+      "storyDay_many": "{{count}} de días",
+      "storyDay_other": "{{count}} días",
+      "sceneWithoutDay_one": "{{count}} escena sin día",
+      "sceneWithoutDay_many": "{{count}} de escenas sin día",
+      "sceneWithoutDay_other": "{{count}} escenas sin día",
+      "changeToCheck_one": "{{count}} cambio por revisar",
+      "changeToCheck_many": "{{count}} de cambios por revisar",
+      "changeToCheck_other": "{{count}} cambios por revisar",
+      "shot_one": "{{count}} plano",
+      "shot_many": "{{count}} de planos",
+      "shot_other": "{{count}} planos"
     },
     "scenes": {
       "label": "Informe de escenas",
@@ -254,6 +266,52 @@
         "scenes": "Escenas",
         "sceneNumbers": "Números de escena",
         "notes": "Notas"
+      }
+    },
+    "storyDays": {
+      "label": "Días de la historia",
+      "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(sin día)",
+      "changed": "Lleva {{to}} en la escena {{scene}} después de {{from}} en la escena {{before}}.",
+      "columns": {
+        "day": "Día",
+        "costumes": "Vestuario (escena)",
+        "check": "Por revisar"
+      }
+    },
+    "shotList": {
+      "label": "Lista de planos",
+      "description": "Cada plano, escena por escena, con los personajes que muestra, lo que llevan y lo etiquetado en él",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Escena",
+        "shot": "Plano",
+        "description": "Descripción",
+        "characters": "Personajes",
+        "tagged": "Etiquetado"
+      }
+    },
+    "wordUsage": {
+      "label": "Uso de palabras",
+      "description": "Las palabras en las que se apoya el guion: cuántas veces, en cuántas escenas y quién las dice más",
+      "summary": "Palabras: {{words}} · Usos: {{uses}}",
+      "columns": {
+        "word": "Palabra",
+        "uses": "Usos",
+        "scenes": "Escenas",
+        "dialogue": "En diálogo",
+        "action": "En acción",
+        "mostBy": "Quién más la dice"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Frases repetidas",
+      "description": "Frases de tres a seis palabras que el guion usa más de una vez, y dónde",
+      "summary": "Frases: {{phrases}}",
+      "columns": {
+        "phrase": "Frase",
+        "sceneNumbers": "Números de escena"
       }
     },
     "notes": {
@@ -446,6 +504,7 @@
     "zipUnreadable_many": "No se pudieron leer los guiones: {{names}}",
     "zipUnreadable_other": "No se pudieron leer los guiones: {{names}}",
     "twoUpPageSize": "El tamaño de página no es válido, así que no se pueden poner las páginas de dos en dos por hoja.",
+    "sheetSize": "Las páginas no caben en la hoja en la que se van a imprimir.",
     "twoUpStructure": "No se pudieron poner las páginas de dos en dos por hoja: el PDF tenía una estructura inesperada.",
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
@@ -502,5 +561,20 @@
     "kokoroUnknown": "error desconocido",
     "backgroundStopped": "No se pudo continuar la lectura. Comprueba la voz del sistema e inténtalo de nuevo.",
     "systemStopped": "El motor de voz del sistema dejó de responder: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: hoja de desglose",
+    "location": "Localización",
+    "timeOfDay": "Momento del día",
+    "length": "Duración (páginas · tiempo en pantalla)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Sinopsis",
+    "setting": "Ambientación",
+    "cast": "Reparto",
+    "notSpeaking": "{{name}} (sin diálogo)",
+    "wearing": "{{name}}, con {{costumes}}",
+    "nothingTagged": "Aún no hay nada etiquetado en esta escena.",
+    "noScenes": "El guion aún no tiene escenas que desglosar.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

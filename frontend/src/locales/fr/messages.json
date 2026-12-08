@@ -169,7 +169,19 @@
       "note_other": "{{count}} notes",
       "reply_one": "{{count}} réponse",
       "reply_many": "{{count}} de réponses",
-      "reply_other": "{{count}} réponses"
+      "reply_other": "{{count}} réponses",
+      "storyDay_one": "{{count}} jour",
+      "storyDay_many": "{{count}} de jours",
+      "storyDay_other": "{{count}} jours",
+      "sceneWithoutDay_one": "{{count}} scène sans jour",
+      "sceneWithoutDay_many": "{{count}} de scènes sans jour",
+      "sceneWithoutDay_other": "{{count}} scènes sans jour",
+      "changeToCheck_one": "{{count}} changement à vérifier",
+      "changeToCheck_many": "{{count}} de changements à vérifier",
+      "changeToCheck_other": "{{count}} changements à vérifier",
+      "shot_one": "{{count}} plan",
+      "shot_many": "{{count}} de plans",
+      "shot_other": "{{count}} plans"
     },
     "scenes": {
       "label": "Rapport des scènes",
@@ -254,6 +266,52 @@
         "scenes": "Scènes",
         "sceneNumbers": "Numéros de scène",
         "notes": "Notes"
+      }
+    },
+    "storyDays": {
+      "label": "Jours du récit",
+      "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(sans jour)",
+      "changed": "Porte {{to}} dans la scène {{scene}} après {{from}} dans la scène {{before}}.",
+      "columns": {
+        "day": "Jour",
+        "costumes": "Costumes (scène)",
+        "check": "À vérifier"
+      }
+    },
+    "shotList": {
+      "label": "Liste des plans",
+      "description": "Chaque plan, scène par scène, avec les personnages qu’il montre, ce qu’ils portent et ce qui y est étiqueté",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Scène",
+        "shot": "Plan",
+        "description": "Description",
+        "characters": "Personnages",
+        "tagged": "Étiqueté"
+      }
+    },
+    "wordUsage": {
+      "label": "Usage des mots",
+      "description": "Les mots sur lesquels le script s’appuie : combien de fois, dans combien de scènes, et qui les dit le plus",
+      "summary": "Mots : {{words}} · Emplois : {{uses}}",
+      "columns": {
+        "word": "Mot",
+        "uses": "Emplois",
+        "scenes": "Scènes",
+        "dialogue": "En dialogue",
+        "action": "En action",
+        "mostBy": "Dit le plus par"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Expressions répétées",
+      "description": "Les expressions de trois à six mots que le script emploie plus d’une fois, et où",
+      "summary": "Expressions : {{phrases}}",
+      "columns": {
+        "phrase": "Expression",
+        "sceneNumbers": "Numéros de scène"
       }
     },
     "notes": {
@@ -446,6 +504,7 @@
     "zipUnreadable_many": "Impossible de lire les scénarios : {{names}}",
     "zipUnreadable_other": "Impossible de lire les scénarios : {{names}}",
     "twoUpPageSize": "La taille de page n’est pas valide ; les pages ne peuvent donc pas être placées deux par feuille.",
+    "sheetSize": "Les pages ne tiennent pas sur la feuille où elles doivent être imprimées.",
     "twoUpStructure": "Impossible de placer les pages deux par feuille : le PDF avait une structure inattendue.",
     "twoUpPageStructure": "Impossible de placer les pages deux par feuille : la page {{page}} avait une structure inattendue.",
     "avEmpty": "Ce document ne contient aucun contenu AV à exporter.",
@@ -502,5 +561,20 @@
     "kokoroUnknown": "erreur inconnue",
     "backgroundStopped": "La lecture n’a pas pu continuer. Vérifiez la voix système et réessayez.",
     "systemStopped": "Le moteur de synthèse vocale du système a cessé de répondre : {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}} : fiche de dépouillement",
+    "location": "Décor",
+    "timeOfDay": "Moment de la journée",
+    "length": "Durée (pages · temps à l’écran)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Synopsis",
+    "setting": "Ambiance",
+    "cast": "Distribution",
+    "notSpeaking": "{{name}} (sans réplique)",
+    "wearing": "{{name}}, en {{costumes}}",
+    "nothingTagged": "Rien n’est encore étiqueté dans cette scène.",
+    "noScenes": "Le script n’a pas encore de scènes à dépouiller.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

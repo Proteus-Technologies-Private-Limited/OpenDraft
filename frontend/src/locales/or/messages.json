@@ -160,7 +160,15 @@
       "note_one": "{{count}} ଟିପ୍ପଣୀ",
       "note_other": "{{count}} ଟିପ୍ପଣୀ",
       "reply_one": "{{count}} ଉତ୍ତର",
-      "reply_other": "{{count}} ଉତ୍ତର"
+      "reply_other": "{{count}} ଉତ୍ତର",
+      "storyDay_one": "{{count}}ଟି ଦିନ",
+      "storyDay_other": "{{count}}ଟି ଦିନ",
+      "sceneWithoutDay_one": "ଦିନ ବିନା {{count}}ଟି ଦୃଶ୍ୟ",
+      "sceneWithoutDay_other": "ଦିନ ବିନା {{count}}ଟି ଦୃଶ୍ୟ",
+      "changeToCheck_one": "ଯାଞ୍ଚ ପାଇଁ {{count}}ଟି ପରିବର୍ତ୍ତନ",
+      "changeToCheck_other": "ଯାଞ୍ଚ ପାଇଁ {{count}}ଟି ପରିବର୍ତ୍ତନ",
+      "shot_one": "{{count}}ଟି ସଟ୍",
+      "shot_other": "{{count}}ଟି ସଟ୍"
     },
     "scenes": {
       "label": "ସିନ୍ ରିପୋର୍ଟ",
@@ -245,6 +253,52 @@
         "scenes": "ସିନ୍",
         "sceneNumbers": "ସିନ୍ ନମ୍ବର",
         "notes": "ଟିପ୍ପଣୀ"
+      }
+    },
+    "storyDays": {
+      "label": "କାହାଣୀର ଦିନ",
+      "description": "କାହାଣୀର ଦିନ ଅନୁସାରେ ଦୃଶ୍ୟ, ସେଥିରେ କିଏ ଅଛି ଓ କ’ଣ ପିନ୍ଧିଛି, ଓ ଯାଞ୍ଚ ଯୋଗ୍ୟ ପୋଷାକ ପରିବର୍ତ୍ତନ",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(ଦିନ ନାହିଁ)",
+      "changed": "ଦୃଶ୍ୟ {{before}}ରେ {{from}} ପରେ ଦୃଶ୍ୟ {{scene}}ରେ {{to}} ପିନ୍ଧିଛନ୍ତି।",
+      "columns": {
+        "day": "ଦିନ",
+        "costumes": "ପୋଷାକ (ଦୃଶ୍ୟ)",
+        "check": "ଯାଞ୍ଚ କରନ୍ତୁ"
+      }
+    },
+    "shotList": {
+      "label": "ସଟ୍ ତାଲିକା",
+      "description": "ପ୍ରତ୍ୟେକ ସଟ୍, ଦୃଶ୍ୟ ଅନୁସାରେ, ଦେଖାଉଥିବା ଚରିତ୍ର, ସେମାନଙ୍କ ପୋଷାକ ଓ ସେଥିରେ ଟ୍ୟାଗ୍ ହୋଇଥିବା ଜିନିଷ ସହ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "ଦୃଶ୍ୟ",
+        "shot": "ସଟ୍",
+        "description": "ବର୍ଣ୍ଣନା",
+        "characters": "ଚରିତ୍ର",
+        "tagged": "ଟ୍ୟାଗ୍ ହୋଇଥିବା"
+      }
+    },
+    "wordUsage": {
+      "label": "ଶବ୍ଦ ବ୍ୟବହାର",
+      "description": "ଯେଉଁ ଶବ୍ଦ ଉପରେ ସ୍କ୍ରିପ୍ଟ ନିର୍ଭର କରେ: କେତେ ଥର, କେତୋଟି ଦୃଶ୍ୟରେ, ଓ କିଏ ସବୁଠୁ ବେଶି କହେ",
+      "summary": "ଶବ୍ଦ: {{words}} · ବ୍ୟବହାର: {{uses}}",
+      "columns": {
+        "word": "ଶବ୍ଦ",
+        "uses": "ବ୍ୟବହାର",
+        "scenes": "ଦୃଶ୍ୟ",
+        "dialogue": "ସଂଳାପରେ",
+        "action": "ଆକ୍ସନରେ",
+        "mostBy": "ସବୁଠୁ ବେଶି କହନ୍ତି"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "ପୁନରାବୃତ୍ତ ବାକ୍ୟାଂଶ",
+      "description": "ତିନିରୁ ଛଅ ଶବ୍ଦର ବାକ୍ୟାଂଶ ଯାହା ସ୍କ୍ରିପ୍ଟ ଏକାଧିକ ଥର ବ୍ୟବହାର କରେ, ଓ କେଉଁଠି",
+      "summary": "ବାକ୍ୟାଂଶ: {{phrases}}",
+      "columns": {
+        "phrase": "ବାକ୍ୟାଂଶ",
+        "sceneNumbers": "ଦୃଶ୍ୟ ନମ୍ବର"
       }
     },
     "notes": {
@@ -428,6 +482,7 @@
     "zipUnreadable_one": "ସ୍କ୍ରିପ୍ଟ ପଢ଼ିହେଲା ନାହିଁ: {{names}}",
     "zipUnreadable_other": "ସ୍କ୍ରିପ୍ଟ ପଢ଼ିହେଲା ନାହିଁ: {{names}}",
     "twoUpPageSize": "ପୃଷ୍ଠା ଆକାର ବୈଧ ନୁହେଁ, ତେଣୁ ପୃଷ୍ଠାକୁ ଏକ ସିଟ୍‌ରେ ଦୁଇଟି କରି ରଖିହେବ ନାହିଁ।",
+    "sheetSize": "ପୃଷ୍ଠାଗୁଡ଼ିକ ଯେଉଁ ସିଟ୍‌ରେ ପ୍ରିଣ୍ଟ ହେବ ସେଥିରେ ଧରୁନାହିଁ।",
     "twoUpStructure": "ପୃଷ୍ଠାକୁ ଏକ ସିଟ୍‌ରେ ଦୁଇଟି କରି ରଖିହେଲା ନାହିଁ: PDF ର ଗଠନ ଅପ୍ରତ୍ୟାଶିତ ଥିଲା।",
     "twoUpPageStructure": "ପୃଷ୍ଠାକୁ ଏକ ସିଟ୍‌ରେ ଦୁଇଟି କରି ରଖିହେଲା ନାହିଁ: ପୃଷ୍ଠା {{page}} ର ଗଠନ ଅପ୍ରତ୍ୟାଶିତ ଥିଲା।",
     "avEmpty": "ଏହି ଡକ୍ୟୁମେଣ୍ଟରେ ଏକ୍ସପୋର୍ଟ କରିବାକୁ କୌଣସି AV ବିଷୟବସ୍ତୁ ନାହିଁ।",
@@ -484,5 +539,20 @@
     "kokoroUnknown": "ଅଜଣା ତ୍ରୁଟି",
     "backgroundStopped": "ପଢ଼ିବା ଜାରି ରଖିହେଲା ନାହିଁ। ସିଷ୍ଟମ୍ ସ୍ୱର ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
     "systemStopped": "ସିଷ୍ଟମ୍ ସ୍ପିଚ୍ ଇଞ୍ଜିନ୍ ଉତ୍ତର ଦେବା ବନ୍ଦ କଲା: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ବ୍ରେକଡାଉନ୍ ସିଟ୍",
+    "location": "ଲୋକେସନ୍",
+    "timeOfDay": "ଦିନର ସମୟ",
+    "length": "ଲମ୍ବ (ପୃଷ୍ଠା · ସ୍କ୍ରିନ୍ ସମୟ)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "ସାରାଂଶ",
+    "setting": "ପରିବେଶ",
+    "cast": "କଳାକାର",
+    "notSpeaking": "{{name}} (ସଂଳାପ ବିନା)",
+    "wearing": "{{name}}, ପିନ୍ଧିଛନ୍ତି {{costumes}}",
+    "nothingTagged": "ଏହି ଦୃଶ୍ୟରେ ଏଯାଏଁ କିଛି ଟ୍ୟାଗ୍ ହୋଇନାହିଁ।",
+    "noScenes": "ସ୍କ୍ରିପ୍ଟରେ ଏଯାଏଁ ବ୍ରେକଡାଉନ୍ ପାଇଁ କୌଣସି ଦୃଶ୍ୟ ନାହିଁ।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

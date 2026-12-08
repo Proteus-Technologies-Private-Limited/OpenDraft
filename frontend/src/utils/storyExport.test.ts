@@ -42,17 +42,17 @@ describe('outline', () => {
     expect(parts.map((p) => p.label)).toEqual(['Before Act One', 'ACT ONE', 'THE STORM']);
     expect(parts[0].blocks).toEqual([
       { type: 'heading', level: 1, text: 'Before Act One' },
-      { type: 'scene', number: '1', heading: 'EXT. HARBOUR - DAWN', synopsis: 'Maya finds the boat.' },
+      { type: 'scene', number: '1', heading: 'EXT. HARBOUR - DAWN', synopsis: 'Maya finds the boat.', sceneIndex: 0 },
     ]);
     expect(parts[1].blocks).toEqual([
       { type: 'heading', level: 1, text: 'ACT ONE' },
       { type: 'heading', level: 2, text: 'The Climb' },
-      { type: 'scene', number: '2', heading: 'INT. LIGHTHOUSE - DAY', synopsis: '' },
+      { type: 'scene', number: '2', heading: 'INT. LIGHTHOUSE - DAY', synopsis: '', sceneIndex: 1 },
       // The empty heading is left out, and the number the script locked is kept.
-      { type: 'scene', number: '3A', heading: 'INT. LAMP ROOM - DAY', synopsis: '' },
+      { type: 'scene', number: '3A', heading: 'INT. LAMP ROOM - DAY', synopsis: '', sceneIndex: 3 },
     ]);
     expect(scenesOf(parts[2].blocks)).toEqual([
-      { type: 'scene', number: '5', heading: 'EXT. CLIFF - NIGHT', synopsis: 'The lamp goes out.' },
+      { type: 'scene', number: '5', heading: 'EXT. CLIFF - NIGHT', synopsis: 'The lamp goes out.', sceneIndex: 4 },
     ]);
   });
 
@@ -71,9 +71,9 @@ describe('outline', () => {
     expect(parts[1].blocks).toEqual([
       { type: 'heading', level: 1, text: 'Setup' },
       { type: 'text', text: 'Who Maya is.' },
-      { type: 'scene', number: '2', heading: 'INT. A - DAY', synopsis: '' },
+      { type: 'scene', number: '2', heading: 'INT. A - DAY', synopsis: '', sceneIndex: 1 },
       { type: 'heading', level: 2, text: 'Inciting incident' },
-      { type: 'scene', number: '3', heading: 'INT. B - DAY', synopsis: '' },
+      { type: 'scene', number: '3', heading: 'INT. B - DAY', synopsis: '', sceneIndex: 2 },
     ]);
     const all = parts.flatMap((p) => scenesOf(p.blocks));
     expect(all.map((s) => s.number)).toEqual(['1', '2', '3', '4']);

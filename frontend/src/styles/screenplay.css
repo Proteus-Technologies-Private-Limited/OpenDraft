@@ -943,12 +943,12 @@ body {
 
 .script-diff-overlay {
   position: fixed; inset: 0; z-index: 200;
-  background: var(--fd-background);
+  background: var(--fd-bg);
 }
 .script-diff-view {
   display: flex; flex-direction: column;
   height: 100%; width: 100%;
-  background: var(--fd-background); color: var(--fd-text);
+  background: var(--fd-bg); color: var(--fd-text);
 }
 .script-diff-header {
   display: flex; align-items: center; gap: 14px;
@@ -1166,7 +1166,7 @@ body {
 .treatment-editor-root {
   position: fixed; inset: 0;
   display: flex; flex-direction: column;
-  background: var(--fd-background);
+  background: var(--fd-bg);
   z-index: 1;
 }
 .treatment-header {
@@ -1217,7 +1217,7 @@ body {
   flex-shrink: 0;
 }
 .treatment-element-select {
-  background: var(--fd-background); border: 1px solid var(--fd-border);
+  background: var(--fd-bg); border: 1px solid var(--fd-border);
   color: var(--fd-text); padding: 4px 8px;
   border-radius: 3px; font-size: 12px;
   margin-right: 8px;
@@ -3692,13 +3692,15 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .submission-columns .props-grid { grid-template-columns: 1fr; }
 }
 
-/* File → Export → Outline / Beat Board: the parts to include beside the
-   Markdown they export. */
+/* File → Export → Outline / Beat Board / Index Cards: the parts to include
+   beside the Markdown they export, and the cards' paper. */
 .story-export-options { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--fd-text); }
 .story-export-grouping { display: flex; flex-direction: column; gap: 4px; }
 .story-export-parts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
 .story-export-parts legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .story-export-parts label { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
+.story-export-note { margin: 0; color: var(--fd-text-muted); }
+.story-export-check { display: flex; align-items: flex-start; gap: 6px; }
 .story-export-all { display: flex; gap: 6px; }
 .story-export-all button {
   height: 26px; padding: 0 10px; background: var(--fd-toolbar-bg); color: var(--fd-text);
@@ -16838,6 +16840,7 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 [data-theme="light"] .sp-card { background: #fff; }
 .sp-banner { display: flex; align-items: center; gap: 8px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 6px 10px; font-size: 12px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.sp-story-days { margin-top: 5px; }
 .sp-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--fd-overlay-light); border: 1px solid var(--fd-border); border-radius: 4px; padding: 2px 7px; color: var(--fd-text); }
 .sp-chip-select, .sp-chip .sp-chip-select * { border: 0 !important; background: none !important; padding: 0 2px !important; min-height: 0 !important; height: auto !important; font: inherit !important; font-weight: 600 !important; color: inherit; }
 .sp-chip button { background: none; border: 0; color: var(--fd-text-muted); cursor: pointer; padding: 0 0 0 2px; font-size: 13px; line-height: 1; }
