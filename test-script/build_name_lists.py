@@ -670,7 +670,7 @@ class Pool:
     def add(self, code: str, counts, keep: int = EACH_COUNTRY, words: int = 2):
         names = {n: c for n, c in counts.items()
                  if latin(n) and len(n) >= 2 and len(n.split()) <= words and fold(n) not in NOT_NAMES}
-        for rank, (name, share) in enumerate(sorted(shares(names).items(), key=lambda kv: -kv[1])):
+        for rank, (name, share) in enumerate(sorted(shares(names).items(), key=lambda kv: (-kv[1], kv[0]))):
             k = key(name)
             self.score[k] += share / self.countries
             self.spellings[k][name] += share
@@ -689,10 +689,14 @@ class Pool:
             self.required.add(k)
 
     def best(self, count: int):
-        by_score = sorted(self.score.keys() | self.required, key=lambda k: -self.score.get(k, 0))
+        def order(k):
+            # Ties go by key: the pool is a set, whose order changes from run to run with Python's hash seed.
+            return -self.score.get(k, 0), k
+
+        by_score = sorted(self.score.keys() | self.required, key=order)
         chosen = [k for k in by_score if k in self.required][:count]
         chosen += [k for k in by_score if k not in self.required][:count - len(chosen)]
-        chosen.sort(key=lambda k: -self.score.get(k, 0))
+        chosen.sort(key=order)
         out = []
         for k in chosen:
             spelling = max(self.spellings[k], key=self.spellings[k].get)
