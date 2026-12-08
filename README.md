@@ -17,7 +17,7 @@
 <p align="center"><em>No account needed. Opens in your browser in seconds.</em></p>
 
 <p align="center">
-  <a href="https://open-draft.com/about/">Website</a> &bull;
+  <a href="https://proteus-technologies-private-limited.github.io/OpenDraft/">Website</a> &bull;
   <a href="#download">Download</a> &bull;
   <a href="#screenshots">Screenshots</a> &bull;
   <a href="#features">Features</a> &bull;
@@ -188,8 +188,8 @@ New to OpenDraft? Here's everything you need:
 
 - **Just want to try it?** [Open the demo](https://open-draft.com) — no account, no install, opens in seconds.
 - **Ready to install?** Grab the [latest download](#download) for your platform.
-- **Need a walkthrough?** Read the [User Manual](https://open-draft.com/user-manual/).
-- **Want to learn more?** Visit the [OpenDraft website](https://open-draft.com/about/).
+- **Need a walkthrough?** Read the [User Manual](https://proteus-technologies-private-limited.github.io/OpenDraft/user-manual/).
+- **Want to learn more?** Visit the [OpenDraft website](https://proteus-technologies-private-limited.github.io/OpenDraft/).
 - **Have a question?** Start a [Discussion](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/discussions) — the community is happy to help.
 
 ---

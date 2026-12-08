@@ -36,17 +36,35 @@ jobs:
           cp -r user-manual _site/user-manual
           cp -r images _site/images
 
-      # The site's public address is https://open-draft.com: the web server
-      # there serves this Pages output under /about/, /blog/, /user-manual/,
-      # /images/, /faq.html, /report-issue.html, /robots.txt and /sitemap.xml
-      # (deploy/site.d/open-draft-website.caddy.example), while the web app
-      # keeps the root. Every canonical link already names open-draft.com; this
-      # sends anyone, crawlers included, who lands on the old GitHub Pages
-      # address to the same page there. It checks the hostname, so the copy
-      # served through open-draft.com never redirects.
-      - name: Redirect the GitHub Pages address to open-draft.com
+      # The pages name https://open-draft.com as the site's address. The web
+      # server there serves this Pages output under /about/, /blog/,
+      # /user-manual/, /images/, /faq.html, /report-issue.html, /robots.txt and
+      # /sitemap.xml (deploy/site.d/open-draft-website.caddy.example), while
+      # the web app keeps the root.
+      #
+      # Until that server serves them, the GitHub Pages address stays the
+      # site's address: this step writes it back into every page's canonical,
+      # og and JSON-LD URLs, and the sitemap below uses it. Set the repository
+      # variable SITE_ON_OPEN_DRAFT to true, once open-draft.com/blog/ shows
+      # the blog, and re-run this workflow to switch over. From then on every
+      # page also sends visitors on the GitHub Pages address, crawlers
+      # included, to the same page on open-draft.com. The script checks the
+      # hostname, so the copy served through open-draft.com never redirects.
+      - name: Set the site's address
+        env:
+          SITE_ON_OPEN_DRAFT: ${{ vars.SITE_ON_OPEN_DRAFT }}
         run: |
           set -euo pipefail
+          pages="https://proteus-technologies-private-limited.github.io/OpenDraft/"
+          if [ "${SITE_ON_OPEN_DRAFT:-}" != "true" ]; then
+            # Only site URLs end in a slash; links to the web app are written
+            # https://open-draft.com with none, and are left alone.
+            find _site -name '*.html' -print0 | PAGES="$pages" xargs -0 perl -pi -e 's#https://open-draft\.com/#$ENV{PAGES}#g'
+            echo "SITE_BASE=$pages" >> "$GITHUB_ENV"
+            echo "Site address: GitHub Pages (SITE_ON_OPEN_DRAFT is not true)"
+            exit 0
+          fi
+          echo "SITE_BASE=https://open-draft.com/" >> "$GITHUB_ENV"
           script='<script>(function(l){if(/\.github\.io$/.test(l.hostname)){var p=l.pathname.replace(/^\/OpenDraft(?=\/|$)/,"");if(p===""||p==="/"||p==="/index.html")p="/about/";l.replace("https://open-draft.com"+p+l.search+l.hash);}})(location);</script>'
           count=0
           while IFS= read -r -d '' f; do
@@ -54,20 +72,20 @@ jobs:
             grep -q 'l.replace("https://open-draft.com"' "$f" || { echo "::error::no redirect added to $f"; exit 1; }
             count=$((count + 1))
           done < <(find _site -name '*.html' -print0)
-          echo "redirect added to $count pages"
+          echo "Site address: open-draft.com; redirect added to $count pages"
           # Links written for the old address would send crawlers back to it.
-          if grep -rl --include='*.html' 'proteus-technologies-private-limited.github.io/OpenDraft' _site; then
+          if grep -rl --include='*.html' "$pages" _site; then
             echo "::error::pages above still link to the GitHub Pages address; use https://open-draft.com/"
             exit 1
           fi
 
-      # Served at https://open-draft.com/sitemap.xml, beside robots.txt, which
-      # names it. The landing page is at /about/; the root index.html only
-      # answers the old address, so it is left out.
+      # On open-draft.com it is served beside robots.txt, which names it. The
+      # landing page is at /about/; the root index.html only forwards there,
+      # so it is left out.
       - name: Generate sitemap.xml
         run: |
           set -euo pipefail
-          base="https://open-draft.com/"
+          base="$SITE_BASE"
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
