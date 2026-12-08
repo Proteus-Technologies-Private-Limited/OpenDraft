@@ -540,20 +540,8 @@
     "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
   },
   "insertText": {
-    "noLine": "Önce imleci senaryonun bir satırına koyun."
-  },
-  "symbols": {
-    "title": "Sembol Ekle",
-    "intro": "İmlecin olduğu yere eklemek için bir sembole tıklayın.",
-    "groups": {
-      "recent": "Son kullanılanlar",
-      "punctuation": "Noktalama",
-      "letters": "Aksanlı harfler",
-      "music": "Müzik ve işaretler",
-      "currency": "Para birimleri",
-      "math": "Sayılar ve matematik",
-      "arrows": "Oklar ve şekiller"
-    }
+    "noLine": "Önce imleci senaryonun bir satırına koyun.",
+    "readOnly": "Bu senaryo salt okunur, bu yüzden içine bir şey eklenemez."
   },
   "nameIdeas": {
     "title": "Karakter Adı Fikirleri",
@@ -574,6 +562,6 @@
     "copied": "{{name}} kopyalandı",
     "copyFailed": "Ad kopyalanamadı.",
     "more": "Başka Fikirler",
-    "source": "Dünyanın en yaygın adları, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
+    "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   }
 }

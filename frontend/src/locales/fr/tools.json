@@ -570,20 +570,8 @@
     "sceneNotFound": "Cette scène a changé dans le scénario entre-temps. Réessayez."
   },
   "insertText": {
-    "noLine": "Placez d’abord le curseur sur une ligne du scénario."
-  },
-  "symbols": {
-    "title": "Insérer un symbole",
-    "intro": "Cliquez sur un symbole pour l’insérer au curseur.",
-    "groups": {
-      "recent": "Utilisés récemment",
-      "punctuation": "Ponctuation",
-      "letters": "Lettres accentuées",
-      "music": "Musique et signes",
-      "currency": "Devises",
-      "math": "Nombres et maths",
-      "arrows": "Flèches et formes"
-    }
+    "noLine": "Placez d’abord le curseur sur une ligne du scénario.",
+    "readOnly": "Ce script est en lecture seule, rien ne peut donc y être inséré."
   },
   "nameIdeas": {
     "title": "Idées de noms de personnages",
@@ -604,6 +592,6 @@
     "copied": "{{name}} copié",
     "copyFailed": "Impossible de copier le nom.",
     "more": "Autres idées",
-    "source": "Les noms les plus courants du monde, issus des statistiques officielles et de Wikipédia. Le manuel cite les sources."
+    "source": "Des noms courants de {{count}} pays, issus des statistiques officielles et de Wikipédia. Le manuel cite les sources."
   }
 }

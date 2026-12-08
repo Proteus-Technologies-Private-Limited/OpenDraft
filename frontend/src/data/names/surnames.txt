@@ -1,4 +1,5 @@
-# The most common surnames in the world, by the sources in README.md, most common first.
+# Common surnames from 75 countries, by the sources in README.md, most common first.
+# ODbL 1.0: see LICENSE.md.
 # Each line: surname, then the countries where it is among the 300 most common.
 Rodríguez	CU DO CO AR CR ES PE SV MX GT CL PY
 González	AR CL PY ES CU CO CR MX GT PE SV DO
@@ -146,8 +147,8 @@ Vella	MT
 Dimitrov	BG
 Nikolovski	MK
 Huseynov	AZ
-Novotný	CZ
 Vujović	ME
+Novotný	CZ
 Schmidt	DE AT DK CH US
 Petersen	FO IS DK
 Fernando	LK
@@ -224,6 +225,7 @@ Pedersen	DK NO
 Ivanović	ME HR
 Delić	BA HR
 Ferrari	IT AR CH
+Ruiz	ES AR PY MX PE CL US FR
 Shala	XK CH
 Kovalenko	UA
 Hovhannisyan	AM
@@ -291,9 +293,8 @@ Jung	KR DE CH
 Klein	LU DE IL FR CH
 Henry	GY FR US
 Vera	PY CL AR
-Ruiz	ES AR PY CL US FR
-Sîrbu	MD
 Liepiņš	LV
+Sîrbu	MD
 Moreno	CO ES MX AR CL US
 Biton	IL
 Zupančič	SI
@@ -317,13 +318,14 @@ Bektashi	AL
 Tkachenko	UA
 Hakobyan	AM
 Vasilyev	RU
-Baláž	SK
 Kamiński	PL
+Baláž	SK
 Stoica	RO
 Núñez	DO PY AR CL MX
 Suzuki	JP
 Huỳnh	VN
 Kukk	EE
+Németh	HU SK
 Alves	BR PT
 Larsson	SE DK
 Maisuradze	GE
@@ -341,14 +343,15 @@ Willems	BE
 Murphy	IE AU GB US
 Lungu	MD
 Krūmiņš	LV
+Ortiz	PY MX AR ES CL US
 Kelly	IE AU GB US
 Schmitz	LU DE
 Grech	MT
 Kumari	IN
 Todorov	BG
 Abdullayev	AZ
-Perović	ME
 Veselý	CZ
+Perović	ME
 Kovač	SI HR
 Bianchi	IT AR
 Phan	VN KH
@@ -414,18 +417,17 @@ Hoti	XK
 Suleimenov	KZ
 Vardanyan	AM
 Kravchenko	UA
-De León	GT
 Zieliński	PL
+De León	GT
 Chávez	PE MX
 Ilves	EE
-Ortiz	PY AR ES CL US
 MacDonald	CA GB
 Ferhatović	BA
 Persson	SE DK
 Spiteri	MT
 Angelov	BG
-Němec	CZ
 Jafarov	AZ
+Němec	CZ
 Lomidze	GE
 Knežević	HR RS
 Schmid	CH AT DE
@@ -478,7 +480,6 @@ Semil	SR
 Leka	AL
 Ribeiro	BR PT
 Aydın	TR
-Németh	HU
 Méndez	GT AR MX
 Watanabe	JP
 Wouters	BE
@@ -542,8 +543,8 @@ Mkrtchyan	AM
 Dąbrowski	PL
 Semyonov	RU
 Azoulay	IL
-Guțu	MD
 Vītols	LV
+Guțu	MD
 Vidmar	SI
 Hasanović	BA
 Dubois	FR BE
@@ -572,8 +573,8 @@ Domínguez	AR ES MX
 Mehmeti	AL
 Song	KR CN KH
 Alonso	ES AR
-Kļaviņš	LV
 Roșca	MD
+Kļaviņš	LV
 Polishchuk	UA
 Ghazaryan	AM
 Mikhaylov	RU
@@ -617,8 +618,8 @@ Rosario	DO
 Bondar	UA
 Manukyan	AM
 Danielsen	FO DK
-Marroquín	GT
 Polák	SK
+Marroquín	GT
 Hysi	AL
 Jansson	SE FI
 Perez	PH US FR
@@ -642,7 +643,6 @@ Sadykov	KZ
 Herath	LK
 Braun	DE LU CH
 Papp	HU
-Ruíz	MX PE
 Kılıç	TR
 Hjaltalín	IS
 Blanco	AR ES
@@ -752,7 +752,6 @@ O'Neill	IE GB
 Krawczyk	PL
 Sahakyan	AM
 Lysenko	UA
-Neméth	SK
 Lý	VN
 Roberts	GB US
 Ayala	PY MX
@@ -829,8 +828,8 @@ Khin	KH
 Kristi	AL
 Inoue	JP
 Hwang	KR
-Semjonov	EE
 Krličević	BA
+Semjonov	EE
 Abdullaev	KZ
 Brunner	CH AT
 Tang	CN KH
@@ -976,8 +975,8 @@ Valdez	PH MX US
 Egger	AT CH
 Golubović	RS
 Ries	LU
-Balázs	HU
 Çakır	TR
+Balázs	HU
 Luo	CN
 Domingo	PH
 Lâm	VN
@@ -995,8 +994,8 @@ Ishikawa	JP
 Mai	VN CN
 Ko	KR
 Cardozo	PY
-Gál	HU
 Erdoğan	TR
+Gál	HU
 Sow	BE
 Milošević	RS HR
 Shapira	IL
@@ -1095,7 +1094,6 @@ Thân	VN
 Batista	BR
 Sakamoto	JP
 Aoki	JP
-Ortíz	MX
 Gu	KR CN
 Diederich	LU
 Golan	IL
@@ -1284,8 +1282,8 @@ Triệu	VN
 Simões	PT
 Bardhi	AL
 Hara	JP
-Jukić	HR
 Lovrić	HR
+Jukić	HR
 Serra	IT
 Møller	DK
 Sakai	JP
@@ -1832,8 +1830,8 @@ Jović	HR
 Ružić	HR
 Romeo	IT
 Pintarić	HR
-Golubić	HR
 Lončarić	HR
+Golubić	HR
 Greene	IE US
 Josipović	HR
 Petričević	HR
@@ -1946,8 +1944,8 @@ Phelan	IE
 Radoš	HR
 Fleming	IE
 Stalder	CH
-Starčević	HR
 Pavlić	HR
+Starčević	HR
 Conroy	IE
 Crnković	HR
 Čović	HR
@@ -2001,8 +1999,8 @@ Koivisto	FI
 Schärer	CH
 Aaltonen	FI
 Uch	KH
-Orešković	HR
 Oršoš	HR
+Orešković	HR
 O'Toole	IE
 Uy	KH
 Bennett	US
@@ -2065,8 +2063,8 @@ Rajković	HR
 Radošević	HR
 Gut	CH
 Harrington	IE
-Hirvonen	FI
 Bernard	FR
+Hirvonen	FI
 Vukušić	HR
 Küng	CH
 Meštrović	HR
@@ -2088,16 +2086,16 @@ Zehnder	CH
 Majstorović	HR
 Rantala	FI
 Toivonen	FI
-Medić	HR
 Mikić	HR
+Medić	HR
 Sullivan	US
 Aalto	FI
 O'Gorman	IE
 Tomašić	HR
 Tobin	IE
 Stocker	CH
-Jurjević	HR
 Vuletić	HR
+Jurjević	HR
 Ritter	CH
 Schultz	DK US
 Leahy	IE
@@ -2204,8 +2202,8 @@ McEvoy	IE
 Marinić	HR
 Richardson	US
 Mahon	IE
-Benić	HR
 Lalić	HR
+Benić	HR
 Kordić	HR
 Mršić	HR
 Koskela	FI
@@ -2381,19 +2379,19 @@ Kiš	HR
 Honkanen	FI
 Søgaard	DK
 Kruse	DK
-Župan	HR
 Ćorić	HR
+Župan	HR
 John	IE
 Borić	HR
 Parker	US
-Krznarić	HR
 Yilmaz	DK
+Krznarić	HR
 Maughan	IE
 Bourke	IE
 Bang	DK
 Benković	HR
-Barbarić	HR
 Tomičić	HR
+Barbarić	HR
 Bjerregaard	DK
 Gibson	US
 Donovan	IE
@@ -2432,8 +2430,8 @@ Blaser	CH
 Kokkonen	FI
 Mettler	CH
 Vučić	HR
-Glasnović	HR
 Rendulić	HR
+Glasnović	HR
 Boban	HR
 Armstrong	US
 Horgan	IE
@@ -2449,19 +2447,19 @@ Marshall	US
 Blašković	HR
 Stucki	CH
 Rissanen	FI
-Sekulić	HR
 Božičević	HR
+Sekulić	HR
 Smolčić	HR
 Cawley	IE
 Thalmann	CH
 Yildirim	CH
 Karppinen	FI
-Vidić	HR
 Žilić	HR
+Vidić	HR
 Fässler	CH
 Callaghan	IE
-Anđelić	HR
 Tonković	HR
+Anđelić	HR
 Kelava	HR
 Thorsen	DK
 Knez	HR
@@ -2477,8 +2475,8 @@ Wirz	CH
 Gašparić	HR
 Mustapić	HR
 Sabo	HR
-Lulić	HR
 Bukvić	HR
+Lulić	HR
 Hermann	CH
 Kangas	FI
 Tot	HR
@@ -2520,8 +2518,8 @@ Treacy	IE
 Brekalo	HR
 Gubler	CH
 Abdi	ARAB
-Antolić	HR
 Rupčić	HR
+Antolić	HR
 Matešić	HR
 Sonderegger	CH
 Nugent	IE
@@ -2538,8 +2536,8 @@ Matijašević	HR
 Paananen	FI
 Parviainen	FI
 Radanović	HR
-Jääskeläinen	FI
 Shah	IE
+Jääskeläinen	FI
 Tomas	HR
 Schaub	CH
 Hannon	IE
@@ -2554,10 +2552,10 @@ Bralić	HR
 Siegrist	CH
 Orlić	HR
 Maretić	HR
-Udovičić	HR
 Lukačević	HR
-Čulina	HR
+Udovičić	HR
 Jakić	HR
+Čulina	HR
 Donoghue	IE
 Mäenpää	FI
 Waters	IE
@@ -2679,8 +2677,8 @@ Nevalainen	FI
 Stephens	US
 Tikkanen	FI
 Vujnović	HR
-Kardum	HR
 Orlović	HR
+Kardum	HR
 Salmela	FI
 Katalinić	HR
 Grbić	HR
@@ -2697,11 +2695,11 @@ Vincek	HR
 Brozović	HR
 Jaković	HR
 Alija	CH
-Käser	CH
 Brändli	CH
+Käser	CH
 Paulsen	DK
-Romić	HR
 Martinić	HR
+Romić	HR
 Burkhard	CH
 Vugrinec	HR
 Schindler	CH
@@ -2728,8 +2726,8 @@ Zbinden	CH
 Bao	CN
 Scully	IE
 Muhammad	ARAB
-Biškup	HR
 Opačak	HR
+Biškup	HR
 Jennings	US
 Nakić	HR
 McBride	IE
@@ -2747,8 +2745,8 @@ Leskinen	FI
 Domazet	HR
 Kuusisto	FI
 Le	US
-Zweifel	CH
 Rohrer	CH
+Zweifel	CH
 Bolger	IE
 Kranjčec	HR
 Dodig	HR
@@ -2795,8 +2793,8 @@ Devlin	IE
 Häkkinen	FI
 Elliott	US
 Leroy	FR
-Lukšić	HR
 Puljić	HR
+Lukšić	HR
 Behan	IE
 Korpela	FI
 Cannon	IE
@@ -2808,8 +2806,8 @@ Sigg	CH
 Tong	CN
 Zgraggen	CH
 Gmür	CH
-McInerney	IE
 Lucas	FR US
+McInerney	IE
 Wanner	CH
 Kurtović	HR
 Zrilić	HR
@@ -2896,21 +2894,21 @@ Bakić	HR
 Hanlon	IE
 Majer	HR
 Dauti	CH
-Nikšić	HR
 Šestak	HR
+Nikšić	HR
 Fabijanić	HR
 Ke	CN
 Lindqvist	FI
 Petrušić	HR
-Krmpotić	HR
 Ribarić	HR
+Krmpotić	HR
 Weng	CN
 Newman	US
 Kukec	HR
 Saarela	FI
 Jenni	CH
-Zečević	HR
 Nikić	HR
+Zečević	HR
 Leuthold	CH
 Stafford	IE
 Leskovar	HR
@@ -2923,8 +2921,8 @@ O'Shaughnessy	IE
 Zaugg	CH
 Fink	CH
 Stauffer	CH
-Maleš	HR
 Panić	HR
+Maleš	HR
 Sanders	US
 Freeman	US
 Asani	CH
@@ -3038,8 +3036,8 @@ Aebi	CH
 Hayden	IE
 Simic	CH
 Douglas	US
-Hokkanen	FI
 Schwartz	US
+Hokkanen	FI
 Harty	IE
 Enright	IE
 Valtonen	FI
@@ -3056,8 +3054,8 @@ Vučetić	HR
 Kofoed	DK
 Maliqi	CH
 Whyte	IE
-Kübler	CH
 Kühne	CH
+Kübler	CH
 Aydin	CH
 Sheehy	IE
 Tolonen	FI
@@ -3157,8 +3155,8 @@ Götz	CH
 Blumer	CH
 Koistinen	FI
 O'Meara	IE
-Schaller	CH
 Guerin	FR
+Schaller	CH
 Halpin	IE
 Wyler	CH
 Kappeler	CH
@@ -3176,8 +3174,8 @@ Bärtschi	CH
 Linder	CH
 Norton	IE
 Sherlock	IE
-Kolb	CH
 Hopkins	US
+Kolb	CH
 Hautala	FI
 Engler	CH
 Hemmingsen	DK
@@ -3328,8 +3326,8 @@ Lehtimäki	FI
 Schulthess	CH
 Myllymäki	FI
 Markussen	DK
-Schüpbach	CH
 Brügger	CH
+Schüpbach	CH
 Kündig	CH
 Helin	FI
 Devine	IE
@@ -3346,8 +3344,8 @@ Grossmann	CH
 Holenstein	CH
 Donohue	IE
 Penttilä	FI
-Hänni	CH
 Blättler	CH
+Hänni	CH
 Kainulainen	FI
 Huovinen	FI
 Wynne	IE
@@ -3513,8 +3511,8 @@ Regli	CH
 Laugesen	DK
 Turpeinen	FI
 Nagle	IE
-Riordan	IE
 Marchand	FR
+Riordan	IE
 Kuosmanen	FI
 Kantola	FI
 Ahmeti	CH
@@ -3529,8 +3527,8 @@ Zwahlen	CH
 O'Doherty	IE
 Hytönen	FI
 Meriläinen	FI
-Fahey	IE
 Snyder	US
+Fahey	IE
 Ipsen	DK
 Lindfors	FI
 Hedinger	CH
@@ -3538,8 +3536,8 @@ Bertschi	CH
 May	US
 Caduff	CH
 Lecaj	CH
-Früh	CH
 Rüttimann	CH
+Früh	CH
 Mahony	IE
 Hicks	US
 Felix	US
@@ -3557,17 +3555,17 @@ Cusack	IE
 Charles	FR
 Ebbesen	DK
 Heeb	CH
-Rechsteiner	CH
 Giraud	FR
+Rechsteiner	CH
 Brandeis	CH
 Deane	IE
 Fabre	FR
 Thorup	DK
 Greve	DK
 Matilainen	FI
-Inauen	CH
-Jörg	CH
 Büchler	CH
+Jörg	CH
+Inauen	CH
 Valentin	FR
 Bendixen	DK
 Matikainen	FI
@@ -3728,14 +3726,14 @@ Streuli	CH
 Hoffman	US
 Steinemann	CH
 Jean	FR
-Menzi	CH
 Hawkins	US
+Menzi	CH
 Altmann	CH
-Häusler	CH
+Bättig	CH
 Schürmann	CH
 Zuberbühler	CH
-Bättig	CH
 Bänziger	CH
+Häusler	CH
 Sand	DK
 Lassila	FI
 Schwager	CH
@@ -3771,9 +3769,9 @@ Kelley	US
 von Allmen	CH
 Stierli	CH
 Piirainen	FI
+Bütler	CH
 Räber	CH
 Huwyler	CH
-Bütler	CH
 Schönbächler	CH
 Rahbek	DK
 Haile	CH
@@ -3811,10 +3809,10 @@ Rauch	CH
 Pearson	US
 Nicholson	US
 Weilenmann	CH
-Pirinen	FI
 Barbier	FR
-Mühlemann	CH
+Pirinen	FI
 Rüedi	CH
+Mühlemann	CH
 Kauppila	FI
 Räty	FI
 Colgan	IE
@@ -3911,17 +3909,17 @@ Ruoss	CH
 Bamert	CH
 Hintermann	CH
 Biedermann	CH
-Bräm	CH
-Bärtsch	CH
-Luginbühl	CH
 Wälti	CH
+Bärtsch	CH
+Bräm	CH
+Luginbühl	CH
 Keinänen	FI
 Vasic	CH
 Coakley	IE
 Raatikainen	FI
 Troxler	CH
-Strasser	CH
 Carpenter	US
+Strasser	CH
 Reiser	CH
 Vesterinen	FI
 Desmond	IE
@@ -3934,8 +3932,8 @@ Watkins	US
 Kellenberger	CH
 Kobler	CH
 Habegger	CH
-Abegg	CH
 Colin	FR
+Abegg	CH
 Bates	US
 Limacher	CH
 Kaspar	CH
@@ -3948,11 +3946,11 @@ Bentzen	DK
 Hunkeler	CH
 Hochuli	CH
 Lehane	IE
-Nievergelt	CH
 Lowe	US
+Nievergelt	CH
 Züst	CH
-Brütsch	CH
 Grüter	CH
+Brütsch	CH
 Venäläinen	FI
 Mononen	FI
 Dunphy	IE
@@ -3994,9 +3992,9 @@ Herren	CH
 Fabricius	DK
 Pekkala	FI
 Sonne	DK
-Caprez	CH
 Hösli	CH
 Häfeli	CH
+Caprez	CH
 Kovanen	FI
 Thrane	DK
 Bergman	FI
@@ -4025,18 +4023,18 @@ Høgh	DK
 Renggli	CH
 Kubli	CH
 Hjort	DK
-Latvala	FI
 Rolland	FR
+Latvala	FI
 Spengler	CH
 Austin	US
 Boesen	DK
 Geiser	CH
 Cavelti	CH
-Künzle	CH
-Dürst	CH
-Gujer	CH
-Schürch	CH
 Fürst	CH
+Gujer	CH
+Dürst	CH
+Künzle	CH
+Schürch	CH
 Madigan	IE
 Lemoine	FR
 Ahokas	FI
@@ -4065,12 +4063,12 @@ Kadriu	CH
 Sennhauser	CH
 Diem	CH
 Staubli	CH
-Hardegger	CH
 Fierz	CH
+Hardegger	CH
 Snellman	FI
+Strässle	CH
 Blöchlinger	CH
 Zünd	CH
-Strässle	CH
 Stevanovic	CH
 Fletcher	US
 Vuorela	FI
@@ -4125,8 +4123,8 @@ Eloranta	FI
 Osborne	US
 Leblanc	FR
 Soini	FI
-Kalliokoski	FI
 Hubert	FR
+Kalliokoski	FI
 Marquez	US
 Bu	CN
 Burton	US
@@ -4195,8 +4193,8 @@ Pöllänen	FI
 Ihalainen	FI
 Lowry	IE
 Guillaume	FR
-Campion	IE
 Albert	FR
+Campion	IE
 Guillot	FR
 Kauppi	FI
 Gormley	IE
@@ -4204,8 +4202,8 @@ Welch	US
 Tähtinen	FI
 Brogan	IE
 Grönroos	FI
-Puranen	FI
 Sutinen	FI
+Puranen	FI
 Joensuu	FI
 Doheny	IE
 Lavelle	IE
@@ -4216,8 +4214,8 @@ Little	US
 Lankinen	FI
 Sundström	FI
 Mørch	DK
-Quan	CN
 Boucher	FR
+Quan	CN
 Fields	US
 Sihvonen	FI
 Busk	DK
@@ -4334,8 +4332,8 @@ Sorsa	FI
 Philipsen	DK
 Pietikäinen	FI
 Kuokkanen	FI
-McNamee	IE
 Julien	FR
+McNamee	IE
 Gou	CN
 Pikkarainen	FI
 Foy	IE
@@ -4369,8 +4367,8 @@ Taaffe	IE
 Crotty	IE
 Troelsen	DK
 Jerin	IE
-Paajanen	FI
 Mäkitalo	FI
+Paajanen	FI
 Neuvonen	FI
 Kronborg	DK
 Sui	CN
@@ -4463,8 +4461,8 @@ Tauriainen	FI
 Ekholm	FI
 Caspersen	DK
 Rong	CN
-Saukkonen	FI
 Hyytiäinen	FI
+Saukkonen	FI
 Brogaard	DK
 Kou	CN
 Rintamäki	FI
@@ -4520,6 +4518,10 @@ Roman	US
 Santala	FI
 Horton	US
 Tammi	FI
+Mulvey	IE
+Clerkin	IE
+Grehan	IE
+Langlois	FR
 Considine	IE
 Zeeshan	ARAB
 Iqbal	ARAB
@@ -4770,8 +4772,8 @@ Calnan	IE
 Irfan	ARAB
 Melhem	ARAB
 Daud	ARAB
-Dougher	IE
 Naim	ARAB
+Dougher	IE
 Ilyas	ARAB
 Culkin	IE
 Fitzmorris	IE
@@ -4821,17 +4823,17 @@ Tarazi	ARAB
 Cregg	IE
 Kashif	ARAB
 Moin	ARAB
-Rakib	ARAB
 Asadullah	ARAB
+Rakib	ARAB
 Hajj	ARAB
 Faiz	ARAB
 Balfe	IE
 Muzaffar	ARAB
 Gamil	ARAB
 Ishtiaq	ARAB
+Wadih	ARAB
 Mahir	ARAB
 Rabih	ARAB
-Wadih	ARAB
 Naguib	ARAB
 Haydar	ARAB
 Harun	ARAB
@@ -4856,10 +4858,10 @@ Delargy	IE
 Saqib	ARAB
 Shukri	ARAB
 Quddus	ARAB
+Jurj	ARAB
 Jahid	ARAB
 Fayez	ARAB
 Imad	ARAB
-Jurj	ARAB
 Caden	ARAB
 Jarrah	ARAB
 Hassim	ARAB
@@ -4869,14 +4871,13 @@ Karem	ARAB
 Zafer	ARAB
 Khadem	ARAB
 Aqeel	ARAB
-Ab	ARAB
 Atiq	ARAB
 Mamdouh	ARAB
 Jihad	ARAB
 Billah	ARAB
-Talal	ARAB
 Faqir	ARAB
 Jabal	ARAB
+Talal	ARAB
 Cahir	IE
 Wazir	ARAB
 Muslim	ARAB
@@ -4891,23 +4892,23 @@ Kazem	ARAB
 Sakina	ARAB
 Ihsan	ARAB
 Bandfield	IE
-Sahir	ARAB
 Hakam	ARAB
 Abdel Fattah	ARAB
+Sahir	ARAB
 Wajid	ARAB
 Uthman	ARAB
 Connellan	IE
 Amanullah	ARAB
-Nusrat	ARAB
 Taqi	ARAB
+Nusrat	ARAB
 Lalji	ARAB
 Cornyn	IE
 Hasib	ARAB
 Abidin	ARAB
-Abdul Karim	ARAB
-Naif	ARAB
 Zahed	ARAB
+Abdul Karim	ARAB
 Bilel	ARAB
+Naif	ARAB
 Khalfan	ARAB
 Cartney	IE
 Ziauddin	ARAB
@@ -4916,87 +4917,87 @@ Waleed	ARAB
 Fuad	ARAB
 Brannagan	IE
 Shawkat	ARAB
-Hibat Allah	ARAB
 Fahri	ARAB
+Hibat Allah	ARAB
 Saifullah	ARAB
 Shiraz	ARAB
 Zaim	ARAB
-Shawki	ARAB
 Asil	ARAB
-Zakariya	ARAB
 Tahsin	ARAB
-Abdul Haq	ARAB
-Abdel Nour	ARAB
-Tayfur	ARAB
-Abdul Sattar	ARAB
-Abdul Hussein	ARAB
 Wafi	ARAB
-Inayatullah	ARAB
-Abdul Rashid	ARAB
-Abdul Hadi	ARAB
+Abdul Sattar	ARAB
+Abdul Haq	ARAB
+Tayfur	ARAB
+Abdul Hussein	ARAB
+Shawki	ARAB
+Zakariya	ARAB
+Abdel Nour	ARAB
+Samee	ARAB
+Moncef	ARAB
 Rifat	ARAB
 Mizanur Rahman	ARAB
-Moncef	ARAB
+Abdul Rashid	ARAB
+Abdul Hadi	ARAB
+Inayatullah	ARAB
 Abdul Majid	ARAB
-Samee	ARAB
-Abdul Ahad	ARAB
-Saddam	ARAB
+Abdul Jabbar	ARAB
 Adir	ARAB
+Bagher	ARAB
 Abdul Hamid	ARAB
 Aladdin	ARAB
-Heikal	ARAB
-Wahed	ARAB
-Abdul Jabbar	ARAB
-Najibullah	ARAB
-Bagher	ARAB
 Marwan	ARAB
-Sidqi	ARAB
+Heikal	ARAB
 Nazif	ARAB
+Wahed	ARAB
+Najibullah	ARAB
+Abdul Ahad	ARAB
+Saddam	ARAB
+Sidqi	ARAB
 Hossam	ARAB
-Hikmat	ARAB
-Abdul Ali	ARAB
-Abdul Halim	ARAB
+Aminullah	ARAB
 Ziaur Rahman	ARAB
-Abd Rabbo	ARAB
-Osama	ARAB
-Abdus Shakur	ARAB
-Qaid	ARAB
-Rushdi	ARAB
 Hidayatullah	ARAB
-Kafeel	ARAB
+Ibro	ARAB
+Abdul Alim	ARAB
+Hikmat	ARAB
 Zainal	ARAB
 Ehsanullah	ARAB
-Ghassan	ARAB
-Sirajuddin	ARAB
-Faizullah	ARAB
+Abd Rabbo	ARAB
+Abdul Ali	ARAB
 Faizan	ARAB
 Akeem	ARAB
-Midhat	ARAB
-Fouzan	ARAB
-Aminullah	ARAB
-Adeem	ARAB
-Abdul Mannan	ARAB
-Fasih	ARAB
-Abdul Alim	ARAB
+Rushdi	ARAB
 Nazimuddin	ARAB
-Abdul Samad	ARAB
-Zafarullah	ARAB
-Ibro	ARAB
+Osama	ARAB
+Ghassan	ARAB
+Kafeel	ARAB
+Midhat	ARAB
+Adeem	ARAB
+Abdus Shakur	ARAB
 Issam	ARAB
+Fouzan	ARAB
+Abdul Halim	ARAB
+Abdul Mannan	ARAB
 Atiqullah	ARAB
+Sirajuddin	ARAB
+Zafarullah	ARAB
+Fasih	ARAB
+Qaid	ARAB
+Faizullah	ARAB
+Abdul Samad	ARAB
+Colum	IE
 Chawke	IE
-Dickin	IE
-Culloty	IE
-Callbeck	IE
-Bunster	IE
-Caomhánach	IE
-Cafferkey	IE
-Brambell	IE
-Feehily	IE
+Donough	IE
 Colreavy	IE
 Calleary	IE
-Cornally	IE
-Colum	IE
+Caomhánach	IE
 Currams	IE
+Brambell	IE
+Feehily	IE
+Dickin	IE
+Bunster	IE
+Cornally	IE
+Cafferkey	IE
+Culloty	IE
 Divilly	IE
-Donough	IE
+Callbeck	IE

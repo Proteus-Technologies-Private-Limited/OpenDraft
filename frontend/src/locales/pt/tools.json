@@ -570,20 +570,8 @@
     "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
   },
   "insertText": {
-    "noLine": "Primeiro coloque o cursor numa linha do roteiro."
-  },
-  "symbols": {
-    "title": "Inserir símbolo",
-    "intro": "Clique num símbolo para inseri-lo no cursor.",
-    "groups": {
-      "recent": "Usados recentemente",
-      "punctuation": "Pontuação",
-      "letters": "Letras acentuadas",
-      "music": "Música e sinais",
-      "currency": "Moedas",
-      "math": "Números e matemática",
-      "arrows": "Setas e formas"
-    }
+    "noLine": "Primeiro coloque o cursor numa linha do roteiro.",
+    "readOnly": "Este roteiro é somente leitura, então nada pode ser inserido nele."
   },
   "nameIdeas": {
     "title": "Ideias de nomes para personagens",
@@ -604,6 +592,6 @@
     "copied": "{{name}} copiado",
     "copyFailed": "Não foi possível copiar o nome.",
     "more": "Mais ideias",
-    "source": "Os nomes mais comuns do mundo, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
+    "source": "Nomes comuns de {{count}} países, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
   }
 }

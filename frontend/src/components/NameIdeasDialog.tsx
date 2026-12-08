@@ -57,8 +57,12 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
     });
   }, []);
 
-  const countries = useMemo(() => (lists ? nameCountries(lists.first) : []), [lists]);
-  const countryName = countryNamer(t('nameIdeas.arabWorld'));
+  const arabWorld = t('nameIdeas.arabWorld');
+  const countryOptions = useMemo(() => {
+    if (!lists) return [];
+    const name = countryNamer(arabWorld);
+    return nameCountries(lists.first).map((code) => [code, name(code)] as const).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [lists, arabWorld]);
   const ideas = useMemo(
     () => (lists ? nameIdeas(lists, { sex, country, startsWith }, IDEAS, withSurname, seededRandom(seed)) : []),
     [lists, sex, country, startsWith, withSurname, seed],
@@ -68,7 +72,7 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
   const insert = (idea: NameIdea) => {
     if (!editor) return;
     const onCue = editor.state.selection.$from.parent.type.name === 'character';
-    const text = onCue ? full(idea).toLocaleUpperCase() : full(idea);
+    const text = onCue ? full(idea).toUpperCase() : full(idea);
     if (insertAtCursor(editor, text)) {
       onClose();
       editor.commands.focus();
@@ -101,9 +105,7 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
               {t('nameIdeas.country')}
               <select value={country ?? ''} onChange={(e) => setCountry(e.target.value || null)}>
                 <option value="">{t('nameIdeas.anyCountry')}</option>
-                {countries.map((code) => [code, countryName(code)] as const)
-                  .sort((a, b) => a[1].localeCompare(b[1]))
-                  .map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                {countryOptions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
             </label>
             <label>
@@ -132,7 +134,9 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
               ))}
             </ul>
           )}
-          <p className="name-ideas-source">{t('nameIdeas.source')}</p>
+          {lists && (
+            <p className="name-ideas-source">{t('nameIdeas.source', { count: countryOptions.filter(([code]) => code !== ARAB_WORLD).length })}</p>
+          )}
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:close')}</button>

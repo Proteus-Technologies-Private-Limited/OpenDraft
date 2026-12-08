@@ -27,7 +27,9 @@ How names are written:
 - Each name in the spelling its sources use most, accents and all; names in
   capitals are title-cased ("MARÍA DEL CARMEN" -> "María del Carmen").
 - Sources that drop accents (Spain's INE, Brazil's IBGE) get them back for
-  the common names that have them (SPANISH_ACCENTS, BR_SPELLING).
+  the common names that have them (SPANISH_ACCENTS, BR_SPELLING), and
+  accents some sources add wrongly are taken off (MISSPELT).
+- Entries that are not names (Baby, Infant, Wm…) are left out (NOT_NAMES).
 - Names are compared with their accents: Emma and Émma stay apart.
 - Non-Latin scripts are left to their romanisation: Chinese in pinyin
   without tone marks, Japanese in Hepburn, Korean in its common spelling,
@@ -56,9 +58,15 @@ ARAB = 'ARAB'
 # ── Spelling ─────────────────────────────────────────────────────────────────
 
 
+# Accents some sources add that the names do not have: Spanish marks no stress on the last
+# syllable of a word ending in z, and Hungarian writes Németh.
+MISSPELT = {'Ortíz': 'Ortiz', 'Ruíz': 'Ruiz', 'Maríano': 'Mariano', 'Neméth': 'Németh'}
+
+
 def nfc(s: str) -> str:
     """Unicode NFC, with typographic apostrophes as plain ones so O’Neill and O'Neill are one name."""
-    return re.sub('[’‘ʼ`´]', "'", unicodedata.normalize('NFC', s))
+    s = re.sub('[’‘ʼ`´]', "'", unicodedata.normalize('NFC', s))
+    return MISSPELT.get(s, s)
 
 
 def key(name: str) -> str:
@@ -67,6 +75,12 @@ def key(name: str) -> str:
 
 def fold(s: str) -> str:
     return ''.join(c for c in unicodedata.normalize('NFKD', s) if not unicodedata.combining(c)).casefold()
+
+
+# Entries in name statistics that are not names: placeholders for an unnamed baby, and the
+# abbreviations old registers wrote names in (Wm for William, Md for Mohammad).
+NOT_NAMES = {'baby', 'infant', 'unknown', 'unnamed', 'noname', 'male', 'female', 'boy', 'girl', 'child', 'twin',
+             'wm', 'md', 'mohd', 'muhd', 'chas', 'geo', 'jas', 'jno', 'thos', 'robt', 'saml', 'benj', 'richd', 'ab'}
 
 
 def latin(s: str) -> bool:
@@ -118,11 +132,11 @@ SPANISH_ACCENTS = {fold(n): n for n in (
     'María José Jesús Ángel Ángela Ángeles Ramón Martín Adrián Andrés Óscar Iván Rubén Víctor Raúl Joaquín '
     'Sebastián Nicolás Tomás Julián Agustín Germán Hernán Fermín Mónica Verónica Sofía Lucía Rocío Inés Álvaro '
     'Álex Íñigo Simón Damián Fabián Darío Concepción Asunción Encarnación Purificación Rosalía Débora Bárbara '
-    'Úrsula Ágata Míriam Noemí Matías Elías Tobías Isaías Jonás Moisés Saúl Héctor César Félix Benjamín Valentín '
-    'Crispín Rosalía Belén Aitor Maríano Gisela Lidia Zoé Chloé Noé Abraham Efraín Joel Sergio Rodrigo Ramiro '
+    'Úrsula Ágata Noemí Matías Elías Tobías Isaías Jonás Moisés Saúl Héctor César Félix Benjamín Valentín '
+    'Crispín Belén Aitor Gisela Lidia Noé Abraham Efraín Joel Sergio Rodrigo Ramiro '
     'Eugenia Sonia Leonor Ainhoa Begoña Iñaki Nerea Josefa Dolores Rosario Trinidad Soledad Milagros Esperanza '
     'Remedios Montserrat Núria Mercè Jordi Àlex Pérez García Martínez López Sánchez González Gómez Fernández '
-    'Rodríguez Hernández Jiménez Muñoz Álvarez Gutiérrez Domínguez Vázquez Ramírez Martín Díaz Ruiz Ortíz').split()
+    'Rodríguez Hernández Jiménez Muñoz Álvarez Gutiérrez Domínguez Vázquez Ramírez Martín Díaz Ruiz').split()
     if any(ord(c) > 127 for c in n)}
 
 # IBGE strips accents from its ranking; these are the names as Brazil writes them.
@@ -653,7 +667,8 @@ class Pool:
         self.required = set()
 
     def add(self, code: str, counts, keep: int = EACH_COUNTRY, words: int = 2):
-        names = {n: c for n, c in counts.items() if latin(n) and len(n) >= 2 and len(n.split()) <= words}
+        names = {n: c for n, c in counts.items()
+                 if latin(n) and len(n) >= 2 and len(n.split()) <= words and fold(n) not in NOT_NAMES}
         for rank, (name, share) in enumerate(sorted(shares(names).items(), key=lambda kv: -kv[1])):
             k = key(name)
             self.score[k] += share / self.countries
@@ -666,7 +681,7 @@ class Pool:
         """Names from a list without counts: kept, tagged with `code`, scored as little as anything."""
         for name in names:
             k = key(name)
-            if known is not None and k not in known:
+            if (known is not None and k not in known) or fold(name) in NOT_NAMES:
                 continue
             self.spellings[k][name] += 1e-9
             self.rank[k].setdefault(code, 0)
@@ -747,18 +762,24 @@ def surnames(src):
     return [f'{s}\t{" ".join(tags)}' for s, tags in pool.best(SURNAMES)]
 
 
+def countries(lines, field: int) -> int:
+    return len({c for line in lines for c in line.split('\t')[field].split()} - {ARAB})
+
+
 def main():
     src = Path(sys.argv[1])
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent / 'frontend/src/data/names'
     out.mkdir(parents=True, exist_ok=True)
     first = first_names(src)
     (out / 'first-names.txt').write_text(
-        '# The most common first names in the world, by the sources in README.md, most common first.\n'
+        f'# Common first names from {countries(first, 2)} countries, by the sources in README.md, most common first.\n'
+        '# CC BY-SA 4.0: see LICENSE.md.\n'
         '# Each line: name, F or M, then the countries (ISO codes; ARAB for the Arab world) where it is\n'
         f'# among the {COUNTRY_TOP} most common, most common there first.\n' + '\n'.join(first) + '\n', encoding='utf-8')
     last = surnames(src)
     (out / 'surnames.txt').write_text(
-        '# The most common surnames in the world, by the sources in README.md, most common first.\n'
+        f'# Common surnames from {countries(last, 1)} countries, by the sources in README.md, most common first.\n'
+        '# ODbL 1.0: see LICENSE.md.\n'
         f'# Each line: surname, then the countries where it is among the {COUNTRY_TOP} most common.\n'
         + '\n'.join(last) + '\n', encoding='utf-8')
     print(f'{len(first)} first names, {len(last)} surnames written to {out}')

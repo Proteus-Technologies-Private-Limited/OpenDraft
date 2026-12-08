@@ -74,8 +74,14 @@ export function nameCountries(first: FirstName[]): string[] {
   return [...new Set(first.flatMap((n) => n.countries))];
 }
 
-/** A name's start, compared without case or accents: "e" finds Émile. */
-const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+/** Letters that have no accent to strip but are read as another letter: "O" finds Øystein. */
+const BASE_LETTERS: Record<string, string> = { ø: 'o', đ: 'd', ð: 'd', ł: 'l', ħ: 'h', ı: 'i', æ: 'ae', œ: 'oe', ß: 'ss', þ: 'th' };
+
+/**
+ * A name's start, compared without case or accents ("e" finds Émile), the
+ * same whatever the interface language (no Turkish dotless i).
+ */
+const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[øđðłħıæœßþ]/g, (c) => BASE_LETTERS[c]);
 
 export function matchingNames(first: FirstName[], filter: NameFilter): FirstName[] {
   const start = fold(filter.startsWith.trim());
@@ -85,29 +91,53 @@ export function matchingNames(first: FirstName[], filter: NameFilter): FirstName
 }
 
 /**
- * The surnames to pair with `first`: those of the country asked for, or else
- * of the first country the first name is common in that has surnames, so a
- * French first name gets a French surname. All of them where none match.
+ * Where the lists have no surnames for a country, the country or region
+ * whose naming customs it shares. Countries left out, where names
+ * traditionally have no family name (Indonesia, Myanmar…) or nothing
+ * shares its customs, get no surname rather than another country's.
  */
-function surnamesFor(surnames: Surname[], first: FirstName, country: string | null): Surname[] {
-  for (const code of country ? [country] : first.countries) {
-    const match = surnames.filter((s) => s.countries.includes(code));
+const SURNAMES_FROM: Record<string, string> = {
+  ...Object.fromEntries(['AE', 'BH', 'DZ', 'EG', 'IQ', 'JO', 'KW', 'LB', 'LY', 'MA', 'MR', 'OM', 'PK', 'PS', 'QA', 'SA', 'SD', 'SO', 'SY', 'TN', 'YE']
+    .map((code) => [code, ARAB_WORLD])),
+  AD: 'ES', AW: 'NL', BO: 'PE', CY: 'GR', EC: 'PE', GG: 'GB', GI: 'GB', GL: 'DK', HN: 'GT', HT: 'FR', IM: 'GB',
+  JE: 'GB', JM: 'GB', KG: 'KZ', LI: 'CH', MC: 'FR', NC: 'FR', NI: 'CR', NP: 'IN', PA: 'CR', PF: 'FR', PR: 'DO',
+  SM: 'IT', TJ: 'KZ', TL: 'PT', UY: 'AR', UZ: 'KZ', VE: 'CO',
+};
+
+/** The surnames of `code`, or of the country or region it borrows from; none where it has neither. */
+export function surnamesFor(surnames: Surname[], code: string): Surname[] {
+  for (const from of [code, SURNAMES_FROM[code]]) {
+    const match = from ? surnames.filter((s) => s.countries.includes(from)) : [];
     if (match.length) return match;
   }
-  return surnames;
+  return [];
+}
+
+/**
+ * The surnames to pair with `first`: those of the country asked for, or else
+ * of the first of the first name's countries that has any, so a French first
+ * name gets a French surname.
+ */
+function surnamesForName(surnames: Surname[], first: FirstName, country: string | null): Surname[] {
+  for (const code of country ? [country] : first.countries) {
+    const match = surnamesFor(surnames, code);
+    if (match.length) return match;
+  }
+  return [];
 }
 
 /**
  * `count` different names matching `filter`, picked at random (`random`
  * returns 0 to 1, as Math.random does), each with a surname from its country
- * when asked.
+ * when asked and there is one. A name given to both sexes comes once.
  */
 export function nameIdeas(lists: NameLists, filter: NameFilter, count: number, withSurname: boolean, random: () => number = Math.random): NameIdea[] {
   const pool = [...matchingNames(lists.first, filter)];
   const ideas: NameIdea[] = [];
   while (ideas.length < count && pool.length > 0) {
     const [pick] = pool.splice(Math.floor(random() * pool.length), 1);
-    const choices = withSurname ? surnamesFor(lists.surnames, pick, filter.country) : [];
+    if (ideas.some((idea) => idea.first === pick.name)) continue;
+    const choices = withSurname ? surnamesForName(lists.surnames, pick, filter.country) : [];
     const surname = choices.length ? choices[Math.floor(random() * choices.length)].name : '';
     ideas.push({ first: pick.name, surname, sex: pick.sex });
   }

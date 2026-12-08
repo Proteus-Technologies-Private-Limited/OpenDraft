@@ -260,8 +260,7 @@
     "spellCheck": "Проверка орфографии…",
     "autoWritingSuggestions": "Автоподсказки по стилю",
     "writingSuggestions": "Подсказки по стилю…",
-    "grammarSpellingSettings": "Настройки грамматики и орфографии…",
-    "insertSymbol": "Вставить символ…"
+    "grammarSpellingSettings": "Настройки грамматики и орфографии…"
   },
   "format": {
     "format": "Формат",

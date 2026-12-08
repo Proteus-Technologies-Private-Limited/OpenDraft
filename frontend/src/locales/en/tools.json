@@ -540,20 +540,8 @@
     "sceneNotFound": "That scene changed in the script meanwhile. Try again."
   },
   "insertText": {
-    "noLine": "Put the cursor in a line of the script first."
-  },
-  "symbols": {
-    "title": "Insert Symbol",
-    "intro": "Click a symbol to put it in at the cursor.",
-    "groups": {
-      "recent": "Recently used",
-      "punctuation": "Punctuation",
-      "letters": "Accented letters",
-      "music": "Music and marks",
-      "currency": "Currency",
-      "math": "Numbers and maths",
-      "arrows": "Arrows and shapes"
-    }
+    "noLine": "Put the cursor in a line of the script first.",
+    "readOnly": "This script is read-only, so nothing can be put into it."
   },
   "nameIdeas": {
     "title": "Character Name Ideas",
@@ -574,6 +562,6 @@
     "copied": "Copied {{name}}",
     "copyFailed": "Could not copy the name.",
     "more": "More Ideas",
-    "source": "The world's most common names, from official statistics and Wikipedia. The manual lists the sources."
+    "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
   }
 }

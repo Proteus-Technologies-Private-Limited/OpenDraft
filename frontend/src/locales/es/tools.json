@@ -570,20 +570,8 @@
     "sceneNotFound": "Esa escena cambió en el guion mientras tanto. Inténtalo de nuevo."
   },
   "insertText": {
-    "noLine": "Primero pon el cursor en una línea del guion."
-  },
-  "symbols": {
-    "title": "Insertar símbolo",
-    "intro": "Haz clic en un símbolo para insertarlo en el cursor.",
-    "groups": {
-      "recent": "Usados recientemente",
-      "punctuation": "Puntuación",
-      "letters": "Letras con tilde",
-      "music": "Música y marcas",
-      "currency": "Monedas",
-      "math": "Números y matemáticas",
-      "arrows": "Flechas y formas"
-    }
+    "noLine": "Primero pon el cursor en una línea del guion.",
+    "readOnly": "Este guion es de solo lectura, así que no se puede insertar nada."
   },
   "nameIdeas": {
     "title": "Ideas de nombres para personajes",
@@ -604,6 +592,6 @@
     "copied": "{{name}} copiado",
     "copyFailed": "No se pudo copiar el nombre.",
     "more": "Más ideas",
-    "source": "Los nombres más frecuentes del mundo, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
+    "source": "Nombres frecuentes de {{count}} países, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
   }
 }
