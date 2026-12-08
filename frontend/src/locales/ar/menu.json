@@ -201,6 +201,8 @@
     "exportOutlineTip": "أرقام المشاهد وعناوينها وملخصاتها، حسب الفصل أو القسم، بصيغة Markdown أو PDF",
     "exportBeatBoard": "لوحة النقاط الدرامية…",
     "exportBeatBoardTip": "نقاط كل عمود مع المشاهد المرتبطة بها، بصيغة Markdown أو PDF",
+    "exportIndexCards": "البطاقات…",
+    "exportIndexCardsTip": "كل مشهد على بطاقة، على بطاقات 3 × 5 أو أربع في الورقة، بصيغة PDF",
     "exportSubmission": "حزمة التقديم…",
     "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
     "avSpreadsheet": "جدول AV (.xlsx)",

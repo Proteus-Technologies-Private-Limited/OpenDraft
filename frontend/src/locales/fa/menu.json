@@ -181,6 +181,8 @@
     "exportOutlineTip": "شماره، سرصحنه و خلاصه صحنه‌ها، بر اساس پرده یا بخش، به صورت Markdown یا PDF",
     "exportBeatBoard": "تخته بیت‌ها…",
     "exportBeatBoardTip": "بیت‌های هر ستون همراه با صحنه‌های پیوندشده، به صورت Markdown یا PDF",
+    "exportIndexCards": "کارت‌ها…",
+    "exportIndexCardsTip": "هر صحنه روی یک کارت، روی کارت‌های ۳ × ۵ یا چهار تا در برگه، به‌صورت PDF",
     "exportSubmission": "بسته ارسال…",
     "exportSubmissionTip": "فیلمنامه به‌صورت نسخه خواندنی، خلاصه یک‌صفحه‌ای و نامه معرفی، در یک فایل ZIP",
     "avSpreadsheet": "صفحه‌گسترده صدا و تصویر (.xlsx)",

@@ -181,6 +181,8 @@
     "exportOutlineTip": "ਸੀਨਾਂ ਦੇ ਨੰਬਰ, ਹੈਡਿੰਗ ਅਤੇ ਸਾਰ, ਐਕਟ ਜਾਂ ਸੈਕਸ਼ਨ ਮੁਤਾਬਕ, Markdown ਜਾਂ PDF ਵਿੱਚ",
     "exportBeatBoard": "ਬੀਟ ਬੋਰਡ…",
     "exportBeatBoardTip": "ਹਰ ਕਾਲਮ ਦੇ ਬੀਟ ਉਹਨਾਂ ਨਾਲ ਜੁੜੇ ਸੀਨਾਂ ਸਮੇਤ, Markdown ਜਾਂ PDF ਵਿੱਚ",
+    "exportIndexCards": "ਕਾਰਡ…",
+    "exportIndexCardsTip": "ਹਰ ਸੀਨ ਇੱਕ ਕਾਰਡ ’ਤੇ, 3 × 5 ਕਾਰਡਾਂ ’ਤੇ ਜਾਂ ਹਰ ਸ਼ੀਟ ’ਤੇ ਚਾਰ, PDF ਵਜੋਂ",
     "exportSubmission": "ਸਬਮਿਸ਼ਨ ਪੈਕੇਜ…",
     "exportSubmissionTip": "ਪੜ੍ਹਨ ਵਾਲੀ ਕਾਪੀ ਵਜੋਂ ਸਕ੍ਰਿਪਟ, ਇੱਕ ਪੰਨੇ ਦਾ ਸਾਰ ਅਤੇ ਜਾਣ-ਪਛਾਣ ਪੱਤਰ, ਇੱਕ ZIP ਵਿੱਚ",
     "avSpreadsheet": "AV ਸਪ੍ਰੈੱਡਸ਼ੀਟ (.xlsx)",

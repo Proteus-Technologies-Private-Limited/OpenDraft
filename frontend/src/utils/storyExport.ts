@@ -20,7 +20,8 @@ export type StoryBlock =
   /** A part's title, or a sequence or sub-section inside it. Level 1 is a part. */
   | { type: 'heading'; level: number; text: string }
   | { type: 'text'; text: string }
-  | { type: 'scene'; number: string; heading: string; synopsis: string }
+  /** `sceneIndex`: the scene's place among the script's scene headings, empty ones included. */
+  | { type: 'scene'; number: string; heading: string; synopsis: string; sceneIndex: number }
   | { type: 'beat'; title: string; description: string; scenes: string[] };
 
 export interface StoryPart {
@@ -66,7 +67,7 @@ export function outlineParts(doc: JSONContent, grouping: OutlineGrouping): Story
     const heading = scene.heading.trim();
     if (!heading) return [];
     const { number, synopsis } = info[scene.sceneIndex];
-    return [{ type: 'scene', number, heading, synopsis }];
+    return [{ type: 'scene', number, heading, synopsis, sceneIndex: scene.sceneIndex }];
   };
 
   if (grouping === 'acts') {

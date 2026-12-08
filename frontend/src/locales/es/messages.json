@@ -446,6 +446,7 @@
     "zipUnreadable_many": "No se pudieron leer los guiones: {{names}}",
     "zipUnreadable_other": "No se pudieron leer los guiones: {{names}}",
     "twoUpPageSize": "El tamaño de página no es válido, así que no se pueden poner las páginas de dos en dos por hoja.",
+    "sheetSize": "Las páginas no caben en la hoja en la que se van a imprimir.",
     "twoUpStructure": "No se pudieron poner las páginas de dos en dos por hoja: el PDF tenía una estructura inesperada.",
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",

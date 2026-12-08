@@ -181,6 +181,8 @@
     "exportOutlineTip": "दृश्यांचे क्रमांक, शीर्षके आणि सारांश, अंक किंवा विभागानुसार, Markdown किंवा PDF मध्ये",
     "exportBeatBoard": "बीट बोर्ड…",
     "exportBeatBoardTip": "प्रत्येक स्तंभातील बीट त्यांच्याशी जोडलेल्या दृश्यांसह, Markdown किंवा PDF मध्ये",
+    "exportIndexCards": "कार्ड…",
+    "exportIndexCardsTip": "प्रत्येक दृश्य एका कार्डवर, 3 × 5 कार्डवर किंवा प्रत्येक शीटवर चार, PDF मध्ये",
     "exportSubmission": "सबमिशन पॅकेज…",
     "exportSubmissionTip": "वाचन प्रत म्हणून स्क्रिप्ट, एका पानाचा सारांश आणि परिचय पत्र, एका ZIP मध्ये",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",

@@ -446,6 +446,7 @@
     "zipUnreadable_many": "Não foi possível ler os roteiros: {{names}}",
     "zipUnreadable_other": "Não foi possível ler os roteiros: {{names}}",
     "twoUpPageSize": "O tamanho da página não é válido, então não é possível colocar duas páginas por folha.",
+    "sheetSize": "As páginas não cabem na folha em que serão impressas.",
     "twoUpStructure": "Não foi possível colocar duas páginas por folha: o PDF tinha uma estrutura inesperada.",
     "twoUpPageStructure": "Não foi possível colocar duas páginas por folha: a página {{page}} tinha uma estrutura inesperada.",
     "avEmpty": "Este documento não tem conteúdo AV para exportar.",
