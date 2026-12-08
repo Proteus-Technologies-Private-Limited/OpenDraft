@@ -62,15 +62,17 @@ describe('bookmarks from the script', () => {
   it('moves bookmarks to the pages they end up on, dropping those left out', () => {
     const marks = scriptBookmarks(content, sheets, true);
     // Sides of sheets 1, 3 and 4.
-    expect(placeBookmarks(marks, new Set([1, 3, 4]), false)).toEqual([
+    expect(placeBookmarks(marks, new Set([1, 3, 4]), 1)).toEqual([
       { title: '1. INT. COLD OPEN - NIGHT', sheet: 1, children: [] },
       // Act One's own sheet is gone; it opens where its scene that stayed is.
       { title: 'ACT ONE', sheet: 2, children: [{ title: 'SCENE 4', sheet: 2, children: [] }] },
       { title: 'ACT TWO', sheet: 3, children: [{ title: '5A. EXT. QUAY - DAY', sheet: 3, children: [] }] },
     ]);
     // Two to a sheet: sheets 1–2 on the first, 3–4 on the second.
-    expect(placeBookmarks(marks, null, true).map((b) => b.sheet)).toEqual([1, 1, 2]);
-    expect(placeBookmarks(marks, new Set([4]), false)).toEqual([
+    expect(placeBookmarks(marks, null, 2).map((b) => b.sheet)).toEqual([1, 1, 2]);
+    // Index cards four to a sheet.
+    expect(placeBookmarks(marks, null, 4).map((b) => b.sheet)).toEqual([1, 1, 1]);
+    expect(placeBookmarks(marks, new Set([4]), 1)).toEqual([
       { title: 'ACT TWO', sheet: 1, children: [{ title: '5A. EXT. QUAY - DAY', sheet: 1, children: [] }] },
     ]);
   });

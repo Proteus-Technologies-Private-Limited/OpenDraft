@@ -2144,7 +2144,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Bookmarks for the acts and scenes, on the pages they ended up on, and the
   // file's title, author and language for viewers, search and screen readers.
   const content = doc.content ?? [];
-  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, !!options?.sceneNumbersVisible), keep, !!selection?.twoUp));
+  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, !!options?.sceneNumbersVisible), keep,
+    (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
   setDocumentInfo(pdf, {
     title: docTitle,
     author: titlePageAuthor(content),

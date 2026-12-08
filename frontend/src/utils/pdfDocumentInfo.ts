@@ -65,16 +65,16 @@ export function scriptBookmarks(content: JSONContent[], firstSheet: ReadonlyMap<
 
 /**
  * Bookmarks moved to the pages they end up on once some sheets are left out
- * (`keep`, for sides and revised pages) and the rest perhaps put two to a
- * sheet. A bookmark whose sheet is left out goes; an act that loses every
+ * (`keep`, for sides and revised pages) and the rest perhaps put several to
+ * a sheet (`perSheet`: two up, or index cards in a grid). A bookmark whose sheet is left out goes; an act that loses every
  * scene and its own sheet goes too.
  */
-export function placeBookmarks(bookmarks: PdfBookmark[], keep: ReadonlySet<number> | null, twoUp: boolean): PdfBookmark[] {
+export function placeBookmarks(bookmarks: PdfBookmark[], keep: ReadonlySet<number> | null, perSheet: number): PdfBookmark[] {
   const kept = keep ? [...keep].sort((a, b) => a - b) : null;
   const pageOf = (sheet: number): number | null => {
     const index = kept ? kept.indexOf(sheet) + 1 : sheet;
     if (index < 1) return null;
-    return twoUp ? Math.ceil(index / 2) : index;
+    return Math.ceil(index / Math.max(1, perSheet));
   };
   const place = (list: PdfBookmark[]): PdfBookmark[] => list.flatMap((b) => {
     const children = place(b.children);
