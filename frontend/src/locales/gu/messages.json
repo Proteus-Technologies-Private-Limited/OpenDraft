@@ -160,7 +160,19 @@
       "note_one": "{{count}} નોંધ",
       "note_other": "{{count}} નોંધ",
       "reply_one": "{{count}} જવાબ",
-      "reply_other": "{{count}} જવાબ"
+      "reply_other": "{{count}} જવાબ",
+      "shootDay_one": "{{count}} શૂટિંગ દિવસ",
+      "shootDay_other": "{{count}} શૂટિંગ દિવસ",
+      "emptyDay_one": "દ્રશ્ય વિનાના {{count}} દિવસ, H ચિહ્નિત",
+      "emptyDay_other": "દ્રશ્ય વિનાના {{count}} દિવસ, H ચિહ્નિત",
+      "storyDay_one": "{{count}} દિવસ",
+      "storyDay_other": "{{count}} દિવસ",
+      "sceneWithoutDay_one": "દિવસ વિનાનું {{count}} દ્રશ્ય",
+      "sceneWithoutDay_other": "દિવસ વિનાનાં {{count}} દ્રશ્યો",
+      "changeToCheck_one": "તપાસવા માટે {{count}} ફેરફાર",
+      "changeToCheck_other": "તપાસવા માટે {{count}} ફેરફાર",
+      "shot_one": "{{count}} શૉટ",
+      "shot_other": "{{count}} શૉટ"
     },
     "scenes": {
       "label": "સીન રિપોર્ટ",
@@ -235,6 +247,19 @@
         "cast": "કલાકારો"
       }
     },
+    "dayOutOfDays": {
+      "label": "કલાકારોના કામના દિવસો (Day Out of Days)",
+      "description": "શૂટિંગના દિવસો સામે કલાકારો: કોણ ક્યારે શરૂ કરે, કામ કરે, રાહ જુએ અને પૂરું કરે",
+      "summary": "{{cast}} · {{days}} · SW શરૂઆત · W કામ · WF અંત · SWF એક દિવસ · H રાહ",
+      "noSchedule": "હજી કોઈ શૂટિંગ દિવસ નથી. {{path}} માં આયોજન કરો.",
+      "columns": {
+        "work": "કામ",
+        "hold": "રાહ",
+        "total": "કુલ",
+        "start": "શરૂઆત",
+        "finish": "અંત"
+      }
+    },
     "breakdown": {
       "label": "બ્રેકડાઉન રિપોર્ટ",
       "description": "ટૅગ કરેલા પ્રૉપ, કૉસ્ચ્યુમ, વાહનો અને વધુ, તેમના સીન સાથે",
@@ -245,6 +270,52 @@
         "scenes": "સીન",
         "sceneNumbers": "સીન નંબર",
         "notes": "નોંધ"
+      }
+    },
+    "storyDays": {
+      "label": "વાર્તાના દિવસો",
+      "description": "વાર્તાના દિવસ પ્રમાણે દ્રશ્યો, તેમાં કોણ છે અને શું પહેર્યું છે, અને તપાસવા જેવા પોશાક ફેરફારો",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(દિવસ નથી)",
+      "changed": "દ્રશ્ય {{before}}માં {{from}} પછી દ્રશ્ય {{scene}}માં {{to}} પહેર્યું છે.",
+      "columns": {
+        "day": "દિવસ",
+        "costumes": "પોશાક (દ્રશ્ય)",
+        "check": "તપાસો"
+      }
+    },
+    "shotList": {
+      "label": "શૉટ યાદી",
+      "description": "દરેક શૉટ, દ્રશ્ય પ્રમાણે, દેખાતાં પાત્રો, તેમના પોશાક અને તેમાં ટૅગ કરેલું બધું",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "દ્રશ્ય",
+        "shot": "શૉટ",
+        "description": "વર્ણન",
+        "characters": "પાત્રો",
+        "tagged": "ટૅગ કરેલું"
+      }
+    },
+    "wordUsage": {
+      "label": "શબ્દ વપરાશ",
+      "description": "જે શબ્દો પર સ્ક્રિપ્ટ આધાર રાખે છે: કેટલી વાર, કેટલાં દ્રશ્યોમાં અને સૌથી વધુ કોણ બોલે છે",
+      "summary": "શબ્દો: {{words}} · વપરાશ: {{uses}}",
+      "columns": {
+        "word": "શબ્દ",
+        "uses": "વપરાશ",
+        "scenes": "દ્રશ્યો",
+        "dialogue": "સંવાદમાં",
+        "action": "એક્શનમાં",
+        "mostBy": "સૌથી વધુ બોલનાર"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "પુનરાવર્તિત શબ્દસમૂહો",
+      "description": "ત્રણથી છ શબ્દોના શબ્દસમૂહો જે સ્ક્રિપ્ટ એકથી વધુ વાર વાપરે છે, અને ક્યાં",
+      "summary": "શબ્દસમૂહો: {{phrases}}",
+      "columns": {
+        "phrase": "શબ્દસમૂહ",
+        "sceneNumbers": "દ્રશ્ય નંબર"
       }
     },
     "notes": {
@@ -428,6 +499,7 @@
     "zipUnreadable_one": "સ્ક્રિપ્ટ વાંચી શકાઈ નથી: {{names}}",
     "zipUnreadable_other": "સ્ક્રિપ્ટ વાંચી શકાઈ નથી: {{names}}",
     "twoUpPageSize": "પેજ સાઇઝ માન્ય નથી, એટલે પેજને એક શીટ પર બે મૂકી શકાતાં નથી.",
+    "sheetSize": "પાના જે શીટ પર છાપવાના છે તેમાં સમાતા નથી.",
     "twoUpStructure": "પેજને એક શીટ પર બે મૂકી શકાયાં નથી: PDF નું માળખું અણધાર્યું હતું.",
     "twoUpPageStructure": "પેજને એક શીટ પર બે મૂકી શકાયાં નથી: પેજ {{page}} નું માળખું અણધાર્યું હતું.",
     "avEmpty": "આ ડૉક્યુમેન્ટમાં એક્સપોર્ટ કરવા માટે AV સામગ્રી નથી.",
@@ -484,5 +556,20 @@
     "kokoroUnknown": "અજ્ઞાત ભૂલ",
     "backgroundStopped": "વાંચન આગળ વધી શક્યું નહીં. સિસ્ટમનો અવાજ તપાસો અને ફરી પ્રયાસ કરો.",
     "systemStopped": "સિસ્ટમ સ્પીચ એન્જિને પ્રતિસાદ આપવાનું બંધ કર્યું: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: બ્રેકડાઉન શીટ",
+    "location": "લોકેશન",
+    "timeOfDay": "દિવસનો સમય",
+    "length": "લંબાઈ (પાના · સ્ક્રીન સમય)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "સારાંશ",
+    "setting": "વાતાવરણ",
+    "cast": "કલાકારો",
+    "notSpeaking": "{{name}} (સંવાદ વિના)",
+    "wearing": "{{name}}, પહેરેલું {{costumes}}",
+    "nothingTagged": "આ દ્રશ્યમાં હજી કંઈ ટૅગ થયું નથી.",
+    "noScenes": "સ્ક્રિપ્ટમાં હજી બ્રેકડાઉન માટે કોઈ દ્રશ્ય નથી.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

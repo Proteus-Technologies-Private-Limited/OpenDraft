@@ -160,7 +160,19 @@
       "note_one": "{{count}} note",
       "note_other": "{{count}} notes",
       "reply_one": "{{count}} reply",
-      "reply_other": "{{count}} replies"
+      "reply_other": "{{count}} replies",
+      "shootDay_one": "{{count}} shoot day",
+      "shootDay_other": "{{count}} shoot days",
+      "emptyDay_one": "{{count}} day with no scenes, marked H",
+      "emptyDay_other": "{{count}} days with no scenes, marked H",
+      "storyDay_one": "{{count}} story day",
+      "storyDay_other": "{{count}} story days",
+      "sceneWithoutDay_one": "{{count}} scene without a story day",
+      "sceneWithoutDay_other": "{{count}} scenes without a story day",
+      "changeToCheck_one": "{{count}} change to check",
+      "changeToCheck_other": "{{count}} changes to check",
+      "shot_one": "{{count}} shot",
+      "shot_other": "{{count}} shots"
     },
     "scenes": {
       "label": "Scene Report",
@@ -235,6 +247,19 @@
         "cast": "Cast"
       }
     },
+    "dayOutOfDays": {
+      "label": "Day Out of Days",
+      "description": "The cast against the shoot days: who starts, works, is held and finishes when",
+      "summary": "{{cast}} · {{days}} · SW start · W work · WF finish · SWF one day · H hold",
+      "noSchedule": "No shoot days yet. Plan them in {{path}}.",
+      "columns": {
+        "work": "Work",
+        "hold": "Hold",
+        "total": "Total",
+        "start": "Start",
+        "finish": "Finish"
+      }
+    },
     "breakdown": {
       "label": "Breakdown Report",
       "description": "Tagged props, costumes, vehicles and more, with their scenes",
@@ -245,6 +270,52 @@
         "scenes": "Scenes",
         "sceneNumbers": "Scene Numbers",
         "notes": "Notes"
+      }
+    },
+    "storyDays": {
+      "label": "Story Days",
+      "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(no story day)",
+      "changed": "Wears {{to}} in scene {{scene}} after {{from}} in scene {{before}}.",
+      "columns": {
+        "day": "Story Day",
+        "costumes": "Costumes (scene)",
+        "check": "To Check"
+      }
+    },
+    "shotList": {
+      "label": "Shot List",
+      "description": "Every shot, scene by scene, with the characters it shows, what they wear and what is tagged in it",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Scene",
+        "shot": "Shot",
+        "description": "Description",
+        "characters": "Characters",
+        "tagged": "Tagged"
+      }
+    },
+    "wordUsage": {
+      "label": "Word Usage",
+      "description": "The words the script leans on: how often, in how many scenes, and who says them most",
+      "summary": "Words: {{words}} · Uses: {{uses}}",
+      "columns": {
+        "word": "Word",
+        "uses": "Uses",
+        "scenes": "Scenes",
+        "dialogue": "In Dialogue",
+        "action": "In Action",
+        "mostBy": "Said Most By"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Repeated Phrases",
+      "description": "Phrases of three to six words the script uses more than once, and where",
+      "summary": "Phrases: {{phrases}}",
+      "columns": {
+        "phrase": "Phrase",
+        "sceneNumbers": "Scene Numbers"
       }
     },
     "notes": {
@@ -428,6 +499,7 @@
     "zipUnreadable_one": "Could not read script: {{names}}",
     "zipUnreadable_other": "Could not read scripts: {{names}}",
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",
+    "sheetSize": "The pages do not fit the sheet they are to be printed on.",
     "twoUpStructure": "Could not put the pages two to a sheet: the PDF had an unexpected structure.",
     "twoUpPageStructure": "Could not put the pages two to a sheet: page {{page}} had an unexpected structure.",
     "avEmpty": "This document has no AV content to export.",
@@ -484,5 +556,20 @@
     "kokoroUnknown": "unknown error",
     "backgroundStopped": "The read could not continue. Check the system voice and try again.",
     "systemStopped": "The system speech engine stopped responding: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: Breakdown Sheet",
+    "location": "Location",
+    "timeOfDay": "Time of day",
+    "length": "Length (pages · screen time)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Synopsis",
+    "setting": "Setting",
+    "cast": "Cast",
+    "notSpeaking": "{{name}} (not speaking)",
+    "wearing": "{{name}}, wearing {{costumes}}",
+    "nothingTagged": "Nothing tagged in this scene yet.",
+    "noScenes": "The script has no scenes to break down yet.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

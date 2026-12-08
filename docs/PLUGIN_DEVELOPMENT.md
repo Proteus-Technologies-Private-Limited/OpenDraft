@@ -326,7 +326,7 @@ calls. A host with its own registration module forwards to it.
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |
 | `exporters` | `components/MenuBar.tsx` (File → Export) | return `Uint8Array` or `string`; core handles the save dialog |
-| `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free |
+| `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free; a wide table sets `repeatColumns` to the leading columns that identify a row, and its PDF is split into sections that repeat them instead of being squeezed onto one page |
 | `sceneActions` | `components/SceneDetailsPanel.tsx` | `run`, `available` and `preview` get a `PluginSceneActionContext` |
 | `grammarProviders` | the grammar extension in the editor | positions are ProseMirror positions offset by `baseOffset`; respect the `AbortSignal` |
 | add-on `settings` | `components/AddOnsSettingsSection.tsx` | `{ mode, registerSave }` — see the `PluginSettingsProps` doc comment |

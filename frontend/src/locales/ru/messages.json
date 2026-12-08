@@ -178,7 +178,31 @@
       "reply_one": "{{count}} ответ",
       "reply_few": "{{count}} ответа",
       "reply_many": "{{count}} ответов",
-      "reply_other": "{{count}} ответа"
+      "reply_other": "{{count}} ответа",
+      "shootDay_one": "{{count}} съёмочный день",
+      "shootDay_few": "{{count}} съёмочных дня",
+      "shootDay_many": "{{count}} съёмочных дней",
+      "shootDay_other": "{{count}} съёмочного дня",
+      "emptyDay_one": "{{count}} день без сцен, отмечен H",
+      "emptyDay_few": "{{count}} дня без сцен, отмечены H",
+      "emptyDay_many": "{{count}} дней без сцен, отмечены H",
+      "emptyDay_other": "{{count}} дня без сцен, отмечены H",
+      "storyDay_one": "{{count}} день",
+      "storyDay_few": "{{count}} дня",
+      "storyDay_many": "{{count}} дней",
+      "storyDay_other": "{{count}} дня",
+      "sceneWithoutDay_one": "{{count}} сцена без дня",
+      "sceneWithoutDay_few": "{{count}} сцены без дня",
+      "sceneWithoutDay_many": "{{count}} сцен без дня",
+      "sceneWithoutDay_other": "{{count}} сцены без дня",
+      "changeToCheck_one": "{{count}} смена костюма для проверки",
+      "changeToCheck_few": "{{count}} смены костюма для проверки",
+      "changeToCheck_many": "{{count}} смен костюма для проверки",
+      "changeToCheck_other": "{{count}} смены костюма для проверки",
+      "shot_one": "{{count}} план",
+      "shot_few": "{{count}} плана",
+      "shot_many": "{{count}} планов",
+      "shot_other": "{{count}} плана"
     },
     "scenes": {
       "label": "Отчёт по сценам",
@@ -253,6 +277,19 @@
         "cast": "Актёры"
       }
     },
+    "dayOutOfDays": {
+      "label": "Рабочие дни актёров (Day Out of Days)",
+      "description": "Актёры по съёмочным дням: кто когда начинает, работает, ждёт и заканчивает",
+      "summary": "{{cast}} · {{days}} · SW начало · W работа · WF конец · SWF один день · H ожидание",
+      "noSchedule": "Съёмочных дней пока нет. Запланируйте их в {{path}}.",
+      "columns": {
+        "work": "Работа",
+        "hold": "Ожидание",
+        "total": "Всего",
+        "start": "Начало",
+        "finish": "Конец"
+      }
+    },
     "breakdown": {
       "label": "Отчёт-разбивка",
       "description": "Помеченный реквизит, костюмы, транспорт и многое другое — с их сценами",
@@ -263,6 +300,52 @@
         "scenes": "Сцены",
         "sceneNumbers": "Номера сцен",
         "notes": "Заметки"
+      }
+    },
+    "storyDays": {
+      "label": "Дни истории",
+      "description": "Сцены по дням истории: кто в них и во что одет, и смены костюмов для проверки",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(без дня)",
+      "changed": "В сцене {{scene}} в «{{to}}», а в сцене {{before}} был в «{{from}}».",
+      "columns": {
+        "day": "День",
+        "costumes": "Костюмы (сцена)",
+        "check": "Проверить"
+      }
+    },
+    "shotList": {
+      "label": "Список планов",
+      "description": "Каждый план по сценам: какие персонажи в кадре, во что одеты и что отмечено",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Сцена",
+        "shot": "План",
+        "description": "Описание",
+        "characters": "Персонажи",
+        "tagged": "Отмечено"
+      }
+    },
+    "wordUsage": {
+      "label": "Употребление слов",
+      "description": "Слова, на которых держится сценарий: сколько раз, в скольких сценах и кто говорит их чаще всех",
+      "summary": "Слов: {{words}} · Употреблений: {{uses}}",
+      "columns": {
+        "word": "Слово",
+        "uses": "Употреблений",
+        "scenes": "Сцен",
+        "dialogue": "В диалогах",
+        "action": "В ремарках",
+        "mostBy": "Чаще всех говорит"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "Повторяющиеся фразы",
+      "description": "Фразы из трёх–шести слов, которые встречаются в сценарии больше одного раза, и где",
+      "summary": "Фраз: {{phrases}}",
+      "columns": {
+        "phrase": "Фраза",
+        "sceneNumbers": "Номера сцен"
       }
     },
     "notes": {
@@ -464,6 +547,7 @@
     "zipUnreadable_many": "Не удалось прочитать сценарии: {{names}}",
     "zipUnreadable_other": "Не удалось прочитать сценарии: {{names}}",
     "twoUpPageSize": "Недопустимый размер страницы, поэтому нельзя разместить по две страницы на листе.",
+    "sheetSize": "Страницы не помещаются на лист, на котором должны быть напечатаны.",
     "twoUpStructure": "Не удалось разместить по две страницы на листе: у PDF неожиданная структура.",
     "twoUpPageStructure": "Не удалось разместить по две страницы на листе: у страницы {{page}} неожиданная структура.",
     "avEmpty": "В этом документе нет AV-содержимого для экспорта.",
@@ -520,5 +604,20 @@
     "kokoroUnknown": "неизвестная ошибка",
     "backgroundStopped": "Не удалось продолжить чтение. Проверьте системный голос и повторите попытку.",
     "systemStopped": "Системный движок речи перестал отвечать: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: лист разработки",
+    "location": "Место",
+    "timeOfDay": "Время суток",
+    "length": "Длина (страницы · экранное время)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "Синопсис",
+    "setting": "Обстановка",
+    "cast": "Актёры",
+    "notSpeaking": "{{name}} (без реплик)",
+    "wearing": "{{name}}, в: {{costumes}}",
+    "nothingTagged": "В этой сцене пока ничего не отмечено.",
+    "noScenes": "В сценарии пока нет сцен для разработки.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

@@ -160,7 +160,19 @@
       "note_one": "{{count}} ਨੋਟ",
       "note_other": "{{count}} ਨੋਟ",
       "reply_one": "{{count}} ਜਵਾਬ",
-      "reply_other": "{{count}} ਜਵਾਬ"
+      "reply_other": "{{count}} ਜਵਾਬ",
+      "shootDay_one": "{{count}} ਸ਼ੂਟਿੰਗ ਦਿਨ",
+      "shootDay_other": "{{count}} ਸ਼ੂਟਿੰਗ ਦਿਨ",
+      "emptyDay_one": "ਬਿਨਾਂ ਸੀਨ ਦੇ {{count}} ਦਿਨ, H ਨਾਲ ਚਿੰਨ੍ਹਿਤ",
+      "emptyDay_other": "ਬਿਨਾਂ ਸੀਨ ਦੇ {{count}} ਦਿਨ, H ਨਾਲ ਚਿੰਨ੍ਹਿਤ",
+      "storyDay_one": "{{count}} ਦਿਨ",
+      "storyDay_other": "{{count}} ਦਿਨ",
+      "sceneWithoutDay_one": "ਬਿਨਾਂ ਦਿਨ ਦੇ {{count}} ਸੀਨ",
+      "sceneWithoutDay_other": "ਬਿਨਾਂ ਦਿਨ ਦੇ {{count}} ਸੀਨ",
+      "changeToCheck_one": "ਜਾਂਚਣ ਲਈ {{count}} ਬਦਲਾਅ",
+      "changeToCheck_other": "ਜਾਂਚਣ ਲਈ {{count}} ਬਦਲਾਅ",
+      "shot_one": "{{count}} ਸ਼ੌਟ",
+      "shot_other": "{{count}} ਸ਼ੌਟ"
     },
     "scenes": {
       "label": "ਸੀਨ ਰਿਪੋਰਟ",
@@ -235,6 +247,19 @@
         "cast": "ਕਲਾਕਾਰ"
       }
     },
+    "dayOutOfDays": {
+      "label": "ਕਲਾਕਾਰਾਂ ਦੇ ਕੰਮ ਦੇ ਦਿਨ (Day Out of Days)",
+      "description": "ਸ਼ੂਟਿੰਗ ਦੇ ਦਿਨਾਂ ਦੇ ਸਾਹਮਣੇ ਕਲਾਕਾਰ: ਕੌਣ ਕਦੋਂ ਸ਼ੁਰੂ ਕਰਦਾ, ਕੰਮ ਕਰਦਾ, ਉਡੀਕ ਵਿੱਚ ਹੈ ਅਤੇ ਖ਼ਤਮ ਕਰਦਾ ਹੈ",
+      "summary": "{{cast}} · {{days}} · SW ਸ਼ੁਰੂਆਤ · W ਕੰਮ · WF ਅੰਤ · SWF ਇੱਕ ਦਿਨ · H ਉਡੀਕ",
+      "noSchedule": "ਅਜੇ ਕੋਈ ਸ਼ੂਟਿੰਗ ਦਿਨ ਨਹੀਂ। {{path}} ਵਿੱਚ ਯੋਜਨਾ ਬਣਾਓ।",
+      "columns": {
+        "work": "ਕੰਮ",
+        "hold": "ਉਡੀਕ",
+        "total": "ਕੁੱਲ",
+        "start": "ਸ਼ੁਰੂਆਤ",
+        "finish": "ਅੰਤ"
+      }
+    },
     "breakdown": {
       "label": "ਬ੍ਰੇਕਡਾਊਨ ਰਿਪੋਰਟ",
       "description": "ਟੈਗ ਕੀਤੇ ਪ੍ਰੌਪਸ, ਪੁਸ਼ਾਕਾਂ, ਵਾਹਨ ਅਤੇ ਹੋਰ, ਉਨ੍ਹਾਂ ਦੇ ਸੀਨਾਂ ਸਮੇਤ",
@@ -245,6 +270,52 @@
         "scenes": "ਸੀਨ",
         "sceneNumbers": "ਸੀਨ ਨੰਬਰ",
         "notes": "ਨੋਟ"
+      }
+    },
+    "storyDays": {
+      "label": "ਕਹਾਣੀ ਦੇ ਦਿਨ",
+      "description": "ਕਹਾਣੀ ਦੇ ਦਿਨ-ਬ-ਦਿਨ ਸੀਨ, ਉਨ੍ਹਾਂ ਵਿੱਚ ਕੌਣ ਹੈ ਅਤੇ ਕੀ ਪਹਿਨਿਆ ਹੈ, ਅਤੇ ਜਾਂਚਣ ਯੋਗ ਪੁਸ਼ਾਕ ਬਦਲਾਅ",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(ਕੋਈ ਦਿਨ ਨਹੀਂ)",
+      "changed": "ਸੀਨ {{before}} ਵਿੱਚ {{from}} ਤੋਂ ਬਾਅਦ ਸੀਨ {{scene}} ਵਿੱਚ {{to}} ਪਹਿਨਿਆ ਹੈ।",
+      "columns": {
+        "day": "ਦਿਨ",
+        "costumes": "ਪੁਸ਼ਾਕਾਂ (ਸੀਨ)",
+        "check": "ਜਾਂਚੋ"
+      }
+    },
+    "shotList": {
+      "label": "ਸ਼ੌਟ ਸੂਚੀ",
+      "description": "ਹਰ ਸ਼ੌਟ, ਸੀਨ-ਦਰ-ਸੀਨ, ਦਿਖਾਏ ਕਿਰਦਾਰਾਂ, ਉਨ੍ਹਾਂ ਦੀਆਂ ਪੁਸ਼ਾਕਾਂ ਅਤੇ ਉਸ ਵਿੱਚ ਟੈਗ ਕੀਤੀਆਂ ਚੀਜ਼ਾਂ ਨਾਲ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "ਸੀਨ",
+        "shot": "ਸ਼ੌਟ",
+        "description": "ਵੇਰਵਾ",
+        "characters": "ਕਿਰਦਾਰ",
+        "tagged": "ਟੈਗ ਕੀਤਾ"
+      }
+    },
+    "wordUsage": {
+      "label": "ਸ਼ਬਦ ਵਰਤੋਂ",
+      "description": "ਉਹ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ’ਤੇ ਸਕ੍ਰਿਪਟ ਟਿਕੀ ਹੈ: ਕਿੰਨੀ ਵਾਰ, ਕਿੰਨੇ ਸੀਨਾਂ ਵਿੱਚ, ਅਤੇ ਸਭ ਤੋਂ ਵੱਧ ਕੌਣ ਬੋਲਦਾ ਹੈ",
+      "summary": "ਸ਼ਬਦ: {{words}} · ਵਰਤੋਂ: {{uses}}",
+      "columns": {
+        "word": "ਸ਼ਬਦ",
+        "uses": "ਵਰਤੋਂ",
+        "scenes": "ਸੀਨ",
+        "dialogue": "ਸੰਵਾਦ ਵਿੱਚ",
+        "action": "ਐਕਸ਼ਨ ਵਿੱਚ",
+        "mostBy": "ਸਭ ਤੋਂ ਵੱਧ ਕਹਿਣ ਵਾਲਾ"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "ਦੁਹਰਾਏ ਵਾਕੰਸ਼",
+      "description": "ਤਿੰਨ ਤੋਂ ਛੇ ਸ਼ਬਦਾਂ ਦੇ ਵਾਕੰਸ਼ ਜੋ ਸਕ੍ਰਿਪਟ ਇੱਕ ਤੋਂ ਵੱਧ ਵਾਰ ਵਰਤਦੀ ਹੈ, ਅਤੇ ਕਿੱਥੇ",
+      "summary": "ਵਾਕੰਸ਼: {{phrases}}",
+      "columns": {
+        "phrase": "ਵਾਕੰਸ਼",
+        "sceneNumbers": "ਸੀਨ ਨੰਬਰ"
       }
     },
     "notes": {
@@ -428,6 +499,7 @@
     "zipUnreadable_one": "ਸਕ੍ਰਿਪਟ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ: {{names}}",
     "zipUnreadable_other": "ਸਕ੍ਰਿਪਟਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ: {{names}}",
     "twoUpPageSize": "ਪੰਨੇ ਦਾ ਆਕਾਰ ਜਾਇਜ਼ ਨਹੀਂ, ਇਸ ਲਈ ਪੰਨਿਆਂ ਨੂੰ ਦੋ ਪ੍ਰਤੀ ਸ਼ੀਟ ਨਹੀਂ ਰੱਖਿਆ ਜਾ ਸਕਦਾ।",
+    "sheetSize": "ਪੰਨੇ ਉਸ ਸ਼ੀਟ ’ਤੇ ਨਹੀਂ ਸਮਾਉਂਦੇ ਜਿਸ ’ਤੇ ਉਹ ਪ੍ਰਿੰਟ ਹੋਣੇ ਹਨ।",
     "twoUpStructure": "ਪੰਨਿਆਂ ਨੂੰ ਦੋ ਪ੍ਰਤੀ ਸ਼ੀਟ ਨਹੀਂ ਰੱਖਿਆ ਜਾ ਸਕਿਆ: PDF ਦੀ ਬਣਤਰ ਅਣਚਾਹੀ ਸੀ।",
     "twoUpPageStructure": "ਪੰਨਿਆਂ ਨੂੰ ਦੋ ਪ੍ਰਤੀ ਸ਼ੀਟ ਨਹੀਂ ਰੱਖਿਆ ਜਾ ਸਕਿਆ: ਪੰਨਾ {{page}} ਦੀ ਬਣਤਰ ਅਣਚਾਹੀ ਸੀ।",
     "avEmpty": "ਇਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰਨ ਲਈ ਕੋਈ AV ਸਮੱਗਰੀ ਨਹੀਂ।",
@@ -484,5 +556,20 @@
     "kokoroUnknown": "ਅਣਜਾਣ ਗਲਤੀ",
     "backgroundStopped": "ਪੜ੍ਹਨਾ ਜਾਰੀ ਨਹੀਂ ਰਹਿ ਸਕਿਆ। ਸਿਸਟਮ ਦੀ ਆਵਾਜ਼ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "systemStopped": "ਸਿਸਟਮ ਸਪੀਚ ਇੰਜਣ ਨੇ ਜਵਾਬ ਦੇਣਾ ਬੰਦ ਕਰ ਦਿੱਤਾ: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: ਬ੍ਰੇਕਡਾਊਨ ਸ਼ੀਟ",
+    "location": "ਲੋਕੇਸ਼ਨ",
+    "timeOfDay": "ਦਿਨ ਦਾ ਸਮਾਂ",
+    "length": "ਲੰਬਾਈ (ਪੰਨੇ · ਸਕਰੀਨ ਸਮਾਂ)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "ਸਾਰ",
+    "setting": "ਮਾਹੌਲ",
+    "cast": "ਕਲਾਕਾਰ",
+    "notSpeaking": "{{name}} (ਬਿਨਾਂ ਸੰਵਾਦ)",
+    "wearing": "{{name}}, ਪਹਿਨਿਆ {{costumes}}",
+    "nothingTagged": "ਇਸ ਸੀਨ ਵਿੱਚ ਅਜੇ ਕੁਝ ਵੀ ਟੈਗ ਨਹੀਂ ਹੋਇਆ।",
+    "noScenes": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਅਜੇ ਬ੍ਰੇਕਡਾਊਨ ਲਈ ਕੋਈ ਸੀਨ ਨਹੀਂ।",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

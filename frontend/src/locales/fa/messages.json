@@ -160,7 +160,19 @@
       "note_one": "{{count}} یادداشت",
       "note_other": "{{count}} یادداشت",
       "reply_one": "{{count}} پاسخ",
-      "reply_other": "{{count}} پاسخ"
+      "reply_other": "{{count}} پاسخ",
+      "shootDay_one": "{{count}} روز فیلم‌برداری",
+      "shootDay_other": "{{count}} روز فیلم‌برداری",
+      "emptyDay_one": "{{count}} روز بدون صحنه، با علامت H",
+      "emptyDay_other": "{{count}} روز بدون صحنه، با علامت H",
+      "storyDay_one": "{{count}} روز",
+      "storyDay_other": "{{count}} روز",
+      "sceneWithoutDay_one": "{{count}} صحنه بدون روز",
+      "sceneWithoutDay_other": "{{count}} صحنه بدون روز",
+      "changeToCheck_one": "{{count}} تغییر برای بررسی",
+      "changeToCheck_other": "{{count}} تغییر برای بررسی",
+      "shot_one": "{{count}} نما",
+      "shot_other": "{{count}} نما"
     },
     "scenes": {
       "label": "گزارش سکانس‌ها",
@@ -235,6 +247,19 @@
         "cast": "بازیگران"
       }
     },
+    "dayOutOfDays": {
+      "label": "روزهای کاری بازیگران (Day Out of Days)",
+      "description": "بازیگران در برابر روزهای فیلم‌برداری: چه کسی کی شروع می‌کند، کار می‌کند، منتظر است و تمام می‌کند",
+      "summary": "{{cast}} · {{days}} · SW شروع · W کار · WF پایان · SWF یک روز · H انتظار",
+      "noSchedule": "هنوز روز فیلم‌برداری‌ای نیست. آن‌ها را در {{path}} برنامه‌ریزی کنید.",
+      "columns": {
+        "work": "کار",
+        "hold": "انتظار",
+        "total": "جمع",
+        "start": "شروع",
+        "finish": "پایان"
+      }
+    },
     "breakdown": {
       "label": "گزارش برش‌بندی",
       "description": "اکسسوار، لباس، وسایل نقلیه و بیشتر که برچسب خورده‌اند، همراه سکانس‌هایشان",
@@ -245,6 +270,52 @@
         "scenes": "سکانس‌ها",
         "sceneNumbers": "شمارهٔ سکانس‌ها",
         "notes": "یادداشت‌ها"
+      }
+    },
+    "storyDays": {
+      "label": "روزهای داستان",
+      "description": "صحنه‌ها روز به روز در داستان، چه کسانی در آن‌ها هستند و چه می‌پوشند، و تغییر لباس‌هایی که باید بررسی شوند",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(بدون روز)",
+      "changed": "در صحنه {{scene}} {{to}} می‌پوشد، پس از {{from}} در صحنه {{before}}.",
+      "columns": {
+        "day": "روز",
+        "costumes": "لباس‌ها (صحنه)",
+        "check": "بررسی"
+      }
+    },
+    "shotList": {
+      "label": "فهرست نماها",
+      "description": "هر نما، صحنه به صحنه، با شخصیت‌هایی که نشان می‌دهد، لباس‌هایشان و آنچه در آن برچسب خورده",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "صحنه",
+        "shot": "نما",
+        "description": "شرح",
+        "characters": "شخصیت‌ها",
+        "tagged": "برچسب‌خورده"
+      }
+    },
+    "wordUsage": {
+      "label": "کاربرد واژه‌ها",
+      "description": "واژه‌هایی که فیلمنامه به آن‌ها تکیه دارد: چند بار، در چند صحنه و چه کسی بیشتر می‌گویدشان",
+      "summary": "واژه‌ها: {{words}} · کاربردها: {{uses}}",
+      "columns": {
+        "word": "واژه",
+        "uses": "کاربرد",
+        "scenes": "صحنه‌ها",
+        "dialogue": "در دیالوگ",
+        "action": "در شرح صحنه",
+        "mostBy": "بیشتر گفته شده توسط"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "عبارت‌های تکراری",
+      "description": "عبارت‌های سه تا شش واژه‌ای که فیلمنامه بیش از یک بار به کار می‌برد، و کجا",
+      "summary": "عبارت‌ها: {{phrases}}",
+      "columns": {
+        "phrase": "عبارت",
+        "sceneNumbers": "شماره صحنه‌ها"
       }
     },
     "notes": {
@@ -428,6 +499,7 @@
     "zipUnreadable_one": "خواندن فیلمنامه ممکن نشد: {{names}}",
     "zipUnreadable_other": "خواندن فیلمنامه‌ها ممکن نشد: {{names}}",
     "twoUpPageSize": "اندازهٔ صفحه معتبر نیست، پس نمی‌توان دو صفحه را در یک برگ گذاشت.",
+    "sheetSize": "صفحه‌ها در برگه‌ای که قرار است روی آن چاپ شوند جا نمی‌شوند.",
     "twoUpStructure": "گذاشتن دو صفحه در یک برگ ممکن نشد: ساختار PDF غیرمنتظره بود.",
     "twoUpPageStructure": "گذاشتن دو صفحه در یک برگ ممکن نشد: صفحهٔ {{page}} ساختار غیرمنتظره داشت.",
     "avEmpty": "این سند محتوای صدا و تصویر برای خروجی گرفتن ندارد.",
@@ -484,5 +556,20 @@
     "kokoroUnknown": "خطای ناشناخته",
     "backgroundStopped": "خواندن ادامه پیدا نکرد. صدای سیستم را بررسی کنید و دوباره تلاش کنید.",
     "systemStopped": "موتور گفتار سیستم دیگر پاسخ نمی‌دهد: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: برگه تفکیک",
+    "location": "لوکیشن",
+    "timeOfDay": "زمان روز",
+    "length": "طول (صفحه · زمان روی پرده)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "خلاصه",
+    "setting": "فضا",
+    "cast": "بازیگران",
+    "notSpeaking": "{{name}} (بدون دیالوگ)",
+    "wearing": "{{name}}، با {{costumes}}",
+    "nothingTagged": "هنوز چیزی در این صحنه برچسب نخورده است.",
+    "noScenes": "فیلمنامه هنوز صحنه‌ای برای تفکیک ندارد.",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

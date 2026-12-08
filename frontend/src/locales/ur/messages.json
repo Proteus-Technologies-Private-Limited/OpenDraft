@@ -160,7 +160,19 @@
       "note_one": "{{count}} نوٹ",
       "note_other": "{{count}} نوٹس",
       "reply_one": "{{count}} جواب",
-      "reply_other": "{{count}} جوابات"
+      "reply_other": "{{count}} جوابات",
+      "shootDay_one": "{{count}} شوٹنگ دن",
+      "shootDay_other": "{{count}} شوٹنگ دن",
+      "emptyDay_one": "بغیر منظر کے {{count}} دن، H سے نشان زد",
+      "emptyDay_other": "بغیر منظر کے {{count}} دن، H سے نشان زد",
+      "storyDay_one": "{{count}} دن",
+      "storyDay_other": "{{count}} دن",
+      "sceneWithoutDay_one": "بغیر دن کے {{count}} منظر",
+      "sceneWithoutDay_other": "بغیر دن کے {{count}} مناظر",
+      "changeToCheck_one": "جانچنے کو {{count}} تبدیلی",
+      "changeToCheck_other": "جانچنے کو {{count}} تبدیلیاں",
+      "shot_one": "{{count}} شاٹ",
+      "shot_other": "{{count}} شاٹس"
     },
     "scenes": {
       "label": "سین رپورٹ",
@@ -235,6 +247,19 @@
         "cast": "کاسٹ"
       }
     },
+    "dayOutOfDays": {
+      "label": "کاسٹ کے کام کے دن (Day Out of Days)",
+      "description": "شوٹنگ کے دنوں کے مقابل کاسٹ: کون کب شروع کرتا ہے، کام کرتا ہے، انتظار میں ہے اور ختم کرتا ہے",
+      "summary": "{{cast}} · {{days}} · SW آغاز · W کام · WF اختتام · SWF ایک دن · H انتظار",
+      "noSchedule": "ابھی کوئی شوٹنگ دن نہیں۔ {{path}} میں منصوبہ بنائیں۔",
+      "columns": {
+        "work": "کام",
+        "hold": "انتظار",
+        "total": "کل",
+        "start": "آغاز",
+        "finish": "اختتام"
+      }
+    },
     "breakdown": {
       "label": "بریک ڈاؤن رپورٹ",
       "description": "ٹیگ شدہ پراپس، ملبوسات، گاڑیاں اور مزید، ان کے سینز کے ساتھ",
@@ -245,6 +270,52 @@
         "scenes": "سینز",
         "sceneNumbers": "سین نمبر",
         "notes": "نوٹس"
+      }
+    },
+    "storyDays": {
+      "label": "کہانی کے دن",
+      "description": "کہانی کے دن بہ دن مناظر، ان میں کون ہے اور کیا پہنا ہے، اور جانچنے کے لیے ملبوسات کی تبدیلیاں",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(کوئی دن نہیں)",
+      "changed": "منظر {{before}} میں {{from}} کے بعد منظر {{scene}} میں {{to}} پہنا ہے۔",
+      "columns": {
+        "day": "دن",
+        "costumes": "ملبوسات (منظر)",
+        "check": "جانچیں"
+      }
+    },
+    "shotList": {
+      "label": "شاٹ لسٹ",
+      "description": "ہر شاٹ، منظر بہ منظر، دکھائے گئے کرداروں، ان کے ملبوسات اور اس میں ٹیگ کی گئی چیزوں کے ساتھ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "منظر",
+        "shot": "شاٹ",
+        "description": "تفصیل",
+        "characters": "کردار",
+        "tagged": "ٹیگ شدہ"
+      }
+    },
+    "wordUsage": {
+      "label": "الفاظ کا استعمال",
+      "description": "وہ الفاظ جن پر اسکرپٹ ٹکا ہے: کتنی بار، کتنے مناظر میں، اور سب سے زیادہ کون بولتا ہے",
+      "summary": "الفاظ: {{words}} · استعمال: {{uses}}",
+      "columns": {
+        "word": "لفظ",
+        "uses": "استعمال",
+        "scenes": "مناظر",
+        "dialogue": "مکالمے میں",
+        "action": "ایکشن میں",
+        "mostBy": "سب سے زیادہ کہنے والا"
+      }
+    },
+    "repeatedPhrases": {
+      "label": "دہرائے گئے جملے",
+      "description": "تین سے چھ الفاظ کے جملے جو اسکرپٹ ایک سے زیادہ بار استعمال کرتا ہے، اور کہاں",
+      "summary": "جملے: {{phrases}}",
+      "columns": {
+        "phrase": "جملہ",
+        "sceneNumbers": "منظر نمبر"
       }
     },
     "notes": {
@@ -428,6 +499,7 @@
     "zipUnreadable_one": "اسکرپٹ پڑھا نہیں جا سکا: {{names}}",
     "zipUnreadable_other": "اسکرپٹس پڑھے نہیں جا سکے: {{names}}",
     "twoUpPageSize": "صفحے کا سائز درست نہیں، اس لیے صفحات کو ایک شیٹ پر دو دو نہیں رکھا جا سکتا۔",
+    "sheetSize": "صفحات اس شیٹ میں نہیں سماتے جس پر انہیں پرنٹ ہونا ہے۔",
     "twoUpStructure": "صفحات کو ایک شیٹ پر دو دو نہیں رکھا جا سکا: PDF کی ساخت غیر متوقع تھی۔",
     "twoUpPageStructure": "صفحات کو ایک شیٹ پر دو دو نہیں رکھا جا سکا: صفحہ {{page}} کی ساخت غیر متوقع تھی۔",
     "avEmpty": "اس دستاویز میں ایکسپورٹ کرنے کے لیے AV مواد نہیں۔",
@@ -484,5 +556,20 @@
     "kokoroUnknown": "نامعلوم خرابی",
     "backgroundStopped": "پڑھنا جاری نہیں رہ سکا۔ سسٹم کی آواز چیک کریں اور دوبارہ کوشش کریں۔",
     "systemStopped": "سسٹم کا اسپیچ انجن جواب دینا بند ہو گیا: {{message}}"
+  },
+  "breakdownSheets": {
+    "sheetTitle": "{{title}}: بریک ڈاؤن شیٹ",
+    "location": "مقام",
+    "timeOfDay": "دن کا وقت",
+    "length": "لمبائی (صفحات · اسکرین ٹائم)",
+    "lengthValue": "{{pages}} · {{time}}",
+    "synopsis": "خلاصہ",
+    "setting": "ماحول",
+    "cast": "کاسٹ",
+    "notSpeaking": "{{name}} (بغیر مکالمے)",
+    "wearing": "{{name}}، پہنے ہوئے {{costumes}}",
+    "nothingTagged": "اس منظر میں ابھی کچھ ٹیگ نہیں ہوا۔",
+    "noScenes": "اسکرپٹ میں ابھی بریک ڈاؤن کے لیے کوئی منظر نہیں۔",
+    "changeWhen": "{{costume}} ({{when}})"
   }
 }

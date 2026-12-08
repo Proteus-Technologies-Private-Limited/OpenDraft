@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Free WriterDuet and Celtx Alternative: Unlimited Scripts, Co-Writing, Offline - OpenDraft Blog</title>
+  <link rel="canonical" href="https://proteus-technologies-private-limited.github.io/OpenDraft/blog/free-writerduet-celtx-alternative.html">
+  <meta name="description" content="Hit WriterDuet's three-project limit or Celtx's one-project free plan? OpenDraft is free and open source with unlimited scripts, real-time co-writing over an invite link, and desktop and mobile apps that work offline. Here is how it compares and how to move your scripts.">
+  <meta property="og:title" content="A free WriterDuet and Celtx alternative: unlimited scripts, real-time co-writing, works offline">
+  <meta property="og:description" content="Unlimited scripts, co-writers who can actually edit, and apps that work without a connection. Free and open source. How OpenDraft compares to WriterDuet and Celtx, and how to bring your scripts over.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-08">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "A free WriterDuet and Celtx alternative: unlimited scripts, real-time co-writing, works offline",
+    "description": "OpenDraft is a free, open-source alternative to WriterDuet and Celtx, with unlimited scripts, real-time co-writing and offline desktop and mobile apps.",
+    "image": "https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png",
+    "datePublished": "2026-12-08",
+    "author": { "@type": "Organization", "name": "Proteus Technologies" },
+    "publisher": { "@type": "Organization", "name": "OpenDraft" },
+    "mainEntityOfPage": "https://proteus-technologies-private-limited.github.io/OpenDraft/blog/free-writerduet-celtx-alternative.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Is there a free alternative to WriterDuet with real-time collaboration?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenDraft is free and open source and has real-time co-writing through an invite link. Co-writers can edit, suggest changes or only read, and there is no limit on the number of scripts." } },
+      { "@type": "Question", "name": "Can I open my Celtx scripts in OpenDraft?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenDraft opens .celtx files from the old Celtx desktop app, including scene numbers and the title page. For scripts in today's online Celtx, export them from Celtx first." } },
+      { "@type": "Question", "name": "Does OpenDraft work offline?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. The desktop and mobile apps save scripts on your own device and need no connection. Only live co-writing needs one." } }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-surface-2: #1c1c25;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --color-warn: #e0b04a;
+      --color-warn-bg: rgba(224,176,74,0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(14,14,18,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--color-text);
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--color-text);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* ── ARTICLE ── */
+    .article-header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 120px 24px 32px;
+    }
+    .breadcrumb {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-wrap: balance;
+    }
+    .article-header .lede {
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+    .meta {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .hero-figure {
+      max-width: 1000px;
+      margin: 8px auto 48px;
+      padding: 0 24px;
+    }
+
+    article {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      font-size: 16.5px;
+    }
+    article h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 56px 0 14px;
+      scroll-margin-top: 80px;
+    }
+    article h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 10px;
+    }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    article code {
+      font-family: var(--font-mono);
+      background: rgba(255,255,255,0.07);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+    article pre {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0 0 18px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    article pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+    article blockquote {
+      border-left: 3px solid var(--color-accent);
+      padding: 4px 0 4px 18px;
+      margin: 0 0 18px;
+      font-style: italic;
+      color: var(--color-text);
+    }
+
+    figure { margin: 24px 0 32px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      text-align: center;
+    }
+
+    .step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 10px;
+      vertical-align: 3px;
+    }
+
+    .callout {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 0 0 20px;
+      font-size: 15px;
+    }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+    .callout-title { font-weight: 600; color: var(--color-text); margin-bottom: 6px; }
+    .callout.warn { border-color: rgba(224,176,74,0.35); background: var(--color-warn-bg); }
+    .callout.warn .callout-title { color: var(--color-warn); }
+
+    .settings {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 20px;
+      font-size: 15px;
+    }
+    .settings th, .settings td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+    .settings th { color: var(--color-text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .settings td:first-child { white-space: nowrap; color: var(--color-text); font-weight: 500; }
+
+    .toc {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 0 0 32px;
+      background: var(--color-surface);
+    }
+    .toc-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-secondary); margin-bottom: 8px; }
+    .toc ol { margin: 0 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 24px;
+      border-top: 1px solid var(--color-border);
+      text-align: center;
+    }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: 20px;
+        gap: 14px;
+      }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .article-header .lede { font-size: 16.5px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+      article h2 { font-size: 21px; margin-top: 44px; }
+      .settings td:first-child { white-space: normal; }
+    }
+    .callout.answer { border-color: rgba(196,85,206,0.45); background: rgba(196,85,206,0.07); }
+    .callout.answer .callout-title { color: var(--color-accent); }
+    .callout.answer ol, .callout.answer ul { margin-bottom: 0; }
+    .compare { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14.5px; }
+    .compare th, .compare td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+    .compare th { color: var(--color-text-secondary); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .compare td:first-child { color: var(--color-text); font-weight: 600; }
+    .table-wrap { overflow-x: auto; margin: 0 0 20px; }
+    .table-wrap .compare { margin: 0; min-width: 560px; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="../" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../">Home</a>
+        <a href="../#features">Features</a>
+        <a href="../#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Guides</div>
+    <h1>A free WriterDuet and Celtx alternative: unlimited scripts, real-time co-writing, works offline</h1>
+    <p class="lede">WriterDuet and Celtx both moved screenwriting online, and both keep their free plans small. If you&rsquo;ve hit a project limit, want a co-writer who can actually edit on a free plan, or need to write without a connection, here&rsquo;s how OpenDraft compares and how to bring your scripts across.</p>
+    <p class="meta">8 December 2026 &middot; 6 minute read &middot; other apps&rsquo; plans as their own pages showed them on 2 November 2026</p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
+    <figcaption>OpenDraft on a Mac. The same app runs in the browser, on Windows and Linux, and on phones and tablets.</figcaption>
+  </figure>
+
+  <article>
+    <div class="callout">
+      <p class="callout-title">Who wrote this</p>
+      <p>This guide is by the team behind OpenDraft, so read it with that in mind. Claims about WriterDuet and Celtx link to their own pricing and support pages. Plans change often, so check those pages before you decide.</p>
+    </div>
+
+    <div class="callout answer">
+      <p class="callout-title">The short answer</p>
+      <ul>
+        <li><strong>OpenDraft is free and open source (MIT)</strong>, with unlimited scripts and every feature free. It runs in the browser and as an app on Mac, Windows, Linux, phones and tablets, and the apps work offline.</li>
+        <li><strong>Real-time co-writing is free too</strong>: invite someone to edit, to suggest changes for you to accept, or just to read.</li>
+        <li><strong>It opens WriterDuet (.wdz) and old Celtx desktop (.celtx) files</strong>, plus Final Draft, Fountain, Fade In, Highland and PDF.</li>
+      </ul>
+    </div>
+
+    <div class="toc">
+      <div class="toc-title">On this page</div>
+      <ol>
+        <li><a href="#compare">WriterDuet, Celtx and OpenDraft compared</a></li>
+        <li><a href="#cowriting">Co-writing without a subscription</a></li>
+        <li><a href="#offline">Writing offline, on any device</a></li>
+        <li><a href="#move">Moving your scripts across</a></li>
+        <li><a href="#limits">When WriterDuet or Celtx is the better fit</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol>
+    </div>
+
+    <h2 id="compare">WriterDuet, Celtx and OpenDraft compared</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th></th><th>WriterDuet (free plan)</th><th>Celtx (free plan)</th><th>OpenDraft</th></tr></thead>
+        <tbody>
+          <tr><td>Scripts</td><td>3 projects</td><td>1 active project</td><td>Unlimited</td></tr>
+          <tr><td>Co-writers</td><td>Can only read on the free plan</td><td>Not in the free plan</td><td>Edit, suggest or read, free</td></tr>
+          <tr><td>Works offline</td><td>Desktop app is in the paid plans</td><td>No (<a href="https://support.celtx.com/hc/en-us/articles/360035784094-Offline-Mode" target="_blank" rel="noopener">offline mode ended in 2023</a>)</td><td>Yes, in the desktop and mobile apps</td></tr>
+          <tr><td>Platforms</td><td>Browser</td><td>Browser, Android, Windows</td><td>Browser, Mac, Windows, Linux, phones and tablets</td></tr>
+          <tr><td>Where scripts live</td><td>Their servers</td><td>Their servers</td><td>On your own device, in the apps</td></tr>
+          <tr><td>Final Draft files</td><td>Import and export</td><td>Not confirmed</td><td>Opens and saves .fdx</td></tr>
+          <tr><td>Source code</td><td>Closed</td><td>Closed</td><td>Open source (<a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank" rel="noopener">GitHub</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sources: <a href="https://www.writerduet.com/pricing/" target="_blank" rel="noopener">WriterDuet pricing</a> and <a href="https://www.celtx.com/pricing" target="_blank" rel="noopener">Celtx pricing</a>, as checked on 2 November 2026 (Celtx&rsquo;s collaboration row again on 8 December). Our <a href="best-free-screenwriting-software.html">comparison of free screenwriting software</a> covers twelve apps in more detail.</p>
+
+    <h2 id="cowriting">Co-writing without a subscription</h2>
+    <p>Real-time collaboration is WriterDuet&rsquo;s best-known feature, and OpenDraft has it for free. From <strong>Tools &rarr; Collaborate</strong> you make an invite link for each person and choose what they can do:</p>
+    <ul>
+      <li><strong>Co-Edit</strong>: they write with you, and you see each other&rsquo;s cursors and changes as they happen.</li>
+      <li><strong>Suggest</strong>: their changes arrive as suggestions, underlined and struck through, for you to accept or reject.</li>
+      <li><strong>Read Only</strong>: they follow along live but can&rsquo;t change anything.</li>
+    </ul>
+    <p>Notes, character profiles, tags and the beat board sync along with the script. Guests join from the link without signing up. The host signs in to a collaboration server: OpenDraft comes set up with one, and you can run your own server if you&rsquo;d rather keep sessions under your control. See <a href="../user-manual/collaboration.html">Real-Time Collaboration</a> in the manual.</p>
+    <p>If someone only needs to read the draft, <a href="../user-manual/collaboration.html#reader-copies">share a reader copy</a> instead. No session is needed, though you sign in to OpenDraft Cloud to make one.</p>
+
+    <h2 id="offline">Writing offline, on any device</h2>
+    <p>The OpenDraft apps for Mac, Windows, Linux, phones and tablets keep your scripts on your own device. They don&rsquo;t need a connection, and there&rsquo;s no account to sign in to. Writing on a plane, in a caf&eacute; with bad Wi-Fi, or on a set with no signal works the same as at your desk.</p>
+    <ul>
+      <li><strong>Version history</strong> keeps checkpoints you can compare and restore.</li>
+      <li><strong>Automatic backups</strong> go to a folder you choose, one folder per project. See <a href="../user-manual/backups.html">Backups &amp; Recovery</a>.</li>
+      <li><strong>Phone view</strong> reflows the pages to a narrow screen at full-size text, so writing on a phone is practical.</li>
+    </ul>
+
+    <h2 id="move">Moving your scripts across</h2>
+    <p><span class="step">1</span><strong>From WriterDuet:</strong> export the script as Final Draft (.fdx) and open that in OpenDraft. That&rsquo;s the most complete route. OpenDraft can also open WriterDuet&rsquo;s own .wdz files directly, but that importer is still experimental and doesn&rsquo;t bring across dual dialogue or scene numbers, so compare the result before you rely on it.</p>
+    <p><span class="step">2</span><strong>From old Celtx desktop files:</strong> open the .celtx file directly. Scene numbers and the title page come with it. See the <a href="../user-manual/format-compatibility.html">format compatibility</a> page for exactly how each element maps.</p>
+    <p><span class="step">3</span><strong>From today&rsquo;s online Celtx:</strong> export the script from Celtx. If you only have a PDF, <a href="convert-pdf-screenplay-to-final-draft.html">OpenDraft can turn a screenplay PDF back into an editable script</a>, and it lets you check every line before importing.</p>
+    <p><span class="step">4</span><strong>Keep sharing with anyone else:</strong> OpenDraft saves Final Draft (.fdx) and Fountain, and exports PDF and Word, so a co-writer who stays on another app can still open your work.</p>
+    <p>You can try any of this in the browser at <a href="https://open-draft.com" target="_blank" rel="noopener">open-draft.com</a> without installing anything or signing up.</p>
+
+    <h2 id="limits">When WriterDuet or Celtx is the better fit</h2>
+    <ul>
+      <li><strong>Your team already works in one of them.</strong> If a writers&rsquo; room or production company has standardised on WriterDuet or Celtx, switching alone creates friction.</li>
+      <li><strong>You want everything in a managed cloud account</strong>, with nothing to back up yourself.</li>
+      <li><strong>You use Celtx&rsquo;s production tools</strong>, such as scheduling and budgeting. OpenDraft&rsquo;s production side covers revisions, tagging, breakdown reports and a shooting schedule, but not budgets.</li>
+    </ul>
+
+    <h2 id="faq">Questions</h2>
+
+    <h3>Is there a free alternative to WriterDuet with real-time collaboration?</h3>
+    <p>Yes. OpenDraft is free and open source, with real-time co-writing through an invite link. Co-writers can edit, suggest changes or only read, and there&rsquo;s no limit on the number of scripts.</p>
+
+    <h3>Can I open my Celtx scripts in OpenDraft?</h3>
+    <p>Yes, for .celtx files from the old Celtx desktop app, including scene numbers and the title page. For scripts in today&rsquo;s online Celtx, export them from Celtx first.</p>
+
+    <h3>Does OpenDraft work offline?</h3>
+    <p>Yes. The desktop and mobile apps save scripts on your own device and need no connection. Only live co-writing needs one.</p>
+
+    <h3>Is it really free?</h3>
+    <p>Yes. It&rsquo;s open source under the MIT licence, every feature is free, and there are no adverts or tracking. If paid options ever come, they will cover only what costs money to run, such as hosting and AI credits, never features. Coming from Final Draft instead? See <a href="free-final-draft-alternative.html">what carries over from an .fdx</a>.</p>
+
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+
+</body>
+</html>
