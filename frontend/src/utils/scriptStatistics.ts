@@ -140,6 +140,17 @@ export interface CharacterPresenceEntry {
   longestAbsence: { from: number; length: number } | null;
 }
 
+/** Who shares scenes with whom, for a chosen set of characters. Every grid is indexed [i][j] by `names`. */
+export interface CharacterInteractions {
+  names: string[];
+  /** Scenes both characters speak in; on the diagonal, the character's own scenes. */
+  shared: number[][];
+  /** Times one speaks straight after the other in the same scene. */
+  exchanges: number[][];
+  /** Index of the first scene the two speak in together, or -1. */
+  firstTogether: number[][];
+}
+
 /** How the presence map lists its characters. */
 export type PresenceOrder = 'scenes' | 'first' | 'last' | 'dialogue' | 'name';
 
@@ -156,6 +167,8 @@ interface SceneData {
   location: string;
   timeOfDay: string;
   dialogueByCharacter: Map<string, { lines: number; words: number }>;
+  /** Every cue in the scene, in order: who speaks after whom. */
+  speakers: string[];
   actionWords: number;
   totalWords: number;
 }
@@ -191,6 +204,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
         location: parsed.location,
         timeOfDay: parsed.timeOfDay,
         dialogueByCharacter: new Map(),
+        speakers: [],
         actionWords: 0,
         totalWords: 0,
       };
@@ -205,6 +219,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
         if (!current.dialogueByCharacter.has(lastCharacter)) {
           current.dialogueByCharacter.set(lastCharacter, { lines: 0, words: 0 });
         }
+        current.speakers.push(lastCharacter);
       } else if (type === 'dialogue' && lastCharacter) {
         const entry = current.dialogueByCharacter.get(lastCharacter);
         if (entry) {
@@ -425,6 +440,32 @@ export function computeCharacterPresence(
     };
   });
   return sortPresence(entries, 'scenes');
+}
+
+export function computeCharacterInteractions(doc: JSONContent, names: string[]): CharacterInteractions {
+  const scenes = extractSceneData(doc);
+  const index = new Map(names.map((name, i) => [name, i]));
+  const grid = (fill: number) => names.map(() => names.map(() => fill));
+  const shared = grid(0);
+  const exchanges = grid(0);
+  const firstTogether = grid(-1);
+  scenes.forEach((scene, sceneIndex) => {
+    const present = [...scene.dialogueByCharacter.keys()].flatMap((name) => (index.has(name) ? [index.get(name)!] : []));
+    for (const a of present) {
+      for (const b of present) {
+        shared[a][b]++;
+        if (firstTogether[a][b] < 0) firstTogether[a][b] = sceneIndex;
+      }
+    }
+    for (let k = 1; k < scene.speakers.length; k++) {
+      const a = index.get(scene.speakers[k - 1]);
+      const b = index.get(scene.speakers[k]);
+      if (a === undefined || b === undefined || a === b) continue;
+      exchanges[a][b]++;
+      exchanges[b][a]++;
+    }
+  });
+  return { names, shared, exchanges, firstTogether };
 }
 
 const total = (values: number[]) => values.reduce((a, b) => a + b, 0);

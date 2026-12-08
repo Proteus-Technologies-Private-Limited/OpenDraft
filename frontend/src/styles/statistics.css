@@ -278,6 +278,47 @@
   gap: 6px;
 }
 
+/* ── Character Interactions ─────────────────────────────────── */
+
+.stats-interactions-hint,
+.stats-interactions-never {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-interactions-never {
+  margin: 6px 0 0;
+}
+
+.stats-interactions-head {
+  vertical-align: bottom;
+  font-weight: 500 !important;
+  color: var(--fd-text-muted);
+}
+
+.stats-interactions-head span {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-interactions-cell {
+  min-width: 26px;
+  height: 26px;
+  border: 1px solid var(--fd-border);
+  color: var(--fd-text);
+  cursor: pointer;
+}
+
+/* A character's own square: nothing to compare. */
+.stats-interactions-own {
+  background: rgba(128, 128, 128, 0.16);
+}
+
 /* ── Empty state ─────────────────────────────────────────────── */
 
 .stats-empty {

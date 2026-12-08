@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { computeCharacterPresence, computePacingData, parseHeading, sortPresence } from './scriptStatistics';
+import { computeCharacterInteractions, computeCharacterPresence, computePacingData, parseHeading, sortPresence } from './scriptStatistics';
 
 describe('parseHeading', () => {
   it('splits prefix, location and time', () => {
@@ -138,5 +138,55 @@ describe('scene numbers on the charts', () => {
       ],
     };
     expect(computePacingData(doc).map((s) => [s.sceneIndex, s.number])).toEqual([[0, '1'], [1, '2'], [2, '12A'], [3, '4']]);
+  });
+});
+
+describe('character interactions', () => {
+  const n = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
+  const say = (who: string, line = 'Hi.') => [n('character', who), n('dialogue', line)];
+  const doc: JSONContent = {
+    type: 'doc',
+    content: [
+      n('sceneHeading', 'INT. KITCHEN - DAY'),
+      ...say('ANA'), ...say('BEN'), ...say('ANA'), ...say("ANA (CONT'D)"),
+      n('sceneHeading', 'EXT. YARD - DAY'),
+      ...say('BEN'),
+      n('sceneHeading', 'INT. CAR - NIGHT'),
+      ...say('CAL'), ...say('ANA (V.O.)'), ...say('BEN'),
+    ],
+  };
+
+  it('counts the scenes two characters speak in together, and each one\'s own on the diagonal', () => {
+    const { shared } = computeCharacterInteractions(doc, ['ANA', 'BEN', 'CAL']);
+    expect(shared).toEqual([
+      [2, 2, 1],
+      [2, 3, 1],
+      [1, 1, 1],
+    ]);
+  });
+
+  it('counts an exchange each time one speaks straight after the other, within a scene', () => {
+    const { exchanges } = computeCharacterInteractions(doc, ['ANA', 'BEN', 'CAL']);
+    // Kitchen: ANA→BEN, BEN→ANA, then ANA again (not an exchange). Car: CAL→ANA, ANA→BEN.
+    // The yard's BEN does not answer the kitchen's ANA across the scene break.
+    expect(exchanges).toEqual([
+      [0, 3, 1],
+      [3, 0, 0],
+      [1, 0, 0],
+    ]);
+  });
+
+  it('notes the first scene two characters share', () => {
+    const { firstTogether } = computeCharacterInteractions(doc, ['ANA', 'BEN', 'CAL']);
+    expect(firstTogether[0][1]).toBe(0);
+    expect(firstTogether[0][2]).toBe(2);
+    expect(firstTogether[1][2]).toBe(2);
+  });
+
+  it('leaves out characters it was not asked about', () => {
+    const result = computeCharacterInteractions(doc, ['BEN', 'CAL']);
+    expect(result.shared).toEqual([[3, 1], [1, 1]]);
+    // CAL→ANA→BEN: with ANA left out, CAL and BEN never answer each other.
+    expect(result.exchanges).toEqual([[0, 0], [0, 0]]);
   });
 });
