@@ -242,9 +242,13 @@ export function isImportCancelled(err: unknown): boolean {
   return err instanceof ImportCancelledError;
 }
 
+/** What the reviewed document is for: opening it, or only comparing against it (Compare with File). */
+export type PdfReviewPurpose = 'import' | 'compare';
+
 export interface PdfImportReviewRequest {
   filename: string;
   parsed: ParsedPdfScreenplay;
+  purpose: PdfReviewPurpose;
 }
 
 /** Resolves with the document to import, or null when the writer cancels. */
@@ -264,9 +268,9 @@ export function setPdfImportReviewer(fn: PdfImportReviewer): () => void {
  * The document the writer approved. With no preview registered it is the
  * parsed one, unchanged. Throws ImportCancelledError when they cancel.
  */
-export async function reviewPdfImport(filename: string, parsed: ParsedPdfScreenplay): Promise<JSONContent> {
+export async function reviewPdfImport(filename: string, parsed: ParsedPdfScreenplay, purpose: PdfReviewPurpose = 'import'): Promise<JSONContent> {
   if (!reviewer) return parsed.doc;
-  const doc = await reviewer({ filename, parsed });
+  const doc = await reviewer({ filename, parsed, purpose });
   if (!doc) throw new ImportCancelledError();
   return doc;
 }
