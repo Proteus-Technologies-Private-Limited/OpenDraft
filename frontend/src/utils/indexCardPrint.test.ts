@@ -57,6 +57,30 @@ describe('the cards', () => {
     expect(cards.every((c) => c.eighths > 0 && c.seconds > 0)).toBe(true);
   });
 
+  it('numbers and places the cards as the outline does, past an empty heading', async () => {
+    const { outlineParts } = await import('./storyExport');
+    const script: JSONContent = {
+      type: 'doc',
+      content: [
+        T('sceneHeading', 'INT. A - DAY'),
+        { type: 'sceneHeading', content: [] },
+        T('sceneHeading', 'INT. B - DAY'),
+        T('sceneHeading', 'INT. C - DAY'),
+      ],
+    };
+    const cards = indexCards(script, DEFAULT_TIMING_OPTIONS);
+    // The empty heading takes its place, as on the Index Cards view.
+    expect(cards.map((c) => [c.number, c.heading, c.sceneIndex])).toEqual([
+      ['1', 'INT. A - DAY', 0],
+      ['3', 'INT. B - DAY', 2],
+      ['4', 'INT. C - DAY', 3],
+    ]);
+    // Every scene the outline lists is a card, under the same number.
+    const outline = outlineParts(script, 'scenes').flatMap((p) => p.blocks.flatMap((b) => (b.type === 'scene' ? [b] : [])));
+    const places = new Set(outline.map((b) => b.sceneIndex));
+    expect(cards.filter((c) => places.has(c.sceneIndex)).map((c) => c.number)).toEqual(outline.map((b) => b.number));
+  });
+
   it('starts every card on its own page, its number in the scene’s colour', () => {
     const doc = indexCardDocument(indexCards(SCRIPT, DEFAULT_TIMING_OPTIONS), { lengths: false, paper: 'cards' });
     const starts = (doc.content ?? []).filter((n) => n.content?.[0]?.text?.includes(' '));

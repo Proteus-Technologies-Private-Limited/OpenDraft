@@ -70,12 +70,13 @@ const StoryExportDialog: React.FC<Props> = ({ editor, kind, onClose }) => {
 
   /** The chosen parts' scenes as cards, rendered as a PDF. */
   const renderCards = async () => {
-    const numbers = new Set(included.flatMap((p) => p.blocks.flatMap((b) => (b.type === 'scene' ? [b.number] : []))));
+    // By place, not by number: two scenes can share a number, and an empty heading shifts the count.
+    const places = new Set(included.flatMap((p) => p.blocks.flatMap((b) => (b.type === 'scene' ? [b.sceneIndex] : []))));
     const store = useEditorStore.getState();
     const { renderPDF } = await import('../utils/pdfExporter');
     // i18n-ignore: the file name is written to disk, in the form the other exports use
     const name = `${sanitizeExportFilename(scriptTitle)} - Index Cards`;
-    return renderPDF(indexCardDocument(allCards.filter((c) => numbers.has(c.number)), { lengths, paper }), name, cardLayout(store.pageLayout, paper), {
+    return renderPDF(indexCardDocument(allCards.filter((c) => places.has(c.sceneIndex)), { lengths, paper }), name, cardLayout(store.pageLayout, paper), {
       documentTitle: scriptTitle,
       documentFont: store.fontFamily,
       includeTitlePage: false,

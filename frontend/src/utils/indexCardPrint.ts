@@ -20,6 +20,9 @@ import { parseCssColor, relativeLuminance } from './inkColor';
 import { t } from '../i18n';
 
 export interface PrintCard {
+  /** The scene's place among the script's scene headings, empty ones included, as the outline counts it. */
+  sceneIndex: number;
+  /** The number the script locked, or else the scene's place, as the Index Cards view shows it. */
   number: string;
   heading: string;
   synopsis: string;
@@ -53,12 +56,25 @@ const DRAWN_MARGIN_PT = 36;
 /** A General line is 6 in wide: 60 characters of 12pt Courier, fewer in larger type. */
 const DRAWN_COLUMNS = Math.floor(60 * 12 / DRAWN_FONT_PT);
 
-/** The script's scenes as cards, in order, measured as its Reports measure them. */
+/**
+ * The script's scenes as cards, in order, measured as its Reports measure
+ * them. They are numbered as the Index Cards view and the outline number them
+ * — an empty heading still takes its place — so a card carries the number the
+ * writer sees on screen, and the scenes chosen in the outline are the ones
+ * printed.
+ */
 export function indexCards(doc: JSONContent, timing: TimingOptions): PrintCard[] {
+  const placeOf = new Map<number, number>();
+  (doc.content ?? []).forEach((node, nodeIndex) => {
+    if (node.type === 'sceneHeading') placeOf.set(nodeIndex, placeOf.size);
+  });
   return collectReportScenes(doc, timing).map((scene) => {
     const attrs = doc.content?.[scene.nodeIndex]?.attrs ?? {};
+    const sceneIndex = placeOf.get(scene.nodeIndex) ?? scene.index;
+    const locked = attrs.sceneNumber != null && String(attrs.sceneNumber).trim() ? String(attrs.sceneNumber) : '';
     return {
-      number: scene.number,
+      sceneIndex,
+      number: locked || String(sceneIndex + 1),
       heading: scene.heading,
       synopsis: typeof attrs.synopsis === 'string' ? attrs.synopsis.trim() : '',
       color: typeof attrs.sceneColor === 'string' ? attrs.sceneColor : '',
