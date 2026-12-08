@@ -56,7 +56,7 @@ import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
 import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
-import { getLanguage, t } from '../i18n';
+import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
 
 // --- Constants matching pagination.ts ---
@@ -1139,10 +1139,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * selected elements, and what on them to cross out.
    */
   const placements: Placement[] | null = options?.pageSelection ? [] : null;
-  /** The sheet each top-level block starts on, for locked page labels. */
+  /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
+  const lastSheet = new Map<number, number>();
   const place = (srcIndex: number, top: number, bottom: number): void => {
     if (!firstSheet.has(srcIndex)) firstSheet.set(srcIndex, pageNumber);
+    lastSheet.set(srcIndex, pageNumber);
     placements?.push({ srcIndex, sheet: pageNumber, top, bottom });
   };
 
@@ -2144,12 +2146,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Bookmarks for the acts and scenes, on the pages they ended up on, and the
   // file's title, author and language for viewers, search and screen readers.
   const content = doc.content ?? [];
-  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, !!options?.sceneNumbersVisible), keep,
+  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible), keep,
     (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
+  // The file is named as it is saved ("… - Sides"), and credits the writer only when it prints their title page.
+  const titlePagePrinted = titleSheets > 0 && (!keep || keep.has(1));
   setDocumentInfo(pdf, {
-    title: docTitle,
-    author: titlePageAuthor(content),
-    language: scriptLanguage(content.map((n) => jsonBlockText(n)).join('\n'), getLanguage()),
+    title,
+    author: titlePagePrinted ? titlePageAuthor(content) : '',
+    language: scriptLanguage(content.map((n) => jsonBlockText(n)).join('\n')),
     encrypted: !!encryption,
   });
 
