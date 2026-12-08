@@ -160,7 +160,15 @@
       "note_one": "{{count}} ಟಿಪ್ಪಣಿ",
       "note_other": "{{count}} ಟಿಪ್ಪಣಿಗಳು",
       "reply_one": "{{count}} ಉತ್ತರ",
-      "reply_other": "{{count}} ಉತ್ತರಗಳು"
+      "reply_other": "{{count}} ಉತ್ತರಗಳು",
+      "storyDay_one": "{{count}} ದಿನ",
+      "storyDay_other": "{{count}} ದಿನಗಳು",
+      "sceneWithoutDay_one": "ದಿನವಿಲ್ಲದ {{count}} ದೃಶ್ಯ",
+      "sceneWithoutDay_other": "ದಿನವಿಲ್ಲದ {{count}} ದೃಶ್ಯಗಳು",
+      "changeToCheck_one": "ಪರಿಶೀಲಿಸಲು {{count}} ಬದಲಾವಣೆ",
+      "changeToCheck_other": "ಪರಿಶೀಲಿಸಲು {{count}} ಬದಲಾವಣೆಗಳು",
+      "shot_one": "{{count}} ಶಾಟ್",
+      "shot_other": "{{count}} ಶಾಟ್‌ಗಳು"
     },
     "scenes": {
       "label": "ಸೀನ್ ವರದಿ",
@@ -245,6 +253,30 @@
         "scenes": "ಸೀನ್‌ಗಳು",
         "sceneNumbers": "ಸೀನ್ ಸಂಖ್ಯೆಗಳು",
         "notes": "ಟಿಪ್ಪಣಿಗಳು"
+      }
+    },
+    "storyDays": {
+      "label": "ಕಥೆಯ ದಿನಗಳು",
+      "description": "ಕಥೆಯ ದಿನವಾರು ದೃಶ್ಯಗಳು, ಅವುಗಳಲ್ಲಿ ಯಾರಿದ್ದಾರೆ, ಏನು ಧರಿಸಿದ್ದಾರೆ, ಮತ್ತು ಪರಿಶೀಲಿಸಬೇಕಾದ ವೇಷಭೂಷಣ ಬದಲಾವಣೆಗಳು",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(ದಿನವಿಲ್ಲ)",
+      "changed": "ದೃಶ್ಯ {{before}} ರಲ್ಲಿ {{from}} ನಂತರ ದೃಶ್ಯ {{scene}} ರಲ್ಲಿ {{to}} ಧರಿಸಿದ್ದಾರೆ.",
+      "columns": {
+        "day": "ದಿನ",
+        "costumes": "ವೇಷಭೂಷಣ (ದೃಶ್ಯ)",
+        "check": "ಪರಿಶೀಲಿಸಿ"
+      }
+    },
+    "shotList": {
+      "label": "ಶಾಟ್ ಪಟ್ಟಿ",
+      "description": "ಪ್ರತಿ ಶಾಟ್, ದೃಶ್ಯವಾರು, ತೋರಿಸುವ ಪಾತ್ರಗಳು, ಅವರ ವೇಷಭೂಷಣ ಮತ್ತು ಅದರಲ್ಲಿ ಟ್ಯಾಗ್ ಮಾಡಿದವು",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "ದೃಶ್ಯ",
+        "shot": "ಶಾಟ್",
+        "description": "ವಿವರಣೆ",
+        "characters": "ಪಾತ್ರಗಳು",
+        "tagged": "ಟ್ಯಾಗ್ ಮಾಡಿದವು"
       }
     },
     "wordUsage": {

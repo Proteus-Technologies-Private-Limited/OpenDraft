@@ -160,7 +160,15 @@
       "note_one": "{{count}}টি নোট",
       "note_other": "{{count}}টি নোট",
       "reply_one": "{{count}}টি উত্তর",
-      "reply_other": "{{count}}টি উত্তর"
+      "reply_other": "{{count}}টি উত্তর",
+      "storyDay_one": "{{count}}টি দিন",
+      "storyDay_other": "{{count}}টি দিন",
+      "sceneWithoutDay_one": "দিন ছাড়া {{count}}টি দৃশ্য",
+      "sceneWithoutDay_other": "দিন ছাড়া {{count}}টি দৃশ্য",
+      "changeToCheck_one": "যাচাইয়ের জন্য {{count}}টি পরিবর্তন",
+      "changeToCheck_other": "যাচাইয়ের জন্য {{count}}টি পরিবর্তন",
+      "shot_one": "{{count}}টি শট",
+      "shot_other": "{{count}}টি শট"
     },
     "scenes": {
       "label": "সিন রিপোর্ট",
@@ -245,6 +253,30 @@
         "scenes": "সিন",
         "sceneNumbers": "সিন নম্বর",
         "notes": "নোট"
+      }
+    },
+    "storyDays": {
+      "label": "গল্পের দিন",
+      "description": "গল্পের দিন অনুযায়ী দৃশ্য, কে আছে ও কী পরেছে, আর যাচাইয়ের মতো পোশাক বদল",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(দিন নেই)",
+      "changed": "দৃশ্য {{before}}-এ {{from}}-এর পর দৃশ্য {{scene}}-এ {{to}} পরেছে।",
+      "columns": {
+        "day": "দিন",
+        "costumes": "পোশাক (দৃশ্য)",
+        "check": "যাচাই করুন"
+      }
+    },
+    "shotList": {
+      "label": "শট তালিকা",
+      "description": "প্রতিটি শট, দৃশ্য ধরে, দেখানো চরিত্র, তাদের পোশাক আর এতে ট্যাগ করা জিনিস সহ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "দৃশ্য",
+        "shot": "শট",
+        "description": "বর্ণনা",
+        "characters": "চরিত্র",
+        "tagged": "ট্যাগ করা"
       }
     },
     "wordUsage": {

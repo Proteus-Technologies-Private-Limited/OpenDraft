@@ -169,7 +169,19 @@
       "note_other": "{{count}} notes",
       "reply_one": "{{count}} réponse",
       "reply_many": "{{count}} de réponses",
-      "reply_other": "{{count}} réponses"
+      "reply_other": "{{count}} réponses",
+      "storyDay_one": "{{count}} jour",
+      "storyDay_many": "{{count}} de jours",
+      "storyDay_other": "{{count}} jours",
+      "sceneWithoutDay_one": "{{count}} scène sans jour",
+      "sceneWithoutDay_many": "{{count}} de scènes sans jour",
+      "sceneWithoutDay_other": "{{count}} scènes sans jour",
+      "changeToCheck_one": "{{count}} changement à vérifier",
+      "changeToCheck_many": "{{count}} de changements à vérifier",
+      "changeToCheck_other": "{{count}} changements à vérifier",
+      "shot_one": "{{count}} plan",
+      "shot_many": "{{count}} de plans",
+      "shot_other": "{{count}} plans"
     },
     "scenes": {
       "label": "Rapport des scènes",
@@ -254,6 +266,30 @@
         "scenes": "Scènes",
         "sceneNumbers": "Numéros de scène",
         "notes": "Notes"
+      }
+    },
+    "storyDays": {
+      "label": "Jours du récit",
+      "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(sans jour)",
+      "changed": "Porte {{to}} dans la scène {{scene}} après {{from}} dans la scène {{before}}.",
+      "columns": {
+        "day": "Jour",
+        "costumes": "Costumes (scène)",
+        "check": "À vérifier"
+      }
+    },
+    "shotList": {
+      "label": "Liste des plans",
+      "description": "Chaque plan, scène par scène, avec les personnages qu’il montre, ce qu’ils portent et ce qui y est étiqueté",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Scène",
+        "shot": "Plan",
+        "description": "Description",
+        "characters": "Personnages",
+        "tagged": "Étiqueté"
       }
     },
     "wordUsage": {

@@ -209,6 +209,8 @@
     // Locations
     { page: 'Scene Details', title: 'Scene Details', section: '', text: 'Scene Details panel View Panels follows the cursor. Scene the cursor is in synopsis location look setting characters costumes tags shots. Previous next scene.', url: 'scene-details.html' },
     { page: 'Scene Details', title: 'Costumes in a Scene', section: 'Costumes', text: 'What each character wears in this scene in order. Costume change during the scene when does the change happen. New costume. Reorder remove. People who do not speak present non-speaking extras.', url: 'scene-details.html#costumes' },
+    { page: 'Scene Details', title: 'Story Day', section: 'Story Day', text: 'Story day DAY 1 NIGHT 1 timeline continuity same as before next day costumes Story Days report change of costume.', url: 'scene-details.html#story-day' },
+    { page: 'Scene Details', title: 'Shot List', section: 'Shots', text: 'Shot list report every shot scene by scene characters costumes tagged print export CSV PDF.', url: 'scene-details.html#shots' },
     { page: 'Scene Details', title: 'Location and Look', section: 'Location', text: 'Location card look as the heading says day night. Setting in this scene what is different. Add location to Location Profiles.', url: 'scene-details.html#location' },
     { page: 'Scene Details', title: 'Shots', section: 'Shots', text: 'Shot lines in the scene with references location look characters costume per shot. Add-on buttons make clip video.', url: 'scene-details.html#shots' },
     { page: 'Scene Details', title: 'Tagged in This Scene', section: 'Tags', text: 'Production tags in the scene by category props set dressing sound.', url: 'scene-details.html#tags' },

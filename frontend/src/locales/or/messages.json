@@ -160,7 +160,15 @@
       "note_one": "{{count}} ଟିପ୍ପଣୀ",
       "note_other": "{{count}} ଟିପ୍ପଣୀ",
       "reply_one": "{{count}} ଉତ୍ତର",
-      "reply_other": "{{count}} ଉତ୍ତର"
+      "reply_other": "{{count}} ଉତ୍ତର",
+      "storyDay_one": "{{count}}ଟି ଦିନ",
+      "storyDay_other": "{{count}}ଟି ଦିନ",
+      "sceneWithoutDay_one": "ଦିନ ବିନା {{count}}ଟି ଦୃଶ୍ୟ",
+      "sceneWithoutDay_other": "ଦିନ ବିନା {{count}}ଟି ଦୃଶ୍ୟ",
+      "changeToCheck_one": "ଯାଞ୍ଚ ପାଇଁ {{count}}ଟି ପରିବର୍ତ୍ତନ",
+      "changeToCheck_other": "ଯାଞ୍ଚ ପାଇଁ {{count}}ଟି ପରିବର୍ତ୍ତନ",
+      "shot_one": "{{count}}ଟି ସଟ୍",
+      "shot_other": "{{count}}ଟି ସଟ୍"
     },
     "scenes": {
       "label": "ସିନ୍ ରିପୋର୍ଟ",
@@ -245,6 +253,30 @@
         "scenes": "ସିନ୍",
         "sceneNumbers": "ସିନ୍ ନମ୍ବର",
         "notes": "ଟିପ୍ପଣୀ"
+      }
+    },
+    "storyDays": {
+      "label": "କାହାଣୀର ଦିନ",
+      "description": "କାହାଣୀର ଦିନ ଅନୁସାରେ ଦୃଶ୍ୟ, ସେଥିରେ କିଏ ଅଛି ଓ କ’ଣ ପିନ୍ଧିଛି, ଓ ଯାଞ୍ଚ ଯୋଗ୍ୟ ପୋଷାକ ପରିବର୍ତ୍ତନ",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(ଦିନ ନାହିଁ)",
+      "changed": "ଦୃଶ୍ୟ {{before}}ରେ {{from}} ପରେ ଦୃଶ୍ୟ {{scene}}ରେ {{to}} ପିନ୍ଧିଛନ୍ତି।",
+      "columns": {
+        "day": "ଦିନ",
+        "costumes": "ପୋଷାକ (ଦୃଶ୍ୟ)",
+        "check": "ଯାଞ୍ଚ କରନ୍ତୁ"
+      }
+    },
+    "shotList": {
+      "label": "ସଟ୍ ତାଲିକା",
+      "description": "ପ୍ରତ୍ୟେକ ସଟ୍, ଦୃଶ୍ୟ ଅନୁସାରେ, ଦେଖାଉଥିବା ଚରିତ୍ର, ସେମାନଙ୍କ ପୋଷାକ ଓ ସେଥିରେ ଟ୍ୟାଗ୍ ହୋଇଥିବା ଜିନିଷ ସହ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "ଦୃଶ୍ୟ",
+        "shot": "ସଟ୍",
+        "description": "ବର୍ଣ୍ଣନା",
+        "characters": "ଚରିତ୍ର",
+        "tagged": "ଟ୍ୟାଗ୍ ହୋଇଥିବା"
       }
     },
     "wordUsage": {

@@ -178,7 +178,23 @@
       "reply_one": "{{count}} ответ",
       "reply_few": "{{count}} ответа",
       "reply_many": "{{count}} ответов",
-      "reply_other": "{{count}} ответа"
+      "reply_other": "{{count}} ответа",
+      "storyDay_one": "{{count}} день",
+      "storyDay_few": "{{count}} дня",
+      "storyDay_many": "{{count}} дней",
+      "storyDay_other": "{{count}} дня",
+      "sceneWithoutDay_one": "{{count}} сцена без дня",
+      "sceneWithoutDay_few": "{{count}} сцены без дня",
+      "sceneWithoutDay_many": "{{count}} сцен без дня",
+      "sceneWithoutDay_other": "{{count}} сцены без дня",
+      "changeToCheck_one": "{{count}} смена костюма для проверки",
+      "changeToCheck_few": "{{count}} смены костюма для проверки",
+      "changeToCheck_many": "{{count}} смен костюма для проверки",
+      "changeToCheck_other": "{{count}} смены костюма для проверки",
+      "shot_one": "{{count}} план",
+      "shot_few": "{{count}} плана",
+      "shot_many": "{{count}} планов",
+      "shot_other": "{{count}} плана"
     },
     "scenes": {
       "label": "Отчёт по сценам",
@@ -263,6 +279,30 @@
         "scenes": "Сцены",
         "sceneNumbers": "Номера сцен",
         "notes": "Заметки"
+      }
+    },
+    "storyDays": {
+      "label": "Дни истории",
+      "description": "Сцены по дням истории: кто в них и во что одет, и смены костюмов для проверки",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(без дня)",
+      "changed": "В сцене {{scene}} в «{{to}}», а в сцене {{before}} был в «{{from}}».",
+      "columns": {
+        "day": "День",
+        "costumes": "Костюмы (сцена)",
+        "check": "Проверить"
+      }
+    },
+    "shotList": {
+      "label": "Список планов",
+      "description": "Каждый план по сценам: какие персонажи в кадре, во что одеты и что отмечено",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "Сцена",
+        "shot": "План",
+        "description": "Описание",
+        "characters": "Персонажи",
+        "tagged": "Отмечено"
       }
     },
     "wordUsage": {

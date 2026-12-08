@@ -160,7 +160,15 @@
       "note_one": "{{count}} నోట్",
       "note_other": "{{count}} నోట్స్",
       "reply_one": "{{count}} రిప్లై",
-      "reply_other": "{{count}} రిప్లైలు"
+      "reply_other": "{{count}} రిప్లైలు",
+      "storyDay_one": "{{count}} రోజు",
+      "storyDay_other": "{{count}} రోజులు",
+      "sceneWithoutDay_one": "రోజు లేని {{count}} సన్నివేశం",
+      "sceneWithoutDay_other": "రోజు లేని {{count}} సన్నివేశాలు",
+      "changeToCheck_one": "తనిఖీకి {{count}} మార్పు",
+      "changeToCheck_other": "తనిఖీకి {{count}} మార్పులు",
+      "shot_one": "{{count}} షాట్",
+      "shot_other": "{{count}} షాట్‌లు"
     },
     "scenes": {
       "label": "సీన్ రిపోర్ట్",
@@ -245,6 +253,30 @@
         "scenes": "సీన్‌లు",
         "sceneNumbers": "సీన్ నంబర్లు",
         "notes": "నోట్స్"
+      }
+    },
+    "storyDays": {
+      "label": "కథలో రోజులు",
+      "description": "కథలో రోజువారీగా సన్నివేశాలు, వాటిలో ఎవరు ఉన్నారు, ఏమి ధరించారు, తనిఖీ చేయాల్సిన దుస్తుల మార్పులు",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(రోజు లేదు)",
+      "changed": "సన్నివేశం {{before}}లో {{from}} తర్వాత సన్నివేశం {{scene}}లో {{to}} ధరించారు.",
+      "columns": {
+        "day": "రోజు",
+        "costumes": "దుస్తులు (సన్నివేశం)",
+        "check": "తనిఖీ చేయండి"
+      }
+    },
+    "shotList": {
+      "label": "షాట్ జాబితా",
+      "description": "ప్రతి షాట్, సన్నివేశాల వారీగా, చూపే పాత్రలు, వారి దుస్తులు, అందులో ట్యాగ్ చేసినవి",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "సన్నివేశం",
+        "shot": "షాట్",
+        "description": "వివరణ",
+        "characters": "పాత్రలు",
+        "tagged": "ట్యాగ్ చేసినవి"
       }
     },
     "wordUsage": {

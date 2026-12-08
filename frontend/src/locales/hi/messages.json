@@ -160,7 +160,15 @@
       "note_one": "{{count}} नोट",
       "note_other": "{{count}} नोट",
       "reply_one": "{{count}} जवाब",
-      "reply_other": "{{count}} जवाब"
+      "reply_other": "{{count}} जवाब",
+      "storyDay_one": "{{count}} दिन",
+      "storyDay_other": "{{count}} दिन",
+      "sceneWithoutDay_one": "बिना दिन के {{count}} सीन",
+      "sceneWithoutDay_other": "बिना दिन के {{count}} सीन",
+      "changeToCheck_one": "जाँचने को {{count}} बदलाव",
+      "changeToCheck_other": "जाँचने को {{count}} बदलाव",
+      "shot_one": "{{count}} शॉट",
+      "shot_other": "{{count}} शॉट"
     },
     "scenes": {
       "label": "सीन रिपोर्ट",
@@ -245,6 +253,30 @@
         "scenes": "सीन",
         "sceneNumbers": "सीन नंबर",
         "notes": "नोट्स"
+      }
+    },
+    "storyDays": {
+      "label": "कहानी के दिन",
+      "description": "कहानी के दिन-ब-दिन सीन, उनमें कौन है और क्या पहने है, और जाँचने लायक पोशाक बदलाव",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(कोई दिन नहीं)",
+      "changed": "सीन {{before}} में {{from}} के बाद सीन {{scene}} में {{to}} पहना है।",
+      "columns": {
+        "day": "दिन",
+        "costumes": "पोशाक (सीन)",
+        "check": "जाँचें"
+      }
+    },
+    "shotList": {
+      "label": "शॉट लिस्ट",
+      "description": "हर शॉट, सीन दर सीन, दिखाए गए किरदारों, उनकी पोशाक और उसमें टैग की गई चीज़ों के साथ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "सीन",
+        "shot": "शॉट",
+        "description": "विवरण",
+        "characters": "किरदार",
+        "tagged": "टैग किया गया"
       }
     },
     "wordUsage": {

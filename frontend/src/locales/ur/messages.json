@@ -160,7 +160,15 @@
       "note_one": "{{count}} نوٹ",
       "note_other": "{{count}} نوٹس",
       "reply_one": "{{count}} جواب",
-      "reply_other": "{{count}} جوابات"
+      "reply_other": "{{count}} جوابات",
+      "storyDay_one": "{{count}} دن",
+      "storyDay_other": "{{count}} دن",
+      "sceneWithoutDay_one": "بغیر دن کے {{count}} منظر",
+      "sceneWithoutDay_other": "بغیر دن کے {{count}} مناظر",
+      "changeToCheck_one": "جانچنے کو {{count}} تبدیلی",
+      "changeToCheck_other": "جانچنے کو {{count}} تبدیلیاں",
+      "shot_one": "{{count}} شاٹ",
+      "shot_other": "{{count}} شاٹس"
     },
     "scenes": {
       "label": "سین رپورٹ",
@@ -245,6 +253,30 @@
         "scenes": "سینز",
         "sceneNumbers": "سین نمبر",
         "notes": "نوٹس"
+      }
+    },
+    "storyDays": {
+      "label": "کہانی کے دن",
+      "description": "کہانی کے دن بہ دن مناظر، ان میں کون ہے اور کیا پہنا ہے، اور جانچنے کے لیے ملبوسات کی تبدیلیاں",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(کوئی دن نہیں)",
+      "changed": "منظر {{before}} میں {{from}} کے بعد منظر {{scene}} میں {{to}} پہنا ہے۔",
+      "columns": {
+        "day": "دن",
+        "costumes": "ملبوسات (منظر)",
+        "check": "جانچیں"
+      }
+    },
+    "shotList": {
+      "label": "شاٹ لسٹ",
+      "description": "ہر شاٹ، منظر بہ منظر، دکھائے گئے کرداروں، ان کے ملبوسات اور اس میں ٹیگ کی گئی چیزوں کے ساتھ",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "منظر",
+        "shot": "شاٹ",
+        "description": "تفصیل",
+        "characters": "کردار",
+        "tagged": "ٹیگ شدہ"
       }
     },
     "wordUsage": {

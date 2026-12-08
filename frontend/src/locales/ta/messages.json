@@ -160,7 +160,15 @@
       "note_one": "{{count}} குறிப்பு",
       "note_other": "{{count}} குறிப்புகள்",
       "reply_one": "{{count}} பதில்",
-      "reply_other": "{{count}} பதில்கள்"
+      "reply_other": "{{count}} பதில்கள்",
+      "storyDay_one": "{{count}} நாள்",
+      "storyDay_other": "{{count}} நாட்கள்",
+      "sceneWithoutDay_one": "நாள் இல்லாத {{count}} காட்சி",
+      "sceneWithoutDay_other": "நாள் இல்லாத {{count}} காட்சிகள்",
+      "changeToCheck_one": "சரிபார்க்க {{count}} மாற்றம்",
+      "changeToCheck_other": "சரிபார்க்க {{count}} மாற்றங்கள்",
+      "shot_one": "{{count}} ஷாட்",
+      "shot_other": "{{count}} ஷாட்கள்"
     },
     "scenes": {
       "label": "சீன் அறிக்கை",
@@ -245,6 +253,30 @@
         "scenes": "சீன்கள்",
         "sceneNumbers": "சீன் எண்கள்",
         "notes": "குறிப்புகள்"
+      }
+    },
+    "storyDays": {
+      "label": "கதையின் நாட்கள்",
+      "description": "கதையின் நாள் வாரியாகக் காட்சிகள், அவற்றில் யார், என்ன அணிந்துள்ளனர், சரிபார்க்க வேண்டிய உடை மாற்றங்கள்",
+      "summary": "{{days}} · {{without}} · {{checks}}",
+      "noDay": "(நாள் இல்லை)",
+      "changed": "காட்சி {{before}}-இல் {{from}} அணிந்த பிறகு காட்சி {{scene}}-இல் {{to}} அணிந்துள்ளார்.",
+      "columns": {
+        "day": "நாள்",
+        "costumes": "உடைகள் (காட்சி)",
+        "check": "சரிபார்க்க"
+      }
+    },
+    "shotList": {
+      "label": "ஷாட் பட்டியல்",
+      "description": "ஒவ்வொரு ஷாட்டும், காட்சி வாரியாக, காட்டும் கதாபாத்திரங்கள், அவர்கள் அணிவது, அதில் குறிக்கப்பட்டவை",
+      "summary": "{{shots}} · {{scenes}}",
+      "columns": {
+        "scene": "காட்சி",
+        "shot": "ஷாட்",
+        "description": "விவரம்",
+        "characters": "கதாபாத்திரங்கள்",
+        "tagged": "குறிக்கப்பட்டவை"
       }
     },
     "wordUsage": {
