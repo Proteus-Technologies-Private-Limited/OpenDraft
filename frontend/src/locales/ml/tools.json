@@ -282,7 +282,11 @@
     "next": "അടുത്തത് ▶",
     "replaceCurrent": "നിലവിലെ പൊരുത്തം മാറ്റുക",
     "replaceAllMatches": "എല്ലാ പൊരുത്തങ്ങളും മാറ്റുക",
-    "replaceAll": "എല്ലാം മാറ്റുക"
+    "replaceAll": "എല്ലാം മാറ്റുക",
+    "lookIn": "എവിടെ:",
+    "everywhere": "എല്ലായിടത്തും",
+    "spokenBy": "പറയുന്നത്:",
+    "anyone": "ആരും"
   },
   "spellCheck": {
     "title": "അക്ഷരത്തെറ്റ്",

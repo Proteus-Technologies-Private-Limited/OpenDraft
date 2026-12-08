@@ -310,7 +310,11 @@
     "next": "Далее ▶",
     "replaceCurrent": "Заменить текущее совпадение",
     "replaceAllMatches": "Заменить все совпадения",
-    "replaceAll": "Заменить все"
+    "replaceAll": "Заменить все",
+    "lookIn": "Где:",
+    "everywhere": "Везде",
+    "spokenBy": "Говорит:",
+    "anyone": "Кто угодно"
   },
   "spellCheck": {
     "title": "Орфография",

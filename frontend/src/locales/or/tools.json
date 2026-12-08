@@ -282,7 +282,11 @@
     "next": "ପରବର୍ତ୍ତୀ ▶",
     "replaceCurrent": "ବର୍ତ୍ତମାନର ମେଳ ବଦଳାନ୍ତୁ",
     "replaceAllMatches": "ସମସ୍ତ ମେଳ ବଦଳାନ୍ତୁ",
-    "replaceAll": "ସବୁ ବଦଳାନ୍ତୁ"
+    "replaceAll": "ସବୁ ବଦଳାନ୍ତୁ",
+    "lookIn": "କେଉଁଠି:",
+    "everywhere": "ସବୁଠି",
+    "spokenBy": "କିଏ କହେ:",
+    "anyone": "ଯେକେହି"
   },
   "spellCheck": {
     "title": "ବନାନ",

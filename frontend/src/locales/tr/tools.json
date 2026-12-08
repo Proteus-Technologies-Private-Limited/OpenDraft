@@ -282,7 +282,11 @@
     "next": "Sonraki ▶",
     "replaceCurrent": "Geçerli eşleşmeyi değiştir",
     "replaceAllMatches": "Tüm eşleşmeleri değiştir",
-    "replaceAll": "Tümünü değiştir"
+    "replaceAll": "Tümünü değiştir",
+    "lookIn": "Nerede:",
+    "everywhere": "Her yerde",
+    "spokenBy": "Söyleyen:",
+    "anyone": "Herkes"
   },
   "spellCheck": {
     "title": "Yazım",

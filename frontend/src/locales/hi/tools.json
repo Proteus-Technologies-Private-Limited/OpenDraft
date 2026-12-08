@@ -282,7 +282,11 @@
     "next": "अगला ▶",
     "replaceCurrent": "मौजूदा मिलान बदलें",
     "replaceAllMatches": "सभी मिलान बदलें",
-    "replaceAll": "सब बदलें"
+    "replaceAll": "सब बदलें",
+    "lookIn": "कहाँ:",
+    "everywhere": "हर जगह",
+    "spokenBy": "कौन बोले:",
+    "anyone": "कोई भी"
   },
   "spellCheck": {
     "title": "वर्तनी",

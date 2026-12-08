@@ -282,7 +282,11 @@
     "next": "આગળ ▶",
     "replaceCurrent": "હાલનો મેળ બદલો",
     "replaceAllMatches": "બધા મેળ બદલો",
-    "replaceAll": "બધું બદલો"
+    "replaceAll": "બધું બદલો",
+    "lookIn": "ક્યાં:",
+    "everywhere": "બધે",
+    "spokenBy": "કોણ બોલે:",
+    "anyone": "કોઈ પણ"
   },
   "spellCheck": {
     "title": "જોડણી",

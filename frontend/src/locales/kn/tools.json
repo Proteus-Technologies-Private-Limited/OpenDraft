@@ -282,7 +282,11 @@
     "next": "ಮುಂದಿನ ▶",
     "replaceCurrent": "ಈಗಿನ ಹೊಂದಾಣಿಕೆ ಬದಲಾಯಿಸಿ",
     "replaceAllMatches": "ಎಲ್ಲಾ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಬದಲಾಯಿಸಿ",
-    "replaceAll": "ಎಲ್ಲವನ್ನೂ ಬದಲಾಯಿಸಿ"
+    "replaceAll": "ಎಲ್ಲವನ್ನೂ ಬದಲಾಯಿಸಿ",
+    "lookIn": "ಎಲ್ಲಿ:",
+    "everywhere": "ಎಲ್ಲೆಡೆ",
+    "spokenBy": "ಯಾರು ಹೇಳಿದ್ದು:",
+    "anyone": "ಯಾರಾದರೂ"
   },
   "spellCheck": {
     "title": "ಕಾಗುಣಿತ",
