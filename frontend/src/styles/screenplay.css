@@ -11500,6 +11500,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   cursor: default;
   pointer-events: none;
 }
+.ctx-item.ctx-heading { font-size: 0.85em; font-weight: 600; }
 .ctx-item.ctx-active::before {
   content: '\2713';
   position: absolute;

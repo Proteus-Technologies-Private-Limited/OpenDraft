@@ -166,7 +166,8 @@
     "synonyms": "مترادف‌ها",
     "synonymsLoading": "در حال بارگذاری…",
     "noSynonyms": "مترادفی نیست",
-    "thesaurus": "فرهنگ مترادف‌ها…"
+    "thesaurus": "فرهنگ مترادف‌ها…",
+    "synonymsOf": "هم‌معناهای «{{word}}»"
   },
   "revisionColors": {
     "white": "سفید",

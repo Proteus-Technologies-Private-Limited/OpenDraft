@@ -166,7 +166,8 @@
     "synonyms": "ஒத்தசொற்கள்",
     "synonymsLoading": "ஏற்றுகிறது…",
     "noSynonyms": "ஒத்தசொற்கள் இல்லை",
-    "thesaurus": "ஒத்தசொல் அகராதி…"
+    "thesaurus": "ஒத்தசொல் அகராதி…",
+    "synonymsOf": "“{{word}}” என்பதன் ஒத்த சொற்கள்"
   },
   "revisionColors": {
     "white": "வெள்ளை",

@@ -167,7 +167,8 @@
     "synonyms": "Synonymes",
     "synonymsLoading": "Chargement…",
     "noSynonyms": "Aucun synonyme",
-    "thesaurus": "Dictionnaire des synonymes…"
+    "thesaurus": "Dictionnaire des synonymes…",
+    "synonymsOf": "Synonymes de « {{word}} »"
   },
   "revisionColors": {
     "white": "Blanc",

@@ -166,7 +166,8 @@
     "synonyms": "पर्यायवाची",
     "synonymsLoading": "लोड हो रहा है…",
     "noSynonyms": "कोई पर्यायवाची नहीं",
-    "thesaurus": "पर्यायवाची कोश…"
+    "thesaurus": "पर्यायवाची कोश…",
+    "synonymsOf": "“{{word}}” के पर्यायवाची"
   },
   "revisionColors": {
     "white": "सफ़ेद",

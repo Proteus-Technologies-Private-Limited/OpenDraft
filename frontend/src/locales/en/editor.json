@@ -166,7 +166,8 @@
     "synonyms": "Synonyms",
     "synonymsLoading": "Loading…",
     "noSynonyms": "No synonyms",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "synonymsOf": "Synonyms of “{{word}}”"
   },
   "revisionColors": {
     "white": "White",

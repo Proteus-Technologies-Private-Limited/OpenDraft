@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
+import { TextSelection } from '@tiptap/pm/state';
 import { ModalOverlay } from './ModalOverlay';
 import { insertAtCursor } from './insertAtCursor';
 import { showToast } from './Toast';
@@ -23,6 +24,8 @@ const ThesaurusDialog: React.FC<Props> = ({ editor, onClose }) => {
   const [thesaurus, setThesaurus] = useState<Thesaurus | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState(target?.word ?? '');
+  // What is typed is looked up on Enter, not at every keystroke.
+  const [draft, setDraft] = useState(query);
   const [history, setHistory] = useState<string[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -38,29 +41,36 @@ const ThesaurusDialog: React.FC<Props> = ({ editor, onClose }) => {
   const result = useMemo(() => (thesaurus ? lookUp(thesaurus, query) : null), [thesaurus, query]);
 
   const lookUpWord = (word: string) => {
+    setDraft(word);
     if (word === query) return;
-    setHistory((h) => [...h, query]);
+    if (query.trim()) setHistory((h) => [...h, query]);
     setQuery(word);
     setChosen(null);
   };
   const back = () => {
     setQuery(history[history.length - 1]);
+    setDraft(history[history.length - 1]);
     setHistory((h) => h.slice(0, -1));
     setChosen(null);
   };
 
   const put = () => {
     if (!editor || !chosen) return;
-    const current = target && editor.state.doc.textBetween(target.from, target.to, '\n') === target.word;
-    if (!current) {
-      if (insertAtCursor(editor, chosen)) onClose();
-      return;
-    }
     if (!editor.isEditable) {
       showToast(t('insertText.readOnly'), 'info');
       return;
     }
-    editor.view.dispatch(editor.state.tr.insertText(matchCase(chosen, target.word), target.from, target.to));
+    // Read again now: an edit since the dialog opened (a collaborator's) moves the word.
+    const now = wordAtSelection(editor.state);
+    const current = target && now && now.word === target.word ? now : null;
+    if (!current) {
+      // Inserted at the cursor, never over a selection it was not opened on.
+      const { selection } = editor.state;
+      if (!selection.empty) editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(selection.$to)));
+      if (insertAtCursor(editor, chosen)) onClose();
+      return;
+    }
+    editor.view.dispatch(editor.state.tr.insertText(matchCase(chosen, current.word), current.from, current.to));
     onClose();
     editor.commands.focus();
   };
@@ -89,10 +99,11 @@ const ThesaurusDialog: React.FC<Props> = ({ editor, onClose }) => {
               ref={input}
               type="search"
               className="dialog-input"
-              value={query}
+              value={draft}
               placeholder={t('thesaurus.placeholder')}
               aria-label={t('thesaurus.word')}
-              onChange={(e) => { setQuery(e.target.value); setChosen(null); }}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); lookUpWord(draft.trim()); } }}
             />
           </div>
           {failed ? (

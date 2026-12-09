@@ -167,7 +167,8 @@
     "synonyms": "Sinónimos",
     "synonymsLoading": "Cargando…",
     "noSynonyms": "Sin sinónimos",
-    "thesaurus": "Diccionario de sinónimos…"
+    "thesaurus": "Diccionario de sinónimos…",
+    "synonymsOf": "Sinónimos de «{{word}}»"
   },
   "revisionColors": {
     "white": "Blanco",

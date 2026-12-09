@@ -36,13 +36,31 @@ describe('lookUp', () => {
     expect(lookUp(th, '  ')).toBeNull();
   });
 
-  it('takes synonyms from every meaning in turn', () => {
+  it('takes synonyms from the most common meanings first', () => {
     expect(topSynonyms(lookUp(th, 'happy')!, 2)).toEqual(['blissful', 'felicitous']);
     expect(topSynonyms(lookUp(th, 'happy')!, 9)).toEqual(['blissful', 'felicitous', 'fortunate']);
   });
 });
 
+describe('a short list of synonyms', () => {
+  const th = parseThesaurus([
+    'n|walk#1|walkway|paseo|footpath|path',
+    'n|walk#2|base on balls|BB',
+    'v|walk#1|~stroll|~amble|~saunter|~wander',
+  ].join('\n'));
+
+  it('favours the first meanings and leaves out abbreviations and the word itself', () => {
+    expect(topSynonyms(lookUp(th, 'walk')!, 7)).toEqual(['walkway', 'paseo', 'footpath', 'stroll', 'amble', 'saunter', 'base on balls']);
+    expect(topSynonyms(lookUp(th, 'walk')!, 20)).not.toContain('BB');
+  });
+});
+
 describe('baseForms', () => {
+  it('reads -ier and -iest as -y', () => {
+    expect(baseForms('happier')).toContain('happy');
+    expect(baseForms('happiest')).toContain('happy');
+  });
+
   it('undoes doubled consonants', () => {
     expect(baseForms('running')).toContain('run');
     expect(baseForms('bigger')).toContain('big');

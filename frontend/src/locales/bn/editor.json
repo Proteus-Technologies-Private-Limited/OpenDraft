@@ -166,7 +166,8 @@
     "synonyms": "সমার্থক শব্দ",
     "synonymsLoading": "লোড হচ্ছে…",
     "noSynonyms": "কোনো সমার্থক শব্দ নেই",
-    "thesaurus": "সমার্থক শব্দকোষ…"
+    "thesaurus": "সমার্থক শব্দকোষ…",
+    "synonymsOf": "“{{word}}”-এর সমার্থক"
   },
   "revisionColors": {
     "white": "সাদা",

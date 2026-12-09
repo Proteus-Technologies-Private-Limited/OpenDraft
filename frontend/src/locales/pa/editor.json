@@ -166,7 +166,8 @@
     "synonyms": "ਸਮਾਨਾਰਥੀ ਸ਼ਬਦ",
     "synonymsLoading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
     "noSynonyms": "ਕੋਈ ਸਮਾਨਾਰਥੀ ਨਹੀਂ",
-    "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…"
+    "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…",
+    "synonymsOf": "“{{word}}” ਦੇ ਸਮਾਨਾਰਥੀ"
   },
   "revisionColors": {
     "white": "ਚਿੱਟਾ",

@@ -590,7 +590,7 @@
     "back": "Geri",
     "loading": "Eş anlamlılar sözlüğü yükleniyor…",
     "loadFailed": "Eş anlamlılar sözlüğü yüklenemedi.",
-    "empty": "Anlamlarını ve eş anlamlılarını görmek için bir sözcük yazın.",
+    "empty": "Anlamlarını ve eş anlamlılarını görmek için bir kelime yazıp Enter’a basın.",
     "none": "“{{word}}” için eş anlamlı yok.",
     "baseForm": "“{{word}}” sözcüğünün anlamları",
     "related": "İlgili:",

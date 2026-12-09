@@ -168,7 +168,8 @@
     "synonyms": "Синонимы",
     "synonymsLoading": "Загрузка…",
     "noSynonyms": "Синонимов нет",
-    "thesaurus": "Тезаурус…"
+    "thesaurus": "Тезаурус…",
+    "synonymsOf": "Синонимы слова «{{word}}»"
   },
   "revisionColors": {
     "white": "Белая",

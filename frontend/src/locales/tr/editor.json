@@ -166,7 +166,8 @@
     "synonyms": "Eş anlamlılar",
     "synonymsLoading": "Yükleniyor…",
     "noSynonyms": "Eş anlamlı yok",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…"
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "synonymsOf": "“{{word}}” için eş anlamlılar"
   },
   "revisionColors": {
     "white": "Beyaz",

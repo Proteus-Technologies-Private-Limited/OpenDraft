@@ -170,7 +170,8 @@
     "synonyms": "مرادفات",
     "synonymsLoading": "جارٍ التحميل…",
     "noSynonyms": "لا مرادفات",
-    "thesaurus": "قاموس المرادفات…"
+    "thesaurus": "قاموس المرادفات…",
+    "synonymsOf": "مرادفات «{{word}}»"
   },
   "revisionColors": {
     "white": "أبيض",

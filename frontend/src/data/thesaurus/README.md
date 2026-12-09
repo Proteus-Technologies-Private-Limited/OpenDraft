@@ -1,6 +1,6 @@
 # English thesaurus
 
-`en.txt` is the thesaurus behind **Tools > Thesaurus…** and the **Synonyms** menu on a right-click in the script. It is built by `test-script/build_thesaurus.py` from `th_en_US_v2.dat` in [LibreOffice's dictionaries](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/en) (pinned commit), the MyThes thesaurus LibreOffice derives from Princeton University's [WordNet](https://wordnet.princeton.edu/).
+`thesaurus-en.txt` is the thesaurus behind **Tools > Thesaurus…** and the **Synonyms** menu on a right-click in the script. It is built by `test-script/build_thesaurus.py` from `th_en_US_v2.dat` in [LibreOffice's dictionaries](https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/en) (pinned commit), the MyThes thesaurus LibreOffice derives from Princeton University's [WordNet](https://wordnet.princeton.edu/).
 
 It is not under OpenDraft's MIT licence: [`LICENSE.md`](LICENSE.md) gives WordNet's terms.
 
@@ -26,4 +26,4 @@ MyThes repeats a meaning under every word in it; here each meaning is kept once.
 python3 test-script/build_thesaurus.py
 ```
 
-It downloads the pinned file, checks its SHA-256 and writes the same `en.txt` every time.
+It downloads the pinned file, checks its SHA-256 and writes the same `thesaurus-en.txt` every time.

@@ -167,7 +167,8 @@
     "synonyms": "Sinônimos",
     "synonymsLoading": "Carregando…",
     "noSynonyms": "Nenhum sinônimo",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "synonymsOf": "Sinônimos de “{{word}}”"
   },
   "revisionColors": {
     "white": "Branca",

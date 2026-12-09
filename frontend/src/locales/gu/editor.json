@@ -166,7 +166,8 @@
     "synonyms": "સમાનાર્થી શબ્દો",
     "synonymsLoading": "લોડ થઈ રહ્યું છે…",
     "noSynonyms": "કોઈ સમાનાર્થી નથી",
-    "thesaurus": "સમાનાર્થી કોશ…"
+    "thesaurus": "સમાનાર્થી કોશ…",
+    "synonymsOf": "“{{word}}” ના સમાનાર્થી"
   },
   "revisionColors": {
     "white": "સફેદ",

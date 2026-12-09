@@ -621,7 +621,7 @@
     "back": "Retour",
     "loading": "Chargement du dictionnaire des synonymes…",
     "loadFailed": "Impossible de charger le dictionnaire des synonymes.",
-    "empty": "Saisissez un mot pour voir ses sens et ses synonymes.",
+    "empty": "Saisissez un mot et appuyez sur Entrée pour voir ses sens et ses synonymes.",
     "none": "Aucun synonyme pour « {{word}} ».",
     "baseForm": "Sens de « {{word}} »",
     "related": "Mots apparentés :",

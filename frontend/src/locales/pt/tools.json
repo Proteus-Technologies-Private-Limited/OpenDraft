@@ -621,7 +621,7 @@
     "back": "Voltar",
     "loading": "Carregando o dicionário de sinônimos…",
     "loadFailed": "Não foi possível carregar o dicionário de sinônimos.",
-    "empty": "Digite uma palavra para ver seus significados e sinônimos.",
+    "empty": "Digite uma palavra e pressione Enter para ver seus significados e sinônimos.",
     "none": "Nenhum sinônimo para “{{word}}”.",
     "baseForm": "Significados de “{{word}}”",
     "related": "Relacionadas:",

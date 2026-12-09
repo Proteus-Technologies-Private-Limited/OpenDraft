@@ -166,7 +166,8 @@
     "synonyms": "ಸಮಾನಾರ್ಥಕ ಪದಗಳು",
     "synonymsLoading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
     "noSynonyms": "ಸಮಾನಾರ್ಥಕ ಪದಗಳಿಲ್ಲ",
-    "thesaurus": "ಸಮಾನಾರ್ಥಕ ಕೋಶ…"
+    "thesaurus": "ಸಮಾನಾರ್ಥಕ ಕೋಶ…",
+    "synonymsOf": "“{{word}}” ಪದದ ಸಮಾನಾರ್ಥಕಗಳು"
   },
   "revisionColors": {
     "white": "ಬಿಳಿ",

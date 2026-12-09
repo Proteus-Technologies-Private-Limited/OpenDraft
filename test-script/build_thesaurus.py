@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build frontend/src/data/thesaurus/en.txt, the English thesaurus behind
+Build frontend/src/data/thesaurus/thesaurus-en.txt, the English thesaurus behind
 Tools > Thesaurus… and the Synonyms menu, from LibreOffice's MyThes thesaurus
 (th_en_US_v2.dat, derived from Princeton's WordNet). See the README there.
 
@@ -30,7 +30,7 @@ from pathlib import Path
 COMMIT = '79195b017e6d70151337856c59e7d13d311d6630'
 URL = f'https://raw.githubusercontent.com/LibreOffice/dictionaries/{COMMIT}/en/th_en_US_v2.dat'
 SHA256 = '8a3e4637450b7277428da248f0a604b5c92942bc30507220c051181462340f39'
-OUT = Path(__file__).resolve().parent.parent / 'frontend/src/data/thesaurus/en.txt'
+OUT = Path(__file__).resolve().parent.parent / 'frontend/src/data/thesaurus/thesaurus-en.txt'
 POS = {'noun': 'n', 'verb': 'v', 'adj': 'a', 'adv': 'r'}
 TAGS = {'similar term': '~', 'related term': '^', 'antonym': '!'}
 TAGGED = re.compile(r'(.*) \((similar term|related term|antonym|generic term)\)$')

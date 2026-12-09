@@ -52,7 +52,7 @@ import { bookmarkTargetAt } from '../utils/bookmarks';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
 import { useEditorTransactions } from '../hooks/useEditorTransactions';
-import { loadThesaurus, lookUp, matchCase, topSynonyms, wordAtSelection } from '../utils/thesaurus';
+import { loadThesaurus, lookUp, matchCase, thesaurusFits, topSynonyms, wordAtSelection } from '../utils/thesaurus';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -199,20 +199,27 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const characterSubAnchor = useRef<HTMLDivElement>(null);
   const alternatesSubAnchor = useRef<HTMLDivElement>(null);
   const synonymsSubAnchor = useRef<HTMLDivElement>(null);
-  // The word right-clicked, for Synonyms; a misspelling gets suggestions instead.
-  const [synonymTarget] = useState(() => (spellInfo ? null : wordAtSelection(editor.state)));
+  // The word right-clicked, for Synonyms: one word, in an English script the
+  // writer can edit. A misspelling gets suggestions instead.
+  const [synonymTarget] = useState(() => {
+    if (spellInfo || !editor.isEditable || !thesaurusFits(spellChecker.getEnabledLanguages())) return null;
+    const found = wordAtSelection(editor.state);
+    return found && !/\s/.test(found.word) ? found : null;
+  });
   const [synonyms, setSynonyms] = useState<string[] | null>(null);
+  // The thesaurus is loaded when the submenu is first opened, not on every right-click.
+  const wantSynonyms = openSub === 'synonyms';
   useEffect(() => {
-    if (!synonymTarget) return;
+    if (!synonymTarget || !wantSynonyms || synonyms !== null) return;
     let live = true;
     loadThesaurus()
       .then((thesaurus) => {
         const found = lookUp(thesaurus, synonymTarget.word);
-        if (live) setSynonyms(found ? topSynonyms(found, 8) : []);
+        if (live) setSynonyms(found ? topSynonyms(found, 8, synonymTarget.word) : []);
       })
       .catch(() => { if (live) setSynonyms([]); });
     return () => { live = false; };
-  }, [synonymTarget]);
+  }, [synonymTarget, wantSynonyms, synonyms]);
   const addDictAnchor = useRef<HTMLDivElement>(null);
   const [addDictSubOpen, setAddDictSubOpen] = useState(false);
   const appendWordToGlobalDictionary = useEditorStore((s) => s.appendWordToGlobalDictionary);
@@ -564,10 +571,14 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
 
   const handleSynonym = (synonym: string) => {
     if (!synonymTarget || !editor.isEditable) return;
-    editor.chain().focus().command(({ tr }) => {
-      tr.insertText(matchCase(synonym, synonymTarget.word), synonymTarget.from, synonymTarget.to);
-      return true;
-    }).run();
+    // Read again now: a collaborator's edit since the right-click moves the word.
+    const now = wordAtSelection(editor.state);
+    if (now && now.word === synonymTarget.word) {
+      editor.chain().focus().command(({ tr }) => {
+        tr.insertText(matchCase(synonym, now.word), now.from, now.to);
+        return true;
+      }).run();
+    }
     onClose();
   };
 
@@ -784,6 +795,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
             </div>
             {openSub === 'synonyms' && (
               <CtxSubmenu anchorRef={synonymsSubAnchor}>
+                <div className="ctx-item ctx-disabled ctx-heading" dir="auto">{t('contextMenu.synonymsOf', { word: synonymTarget.word })}</div>
                 {synonyms === null ? (
                   <div className="ctx-item ctx-disabled">{t('contextMenu.synonymsLoading')}</div>
                 ) : synonyms.length === 0 ? (

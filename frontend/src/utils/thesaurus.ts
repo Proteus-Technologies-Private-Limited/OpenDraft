@@ -1,6 +1,6 @@
 /**
  * The English thesaurus behind Tools → Thesaurus… and the script's Synonyms
- * menu. The data (data/thesaurus/en.txt, from LibreOffice's WordNet-based
+ * menu. The data (data/thesaurus/thesaurus-en.txt, from LibreOffice's WordNet-based
  * thesaurus; test-script/build_thesaurus.py) is one meaning per line:
  *   <n|v|a|r>|<word>[#rank]|=<word>|…|~<similar>|^<related>|!<opposite>
  * A word finds the meanings it is one of the plain words of; its rank orders
@@ -67,7 +67,7 @@ function meaningOf(line: string, word: string): Meaning {
 /** WordNet's detachment rules ("morphy"): the forms "walked" or "cities" may be inflections of. */
 export function baseForms(word: string): string[] {
   const rules: [string, string][] = [
-    ['ies', 'y'], ['ses', 's'], ['xes', 'x'], ['zes', 'z'], ['ches', 'ch'], ['shes', 'sh'], ['men', 'man'],
+    ['iest', 'y'], ['ier', 'y'], ['ies', 'y'], ['ses', 's'], ['xes', 'x'], ['zes', 'z'], ['ches', 'ch'], ['shes', 'sh'], ['men', 'man'],
     ['es', 'e'], ['es', ''], ['s', ''], ['ed', 'e'], ['ed', ''], ['ing', 'e'], ['ing', ''],
     ['est', 'e'], ['est', ''], ['er', 'e'], ['er', ''],
   ];
@@ -98,20 +98,29 @@ export function lookUp(thesaurus: Thesaurus, word: string): LookUp | null {
   return null;
 }
 
-/** The first few distinct synonyms across all meanings, for a short menu. */
-export function topSynonyms(result: LookUp, count: number): string[] {
-  const seen = new Set<string>();
-  for (let i = 0; seen.size < count; i++) {
-    let any = false;
-    for (const meaning of result.meanings) {
-      const word = meaning.synonyms[i];
-      if (word === undefined) continue;
-      any = true;
-      if (seen.size < count) seen.add(word);
+/** An abbreviation such as "BB" or "U.S.": no use in place of a word in prose. */
+const isAbbreviation = (word: string) => /^[\p{Lu}\d.]+$/u.test(word) && /\p{Lu}/u.test(word);
+
+/**
+ * A few synonyms for a short menu, the most common meanings first: up to
+ * three from each meaning in turn, then more from the first ones. The word
+ * itself, its base form and abbreviations are left out.
+ */
+export function topSynonyms(result: LookUp, count: number, original = result.word): string[] {
+  const skip = new Set([result.word, original.toLowerCase()]);
+  const lists = result.meanings
+    .map((m) => m.synonyms.filter((w) => !skip.has(w.toLowerCase()) && !isAbbreviation(w)))
+    .filter((list) => list.length > 0);
+  const chosen = new Set<string>();
+  for (const take of [3, Infinity]) {
+    for (const list of lists) {
+      for (const word of list.slice(0, take)) {
+        if (chosen.size >= count) return [...chosen];
+        chosen.add(word);
+      }
     }
-    if (!any) break;
   }
-  return [...seen];
+  return [...chosen];
 }
 
 /** The replacement written the way the word it replaces was: "WALK" → "STROLL", "Walk" → "Stroll". */
@@ -142,8 +151,13 @@ export function wordAround(text: string, offset: number): [number, number] | nul
 
 let loading: Promise<Thesaurus> | null = null;
 
+/** Whether the script is in English, the one language the thesaurus has: an English spelling language is on. */
+export function thesaurusFits(enabledLanguages: readonly string[]): boolean {
+  return enabledLanguages.some((code) => /^en([_-]|$)/i.test(code));
+}
+
 export function loadThesaurus(): Promise<Thesaurus> {
-  loading ??= import('../data/thesaurus/en.txt?raw')
+  loading ??= import('../data/thesaurus/thesaurus-en.txt?raw')
     .then((m) => parseThesaurus(m.default))
     .catch((err) => {
       loading = null;

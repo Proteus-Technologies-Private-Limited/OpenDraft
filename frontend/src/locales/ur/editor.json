@@ -166,7 +166,8 @@
     "synonyms": "مترادفات",
     "synonymsLoading": "لوڈ ہو رہا ہے…",
     "noSynonyms": "کوئی مترادف نہیں",
-    "thesaurus": "مترادفات کی لغت…"
+    "thesaurus": "مترادفات کی لغت…",
+    "synonymsOf": "“{{word}}” کے مترادفات"
   },
   "revisionColors": {
     "white": "سفید",

@@ -166,7 +166,8 @@
     "synonyms": "ସମାନାର୍ଥକ ଶବ୍ଦ",
     "synonymsLoading": "ଲୋଡ ହେଉଛି…",
     "noSynonyms": "କୌଣସି ସମାନାର୍ଥକ ନାହିଁ",
-    "thesaurus": "ସମାନାର୍ଥକ ଶବ୍ଦକୋଷ…"
+    "thesaurus": "ସମାନାର୍ଥକ ଶବ୍ଦକୋଷ…",
+    "synonymsOf": "“{{word}}” ର ସମାର୍ଥକ"
   },
   "revisionColors": {
     "white": "ଧଳା",

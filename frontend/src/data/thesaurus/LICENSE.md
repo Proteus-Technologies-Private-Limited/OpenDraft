@@ -1,6 +1,6 @@
 # Licence of the thesaurus
 
-OpenDraft's code is under the MIT licence. `en.txt` is not: it is derived from Princeton University's WordNet, through LibreOffice's MyThes thesaurus, and is shared under the WordNet licence LibreOffice distributes it with ([`en/WordNet_license.txt`](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/WordNet_license.txt)), reproduced below.
+OpenDraft's code is under the MIT licence. `thesaurus-en.txt` is not: it is derived from Princeton University's WordNet, through LibreOffice's MyThes thesaurus, and is shared under the WordNet licence LibreOffice distributes it with ([`en/WordNet_license.txt`](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/WordNet_license.txt)), reproduced below.
 
 ```
 WordNet Release 2.1
