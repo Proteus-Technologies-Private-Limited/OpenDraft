@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  applyCount, countWords, dayKey, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
+  applyCount, countWords, dayKey, draftPlan, DEFAULT_GOALS, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
   writingStreak, MAX_STEP, type ProgressState,
 } from './writingGoals';
 
@@ -60,7 +60,10 @@ describe('goals, history and the heat-map', () => {
 
   it('normalizes stored goals and history', () => {
     expect(normalizeGoals({ dailyWords: 750.6, sessionTarget: -3, sessionUnit: 'nope' }))
-      .toEqual({ dailyWords: 750, sessionTarget: 0, sessionUnit: 'words' });
+      .toEqual({ dailyWords: 750, sessionTarget: 0, sessionUnit: 'words', draftTarget: 0, draftUnit: 'pages', draftDeadline: '' });
+    expect(normalizeGoals({ draftTarget: 110, draftUnit: 'words', draftDeadline: '2027-03-01' }))
+      .toMatchObject({ draftTarget: 110, draftUnit: 'words', draftDeadline: '2027-03-01' });
+    expect(normalizeGoals({ draftDeadline: 'March' }).draftDeadline).toBe('');
     expect(normalizeHistory({ '2026-10-01': { words: 12, pages: 1 }, bad: { words: 1 }, '2026-10-02': { words: 0 } }))
       .toEqual({ '2026-10-01': { words: 12, pages: 1 } });
   });
@@ -83,5 +86,27 @@ describe('goals, history and the heat-map', () => {
     expect(writingStreak(h, today)).toBe(2);
     expect(writingStreak({ ...h, '2026-10-27': { words: 1, pages: 0 } }, today)).toBe(3);
     expect(lastSevenDays(h, today)).toBe(15);
+  });
+});
+
+describe('draft target', () => {
+  const goals = { ...DEFAULT_GOALS, draftTarget: 100, draftUnit: 'pages' as const, draftDeadline: '2027-03-10' };
+  const today = new Date(2027, 2, 1);
+
+  it('works out what to write each day to finish by the deadline, today included', () => {
+    expect(draftPlan(goals, { words: 0, pages: 55 }, today))
+      .toEqual({ done: 55, target: 100, unit: 'pages', daysLeft: 10, perDay: 4.5, reached: false });
+    expect(draftPlan({ ...goals, draftUnit: 'words', draftTarget: 20000 }, { words: 18001, pages: 90 }, today)?.perDay).toBe(200);
+  });
+
+  it('says when it is reached, when the deadline is today, and when it has passed', () => {
+    expect(draftPlan(goals, { words: 0, pages: 120 }, today)).toMatchObject({ reached: true, perDay: 0 });
+    expect(draftPlan(goals, { words: 0, pages: 97 }, new Date(2027, 2, 10, 23, 0))).toMatchObject({ daysLeft: 1, perDay: 3 });
+    expect(draftPlan(goals, { words: 0, pages: 97 }, new Date(2027, 2, 11))).toMatchObject({ daysLeft: 0, perDay: 0, reached: false });
+  });
+
+  it('needs both a target and a deadline', () => {
+    expect(draftPlan({ ...goals, draftDeadline: '' }, { words: 0, pages: 1 }, today)).toBeNull();
+    expect(draftPlan({ ...goals, draftTarget: 0 }, { words: 0, pages: 1 }, today)).toBeNull();
   });
 });

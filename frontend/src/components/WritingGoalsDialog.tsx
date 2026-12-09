@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
-import { dayKey } from '../utils/writingGoals';
+import { dayKey, draftPlan, type DraftPlan } from '../utils/writingGoals';
 import Select from './Select';
 
 const SPRINT_LENGTHS = [5, 10, 15, 20, 25, 30, 45, 60];
@@ -18,11 +18,21 @@ const WritingGoalsDialog: React.FC = () => {
   const startSprint = useWritingGoalsStore((s) => s.startSprint);
   const endSprint = useWritingGoalsStore((s) => s.endSprint);
   const setOpen = useWritingGoalsStore((s) => s.setDialogOpen);
+  // The open script's length, as the tracker last counted it.
+  const baseline = useWritingGoalsStore((s) => s.baseline);
   const [minutes, setMinutes] = useState(15);
   const [noBackspace, setNoBackspace] = useState(false);
   const today = history[dayKey(new Date())]?.words ?? 0;
   const close = () => setOpen(false);
   const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0));
+  const plan = baseline ? draftPlan(goals, baseline, new Date()) : null;
+  const amount = (p: DraftPlan, n: number) => (p.unit === 'pages' ? t('goals.draft.pages', { count: n }) : t('goals.draft.words', { count: n }));
+  const planText = (p: DraftPlan) => {
+    const progress = t('goals.draft.progress', { done: p.done, target: amount(p, p.target) });
+    if (p.reached) return `${progress} · ${t('goals.draft.reached')}`;
+    if (!p.daysLeft) return `${progress} · ${t('goals.draft.passed')}`;
+    return `${progress} · ${t('goals.draft.perDay', { amount: amount(p, p.perDay), days: t('goals.draft.days', { count: p.daysLeft }) })}`;
+  };
 
   return (
     <ModalOverlay className="dialog-overlay" onClick={close}>
@@ -73,6 +83,37 @@ const WritingGoalsDialog: React.FC = () => {
                 <option value="pages">{t('goals.pages')}</option>
               </Select>
             </div>
+          </div>
+
+          <div className="dialog-row writing-goals-row">
+            <label htmlFor="goal-draft">{t('goals.draft.label')}</label>
+            <div className="writing-goals-inline">
+              <input
+                id="goal-draft"
+                type="number"
+                min={0}
+                step={goals.draftUnit === 'pages' ? 5 : 500}
+                value={goals.draftTarget}
+                onChange={(e) => setGoals({ draftTarget: num(e.target.value) })}
+              />
+              <Select
+                value={goals.draftUnit}
+                onChange={(e) => setGoals({ draftUnit: e.target.value === 'words' ? 'words' : 'pages' })}
+                aria-label={t('goals.draft.unit')}
+              >
+                <option value="pages">{t('goals.pages')}</option>
+                <option value="words">{t('goals.words')}</option>
+              </Select>
+              <span>{t('goals.draft.by')}</span>
+              <input
+                type="date"
+                className="writing-goals-date"
+                aria-label={t('goals.draft.deadline')}
+                value={goals.draftDeadline}
+                onChange={(e) => setGoals({ draftDeadline: e.target.value })}
+              />
+            </div>
+            {plan && <p className="writing-goals-draft" role="status">{planText(plan)}</p>}
           </div>
 
           <div className="writing-goals-sprint">

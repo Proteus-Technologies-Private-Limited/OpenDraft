@@ -289,6 +289,7 @@ import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
+import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
@@ -1434,6 +1435,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * live store still holds a pending suggested heading, `exportJSON` does not).
    */
   const [pdfExportScenes, setPdfExportScenes] = useState<string[]>([]);
+  const [pdfExportCharacters, setPdfExportCharacters] = useState<string[]>([]);
   // File › Delete Script…: what the dialog shows, captured when it opens so a
   // later change to the editor cannot retarget the delete.
   const [deleteScriptInfo, setDeleteScriptInfo] = useState<{
@@ -2467,13 +2469,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
-  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string) => {
+  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
     if (!sidesDoc) return;
     const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
       ...pdfOptions(sidesDoc),
       // Sides are script pages; the title page never goes with them.
       includeTitlePage: false,
       pageSelection: selection,
+      highlightCharacters: highlight,
     });
     if (warning) showToast(warning, 'error');
   }, [sidesDoc, documentTitle, pageLayout, pdfOptions]);
@@ -2485,7 +2488,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * something only the exporter can lay out. Throws to the dialog, which says
    * why; a font warning still reaches a toast.
    */
-  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string) => {
+  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
     if (!sidesDoc) return;
     const route = printRoute();
     showToast(route === 'ios-share-sheet'
@@ -2495,6 +2498,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       ...pdfOptions(sidesDoc),
       includeTitlePage: false,
       pageSelection: selection,
+      highlightCharacters: highlight,
     });
     const { printPDFOnRoute } = await import('../utils/printPdf');
     const outcome = await printPDFOnRoute(bytes, filename, route, isDesktopTauri());
@@ -2603,7 +2607,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     // Number the scenes from the same document the export will use, so a
     // pending suggestion cannot shift the list against the file.
-    setPdfExportScenes(sceneHeadings(exportJSON(editor)));
+    const json = exportJSON(editor);
+    setPdfExportScenes(sceneHeadings(json));
+    setPdfExportCharacters(speakingCharacters(json));
     setPdfExportOpen(true);
   }, [editor]);
 
@@ -2703,6 +2709,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
+        highlightCharacters: choice.highlightCharacters,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
@@ -5739,6 +5746,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {pdfExportOpen && (
       <PdfExportDialog
         scenes={pdfExportScenes}
+        characters={pdfExportCharacters}
         onExport={handleExportPDFWithChoice}
         onClose={() => setPdfExportOpen(false)}
       />

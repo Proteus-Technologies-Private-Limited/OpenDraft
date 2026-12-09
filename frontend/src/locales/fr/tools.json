@@ -500,7 +500,26 @@
       "start": "Démarrer le sprint",
       "noBackspace": "Sans retour arrière : continuez d’avancer ; Retour arrière et Suppr ne font rien jusqu’à la fin du sprint"
     },
-    "note": "Les mots écrits sont comptés à partir de vos scénarios quelques secondes après que vous avez cessé de taper, et conservés uniquement sur cet appareil. L’ouverture d’un scénario, les importations et les collages volumineux ne sont pas comptés."
+    "note": "Les mots écrits sont comptés à partir de vos scénarios quelques secondes après que vous avez cessé de taper, et conservés uniquement sur cet appareil. L’ouverture d’un scénario, les importations et les collages volumineux ne sont pas comptés.",
+    "draft": {
+      "label": "Objectif du brouillon",
+      "unit": "Unité de l’objectif du brouillon",
+      "by": "d’ici le",
+      "deadline": "Échéance",
+      "progress": "{{done}} sur {{target}}",
+      "perDay": "{{amount}} par jour, encore {{days}}",
+      "reached": "objectif atteint",
+      "passed": "échéance dépassée",
+      "pages_one": "{{count}} page",
+      "pages_many": "{{count}} de pages",
+      "pages_other": "{{count}} pages",
+      "words_one": "{{count}} mot",
+      "words_many": "{{count}} de mots",
+      "words_other": "{{count}} mots",
+      "days_one": "{{count}} jour",
+      "days_many": "{{count}} de jours",
+      "days_other": "{{count}} jours"
+    }
   },
   "renameCharacter": {
     "enterName": "Saisissez un nom.",
@@ -678,5 +697,8 @@
     "locked": "Les pages sont verrouillées, donc une ligne gagnée ne libère de la place que sur sa propre page. Le nombre de pages baisse une fois les pages déverrouillées.",
     "spaceMark": "Espace en trop",
     "previewLimit": "Affichage des {{shown}} premiers paragraphes sur {{total}} dans chaque liste."
+  },
+  "characterHighlight": {
+    "label": "Surligner les répliques de"
   }
 }

@@ -33,6 +33,11 @@ export interface WritingGoals {
   /** Target for this session; 0 for none. */
   sessionTarget: number;
   sessionUnit: GoalUnit;
+  /** How long the draft should be by `draftDeadline`; 0 for no draft target. */
+  draftTarget: number;
+  draftUnit: GoalUnit;
+  /** `YYYY-MM-DD`, local time; '' for none. */
+  draftDeadline: string;
 }
 
 export interface Sprint {
@@ -65,7 +70,9 @@ export const MAX_STEP = 500;
 /** Pages can jump on load the same way; more than this at once is not writing. */
 export const MAX_PAGE_STEP = 3;
 
-export const DEFAULT_GOALS: WritingGoals = { dailyWords: 0, sessionTarget: 0, sessionUnit: 'words' };
+export const DEFAULT_GOALS: WritingGoals = {
+  dailyWords: 0, sessionTarget: 0, sessionUnit: 'words', draftTarget: 0, draftUnit: 'pages', draftDeadline: '',
+};
 
 /** Local-time date key for `date`. */
 export function dayKey(date: Date): string {
@@ -125,7 +132,36 @@ export function normalizeGoals(raw: unknown): WritingGoals {
     dailyWords: n(r.dailyWords),
     sessionTarget: n(r.sessionTarget),
     sessionUnit: r.sessionUnit === 'pages' ? 'pages' : 'words',
+    draftTarget: n(r.draftTarget),
+    draftUnit: r.draftUnit === 'words' ? 'words' : 'pages',
+    draftDeadline: typeof r.draftDeadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.draftDeadline) ? r.draftDeadline : '',
   };
+}
+
+/** Where the open script stands against the draft target. */
+export interface DraftPlan {
+  done: number;
+  target: number;
+  unit: GoalUnit;
+  /** Days left, today included; 0 once the deadline has passed. */
+  daysLeft: number;
+  /** What to write each day to finish on time; 0 once reached. Whole words, pages to one decimal. */
+  perDay: number;
+  reached: boolean;
+}
+
+/** Null when there is no target or no deadline. */
+export function draftPlan(goals: WritingGoals, current: DayProgress, today: Date): DraftPlan | null {
+  if (!goals.draftTarget || !goals.draftDeadline) return null;
+  const [y, m, d] = goals.draftDeadline.split('-').map(Number);
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  // Rounded: a day across a clock change is not a whole 24 hours.
+  const daysLeft = Math.max(0, Math.round((new Date(y, m - 1, d).getTime() - start.getTime()) / 86_400_000) + 1);
+  const done = goals.draftUnit === 'pages' ? current.pages : current.words;
+  const remaining = Math.max(0, goals.draftTarget - done);
+  const perDay = !remaining || !daysLeft ? 0
+    : goals.draftUnit === 'pages' ? Math.ceil((remaining / daysLeft) * 10) / 10 : Math.ceil(remaining / daysLeft);
+  return { done, target: goals.draftTarget, unit: goals.draftUnit, daysLeft, perDay, reached: remaining === 0 };
 }
 
 /** Normalizes a stored history, dropping anything that is not a day of counts. */

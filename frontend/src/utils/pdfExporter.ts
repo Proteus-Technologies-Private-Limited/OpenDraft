@@ -5,6 +5,7 @@ import type { JSONContent } from '@tiptap/react';
 import { resolveMoresContds, resolveHeaderFooter, printedPageNumber, resolveHFFields } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
+import { highlightCharacterLines } from './characterHighlight';
 import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
@@ -706,6 +707,12 @@ export interface PDFExportOptions {
    * Absent: one page per sheet, as laid out.
    */
   sheet?: SheetGrid | null;
+  /**
+   * Characters whose cues, parentheticals and dialogue are highlighted, each
+   * in its own colour (utils/characterHighlight) — an actor's copy. Drawn even
+   * when `textColors` is false, which then drops only the writer's own colours.
+   */
+  highlightCharacters?: readonly string[];
 }
 
 export interface PdfWatermark {
@@ -846,6 +853,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // An inline number (PANEL 3) prints as the start of its line.
     inlineAsText: true,
   });
+
+  const highlighting = !!options?.highlightCharacters?.length;
+  if (highlighting) {
+    doc = highlightCharacterLines(doc, options!.highlightCharacters!, { clean: options!.textColors === false });
+  }
 
   if (!doc || !doc.content || doc.content.length === 0) {
     const pdf = new jsPDF({
@@ -1126,7 +1138,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       drawn,
     ),
     embedded: embedCustomFonts(pdf, usedFamilies),
-    textColors: options?.textColors !== false,
+    textColors: options?.textColors !== false || highlighting,
   };
 
   let currentY = topMarginPt;
