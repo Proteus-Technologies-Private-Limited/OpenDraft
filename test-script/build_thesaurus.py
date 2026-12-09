@@ -36,6 +36,13 @@ TAGS = {'similar term': '~', 'related term': '^', 'antonym': '!'}
 TAGGED = re.compile(r'(.*) \((similar term|related term|antonym|generic term)\)$')
 
 
+def notice() -> str:
+    """The WordNet licence from LICENSE.md as '#' lines: it must appear on every copy, the app's included."""
+    text = (OUT.parent / 'LICENSE.md').read_text(encoding='utf-8')
+    block = re.search(r'```\n(.*?)```', text, re.S).group(1)
+    return ''.join(f'# {l}'.rstrip() + '\n' for l in block.splitlines())
+
+
 def read(path: str | None) -> str:
     data = Path(path).read_bytes() if path else urllib.request.urlopen(URL).read()
     digest = hashlib.sha256(data).hexdigest()
@@ -85,7 +92,7 @@ def main() -> None:
         return '|'.join((pos, *map(field, words), *extra)) + '\n'
 
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else OUT
-    out.write_text(''.join(line(*key, ranks) for key, ranks in kept.items()), encoding='utf-8')
+    out.write_text(notice() + ''.join(line(*key, ranks) for key, ranks in kept.items()), encoding='utf-8')
     print(f'{len(kept)} meanings, {out.stat().st_size} bytes -> {out}')
 
 

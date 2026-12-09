@@ -34,7 +34,8 @@ export interface LookUp {
 const POS: Record<string, PartOfSpeech> = { n: 'noun', v: 'verb', a: 'adjective', r: 'adverb' };
 
 export function parseThesaurus(text: string): Thesaurus {
-  const lines = text.split('\n').filter(Boolean);
+  // '#' lines are the WordNet licence, which travels in the file itself.
+  const lines = text.split('\n').filter((line) => line && !line.startsWith('#'));
   const index = new Map<string, [number, number][]>();
   lines.forEach((line, i) => {
     for (const field of line.split('|').slice(1)) {
@@ -166,22 +167,25 @@ export function loadThesaurus(): Promise<Thesaurus> {
   return loading;
 }
 
+const LEAF = '\uFFFC';
+const EDGE_SPACE = /^[\s\uFFFC]+|[\s\uFFFC]+$/g;
+
 /**
  * The word to look up in the script: the selection when it is a few words on
  * one line, else the word at the cursor. Null when there is neither.
  */
-export function wordAtSelection(state: EditorState): { word: string; from: number; to: number } | null {
+export function wordAtSelection(state: Pick<EditorState, 'doc' | 'selection'>): { word: string; from: number; to: number } | null {
   const { from, to, $from } = state.selection;
   if (from !== to) {
-    const text = state.doc.textBetween(from, to, '\n');
-    const word = text.trim();
-    if (!word || word.length > 60 || word.includes('\n') || !$from.sameParent(state.selection.$to)) return null;
-    const lead = text.length - text.trimStart().length;
+    // One character per leaf (a line break, a picture), so offsets match the document's.
+    const text = state.doc.textBetween(from, to, '\n', LEAF);
+    const word = text.replace(EDGE_SPACE, '');
+    if (!word || word.length > 60 || /[\n\uFFFC]/.test(word) || !$from.sameParent(state.selection.$to)) return null;
+    const lead = text.length - text.replace(/^[\s\uFFFC]+/, '').length;
     return { word, from: from + lead, to: from + lead + word.length };
   }
   if (!$from.parent.isTextblock) return null;
-  // One character per leaf, so offsets match the document's.
-  const text = $from.parent.textBetween(0, $from.parent.content.size, undefined, '￼');
+  const text = $from.parent.textBetween(0, $from.parent.content.size, undefined, LEAF);
   const range = wordAround(text, $from.parentOffset);
   if (!range) return null;
   const start = $from.start();

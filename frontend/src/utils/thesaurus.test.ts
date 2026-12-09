@@ -103,9 +103,27 @@ describe('wordAtSelection', () => {
   it('is null between words', () => {
     expect(wordAtSelection(at(15))).toBeNull();
   });
+
+  it('counts a line break in a selection, so the word lands where it is', () => {
+    const withBreak = new Schema({
+      nodes: { doc: { content: 'paragraph+' }, paragraph: { content: 'inline*' }, text: { group: 'inline' }, hardBreak: { group: 'inline', inline: true } },
+    });
+    // "Go" ⏎ " walks": the selection starts on the break.
+    const d = withBreak.node('doc', null, [withBreak.node('paragraph', null, [withBreak.text('Go'), withBreak.node('hardBreak'), withBreak.text(' walks')])]);
+    const state = EditorState.create({ doc: d, selection: TextSelection.create(d, 3, 10) });
+    expect(wordAtSelection(state)).toEqual({ word: 'walks', from: 5, to: 10 });
+  });
 });
 
 describe('the bundled thesaurus', () => {
+  it('carries the WordNet licence in the data the app ships, and skips it when reading', async () => {
+    const { readFileSync } = await import('node:fs');
+    const raw = readFileSync(new URL('../data/thesaurus/thesaurus-en.txt', import.meta.url), 'utf8');
+    expect(raw.startsWith('# WordNet Release 2.1\n')).toBe(true);
+    expect(raw).toContain('# Princeton University and LICENSEE agrees to preserve same.');
+    expect(parseThesaurus('# a|notice|line\nv|walk|~stroll').lines).toEqual(['v|walk|~stroll']);
+  });
+
   it('loads and knows common words', async () => {
     const th = await loadThesaurus();
     const walk = lookUp(th, 'walk')!;

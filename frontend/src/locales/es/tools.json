@@ -635,6 +635,7 @@
     "lookUp": "Buscar",
     "replace": "Reemplazar",
     "insert": "Insertar",
-    "source": "En inglés, a partir de WordNet. Haz doble clic en una palabra para buscarla."
+    "source": "En inglés, a partir de WordNet. Haz doble clic en una palabra para buscarla.",
+    "wordChanged": "«{{word}}» ha cambiado desde que lo elegiste, así que no se reemplazó nada."
   }
 }

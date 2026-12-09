@@ -604,6 +604,7 @@
     "lookUp": "Look Up",
     "replace": "Replace",
     "insert": "Insert",
-    "source": "English, from WordNet. Double-click a word to look it up."
+    "source": "English, from WordNet. Double-click a word to look it up.",
+    "wordChanged": "“{{word}}” has changed since you chose it, so nothing was replaced."
   }
 }

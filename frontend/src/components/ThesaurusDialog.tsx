@@ -63,6 +63,11 @@ const ThesaurusDialog: React.FC<Props> = ({ editor, onClose }) => {
     // Read again now: an edit since the dialog opened (a collaborator's) moves the word.
     const now = wordAtSelection(editor.state);
     const current = target && now && now.word === target.word ? now : null;
+    if (target && !current) {
+      // Replace never falls back to inserting: the word it was opened on has changed or gone.
+      showToast(t('thesaurus.wordChanged', { word: target.word }), 'info');
+      return;
+    }
     if (!current) {
       // Inserted at the cursor, never over a selection it was not opened on.
       const { selection } = editor.state;

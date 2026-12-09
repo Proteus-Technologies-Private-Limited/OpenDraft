@@ -604,6 +604,7 @@
     "lookUp": "Ara",
     "replace": "Değiştir",
     "insert": "Ekle",
-    "source": "İngilizce, WordNet’ten. Aramak için bir sözcüğe çift tıklayın."
+    "source": "İngilizce, WordNet’ten. Aramak için bir sözcüğe çift tıklayın.",
+    "wordChanged": "“{{word}}” siz seçtikten sonra değişti, bu yüzden hiçbir şey değiştirilmedi."
   }
 }

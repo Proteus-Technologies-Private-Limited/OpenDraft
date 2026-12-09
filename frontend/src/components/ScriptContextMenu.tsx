@@ -185,7 +185,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   overrideSelection,
   isCollabGuest = false,
 }) => {
-  const { t } = useTranslation(['editor', 'common']);
+  const { t } = useTranslation(['editor', 'common', 'tools']);
   useEditorTransactions(editor);
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -200,13 +200,25 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const alternatesSubAnchor = useRef<HTMLDivElement>(null);
   const synonymsSubAnchor = useRef<HTMLDivElement>(null);
   // The word right-clicked, for Synonyms: one word, in an English script the
-  // writer can edit. A misspelling gets suggestions instead.
+  // writer can edit. A misspelling gets suggestions instead. A long-press
+  // passes its own selection, read here before it is put back in the editor.
+  const pressedWord = () => {
+    const { state } = editor;
+    if (!overrideSelection) return wordAtSelection(state);
+    const size = state.doc.content.size;
+    try {
+      return wordAtSelection({ doc: state.doc, selection: TextSelection.create(state.doc, Math.min(overrideSelection.from, size), Math.min(overrideSelection.to, size)) });
+    } catch {
+      return null;
+    }
+  };
   const [synonymTarget] = useState(() => {
     if (spellInfo || !editor.isEditable || !thesaurusFits(spellChecker.getEnabledLanguages())) return null;
-    const found = wordAtSelection(editor.state);
+    const found = pressedWord();
     return found && !/\s/.test(found.word) ? found : null;
   });
-  const [synonyms, setSynonyms] = useState<string[] | null>(null);
+  // The entry found (its word may be the base form, "walk" for "walked"), or the load failing.
+  const [synonyms, setSynonyms] = useState<{ word: string; list: string[] } | 'failed' | null>(null);
   // The thesaurus is loaded when the submenu is first opened, not on every right-click.
   const wantSynonyms = openSub === 'synonyms';
   useEffect(() => {
@@ -215,9 +227,12 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
     loadThesaurus()
       .then((thesaurus) => {
         const found = lookUp(thesaurus, synonymTarget.word);
-        if (live) setSynonyms(found ? topSynonyms(found, 8, synonymTarget.word) : []);
+        if (live) setSynonyms({ word: found?.word ?? synonymTarget.word, list: found ? topSynonyms(found, 8, synonymTarget.word) : [] });
       })
-      .catch(() => { if (live) setSynonyms([]); });
+      .catch((err) => {
+        console.error('[thesaurus] could not load', err);
+        if (live) setSynonyms('failed');
+      });
     return () => { live = false; };
   }, [synonymTarget, wantSynonyms, synonyms]);
   const addDictAnchor = useRef<HTMLDivElement>(null);
@@ -572,12 +587,14 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const handleSynonym = (synonym: string) => {
     if (!synonymTarget || !editor.isEditable) return;
     // Read again now: a collaborator's edit since the right-click moves the word.
-    const now = wordAtSelection(editor.state);
+    const now = pressedWord();
     if (now && now.word === synonymTarget.word) {
       editor.chain().focus().command(({ tr }) => {
         tr.insertText(matchCase(synonym, now.word), now.from, now.to);
         return true;
       }).run();
+    } else {
+      showToast(t('tools:thesaurus.wordChanged', { word: synonymTarget.word }), 'info');
     }
     onClose();
   };
@@ -795,13 +812,15 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
             </div>
             {openSub === 'synonyms' && (
               <CtxSubmenu anchorRef={synonymsSubAnchor}>
-                <div className="ctx-item ctx-disabled ctx-heading" dir="auto">{t('contextMenu.synonymsOf', { word: synonymTarget.word })}</div>
+                <div className="ctx-item ctx-disabled ctx-heading" dir="auto">{t('contextMenu.synonymsOf', { word: synonyms && synonyms !== 'failed' ? synonyms.word : synonymTarget.word })}</div>
                 {synonyms === null ? (
                   <div className="ctx-item ctx-disabled">{t('contextMenu.synonymsLoading')}</div>
-                ) : synonyms.length === 0 ? (
+                ) : synonyms === 'failed' ? (
+                  <div className="ctx-item ctx-disabled" role="alert">{t('tools:thesaurus.loadFailed')}</div>
+                ) : synonyms.list.length === 0 ? (
                   <div className="ctx-item ctx-disabled">{t('contextMenu.noSynonyms')}</div>
                 ) : (
-                  synonyms.map((s) => (
+                  synonyms.list.map((s) => (
                     <div
                       key={s}
                       className={`ctx-item${editor.isEditable ? '' : ' ctx-disabled'}`}

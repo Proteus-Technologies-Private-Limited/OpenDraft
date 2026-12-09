@@ -6,7 +6,7 @@ It is not under OpenDraft's MIT licence: [`LICENSE.md`](LICENSE.md) gives WordNe
 
 ## Format
 
-One meaning per line, fields split by `|`:
+The file opens with WordNet's licence as `#` lines, so the notice travels in every build that carries the data, as the licence asks; they are skipped when it is read. After that, one meaning per line, fields split by `|`:
 
 ```
 <n|v|a|r>|<word>[#rank]|=<word>|~<similar>|^<related>|!<opposite>
@@ -26,4 +26,4 @@ MyThes repeats a meaning under every word in it; here each meaning is kept once.
 python3 test-script/build_thesaurus.py
 ```
 
-It downloads the pinned file, checks its SHA-256 and writes the same `thesaurus-en.txt` every time.
+It downloads the pinned file, checks its SHA-256 and writes the same `thesaurus-en.txt` every time, with the licence from `LICENSE.md` at the top.
