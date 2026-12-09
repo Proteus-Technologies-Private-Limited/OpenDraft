@@ -415,9 +415,7 @@
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
     "nameIdeas": "Character Name Ideas…",
     "storyboard": "Storyboard…",
-    "storyboardTip": "Picture frames for each scene and shot",
-    "removeElements": "Remove Elements…",
-    "removeElementsTip": "Take every element of a type out of the script, or make a copy without them"
+    "storyboardTip": "Picture frames for each scene and shot"
   },
   "help": {
     "help": "Help",

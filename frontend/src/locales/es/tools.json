@@ -614,29 +614,6 @@
     "more": "Más ideas",
     "source": "Nombres frecuentes de {{count}} países, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
   },
-  "removeElements": {
-    "title": "Quitar elementos",
-    "intro": "Quita del guion todos los elementos de los tipos que marques. Los nombres de los personajes y los diálogos siempre se quedan.",
-    "none": "Este guion no tiene nada que se pueda quitar.",
-    "dialogueOnly": "Solo diálogos",
-    "typesLegend": "Quitar",
-    "item": "{{name}} ({{count}})",
-    "images": "Imágenes",
-    "notes": "Notas del guion ({{count}})",
-    "notesCopyOnly": "Las notas del guion solo se pueden dejar fuera de una copia: Deshacer no puede recuperarlas.",
-    "whereLegend": "Dónde",
-    "here": "En este guion (Deshacer los recupera)",
-    "copy": "En una copia",
-    "copyNeedsProject": "Para una copia, el guion tiene que estar guardado en un proyecto.",
-    "copyNameLabel": "Nombre de la copia",
-    "copyName": "{{title}} (copia)",
-    "wouldEmpty": "No quedaría nada en el guion.",
-    "removed": "Elementos quitados: {{count}}",
-    "copied": "Copia creada: {{title}}",
-    "copyFailed": "No se pudo crear la copia: {{message}}",
-    "remove": "Quitar",
-    "makeCopy": "Crear copia"
-  },
   "storyboard": {
     "title": "Guion gráfico",
     "intro": "Imágenes para cada escena y para cada plano de ella. Se mueven con la escena y nunca se imprimen.",
@@ -658,6 +635,8 @@
     "addFrame": "Añadir imagen…",
     "adding": "Añadiendo…",
     "addFailed": "No se pudo añadir la imagen: {{message}}",
-    "changeFailed": "No se pudieron cambiar las imágenes. Puede que la escena se haya borrado."
+    "changeFailed": "No se pudieron cambiar las imágenes. Puede que la escena se haya borrado.",
+    "suggesting": "Sugerir cambios está activado. Los fotogramas no se registran como sugerencias; desactívalo para cambiarlos.",
+    "avNote": "Cada fila AV tiene su propia imagen ({{command}}). Los fotogramas de aquí pertenecen a los encabezados de escena y a los planos."
   }
 }

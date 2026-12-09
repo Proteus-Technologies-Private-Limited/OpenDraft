@@ -415,9 +415,7 @@
     "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar",
     "nameIdeas": "Karakter Adı Fikirleri…",
     "storyboard": "Hikâye panosu…",
-    "storyboardTip": "Her sahne ve çekim için kareler",
-    "removeElements": "Öğeleri kaldır…",
-    "removeElementsTip": "Bir türdeki tüm öğeleri senaryodan çıkarın ya da onlarsız bir kopya oluşturun"
+    "storyboardTip": "Her sahne ve çekim için kareler"
   },
   "help": {
     "help": "Yardım",

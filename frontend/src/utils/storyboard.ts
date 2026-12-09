@@ -58,14 +58,27 @@ export const storyboardAttribute = {
   },
 };
 
+/**
+ * Where a strip of frames lives: a scene by its uid, or a shot by its place
+ * among that scene's shots. `pos` is only the fallback for a heading with no
+ * uid, since a position goes stale as soon as the script is edited.
+ */
+export interface StoryboardTarget {
+  pos: number;
+  sceneUid: string | null;
+  shot: number | null;
+}
+
 export interface StoryboardShot {
   pos: number;
+  target: StoryboardTarget;
   text: string;
   frames: StoryboardFrame[];
 }
 
 export interface StoryboardScene {
   pos: number;
+  target: StoryboardTarget;
   heading: string;
   number: string | null;
   frames: StoryboardFrame[];
@@ -80,15 +93,23 @@ export function collectStoryboard(doc: PmNode): StoryboardScene[] {
   const scenes: StoryboardScene[] = [];
   doc.forEach((node, pos) => {
     if (node.type.name === 'sceneHeading') {
+      const sceneUid = typeof node.attrs.sceneUid === 'string' && node.attrs.sceneUid ? node.attrs.sceneUid : null;
       scenes.push({
         pos,
+        target: { pos, sceneUid, shot: null },
         heading: node.textContent,
         number: node.attrs.sceneNumber ? String(node.attrs.sceneNumber) : null,
         frames: readStoryboard(node.attrs[STORYBOARD_ATTR]),
         shots: [],
       });
     } else if (node.type.name === 'shot' && scenes.length) {
-      scenes[scenes.length - 1].shots.push({ pos, text: node.textContent, frames: readStoryboard(node.attrs[STORYBOARD_ATTR]) });
+      const scene = scenes[scenes.length - 1];
+      scene.shots.push({
+        pos,
+        target: { pos, sceneUid: scene.target.sceneUid, shot: scene.shots.length },
+        text: node.textContent,
+        frames: readStoryboard(node.attrs[STORYBOARD_ATTR]),
+      });
     }
   });
   return scenes;
@@ -98,15 +119,26 @@ export function collectStoryboard(doc: PmNode): StoryboardScene[] {
 export const frameCount = (scenes: StoryboardScene[]) =>
   scenes.reduce((sum, s) => sum + s.frames.length + s.shots.reduce((n, shot) => n + shot.frames.length, 0), 0);
 
-/**
- * Rewrite the frames on the scene heading or shot at `pos`. Throws when there
- * is no such element any more, so the caller can tell the writer.
- */
-export function writeStoryboard(editor: Editor, pos: number, change: (frames: StoryboardFrame[]) => StoryboardFrame[]): void {
-  const node = editor.state.doc.nodeAt(pos);
-  if (!node || (node.type.name !== 'sceneHeading' && node.type.name !== 'shot')) {
-    throw new Error(`No scene heading or shot at ${pos}.`);
+/** Where the target is in `doc` now, or null when it is gone. */
+export function findStoryboardTarget(doc: PmNode, target: StoryboardTarget): number | null {
+  if (!target.sceneUid) {
+    const node = doc.nodeAt(target.pos);
+    return node?.type.name === (target.shot === null ? 'sceneHeading' : 'shot') ? target.pos : null;
   }
+  const scene = collectStoryboard(doc).find((s) => s.target.sceneUid === target.sceneUid);
+  if (!scene) return null;
+  if (target.shot === null) return scene.pos;
+  return scene.shots[target.shot]?.pos ?? null;
+}
+
+/**
+ * Rewrite the frames on the scene heading or shot the target names, wherever
+ * it is now. Throws when it is gone, so the caller can tell the writer.
+ */
+export function writeStoryboard(editor: Editor, target: StoryboardTarget, change: (frames: StoryboardFrame[]) => StoryboardFrame[]): void {
+  const pos = findStoryboardTarget(editor.state.doc, target);
+  const node = pos === null ? null : editor.state.doc.nodeAt(pos);
+  if (pos === null || !node) throw new Error('The scene heading or shot is gone.');
   const frames = change(readStoryboard(node.attrs[STORYBOARD_ATTR]));
   editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, STORYBOARD_ATTR, storyboardAttr(frames)));
 }

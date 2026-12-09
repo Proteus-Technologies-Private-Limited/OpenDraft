@@ -22,7 +22,6 @@ A complete list of features in OpenDraft.
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
-- **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, and never printed
 
 ## Story Planning

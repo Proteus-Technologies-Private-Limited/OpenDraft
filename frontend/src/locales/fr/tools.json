@@ -614,29 +614,6 @@
     "more": "Autres idées",
     "source": "Des noms courants de {{count}} pays, issus des statistiques officielles et de Wikipédia. Le manuel cite les sources."
   },
-  "removeElements": {
-    "title": "Supprimer des éléments",
-    "intro": "Retire du scénario tous les éléments des types cochés. Les noms des personnages et les dialogues restent toujours.",
-    "none": "Ce scénario n’a rien qui puisse être supprimé.",
-    "dialogueOnly": "Dialogues seuls",
-    "typesLegend": "Supprimer",
-    "item": "{{name}} ({{count}})",
-    "images": "Illustrations",
-    "notes": "Notes du scénario ({{count}})",
-    "notesCopyOnly": "Les notes du scénario ne peuvent être retirées que d’une copie : Annuler ne peut pas les rétablir.",
-    "whereLegend": "Où",
-    "here": "Dans ce scénario (Annuler les rétablit)",
-    "copy": "Dans une copie",
-    "copyNeedsProject": "Une copie demande que le scénario soit enregistré dans un projet.",
-    "copyNameLabel": "Nom de la copie",
-    "copyName": "{{title}} (copie)",
-    "wouldEmpty": "Il ne resterait plus rien dans le scénario.",
-    "removed": "Éléments supprimés : {{count}}",
-    "copied": "Copie créée : {{title}}",
-    "copyFailed": "Impossible de créer la copie : {{message}}",
-    "remove": "Supprimer",
-    "makeCopy": "Créer la copie"
-  },
   "storyboard": {
     "title": "Scénarimage",
     "intro": "Des images pour chaque scène et pour chacun de ses plans. Elles suivent la scène quand vous la déplacez et ne s’impriment jamais.",
@@ -658,6 +635,8 @@
     "addFrame": "Ajouter une image…",
     "adding": "Ajout…",
     "addFailed": "Impossible d’ajouter l’image : {{message}}",
-    "changeFailed": "Impossible de modifier les images. La scène a peut-être été supprimée."
+    "changeFailed": "Impossible de modifier les images. La scène a peut-être été supprimée.",
+    "suggesting": "Le mode Suggérer des modifications est activé. Les images ne sont pas suivies comme suggestions ; désactivez-le pour les modifier.",
+    "avNote": "Chaque ligne AV a sa propre image ({{command}}). Les images d’ici appartiennent aux en-têtes de scène et aux plans."
   }
 }

@@ -583,29 +583,6 @@
     "more": "More Ideas",
     "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
   },
-  "removeElements": {
-    "title": "Remove Elements",
-    "intro": "Take every element of the types you tick out of the script. Character names and dialogue always stay.",
-    "none": "This script has nothing that can be removed.",
-    "dialogueOnly": "Dialogue only",
-    "typesLegend": "Remove",
-    "item": "{{name}} ({{count}})",
-    "images": "Images",
-    "notes": "Script notes ({{count}})",
-    "notesCopyOnly": "Script notes can only be left out of a copy: Undo cannot bring them back.",
-    "whereLegend": "Where",
-    "here": "In this script (Undo brings them back)",
-    "copy": "In a copy",
-    "copyNeedsProject": "A copy needs the script to be saved in a project.",
-    "copyNameLabel": "Name of the copy",
-    "copyName": "{{title}} (copy)",
-    "wouldEmpty": "That would leave nothing in the script.",
-    "removed": "Elements removed: {{count}}",
-    "copied": "Copy made: {{title}}",
-    "copyFailed": "Could not make the copy: {{message}}",
-    "remove": "Remove",
-    "makeCopy": "Make Copy"
-  },
   "storyboard": {
     "title": "Storyboard",
     "intro": "Picture frames for each scene, and for each shot in it. They stay with the scene when you move it and never print.",
@@ -627,6 +604,8 @@
     "addFrame": "Add Frame…",
     "adding": "Adding…",
     "addFailed": "Could not add the frame: {{message}}",
-    "changeFailed": "Could not change the frames. The scene may have been deleted."
+    "changeFailed": "Could not change the frames. The scene may have been deleted.",
+    "suggesting": "Suggest Changes is on. Frames are not tracked as suggestions, so turn it off to change them.",
+    "avNote": "Each AV row keeps its own picture ({{command}}). The frames here belong to the scene headings and shots."
   }
 }

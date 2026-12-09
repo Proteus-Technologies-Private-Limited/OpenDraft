@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { testSchema, block, doc } from '../test/screenplaySchema';
-import { collectStoryboard, frameCount, moveFrame, readStoryboard, type StoryboardFrame } from './storyboard';
+import { collectStoryboard, findStoryboardTarget, frameCount, moveFrame, readStoryboard, type StoryboardFrame } from './storyboard';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { remapAssets } from './zipImport';
 
@@ -31,6 +31,17 @@ describe('storyboard', () => {
     expect(readStoryboard(node.attrs.storyboard)).toEqual([frame('f1', 'Wide on the tower')]);
     expect(readStoryboard([{ id: 'x' }, 'junk', null, frame('ok')])).toEqual([frame('ok')]);
     expect(readStoryboard('nope')).toEqual([]);
+  });
+
+  it('finds a scene or shot by its scene uid after the script above it changed', () => {
+    const uid = (b: ReturnType<typeof block>, sceneUid: string) => ({ ...b, attrs: { ...b.attrs, sceneUid } });
+    const before = testSchema.nodeFromJSON(doc(uid(block('sceneHeading', 'INT. A - DAY'), 's1'), block('shot', 'ANGLE ON B')));
+    const [scene] = collectStoryboard(before);
+    const after = testSchema.nodeFromJSON(doc(block('action', 'A new line above.'), uid(block('sceneHeading', 'INT. A - DAY'), 's1'), block('shot', 'ANGLE ON B')));
+    const [moved] = collectStoryboard(after);
+    expect(findStoryboardTarget(after, scene.target)).toBe(moved.pos);
+    expect(findStoryboardTarget(after, scene.shots[0].target)).toBe(moved.shots[0].pos);
+    expect(findStoryboardTarget(after, { ...scene.target, sceneUid: 'gone' })).toBeNull();
   });
 
   it('moves a frame, and leaves the list alone for a move off either end', () => {

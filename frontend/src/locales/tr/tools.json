@@ -583,29 +583,6 @@
     "more": "Başka Fikirler",
     "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   },
-  "removeElements": {
-    "title": "Öğeleri kaldır",
-    "intro": "İşaretlediğiniz türlerdeki tüm öğeleri senaryodan çıkarır. Karakter adları ve diyaloglar her zaman kalır.",
-    "none": "Bu senaryoda kaldırılabilecek bir şey yok.",
-    "dialogueOnly": "Yalnızca diyalog",
-    "typesLegend": "Kaldır",
-    "item": "{{name}} ({{count}})",
-    "images": "Görseller",
-    "notes": "Senaryo notları ({{count}})",
-    "notesCopyOnly": "Senaryo notları yalnızca bir kopyadan çıkarılabilir: Geri al onları geri getiremez.",
-    "whereLegend": "Nerede",
-    "here": "Bu senaryoda (Geri al hepsini geri getirir)",
-    "copy": "Bir kopyada",
-    "copyNeedsProject": "Kopya için senaryonun bir projede kayıtlı olması gerekir.",
-    "copyNameLabel": "Kopyanın adı",
-    "copyName": "{{title}} (kopya)",
-    "wouldEmpty": "Senaryoda hiçbir şey kalmazdı.",
-    "removed": "Kaldırılan öğe: {{count}}",
-    "copied": "Kopya oluşturuldu: {{title}}",
-    "copyFailed": "Kopya oluşturulamadı: {{message}}",
-    "remove": "Kaldır",
-    "makeCopy": "Kopya oluştur"
-  },
   "storyboard": {
     "title": "Hikâye panosu",
     "intro": "Her sahne ve içindeki her çekim için kareler. Sahneyi taşıdığınızda onunla gider ve hiç yazdırılmaz.",
@@ -627,6 +604,8 @@
     "addFrame": "Kare ekle…",
     "adding": "Ekleniyor…",
     "addFailed": "Kare eklenemedi: {{message}}",
-    "changeFailed": "Kareler değiştirilemedi. Sahne silinmiş olabilir."
+    "changeFailed": "Kareler değiştirilemedi. Sahne silinmiş olabilir.",
+    "suggesting": "Değişiklik Öner açık. Kareler öneri olarak izlenmez; değiştirmek için kapatın.",
+    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir."
   }
 }

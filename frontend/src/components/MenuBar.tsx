@@ -194,7 +194,6 @@ import {
   FaBullseye,
   FaUserTag,
   FaImages,
-  FaFilter,
   FaComments,
   FaSpellCheck,
   FaListOl,
@@ -281,7 +280,6 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
-import RemoveElementsDialog from './RemoveElementsDialog';
 import StoryboardDialog from './StoryboardDialog';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1425,7 +1423,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
-  const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
@@ -4062,7 +4059,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
-        { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
@@ -5713,7 +5709,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
-    {removeElementsOpen && <RemoveElementsDialog editor={editor} onClose={() => setRemoveElementsOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />

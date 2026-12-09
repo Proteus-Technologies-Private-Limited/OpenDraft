@@ -50,12 +50,12 @@ export const SceneHeading = Node.create({
         renderHTML: (attrs: Record<string, unknown>) =>
           typeof attrs.sceneUid === 'string' && attrs.sceneUid ? { 'data-scene-uid': attrs.sceneUid } : {},
       },
-      // Costumes, the location's look, a setting note and who is there without
-      // speaking (utils/sceneDetails). Null when nothing has been entered. Not
-      // copied onto a heading split off this one: a new scene starts empty.
       // The scene's storyboard frames (utils/storyboard). Not copied onto a
       // heading split off this one.
       [STORYBOARD_ATTR]: storyboardAttribute,
+      // Costumes, the location's look, a setting note and who is there without
+      // speaking (utils/sceneDetails). Null when nothing has been entered. Not
+      // copied onto a heading split off this one: a new scene starts empty.
       [SCENE_DETAILS_ATTR]: {
         default: null,
         keepOnSplit: false,

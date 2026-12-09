@@ -16122,12 +16122,6 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .external-save-review button:disabled { opacity: .5; cursor: not-allowed; }
 .script-health-dialog { width: 52rem; max-width: calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); min-width: 0; }
 .script-health-findings { padding-inline-start: 1.5rem; }
-.remove-elements-dialog fieldset { border: 1px solid var(--fd-border); border-radius: 6px; margin: 12px 0; padding: 4px 12px; }
-.remove-elements-dialog legend { padding: 0 4px; font-weight: 600; }
-.remove-elements-dialog label { align-items: center; }
-.remove-elements-hint { font-size: 12px; color: var(--fd-text-muted); }
-.remove-elements-name { flex-wrap: wrap; }
-.remove-elements-name input { flex: 1 1 14rem; min-width: 0; }
 .storyboard-dialog { width: 64rem; max-width: calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); min-width: 0; }
 .storyboard-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: var(--fd-text-muted); font-size: 13px; }
 .storyboard-scene { border-top: 1px solid var(--fd-border); padding: 12px 0; }
