@@ -613,5 +613,33 @@
     "copyFailed": "Não foi possível copiar o nome.",
     "more": "Mais ideias",
     "source": "Nomes comuns de {{count}} países, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
+  },
+  "removeElements": {
+    "title": "Remover elementos",
+    "intro": "Tira do roteiro todos os elementos dos tipos marcados. Os nomes dos personagens e os diálogos sempre ficam.",
+    "none": "Este roteiro não tem nada que possa ser removido.",
+    "dialogueOnly": "Só diálogos",
+    "typesLegend": "Remover",
+    "item": "{{name}} ({{count}})",
+    "images": "Imagens",
+    "notes": "Notas do roteiro ({{count}})",
+    "notesCopyOnly": "As notas do roteiro só podem ficar de fora de uma cópia: Desfazer não consegue trazê-las de volta.",
+    "whereLegend": "Onde",
+    "here": "Neste roteiro (Desfazer traz de volta)",
+    "copy": "Numa cópia",
+    "copyNeedsProject": "Para uma cópia, o roteiro precisa estar salvo num projeto.",
+    "copyNameLabel": "Nome da cópia",
+    "copyName": "{{title}} (cópia)",
+    "wouldEmpty": "Não sobraria nada no roteiro.",
+    "removed": "Elementos removidos: {{count}}",
+    "copied": "Cópia criada: {{title}}",
+    "copyFailed": "Não foi possível criar a cópia: {{message}}",
+    "remove": "Remover",
+    "makeCopy": "Criar cópia",
+    "nameEmpty": "Dê um nome à cópia.",
+    "nameTaken": "Já existe um roteiro chamado “{{title}}” neste projeto.",
+    "suggested": "Remoções sugeridas: {{count}}",
+    "suggest": "Sugerir remoção",
+    "hereSuggest": "Neste roteiro, como sugestões para revisar"
   }
 }

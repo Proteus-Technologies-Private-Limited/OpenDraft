@@ -582,5 +582,33 @@
     "copyFailed": "Ad kopyalanamadı.",
     "more": "Başka Fikirler",
     "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
+  },
+  "removeElements": {
+    "title": "Öğeleri kaldır",
+    "intro": "İşaretlediğiniz türlerdeki tüm öğeleri senaryodan çıkarır. Karakter adları ve diyaloglar her zaman kalır.",
+    "none": "Bu senaryoda kaldırılabilecek bir şey yok.",
+    "dialogueOnly": "Yalnızca diyalog",
+    "typesLegend": "Kaldır",
+    "item": "{{name}} ({{count}})",
+    "images": "Görseller",
+    "notes": "Senaryo notları ({{count}})",
+    "notesCopyOnly": "Senaryo notları yalnızca bir kopyadan çıkarılabilir: Geri al onları geri getiremez.",
+    "whereLegend": "Nerede",
+    "here": "Bu senaryoda (Geri al hepsini geri getirir)",
+    "copy": "Bir kopyada",
+    "copyNeedsProject": "Kopya için senaryonun bir projede kayıtlı olması gerekir.",
+    "copyNameLabel": "Kopyanın adı",
+    "copyName": "{{title}} (kopya)",
+    "wouldEmpty": "Senaryoda hiçbir şey kalmazdı.",
+    "removed": "Kaldırılan öğe: {{count}}",
+    "copied": "Kopya oluşturuldu: {{title}}",
+    "copyFailed": "Kopya oluşturulamadı: {{message}}",
+    "remove": "Kaldır",
+    "makeCopy": "Kopya oluştur",
+    "nameEmpty": "Kopyaya bir ad verin.",
+    "nameTaken": "Bu projede “{{title}}” adlı bir senaryo zaten var.",
+    "suggested": "Önerilen kaldırma: {{count}}",
+    "suggest": "Kaldırmayı Öner",
+    "hereSuggest": "Bu senaryoda, gözden geçirilecek öneriler olarak"
   }
 }

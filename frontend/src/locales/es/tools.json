@@ -613,5 +613,33 @@
     "copyFailed": "No se pudo copiar el nombre.",
     "more": "Más ideas",
     "source": "Nombres frecuentes de {{count}} países, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
+  },
+  "removeElements": {
+    "title": "Quitar elementos",
+    "intro": "Quita del guion todos los elementos de los tipos que marques. Los nombres de los personajes y los diálogos siempre se quedan.",
+    "none": "Este guion no tiene nada que se pueda quitar.",
+    "dialogueOnly": "Solo diálogos",
+    "typesLegend": "Quitar",
+    "item": "{{name}} ({{count}})",
+    "images": "Imágenes",
+    "notes": "Notas del guion ({{count}})",
+    "notesCopyOnly": "Las notas del guion solo se pueden dejar fuera de una copia: Deshacer no puede recuperarlas.",
+    "whereLegend": "Dónde",
+    "here": "En este guion (Deshacer los recupera)",
+    "copy": "En una copia",
+    "copyNeedsProject": "Para una copia, el guion tiene que estar guardado en un proyecto.",
+    "copyNameLabel": "Nombre de la copia",
+    "copyName": "{{title}} (copia)",
+    "wouldEmpty": "No quedaría nada en el guion.",
+    "removed": "Elementos quitados: {{count}}",
+    "copied": "Copia creada: {{title}}",
+    "copyFailed": "No se pudo crear la copia: {{message}}",
+    "remove": "Quitar",
+    "makeCopy": "Crear copia",
+    "nameEmpty": "Ponle un nombre a la copia.",
+    "nameTaken": "Ya hay un guion llamado «{{title}}» en este proyecto.",
+    "suggested": "Eliminaciones sugeridas: {{count}}",
+    "suggest": "Sugerir eliminación",
+    "hereSuggest": "En este guion, como sugerencias para revisar"
   }
 }
