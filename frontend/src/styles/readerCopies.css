@@ -87,3 +87,5 @@
 .reader-copy-feedback .reader-copy-meta { display: block; margin-top: 2px; }
 .reader-copies-error { margin: 8px 0 0; font-size: 13px; color: #d14343; }
 .reader-page-header .reader-page-notice { margin-top: 8px; font-weight: 600; }
+.reader-page-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--fd-border, rgba(0, 0, 0, 0.1)); text-align: center; font-size: 13px; color: var(--fd-text-muted); }
+.reader-page-footer a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

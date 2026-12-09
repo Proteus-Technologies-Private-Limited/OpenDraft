@@ -1,1 +1,1 @@
-scriptwriting,fountain,fdx,movie,film,tv,teleplay,playwright,table read,index cards,revisions,format
+screenplay,fountain,pdf,sides,breakdown,movie,film,tv,teleplay,stage,table read,outline,revisions

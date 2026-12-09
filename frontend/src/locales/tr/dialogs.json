@@ -135,7 +135,8 @@
     "expires": "Bağlantı {{date}} tarihinde sona eriyor",
     "expired": "Bu bağlantının süresi doldu. Yazardan yenisini isteyin.",
     "refused": "Bu okuma kopyası burada açılamaz.",
-    "changed": "Siz okurken yazar yeni bir sürüm kaydetti ve o paragraf değişti. En son sürüm bu: notunuzu göndermek için satırı yeniden bulun."
+    "changed": "Siz okurken yazar yeni bir sürüm kaydetti ve o paragraf değişti. En son sürüm bu: notunuzu göndermek için satırı yeniden bulun.",
+    "writtenIn": "<brand>OpenDraft</brand> ile yazıldı"
   },
   "submission": {
     "title": "Gönderim paketi",

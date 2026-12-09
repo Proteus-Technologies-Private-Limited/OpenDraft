@@ -13,7 +13,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { ApiError } from '../services/api';
 import { errorCode, readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
 import { PluginSlot } from './PluginSlot';
@@ -140,6 +140,15 @@ const ReaderPage: React.FC = () => {
           </div>
         ))}
       </article>
+      <footer className="reader-page-footer">
+        <Trans
+          i18nKey="readerPage.writtenIn"
+          ns="dialogs"
+          components={{
+            brand: <a href="https://open-draft.com" target="_blank" rel="noopener noreferrer" />,
+          }}
+        />
+      </footer>
     </main>
   );
 };
