@@ -245,7 +245,8 @@
         "time": "ਸਮਾਂ",
         "pages": "ਸਫ਼ੇ",
         "cast": "ਕਲਾਕਾਰ"
-      }
+      },
+      "banner": "ਬੈਨਰ"
     },
     "dayOutOfDays": {
       "label": "ਕਲਾਕਾਰਾਂ ਦੇ ਕੰਮ ਦੇ ਦਿਨ (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "ਖੁੱਲ੍ਹੇ ਨੋਟ",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ।"
+    "nothing": "ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ।",
+    "callSheet": {
+      "title": "ਕਾਲ ਸ਼ੀਟ: {{day}}",
+      "dayOf": "ਦਿਨ {{number}} / {{total}}",
+      "crewCall": "ਕਰੂ ਕਾਲ {{time}}",
+      "pages": "{{pages}} ਸਫ਼ੇ",
+      "castNumbers": "ਅਦਾਕਾਰ",
+      "cast": "ਅਦਾਕਾਰਾਂ ਦੀ ਸੂਚੀ",
+      "scenes": "ਦ੍ਰਿਸ਼",
+      "locations": "ਸ਼ੂਟਿੰਗ ਥਾਵਾਂ",
+      "location": "ਸ਼ੂਟਿੰਗ ਥਾਂ",
+      "address": "ਪਤਾ",
+      "contact": "ਸੰਪਰਕ",
+      "notes": "ਨੋਟ"
+    }
   },
   "backup": {
     "error": {

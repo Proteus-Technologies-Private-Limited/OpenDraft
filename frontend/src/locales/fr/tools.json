@@ -587,7 +587,25 @@
     "unscheduled": "Non planifiées ({{number}})",
     "putOn": "Placer la scène {{scene}} sur un jour",
     "putOnDay": "Placer sur un jour…",
-    "sceneNotFound": "Cette scène a changé dans le scénario entre-temps. Réessayez."
+    "sceneNotFound": "Cette scène a changé dans le scénario entre-temps. Réessayez.",
+    "legend": "Couleurs des bandes",
+    "strip": {
+      "int-day": "Intérieur jour",
+      "ext-day": "Extérieur jour",
+      "int-night": "Intérieur nuit",
+      "ext-night": "Extérieur nuit"
+    },
+    "callSheet": "Feuille de service",
+    "removeBanner": "Retirer ce bandeau",
+    "bannerPlaceholder": "Déplacement, déjeuner…",
+    "bannerText": "Texte du bandeau",
+    "addBanner": "Ajouter un bandeau",
+    "endOfDay": "Fin de {{day}} · {{pages}} pages",
+    "crewCall": "Convocation équipe",
+    "notes": "Remarques",
+    "notesPlaceholder": "Convocations, météo, stationnement, hôpital le plus proche…",
+    "none": "Aucun.",
+    "moveToDay": "Déplacer vers un jour…"
   },
   "insertText": {
     "noLine": "Placez d’abord le curseur sur une ligne du scénario.",

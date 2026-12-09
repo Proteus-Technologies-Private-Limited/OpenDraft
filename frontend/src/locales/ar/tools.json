@@ -680,7 +680,25 @@
     "unscheduled": "غير مجدولة ({{number}})",
     "putOn": "وضع المشهد {{scene}} في يوم",
     "putOnDay": "وضع في يوم…",
-    "sceneNotFound": "تغيّر هذا المشهد في النص في الأثناء. حاول مرة أخرى."
+    "sceneNotFound": "تغيّر هذا المشهد في النص في الأثناء. حاول مرة أخرى.",
+    "legend": "ألوان الشرائط",
+    "strip": {
+      "int-day": "داخلي نهاري",
+      "ext-day": "خارجي نهاري",
+      "int-night": "داخلي ليلي",
+      "ext-night": "خارجي ليلي"
+    },
+    "callSheet": "ورقة الاستدعاء",
+    "removeBanner": "أزل هذا الشريط",
+    "bannerPlaceholder": "انتقال، غداء…",
+    "bannerText": "نص الشريط",
+    "addBanner": "أضف شريطًا",
+    "endOfDay": "نهاية {{day}} · {{pages}} صفحة",
+    "crewCall": "موعد حضور الطاقم",
+    "notes": "ملاحظات",
+    "notesPlaceholder": "مواعيد الحضور، الطقس، المواقف، أقرب مستشفى…",
+    "none": "لا شيء.",
+    "moveToDay": "نقل إلى يوم…"
   },
   "insertText": {
     "noLine": "ضع المؤشر في سطر من النص أولًا.",
