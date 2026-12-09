@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Read back off the AppImage that actually ships: no host-ABI-coupled Wayland
-# library may be bundled inside it, and the payload must still be intact.
+# Check the shipped AppImage for host-ABI-coupled Wayland libraries, missing
+# files, and a GTK launcher that would fail for users outside root's group.
 #
 # The strip in fix-appimage-wayland.sh is easy to lose silently — a Tauri
 # upgrade that moves the bundle path, a linuxdeploy change, a refactor that
@@ -50,14 +50,22 @@ fi
 # A repack that silently produced an empty or truncated filesystem would clear
 # the check above for the wrong reason.
 for REQUIRED in AppRun usr/bin/opendraft usr/lib/libwebkit2gtk-4.1.so.0; do
-  if ! echo "$LISTING" | grep -q "squashfs-root/$REQUIRED\$"; then
+  if ! grep -Fxq "squashfs-root/$REQUIRED" <<< "$LISTING"; then
     echo "::error::$REQUIRED is missing from $NAME — the bundle is incomplete."
     FAILED=1
   fi
 done
 
+if grep -Fxq 'squashfs-root/AppRun.wrapped' <<< "$LISTING"; then
+  WRAPPED_MODE=$(unsquashfs -ll -o "$OFFSET" "$APPIMAGE" AppRun.wrapped | awk '$NF == "squashfs-root/AppRun.wrapped" { print $1 }')
+  if [[ -n "$WRAPPED_MODE" && ! "$WRAPPED_MODE" =~ ^-r.xr.xr.x$ ]]; then
+    echo "::error::AppRun.wrapped in $NAME must be readable and executable by all users (found $WRAPPED_MODE)."
+    FAILED=1
+  fi
+fi
+
 if [ "$FAILED" -ne 0 ]; then
   exit 1
 fi
 
-echo "Verified: $NAME bundles no Wayland libraries and carries a complete AppDir."
+echo "Verified: $NAME has a complete AppDir, no bundled Wayland libraries, and usable launcher permissions."
