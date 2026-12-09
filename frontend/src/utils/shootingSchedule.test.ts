@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { assignScene, layOutSchedule, moveItem, normalizeSchedule, placeStrip, stripColor, type ShootDay } from './shootingSchedule';
-import { callSheet } from './callSheet';
+import { callSheet, callTime } from './callSheet';
+import { parseHeading } from './scriptStatistics';
 import type { LocationEntry } from '../services/api';
 import { BUILT_IN_REPORTS, scheduleScenes } from './scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
@@ -121,10 +122,38 @@ describe('shooting schedule', () => {
     const [scenes, cast, places, notes] = callSheet(laid, 1, [kitchen]);
     expect(scenes.title).toBe('Call Sheet: Kitchen');
     expect(scenes.summary).toContain('Day 2 of 2');
-    expect(scenes.rows).toEqual([['', 'Company move', '', '', ''], ['1', 'INT. KITCHEN', 'NIGHT', expect.any(String), '1']]);
+    expect(scenes.rows).toEqual([['Banner', 'Company move', '', '', ''], ['1', 'INT. KITCHEN', 'NIGHT', expect.any(String), '1']]);
     expect(cast.rows).toEqual([[1, 'MAYA', '1']]);
     expect(places.rows).toEqual([['Maya’s kitchen', '4 Mill Lane', 'Sam 555-0100', '1']]);
     expect(notes.rows).toEqual([['Hospital: St Mary\'s'], ['Rain cover: scene 3']]);
-    expect(callSheet(laid, 0, [])[0].summary).toContain('Crew call 06:00');
+    expect(callSheet(laid, 0, [])[0].summary).toContain('Crew call 6:00 AM');
   });
 });
+
+describe('shooting schedule review fixes', () => {
+  const day = (id: string, sceneIds: string[]): ShootDay => ({ id, label: '', date: '', sceneIds });
+
+  it('leaves the schedule untouched when a strip is dropped where it already is', () => {
+    const days = [day('d1', ['a', 'b', 'c'])];
+    expect(placeStrip(days, 'b', 'd1', 'b')).toBe(days);
+    expect(placeStrip(days, 'b', 'd1', 'c')).toBe(days);
+    expect(placeStrip(days, 'c', 'd1', null)).toBe(days);
+    expect(placeStrip(days, 'a', 'd1', 'c')[0].sceneIds).toEqual(['b', 'a', 'c']);
+  });
+
+  it('keeps day fields it does not know', () => {
+    const [d] = normalizeSchedule([{ id: 'd1', label: '', date: '', sceneIds: [], unit: 'Second unit' }]);
+    expect(d).toMatchObject({ id: 'd1', unit: 'Second unit' });
+  });
+
+  it('reads MIDNIGHT and E/I headings', () => {
+    expect(parseHeading('EXT. PIER - MIDNIGHT')).toEqual({ prefix: 'EXT.', location: 'PIER', timeOfDay: 'MIDNIGHT' });
+    expect(parseHeading('E/I CAR - DAY')).toEqual({ prefix: 'INT./EXT.', location: 'CAR', timeOfDay: 'DAY' });
+  });
+
+  it('writes a crew call as a time, not as HH:MM text', () => {
+    expect(callTime('07:30')).toMatch(/7:30/);
+    expect(callTime('19:05')).toMatch(/7:05|19:05/);
+  });
+});
+

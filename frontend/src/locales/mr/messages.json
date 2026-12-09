@@ -245,7 +245,8 @@
         "time": "वेळ",
         "pages": "पाने",
         "cast": "कलाकार"
-      }
+      },
+      "banner": "बॅनर"
     },
     "dayOutOfDays": {
       "label": "कलाकारांचे कामाचे दिवस (Day Out of Days)",

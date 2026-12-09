@@ -104,3 +104,21 @@ describe('several tables as one PDF', () => {
     expect(pages[0].filter((i) => i.str.includes('Ferry'))).toHaveLength(1);
   });
 });
+
+describe('long rows and empty tables as PDF', () => {
+  it('carries a row taller than a page over onto the next', async () => {
+    const note = Array.from({ length: 120 }, (_, i) => `Line ${i + 1} of the note`).join('\n');
+    const pages = await read({ title: 'Notes', columns: ['Note'], rows: [[note]] });
+    expect(pages.length).toBeGreaterThan(1);
+    const text = pages.flat().map((i) => i.str);
+    expect(text).toContain('Line 1 of the note');
+    expect(text).toContain('Line 120 of the note');
+  });
+
+  it('starts the next table below "Nothing to report."', async () => {
+    const [page] = await read([{ title: 'Empty', columns: ['A'], rows: [] }, { title: 'Next', columns: ['B'], rows: [['b']] }]);
+    const nothing = page.find((i) => i.str.includes('Nothing'))!;
+    const next = page.find((i) => i.str === 'Next')!;
+    expect(nothing.y - next.y).toBeGreaterThan(28);
+  });
+});

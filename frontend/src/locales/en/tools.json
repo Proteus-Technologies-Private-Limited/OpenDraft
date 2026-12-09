@@ -573,7 +573,8 @@
     "crewCall": "Crew call",
     "notes": "Notes",
     "notesPlaceholder": "Crew calls, weather, parking, the nearest hospital…",
-    "none": "None."
+    "none": "None.",
+    "moveToDay": "Move to day…"
   },
   "insertText": {
     "noLine": "Put the cursor in a line of the script first.",

@@ -245,7 +245,8 @@
         "time": "সময়",
         "pages": "পাতা",
         "cast": "অভিনেতা"
-      }
+      },
+      "banner": "ব্যানার"
     },
     "dayOutOfDays": {
       "label": "কাস্টের কাজের দিন (Day Out of Days)",

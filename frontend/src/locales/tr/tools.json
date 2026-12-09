@@ -573,7 +573,8 @@
     "crewCall": "Ekip çağrısı",
     "notes": "Notlar",
     "notesPlaceholder": "Çağrı saatleri, hava, otopark, en yakın hastane…",
-    "none": "Yok."
+    "none": "Yok.",
+    "moveToDay": "Başka güne taşı…"
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",

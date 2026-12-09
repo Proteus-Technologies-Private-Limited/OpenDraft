@@ -245,7 +245,8 @@
         "time": "Time",
         "pages": "Pages",
         "cast": "Cast"
-      }
+      },
+      "banner": "Banner"
     },
     "dayOutOfDays": {
       "label": "Day Out of Days",

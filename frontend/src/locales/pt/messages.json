@@ -260,7 +260,8 @@
         "time": "Período",
         "pages": "Páginas",
         "cast": "Elenco"
-      }
+      },
+      "banner": "Faixa"
     },
     "dayOutOfDays": {
       "label": "Dias de trabalho do elenco (Day Out of Days)",

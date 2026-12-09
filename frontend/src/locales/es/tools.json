@@ -604,7 +604,8 @@
     "crewCall": "Citación del equipo",
     "notes": "Notas",
     "notesPlaceholder": "Citaciones, clima, aparcamiento, el hospital más cercano…",
-    "none": "Ninguno."
+    "none": "Ninguno.",
+    "moveToDay": "Mover a otro día…"
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",

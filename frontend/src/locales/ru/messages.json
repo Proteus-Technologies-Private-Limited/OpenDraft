@@ -275,7 +275,8 @@
         "time": "Время",
         "pages": "Страницы",
         "cast": "Актёры"
-      }
+      },
+      "banner": "Баннер"
     },
     "dayOutOfDays": {
       "label": "Рабочие дни актёров (Day Out of Days)",

@@ -305,7 +305,8 @@
         "time": "الوقت",
         "pages": "الصفحات",
         "cast": "الممثلون"
-      }
+      },
+      "banner": "لافتة"
     },
     "dayOutOfDays": {
       "label": "أيام عمل الممثلين (Day Out of Days)",

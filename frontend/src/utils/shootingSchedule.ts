@@ -38,6 +38,8 @@ const BANNER = 'banner:';
 export const isBanner = (id: string): boolean => id.startsWith(BANNER);
 export const newBannerId = (): string => `${BANNER}${uuid()}`;
 
+const KNOWN_FIELDS = new Set(['id', 'label', 'date', 'sceneIds', 'banners', 'callTime', 'notes']);
+
 /** A schedule as a file or a collaborator sent it, made safe to use. */
 export function normalizeSchedule(raw: unknown): ShootDay[] {
   if (!Array.isArray(raw)) return [];
@@ -54,7 +56,10 @@ export function normalizeSchedule(raw: unknown): ShootDay[] {
     const texts = d.banners && typeof d.banners === 'object' ? d.banners as Record<string, unknown> : {};
     const banners: Record<string, string> = {};
     for (const b of sceneIds.filter(isBanner)) banners[b] = typeof texts[b] === 'string' ? texts[b] as string : '';
+    // Fields this version does not know are kept, so an older app saving a newer file loses nothing.
+    const unknown = Object.fromEntries(Object.entries(d).filter(([key]) => !KNOWN_FIELDS.has(key)));
     days.push({
+      ...unknown,
       id,
       label: typeof d.label === 'string' ? d.label : '',
       date: typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : '',
@@ -84,6 +89,13 @@ export function assignScene(days: ShootDay[], sceneId: string, dayId: string | n
  */
 export function placeStrip(days: ShootDay[], stripId: string, dayId: string | null, beforeId: string | null): ShootDay[] {
   const from = days.find((d) => d.sceneIds.includes(stripId));
+  // Dropped on itself, or just before the strip it already precedes: nothing moves.
+  if (from && from.id === dayId && beforeId !== null) {
+    const at = from.sceneIds.indexOf(stripId);
+    if (beforeId === stripId || from.sceneIds[at + 1] === beforeId) return days;
+  }
+  if (from && from.id === dayId && beforeId === null && from.sceneIds[from.sceneIds.length - 1] === stripId) return days;
+  if (!from && dayId === null) return days;
   const text = isBanner(stripId) ? from?.banners?.[stripId] ?? '' : null;
   return days.map((day) => {
     const ids = day.sceneIds.filter((s) => s !== stripId);

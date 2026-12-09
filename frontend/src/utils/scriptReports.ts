@@ -484,7 +484,7 @@ function scheduleReport(input: ReportInput): ReportTable {
   for (const d of days) {
     const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
     for (const strip of d.strips) {
-      rows.push(strip.kind === 'scene' ? row(name, d.day.date, strip.scene) : [name, d.day.date, '', strip.text, '', '', '']);
+      rows.push(strip.kind === 'scene' ? row(name, d.day.date, strip.scene) : [name, d.day.date, t('messages:reports.schedule.banner'), strip.text, '', '', '']);
     }
     rows.push([name, d.day.date, t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']);
   }
@@ -814,8 +814,11 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
           x += widths[i];
         });
         y += h;
+        headerH = 36 + h;
         pdf.setFont('helvetica', 'normal');
       };
+      let headerH = 0;
+      const freshRoom = () => Math.floor((pageH - margin * 2 - headerH - pad * 2) / lineH);
 
       // A table after the first starts below the one before when its heading and a row fit.
       if (section > 0 || (index > 0 && y + 90 > pageH - margin)) {
@@ -827,25 +830,37 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
       header();
       if (table.rows.length === 0) {
         pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
+        y += lineH + pad * 2;
       }
       table.rows.forEach((row, r) => {
-        const cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
-        const h = Math.max(1, ...cells.map((l) => l.length)) * lineH + pad * 2;
-        if (y + h > pageH - margin) {
-          pdf.addPage();
-          y = margin;
-          header();
+        let cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+        // A row taller than a page (a long call-sheet note) carries on over the next;
+        // one that would fit on a fresh page starts there instead of splitting.
+        let started = false;
+        while (cells.length) {
+          const tallest = Math.max(1, ...cells.map((l) => l.length));
+          const fit = Math.floor((pageH - margin - y - pad * 2) / lineH);
+          if (fit < 1 || (fit < tallest && !started && tallest <= freshRoom())) {
+            pdf.addPage();
+            y = margin;
+            header();
+            continue;
+          }
+          started = true;
+          const lines = Math.min(tallest, fit);
+          const h = lines * lineH + pad * 2;
+          if (r % 2 === 1) {
+            pdf.setFillColor(248, 248, 248);
+            pdf.rect(margin, y, tableW, h, 'F');
+          }
+          let x = margin;
+          cells.forEach((cell, i) => {
+            cell.slice(0, lines).forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+            x += widths[i];
+          });
+          y += h;
+          cells = tallest > lines ? cells.map((cell) => cell.slice(lines)) : [];
         }
-        if (r % 2 === 1) {
-          pdf.setFillColor(248, 248, 248);
-          pdf.rect(margin, y, tableW, h, 'F');
-        }
-        let x = margin;
-        cells.forEach((lines, i) => {
-          lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
-          x += widths[i];
-        });
-        y += h;
       });
     });
   });

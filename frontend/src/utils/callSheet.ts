@@ -9,7 +9,7 @@
 import type { ReportTable } from '../plugins/registry';
 import type { LocationEntry } from '../services/api';
 import { t } from '../i18n';
-import { formatDate } from '../i18n/format';
+import { formatDate, formatTime } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { locationNamed } from './locationData';
 import { formatEighths } from './scriptReports';
@@ -19,6 +19,12 @@ import type { ScheduledDay } from './shootingSchedule';
 export function shootDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return date ? formatDate(new Date(y, m - 1, d), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : '';
+}
+
+/** An HH:MM crew call as the reader's language writes a time. */
+export function callTime(time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  return formatTime(new Date(2000, 0, 1, h, m), { hour: 'numeric', minute: '2-digit' });
 }
 
 export function callSheet(days: ScheduledDay[], index: number, locations: readonly LocationEntry[]): ReportTable[] {
@@ -34,7 +40,7 @@ export function callSheet(days: ScheduledDay[], index: number, locations: readon
     summary: [
       t('messages:reports.callSheet.dayOf', { number: day.number, total: days.length }),
       shootDate(day.day.date),
-      day.day.callTime ? t('messages:reports.callSheet.crewCall', { time: day.day.callTime }) : '',
+      day.day.callTime ? t('messages:reports.callSheet.crewCall', { time: callTime(day.day.callTime) }) : '',
       t('messages:reports.callSheet.pages', { pages: formatEighths(day.eighths) }),
     ].filter(Boolean).join(' · '),
     columns: [
@@ -43,7 +49,7 @@ export function callSheet(days: ScheduledDay[], index: number, locations: readon
       t('messages:reports.callSheet.castNumbers'),
     ],
     rows: day.strips.map((strip) => (strip.kind === 'banner'
-      ? ['', strip.text, '', '', '']
+      ? [t('messages:reports.schedule.banner'), strip.text, '', '', '']
       : [
         strip.scene.number, [strip.scene.prefix, strip.scene.location].filter(Boolean).join(' '),
         strip.scene.timeOfDay, formatEighths(strip.scene.eighths), castNumbers(strip.scene.cast),

@@ -12,7 +12,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
-import { FaArrowDown, FaArrowUp, FaClipboardList, FaTimes } from 'react-icons/fa';
+import { FaArrowDown, FaArrowUp, FaClipboardList, FaTimes, FaGripVertical } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
@@ -22,7 +22,7 @@ import { BUILT_IN_REPORTS, formatEighths, scheduleScenes } from '../utils/script
 import { ensureSceneUid, linkableScenes } from '../utils/beatScenes';
 import { saveReport } from '../utils/reportExport';
 import {
-  assignScene, layOutSchedule, moveItem, newBannerId, newShootDay, placeStrip, stripColor,
+  assignScene, isBanner, layOutSchedule, moveItem, newBannerId, newShootDay, placeStrip, stripColor,
   type ScheduleScene, type ShootDay,
 } from '../utils/shootingSchedule';
 import CallSheetDialog from './CallSheetDialog';
@@ -56,7 +56,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   }, [doc]);
   const layout = useMemo(() => layOutSchedule(days, scenes), [days, scenes]);
   const total = layout.days.reduce((n, d) => n + d.eighths, 0);
-  const update = (next: ShootDay[]) => setDays(next);
+  const update = (next: ShootDay[]) => { if (next !== days) setDays(next); };
   const dayName = (index: number, day: ShootDay) => day.label || t('schedule.dayN', { number: index + 1 });
 
   /**
@@ -94,13 +94,14 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
     const id = 'id' in dragged ? dragged.id : uidFor(dragged.scene, scenes.indexOf(dragged.scene));
     if (!id) { showToast(t('schedule.sceneNotFound'), 'error'); return; }
     // A banner belongs on a day; dropped anywhere else it stays where it was.
-    if (target.dayId === null && id.startsWith('banner:')) return;
+    if (target.dayId === null && isBanner(id)) return;
     update(placeStrip(useEditorStore.getState().shootingSchedule, id, target.dayId, target.beforeId));
   };
   /** Props that make an element a place to drop a strip. */
   const dropZone = (target: Drop) => ({
     onDragOver: (e: React.DragEvent) => {
-      if (!drag) return;
+      // A banner belongs on a day, so the unscheduled list does not take one.
+      if (!drag || (target.dayId === null && 'id' in drag && isBanner(drag.id))) return;
       e.preventDefault();
       e.stopPropagation();
       if (over?.dayId !== target.dayId || over?.beforeId !== target.beforeId) setOver(target);
@@ -110,6 +111,8 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const dragProps = (payload: Drag) => ({
     draggable: true,
     onDragStart: (e: React.DragEvent) => {
+      // Selecting a banner's text is not picking up its strip.
+      if ((e.target as HTMLElement).closest?.('input, select, button')) { e.preventDefault(); return; }
       e.dataTransfer.effectAllowed = 'move';
       // Firefox starts a drag only with some data set.
       e.dataTransfer.setData('text/plain', 'id' in payload ? payload.id : payload.scene.heading);
@@ -197,6 +200,14 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                         <button type="button" aria-label={strip.kind === 'scene' ? t('schedule.unschedule') : t('schedule.removeBanner')}
                           title={strip.kind === 'scene' ? t('schedule.unschedule') : t('schedule.removeBanner')}
                           onClick={() => update(strip.kind === 'scene' ? assignScene(days, id, null) : placeStrip(days, id, null, null))}><FaTimes /></button>
+                        {days.length > 1 && (
+                          <select className="schedule-assign" value="" aria-label={t('schedule.moveToDay')} title={t('schedule.moveToDay')}
+                            onChange={(e) => { if (e.target.value) update(placeStrip(days, id, e.target.value, null)); }}>
+                            <option value="">{t('schedule.moveToDay')}</option>
+                            {days.map((day, n) => (day.id === d.day.id ? null
+                              : <option key={day.id} value={day.id}>{dayName(n, day)}</option>))}
+                          </select>
+                        )}
                       </span>
                     );
                     const drop = isOver(d.day.id, id) ? ' schedule-drop-before' : '';
@@ -209,6 +220,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                     ) : (
                       <li key={id} className={`schedule-scene schedule-banner${drop}`}
                         {...dragProps({ id })} {...dropZone({ dayId: d.day.id, beforeId: id })}>
+                        <span className="schedule-grip" aria-hidden="true"><FaGripVertical /></span>
                         <input className="schedule-banner-text" value={strip.text} placeholder={t('schedule.bannerPlaceholder')}
                           aria-label={t('schedule.bannerText')}
                           onChange={(e) => editDay(d.day.id, { banners: { ...d.day.banners, [id]: e.target.value } })} />

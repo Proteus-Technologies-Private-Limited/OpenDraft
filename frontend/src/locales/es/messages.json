@@ -260,7 +260,8 @@
         "time": "Momento",
         "pages": "Páginas",
         "cast": "Reparto"
-      }
+      },
+      "banner": "Rótulo"
     },
     "dayOutOfDays": {
       "label": "Días de trabajo del reparto (Day Out of Days)",

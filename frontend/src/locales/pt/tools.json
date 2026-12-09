@@ -604,7 +604,8 @@
     "crewCall": "Chamada da equipe",
     "notes": "Observações",
     "notesPlaceholder": "Chamadas, clima, estacionamento, o hospital mais próximo…",
-    "none": "Nenhum."
+    "none": "Nenhum.",
+    "moveToDay": "Mover para outro dia…"
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",

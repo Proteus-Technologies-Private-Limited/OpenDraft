@@ -245,7 +245,8 @@
         "time": "Zaman",
         "pages": "Sayfa",
         "cast": "Oyuncular"
-      }
+      },
+      "banner": "Ara bilgi"
     },
     "dayOutOfDays": {
       "label": "Oyuncu Çalışma Günleri (Day Out of Days)",

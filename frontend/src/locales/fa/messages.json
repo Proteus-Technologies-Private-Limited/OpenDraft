@@ -245,7 +245,8 @@
         "time": "زمان",
         "pages": "صفحه",
         "cast": "بازیگران"
-      }
+      },
+      "banner": "بنر"
     },
     "dayOutOfDays": {
       "label": "روزهای کاری بازیگران (Day Out of Days)",

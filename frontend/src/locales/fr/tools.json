@@ -604,7 +604,8 @@
     "crewCall": "Convocation équipe",
     "notes": "Remarques",
     "notesPlaceholder": "Convocations, météo, stationnement, hôpital le plus proche…",
-    "none": "Aucun."
+    "none": "Aucun.",
+    "moveToDay": "Déplacer vers un jour…"
   },
   "insertText": {
     "noLine": "Placez d’abord le curseur sur une ligne du scénario.",

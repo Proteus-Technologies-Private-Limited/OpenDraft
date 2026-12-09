@@ -245,7 +245,8 @@
         "time": "நேரம்",
         "pages": "பக்கங்கள்",
         "cast": "நடிகர்கள்"
-      }
+      },
+      "banner": "பதாகை"
     },
     "dayOutOfDays": {
       "label": "நடிகர்களின் வேலை நாட்கள் (Day Out of Days)",

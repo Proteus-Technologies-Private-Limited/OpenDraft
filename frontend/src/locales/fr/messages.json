@@ -260,7 +260,8 @@
         "time": "Moment",
         "pages": "Pages",
         "cast": "Distribution"
-      }
+      },
+      "banner": "Bandeau"
     },
     "dayOutOfDays": {
       "label": "Jours de travail des comédiens (Day Out of Days)",
