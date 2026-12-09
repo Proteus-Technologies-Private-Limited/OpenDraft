@@ -24,6 +24,7 @@ A complete list of features in OpenDraft.
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
 - **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
+- **Character Interactions** -- A grid in Script Statistics of the scenes each pair of main characters speaks in together, with how often they answer each other, the first scene they share, and the pairs who never meet
 
 ## Story Planning
 

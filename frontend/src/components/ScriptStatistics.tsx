@@ -10,6 +10,7 @@ import {
   computeSceneBreakdown,
   computePacingData,
   computeCharacterPresence,
+  computeCharacterInteractions,
   sortPresence,
   type PresenceOrder,
 } from '../utils/scriptStatistics';
@@ -29,6 +30,14 @@ interface Props {
 
 /** The presence map shows this many characters until the writer asks for everyone. */
 const PRESENCE_ROWS = 20;
+/** The interaction grid compares the characters in the most scenes; more would not fit a dialog. */
+const INTERACTION_CHARACTERS = 12;
+
+/** Opaque, from pale to mid blue, so the dark ink on it stays readable in every theme. */
+const interactionFill = (strength: number) => {
+  const mix = (pale: number, strong: number) => Math.round(pale + (strong - pale) * strength);
+  return `rgb(${mix(219, 96)}, ${mix(234, 165)}, ${mix(254, 250)})`;
+};
 const PRESENCE_ORDERS: PresenceOrder[] = ['scenes', 'first', 'last', 'dialogue', 'name'];
 /** A dot's size by how much the character says in the scene: a line, a few, or a lot. */
 const dotSize = (speeches: number) => (speeches >= 4 ? 12 : speeches >= 2 ? 9 : 6);
@@ -54,6 +63,22 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
     const sorted = sortPresence(charPresence, presenceOrder);
     return presenceAll ? sorted : sorted.slice(0, PRESENCE_ROWS);
   }, [charPresence, presenceOrder, presenceAll]);
+  const interactionCast = useMemo(
+    () => sortPresence(charPresence, 'scenes').slice(0, INTERACTION_CHARACTERS),
+    [charPresence],
+  );
+  const interactions = useMemo(
+    () => computeCharacterInteractions(doc, interactionCast.map((cp) => cp.name)),
+    [doc, interactionCast],
+  );
+  const neverTogether = useMemo(
+    () => interactionCast.flatMap((a, i) => interactionCast.slice(i + 1).flatMap((b, k) =>
+      interactions.shared[i][i + 1 + k] === 0
+        ? [{ key: `${i}:${i + 1 + k}`, label: t('statistics.interactions.pair', { a: a.name, b: b.name }) }]
+        : [])),
+    [interactionCast, interactions, t],
+  );
+  const [interactionTip, setInteractionTip] = useState<{ name: string; text: string } | null>(null);
   const timingResult = useMemo(() => computeSceneTiming(doc), [doc]);
 
   const sceneHeadings = useMemo(() => pacingData.map((d) => d.heading), [pacingData]);
@@ -419,7 +444,82 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
           </div>
         )}
 
-        {/* G. Timing Report */}
+        {/* G. Character Interactions */}
+        {interactionCast.length > 1 && (
+          <div className="stats-section" id="stats-interactions">
+            <h3 className="stats-section-title">{t('statistics.interactions.title')}</h3>
+            <p className="stats-interactions-hint">{t('statistics.interactions.hint')}</p>
+            <div className="stats-presence-scroll">
+              <table className="stats-presence-table stats-interactions-table">
+                <thead>
+                  <tr>
+                    <td className="stats-presence-name-col" />
+                    {interactionCast.map((cp) => (
+                      <th key={cp.name} scope="col" className="stats-interactions-head" title={cp.name}>
+                        <span>{cp.name}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {interactionCast.map((a, i) => (
+                    <tr key={a.name}>
+                      <th scope="row" className="stats-presence-name-col">
+                        <span className="stats-color-dot" style={{ background: a.color || '#666' }} />
+                        {a.name}
+                      </th>
+                      {interactionCast.map((b, j) => {
+                        const together = interactions.shared[i][j];
+                        const own = i === j;
+                        const name = own ? a.name : t('statistics.interactions.pair', { a: a.name, b: b.name });
+                        const tip = own
+                          ? t('statistics.interactions.ownTip', { scenes: together })
+                          : together
+                            ? t('statistics.interactions.pairTip', {
+                                scenes: together,
+                                exchanges: interactions.exchanges[i][j],
+                                first: pacingData[interactions.firstTogether[i][j]].number,
+                              })
+                            : t('statistics.interactions.apart');
+                        const strength = own ? 0 : together / Math.max(1, Math.min(interactions.shared[i][i], interactions.shared[j][j]));
+                        return (
+                          <td
+                            key={b.name}
+                            className={`stats-interactions-cell${own ? ' stats-interactions-own' : together ? ' stats-interactions-fill' : ''}`}
+                            style={own || !together ? undefined : { background: interactionFill(strength) }}
+                          >
+                            <button
+                              type="button"
+                              className="stats-interactions-button"
+                              title={`${name}: ${tip}`}
+                              aria-label={`${name}: ${tip}`}
+                              onClick={() => setInteractionTip({ name, text: tip })}
+                            >
+                              {own ? '' : together || ''}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="stats-presence-tip" aria-live="polite">
+              {interactionTip && <><strong>{interactionTip.name}</strong> {interactionTip.text}</>}
+            </p>
+            {neverTogether.length > 0 && (
+              <div className="stats-interactions-never">
+                <strong id="stats-interactions-never">{t('statistics.interactions.never')}</strong>
+                <ul aria-labelledby="stats-interactions-never">
+                  {neverTogether.map((pair) => <li key={pair.key}>{pair.label}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* H. Timing Report */}
         {timingResult.scenes.length > 0 && (
           <div className="stats-section" id="stats-timing-report">
             <h3 className="stats-section-title">{t('statistics.timing.title', { time: formatRuntime(timingResult.totalSeconds) })}</h3>

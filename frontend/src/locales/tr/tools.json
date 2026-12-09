@@ -101,6 +101,15 @@
       "speeches_one": "{{count}} replik",
       "speeches_other": "{{count}} replik"
     },
+    "interactions": {
+      "title": "Karakter etkileşimleri",
+      "hint": "En çok sahnede yer alan karakterler için, her ikilinin birlikte konuştuğu sahne sayısı. Karşılıklı konuşma, birinin diğerinin hemen ardından konuşmasıdır. Ayrıntılar için bir kareye dokunun.",
+      "pair": "{{a}} ve {{b}}",
+      "pairTip": "Birlikte sahne: {{scenes}} · Karşılıklı konuşma: {{exchanges}} · İlk kez birlikte: sahne {{first}}",
+      "ownTip": "Sahne: {{scenes}}",
+      "apart": "Aynı sahnede hiç konuşmuyorlar",
+      "never": "Hiç aynı sahnede değil:"
+    },
     "timing": {
       "title": "Süre raporu — tahmini {{time}}",
       "columns": {

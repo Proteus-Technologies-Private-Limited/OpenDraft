@@ -101,6 +101,15 @@
       "speeches_one": "{{count}} speech",
       "speeches_other": "{{count}} speeches"
     },
+    "interactions": {
+      "title": "Character Interactions",
+      "hint": "How many scenes each pair speaks in together, for the characters in the most scenes. An exchange is one speaking straight after the other. Tap a square for details.",
+      "pair": "{{a}} and {{b}}",
+      "pairTip": "Scenes together: {{scenes}} · Exchanges: {{exchanges}} · First together: scene {{first}}",
+      "ownTip": "Scenes: {{scenes}}",
+      "apart": "Never speak in the same scene",
+      "never": "Never in a scene together:"
+    },
     "timing": {
       "title": "Timing Report — Est. {{time}}",
       "columns": {
