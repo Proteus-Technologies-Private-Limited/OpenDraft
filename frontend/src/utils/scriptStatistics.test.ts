@@ -210,4 +210,22 @@ describe('character interactions', () => {
     expect(exchanges).toEqual([[0, 1], [1, 0]]);
     expect(computeCharacterPresence(dual, []).map((e) => [e.name, e.speeches])).toEqual([['ANA', [2]], ['BEN', [1]]]);
   });
+
+  it('does not count a cue with no speech under it as speaking, or as an exchange', () => {
+    const left: JSONContent = {
+      type: 'doc',
+      content: [n('sceneHeading', 'INT. HALL - DAY'), ...say('ANA'), n('character', 'BEN'), n('action', 'He says nothing.'), ...say('ANA')],
+    };
+    const { shared, exchanges } = computeCharacterInteractions(left, ['ANA', 'BEN']);
+    expect(shared).toEqual([[1, 0], [0, 0]]);
+    expect(exchanges).toEqual([[0, 0], [0, 0]]);
+  });
+
+  it('reads a cue the way the reports do, extensions and all', () => {
+    const ext: JSONContent = {
+      type: 'doc',
+      content: [n('sceneHeading', 'INT. HALL - DAY'), ...say('ANA (PRE-LAP)'), ...say('BEN (ON PHONE)'), ...say('ANA  (CONT’D)')],
+    };
+    expect(computeCharacterInteractions(ext, ['ANA', 'BEN']).exchanges).toEqual([[0, 2], [2, 0]]);
+  });
 });

@@ -291,6 +291,11 @@
   margin: 6px 0 0;
 }
 
+.stats-interactions-never ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+
 .stats-interactions-head {
   vertical-align: bottom;
   font-weight: 500 !important;
@@ -307,11 +312,36 @@
 }
 
 .stats-interactions-cell {
-  min-width: 26px;
-  height: 26px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 !important;
   border: 1px solid var(--fd-border);
   color: var(--fd-text);
+}
+
+.stats-interactions-table th[scope='row'] {
+  font-weight: inherit;
+  text-align: start;
+}
+
+/* The whole square is the button, so it is a finger's size and takes Tab. */
+.stats-interactions-button {
+  display: block;
+  width: 100%;
+  min-width: 32px;
+  height: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
+}
+
+.stats-interactions-button:focus-visible {
+  outline: 2px solid var(--fd-accent, #3b82f6);
+  outline-offset: -2px;
 }
 
 /* Its own ink: the fill is the same light blue whatever the theme. */

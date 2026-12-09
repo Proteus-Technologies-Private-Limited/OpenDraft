@@ -451,9 +451,9 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
               <table className="stats-presence-table stats-interactions-table">
                 <thead>
                   <tr>
-                    <th className="stats-presence-name-col" />
+                    <td className="stats-presence-name-col" />
                     {interactionCast.map((cp) => (
-                      <th key={cp.name} className="stats-interactions-head" title={cp.name}>
+                      <th key={cp.name} scope="col" className="stats-interactions-head" title={cp.name}>
                         <span>{cp.name}</span>
                       </th>
                     ))}
@@ -462,10 +462,10 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                 <tbody>
                   {interactionCast.map((a, i) => (
                     <tr key={a.name}>
-                      <td className="stats-presence-name-col">
+                      <th scope="row" className="stats-presence-name-col">
                         <span className="stats-color-dot" style={{ background: a.color || '#666' }} />
                         {a.name}
-                      </td>
+                      </th>
                       {interactionCast.map((b, j) => {
                         const together = interactions.shared[i][j];
                         const own = i === j;
@@ -485,11 +485,16 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                             key={b.name}
                             className={`stats-interactions-cell${own ? ' stats-interactions-own' : together ? ' stats-interactions-fill' : ''}`}
                             style={own || !together ? undefined : { background: interactionFill(strength) }}
-                            title={`${name}: ${tip}`}
-                            aria-label={`${name}: ${tip}`}
-                            onClick={() => setInteractionTip({ name, text: tip })}
                           >
-                            {own ? '' : together || ''}
+                            <button
+                              type="button"
+                              className="stats-interactions-button"
+                              title={`${name}: ${tip}`}
+                              aria-label={`${name}: ${tip}`}
+                              onClick={() => setInteractionTip({ name, text: tip })}
+                            >
+                              {own ? '' : together || ''}
+                            </button>
                           </td>
                         );
                       })}
@@ -502,9 +507,12 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
               {interactionTip && <><strong>{interactionTip.name}</strong> {interactionTip.text}</>}
             </p>
             {neverTogether.length > 0 && (
-              <p className="stats-interactions-never">
-                <strong>{t('statistics.interactions.never')}</strong> {neverTogether.join(', ')}
-              </p>
+              <div className="stats-interactions-never">
+                <strong id="stats-interactions-never">{t('statistics.interactions.never')}</strong>
+                <ul aria-labelledby="stats-interactions-never">
+                  {neverTogether.map((pair) => <li key={pair}>{pair}</li>)}
+                </ul>
+              </div>
             )}
           </div>
         )}

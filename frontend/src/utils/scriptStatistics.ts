@@ -173,6 +173,15 @@ interface SceneData {
   totalWords: number;
 }
 
+/** A character cue without the extensions that do not change who is talking —
+ *  a comic script's balloon types (OFF), (WHISPER), (THOUGHT) among them. */
+export function cueName(text: string): string {
+  return text.trim().toUpperCase()
+    .replace(/\s*\((?:V\.O\.|O\.S\.|O\.C\.|CONT['’]?D|CONT\.?|CONTINUED|PRE-LAP|FILTERED|ON PHONE|INTO PHONE|SUBTITLED|OFF|WHISPER|THOUGHT|ELECTRONIC|BURST)\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Top-level blocks, with a dual dialogue's speeches in its place: the left column, then the right. */
 function* scriptBlocks(content: JSONContent[]): Generator<JSONContent> {
   for (const node of content) {
@@ -188,6 +197,9 @@ function extractSceneData(doc: JSONContent): SceneData[] {
   const scenes: SceneData[] = [];
   let current: SceneData | null = null;
   let lastCharacter = '';
+  // A cue counts once its speech does: a cue left with no dialogue under it
+  // is not that character speaking.
+  let cueSpoke = true;
 
   if (!doc.content) return scenes;
 
@@ -224,19 +236,20 @@ function extractSceneData(doc: JSONContent): SceneData[] {
     } else if (current) {
       current.totalWords += words;
       if (type === 'character') {
-        lastCharacter = text.trim().toUpperCase()
-          .replace(/\s*\(V\.O\.\)|\(O\.S\.\)|\(O\.C\.\)|\(CONT'D\)|\(CONT\)/gi, '')
-          .trim();
-        if (!current.dialogueByCharacter.has(lastCharacter)) {
-          current.dialogueByCharacter.set(lastCharacter, { lines: 0, words: 0 });
-        }
-        current.speakers.push(lastCharacter);
+        lastCharacter = cueName(text);
+        cueSpoke = false;
       } else if (type === 'dialogue' && lastCharacter) {
-        const entry = current.dialogueByCharacter.get(lastCharacter);
-        if (entry) {
-          entry.lines++;
-          entry.words += words;
+        let entry = current.dialogueByCharacter.get(lastCharacter);
+        if (!entry) {
+          entry = { lines: 0, words: 0 };
+          current.dialogueByCharacter.set(lastCharacter, entry);
         }
+        if (!cueSpoke) {
+          current.speakers.push(lastCharacter);
+          cueSpoke = true;
+        }
+        entry.lines++;
+        entry.words += words;
       } else if (type === 'parenthetical') {
         // parentheticals don't count as dialogue words
       } else if (type === 'action' || type === 'general') {

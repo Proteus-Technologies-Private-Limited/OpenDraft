@@ -13,7 +13,9 @@ import type { CharacterProfile, TagCategory, TagItem } from '../stores/editorSto
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
 import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './scriptTiming';
-import { parseHeading } from './scriptStatistics';
+import { cueName, parseHeading } from './scriptStatistics';
+
+export { cueName };
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
@@ -70,14 +72,6 @@ export interface BuiltInReport {
   build: (input: ReportInput) => ReportTable;
 }
 
-/** A character cue without the extensions that do not change who is talking —
- *  a comic script's balloon types (OFF), (WHISPER), (THOUGHT) among them. */
-export function cueName(text: string): string {
-  return text.trim().toUpperCase()
-    .replace(/\s*\((?:V\.O\.|O\.S\.|O\.C\.|CONT['’]?D|CONT\.?|CONTINUED|PRE-LAP|FILTERED|ON PHONE|INTO PHONE|SUBTITLED|OFF|WHISPER|THOUGHT|ELECTRONIC|BURST)\)/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 /** One scene as the reports see it. */
 export interface ReportScene {
