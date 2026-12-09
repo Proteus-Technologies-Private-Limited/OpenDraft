@@ -64,6 +64,19 @@ describe('bookmarks from the script', () => {
     expect(scriptBookmarks(content, sheets, sheets, false)[1].children[0].title).toBe('INT. HARBOUR - DAY');
   });
 
+  it('leaves out struck-through scenes, and a struck act unless it still holds a scene', () => {
+    // ACT ONE and its scene 2 struck, and ACT TWO's heading; scene 4 and 5A are not.
+    const struck = (i: number) => [1, 2, 5].includes(i);
+    expect(scriptBookmarks(content, sheets, sheets, true, struck)).toEqual([
+      B('1. INT. COLD OPEN - NIGHT', 1),
+      // A struck act still holds the scenes that are not, opening where the first does.
+      B('ACT ONE', 3, [B('SCENE 4', 3)]),
+      B('ACT TWO', 4, [B('5A. EXT. QUAY - DAY', 4)]),
+    ]);
+    // An act with every scene struck goes.
+    expect(scriptBookmarks(content, sheets, sheets, true, (i) => i >= 1 && i <= 4).map((b) => b.title)).toEqual(['1. INT. COLD OPEN - NIGHT', 'ACT TWO']);
+  });
+
   it('runs a scene to the last sheet any of its blocks is on', () => {
     const scene = [T('sceneHeading', 'INT. HARBOUR - DAY'), T('action', 'Long.'), T('action', 'Longer.'), T('sceneHeading', 'EXT. QUAY - DAY')];
     const marks = scriptBookmarks(scene, new Map([[0, 2], [1, 2], [2, 3], [3, 5]]), new Map([[0, 2], [1, 3], [2, 4], [3, 5]]), false);
@@ -109,6 +122,10 @@ describe('text for the PDF', () => {
   it('names the language from the script’s own text, whatever the interface language, and only when it is clear', () => {
     expect(scriptLanguage('காட்சி ஒன்று')).toBe('ta');
     expect(scriptLanguage('INT. CASA - DÍA. María entra. ¿Qué es esto? No sé, es una carta por el correo y los niños están en el colegio.')).toBe('es');
+    // "van" is Dutch, but Spanish says it every day ("ellos van"): it must not cost a short Spanish script its tag.
+    expect(scriptLanguage('INT. CASA - NOCHE. Los niños van al mar. ¿Por qué van? No, van con el perro.')).toBe('es');
+    // Nor is Italian "che": Argentine Spanish says it to everyone.
+    expect(scriptLanguage('INT. BAR - NOCHE. Che, ¿qué hacés? Che, el bondi y los pibes. Che, ¿por qué una birra? Che.')).toBe('es');
     expect(scriptLanguage('INT. HOUSE - DAY. Sam waits by the door. What is it? It is a letter, and you are late with the rent.')).toBe('en');
     expect(scriptLanguage('INT. MAISON - JOUR. Je ne sais pas. Vous êtes en retard et les enfants ne sont pas là, qui est à la porte ?')).toBe('fr');
     expect(scriptLanguage('मी घरी आहे आणि तू काय करत आहेस? मला माहीत नाही, पण ते तिथे होता.')).toBe('mr');
@@ -119,6 +136,30 @@ describe('text for the PDF', () => {
     // Chinese with some Latin letters: no clear majority in a writing system the app knows.
     expect(scriptLanguage('内景 咖啡馆 日 MAYA 走进来 她点了一杯茶 然后坐下 CUT TO')).toBeNull();
     expect(scriptLanguage('123')).toBeNull();
+  });
+
+  it('leaves the language off a script in a neighbour of the app’s languages, rather than naming the wrong one', () => {
+    // Italian, German and Dutch share the Latin alphabet with Portuguese, Spanish and English; Ukrainian and Bulgarian share Russian's.
+    expect(scriptLanguage('INT. CASA - GIORNO. Io e te andiamo da Marco e da Anna, e lui è a casa o no? Non so cosa sia questo, è per te e per me, e sono qui da ieri.')).toBeNull();
+    expect(scriptLanguage('INT. HAUS - TAG. Ich weiß es nicht. Das ist der Brief, und die Kinder sind nicht mit dir auf der Straße. Du bist zu spät.')).toBeNull();
+    expect(scriptLanguage('INT. HUIS - DAG. Ik weet het niet. Dat is een brief van hem, maar hij is er ook nog niet. Wat zijn we laat.')).toBeNull();
+    expect(scriptLanguage('Я не знаю, що це. Він живе в місті, а я на селі. Я не можу, і ти не підеш на роботу в неділю. Це не так.')).toBeNull();
+    expect(scriptLanguage('Не знам какво е това. Той си е вкъщи и ще дойде, да се видим във града, който е голям. Те са тук.')).toBeNull();
+    // The app's own languages are still named beside them.
+    expect(scriptLanguage('INT. CASA - DIA. Você não sabe o que é isso? É uma carta do banco, e os meninos da escola estão lá fora.')).toBe('pt');
+    expect(scriptLanguage('Я не знаю, что это. Он говорит, что ты и мы там, а вы здесь. Как это так? Это не он.')).toBe('ru');
+  });
+
+  it('does not let a neighbour\u2019s word that the app\u2019s languages use too take a script\u2019s language away', () => {
+    // "il", "non" and "du" are everyday French; "да", "та" and "той" everyday Russian.
+    const french = 'INT. APPARTEMENT - NUIT. Il pleut. Claire ferme la fenêtre. CLAIRE : Non, il ne viendra pas. Il me l\u2019a dit. '
+      + 'MARC : Il a promis du pain et du vin. CLAIRE : Il promet beaucoup. Non, merci, je le connais.';
+    expect(scriptLanguage(french)).toBe('fr');
+    expect(scriptLanguage(Array(20).fill(french).join(' '))).toBe('fr');
+    const russian = 'ИНТ. КУХНЯ - НОЧЬ. МАША: Да, да, я знаю. Та женщина была здесь? ПЕТЯ: Да. Той ночью она не спала, и я тоже. МАША: Да ну, ты шутишь. Что это?';
+    expect(scriptLanguage(russian)).toBe('ru');
+    expect(scriptLanguage('INT. HOUSE - NIGHT. Do not let the old dog die. You and I will see what is in the box, and it is late.')).toBe('en');
+    expect(scriptLanguage('INT. CASA - NOITE. Você não sabe? É o carro das meninas, e o pai da Ana está lá fora com um amigo.')).toBe('pt');
   });
 });
 
@@ -192,6 +233,14 @@ describe('an exported PDF', () => {
     const doc = await open({ includeTitlePage: false, pageSelection: { keep: (i: number) => script.content![i].content?.[0]?.text === 'Fog.' } });
     expect(doc.numPages).toBe(1);
     expect(await outlineOf(doc)).toEqual([['ACT ONE', 1, [['2. EXT. QUAY - NIGHT', 1], ['3. INT. CAFÉ - DAY', 1]]]]);
+  });
+
+  it('gives sides no bookmarks for the scenes they strike through', async () => {
+    // Scene 2 chosen: scene 3, on the same page, is crossed out, and so is the act heading.
+    const chosen = (i: number) => i === 4 || i === 5;
+    const doc = await open({ includeTitlePage: false, pageSelection: { keep: chosen, crossOutOthers: true } });
+    expect(doc.numPages).toBe(1);
+    expect(await outlineOf(doc)).toEqual([['ACT ONE', 1, [['2. EXT. QUAY - NIGHT', 1]]]]);
   });
 
   it('names the writer only when the title page is printed, so a blind copy carries no name', async () => {
