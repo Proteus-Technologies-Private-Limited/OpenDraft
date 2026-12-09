@@ -8,6 +8,7 @@
  */
 import type { Node as PmNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/react';
+import type { Transaction } from '@tiptap/pm/state';
 
 export const STORYBOARD_ATTR = 'storyboard';
 
@@ -58,27 +59,14 @@ export const storyboardAttribute = {
   },
 };
 
-/**
- * Where a strip of frames lives: a scene by its uid, or a shot by its place
- * among that scene's shots. `pos` is only the fallback for a heading with no
- * uid, since a position goes stale as soon as the script is edited.
- */
-export interface StoryboardTarget {
-  pos: number;
-  sceneUid: string | null;
-  shot: number | null;
-}
-
 export interface StoryboardShot {
   pos: number;
-  target: StoryboardTarget;
   text: string;
   frames: StoryboardFrame[];
 }
 
 export interface StoryboardScene {
   pos: number;
-  target: StoryboardTarget;
   heading: string;
   number: string | null;
   frames: StoryboardFrame[];
@@ -93,23 +81,15 @@ export function collectStoryboard(doc: PmNode): StoryboardScene[] {
   const scenes: StoryboardScene[] = [];
   doc.forEach((node, pos) => {
     if (node.type.name === 'sceneHeading') {
-      const sceneUid = typeof node.attrs.sceneUid === 'string' && node.attrs.sceneUid ? node.attrs.sceneUid : null;
       scenes.push({
         pos,
-        target: { pos, sceneUid, shot: null },
         heading: node.textContent,
         number: node.attrs.sceneNumber ? String(node.attrs.sceneNumber) : null,
         frames: readStoryboard(node.attrs[STORYBOARD_ATTR]),
         shots: [],
       });
     } else if (node.type.name === 'shot' && scenes.length) {
-      const scene = scenes[scenes.length - 1];
-      scene.shots.push({
-        pos,
-        target: { pos, sceneUid: scene.target.sceneUid, shot: scene.shots.length },
-        text: node.textContent,
-        frames: readStoryboard(node.attrs[STORYBOARD_ATTR]),
-      });
+      scenes[scenes.length - 1].shots.push({ pos, text: node.textContent, frames: readStoryboard(node.attrs[STORYBOARD_ATTR]) });
     }
   });
   return scenes;
@@ -119,28 +99,55 @@ export function collectStoryboard(doc: PmNode): StoryboardScene[] {
 export const frameCount = (scenes: StoryboardScene[]) =>
   scenes.reduce((sum, s) => sum + s.frames.length + s.shots.reduce((n, shot) => n + shot.frames.length, 0), 0);
 
-/** Where the target is in `doc` now, or null when it is gone. */
-export function findStoryboardTarget(doc: PmNode, target: StoryboardTarget): number | null {
-  if (!target.sceneUid) {
-    const node = doc.nodeAt(target.pos);
-    return node?.type.name === (target.shot === null ? 'sceneHeading' : 'shot') ? target.pos : null;
-  }
-  const scene = collectStoryboard(doc).find((s) => s.target.sceneUid === target.sceneUid);
-  if (!scene) return null;
-  if (target.shot === null) return scene.pos;
-  return scene.shots[target.shot]?.pos ?? null;
+const holdsFrames = (node: PmNode | null | undefined) => node?.type.name === 'sceneHeading' || node?.type.name === 'shot';
+
+/**
+ * Rewrite the frames on the scene heading or shot at `pos`. Throws when there
+ * is none there, so the caller can tell the writer.
+ */
+export function writeStoryboard(editor: Editor, pos: number, change: (frames: StoryboardFrame[]) => StoryboardFrame[]): void {
+  const node = editor.state.doc.nodeAt(pos);
+  if (!node || !holdsFrames(node)) throw new Error('The scene heading or shot is gone.');
+  const frames = change(readStoryboard(node.attrs[STORYBOARD_ATTR]));
+  editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, STORYBOARD_ATTR, storyboardAttr(frames)));
+}
+
+/** Where the scene heading or shot holding the frame is now, or null when it is gone. */
+export function frameOwner(doc: PmNode, frameId: string): number | null {
+  let found: number | null = null;
+  doc.forEach((node, pos) => {
+    if (found === null && holdsFrames(node) && readStoryboard(node.attrs[STORYBOARD_ATTR]).some((f) => f.id === frameId)) found = pos;
+  });
+  return found;
 }
 
 /**
- * Rewrite the frames on the scene heading or shot the target names, wherever
- * it is now. Throws when it is gone, so the caller can tell the writer.
+ * Change the list holding a frame, wherever that scene heading or shot is
+ * now: a frame is found by its id, never by where it was when it was drawn.
  */
-export function writeStoryboard(editor: Editor, target: StoryboardTarget, change: (frames: StoryboardFrame[]) => StoryboardFrame[]): void {
-  const pos = findStoryboardTarget(editor.state.doc, target);
-  const node = pos === null ? null : editor.state.doc.nodeAt(pos);
-  if (pos === null || !node) throw new Error('The scene heading or shot is gone.');
-  const frames = change(readStoryboard(node.attrs[STORYBOARD_ATTR]));
-  editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, STORYBOARD_ATTR, storyboardAttr(frames)));
+export function changeFrame(
+  editor: Editor, frameId: string, change: (frames: StoryboardFrame[], index: number) => StoryboardFrame[],
+): void {
+  const pos = frameOwner(editor.state.doc, frameId);
+  if (pos === null) throw new Error('The frame is gone.');
+  writeStoryboard(editor, pos, (frames) => change(frames, frames.findIndex((f) => f.id === frameId)));
+}
+
+/**
+ * Follow a position through every change made while something slow (a file
+ * picker, an upload) is under way. `current()` is null once the element at it
+ * is deleted.
+ */
+export function followPosition(editor: Editor, pos: number): { current(): number | null; stop(): void } {
+  // Followed from just inside the element: an insertion right before it moves it, and only its own deletion covers this point.
+  let inside: number | null = pos + 1;
+  const follow = ({ transaction }: { transaction: Transaction }) => {
+    if (inside === null || !transaction.docChanged) return;
+    const mapped = transaction.mapping.mapResult(inside, -1);
+    inside = mapped.deletedAcross ? null : mapped.pos;
+  };
+  editor.on('transaction', follow);
+  return { current: () => (inside === null ? null : inside - 1), stop: () => { editor.off('transaction', follow); } };
 }
 
 /** Move the frame at `from` to `to` in a copy of the list. */

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { testSchema, block, doc } from '../test/screenplaySchema';
-import { collectStoryboard, findStoryboardTarget, frameCount, moveFrame, readStoryboard, type StoryboardFrame } from './storyboard';
+import { EditorState, type Transaction } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
+import { collectStoryboard, followPosition, frameCount, frameOwner, moveFrame, readStoryboard, type StoryboardFrame } from './storyboard';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { remapAssets } from './zipImport';
 
@@ -33,15 +35,36 @@ describe('storyboard', () => {
     expect(readStoryboard('nope')).toEqual([]);
   });
 
-  it('finds a scene or shot by its scene uid after the script above it changed', () => {
-    const uid = (b: ReturnType<typeof block>, sceneUid: string) => ({ ...b, attrs: { ...b.attrs, sceneUid } });
-    const before = testSchema.nodeFromJSON(doc(uid(block('sceneHeading', 'INT. A - DAY'), 's1'), block('shot', 'ANGLE ON B')));
-    const [scene] = collectStoryboard(before);
-    const after = testSchema.nodeFromJSON(doc(block('action', 'A new line above.'), uid(block('sceneHeading', 'INT. A - DAY'), 's1'), block('shot', 'ANGLE ON B')));
-    const [moved] = collectStoryboard(after);
-    expect(findStoryboardTarget(after, scene.target)).toBe(moved.pos);
-    expect(findStoryboardTarget(after, scene.shots[0].target)).toBe(moved.shots[0].pos);
-    expect(findStoryboardTarget(after, { ...scene.target, sceneUid: 'gone' })).toBeNull();
+  it('follows a shot through edits made while a picture is added, and lets go of one that is deleted', () => {
+    let state = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(script) });
+    const handlers: Array<(e: { transaction: Transaction }) => void> = [];
+    const editor = {
+      on: (_: string, h: (e: { transaction: Transaction }) => void) => handlers.push(h),
+      off: (_: string, h: (e: { transaction: Transaction }) => void) => handlers.splice(handlers.indexOf(h), 1),
+    } as unknown as Editor;
+    const apply = (tr: Transaction) => { state = state.apply(tr); handlers.forEach((h) => h({ transaction: tr })); };
+    const shot = collectStoryboard(state.doc)[1].shots[0];
+    const followed = followPosition(editor, shot.pos);
+    // Another shot is written into the same scene, ahead of it, while the picker is open.
+    const heading = collectStoryboard(state.doc)[1].pos;
+    apply(state.tr.insert(heading + state.doc.nodeAt(heading)!.nodeSize, testSchema.nodeFromJSON(block('shot', 'INSERT - THE MAP'))));
+    expect(followed.current()).not.toBe(shot.pos);
+    expect(state.doc.nodeAt(followed.current()!)!.textContent).toBe('ANGLE ON THE SEA');
+    apply(state.tr.delete(followed.current()!, followed.current()! + state.doc.nodeAt(followed.current()!)!.nodeSize));
+    expect(followed.current()).toBeNull();
+    followed.stop();
+    expect(handlers).toHaveLength(0);
+  });
+
+  it('finds the element holding a frame wherever it is now', () => {
+    const doc = testSchema.nodeFromJSON(script);
+    expect(doc.nodeAt(frameOwner(doc, 'f3')!)!.textContent).toBe('CLOSE ON MARA');
+    expect(frameOwner(doc, 'nope')).toBeNull();
+  });
+
+  it('points an imported frame at the name its picture is stored under', () => {
+    const moved = remapAssets(script, new Map([['a-f1', 'n1']]), 'p2', new Map([['n1', 'n1.png']]));
+    expect((moved.content![1].attrs!.storyboard as StoryboardFrame[])[0]).toMatchObject({ assetId: 'n1', projectId: 'p2', filename: 'n1.png' });
   });
 
   it('moves a frame, and leaves the list alone for a move off either end', () => {

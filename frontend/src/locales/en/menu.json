@@ -417,7 +417,9 @@
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
     "nameIdeas": "Character Name Ideas…",
     "storyboard": "Storyboard…",
-    "storyboardTip": "Picture frames for each scene and shot"
+    "storyboardTip": "Picture frames for each scene and shot",
+    "shortenScript": "Shorten Script…",
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
   },
   "help": {
     "help": "Help",

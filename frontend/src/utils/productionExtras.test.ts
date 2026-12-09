@@ -83,7 +83,7 @@ describe('storyboard PDF', () => {
     if (typeof testWindow.atob !== 'function') Object.assign(testWindow, { atob, btoa });
     const frame = { id: 'f', assetId: 'a', projectId: 'p', filename: null, caption: 'Wide' };
     const bytes = await storyboardToPdf(
-      [{ pos: 0, target: { pos: 0, sceneUid: null, shot: null }, heading: 'INT. KITCHEN - NIGHT', number: '1', frames: [frame], shots: [] }],
+      [{ pos: 0, heading: 'INT. KITCHEN - NIGHT', number: '1', frames: [frame], shots: [] }],
       'Harbour Lights',
       { title: 'Storyboard', frame: (n) => `Frame ${n}`, missing: 'Missing', page: (n, t) => `${n}/${t}` },
       { load: async () => null },

@@ -417,7 +417,9 @@
     "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar",
     "nameIdeas": "Karakter Adı Fikirleri…",
     "storyboard": "Hikâye panosu…",
-    "storyboardTip": "Her sahne ve çekim için kareler"
+    "storyboardTip": "Her sahne ve çekim için kareler",
+    "shortenScript": "Senaryoyu Kısalt…",
+    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar"
   },
   "help": {
     "help": "Yardım",

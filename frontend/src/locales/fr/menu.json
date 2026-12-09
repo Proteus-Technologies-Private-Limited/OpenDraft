@@ -422,7 +422,9 @@
     "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
     "nameIdeas": "Idées de noms de personnages…",
     "storyboard": "Scénarimage…",
-    "storyboardTip": "Des images pour chaque scène et chaque plan"
+    "storyboardTip": "Des images pour chaque scène et chaque plan",
+    "shortenScript": "Raccourcir le scénario…",
+    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots"
   },
   "help": {
     "help": "Aide",
