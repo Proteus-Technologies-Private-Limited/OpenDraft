@@ -28,6 +28,7 @@ A complete list of features in OpenDraft.
 
 - **Beat Board & Index Cards** -- Visual story planning with drag-and-drop scene organization; Index Cards opens as a view that fills the writing area, with a page-or-time scene timeline under the cards
 - **Printed Index Cards** -- Every scene on a card (number in its colour, heading, synopsis, length and screen time) printed or saved as a PDF: on 3 × 5 or A6 card stock, or four to a sheet of plain paper to cut out
+- **Story Structure Templates** -- Start the Beat Board from the Three-Act Structure, a Fifteen-Beat Sheet, the Hero's Journey, the Story Circle, Eight Sequences or Five Acts, in your own language
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
 - **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline
@@ -86,6 +87,7 @@ A complete list of features in OpenDraft.
 ## Editing Tools
 
 - **Character Name Ideas** -- Names to choose from by gender, country and first letters, from 5,000 common female and male first names and 5,000 common surnames from 134 countries, with surnames matched to the first name's country
+- **Shorten Script** -- Find the lines a script can lose without changing its margins: extra spaces between words, closed up in one undoable step, and paragraphs that end in a word or two, to trim yourself, with the page count before and after
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Production Tags** -- Tag elements for production planning
@@ -93,6 +95,7 @@ A complete list of features in OpenDraft.
 ## Analysis & Reports
 
 - **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks and unresolved script notes. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
+- **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
 - **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Breakdown Sheets…)

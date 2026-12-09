@@ -245,7 +245,8 @@
         "time": "நேரம்",
         "pages": "பக்கங்கள்",
         "cast": "நடிகர்கள்"
-      }
+      },
+      "banner": "பதாகை"
     },
     "dayOutOfDays": {
       "label": "நடிகர்களின் வேலை நாட்கள் (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "திறந்த குறிப்புகள்",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "அறிக்கையிட எதுவும் இல்லை."
+    "nothing": "அறிக்கையிட எதுவும் இல்லை.",
+    "callSheet": {
+      "title": "அழைப்புத் தாள்: {{day}}",
+      "dayOf": "நாள் {{number}} / {{total}}",
+      "crewCall": "குழு அழைப்பு {{time}}",
+      "pages": "{{pages}} பக்கங்கள்",
+      "castNumbers": "நடிகர்கள்",
+      "cast": "நடிகர் பட்டியல்",
+      "scenes": "காட்சிகள்",
+      "locations": "படப்பிடிப்பு இடங்கள்",
+      "location": "படப்பிடிப்பு இடம்",
+      "address": "முகவரி",
+      "contact": "தொடர்பு",
+      "notes": "குறிப்புகள்"
+    }
   },
   "backup": {
     "error": {

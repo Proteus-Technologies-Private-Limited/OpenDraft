@@ -420,7 +420,9 @@
     "lockPagesTip": "Mantiene cada número de página donde está; el texto nuevo pasa a páginas A",
     "nameIdeas": "Ideas de nombres para personajes…",
     "removeElements": "Quitar elementos…",
-    "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos"
+    "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
+    "shortenScript": "Acortar guion…",
+    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras"
   },
   "help": {
     "help": "Ayuda",

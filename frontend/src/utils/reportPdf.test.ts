@@ -16,7 +16,7 @@ if (testWindow && typeof testWindow.atob !== 'function') {
 const { reportToPdf } = await import('./scriptReports');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 
-const read = async (table: ReportTable) => {
+const read = async (table: ReportTable | ReportTable[]) => {
   const doc = await pdfjs.getDocument({ data: await reportToPdf(table, 'Ferry') }).promise;
   const pages: Array<Array<{ str: string; x: number; y: number }>> = [];
   for (let n = 1; n <= doc.numPages; n++) {
@@ -90,5 +90,35 @@ describe('a report that repeats no columns', () => {
       ['Character', 39], ['Role', 100.46], ['Gender', 167.14], ['Age', 218.52],
       ['Speaking Scenes', 269.91], ['Silent Scenes', 372.13], ['Silent In', 454.34], ['Description', 506.46],
     ]);
+  });
+});
+
+describe('several tables as one PDF', () => {
+  it('puts short tables one under another on a page, the script title only on the first', async () => {
+    const table = (title: string): ReportTable => ({ title, columns: ['Scene', 'Set'], rows: [['1', 'INT. KITCHEN']] });
+    const pages = await read([table('Call Sheet: Day 1'), table('Cast'), table('Locations')]);
+    expect(pages).toHaveLength(1);
+    const y = (s: string) => pages[0].find((i) => i.str === s)!.y;
+    expect(y('Call Sheet: Day 1')).toBeGreaterThan(y('Cast'));
+    expect(y('Cast')).toBeGreaterThan(y('Locations'));
+    expect(pages[0].filter((i) => i.str.includes('Ferry'))).toHaveLength(1);
+  });
+});
+
+describe('long rows and empty tables as PDF', () => {
+  it('carries a row taller than a page over onto the next', async () => {
+    const note = Array.from({ length: 120 }, (_, i) => `Line ${i + 1} of the note`).join('\n');
+    const pages = await read({ title: 'Notes', columns: ['Note'], rows: [[note]] });
+    expect(pages.length).toBeGreaterThan(1);
+    const text = pages.flat().map((i) => i.str);
+    expect(text).toContain('Line 1 of the note');
+    expect(text).toContain('Line 120 of the note');
+  });
+
+  it('starts the next table below "Nothing to report."', async () => {
+    const [page] = await read([{ title: 'Empty', columns: ['A'], rows: [] }, { title: 'Next', columns: ['B'], rows: [['b']] }]);
+    const nothing = page.find((i) => i.str.includes('Nothing'))!;
+    const next = page.find((i) => i.str === 'Next')!;
+    expect(nothing.y - next.y).toBeGreaterThan(28);
   });
 });

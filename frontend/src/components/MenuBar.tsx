@@ -194,6 +194,7 @@ import {
   FaBullseye,
   FaUserTag,
   FaFilter,
+  FaCompressAlt,
   FaComments,
   FaSpellCheck,
   FaListOl,
@@ -283,6 +284,7 @@ import NameIdeasDialog from './NameIdeasDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
+import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import DeleteScriptDialog from './DeleteScriptDialog';
@@ -1424,6 +1426,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
+  const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -4059,6 +4062,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
+        { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
@@ -5044,14 +5048,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           <div className="dialog-body about-body">
             <div className="about-title">Open Draft</div>{/* i18n-ignore: product name */}
             {/* i18n-ignore: release.sh rewrites these two literals each release */}
-            <div className="about-version">Version 2.18.0</div>
+            <div className="about-version">Version 2.18.1</div>
             <div className="about-tagline">{t('menu:about.tagline')}</div>
 
             <div className="about-whats-new">
               {/* i18n-ignore: release.sh rewrites this literal each release */}
-              <div className="about-section-title">What's New in 2.18.0</div>
+              <div className="about-section-title">What's New in 2.18.1</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.18.1</div>
+              <ul className="about-list">
+                <li><strong>Linux AppImage</strong> &mdash; The AppImage now opens for users without administrator privileges.</li>
+              </ul>
               <div className="about-subsection-title">v2.18.0</div>
               <ul className="about-list">
                 <li><strong>Scribe</strong> &mdash; Turn photos, scanned PDFs and audio recordings into screenplay text. Enable Scribe in <em>System Settings &rarr; Add-ons</em>, then choose <em>Tools &rarr; Text from Image</em> or <em>Transcribe Audio File</em>. Review and edit the result before inserting it as screenplay elements or Action paragraphs. Choose an on-device engine or a server in the add-on settings.</li>
@@ -5710,6 +5718,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
+    {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}

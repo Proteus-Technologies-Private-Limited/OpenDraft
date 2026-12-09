@@ -260,7 +260,8 @@
         "time": "Moment",
         "pages": "Pages",
         "cast": "Distribution"
-      }
+      },
+      "banner": "Bandeau"
     },
     "dayOutOfDays": {
       "label": "Jours de travail des comédiens (Day Out of Days)",
@@ -360,7 +361,21 @@
       "title": "Notes ouvertes",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Rien à signaler."
+    "nothing": "Rien à signaler.",
+    "callSheet": {
+      "title": "Feuille de service : {{day}}",
+      "dayOf": "Jour {{number}} sur {{total}}",
+      "crewCall": "Convocation équipe {{time}}",
+      "pages": "Pages : {{pages}}",
+      "castNumbers": "Comédiens",
+      "cast": "Distribution",
+      "scenes": "Séquences",
+      "locations": "Décors",
+      "location": "Décor",
+      "address": "Adresse",
+      "contact": "Contact sur place",
+      "notes": "Remarques"
+    }
   },
   "backup": {
     "error": {
