@@ -25,7 +25,7 @@ import { useGoBackTo } from '../hooks/useGoBack';
 import { showToast } from './Toast';
 import {
   FaBold, FaItalic, FaUnderline, FaListUl, FaListOl,
-  FaQuoteLeft, FaArrowLeft, FaSave,
+  FaQuoteLeft, FaArrowLeft, FaSave, FaBook,
 } from 'react-icons/fa';
 import Select from './Select';
 
@@ -34,7 +34,7 @@ import Select from './Select';
  * Manuscript-format page layout (serif font, double-spaced, 1-inch margins).
  */
 const TreatmentEditor: React.FC = () => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t, i18n } = useTranslation(['story', 'common']);
   const { projectId, scriptId } = useParams<{ projectId: string; scriptId: string }>();
   // A background cloud merge must not write under this editor (scriptOpenAnywhere).
   useEffect(() => markDocumentShowing(projectId, scriptId), [projectId, scriptId]);
@@ -168,6 +168,23 @@ const TreatmentEditor: React.FC = () => {
     saveTimer.current = setTimeout(() => save(newTitle), 1200);
   };
 
+  const exportEpub = async () => {
+    if (!editor) return;
+    try {
+      const [{ proseToEpub }, { saveFile }, { sanitizeExportFilename }] = await Promise.all([
+        import('../utils/epubExporter'), import('../utils/fileOps'), import('../utils/exportFilename'),
+      ]);
+      const name = title.trim() || t('common:untitled');
+      const bytes = await proseToEpub(editor.getJSON(), {
+        title: name, language: i18n.language, contentsLabel: t('treatment.contents'),
+      });
+      await saveFile(bytes, `${sanitizeExportFilename(name)}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
+    } catch (err) {
+      console.error('[TreatmentEditor] EPUB export failed:', err);
+      showToast(t('treatment.exportEpubFailed'), 'error');
+    }
+  };
+
   const isActive = (type: string, opts?: Record<string, unknown>) =>
     editor ? editor.isActive(type, opts) : false;
 
@@ -193,6 +210,15 @@ const TreatmentEditor: React.FC = () => {
           {saveStatus === 'saved' && t('treatment.saved')}
           {saveStatus === 'error' && t('treatment.saveFailed')}
         </div>
+        <button
+          className="treatment-tool-btn"
+          onClick={exportEpub}
+          disabled={!editor}
+          title={t('treatment.exportEpub')}
+          aria-label={t('treatment.exportEpub')}
+        >
+          <FaBook />
+        </button>
         <button
           className="treatment-save-btn"
           onClick={() => save()}

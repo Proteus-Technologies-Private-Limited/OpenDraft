@@ -108,7 +108,10 @@
       "bulletList": "బుల్లెట్ జాబితా",
       "numberedList": "నంబర్ల జాబితా",
       "blockQuote": "బ్లాక్ కోట్"
-    }
+    },
+    "exportEpub": "EPUB ఇ-పుస్తకంగా ఎగుమతి చేయి",
+    "exportEpubFailed": "EPUB ఎగుమతి చేయలేకపోయాం",
+    "contents": "విషయసూచిక"
   },
   "timeline": {
     "title": "స్టోరీ టైమ్‌లైన్",
