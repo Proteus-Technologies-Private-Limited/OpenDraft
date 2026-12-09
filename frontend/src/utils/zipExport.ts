@@ -114,15 +114,18 @@ function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K
 }
 
 /**
- * Make file names unique, ignoring case, by adding (2), (3)… A name is never
- * given out twice, even when a script is itself called "Pilot (2)".
+ * Script file names, unique ignoring case, made so by adding (2), (3)… Each
+ * name writes `{name}.json` and `{name}.meta.json`, so a name is free only
+ * when neither path is in use: a script called "Pilot.meta" must not write
+ * over Pilot's metadata, and none is given out twice, even "Pilot (2)".
  */
 export function dedup(names: string[]): string[] {
-  const taken = new Set<string>();
+  const used = new Set<string>();
+  const paths = (name: string) => [`${name}.json`, `${name}.meta.json`].map((p) => p.toLowerCase());
   return names.map((n) => {
     let name = n;
-    for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${n} (${i})`;
-    taken.add(name.toLowerCase());
+    for (let i = 2; paths(name).some((p) => used.has(p)); i++) name = `${n} (${i})`;
+    paths(name).forEach((p) => used.add(p));
     return name;
   });
 }

@@ -97,7 +97,11 @@ export function cloudZipImportClient(): ZipImportClient {
       try {
         const stored = await cloudApi.putDeviceAsset(projectId, asset.id, asset.bytes, asset.original_name || asset.filename, asset.mime_type, scope);
         // The device-asset route takes the file alone; its tags follow it.
-        if (asset.tags?.length) await cloudApi.updateAssetTags(projectId, asset.id, asset.tags, scope);
+        // A picture that is stored stays in the import even if its tags cannot follow.
+        if (asset.tags?.length) {
+          await cloudApi.updateAssetTags(projectId, asset.id, asset.tags, scope)
+            .catch((err) => console.warn('[zipImport] could not tag asset', asset.id, err));
+        }
         return stored.filename;
       } catch (err) {
         // The device-asset route reports a quota refusal without the dialog
@@ -326,8 +330,9 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 /** A list from the archive, or nothing when it is missing or unreadable. */
-async function readList<T>(zip: JSZip, path: string | null | undefined): Promise<T[]> {
-  if (!path || !zip.file(path)) return [];
+/** A list the manifest points at. A path that is not a string is ignored, never handed to JSZip. */
+async function readList<T>(zip: JSZip, path: unknown): Promise<T[]> {
+  if (typeof path !== 'string' || !path || !zip.file(path)) return [];
   const raw = await readJson(zip, path).catch(() => []);
   return Array.isArray(raw) ? (raw as T[]) : [];
 }

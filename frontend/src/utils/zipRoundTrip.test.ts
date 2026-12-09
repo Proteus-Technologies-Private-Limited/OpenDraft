@@ -229,6 +229,18 @@ describe('project zip round trip', () => {
     expect(result.failed).toEqual([]);
   });
 
+  it('brings back a script called "X.meta" beside one called "X"', async () => {
+    await source.createScript(pid, { title: 'Act One.meta', content: doc('Act One.meta') });
+    const { result, target } = await roundTrip(source, pid);
+    const scripts = target.scripts.get(result.projectId)!;
+    expect(scripts.map((s) => s.meta.title).sort()).toEqual(['Act One', 'Act One.meta', 'Act Three', 'Act Two']);
+    const text = (title: string) => JSON.stringify(scripts.find((s) => s.meta.title === title)!.content);
+    expect(text('Act One')).toContain('"text":"Act One"');
+    expect(text('Act One.meta')).toContain('"text":"Act One.meta"');
+    const actOne = scripts.find((s) => s.meta.title === 'Act One')!.meta;
+    expect([actOne.color, actOne.pinned]).toEqual(['#f00', true]);
+  });
+
   it('keeps content, order, colour and pin', async () => {
     const { result, target } = await roundTrip(source, pid);
     const list = [...target.scripts.get(result.projectId)!].sort((a, b) => a.meta.sort_order - b.meta.sort_order);
@@ -572,6 +584,17 @@ describe('importing into the cloud', () => {
     expect(tagged.map((c) => c.args[2])).toEqual([['research']]);
   });
 
+  it('keeps a stored picture when its tags cannot follow it', async () => {
+    const source = makeBackend();
+    const pid = await seedProject(source);
+    source.assets.get(pid)!.set('research', { filename: 'research.pdf', bytes: new Uint8Array([37, 80, 68, 70]), tags: ['research'] });
+    cloud.fail.updateAssetTags = new Error('tags refused');
+    const { data } = await buildProjectZip(pid, source);
+    const result = await importProjectFromZip(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, '', cloudZipImportClient());
+    expect(result.assetsFailed).toEqual([]);
+    expect(cloud.calls.filter((c) => c.name === 'putDeviceAsset')).toHaveLength(2);
+  });
+
   it('ties every request to the account the import started in', async () => {
     const client = cloudZipImportClient();
     await client.createScript('p', { title: 'T' });
@@ -709,5 +732,11 @@ describe('dedup', () => {
   it('never gives the same file name twice, whatever the scripts are called', () => {
     expect(dedup(['Pilot', 'Pilot', 'Pilot (2)'])).toEqual(['Pilot', 'Pilot (2)', 'Pilot (2) (2)']);
     expect(dedup(['Pilot (2)', 'pilot', 'Pilot'])).toEqual(['Pilot (2)', 'pilot', 'Pilot (3)']);
+  });
+
+  it('never lets one script\'s content file be another\'s metadata file', () => {
+    // "Pilot.meta" would write scripts/Pilot.meta.json, which is Pilot's metadata.
+    expect(dedup(['Pilot', 'Pilot.meta'])).toEqual(['Pilot', 'Pilot.meta (2)']);
+    expect(dedup(['pilot.META', 'Pilot'])).toEqual(['pilot.META', 'Pilot (2)']);
   });
 });

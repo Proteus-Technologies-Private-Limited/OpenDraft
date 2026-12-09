@@ -79,8 +79,9 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
       .then((result) => { if (live) setScan(result); })
       .catch((err) => {
         console.error('[archive] could not read the project', err);
+        if (!live) return;
         showToast(t('view.exportFailed', { error: errorText(err) }), 'error');
-        if (live) close.current();
+        close.current();
       });
     return () => { live = false; };
   }, [projectId, client, t]);
