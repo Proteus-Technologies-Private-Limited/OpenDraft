@@ -4700,14 +4700,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           <div className="dialog-body about-body">
             <div className="about-title">Open Draft</div>{/* i18n-ignore: product name */}
             {/* i18n-ignore: release.sh rewrites these two literals each release */}
-            <div className="about-version">Version 2.18.0</div>
+            <div className="about-version">Version 2.18.1</div>
             <div className="about-tagline">{t('menu:about.tagline')}</div>
 
             <div className="about-whats-new">
               {/* i18n-ignore: release.sh rewrites this literal each release */}
-              <div className="about-section-title">What's New in 2.18.0</div>
+              <div className="about-section-title">What's New in 2.18.1</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.18.1</div>
+              <ul className="about-list">
+                <li><strong>Linux AppImage</strong> &mdash; The AppImage now opens for users without administrator privileges.</li>
+              </ul>
               <div className="about-subsection-title">v2.18.0</div>
               <ul className="about-list">
                 <li><strong>Scribe</strong> &mdash; Turn photos, scanned PDFs and audio recordings into screenplay text. Enable Scribe in <em>System Settings &rarr; Add-ons</em>, then choose <em>Tools &rarr; Text from Image</em> or <em>Transcribe Audio File</em>. Review and edit the result before inserting it as screenplay elements or Action paragraphs. Choose an on-device engine or a server in the add-on settings.</li>
