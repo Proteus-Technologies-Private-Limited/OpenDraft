@@ -105,6 +105,15 @@
       "speeches_many": "{{count}} de falas",
       "speeches_other": "{{count}} falas"
     },
+    "interactions": {
+      "title": "Interações entre personagens",
+      "hint": "Em quantas cenas cada par fala junto, para os personagens que aparecem em mais cenas. Uma troca é um falar logo depois do outro. Toque em um quadrado para ver detalhes.",
+      "pair": "{{a}} e {{b}}",
+      "pairTip": "Cenas juntos: {{scenes}} · Trocas: {{exchanges}} · Primeira vez juntos: cena {{first}}",
+      "ownTip": "Cenas: {{scenes}}",
+      "apart": "Nunca falam na mesma cena",
+      "never": "Nunca numa cena juntos:"
+    },
     "timing": {
       "title": "Relatório de duração — Est. {{time}}",
       "columns": {
