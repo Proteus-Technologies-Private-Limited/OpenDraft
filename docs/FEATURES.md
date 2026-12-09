@@ -85,6 +85,7 @@ A complete list of features in OpenDraft.
 ## Editing Tools
 
 - **Character Name Ideas** -- Names to choose from by gender, country and first letters, from 5,000 common female and male first names and 5,000 common surnames from 134 countries, with surnames matched to the first name's country
+- **Shorten Script** -- Find the lines a script can lose without changing its margins: extra spaces between words, closed up in one undoable step, and paragraphs that end in a word or two, to trim yourself, with the page count before and after
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Production Tags** -- Tag elements for production planning

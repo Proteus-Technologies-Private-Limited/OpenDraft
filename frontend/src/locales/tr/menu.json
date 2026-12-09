@@ -413,7 +413,9 @@
     "showElementNumbersTipNone": "{{name}} hiçbir öğeyi numaralamıyor. Öğe numaralandırma… bölümünden bir öğe için numaralamayı açın",
     "unlockPagesTip": "Sayfa numaraları yeniden aksın; A sayfaları yeniden numaralanır",
     "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar",
-    "nameIdeas": "Karakter Adı Fikirleri…"
+    "nameIdeas": "Karakter Adı Fikirleri…",
+    "shortenScript": "Senaryoyu Kısalt…",
+    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar"
   },
   "help": {
     "help": "Yardım",

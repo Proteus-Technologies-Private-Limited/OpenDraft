@@ -459,22 +459,42 @@ export function buildFootnotePlan(
     },
 
     textWithMarkers(srcIndex, text) {
-      if (markerCells === 0) return text;
       const list = refsByNode.get(srcIndex);
-      if (!list || list.length === 0) return text;
-      // Right to left, so an earlier splice cannot move a later offset.
-      let out = text;
-      for (const ref of [...list].sort((a, b) => b.charOffset - a.charOffset)) {
-        const at = Math.min(Math.max(0, ref.charOffset), out.length);
-        out = out.slice(0, at) + PLACEHOLDER.repeat(markerCells) + out.slice(at);
-      }
-      return out;
+      if (markerCells === 0 || !list || list.length === 0) return text;
+      return spliceMarkers(text, list.map((r) => r.charOffset), markerCells).text;
     },
   };
 }
 
-/** Stands in for a marker while counting lines; never rendered. */
 const PLACEHOLDER = '•';
+
+/**
+ * Text with `cells` placeholder characters spliced in at each offset, and for
+ * every offset of the result the offset of the text it came from (one past the
+ * end included), so a position measured in the result can be read back.
+ */
+export function spliceMarkers(
+  text: string,
+  offsets: readonly number[],
+  cells: number,
+): { text: string; source: number[] } {
+  const at = offsets.map((o) => Math.min(Math.max(0, o), text.length)).sort((a, b) => a - b);
+  const source: number[] = [];
+  let out = '';
+  let next = 0;
+  for (let t = 0; t <= text.length; t++) {
+    for (; next < at.length && at[next] === t; next++) {
+      out += PLACEHOLDER.repeat(cells);
+      for (let c = 0; c < cells; c++) source.push(t);
+    }
+    if (t < text.length) {
+      out += text[t];
+      source.push(t);
+    }
+  }
+  source.push(text.length);
+  return { text: out, source };
+}
 
 const EMPTY_IDS: string[] = [];
 

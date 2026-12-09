@@ -16126,6 +16126,13 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .script-health-context { display: block; color: var(--fd-text-muted); margin-top: 4px; }
 .script-health-dialog button { padding: 6px 12px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; cursor: pointer; }
 .script-health-dialog .dialog-actions { position: sticky; bottom: -24px; padding: 12px 0; background: var(--fd-dialog-bg); }
+.shorten-pages { margin: 0 0 12px; padding-inline-start: 1.25rem; }
+.shorten-script-dialog h3 { margin: 20px 0 6px; font-size: 1rem; }
+.shorten-excerpt { white-space: pre-wrap; }
+.shorten-space { padding: 0 .2em; border-radius: 2px; background: rgba(214, 120, 30, .35); outline: 1px dashed rgba(214, 120, 30, .9); }
+.shorten-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.shorten-limit { display: inline-flex; align-items: center; gap: 8px; }
+.shorten-limit input { width: 4.5rem; padding: 4px 6px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
 /* Proposed character styling remains distinguishable from accepted styling. */
 .suggestion-format { background: rgba(180, 130, 30, .14); border-bottom: 1px dotted #a27312; }
 .suggestions-navigation { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
