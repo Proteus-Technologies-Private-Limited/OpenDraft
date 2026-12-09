@@ -27,6 +27,7 @@ A complete list of features in OpenDraft.
 
 - **Beat Board & Index Cards** -- Visual story planning with drag-and-drop scene organization; Index Cards opens as a view that fills the writing area, with a page-or-time scene timeline under the cards
 - **Printed Index Cards** -- Every scene on a card (number in its colour, heading, synopsis, length and screen time) printed or saved as a PDF: on 3 × 5 or A6 card stock, or four to a sheet of plain paper to cut out
+- **Story Structure Templates** -- Start the Beat Board from the Three-Act Structure, a Fifteen-Beat Sheet, the Hero's Journey, the Story Circle, Eight Sequences or Five Acts, in your own language
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
 - **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline

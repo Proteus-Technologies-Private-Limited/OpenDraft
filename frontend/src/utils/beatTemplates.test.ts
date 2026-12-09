@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import story from '../locales/en/story.json';
+import { STRUCTURE_TEMPLATES, addTemplate, type TemplateText } from './beatTemplates';
+import type { BeatColumn, BeatInfo } from '../stores/editorStore';
+
+const lookup = (key: string): unknown =>
+  key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], story);
+
+const text: TemplateText = (key, options) => {
+  const value = lookup(key);
+  if (typeof value !== 'string') throw new Error(`missing ${key}`);
+  return value.replace('{{n}}', String(options?.n ?? ''));
+};
+
+const column = (id: string, position: number): BeatColumn => ({ id, title: id, position, width: 0 });
+const beat = (id: string, columnId: string, y: number): BeatInfo => ({
+  id, title: id, description: '', columnId, position: 0, color: '', imageUrl: '',
+  cardWidth: 0, cardHeight: 0, x: 40, y, imageHeight: 0,
+});
+
+describe('addTemplate', () => {
+  it.each(STRUCTURE_TEMPLATES.map((t) => [t.id, t] as const))('%s has a name, hint and text for every card', (_, template) => {
+    expect(text(`beatTemplates.template.${template.id}.name`)).toBeTruthy();
+    expect(text(`beatTemplates.template.${template.id}.hint`)).toBeTruthy();
+    const board = addTemplate(template, { beatColumns: [], beats: [] }, text);
+    expect(board.beatColumns).toHaveLength(template.columns.length);
+    expect(board.beats).toHaveLength(template.columns.reduce((n, c) => n + c.beats.length, 0));
+    for (const b of board.beats) expect(b.title && b.description).toBeTruthy();
+  });
+
+  it('numbers the eight sequences', () => {
+    const sequences = STRUCTURE_TEMPLATES.find((t) => t.id === 'sequences')!;
+    const { beats } = addTemplate(sequences, { beatColumns: [], beats: [] }, text);
+    expect(beats.map((b) => b.title)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Sequence ${n}`));
+  });
+
+  it('keeps what is on the board and adds after it', () => {
+    const existing = { beatColumns: [column('a', 0), column('b', 3)], beats: [beat('x', 'a', 400)] };
+    const threeAct = STRUCTURE_TEMPLATES.find((t) => t.id === 'threeAct')!;
+    const board = addTemplate(threeAct, existing, text);
+
+    expect(board.beatColumns.slice(0, 2)).toEqual(existing.beatColumns);
+    expect(board.beatColumns.slice(2).map((c) => [c.title, c.position])).toEqual([
+      ['Act One', 4], ['Act Two', 5], ['Act Three', 6],
+    ]);
+    expect(board.beats[0]).toBe(existing.beats[0]);
+
+    const added = board.beats.slice(1);
+    const actOne = board.beatColumns[2].id;
+    expect(added.filter((b) => b.columnId === actOne).map((b) => [b.title, b.position])).toEqual([
+      ['Setup', 0], ['Inciting Incident', 1], ['First Plot Point', 2],
+    ]);
+    expect(Math.min(...added.map((b) => b.y))).toBeGreaterThan(400);
+    expect(new Set(board.beats.map((b) => b.id)).size).toBe(board.beats.length);
+  });
+});

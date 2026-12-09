@@ -38,6 +38,7 @@ import {
   type LinkableScene,
 } from '../utils/beatScenes';
 import { showToast } from './Toast';
+import { BeatTemplateDialog } from './BeatTemplateDialog';
 
 /* ─── Linked scenes (utils/beatScenes) ─── */
 interface BeatScenesApi {
@@ -974,6 +975,7 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
   const boardRef = useRef<HTMLDivElement>(null);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [maximizedColumnId, setMaximizedColumnId] = useState<string | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
@@ -1110,6 +1112,7 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
           >{t('beatBoard.custom')}</button>
         </div>
 
+        <button className="beat-board-add-col-btn" onClick={() => setTemplatesOpen(true)}>{t('beatTemplates.open')}</button>
         {beatArrangeMode === 'auto' ? (
           <button className="beat-board-add-col-btn" onClick={handleAddColumn}>{t('beatBoard.addColumn')}</button>
         ) : (
@@ -1136,7 +1139,10 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
             {sortedColumns.length === 0 && (
               <div className="beat-board-empty">
                 <p>{t('beatBoard.empty')}</p>
-                <button className="beat-board-add-col-btn" onClick={handleAddColumn}>{t('beatBoard.addColumn')}</button>
+                <div className="beat-board-empty-actions">
+                  <button className="beat-board-add-col-btn" onClick={() => setTemplatesOpen(true)}>{t('beatTemplates.open')}</button>
+                  <button className="beat-board-add-col-btn" onClick={handleAddColumn}>{t('beatBoard.addColumn')}</button>
+                </div>
               </div>
             )}
             {sortedColumns.map((col) => {
@@ -1168,6 +1174,7 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
           onDeleteBeat={deleteBeat}
         />
       )}
+      {templatesOpen && <BeatTemplateDialog onClose={() => setTemplatesOpen(false)} />}
     </div>
     </BeatScenesContext.Provider>
   );

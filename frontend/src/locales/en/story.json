@@ -751,5 +751,260 @@
     "length_one": "{{pages}} page · {{time}}",
     "length_other": "{{pages}} pages · {{time}}",
     "continued": "(cont’d)"
+  },
+  "beatTemplates": {
+    "open": "Templates…",
+    "title": "Start from a Story Structure",
+    "choose": "Structure",
+    "add": "Add to Board",
+    "addedAfter": "Its acts are added after the columns already on the board. Undo takes them back.",
+    "template": {
+      "threeAct": {
+        "name": "Three-Act Structure",
+        "hint": "Setup, confrontation and resolution, turned by two plot points."
+      },
+      "fifteenBeats": {
+        "name": "Fifteen-Beat Sheet",
+        "hint": "Blake Snyder’s beats from Save the Cat!, for a feature film."
+      },
+      "herosJourney": {
+        "name": "The Hero’s Journey",
+        "hint": "Christopher Vogler’s twelve stages, after Joseph Campbell."
+      },
+      "storyCircle": {
+        "name": "Story Circle",
+        "hint": "Dan Harmon’s eight steps: a character goes out, changes and comes back."
+      },
+      "sequences": {
+        "name": "Eight Sequences",
+        "hint": "The film in eight sequences of about fifteen minutes each."
+      },
+      "fiveAct": {
+        "name": "Five-Act Structure",
+        "hint": "Freytag’s pyramid, as in classical drama and many TV hours."
+      }
+    },
+    "column": {
+      "actOne": "Act One",
+      "actTwo": "Act Two",
+      "actThree": "Act Three",
+      "actFour": "Act Four",
+      "actFive": "Act Five",
+      "departure": "Departure",
+      "initiation": "Initiation",
+      "return": "Return",
+      "order": "Order",
+      "chaos": "Chaos",
+      "orderAgain": "Order Restored"
+    },
+    "beat": {
+      "setup": {
+        "title": "Setup",
+        "text": "The hero’s world, and what is missing from it."
+      },
+      "incitingIncident": {
+        "title": "Inciting Incident",
+        "text": "The event that upsets the hero’s world."
+      },
+      "plotPointOne": {
+        "title": "First Plot Point",
+        "text": "The hero commits to the goal; the story turns."
+      },
+      "risingAction": {
+        "title": "Rising Action",
+        "text": "Obstacles grow and the stakes rise."
+      },
+      "midpoint": {
+        "title": "Midpoint",
+        "text": "A false victory or defeat that changes the game."
+      },
+      "plotPointTwo": {
+        "title": "Second Plot Point",
+        "text": "The lowest point, and the push into the last act."
+      },
+      "climax": {
+        "title": "Climax",
+        "text": "The final confrontation; the conflict is decided."
+      },
+      "resolution": {
+        "title": "Resolution",
+        "text": "The new normal after the climax."
+      },
+      "openingImage": {
+        "title": "Opening Image",
+        "text": "A snapshot of the hero before the story."
+      },
+      "themeStated": {
+        "title": "Theme Stated",
+        "text": "Someone hints at what the story is about."
+      },
+      "setUp": {
+        "title": "Set-Up",
+        "text": "The hero’s life, flaws and what is at stake."
+      },
+      "catalyst": {
+        "title": "Catalyst",
+        "text": "The event that sets the story going."
+      },
+      "debate": {
+        "title": "Debate",
+        "text": "The hero hesitates: should they go?"
+      },
+      "breakIntoTwo": {
+        "title": "Break into Two",
+        "text": "The hero chooses to act and enters a new world."
+      },
+      "bStory": {
+        "title": "B Story",
+        "text": "A second story, often a relationship, carries the theme."
+      },
+      "funAndGames": {
+        "title": "Fun and Games",
+        "text": "The promise of the premise: the scenes the audience came for."
+      },
+      "badGuysCloseIn": {
+        "title": "Bad Guys Close In",
+        "text": "Enemies regroup and doubts grow."
+      },
+      "allIsLost": {
+        "title": "All Is Lost",
+        "text": "The hero’s worst moment; something or someone is lost."
+      },
+      "darkNight": {
+        "title": "Dark Night of the Soul",
+        "text": "The hero sits with the loss."
+      },
+      "breakIntoThree": {
+        "title": "Break into Three",
+        "text": "The answer, found by joining A and B stories."
+      },
+      "finale": {
+        "title": "Finale",
+        "text": "The hero puts the lesson to work and wins or loses."
+      },
+      "finalImage": {
+        "title": "Final Image",
+        "text": "The opening image, changed."
+      },
+      "ordinaryWorld": {
+        "title": "Ordinary World",
+        "text": "The hero at home, before the adventure."
+      },
+      "callToAdventure": {
+        "title": "Call to Adventure",
+        "text": "A problem or challenge appears."
+      },
+      "refusal": {
+        "title": "Refusal of the Call",
+        "text": "Fear holds the hero back."
+      },
+      "mentor": {
+        "title": "Meeting the Mentor",
+        "text": "Advice, training or a gift for the road."
+      },
+      "threshold": {
+        "title": "Crossing the Threshold",
+        "text": "The hero leaves the ordinary world."
+      },
+      "tests": {
+        "title": "Tests, Allies, Enemies",
+        "text": "The hero learns the rules of the new world."
+      },
+      "approach": {
+        "title": "Approach to the Inmost Cave",
+        "text": "Preparing for the central ordeal."
+      },
+      "ordeal": {
+        "title": "The Ordeal",
+        "text": "The hero faces death, or their greatest fear."
+      },
+      "reward": {
+        "title": "Reward",
+        "text": "The hero takes the prize."
+      },
+      "roadBack": {
+        "title": "The Road Back",
+        "text": "The way home, often chased."
+      },
+      "resurrection": {
+        "title": "Resurrection",
+        "text": "A last test, and the hero is reborn."
+      },
+      "elixir": {
+        "title": "Return with the Elixir",
+        "text": "The hero comes home changed, bringing something back."
+      },
+      "you": {
+        "title": "You",
+        "text": "A character in their comfort zone."
+      },
+      "need": {
+        "title": "Need",
+        "text": "They want something."
+      },
+      "go": {
+        "title": "Go",
+        "text": "They enter an unfamiliar situation."
+      },
+      "search": {
+        "title": "Search",
+        "text": "They adapt to it."
+      },
+      "find": {
+        "title": "Find",
+        "text": "They get what they wanted."
+      },
+      "take": {
+        "title": "Take",
+        "text": "They pay a heavy price for it."
+      },
+      "returnHome": {
+        "title": "Return",
+        "text": "They go back to where they started."
+      },
+      "change": {
+        "title": "Change",
+        "text": "Having changed."
+      },
+      "sequence": {
+        "title": "Sequence {{n}}"
+      },
+      "sequence1": {
+        "text": "The world and the hero, up to the inciting incident."
+      },
+      "sequence2": {
+        "text": "The hero takes in the problem and commits; end of act one."
+      },
+      "sequence3": {
+        "text": "The first attempt at the goal, in the new situation."
+      },
+      "sequence4": {
+        "text": "Complications build to the midpoint."
+      },
+      "sequence5": {
+        "text": "The midpoint’s fallout; a new approach."
+      },
+      "sequence6": {
+        "text": "Things fall apart, down to the lowest point."
+      },
+      "sequence7": {
+        "text": "The last push towards the climax."
+      },
+      "sequence8": {
+        "text": "The climax and its aftermath."
+      },
+      "exposition": {
+        "title": "Exposition",
+        "text": "Who, where and what the conflict will be."
+      },
+      "fallingAction": {
+        "title": "Falling Action",
+        "text": "The consequences of the climax play out."
+      },
+      "denouement": {
+        "title": "Denouement",
+        "text": "Loose ends are tied; a new balance."
+      }
+    }
   }
 }
