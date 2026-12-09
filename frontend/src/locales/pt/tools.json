@@ -638,8 +638,9 @@
     "makeCopy": "Criar cópia",
     "nameEmpty": "Dê um nome à cópia.",
     "nameTaken": "Já existe um roteiro chamado “{{title}}” neste projeto.",
-    "suggested": "Remoções sugeridas: {{count}}",
-    "suggest": "Sugerir remoção",
-    "hereSuggest": "Neste roteiro, como sugestões para revisar"
+    "notWhileSuggesting": "Desative Sugerir alterações para remover elementos neste roteiro. Uma cópia funciona de qualquer forma.",
+    "copyNotAllowed": "Aqui não pode adicionar roteiros a este projeto, por isso não é possível fazer uma cópia.",
+    "copiedUnsaved": "Cópia criada: {{title}}. Este roteiro tem alterações não salvas, por isso continua aberto.",
+    "openCopy": "Abrir cópia"
   }
 }

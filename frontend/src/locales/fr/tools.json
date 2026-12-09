@@ -638,8 +638,9 @@
     "makeCopy": "Créer la copie",
     "nameEmpty": "Donnez un nom à la copie.",
     "nameTaken": "Ce projet contient déjà un script nommé « {{title}} ».",
-    "suggested": "Suppressions suggérées : {{count}}",
-    "suggest": "Suggérer la suppression",
-    "hereSuggest": "Dans ce script, comme suggestions à relire"
+    "notWhileSuggesting": "Désactivez Suggérer des modifications pour retirer des éléments de ce script. Une copie fonctionne dans les deux cas.",
+    "copyNotAllowed": "Vous ne pouvez pas ajouter de scripts à ce projet ici, donc aucune copie n’est possible.",
+    "copiedUnsaved": "Copie créée : {{title}}. Ce script a des modifications non enregistrées, il reste donc ouvert.",
+    "openCopy": "Ouvrir la copie"
   }
 }

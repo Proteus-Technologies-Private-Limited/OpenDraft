@@ -74,6 +74,24 @@ describe('remove elements', () => {
     expect(tr.doc.child(0).textContent).toBe('(both)BENNow.');
   });
 
+  it('reaches inside AV cells, and leaves a cell its removal would empty as it was', () => {
+    const cell = (...content: ReturnType<typeof block>[]) => ({ type: 'avCell', content });
+    const av = {
+      type: 'avBlock',
+      content: [
+        { type: 'avRow', content: [cell(block('character', 'ANA'), block('parenthetical', '(low)')), cell(block('avPara', 'Wide shot.'))] },
+        { type: 'avRow', content: [cell(block('parenthetical', '(only this)')), cell(block('avPara', 'Close up.'))] },
+      ],
+    };
+    const s = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(block('action', 'Go.'), av)) });
+    expect(countElements(s.doc).parenthetical).toBe(2);
+    const tr = removeElementsTransaction(s, ['parenthetical'])!;
+    tr.doc.check();
+    const rows = tr.doc.child(1);
+    expect(rows.child(0).child(0).textContent).toBe('ANA');
+    expect(rows.child(1).child(0).textContent).toBe('(only this)');
+  });
+
   it('refuses to leave the script empty', () => {
     expect(removeElementsTransaction(state(block('action', 'Rain.'), block('note', 'Hm.')), ['action', 'note'])).toBeNull();
   });

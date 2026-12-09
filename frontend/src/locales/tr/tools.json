@@ -607,8 +607,9 @@
     "makeCopy": "Kopya oluştur",
     "nameEmpty": "Kopyaya bir ad verin.",
     "nameTaken": "Bu projede “{{title}}” adlı bir senaryo zaten var.",
-    "suggested": "Önerilen kaldırma: {{count}}",
-    "suggest": "Kaldırmayı Öner",
-    "hereSuggest": "Bu senaryoda, gözden geçirilecek öneriler olarak"
+    "notWhileSuggesting": "Bu senaryoda öğe kaldırmak için Değişiklik Öner'i kapatın. Kopya her durumda çalışır.",
+    "copyNotAllowed": "Buradan bu projeye senaryo ekleyemezsiniz, bu yüzden kopya yapılamaz.",
+    "copiedUnsaved": "Kopya oluşturuldu: {{title}}. Bu senaryoda kaydedilmemiş değişiklikler var, bu yüzden açık kalıyor.",
+    "openCopy": "Kopyayı Aç"
   }
 }

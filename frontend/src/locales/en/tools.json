@@ -607,8 +607,9 @@
     "makeCopy": "Make Copy",
     "nameEmpty": "Give the copy a name.",
     "nameTaken": "There is already a script called “{{title}}” in this project.",
-    "suggested": "Removals suggested: {{count}}",
-    "suggest": "Suggest Removal",
-    "hereSuggest": "In this script, as suggestions to review"
+    "notWhileSuggesting": "Turn off Suggest Changes to remove elements in this script. A copy works either way.",
+    "copyNotAllowed": "You can't add scripts to this project here, so a copy can't be made.",
+    "copiedUnsaved": "Copy made: {{title}}. This script has unsaved changes, so it stays open.",
+    "openCopy": "Open Copy"
   }
 }

@@ -638,8 +638,9 @@
     "makeCopy": "Crear copia",
     "nameEmpty": "Ponle un nombre a la copia.",
     "nameTaken": "Ya hay un guion llamado «{{title}}» en este proyecto.",
-    "suggested": "Eliminaciones sugeridas: {{count}}",
-    "suggest": "Sugerir eliminación",
-    "hereSuggest": "En este guion, como sugerencias para revisar"
+    "notWhileSuggesting": "Desactiva Sugerir cambios para quitar elementos en este guion. Una copia funciona en ambos casos.",
+    "copyNotAllowed": "Aquí no puedes añadir guiones a este proyecto, así que no se puede hacer una copia.",
+    "copiedUnsaved": "Copia creada: {{title}}. Este guion tiene cambios sin guardar, así que sigue abierto.",
+    "openCopy": "Abrir copia"
   }
 }

@@ -13,15 +13,22 @@ import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { REVIEW_SNAPSHOT_KEY } from '../utils/reviewSave';
+import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
+import { offlineCloud } from '../services/offlineCloud';
 import { buildSaveContent } from '../utils/saveContent';
 import { showToast } from './Toast';
 import {
   countElements, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removeElementsTransaction, type RemovableElement,
 } from '../utils/removeElements';
 
-export default function RemoveElementsDialog({ editor, onClose }: { editor: Editor | null; onClose(): void }) {
+export default function RemoveElementsDialog({ editor, isCollabGuest = false, onClose }: {
+  editor: Editor | null;
+  /** A collaboration guest edits the host's script and cannot add scripts to a project here. */
+  isCollabGuest?: boolean;
+  onClose(): void;
+}) {
   const { t } = useTranslation(['tools', 'editor', 'common']);
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,26 +37,30 @@ export default function RemoveElementsDialog({ editor, onClose }: { editor: Edit
   const title = useEditorStore((s) => s.documentTitle);
   const project = useProjectStore((s) => s.currentProject);
   const [titles, setTitles] = useState<string[]>(() => useProjectStore.getState().scripts.map((s) => s.title));
-  // With Suggest Changes on, removing here proposes the deletions for review.
+  // Suggest Changes cannot propose deleting whole elements, so removing here waits until it is off.
   const suggesting = useSuggestModeStore((s) => s.suggesting);
-  const editable = !!editor && !editor.isDestroyed && editor.isEditable;
+  const canEdit = () => !!editor && !editor.isDestroyed && editor.isEditable && !useSuggestModeStore.getState().suggesting;
+  const editable = !!editor && !editor.isDestroyed && editor.isEditable && !suggesting;
+  const canCopy = !!project && !isCollabGuest && (project.shared?.can_create_scripts ?? true);
   const [chosen, setChosen] = useState<Set<RemovableElement>>(new Set());
   const [notes, setNotes] = useState(false);
-  const [mode, setMode] = useState<'here' | 'copy'>(editable ? 'here' : 'copy');
+  const [mode, setMode] = useState<'here' | 'copy'>(editable || !canCopy ? 'here' : 'copy');
   const [copyName, setCopyName] = useState(() => t('removeElements.copyName', { title: title || t('common:untitled') }));
   const [busy, setBusy] = useState(false);
 
   // The project's script list is only loaded on its page, so it is fetched here.
   useEffect(() => {
-    if (!project) return;
+    if (!project || !canCopy) return;
     let live = true;
-    const client = useProjectStore.getState().isCloudProject(project.id) ? cloudApi : api;
+    const client = useProjectStore.getState().isCloudProject(project.id) ? offlineCloud : api;
     client.listScripts(project.id)
       .then((list) => { if (live) setTitles(list.map((s) => s.title)); })
       .catch((err) => console.warn('[remove elements] could not list the scripts', err));
     return () => { live = false; };
-  }, [project]);
+  }, [project, canCopy]);
   const [problem, setProblem] = useState<string | null>(null);
+  // A message about the last attempt goes once the choice it was about changes.
+  useEffect(() => setProblem(null), [chosen, notes, mode, copyName]);
 
   const counts = useMemo(() => (doc ? countElements(doc) : {}), [doc]);
   const present = REMOVABLE_ELEMENTS.filter((type) => counts[type]);
@@ -76,21 +87,22 @@ export default function RemoveElementsDialog({ editor, onClose }: { editor: Edit
 
   const dialogueOnly = () => {
     setChosen(new Set(DIALOGUE_ONLY.filter((type) => counts[type])));
-    if (noteCount > 0) setNotes(true);
-    setMode('copy');
+    if (noteCount > 0 && canCopy) setNotes(true);
+    if (canCopy) setMode('copy');
   };
 
   const removing = [...chosen].reduce((sum, type) => sum + (counts[type] ?? 0), 0);
   const nothing = removing === 0 && !(mode === 'copy' && notes);
-  const canCopy = !!project;
   const name = copyName.trim();
   const nameProblem = mode !== 'copy' ? null
     : !name ? t('removeElements.nameEmpty')
       : titles.some((s) => s.trim().toLowerCase() === name.toLowerCase()) ? t('removeElements.nameTaken', { title: name })
         : null;
 
+  const disabled = nothing || busy || (mode === 'here' ? !editable : !canCopy || !!nameProblem);
+
   const apply = async () => {
-    if (!editor || editor.isDestroyed || nothing) return;
+    if (!editor || editor.isDestroyed || disabled) return;
     setProblem(null);
     const tr = removeElementsTransaction(editor.state, chosen, mode === 'copy' && notes);
     if (!tr) {
@@ -98,23 +110,34 @@ export default function RemoveElementsDialog({ editor, onClose }: { editor: Edit
       return;
     }
     if (mode === 'here') {
+      // The script may have become read-only, or Suggest Changes come on, since the dialog opened.
+      if (!canEdit()) return;
       editor.view.dispatch(tr.scrollIntoView());
-      showToast(suggesting ? t('removeElements.suggested', { count: removing }) : t('removeElements.removed', { count: removing }), 'success');
+      showToast(t('removeElements.removed', { count: removing }), 'success');
       onClose();
       return;
     }
     if (!project || nameProblem) return;
     setBusy(true);
     try {
-      const content: Record<string, unknown> = { ...buildSaveContent(editor), ...tr.doc.toJSON() };
+      // The copy is the script as it stands without anyone's pending suggestions, as exports print it.
+      const content: Record<string, unknown> = { ...buildSaveContent(editor), ...withoutSuggestionsJSON(tr.doc.toJSON()) };
       if (notes) Object.assign(content, { _notes: [], _generalNotes: [] });
       // The copy starts its own history: the original's pending review is not its own.
       delete content[REVIEW_SNAPSHOT_KEY];
-      const client = useProjectStore.getState().isCloudProject(project.id) ? cloudApi : api;
-      const created = await client.createScript(project.id, { title: name, content });
-      showToast(t('removeElements.copied', { title: name }), 'success');
+      const store = useProjectStore.getState();
+      const cloud = store.isCloudProject(project.id);
+      const created = await (cloud ? cloudApi : api).createScript(project.id, { title: name, content });
+      if (cloud) store.markCloudScript(project.id, created.meta.id);
+      const path = `/project/${project.id}/edit/${created.meta.id}`;
       onClose();
-      navigate(`/project/${project.id}/edit/${created.meta.id}`);
+      // Unsaved edits here stay put: the copy is offered rather than opened over them.
+      if (useEditorStore.getState().saveStatus === 'unsaved') {
+        showToast(t('removeElements.copiedUnsaved', { title: name }), 'success', { label: t('removeElements.openCopy'), run: () => navigate(path) });
+      } else {
+        showToast(t('removeElements.copied', { title: name }), 'success');
+        navigate(path);
+      }
     } catch (err) {
       console.error('[remove elements] could not make the copy', err);
       // An error the API layer already told the writer about is not repeated.
@@ -155,17 +178,19 @@ export default function RemoveElementsDialog({ editor, onClose }: { editor: Edit
             <legend>{t('removeElements.whereLegend')}</legend>
             <label>
               <input type="radio" name="remove-elements-where" checked={mode === 'here'} disabled={!editable} onChange={() => setMode('here')} />
-              {suggesting ? t('removeElements.hereSuggest') : t('removeElements.here')}
+              {t('removeElements.here')}
             </label>
+            {suggesting && <p className="remove-elements-hint">{t('removeElements.notWhileSuggesting')}</p>}
             <label>
               <input type="radio" name="remove-elements-where" checked={mode === 'copy'} disabled={!canCopy} onChange={() => setMode('copy')} />
               {t('removeElements.copy')}
             </label>
-            {!canCopy && <p className="remove-elements-hint">{t('removeElements.copyNeedsProject')}</p>}
+            {!canCopy && <p className="remove-elements-hint">{project ? t('removeElements.copyNotAllowed') : t('removeElements.copyNeedsProject')}</p>}
             {mode === 'copy' && canCopy && (
               <label className="remove-elements-name">
                 {t('removeElements.copyNameLabel')}
-                <input type="text" value={copyName} onChange={(e) => setCopyName(e.target.value)} aria-invalid={!!nameProblem} />
+                <input type="text" value={copyName} onChange={(e) => setCopyName(e.target.value)} aria-invalid={!!nameProblem}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void apply(); } }} />
               </label>
             )}
             {mode === 'copy' && canCopy && nameProblem && <p className="remove-elements-hint" role="alert">{nameProblem}</p>}
@@ -175,8 +200,8 @@ export default function RemoveElementsDialog({ editor, onClose }: { editor: Edit
       {problem && <p role="alert">{problem}</p>}
       <div className="dialog-actions">
         <button type="button" onClick={onClose}>{t('common:cancel')}</button>
-        <button type="button" className="primary" onClick={apply} disabled={nothing || busy || (mode === 'here' ? !editable : !canCopy || !!nameProblem)}>
-          {mode === 'here' ? (suggesting ? t('removeElements.suggest') : t('removeElements.remove')) : t('removeElements.makeCopy')}
+        <button type="button" className="primary" onClick={apply} disabled={disabled}>
+          {mode === 'here' ? t('removeElements.remove') : t('removeElements.makeCopy')}
         </button>
       </div>
     </dialog>
