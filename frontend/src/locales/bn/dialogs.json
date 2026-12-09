@@ -112,7 +112,9 @@
     "expiredOn": "{{date}}-এ মেয়াদ শেষ হয়েছে",
     "changeExpiry": "মেয়াদ বদলান…",
     "saveExpiry": "সংরক্ষণ",
-    "expiryFailed": "মেয়াদ বদলানো গেল না।"
+    "expiryFailed": "মেয়াদ বদলানো গেল না।",
+    "creditLabel": "পাঠকের পাতায় «OpenDraft-এ রচিত» লিঙ্ক দেখান",
+    "creditFailed": "পাঠকের পাতার কৃতিত্ব আপডেট করা যায়নি।"
   },
   "readerPage": {
     "untitled": "শিরোনামহীন স্ক্রিপ্ট",

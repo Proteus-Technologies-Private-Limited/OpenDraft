@@ -116,7 +116,9 @@
     "expiredOn": "expirou em {{date}}",
     "changeExpiry": "Alterar expiração…",
     "saveExpiry": "Salvar",
-    "expiryFailed": "Não foi possível alterar a expiração."
+    "expiryFailed": "Não foi possível alterar a expiração.",
+    "creditLabel": "Mostrar a ligação «Escrito no OpenDraft» na página de leitura",
+    "creditFailed": "Não foi possível atualizar o crédito da página de leitura."
   },
   "readerPage": {
     "untitled": "Roteiro sem título",

@@ -112,7 +112,9 @@
     "expiredOn": "منقضی شد در {{date}}",
     "changeExpiry": "تغییر انقضا…",
     "saveExpiry": "ذخیره",
-    "expiryFailed": "تغییر انقضا ممکن نشد."
+    "expiryFailed": "تغییر انقضا ممکن نشد.",
+    "creditLabel": "نمایش پیوند «نوشته‌شده در OpenDraft» در صفحهٔ خواندن",
+    "creditFailed": "به‌روزرسانی نام‌گذاری صفحهٔ خواندن انجام نشد."
   },
   "readerPage": {
     "untitled": "فیلم‌نامهٔ بی‌عنوان",

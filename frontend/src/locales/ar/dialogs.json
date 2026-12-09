@@ -128,7 +128,9 @@
     "expiredOn": "انتهى في {{date}}",
     "changeExpiry": "تغيير موعد الانتهاء…",
     "saveExpiry": "حفظ",
-    "expiryFailed": "تعذّر تغيير موعد الانتهاء."
+    "expiryFailed": "تعذّر تغيير موعد الانتهاء.",
+    "creditLabel": "إظهار رابط «كُتب في OpenDraft» في صفحة القراءة",
+    "creditFailed": "تعذّر تحديث إشارة صفحة القراءة."
   },
   "readerPage": {
     "untitled": "نص بلا عنوان",

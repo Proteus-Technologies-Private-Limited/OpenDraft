@@ -112,7 +112,9 @@
     "expiredOn": "{{date}}ରେ ମିଆଦ ଶେଷ ହୋଇଗଲା",
     "changeExpiry": "ମିଆଦ ବଦଳାନ୍ତୁ…",
     "saveExpiry": "ସେଭ୍ କରନ୍ତୁ",
-    "expiryFailed": "ମିଆଦ ବଦଳାଯାଇପାରିଲା ନାହିଁ।"
+    "expiryFailed": "ମିଆଦ ବଦଳାଯାଇପାରିଲା ନାହିଁ।",
+    "creditLabel": "ପାଠକ ପୃଷ୍ଠାରେ «OpenDraft ରେ ଲିଖିତ» ଲିଙ୍କ୍ ଦେଖାନ୍ତୁ",
+    "creditFailed": "ପାଠକ ପୃଷ୍ଠାର ଶ୍ରେୟ ଅପଡେଟ୍ କରିହେଲା ନାହିଁ।"
   },
   "readerPage": {
     "untitled": "ଶୀର୍ଷକହୀନ ସ୍କ୍ରିପ୍ଟ",

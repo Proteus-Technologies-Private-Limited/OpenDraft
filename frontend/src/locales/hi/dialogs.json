@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} को समाप्त हो गई",
     "changeExpiry": "समय-सीमा बदलें…",
     "saveExpiry": "सहेजें",
-    "expiryFailed": "समय-सीमा नहीं बदली जा सकी।"
+    "expiryFailed": "समय-सीमा नहीं बदली जा सकी।",
+    "creditLabel": "पाठक पृष्ठ पर «OpenDraft में लिखित» लिंक दिखाएँ",
+    "creditFailed": "पाठक पृष्ठ का श्रेय अपडेट नहीं किया जा सका।"
   },
   "readerPage": {
     "untitled": "बिना शीर्षक की पटकथा",

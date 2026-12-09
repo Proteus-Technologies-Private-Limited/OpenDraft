@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} ਨੂੰ ਮਿਆਦ ਖ਼ਤਮ ਹੋ ਗਈ",
     "changeExpiry": "ਮਿਆਦ ਬਦਲੋ…",
     "saveExpiry": "ਸੰਭਾਲੋ",
-    "expiryFailed": "ਮਿਆਦ ਨਹੀਂ ਬਦਲੀ ਜਾ ਸਕੀ।"
+    "expiryFailed": "ਮਿਆਦ ਨਹੀਂ ਬਦਲੀ ਜਾ ਸਕੀ।",
+    "creditLabel": "ਪਾਠਕ ਪੰਨੇ ’ਤੇ «OpenDraft ਵਿੱਚ ਲਿਖਿਆ» ਲਿੰਕ ਦਿਖਾਓ",
+    "creditFailed": "ਪਾਠਕ ਪੰਨੇ ਦਾ ਸਿਹਰਾ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕਿਆ।"
   },
   "readerPage": {
     "untitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਦੀ ਸਕ੍ਰਿਪਟ",

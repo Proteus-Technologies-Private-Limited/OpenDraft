@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} रोजी मुदत संपली",
     "changeExpiry": "मुदत बदला…",
     "saveExpiry": "जतन करा",
-    "expiryFailed": "मुदत बदलता आली नाही."
+    "expiryFailed": "मुदत बदलता आली नाही.",
+    "creditLabel": "वाचक पानावर «OpenDraft मध्ये लिहिलेले» लिंक दाखवा",
+    "creditFailed": "वाचक पानावरील श्रेय अद्यतनित करता आले नाही."
   },
   "readerPage": {
     "untitled": "शीर्षक नसलेली पटकथा",

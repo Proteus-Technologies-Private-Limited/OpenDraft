@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} ರಂದು ಅವಧಿ ಮುಗಿದಿದೆ",
     "changeExpiry": "ಅವಧಿ ಬದಲಿಸಿ…",
     "saveExpiry": "ಉಳಿಸಿ",
-    "expiryFailed": "ಅವಧಿಯನ್ನು ಬದಲಿಸಲಾಗಲಿಲ್ಲ."
+    "expiryFailed": "ಅವಧಿಯನ್ನು ಬದಲಿಸಲಾಗಲಿಲ್ಲ.",
+    "creditLabel": "ಓದುಗರ ಪುಟದಲ್ಲಿ «OpenDraft ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ» ಲಿಂಕ್ ತೋರಿಸಿ",
+    "creditFailed": "ಓದುಗರ ಪುಟದ ಕ್ರೆಡಿಟ್ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ."
   },
   "readerPage": {
     "untitled": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಸ್ಕ್ರಿಪ್ಟ್",

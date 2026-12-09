@@ -81,6 +81,8 @@
 .reader-copy-mode { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .reader-copy-mode legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .reader-copy-expiry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reader-copy-credit { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.reader-copy-actions + .reader-copy-credit { margin-top: 6px; }
 .reader-copy-feedback { list-style: none; margin: 8px 0 0; padding: 0; }
 .reader-copy-feedback li { padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; background: var(--fd-overlay-subtle); font-size: 13px; }
 .reader-copy-feedback blockquote { margin: 0 0 4px; font-family: var(--fd-mono, 'Courier Prime', monospace); font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }

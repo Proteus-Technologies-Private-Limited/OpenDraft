@@ -140,15 +140,17 @@ const ReaderPage: React.FC = () => {
           </div>
         ))}
       </article>
-      <footer className="reader-page-footer">
-        <Trans
-          i18nKey="readerPage.writtenIn"
-          ns="dialogs"
-          components={{
-            brand: <a href="https://open-draft.com" target="_blank" rel="noopener noreferrer" />,
-          }}
-        />
-      </footer>
+      {copy.show_credit && (
+        <footer className="reader-page-footer">
+          <Trans
+            i18nKey="readerPage.writtenIn"
+            ns="dialogs"
+            components={{
+              brand: <a href="https://open-draft.com" target="_blank" rel="noopener noreferrer" />,
+            }}
+          />
+        </footer>
+      )}
     </main>
   );
 };

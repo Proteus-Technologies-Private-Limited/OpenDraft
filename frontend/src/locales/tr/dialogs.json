@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} tarihinde sona erdi",
     "changeExpiry": "Süreyi değiştir…",
     "saveExpiry": "Kaydet",
-    "expiryFailed": "Süre değiştirilemedi."
+    "expiryFailed": "Süre değiştirilemedi.",
+    "creditLabel": "Okuma sayfasında «OpenDraft ile yazıldı» bağlantısını göster",
+    "creditFailed": "Okuma sayfası bilgisi güncellenemedi."
   },
   "readerPage": {
     "untitled": "Başlıksız senaryo",

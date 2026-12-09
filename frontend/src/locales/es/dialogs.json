@@ -116,7 +116,9 @@
     "expiredOn": "caducó el {{date}}",
     "changeExpiry": "Cambiar caducidad…",
     "saveExpiry": "Guardar",
-    "expiryFailed": "No se pudo cambiar la caducidad."
+    "expiryFailed": "No se pudo cambiar la caducidad.",
+    "creditLabel": "Mostrar el enlace «Escrito en OpenDraft» en la página de lectura",
+    "creditFailed": "No se pudo actualizar el crédito de la página de lectura."
   },
   "readerPage": {
     "untitled": "Guion sin título",

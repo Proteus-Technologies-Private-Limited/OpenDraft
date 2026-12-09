@@ -112,7 +112,9 @@
     "expiredOn": "expired {{date}}",
     "changeExpiry": "Change expiry…",
     "saveExpiry": "Save",
-    "expiryFailed": "Could not change the expiry."
+    "expiryFailed": "Could not change the expiry.",
+    "creditLabel": "Show \"Written in OpenDraft\" link on the reader page",
+    "creditFailed": "Could not update the reader page credit."
   },
   "readerPage": {
     "untitled": "Untitled script",

@@ -112,7 +112,9 @@
     "expiredOn": "{{date}} کو میعاد ختم ہو گئی",
     "changeExpiry": "میعاد بدلیں…",
     "saveExpiry": "محفوظ کریں",
-    "expiryFailed": "میعاد نہیں بدلی جا سکی۔"
+    "expiryFailed": "میعاد نہیں بدلی جا سکی۔",
+    "creditLabel": "قاری کے صفحے پر «OpenDraft میں تحریر کردہ» لنک دکھائیں",
+    "creditFailed": "قاری کے صفحے کا کریڈٹ اپ ڈیٹ نہیں ہو سکا۔"
   },
   "readerPage": {
     "untitled": "بے عنوان اسکرپٹ",

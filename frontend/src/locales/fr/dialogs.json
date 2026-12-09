@@ -116,7 +116,9 @@
     "expiredOn": "a expiré le {{date}}",
     "changeExpiry": "Modifier l’expiration…",
     "saveExpiry": "Enregistrer",
-    "expiryFailed": "Impossible de modifier l’expiration."
+    "expiryFailed": "Impossible de modifier l’expiration.",
+    "creditLabel": "Afficher le lien « Écrit avec OpenDraft » sur la page de lecture",
+    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
