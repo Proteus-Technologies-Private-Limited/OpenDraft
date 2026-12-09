@@ -2119,6 +2119,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { JSONContent } from '@tiptap/react';
 import { castFor, newContact, normalizeContacts, uncastCharacters } from './productionContacts';
 import { smartPunctuation } from '../editor/smartPunctuation';
@@ -24,6 +26,12 @@ describe('smart punctuation', () => {
     expect(smartPunctuation('Hello', '"')).toEqual({ text: '”', replace: 0 });
     expect(smartPunctuation('don', "'")).toEqual({ text: '’', replace: 0 });
     expect(smartPunctuation('(', "'")).toEqual({ text: '‘', replace: 0 });
+  });
+
+  it('closes a quote after a dash', () => {
+    expect(smartPunctuation('“Wait—', '"')).toEqual({ text: '”', replace: 0 });
+    expect(smartPunctuation('‘Wait–', "'")).toEqual({ text: '’', replace: 0 });
+    expect(smartPunctuation('well-', '"')).toEqual({ text: '”', replace: 0 });
   });
 
   it('turns two hyphens into an em dash, once', () => {
@@ -70,6 +78,33 @@ describe('plain text and web page export', () => {
     expect(html).toContain('&lt;Of course&gt; &amp; so on.');
     expect(html).not.toContain('private note');
   });
+
+  it('starts a new page where the template breaks', () => {
+    const template = { ...INDUSTRY_STANDARD_TEMPLATE, forceBreakBefore: ['character'] };
+    expect(exportPlainText(doc, { ...options, template })).toMatch(/\f\n {10,}MAYA/);
+    expect(exportHtml(doc, 'T', { ...options, template })).toContain('class="el-character new-page"');
+  });
+
+  it('keeps a centred heading centred when its number shows', () => {
+    const rules = { ...INDUSTRY_STANDARD_TEMPLATE.rules, sceneHeading: { ...INDUSTRY_STANDARD_TEMPLATE.rules.sceneHeading, textAlign: 'center' as const } };
+    const template = { ...INDUSTRY_STANDARD_TEMPLATE, rules };
+    const unnumbered = exportPlainText(doc, { ...options, template, sceneNumbersVisible: false }).split('\n')[0];
+    const numbered = exportPlainText(doc, { ...options, template }).split('\n')[0];
+    expect(numbered.indexOf('INT.')).toBe(unnumbered.indexOf('INT.'));
+    expect(numbered.trimStart()).toMatch(/^1\s+INT\./);
+  });
+
+  it('writes only known alignments and cases into the styles', () => {
+    const action = { ...INDUSTRY_STANDARD_TEMPLATE.rules.action, textAlign: 'left}body{color:red' as never, textTransform: 'x;y' as never };
+    const html = exportHtml(doc, 'T', { ...options, template: { ...INDUSTRY_STANDARD_TEMPLATE, rules: { ...INDUSTRY_STANDARD_TEMPLATE.rules, action } } });
+    expect(html).not.toContain('color:red');
+    expect(html).not.toContain('x;y');
+  });
+
+  it('widens the page to the widest element', () => {
+    const html = exportHtml(doc, 'T', { ...options, leftMargin: 1 });
+    expect(html).toContain('max-width:6.5in');
+  });
 });
 
 describe('storyboard PDF', () => {
@@ -89,5 +124,35 @@ describe('storyboard PDF', () => {
       { load: async () => null },
     );
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
+  });
+
+  it('embeds a font for text Helvetica cannot write, and loads a shared picture once', async () => {
+    const testWindow = globalThis.window as unknown as Record<string, unknown>;
+    if (typeof testWindow.atob !== 'function') Object.assign(testWindow, { atob, btoa });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      try {
+        const file = readFileSync(join(process.cwd(), 'public', url));
+        return { ok: true, arrayBuffer: async () => file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) };
+      } catch {
+        return { ok: false };
+      }
+    }));
+    const frame = (id: string) => ({ id, assetId: 'a', projectId: 'p', filename: null, caption: 'Общий план' });
+    const load = vi.fn(async () => null);
+    try {
+      const bytes = await storyboardToPdf(
+        [{ pos: 0, heading: 'ИНТ. КУХНЯ — НОЧЬ', number: '1', frames: [frame('f1'), frame('f2')], shots: [] }],
+        'Тихий Дон',
+        { title: 'Раскадровка', frame: (n) => `Кадр ${n}`, missing: 'Нет', page: (n, t) => `${n}/${t}` },
+        { load },
+      );
+      const pdf = new TextDecoder('latin1').decode(bytes);
+      expect(pdf).toMatch(/\/BaseFont\s*\/[A-Za-z+]*DejaVuSansMono/);
+      const mapped = new Set([...pdf.matchAll(/<[0-9a-fA-F]+>\s*<([0-9a-fA-F]+)>/g)].map((m) => parseInt(m[1], 16)));
+      for (const char of 'ИНТКУХРаскдовТихийДон') expect(mapped).toContain(char.codePointAt(0));
+      expect(load).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

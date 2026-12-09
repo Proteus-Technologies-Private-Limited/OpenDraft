@@ -14,7 +14,7 @@ import type { FormattingElementRule, FormattingTemplate } from '../stores/format
 import { spaceBeforeFor } from './elementSpacing';
 import { titlePageEntries } from './fountainExporter';
 import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
-import { elementIdOf } from './pageBreaks';
+import { elementIdOf, startsOwnPage } from './pageBreaks';
 import { sanitizeExportFilename } from './exportFilename';
 
 export interface TextExportOptions {
@@ -44,6 +44,7 @@ function isLeaf(node: JSONContent): boolean {
 
 function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
   const space = spaceBeforeFor(options.template, options.sceneHeadingSpaceBefore);
+  const forceBreakIds = new Set(options.template.forceBreakBefore ?? []);
   const blocks: Block[] = [];
   const visit = (node: JSONContent) => {
     if (!node.type || SKIPPED.has(node.type)) return;
@@ -61,7 +62,7 @@ function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
       runs: mergeRuns(jsonBlockRuns(node)),
       number,
       linesBefore: space[id] ?? 0,
-      newPage: !!node.attrs?.startsNewPage,
+      newPage: startsOwnPage(node, forceBreakIds),
     });
   };
   doc.content?.forEach(visit);
@@ -134,7 +135,8 @@ export function exportPlainText(doc: JSONContent, options: TextExportOptions): s
     if (block.number) {
       // The number hangs in the margin before the heading, as on the page.
       const tag = `${block.number}  `;
-      wrapped[0] = indent >= tag.length ? `${tag.padStart(indent)}${wrapped[0].slice(indent)}` : `${tag}${wrapped[0].trimStart()}`;
+      const lead = wrapped[0].length - wrapped[0].trimStart().length;
+      wrapped[0] = lead >= tag.length ? `${tag.padStart(lead)}${wrapped[0].slice(lead)}` : `${tag}${wrapped[0]}`;
     }
     lines.push(...wrapped);
   }
@@ -156,15 +158,18 @@ function runsHtml(runs: Run[]): string {
   }).join('');
 }
 
+const ALIGNS = new Set(['left', 'center', 'right', 'justify']);
+const TRANSFORMS = new Set(['uppercase', 'lowercase']);
+
 const inches = (n: number) => `${Math.round(n * 1000) / 1000}in`;
 
 function ruleCss(id: string, rule: FormattingElementRule, leftMargin: number): string {
   const css = [
     `margin-left:${inches(Math.max(0, rule.leftIndent - leftMargin))}`,
     `width:${inches(Math.max(1, rule.rightIndent - rule.leftIndent))}`,
-    `text-align:${rule.textAlign}`,
   ];
-  if (rule.textTransform !== 'none') css.push(`text-transform:${rule.textTransform}`);
+  if (ALIGNS.has(rule.textAlign)) css.push(`text-align:${rule.textAlign}`);
+  if (TRANSFORMS.has(rule.textTransform)) css.push(`text-transform:${rule.textTransform}`);
   if (rule.bold) css.push('font-weight:bold');
   if (rule.italic) css.push('font-style:italic');
   if (rule.underline) css.push('text-decoration:underline');
@@ -174,10 +179,10 @@ function ruleCss(id: string, rule: FormattingElementRule, leftMargin: number): s
 export function exportHtml(doc: JSONContent, title: string, options: TextExportOptions): string {
   const blocks = collectBlocks(doc, options);
   const ids = [...new Set(blocks.map((b) => b.id))];
-  const styles = ids.map((id) => {
-    const rule = options.template.rules[id] ?? options.template.rules.action;
-    return rule ? ruleCss(id, rule, options.leftMargin) : '';
-  }).join('\n');
+  const rules = ids.map((id) => [id, options.template.rules[id] ?? options.template.rules.action] as const);
+  const styles = rules.map(([id, rule]) => (rule ? ruleCss(id, rule, options.leftMargin) : '')).join('\n');
+  // As wide as the widest element reaches, so none runs past the page.
+  const bodyWidth = Math.max(6, ...rules.map(([, rule]) => (rule ? rule.rightIndent - options.leftMargin : 0)));
   const { centred, corner } = titleLines(doc.content ?? []);
   const titlePage = centred.length || corner.length
     ? `<header class="title-page">\n${centred.map((v) => `<p class="title-centred">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n${
@@ -198,7 +203,7 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
 <title>${escapeHtml(title)}</title>
 <style>
 body{margin:0;background:#fff;color:#000}
-main{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:6in;margin:1in auto;padding:0 0.5in}
+main{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:${inches(bodyWidth)};margin:1in auto;padding:0 0.5in 0 0.75in}
 p{margin:0;white-space:pre-wrap;overflow-wrap:break-word;max-width:100%}
 .scene-number{display:inline-block;margin-left:-0.75in;width:0.75in}
 .title-page{min-height:9in;display:flex;flex-direction:column;justify-content:center;gap:1em;text-align:center;break-after:page}

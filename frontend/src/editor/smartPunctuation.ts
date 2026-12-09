@@ -4,8 +4,11 @@
  * writers keep straight quotes in a Courier script.
  */
 
-/** Before an opening quote: the start of a line, a space, or an opening bracket, dash or quote. */
-const OPENS_AFTER = /(^|[\s([{—–/“‘-])$/u;
+/**
+ * Before an opening quote: the start of a line, a space, or an opening bracket
+ * or quote. Not a dash: a line broken off — "Wait—" — closes the quote.
+ */
+const OPENS_AFTER = /(^|[\s([{/“‘])$/u;
 
 /**
  * What to put in for a typed character, given the text before it on the

@@ -3356,6 +3356,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -4418,6 +4419,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setProductionContacts([]);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5104,6 +5106,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setProductionContacts([]);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));

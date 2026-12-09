@@ -27,11 +27,13 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
   const setContacts = useEditorStore((s) => s.setProductionContacts);
   const uncast = uncastCharacters(contacts, characters);
 
+  // Read at the moment of the change, so two edits in one tick do not undo each other.
+  const current = () => useEditorStore.getState().productionContacts;
   const edit = (id: string, patch: Partial<ProductionContact>) =>
-    setContacts(contacts.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-  const remove = (id: string) => setContacts(contacts.filter((c) => c.id !== id));
-  const add = (department: ContactDepartment) => setContacts([...contacts, newContact(department)]);
-  const addCharacters = () => setContacts([...contacts, ...uncast.map((c) => newContact('cast', c))]);
+    setContacts(current().map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const remove = (id: string) => setContacts(current().filter((c) => c.id !== id));
+  const add = (department: ContactDepartment) => setContacts([...current(), newContact(department)]);
+  const addCharacters = () => setContacts([...current(), ...uncastCharacters(current(), characters).map((c) => newContact('cast', c))]);
 
   const section = (department: ContactDepartment) => {
     const rows = contacts.filter((c) => c.department === department);

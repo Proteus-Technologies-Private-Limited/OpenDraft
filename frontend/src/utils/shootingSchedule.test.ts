@@ -141,6 +141,12 @@ describe('shooting schedule', () => {
     expect(tables.find((t) => t.title === 'Crew')?.rows).toEqual([['Director', 'Lee', '555-0102', 'lee@example.com']]);
     expect(callSheet(laid, 0, []).some((t) => t.title === 'Crew')).toBe(false);
   });
+
+  it('keeps the cast table narrow while the characters are added but no actor is named', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const uncast = [{ id: '1', department: 'cast' as const, role: 'Maya', name: ' ', phone: '', email: '' }];
+    expect(callSheet(laid, 0, [], uncast)[1].rows).toEqual([[1, 'MAYA', '1']]);
+  });
 });
 
 describe('shooting schedule review fixes', () => {
