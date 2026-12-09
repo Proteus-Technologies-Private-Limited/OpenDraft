@@ -92,7 +92,8 @@ export interface ProjectScan {
   projectId: string;
   project: ProjectInfo;
   scripts: ScriptResponse[];
-  assets: Array<{ meta: AssetMeta; bytes: Uint8Array }>;
+  /** The library's files. Their bytes are read when the archive is written, not held while the dialog is open. */
+  assets: AssetMeta[];
   /** The project has files, but this storage cannot hand back their bytes. */
   assetsOmitted: boolean;
   locations: LocationEntry[];
@@ -156,18 +157,7 @@ export async function scanProject(projectId: string, client: ZipExportClient = a
   for (const s of scripts) {
     for (const ref of collectAssetRefs(s.content)) if (!library.has(ref.id)) library.set(ref.id, ref);
   }
-  const readBytes = assetBytesReader(client);
-  const assets: ProjectScan['assets'] = [];
-  if (readBytes) {
-    for (const meta of library.values()) {
-      try {
-        assets.push({ meta, bytes: await readBytes(projectId, meta.id) });
-      } catch (err) {
-        console.warn('[zipExport] could not read asset', meta.id, err);
-        leftOut.push({ kind: 'asset', name: fileName(meta) });
-      }
-    }
-  }
+  const readable = !!assetBytesReader(client);
 
   let locations: LocationEntry[] = [];
   if (client.listLocations) {
@@ -189,8 +179,19 @@ export async function scanProject(projectId: string, client: ZipExportClient = a
   }
 
   return {
-    projectId, project, scripts, assets, assetsOmitted: library.size > 0 && !readBytes, locations, versions, leftOut,
+    projectId, project, scripts, assets: readable ? [...library.values()] : [], assetsOmitted: library.size > 0 && !readable, locations, versions, leftOut,
   };
+}
+
+/**
+ * What a script's text is known by while the history is written: its SHA-256,
+ * so a long history is not held twice. Without SubtleCrypto (a web page served
+ * over plain HTTP), the text itself.
+ */
+async function textKey(text: string): Promise<string> {
+  if (!globalThis.crypto?.subtle) return text;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** Every script at one check-in. */
@@ -208,27 +209,41 @@ async function versionScripts(scan: ProjectScan, client: ZipExportClient, hash: 
  * Write the archive. With `history`, every check-in goes in too; a script's
  * text that did not change between check-ins is stored once.
  */
+export interface ArchiveOptions {
+  history?: boolean;
+  /** Each check-in read so far: on the web it is a request per script, so a long history takes a while. */
+  onHistory?: (done: number, total: number) => void;
+}
+
 export async function buildProjectZip(
   scan: ProjectScan,
-  options: { history?: boolean } = {},
+  options: ArchiveOptions = {},
   client: ZipExportClient = api,
 ): Promise<{ data: Uint8Array; projectName: string; leftOut: LeftOut[] }> {
   const zip = new JSZip();
   const leftOut = [...scan.leftOut];
 
-  // ── Assets ──
-  const assetIndex: AssetIndexEntry[] = scan.assets.map(({ meta, bytes }) => {
+  // ── Assets ── read one at a time, straight into the archive.
+  const readBytes = assetBytesReader(client);
+  const assetIndex: AssetIndexEntry[] = [];
+  for (const meta of readBytes ? scan.assets : []) {
     const path = `assets/${meta.id}__${sanitizeFilename(meta.filename)}`;
-    zip.file(path, bytes);
-    return {
+    try {
+      zip.file(path, await readBytes!(scan.projectId, meta.id));
+    } catch (err) {
+      console.warn('[zipExport] could not read asset', meta.id, err);
+      leftOut.push({ kind: 'asset', name: fileName(meta) });
+      continue;
+    }
+    assetIndex.push({
       id: meta.id,
       filename: meta.filename,
       mime_type: meta.mime_type || mimeFor(meta.filename),
       path,
       ...(meta.original_name ? { original_name: meta.original_name } : {}),
       ...(meta.tags?.length ? { tags: meta.tags } : {}),
-    };
-  });
+    });
+  }
   if (assetIndex.length > 0) zip.file('assets/index.json', JSON.stringify(assetIndex, null, 2));
 
   // ── Project ── color/pinned/sort_order are about this machine's project list.
@@ -260,18 +275,22 @@ export async function buildProjectZip(
   const history: HistoryEntry[] = [];
   if (options.history) {
     const stored = new Map<string, string>();
+    let done = 0;
     for (const version of [...scan.versions].reverse()) {
+      options.onHistory?.(done++, scan.versions.length);
       try {
-        const scripts = (await versionScripts(scan, client, version.hash)).map((s) => {
+        const scripts = [];
+        for (const s of await versionScripts(scan, client, version.hash)) {
           const text = JSON.stringify(s.content ?? {});
-          let path = stored.get(text);
+          const key = await textKey(text);
+          let path = stored.get(key);
           if (!path) {
             path = `history/${stored.size + 1}.json`;
-            stored.set(text, path);
+            stored.set(key, path);
             zip.file(path, text);
           }
-          return { id: s.script_id, title: s.title, path };
-        });
+          scripts.push({ id: s.script_id, title: s.title, path });
+        }
         history.push({ message: version.message, date: version.date, scripts });
       } catch (err) {
         console.warn('[zipExport] could not read check-in', version.hash, err);
@@ -301,7 +320,7 @@ export async function buildProjectZip(
  */
 export async function saveProjectZip(
   scan: ProjectScan,
-  options: { history?: boolean } = {},
+  options: ArchiveOptions = {},
   client: ZipExportClient = api,
 ): Promise<{ saved: boolean; leftOut: LeftOut[] }> {
   const { data, projectName, leftOut } = await buildProjectZip(scan, options, client);

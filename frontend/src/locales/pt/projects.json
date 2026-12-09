@@ -772,6 +772,7 @@
     "noHistory": "Este projeto não tem histórico de versões para incluir.",
     "filesOmitted": "Os arquivos do projeto ficam de fora: só podem ser lidos nos aplicativos de desktop e celular.",
     "filesOmittedImport": "Este arquivo não contém arquivos do projeto: foi criado onde eles não podiam ser lidos.",
+    "historyNotHere": "O histórico de versões ficará de fora: só os aplicativos para computador e celular o mantêm.",
     "leftOutExport": "O OpenDraft não conseguiu ler estes itens, então eles não estarão no arquivo",
     "leftOutImport": "O arquivo foi criado sem estes itens, que o OpenDraft não conseguiu ler na época",
     "kind": {
@@ -786,6 +787,7 @@
     "historyFailed_other": "{{count}} versões do histórico",
     "save": "Salvar arquivo…",
     "saving": "Salvando…",
+    "savingHistory": "Salvando o histórico de versões: {{done}} de {{total}}…",
     "saved": "Arquivo do projeto salvo",
     "savedWithGaps_one": "Arquivo salvo sem {{count}} item que o OpenDraft não conseguiu ler",
     "savedWithGaps_many": "Arquivo salvo sem {{count}} de itens que o OpenDraft não conseguiu ler",

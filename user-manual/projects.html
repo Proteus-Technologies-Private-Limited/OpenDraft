@@ -414,11 +414,11 @@
       <li>The Location Database, every location with its looks, notes and pictures.</li>
       <li><strong>Include the version history</strong> &mdash; every check-in, with its message and date; in the desktop and mobile apps, also the check-ins of scripts deleted since. Leave it off for a smaller archive to hand to someone; keep it on for a full backup. A script&rsquo;s text that did not change between check-ins is stored once.</li>
     </ul>
-    <p>Anything OpenDraft could not read &mdash; a script, a file, the Location Database &mdash; is listed by name before you save, and the archive keeps that list, so whoever imports it is told too. <strong>Save Archive&hellip;</strong> writes the rest.</p>
+    <p>A script or the Location Database that OpenDraft could not read is listed by name before you save. Files are read as the archive is written, so one that cannot be read is counted when it is saved. The archive keeps the list of what it left out, so whoever imports it is told too. <strong>Save Archive&hellip;</strong> writes the rest; with the version history included, it counts the check-ins as it reads them.</p>
     <p>Importing first shows what the archive holds, and nothing is created until you click <strong>Import</strong>. The project is made where you are looking: when the Projects screen shows OpenDraft Cloud it goes into your cloud account (sign in first), and when it shows this device it stays on this device. In the cloud the whole project, its scripts and files together, has to fit your plan&rsquo;s file and storage limits: if it would not, nothing is imported and you are told which limit it would pass. Afterwards the dialog lists what came in and names anything that could not be brought in, then <strong>Open Project</strong> takes you to it.</p>
     <ul>
       <li>Importing never changes an existing project: it always creates a new one. Two scripts with the same title each come back as themselves, with their own history.</li>
-      <li>The version history is brought in by the desktop and mobile apps. OpenDraft Cloud and the web version keep no history from an archive, and the import says how many check-ins were left out.</li>
+      <li>The version history is brought in by the desktop and mobile apps. OpenDraft Cloud and the web version keep no history from an archive: the import says so before you click <strong>Import</strong>, and afterwards how many check-ins were left out.</li>
       <li>Archives exported by earlier versions of OpenDraft still open, and an earlier version can open the scripts and pictures of an archive made by this one.</li>
     </ul>
 

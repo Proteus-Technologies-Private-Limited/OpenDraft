@@ -77,6 +77,25 @@ function now(): string {
   return new Date().toISOString();
 }
 
+/**
+ * A check-in's stored date: an ISO date at least 1 ms after the latest one, so
+ * check-ins sort in the order they were written. An inherited script is looked
+ * up in the check-ins strictly before its own, and a tie or an unreadable date
+ * would hide it or put a check-in out of place.
+ */
+export function commitDate(date: string, latest?: string): string {
+  const parsed = Date.parse(date);
+  const at = Number.isNaN(parsed) ? Date.now() : parsed;
+  const after = latest ? Date.parse(latest) + 1 : -Infinity;
+  return new Date(Number.isNaN(after) ? at : Math.max(at, after)).toISOString();
+}
+
+/** A library file's name on disk: its id, and the extension of the name it came with. */
+export function storedAssetName(id: string, name: string): string {
+  const ext = /\.([A-Za-z0-9]{1,10})$/.exec(name)?.[1];
+  return ext ? `${id}.${ext}` : id;
+}
+
 function shortHash(id: string): string {
   return id.slice(0, 7);
 }
@@ -578,7 +597,7 @@ export async function createLocalStorage() {
       projectId: string,
       version: { message: string; date: string; scripts: Array<{ script_id: string; title: string; content: Record<string, unknown> | null }> },
     ): Promise<VersionInfo> {
-      return storage._writeCommit(projectId, version.message, version.date || now(), version.scripts.map((s) => ({
+      return storage._writeCommit(projectId, version.message, version.date, version.scripts.map((s) => ({
         id: s.script_id, title: s.title, content: s.content ? JSON.stringify(s.content) : '',
       })));
     },
@@ -604,10 +623,11 @@ export async function createLocalStorage() {
     ): Promise<VersionInfo> {
       // Get the latest commit to compare against
       const lastCommits = await db.select<any[]>(
-        `SELECT id FROM version_commits WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1`,
+        `SELECT id, created_at FROM version_commits WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1`,
         [projectId],
       );
       const lastCommitId = lastCommits.length > 0 ? lastCommits[0].id : null;
+      const date = commitDate(ts, lastCommits[0]?.created_at);
 
       // Get previous script hashes if there's a previous commit
       const prevHashes = new Map<string, string>();
@@ -625,7 +645,7 @@ export async function createLocalStorage() {
 
       await db.execute(
         'INSERT INTO version_commits (id, project_id, message, created_at) VALUES ($1, $2, $3, $4)',
-        [commitId, projectId, message, ts],
+        [commitId, projectId, message, date],
       );
 
       for (const s of scripts) {
@@ -642,7 +662,7 @@ export async function createLocalStorage() {
         );
       }
 
-      return { hash: commitId, short_hash: shortHash(commitId), message, date: ts };
+      return { hash: commitId, short_hash: shortHash(commitId), message, date };
     },
 
     async getVersions(projectId: string, scriptId?: string): Promise<VersionInfo[]> {
@@ -984,8 +1004,7 @@ export async function createLocalStorage() {
       tags: string[] = [],
     ): Promise<any> {
       const id = uuid();
-      const ext = file.name.includes('.') ? file.name.split('.').pop() : '';
-      const filename = ext ? `${id}.${ext}` : id;
+      const filename = storedAssetName(id, file.name);
       const ts = now();
 
       const dir = await ensureAssetDir(projectId);
@@ -1025,12 +1044,15 @@ export async function createLocalStorage() {
       asset: { id: string; filename: string; mime_type: string; bytes: Uint8Array; original_name?: string; tags?: string[] },
     ): Promise<void> {
       const existing = await db.select<any[]>(
-        'SELECT id FROM assets WHERE id = $1 AND project_id = $2',
+        'SELECT filename FROM assets WHERE id = $1 AND project_id = $2',
         [asset.id, projectId],
       );
+      // Named by id, as an upload is: a name from elsewhere could reach outside
+      // the folder or land on another file of the same name.
+      const filename: string = existing[0]?.filename ?? storedAssetName(asset.id, asset.filename);
 
       const dir = await ensureAssetDir(projectId);
-      await writeFile(`${dir}/${asset.filename}`, asset.bytes, {
+      await writeFile(`${dir}/${filename}`, asset.bytes, {
         baseDir: BaseDirectory.AppData,
       });
 
@@ -1038,13 +1060,13 @@ export async function createLocalStorage() {
         await db.execute(
           'INSERT INTO assets (id, project_id, filename, original_name, mime_type, size_bytes, tags, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
           [
-            asset.id, projectId, asset.filename, asset.original_name || asset.filename,
+            asset.id, projectId, filename, asset.original_name || asset.filename,
             asset.mime_type || 'application/octet-stream',
             asset.bytes.byteLength, JSON.stringify(asset.tags ?? []), now(),
           ],
         );
       }
-      assetFilenameCache[asset.id] = asset.filename;
+      assetFilenameCache[asset.id] = filename;
     },
 
     async getAssetBytes(projectId: string, assetId: string): Promise<Uint8Array> {

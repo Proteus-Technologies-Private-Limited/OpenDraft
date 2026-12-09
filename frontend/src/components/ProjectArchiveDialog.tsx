@@ -68,6 +68,7 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
   const [scan, setScan] = useState<ProjectScan | null>(null);
   const [history, setHistory] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [historyRead, setHistoryRead] = useState<{ done: number; total: number } | null>(null);
   // Read once on opening, whatever the parent passes as onClose meanwhile.
   const close = useRef(onClose);
   close.current = onClose;
@@ -88,7 +89,10 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
     if (!scan) return;
     setBusy(true);
     try {
-      const { saved, leftOut } = await saveProjectZip(scan, { history: history && scan.versions.length > 0 }, client);
+      const { saved, leftOut } = await saveProjectZip(scan, {
+        history: history && scan.versions.length > 0,
+        onHistory: (done, total) => setHistoryRead({ done, total }),
+      }, client);
       if (!saved) return;
       showToast(leftOut.length > 0 ? t('archive.savedWithGaps', { count: leftOut.length }) : t('archive.saved'), leftOut.length > 0 ? 'info' : 'success');
       onClose();
@@ -97,6 +101,7 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
       showToast(t('view.exportFailed', { error: errorText(err) }), 'error');
     } finally {
       setBusy(false);
+      setHistoryRead(null);
     }
   };
 
@@ -108,7 +113,7 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
       onClose={onClose}
       footer={(
         <>
-          <span className="batch-import-summary" aria-live="polite">{!scan ? t('archive.reading') : busy ? t('archive.saving') : ''}</span>
+          <span className="batch-import-summary" aria-live="polite">{!scan ? t('archive.reading') : !busy ? '' : historyRead ? t('archive.savingHistory', historyRead) : t('archive.saving')}</span>
           <span className="batch-export-buttons">
             <button onClick={onClose} disabled={busy}>{t('common:close')}</button>
             <button className="dialog-primary" onClick={() => { void save(); }} disabled={!scan || busy}>{t('archive.save')}</button>
@@ -198,7 +203,7 @@ export const ArchiveImportDialog: React.FC<{
       {result ? (
         <>
           <Contents
-            scripts={archive.scripts.filter((title) => !result.failed.includes(title))}
+            scripts={result.importedTitles}
             files={result.assetsRestored}
             locations={result.locationsRestored}
             history={result.historyRestored}
@@ -213,6 +218,7 @@ export const ArchiveImportDialog: React.FC<{
       ) : (
         <>
           <Contents scripts={archive.scripts} files={archive.assets} locations={archive.locations} history={archive.history} />
+          {archive.history > 0 && !client.importVersion && <p className="batch-import-intro">{t('archive.historyNotHere')}</p>}
           {archive.assetsOmitted && <p className="batch-import-intro">{t('archive.filesOmittedImport')}</p>}
         </>
       )}

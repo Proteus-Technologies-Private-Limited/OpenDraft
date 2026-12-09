@@ -152,6 +152,8 @@ function isQuotaRefusal(err: unknown): boolean {
 export interface ZipImportResult {
   projectId: string;
   imported: number;
+  /** Titles of the scripts that came across, in the order they were created. */
+  importedTitles: string[];
   /** Titles of scripts that could not be imported. */
   failed: string[];
   assetsRestored: number;
@@ -433,7 +435,6 @@ export async function importArchive(
         const newId = uuid();
         await client.importAsset(project.id, {
           id: newId,
-          // Files live in a per-project folder, so the name can stay.
           filename: asset.filename,
           mime_type: asset.mime_type || 'application/octet-stream',
           bytes: await file.async('uint8array'),
@@ -476,7 +477,7 @@ export async function importArchive(
 
     /** The archive's script ids, and the ids the same scripts have here. */
     const scriptIds = new Map<string, string>();
-    let imported = 0;
+    const importedTitles: string[] = [];
     for (let i = 0; i < prepared.length; i++) {
       const s = prepared[i];
       try {
@@ -485,7 +486,7 @@ export async function importArchive(
           content: s.content,
           ...(typeof s.meta.format === 'string' ? { format: s.meta.format } : {}),
         });
-        imported++;
+        importedTitles.push(s.title);
         if (s.id) scriptIds.set(s.id, created.meta.id);
         // createScript takes none of these. sort_order is renumbered rather
         // than copied: scripts that were never reordered all carry 0, and
@@ -508,7 +509,7 @@ export async function importArchive(
       }
     }
 
-    if (imported === 0 && failed.length > 0) {
+    if (importedTitles.length === 0 && failed.length > 0) {
       throw new Error(t('messages:import.zipNoneImported', { count: failed.length }));
     }
 
@@ -557,7 +558,8 @@ export async function importArchive(
 
     return {
       projectId: project.id,
-      imported,
+      imported: importedTitles.length,
+      importedTitles,
       failed,
       assetsRestored: idMap.size,
       assetsOmitted: projectData.assets_omitted === true,

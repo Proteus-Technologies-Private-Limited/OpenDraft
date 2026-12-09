@@ -337,10 +337,17 @@ describe('a complete project archive', () => {
     const pid = await seedProject(source);
     source.assets.get(pid)!.set('lost', { filename: 'lost.png', bytes: new Uint8Array(), original_name: 'Storyboard.png' });
     const getAssetBytes = source.getAssetBytes!.bind(source);
-    source.getAssetBytes = async (p: string, a: string) => { if (a === 'lost') throw new Error('gone'); return getAssetBytes(p, a); };
+    let reads = 0;
+    source.getAssetBytes = async (p: string, a: string) => { reads++; if (a === 'lost') throw new Error('gone'); return getAssetBytes(p, a); };
     const scan = await scanProject(pid, source);
-    expect(scan.leftOut).toEqual([{ kind: 'asset', name: 'Storyboard.png' }]);
-    expect(scan.assets).toHaveLength(1);
+    // Nothing is read until the archive is written.
+    expect(reads).toBe(0);
+    expect(scan.assets).toHaveLength(2);
+    const { data, leftOut } = await writeArchive(scan, {}, source);
+    expect(leftOut).toEqual([{ kind: 'asset', name: 'Storyboard.png' }]);
+    const manifest = JSON.parse(await (await JSZip.loadAsync(data)).file('manifest.json')!.async('string'));
+    expect(manifest.assets.map((a: { id: string }) => a.id)).toEqual(['asset-1']);
+    expect(manifest.left_out).toEqual(leftOut);
   });
 
   it('carries the Location Database, its pictures pointed at the new files', async () => {

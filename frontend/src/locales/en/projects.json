@@ -744,6 +744,7 @@
     "noHistory": "This project has no version history to include.",
     "filesOmitted": "The project’s files are left out: they can only be read in the desktop and mobile apps.",
     "filesOmittedImport": "This archive has no files: it was made where they could not be read.",
+    "historyNotHere": "The version history will be left out: only the desktop and mobile apps keep one.",
     "leftOutExport": "OpenDraft could not read these, so they will not be in the archive",
     "leftOutImport": "The archive was made without these, which OpenDraft could not read at the time",
     "kind": {
@@ -757,6 +758,7 @@
     "historyFailed_other": "{{count}} check-ins from the version history",
     "save": "Save Archive…",
     "saving": "Saving…",
+    "savingHistory": "Saving the version history: {{done}} of {{total}}…",
     "saved": "Project archive saved",
     "savedWithGaps_one": "Project archive saved without {{count}} item OpenDraft could not read",
     "savedWithGaps_other": "Project archive saved without {{count}} items OpenDraft could not read",
