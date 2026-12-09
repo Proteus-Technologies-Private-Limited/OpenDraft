@@ -600,7 +600,7 @@
   },
   "shorten": {
     "title": "Raccourcir le scénario",
-    "intro": "Les lignes que le scénario peut perdre sans changer ses marges. Supprimer les espaces en trop ne change aucun mot ; une dernière ligne courte disparaît si vous retirez autant de caractères de son paragraphe.",
+    "intro": "Les lignes que le scénario peut perdre sans changer ses marges. Supprimer les espaces doublées ne change aucun mot ; une dernière ligne courte disparaît si vous retirez autant de caractères des lignes au-dessus.",
     "failed": "Impossible de mesurer le scénario : {{message}}",
     "pagesNow_one": "{{count}} page actuellement",
     "pagesNow_many": "{{count}} de pages actuellement",
@@ -608,13 +608,13 @@
     "pagesSpaces_one": "{{count}} page sans les espaces en trop",
     "pagesSpaces_many": "{{count}} de pages sans les espaces en trop",
     "pagesSpaces_other": "{{count}} pages sans les espaces en trop",
-    "pagesAll_one": "{{count}} page en raccourcissant aussi chaque dernière ligne courte",
-    "pagesAll_many": "{{count}} de pages en raccourcissant aussi chaque dernière ligne courte",
-    "pagesAll_other": "{{count}} pages en raccourcissant aussi chaque dernière ligne courte",
+    "pagesAll_one": "{{count}} page en raccourcissant aussi chaque dernière ligne courte (estimation)",
+    "pagesAll_many": "{{count}} de pages en raccourcissant aussi chaque dernière ligne courte (estimation)",
+    "pagesAll_other": "{{count}} pages en raccourcissant aussi chaque dernière ligne courte (estimation)",
     "readOnly": "Ce scénario est en lecture seule ici : les espaces en trop sont trouvés mais ne peuvent pas être supprimés.",
     "suggesting": "« {{mode}} » est activé : les espaces en trop sont trouvés mais ne peuvent pas être supprimés. Désactivez-le dans le menu {{menu}} pour les supprimer.",
     "spacesHeading": "Espaces en trop",
-    "spacesIntro": "Deux espaces ou plus entre les mots. Les supprimer fait gagner une ligne dans chacun de ces paragraphes.",
+    "spacesIntro": "Deux espaces entre les mots là où une suffirait. Les supprimer fait gagner une ligne dans chacun de ces paragraphes. Les suites de trois espaces ou plus, les paroles et les transitions restent telles quelles.",
     "noSpaces": "Aucun paragraphe ne gagnerait une ligne en supprimant des espaces.",
     "spacesCount_one": "{{count}} espace en trop",
     "spacesCount_many": "{{count}} d’espaces en trop",
@@ -626,11 +626,14 @@
     "closedUp_other": "{{count}} espaces en trop supprimés.",
     "shortHeading": "Dernières lignes courtes",
     "limit": "Dernières lignes d’au plus ce nombre de caractères :",
-    "shortIntro": "Chacun de ces paragraphes se termine par une ligne aussi courte. Retirez autant de caractères n’importe où dans le paragraphe et la ligne disparaît.",
+    "shortIntro": "Chacun de ces paragraphes se termine par une ligne aussi courte. Retirez autant de caractères des lignes au-dessus et la dernière ligne peut disparaître, même si les mots peuvent se répartir autrement.",
     "noShort": "Aucun paragraphe ne se termine par une ligne aussi courte.",
     "chars_one": "{{count}} caractère",
     "chars_many": "{{count}} de caractères",
     "chars_other": "{{count}} caractères",
-    "lastLine": "« {{text}} »"
+    "lastLine": "« {{text}} »",
+    "locked": "Les pages sont verrouillées, donc une ligne gagnée ne libère de la place que sur sa propre page. Le nombre de pages baisse une fois les pages déverrouillées.",
+    "spaceMark": "Espace en trop",
+    "previewLimit": "Affichage des {{shown}} premiers paragraphes sur {{total}} dans chaque liste."
   }
 }

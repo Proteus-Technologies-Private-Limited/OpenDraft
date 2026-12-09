@@ -3,7 +3,7 @@
  * margins (utils/shortenScript). Extra spaces between words are closed up on
  * request; short last lines are listed for the writer to trim as they choose.
  */
-import { useEffect, useMemo, useRef, useState, useId } from 'react';
+import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
 import type { Editor } from '@tiptap/react';
 import { TextSelection } from '@tiptap/pm/state';
 import { useTranslation } from 'react-i18next';
@@ -14,14 +14,26 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { activeTemplateHints } from '../editor/pagination';
 import {
-  closeUpSpacesIn, DEFAULT_SHORT_LINE_CHARS, findShortenings, type ShortenFinding, type ShortenResult,
+  closeUpSpacesIn, DEFAULT_SHORT_LINE_CHARS, EXTRA_SPACES, findShortenings, type ShortenFinding, type ShortenResult,
 } from '../utils/shortenScript';
 
 const PREVIEW_LIMIT = 300;
 const EXCERPT_CHARS = 120;
 const MAX_LIMIT = 30;
 
-const excerpt = (text: string) => (text.length > EXCERPT_CHARS ? `${text.slice(0, EXCERPT_CHARS)}…` : text);
+/** The paragraph's opening, with each space that would come out marked. */
+function SpacesExcerpt({ text, label }: { text: string; label: string }) {
+  const shown = text.length > EXCERPT_CHARS ? text.slice(0, EXCERPT_CHARS) : text;
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const m of shown.matchAll(EXTRA_SPACES)) {
+    const at = m.index! + m[1].length;
+    parts.push(shown.slice(from, at), <mark key={at} className="shorten-space" title={label}>{' '}</mark>);
+    from = at + 1;
+  }
+  parts.push(shown.slice(from), shown === text ? '' : '…');
+  return <p className="shorten-excerpt" dir="auto">{parts}</p>;
+}
 
 export default function ShortenScriptDialog({ editor, onClose }: { editor: Editor | null; onClose(): void }) {
   const { t } = useTranslation(['tools', 'common', 'menu']);
@@ -32,6 +44,8 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
   const plan = useFootnotePlan(editor);
   const listId = useId();
   const [maxChars, setMaxChars] = useState(DEFAULT_SHORT_LINE_CHARS);
+  const [limitText, setLimitText] = useState(String(DEFAULT_SHORT_LINE_CHARS));
+  const pagesLocked = useEditorStore((s) => s.pageLabels !== null);
   const [status, setStatus] = useState<string | null>(null);
   const editable = !!editor && !editor.isDestroyed && editor.isEditable;
   // A suggestion leaves the spaces in the text until it is accepted, so nothing would close up.
@@ -63,10 +77,16 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
   const spaces = result?.findings.filter((f) => f.kind === 'spaces') ?? [];
   const shortLines = result?.findings.filter((f) => f.kind === 'shortLine') ?? [];
 
-  const visit = (finding: ShortenFinding) => {
-    if (!editor || editor.isDestroyed || !doc) return;
+  // A finding names its paragraph by index and position; both must still agree.
+  const nodeOf = (finding: ShortenFinding) => {
+    if (!editor || editor.isDestroyed) return null;
     const node = editor.state.doc.maybeChild(finding.index);
-    if (!node) return;
+    return node && editor.state.doc.nodeAt(finding.pos) === node ? node : null;
+  };
+
+  const visit = (finding: ShortenFinding) => {
+    const node = nodeOf(finding);
+    if (!editor || !node) return;
     restoreFocus.current = false;
     onClose();
     // A short last line is at the end of the paragraph; extra spaces anywhere in it.
@@ -78,15 +98,21 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
 
   const closeUp = (findings: ShortenFinding[]) => {
     if (!editor || editor.isDestroyed || !canCloseUp) return;
+    const current = findings.filter((f) => nodeOf(f)?.textContent === f.lastLine);
     const tr = editor.state.tr;
-    const removed = closeUpSpacesIn(editor.state.doc, findings.map((f) => f.index), (from, to) => { tr.delete(from, to); });
+    const removed = closeUpSpacesIn(editor.state.doc, current.map((f) => f.index), (from, to) => { tr.delete(from, to); });
     if (removed === 0) return;
     editor.view.dispatch(tr.scrollIntoView());
     setStatus(t('shorten.closedUp', { count: removed }));
   };
 
   const scene = (finding: ShortenFinding) => finding.scene ?? t('scriptHealth.noScene');
-  const textOf = (finding: ShortenFinding) => doc?.maybeChild(finding.index)?.textContent ?? '';
+  const commitLimit = () => {
+    const n = Math.round(Number(limitText));
+    const next = Number.isFinite(n) && limitText.trim() ? Math.min(MAX_LIMIT, Math.max(1, n)) : maxChars;
+    setMaxChars(next);
+    setLimitText(String(next));
+  };
 
   return (
     <dialog ref={dialog} className="external-save-review script-health-dialog shorten-script-dialog" aria-labelledby="shorten-title"
@@ -101,6 +127,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
           {shortLines.length > 0 && <li>{t('shorten.pagesAll', { count: result.pagesWithAll })}</li>}
         </ul>
       )}
+      {result && pagesLocked && <p>{t('shorten.locked')}</p>}
       {status && <p role="status">{status}</p>}
       {!editable ? <p>{t('shorten.readOnly')}</p> : suggesting && <p>{t('shorten.suggesting', { mode: t('menu:tools.suggestChanges'), menu: t('menu:tools.tools') })}</p>}
 
@@ -115,7 +142,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
                 <li key={`s${f.index}`}>
                   <strong>{t('shorten.spacesCount', { count: f.spaces })}</strong>
                   <span className="script-health-context" dir="auto">{scene(f)}</span>
-                  <p className="shorten-excerpt" dir="auto">{excerpt(textOf(f))}</p>
+                  <SpacesExcerpt text={f.lastLine} label={t('shorten.spaceMark')} />
                   <span className="shorten-buttons">
                     <button type="button" onClick={() => closeUp([f])} disabled={!canCloseUp}>{t('shorten.fix')}</button>
                     <button type="button" onClick={() => visit(f)}>{t('scriptHealth.jump')}</button>
@@ -135,11 +162,10 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
             type="number"
             min={1}
             max={MAX_LIMIT}
-            value={maxChars}
-            onChange={(e) => {
-              const n = Math.round(Number(e.target.value));
-              if (Number.isFinite(n)) setMaxChars(Math.min(MAX_LIMIT, Math.max(1, n)));
-            }}
+            value={limitText}
+            onChange={(e) => setLimitText(e.target.value)}
+            onBlur={commitLimit}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitLimit(); } }}
           />
         </label>
         <p>{shortLines.length > 0 ? t('shorten.shortIntro') : t('shorten.noShort')}</p>
@@ -158,7 +184,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
         )}
       </section>
       {(spaces.length > PREVIEW_LIMIT || shortLines.length > PREVIEW_LIMIT) && (
-        <p>{t('reports.previewLimit', { shown: PREVIEW_LIMIT, total: Math.max(spaces.length, shortLines.length) })}</p>
+        <p>{t('shorten.previewLimit', { shown: PREVIEW_LIMIT, total: Math.max(spaces.length, shortLines.length) })}</p>
       )}
 
       <div className="dialog-actions">

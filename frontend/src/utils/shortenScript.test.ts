@@ -32,7 +32,34 @@ describe('findShortenings', () => {
 
   it('keeps a leading indent', () => {
     expect(closeUpSpaces('   Indented  text.  ')).toBe('   Indented text.  ');
-    expect(closeUpSpaces('I  am   here.')).toBe('I am here.');
+    expect(closeUpSpaces('I  am   here.')).toBe('I am   here.');
+  });
+
+  it('leaves a run of three or more spaces, lyrics and transitions alone', () => {
+    const threeSpaces = `${'a'.repeat(ACTION - 32)}   ${'b'.repeat(30)}`;
+    expect(find(doc(
+      block('action', threeSpaces),
+      block('lyrics', twoLinesWithDoubleSpace),
+      block('transition', twoLinesWithDoubleSpace),
+    )).findings.filter((f) => f.kind === 'spaces')).toEqual([]);
+  });
+
+  it('reads the last line back past a footnote marker on it', () => {
+    const layout = { ...DEFAULT_PAGE_LAYOUT, footnotes: { ...DEFAULT_PAGE_LAYOUT.footnotes!, enabled: true, markerStyle: 'bracketed' as const } };
+    const note: NoteInfo = {
+      id: 'n1', content: 'Source.', anchorText: '', elementType: 'action', contextLabel: '',
+      color: 'Yellow', createdAt: '2026-01-01T00:00:00.000Z', sceneId: null, printInScript: true,
+    };
+    const json = doc(marked('action', shortLast, { type: 'scriptNote', attrs: { noteId: 'n1', color: '#f4d35e' } }));
+    const plan = buildFootnotePlan(json, layout, [note], { assets: [], assetUrl: () => null });
+    expect(findShortenings(pmDoc(json), layout, hints, { plan }).findings)
+      .toEqual([expect.objectContaining({ kind: 'shortLine', lastLine: 'end.', chars: 4 })]);
+  });
+
+  it('counts characters, not columns, on a wide-script last line', () => {
+    const speech = `${'a'.repeat(ACTION - 3)} 他他`;
+    expect(find(doc(block('action', speech))).findings)
+      .toEqual([expect.objectContaining({ kind: 'shortLine', lastLine: '他他', chars: 2 })]);
   });
 
   it('names a paragraph whose last line holds only a few characters', () => {

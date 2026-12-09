@@ -600,7 +600,7 @@
   },
   "shorten": {
     "title": "Encurtar roteiro",
-    "intro": "Linhas que o roteiro pode perder sem mudar as margens. Remover espaços extras não muda nenhuma palavra; uma última linha curta some se você cortar essa quantidade de caracteres do parágrafo.",
+    "intro": "Linhas que o roteiro pode perder sem mudar as margens. Fechar espaços duplos não muda nenhuma palavra; uma última linha curta some se você cortar essa quantidade de caracteres das linhas acima dela.",
     "failed": "Não foi possível medir o roteiro: {{message}}",
     "pagesNow_one": "{{count}} página agora",
     "pagesNow_many": "{{count}} de páginas agora",
@@ -608,13 +608,13 @@
     "pagesSpaces_one": "{{count}} página sem os espaços extras",
     "pagesSpaces_many": "{{count}} de páginas sem os espaços extras",
     "pagesSpaces_other": "{{count}} páginas sem os espaços extras",
-    "pagesAll_one": "{{count}} página cortando também cada última linha curta",
-    "pagesAll_many": "{{count}} de páginas cortando também cada última linha curta",
-    "pagesAll_other": "{{count}} páginas cortando também cada última linha curta",
+    "pagesAll_one": "{{count}} página cortando também cada última linha curta (estimativa)",
+    "pagesAll_many": "{{count}} de páginas cortando também cada última linha curta (estimativa)",
+    "pagesAll_other": "{{count}} páginas cortando também cada última linha curta (estimativa)",
     "readOnly": "Este roteiro é somente leitura aqui, então os espaços extras são encontrados, mas não podem ser removidos.",
     "suggesting": "«{{mode}}» está ativado: os espaços a mais são encontrados, mas não podem ser removidos. Desative-o em {{menu}} para removê-los.",
     "spacesHeading": "Espaços extras",
-    "spacesIntro": "Dois ou mais espaços entre palavras. Removê-los economiza uma linha em cada um destes parágrafos.",
+    "spacesIntro": "Dois espaços entre palavras onde um bastaria. Fechá-los economiza uma linha em cada um destes parágrafos. Sequências de três ou mais espaços, letras de música e transições ficam como estão.",
     "noSpaces": "Nenhum parágrafo perderia uma linha removendo espaços.",
     "spacesCount_one": "{{count}} espaço extra",
     "spacesCount_many": "{{count}} de espaços extras",
@@ -626,11 +626,14 @@
     "closedUp_other": "{{count}} espaços extras removidos.",
     "shortHeading": "Últimas linhas curtas",
     "limit": "Últimas linhas de até esta quantidade de caracteres:",
-    "shortIntro": "Cada um destes parágrafos termina em uma linha curta assim. Corte essa quantidade de caracteres em qualquer parte e a linha some.",
+    "shortIntro": "Cada parágrafo termina com uma linha curta assim. Corte essa quantidade de caracteres das linhas acima e a última linha pode sumir, embora as palavras possam se distribuir de outro jeito.",
     "noShort": "Nenhum parágrafo termina em uma linha tão curta.",
     "chars_one": "{{count}} caractere",
     "chars_many": "{{count}} de caracteres",
     "chars_other": "{{count}} caracteres",
-    "lastLine": "“{{text}}”"
+    "lastLine": "“{{text}}”",
+    "locked": "As páginas estão bloqueadas, então uma linha economizada só libera espaço na própria página. O número de páginas cai depois que as páginas são desbloqueadas.",
+    "spaceMark": "Espaço a mais",
+    "previewLimit": "Mostrando os primeiros {{shown}} de {{total}} parágrafos em cada lista."
   }
 }

@@ -570,18 +570,18 @@
   },
   "shorten": {
     "title": "Shorten Script",
-    "intro": "Lines the script can lose without changing its margins. Closing up extra spaces changes no words; a short last line goes if you trim that many characters from its paragraph.",
+    "intro": "Lines the script can lose without changing its margins. Closing up doubled spaces changes no words; a short last line goes if you cut that many characters from the lines above it.",
     "failed": "The script could not be measured: {{message}}",
     "pagesNow_one": "{{count}} page now",
     "pagesNow_other": "{{count}} pages now",
     "pagesSpaces_one": "{{count}} page with the extra spaces closed up",
     "pagesSpaces_other": "{{count}} pages with the extra spaces closed up",
-    "pagesAll_one": "{{count}} page with every short last line trimmed as well",
-    "pagesAll_other": "{{count}} pages with every short last line trimmed as well",
+    "pagesAll_one": "{{count}} page with every short last line trimmed as well (an estimate)",
+    "pagesAll_other": "{{count}} pages with every short last line trimmed as well (an estimate)",
     "readOnly": "This script is read-only here, so extra spaces can be found but not closed up.",
     "suggesting": "{{mode}} is on: extra spaces can be found but not closed up. Turn it off in {{menu}} to close them up.",
     "spacesHeading": "Extra spaces",
-    "spacesIntro": "Two or more spaces between words. Closing them up saves a line in each of these paragraphs.",
+    "spacesIntro": "Two spaces between words where one would do. Closing them up saves a line in each of these paragraphs. Runs of three or more spaces, lyrics and transitions are left as they are.",
     "noSpaces": "No paragraph would lose a line by closing up spaces.",
     "spacesCount_one": "{{count}} extra space",
     "spacesCount_other": "{{count}} extra spaces",
@@ -591,10 +591,13 @@
     "closedUp_other": "Closed up {{count}} extra spaces.",
     "shortHeading": "Short last lines",
     "limit": "Last lines of up to this many characters:",
-    "shortIntro": "Each paragraph ends with a line this short. Trim that many characters anywhere in it and the line goes.",
+    "shortIntro": "Each paragraph ends with a line this short. Cut that many characters from the lines above it and the last line can go, though the words may wrap differently.",
     "noShort": "No paragraph ends with a line that short.",
     "chars_one": "{{count}} character",
     "chars_other": "{{count}} characters",
-    "lastLine": "“{{text}}”"
+    "lastLine": "“{{text}}”",
+    "locked": "Pages are locked, so a saved line only frees room on its own page. The page count drops once the pages are unlocked.",
+    "spaceMark": "Extra space",
+    "previewLimit": "Showing the first {{shown}} of {{total}} paragraphs in each list."
   }
 }

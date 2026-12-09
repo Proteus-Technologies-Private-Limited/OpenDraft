@@ -6,9 +6,10 @@
  * breaking (charsPerLine + getTextLines), so a line counted as saved here is a
  * line the page count loses:
  *
- *   - `spaces`: two or more spaces between words. Closing them up changes no
- *     wording, and where it pulls the paragraph a line shorter it is offered as
- *     a fix. Leading spaces are a deliberate indent and are left alone.
+ *   - `spaces`: two spaces between words where one would do. Closing them up
+ *     changes no wording, and where it pulls the paragraph a line shorter it
+ *     is offered as a fix. Leading spaces, runs of three or more, and lyrics
+ *     and transitions are the writer's own layout and are left alone.
  *   - `shortLine`: a paragraph whose last line holds only a few characters —
  *     "the door." on a line of its own. Trimming that many characters saves the
  *     line; which ones is the writer's call, so these are shown, not fixed.
@@ -19,20 +20,24 @@ import { Fragment, type Node as PmNode } from '@tiptap/pm/model';
 import type { PageLayout } from '../stores/editorStore';
 import { charsPerLine, computeBreaks, type TemplateHints } from '../editor/pagination';
 import { fontScaleOf } from './fontScale';
-import { getTextLines, textColumns, textLineOffsets } from './wrapText';
-import type { FootnotePlan } from './footnotes';
+import { getTextLines, textLineOffsets } from './wrapText';
+import { spliceMarkers, type FootnotePlan } from './footnotes';
 
 /** Paragraphs that wrap on the page and can be shortened. */
 const SHORTENABLE = new Set([
   'action', 'dialogue', 'parenthetical', 'sceneHeading', 'general', 'transition', 'shot', 'lyrics',
 ]);
 
+/** Where spacing is prose, not layout, so a doubled space is a slip. */
+const SPACES_CLOSE_UP = new Set(['action', 'dialogue', 'parenthetical', 'general']);
+
 /**
- * A word, its space, and the extra spaces after that before the next word.
- * Group 1 is kept; group 2 is what comes out. (No lookbehind: Safari 15
- * cannot parse one, and that would stop the app loading there.)
+ * A word, its space, and exactly one more before the next word. Group 1 is
+ * kept; group 2 is what comes out. A longer run is spacing the writer chose.
+ * (No lookbehind: Safari 15 cannot parse one, and that would stop the app
+ * loading there.)
  */
-const EXTRA_SPACES = /(\S )( +)(?=\S)/g;
+export const EXTRA_SPACES = /(\S )( )(?=\S)/g;
 
 export const DEFAULT_SHORT_LINE_CHARS = 10;
 
@@ -47,7 +52,8 @@ export interface ShortenFinding {
   scene: string | null;
   /** `spaces`: how many spaces come out. */
   spaces: number;
-  /** `shortLine`: the text on the last line, and how many characters it holds. */
+  /** `shortLine`: the text on the last line, and how many characters it holds.
+   *  `spaces`: the paragraph's text, for showing where the spaces are. */
   lastLine: string;
   chars: number;
 }
@@ -65,10 +71,16 @@ export function closeUpSpaces(text: string): string {
   return text.replace(EXTRA_SPACES, '$1');
 }
 
-function countExtraSpaces(text: string): number {
+/** Offsets of the spaces that come out, in order. */
+function extraSpaceOffsets(text: string): number[] {
+  return [...text.matchAll(EXTRA_SPACES)].map((m) => m.index! + m[1].length);
+}
+
+/** Where an offset in `text` lands once the spaces at `removed` are gone. */
+function afterRemoving(offset: number, removed: readonly number[]): number {
   let n = 0;
-  for (const m of text.matchAll(EXTRA_SPACES)) n += m[2].length;
-  return n;
+  while (n < removed.length && removed[n] < offset) n++;
+  return offset - n;
 }
 
 function withoutLastLine(text: string, lastStart: number): string {
@@ -95,16 +107,19 @@ export function findShortenings(
     if (typeName === 'sceneHeading') scene = text.trim() || null;
     if (!SHORTENABLE.has(typeName) || !text.trim()) return;
     const cpl = charsPerLine(typeName, scale);
-    // Measured as pagination measures it: with the room its footnote markers take.
-    const marked = (t: string) => plan?.textWithMarkers(index, t) ?? t;
-    const measured = marked(text);
+    // Measured as pagination measures it: with the room its footnote markers
+    // take, read back to offsets in the paragraph's own text.
+    const markers = plan && plan.markerCells > 0 ? plan.refsByNode.get(index)?.map((r) => r.charOffset) ?? [] : [];
+    const marked = (t: string, at: readonly number[]) => spliceMarkers(t, at, plan?.markerCells ?? 0);
+    const { text: measured, source } = marked(text, markers);
     const lines = getTextLines(measured, cpl);
 
-    const spaces = countExtraSpaces(text);
-    if (spaces > 0) {
+    const removed = SPACES_CLOSE_UP.has(typeName) ? extraSpaceOffsets(text) : [];
+    if (removed.length > 0) {
       const closed = closeUpSpaces(text);
-      if (getTextLines(marked(closed), cpl) < lines) {
-        findings.push({ kind: 'spaces', index, pos, typeName, scene, spaces, lastLine: '', chars: 0 });
+      const closedMarkers = markers.map((o) => afterRemoving(o, removed));
+      if (getTextLines(marked(closed, closedMarkers).text, cpl) < lines) {
+        findings.push({ kind: 'spaces', index, pos, typeName, scene, spaces: removed.length, lastLine: text, chars: 0 });
         spacesFixed.set(index, closed);
         allFixed.set(index, closed);
         return;
@@ -114,10 +129,9 @@ export function findShortenings(
     if (lines < 2) return;
     const starts = textLineOffsets(measured, cpl);
     const measuredStart = starts[starts.length - 1];
-    // Markers sit inside the text, so the last line's length counts back from the end of it.
-    const lastStart = Math.max(0, text.length - (measured.length - measuredStart));
+    const lastStart = source[measuredStart];
     const lastLine = text.slice(lastStart).trim();
-    const chars = textColumns(measured.slice(measuredStart).trim());
+    const chars = [...lastLine].length;
     // A line ending in a hard break is the writer's own layout, not a wrap.
     if (chars === 0 || chars > maxChars || measured[measuredStart - 1] === '\n') return;
     findings.push({ kind: 'shortLine', index, pos, typeName, scene, spaces: 0, lastLine, chars });

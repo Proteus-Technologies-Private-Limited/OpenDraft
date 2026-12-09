@@ -16129,6 +16129,7 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .shorten-pages { margin: 0 0 12px; padding-inline-start: 1.25rem; }
 .shorten-script-dialog h3 { margin: 20px 0 6px; font-size: 1rem; }
 .shorten-excerpt { white-space: pre-wrap; }
+.shorten-space { padding: 0 .2em; border-radius: 2px; background: rgba(214, 120, 30, .35); outline: 1px dashed rgba(214, 120, 30, .9); }
 .shorten-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .shorten-limit { display: inline-flex; align-items: center; gap: 8px; }
 .shorten-limit input { width: 4.5rem; padding: 4px 6px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
