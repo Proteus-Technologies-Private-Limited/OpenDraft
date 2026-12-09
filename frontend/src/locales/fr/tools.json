@@ -637,6 +637,8 @@
     "addFailed": "Impossible d’ajouter l’image : {{message}}",
     "changeFailed": "Impossible de modifier les images. La scène a peut-être été supprimée.",
     "suggesting": "Le mode Suggérer des modifications est activé. Les images ne sont pas suivies comme suggestions ; désactivez-le pour les modifier.",
-    "avNote": "Chaque ligne AV a sa propre image ({{command}}). Les images d’ici appartiennent aux en-têtes de scène et aux plans."
+    "avNote": "Chaque ligne AV a sa propre image ({{command}}). Les images d’ici appartiennent aux en-têtes de scène et aux plans.",
+    "notStored": "L’image n’a pas pu être enregistrée dans le projet.",
+    "targetGone": "Son en-tête de scène ou son plan a été supprimé pendant l’ajout de l’image."
   }
 }

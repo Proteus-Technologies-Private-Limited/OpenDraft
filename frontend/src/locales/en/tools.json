@@ -606,6 +606,8 @@
     "addFailed": "Could not add the frame: {{message}}",
     "changeFailed": "Could not change the frames. The scene may have been deleted.",
     "suggesting": "Suggest Changes is on. Frames are not tracked as suggestions, so turn it off to change them.",
-    "avNote": "Each AV row keeps its own picture ({{command}}). The frames here belong to the scene headings and shots."
+    "avNote": "Each AV row keeps its own picture ({{command}}). The frames here belong to the scene headings and shots.",
+    "notStored": "The picture could not be stored in the project.",
+    "targetGone": "Its scene heading or shot was deleted while the picture was being added."
   }
 }

@@ -637,6 +637,8 @@
     "addFailed": "Não foi possível adicionar a imagem: {{message}}",
     "changeFailed": "Não foi possível alterar as imagens. A cena pode ter sido apagada.",
     "suggesting": "Sugerir alterações está ativado. Os quadros não são registrados como sugestões; desative para alterá-los.",
-    "avNote": "Cada linha AV tem a sua própria imagem ({{command}}). Os quadros aqui pertencem aos cabeçalhos de cena e aos planos."
+    "avNote": "Cada linha AV tem a sua própria imagem ({{command}}). Os quadros aqui pertencem aos cabeçalhos de cena e aos planos.",
+    "notStored": "Não foi possível guardar a imagem no projeto.",
+    "targetGone": "O cabeçalho de cena ou plano foi apagado enquanto a imagem era adicionada."
   }
 }

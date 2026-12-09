@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { registerModal } from '../utils/modalAccessibility';
-import { useEditorDoc } from '../hooks/useEditorTransactions';
+import { docJSON, useEditorDoc } from '../hooks/useEditorTransactions';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { useProjectStore } from '../stores/projectStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
@@ -18,7 +18,7 @@ import { goToPosition } from '../utils/storyPanels';
 import { uuid } from '../utils/uuid';
 import { showToast } from './Toast';
 import {
-  collectStoryboard, frameCount, moveFrame, writeStoryboard, type StoryboardFrame, type StoryboardTarget,
+  changeFrame, collectStoryboard, followPosition, frameCount, moveFrame, writeStoryboard, type StoryboardFrame,
 } from '../utils/storyboard';
 
 interface FrameProps {
@@ -27,7 +27,7 @@ interface FrameProps {
   count: number;
   editable: boolean;
   onCaption(caption: string): void;
-  onMove(to: number): void;
+  onMove(by: number): void;
   onRemove(): void;
 }
 
@@ -58,8 +58,8 @@ function Frame({ frame, index, count, editable, onCaption, onMove, onRemove }: F
       )}
       {editable && (
         <span className="storyboard-frame-buttons">
-          <button type="button" onClick={() => onMove(index - 1)} disabled={index === 0} aria-label={t('storyboard.earlier', { frame: number })}>{back}</button>
-          <button type="button" onClick={() => onMove(index + 1)} disabled={index === count - 1} aria-label={t('storyboard.later', { frame: number })}>{ahead}</button>
+          <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label={t('storyboard.earlier', { frame: number })}>{back}</button>
+          <button type="button" onClick={() => onMove(1)} disabled={index === count - 1} aria-label={t('storyboard.later', { frame: number })}>{ahead}</button>
           <button type="button" onClick={onRemove}>{t('storyboard.remove')}</button>
         </span>
       )}
@@ -75,11 +75,11 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   const project = useProjectStore((s) => s.currentProject);
   // Suggest Changes tracks text, not frames, so frames wait until it is off.
   const suggesting = useSuggestModeStore((s) => s.suggesting);
-  const [busyAt, setBusyAt] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
   const [withFramesOnly, setWithFramesOnly] = useState(false);
   const editable = !!editor && !editor.isDestroyed && editor.isEditable && !!project && !suggesting;
   const scenes = useMemo(() => (doc ? collectStoryboard(doc) : []), [doc]);
-  const av = useMemo(() => !!doc && hasAvContent(doc.toJSON()), [doc]);
+  const av = useMemo(() => !!doc && hasAvContent(docJSON(doc)), [doc]);
   const shown = withFramesOnly ? scenes.filter((s) => s.frames.length || s.shots.some((shot) => shot.frames.length)) : scenes;
 
   useEffect(() => {
@@ -94,18 +94,24 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
     };
   }, []);
 
-  const change = (target: StoryboardTarget, edit: (frames: StoryboardFrame[]) => StoryboardFrame[]) => {
-    if (!editor || editor.isDestroyed) return;
+  // Read at the moment of the change: the script may have become read-only, or Suggest Changes come on.
+  const canEdit = () => !!editor && !editor.isDestroyed && editor.isEditable && !useSuggestModeStore.getState().suggesting;
+
+  const change = (frameId: string, edit: (frames: StoryboardFrame[], index: number) => StoryboardFrame[]) => {
+    if (!editor || !canEdit()) return;
     try {
-      writeStoryboard(editor, target, edit);
+      changeFrame(editor, frameId, edit);
     } catch (err) {
       console.error('[storyboard] could not change the frames', err);
       showToast(t('storyboard.changeFailed'), 'error');
     }
   };
 
-  const addFrame = async (target: StoryboardTarget) => {
-    setBusyAt(target.pos);
+  const addFrame = async (pos: number) => {
+    if (!editor || !canEdit()) return;
+    setBusy(true);
+    // The writer can keep editing while the picture is picked and stored; the frame follows its scene or shot.
+    const target = followPosition(editor, pos);
     try {
       const file = await pickImageFile();
       if (!file) return;
@@ -114,14 +120,18 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
         return;
       }
       const image = await buildImageAttrs(file, ['storyboard']);
-      if (!image.assetId || !image.projectId) throw new Error('The picture was not stored in the project.');
+      if (!image.assetId || !image.projectId) throw new Error(t('storyboard.notStored'));
       const frame: StoryboardFrame = { id: uuid(), assetId: image.assetId, projectId: image.projectId, filename: image.filename, caption: '' };
-      change(target, (frames) => [...frames, frame]);
+      const at = target.current();
+      if (!canEdit()) return;
+      if (at === null) throw new Error(t('storyboard.targetGone'));
+      writeStoryboard(editor, at, (frames) => [...frames, frame]);
     } catch (err) {
       console.error('[storyboard] could not add the frame', err);
       showToast(t('storyboard.addFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
-      setBusyAt(null);
+      target.stop();
+      setBusy(false);
     }
   };
 
@@ -131,7 +141,7 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
     goToPosition(editor, pos + 1);
   };
 
-  const strip = (target: StoryboardTarget, frames: StoryboardFrame[]) => (
+  const strip = (pos: number, frames: StoryboardFrame[]) => (
     <>
       {frames.length > 0 && (
         <ol className="storyboard-frames">
@@ -142,16 +152,16 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
               index={i}
               count={frames.length}
               editable={editable}
-              onCaption={(caption) => change(target, (list) => list.map((f) => (f.id === frame.id ? { ...f, caption } : f)))}
-              onMove={(to) => change(target, (list) => moveFrame(list, i, to))}
-              onRemove={() => change(target, (list) => list.filter((f) => f.id !== frame.id))}
+              onCaption={(caption) => change(frame.id, (list) => list.map((f) => (f.id === frame.id ? { ...f, caption } : f)))}
+              onMove={(by) => change(frame.id, (list, at) => moveFrame(list, at, at + by))}
+              onRemove={() => change(frame.id, (list) => list.filter((f) => f.id !== frame.id))}
             />
           ))}
         </ol>
       )}
       {editable && (
-        <button type="button" className="storyboard-add" onClick={() => addFrame(target)} disabled={busyAt !== null}>
-          {busyAt === target.pos ? t('storyboard.adding') : t('storyboard.addFrame')}
+        <button type="button" className="storyboard-add" onClick={() => addFrame(pos)} disabled={busy}>
+          {t('storyboard.addFrame')}
         </button>
       )}
     </>
@@ -171,29 +181,29 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
       ) : (
         <>
           <div className="storyboard-controls">
-            <span role="status">{t('storyboard.count', { frames: frameCount(scenes), scenes: scenes.length })}</span>
+            <span role="status">{busy ? t('storyboard.adding') : t('storyboard.count', { frames: frameCount(scenes), scenes: scenes.length })}</span>
             <label>
               <input type="checkbox" checked={withFramesOnly} onChange={(e) => setWithFramesOnly(e.target.checked)} />
               {t('storyboard.withFramesOnly')}
             </label>
           </div>
           {shown.map((scene) => (
-            <section key={scene.pos} className="storyboard-scene" aria-label={scene.heading}>
+            <section key={`scene-${scenes.indexOf(scene)}`} className="storyboard-scene" aria-label={scene.heading || t('storyboard.untitledScene')}>
               <h3>
                 <button type="button" className="storyboard-heading" onClick={() => visit(scene.pos)} title={t('storyboard.goTo')} dir="auto">
                   {scene.number && <span className="storyboard-number">{scene.number}</span>}
                   {scene.heading || t('storyboard.untitledScene')}
                 </button>
               </h3>
-              {strip(scene.target, scene.frames)}
-              {scene.shots.map((shot) => (
-                <div key={shot.pos} className="storyboard-shot">
+              {strip(scene.pos, scene.frames)}
+              {scene.shots.map((shot, shotIndex) => (
+                <div key={`shot-${shotIndex}`} className="storyboard-shot">
                   <h4>
                     <button type="button" className="storyboard-heading" onClick={() => visit(shot.pos)} title={t('storyboard.goTo')} dir="auto">
                       {shot.text || t('storyboard.untitledShot')}
                     </button>
                   </h4>
-                  {strip(shot.target, shot.frames)}
+                  {strip(shot.pos, shot.frames)}
                 </div>
               ))}
             </section>

@@ -637,6 +637,8 @@
     "addFailed": "No se pudo añadir la imagen: {{message}}",
     "changeFailed": "No se pudieron cambiar las imágenes. Puede que la escena se haya borrado.",
     "suggesting": "Sugerir cambios está activado. Los fotogramas no se registran como sugerencias; desactívalo para cambiarlos.",
-    "avNote": "Cada fila AV tiene su propia imagen ({{command}}). Los fotogramas de aquí pertenecen a los encabezados de escena y a los planos."
+    "avNote": "Cada fila AV tiene su propia imagen ({{command}}). Los fotogramas de aquí pertenecen a los encabezados de escena y a los planos.",
+    "notStored": "No se pudo guardar la imagen en el proyecto.",
+    "targetGone": "Su encabezado de escena o plano se eliminó mientras se añadía la imagen."
   }
 }

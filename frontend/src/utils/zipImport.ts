@@ -191,7 +191,13 @@ export function groupScriptFiles(paths: string[], prefix: string): ScriptEntry[]
  * the library it came from would otherwise collide with the original's rows.
  * References to images that did not come across are left as they were.
  */
-export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjectId: string): T {
+export function remapAssets<T>(
+  content: T,
+  idMap: Map<string, string>,
+  newProjectId: string,
+  /** New id → the name its file is stored under, where that changed. */
+  filenames: Map<string, string> = new Map(),
+): T {
   if (idMap.size === 0) return content;
   const walk = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(walk);
@@ -213,7 +219,11 @@ export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjec
     if (frames.some((f) => idMap.has(f.assetId))) {
       out.attrs = {
         ...(out.attrs as Record<string, unknown>),
-        [STORYBOARD_ATTR]: frames.map((f) => (idMap.has(f.assetId) ? { ...f, assetId: idMap.get(f.assetId)!, projectId: newProjectId } : f)),
+        [STORYBOARD_ATTR]: frames.map((f) => {
+          const newId = idMap.get(f.assetId);
+          if (!newId) return f;
+          return { ...f, assetId: newId, projectId: newProjectId, ...(f.filename && filenames.has(newId) ? { filename: filenames.get(newId)! } : {}) };
+        }),
       };
     }
     return out;

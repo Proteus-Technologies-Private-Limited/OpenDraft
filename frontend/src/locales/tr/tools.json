@@ -606,6 +606,8 @@
     "addFailed": "Kare eklenemedi: {{message}}",
     "changeFailed": "Kareler değiştirilemedi. Sahne silinmiş olabilir.",
     "suggesting": "Değişiklik Öner açık. Kareler öneri olarak izlenmez; değiştirmek için kapatın.",
-    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir."
+    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir.",
+    "notStored": "Resim projeye kaydedilemedi.",
+    "targetGone": "Resim eklenirken sahne başlığı ya da çekim silindi."
   }
 }
