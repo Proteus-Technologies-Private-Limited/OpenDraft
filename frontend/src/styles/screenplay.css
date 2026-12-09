@@ -5525,6 +5525,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 /* ── Beat Board templates ── */
 .beat-template-dialog {
   width: min(760px, calc(100vw - 32px));
+  max-width: none;
 }
 .beat-template-body {
   display: grid;
@@ -5568,13 +5569,11 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   color: var(--fd-text-muted);
 }
 .beat-template-preview {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
   gap: 12px;
-  overflow-x: auto;
   font-size: 12px;
-}
-.beat-template-preview-column {
-  min-width: 110px;
 }
 .beat-template-preview-title {
   font-weight: 600;
