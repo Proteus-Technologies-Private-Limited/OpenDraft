@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Remove the bundled Wayland client libraries from the built AppImage.
+# Prepare the built AppImage's libraries and launcher permissions for release.
 #
 # linuxdeploy (which the Tauri AppImage bundler drives) walks ldd and copies
 # every dependency it finds into AppDir/usr/lib, including libwayland-client.
@@ -63,16 +63,31 @@ if [ ! -f "$APPDIR/AppRun" ]; then
   exit 1
 fi
 
+REPACK=0
+
+# The GTK plugin's launcher can be mode 0750. The repack makes it root-owned,
+# so users outside root's group need read and execute permission on the file.
+WRAPPER="$APPDIR/AppRun.wrapped"
+if [ -f "$WRAPPER" ] && [ -n "$(find "$WRAPPER" -type f ! -perm -0555)" ]; then
+  chmod a+rx "$WRAPPER"
+  echo "Made AppRun.wrapped readable and executable by all users."
+  REPACK=1
+fi
+
 BUNDLED=$(find "$APPDIR/usr/lib" -maxdepth 1 -name "libwayland-*" | sort)
-if [ -z "$BUNDLED" ]; then
-  echo "No bundled Wayland libraries — linuxdeploy already excludes them, leaving the AppImage untouched."
+if [ -n "$BUNDLED" ]; then
+  echo "Removing bundled Wayland libraries:"
+  while IFS= read -r LIB; do
+    echo "  $(basename "$LIB")"
+    rm -f "$LIB"
+  done <<< "$BUNDLED"
+  REPACK=1
+fi
+
+if [ "$REPACK" -eq 0 ]; then
+  echo "Launcher permissions and library contents are already correct."
   exit 0
 fi
-echo "Removing:"
-while IFS= read -r LIB; do
-  echo "  $(basename "$LIB")"
-  rm -f "$LIB"
-done <<< "$BUNDLED"
 
 # Rebuild with the compressor and block size the file already used: the runtime
 # we are about to re-attach is the only thing that will ever mount this, so
@@ -92,7 +107,8 @@ read -r NEW_OFFSET _ _ < <("$HERE/appimage-squashfs.py" "$WORK/repacked") || {
   echo "::error::The repacked AppImage has no readable squashfs image — refusing to ship it."
   exit 1
 }
-if ! unsquashfs -l -o "$NEW_OFFSET" "$WORK/repacked" | grep -q "squashfs-root/AppRun$"; then
+LAUNCHER_LISTING=$(unsquashfs -l -o "$NEW_OFFSET" "$WORK/repacked" AppRun)
+if ! grep -Fxq 'squashfs-root/AppRun' <<< "$LAUNCHER_LISTING"; then
   echo "::error::The repacked AppImage does not contain AppRun — refusing to ship it."
   exit 1
 fi
