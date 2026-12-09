@@ -29,7 +29,7 @@ import { getApiBase } from '../config';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import type { ProjectInfo } from '../services/api';
-import { cloudZipImportClient, deviceZipImportClient, openArchive, type OpenedArchive, type ZipImportClient } from '../utils/zipImport';
+import { cloudZipImportClient, deviceZipImportClient, openProjectArchive, type OpenedArchive, type ZipImportClient } from '../utils/zipImport';
 import { ArchiveImportDialog } from './ProjectArchiveDialog';
 import { showToast } from './Toast';
 import type { MenuItem } from './MenuBar';
@@ -583,7 +583,7 @@ const ProjectList: React.FC = () => {
       ]);
       if (!result) return;
       setArchive({
-        archive: await openArchive(result.content, result.name),
+        archive: await openProjectArchive(result.content, result.name),
         // Tied to the account signed in now, as the import must be.
         client: toCloud ? cloudZipImportClient() : deviceZipImportClient(),
         toCloud,

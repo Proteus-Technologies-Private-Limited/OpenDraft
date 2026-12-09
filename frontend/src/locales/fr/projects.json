@@ -772,7 +772,7 @@
     "noHistory": "Ce projet n’a aucun historique des versions à inclure.",
     "filesOmitted": "Les fichiers du projet sont laissés de côté : ils ne peuvent être lus que dans les applications de bureau et mobiles.",
     "filesOmittedImport": "Cette archive ne contient aucun fichier : elle a été créée là où ils ne pouvaient pas être lus.",
-    "historyNotHere": "L’historique des versions sera laissé de côté : seules les applications de bureau et mobile en conservent un.",
+    "historyNotHere": "Cet emplacement ne peut pas reprendre les versions enregistrées : l’historique des versions sera laissé de côté.",
     "leftOutExport": "OpenDraft n’a pas pu lire ces éléments, ils ne seront donc pas dans l’archive",
     "leftOutImport": "L’archive a été créée sans ces éléments, qu’OpenDraft n’avait pas pu lire à ce moment-là",
     "kind": {

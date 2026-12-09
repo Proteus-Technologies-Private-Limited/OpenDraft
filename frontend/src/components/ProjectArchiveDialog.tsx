@@ -10,7 +10,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { ApiError } from '../services/api';
 import { saveProjectZip, scanProject, type LeftOut, type ProjectScan, type ZipExportClient } from '../utils/zipExport';
-import { importArchive, type OpenedArchive, type ZipImportClient, type ZipImportResult } from '../utils/zipImport';
+import { importProjectArchive, type OpenedArchive, type ZipImportClient, type ZipImportResult } from '../utils/zipImport';
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -160,9 +160,15 @@ export const ArchiveImportDialog: React.FC<{
   const run = async () => {
     setBusy(true);
     try {
-      const imported = await importArchive(archive, client);
-      await onImported(imported.projectId);
+      const imported = await importProjectArchive(archive, client);
+      // The project exists from here on: whatever refreshing the list does,
+      // the dialog shows the result, so Import is never offered a second time.
       setResult(imported);
+      try {
+        await onImported(imported.projectId);
+      } catch (err) {
+        console.warn('[archive] imported, but the project list did not refresh', err);
+      }
     } catch (err) {
       console.error('[archive] import failed', err);
       // Sign-in, quota and verify-email refusals already opened their own

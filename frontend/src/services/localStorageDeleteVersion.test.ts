@@ -229,6 +229,15 @@ describeSqlite('local storage version history from a project archive', () => {
     expect((await storage.getVersions(PROJECT)).map((v) => v.message)).toEqual(['Later', 'Imported']);
     expect(later.hash).not.toBe(imported.hash);
   });
+
+  it('dates a check-in from the future as now, so the writer\'s next check-in still comes after it', async () => {
+    const { storage, checkin } = await setup();
+    vi.setSystemTime(clock);
+    const imported = await storage.importVersion(PROJECT, { message: 'Imported', date: '2999-01-01T00:00:00.000Z', scripts: [] });
+    expect(imported.date).toBe(new Date(clock).toISOString());
+    await checkin('Later');
+    expect((await storage.getVersions(PROJECT)).map((v) => v.message)).toEqual(['Later', 'Imported']);
+  });
 });
 
 describeSqlite('local storage importAsset', () => {

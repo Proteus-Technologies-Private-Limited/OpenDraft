@@ -113,14 +113,17 @@ function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K
   return out;
 }
 
-/** De-duplicate filenames by appending (2), (3), etc. */
-function dedup(names: string[]): string[] {
-  const counts = new Map<string, number>();
+/**
+ * Make file names unique, ignoring case, by adding (2), (3)… A name is never
+ * given out twice, even when a script is itself called "Pilot (2)".
+ */
+export function dedup(names: string[]): string[] {
+  const taken = new Set<string>();
   return names.map((n) => {
-    const lower = n.toLowerCase();
-    const count = (counts.get(lower) || 0) + 1;
-    counts.set(lower, count);
-    return count > 1 ? `${n} (${count})` : n;
+    let name = n;
+    for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${n} (${i})`;
+    taken.add(name.toLowerCase());
+    return name;
   });
 }
 
@@ -229,7 +232,8 @@ export async function buildProjectZip(
   for (const meta of readBytes ? scan.assets : []) {
     const path = `assets/${meta.id}__${sanitizeFilename(meta.filename)}`;
     try {
-      zip.file(path, await readBytes!(scan.projectId, meta.id));
+      // Pictures are compressed already; squeezing them again only costs time.
+      zip.file(path, await readBytes!(scan.projectId, meta.id), { compression: 'STORE' });
     } catch (err) {
       console.warn('[zipExport] could not read asset', meta.id, err);
       leftOut.push({ kind: 'asset', name: fileName(meta) });
@@ -310,7 +314,9 @@ export async function buildProjectZip(
   };
   zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
-  const data = await zip.generateAsync({ type: 'uint8array' });
+  // The scripts and history are JSON, which shrinks to a fraction: a
+  // project's history would otherwise be written out at full size.
+  const data = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
   return { data, projectName: sanitizeFilename(scan.project.name || 'project'), leftOut };
 }
 

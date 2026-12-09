@@ -48,7 +48,7 @@ vi.mock('../services/cloudApi', () => {
   };
   return {
     cloudApi: Object.fromEntries(
-      ['createProject', 'updateProject', 'deleteProject', 'createScript', 'saveScript', 'putDeviceAsset', 'checkAdditions']
+      ['createProject', 'updateProject', 'deleteProject', 'createScript', 'saveScript', 'putDeviceAsset', 'updateAssetTags', 'checkAdditions']
         .map((n) => [n, record(n)]),
     ),
   };
@@ -60,17 +60,17 @@ vi.mock('../config', async (importOriginal) => ({
 
 const { ApiError } = await import('../services/api');
 type LocationEntry = import('../services/api').LocationEntry;
-const { buildProjectZip: writeArchive, scanProject } = await import('./zipExport');
-const { importArchive, openArchive, groupScriptFiles, remapAssets, cloudZipImportClient, measureArchive } = await import('./zipImport');
+const { buildProjectZip: writeArchive, scanProject, dedup } = await import('./zipExport');
+const { importProjectArchive, openProjectArchive, groupScriptFiles, remapAssets, cloudZipImportClient, measureArchive } = await import('./zipImport');
 
 type ExportClient = Parameters<typeof scanProject>[1];
-type ImportClient = Parameters<typeof importArchive>[1];
+type ImportClient = Parameters<typeof importProjectArchive>[1];
 /** Read the project and write its archive, as the Export Project dialog does. */
 const buildProjectZip = async (pid: string, client: ExportClient, options: { history?: boolean } = {}) =>
   writeArchive(await scanProject(pid, client), options, client);
 /** Open an archive and import it, as the Import Project dialog does. */
 const importProjectFromZip = async (data: ArrayBuffer, name: string, client: ImportClient) =>
-  importArchive(await openArchive(data, name), client);
+  importProjectArchive(await openProjectArchive(data, name), client);
 const { useSettingsStore } = await import('../stores/settingsStore');
 
 type Script = {
@@ -171,7 +171,10 @@ function makeBackend(opts: { withAssets?: boolean } = {}) {
         for (const [otherPid, map] of assets) {
           if (otherPid !== pid && map.has(a.id)) throw new Error('UNIQUE constraint failed: assets.id');
         }
-        assets.get(pid)!.set(a.id, { filename: a.filename, bytes: a.bytes, original_name: a.original_name, tags: a.tags });
+        // Like local storage: the file is named by its id, not the name it came with.
+        const stored = `${a.id}${/\.[A-Za-z0-9]+$/.exec(a.filename)?.[0] ?? ''}`;
+        assets.get(pid)!.set(a.id, { filename: stored, bytes: a.bytes, original_name: a.original_name ?? a.filename, tags: a.tags });
+        return stored;
       },
     }),
   };
@@ -252,9 +255,13 @@ describe('project zip round trip', () => {
     const { result, target } = await roundTrip(source, pid);
     expect(result.assetsRestored).toBe(1);
     const image = imageIn(target, result.projectId);
-    expect(image.attrs).toMatchObject({ projectId: result.projectId, filename: 'poster.png' });
+    expect(image.attrs).toMatchObject({ projectId: result.projectId });
     const stored = target.assets.get(result.projectId)!.get(image.attrs!.assetId as string)!;
     expect(stored.bytes).toEqual(new Uint8Array([137, 80, 78, 71]));
+    // The picture is looked up by the name its file is stored under here, so
+    // the node has to carry that name, not the one from the other library.
+    expect(image.attrs!.filename).toBe(stored.filename);
+    expect(stored.filename).not.toBe('poster.png');
   });
 
   it('imports back into the library it was exported from', async () => {
@@ -329,7 +336,7 @@ describe('a complete project archive', () => {
     const { result, target } = await roundTrip(source, pid);
     expect(result.assetsRestored).toBe(2);
     const files = [...target.assets.get(result.projectId)!.values()];
-    expect(files.find((f) => f.filename === 'research.pdf')).toMatchObject({ original_name: 'Harbour history.pdf', tags: ['research'], bytes: new Uint8Array([37, 80, 68, 70]) });
+    expect(files.find((f) => f.original_name === 'Harbour history.pdf')).toMatchObject({ original_name: 'Harbour history.pdf', tags: ['research'], bytes: new Uint8Array([37, 80, 68, 70]) });
   });
 
   it('names a file it cannot read, and still writes the rest', async () => {
@@ -435,7 +442,7 @@ describe('a complete project archive', () => {
     source.locations.set(pid, [location('HARBOUR', [])]);
     const { data } = await buildProjectZip(pid, source, { history: true });
     const target = makeBackend();
-    const opened = await openArchive(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, 'x.zip');
+    const opened = await openProjectArchive(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, 'x.zip');
     expect(opened).toMatchObject({ name: 'My Feature', assets: 1, locations: 1, history: 2, leftOut: [] });
     expect([...opened.scripts].sort()).toEqual(['Act One', 'Act One', 'Act Three', 'Act Two']);
     expect(target.projects.size).toBe(0);
@@ -553,6 +560,16 @@ describe('importing into the cloud', () => {
     const image = ((actOne.args[1] as { content: { content: Array<{ type: string; attrs?: Record<string, unknown> }> } })
       .content.content).find((n) => n.type === 'image')!;
     expect(image.attrs).toMatchObject({ assetId, projectId: 'cloud-proj' });
+  });
+
+  it('gives an image its tags in the cloud too', async () => {
+    const source = makeBackend();
+    const pid = await seedProject(source);
+    source.assets.get(pid)!.set('research', { filename: 'research.pdf', bytes: new Uint8Array([37, 80, 68, 70]), original_name: 'Harbour history.pdf', tags: ['research', 7 as unknown as string] });
+    const { data } = await buildProjectZip(pid, source);
+    await importProjectFromZip(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, '', cloudZipImportClient());
+    const tagged = cloud.calls.filter((c) => c.name === 'updateAssetTags');
+    expect(tagged.map((c) => c.args[2])).toEqual([['research']]);
   });
 
   it('ties every request to the account the import started in', async () => {
@@ -674,5 +691,23 @@ describe('remapAssets', () => {
     ]);
     expect(out._characterProfiles[0].images).toEqual(['a2', { assetId: 'a2', caption: 'x' }, 'b']);
     expect(content.content[0].attrs.assetId).toBe('a'); // input untouched
+  });
+
+  it('renames the file an image points at, and moves costume pictures', () => {
+    const content = {
+      type: 'doc',
+      content: [{ type: 'image', attrs: { assetId: 'a', projectId: 'old', filename: 'a.png' } }],
+      _characterProfiles: [{ name: 'SARAH', costumes: [{ id: 'c1', name: 'Coat', imageAssetId: 'a', notes: '' }] }],
+    };
+    const out = remapAssets(content, new Map([['a', 'a2']]), 'new', new Map([['a2', 'a2.png']]));
+    expect(out.content[0].attrs).toEqual({ assetId: 'a2', projectId: 'new', filename: 'a2.png' });
+    expect(out._characterProfiles[0].costumes[0].imageAssetId).toBe('a2');
+  });
+});
+
+describe('dedup', () => {
+  it('never gives the same file name twice, whatever the scripts are called', () => {
+    expect(dedup(['Pilot', 'Pilot', 'Pilot (2)'])).toEqual(['Pilot', 'Pilot (2)', 'Pilot (2) (2)']);
+    expect(dedup(['Pilot (2)', 'pilot', 'Pilot'])).toEqual(['Pilot (2)', 'pilot', 'Pilot (3)']);
   });
 });

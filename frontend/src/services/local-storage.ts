@@ -85,7 +85,9 @@ function now(): string {
  */
 export function commitDate(date: string, latest?: string): string {
   const parsed = Date.parse(date);
-  const at = Number.isNaN(parsed) ? Date.now() : parsed;
+  // An unreadable date, or one still to come (a clock set wrong where the
+  // archive was made), is recorded as now: history never runs ahead of it.
+  const at = Number.isNaN(parsed) ? Date.now() : Math.min(parsed, Date.now());
   const after = latest ? Date.parse(latest) + 1 : -Infinity;
   return new Date(Number.isNaN(after) ? at : Math.max(at, after)).toISOString();
 }
@@ -648,18 +650,26 @@ export async function createLocalStorage() {
         [commitId, projectId, message, date],
       );
 
-      for (const s of scripts) {
-        const contentStr = s.content || '';
-        const hash = await simpleHash(contentStr);
-        const prevHash = prevHashes.get(s.id) || '';
-        const inherited = (prevHash === hash && lastCommitId) ? 1 : 0;
+      // No BEGIN/COMMIT across execute() calls (see saveScript): a check-in
+      // missing some of its scripts is taken out again instead, its rows with it.
+      try {
+        for (const s of scripts) {
+          const contentStr = s.content || '';
+          const hash = await simpleHash(contentStr);
+          const prevHash = prevHashes.get(s.id) || '';
+          const inherited = (prevHash === hash && lastCommitId) ? 1 : 0;
 
-        const vsId = uuid();
-        await db.execute(
-          `INSERT INTO version_scripts (id, commit_id, script_id, title, content, content_hash, inherited)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [vsId, commitId, s.id, s.title, inherited ? null : contentStr, hash, inherited],
-        );
+          const vsId = uuid();
+          await db.execute(
+            `INSERT INTO version_scripts (id, commit_id, script_id, title, content, content_hash, inherited)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [vsId, commitId, s.id, s.title, inherited ? null : contentStr, hash, inherited],
+          );
+        }
+      } catch (err) {
+        await db.execute('DELETE FROM version_scripts WHERE commit_id = $1', [commitId]).catch(() => {});
+        await db.execute('DELETE FROM version_commits WHERE id = $1', [commitId]).catch(() => {});
+        throw err;
       }
 
       return { hash: commitId, short_hash: shortHash(commitId), message, date };
@@ -1042,7 +1052,7 @@ export async function createLocalStorage() {
     async importAsset(
       projectId: string,
       asset: { id: string; filename: string; mime_type: string; bytes: Uint8Array; original_name?: string; tags?: string[] },
-    ): Promise<void> {
+    ): Promise<string> {
       const existing = await db.select<any[]>(
         'SELECT filename FROM assets WHERE id = $1 AND project_id = $2',
         [asset.id, projectId],
@@ -1067,6 +1077,7 @@ export async function createLocalStorage() {
         );
       }
       assetFilenameCache[asset.id] = filename;
+      return filename;
     },
 
     async getAssetBytes(projectId: string, assetId: string): Promise<Uint8Array> {

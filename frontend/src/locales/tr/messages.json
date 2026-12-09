@@ -496,8 +496,6 @@
     "highlandImages": "Highland dosyasında saklanan resimler içe aktarılmadı."
   },
   "export": {
-    "zipUnreadable_one": "Senaryo okunamadı: {{names}}",
-    "zipUnreadable_other": "Senaryolar okunamadı: {{names}}",
     "twoUpPageSize": "Sayfa boyutu geçerli değil; bu yüzden sayfalar kâğıt başına ikiye yerleştirilemiyor.",
     "sheetSize": "Sayfalar, yazdırılacakları kâğıda sığmıyor.",
     "twoUpStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: PDF beklenmedik bir yapıya sahipti.",

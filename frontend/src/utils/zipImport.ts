@@ -1,7 +1,7 @@
 /**
  * Zip import — reads an archive written by buildProjectZip into a new
- * project: first what it holds (openArchive, for the writer to look over),
- * then the project itself (importArchive). See zipExport.ts for the layout.
+ * project: first what it holds (openProjectArchive, for the writer to look over),
+ * then the project itself (importProjectArchive). See zipExport.ts for the layout.
  * Version 1 and 2 archives (no manifest, locations or history; version 1 also
  * no assets and no color/pinned/sort_order in the meta files) are still
  * accepted.
@@ -26,9 +26,10 @@ export interface ZipImportClient {
   deleteProject: (id: string) => Promise<unknown>;
   createScript: (projectId: string, data: { title: string; content?: unknown; format?: string }) => Promise<ScriptResponse>;
   saveScript: (projectId: string, scriptId: string, data: { color?: string; pinned?: boolean; sort_order?: number }) => Promise<ScriptResponse>;
+  /** Resolves to the name the file is stored under, where the storage names files itself. */
   importAsset?: (projectId: string, asset: {
     id: string; filename: string; mime_type: string; bytes: Uint8Array; original_name?: string; tags?: string[];
-  }) => Promise<void>;
+  }) => Promise<string | void>;
   restoreLocations?: (projectId: string, locations: LocationEntry[]) => Promise<void>;
   /** Where the storage keeps version history: write one check-in under its own date. */
   importVersion?: (projectId: string, version: { message: string; date: string; scripts: VersionScript[] }) => Promise<unknown>;
@@ -59,7 +60,14 @@ export function deviceZipImportClient(): ZipImportClient {
     ...(local.importAsset ? { importAsset: local.importAsset.bind(api) } : {}),
     ...(local.importVersion ? { importVersion: local.importVersion.bind(api) } : {}),
     restoreLocations: async (projectId, locations) => {
-      for (const location of locations) await api.createLocation(projectId, location);
+      // All or none: a Location Database half written would read as complete.
+      const created: string[] = [];
+      try {
+        for (const location of locations) created.push((await api.createLocation(projectId, location)).id);
+      } catch (err) {
+        for (const id of created) await api.deleteLocation(projectId, id).catch(() => {});
+        throw err;
+      }
     },
   };
 }
@@ -87,7 +95,10 @@ export function cloudZipImportClient(): ZipImportClient {
     saveScript: (projectId, scriptId, data) => cloudApi.saveScript(projectId, scriptId, data, scope),
     importAsset: async (projectId, asset) => {
       try {
-        await cloudApi.putDeviceAsset(projectId, asset.id, asset.bytes, asset.original_name || asset.filename, asset.mime_type, scope);
+        const stored = await cloudApi.putDeviceAsset(projectId, asset.id, asset.bytes, asset.original_name || asset.filename, asset.mime_type, scope);
+        // The device-asset route takes the file alone; its tags follow it.
+        if (asset.tags?.length) await cloudApi.updateAssetTags(projectId, asset.id, asset.tags, scope);
+        return stored.filename;
       } catch (err) {
         // The device-asset route reports a quota refusal without the dialog
         // other writes get (device sync shows its own status); show it here.
@@ -239,13 +250,21 @@ export function groupScriptFiles(paths: string[], prefix: string): ScriptEntry[]
 
 /**
  * Point every reference to an imported image at its new id and the new
- * project: image nodes (`attrs.assetId` + `attrs.projectId`) and character
- * profile portraits. Images are imported under fresh ids because an asset id
+ * project: image nodes (`attrs.assetId` + `attrs.projectId`, and
+ * `attrs.filename` where the new file is stored under another name), every
+ * `imageAssetId` (costumes and the like), and character profile portraits.
+ * Images are imported under fresh ids because an asset id
  * is unique across the whole local database — importing a project back into
  * the library it came from would otherwise collide with the original's rows.
  * References to images that did not come across are left as they were.
  */
-export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjectId: string): T {
+export function remapAssets<T>(
+  content: T,
+  idMap: Map<string, string>,
+  newProjectId: string,
+  /** New id → the name its file is stored under, where that changed. */
+  filenames: Map<string, string> = new Map(),
+): T {
   if (idMap.size === 0) return content;
   const walk = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(walk);
@@ -254,12 +273,15 @@ export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjec
     for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
       out[k] = walk(v);
     }
+    if (typeof out.imageAssetId === 'string' && idMap.has(out.imageAssetId)) out.imageAssetId = idMap.get(out.imageAssetId);
     const attrs = out.attrs as Record<string, unknown> | undefined;
     if (attrs && typeof attrs === 'object' && typeof attrs.assetId === 'string' && idMap.has(attrs.assetId)) {
+      const newId = idMap.get(attrs.assetId)!;
       out.attrs = {
         ...attrs,
-        assetId: idMap.get(attrs.assetId),
+        assetId: newId,
         ...('projectId' in attrs ? { projectId: newProjectId } : {}),
+        ...(typeof attrs.filename === 'string' && filenames.has(newId) ? { filename: filenames.get(newId) } : {}),
       };
     }
     return out;
@@ -330,7 +352,7 @@ function scriptEntries(manifest: ArchiveManifest | null, paths: string[]): Scrip
 }
 
 /** Open an archive and read what it would bring in, without creating anything. */
-export async function openArchive(input: File | ArrayBuffer, fileName = ''): Promise<OpenedArchive> {
+export async function openProjectArchive(input: File | ArrayBuffer, fileName = ''): Promise<OpenedArchive> {
   const isFile = typeof File !== 'undefined' && input instanceof File;
   const buf = isFile ? await (input as File).arrayBuffer() : (input as ArrayBuffer);
   let zip: JSZip;
@@ -382,7 +404,7 @@ function remapLocation(location: LocationEntry, idMap: Map<string, string>): Loc
 }
 
 /** Bring an opened archive in as a new project. */
-export async function importArchive(
+export async function importProjectArchive(
   archive: OpenedArchive,
   client: ZipImportClient = deviceZipImportClient(),
 ): Promise<ZipImportResult> {
@@ -422,6 +444,7 @@ export async function importArchive(
 
     // ── Assets ── under fresh ids; the scripts are rewritten to match below.
     const idMap = new Map<string, string>();
+    const filenames = new Map<string, string>();
     const assetsFailed: string[] = [];
     for (const asset of await readList<AssetIndexEntry>(zip, 'assets/index.json')) {
       const name = (typeof asset?.original_name === 'string' && asset.original_name)
@@ -433,15 +456,16 @@ export async function importArchive(
       }
       try {
         const newId = uuid();
-        await client.importAsset(project.id, {
+        const stored = await client.importAsset(project.id, {
           id: newId,
           filename: asset.filename,
           mime_type: asset.mime_type || 'application/octet-stream',
           bytes: await file.async('uint8array'),
           ...(asset.original_name ? { original_name: asset.original_name } : {}),
-          ...(Array.isArray(asset.tags) ? { tags: asset.tags } : {}),
+          ...(Array.isArray(asset.tags) ? { tags: asset.tags.filter((tag): tag is string => typeof tag === 'string' && tag.trim() !== '') } : {}),
         });
         idMap.set(asset.id, newId);
+        if (typeof stored === 'string' && stored) filenames.set(newId, stored);
       } catch (err) {
         console.warn('[zipImport] could not restore asset', asset.id, err);
         // Out of storage, or an image over the upload limit: stop the
@@ -464,7 +488,7 @@ export async function importArchive(
           id: entry.id,
           title: (typeof meta.title === 'string' && meta.title) || entry.name,
           meta,
-          content: remapAssets(isRecord(contentRaw) ? contentRaw : {}, idMap, project.id),
+          content: remapAssets(isRecord(contentRaw) ? contentRaw : {}, idMap, project.id, filenames),
           sortOrder: typeof meta.sort_order === 'number' ? meta.sort_order : Number.MAX_SAFE_INTEGER,
           index: entry.index,
         });
@@ -545,7 +569,7 @@ export async function importArchive(
             scripts.push({
               script_id: idFor(s.id),
               title: s.title,
-              content: isRecord(content) ? remapAssets(content, idMap, project.id) : null,
+              content: isRecord(content) ? remapAssets(content, idMap, project.id, filenames) : null,
             });
           }
           await client.importVersion(project.id, { message: version.message, date: version.date, scripts });

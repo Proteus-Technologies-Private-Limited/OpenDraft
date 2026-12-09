@@ -744,7 +744,7 @@
     "noHistory": "Bu projenin dahil edilecek sürüm geçmişi yok.",
     "filesOmitted": "Projenin dosyaları dışarıda kalır: yalnızca masaüstü ve mobil uygulamalarda okunabilirler.",
     "filesOmittedImport": "Bu arşivde dosya yok: dosyaların okunamadığı bir yerde oluşturuldu.",
-    "historyNotHere": "Sürüm geçmişi aktarılmayacak: yalnızca masaüstü ve mobil uygulamalar geçmiş tutar.",
+    "historyNotHere": "Bu depolama geçmiş kayıtları alamıyor, bu yüzden sürüm geçmişi dışarıda bırakılacak.",
     "leftOutExport": "OpenDraft bunları okuyamadı, bu yüzden arşivde olmayacaklar",
     "leftOutImport": "Arşiv, OpenDraft'ın o sırada okuyamadığı bunlar olmadan oluşturuldu",
     "kind": {
