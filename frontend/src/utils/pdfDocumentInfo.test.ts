@@ -124,6 +124,8 @@ describe('text for the PDF', () => {
     expect(scriptLanguage('INT. CASA - DÍA. María entra. ¿Qué es esto? No sé, es una carta por el correo y los niños están en el colegio.')).toBe('es');
     // "van" is Dutch, but Spanish says it every day ("ellos van"): it must not cost a short Spanish script its tag.
     expect(scriptLanguage('INT. CASA - NOCHE. Los niños van al mar. ¿Por qué van? No, van con el perro.')).toBe('es');
+    // Nor is Italian "che": Argentine Spanish says it to everyone.
+    expect(scriptLanguage('INT. BAR - NOCHE. Che, ¿qué hacés? Che, el bondi y los pibes. Che, ¿por qué una birra? Che.')).toBe('es');
     expect(scriptLanguage('INT. HOUSE - DAY. Sam waits by the door. What is it? It is a letter, and you are late with the rent.')).toBe('en');
     expect(scriptLanguage('INT. MAISON - JOUR. Je ne sais pas. Vous êtes en retard et les enfants ne sont pas là, qui est à la porte ?')).toBe('fr');
     expect(scriptLanguage('मी घरी आहे आणि तू काय करत आहेस? मला माहीत नाही, पण ते तिथे होता.')).toBe('mr');

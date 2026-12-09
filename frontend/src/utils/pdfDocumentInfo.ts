@@ -220,7 +220,7 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
     fr: ['le', 'la', 'les', 'et', 'est', 'je', 'vous', 'que', 'pas', 'une', 'des', 'qui'],
     pt: ['o', 'que', 'não', 'de', 'e', 'um', 'uma', 'você', 'do', 'da', 'os', 'é'],
     tr: ['ve', 'bir', 'bu', 'ne', 'için', 'ben', 'sen', 'mi', 'değil', 'çok', 'var', 'gibi'],
-    it: ['gli', 'della', 'anche', 'niente', 'molto', 'che', 'è', 'per', 'sono', 'questo', 'perché', 'ancora'],
+    it: ['gli', 'della', 'anche', 'niente', 'molto', 'è', 'per', 'sono', 'questo', 'perché', 'ancora'],
     de: ['der', 'und', 'ist', 'nicht', 'auch', 'noch', 'ich', 'ein', 'sie', 'mit', 'auf', 'wir'],
     nl: ['het', 'een', 'ik', 'niet', 'dat', 'wat', 'zijn', 'maar', 'hij', 'ook', 'nog'],
   } },
