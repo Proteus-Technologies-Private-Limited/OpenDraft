@@ -191,6 +191,7 @@ New to OpenDraft? Here's everything you need:
 - **Just want to try it?** [Open the demo](https://open-draft.com) — no account, no install, opens in seconds.
 - **Explore a sample script?** Open a [Short Film](https://open-draft.com?sample=short-film), [TV Pilot](https://open-draft.com?sample=tv-pilot), [Stage Play](https://open-draft.com?sample=stage-play), or [Thriller](https://open-draft.com?sample=thriller) in one click.
 - **Convert or time a script?** Use the browser-local [Screenplay Converter](https://open-draft.com/convert) (`.fdx`, `.pdf`, `.fountain`, `.docx`) or [Script Timer & Breakdown](https://open-draft.com/script-timer).
+- **Single-task utilities:** [Compare Drafts](https://open-draft.com/compare) &bull; [Watermark & Lock PDF](https://open-draft.com/watermark) &bull; [Actor Sides](https://open-draft.com/sides) &bull; [Script Reports](https://open-draft.com/reports) &bull; [Character Name Generator](https://open-draft.com/character-names)
 - **Ready to install?** Grab the [latest download](#download) for your platform.
 - **Need a walkthrough?** Read the [User Manual](https://proteus-technologies-private-limited.github.io/OpenDraft/user-manual/).
 - **Want to learn more?** Visit the [OpenDraft website](https://proteus-technologies-private-limited.github.io/OpenDraft/).

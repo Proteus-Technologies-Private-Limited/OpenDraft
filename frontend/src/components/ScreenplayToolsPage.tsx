@@ -1,58 +1,51 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { JSONContent } from '@tiptap/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaDownload, FaFileUpload, FaLock, FaPlay, FaStop, FaArrowRight } from 'react-icons/fa';
 import logoUrl from '../assets/opendraft-icon.svg';
-import {
-  DEFAULT_PAGE_LAYOUT,
-  useEditorStore,
-  type BeatColumn,
-  type BeatInfo,
-  type CharacterProfile,
-} from '../stores/editorStore';
+import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import {
-  importAccept,
-  isBinaryImportExtension,
-  extensionOf,
-  parseScreenplayImport,
-  isImportCancelled,
-} from '../utils/importScreenplay';
+import { importAccept, isImportCancelled, parseScreenplayImport } from '../utils/importScreenplay';
 import {
   SAMPLE_SCRIPTS,
   applySampleMetadataToStores,
   getSampleScript,
   type SampleScriptId,
 } from '../utils/sampleScripts';
-import {
-  analyzeScreenplayDocument,
-  formatToolDuration,
-} from '../utils/screenplayToolAnalysis';
+import { analyzeScreenplayDocument, formatToolDuration } from '../utils/screenplayToolAnalysis';
 import { stashSessionDoc } from '../utils/sessionDoc';
+import CompareToolPanel from './tools/CompareToolPanel';
+import WatermarkToolPanel from './tools/WatermarkToolPanel';
+import SidesToolPanel from './tools/SidesToolPanel';
+import ReportsToolPanel from './tools/ReportsToolPanel';
+import CharacterNamesToolPanel from './tools/CharacterNamesToolPanel';
+import { MODE_ROUTES, type ScreenplayToolsMode } from './tools/toolRoutes';
+import { loadScriptFromFile, type LoadedScript } from './tools/toolTypes';
 import '../styles/screenplayTools.css';
 
-export type ScreenplayToolsMode = 'convert' | 'timer';
-
-interface LoadedScript {
-  title: string;
-  formatLabel: string;
-  doc: JSONContent;
-  warnings: string[];
-  characterProfiles: CharacterProfile[];
-  beats: BeatInfo[];
-  beatColumns: BeatColumn[];
-  templateId: string | null;
-  sampleId: SampleScriptId | null;
-  sourceName: string;
-}
+export type { ScreenplayToolsMode };
 
 const PACING_KEYS: Record<string, 'pacingBrisk' | 'pacingStandard' | 'pacingMeasured'> = {
   brisk: 'pacingBrisk',
   standard: 'pacingStandard',
   measured: 'pacingMeasured',
 };
+
+const TOOL_TABS: Array<{
+  id: ScreenplayToolsMode;
+  tabKey: 'converterTab' | 'timerTab' | 'compareTab' | 'watermarkTab' | 'sidesTab' | 'reportsTab' | 'namesTab';
+  headingKey: 'convertHeading' | 'timerHeading' | 'compareHeading' | 'watermarkHeading' | 'sidesHeading' | 'reportsHeading' | 'namesHeading';
+  subheadingKey: 'convertSubheading' | 'timerSubheading' | 'compareSubheading' | 'watermarkSubheading' | 'sidesSubheading' | 'reportsSubheading' | 'namesSubheading';
+}> = [
+  { id: 'convert', tabKey: 'converterTab', headingKey: 'convertHeading', subheadingKey: 'convertSubheading' },
+  { id: 'timer', tabKey: 'timerTab', headingKey: 'timerHeading', subheadingKey: 'timerSubheading' },
+  { id: 'compare', tabKey: 'compareTab', headingKey: 'compareHeading', subheadingKey: 'compareSubheading' },
+  { id: 'watermark', tabKey: 'watermarkTab', headingKey: 'watermarkHeading', subheadingKey: 'watermarkSubheading' },
+  { id: 'sides', tabKey: 'sidesTab', headingKey: 'sidesHeading', subheadingKey: 'sidesSubheading' },
+  { id: 'reports', tabKey: 'reportsTab', headingKey: 'reportsHeading', subheadingKey: 'reportsSubheading' },
+  { id: 'character-names', tabKey: 'namesTab', headingKey: 'namesHeading', subheadingKey: 'namesSubheading' },
+];
 
 const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
   initialMode = 'convert',
@@ -81,7 +74,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
 
   useEffect(() => {
     if (location.pathname === '/') {
-      navigate(initialMode === 'timer' ? '/script-timer' : '/convert', { replace: true });
+      navigate(MODE_ROUTES[initialMode], { replace: true });
     }
   }, [initialMode, location.pathname, navigate]);
 
@@ -105,28 +98,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     setErrorMsg(null);
     setLoading(true);
     try {
-      const ext = extensionOf(file.name);
-      const data = isBinaryImportExtension(ext)
-        ? await file.arrayBuffer()
-        : await file.text();
-      const imported = await parseScreenplayImport(file.name, data, {
-        hydrateStores: true,
-        reviewPurpose: 'import',
-      });
-      const store = useEditorStore.getState();
-      const fallbackTitle = file.name.replace(/\.[^.]+$/, '') || 'Untitled';
-      setLoaded({
-        title: imported.title || fallbackTitle,
-        formatLabel: imported.formatLabel,
-        doc: imported.doc,
-        warnings: imported.warnings,
-        characterProfiles: store.characterProfiles,
-        beats: store.beats,
-        beatColumns: store.beatColumns,
-        templateId: useFormattingTemplateStore.getState().activeTemplateId,
-        sampleId: null,
-        sourceName: file.name,
-      });
+      setLoaded(await loadScriptFromFile(file));
     } catch (err) {
       if (!isImportCancelled(err)) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -168,6 +140,9 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
         characterProfiles: store.characterProfiles,
         beats: store.beats,
         beatColumns: store.beatColumns,
+        tags: store.tags,
+        tagCategories: store.tagCategories,
+        shootingSchedule: store.shootingSchedule,
         templateId: null,
         sampleId: null,
         sourceName: 'script.fountain',
@@ -193,6 +168,9 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
       characterProfiles: sample.characterProfiles,
       beats: sample.beats,
       beatColumns: sample.beatColumns,
+      tags: [],
+      tagCategories: [],
+      shootingSchedule: [],
       templateId: sample.templateId,
       sampleId: sample.id,
       sourceName: `${sample.id}.odraft`,
@@ -289,8 +267,9 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
   }, [analysis, t]);
 
   const switchMode = useCallback((next: ScreenplayToolsMode) => {
+    setErrorMsg(null);
     setMode(next);
-    navigate(next === 'timer' ? '/script-timer' : '/convert', { replace: true });
+    navigate(MODE_ROUTES[next], { replace: true });
   }, [navigate]);
 
   const sampleLabelFor = (id: SampleScriptId): string => {
@@ -299,6 +278,9 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     if (id === 'stage-play') return t('tools:webTools.sampleStagePlay');
     return t('tools:webTools.sampleThriller');
   };
+
+  const activeTab = TOOL_TABS.find((item) => item.id === mode) ?? TOOL_TABS[0];
+  const needsSingleScriptInput = mode !== 'compare' && mode !== 'character-names';
 
   const converterSection = loaded && (
     <section className="od-tools-panel">
@@ -475,20 +457,16 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
           </a>
 
           <div className="od-tools-tabs">
-            <button
-              type="button"
-              className={`od-tools-tab${mode === 'convert' ? ' active' : ''}`}
-              onClick={() => switchMode('convert')}
-            >
-              {t('tools:webTools.converterTab')}
-            </button>
-            <button
-              type="button"
-              className={`od-tools-tab${mode === 'timer' ? ' active' : ''}`}
-              onClick={() => switchMode('timer')}
-            >
-              {t('tools:webTools.timerTab')}
-            </button>
+            {TOOL_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`od-tools-tab${mode === tab.id ? ' active' : ''}`}
+                onClick={() => switchMode(tab.id)}
+              >
+                {t(`tools:webTools.${tab.tabKey}`)}
+              </button>
+            ))}
           </div>
 
           <button type="button" className="od-tools-nav-cta" onClick={() => navigate('/')}>
@@ -504,88 +482,96 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
             <FaLock />
             <span>{t('tools:webTools.privacyBadge')}</span>
           </div>
-          <h1>
-            {mode === 'timer' ? t('tools:webTools.timerHeading') : t('tools:webTools.convertHeading')}
-          </h1>
-          <p>
-            {mode === 'timer' ? t('tools:webTools.timerSubheading') : t('tools:webTools.convertSubheading')}
-          </p>
+          <h1>{t(`tools:webTools.${activeTab.headingKey}`)}</h1>
+          <p>{t(`tools:webTools.${activeTab.subheadingKey}`)}</p>
         </header>
 
-        <div className="od-tools-input-card">
-          <div
-            className={`od-tools-dropzone${dragging ? ' dragging' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={handleDrop}
-          >
-            <h2>{t('tools:webTools.dropTitle')}</h2>
-            <p>{t('tools:webTools.dropFormats')}</p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={importAccept()}
-              onChange={handleFileInput}
-              style={{ display: 'none' }}
-            />
-            <div className="od-tools-actions-row">
-              <button
-                type="button"
-                className="od-tools-btn-primary"
-                disabled={loading}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <FaFileUpload />
-                <span>{t('tools:webTools.chooseFile')}</span>
-              </button>
-              <button
-                type="button"
-                className="od-tools-btn-secondary"
-                onClick={() => setPasteOpen((v) => !v)}
-              >
-                {t('tools:webTools.pasteToggle')}
-              </button>
-            </div>
-          </div>
-
-          {pasteOpen && (
-            <div className="od-tools-paste-box">
-              <textarea
-                value={pastedText}
-                onChange={(e) => setPastedText(e.target.value)}
-                placeholder={t('tools:webTools.pastePlaceholder')}
+        {needsSingleScriptInput && (
+          <div className="od-tools-input-card">
+            <div
+              className={`od-tools-dropzone${dragging ? ' dragging' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+            >
+              <h2>{t('tools:webTools.dropTitle')}</h2>
+              <p>{t('tools:webTools.dropFormats')}</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={importAccept()}
+                onChange={handleFileInput}
+                style={{ display: 'none' }}
               />
-              <div>
+              <div className="od-tools-actions-row">
                 <button
                   type="button"
                   className="od-tools-btn-primary"
-                  disabled={loading || !pastedText.trim()}
-                  onClick={() => void handleAnalyzePastedText()}
+                  disabled={loading}
+                  onClick={() => fileInputRef.current?.click()}
                 >
-                  {t('tools:webTools.analyzeText')}
+                  <FaFileUpload />
+                  <span>{t('tools:webTools.chooseFile')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="od-tools-btn-secondary"
+                  onClick={() => setPasteOpen((v) => !v)}
+                >
+                  {t('tools:webTools.pasteToggle')}
                 </button>
               </div>
             </div>
-          )}
 
-          <div className="od-tools-samples">
-            <span className="od-tools-samples-label">{t('tools:webTools.samplesLabel')}</span>
-            {SAMPLE_SCRIPTS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="od-tools-sample-chip"
-                onClick={() => handleLoadSample(s.id)}
-              >
-                {sampleLabelFor(s.id)}
-              </button>
-            ))}
+            {pasteOpen && (
+              <div className="od-tools-paste-box">
+                <textarea
+                  value={pastedText}
+                  onChange={(e) => setPastedText(e.target.value)}
+                  placeholder={t('tools:webTools.pastePlaceholder')}
+                />
+                <div>
+                  <button
+                    type="button"
+                    className="od-tools-btn-primary"
+                    disabled={loading || !pastedText.trim()}
+                    onClick={() => void handleAnalyzePastedText()}
+                  >
+                    {t('tools:webTools.analyzeText')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="od-tools-samples">
+              <span className="od-tools-samples-label">{t('tools:webTools.samplesLabel')}</span>
+              {SAMPLE_SCRIPTS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`od-tools-sample-chip${loaded?.sampleId === s.id ? ' active' : ''}`}
+                  onClick={() => handleLoadSample(s.id)}
+                >
+                  {sampleLabelFor(s.id)}
+                </button>
+              ))}
+            </div>
+
+            {errorMsg && <div className="od-tools-error">{errorMsg}</div>}
           </div>
+        )}
 
-          {errorMsg && <div className="od-tools-error">{errorMsg}</div>}
-        </div>
+        {!needsSingleScriptInput && errorMsg && (
+          <div className="od-tools-error" style={{ marginBottom: 16 }}>{errorMsg}</div>
+        )}
 
-        {loaded && (
+        {mode === 'character-names' && <CharacterNamesToolPanel />}
+
+        {mode === 'compare' && (
+          <CompareToolPanel initialDraftA={loaded} onError={setErrorMsg} />
+        )}
+
+        {needsSingleScriptInput && loaded && (
           <div className="od-tools-results">
             {loaded.warnings.length > 0 && (
               <div className="od-tools-warning">{loaded.warnings.join(' · ')}</div>
@@ -602,17 +588,23 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
               </button>
             </div>
 
-            {mode === 'timer' ? (
-              <>
-                {timerSection}
-                {converterSection}
-              </>
-            ) : (
+            {mode === 'convert' && (
               <>
                 {converterSection}
                 {timerSection}
               </>
             )}
+
+            {mode === 'timer' && (
+              <>
+                {timerSection}
+                {converterSection}
+              </>
+            )}
+
+            {mode === 'watermark' && <WatermarkToolPanel loaded={loaded} onError={setErrorMsg} />}
+            {mode === 'sides' && <SidesToolPanel loaded={loaded} onError={setErrorMsg} />}
+            {mode === 'reports' && <ReportsToolPanel loaded={loaded} onError={setErrorMsg} />}
           </div>
         )}
       </main>

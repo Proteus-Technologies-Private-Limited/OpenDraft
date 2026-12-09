@@ -624,6 +624,25 @@
     "timeColumn": "Süre",
     "cumulativeColumn": "Toplam",
     "noScenes": "Henüz sahne başlığı algılanmadı.",
-    "downloadAppCta": "Masaüstü, telefon ve tabletler için ücretsiz çevrimdışı uygulamayı edinin"
+    "downloadAppCta": "Masaüstü, telefon ve tabletler için ücretsiz çevrimdışı uygulamayı edinin",
+    "compareTab": "Taslakları Karşılaştır",
+    "watermarkTab": "Filigran ve PDF Kilidi",
+    "sidesTab": "Oyuncu Sayfaları",
+    "reportsTab": "Senaryo Raporları",
+    "namesTab": "Karakter İsimleri",
+    "compareHeading": "Ücretsiz Senaryo Farkı ve Karşılaştırma",
+    "compareSubheading": "Herhangi iki taslağı (.fdx, PDF, Fountain, Fade In, Word) tarayıcınızda kelime bazlı farklarla yan yana karşılaştırın.",
+    "watermarkHeading": "Ücretsiz Senaryo PDF Filigran ve Şifreleme Aracı",
+    "watermarkSubheading": "Senaryonuzu yüklemeden özel veya alıcıya özel filigranlar (.zip olarak) ve parola koruması ekleyin.",
+    "sidesHeading": "Ücretsiz Oyuncu Sayfaları ve Seçili Sahne PDF Aracı",
+    "sidesSubheading": "Seçili sahneleri veya karakter sayfalarını özgün sayfa numaralarıyla, kalan kısımları çizerek veya çift sayfa düzeniyle dışa aktarın.",
+    "reportsHeading": "Ücretsiz Senaryo Raporları ve Döküm Dışa Aktarıcı",
+    "reportsSubheading": "Sahne, Karakter, Mekân, Oyuncu ve Kelime Kullanımı raporlarını saniyeler içinde CSV veya PDF olarak indirin.",
+    "namesHeading": "Ücretsiz Karakter İsmi Üreticisi (134 Ülke)",
+    "namesSubheading": "134 ülkeden 5.000 ad ve uyumlu 5.000 soyadı arasında arayın — anında, tek tıkla kopyalayın.",
+    "draftALabel": "Taslak A (Önceki)",
+    "draftBLabel": "Taslak B (Yeni)",
+    "pickDraftFile": "Taslak Dosyası Seç",
+    "noDraftYet": "Henüz taslak yüklenmedi"
   }
 }

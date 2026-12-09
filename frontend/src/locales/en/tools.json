@@ -624,6 +624,25 @@
     "timeColumn": "Runtime",
     "cumulativeColumn": "Cumulative",
     "noScenes": "No scene headings detected yet.",
-    "downloadAppCta": "Get the free offline app for desktop, phones and tablets"
+    "downloadAppCta": "Get the free offline app for desktop, phones and tablets",
+    "compareTab": "Compare Drafts",
+    "watermarkTab": "Watermark & Lock PDF",
+    "sidesTab": "Actor Sides",
+    "reportsTab": "Script Reports",
+    "namesTab": "Character Names",
+    "compareHeading": "Free Screenplay Diff & Draft Comparison",
+    "compareSubheading": "Compare any two drafts (.fdx, PDF, Fountain, Fade In, Word) side by side with word-level screenplay diffs — privately in your browser.",
+    "watermarkHeading": "Free Screenplay PDF Watermark & Password Tool",
+    "watermarkSubheading": "Stamp custom or per-recipient watermarks (exported as a .zip) and add password or print protection without uploading your script.",
+    "sidesHeading": "Free Actor Sides & Selected Scenes PDF",
+    "sidesSubheading": "Extract selected scenes or character pages with original page numbers, crossed-out surrounding lines, and optional 2-up landscape layout.",
+    "reportsHeading": "Free Screenplay Reports & Breakdown Exporter",
+    "reportsSubheading": "Generate Scene, Character, Location, Cast, Breakdown, and Word Usage reports and export CSV or PDF in seconds.",
+    "namesHeading": "Free Character Name Generator (134 Countries)",
+    "namesSubheading": "Browse 5,000 first names and 5,000 matched surnames from official statistics across 134 countries — instant, click to copy.",
+    "draftALabel": "Draft A (Original)",
+    "draftBLabel": "Draft B (Revised)",
+    "pickDraftFile": "Choose Draft File",
+    "noDraftYet": "No draft loaded yet"
   }
 }

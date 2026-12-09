@@ -4,17 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { isTauri } from '../services/platform';
 
-const DISMISSED_KEY = 'opendraft:demo-banner-dismissed';
+import { isUtilityLocation } from './tools/toolRoutes';
 
-const UTILITY_PREFIXES = ['/convert', '/script-timer', '/tools'];
-const UTILITY_TOOLS = new Set(['convert', 'converter', 'script-timer', 'timer']);
+const DISMISSED_KEY = 'opendraft:demo-banner-dismissed';
 
 const DemoBanner: React.FC = () => {
   const { t } = useTranslation('collab');
   const { pathname, search } = useLocation();
-  const toolParam = pathname === '/' ? (new URLSearchParams(search).get('tool')?.toLowerCase() ?? '') : '';
-  const isUtilityRoute = UTILITY_TOOLS.has(toolParam)
-    || UTILITY_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isUtilityRoute = isUtilityLocation(pathname, search);
   const [message, setMessage] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 600);

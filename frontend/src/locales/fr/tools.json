@@ -655,6 +655,25 @@
     "timeColumn": "Durée",
     "cumulativeColumn": "Cumulé",
     "noScenes": "Aucun en-tête de scène détecté pour l’instant.",
-    "downloadAppCta": "Téléchargez l’application hors ligne gratuite pour ordinateur, téléphones et tablettes"
+    "downloadAppCta": "Téléchargez l’application hors ligne gratuite pour ordinateur, téléphones et tablettes",
+    "compareTab": "Comparer les versions",
+    "watermarkTab": "Filigrane et PDF",
+    "sidesTab": "Pages d’acteur",
+    "reportsTab": "Rapports de scénario",
+    "namesTab": "Noms de personnages",
+    "compareHeading": "Comparateur de scénarios gratuit",
+    "compareSubheading": "Comparez deux versions (.fdx, PDF, Fountain, Fade In, Word) côte à côte avec suivi mot à mot dans votre navigateur.",
+    "watermarkHeading": "Filigrane et protection PDF gratuits pour scénario",
+    "watermarkSubheading": "Ajoutez un filigrane personnalisé ou par destinataire (en .zip) et verrouillez l’impression sans envoyer votre scénario.",
+    "sidesHeading": "Générateur gratuit de pages d’acteur PDF",
+    "sidesSubheading": "Extrayez les scènes choisies ou les pages d’un personnage avec numérotation conservée, passages barrés et mise en page deux par feuille.",
+    "reportsHeading": "Exportateur gratuit de rapports de scénario",
+    "reportsSubheading": "Créez des rapports de scènes, personnages, lieux, distribution et fréquence des mots en CSV ou PDF en quelques secondes.",
+    "namesHeading": "Générateur gratuit de noms de personnages (134 pays)",
+    "namesSubheading": "Parcourez 5 000 prénoms et 5 000 noms assortis issus de 134 pays — instantané, copie en un clic.",
+    "draftALabel": "Version A (Originale)",
+    "draftBLabel": "Version B (Révisée)",
+    "pickDraftFile": "Choisir un fichier",
+    "noDraftYet": "Aucune version chargée"
   }
 }

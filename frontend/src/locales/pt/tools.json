@@ -655,6 +655,25 @@
     "timeColumn": "Duração",
     "cumulativeColumn": "Acumulado",
     "noScenes": "Nenhum cabeçalho de cena detectado ainda.",
-    "downloadAppCta": "Baixe o aplicativo offline gratuito para computador, celulares e tablets"
+    "downloadAppCta": "Baixe o aplicativo offline gratuito para computador, celulares e tablets",
+    "compareTab": "Comparar rascunhos",
+    "watermarkTab": "Marca d’água e PDF",
+    "sidesTab": "Páginas de ator",
+    "reportsTab": "Relatórios do roteiro",
+    "namesTab": "Nomes de personagens",
+    "compareHeading": "Comparador gratuito de roteiros",
+    "compareSubheading": "Compare dois rascunhos (.fdx, PDF, Fountain, Fade In, Word) lado a lado com diferenças palavra por palavra no navegador.",
+    "watermarkHeading": "Marca d’água e senha gratuitas para PDF de roteiro",
+    "watermarkSubheading": "Aplique marcas d’água personalizadas ou por destinatário (em .zip) e proteja com senha sem enviar o roteiro.",
+    "sidesHeading": "Gerador gratuito de páginas de ator e cenas PDF",
+    "sidesSubheading": "Extraia cenas selecionadas ou falas de personagens mantendo a numeração original, riscando o restante e com opção de duas páginas por folha.",
+    "reportsHeading": "Exportador gratuito de relatórios de roteiro",
+    "reportsSubheading": "Gere relatórios de cenas, personagens, locações, elenco e uso de palavras e baixe em CSV ou PDF em segundos.",
+    "namesHeading": "Gerador gratuito de nomes de personagens (134 países)",
+    "namesSubheading": "Explore 5.000 nomes e 5.000 sobrenomes combinados de 134 países — instantâneo, clique para copiar.",
+    "draftALabel": "Rascunho A (Original)",
+    "draftBLabel": "Rascunho B (Revisado)",
+    "pickDraftFile": "Escolher arquivo",
+    "noDraftYet": "Nenhum rascunho carregado"
   }
 }

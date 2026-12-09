@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
 import ExternalSaveReview from './components/ExternalSaveReview';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import ScreenplayEditor from './components/ScreenplayEditor';
+import { resolveToolFromSearch } from './components/tools/toolRoutes';
 const ScreenplayToolsPage = lazy(() => import('./components/ScreenplayToolsPage'));
 import TreatmentEditor from './components/TreatmentEditor';
 import ProjectList from './components/ProjectList';
@@ -37,12 +38,10 @@ function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
   const pluginRoutes = pluginRegistry.getRoutes();
   const { pathname, search } = useLocation();
-  const toolParam = pathname === '/' ? new URLSearchParams(search).get('tool')?.toLowerCase() : null;
-  const rootElement = toolParam === 'convert' || toolParam === 'converter'
-    ? <Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>
-    : toolParam === 'script-timer' || toolParam === 'timer'
-      ? <Suspense fallback={null}><ScreenplayToolsPage initialMode="timer" /></Suspense>
-      : <ScreenplayEditor />;
+  const toolParam = pathname === '/' ? resolveToolFromSearch(search) : null;
+  const rootElement = toolParam
+    ? <Suspense fallback={null}><ScreenplayToolsPage initialMode={toolParam} /></Suspense>
+    : <ScreenplayEditor />;
   const wasInEditor = useRef(false);
 
   // On every screen, a file dropped outside a drop target must not make the
@@ -82,6 +81,11 @@ function App() {
         <Route path="/collab/:collabToken" element={<ScreenplayEditor />} />
         <Route path="/convert" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>} />
         <Route path="/script-timer" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="timer" /></Suspense>} />
+        <Route path="/compare" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="compare" /></Suspense>} />
+        <Route path="/watermark" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="watermark" /></Suspense>} />
+        <Route path="/sides" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="sides" /></Suspense>} />
+        <Route path="/reports" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="reports" /></Suspense>} />
+        <Route path="/character-names" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="character-names" /></Suspense>} />
         <Route path="/tools" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>} />
         <Route path="/settings" element={<SettingsPageC />} />
         {pluginRoutes.map((r) => (
