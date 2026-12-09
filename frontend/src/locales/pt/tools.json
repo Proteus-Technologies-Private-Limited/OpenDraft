@@ -587,7 +587,24 @@
     "unscheduled": "Não programadas ({{number}})",
     "putOn": "Colocar a cena {{scene}} em um dia",
     "putOnDay": "Colocar em um dia…",
-    "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo."
+    "sceneNotFound": "Essa cena mudou no roteiro enquanto isso. Tente de novo.",
+    "legend": "Cores das tiras",
+    "strip": {
+      "int-day": "Interior dia",
+      "ext-day": "Exterior dia",
+      "int-night": "Interior noite",
+      "ext-night": "Exterior noite"
+    },
+    "callSheet": "Ordem do dia",
+    "removeBanner": "Remover esta faixa",
+    "bannerPlaceholder": "Deslocamento, almoço…",
+    "bannerText": "Texto da faixa",
+    "addBanner": "Adicionar uma faixa",
+    "endOfDay": "Fim de {{day}} · {{pages}} páginas",
+    "crewCall": "Chamada da equipe",
+    "notes": "Observações",
+    "notesPlaceholder": "Chamadas, clima, estacionamento, o hospital mais próximo…",
+    "none": "Nenhum."
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { assignScene, layOutSchedule, moveItem, normalizeSchedule, type ShootDay } from './shootingSchedule';
+import { assignScene, layOutSchedule, moveItem, normalizeSchedule, placeStrip, stripColor, type ShootDay } from './shootingSchedule';
+import { callSheet } from './callSheet';
+import type { LocationEntry } from '../services/api';
 import { BUILT_IN_REPORTS, scheduleScenes } from './scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 
@@ -71,5 +73,58 @@ describe('shooting schedule', () => {
     ]);
     expect(table.rows[2][3]).toBe(''); // not in the Set column, where a spreadsheet would read it as a place
     expect(table.rows[1][6]).toBe('MAYA');
+  });
+
+  it('keeps banners, a call time and notes, and drops malformed ones', () => {
+    expect(normalizeSchedule([{
+      id: 'a', label: '', date: '', sceneIds: ['k', 'banner:1', 'banner:2'],
+      banners: { 'banner:1': 'Company move', 'banner:9': 'stale', 'banner:2': 3 }, callTime: '07:30', notes: 'Rain cover',
+    }, { id: 'b', sceneIds: [], callTime: 'early', notes: 4 }])).toEqual([
+      { ...day('a', ['k', 'banner:1', 'banner:2']), banners: { 'banner:1': 'Company move', 'banner:2': '' }, callTime: '07:30', notes: 'Rain cover' },
+      day('b', []),
+    ]);
+  });
+
+  it('drops a strip before another, at the end of a day, or off the schedule', () => {
+    const days = [day('a', ['k', 'banner:1']), day('b', ['r'])];
+    days[0].banners = { 'banner:1': 'Lunch' };
+    expect(placeStrip(days, 'k', 'b', 'r')).toEqual([{ ...day('a', ['banner:1']), banners: { 'banner:1': 'Lunch' } }, day('b', ['k', 'r'])]);
+    expect(placeStrip(days, 'r', 'a', 'banner:1')).toEqual([{ ...days[0], sceneIds: ['k', 'r', 'banner:1'] }, day('b', [])]);
+    // A banner carries its text to another day, and is gone when taken off.
+    expect(placeStrip(days, 'banner:1', 'b', null)).toEqual([day('a', ['k']), { ...day('b', ['r', 'banner:1']), banners: { 'banner:1': 'Lunch' } }]);
+    expect(placeStrip(days, 'banner:1', null, null)).toEqual([day('a', ['k']), day('b', ['r'])]);
+    expect(placeStrip(days, 'k', null, null)).toEqual([{ ...days[0], sceneIds: ['banner:1'] }, day('b', ['r'])]);
+  });
+
+  it('shows banners in order and does not count them as missing scenes', () => {
+    const d = { ...day('a', ['banner:1', 'k']), banners: { 'banner:1': 'Lunch' } };
+    const [laid] = layOutSchedule([d], scheduleScenes(input)).days;
+    expect(laid.missing).toEqual([]);
+    expect(laid.strips.map((s) => (s.kind === 'banner' ? s.text : s.scene.number))).toEqual(['Lunch', '1']);
+  });
+
+  it('colours strips by interior or exterior, day or night', () => {
+    expect(stripColor({ prefix: 'INT.', timeOfDay: 'DAY' })).toBe('int-day');
+    expect(stripColor({ prefix: 'EXT.', timeOfDay: 'DAY' })).toBe('ext-day');
+    expect(stripColor({ prefix: 'INT.', timeOfDay: 'NIGHT' })).toBe('int-night');
+    expect(stripColor({ prefix: 'INT./EXT.', timeOfDay: 'LATE NIGHT' })).toBe('ext-night');
+    expect(stripColor({ prefix: '', timeOfDay: '' })).toBe('int-day');
+  });
+
+  it('builds a call sheet from a day, its banners, cast, locations and notes', () => {
+    const days = [
+      { ...day('a', ['r']), callTime: '06:00' },
+      { ...day('b', ['banner:1', 'k'], 'Kitchen', '2027-03-02'), banners: { 'banner:1': 'Company move' }, notes: 'Hospital: St Mary\'s\n\nRain cover: scene 3' },
+    ];
+    const laid = layOutSchedule(days, scheduleScenes(input)).days;
+    const kitchen = { name: 'KITCHEN', fullName: 'Maya’s kitchen', address: '4 Mill Lane', contact: 'Sam 555-0100', aliases: [] } as unknown as LocationEntry;
+    const [scenes, cast, places, notes] = callSheet(laid, 1, [kitchen]);
+    expect(scenes.title).toBe('Call Sheet: Kitchen');
+    expect(scenes.summary).toContain('Day 2 of 2');
+    expect(scenes.rows).toEqual([['', 'Company move', '', '', ''], ['1', 'INT. KITCHEN', 'NIGHT', expect.any(String), '1']]);
+    expect(cast.rows).toEqual([[1, 'MAYA', '1']]);
+    expect(places.rows).toEqual([['Maya’s kitchen', '4 Mill Lane', 'Sam 555-0100', '1']]);
+    expect(notes.rows).toEqual([['Hospital: St Mary\'s'], ['Rain cover: scene 3']]);
+    expect(callSheet(laid, 0, [])[0].summary).toContain('Crew call 06:00');
   });
 });

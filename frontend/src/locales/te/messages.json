@@ -345,7 +345,21 @@
       "title": "తెరిచి ఉన్న నోట్స్",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "రిపోర్ట్ చేయడానికి ఏమీ లేదు."
+    "nothing": "రిపోర్ట్ చేయడానికి ఏమీ లేదు.",
+    "callSheet": {
+      "title": "కాల్ షీట్: {{day}}",
+      "dayOf": "రోజు {{number}} / {{total}}",
+      "crewCall": "సిబ్బంది కాల్ {{time}}",
+      "pages": "{{pages}} పేజీలు",
+      "castNumbers": "నటులు",
+      "cast": "నటుల జాబితా",
+      "scenes": "సన్నివేశాలు",
+      "locations": "షూటింగ్ ప్రదేశాలు",
+      "location": "షూటింగ్ ప్రదేశం",
+      "address": "చిరునామా",
+      "contact": "సంప్రదింపు",
+      "notes": "గమనికలు"
+    }
   },
   "backup": {
     "error": {

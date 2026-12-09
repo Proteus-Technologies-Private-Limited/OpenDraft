@@ -345,7 +345,21 @@
       "title": "खुल्या टिपा",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "अहवाल देण्यासारखे काही नाही."
+    "nothing": "अहवाल देण्यासारखे काही नाही.",
+    "callSheet": {
+      "title": "कॉल शीट: {{day}}",
+      "dayOf": "दिवस {{number}} / {{total}}",
+      "crewCall": "क्रू कॉल {{time}}",
+      "pages": "{{pages}} पाने",
+      "castNumbers": "कलाकार",
+      "cast": "कलाकार यादी",
+      "scenes": "दृश्ये",
+      "locations": "चित्रीकरण स्थळे",
+      "location": "चित्रीकरण स्थळ",
+      "address": "पत्ता",
+      "contact": "संपर्क",
+      "notes": "टिपा"
+    }
   },
   "backup": {
     "error": {

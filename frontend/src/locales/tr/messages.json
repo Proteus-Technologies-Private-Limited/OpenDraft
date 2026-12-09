@@ -345,7 +345,21 @@
       "title": "Açık notlar",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Raporlanacak bir şey yok."
+    "nothing": "Raporlanacak bir şey yok.",
+    "callSheet": {
+      "title": "Çağrı kâğıdı: {{day}}",
+      "dayOf": "Gün {{number}} / {{total}}",
+      "crewCall": "Ekip çağrısı {{time}}",
+      "pages": "{{pages}} sayfa",
+      "castNumbers": "Oyuncular",
+      "cast": "Oyuncu kadrosu",
+      "scenes": "Sahneler",
+      "locations": "Mekânlar",
+      "location": "Mekân",
+      "address": "Adres",
+      "contact": "İrtibat",
+      "notes": "Notlar"
+    }
   },
   "backup": {
     "error": {

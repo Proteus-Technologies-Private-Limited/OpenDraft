@@ -405,7 +405,21 @@
       "title": "الملاحظات المفتوحة",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "لا شيء للإبلاغ عنه."
+    "nothing": "لا شيء للإبلاغ عنه.",
+    "callSheet": {
+      "title": "ورقة الاستدعاء: {{day}}",
+      "dayOf": "اليوم {{number}} من {{total}}",
+      "crewCall": "حضور الطاقم {{time}}",
+      "pages": "{{pages}} صفحة",
+      "castNumbers": "الممثلون",
+      "cast": "طاقم التمثيل",
+      "scenes": "المشاهد",
+      "locations": "مواقع التصوير",
+      "location": "موقع التصوير",
+      "address": "العنوان",
+      "contact": "جهة الاتصال",
+      "notes": "ملاحظات"
+    }
   },
   "backup": {
     "error": {

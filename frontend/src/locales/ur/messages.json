@@ -345,7 +345,21 @@
       "title": "کھلے نوٹس",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "رپورٹ کرنے کے لیے کچھ نہیں۔"
+    "nothing": "رپورٹ کرنے کے لیے کچھ نہیں۔",
+    "callSheet": {
+      "title": "کال شیٹ: {{day}}",
+      "dayOf": "دن {{number}} از {{total}}",
+      "crewCall": "عملے کی حاضری {{time}}",
+      "pages": "{{pages}} صفحات",
+      "castNumbers": "اداکار",
+      "cast": "اداکاروں کی ٹیم",
+      "scenes": "مناظر",
+      "locations": "مقامات",
+      "location": "مقام",
+      "address": "پتا",
+      "contact": "رابطہ",
+      "notes": "نوٹس"
+    }
   },
   "backup": {
     "error": {

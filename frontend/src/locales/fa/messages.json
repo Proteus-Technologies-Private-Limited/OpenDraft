@@ -345,7 +345,21 @@
       "title": "یادداشت‌های باز",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "چیزی برای گزارش نیست."
+    "nothing": "چیزی برای گزارش نیست.",
+    "callSheet": {
+      "title": "برگهٔ فراخوان: {{day}}",
+      "dayOf": "روز {{number}} از {{total}}",
+      "crewCall": "حضور گروه {{time}}",
+      "pages": "{{pages}} صفحه",
+      "castNumbers": "بازیگران",
+      "cast": "گروه بازیگران",
+      "scenes": "صحنه‌ها",
+      "locations": "لوکیشن‌ها",
+      "location": "لوکیشن",
+      "address": "نشانی",
+      "contact": "تماس",
+      "notes": "یادداشت‌ها"
+    }
   },
   "backup": {
     "error": {

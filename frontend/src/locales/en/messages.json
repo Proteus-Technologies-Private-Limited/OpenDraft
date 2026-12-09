@@ -345,7 +345,21 @@
       "title": "Open Notes",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Nothing to report."
+    "nothing": "Nothing to report.",
+    "callSheet": {
+      "title": "Call Sheet: {{day}}",
+      "dayOf": "Day {{number}} of {{total}}",
+      "crewCall": "Crew call {{time}}",
+      "pages": "{{pages}} pages",
+      "castNumbers": "Cast",
+      "cast": "Cast",
+      "scenes": "Scenes",
+      "locations": "Locations",
+      "location": "Location",
+      "address": "Address",
+      "contact": "Contact",
+      "notes": "Notes"
+    }
   },
   "backup": {
     "error": {

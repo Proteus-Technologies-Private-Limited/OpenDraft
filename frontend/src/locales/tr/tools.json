@@ -556,7 +556,24 @@
     "unscheduled": "Planlanmamış ({{number}})",
     "putOn": "{{scene}}. sahneyi bir güne koy",
     "putOnDay": "Bir güne koy…",
-    "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin."
+    "sceneNotFound": "Bu sahne bu arada senaryoda değişti. Tekrar deneyin.",
+    "legend": "Şerit renkleri",
+    "strip": {
+      "int-day": "İç mekân gündüz",
+      "ext-day": "Dış mekân gündüz",
+      "int-night": "İç mekân gece",
+      "ext-night": "Dış mekân gece"
+    },
+    "callSheet": "Çağrı kâğıdı",
+    "removeBanner": "Bu bandı kaldır",
+    "bannerPlaceholder": "Mekân değişikliği, öğle yemeği…",
+    "bannerText": "Bant metni",
+    "addBanner": "Bant ekle",
+    "endOfDay": "{{day}} sonu · {{pages}} sayfa",
+    "crewCall": "Ekip çağrısı",
+    "notes": "Notlar",
+    "notesPlaceholder": "Çağrı saatleri, hava, otopark, en yakın hastane…",
+    "none": "Yok."
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",
