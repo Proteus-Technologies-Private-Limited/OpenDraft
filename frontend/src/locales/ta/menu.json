@@ -215,7 +215,9 @@
     "seriesReports": "தொடர் அறிக்கைகள்…",
     "renameAcrossScripts": "எல்லா ஸ்கிரிப்டுகளிலும் பெயர் மாற்று…",
     "projectFromZip": "ZIP இலிருந்து திட்டம்…",
-    "scriptFromLink": "இணைப்பிலிருந்து ஸ்கிரிப்ட்…"
+    "scriptFromLink": "இணைப்பிலிருந்து ஸ்கிரிப்ட்…",
+    "exportPlainText": "எளிய உரை (.txt)",
+    "exportWebPage": "இணையப் பக்கம் (.html)"
   },
   "edit": {
     "edit": "திருத்து",

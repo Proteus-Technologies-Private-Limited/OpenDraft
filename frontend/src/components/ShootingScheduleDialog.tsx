@@ -26,6 +26,8 @@ import {
   type ScheduleScene, type ShootDay,
 } from '../utils/shootingSchedule';
 import CallSheetDialog from './CallSheetDialog';
+import CastCrewDialog from './CastCrewDialog';
+import { castOrder } from '../utils/callSheet';
 import '../styles/shootingSchedule.css';
 
 /** What is being dragged: a strip on a day, or a scene not yet on one. */
@@ -45,6 +47,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const [drag, setDrag] = useState<Drag | null>(null);
   const [over, setOver] = useState<Drop | null>(null);
   const [callSheetDay, setCallSheetDay] = useState<string | null>(null);
+  const [castCrewOpen, setCastCrewOpen] = useState(false);
 
   const scenes = useMemo(() => {
     if (!doc) return [];
@@ -268,6 +271,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
         <div className="dialog-footer">
           <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
           <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" onClick={() => setCastCrewOpen(true)}>{t('castCrew.open')}</button>
           <div style={{ flex: 1 }} />
           <button type="button" className="dialog-btn dialog-btn-primary" onClick={onClose}>{t('common:close')}</button>
         </div>
@@ -275,6 +279,9 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
     </ModalOverlay>
     {callSheetDay && layout.days.some((d) => d.day.id === callSheetDay) && (
       <CallSheetDialog days={layout.days} dayId={callSheetDay} onClose={() => setCallSheetDay(null)} />
+    )}
+    {castCrewOpen && (
+      <CastCrewDialog characters={[...castOrder(layout.days), ...scenes.flatMap((s) => s.cast)]} onClose={() => setCastCrewOpen(false)} />
     )}
     </>
   );

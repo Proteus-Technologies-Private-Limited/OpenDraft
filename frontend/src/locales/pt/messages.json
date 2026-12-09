@@ -374,7 +374,13 @@
       "location": "Locação",
       "address": "Endereço",
       "contact": "Contato",
-      "notes": "Observações"
+      "notes": "Observações",
+      "actor": "Ator",
+      "phone": "Telefone",
+      "crew": "Equipe",
+      "role": "Função",
+      "name": "Nome",
+      "email": "E-mail"
     }
   },
   "backup": {

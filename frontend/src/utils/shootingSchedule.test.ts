@@ -128,6 +128,19 @@ describe('shooting schedule', () => {
     expect(notes.rows).toEqual([['Hospital: St Mary\'s'], ['Rain cover: scene 3']]);
     expect(callSheet(laid, 0, [])[0].summary).toContain('Crew call 6:00 AM');
   });
+
+  it('lists the actor and phone for each character, and the crew, once there are contacts', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const contacts = [
+      { id: '1', department: 'cast' as const, role: 'Maya', name: 'Ana Ruiz', phone: '555-0101', email: '' },
+      { id: '2', department: 'crew' as const, role: 'Director', name: 'Lee', phone: '555-0102', email: 'lee@example.com' },
+      { id: '3', department: 'crew' as const, role: '', name: '', phone: '', email: '' },
+    ];
+    const tables = callSheet(laid, 0, [], contacts);
+    expect(tables[1].rows).toEqual([[1, 'MAYA', 'Ana Ruiz', '555-0101', '1']]);
+    expect(tables.find((t) => t.title === 'Crew')?.rows).toEqual([['Director', 'Lee', '555-0102', 'lee@example.com']]);
+    expect(callSheet(laid, 0, []).some((t) => t.title === 'Crew')).toBe(false);
+  });
 });
 
 describe('shooting schedule review fixes', () => {

@@ -1,0 +1,97 @@
+/**
+ * Cast & Crew, opened from the Shooting Schedule and from a call sheet: who
+ * plays each character and the crew, with phone and email, saved with the
+ * script (utils/productionContacts). Call sheets list the actors beside their
+ * characters and the crew in a table of its own.
+ */
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import '../styles/shootingSchedule.css';
+import { ModalOverlay } from './ModalOverlay';
+import { useEditorStore } from '../stores/editorStore';
+import {
+  newContact, uncastCharacters, type ContactDepartment, type ProductionContact,
+} from '../utils/productionContacts';
+
+interface Props {
+  /** The script's characters, in cast-number order, for "Add the Characters". */
+  characters: string[];
+  onClose: () => void;
+}
+
+const FIELDS = ['role', 'name', 'phone', 'email'] as const;
+
+const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
+  const { t } = useTranslation(['tools', 'common']);
+  const contacts = useEditorStore((s) => s.productionContacts);
+  const setContacts = useEditorStore((s) => s.setProductionContacts);
+  const uncast = uncastCharacters(contacts, characters);
+
+  const edit = (id: string, patch: Partial<ProductionContact>) =>
+    setContacts(contacts.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const remove = (id: string) => setContacts(contacts.filter((c) => c.id !== id));
+  const add = (department: ContactDepartment) => setContacts([...contacts, newContact(department)]);
+  const addCharacters = () => setContacts([...contacts, ...uncast.map((c) => newContact('cast', c))]);
+
+  const section = (department: ContactDepartment) => {
+    const rows = contacts.filter((c) => c.department === department);
+    const label = (field: (typeof FIELDS)[number]) =>
+      t(`castCrew.${field === 'role' ? `role.${department}` : field}` as 'castCrew.name');
+    return (
+      <section className="cast-crew-section" aria-labelledby={`cast-crew-${department}`}>
+        <h3 id={`cast-crew-${department}`}>{t(`castCrew.${department}` as 'castCrew.cast')}</h3>
+        {rows.length === 0 ? <p className="schedule-empty">{t(`castCrew.empty.${department}` as 'castCrew.empty.cast')}</p> : (
+          <table>
+            <thead><tr>{FIELDS.map((f) => <th key={f}>{label(f)}</th>)}<th /></tr></thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.id}>
+                  {FIELDS.map((f) => (
+                    <td key={f}>
+                      <input
+                        type={f === 'email' ? 'email' : f === 'phone' ? 'tel' : 'text'}
+                        value={c[f]}
+                        aria-label={label(f)}
+                        onChange={(e) => edit(c.id, { [f]: e.target.value })}
+                      />
+                    </td>
+                  ))}
+                  <td>
+                    <button type="button" className="cast-crew-remove" onClick={() => remove(c.id)}
+                      aria-label={t('castCrew.remove', { name: c.name || c.role })} title={t('castCrew.remove', { name: c.name || c.role })}>×</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <div className="cast-crew-add">
+          <button type="button" onClick={() => add(department)}>{t(`castCrew.add.${department}` as 'castCrew.add.cast')}</button>
+          {department === 'cast' && uncast.length > 0 && (
+            <button type="button" onClick={addCharacters}>{t('castCrew.addCharacters', { count: uncast.length })}</button>
+          )}
+        </div>
+      </section>
+    );
+  };
+
+  return (
+    <ModalOverlay className="dialog-overlay" onClick={onClose}>
+      <div className="dialog-box cast-crew" role="dialog" aria-modal="true" aria-labelledby="cast-crew-title"
+        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+        <div className="dialog-header" id="cast-crew-title">{t('castCrew.title')}</div>
+        <div className="dialog-body">
+          <p className="schedule-summary">{t('castCrew.intro')}</p>
+          {section('cast')}
+          {section('crew')}
+        </div>
+        <div className="dialog-footer">
+          <div style={{ flex: 1 }} />
+          <button type="button" className="dialog-btn dialog-btn-primary" onClick={onClose}>{t('common:close')}</button>
+        </div>
+      </div>
+    </ModalOverlay>
+  );
+};
+
+export default CastCrewDialog;

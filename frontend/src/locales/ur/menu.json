@@ -215,7 +215,9 @@
     "seriesReports": "سیریز رپورٹس…",
     "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…",
     "projectFromZip": "ZIP سے پروجیکٹ…",
-    "scriptFromLink": "لنک سے اسکرپٹ…"
+    "scriptFromLink": "لنک سے اسکرپٹ…",
+    "exportPlainText": "سادہ متن (.txt)",
+    "exportWebPage": "ویب صفحہ (.html)"
   },
   "edit": {
     "edit": "ترمیم",

@@ -2396,6 +2396,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
+  const handleExportText = useCallback(async (kind: 'txt' | 'html') => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const { downloadTextExport } = await import('../utils/textExport');
+      await downloadTextExport(kind, exportJSON(editor), documentTitle, {
+        template: useFormattingTemplateStore.getState().getActiveTemplate(),
+        leftMargin: s.pageLayout.leftMargin,
+        sceneNumbersVisible: s.sceneNumbersVisible,
+        sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
+      });
+    } catch (err) {
+      console.error(`${kind} export failed:`, err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
   /**
    * AV-specific exports.
    *
@@ -3469,6 +3486,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+          { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportOutline'),

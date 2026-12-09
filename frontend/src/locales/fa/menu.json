@@ -215,7 +215,9 @@
     "seriesReports": "گزارش‌های سریال…",
     "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…",
     "projectFromZip": "پروژه از ZIP…",
-    "scriptFromLink": "فیلمنامه از پیوند…"
+    "scriptFromLink": "فیلمنامه از پیوند…",
+    "exportPlainText": "متن ساده (.txt)",
+    "exportWebPage": "صفحهٔ وب (.html)"
   },
   "edit": {
     "edit": "ویرایش",

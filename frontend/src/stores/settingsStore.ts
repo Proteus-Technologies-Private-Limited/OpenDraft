@@ -145,6 +145,9 @@ interface SettingsState {
    */
   elementMenuOnEnter: boolean;
   setElementMenuOnEnter: (v: boolean) => void;
+  /** Curly quotes and em dashes as you type (editor/smartPunctuation). Off by default. */
+  smartPunctuation: boolean;
+  setSmartPunctuation: (v: boolean) => void;
   /** When a screenplay changed here and in the cloud, combine edits that do
    * not touch the same lines without asking. Off: every one goes to the merge
    * dialog for review. */
@@ -223,6 +226,7 @@ const STORAGE_KEY_FOLLOW_UP_WEEKS = 'opendraft:followUpWeeks';
 const STORAGE_KEY_DEFAULT_PROJECT_FOLDER = 'opendraft:defaultProjectFolder';
 const STORAGE_KEY_DEFAULT_FILE_FORMAT = 'opendraft:defaultFileFormat';
 const STORAGE_KEY_ELEMENT_MENU_ON_ENTER = 'opendraft:elementMenuOnEnter';
+const STORAGE_KEY_SMART_PUNCTUATION = 'opendraft:smartPunctuation';
 const STORAGE_KEY_AUTO_MERGE_EDITS = 'opendraft:autoMergeEdits';
 const STORAGE_KEY_PRINT_VIA_PDF = 'opendraft:printViaPdf';
 const STORAGE_KEY_PDF_TEXT_COLORS = 'opendraft:pdfTextColors';
@@ -525,6 +529,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setElementMenuOnEnter: (v) => {
     try { localStorage.setItem(STORAGE_KEY_ELEMENT_MENU_ON_ENTER, v ? '1' : '0'); } catch { /* ignore */ }
     set({ elementMenuOnEnter: v });
+  },
+
+  smartPunctuation: loadBool(STORAGE_KEY_SMART_PUNCTUATION, false),
+  setSmartPunctuation: (v) => {
+    try { localStorage.setItem(STORAGE_KEY_SMART_PUNCTUATION, v ? '1' : '0'); } catch { /* ignore */ }
+    set({ smartPunctuation: v });
   },
 
   autoMergeEdits: loadBool(STORAGE_KEY_AUTO_MERGE_EDITS, true),

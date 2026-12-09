@@ -225,7 +225,9 @@
     "seriesReports": "Отчёты по сериалу…",
     "renameAcrossScripts": "Переименовать во всех сценариях…",
     "projectFromZip": "Проект из ZIP…",
-    "scriptFromLink": "Сценарий по ссылке…"
+    "scriptFromLink": "Сценарий по ссылке…",
+    "exportPlainText": "Обычный текст (.txt)",
+    "exportWebPage": "Веб-страница (.html)"
   },
   "edit": {
     "edit": "Правка",

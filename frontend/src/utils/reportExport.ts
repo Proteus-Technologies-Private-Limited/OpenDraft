@@ -1,4 +1,4 @@
-/** Saving a report table as CSV or PDF, for the Reports dialog, the shooting schedule and call sheets. */
+/** Saving a report table as CSV or PDF, for the Reports dialog, the shooting schedule and call sheets, and other PDFs beside them. */
 import type { ReportTable } from '../plugins/registry';
 import { reportToCsv, reportToPdf } from './scriptReports';
 import { sanitizeExportFilename } from './exportFilename';
@@ -15,6 +15,11 @@ export async function saveReport(table: ReportTable, kind: 'csv' | 'pdf', script
 
 /** Ask where to save the tables, one after another, as a PDF called `name`. False when the writer cancelled. */
 export async function saveTablesPdf(tables: ReportTable[], name: string, scriptTitle: string): Promise<boolean> {
+  return savePdf(await reportToPdf(tables, scriptTitle), name, scriptTitle);
+}
+
+/** Ask where to save a PDF called `name` and write it. False when the writer cancelled. */
+export async function savePdf(bytes: Uint8Array, name: string, scriptTitle: string): Promise<boolean> {
   const { saveFile } = await import('./fileOps');
-  return !!await saveFile(await reportToPdf(tables, scriptTitle), `${fileBase(scriptTitle, name)}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+  return !!await saveFile(bytes, `${fileBase(scriptTitle, name)}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
 }

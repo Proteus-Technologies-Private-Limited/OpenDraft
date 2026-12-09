@@ -634,7 +634,7 @@
   },
   "storyboard": {
     "title": "Roteiro ilustrado",
-    "intro": "Imagens para cada cena e para cada plano dela. Acompanham a cena quando você a move e nunca são impressas.",
+    "intro": "Quadros de imagem para cada cena e para cada plano dela. Acompanham a cena quando você a move e não são impressos com o roteiro; exporte-os em PDF para compartilhar.",
     "needsProject": "Salve o roteiro num projeto para adicionar imagens.",
     "readOnly": "Este roteiro é somente leitura aqui: as imagens podem ser vistas, mas não alteradas.",
     "noScenes": "Adicione um cabeçalho de cena para começar um roteiro ilustrado.",
@@ -655,6 +655,35 @@
     "addFailed": "Não foi possível adicionar a imagem: {{message}}",
     "changeFailed": "Não foi possível alterar as imagens. A cena pode ter sido apagada.",
     "suggesting": "Sugerir alterações está ativado. Os quadros não são registrados como sugestões; desative para alterá-los.",
-    "avNote": "Cada linha AV tem a sua própria imagem ({{command}}). Os quadros aqui pertencem aos cabeçalhos de cena e aos planos."
+    "avNote": "Cada linha AV tem a sua própria imagem ({{command}}). Os quadros aqui pertencem aos cabeçalhos de cena e aos planos.",
+    "exportPdf": "Exportar PDF…",
+    "exporting": "Exportando…",
+    "exported": "Storyboard exportado",
+    "exportFailed": "Não foi possível exportar o storyboard: {{message}}",
+    "page": "Página {{number}} de {{total}}"
+  },
+  "castCrew": {
+    "open": "Elenco e equipe…",
+    "title": "Elenco e equipe",
+    "intro": "Quem interpreta cada personagem e quem está na equipe. As ordens do dia os listam com seus telefones.",
+    "cast": "Elenco",
+    "crew": "Equipe",
+    "role": {
+      "cast": "Personagem",
+      "crew": "Função"
+    },
+    "name": "Nome",
+    "phone": "Telefone",
+    "email": "E-mail",
+    "empty": {
+      "cast": "Nenhum ator ainda.",
+      "crew": "Nenhum membro da equipe ainda."
+    },
+    "add": {
+      "cast": "Adicionar ator",
+      "crew": "Adicionar membro da equipe"
+    },
+    "addCharacters": "Adicionar personagens sem ator ({{count}})",
+    "remove": "Remover {{name}}"
   }
 }

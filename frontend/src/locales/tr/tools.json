@@ -603,7 +603,7 @@
   },
   "storyboard": {
     "title": "Hikâye panosu",
-    "intro": "Her sahne ve içindeki her çekim için kareler. Sahneyi taşıdığınızda onunla gider ve hiç yazdırılmaz.",
+    "intro": "Her sahne ve sahnedeki her çekim için resim kareleri. Sahneyi taşıdığınızda onunla gider ve senaryoyla yazdırılmaz; paylaşmak için PDF olarak dışa aktarın.",
     "needsProject": "Kare eklemek için senaryoyu bir projeye kaydedin.",
     "readOnly": "Bu senaryo burada salt okunur: kareler görülebilir ama değiştirilemez.",
     "noScenes": "Hikâye panosuna başlamak için bir sahne başlığı ekleyin.",
@@ -624,6 +624,35 @@
     "addFailed": "Kare eklenemedi: {{message}}",
     "changeFailed": "Kareler değiştirilemedi. Sahne silinmiş olabilir.",
     "suggesting": "Değişiklik Öner açık. Kareler öneri olarak izlenmez; değiştirmek için kapatın.",
-    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir."
+    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir.",
+    "exportPdf": "PDF olarak dışa aktar…",
+    "exporting": "Dışa aktarılıyor…",
+    "exported": "Storyboard dışa aktarıldı",
+    "exportFailed": "Storyboard dışa aktarılamadı: {{message}}",
+    "page": "Sayfa {{number}} / {{total}}"
+  },
+  "castCrew": {
+    "open": "Oyuncular ve ekip…",
+    "title": "Oyuncular ve ekip",
+    "intro": "Her karakteri kimin oynadığı ve ekipte kimlerin olduğu. Çağrı listeleri onları telefonlarıyla gösterir.",
+    "cast": "Oyuncular",
+    "crew": "Ekip",
+    "role": {
+      "cast": "Karakter",
+      "crew": "Görev"
+    },
+    "name": "Ad",
+    "phone": "Telefon",
+    "email": "E-posta",
+    "empty": {
+      "cast": "Henüz oyuncu yok.",
+      "crew": "Henüz ekip yok."
+    },
+    "add": {
+      "cast": "Oyuncu ekle",
+      "crew": "Ekip üyesi ekle"
+    },
+    "addCharacters": "Oyuncusu olmayan karakterleri ekle ({{count}})",
+    "remove": "{{name}} kişisini kaldır"
   }
 }

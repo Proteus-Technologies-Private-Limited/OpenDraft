@@ -1,7 +1,8 @@
 /**
  * A call sheet for one shoot day of the Shooting Schedule: the day's scenes
  * in shooting order, the cast called with their numbers, the locations with
- * the address and contact from Location Profiles, and the day's notes.
+ * the address and contact from Location Profiles, the crew and the cast's
+ * actors from Cast & Crew (utils/productionContacts), and the day's notes.
  *
  * Cast numbers are the Day Out of Days order, so a number means the same
  * person on every call sheet and on that report.
@@ -13,6 +14,7 @@ import { formatDate, formatTime } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { locationNamed } from './locationData';
 import { formatEighths } from './scriptReports';
+import { castFor, type ProductionContact } from './productionContacts';
 import type { ScheduledDay } from './shootingSchedule';
 
 /** A YYYY-MM-DD shoot date as the reader's language writes it, on that calendar day wherever they are. */
@@ -27,10 +29,16 @@ export function callTime(time: string): string {
   return formatTime(new Date(2000, 0, 1, h, m), { hour: 'numeric', minute: '2-digit' });
 }
 
-export function callSheet(days: ScheduledDay[], index: number, locations: readonly LocationEntry[]): ReportTable[] {
+/** The characters in cast-number order: the Day Out of Days order across the schedule. */
+export function castOrder(days: readonly ScheduledDay[]): string[] {
+  return dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast)))).map((p) => p.name);
+}
+
+export function callSheet(
+  days: ScheduledDay[], index: number, locations: readonly LocationEntry[], contacts: readonly ProductionContact[] = [],
+): ReportTable[] {
   const day = days[index];
-  const numbers = new Map(dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast))))
-    .map((p, i) => [p.name, i + 1]));
+  const numbers = new Map(castOrder(days).map((name, i) => [name, i + 1]));
   const name = day.day.label || t('messages:reports.schedule.dayN', { number: day.number });
   const castNumbers = (cast: string[]) => cast.map((c) => numbers.get(c)).filter((n) => n !== undefined)
     .sort((a, b) => a - b).join(', ');
@@ -57,10 +65,19 @@ export function callSheet(days: ScheduledDay[], index: number, locations: readon
   }];
 
   const cast = [...new Set(day.scenes.flatMap((s) => s.cast))].sort((a, b) => (numbers.get(a) ?? 0) - (numbers.get(b) ?? 0));
+  const scenesOf = (c: string) => day.scenes.filter((s) => s.cast.includes(c)).map((s) => s.number).join(', ');
+  // The actor and phone columns appear once anyone is cast, so a sheet without contacts stays as narrow as before.
+  const actors = contacts.some((c) => c.department === 'cast');
   tables.push({
     title: t('messages:reports.callSheet.cast'),
-    columns: ['#', t('messages:reports.schedule.columns.cast'), t('messages:reports.callSheet.scenes')],
-    rows: cast.map((c) => [numbers.get(c) ?? '', c, day.scenes.filter((s) => s.cast.includes(c)).map((s) => s.number).join(', ')]),
+    columns: actors
+      ? ['#', t('messages:reports.schedule.columns.cast'), t('messages:reports.callSheet.actor'), t('messages:reports.callSheet.phone'), t('messages:reports.callSheet.scenes')]
+      : ['#', t('messages:reports.schedule.columns.cast'), t('messages:reports.callSheet.scenes')],
+    rows: cast.map((c) => {
+      if (!actors) return [numbers.get(c) ?? '', c, scenesOf(c)];
+      const actor = castFor(contacts, c);
+      return [numbers.get(c) ?? '', c, actor?.name ?? '', actor?.phone ?? '', scenesOf(c)];
+    }),
   });
 
   const places = new Map<string, string[]>();
@@ -78,6 +95,18 @@ export function callSheet(days: ScheduledDay[], index: number, locations: readon
       return [record?.fullName || place, record?.address ?? '', record?.contact ?? '', scenes.join(', ')];
     }),
   });
+
+  const crew = contacts.filter((c) => c.department === 'crew' && (c.role.trim() || c.name.trim()));
+  if (crew.length) {
+    tables.push({
+      title: t('messages:reports.callSheet.crew'),
+      columns: [
+        t('messages:reports.callSheet.role'), t('messages:reports.callSheet.name'),
+        t('messages:reports.callSheet.phone'), t('messages:reports.callSheet.email'),
+      ],
+      rows: crew.map((c) => [c.role, c.name, c.phone, c.email]),
+    });
+  }
 
   const notes = (day.day.notes ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
   if (notes.length) {

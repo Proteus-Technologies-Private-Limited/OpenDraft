@@ -215,7 +215,9 @@
     "seriesReports": "সিরিজ রিপোর্ট…",
     "renameAcrossScripts": "সব স্ক্রিপ্টে নাম বদলান…",
     "projectFromZip": "ZIP থেকে প্রজেক্ট…",
-    "scriptFromLink": "লিংক থেকে স্ক্রিপ্ট…"
+    "scriptFromLink": "লিংক থেকে স্ক্রিপ্ট…",
+    "exportPlainText": "সাধারণ টেক্সট (.txt)",
+    "exportWebPage": "ওয়েব পৃষ্ঠা (.html)"
   },
   "edit": {
     "edit": "সম্পাদনা",

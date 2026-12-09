@@ -359,7 +359,13 @@
       "location": "ਸ਼ੂਟਿੰਗ ਥਾਂ",
       "address": "ਪਤਾ",
       "contact": "ਸੰਪਰਕ",
-      "notes": "ਨੋਟ"
+      "notes": "ਨੋਟ",
+      "actor": "ਅਦਾਕਾਰ",
+      "phone": "ਫ਼ੋਨ",
+      "crew": "ਅਮਲਾ",
+      "role": "ਅਹੁਦਾ",
+      "name": "ਨਾਂ",
+      "email": "ਈਮੇਲ"
     }
   },
   "backup": {

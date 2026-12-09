@@ -359,7 +359,13 @@
       "location": "Location",
       "address": "Address",
       "contact": "Contact",
-      "notes": "Notes"
+      "notes": "Notes",
+      "actor": "Actor",
+      "phone": "Phone",
+      "crew": "Crew",
+      "role": "Job",
+      "name": "Name",
+      "email": "Email"
     }
   },
   "backup": {
