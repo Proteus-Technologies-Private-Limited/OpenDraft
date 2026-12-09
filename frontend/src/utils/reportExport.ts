@@ -1,14 +1,20 @@
-/** Saving a report table as CSV or PDF, for the Reports dialog and the shooting schedule. */
+/** Saving a report table as CSV or PDF, for the Reports dialog, the shooting schedule and call sheets. */
 import type { ReportTable } from '../plugins/registry';
 import { reportToCsv, reportToPdf } from './scriptReports';
 import { sanitizeExportFilename } from './exportFilename';
 
+// i18n-ignore: the file name is written to disk, so it stays as it always was
+const fileBase = (scriptTitle: string, name: string) => `${sanitizeExportFilename(scriptTitle || 'Untitled')} - ${name}`;
+
 /** Ask where to save the table and write it. False when the writer cancelled. */
 export async function saveReport(table: ReportTable, kind: 'csv' | 'pdf', scriptTitle: string): Promise<boolean> {
+  if (kind === 'pdf') return saveTablesPdf([table], table.title, scriptTitle);
   const { saveFile } = await import('./fileOps');
-  // i18n-ignore: the file name is written to disk, so it stays as it always was
-  const base = `${sanitizeExportFilename(scriptTitle || 'Untitled')} - ${table.title}`;
-  return kind === 'csv'
-    ? !!await saveFile(reportToCsv(table), `${base}.csv`, [{ name: 'CSV', extensions: ['csv'] }])
-    : !!await saveFile(await reportToPdf(table, scriptTitle), `${base}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+  return !!await saveFile(reportToCsv(table), `${fileBase(scriptTitle, table.title)}.csv`, [{ name: 'CSV', extensions: ['csv'] }]);
+}
+
+/** Ask where to save the tables, one after another, as a PDF called `name`. False when the writer cancelled. */
+export async function saveTablesPdf(tables: ReportTable[], name: string, scriptTitle: string): Promise<boolean> {
+  const { saveFile } = await import('./fileOps');
+  return !!await saveFile(await reportToPdf(tables, scriptTitle), `${fileBase(scriptTitle, name)}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
 }

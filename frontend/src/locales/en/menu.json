@@ -414,7 +414,9 @@
     "unlockPagesTip": "Let page numbers flow again; A pages are renumbered",
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
     "nameIdeas": "Character Name Ideas…",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "shortenScript": "Shorten Script…",
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
   },
   "help": {
     "help": "Help",

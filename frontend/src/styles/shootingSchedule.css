@@ -1,5 +1,5 @@
 /* Tools → Shooting Schedule (components/ShootingScheduleDialog.tsx). */
-.shooting-schedule { width: min(760px, calc(100vw - 24px)); }
+.dialog-box.shooting-schedule { width: min(760px, calc(100vw - 24px)); max-width: none; }
 .shooting-schedule .dialog-body { max-height: min(72vh, 720px); overflow-y: auto; }
 .shooting-schedule .dialog-footer { flex-wrap: wrap; gap: 8px; }
 .schedule-summary, .schedule-empty { font-size: 13px; color: var(--fd-text-muted); margin: 0 0 10px; }
@@ -34,3 +34,55 @@
   .schedule-scene { grid-template-columns: 2.8em minmax(0, 1fr) auto; }
   .schedule-scene-tools, .schedule-assign { grid-column: 1 / -1; justify-self: end; }
 }
+
+/* Stripboard: a scene's strip in the usual colours, as a band and a tint that read on any theme. */
+.schedule-strip-int-day { --strip: #b8b8b8; --strip-tint: rgba(184, 184, 184, 0.12); }
+.schedule-strip-ext-day { --strip: #e8b923; --strip-tint: rgba(242, 201, 76, 0.22); }
+.schedule-strip-int-night { --strip: #4a7bd0; --strip-tint: rgba(74, 123, 208, 0.2); }
+.schedule-strip-ext-night { --strip: #3fa55b; --strip-tint: rgba(63, 165, 91, 0.2); }
+.schedule-scene[class*='schedule-strip-'] {
+  border-inline-start: 6px solid var(--strip); background: var(--strip-tint);
+  padding-inline-start: 6px; margin-top: 2px; border-radius: 3px; cursor: grab;
+}
+.schedule-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0 0 10px; padding: 0; font-size: 12px; }
+.schedule-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.schedule-legend li::before {
+  content: ''; width: 14px; height: 10px; border-radius: 2px; background: var(--strip-tint); border-inline-start: 4px solid var(--strip);
+}
+.schedule-banner {
+  grid-template-columns: auto minmax(0, 1fr) auto; margin-top: 2px; padding-inline: 6px; border-radius: 3px;
+  background: var(--fd-text); color: var(--fd-bg, #fff); cursor: grab;
+}
+.schedule-banner-text {
+  font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  background: none; border: none; color: inherit; padding: 2px 0; min-width: 0;
+}
+.schedule-banner-text::placeholder { color: inherit; opacity: 0.6; text-transform: none; font-weight: 400; letter-spacing: 0; }
+.schedule-banner .schedule-scene-tools button { color: inherit; opacity: 0.8; }
+.schedule-grip { display: inline-flex; align-items: center; padding: 0 6px; cursor: grab; opacity: 0.8; }
+.schedule-add-banner {
+  font: inherit; font-size: 12px; margin-top: 6px; padding: 2px 6px; border: none; border-radius: 4px;
+  background: none; color: var(--fd-accent); cursor: pointer;
+}
+.schedule-day-break {
+  display: block; margin-top: 6px; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: 600;
+  background: #222; color: #fff;
+}
+.schedule-drop-before { box-shadow: 0 -3px 0 var(--fd-accent); }
+.schedule-day.schedule-drop-end, .schedule-unscheduled.schedule-drop-end { outline: 2px dashed var(--fd-accent); outline-offset: 2px; }
+.schedule-unscheduled { border-radius: 6px; }
+
+/* A day's call sheet (components/CallSheetDialog.tsx). */
+.dialog-box.call-sheet { width: min(760px, calc(100vw - 24px)); max-width: none; }
+.call-sheet .dialog-body { max-height: min(72vh, 720px); overflow-y: auto; }
+.call-sheet-fields { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.call-sheet-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.call-sheet-fields .call-sheet-notes { flex: 1 1 260px; }
+.call-sheet-fields input, .call-sheet-fields textarea {
+  font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 4px;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.call-sheet-section h3 { font-size: 13px; margin: 14px 0 6px; }
+.call-sheet-section table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.call-sheet-section th { text-align: start; font-weight: 600; background: var(--fd-overlay-subtle, rgba(127, 127, 127, 0.12)); }
+.call-sheet-section th, .call-sheet-section td { padding: 4px 6px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }
