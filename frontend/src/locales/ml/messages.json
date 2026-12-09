@@ -245,7 +245,8 @@
         "time": "സമയം",
         "pages": "പേജുകൾ",
         "cast": "അഭിനേതാക്കൾ"
-      }
+      },
+      "banner": "ബാനർ"
     },
     "dayOutOfDays": {
       "label": "അഭിനേതാക്കളുടെ ജോലി ദിവസങ്ങൾ (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "തുറന്ന കുറിപ്പുകൾ",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "റിപ്പോർട്ട് ചെയ്യാൻ ഒന്നുമില്ല."
+    "nothing": "റിപ്പോർട്ട് ചെയ്യാൻ ഒന്നുമില്ല.",
+    "callSheet": {
+      "title": "കോൾ ഷീറ്റ്: {{day}}",
+      "dayOf": "ദിവസം {{number}} / {{total}}",
+      "crewCall": "ക്രൂ കോൾ {{time}}",
+      "pages": "{{pages}} പേജുകൾ",
+      "castNumbers": "അഭിനേതാക്കൾ",
+      "cast": "അഭിനേതാക്കളുടെ പട്ടിക",
+      "scenes": "രംഗങ്ങൾ",
+      "locations": "ചിത്രീകരണ സ്ഥലങ്ങൾ",
+      "location": "ചിത്രീകരണ സ്ഥലം",
+      "address": "വിലാസം",
+      "contact": "ബന്ധപ്പെടാൻ",
+      "notes": "കുറിപ്പുകൾ"
+    }
   },
   "backup": {
     "error": {

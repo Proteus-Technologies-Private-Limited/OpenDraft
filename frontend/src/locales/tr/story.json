@@ -751,5 +751,261 @@
     "length_one": "{{pages}} sayfa · {{time}}",
     "length_other": "{{pages}} sayfa · {{time}}",
     "continued": "(devam)"
+  },
+  "beatTemplates": {
+    "open": "Şablonlar…",
+    "title": "Bir öykü yapısıyla başla",
+    "choose": "Yapı",
+    "add": "Panoya ekle",
+    "addedAfter": "Perdeleri, panoda zaten bulunan sütunlardan sonra eklenir. Geri al onları kaldırır.",
+    "template": {
+      "threeAct": {
+        "name": "Üç perdeli yapı",
+        "hint": "Serim, çatışma ve çözüm; iki dönüm noktasıyla ayrılır."
+      },
+      "fifteenBeats": {
+        "name": "On beş vuruşluk sayfa",
+        "hint": "Blake Snyder’ın Save the Cat! kitabındaki vuruşlar, uzun metraj için."
+      },
+      "herosJourney": {
+        "name": "Kahramanın yolculuğu",
+        "hint": "Christopher Vogler’ın Joseph Campbell’dan uyarladığı on iki aşama."
+      },
+      "storyCircle": {
+        "name": "Öykü çemberi",
+        "hint": "Dan Harmon’ın sekiz adımı: bir karakter gider, değişir ve döner."
+      },
+      "sequences": {
+        "name": "Sekiz sekans",
+        "hint": "Her biri yaklaşık on beş dakikalık sekiz sekanstan oluşan film."
+      },
+      "fiveAct": {
+        "name": "Beş perdeli yapı",
+        "hint": "Freytag piramidi; klasik dramada ve pek çok bir saatlik dizide olduğu gibi."
+      }
+    },
+    "column": {
+      "actOne": "Birinci perde",
+      "actTwo": "İkinci perde",
+      "actThree": "Üçüncü perde",
+      "actFour": "Dördüncü perde",
+      "actFive": "Beşinci perde",
+      "departure": "Ayrılış",
+      "initiation": "Erginlenme",
+      "return": "Dönüş",
+      "order": "Düzen",
+      "chaos": "Kaos",
+      "orderAgain": "Yeniden düzen"
+    },
+    "beat": {
+      "setup": {
+        "title": "Serim",
+        "text": "Kahramanın dünyası ve ondan eksik olan."
+      },
+      "incitingIncident": {
+        "title": "Tetikleyici olay",
+        "text": "Kahramanın dünyasını altüst eden olay."
+      },
+      "plotPointOne": {
+        "title": "Birinci dönüm noktası",
+        "text": "Kahraman hedefe bağlanır; öykü döner."
+      },
+      "risingAction": {
+        "title": "Yükselen aksiyon",
+        "text": "Engeller büyür, riskler artar."
+      },
+      "midpoint": {
+        "title": "Orta nokta",
+        "text": "Oyunu değiştiren sahte bir zafer ya da yenilgi."
+      },
+      "plotPointTwo": {
+        "title": "İkinci dönüm noktası",
+        "text": "En dip nokta ve son perdeye itiş."
+      },
+      "climax": {
+        "title": "Doruk",
+        "text": "Son yüzleşme; çatışma sonuçlanır."
+      },
+      "resolution": {
+        "title": "Çözüm",
+        "text": "Doruktan sonraki yeni düzen."
+      },
+      "openingImage": {
+        "title": "Açılış imgesi",
+        "text": "Öyküden önce kahramanın bir anlık görüntüsü."
+      },
+      "themeStated": {
+        "title": "Tema dile gelir",
+        "text": "Biri öykünün ne hakkında olduğunu ima eder."
+      },
+      "setUp": {
+        "title": "Kurulum",
+        "text": "Kahramanın hayatı, kusurları ve ortaya konan."
+      },
+      "catalyst": {
+        "title": "Katalizör",
+        "text": "Öyküyü başlatan olay."
+      },
+      "debate": {
+        "title": "Tartışma",
+        "text": "Kahraman tereddüt eder: gitmeli mi?"
+      },
+      "breakIntoTwo": {
+        "title": "İkinci perdeye geçiş",
+        "text": "Kahraman harekete geçmeyi seçer ve yeni bir dünyaya girer."
+      },
+      "bStory": {
+        "title": "B öyküsü",
+        "text": "Çoğu zaman bir ilişki olan ikinci bir öykü temayı taşır."
+      },
+      "funAndGames": {
+        "title": "Eğlence ve oyunlar",
+        "text": "Öncülün hazırladığı ve seyircinin görmeye geldiği sahneler."
+      },
+      "badGuysCloseIn": {
+        "title": "Kötüler yaklaşıyor",
+        "text": "Düşmanlar yeniden toplanır, kuşkular büyür."
+      },
+      "allIsLost": {
+        "title": "Her şey kaybedildi",
+        "text": "Kahramanın en kötü anı; bir şey ya da biri kaybedilir."
+      },
+      "darkNight": {
+        "title": "Ruhun karanlık gecesi",
+        "text": "Kahraman kaybın acısını yaşar."
+      },
+      "breakIntoThree": {
+        "title": "Üçüncü perdeye geçiş",
+        "text": "A ve B öykülerini birleştirerek bulunan yanıt."
+      },
+      "finale": {
+        "title": "Final",
+        "text": "Kahraman dersi uygular ve kazanır ya da kaybeder."
+      },
+      "finalImage": {
+        "title": "Kapanış imgesi",
+        "text": "Açılış imgesi, dönüşmüş hâliyle."
+      },
+      "ordinaryWorld": {
+        "title": "Olağan dünya",
+        "text": "Kahraman evinde, maceradan önce."
+      },
+      "callToAdventure": {
+        "title": "Maceraya çağrı",
+        "text": "Bir sorun ya da meydan okuma belirir."
+      },
+      "refusal": {
+        "title": "Akıl hocasıyla karşılaşma",
+        "text": "Korku kahramanı geri tutar."
+      },
+      "mentor": {
+        "title": "Akıl hocasıyla karşılaşma",
+        "text": "Yol için öğüt, eğitim ya da bir armağan."
+      },
+      "threshold": {
+        "title": "Eşiği geçmek",
+        "text": "Kahraman olağan dünyayı geride bırakır."
+      },
+      "tests": {
+        "title": "Sınavlar, dostlar, düşmanlar",
+        "text": "Kahraman yeni dünyanın kurallarını öğrenir."
+      },
+      "approach": {
+        "title": "En derin mağaraya yaklaşma",
+        "text": "Asıl sınava hazırlık."
+      },
+      "ordeal": {
+        "title": "Büyük sınav",
+        "text": "Kahraman ölümle ya da en büyük korkusuyla yüzleşir."
+      },
+      "reward": {
+        "title": "Ödül",
+        "text": "Kahraman ödülü ele geçirir."
+      },
+      "roadBack": {
+        "title": "Dönüş yolu",
+        "text": "Eve giden yol, çoğu zaman bir kovalamacayla."
+      },
+      "resurrection": {
+        "title": "Diriliş",
+        "text": "Son bir sınav ve kahraman yeniden doğar."
+      },
+      "elixir": {
+        "title": "İksirle dönüş",
+        "text": "Kahraman değişmiş olarak eve döner ve yanında bir şey getirir."
+      },
+      "you": {
+        "title": "Sen",
+        "text": "Kahramanı yerleştiği yerde tanırız."
+      },
+      "need": {
+        "title": "İhtiyaç",
+        "text": "Bir şey eksiktir ve onu istemeye başlar."
+      },
+      "go": {
+        "title": "Git",
+        "text": "Tanımadığı bir dünyaya geçer."
+      },
+      "search": {
+        "title": "Arayış",
+        "text": "Zorlanır ve oranın kurallarını öğrenir."
+      },
+      "find": {
+        "title": "Buluş",
+        "text": "Peşinde olduğu şeye ulaşır."
+      },
+      "take": {
+        "title": "Bedel",
+        "text": "Ona ulaşmak pahalıya patlar."
+      },
+      "returnHome": {
+        "title": "Geri dönüş",
+        "text": "Bıraktığı dünyaya geri döner."
+      },
+      "change": {
+        "title": "Değişim",
+        "text": "Artık başlangıçtaki kişi değildir."
+      },
+      "sequence": {
+        "title": "Sekans {{n}}"
+      },
+      "sequence1": {
+        "text": "Dünya ve kahraman, tetikleyici olaya kadar."
+      },
+      "sequence2": {
+        "text": "Kahraman sorunu kavrar ve kararını verir; birinci perdenin sonu."
+      },
+      "sequence3": {
+        "text": "Yeni durumda hedefe ilk girişim."
+      },
+      "sequence4": {
+        "text": "Engeller orta noktaya kadar birikir."
+      },
+      "sequence5": {
+        "text": "Orta noktanın ardından; yeni bir yaklaşım."
+      },
+      "sequence6": {
+        "text": "Her şey dağılır, en dip noktaya dek."
+      },
+      "sequence7": {
+        "text": "Doruğa doğru son hamle."
+      },
+      "sequence8": {
+        "text": "Doruk ve sonrası."
+      },
+      "exposition": {
+        "title": "Giriş",
+        "text": "Kim, nerede ve çatışmanın ne olacağı."
+      },
+      "fallingAction": {
+        "title": "Düşen aksiyon",
+        "text": "Doruğun sonuçları ortaya çıkar."
+      },
+      "denouement": {
+        "title": "Sonuç",
+        "text": "Açık uçlar bağlanır; yeni bir denge."
+      }
+    },
+    "added": "{{name}} panoya eklendi."
   }
 }

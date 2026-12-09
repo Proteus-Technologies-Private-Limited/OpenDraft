@@ -420,7 +420,9 @@
     "lockPagesTip": "Mantiene cada número de página donde está; el texto nuevo pasa a páginas A",
     "nameIdeas": "Ideas de nombres para personajes…",
     "storyboard": "Guion gráfico…",
-    "storyboardTip": "Imágenes para cada escena y cada plano"
+    "storyboardTip": "Imágenes para cada escena y cada plano",
+    "shortenScript": "Acortar guion…",
+    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras"
   },
   "help": {
     "help": "Ayuda",
