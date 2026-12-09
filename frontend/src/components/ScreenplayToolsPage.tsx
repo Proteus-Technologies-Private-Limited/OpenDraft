@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSONContent } from '@tiptap/react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaDownload, FaFileUpload, FaLock, FaPlay, FaStop, FaArrowRight } from 'react-icons/fa';
 import logoUrl from '../assets/opendraft-icon.svg';
@@ -59,6 +59,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
 }) => {
   const { t } = useTranslation(['tools', 'common']);
   const navigate = useNavigate();
+  const location = useLocation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [mode, setMode] = useState<ScreenplayToolsMode>(initialMode);
   const [dragging, setDragging] = useState(false);
@@ -77,6 +78,12 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
   useEffect(() => {
     setMode(initialMode);
   }, [initialMode]);
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      navigate(initialMode === 'timer' ? '/script-timer' : '/convert', { replace: true });
+    }
+  }, [initialMode, location.pathname, navigate]);
 
   const stopSpeech = useCallback(() => {
     readingRef.current = false;

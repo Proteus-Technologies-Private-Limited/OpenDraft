@@ -7,11 +7,14 @@ import { isTauri } from '../services/platform';
 const DISMISSED_KEY = 'opendraft:demo-banner-dismissed';
 
 const UTILITY_PREFIXES = ['/convert', '/script-timer', '/tools'];
+const UTILITY_TOOLS = new Set(['convert', 'converter', 'script-timer', 'timer']);
 
 const DemoBanner: React.FC = () => {
   const { t } = useTranslation('collab');
-  const { pathname } = useLocation();
-  const isUtilityRoute = UTILITY_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const { pathname, search } = useLocation();
+  const toolParam = pathname === '/' ? (new URLSearchParams(search).get('tool')?.toLowerCase() ?? '') : '';
+  const isUtilityRoute = UTILITY_TOOLS.has(toolParam)
+    || UTILITY_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const [message, setMessage] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 600);

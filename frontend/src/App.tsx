@@ -36,7 +36,13 @@ import { SyncIssuesPanel } from './components/SyncIssues';
 function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
   const pluginRoutes = pluginRegistry.getRoutes();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const toolParam = pathname === '/' ? new URLSearchParams(search).get('tool')?.toLowerCase() : null;
+  const rootElement = toolParam === 'convert' || toolParam === 'converter'
+    ? <Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>
+    : toolParam === 'script-timer' || toolParam === 'timer'
+      ? <Suspense fallback={null}><ScreenplayToolsPage initialMode="timer" /></Suspense>
+      : <ScreenplayEditor />;
   const wasInEditor = useRef(false);
 
   // On every screen, a file dropped outside a drop target must not make the
@@ -64,7 +70,7 @@ function App() {
       <DemoBanner />
       <UpdateBanner />
       <Routes>
-        <Route path="/" element={<ScreenplayEditor />} />
+        <Route path="/" element={rootElement} />
         <Route path="/verify" element={<VerifyEmailRoute />} />
         <Route path="/reset-password" element={<ResetPasswordRoute />} />
         <Route path="/read/:token" element={<ReaderPage />} />
