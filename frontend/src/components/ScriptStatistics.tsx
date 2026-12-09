@@ -73,7 +73,9 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
   );
   const neverTogether = useMemo(
     () => interactionCast.flatMap((a, i) => interactionCast.slice(i + 1).flatMap((b, k) =>
-      interactions.shared[i][i + 1 + k] === 0 ? [t('statistics.interactions.pair', { a: a.name, b: b.name })] : [])),
+      interactions.shared[i][i + 1 + k] === 0
+        ? [{ key: `${i}:${i + 1 + k}`, label: t('statistics.interactions.pair', { a: a.name, b: b.name }) }]
+        : [])),
     [interactionCast, interactions, t],
   );
   const [interactionTip, setInteractionTip] = useState<{ name: string; text: string } | null>(null);
@@ -510,7 +512,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
               <div className="stats-interactions-never">
                 <strong id="stats-interactions-never">{t('statistics.interactions.never')}</strong>
                 <ul aria-labelledby="stats-interactions-never">
-                  {neverTogether.map((pair) => <li key={pair}>{pair}</li>)}
+                  {neverTogether.map((pair) => <li key={pair.key}>{pair.label}</li>)}
                 </ul>
               </div>
             )}

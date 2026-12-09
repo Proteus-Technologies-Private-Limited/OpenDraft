@@ -238,7 +238,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
       if (type === 'character') {
         lastCharacter = cueName(text);
         cueSpoke = false;
-      } else if (type === 'dialogue' && lastCharacter) {
+      } else if (type === 'dialogue' && lastCharacter && text.trim()) {
         let entry = current.dialogueByCharacter.get(lastCharacter);
         if (!entry) {
           entry = { lines: 0, words: 0 };

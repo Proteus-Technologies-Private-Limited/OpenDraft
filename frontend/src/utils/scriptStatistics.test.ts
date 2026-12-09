@@ -221,6 +221,16 @@ describe('character interactions', () => {
     expect(exchanges).toEqual([[0, 0], [0, 0]]);
   });
 
+  it('does not count an empty dialogue block under a cue as speech', () => {
+    const empty: JSONContent = {
+      type: 'doc',
+      content: [n('sceneHeading', 'INT. HALL - DAY'), ...say('ANA'), n('character', 'BEN'), n('dialogue', '   '), ...say('ANA')],
+    };
+    const { shared, exchanges } = computeCharacterInteractions(empty, ['ANA', 'BEN']);
+    expect(shared).toEqual([[1, 0], [0, 0]]);
+    expect(exchanges).toEqual([[0, 0], [0, 0]]);
+  });
+
   it('reads a cue the way the reports do, extensions and all', () => {
     const ext: JSONContent = {
       type: 'doc',
