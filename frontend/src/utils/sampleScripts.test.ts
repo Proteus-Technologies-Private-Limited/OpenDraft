@@ -1,5 +1,13 @@
-import { describe, it, expect } from 'vitest';
-import { SAMPLE_SCRIPTS, getSampleScript, resolveSampleParam } from './sampleScripts';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
+import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { MULTICAM_SITCOM_ID } from '../stores/templates/multicamSitcomTemplate';
+import {
+  SAMPLE_SCRIPTS,
+  applySampleMetadataToStores,
+  getSampleScript,
+  resolveSampleParam,
+} from './sampleScripts';
 
 describe('sampleScripts', () => {
   it('provides four distinct curated samples with title pages, characters, and beats', () => {
@@ -36,5 +44,35 @@ describe('sampleScripts', () => {
     expect(resolveSampleParam('?sample=short-film')).toBe('short-film');
     expect(resolveSampleParam('?sample=1')).toBe('thriller');
     expect(resolveSampleParam('?sample=true')).toBe('thriller');
+  });
+
+  describe('applySampleMetadataToStores', () => {
+    beforeEach(() => {
+      useFormattingTemplateStore.getState().setActiveTemplateId(MULTICAM_SITCOM_ID);
+      const store = useEditorStore.getState();
+      store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT, leftMargin: 2.0 });
+      store.setFontFamily('Times New Roman');
+      store.setFontSize(14);
+      store.setSceneNumbersVisible(true);
+      store.setSceneNumbersLocked(true);
+      store.setElementNumbersVisible(false);
+      useEditorStore.setState({ sourceFidelity: { format: 'fdx', warnings: ['warn'], uncertain: true } });
+    });
+
+    it('resets inherited import layout, font, numbering, and source fidelity when loading a sample', () => {
+      const sample = getSampleScript('short-film');
+      applySampleMetadataToStores(sample);
+
+      const store = useEditorStore.getState();
+      expect(useFormattingTemplateStore.getState().activeTemplateId).toBe(sample.templateId);
+      expect(store.documentTitle).toBe(sample.title);
+      expect(store.pageLayout).toEqual(DEFAULT_PAGE_LAYOUT);
+      expect(store.fontFamily).toBe('Courier Prime');
+      expect(store.fontSize).toBe(12);
+      expect(store.sceneNumbersVisible).toBe(false);
+      expect(store.sceneNumbersLocked).toBe(false);
+      expect(store.elementNumbersVisible).toBe(true);
+      expect(store.sourceFidelity).toBeNull();
+    });
   });
 });

@@ -39,6 +39,7 @@ const CharacterNamesToolPanel: React.FC = () => {
   const [withSurname, setWithSurname] = useState(true);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const [copiedName, setCopiedName] = useState<string | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   useEffect(() => {
     loadNameLists().then(setLists).catch((err) => {
@@ -67,9 +68,11 @@ const CharacterNamesToolPanel: React.FC = () => {
     const name = fullName(idea);
     try {
       await navigator.clipboard.writeText(name);
+      setCopyFailed(false);
       setCopiedName(name);
     } catch {
       setCopiedName(null);
+      setCopyFailed(true);
     }
   };
 
@@ -126,6 +129,9 @@ const CharacterNamesToolPanel: React.FC = () => {
           {t('tools:nameIdeas.copied', { name: copiedName })}
         </p>
       )}
+      {copyFailed && (
+        <p className="od-tools-error">{t('tools:nameIdeas.copyFailed')}</p>
+      )}
 
       {failed ? (
         <p className="od-tools-error">{t('tools:nameIdeas.loadFailed')}</p>
@@ -135,11 +141,11 @@ const CharacterNamesToolPanel: React.FC = () => {
         <p className="od-tools-muted">{t('tools:nameIdeas.none')}</p>
       ) : (
         <div className="od-tools-names-grid">
-          {ideas.map((idea) => {
+          {ideas.map((idea, idx) => {
             const label = fullName(idea);
             return (
               <button
-                key={`${idea.sex}-${label}`}
+                key={`${idx}-${idea.sex}-${label}`}
                 type="button"
                 className="od-tools-name-card"
                 onClick={() => void handleCopy(idea)}

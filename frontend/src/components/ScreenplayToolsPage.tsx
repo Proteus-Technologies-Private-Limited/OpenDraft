@@ -3,13 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaDownload, FaFileUpload, FaLock, FaPlay, FaStop, FaArrowRight } from 'react-icons/fa';
 import logoUrl from '../assets/opendraft-icon.svg';
-import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
-import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { importAccept, isImportCancelled, parseScreenplayImport } from '../utils/importScreenplay';
+import { importAccept, isImportCancelled } from '../utils/importScreenplay';
 import {
   SAMPLE_SCRIPTS,
-  applySampleMetadataToStores,
   getSampleScript,
   type SampleScriptId,
 } from '../utils/sampleScripts';
@@ -21,10 +18,23 @@ import SidesToolPanel from './tools/SidesToolPanel';
 import ReportsToolPanel from './tools/ReportsToolPanel';
 import CharacterNamesToolPanel from './tools/CharacterNamesToolPanel';
 import { MODE_ROUTES, type ScreenplayToolsMode } from './tools/toolRoutes';
-import { loadScriptFromFile, type LoadedScript } from './tools/toolTypes';
+import {
+  applyLoadedScriptToStores,
+  loadScriptFromFile,
+  loadScriptFromText,
+  sampleToLoadedScript,
+  type LoadedScript,
+} from './tools/toolTypes';
 import '../styles/screenplayTools.css';
 
 export type { ScreenplayToolsMode };
+
+function aboutHref(hash = ''): string {
+  if (typeof window !== 'undefined' && /^(?:www\.)?open-draft\.com$/i.test(window.location.hostname)) {
+    return `/about/${hash}`;
+  }
+  return `https://open-draft.com/about/${hash}`;
+}
 
 const PACING_KEYS: Record<string, 'pacingBrisk' | 'pacingStandard' | 'pacingMeasured'> = {
   brisk: 'pacingBrisk',
@@ -128,25 +138,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     setErrorMsg(null);
     setLoading(true);
     try {
-      const imported = await parseScreenplayImport('script.fountain', pastedText, {
-        hydrateStores: true,
-      });
-      const store = useEditorStore.getState();
-      setLoaded({
-        title: imported.title || 'Untitled Screenplay',
-        formatLabel: imported.formatLabel,
-        doc: imported.doc,
-        warnings: imported.warnings,
-        characterProfiles: store.characterProfiles,
-        beats: store.beats,
-        beatColumns: store.beatColumns,
-        tags: store.tags,
-        tagCategories: store.tagCategories,
-        shootingSchedule: store.shootingSchedule,
-        templateId: null,
-        sampleId: null,
-        sourceName: 'script.fountain',
-      });
+      setLoaded(await loadScriptFromText(pastedText));
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setErrorMsg(t('tools:webTools.importFailed', { error: msg }));
@@ -158,23 +150,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
   const handleLoadSample = useCallback((id: SampleScriptId) => {
     stopSpeech();
     setErrorMsg(null);
-    const sample = getSampleScript(id);
-    applySampleMetadataToStores(sample);
-    setLoaded({
-      title: sample.title,
-      formatLabel: 'OpenDraft Sample',
-      doc: sample.doc,
-      warnings: [],
-      characterProfiles: sample.characterProfiles,
-      beats: sample.beats,
-      beatColumns: sample.beatColumns,
-      tags: [],
-      tagCategories: [],
-      shootingSchedule: [],
-      templateId: sample.templateId,
-      sampleId: sample.id,
-      sourceName: `${sample.id}.odraft`,
-    });
+    setLoaded(sampleToLoadedScript(getSampleScript(id)));
   }, [stopSpeech]);
 
   const handleExport = useCallback(async (target: 'fdx' | 'pdf' | 'fountain' | 'docx') => {
@@ -188,21 +164,35 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
           loaded.doc,
           loaded.title,
           loaded.characterProfiles,
-          undefined,
-          undefined,
+          loaded.tagCategories,
+          loaded.tags,
           loaded.beats,
           loaded.beatColumns,
-          DEFAULT_PAGE_LAYOUT,
+          loaded.pageLayout,
+          undefined,
+          undefined,
+          undefined,
+          {
+            template: loaded.template,
+            sceneNumbersVisible: loaded.sceneNumbersVisible,
+          },
         );
       } else if (target === 'fountain') {
         const { downloadFountain } = await import('../utils/fountainExporter');
         await downloadFountain(loaded.doc, loaded.title);
       } else if (target === 'pdf') {
         const { downloadPDF } = await import('../utils/pdfExporter');
-        await downloadPDF(loaded.doc, loaded.title, DEFAULT_PAGE_LAYOUT);
+        await downloadPDF(loaded.doc, loaded.title, loaded.pageLayout, {
+          template: loaded.template,
+          sceneNumbersVisible: loaded.sceneNumbersVisible,
+          documentTitle: loaded.title,
+        });
       } else {
         const { downloadDocx } = await import('../utils/docxExporter');
-        await downloadDocx(loaded.doc, loaded.title, DEFAULT_PAGE_LAYOUT);
+        await downloadDocx(loaded.doc, loaded.title, loaded.pageLayout, {
+          documentTitle: loaded.title,
+          sceneNumbersVisible: loaded.sceneNumbersVisible,
+        });
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -219,14 +209,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     projectStore.setCurrentProject(null);
     projectStore.setCurrentScriptId(null);
 
-    if (loaded.sampleId) {
-      applySampleMetadataToStores(getSampleScript(loaded.sampleId));
-    } else {
-      const editorStore = useEditorStore.getState();
-      editorStore.setDocumentTitle(loaded.title);
-      editorStore.setImportedSource({ name: loaded.sourceName, format: loaded.formatLabel });
-      useFormattingTemplateStore.getState().setActiveTemplateId(loaded.templateId);
-    }
+    applyLoadedScriptToStores(loaded);
 
     try {
       localStorage.setItem('opendraft:welcomed', 'true');
@@ -267,10 +250,11 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
   }, [analysis, t]);
 
   const switchMode = useCallback((next: ScreenplayToolsMode) => {
+    stopSpeech();
     setErrorMsg(null);
     setMode(next);
     navigate(MODE_ROUTES[next], { replace: true });
-  }, [navigate]);
+  }, [navigate, stopSpeech]);
 
   const sampleLabelFor = (id: SampleScriptId): string => {
     if (id === 'short-film') return t('tools:webTools.sampleShortFilm');
@@ -450,7 +434,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     <div className="od-tools-page">
       <nav className="od-tools-nav">
         <div className="od-tools-nav-inner">
-          <a href="/about/" className="od-tools-brand">
+          <a href={aboutHref()} className="od-tools-brand">
             <img src={logoUrl} alt="" />
             {/* i18n-ignore: brand name */}
             <span>OpenDraft</span>
@@ -610,7 +594,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
       </main>
 
       <footer className="od-tools-footer">
-        <a href="/about/#download">{t('tools:webTools.downloadAppCta')}</a>
+        <a href={aboutHref('#download')}>{t('tools:webTools.downloadAppCta')}</a>
       </footer>
     </div>
   );

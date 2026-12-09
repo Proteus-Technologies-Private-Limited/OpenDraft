@@ -4,7 +4,7 @@ import { FaFileUpload } from 'react-icons/fa';
 import { importAccept, isImportCancelled } from '../../utils/importScreenplay';
 import { getSampleScript, SAMPLE_SCRIPTS, type SampleScriptId } from '../../utils/sampleScripts';
 import ScriptDiffView from '../ScriptDiffView';
-import { loadScriptFromFile, type LoadedScript } from './toolTypes';
+import { loadScriptFromFile, sampleToLoadedScript, type LoadedScript } from './toolTypes';
 
 interface Props {
   initialDraftA?: LoadedScript | null;
@@ -39,21 +39,11 @@ const CompareToolPanel: React.FC<Props> = ({ initialDraftA = null, onError }) =>
   const loadSamplePair = useCallback((id: SampleScriptId) => {
     onError(null);
     const sample = getSampleScript(id);
-    const base: LoadedScript = {
+    const base = sampleToLoadedScript(sample, {
       title: `${sample.title} (v1)`,
       formatLabel: 'Sample',
-      doc: sample.doc,
-      warnings: [],
-      characterProfiles: sample.characterProfiles,
-      beats: sample.beats,
-      beatColumns: sample.beatColumns,
-      tags: [],
-      tagCategories: [],
-      shootingSchedule: [],
-      templateId: sample.templateId,
-      sampleId: sample.id,
       sourceName: `${sample.id}-v1.odraft`,
-    };
+    });
     const revisedContent = [...(sample.doc.content ?? [])];
     const firstDialogueIdx = revisedContent.findIndex((n) => n.type === 'dialogue');
     if (firstDialogueIdx >= 0) {

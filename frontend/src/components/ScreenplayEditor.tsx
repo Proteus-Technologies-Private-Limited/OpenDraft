@@ -4119,8 +4119,12 @@ const ScreenplayEditor: React.FC = () => {
   // 1-click sample script loading via URL (?sample=short-film, etc.)
   const sampleLoadDoneRef = useRef<string | null>(null);
   useEffect(() => {
+    if (!sampleParam) {
+      sampleLoadDoneRef.current = null;
+      return;
+    }
     if (!editor || collabMode || isHistoryMode) return;
-    if (urlScriptId || urlCommitHash || !sampleParam) return;
+    if (urlScriptId || urlCommitHash) return;
     if (sampleLoadDoneRef.current === sampleParam) return;
     sampleLoadDoneRef.current = sampleParam;
 

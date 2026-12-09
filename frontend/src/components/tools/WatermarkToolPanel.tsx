@@ -1,8 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
-import { DEFAULT_PAGE_LAYOUT } from '../../stores/editorStore';
-import { sanitizeExportFilename } from '../../utils/exportFilename';
+import { sanitizeExportFilename, uniqueExportFilename } from '../../utils/exportFilename';
 import { exportPDF, renderPDF, watermarkFor, type PdfSecurity, type PdfWatermark } from '../../utils/pdfExporter';
 import type { LoadedScript } from './toolTypes';
 
@@ -41,12 +40,19 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         ? { userPassword: password || undefined, allowPrinting, allowCopying }
         : null;
 
+      const pdfOptions = {
+        template: loaded.template,
+        sceneNumbersVisible: loaded.sceneNumbersVisible,
+        documentTitle: loaded.title,
+        security,
+      };
+
       if (copies.length === 1) {
         const [copy] = copies;
         const outName = copy.recipient ? `${loaded.title} - ${copy.recipient}` : loaded.title;
-        await exportPDF(loaded.doc, outName, DEFAULT_PAGE_LAYOUT, {
+        await exportPDF(loaded.doc, outName, loaded.pageLayout, {
+          ...pdfOptions,
           watermark: copy.watermark,
-          security,
         });
         return;
       }
@@ -56,15 +62,11 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
       const zip = new JSZip();
       const used = new Set<string>();
       for (const copy of copies) {
-        const rendered = await renderPDF(loaded.doc, loaded.title, DEFAULT_PAGE_LAYOUT, {
+        const rendered = await renderPDF(loaded.doc, loaded.title, loaded.pageLayout, {
+          ...pdfOptions,
           watermark: copy.watermark,
-          security,
         });
-        let file = sanitizeExportFilename(`${loaded.title} - ${copy.recipient ?? 'Copy'}`);
-        for (let n = 2; used.has(file.toLowerCase()); n++) {
-          file = sanitizeExportFilename(`${loaded.title} - ${copy.recipient ?? 'Copy'} (${n})`);
-        }
-        used.add(file.toLowerCase());
+        const file = uniqueExportFilename(`${loaded.title} - ${copy.recipient ?? 'Copy'}`, used);
         zip.file(`${file}.pdf`, rendered.bytes);
       }
       const bytes = await zip.generateAsync({ type: 'uint8array' });
@@ -76,7 +78,7 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [allowCopying, allowPrinting, loaded.doc, loaded.title, names, onError, opacity, password, style, t, text]);
+  }, [allowCopying, allowPrinting, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, names, onError, opacity, password, style, t, text]);
 
   return (
     <section className="od-tools-panel">

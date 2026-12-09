@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
-import { DEFAULT_PAGE_LAYOUT } from '../../stores/editorStore';
 import {
   buildPageSelection,
   sceneRanges,
@@ -56,20 +55,25 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     setChosen((prev) => new Set([...prev, ...scenesWithCharacter(loaded.doc, name)]));
   };
 
-  const buildChoice = (): PageChoice | null => {
-    if (mode === 'sides') return { mode: 'sides', scenes: chosen, crossOut };
-    if (mode === 'character') return { mode: 'character', character };
-    return { mode: 'location', location };
-  };
-
-  const built = buildChoice() ? buildPageSelection(loaded.doc, buildChoice()!, { twoUp }) : null;
+  const built = useMemo(() => {
+    const choice: PageChoice = mode === 'sides'
+      ? { mode: 'sides', scenes: chosen, crossOut }
+      : mode === 'character'
+        ? { mode: 'character', character }
+        : { mode: 'location', location };
+    return buildPageSelection(loaded.doc, choice, { twoUp });
+  }, [character, chosen, crossOut, loaded.doc, location, mode, twoUp]);
 
   const handleExport = useCallback(async () => {
     if (!built) return;
     onError(null);
     setBusy(true);
     try {
-      await exportPDF(loaded.doc, `${loaded.title} - ${built.suffix}`, DEFAULT_PAGE_LAYOUT, {
+      await exportPDF(loaded.doc, `${loaded.title} - ${built.suffix}`, loaded.pageLayout, {
+        template: loaded.template,
+        sceneNumbersVisible: loaded.sceneNumbersVisible,
+        documentTitle: loaded.title,
+        includeTitlePage: false,
         pageSelection: built.selection,
       });
     } catch (err) {
@@ -78,7 +82,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [built, loaded.doc, loaded.title, onError, t]);
+  }, [built, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
 
   return (
     <section className="od-tools-panel">

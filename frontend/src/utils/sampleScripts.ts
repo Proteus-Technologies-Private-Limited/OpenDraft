@@ -8,7 +8,8 @@
  */
 import type { JSONContent } from '@tiptap/react';
 import type { BeatColumn, BeatInfo, CharacterProfile } from '../stores/editorStore';
-import { DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
+import { DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
+import { spellChecker } from '../editor/spellchecker';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STAGE_PLAY_ID } from '../stores/templates/stagePlayTemplate';
@@ -467,10 +468,19 @@ export function resolveSampleParam(search: string): SampleScriptId | null {
 
 /** Hydrate editor stores with a sample's metadata, template, characters, and beats. */
 export function applySampleMetadataToStores(sample: SampleScript): void {
+  spellChecker.beginDocument();
   useFormattingTemplateStore.getState().setActiveTemplateId(sample.templateId);
   const store = useEditorStore.getState();
   store.setDocumentTitle(sample.title);
   store.setImportedSource(null);
+  store.setPageLayout(DEFAULT_PAGE_LAYOUT);
+  store.setFontFamily('Courier Prime');
+  store.setFontSize(12);
+  store.setSceneNumbersVisible(false);
+  store.setSceneNumbersLocked(false);
+  store.setElementNumbersVisible(true);
+  store.setSceneHeadingSpaceBefore(null);
+  useEditorStore.setState({ sourceFidelity: null });
   store.setNotes([]);
   store.setGeneralNotes([]);
   store.setTags([]);
