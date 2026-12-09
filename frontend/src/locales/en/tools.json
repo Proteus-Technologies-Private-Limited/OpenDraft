@@ -579,6 +579,7 @@
     "pagesAll_one": "{{count}} page with every short last line trimmed as well",
     "pagesAll_other": "{{count}} pages with every short last line trimmed as well",
     "readOnly": "This script is read-only here, so extra spaces can be found but not closed up.",
+    "suggesting": "{{mode}} is on: extra spaces can be found but not closed up. Turn it off in {{menu}} to close them up.",
     "spacesHeading": "Extra spaces",
     "spacesIntro": "Two or more spaces between words. Closing them up saves a line in each of these paragraphs.",
     "noSpaces": "No paragraph would lose a line by closing up spaces.",

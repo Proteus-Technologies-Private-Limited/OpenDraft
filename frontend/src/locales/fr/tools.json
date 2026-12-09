@@ -612,6 +612,7 @@
     "pagesAll_many": "{{count}} de pages en raccourcissant aussi chaque dernière ligne courte",
     "pagesAll_other": "{{count}} pages en raccourcissant aussi chaque dernière ligne courte",
     "readOnly": "Ce scénario est en lecture seule ici : les espaces en trop sont trouvés mais ne peuvent pas être supprimés.",
+    "suggesting": "« {{mode}} » est activé : les espaces en trop sont trouvés mais ne peuvent pas être supprimés. Désactivez-le dans le menu {{menu}} pour les supprimer.",
     "spacesHeading": "Espaces en trop",
     "spacesIntro": "Deux espaces ou plus entre les mots. Les supprimer fait gagner une ligne dans chacun de ces paragraphes.",
     "noSpaces": "Aucun paragraphe ne gagnerait une ligne en supprimant des espaces.",

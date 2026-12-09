@@ -11,6 +11,7 @@ import { registerModal } from '../utils/modalAccessibility';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { useFootnotePlan } from '../hooks/useFootnotePlan';
 import { useEditorStore } from '../stores/editorStore';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { activeTemplateHints } from '../editor/pagination';
 import {
   closeUpSpacesIn, DEFAULT_SHORT_LINE_CHARS, findShortenings, type ShortenFinding, type ShortenResult,
@@ -23,7 +24,7 @@ const MAX_LIMIT = 30;
 const excerpt = (text: string) => (text.length > EXCERPT_CHARS ? `${text.slice(0, EXCERPT_CHARS)}…` : text);
 
 export default function ShortenScriptDialog({ editor, onClose }: { editor: Editor | null; onClose(): void }) {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'menu']);
   const dialog = useRef<HTMLDialogElement>(null);
   const restoreFocus = useRef(true);
   const doc = useEditorDoc(editor);
@@ -33,6 +34,9 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
   const [maxChars, setMaxChars] = useState(DEFAULT_SHORT_LINE_CHARS);
   const [status, setStatus] = useState<string | null>(null);
   const editable = !!editor && !editor.isDestroyed && editor.isEditable;
+  // A suggestion leaves the spaces in the text until it is accepted, so nothing would close up.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const canCloseUp = editable && !suggesting;
 
   const { result, error } = useMemo((): { result: ShortenResult | null; error: string | null } => {
     if (!doc) return { result: null, error: null };
@@ -73,7 +77,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
   };
 
   const closeUp = (findings: ShortenFinding[]) => {
-    if (!editor || editor.isDestroyed || !editable) return;
+    if (!editor || editor.isDestroyed || !canCloseUp) return;
     const tr = editor.state.tr;
     const removed = closeUpSpacesIn(editor.state.doc, findings.map((f) => f.index), (from, to) => { tr.delete(from, to); });
     if (removed === 0) return;
@@ -98,14 +102,14 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
         </ul>
       )}
       {status && <p role="status">{status}</p>}
-      {!editable && <p>{t('shorten.readOnly')}</p>}
+      {!editable ? <p>{t('shorten.readOnly')}</p> : suggesting && <p>{t('shorten.suggesting', { mode: t('menu:tools.suggestChanges'), menu: t('menu:tools.tools') })}</p>}
 
       <section aria-labelledby={`${listId}-spaces`}>
         <h3 id={`${listId}-spaces`}>{t('shorten.spacesHeading')}</h3>
         <p>{spaces.length > 0 ? t('shorten.spacesIntro') : t('shorten.noSpaces')}</p>
         {spaces.length > 0 && (
           <>
-            <button type="button" onClick={() => closeUp(spaces)} disabled={!editable}>{t('shorten.fixAll')}</button>
+            <button type="button" onClick={() => closeUp(spaces)} disabled={!canCloseUp}>{t('shorten.fixAll')}</button>
             <ol className="script-health-findings">
               {spaces.slice(0, PREVIEW_LIMIT).map((f) => (
                 <li key={`s${f.index}`}>
@@ -113,7 +117,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
                   <span className="script-health-context" dir="auto">{scene(f)}</span>
                   <p className="shorten-excerpt" dir="auto">{excerpt(textOf(f))}</p>
                   <span className="shorten-buttons">
-                    <button type="button" onClick={() => closeUp([f])} disabled={!editable}>{t('shorten.fix')}</button>
+                    <button type="button" onClick={() => closeUp([f])} disabled={!canCloseUp}>{t('shorten.fix')}</button>
                     <button type="button" onClick={() => visit(f)}>{t('scriptHealth.jump')}</button>
                   </span>
                 </li>

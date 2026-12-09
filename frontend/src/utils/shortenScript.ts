@@ -95,12 +95,15 @@ export function findShortenings(
     if (typeName === 'sceneHeading') scene = text.trim() || null;
     if (!SHORTENABLE.has(typeName) || !text.trim()) return;
     const cpl = charsPerLine(typeName, scale);
-    const lines = getTextLines(text, cpl);
+    // Measured as pagination measures it: with the room its footnote markers take.
+    const marked = (t: string) => plan?.textWithMarkers(index, t) ?? t;
+    const measured = marked(text);
+    const lines = getTextLines(measured, cpl);
 
     const spaces = countExtraSpaces(text);
     if (spaces > 0) {
       const closed = closeUpSpaces(text);
-      if (getTextLines(closed, cpl) < lines) {
+      if (getTextLines(marked(closed), cpl) < lines) {
         findings.push({ kind: 'spaces', index, pos, typeName, scene, spaces, lastLine: '', chars: 0 });
         spacesFixed.set(index, closed);
         allFixed.set(index, closed);
@@ -109,12 +112,14 @@ export function findShortenings(
     }
 
     if (lines < 2) return;
-    const starts = textLineOffsets(text, cpl);
-    const lastStart = starts[starts.length - 1];
+    const starts = textLineOffsets(measured, cpl);
+    const measuredStart = starts[starts.length - 1];
+    // Markers sit inside the text, so the last line's length counts back from the end of it.
+    const lastStart = Math.max(0, text.length - (measured.length - measuredStart));
     const lastLine = text.slice(lastStart).trim();
-    const chars = textColumns(lastLine);
+    const chars = textColumns(measured.slice(measuredStart).trim());
     // A line ending in a hard break is the writer's own layout, not a wrap.
-    if (chars === 0 || chars > maxChars || text[lastStart - 1] === '\n') return;
+    if (chars === 0 || chars > maxChars || measured[measuredStart - 1] === '\n') return;
     findings.push({ kind: 'shortLine', index, pos, typeName, scene, spaces: 0, lastLine, chars });
     allFixed.set(index, withoutLastLine(text, lastStart));
   });

@@ -612,6 +612,7 @@
     "pagesAll_many": "{{count}} de páginas cortando também cada última linha curta",
     "pagesAll_other": "{{count}} páginas cortando também cada última linha curta",
     "readOnly": "Este roteiro é somente leitura aqui, então os espaços extras são encontrados, mas não podem ser removidos.",
+    "suggesting": "«{{mode}}» está ativado: os espaços a mais são encontrados, mas não podem ser removidos. Desative-o em {{menu}} para removê-los.",
     "spacesHeading": "Espaços extras",
     "spacesIntro": "Dois ou mais espaços entre palavras. Removê-los economiza uma linha em cada um destes parágrafos.",
     "noSpaces": "Nenhum parágrafo perderia uma linha removendo espaços.",

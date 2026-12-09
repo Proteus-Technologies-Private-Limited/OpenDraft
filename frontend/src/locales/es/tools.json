@@ -612,6 +612,7 @@
     "pagesAll_many": "{{count}} de páginas recortando también cada última línea corta",
     "pagesAll_other": "{{count}} páginas recortando también cada última línea corta",
     "readOnly": "Este guion es de solo lectura aquí, así que los espacios de más se encuentran pero no se pueden quitar.",
+    "suggesting": "«{{mode}}» está activado: los espacios de más se encuentran pero no se pueden quitar. Desactívalo en {{menu}} para quitarlos.",
     "spacesHeading": "Espacios de más",
     "spacesIntro": "Dos o más espacios entre palabras. Quitarlos ahorra una línea en cada uno de estos párrafos.",
     "noSpaces": "Ningún párrafo perdería una línea quitando espacios.",

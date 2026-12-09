@@ -579,6 +579,7 @@
     "pagesAll_one": "Her kısa son satır da kısaltılınca {{count}} sayfa",
     "pagesAll_other": "Her kısa son satır da kısaltılınca {{count}} sayfa",
     "readOnly": "Bu senaryo burada salt okunur; fazla boşluklar bulunur ama kaldırılamaz.",
+    "suggesting": "\"{{mode}}\" açık: fazla boşluklar bulunur ama kaldırılamaz. Kaldırmak için {{menu}} menüsünden kapatın.",
     "spacesHeading": "Fazla boşluklar",
     "spacesIntro": "Kelimeler arasında iki veya daha fazla boşluk. Bunları kaldırmak bu paragrafların her birinde bir satır kazandırır.",
     "noSpaces": "Boşluk kaldırarak satır kaybedecek paragraf yok.",

@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { buildTemplateHints, charsPerLine } from '../editor/pagination';
-import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
-import { BR, block, doc, pmDoc } from '../test/screenplaySchema';
+import { DEFAULT_PAGE_LAYOUT, type NoteInfo } from '../stores/editorStore';
+import { BR, block, doc, marked, pmDoc } from '../test/screenplaySchema';
+import { buildFootnotePlan } from './footnotes';
 import { getTextLines } from './wrapText';
 import { closeUpSpaces, closeUpSpacesIn, findShortenings } from './shortenScript';
 
@@ -57,6 +58,20 @@ describe('findShortenings', () => {
       block('character', 'ANA'),
       block('action', 'First line.', BR, 'Hi.'),
     )).findings).toEqual([]);
+  });
+
+  it('measures a paragraph with the room its footnote marker takes', () => {
+    const layout = { ...DEFAULT_PAGE_LAYOUT, footnotes: { ...DEFAULT_PAGE_LAYOUT.footnotes!, enabled: true, markerStyle: 'bracketed' as const } };
+    const note: NoteInfo = {
+      id: 'n1', content: 'Source.', anchorText: '', elementType: 'action', contextLabel: '',
+      color: 'Yellow', createdAt: '2026-01-01T00:00:00.000Z', sceneId: null, printInScript: true,
+    };
+    const json = doc(marked('action', twoLinesWithDoubleSpace, { type: 'scriptNote', attrs: { noteId: 'n1', color: '#f4d35e' } }));
+    const plan = buildFootnotePlan(json, layout, [note], { assets: [], assetUrl: () => null });
+    expect(plan).not.toBeNull();
+    // Closed up, the text fills the line exactly, so the marker still wraps onto a second one.
+    expect(findShortenings(pmDoc(json), layout, hints, { plan }).findings).toEqual([]);
+    expect(findShortenings(pmDoc(json), layout, hints).findings).toHaveLength(1);
   });
 
   it('counts the pages with every line saved, using the same pagination', () => {
