@@ -105,6 +105,15 @@
       "speeches_many": "{{count}} de intervenciones",
       "speeches_other": "{{count}} intervenciones"
     },
+    "interactions": {
+      "title": "Interacciones entre personajes",
+      "hint": "Cuántas escenas comparte hablando cada pareja, para los personajes que aparecen en más escenas. Un intercambio es uno que habla justo después del otro. Toca un cuadro para ver detalles.",
+      "pair": "{{a}} y {{b}}",
+      "pairTip": "Escenas juntos: {{scenes}} · Intercambios: {{exchanges}} · Primera vez juntos: escena {{first}}",
+      "ownTip": "Escenas: {{scenes}}",
+      "apart": "Nunca hablan en la misma escena",
+      "never": "Nunca en una escena juntos:"
+    },
     "timing": {
       "title": "Informe de tiempos: est. {{time}}",
       "columns": {

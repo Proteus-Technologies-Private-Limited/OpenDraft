@@ -105,6 +105,15 @@
       "speeches_many": "{{count}} de répliques",
       "speeches_other": "{{count}} répliques"
     },
+    "interactions": {
+      "title": "Interactions entre personnages",
+      "hint": "Le nombre de scènes où chaque paire parle ensemble, pour les personnages présents dans le plus de scènes. Un échange, c’est l’un qui parle juste après l’autre. Touchez une case pour les détails.",
+      "pair": "{{a}} et {{b}}",
+      "pairTip": "Scènes ensemble : {{scenes}} · Échanges : {{exchanges}} · Première fois ensemble : scène {{first}}",
+      "ownTip": "Scènes : {{scenes}}",
+      "apart": "Ne parlent jamais dans la même scène",
+      "never": "Jamais dans une scène ensemble :"
+    },
     "timing": {
       "title": "Rapport de minutage – estim. {{time}}",
       "columns": {
