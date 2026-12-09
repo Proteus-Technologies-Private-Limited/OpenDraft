@@ -54,3 +54,25 @@ describe('addTemplate', () => {
     expect(new Set(board.beats.map((b) => b.id)).size).toBe(board.beats.length);
   });
 });
+
+describe('adding a template to a board with cards', () => {
+  it('places the new cards below a tall card, not over it', () => {
+    const tall = { ...beat('tall', 'c', 100), cardHeight: 400 };
+    const board = addTemplate(STRUCTURE_TEMPLATES[0], { beatColumns: [column('c', 0)], beats: [tall] }, text);
+    const added = board.beats.filter((b) => b.id !== 'tall');
+    expect(Math.min(...added.map((b) => b.y))).toBeGreaterThanOrEqual(500);
+  });
+
+  it('is its own undo step, even straight after an undo', async () => {
+    const { useEditorStore } = await import('../stores/editorStore');
+    const store = useEditorStore.getState();
+    store.setBeatBoard({ beatColumns: [], beats: [] });
+    store.addBeatColumn('Mine');
+    useEditorStore.getState().beatUndo();
+    expect(useEditorStore.getState().beatColumns).toEqual([]);
+    useEditorStore.getState().setBeatBoard(addTemplate(STRUCTURE_TEMPLATES[0], useEditorStore.getState(), text));
+    expect(useEditorStore.getState().beatColumns).toHaveLength(3);
+    useEditorStore.getState().beatUndo();
+    expect(useEditorStore.getState().beatColumns).toEqual([]);
+  });
+});

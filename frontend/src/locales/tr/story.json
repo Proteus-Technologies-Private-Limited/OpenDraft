@@ -860,7 +860,7 @@
       },
       "funAndGames": {
         "title": "Eğlence ve oyunlar",
-        "text": "Öncülün vaadi: seyircinin görmeye geldiği sahneler."
+        "text": "Öncülün hazırladığı ve seyircinin görmeye geldiği sahneler."
       },
       "badGuysCloseIn": {
         "title": "Kötüler yaklaşıyor",
@@ -936,35 +936,35 @@
       },
       "you": {
         "title": "Sen",
-        "text": "Konfor alanındaki bir karakter."
+        "text": "Kahramanı yerleştiği yerde tanırız."
       },
       "need": {
         "title": "İhtiyaç",
-        "text": "Bir şey ister."
+        "text": "Bir şey eksiktir ve onu istemeye başlar."
       },
       "go": {
         "title": "Git",
-        "text": "Bilmediği bir duruma girer."
+        "text": "Tanımadığı bir dünyaya geçer."
       },
       "search": {
         "title": "Arayış",
-        "text": "Ona uyum sağlar."
+        "text": "Zorlanır ve oranın kurallarını öğrenir."
       },
       "find": {
         "title": "Buluş",
-        "text": "İstediğini elde eder."
+        "text": "Peşinde olduğu şeye ulaşır."
       },
       "take": {
         "title": "Bedel",
-        "text": "Bunun için ağır bir bedel öder."
+        "text": "Ona ulaşmak pahalıya patlar."
       },
       "returnHome": {
         "title": "Geri dönüş",
-        "text": "Başladığı yere döner."
+        "text": "Bıraktığı dünyaya geri döner."
       },
       "change": {
         "title": "Değişim",
-        "text": "Değişmiş olarak."
+        "text": "Artık başlangıçtaki kişi değildir."
       },
       "sequence": {
         "title": "Sekans {{n}}"
@@ -1005,6 +1005,7 @@
         "title": "Sonuç",
         "text": "Açık uçlar bağlanır; yeni bir denge."
       }
-    }
+    },
+    "added": "{{name}} panoya eklendi."
   }
 }

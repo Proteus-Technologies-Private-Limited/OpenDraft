@@ -878,7 +878,7 @@
       },
       "funAndGames": {
         "title": "Diversión y juegos",
-        "text": "La promesa de la premisa: las escenas que el público vino a ver."
+        "text": "Las escenas que la premisa prepara y que el público vino a ver."
       },
       "badGuysCloseIn": {
         "title": "Los malos se acercan",
@@ -954,35 +954,35 @@
       },
       "you": {
         "title": "Tú",
-        "text": "Un personaje en su zona de confort."
+        "text": "Conocemos al protagonista donde está asentado."
       },
       "need": {
         "title": "Necesidad",
-        "text": "Quiere algo."
+        "text": "Le falta algo y empieza a desearlo."
       },
       "go": {
         "title": "Ir",
-        "text": "Entra en una situación desconocida."
+        "text": "Entra en un mundo que no conoce."
       },
       "search": {
         "title": "Búsqueda",
-        "text": "Se adapta a ella."
+        "text": "Lucha y aprende sus reglas."
       },
       "find": {
         "title": "Hallazgo",
-        "text": "Consigue lo que quería."
+        "text": "Alcanza lo que buscaba."
       },
       "take": {
         "title": "Precio",
-        "text": "Paga un alto precio por ello."
+        "text": "Conseguirlo le cuesta caro."
       },
       "returnHome": {
         "title": "Regreso",
-        "text": "Vuelve al punto de partida."
+        "text": "Vuelve al mundo que dejó."
       },
       "change": {
         "title": "Cambio",
-        "text": "Habiendo cambiado."
+        "text": "Ya no es quien era al principio."
       },
       "sequence": {
         "title": "Secuencia {{n}}"
@@ -1023,6 +1023,7 @@
         "title": "Desenlace",
         "text": "Se atan los cabos sueltos; un nuevo equilibrio."
       }
-    }
+    },
+    "added": "Se añadió {{name}} al tablero."
   }
 }

@@ -878,7 +878,7 @@
       },
       "funAndGames": {
         "title": "Diversão e jogos",
-        "text": "A promessa da premissa: as cenas que o público veio ver."
+        "text": "As cenas que a premissa prepara e que o público veio ver."
       },
       "badGuysCloseIn": {
         "title": "Os vilões se aproximam",
@@ -954,35 +954,35 @@
       },
       "you": {
         "title": "Você",
-        "text": "Um personagem na sua zona de conforto."
+        "text": "Conhecemos o herói onde ele está acomodado."
       },
       "need": {
         "title": "Necessidade",
-        "text": "Ele quer algo."
+        "text": "Falta-lhe algo, e ele passa a desejá-lo."
       },
       "go": {
         "title": "Ir",
-        "text": "Entra numa situação desconhecida."
+        "text": "Ele entra num mundo que não conhece."
       },
       "search": {
         "title": "Busca",
-        "text": "Adapta-se a ela."
+        "text": "Ele luta e aprende as regras dele."
       },
       "find": {
         "title": "Encontro",
-        "text": "Consegue o que queria."
+        "text": "Ele alcança o que procurava."
       },
       "take": {
         "title": "Preço",
-        "text": "Paga caro por isso."
+        "text": "Conseguir isso lhe custa caro."
       },
       "returnHome": {
         "title": "Volta",
-        "text": "Retorna ao ponto de partida."
+        "text": "Ele volta ao mundo que deixou."
       },
       "change": {
         "title": "Mudança",
-        "text": "Tendo mudado."
+        "text": "Ele já não é quem era no início."
       },
       "sequence": {
         "title": "Sequência {{n}}"
@@ -1023,6 +1023,7 @@
         "title": "Desfecho",
         "text": "As pontas soltas se amarram; um novo equilíbrio."
       }
-    }
+    },
+    "added": "{{name}} foi adicionado ao quadro."
   }
 }

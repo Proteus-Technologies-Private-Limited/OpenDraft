@@ -860,7 +860,7 @@
       },
       "funAndGames": {
         "title": "Fun and Games",
-        "text": "The promise of the premise: the scenes the audience came for."
+        "text": "The scenes the premise sets up and the audience came to see."
       },
       "badGuysCloseIn": {
         "title": "Bad Guys Close In",
@@ -936,35 +936,35 @@
       },
       "you": {
         "title": "You",
-        "text": "A character in their comfort zone."
+        "text": "We meet the hero where they are settled."
       },
       "need": {
         "title": "Need",
-        "text": "They want something."
+        "text": "Something is missing, and they come to want it."
       },
       "go": {
         "title": "Go",
-        "text": "They enter an unfamiliar situation."
+        "text": "They cross into a world they do not know."
       },
       "search": {
         "title": "Search",
-        "text": "They adapt to it."
+        "text": "They struggle and learn its rules."
       },
       "find": {
         "title": "Find",
-        "text": "They get what they wanted."
+        "text": "They reach what they were after."
       },
       "take": {
         "title": "Take",
-        "text": "They pay a heavy price for it."
+        "text": "Getting it costs them dearly."
       },
       "returnHome": {
         "title": "Return",
-        "text": "They go back to where they started."
+        "text": "They come back to the world they left."
       },
       "change": {
         "title": "Change",
-        "text": "Having changed."
+        "text": "They are not who they were at the start."
       },
       "sequence": {
         "title": "Sequence {{n}}"
@@ -1005,6 +1005,7 @@
         "title": "Denouement",
         "text": "Loose ends are tied; a new balance."
       }
-    }
+    },
+    "added": "Added {{name}} to the board."
   }
 }

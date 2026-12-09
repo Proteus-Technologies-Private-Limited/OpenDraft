@@ -878,7 +878,7 @@
       },
       "funAndGames": {
         "title": "Promesse du concept",
-        "text": "Les scènes que le public est venu voir."
+        "text": "Les scènes que la prémisse annonce et que le public est venu voir."
       },
       "badGuysCloseIn": {
         "title": "Les méchants se rapprochent",
@@ -954,35 +954,35 @@
       },
       "you": {
         "title": "Toi",
-        "text": "Un personnage dans sa zone de confort."
+        "text": "On découvre le héros là où il est installé."
       },
       "need": {
         "title": "Besoin",
-        "text": "Il désire quelque chose."
+        "text": "Quelque chose lui manque, et il finit par le désirer."
       },
       "go": {
         "title": "Départ",
-        "text": "Il entre dans une situation inconnue."
+        "text": "Il entre dans un monde qu’il ne connaît pas."
       },
       "search": {
         "title": "Recherche",
-        "text": "Il s’y adapte."
+        "text": "Il se débat et en apprend les règles."
       },
       "find": {
         "title": "Trouvaille",
-        "text": "Il obtient ce qu’il voulait."
+        "text": "Il obtient ce qu’il cherchait."
       },
       "take": {
         "title": "Prix",
-        "text": "Il le paie cher."
+        "text": "L’obtenir lui coûte cher."
       },
       "returnHome": {
         "title": "Retour",
-        "text": "Il revient à son point de départ."
+        "text": "Il revient dans le monde qu’il a quitté."
       },
       "change": {
         "title": "Changement",
-        "text": "Il a changé."
+        "text": "Il n’est plus celui qu’il était au départ."
       },
       "sequence": {
         "title": "Séquence {{n}}"
@@ -1023,6 +1023,7 @@
         "title": "Dénouement",
         "text": "Les fils se nouent ; un nouvel équilibre."
       }
-    }
+    },
+    "added": "{{name}} a été ajouté au tableau."
   }
 }

@@ -1712,6 +1712,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     set({ beats });
   },
   setBeatBoard: ({ beatColumns, beats }) => {
+    // A whole-board change is always its own undo step, even straight after an undo.
+    useEditorStore.setState({ _beatIsUndoing: false } as Partial<EditorState>);
     _pushBeatSnapshot(get, true);
     set({ beatColumns, beats });
   },

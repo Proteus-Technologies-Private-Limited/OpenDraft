@@ -8,9 +8,10 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import { useEditorStore } from '../stores/editorStore';
 import { STRUCTURE_TEMPLATES, addTemplate } from '../utils/beatTemplates';
+import { showToast } from './Toast';
 
 export const BeatTemplateDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t } = useTranslation(['story', 'common', 'menu']);
   const [chosen, setChosen] = useState(STRUCTURE_TEMPLATES[0].id);
   const hasColumns = useEditorStore((s) => s.beatColumns.length > 0);
   const template = STRUCTURE_TEMPLATES.find((tpl) => tpl.id === chosen)!;
@@ -20,6 +21,8 @@ export const BeatTemplateDialog: React.FC<{ onClose: () => void }> = ({ onClose 
     const store = useEditorStore.getState();
     store.setBeatBoard(addTemplate(template, store, text));
     onClose();
+    showToast(t('beatTemplates.added', { name: text(`beatTemplates.template.${template.id}.name`) }), 'info',
+      { label: t('menu:edit.undo'), run: () => useEditorStore.getState().beatUndo() });
   };
 
   return (

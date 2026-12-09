@@ -101,7 +101,7 @@ export function addTemplate(
   text: TemplateText,
 ): { beatColumns: BeatColumn[]; beats: BeatInfo[] } {
   const firstPosition = board.beatColumns.reduce((max, c) => Math.max(max, c.position), -1) + 1;
-  const top = board.beats.reduce((max, b) => Math.max(max, (b.y || 0) + CARD_STEP_Y), CANVAS_MARGIN);
+  const top = board.beats.reduce((max, b) => Math.max(max, (b.y || 0) + (b.cardHeight || CARD_STEP_Y)), CANVAS_MARGIN);
   const columns: BeatColumn[] = [];
   const added: BeatInfo[] = [];
   template.columns.forEach((column, c) => {
