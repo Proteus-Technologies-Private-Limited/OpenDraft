@@ -162,7 +162,11 @@
     "versions_other": "{{count}} ورژنز",
     "addToDictionary": "لغت میں شامل کریں",
     "addToDictionaryMore": "لغت میں شامل کریں…",
-    "projectDictionary": "پروجیکٹ کی لغت"
+    "projectDictionary": "پروجیکٹ کی لغت",
+    "synonyms": "مترادفات",
+    "synonymsLoading": "لوڈ ہو رہا ہے…",
+    "noSynonyms": "کوئی مترادف نہیں",
+    "thesaurus": "مترادفات کی لغت…"
   },
   "revisionColors": {
     "white": "سفید",

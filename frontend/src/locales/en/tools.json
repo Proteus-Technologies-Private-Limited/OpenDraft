@@ -582,5 +582,28 @@
     "copyFailed": "Could not copy the name.",
     "more": "More Ideas",
     "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
+  },
+  "thesaurus": {
+    "title": "Thesaurus",
+    "word": "Word",
+    "placeholder": "Type a word",
+    "back": "Back",
+    "loading": "Loading the thesaurus…",
+    "loadFailed": "Could not load the thesaurus.",
+    "empty": "Type a word to see its meanings and synonyms.",
+    "none": "No synonyms for “{{word}}”.",
+    "baseForm": "Meanings of “{{word}}”",
+    "related": "Related:",
+    "opposites": "Opposites:",
+    "pos": {
+      "noun": "noun",
+      "verb": "verb",
+      "adjective": "adjective",
+      "adverb": "adverb"
+    },
+    "lookUp": "Look Up",
+    "replace": "Replace",
+    "insert": "Insert",
+    "source": "English, from WordNet. Double-click a word to look it up."
   }
 }

@@ -162,7 +162,11 @@
     "versions_other": "{{count}} ਵਰਜ਼ਨ",
     "addToDictionary": "ਡਿਕਸ਼ਨਰੀ ਵਿੱਚ ਜੋੜੋ",
     "addToDictionaryMore": "ਡਿਕਸ਼ਨਰੀ ਵਿੱਚ ਜੋੜੋ…",
-    "projectDictionary": "ਪ੍ਰੋਜੈਕਟ ਡਿਕਸ਼ਨਰੀ"
+    "projectDictionary": "ਪ੍ਰੋਜੈਕਟ ਡਿਕਸ਼ਨਰੀ",
+    "synonyms": "ਸਮਾਨਾਰਥੀ ਸ਼ਬਦ",
+    "synonymsLoading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
+    "noSynonyms": "ਕੋਈ ਸਮਾਨਾਰਥੀ ਨਹੀਂ",
+    "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…"
   },
   "revisionColors": {
     "white": "ਚਿੱਟਾ",

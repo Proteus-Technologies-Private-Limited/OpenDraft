@@ -87,6 +87,7 @@ A complete list of features in OpenDraft.
 - **Character Name Ideas** -- Names to choose from by gender, country and first letters, from 5,000 common female and male first names and 5,000 common surnames from 134 countries, with surnames matched to the first name's country
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
+- **Thesaurus** -- Offline English thesaurus: synonyms on a right-click, and Tools → Thesaurus for every meaning with its synonyms, related words and opposites
 - **Production Tags** -- Tag elements for production planning
 
 ## Analysis & Reports

@@ -116,6 +116,7 @@
     { page: 'AI Assistant', title: 'AI Assistant Troubleshooting', section: 'Troubleshooting', text: 'Could not reach server OLLAMA_ORIGINS API key required JSON action larger model proposal too large 40 blocks', url: 'ai-assistant.html#troubleshooting' },
     { page: 'Spell Check', title: 'Fix Misspelled Word', section: 'Fix', text: 'Right-click underlined word. Context menu spelling suggestions. Click suggestion replace.', url: 'spell-check.html#fix-word' },
     { page: 'Spell Check', title: 'Custom Dictionary', section: 'Dictionary', text: 'Add to dictionary character names fictional places. Ignore skip instance. Custom dictionary never flagged.', url: 'spell-check.html#custom-dictionary' },
+    { page: 'Spell Check', title: 'Thesaurus', section: 'Thesaurus', text: 'Synonyms right-click word. Tools Thesaurus meanings synonyms related words opposites antonyms. Replace look up word offline English WordNet.', url: 'spell-check.html#thesaurus' },
 
     // Scene Navigator
     { page: 'Scene Navigator', title: 'Scene Navigator', section: '', text: 'Jump between scenes script structure at a glance. Side panel navigation.', url: 'scene-navigator.html' },

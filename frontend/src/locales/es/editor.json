@@ -163,7 +163,11 @@
     "versions_other": "{{count}} versiones",
     "addToDictionary": "Añadir al diccionario",
     "addToDictionaryMore": "Añadir al diccionario…",
-    "projectDictionary": "Diccionario del proyecto"
+    "projectDictionary": "Diccionario del proyecto",
+    "synonyms": "Sinónimos",
+    "synonymsLoading": "Cargando…",
+    "noSynonyms": "Sin sinónimos",
+    "thesaurus": "Diccionario de sinónimos…"
   },
   "revisionColors": {
     "white": "Blanco",

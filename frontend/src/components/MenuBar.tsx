@@ -231,6 +231,7 @@ import {
   FaBars,
   FaInfoCircle,
   FaBook,
+  FaBookOpen,
   FaStar,
   FaStethoscope,
   FaClipboardCheck,
@@ -279,6 +280,7 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
+import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -4055,6 +4057,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [

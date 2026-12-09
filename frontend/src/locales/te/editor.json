@@ -162,7 +162,11 @@
     "versions_other": "{{count}} వెర్షన్‌లు",
     "addToDictionary": "నిఘంటువుకు జోడించు",
     "addToDictionaryMore": "నిఘంటువుకు జోడించు…",
-    "projectDictionary": "ప్రాజెక్ట్ నిఘంటువు"
+    "projectDictionary": "ప్రాజెక్ట్ నిఘంటువు",
+    "synonyms": "పర్యాయపదాలు",
+    "synonymsLoading": "లోడ్ అవుతోంది…",
+    "noSynonyms": "పర్యాయపదాలు లేవు",
+    "thesaurus": "పర్యాయపద నిఘంటువు…"
   },
   "revisionColors": {
     "white": "తెలుపు",

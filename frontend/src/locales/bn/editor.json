@@ -162,7 +162,11 @@
     "versions_other": "{{count}}টি ভার্সন",
     "addToDictionary": "অভিধানে যোগ করুন",
     "addToDictionaryMore": "অভিধানে যোগ করুন…",
-    "projectDictionary": "প্রজেক্ট অভিধান"
+    "projectDictionary": "প্রজেক্ট অভিধান",
+    "synonyms": "সমার্থক শব্দ",
+    "synonymsLoading": "লোড হচ্ছে…",
+    "noSynonyms": "কোনো সমার্থক শব্দ নেই",
+    "thesaurus": "সমার্থক শব্দকোষ…"
   },
   "revisionColors": {
     "white": "সাদা",

@@ -613,5 +613,28 @@
     "copyFailed": "Não foi possível copiar o nome.",
     "more": "Mais ideias",
     "source": "Nomes comuns de {{count}} países, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
+  },
+  "thesaurus": {
+    "title": "Dicionário de sinônimos",
+    "word": "Palavra",
+    "placeholder": "Digite uma palavra",
+    "back": "Voltar",
+    "loading": "Carregando o dicionário de sinônimos…",
+    "loadFailed": "Não foi possível carregar o dicionário de sinônimos.",
+    "empty": "Digite uma palavra para ver seus significados e sinônimos.",
+    "none": "Nenhum sinônimo para “{{word}}”.",
+    "baseForm": "Significados de “{{word}}”",
+    "related": "Relacionadas:",
+    "opposites": "Antônimos:",
+    "pos": {
+      "noun": "substantivo",
+      "verb": "verbo",
+      "adjective": "adjetivo",
+      "adverb": "advérbio"
+    },
+    "lookUp": "Pesquisar",
+    "replace": "Substituir",
+    "insert": "Inserir",
+    "source": "Em inglês, a partir do WordNet. Clique duas vezes numa palavra para pesquisá-la."
   }
 }

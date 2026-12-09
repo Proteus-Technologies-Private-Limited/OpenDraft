@@ -164,7 +164,11 @@
     "versions_other": "{{count}} версии",
     "addToDictionary": "Добавить в словарь",
     "addToDictionaryMore": "Добавить в словарь…",
-    "projectDictionary": "Словарь проекта"
+    "projectDictionary": "Словарь проекта",
+    "synonyms": "Синонимы",
+    "synonymsLoading": "Загрузка…",
+    "noSynonyms": "Синонимов нет",
+    "thesaurus": "Тезаурус…"
   },
   "revisionColors": {
     "white": "Белая",

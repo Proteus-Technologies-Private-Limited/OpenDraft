@@ -162,7 +162,11 @@
     "versions_other": "{{count}} ସଂସ୍କରଣ",
     "addToDictionary": "ଅଭିଧାନରେ ଯୋଡ଼ନ୍ତୁ",
     "addToDictionaryMore": "ଅଭିଧାନରେ ଯୋଡ଼ନ୍ତୁ…",
-    "projectDictionary": "ପ୍ରୋଜେକ୍ଟ ଅଭିଧାନ"
+    "projectDictionary": "ପ୍ରୋଜେକ୍ଟ ଅଭିଧାନ",
+    "synonyms": "ସମାନାର୍ଥକ ଶବ୍ଦ",
+    "synonymsLoading": "ଲୋଡ ହେଉଛି…",
+    "noSynonyms": "କୌଣସି ସମାନାର୍ଥକ ନାହିଁ",
+    "thesaurus": "ସମାନାର୍ଥକ ଶବ୍ଦକୋଷ…"
   },
   "revisionColors": {
     "white": "ଧଳା",

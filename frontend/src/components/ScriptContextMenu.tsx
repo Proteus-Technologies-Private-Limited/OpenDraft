@@ -52,6 +52,8 @@ import { bookmarkTargetAt } from '../utils/bookmarks';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
 import { useEditorTransactions } from '../hooks/useEditorTransactions';
+import { loadThesaurus, lookUp, matchCase, topSynonyms, wordAtSelection } from '../utils/thesaurus';
+import { useThesaurusStore } from '../stores/thesaurusStore';
 
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 const mod = isMac ? '⌘' : 'Ctrl+';
@@ -188,7 +190,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
   // Only one submenu is open at a time.
-  const [openSub, setOpenSub] = useState<'element' | 'style' | 'revision' | 'character' | 'alternates' | null>(null);
+  const [openSub, setOpenSub] = useState<'element' | 'style' | 'revision' | 'character' | 'alternates' | 'synonyms' | null>(null);
   // Each submenu is placed against the row it hangs off, so each row needs a ref.
   const elementMenuShortcut = useSettingsStore((st) => st.elementMenuShortcut);
   const elementSubAnchor = useRef<HTMLDivElement>(null);
@@ -196,6 +198,21 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const revisionSubAnchor = useRef<HTMLDivElement>(null);
   const characterSubAnchor = useRef<HTMLDivElement>(null);
   const alternatesSubAnchor = useRef<HTMLDivElement>(null);
+  const synonymsSubAnchor = useRef<HTMLDivElement>(null);
+  // The word right-clicked, for Synonyms; a misspelling gets suggestions instead.
+  const [synonymTarget] = useState(() => (spellInfo ? null : wordAtSelection(editor.state)));
+  const [synonyms, setSynonyms] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!synonymTarget) return;
+    let live = true;
+    loadThesaurus()
+      .then((thesaurus) => {
+        const found = lookUp(thesaurus, synonymTarget.word);
+        if (live) setSynonyms(found ? topSynonyms(found, 8) : []);
+      })
+      .catch(() => { if (live) setSynonyms([]); });
+    return () => { live = false; };
+  }, [synonymTarget]);
   const addDictAnchor = useRef<HTMLDivElement>(null);
   const [addDictSubOpen, setAddDictSubOpen] = useState(false);
   const appendWordToGlobalDictionary = useEditorStore((s) => s.appendWordToGlobalDictionary);
@@ -545,6 +562,20 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
     setTimeout(triggerSpellRecheck, 200);
   };
 
+  const handleSynonym = (synonym: string) => {
+    if (!synonymTarget || !editor.isEditable) return;
+    editor.chain().focus().command(({ tr }) => {
+      tr.insertText(matchCase(synonym, synonymTarget.word), synonymTarget.from, synonymTarget.to);
+      return true;
+    }).run();
+    onClose();
+  };
+
+  const handleOpenThesaurus = () => {
+    useThesaurusStore.getState().setOpen(true);
+    onClose();
+  };
+
   const handleSpellIgnore = () => {
     if (!spellInfo) return;
     spellChecker.ignoreWord(spellInfo.word);
@@ -735,6 +766,44 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
           <div className="ctx-item" onClick={handleGrammarIgnoreOnce}>{t('contextMenu.ignoreOnce')}</div>
           <div className="ctx-item" onClick={handleGrammarIgnoreRuleForDoc}>{t('contextMenu.ignoreInDocument')}</div>
           <div className="ctx-item" onClick={handleGrammarDisableRule}>{t('contextMenu.disableRule')}</div>
+          <div className="ctx-separator" />
+        </>
+      )}
+
+      {synonymTarget && (
+        <>
+          <div
+            className="ctx-has-sub-wrap"
+            ref={synonymsSubAnchor}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpenSub('synonyms'); }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpenSub(null); }}
+          >
+            <div className="ctx-item ctx-has-sub" onClick={() => setOpenSub('synonyms')}>
+              <span>{t('contextMenu.synonyms')}</span>
+              <span className="ctx-arrow">&#9656;</span>
+            </div>
+            {openSub === 'synonyms' && (
+              <CtxSubmenu anchorRef={synonymsSubAnchor}>
+                {synonyms === null ? (
+                  <div className="ctx-item ctx-disabled">{t('contextMenu.synonymsLoading')}</div>
+                ) : synonyms.length === 0 ? (
+                  <div className="ctx-item ctx-disabled">{t('contextMenu.noSynonyms')}</div>
+                ) : (
+                  synonyms.map((s) => (
+                    <div
+                      key={s}
+                      className={`ctx-item${editor.isEditable ? '' : ' ctx-disabled'}`}
+                      onClick={() => handleSynonym(s)}
+                    >
+                      {matchCase(s, synonymTarget.word)}
+                    </div>
+                  ))
+                )}
+                <div className="ctx-separator" />
+                <div className="ctx-item" onClick={handleOpenThesaurus}>{t('contextMenu.thesaurus')}</div>
+              </CtxSubmenu>
+            )}
+          </div>
           <div className="ctx-separator" />
         </>
       )}

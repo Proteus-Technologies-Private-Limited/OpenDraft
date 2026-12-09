@@ -162,7 +162,11 @@
     "versions_other": "{{count}} نسخه",
     "addToDictionary": "افزودن به فرهنگ لغت",
     "addToDictionaryMore": "افزودن به فرهنگ لغت…",
-    "projectDictionary": "فرهنگ لغت پروژه"
+    "projectDictionary": "فرهنگ لغت پروژه",
+    "synonyms": "مترادف‌ها",
+    "synonymsLoading": "در حال بارگذاری…",
+    "noSynonyms": "مترادفی نیست",
+    "thesaurus": "فرهنگ مترادف‌ها…"
   },
   "revisionColors": {
     "white": "سفید",
