@@ -222,7 +222,7 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
     tr: ['ve', 'bir', 'bu', 'ne', 'için', 'ben', 'sen', 'mi', 'değil', 'çok', 'var', 'gibi'],
     it: ['gli', 'della', 'anche', 'niente', 'molto', 'che', 'è', 'per', 'sono', 'questo', 'perché', 'ancora'],
     de: ['der', 'und', 'ist', 'nicht', 'auch', 'noch', 'ich', 'ein', 'sie', 'mit', 'auf', 'wir'],
-    nl: ['het', 'een', 'ik', 'niet', 'dat', 'van', 'wat', 'zijn', 'maar', 'hij', 'ook', 'nog'],
+    nl: ['het', 'een', 'ik', 'niet', 'dat', 'wat', 'zijn', 'maar', 'hij', 'ook', 'nog'],
   } },
 ];
 
