@@ -23,6 +23,7 @@ A complete list of features in OpenDraft.
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, and never printed
+- **Character Interactions** -- A grid in Script Statistics of the scenes each pair of main characters speaks in together, with how often they answer each other, the first scene they share, and the pairs who never meet
 
 ## Story Planning
 

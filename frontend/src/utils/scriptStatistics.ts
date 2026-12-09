@@ -140,6 +140,17 @@ export interface CharacterPresenceEntry {
   longestAbsence: { from: number; length: number } | null;
 }
 
+/** Who shares scenes with whom, for a chosen set of characters. Every grid is indexed [i][j] by `names`. */
+export interface CharacterInteractions {
+  names: string[];
+  /** Scenes both characters speak in; on the diagonal, the character's own scenes. */
+  shared: number[][];
+  /** Times one speaks straight after the other in the same scene. */
+  exchanges: number[][];
+  /** Index of the first scene the two speak in together, or -1. */
+  firstTogether: number[][];
+}
+
 /** How the presence map lists its characters. */
 export type PresenceOrder = 'scenes' | 'first' | 'last' | 'dialogue' | 'name';
 
@@ -156,18 +167,43 @@ interface SceneData {
   location: string;
   timeOfDay: string;
   dialogueByCharacter: Map<string, { lines: number; words: number }>;
+  /** Every cue in the scene, in order: who speaks after whom. */
+  speakers: string[];
   actionWords: number;
   totalWords: number;
+}
+
+/** A character cue without the extensions that do not change who is talking —
+ *  a comic script's balloon types (OFF), (WHISPER), (THOUGHT) among them. */
+export function cueName(text: string): string {
+  return text.trim().toUpperCase()
+    .replace(/\s*\((?:V\.O\.|O\.S\.|O\.C\.|CONT['’]?D|CONT\.?|CONTINUED|PRE-LAP|FILTERED|ON PHONE|INTO PHONE|SUBTITLED|OFF|WHISPER|THOUGHT|ELECTRONIC|BURST)\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Top-level blocks, with a dual dialogue's speeches in its place: the left column, then the right. */
+function* scriptBlocks(content: JSONContent[]): Generator<JSONContent> {
+  for (const node of content) {
+    if (node.type === 'dualDialogue') {
+      for (const column of node.content ?? []) yield* column.content ?? [];
+    } else {
+      yield node;
+    }
+  }
 }
 
 function extractSceneData(doc: JSONContent): SceneData[] {
   const scenes: SceneData[] = [];
   let current: SceneData | null = null;
   let lastCharacter = '';
+  // A cue counts once its speech does: a cue left with no dialogue under it
+  // is not that character speaking.
+  let cueSpoke = true;
 
   if (!doc.content) return scenes;
 
-  for (const node of doc.content) {
+  for (const node of scriptBlocks(doc.content)) {
     const type = node.type || '';
     if (type === 'titlePage') continue;
     // Outline and annotation, not script — counting a Section's words in the
@@ -191,6 +227,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
         location: parsed.location,
         timeOfDay: parsed.timeOfDay,
         dialogueByCharacter: new Map(),
+        speakers: [],
         actionWords: 0,
         totalWords: 0,
       };
@@ -199,18 +236,20 @@ function extractSceneData(doc: JSONContent): SceneData[] {
     } else if (current) {
       current.totalWords += words;
       if (type === 'character') {
-        lastCharacter = text.trim().toUpperCase()
-          .replace(/\s*\(V\.O\.\)|\(O\.S\.\)|\(O\.C\.\)|\(CONT'D\)|\(CONT\)/gi, '')
-          .trim();
-        if (!current.dialogueByCharacter.has(lastCharacter)) {
-          current.dialogueByCharacter.set(lastCharacter, { lines: 0, words: 0 });
+        lastCharacter = cueName(text);
+        cueSpoke = false;
+      } else if (type === 'dialogue' && lastCharacter && text.trim()) {
+        let entry = current.dialogueByCharacter.get(lastCharacter);
+        if (!entry) {
+          entry = { lines: 0, words: 0 };
+          current.dialogueByCharacter.set(lastCharacter, entry);
         }
-      } else if (type === 'dialogue' && lastCharacter) {
-        const entry = current.dialogueByCharacter.get(lastCharacter);
-        if (entry) {
-          entry.lines++;
-          entry.words += words;
+        if (!cueSpoke) {
+          current.speakers.push(lastCharacter);
+          cueSpoke = true;
         }
+        entry.lines++;
+        entry.words += words;
       } else if (type === 'parenthetical') {
         // parentheticals don't count as dialogue words
       } else if (type === 'action' || type === 'general') {
@@ -425,6 +464,32 @@ export function computeCharacterPresence(
     };
   });
   return sortPresence(entries, 'scenes');
+}
+
+export function computeCharacterInteractions(doc: JSONContent, names: string[]): CharacterInteractions {
+  const scenes = extractSceneData(doc);
+  const index = new Map(names.map((name, i) => [name, i]));
+  const grid = (fill: number) => names.map(() => names.map(() => fill));
+  const shared = grid(0);
+  const exchanges = grid(0);
+  const firstTogether = grid(-1);
+  scenes.forEach((scene, sceneIndex) => {
+    const present = [...scene.dialogueByCharacter.keys()].flatMap((name) => (index.has(name) ? [index.get(name)!] : []));
+    for (const a of present) {
+      for (const b of present) {
+        shared[a][b]++;
+        if (firstTogether[a][b] < 0) firstTogether[a][b] = sceneIndex;
+      }
+    }
+    for (let k = 1; k < scene.speakers.length; k++) {
+      const a = index.get(scene.speakers[k - 1]);
+      const b = index.get(scene.speakers[k]);
+      if (a === undefined || b === undefined || a === b) continue;
+      exchanges[a][b]++;
+      exchanges[b][a]++;
+    }
+  });
+  return { names, shared, exchanges, firstTogether };
 }
 
 const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
