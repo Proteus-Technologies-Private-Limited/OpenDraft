@@ -363,7 +363,9 @@
     "secondPane": "İkinci bölme",
     "pageView": "Sayfa görünümü",
     "sceneDetails": "Sahne ayrıntıları",
-    "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri"
+    "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri",
+    "whoWroteWhat": "Kim ne yazdı",
+    "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster"
   },
   "tools": {
     "tools": "Araçlar",

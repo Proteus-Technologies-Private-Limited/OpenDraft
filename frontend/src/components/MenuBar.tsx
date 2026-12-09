@@ -490,6 +490,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setNotesVisible,
     tagsVisible,
     setTagsVisible,
+    authorsVisible,
+    setAuthorsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -571,6 +573,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setNotesVisible',
     'tagsVisible',
     'setTagsVisible',
+    'authorsVisible',
+    'setAuthorsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -3927,6 +3931,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaHighlighter />, ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
+            { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
           ],
         },
         {

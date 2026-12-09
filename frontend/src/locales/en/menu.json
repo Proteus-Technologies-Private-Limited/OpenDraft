@@ -363,7 +363,9 @@
     "stacked": "Stacked",
     "onePane": "One Pane",
     "secondPane": "Second Pane",
-    "pageView": "Page View"
+    "pageView": "Page View",
+    "whoWroteWhat": "Who Wrote What",
+    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour"
   },
   "tools": {
     "tools": "Tools",
