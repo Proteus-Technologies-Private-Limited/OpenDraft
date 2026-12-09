@@ -314,6 +314,11 @@
   cursor: pointer;
 }
 
+/* Its own ink: the fill is the same light blue whatever the theme. */
+.stats-interactions-fill {
+  color: #111827;
+}
+
 /* A character's own square: nothing to compare. */
 .stats-interactions-own {
   background: rgba(128, 128, 128, 0.16);

@@ -173,6 +173,17 @@ interface SceneData {
   totalWords: number;
 }
 
+/** Top-level blocks, with a dual dialogue's speeches in its place: the left column, then the right. */
+function* scriptBlocks(content: JSONContent[]): Generator<JSONContent> {
+  for (const node of content) {
+    if (node.type === 'dualDialogue') {
+      for (const column of node.content ?? []) yield* column.content ?? [];
+    } else {
+      yield node;
+    }
+  }
+}
+
 function extractSceneData(doc: JSONContent): SceneData[] {
   const scenes: SceneData[] = [];
   let current: SceneData | null = null;
@@ -180,7 +191,7 @@ function extractSceneData(doc: JSONContent): SceneData[] {
 
   if (!doc.content) return scenes;
 
-  for (const node of doc.content) {
+  for (const node of scriptBlocks(doc.content)) {
     const type = node.type || '';
     if (type === 'titlePage') continue;
     // Outline and annotation, not script — counting a Section's words in the

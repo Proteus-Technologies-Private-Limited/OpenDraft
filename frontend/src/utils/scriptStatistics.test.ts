@@ -189,4 +189,25 @@ describe('character interactions', () => {
     // CAL→ANA→BEN: with ANA left out, CAL and BEN never answer each other.
     expect(result.exchanges).toEqual([[0, 0], [0, 0]]);
   });
+
+  it('hears the speakers of a dual dialogue, and counts the two columns as an exchange', () => {
+    const dual: JSONContent = {
+      type: 'doc',
+      content: [
+        n('sceneHeading', 'INT. HALL - DAY'),
+        ...say('ANA'),
+        {
+          type: 'dualDialogue',
+          content: [
+            { type: 'dualDialogueColumn', content: say('ANA', 'Now!') },
+            { type: 'dualDialogueColumn', content: say('BEN', 'Now!') },
+          ],
+        },
+      ],
+    };
+    const { shared, exchanges } = computeCharacterInteractions(dual, ['ANA', 'BEN']);
+    expect(shared).toEqual([[1, 1], [1, 1]]);
+    expect(exchanges).toEqual([[0, 1], [1, 0]]);
+    expect(computeCharacterPresence(dual, []).map((e) => [e.name, e.speeches])).toEqual([['ANA', [2]], ['BEN', [1]]]);
+  });
 });

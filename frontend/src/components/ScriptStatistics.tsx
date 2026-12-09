@@ -32,6 +32,12 @@ interface Props {
 const PRESENCE_ROWS = 20;
 /** The interaction grid compares the characters in the most scenes; more would not fit a dialog. */
 const INTERACTION_CHARACTERS = 12;
+
+/** Opaque, from pale to mid blue, so the dark ink on it stays readable in every theme. */
+const interactionFill = (strength: number) => {
+  const mix = (pale: number, strong: number) => Math.round(pale + (strong - pale) * strength);
+  return `rgb(${mix(219, 96)}, ${mix(234, 165)}, ${mix(254, 250)})`;
+};
 const PRESENCE_ORDERS: PresenceOrder[] = ['scenes', 'first', 'last', 'dialogue', 'name'];
 /** A dot's size by how much the character says in the scene: a line, a few, or a lot. */
 const dotSize = (speeches: number) => (speeches >= 4 ? 12 : speeches >= 2 ? 9 : 6);
@@ -477,8 +483,8 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                         return (
                           <td
                             key={b.name}
-                            className={`stats-interactions-cell${own ? ' stats-interactions-own' : ''}`}
-                            style={own || !together ? undefined : { background: `rgba(59, 130, 246, ${0.15 + 0.75 * strength})` }}
+                            className={`stats-interactions-cell${own ? ' stats-interactions-own' : together ? ' stats-interactions-fill' : ''}`}
+                            style={own || !together ? undefined : { background: interactionFill(strength) }}
                             title={`${name}: ${tip}`}
                             aria-label={`${name}: ${tip}`}
                             onClick={() => setInteractionTip({ name, text: tip })}
