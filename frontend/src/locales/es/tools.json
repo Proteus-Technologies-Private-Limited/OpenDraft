@@ -587,7 +587,25 @@
     "unscheduled": "Sin programar ({{number}})",
     "putOn": "Asignar la escena {{scene}} a un día",
     "putOnDay": "Asignar a un día…",
-    "sceneNotFound": "Esa escena cambió en el guion mientras tanto. Inténtalo de nuevo."
+    "sceneNotFound": "Esa escena cambió en el guion mientras tanto. Inténtalo de nuevo.",
+    "legend": "Colores de las tiras",
+    "strip": {
+      "int-day": "Interior día",
+      "ext-day": "Exterior día",
+      "int-night": "Interior noche",
+      "ext-night": "Exterior noche"
+    },
+    "callSheet": "Orden de rodaje",
+    "removeBanner": "Quitar este rótulo",
+    "bannerPlaceholder": "Traslado, almuerzo…",
+    "bannerText": "Texto del rótulo",
+    "addBanner": "Añadir un rótulo",
+    "endOfDay": "Fin de {{day}} · {{pages}} páginas",
+    "crewCall": "Citación del equipo",
+    "notes": "Notas",
+    "notesPlaceholder": "Citaciones, clima, aparcamiento, el hospital más cercano…",
+    "none": "Ninguno.",
+    "moveToDay": "Mover a otro día…"
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",

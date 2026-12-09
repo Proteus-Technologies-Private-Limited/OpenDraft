@@ -556,7 +556,25 @@
     "unscheduled": "Not scheduled ({{number}})",
     "putOn": "Put scene {{scene}} on a day",
     "putOnDay": "Put on a day…",
-    "sceneNotFound": "That scene changed in the script meanwhile. Try again."
+    "sceneNotFound": "That scene changed in the script meanwhile. Try again.",
+    "legend": "Strip colours",
+    "strip": {
+      "int-day": "Interior day",
+      "ext-day": "Exterior day",
+      "int-night": "Interior night",
+      "ext-night": "Exterior night"
+    },
+    "callSheet": "Call sheet",
+    "removeBanner": "Remove this banner",
+    "bannerPlaceholder": "Company move, lunch…",
+    "bannerText": "Banner text",
+    "addBanner": "Add a banner",
+    "endOfDay": "End of {{day}} · {{pages}} pages",
+    "crewCall": "Crew call",
+    "notes": "Notes",
+    "notesPlaceholder": "Crew calls, weather, parking, the nearest hospital…",
+    "none": "None.",
+    "moveToDay": "Move to day…"
   },
   "insertText": {
     "noLine": "Put the cursor in a line of the script first.",
