@@ -1,7 +1,8 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react';
 import ExternalSaveReview from './components/ExternalSaveReview';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import ScreenplayEditor from './components/ScreenplayEditor';
+const ScreenplayToolsPage = lazy(() => import('./components/ScreenplayToolsPage'));
 import TreatmentEditor from './components/TreatmentEditor';
 import ProjectList from './components/ProjectList';
 import ProjectView from './components/ProjectView';
@@ -73,6 +74,9 @@ function App() {
         <Route path="/project/:projectId/treatment/:scriptId" element={<TreatmentEditor />} />
         <Route path="/project/:projectId/history/:scriptId/:commitHash" element={<ScreenplayEditor />} />
         <Route path="/collab/:collabToken" element={<ScreenplayEditor />} />
+        <Route path="/convert" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>} />
+        <Route path="/script-timer" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="timer" /></Suspense>} />
+        <Route path="/tools" element={<Suspense fallback={null}><ScreenplayToolsPage initialMode="convert" /></Suspense>} />
         <Route path="/settings" element={<SettingsPageC />} />
         {pluginRoutes.map((r) => (
           <Route key={r.path} path={r.path} element={<r.component />} />
