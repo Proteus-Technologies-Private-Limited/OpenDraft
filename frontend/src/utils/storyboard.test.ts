@@ -1,3 +1,4 @@
+import type { JSONContent } from '@tiptap/core';
 import { describe, it, expect } from 'vitest';
 import { testSchema, block, doc } from '../test/screenplaySchema';
 import { EditorState, type Transaction } from '@tiptap/pm/state';
@@ -54,6 +55,40 @@ describe('storyboard', () => {
     expect(followed.current()).toBeNull();
     followed.stop();
     expect(handlers).toHaveLength(0);
+  });
+
+  it('follows a shot through a collaborator\'s change, which arrives as the whole document replaced', () => {
+    let state = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(script) });
+    const handlers: Array<(e: { transaction: Transaction }) => void> = [];
+    const editor = {
+      on: (_: string, h: (e: { transaction: Transaction }) => void) => handlers.push(h),
+      off: (_: string, h: (e: { transaction: Transaction }) => void) => handlers.splice(handlers.indexOf(h), 1),
+    } as unknown as Editor;
+    // As y-prosemirror applies a remote update: the whole document, rebuilt.
+    const remote = (edit: (blocks: JSONContent[]) => JSONContent[]) => {
+      const blocks = edit(state.doc.toJSON().content as JSONContent[]);
+      const tr = state.tr.replaceWith(0, state.doc.content.size, testSchema.nodeFromJSON(doc(...blocks)).content);
+      state = state.apply(tr);
+      handlers.forEach((h) => h({ transaction: tr }));
+    };
+    const textAt = (pos: number | null) => (pos === null ? null : state.doc.nodeAt(pos)!.textContent);
+    const shot = collectStoryboard(state.doc)[1].shots[0];
+    const followed = followPosition(editor, shot.pos);
+
+    remote((b) => [...b, block('action', 'Elsewhere, later.')]);
+    expect(textAt(followed.current())).toBe('ANGLE ON THE SEA');
+    remote((b) => [block('action', 'A new opening.'), ...b]);
+    expect(textAt(followed.current())).toBe('ANGLE ON THE SEA');
+    // A like element written just before it.
+    remote((b) => { const i = b.findIndex((n) => n.content?.[0]?.text === 'ANGLE ON THE SEA'); return [...b.slice(0, i), block('shot', 'ANGLE ON THE BOAT'), ...b.slice(i)]; });
+    expect(textAt(followed.current())).toBe('ANGLE ON THE SEA');
+    // Its own text edited.
+    remote((b) => b.map((n) => (n.content?.[0]?.text === 'ANGLE ON THE SEA' ? block('shot', 'WIDE - ANGLE ON THE SEA') : n)));
+    expect(textAt(followed.current())).toBe('WIDE - ANGLE ON THE SEA');
+    // Deleted, with the like element before it left.
+    remote((b) => b.filter((n) => n.content?.[0]?.text !== 'WIDE - ANGLE ON THE SEA'));
+    expect(followed.current()).toBeNull();
+    followed.stop();
   });
 
   it('finds the element holding a frame wherever it is now', () => {

@@ -119,6 +119,8 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
         showToast(t('messages:avFrame.notImage'), 'error');
         return;
       }
+      // Gone while the picker was open: nothing is stored for a frame with nowhere to go.
+      if (target.current() === null) throw new Error(t('storyboard.targetGone'));
       const image = await buildImageAttrs(file, ['storyboard']);
       if (!image.assetId || !image.projectId) throw new Error(t('storyboard.notStored'));
       const frame: StoryboardFrame = { id: uuid(), assetId: image.assetId, projectId: image.projectId, filename: image.filename, caption: '' };
