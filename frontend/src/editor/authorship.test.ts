@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { getSchema } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
+import { history, undo, redo } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { testExtensions, block } from '../test/screenplaySchema';
 import { RevisionMark, RevisionTextStyle } from './extensions/RevisionMark';
 import { InkAwareColor } from './extensions/InkAwareColor';
 import { Authorship } from './extensions/Authorship';
-import { revisionMarksPlugin, revisionOf, type RevisionConfig } from './revisionMarks';
+import { KEEP_AUTHOR_META, revisionMarksPlugin, revisionOf, type RevisionConfig } from './revisionMarks';
+import { reorderSceneTransaction } from './sceneReorder';
 import { AUTHOR_ATTR, authorColor, authorOf, authorsIn } from './authorship';
 
 const schema = getSchema([...testExtensions, RevisionTextStyle, InkAwareColor, RevisionMark, Authorship]);
@@ -15,7 +17,7 @@ function setup(content: object[], config: RevisionConfig) {
   return EditorState.create({
     schema,
     doc: schema.nodeFromJSON({ type: 'doc', content }),
-    plugins: [revisionMarksPlugin(() => config)],
+    plugins: [history(), revisionMarksPlugin(() => config)],
   });
 }
 
@@ -62,5 +64,47 @@ describe('who wrote what', () => {
   it('gives a name the same colour every time', () => {
     expect(authorColor('Ana')).toBe(authorColor('Ana'));
     expect(authorColor('Ana')).toMatch(/^rgba\(/);
+  });
+});
+
+const byAna = (text: string) => ({ type: 'text', text, marks: [{ type: 'textStyle', attrs: { [AUTHOR_ATTR]: 'Ana' } }] });
+
+describe('who wrote what, as text moves', () => {
+  it('keeps the writer when a scene is moved, while still marking it revised', () => {
+    const state = setup([
+      { type: 'sceneHeading', content: [{ type: 'text', text: 'INT. A' }] },
+      { type: 'action', content: [byAna('Ana wrote this.')] },
+      { type: 'sceneHeading', content: [{ type: 'text', text: 'INT. B' }] },
+      { type: 'action', content: [{ type: 'text', text: 'Nobody.' }] },
+    ], { enabled: true, color: 'Blue', author: 'Ben' });
+    const tr = reorderSceneTransaction(state, 0, 1)!;
+    expect(tr.getMeta(KEEP_AUTHOR_META)).toBe(true);
+    const moved = runs(state.apply(tr).doc).find(([text]) => text === 'Ana wrote this.')!;
+    expect(moved[1]).toBe('Ana');
+    expect(moved[2]).toBe('Blue');
+  });
+
+  it('takes the name away on undo and puts it back on redo', () => {
+    const state = setup([block('action', 'He waits.')], { enabled: false, color: 'Blue', author: 'Ana' });
+    const typed = state.apply(state.tr.insertText(' Runs.', end(state.doc)));
+    let undone = typed;
+    undo(typed, (tr) => { undone = typed.apply(tr); });
+    expect(runs(undone.doc)).toEqual([['He waits.', null, null]]);
+    let redone = undone;
+    redo(undone, (tr) => { redone = undone.apply(tr); });
+    expect(runs(redone.doc)).toEqual([['He waits.', null, null], [' Runs.', 'Ana', null]]);
+  });
+
+  it('writes the name to HTML and reads it back', () => {
+    const mark = schema.marks.textStyle.create({ [AUTHOR_ATTR]: 'Ana' });
+    const [, attrs] = schema.marks.textStyle.spec.toDOM!(mark, true) as [string, Record<string, string>];
+    expect(attrs['data-author']).toBe('Ana');
+    expect(attrs.style).toContain(`--author-color: ${authorColor('Ana')}`);
+    const html: Record<string, string> = { 'data-author': attrs['data-author'], style: attrs.style };
+    const get = (n: string) => html[n] ?? null;
+    const el = { getAttribute: get, hasAttribute: (n: string) => get(n) !== null, style: {} } as unknown as HTMLElement;
+    const rule = schema.marks.textStyle.spec.parseDOM!.find((r) => 'tag' in r && r.tag === 'span')!;
+    const parsed = (rule.getAttrs as (el: HTMLElement) => Record<string, unknown>)(el);
+    expect(parsed[AUTHOR_ATTR]).toBe('Ana');
   });
 });

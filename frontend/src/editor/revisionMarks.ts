@@ -53,6 +53,10 @@ export const REVISED_ATTR = 'revised';
 /** Set on a transaction to keep it out of revision marking entirely. */
 export const REVISION_SKIP_META = 'revisionSkip';
 
+/** Set on a transaction that moves or accepts text someone already wrote: it is
+ *  still marked as revised, but keeps the name of whoever wrote it. */
+export const KEEP_AUTHOR_META = 'keepAuthor';
+
 /** y-prosemirror's sync plugin key, as `tr.getMeta` sees it. Named by string so
  *  this module does not pull in Yjs; `new PluginKey('y-sync')` keys as 'y-sync$'. */
 const Y_SYNC_META = 'y-sync$';
@@ -71,6 +75,8 @@ interface Range {
   to: number;
   /** The edit removed content here. */
   deleted: boolean;
+  /** The text here was moved or accepted, not written: leave its author alone. */
+  keepAuthor?: boolean;
 }
 
 interface PluginState {
@@ -159,7 +165,7 @@ export function isRevisableTransaction(tr: Transaction): boolean {
 function mapRange(r: Range, mapping: Mapping): Range {
   const from = mapping.map(r.from, -1);
   const to = mapping.map(r.to, 1);
-  return { from: Math.min(from, to), to: Math.max(from, to), deleted: r.deleted };
+  return { ...r, from: Math.min(from, to), to: Math.max(from, to) };
 }
 
 /** Every range a transaction touched, in the transaction's final document. */
@@ -224,7 +230,7 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
     const to = Math.max(0, Math.min(r.to, size()));
     if (to > from) {
       const text = hasText(tr.doc, from, to);
-      if (text && authorType) setStyleAttr(tr, authorType, from, to, AUTHOR_ATTR, config.author || null);
+      if (text && authorType && !r.keepAuthor) setStyleAttr(tr, authorType, from, to, AUTHOR_ATTR, config.author || null);
       if (config.enabled) {
         if (text) setRevision(tr, type, from, to, config.color);
         else flagBlock(tr, to, config.color);
@@ -459,7 +465,10 @@ export function revisionMarksPlugin(
       let ranges: Range[] = [];
       for (const tr of trs) {
         if (tr.docChanged) ranges = ranges.map((r) => mapRange(r, tr.mapping));
-        if (isRevisableTransaction(tr)) ranges.push(...changedRanges(tr));
+        if (isRevisableTransaction(tr)) {
+          const changed = changedRanges(tr);
+          ranges.push(...(tr.getMeta(KEEP_AUTHOR_META) ? changed.map((r) => ({ ...r, keepAuthor: true })) : changed));
+        }
       }
       if (!config) return null;
 

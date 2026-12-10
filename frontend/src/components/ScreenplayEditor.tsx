@@ -6368,7 +6368,7 @@ const ScreenplayEditor: React.FC = () => {
           </>
         )}
         <div className="editor-center">
-          {authorsVisible && !isHistoryMode && <AuthorLegend editor={editor} />}
+          {authorsVisible && !isHistoryMode && !companionMain && !statisticsMain && <AuthorLegend editor={editor} />}
           <div className={`editor-main-area${companionSplit ? ` split-screen split-${splitScreenMode}` : ''}`}>
           <div className="companion-main-home" ref={companionMainHome} hidden={!companionMain} />
           {statisticsMain && editor && <ScriptStatistics editor={editor} />}
@@ -6418,7 +6418,7 @@ const ScreenplayEditor: React.FC = () => {
                     A paragraph in another language carries its own `lang`, as it always has. */}
                 <div
                   lang="en"
-                  className={`page${phoneView ? ' phone-view' : ''}${speedView ? ' speed-view' : ''}${!tagsVisible ? ' tags-hidden' : ''}${!notesVisible ? ' notes-hidden' : ''}${authorsVisible ? ' show-authors' : ''}${isHistoryMode ? ' history-readonly' : ''}${sceneNumbersVisible ? ' show-scene-numbers' : ''}${elementNumbersVisible ? ' show-element-numbers' : ''}${includeTitlePageInOutput ? '' : ' print-skip-title-page'}${showRevisionColors ? ' show-revision-colors' : ''}`}
+                  className={`page${phoneView ? ' phone-view' : ''}${speedView ? ' speed-view' : ''}${!tagsVisible ? ' tags-hidden' : ''}${!notesVisible ? ' notes-hidden' : ''}${authorsVisible && !isHistoryMode ? ' show-authors' : ''}${isHistoryMode ? ' history-readonly' : ''}${sceneNumbersVisible ? ' show-scene-numbers' : ''}${elementNumbersVisible ? ' show-element-numbers' : ''}${includeTitlePageInOutput ? '' : ' print-skip-title-page'}${showRevisionColors ? ' show-revision-colors' : ''}`}
                   ref={pageRef}
                   style={{
                     fontFamily: fontStack(fontFamily),

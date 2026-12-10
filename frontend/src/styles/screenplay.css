@@ -4895,7 +4895,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .author-legend {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px;
   padding: 5px 12px; font-size: 12px; color: var(--fd-text);
-  background: var(--fd-panel-bg, var(--fd-bg)); border-bottom: 1px solid var(--fd-border);
+  background: var(--fd-toolbar-bg); border-bottom: 1px solid var(--fd-border);
 }
 .author-legend-title { font-weight: 600; }
 .author-legend-empty { color: var(--fd-text-muted); }
@@ -4903,10 +4903,14 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .author-legend-swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--fd-border); }
 .author-legend-close {
   margin-left: auto; border: none; background: none; color: var(--fd-text-muted);
-  font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px;
+  font-size: 16px; line-height: 1; cursor: pointer;
+  min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center;
 }
 .author-legend-close:hover { color: var(--fd-text); }
-@media print { .page.show-authors [data-author] { background-color: transparent; } }
+@media print {
+  .page.show-authors [data-author] { background-color: transparent; }
+  .author-legend { display: none; }
+}
 
 .editor-main-area {
   display: flex;

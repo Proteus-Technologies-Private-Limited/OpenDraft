@@ -40,7 +40,7 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import { uuid } from '../utils/uuid';
 import { SCENE_UID_ATTR, dropTakenSceneUids, sceneUidOf } from '../utils/beatScenes';
-import { REVISION_SKIP_META } from './revisionMarks';
+import { KEEP_AUTHOR_META, REVISION_SKIP_META } from './revisionMarks';
 
 export const SUGGEST_INSERT = 'suggestionInsert';
 export const SUGGEST_DELETE = 'suggestionDelete';
@@ -890,6 +890,8 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
   tr.setMeta(SUGGESTION_META, true);
   // Rejecting puts the script back as it was: nothing there to revise.
   if (!accept) tr.setMeta(REVISION_SKIP_META, true);
+  // Accepted words stay the suggester's, not the reviewer's.
+  else tr.setMeta(KEEP_AUTHOR_META, true);
   return tr;
 }
 
