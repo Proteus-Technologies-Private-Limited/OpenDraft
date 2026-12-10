@@ -157,7 +157,8 @@
     "empty": "ವರದಿ ಮಾಡಲು ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.",
     "previewLimit": "{{total}} ಸಾಲುಗಳಲ್ಲಿ {{shown}} ತೋರಿಸಲಾಗುತ್ತಿದೆ — ಎಕ್ಸ್‌ಪೋರ್ಟ್‌ನಲ್ಲಿ ಎಲ್ಲವೂ ಇರುತ್ತವೆ.",
     "exportCsv": "CSV ಎಕ್ಸ್‌ಪೋರ್ಟ್…",
-    "exportPdf": "PDF ಎಕ್ಸ್‌ಪೋರ್ಟ್…"
+    "exportPdf": "PDF ಎಕ್ಸ್‌ಪೋರ್ಟ್…",
+    "picture": "ಚಿತ್ರ"
   },
   "pdfExport": {
     "untitledScene": "ಹೆಸರಿಲ್ಲದ ಸೀನ್",

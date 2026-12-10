@@ -699,7 +699,26 @@
     "noShots": "Bu sahnede çekim satırı yok. Senaryoda yazılan çekimler burada görünür.",
     "emptyShot": "(boş çekim)",
     "shotCostume": "{{name}}, {{n}}. çekimde hangi kostümü giyiyor",
-    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin."
+    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin.",
+    "addFrame": "{{n}}. çekime storyboard karesi ekle",
+    "changeFrame": "{{n}}. çekimin storyboard karesini değiştir",
+    "removeFrame": "{{n}}. çekimin storyboard karesini kaldır",
+    "frameNotImage": "Bu dosya bir resim değil.",
+    "frameFailed": "Kare eklenemedi: {{message}}",
+    "shotField": {
+      "size": "{{n}}. çekimin boyutu",
+      "angle": "{{n}}. çekimin açısı",
+      "movement": "{{n}}. çekimin kamera hareketi",
+      "lens": "{{n}}. çekimin lensi",
+      "setup": "{{n}}. çekimin hazırlık süresi, dakika"
+    },
+    "shotFieldEmpty": {
+      "size": "Boyut",
+      "angle": "Açı",
+      "movement": "Hareket"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "dk hazırlık"
   },
   "popout": {
     "movePanel": "{{panel}} panelini yeni pencereye taşı",

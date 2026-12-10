@@ -157,7 +157,8 @@
     "empty": "هنوز چیزی برای گزارش نیست.",
     "previewLimit": "نمایش {{shown}} از {{total}} ردیف — خروجی همه را دربر می‌گیرد.",
     "exportCsv": "خروجی CSV…",
-    "exportPdf": "خروجی PDF…"
+    "exportPdf": "خروجی PDF…",
+    "picture": "تصویر"
   },
   "pdfExport": {
     "untitledScene": "سکانس بدون عنوان",

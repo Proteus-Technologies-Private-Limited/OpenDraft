@@ -716,7 +716,26 @@
     "noShots": "No hay líneas de plano en esta escena. Los planos escritos en el guion aparecen aquí.",
     "emptyShot": "(plano vacío)",
     "shotCostume": "Qué vestuario lleva {{name}} en el plano {{n}}",
-    "saveFailed": "No se pudo guardar la escena. Inténtalo de nuevo."
+    "saveFailed": "No se pudo guardar la escena. Inténtalo de nuevo.",
+    "addFrame": "Añadir una viñeta de storyboard al plano {{n}}",
+    "changeFrame": "Cambiar la viñeta de storyboard del plano {{n}}",
+    "removeFrame": "Quitar la viñeta de storyboard del plano {{n}}",
+    "frameNotImage": "Ese archivo no es una imagen.",
+    "frameFailed": "No se pudo añadir la viñeta: {{message}}",
+    "shotField": {
+      "size": "Tamaño del plano {{n}}",
+      "angle": "Ángulo del plano {{n}}",
+      "movement": "Movimiento de cámara del plano {{n}}",
+      "lens": "Lente del plano {{n}}",
+      "setup": "Tiempo de preparación del plano {{n}}, en minutos"
+    },
+    "shotFieldEmpty": {
+      "size": "Tamaño",
+      "angle": "Ángulo",
+      "movement": "Movimiento"
+    },
+    "lensPlaceholder": "Lente",
+    "setupMinutes": "min de preparación"
   },
   "popout": {
     "movePanel": "Mover {{panel}} a una ventana nueva",

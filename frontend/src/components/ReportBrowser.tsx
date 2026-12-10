@@ -10,6 +10,25 @@ import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
+import { loadImageData } from '../utils/imageAsset';
+
+/** A row's picture in the preview, loaded the way the PDF loads it. */
+const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
+  const [loaded, setLoaded] = useState<{ url: string; dataUrl: string | null } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    loadImageData(url)
+      .then((picture) => { if (!cancelled) setLoaded({ url, dataUrl: picture?.dataUrl ?? null }); })
+      .catch((err) => {
+        console.warn('[reports] could not load a picture for the preview', err);
+        if (!cancelled) setLoaded({ url, dataUrl: null });
+      });
+    return () => { cancelled = true; };
+  }, [url]);
+  const src = loaded && loaded.url === url ? loaded.dataUrl : null;
+  return <td className="reports-thumb">{src && <img src={src} alt="" />}</td>;
+};
 
 export interface ReportChoice {
   key: string;
@@ -123,11 +142,17 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
                 <div className="reports-table-wrap">
                   <table className="reports-table">
                     <thead>
-                      <tr>{table.columns.map((c, i) => <th key={i}>{c}</th>)}</tr>
+                      <tr>
+                        {table.rowImages && <th className="reports-thumb" aria-label={t('reports.picture')} />}
+                        {table.columns.map((c, i) => <th key={i}>{c}</th>)}
+                      </tr>
                     </thead>
                     <tbody>
                       {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
-                        <tr key={r}>{row.map((v, c) => <td key={c}>{String(v ?? '')}</td>)}</tr>
+                        <tr key={r}>
+                          {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
+                          {row.map((v, c) => <td key={c}>{String(v ?? '')}</td>)}
+                        </tr>
                       ))}
                     </tbody>
                   </table>

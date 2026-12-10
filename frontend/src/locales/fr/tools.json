@@ -168,7 +168,8 @@
     "empty": "Rien à signaler pour l’instant.",
     "previewLimit": "Affichage de {{shown}} lignes sur {{total}} ; l’export les inclut toutes.",
     "exportCsv": "Exporter en CSV…",
-    "exportPdf": "Exporter en PDF…"
+    "exportPdf": "Exporter en PDF…",
+    "picture": "Image"
   },
   "pdfExport": {
     "untitledScene": "Scène sans titre",

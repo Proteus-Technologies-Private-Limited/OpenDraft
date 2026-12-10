@@ -3588,6 +3588,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .reports-table td { padding: 5px 8px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }
 .reports-table tbody tr:nth-child(even) td { background: var(--fd-input-bg); }
+.reports-table .reports-thumb { width: 72px; padding: 3px 6px; }
+.reports-table .reports-thumb img { width: 64px; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
 .reports-empty { margin: 10px; font-size: 13px; color: var(--fd-text-muted); }
 .reports-error { margin: 0 0 8px; font-size: 13px; color: #dc2626; }
 @media (max-width: 700px) {
@@ -17004,6 +17006,22 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
 .sp-shot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .sp-shot-text { background: none; border: 0; padding: 0; text-align: start; font: inherit; font-weight: 600; color: var(--fd-text); cursor: pointer; }
 .sp-shot-text:hover { color: var(--fd-accent); }
+/* A shot's storyboard frame and camera details. */
+.sp-shot-frame { position: relative; flex: 0 0 96px; }
+.sp-shot-frame-pick {
+  width: 96px; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--fd-border); border-radius: 4px; background: var(--fd-input-bg); color: var(--fd-text-muted); font-size: 18px; cursor: pointer;
+}
+.sp-shot-frame-pick:hover { border-color: var(--fd-accent); color: var(--fd-accent); }
+.sp-shot-frame-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp-shot-frame-remove {
+  position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--fd-border); background: var(--fd-dropdown-bg); color: var(--fd-text); font-size: 12px; line-height: 1; cursor: pointer;
+}
+.sp-shot-camera { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 5px; align-items: center; }
+.sp-shot-camera .od-select, .sp-shot-camera .sp-shot-lens { width: 100%; min-width: 0; font-size: 12px; }
+.sp-shot-setup { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; color: var(--fd-text-muted); white-space: nowrap; }
+.sp-shot-setup .sp-input { width: 48px; flex: none; }
 .sp-plugin-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* Images on costumes and looks */

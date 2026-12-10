@@ -157,7 +157,8 @@
     "empty": "ਅਜੇ ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ।",
     "previewLimit": "{{total}} ਵਿੱਚੋਂ {{shown}} ਕਤਾਰਾਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ — ਐਕਸਪੋਰਟ ਵਿੱਚ ਸਾਰੀਆਂ ਹਨ।",
     "exportCsv": "CSV ਐਕਸਪੋਰਟ ਕਰੋ…",
-    "exportPdf": "PDF ਐਕਸਪੋਰਟ ਕਰੋ…"
+    "exportPdf": "PDF ਐਕਸਪੋਰਟ ਕਰੋ…",
+    "picture": "ਤਸਵੀਰ"
   },
   "pdfExport": {
     "untitledScene": "ਬਿਨਾਂ ਨਾਮ ਦਾ ਸੀਨ",

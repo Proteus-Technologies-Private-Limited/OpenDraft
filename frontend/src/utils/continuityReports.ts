@@ -17,6 +17,8 @@ import {
 } from './sceneDetails';
 import { characterKey, jsonBlockText, singleLine } from './nodeText';
 import { t } from '../i18n';
+import { SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotFrameOf, formatSetup, type ShotDetails, type ShotField, type ShotFrame } from './shotDetails';
+import { resolveImageUrl } from './imageAsset';
 
 interface DetailedScene {
   scene: ReportScene;
@@ -120,7 +122,8 @@ export function shotListReport(input: ReportInput): ReportTable {
   const nameOf = costumeNamer(input);
   const tags = new Map(input.tags.map((tag) => [tag.id, (tag.name || tag.text).trim()]));
 
-  const rows: Array<Array<string | number>> = [];
+  type Shot = { scene: string; index: number; text: string; characters: string; tagged: string; details: ShotDetails; frame: ShotFrame | null };
+  const shots: Shot[] = [];
   const withShots = new Set<string>();
   let current: DetailedScene | null = null;
   let shotIndex = 0;
@@ -146,17 +149,44 @@ export function shotListReport(input: ReportInput): ReportTable {
     collectTagIds(node, tagIds);
     const tagged = [...new Set([...tagIds].map((id) => tags.get(id) ?? '').filter(Boolean))];
     if (scene) withShots.add(scene.scene.number);
-    rows.push([scene?.scene.number ?? '', shotIndex + 1, text, characters.join(', '), tagged.join(', ')]);
+    shots.push({
+      scene: scene?.scene.number ?? '', index: shotIndex + 1, text,
+      characters: characters.join(', '), tagged: tagged.join(', '),
+      details: readShotDetails(node.attrs?.[SHOT_DETAILS_ATTR]),
+      frame: shotFrameOf(node.attrs),
+    });
     shotIndex++;
   });
+
+  // The camera columns and the frames appear once any shot has them, so a
+  // script that records none reads as it always did.
+  const camera = shots.some(({ details: d }) => d.size || d.angle || d.movement || d.lens || d.setup);
+  const framed = shots.some((s) => s.frame);
+  const setup = shots.reduce((sum, { details: d }) => sum + (d.setup ?? 0), 0);
+  const choice = (field: ShotField, id?: string) => (id ? shotChoiceLabel(field, id) : '');
+  const summary = t('messages:reports.shotList.summary', { shots: plural(shots.length, 'shot'), scenes: plural(withShots.size, 'scene') });
   return {
     title: t('messages:reports.shotList.label'),
-    summary: t('messages:reports.shotList.summary', { shots: plural(rows.length, 'shot'), scenes: plural(withShots.size, 'scene') }),
+    summary: setup > 0 ? `${summary} · ${t('messages:reports.shotList.setupTotal', { time: formatSetup(setup) })}` : summary,
     columns: [
       t('messages:reports.shotList.columns.scene'), t('messages:reports.shotList.columns.shot'),
+      ...(camera ? [
+        t('messages:reports.shotList.columns.size'), t('messages:reports.shotList.columns.angle'),
+        t('messages:reports.shotList.columns.movement'), t('messages:reports.shotList.columns.lens'),
+        t('messages:reports.shotList.columns.setup'),
+      ] : []),
       t('messages:reports.shotList.columns.description'), t('messages:reports.shotList.columns.characters'),
       t('messages:reports.shotList.columns.tagged'),
     ],
-    rows,
+    rows: shots.map((s) => [
+      s.scene, s.index,
+      ...(camera ? [
+        choice('size', s.details.size), choice('angle', s.details.angle), choice('movement', s.details.movement),
+        s.details.lens ?? '', s.details.setup ? formatSetup(s.details.setup) : '',
+      ] : []),
+      s.text, s.characters, s.tagged,
+    ]),
+    ...(framed ? { rowImages: shots.map((s) => (s.frame ? resolveImageUrl(s.frame) : null)) } : {}),
+    ...(camera ? { repeatColumns: 2 } : {}),
   };
 }

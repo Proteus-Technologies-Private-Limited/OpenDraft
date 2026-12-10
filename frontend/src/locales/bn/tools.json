@@ -157,7 +157,8 @@
     "empty": "এখনও জানানোর মতো কিছু নেই।",
     "previewLimit": "{{total}}টি সারির মধ্যে {{shown}}টি দেখানো হচ্ছে — এক্সপোর্টে সবগুলো থাকবে।",
     "exportCsv": "CSV এক্সপোর্ট…",
-    "exportPdf": "PDF এক্সপোর্ট…"
+    "exportPdf": "PDF এক্সপোর্ট…",
+    "picture": "ছবি"
   },
   "pdfExport": {
     "untitledScene": "শিরোনামহীন সিন",

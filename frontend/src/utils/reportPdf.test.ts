@@ -122,3 +122,18 @@ describe('long rows and empty tables as PDF', () => {
     expect(nothing.y - next.y).toBeGreaterThan(28);
   });
 });
+
+describe('a report with a picture for each row', () => {
+  const rows = Array.from({ length: 40 }, (_, i) => [i + 1, `Shot ${i + 1}`]);
+  const table: ReportTable = { title: 'Shot List', columns: ['#', 'Description'], rows };
+
+  it('moves the text past the picture column, and gives each picture row its height', async () => {
+    const plain = await read(table);
+    const pictured = await read({ ...table, rowImages: rows.map(() => 'data:image/png;base64,AAAA') });
+    const x = (pages: typeof plain) => pages[0].find((i) => i.str === '#')!.x;
+    expect(x(pictured)).toBeGreaterThan(x(plain) + 80);
+    expect(pictured.length).toBeGreaterThan(plain.length);
+    const all = pictured.flat().map((i) => i.str);
+    for (let n = 1; n <= 40; n++) expect(all).toContain(`Shot ${n}`);
+  });
+});

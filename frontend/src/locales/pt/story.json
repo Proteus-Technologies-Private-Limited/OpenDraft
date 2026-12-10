@@ -716,7 +716,26 @@
     "noShots": "Nenhuma linha de plano nesta cena. Os planos escritos no roteiro aparecem aqui.",
     "emptyShot": "(plano vazio)",
     "shotCostume": "Qual figurino {{name}} usa no plano {{n}}",
-    "saveFailed": "Não foi possível salvar a cena. Tente novamente."
+    "saveFailed": "Não foi possível salvar a cena. Tente novamente.",
+    "addFrame": "Adicionar um quadro de storyboard ao plano {{n}}",
+    "changeFrame": "Trocar o quadro de storyboard do plano {{n}}",
+    "removeFrame": "Remover o quadro de storyboard do plano {{n}}",
+    "frameNotImage": "Esse arquivo não é uma imagem.",
+    "frameFailed": "Não foi possível adicionar o quadro: {{message}}",
+    "shotField": {
+      "size": "Enquadramento do plano {{n}}",
+      "angle": "Ângulo do plano {{n}}",
+      "movement": "Movimento de câmera do plano {{n}}",
+      "lens": "Lente do plano {{n}}",
+      "setup": "Tempo de preparação do plano {{n}}, em minutos"
+    },
+    "shotFieldEmpty": {
+      "size": "Enquadramento",
+      "angle": "Ângulo",
+      "movement": "Movimento"
+    },
+    "lensPlaceholder": "Lente",
+    "setupMinutes": "min de preparação"
   },
   "popout": {
     "movePanel": "Mover {{panel}} para uma nova janela",

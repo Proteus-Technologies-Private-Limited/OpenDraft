@@ -157,7 +157,8 @@
     "empty": "अद्याप अहवाल देण्यासारखे काही नाही.",
     "previewLimit": "{{total}} पैकी {{shown}} ओळी दाखवत आहे — एक्स्पोर्टमध्ये सर्व असतात.",
     "exportCsv": "CSV एक्स्पोर्ट करा…",
-    "exportPdf": "PDF एक्स्पोर्ट करा…"
+    "exportPdf": "PDF एक्स्पोर्ट करा…",
+    "picture": "चित्र"
   },
   "pdfExport": {
     "untitledScene": "शीर्षकहीन सीन",
