@@ -34,6 +34,8 @@ function withoutColours(marks: Mark[]): Mark[] {
   });
 }
 
+const withoutHighlights = (marks: Mark[]): Mark[] => marks.filter((mark) => mark.type !== 'highlight');
+
 function paint(node: JSONContent, colour: string | null, clean: boolean): JSONContent {
   if (!node.content) return node;
   return {
@@ -41,23 +43,29 @@ function paint(node: JSONContent, colour: string | null, clean: boolean): JSONCo
     content: node.content.map((child) => {
       if (child.type !== 'text') return child;
       let marks = child.marks ?? [];
-      if (clean || colour) marks = withoutColours(marks);
+      // A clean copy loses the writer's colours; otherwise only a character's
+      // highlight takes the place of the writer's, and text colour stays.
+      if (clean) marks = withoutColours(marks);
+      else if (colour) marks = withoutHighlights(marks);
       if (colour) marks = [...marks, { type: 'highlight', attrs: { color: colour } }];
       return marks.length ? { ...child, marks } : { ...child, marks: undefined };
     }),
   };
 }
 
+/** Blocks that hold other blocks rather than text. A cue's speech never runs out of one. */
+const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
+
 /**
  * `names` are character names as speakingCharacters() gives them; each is
  * highlighted in characterHighlightColor(its index).
  */
 export function highlightCharacterLines(doc: JSONContent, names: readonly string[], options: { clean: boolean }): JSONContent {
-  const colours = new Map(names.map((name, i) => [name, characterHighlightColor(i)]));
+  const colours = new Map(names.map((name, i) => [cueName(name), characterHighlightColor(i)]));
   const walk = (content: JSONContent[]): JSONContent[] => {
     let colour: string | null = null;
     return content.map((node) => {
-      if (node.type === 'dualDialogue' || node.type === 'dualDialogueColumn') {
+      if (CONTAINERS.has(node.type ?? '')) {
         colour = null;
         return { ...node, content: walk(node.content ?? []) };
       }

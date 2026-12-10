@@ -57,4 +57,29 @@ describe('highlighting characters\' lines', () => {
     highlightCharacterLines(doc, ['MAYA', 'TOM'], { clean: true });
     expect(JSON.stringify(doc)).toBe(before);
   });
+
+  it('keeps the writer\'s text colour on a highlighted line when text colours are on', () => {
+    const out = highlightCharacterLines(doc, ['TOM'], { clean: false });
+    expect(out.content![6].content![0].marks).toEqual([
+      { type: 'textStyle', attrs: { color: '#0000ff', fontFamily: 'Courier Prime' } },
+      { type: 'highlight', attrs: { color: characterHighlightColor(0) } },
+    ]);
+  });
+
+  it('reaches into AV script cells, both to highlight and to clean', () => {
+    const av: JSONContent = { type: 'doc', content: [{
+      type: 'avBlock', content: [{ type: 'avRow', content: [
+        { type: 'avCell', content: [block('action', 'Wide shot.', [{ type: 'highlight', attrs: { color: '#ff0000' } }])] },
+        { type: 'avCell', content: [block('character', 'MAYA'), block('dialogue', 'Hi.')] },
+      ] }],
+    }] };
+    const [video, audio] = highlightCharacterLines(av, ['MAYA'], { clean: true }).content![0].content![0].content!;
+    expect(highlightOf(video.content![0])).toBeNull();
+    expect(audio.content!.map(highlightOf)).toEqual([characterHighlightColor(0), characterHighlightColor(0)]);
+  });
+
+  it('matches a name however it is written', () => {
+    const out = highlightCharacterLines(doc, ['maya (cont\'d)'], { clean: false });
+    expect(highlightOf(out.content![1])).toBe(characterHighlightColor(0));
+  });
 });
