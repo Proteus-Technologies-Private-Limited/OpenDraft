@@ -4,7 +4,7 @@
  * @vitest-environment node
  */
 import { describe, it, expect } from 'vitest';
-import { sanitizeExportFilename } from './exportFilename';
+import { sanitizeExportFilename, uniqueExportFilename } from './exportFilename';
 
 describe('sanitizeExportFilename', () => {
   it('keeps a title written in any script', () => {
@@ -44,5 +44,28 @@ describe('sanitizeExportFilename', () => {
   it('stays short enough for a filesystem to accept with its extension', () => {
     const long = sanitizeExportFilename('Э'.repeat(400));
     expect(long.length).toBeLessThanOrEqual(120);
+  });
+});
+
+describe('uniqueExportFilename', () => {
+  it('appends deduplication suffixes even when the base name exceeds the max length', () => {
+    const used = new Set<string>();
+    const longBase = `${'A'.repeat(130)} - Copy`;
+    const first = uniqueExportFilename(longBase, used);
+    const second = uniqueExportFilename(longBase, used);
+    const third = uniqueExportFilename(longBase, used);
+
+    expect(first.length).toBeLessThanOrEqual(120);
+    expect(second.length).toBeLessThanOrEqual(120);
+    expect(third.length).toBeLessThanOrEqual(120);
+    expect(new Set([first, second, third]).size).toBe(3);
+    expect(second.endsWith(' (2)')).toBe(true);
+    expect(third.endsWith(' (3)')).toBe(true);
+  });
+
+  it('deduplicates case-insensitively', () => {
+    const used = new Set<string>();
+    expect(uniqueExportFilename('Draft - Alex', used)).toBe('Draft - Alex');
+    expect(uniqueExportFilename('draft - alex', used)).toBe('draft - alex (2)');
   });
 });

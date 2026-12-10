@@ -422,7 +422,8 @@
     "removeElements": "Quitar elementos…",
     "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
     "shortenScript": "Acortar guion…",
-    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras"
+    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
+    "thesaurus": "Diccionario de sinónimos…"
   },
   "help": {
     "help": "Ayuda",

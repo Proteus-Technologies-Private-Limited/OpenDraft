@@ -116,7 +116,9 @@
     "expiredOn": "a expiré le {{date}}",
     "changeExpiry": "Modifier l’expiration…",
     "saveExpiry": "Enregistrer",
-    "expiryFailed": "Impossible de modifier l’expiration."
+    "expiryFailed": "Impossible de modifier l’expiration.",
+    "creditLabel": "Afficher le lien « Écrit avec OpenDraft » sur la page de lecture",
+    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -139,7 +141,8 @@
     "expires": "Le lien expire le {{date}}",
     "expired": "Ce lien a expiré. Demandez-en un nouveau à son auteur.",
     "refused": "Cette copie de lecture ne peut pas être ouverte ici.",
-    "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note."
+    "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note.",
+    "writtenIn": "Écrit avec <brand>OpenDraft</brand>"
   },
   "submission": {
     "title": "Dossier d’envoi",
