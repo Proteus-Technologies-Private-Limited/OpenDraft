@@ -245,7 +245,8 @@
         "time": "समय",
         "pages": "पेज",
         "cast": "कलाकार"
-      }
+      },
+      "banner": "बैनर"
     },
     "dayOutOfDays": {
       "label": "कलाकारों के काम के दिन (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "खुले नोट्स",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "रिपोर्ट करने लायक कुछ नहीं है।"
+    "nothing": "रिपोर्ट करने लायक कुछ नहीं है।",
+    "callSheet": {
+      "title": "कॉल शीट: {{day}}",
+      "dayOf": "दिन {{number}} / {{total}}",
+      "crewCall": "क्रू कॉल {{time}}",
+      "pages": "{{pages}} पृष्ठ",
+      "castNumbers": "कलाकार",
+      "cast": "कलाकार सूची",
+      "scenes": "दृश्य",
+      "locations": "लोकेशन",
+      "location": "लोकेशन का नाम",
+      "address": "पता",
+      "contact": "संपर्क",
+      "notes": "नोट्स"
+    }
   },
   "backup": {
     "error": {

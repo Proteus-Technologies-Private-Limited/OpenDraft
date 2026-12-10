@@ -119,6 +119,8 @@ import SceneDetailsPanel from './SceneDetailsPanel';
 import DialogueTuner from './DialogueTuner';
 import SuggestionsPanel from './SuggestionsPanel';
 import WritingGoalsDialog from './WritingGoalsDialog';
+import ThesaurusDialog from './ThesaurusDialog';
+import { useThesaurusStore } from '../stores/thesaurusStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
 import FormatPanel from './FormatPanel';
@@ -2619,6 +2621,8 @@ const ScreenplayEditor: React.FC = () => {
   // Writing goals: count words written, run sprints (Tools → Writing Goals & Sprints).
   useWritingTracker(editor, currentScriptId || 'unsaved', !isHistoryMode);
   const writingGoalsOpen = useWritingGoalsStore((s) => s.dialogOpen);
+  const thesaurusOpen = useThesaurusStore((s) => s.open);
+  const closeThesaurus = useCallback(() => useThesaurusStore.getState().setOpen(false), []);
 
   // ── Owner starts collaboration — save current content, create own token, switch to collab mode ──
   const handleStartCollab = useCallback(async (guestSession: import('../services/api').CollabSession) => {
@@ -6694,6 +6698,7 @@ const ScreenplayEditor: React.FC = () => {
         />
       )}
       {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}
+      {!isHistoryMode && thesaurusOpen && editor && <ThesaurusDialog editor={editor} onClose={closeThesaurus} />}
       {!isHistoryMode && formatPanelOpen && editor && (
         <FormatPanel editor={editor} onClose={() => setFormatPanelOpen(false)} />
       )}

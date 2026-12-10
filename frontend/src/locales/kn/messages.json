@@ -245,7 +245,8 @@
         "time": "ಸಮಯ",
         "pages": "ಪುಟಗಳು",
         "cast": "ಕಲಾವಿದರು"
-      }
+      },
+      "banner": "ಬ್ಯಾನರ್"
     },
     "dayOutOfDays": {
       "label": "ಕಲಾವಿದರ ಕೆಲಸದ ದಿನಗಳು (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "ತೆರೆದ ಟಿಪ್ಪಣಿಗಳು",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "ವರದಿ ಮಾಡಲು ಏನೂ ಇಲ್ಲ."
+    "nothing": "ವರದಿ ಮಾಡಲು ಏನೂ ಇಲ್ಲ.",
+    "callSheet": {
+      "title": "ಕಾಲ್ ಶೀಟ್: {{day}}",
+      "dayOf": "ದಿನ {{number}} / {{total}}",
+      "crewCall": "ಸಿಬ್ಬಂದಿ ಕಾಲ್ {{time}}",
+      "pages": "{{pages}} ಪುಟಗಳು",
+      "castNumbers": "ನಟರು",
+      "cast": "ನಟರ ಪಟ್ಟಿ",
+      "scenes": "ದೃಶ್ಯಗಳು",
+      "locations": "ಚಿತ್ರೀಕರಣ ಸ್ಥಳಗಳು",
+      "location": "ಚಿತ್ರೀಕರಣ ಸ್ಥಳ",
+      "address": "ವಿಳಾಸ",
+      "contact": "ಸಂಪರ್ಕ",
+      "notes": "ಟಿಪ್ಪಣಿಗಳು"
+    }
   },
   "backup": {
     "error": {

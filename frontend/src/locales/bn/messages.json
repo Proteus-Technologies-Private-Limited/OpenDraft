@@ -245,7 +245,8 @@
         "time": "সময়",
         "pages": "পাতা",
         "cast": "অভিনেতা"
-      }
+      },
+      "banner": "ব্যানার"
     },
     "dayOutOfDays": {
       "label": "কাস্টের কাজের দিন (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "খোলা নোট",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "জানানোর মতো কিছু নেই।"
+    "nothing": "জানানোর মতো কিছু নেই।",
+    "callSheet": {
+      "title": "কল শিট: {{day}}",
+      "dayOf": "দিন {{number}} / {{total}}",
+      "crewCall": "ক্রু কল {{time}}",
+      "pages": "{{pages}} পৃষ্ঠা",
+      "castNumbers": "অভিনেতা",
+      "cast": "অভিনেতাদের তালিকা",
+      "scenes": "দৃশ্য",
+      "locations": "শুটিং লোকেশন",
+      "location": "শুটিং লোকেশনের নাম",
+      "address": "ঠিকানা",
+      "contact": "যোগাযোগ",
+      "notes": "নোট"
+    }
   },
   "backup": {
     "error": {

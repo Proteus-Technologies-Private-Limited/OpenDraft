@@ -13,7 +13,7 @@ import type { CharacterProfile, TagCategory, TagItem } from '../stores/editorSto
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
 import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './scriptTiming';
-import { parseHeading } from './scriptStatistics';
+import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
@@ -23,6 +23,8 @@ import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSch
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+
+export { cueName };
 
 export interface ReportInput {
   doc: JSONContent;
@@ -70,14 +72,6 @@ export interface BuiltInReport {
   build: (input: ReportInput) => ReportTable;
 }
 
-/** A character cue without the extensions that do not change who is talking —
- *  a comic script's balloon types (OFF), (WHISPER), (THOUGHT) among them. */
-export function cueName(text: string): string {
-  return text.trim().toUpperCase()
-    .replace(/\s*\((?:V\.O\.|O\.S\.|O\.C\.|CONT['’]?D|CONT\.?|CONTINUED|PRE-LAP|FILTERED|ON PHONE|INTO PHONE|SUBTITLED|OFF|WHISPER|THOUGHT|ELECTRONIC|BURST)\)/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 /** One scene as the reports see it. */
 export interface ReportScene {
@@ -483,7 +477,9 @@ function scheduleReport(input: ReportInput): ReportTable {
   const rows: Array<Array<string | number>> = [];
   for (const d of days) {
     const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
-    for (const scene of d.scenes) rows.push(row(name, d.day.date, scene));
+    for (const strip of d.strips) {
+      rows.push(strip.kind === 'scene' ? row(name, d.day.date, strip.scene) : [name, d.day.date, t('messages:reports.schedule.banner'), strip.text, '', '', '']);
+    }
     rows.push([name, d.day.date, t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']);
   }
   for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', scene));
@@ -728,7 +724,11 @@ export function reportToCsv(table: ReportTable): string {
  * to repeat, is split into vertical sections that follow each other, each
  * with those leading columns again.
  */
-export async function reportToPdf(table: ReportTable, scriptTitle: string): Promise<Uint8Array> {
+/**
+ * The tables as a PDF, one after another. A call sheet is several tables on
+ * one page; a report is one.
+ */
+export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTitle: string): Promise<Uint8Array> {
   const { default: jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
   const pageW = pdf.internal.pageSize.getWidth();
@@ -739,103 +739,123 @@ export async function reportToPdf(table: ReportTable, scriptTitle: string): Prom
   const lineH = fontSize * 1.25;
   const pad = 3;
 
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(fontSize);
-  // Columns share the width by how much they hold, within limits, so a
-  // heading column gets room and a count column does not hog it.
-  const measure = (s: string) => pdf.getTextWidth(s);
-  const repeat = Math.max(0, Math.min(Math.floor(table.repeatColumns ?? 0) || 0, table.columns.length - 1));
-  // A table that repeats columns may be split, so its headers wrap between
-  // words and its values are kept whole, with a point of slack against
-  // rounding. Every other table keeps the widths it always had.
-  const natural = table.columns.map((col, c) => {
-    const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
-    const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
-    return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), usable * 0.4);
-  });
-  const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
-  const all = table.columns.map((_, c) => c);
-  const lead = all.slice(0, repeat);
-  const split = lead.length > 0 && sum(all) > usable;
-  if (split) {
-    // Repeated columns take at most a third of the page, so each section has room for the rest.
-    const leadScale = Math.min(1, usable / 3 / sum(lead));
-    lead.forEach((c) => { natural[c] *= leadScale; });
-  }
-  const sections: number[][] = [];
-  if (!split) {
-    sections.push(all);
-  } else {
-    let part: number[] = [];
-    for (const c of all.slice(lead.length)) {
-      if (part.length && sum([...lead, ...part, c]) > usable) {
-        sections.push([...lead, ...part]);
-        part = [];
-      }
-      part.push(c);
-    }
-    sections.push([...lead, ...part]);
-  }
-
-  const wrap = (text: string, width: number): string[] =>
-    pdf.splitTextToSize(text, Math.max(8, width - pad * 2)) as string[];
-
   let y = margin;
-  sections.forEach((cols, section) => {
-    // One section fills the width, as a table always has; sections of a split table keep their natural widths.
-    const scale = sections.length === 1 ? usable / sum(cols) : Math.min(1, usable / sum(cols));
-    const widths = cols.map((c) => natural[c] * scale);
-    const tableW = widths.reduce((a, b) => a + b, 0);
-    const header = () => {
-      pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(13);
-      pdf.text(table.title, margin, y + 12);
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      const sub = [scriptTitle, table.summary].filter(Boolean).join(' — ');
-      if (sub) pdf.text(sub, margin, y + 26);
-      y += 36;
-      pdf.setFontSize(fontSize);
-      pdf.setFont('helvetica', 'bold');
-      const cells = cols.map((c, i) => wrap(table.columns[c], widths[i]));
-      const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
-      pdf.setFillColor(235, 235, 235);
-      pdf.rect(margin, y, tableW, h, 'F');
-      let x = margin;
-      cells.forEach((lines, i) => {
-        lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
-        x += widths[i];
-      });
-      y += h;
-      pdf.setFont('helvetica', 'normal');
-    };
+  (Array.isArray(tables) ? tables : [tables]).forEach((table, index) => {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(fontSize);
+    // Columns share the width by how much they hold, within limits, so a
+    // heading column gets room and a count column does not hog it.
+    const measure = (s: string) => pdf.getTextWidth(s);
+    const repeat = Math.max(0, Math.min(Math.floor(table.repeatColumns ?? 0) || 0, table.columns.length - 1));
+    // A table that repeats columns may be split, so its headers wrap between
+    // words and its values are kept whole, with a point of slack against
+    // rounding. Every other table keeps the widths it always had.
+    const natural = table.columns.map((col, c) => {
+      const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
+      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
+      return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), usable * 0.4);
+    });
+    const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
+    const all = table.columns.map((_, c) => c);
+    const lead = all.slice(0, repeat);
+    const split = lead.length > 0 && sum(all) > usable;
+    if (split) {
+      // Repeated columns take at most a third of the page, so each section has room for the rest.
+      const leadScale = Math.min(1, usable / 3 / sum(lead));
+      lead.forEach((c) => { natural[c] *= leadScale; });
+    }
+    const sections: number[][] = [];
+    if (!split) {
+      sections.push(all);
+    } else {
+      let part: number[] = [];
+      for (const c of all.slice(lead.length)) {
+        if (part.length && sum([...lead, ...part, c]) > usable) {
+          sections.push([...lead, ...part]);
+          part = [];
+        }
+        part.push(c);
+      }
+      sections.push([...lead, ...part]);
+    }
 
-    if (section > 0) {
-      pdf.addPage();
-      y = margin;
-    }
-    header();
-    if (table.rows.length === 0) {
-      pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
-    }
-    table.rows.forEach((row, r) => {
-      const cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
-      const h = Math.max(1, ...cells.map((l) => l.length)) * lineH + pad * 2;
-      if (y + h > pageH - margin) {
+    const wrap = (text: string, width: number): string[] =>
+      pdf.splitTextToSize(text, Math.max(8, width - pad * 2)) as string[];
+
+    sections.forEach((cols, section) => {
+      // One section fills the width, as a table always has; sections of a split table keep their natural widths.
+      const scale = sections.length === 1 ? usable / sum(cols) : Math.min(1, usable / sum(cols));
+      const widths = cols.map((c) => natural[c] * scale);
+      const tableW = widths.reduce((a, b) => a + b, 0);
+      const header = () => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(13);
+        pdf.text(table.title, margin, y + 12);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
+        if (sub) pdf.text(sub, margin, y + 26);
+        y += 36;
+        pdf.setFontSize(fontSize);
+        pdf.setFont('helvetica', 'bold');
+        const cells = cols.map((c, i) => wrap(table.columns[c], widths[i]));
+        const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
+        pdf.setFillColor(235, 235, 235);
+        pdf.rect(margin, y, tableW, h, 'F');
+        let x = margin;
+        cells.forEach((lines, i) => {
+          lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+          x += widths[i];
+        });
+        y += h;
+        headerH = 36 + h;
+        pdf.setFont('helvetica', 'normal');
+      };
+      let headerH = 0;
+      const freshRoom = () => Math.floor((pageH - margin * 2 - headerH - pad * 2) / lineH);
+
+      // A table after the first starts below the one before when its heading and a row fit.
+      if (section > 0 || (index > 0 && y + 90 > pageH - margin)) {
         pdf.addPage();
         y = margin;
-        header();
+      } else if (index > 0) {
+        y += 18;
       }
-      if (r % 2 === 1) {
-        pdf.setFillColor(248, 248, 248);
-        pdf.rect(margin, y, tableW, h, 'F');
+      header();
+      if (table.rows.length === 0) {
+        pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
+        y += lineH + pad * 2;
       }
-      let x = margin;
-      cells.forEach((lines, i) => {
-        lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
-        x += widths[i];
+      table.rows.forEach((row, r) => {
+        let cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+        // A row taller than a page (a long call-sheet note) carries on over the next;
+        // one that would fit on a fresh page starts there instead of splitting.
+        let started = false;
+        while (cells.length) {
+          const tallest = Math.max(1, ...cells.map((l) => l.length));
+          const fit = Math.floor((pageH - margin - y - pad * 2) / lineH);
+          if (fit < 1 || (fit < tallest && !started && tallest <= freshRoom())) {
+            pdf.addPage();
+            y = margin;
+            header();
+            continue;
+          }
+          started = true;
+          const lines = Math.min(tallest, fit);
+          const h = lines * lineH + pad * 2;
+          if (r % 2 === 1) {
+            pdf.setFillColor(248, 248, 248);
+            pdf.rect(margin, y, tableW, h, 'F');
+          }
+          let x = margin;
+          cells.forEach((cell, i) => {
+            cell.slice(0, lines).forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+            x += widths[i];
+          });
+          y += h;
+          cells = tallest > lines ? cells.map((cell) => cell.slice(lines)) : [];
+        }
       });
-      y += h;
     });
   });
 
