@@ -38,6 +38,11 @@
       "name": "Guion AV (dos columnas)",
       "description": "Guion de audio | video a dos columnas: comerciales, video corporativo, documental. Cada fila une un plano de video con su audio.",
       "tagline": "Guion de comercial / corporativo / documental a dos columnas"
+    },
+    "manuscript": {
+      "name": "Manuscrito",
+      "description": "Una novela u otro libro en formato de manuscrito estándar: capítulos que empiezan en página nueva, párrafos a doble espacio con sangría en la primera línea y separadores de escena.",
+      "tagline": "Novela / manuscrito en prosa, a doble espacio, capítulo a capítulo"
     }
   },
   "group": {
@@ -45,7 +50,8 @@
     "stage": "Teatro",
     "audio": "Audio",
     "comics": "Cómics",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prosa"
   },
   "picker": {
     "title": "Elegir formato de guion",

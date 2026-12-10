@@ -45,9 +45,10 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, elementIdOf } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
+import { activeFirstLineIndents, firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
 import { titlePageAlignment } from './customTitlePage';
@@ -400,6 +401,8 @@ function buildElementParagraph(
   highlightOpts: DocxHighlightOptions = {},
   /** The paragraph's line pitch (utils/lineSpacing); 12pt at standard spacing. */
   lineHeightPt: number = LINE_HEIGHT_PT,
+  /** The template's first-line indents (utils/firstLineIndent). */
+  firstLineIndents: FirstLineIndentSource | null = null,
 ): Paragraph {
   const typeName = node.type || 'general';
   const padding = DUAL_PADDING[typeName] ?? [0.3, 0.1];
@@ -468,6 +471,8 @@ function buildElementParagraph(
     }
   }
 
+  const firstLine = dualColumn ? 0 : Math.round(firstLineIndentIn(firstLineIndents, elementIdOf(node)) * TWIPS_PER_INCH);
+
   return new Paragraph({
     alignment,
     ...(tabStops ? { tabStops } : {}),
@@ -475,7 +480,7 @@ function buildElementParagraph(
     indent: {
       left: indent.left,
       right: indent.right,
-      ...(hanging !== undefined ? { hanging } : {}),
+      ...(hanging !== undefined ? { hanging } : firstLine ? { firstLine } : {}),
     },
     pageBreakBefore: pageBreakBefore || undefined,
     ...(dualColumn ? { keepNext: ['character', 'parenthetical'].includes(typeName) } : {}),
@@ -793,6 +798,7 @@ export async function exportDocx(
   // How far apart each element's lines are drawn — the template's line
   // spacing, which the editor's pagination reads too.
   const lineSpacing = getLineSpacing();
+  const firstLineIndents = activeFirstLineIndents();
 
   // Tables live alongside paragraphs: an AV body is written as a real Word
   // table so Word repeats its header row and keeps each shot whole.
@@ -879,6 +885,7 @@ export async function exportDocx(
         undefined,
         highlightOpts,
         LINE_HEIGHT_PT * lineSpacing.multiplierOf(bodyNodes[i] as { type?: string; attrs?: Record<string, unknown> }),
+        firstLineIndents,
       ),
     );
   }

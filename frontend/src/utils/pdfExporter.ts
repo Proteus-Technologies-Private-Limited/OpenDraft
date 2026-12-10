@@ -58,6 +58,7 @@ import {
 } from './footnotes';
 import { noteEntryLabel } from './noteNumbering';
 import { getTextLines } from './wrapText';
+import { firstLineColumns, activeFirstLineIndents } from './firstLineIndent';
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset, sliceParagraphRuns } from './paragraphPagination';
 import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
@@ -851,6 +852,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Line spacing (utils/lineSpacing): how far apart each element's lines are
   // drawn, from the same template the editor paginates with.
   const lineSpacing = options?.template ? lineSpacingResolver(options.template) : getLineSpacing();
+  const firstLineIndents = options?.template ?? activeFirstLineIndents();
   /** The pitch of an element's lines, in points — 12 at standard spacing. */
   const lineHeightPtOf = (n: { typeName: string; attrs?: Record<string, unknown> }): number =>
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
@@ -971,9 +973,15 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // and advances nothing; a bracketed one is spliced in as real characters,
     // padded to the width the editor reserved — see utils/footnotes.
     const refs = plan?.refsByNode.get(index);
-    const runs = refs && refs.length > 0
+    const marked = refs && refs.length > 0
       ? applyFootnoteMarkers(styled, refs, plan!.settings.markerStyle, plan!.markerWidth)
       : styled;
+    // A first-line indent is drawn and measured as leading spaces, exactly as
+    // pagination counts it; fragment offsets step back over it below.
+    const indent = firstLineColumns(firstLineIndents, elementIdOf({ type: typeName, attrs: node.attrs as Record<string, unknown> | undefined }), FONT_SCALE);
+    const runs: TextRun[] = indent > 0
+      ? [{ text: ' '.repeat(indent), bold: false, italic: false, underline: false }, ...marked]
+      : marked;
     const text = getPlainText(runs);
     const cpl = charsPerLine(typeName);
     const pageLines = Math.floor((pageHeightPt - topMarginPt - bottomMarginPt) / LINE_HEIGHT_PT);
@@ -1010,8 +1018,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             ),
           ),
           continuation: part > 0,
-          fragmentFrom: originalTextOffset(plan, index, fragment.from),
-          fragmentTo: originalTextOffset(plan, index, fragment.to),
+          fragmentFrom: originalTextOffset(plan, index, Math.max(0, fragment.from - indent)),
+          fragmentTo: originalTextOffset(plan, index, Math.max(0, fragment.to - indent)),
         });
       });
     } else

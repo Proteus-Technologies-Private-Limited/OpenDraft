@@ -10,6 +10,7 @@ import { elementIdOf as getElementId, singleLine } from '../utils/nodeText';
 // agree exactly or the editor paginates differently from the exported file.
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '../utils/paragraphPagination';
 import { getTextLines } from '../utils/wrapText';
+import { firstLineColumns, withFirstLineIndent } from '../utils/firstLineIndent';
 import { fontScaleOf, scaledCpl } from '../utils/fontScale';
 import { DEFAULT_SPACE_BEFORE, buildSpaceBefore, getSpaceBefore, type SpaceBeforeSource } from '../utils/elementSpacing';
 import { lineMultiplierFor, normalizeLineSpacing } from '../utils/lineSpacing';
@@ -52,6 +53,8 @@ export interface TemplateHints {
    * changed an element's spacing moved it on screen but not in the page count.
    */
   spaceBefore: Record<string, number>;
+  /** First-line indent in inches, per element (utils/firstLineIndent). */
+  firstLineIndent?: Record<string, number>;
 }
 
 const EMPTY_HINTS: TemplateHints = {
@@ -66,6 +69,7 @@ export interface HintSource extends SpaceBeforeSource {
   forceBreakBefore?: string[];
   lineHeightMultiplier?: Record<string, number>;
   lineSpacing?: number;
+  firstLineIndent?: Record<string, number>;
 }
 
 // computeBreaks runs on every doc change, so cache the derived Set per template
@@ -82,6 +86,7 @@ export function buildTemplateHints(tpl: HintSource | null | undefined): Template
     lineHeightMultiplier: tpl.lineHeightMultiplier ?? {},
     lineSpacing: normalizeLineSpacing(tpl.lineSpacing),
     spaceBefore: buildSpaceBefore(tpl),
+    ...(tpl.firstLineIndent ? { firstLineIndent: tpl.firstLineIndent } : {}),
   };
   hintCache.set(tpl as object, hints);
   return hints;
@@ -622,7 +627,11 @@ function computeBreaksUnlabelled(
     // the placeholder count matches exactly what the PDF will wrap, which is
     // what keeps the page count on screen equal to the page count in the file.
     const rawText = node.textContent || '';
-    const markedText = plan ? plan.textWithMarkers(index, rawText) : rawText;
+    // A first-line indent is measured as leading spaces; offsets into the
+    // measured text step back over them to reach the paragraph's own.
+    const indent = firstLineColumns(hints, elementId, scale);
+    const markedText = withFirstLineIndent(plan ? plan.textWithMarkers(index, rawText) : rawText, indent);
+    const sourceOffset = (measured: number) => originalTextOffset(plan, index, Math.max(0, measured - indent));
     // Detailed offsets are allocated only for a paragraph taller than a page.
     const textLines =
       fixedLines ?? measuredParagraphLines(node, markedText, charsPerLine(typeName, scale));
@@ -654,8 +663,8 @@ function computeBreaksUnlabelled(
       hasFragments = true;
       const parts = paragraphFragments(markedText, charsPerLine(typeName, scale));
       parts.forEach((fragment, part) => {
-        const from = originalTextOffset(plan, index, fragment.from);
-        const to = originalTextOffset(plan, index, fragment.to);
+        const from = sourceOffset(fragment.from);
+        const to = sourceOffset(fragment.to);
         const noteIds = plan
           ? (plan.refsByNode.get(index) ?? [])
               .filter(
@@ -1239,7 +1248,8 @@ export function computeSceneLengths(
     const elementId = getElementId(node);
     const textLines = nonPrinting
       ? 0
-      : getTextLines(node.textContent || '', cpl) * lineMultiplierFor(hints, typeName, elementId);
+      : getTextLines(withFirstLineIndent(node.textContent || '', firstLineColumns(hints, elementId, scale)), cpl)
+        * lineMultiplierFor(hints, typeName, elementId);
     const sb = nodeIdx === 0 || nonPrinting ? 0 : (hints.spaceBefore[elementId] ?? 0);
 
     if (typeName === 'sceneHeading') {
@@ -1292,13 +1302,14 @@ export function computePageBlocks(
   const { breaks } = computeBreaks(doc, layout, hints, plan);
 
   // Collect top-level nodes
-  const nodes: { typeName: string; text: string; offset: number; lineMul: number }[] = [];
+  const nodes: { typeName: string; text: string; offset: number; lineMul: number; indent: number }[] = [];
   doc.forEach((node, offset) => {
     nodes.push({
       typeName: node.type.name,
       text: node.textContent || '',
       offset,
       lineMul: lineMultiplierFor(hints, node.type.name, getElementId(node)),
+      indent: firstLineColumns(hints, getElementId(node), scale),
     });
   });
 
@@ -1312,10 +1323,11 @@ export function computePageBlocks(
   for (const turn of breaks) {
     if (turn.contentOffset === undefined || grids.has(turn.nodeIndex)) continue;
     const node = nodes[turn.nodeIndex];
-    const marked = plan ? plan.textWithMarkers(turn.nodeIndex, node.text) : node.text;
+    const marked = withFirstLineIndent(plan ? plan.textWithMarkers(turn.nodeIndex, node.text) : node.text, node.indent);
     const lines = paragraphFragments(marked, charsPerLine(node.typeName, scale))
       .flatMap((part) => part.lines);
-    grids.set(turn.nodeIndex, lines.map((line) => originalTextOffset(plan, turn.nodeIndex, line.from)));
+    grids.set(turn.nodeIndex, lines.map((line) =>
+      originalTextOffset(plan, turn.nodeIndex, Math.max(0, line.from - node.indent))));
   }
   const pages: PageContentInfo[] = [];
   for (let page = 0; page < starts.length; page++) {
@@ -1352,7 +1364,7 @@ export function computePageBlocks(
         lines = grid
           ? grid.filter((offset) => offset >= from &&
               (offset < to || to === node.text.length && offset === to)).length
-          : getTextLines(displayed, charsPerLine(node.typeName, scale));
+          : getTextLines(from === 0 ? withFirstLineIndent(displayed, node.indent) : displayed, charsPerLine(node.typeName, scale));
         lines *= node.lineMul;
       }
       const sb = firstPrinting || nonPrinting ? 0 : (hints.spaceBefore[node.typeName] ?? 0);

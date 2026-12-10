@@ -60,6 +60,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.avScript.description'),
     tagline: () => t('templates:system.avScript.tagline'),
   },
+  __manuscript__: {
+    name: () => t('templates:system.manuscript.name'),
+    description: () => t('templates:system.manuscript.description'),
+    tagline: () => t('templates:system.manuscript.tagline'),
+  },
 };
 
 const GROUP_TEXT: Record<string, () => string> = {
@@ -68,6 +73,7 @@ const GROUP_TEXT: Record<string, () => string> = {
   Audio: () => t('templates:group.audio'),
   Comics: () => t('templates:group.comics'),
   AV: () => t('templates:group.av'),
+  Prose: () => t('templates:group.prose'),
 };
 
 function systemText(tpl: Pick<FormattingTemplate, 'id' | 'category'>): SystemText | null {

@@ -196,6 +196,7 @@
   "templates:editor.numbering.style",
   "templates:editor.transparent",
   "templates:group.audio",
+  "templates:group.prose",
   "templates:system.podcast.name",
   "toolbar:layout.items.statusPage.label",
   "toolbar:layout.items.zoom.label",

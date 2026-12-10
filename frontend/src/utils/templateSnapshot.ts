@@ -229,6 +229,13 @@ export function parseTemplateSnapshot(
         ))
     )
       return null;
+    if (
+      value.firstLineIndent !== undefined &&
+      (!record(value.firstLineIndent) ||
+        !Object.keys(value.firstLineIndent).every(elementId) ||
+        !Object.values(value.firstLineIndent).every((v) => finite(v) && v >= 0 && v <= 3))
+    )
+      return null;
     // Script-wide line spacing (utils/lineSpacing). Accepted up to 4 rather
     // than the 2 this version offers, so a script from a later version that
     // allows more still opens here — it is clamped at layout, not refused.

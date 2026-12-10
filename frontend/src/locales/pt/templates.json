@@ -38,6 +38,11 @@
       "name": "Roteiro AV (duas colunas)",
       "description": "Roteiro de Áudio | Vídeo em duas colunas — comerciais, vídeos corporativos, documentários. Cada linha une um plano de vídeo ao seu áudio.",
       "tagline": "Roteiro de duas colunas para comercial / corporativo / documentário"
+    },
+    "manuscript": {
+      "name": "Manuscrito",
+      "description": "Um romance ou outro livro no formato de manuscrito padrão: capítulos que começam em nova página, parágrafos em espaço duplo com recuo na primeira linha e quebras de cena.",
+      "tagline": "Romance / manuscrito em prosa, espaço duplo, capítulo a capítulo"
     }
   },
   "group": {
@@ -45,7 +50,8 @@
     "stage": "Teatro",
     "audio": "Áudio",
     "comics": "Quadrinhos",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prosa"
   },
   "picker": {
     "title": "Escolher formato de roteiro",
