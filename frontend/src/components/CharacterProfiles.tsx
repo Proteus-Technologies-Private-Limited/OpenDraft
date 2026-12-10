@@ -33,6 +33,7 @@ import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneD
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { goToPosition, useNarrowPanel, jumpToPanel } from '../utils/storyPanels';
+import { cleanTraitName, traitNames, traitValue, withTrait, withoutTrait } from '../utils/characterTraits';
 import { CompletenessRing, DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs, type CompletenessField } from './StoryPanelParts';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -134,6 +135,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
     characterProfiles,
     upsertCharacterProfile,
     deleteCharacterProfile,
+    setCharacterProfiles,
     characterRelationships,
     upsertCharacterRelationship,
     deleteCharacterRelationship,
@@ -163,6 +165,9 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   const [pendingRemoveChar, setPendingRemoveChar] = useState<string | null>(null);
   const [isWide, setIsWide] = useState(false);
   const [newCostumeName, setNewCostumeName] = useState('');
+  const [newTraitName, setNewTraitName] = useState('');
+  const [pendingRemoveTrait, setPendingRemoveTrait] = useState<string | null>(null);
+  const fieldNames = useMemo(() => traitNames(characterProfiles), [characterProfiles]);
 
   // Image picker state
   const [imagePickerFor, setImagePickerFor] = useState<string | null>(null);
@@ -738,6 +743,56 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
         </div>
 
         <div className="sp-field">
+          <div className="sp-sec">{t('characters.traits')}<small>{t('characters.traitsHelp')}</small></div>
+          {fieldNames.length > 0 && (
+            <div className="char-traits">
+              {fieldNames.map((field) => (
+                <div key={field} className="sp-field">
+                  <div className="char-trait-label">
+                    <span className="sp-label">{field}</span>
+                    <button
+                      type="button"
+                      className="sp-icon-btn"
+                      onClick={() => setPendingRemoveTrait(field)}
+                      title={t('characters.removeTrait', { field })}
+                      aria-label={t('characters.removeTrait', { field })}
+                    >
+                      &times;
+                    </button>
+                  </div>
+                  <DraftText
+                    value={traitValue(prof, field)}
+                    aria-label={t('characters.traitValue', { field, name })}
+                    onCommit={(v) => upsertCharacterProfile(name, { traits: withTrait(prof.traits, field, v.trim()) })}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          <form
+            className="sp-inline-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const field = cleanTraitName(newTraitName);
+              if (!field) return;
+              if (!fieldNames.some((f) => f.toLocaleLowerCase() === field.toLocaleLowerCase())) {
+                upsertCharacterProfile(name, { traits: withTrait(prof.traits, field, '') });
+              }
+              setNewTraitName('');
+            }}
+          >
+            <input
+              className="sp-input"
+              value={newTraitName}
+              placeholder={t('characters.newTraitPlaceholder')}
+              aria-label={t('characters.addTrait')}
+              onChange={(e) => setNewTraitName(e.target.value)}
+            />
+            <button type="submit" className="sp-btn" disabled={!cleanTraitName(newTraitName)}>{t('characters.addTrait')}</button>
+          </form>
+        </div>
+
+        <div className="sp-field">
           <div className="sp-sec">{t('characters.costumes')} <span className="sp-sec-count">{owned.length || ''}</span><small>{t('characters.costumesHelp')}</small></div>
           <div className="sp-owned">
             {owned.length === 0 && <div className="sp-note">{t('characters.noCostumes')}</div>}
@@ -1140,6 +1195,30 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
 
       {lightboxImage && (
         <ImageLightbox url={lightboxImage.url} name={lightboxImage.name} onClose={() => setLightboxImage(null)} />
+      )}
+
+      {pendingRemoveTrait && (
+        <ModalOverlay className="dialog-overlay" onClick={() => setPendingRemoveTrait(null)}>
+          <div className="dialog-box" onClick={(e) => e.stopPropagation()}>
+            <div className="dialog-header">{t('characters.removeTraitTitle')}</div>
+            <div className="dialog-body">
+              <p style={{ margin: 0 }}>{t('characters.removeTraitConfirm', { field: pendingRemoveTrait })}</p>
+            </div>
+            <div className="dialog-actions">
+              <button onClick={() => setPendingRemoveTrait(null)}>{t('common:cancel')}</button>
+              <button
+                className="dialog-primary"
+                style={{ background: '#c0392b' }}
+                onClick={() => {
+                  setCharacterProfiles(characterProfiles.map((p) => (p.traits ? { ...p, traits: withoutTrait(p.traits, pendingRemoveTrait) } : p)));
+                  setPendingRemoveTrait(null);
+                }}
+              >
+                {t('common:remove')}
+              </button>
+            </div>
+          </div>
+        </ModalOverlay>
       )}
 
       {pendingRemoveChar && (

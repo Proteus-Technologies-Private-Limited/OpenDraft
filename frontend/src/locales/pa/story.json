@@ -618,7 +618,15 @@
       "costumes": "ਪੁਸ਼ਾਕਾਂ, ਕ੍ਰਮ ਵਿੱਚ",
       "with": "ਨਾਲ",
       "lines": "ਲਾਈਨਾਂ"
-    }
+    },
+    "traits": "ਤੁਹਾਡੇ ਫੀਲਡ",
+    "traitsHelp": "ਨਸਲ, ਅਪਾਹਜਤਾ, ਉਮਰ ਸਮੂਹ… ਹਰ ਕਿਰਦਾਰ ਉੱਤੇ",
+    "traitValue": "{{name}} ਦਾ {{field}}",
+    "addTrait": "ਫੀਲਡ ਜੋੜੋ",
+    "newTraitPlaceholder": "ਨਵਾਂ ਫੀਲਡ, ਜਿਵੇਂ ਨਸਲ",
+    "removeTrait": "{{field}} ਫੀਲਡ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਓ",
+    "removeTraitTitle": "ਫੀਲਡ ਹਟਾਓ",
+    "removeTraitConfirm": "ਕੀ {{field}} ਫੀਲਡ ਅਤੇ ਉਸ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਉਣਾ ਹੈ?"
   },
   "storyMap": {
     "title": "ਕਹਾਣੀ ਨਕਸ਼ਾ",

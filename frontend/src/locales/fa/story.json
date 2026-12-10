@@ -618,7 +618,15 @@
       "costumes": "لباس‌ها، به ترتیب",
       "with": "همراه با",
       "lines": "خط‌ها"
-    }
+    },
+    "traits": "فیلدهای شما",
+    "traitsHelp": "قومیت، معلولیت، بازهٔ سنی… برای هر شخصیت",
+    "traitValue": "{{field}} ِ {{name}}",
+    "addTrait": "افزودن فیلد",
+    "newTraitPlaceholder": "فیلد جدید، مثلاً قومیت",
+    "removeTrait": "حذف فیلد {{field}} از همهٔ شخصیت‌ها",
+    "removeTraitTitle": "حذف فیلد",
+    "removeTraitConfirm": "فیلد {{field}} و محتوای آن از همهٔ شخصیت‌ها حذف شود؟"
   },
   "storyMap": {
     "title": "نقشه داستان",

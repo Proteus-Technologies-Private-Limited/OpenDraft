@@ -23,6 +23,7 @@ import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSch
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+import { firstAppearancesReport, representationReport } from './representationReports';
 
 export { cueName };
 
@@ -420,7 +421,7 @@ export function silentAppearances(scenes: ReportScene[], names: Iterable<string>
 }
 
 /** Every character the script knows: a profile, a line, or a Cast tag. */
-function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
+export function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
   const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
   return new Set<string>([
     ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => [...s.speakers, ...s.present]),
@@ -689,6 +690,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
+  { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },

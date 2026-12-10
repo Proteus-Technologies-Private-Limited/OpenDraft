@@ -16964,6 +16964,11 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-kv dd { margin: 0; min-width: 0; }
 .sp-inline-form { display: flex; gap: 6px; align-items: center; }
 .sp-inline-form .sp-input { flex: 1; min-width: 80px; }
+.char-traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 12px; margin-bottom: 8px; }
+.char-traits .sp-field { margin: 0; }
+.char-trait-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.char-trait-label .sp-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.char-trait-label .sp-icon-btn { width: 22px; height: 22px; font-size: 13px; }
 
 /* Scene Details */
 .sp-scene-head { display: flex; align-items: center; gap: 8px; }

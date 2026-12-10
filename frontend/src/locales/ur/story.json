@@ -618,7 +618,15 @@
       "costumes": "ملبوسات، ترتیب سے",
       "with": "ساتھ",
       "lines": "لائنیں"
-    }
+    },
+    "traits": "آپ کے فیلڈ",
+    "traitsHelp": "نسل، معذوری، عمر کی حد… ہر کردار پر",
+    "traitValue": "{{name}} کا {{field}}",
+    "addTrait": "فیلڈ شامل کریں",
+    "newTraitPlaceholder": "نیا فیلڈ، مثلاً نسل",
+    "removeTrait": "{{field}} فیلڈ ہر کردار سے ہٹائیں",
+    "removeTraitTitle": "فیلڈ ہٹائیں",
+    "removeTraitConfirm": "{{field}} فیلڈ اور اس کا مواد ہر کردار سے ہٹا دیں؟"
   },
   "storyMap": {
     "title": "اسٹوری میپ",

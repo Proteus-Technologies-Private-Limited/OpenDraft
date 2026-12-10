@@ -5,6 +5,7 @@ import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
+import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
@@ -750,6 +751,12 @@ export interface CharacterProfile {
    * absent on every profile written before Table Read existed.
    */
   voice?: CharacterVoice;
+  /**
+   * The writer's own fields, by name — ethnicity, disability, age range,
+   * whatever the script needs to track (utils/characterTraits). Optional,
+   * and absent on every profile written before they existed.
+   */
+  traits?: Record<string, string>;
 }
 
 /**
@@ -794,6 +801,8 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     images: Array.isArray(prof.images) ? (prof.images as string[]) : [],
     costumes: cleanCostumes(prof.costumes),
   };
+  const traits = cleanTraits(prof.traits);
+  if (Object.keys(traits).length) fields.traits = traits;
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
@@ -1380,12 +1389,14 @@ export function renameCharacterData(data: CharacterData, from: string, to: strin
   if (source && target) {
     const merged: CharacterProfile = { ...target };
     for (const [k, v] of Object.entries(source) as [keyof CharacterProfile, unknown][]) {
-      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes') continue;
+      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes' || k === 'traits') continue;
       if (typeof v === 'string' && v && !merged[k]) (merged as unknown as Record<string, unknown>)[k] = v;
     }
     merged.images = [...target.images, ...source.images.filter((i) => !target.images.includes(i))];
     if (!target.voice && source.voice) merged.voice = source.voice;
     merged.costumes = mergeCostumes(target.costumes ?? [], source.costumes ?? []);
+    const traits = mergeTraits(target.traits, source.traits);
+    if (traits) merged.traits = traits;
     characterProfiles = data.characterProfiles
       .filter((p) => p.name !== from)
       .map((p) => (p.name === to ? merged : p));

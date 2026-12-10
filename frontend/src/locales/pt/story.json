@@ -634,7 +634,15 @@
       "costumes": "Figurinos, em ordem",
       "with": "Com",
       "lines": "Falas"
-    }
+    },
+    "traits": "Seus campos",
+    "traitsHelp": "etnia, deficiência, faixa etária… em cada personagem",
+    "traitValue": "{{field}} de {{name}}",
+    "addTrait": "Adicionar campo",
+    "newTraitPlaceholder": "Novo campo, ex.: Etnia",
+    "removeTrait": "Remover o campo {{field}} de todos os personagens",
+    "removeTraitTitle": "Remover campo",
+    "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?"
   },
   "storyMap": {
     "title": "Mapa da história",
