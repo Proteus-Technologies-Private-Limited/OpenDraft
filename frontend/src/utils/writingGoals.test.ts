@@ -64,6 +64,9 @@ describe('goals, history and the heat-map', () => {
     expect(normalizeGoals({ draftTarget: 110, draftUnit: 'words', draftDeadline: '2027-03-01' }))
       .toMatchObject({ draftTarget: 110, draftUnit: 'words', draftDeadline: '2027-03-01' });
     expect(normalizeGoals({ draftDeadline: 'March' }).draftDeadline).toBe('');
+    expect(normalizeGoals({ draftDeadline: '2027-02-30' }).draftDeadline).toBe('');
+    expect(normalizeGoals({ draftDeadline: '2027-13-01' }).draftDeadline).toBe('');
+    expect(normalizeGoals({ draftDeadline: '2028-02-29' }).draftDeadline).toBe('2028-02-29');
     expect(normalizeHistory({ '2026-10-01': { words: 12, pages: 1 }, bad: { words: 1 }, '2026-10-02': { words: 0 } }))
       .toEqual({ '2026-10-01': { words: 12, pages: 1 } });
   });

@@ -124,6 +124,14 @@ export function goalFraction(done: number, target: number): number {
   return target > 0 ? Math.min(1, done / target) : 0;
 }
 
+/** A real day written YYYY-MM-DD: not 2026-02-30 or 2026-13-01. */
+function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+}
+
 /** Normalizes stored goals: non-negative whole numbers, a known unit. */
 export function normalizeGoals(raw: unknown): WritingGoals {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -134,7 +142,7 @@ export function normalizeGoals(raw: unknown): WritingGoals {
     sessionUnit: r.sessionUnit === 'pages' ? 'pages' : 'words',
     draftTarget: n(r.draftTarget),
     draftUnit: r.draftUnit === 'words' ? 'words' : 'pages',
-    draftDeadline: typeof r.draftDeadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.draftDeadline) ? r.draftDeadline : '',
+    draftDeadline: typeof r.draftDeadline === 'string' && isCalendarDate(r.draftDeadline) ? r.draftDeadline : '',
   };
 }
 

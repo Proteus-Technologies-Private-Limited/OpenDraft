@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
+import { useProjectStore } from '../stores/projectStore';
 import { dayKey, draftPlan, type DraftPlan } from '../utils/writingGoals';
 import Select from './Select';
 
@@ -18,14 +19,16 @@ const WritingGoalsDialog: React.FC = () => {
   const startSprint = useWritingGoalsStore((s) => s.startSprint);
   const endSprint = useWritingGoalsStore((s) => s.endSprint);
   const setOpen = useWritingGoalsStore((s) => s.setDialogOpen);
-  // The open script's length, as the tracker last counted it.
+  // The open script's length, as the tracker last counted it. Just after
+  // switching scripts that is still the previous one's, so it is not shown.
   const baseline = useWritingGoalsStore((s) => s.baseline);
+  const scriptKey = useProjectStore((s) => s.currentScriptId) || 'unsaved';
   const [minutes, setMinutes] = useState(15);
   const [noBackspace, setNoBackspace] = useState(false);
   const today = history[dayKey(new Date())]?.words ?? 0;
   const close = () => setOpen(false);
   const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0));
-  const plan = baseline ? draftPlan(goals, baseline, new Date()) : null;
+  const plan = baseline && baseline.scriptKey === scriptKey ? draftPlan(goals, baseline, new Date()) : null;
   const amount = (p: DraftPlan, n: number) => (p.unit === 'pages' ? t('goals.draft.pages', { count: n }) : t('goals.draft.words', { count: n }));
   const planText = (p: DraftPlan) => {
     const progress = t('goals.draft.progress', { done: p.done, target: amount(p, p.target) });
