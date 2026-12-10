@@ -422,7 +422,8 @@
     "storyboard": "Roteiro ilustrado…",
     "storyboardTip": "Imagens para cada cena e cada plano",
     "shortenScript": "Encurtar roteiro…",
-    "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras"
+    "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras",
+    "thesaurus": "Dicionário de sinônimos…"
   },
   "help": {
     "help": "Ajuda",

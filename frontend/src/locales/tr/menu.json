@@ -417,7 +417,8 @@
     "storyboard": "Hikâye panosu…",
     "storyboardTip": "Her sahne ve çekim için kareler",
     "shortenScript": "Senaryoyu Kısalt…",
-    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar"
+    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar",
+    "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
   "help": {
     "help": "Yardım",

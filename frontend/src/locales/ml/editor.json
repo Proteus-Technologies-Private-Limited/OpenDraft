@@ -162,7 +162,12 @@
     "versions_other": "{{count}} വേർഷനുകൾ",
     "addToDictionary": "നിഘണ്ടുവിൽ ചേർക്കുക",
     "addToDictionaryMore": "നിഘണ്ടുവിൽ ചേർക്കുക…",
-    "projectDictionary": "പ്രോജക്റ്റ് നിഘണ്ടു"
+    "projectDictionary": "പ്രോജക്റ്റ് നിഘണ്ടു",
+    "synonyms": "പര്യായപദങ്ങൾ",
+    "synonymsLoading": "ലോഡ് ചെയ്യുന്നു…",
+    "noSynonyms": "പര്യായപദങ്ങളില്ല",
+    "thesaurus": "പര്യായ നിഘണ്ടു…",
+    "synonymsOf": "“{{word}}” എന്നതിന്റെ പര്യായങ്ങൾ"
   },
   "revisionColors": {
     "white": "വെള്ള",

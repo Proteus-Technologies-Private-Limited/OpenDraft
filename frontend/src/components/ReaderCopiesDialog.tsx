@@ -18,7 +18,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { ApiError, dispatchApiEvent } from '../services/api';
 import {
-  errorCode, expiryChoiceFor, expiryTime, readerCopies, readerLink, refusalMessage,
+  errorCode, expiryChoiceFor, expiryTime, readCreditPreference, readerCopies, readerLink, refusalMessage, writeCreditPreference,
   type Expiry, type ExpiryChoice, type ReaderCopyMode, type ReaderCopySummary, type ReaderFeedback,
 } from '../services/readerCopies';
 import { cloudCounterpart, supportsDeviceSync } from '../services/deviceProjectSync';
@@ -33,7 +33,7 @@ const without = <T,>(map: Record<string, T>, key: string): Record<string, T> =>
 
 type Failure = 'readerCopies.makeFailed' | 'readerCopies.loadFailed' | 'readerCopies.feedbackFailed'
   | 'readerCopies.revokeFailed' | 'readerCopies.deleteNoteFailed' | 'readerCopies.deleteFailed'
-  | 'readerCopies.expiryFailed';
+  | 'readerCopies.expiryFailed' | 'readerCopies.creditFailed';
 
 const NO_EXPIRY: Expiry = { choice: 'never', date: '' };
 
@@ -88,6 +88,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [mode, setMode] = useState<ReaderCopyMode>('frozen');
   const [expiry, setExpiry] = useState<Expiry>(NO_EXPIRY);
+  const [showCredit, setShowCredit] = useState(() => readCreditPreference());
   // The copy whose expiry is being changed, the choice so far, and the one it opened with.
   const [editing, setEditing] = useState<{ token: string; expiry: Expiry; initial: Expiry } | null>(null);
   const linkFields = useRef(new Map<string, HTMLInputElement>());
@@ -133,7 +134,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
         return;
       }
       const made = await readerCopies.create(documentTitle || t('readerPage.untitled'), editor.getJSON() as JSONContent,
-        { ...(sourceProject ? { project_id: sourceProject } : {}), script_id: scriptId }, { mode, expiresAt });
+        { ...(sourceProject ? { project_id: sourceProject } : {}), script_id: scriptId }, { mode, expiresAt, showCredit });
       setCopies((prev) => [made, ...(Array.isArray(prev) ? prev : [])]);
       await copyLink(made.token);
     } catch (err) {
@@ -164,6 +165,22 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
     } catch (err) {
       console.error('[reader copies] could not change the expiry', err);
       fail(err, 'readerCopies.expiryFailed');
+    }
+  };
+
+  const updateCreditPref = (next: boolean) => {
+    setShowCredit(next);
+    writeCreditPreference(next);
+  };
+
+  const toggleCopyCredit = async (token: string, next: boolean) => {
+    setError(null);
+    try {
+      const updated = await readerCopies.setCredit(token, next);
+      setCopies((prev) => (Array.isArray(prev) ? prev.map((c) => (c.token === updated.token ? updated : c)) : prev));
+    } catch (err) {
+      console.error('[reader copies] could not update the reader page credit', err);
+      fail(err, 'readerCopies.creditFailed');
     }
   };
 
@@ -271,6 +288,10 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                     </label>
                   </fieldset>
                   <ExpiryPicker id="reader-copy-new-expiry" value={expiry} onChange={setExpiry} />
+                  <label className="reader-copy-credit">
+                    <input type="checkbox" checked={showCredit} onChange={(e) => updateCreditPref(e.target.checked)} />
+                    {' '}{t('readerCopies.creditLabel')}
+                  </label>
                 </div>
               )}
               <button type="button" className="dialog-btn dialog-btn-primary" disabled={busy || !scriptId} onClick={() => void make()}>
@@ -343,6 +364,13 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                               </button>
                             )}
                           </div>
+                          {!copy.revoked_at && (
+                            <label className="reader-copy-credit reader-copy-meta">
+                              <input type="checkbox" checked={Boolean(copy.show_credit)}
+                                onChange={(e) => void toggleCopyCredit(copy.token, e.target.checked)} />
+                              {' '}{t('readerCopies.creditLabel')}
+                            </label>
+                          )}
                           {editing?.token === copy.token && (
                             <div className="reader-copy-actions">
                               <ExpiryPicker id={`reader-copy-expiry-${copy.token}`} value={editing.expiry}

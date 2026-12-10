@@ -366,3 +366,23 @@ def test_the_body_limit_matches_the_path_under_a_root_path():
              "headers": [(b"content-length", b"11")]}
     asyncio.run(limited(scope, receive, send))
     assert sent[0]["status"] == 413
+
+
+def test_show_credit_is_optional_and_toggleable_by_writer(client):
+    hidden = make(client)
+    assert hidden["show_credit"] is False
+    assert client.get(f"/api/read/{hidden['token']}").json()["show_credit"] is False
+
+    shown = make(client, show_credit=True)
+    assert shown["show_credit"] is True
+    assert client.get(f"/api/read/{shown['token']}").json()["show_credit"] is True
+
+    client.who["user"] = OTHER
+    assert client.patch(f"/api/reader-copies/{shown['token']}", json={"show_credit": False}).status_code == 404
+    client.who["user"] = WRITER
+
+    updated = client.patch(f"/api/reader-copies/{shown['token']}", json={"show_credit": False})
+    assert updated.status_code == 200
+    assert updated.json()["show_credit"] is False
+    assert client.get(f"/api/read/{shown['token']}").json()["show_credit"] is False
+    assert client.patch(f"/api/reader-copies/{shown['token']}", json={"show_credit": None}).status_code == 422
