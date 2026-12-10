@@ -125,6 +125,8 @@ import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
 import FormatPanel from './FormatPanel';
 import StatusBar from './StatusBar';
+import { StatusItem } from './StatusItems';
+import { useTypingSound } from '../hooks/useTypingSound';
 import SearchReplace, { createSearchPlugin } from './SearchReplace';
 import GoToPage from './GoToPage';
 import ElementPicker from './ElementPicker';
@@ -154,6 +156,8 @@ const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smart
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
 const NO_ENDNOTE_PAGES: EndnotePage[] = [];
+/** What Focus Mode's strip shows along the bottom (View → Focus Mode → Word count strip). */
+const FOCUS_STRIP_ITEMS = ['status-words', 'status-progress', 'status-page'];
 import { HANDWRITING_EVENT } from '../utils/handwriting';
 import { ELEMENT_MENU_EVENT } from '../utils/elementMenu';
 import { insertMacro, macroForEvent } from './macroActions';
@@ -1112,7 +1116,9 @@ const ScreenplayEditor: React.FC = () => {
   // Phone view: the same pages, reflowed to the screen (see ViewLayout).
   const phoneView = viewLayout === 'phone' || (foldState.foldable && foldState.fold === 'book');
   // Speed view: the page's sheet with the page breaks taken out, for drafting.
-  const speedView = viewLayout === 'speed';
+  // Focus Mode's text-only option writes on the same sheet.
+  const focusPlainActive = useEditorStore((s) => s.focusMode && s.focusPlain) && !isHistoryMode;
+  const speedView = viewLayout === 'speed' || focusPlainActive;
   const phoneViewRef = useRef(phoneView);
   phoneViewRef.current = phoneView;
   // Speed view draws no gap between pages, so the overlay must not subtract
@@ -2574,6 +2580,8 @@ const ScreenplayEditor: React.FC = () => {
   const focusMode = useEditorStore((s) => s.focusMode);
   const focusTypewriter = useEditorStore((s) => s.focusTypewriter);
   const focusDim = useEditorStore((s) => s.focusDim);
+  const focusStrip = useEditorStore((s) => s.focusStrip);
+  const focusSound = useEditorStore((s) => s.focusSound);
   const setFocusMode = useEditorStore((s) => s.setFocusMode);
   const focusActive = focusMode && !isHistoryMode;
   const scribbleDocked = !isHistoryMode && !focusActive && padPosture && padCanDock;
@@ -2594,6 +2602,8 @@ const ScreenplayEditor: React.FC = () => {
       void setAppFullscreen(false);
     };
   }, [focusActive, setFocusMode]);
+
+  useTypingSound(editor && !editor.isDestroyed ? editor.view.dom : null, focusActive && focusSound);
 
   // Leaving the editor (back to projects, a version preview) leaves Focus Mode too.
   useEffect(() => () => useEditorStore.getState().setFocusMode(false), []);
@@ -3102,7 +3112,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     const raf = requestAnimationFrame(() => requestAnimationFrame(measureOverlays));
     return () => cancelAnimationFrame(raf);
-  }, [viewLayout, measureOverlays]);
+  }, [viewLayout, speedView, measureOverlays]);
 
   // So does anything that reflows the phone view: zoom (which sets its line
   // length), turning the phone, a web font arriving. The page view's sheet is
@@ -6122,7 +6132,7 @@ const ScreenplayEditor: React.FC = () => {
   };
 
   return (
-    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}` : ''}`}>
+    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
       {panelWindows}
       {isHistoryMode && (
         <div className="history-banner">
@@ -6648,6 +6658,11 @@ const ScreenplayEditor: React.FC = () => {
         <div className="status-bar-row" style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatusBar editor={editor} editorMain={editorMainEl} />
           <PluginStatusBarItems editor={editor} />
+        </div>
+      )}
+      {focusActive && focusStrip && (
+        <div className="focus-strip">
+          {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}
         </div>
       )}
       {!isHistoryMode && <SearchReplace editor={editor} />}

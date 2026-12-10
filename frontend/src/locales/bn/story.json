@@ -188,7 +188,11 @@
     "sequenceName": "সিকোয়েন্সের নাম",
     "renameSequence": "সিকোয়েন্সের নাম বদলান",
     "deleteSequence": "সিকোয়েন্স মুছুন (আনডু করা যায়)",
-    "untitledSection": "শিরোনামহীন সেকশন"
+    "untitledSection": "শিরোনামহীন সেকশন",
+    "target": "লক্ষ্য",
+    "targetTitle": "এই দৃশ্যের পাতার লক্ষ্য",
+    "targetForScene": "দৃশ্য {{number}}-এর পাতার লক্ষ্য",
+    "targetProgress": "লেখা পাতা / লক্ষ্য"
   },
   "relMap": {
     "characterA": "চরিত্র A",

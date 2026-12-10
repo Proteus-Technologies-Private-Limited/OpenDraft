@@ -188,7 +188,11 @@
     "sequenceName": "Sekans adı",
     "renameSequence": "Sekansı yeniden adlandır",
     "deleteSequence": "Sekansı sil (geri alınabilir)",
-    "untitledSection": "Adsız bölüm"
+    "untitledSection": "Adsız bölüm",
+    "target": "Hedef",
+    "targetTitle": "Bu sahne için sayfa hedefi",
+    "targetForScene": "{{number}}. sahne için sayfa hedefi",
+    "targetProgress": "Yazılan sayfa / hedef"
   },
   "relMap": {
     "characterA": "Karakter A",

@@ -188,7 +188,11 @@
     "sequenceName": "ਸੀਕੁਐਂਸ ਦਾ ਨਾਮ",
     "renameSequence": "ਸੀਕੁਐਂਸ ਦਾ ਨਾਮ ਬਦਲੋ",
     "deleteSequence": "ਸੀਕੁਐਂਸ ਮਿਟਾਓ (ਅਣਕੀਤਾ ਹੋ ਸਕਦੀ ਹੈ)",
-    "untitledSection": "ਬਿਨਾਂ ਨਾਮ ਦਾ ਸੈਕਸ਼ਨ"
+    "untitledSection": "ਬਿਨਾਂ ਨਾਮ ਦਾ ਸੈਕਸ਼ਨ",
+    "target": "ਟੀਚਾ",
+    "targetTitle": "ਇਸ ਦ੍ਰਿਸ਼ ਲਈ ਪੰਨਿਆਂ ਦਾ ਟੀਚਾ",
+    "targetForScene": "ਦ੍ਰਿਸ਼ {{number}} ਲਈ ਪੰਨਿਆਂ ਦਾ ਟੀਚਾ",
+    "targetProgress": "ਲਿਖੇ ਪੰਨੇ / ਟੀਚਾ"
   },
   "relMap": {
     "characterA": "ਕਿਰਦਾਰ A",

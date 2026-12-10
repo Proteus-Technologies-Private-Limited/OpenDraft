@@ -22,9 +22,12 @@ import { FaPlus, FaPen, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
 import { sceneHeadingPositions } from '../utils/sceneHeadingPositions';
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
-import { computeScriptStructure, type StructureScene } from '../utils/scriptStructure';
+import { computeScriptStructure, type StructureScene, type StructureSection } from '../utils/scriptStructure';
 import { safeSequenceColor } from '../utils/formatAnnotations';
 import { reorderScene } from '../editor/sceneReorder';
+import { scenePageTargets, targetProgress, type TargetProgress } from '../utils/sceneTargets';
+import { withPageTarget } from '../utils/sceneDetails';
+import { writeSceneDetails } from '../utils/storyPanels';
 
 interface Props {
   editor: Editor | null;
@@ -36,6 +39,24 @@ interface SequenceInfo {
   id: string;
   name: string;
   color: string;
+}
+
+/** Pages written against the target, with a bar that fills to it. */
+const Progress: React.FC<{ progress: TargetProgress; label: string }> = ({ progress, label }) => {
+  const over = progress.pages > progress.target;
+  return (
+    <span className={`outline-target-progress${over ? ' over' : ''}`} title={label}>
+      <span className="outline-target-bar" aria-hidden="true">
+        <span style={{ width: `${Math.min(100, (progress.pages / progress.target) * 100)}%` }} />
+      </span>
+      {progress.pages.toFixed(1)} / {progress.target.toFixed(1)}p
+    </span>
+  );
+};
+
+/** Scenes under a Section and its subsections. */
+function sectionSceneIndexes(section: StructureSection): number[] {
+  return [...section.scenes.map((s) => s.sceneIndex), ...section.children.flatMap(sectionSceneIndexes)];
 }
 
 /** The scene the caret is in, or the first one. */
@@ -92,6 +113,24 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
       return [];
     }
   }, [editor, pageLayout, version, scenes]);
+
+  const targets = useMemo(() => (editor ? scenePageTargets(editor.state.doc) : []), [editor, version]);
+
+  const setTarget = useCallback((sceneIndex: number, value: string) => {
+    if (!editor) return;
+    const pos = sceneHeadingPositions(editor.state.doc)[sceneIndex];
+    if (pos === undefined) return;
+    try {
+      writeSceneDetails(editor, pos, (d) => withPageTarget(d, value));
+    } catch (err) {
+      console.error('[Outline] could not set the page target', err);
+    }
+  }, [editor]);
+
+  const progressOf = (sceneIndexes: number[]) => {
+    const progress = targetProgress(sceneIndexes, lengths, targets);
+    return progress ? <Progress progress={progress} label={t('outline.targetProgress')} /> : null;
+  };
 
   /** Every sequence label used by a scene, in first-use order. */
   const sequences = useMemo<SequenceInfo[]>(() => {
@@ -261,7 +300,27 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
             ))}
           </select>
         )}
-        {pageLength > 0 && <span className="outline-pages">{pageLength.toFixed(1)}p</span>}
+        {targets[scene.sceneIndex]
+          ? progressOf([scene.sceneIndex])
+          : pageLength > 0 && <span className="outline-pages">{pageLength.toFixed(1)}p</span>}
+        <input
+          key={`target-${scene.sceneIndex}-${targets[scene.sceneIndex] ?? 0}`}
+          className="outline-target-input"
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step={0.125}
+          placeholder={t('outline.target')}
+          title={t('outline.targetTitle')}
+          aria-label={t('outline.targetForScene', { number: info?.sceneNumber ?? scene.sceneIndex + 1 })}
+          defaultValue={targets[scene.sceneIndex] || ''}
+          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onBlur={(e) => setTarget(scene.sceneIndex, e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
       </div>
     );
   };
@@ -341,6 +400,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
           <span className="outline-act-name">
             {act.customName || act.actName || (act.actNumber ? `ACT ${act.actNumber}` : 'PROLOGUE')}
           </span>
+          {progressOf(act.scenes.map((s) => s.sceneIndex))}
         </div>
         {sceneRows(act.scenes)}
       </section>
@@ -351,7 +411,8 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     <div key={`section-${section.sectionIndex}`} className="outline-section" style={{ marginLeft: depth * 16 }}>
       <div className="outline-row outline-section-row">
         <span className="outline-section-level">{'#'.repeat(section.level)}</span>
-        <span>{section.title || t('outline.untitledSection')}</span>
+        <span className="outline-section-title">{section.title || t('outline.untitledSection')}</span>
+        {progressOf(sectionSceneIndexes(section))}
       </div>
       {section.synopsis ? <div className="outline-synopsis outline-section-synopsis">{section.synopsis}</div> : null}
       {sceneRows(section.scenes)}

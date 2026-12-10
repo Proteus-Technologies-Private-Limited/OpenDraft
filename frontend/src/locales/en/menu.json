@@ -363,7 +363,10 @@
     "stacked": "Stacked",
     "onePane": "One Pane",
     "secondPane": "Second Pane",
-    "pageView": "Page View"
+    "pageView": "Page View",
+    "focusStrip": "Word Count Strip",
+    "focusPlain": "Text Only (No Page Edges)",
+    "focusSound": "Typing Sounds"
   },
   "tools": {
     "tools": "Tools",

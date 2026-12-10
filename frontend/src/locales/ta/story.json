@@ -188,7 +188,11 @@
     "sequenceName": "சீக்வென்ஸ் பெயர்",
     "renameSequence": "சீக்வென்ஸை மறுபெயரிடு",
     "deleteSequence": "சீக்வென்ஸை நீக்கு (செயல்தவிர்க்கலாம்)",
-    "untitledSection": "தலைப்பில்லாத பிரிவு"
+    "untitledSection": "தலைப்பில்லாத பிரிவு",
+    "target": "இலக்கு",
+    "targetTitle": "இந்தக் காட்சிக்கான பக்க இலக்கு",
+    "targetForScene": "காட்சி {{number}}-க்கான பக்க இலக்கு",
+    "targetProgress": "எழுதிய பக்கங்கள் / இலக்கு"
   },
   "relMap": {
     "characterA": "கதாபாத்திரம் A",

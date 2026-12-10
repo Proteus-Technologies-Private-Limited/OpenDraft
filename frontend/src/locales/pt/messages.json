@@ -375,6 +375,23 @@
       "address": "Endereço",
       "contact": "Contato",
       "notes": "Observações"
+    },
+    "bechdel": {
+      "label": "Teste de Bechdel",
+      "description": "Cenas em que duas mulheres com nome conversam entre si sobre algo que não seja um homem, segundo o gênero nos perfis de personagem",
+      "femaleWords": "feminino, feminina, mulher, mulheres, garota, menina, f, ela",
+      "maleWords": "masculino, homem, homens, garoto, menino, m, ele",
+      "manWords": "ele, dele, seu, homem, homens, garoto, garotos, cara, marido, namorado, pai, filho, irmão, tio, avô, senhor, sr",
+      "fewWomen": "Não passa: menos de duas mulheres com nome. Defina o gênero nos perfis de personagem.",
+      "noConversation": "Não passa: nenhuma dupla de mulheres com nome conversa entre si",
+      "passes": "Passa · cenas: {{scenes}}",
+      "onlyMen": "Não passa: toda conversa entre mulheres menciona um homem",
+      "columns": {
+        "women": "Mulheres",
+        "conversations": "Conversas",
+        "passes": "Passa",
+        "line": "Primeira fala"
+      }
     }
   },
   "backup": {

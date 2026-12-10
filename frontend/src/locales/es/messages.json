@@ -375,6 +375,23 @@
       "address": "Dirección",
       "contact": "Contacto",
       "notes": "Notas"
+    },
+    "bechdel": {
+      "label": "Test de Bechdel",
+      "description": "Escenas en las que dos mujeres con nombre hablan entre sí de algo que no sea un hombre, según el género de los perfiles de personaje",
+      "femaleWords": "femenino, femenina, mujer, mujeres, chica, niña, f, ella",
+      "maleWords": "masculino, hombre, hombres, chico, niño, m, él",
+      "manWords": "él, lo, le, su, hombre, hombres, chico, chicos, tipo, marido, esposo, novio, padre, papá, hijo, hermano, tío, abuelo, señor, sr",
+      "fewWomen": "No lo pasa: hay menos de dos mujeres con nombre. Indica el género en sus perfiles de personaje.",
+      "noConversation": "No lo pasa: ninguna pareja de mujeres con nombre habla entre sí",
+      "passes": "Lo pasa · escenas: {{scenes}}",
+      "onlyMen": "No lo pasa: todas las conversaciones entre mujeres mencionan a un hombre",
+      "columns": {
+        "women": "Mujeres",
+        "conversations": "Conversaciones",
+        "passes": "Lo pasa",
+        "line": "Primera frase"
+      }
     }
   },
   "backup": {

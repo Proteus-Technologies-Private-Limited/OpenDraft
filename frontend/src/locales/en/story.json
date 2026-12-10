@@ -188,7 +188,11 @@
     "sequenceName": "Sequence name",
     "renameSequence": "Rename sequence",
     "deleteSequence": "Delete sequence (undoable)",
-    "untitledSection": "Untitled section"
+    "untitledSection": "Untitled section",
+    "target": "Target",
+    "targetTitle": "Page target for this scene",
+    "targetForScene": "Page target for scene {{number}}",
+    "targetProgress": "Pages written / page target"
   },
   "relMap": {
     "characterA": "Character A",

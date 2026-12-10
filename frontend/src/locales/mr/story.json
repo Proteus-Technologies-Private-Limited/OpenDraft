@@ -188,7 +188,11 @@
     "sequenceName": "प्रसंगमालिकेचे नाव",
     "renameSequence": "प्रसंगमालिकेचे नाव बदला",
     "deleteSequence": "प्रसंगमालिका हटवा (पूर्ववत करता येते)",
-    "untitledSection": "शीर्षकहीन विभाग"
+    "untitledSection": "शीर्षकहीन विभाग",
+    "target": "लक्ष्य",
+    "targetTitle": "या दृश्यासाठी पानांचे लक्ष्य",
+    "targetForScene": "दृश्य {{number}} साठी पानांचे लक्ष्य",
+    "targetProgress": "लिहिलेली पाने / लक्ष्य"
   },
   "relMap": {
     "characterA": "पात्र A",

@@ -188,7 +188,11 @@
     "sequenceName": "ସିକ୍ୱେନ୍ସର ନାମ",
     "renameSequence": "ସିକ୍ୱେନ୍ସର ନାମ ବଦଳାନ୍ତୁ",
     "deleteSequence": "ସିକ୍ୱେନ୍ସ ଡିଲିଟ୍ କରନ୍ତୁ (ପୂର୍ବବତ୍ ଯୋଗ୍ୟ)",
-    "untitledSection": "ନାମହୀନ ବିଭାଗ"
+    "untitledSection": "ନାମହୀନ ବିଭାଗ",
+    "target": "ଲକ୍ଷ୍ୟ",
+    "targetTitle": "ଏହି ଦୃଶ୍ୟ ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
+    "targetForScene": "ଦୃଶ୍ୟ {{number}} ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
+    "targetProgress": "ଲେଖାଯାଇଥିବା ପୃଷ୍ଠା / ଲକ୍ଷ୍ୟ"
   },
   "relMap": {
     "characterA": "ଚରିତ୍ର A",

@@ -188,7 +188,11 @@
     "sequenceName": "سیکوئنس کا نام",
     "renameSequence": "سیکوئنس کا نام بدلیں",
     "deleteSequence": "سیکوئنس حذف کریں (کالعدم ہو سکتا ہے)",
-    "untitledSection": "بے عنوان سیکشن"
+    "untitledSection": "بے عنوان سیکشن",
+    "target": "ہدف",
+    "targetTitle": "اس منظر کے لیے صفحات کا ہدف",
+    "targetForScene": "منظر {{number}} کے لیے صفحات کا ہدف",
+    "targetProgress": "لکھے گئے صفحات / ہدف"
   },
   "relMap": {
     "characterA": "کردار الف",

@@ -192,7 +192,11 @@
     "sequenceName": "Nome da sequência",
     "renameSequence": "Renomear sequência",
     "deleteSequence": "Excluir sequência (pode ser desfeito)",
-    "untitledSection": "Seção sem título"
+    "untitledSection": "Seção sem título",
+    "target": "Meta",
+    "targetTitle": "Meta de páginas para esta cena",
+    "targetForScene": "Meta de páginas da cena {{number}}",
+    "targetProgress": "Páginas escritas / meta"
   },
   "relMap": {
     "characterA": "Personagem A",

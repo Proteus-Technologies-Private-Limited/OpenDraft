@@ -375,6 +375,23 @@
       "address": "Adresse",
       "contact": "Contact sur place",
       "notes": "Remarques"
+    },
+    "bechdel": {
+      "label": "Test de Bechdel",
+      "description": "Scènes où deux femmes nommées se parlent d’autre chose que d’un homme, d’après le genre des fiches personnage",
+      "femaleWords": "féminin, femme, femmes, fille, f, elle",
+      "maleWords": "masculin, homme, hommes, garçon, m, il, lui",
+      "manWords": "il, lui, son, homme, hommes, garçon, garçons, type, mari, copain, père, papa, fils, frère, oncle, grand-père, monsieur, m",
+      "fewWomen": "Échoue : moins de deux femmes nommées. Indiquez leur genre dans leurs fiches personnage.",
+      "noConversation": "Échoue : aucune paire de femmes nommées ne se parle",
+      "passes": "Réussi · scènes : {{scenes}}",
+      "onlyMen": "Échoue : chaque conversation entre femmes parle d’un homme",
+      "columns": {
+        "women": "Femmes",
+        "conversations": "Conversations",
+        "passes": "Réussi",
+        "line": "Première réplique"
+      }
     }
   },
   "backup": {

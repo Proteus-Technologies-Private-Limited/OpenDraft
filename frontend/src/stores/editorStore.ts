@@ -86,6 +86,9 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusStrip?: boolean;
+  focusPlain?: boolean;
+  focusSound?: boolean;
   characterSortBy?: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
   grammarRulesEnabled?: Record<string, boolean>;
   spellingSettings?: SpellingSettings;
@@ -1196,6 +1199,15 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** In Focus Mode, show the word count, goal and page along the bottom. */
+  focusStrip: boolean;
+  setFocusStrip: (on: boolean) => void;
+  /** In Focus Mode, write on one plain sheet with no page edges or breaks. */
+  focusPlain: boolean;
+  setFocusPlain: (on: boolean) => void;
+  /** In Focus Mode, play a soft key click while typing. */
+  focusSound: boolean;
+  setFocusSound: (on: boolean) => void;
 
   // Character sort preference
   characterSortBy: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
@@ -2115,6 +2127,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusStrip: _vs.focusStrip ?? true,
+  setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
+  focusPlain: _vs.focusPlain ?? false,
+  setFocusPlain: (on) => { set({ focusPlain: on }); saveViewState({ focusPlain: on }); },
+  focusSound: _vs.focusSound ?? false,
+  setFocusSound: (on) => { set({ focusSound: on }); saveViewState({ focusSound: on }); },
 
   characterSortBy: (_vs.characterSortBy as 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance') ?? 'importance',
   setCharacterSortBy: (sort) => { set({ characterSortBy: sort }); saveViewState({ characterSortBy: sort }); },
