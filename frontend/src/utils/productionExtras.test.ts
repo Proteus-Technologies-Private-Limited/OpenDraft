@@ -85,6 +85,14 @@ describe('plain text and web page export', () => {
     expect(exportHtml(doc, 'T', { ...options, template })).toContain('class="el-character new-page"');
   });
 
+  it('starts the script on one new page after the title page, even where the script breaks before its first element', () => {
+    const template = { ...INDUSTRY_STANDARD_TEMPLATE, forceBreakBefore: ['sceneHeading'] };
+    const titled: JSONContent = { ...doc, content: [{ type: 'titlePage', attrs: { field: 'title', tpTitle: 'Harbour' } }, ...doc.content!] };
+    const text = exportPlainText(titled, { ...options, template });
+    expect(text.match(/\f/g)).toHaveLength(1);
+    expect(text).toMatch(/\f\n1\s+INT\. KITCHEN/);
+  });
+
   it('keeps a centred heading centred when its number shows', () => {
     const rules = { ...INDUSTRY_STANDARD_TEMPLATE.rules, sceneHeading: { ...INDUSTRY_STANDARD_TEMPLATE.rules.sceneHeading, textAlign: 'center' as const } };
     const template = { ...INDUSTRY_STANDARD_TEMPLATE, rules };

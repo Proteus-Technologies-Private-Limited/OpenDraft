@@ -127,7 +127,8 @@ export function exportPlainText(doc: JSONContent, options: TextExportOptions): s
     lines.push('', '\f');
   }
   for (const block of collectBlocks(doc, options)) {
-    if (block.newPage && lines.length) lines.push('\f');
+    // A page is already started after the title page: a second form feed would leave it empty.
+    if (block.newPage && lines.length) { if (lines[lines.length - 1] !== '\f') lines.push('\f'); }
     else if (lines.length) for (let i = 0; i < block.linesBefore; i++) lines.push('');
     const { indent, width } = columns(block.rule, options.leftMargin);
     const text = transform(block.runs.map((r) => (r.isBreak ? '\n' : r.text)).join(''), block.rule);
