@@ -55,3 +55,19 @@ describe('proseToEpub', () => {
     expect(html).toContain('<blockquote><p><u>quoted</u></p></blockquote>');
   });
 });
+
+describe('proseToEpub edge cases', () => {
+  it('drops control characters XML cannot hold, and joins a broken heading with a space', async () => {
+    const heading: JSONContent = { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Part' }, { type: 'hardBreak' }, { type: 'text', text: 'One' }] };
+    const zip = await JSZip.loadAsync(await proseToEpub(doc(heading, p('a\u0007b\u000Bc')), opts));
+    expect(await zip.file('OEBPS/nav.xhtml')!.async('string')).toContain('>Part One</a>');
+    expect(await zip.file('OEBPS/chapter-1.xhtml')!.async('string')).toContain('<p>abc</p>');
+  });
+
+  it('never writes a blank title, and makes an identifier when none is given', async () => {
+    const zip = await JSZip.loadAsync(await proseToEpub(doc(p('a')), { ...opts, title: '  ', identifier: undefined }));
+    const opf = await zip.file('OEBPS/content.opf')!.async('string');
+    expect(opf).toContain('<dc:title>Untitled</dc:title>');
+    expect(opf).toMatch(/<dc:identifier id="bookid">urn:uuid:[0-9a-f-]{36}<\/dc:identifier>/);
+  });
+});

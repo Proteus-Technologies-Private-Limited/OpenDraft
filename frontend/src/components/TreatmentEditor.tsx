@@ -168,8 +168,10 @@ const TreatmentEditor: React.FC = () => {
     saveTimer.current = setTimeout(() => save(newTitle), 1200);
   };
 
+  const [exporting, setExporting] = useState(false);
   const exportEpub = async () => {
-    if (!editor) return;
+    if (!editor || exporting) return;
+    setExporting(true);
     try {
       const [{ proseToEpub }, { saveFile }, { sanitizeExportFilename }] = await Promise.all([
         import('../utils/epubExporter'), import('../utils/fileOps'), import('../utils/exportFilename'),
@@ -182,6 +184,8 @@ const TreatmentEditor: React.FC = () => {
     } catch (err) {
       console.error('[TreatmentEditor] EPUB export failed:', err);
       showToast(t('treatment.exportEpubFailed'), 'error');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -211,9 +215,10 @@ const TreatmentEditor: React.FC = () => {
           {saveStatus === 'error' && t('treatment.saveFailed')}
         </div>
         <button
+          type="button"
           className="treatment-tool-btn"
           onClick={exportEpub}
-          disabled={!editor}
+          disabled={!editor || exporting}
           title={t('treatment.exportEpub')}
           aria-label={t('treatment.exportEpub')}
         >

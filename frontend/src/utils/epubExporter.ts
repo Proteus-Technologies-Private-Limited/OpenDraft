@@ -7,6 +7,7 @@
  */
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/core';
+import { uuid } from './uuid';
 
 export interface EpubOptions {
   /** Also names an opening section that comes before the first chapter. */
@@ -21,7 +22,10 @@ export interface EpubOptions {
 
 interface Chapter { title: string; blocks: JSONContent[] }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// XML 1.0 forbids these control characters anywhere, escaped or not.
+// eslint-disable-next-line no-control-regex
+const XML_ILLEGAL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
+const esc = (s: string) => s.replace(XML_ILLEGAL, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const MARK_TAGS: Record<string, string> = { bold: 'strong', italic: 'em', underline: 'u' };
 
@@ -39,7 +43,9 @@ function inline(nodes: JSONContent[] = []): string {
 }
 
 const textOf = (node: JSONContent): string =>
-  node.type === 'text' ? node.text ?? '' : (node.content ?? []).map(textOf).join('');
+  node.type === 'text' ? node.text ?? ''
+    : node.type === 'hardBreak' ? ' '
+      : (node.content ?? []).map(textOf).join('');
 
 function block(node: JSONContent): string {
   const inner = () => (node.content ?? []).map(block).join('');
@@ -91,9 +97,9 @@ blockquote { margin: 1em 2em; font-style: italic; }
 
 /** The document as an EPUB file. */
 export async function proseToEpub(doc: JSONContent, options: EpubOptions): Promise<Uint8Array> {
-  const title = options.title.trim();
+  const title = options.title.trim() || 'Untitled' /* i18n-ignore: e-book metadata, never shown in the app */;
   const lang = options.language || 'en';
-  const id = options.identifier ?? `urn:uuid:${crypto.randomUUID()}`;
+  const id = options.identifier ?? `urn:uuid:${uuid()}`;
   const modified = (options.modified ?? new Date()).toISOString().replace(/\.\d+Z$/, 'Z');
   const chapters = epubChapters(doc, title);
   const file = (i: number) => `chapter-${i + 1}.xhtml`;
