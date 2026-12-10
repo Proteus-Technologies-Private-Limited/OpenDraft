@@ -90,6 +90,7 @@ A complete list of features in OpenDraft.
 - **Shorten Script** -- Find the lines a script can lose without changing its margins: extra spaces between words, closed up in one undoable step, and paragraphs that end in a word or two, to trim yourself, with the page count before and after
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
+- **Thesaurus** -- Offline English thesaurus: synonyms on a right-click, and Tools → Thesaurus for every meaning with its synonyms, related words and opposites
 - **Production Tags** -- Tag elements for production planning
 
 ## Analysis & Reports

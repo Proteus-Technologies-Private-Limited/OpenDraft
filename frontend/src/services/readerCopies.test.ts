@@ -16,7 +16,10 @@ vi.mock('./api', () => ({
   },
 }));
 vi.mock('../config', () => ({ getApiBase: () => 'https://open-draft.com/api' }));
-const { readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode, expiryChoiceFor, refusalMessage } = await import('./readerCopies');
+const {
+  readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode,
+  expiryChoiceFor, refusalMessage, readCreditPreference, writeCreditPreference,
+} = await import('./readerCopies');
 const { sha256Hex } = await import('../utils/sha256');
 const { authedFetch } = await import('./authedFetch');
 const { handleNonOkResponse, ApiError } = await import('./api');
@@ -85,10 +88,20 @@ describe('reader copies', () => {
       return new Response(JSON.stringify({ token: 't' }), { status: 200 });
     });
     const doc = { type: 'doc', content: [el('action', 'Hello.')] };
-    await readerCopies.create('Pilot', doc as never, { project_id: 'p', script_id: 's' });
-    await readerCopies.create('Pilot', doc as never, { project_id: 'p', script_id: 's' }, { mode: 'live', expiresAt: '2030-01-01T00:00:00.000Z' });
-    expect(sent[0]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'frozen', blocks: [{ type: 'action', text: 'Hello.' }] });
-    expect(sent[1]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'live', expires_at: '2030-01-01T00:00:00.000Z' });
+    await readerCopies.create('Pilot', doc as never, { project_id: 'p', script_id: 's' }, { showCredit: true });
+    await readerCopies.create('Pilot', doc as never, { project_id: 'p', script_id: 's' }, { mode: 'live', expiresAt: '2030-01-01T00:00:00.000Z', showCredit: false });
+    expect(sent[0]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'frozen', blocks: [{ type: 'action', text: 'Hello.' }], show_credit: true });
+    expect(sent[1]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'live', expires_at: '2030-01-01T00:00:00.000Z', show_credit: false });
+  });
+
+  it('defaults the reader credit preference on and remembers when the writer unchecks it', () => {
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
+    expect(readCreditPreference(storage)).toBe(true);
+    writeCreditPreference(false, storage);
+    expect(readCreditPreference(storage)).toBe(false);
+    writeCreditPreference(true, storage);
+    expect(readCreditPreference(storage)).toBe(true);
   });
 
   it("keeps a reader's refusal away from the app's sign-in handling", async () => {
