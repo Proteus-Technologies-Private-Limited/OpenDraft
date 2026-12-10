@@ -610,6 +610,30 @@
     "more": "More Ideas",
     "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
   },
+  "thesaurus": {
+    "title": "Thesaurus",
+    "word": "Word",
+    "placeholder": "Type a word",
+    "back": "Back",
+    "loading": "Loading the thesaurus…",
+    "loadFailed": "Could not load the thesaurus.",
+    "empty": "Type a word and press Enter to see its meanings and synonyms.",
+    "none": "No synonyms for “{{word}}”.",
+    "baseForm": "Meanings of “{{word}}”",
+    "related": "Related:",
+    "opposites": "Opposites:",
+    "pos": {
+      "noun": "noun",
+      "verb": "verb",
+      "adjective": "adjective",
+      "adverb": "adverb"
+    },
+    "lookUp": "Look Up",
+    "replace": "Replace",
+    "insert": "Insert",
+    "source": "English, from WordNet. Double-click a word to look it up.",
+    "wordChanged": "“{{word}}” has changed since you chose it, so nothing was replaced."
+  },
   "shorten": {
     "title": "Shorten Script",
     "intro": "Lines the script can lose without changing its margins. Closing up doubled spaces changes no words; a short last line goes if you cut that many characters from the lines above it.",

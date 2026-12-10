@@ -610,6 +610,30 @@
     "more": "Başka Fikirler",
     "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   },
+  "thesaurus": {
+    "title": "Eş Anlamlılar Sözlüğü",
+    "word": "Sözcük",
+    "placeholder": "Bir sözcük yazın",
+    "back": "Geri",
+    "loading": "Eş anlamlılar sözlüğü yükleniyor…",
+    "loadFailed": "Eş anlamlılar sözlüğü yüklenemedi.",
+    "empty": "Anlamlarını ve eş anlamlılarını görmek için bir kelime yazıp Enter’a basın.",
+    "none": "“{{word}}” için eş anlamlı yok.",
+    "baseForm": "“{{word}}” sözcüğünün anlamları",
+    "related": "İlgili:",
+    "opposites": "Zıt anlamlılar:",
+    "pos": {
+      "noun": "ad",
+      "verb": "eylem",
+      "adjective": "sıfat",
+      "adverb": "belirteç"
+    },
+    "lookUp": "Ara",
+    "replace": "Değiştir",
+    "insert": "Ekle",
+    "source": "İngilizce, WordNet’ten. Aramak için bir sözcüğe çift tıklayın.",
+    "wordChanged": "“{{word}}” siz seçtikten sonra değişti, bu yüzden hiçbir şey değiştirilmedi."
+  },
   "shorten": {
     "title": "Senaryoyu Kısalt",
     "intro": "Senaryonun kenar boşluklarını değiştirmeden kaybedebileceği satırlar. Çift boşlukları kapatmak hiçbir kelimeyi değiştirmez; kısa bir son satır, üstündeki satırlardan o kadar karakter kısaltırsanız kalkar.",

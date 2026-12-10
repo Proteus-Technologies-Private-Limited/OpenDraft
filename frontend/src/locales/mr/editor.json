@@ -162,7 +162,12 @@
     "versions_other": "{{count}} आवृत्त्या",
     "addToDictionary": "शब्दकोशात जोडा",
     "addToDictionaryMore": "शब्दकोशात जोडा…",
-    "projectDictionary": "प्रकल्प शब्दकोश"
+    "projectDictionary": "प्रकल्प शब्दकोश",
+    "synonyms": "समानार्थी शब्द",
+    "synonymsLoading": "लोड होत आहे…",
+    "noSynonyms": "समानार्थी शब्द नाहीत",
+    "thesaurus": "समानार्थी शब्दकोश…",
+    "synonymsOf": "“{{word}}” चे समानार्थी शब्द"
   },
   "revisionColors": {
     "white": "पांढरा",

@@ -641,6 +641,30 @@
     "more": "Mais ideias",
     "source": "Nomes comuns de {{count}} países, de estatísticas oficiais e da Wikipédia. O manual lista as fontes."
   },
+  "thesaurus": {
+    "title": "Dicionário de sinônimos",
+    "word": "Palavra",
+    "placeholder": "Digite uma palavra",
+    "back": "Voltar",
+    "loading": "Carregando o dicionário de sinônimos…",
+    "loadFailed": "Não foi possível carregar o dicionário de sinônimos.",
+    "empty": "Digite uma palavra e pressione Enter para ver seus significados e sinônimos.",
+    "none": "Nenhum sinônimo para “{{word}}”.",
+    "baseForm": "Significados de “{{word}}”",
+    "related": "Relacionadas:",
+    "opposites": "Antônimos:",
+    "pos": {
+      "noun": "substantivo",
+      "verb": "verbo",
+      "adjective": "adjetivo",
+      "adverb": "advérbio"
+    },
+    "lookUp": "Pesquisar",
+    "replace": "Substituir",
+    "insert": "Inserir",
+    "source": "Em inglês, a partir do WordNet. Clique duas vezes numa palavra para pesquisá-la.",
+    "wordChanged": "“{{word}}” mudou desde que o escolheu, por isso nada foi substituído."
+  },
   "shorten": {
     "title": "Encurtar roteiro",
     "intro": "Linhas que o roteiro pode perder sem mudar as margens. Fechar espaços duplos não muda nenhuma palavra; uma última linha curta some se você cortar essa quantidade de caracteres das linhas acima dela.",
