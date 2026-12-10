@@ -360,6 +360,11 @@
       "address": "نشانی",
       "contact": "تماس",
       "notes": "یادداشت‌ها"
+    },
+    "characterArcs": {
+      "label": "قوس شخصیت‌ها",
+      "description": "جایگاه هر شخصیت در هر صحنه، از ابزارها ← قوس شخصیت‌ها",
+      "summary": "شخصیت‌ها: {{characters}} · صحنه‌ها: {{scenes}}"
     }
   },
   "backup": {

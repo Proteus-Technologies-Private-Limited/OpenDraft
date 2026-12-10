@@ -375,6 +375,11 @@
       "address": "Adresse",
       "contact": "Contact sur place",
       "notes": "Remarques"
+    },
+    "characterArcs": {
+      "label": "Arcs des personnages",
+      "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
+      "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
     }
   },
   "backup": {

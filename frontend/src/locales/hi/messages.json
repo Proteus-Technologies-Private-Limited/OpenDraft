@@ -360,6 +360,11 @@
       "address": "पता",
       "contact": "संपर्क",
       "notes": "नोट्स"
+    },
+    "characterArcs": {
+      "label": "कैरेक्टर आर्क",
+      "description": "हर पात्र हर दृश्य में कहाँ खड़ा है, टूल्स → कैरेक्टर आर्क से",
+      "summary": "पात्र: {{characters}} · दृश्य: {{scenes}}"
     }
   },
   "backup": {

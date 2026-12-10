@@ -360,6 +360,11 @@
       "address": "Address",
       "contact": "Contact",
       "notes": "Notes"
+    },
+    "characterArcs": {
+      "label": "Character Arcs",
+      "description": "Where each character stands in each scene, from Tools → Character Arcs",
+      "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
     }
   },
   "backup": {

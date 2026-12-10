@@ -360,6 +360,11 @@
       "address": "Adres",
       "contact": "İrtibat",
       "notes": "Notlar"
+    },
+    "characterArcs": {
+      "label": "Karakter yayları",
+      "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
+      "summary": "Karakterler: {{characters}} · Sahneler: {{scenes}}"
     }
   },
   "backup": {

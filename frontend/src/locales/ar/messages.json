@@ -420,6 +420,11 @@
       "address": "العنوان",
       "contact": "جهة الاتصال",
       "notes": "ملاحظات"
+    },
+    "characterArcs": {
+      "label": "أقواس الشخصيات",
+      "description": "موقع كل شخصية في كل مشهد، من الأدوات ← أقواس الشخصيات",
+      "summary": "الشخصيات: {{characters}} · المشاهد: {{scenes}}"
     }
   },
   "backup": {

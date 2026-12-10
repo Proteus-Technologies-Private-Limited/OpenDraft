@@ -23,6 +23,7 @@ import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSch
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+import { characterArcsReport } from './characterArcs';
 
 export { cueName };
 
@@ -687,6 +688,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   } },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
+  { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },

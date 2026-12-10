@@ -273,6 +273,7 @@ import {
   FaTrashAlt,
   FaTextHeight,
   FaThLarge,
+  FaChartLine,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -281,6 +282,8 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
+import CharacterArcsDialog from './CharacterArcsDialog';
+import StoryBibleDialog from './StoryBibleDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1425,6 +1428,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
+  const [arcsOpen, setArcsOpen] = useState(false);
+  const [bibleOpen, setBibleOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
@@ -4058,6 +4063,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor || isCollabGuest },
+        { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor || isCollabGuest },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
         {
@@ -5714,6 +5721,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
+    {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />

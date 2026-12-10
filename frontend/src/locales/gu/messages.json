@@ -360,6 +360,11 @@
       "address": "સરનામું",
       "contact": "સંપર્ક",
       "notes": "નોંધો"
+    },
+    "characterArcs": {
+      "label": "પાત્રોના આર્ક",
+      "description": "દરેક પાત્ર દરેક દૃશ્યમાં ક્યાં છે, ટૂલ્સ → પાત્રોના આર્કમાંથી",
+      "summary": "પાત્રો: {{characters}} · દૃશ્યો: {{scenes}}"
     }
   },
   "backup": {

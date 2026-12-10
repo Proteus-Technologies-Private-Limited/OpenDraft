@@ -416,7 +416,11 @@
     "nameIdeas": "Character Name Ideas…",
     "thesaurus": "Thesaurus…",
     "shortenScript": "Shorten Script…",
-    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
+    "characterArcs": "Character Arcs…",
+    "characterArcsTip": "Where each character stands in each scene, as a grid",
+    "storyBible": "Story Bible…",
+    "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters"
   },
   "help": {
     "help": "Help",

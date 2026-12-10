@@ -421,7 +421,11 @@
     "nameIdeas": "Idées de noms de personnages…",
     "thesaurus": "Dictionnaire des synonymes…",
     "shortenScript": "Raccourcir le scénario…",
-    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots"
+    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots",
+    "characterArcs": "Arcs des personnages…",
+    "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
+    "storyBible": "Bible de l’histoire…",
+    "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages"
   },
   "help": {
     "help": "Aide",

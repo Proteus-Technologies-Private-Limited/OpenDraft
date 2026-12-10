@@ -421,7 +421,11 @@
     "nameIdeas": "Ideas de nombres para personajes…",
     "thesaurus": "Diccionario de sinónimos…",
     "shortenScript": "Acortar guion…",
-    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras"
+    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
+    "characterArcs": "Arcos de personajes…",
+    "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
+    "storyBible": "Biblia de la historia…",
+    "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes"
   },
   "help": {
     "help": "Ayuda",

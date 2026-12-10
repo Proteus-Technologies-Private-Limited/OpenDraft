@@ -1007,5 +1007,42 @@
       }
     },
     "added": "Added {{name}} to the board."
+  },
+  "characterArcs": {
+    "title": "Character Arcs",
+    "intro": "Note where each character stands in each scene: what they want, feel or know. Shaded cells are scenes the character speaks or is listed in.",
+    "characters": "Characters",
+    "scene": "Scene",
+    "cell": "{{character}} in scene {{scene}}",
+    "noScenes": "Write a scene heading first.",
+    "noCharacters": "Choose the characters to show above.",
+    "saveFailed": "Could not save the note."
+  },
+  "storyBible": {
+    "title": "Story Bible",
+    "search": "Search entries",
+    "add": "Entry",
+    "empty": "No entries yet. Add the props, places, rules and lore the story depends on.",
+    "untitled": "Untitled",
+    "name": "Name",
+    "kind": "Kind",
+    "delete": "Delete entry",
+    "description": "Description, rules, history…",
+    "links": "Linked to",
+    "linkTo": "Link to…",
+    "unlink": "Unlink {{name}}",
+    "entries": "Entries",
+    "characters": "Characters",
+    "appearsIn": "Named in scenes",
+    "notNamed": "Not named in any scene yet.",
+    "saveFailed": "Could not save the Story Bible.",
+    "kinds": {
+      "item": "Props & Items",
+      "place": "Places",
+      "rule": "Rules",
+      "group": "Groups",
+      "lore": "Lore",
+      "other": "Other"
+    }
   }
 }

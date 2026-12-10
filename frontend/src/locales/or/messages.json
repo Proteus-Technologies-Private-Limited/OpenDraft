@@ -360,6 +360,11 @@
       "address": "ଠିକଣା",
       "contact": "ଯୋଗାଯୋଗ",
       "notes": "ଟିପ୍ପଣୀ"
+    },
+    "characterArcs": {
+      "label": "ଚରିତ୍ର ଆର୍କ",
+      "description": "ପ୍ରତ୍ୟେକ ଦୃଶ୍ୟରେ ପ୍ରତ୍ୟେକ ଚରିତ୍ର କେଉଁଠି, ଟୁଲ୍ସ → ଚରିତ୍ର ଆର୍କରୁ",
+      "summary": "ଚରିତ୍ର: {{characters}} · ଦୃଶ୍ୟ: {{scenes}}"
     }
   },
   "backup": {
