@@ -108,7 +108,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     setErrorMsg(null);
     setLoading(true);
     try {
-      setLoaded(await loadScriptFromFile(file));
+      setLoaded(await loadScriptFromFile(file, { skipPdfReview: mode === 'watermark' }));
     } catch (err) {
       if (!isImportCancelled(err)) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -117,7 +117,7 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     } finally {
       setLoading(false);
     }
-  }, [stopSpeech, t]);
+  }, [mode, stopSpeech, t]);
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

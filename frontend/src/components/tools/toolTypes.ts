@@ -51,6 +51,8 @@ export interface LoadedScript {
   payload: Record<string, unknown> | null;
   sampleId: SampleScriptId | null;
   sourceName: string;
+  /** Original uploaded PDF bytes when the source file was a `.pdf`, so watermarking stamps original pages directly. */
+  sourcePdfBytes: Uint8Array | null;
 }
 
 function parseArray<T>(value: unknown, fallback: T[]): T[] {
@@ -86,6 +88,7 @@ function buildLoadedScriptFromImport(
   imported: ImportedScreenplay,
   sourceName: string,
   fallbackTitle: string,
+  sourcePdfBytes: Uint8Array | null = null,
 ): LoadedScript {
   const payload: Record<string, unknown> = {
     ...(imported.doc as Record<string, unknown>),
@@ -112,21 +115,60 @@ function buildLoadedScriptFromImport(
     payload: hasSaveMetadata(payload) ? payload : null,
     sampleId: null,
     sourceName,
+    sourcePdfBytes,
   };
 }
 
-export async function loadScriptFromFile(file: File): Promise<LoadedScript> {
+export interface LoadScriptOptions {
+  /** Skip the screenplay element-review modal when importing a PDF solely for PDF stamping. */
+  skipPdfReview?: boolean;
+}
+
+export async function loadScriptFromFile(file: File, options: LoadScriptOptions = {}): Promise<LoadedScript> {
   const ext = extensionOf(file.name);
   const data = isBinaryImportExtension(ext)
     ? await file.arrayBuffer()
     : await file.text();
-  // Never touch global editor stores while working inside standalone web tools.
-  const imported = await parseScreenplayImport(file.name, data, {
-    hydrateStores: false,
-    reviewPurpose: 'import',
-  });
+  // Clone PDF bytes before pdfjs-dist can transfer/detach the ArrayBuffer.
+  const sourcePdfBytes = ext === 'pdf' ? new Uint8Array(data as ArrayBuffer).slice() : null;
   const fallbackTitle = file.name.replace(/\.[^.]+$/, '') || 'Untitled';
-  return buildLoadedScriptFromImport(imported, file.name, fallbackTitle);
+  try {
+    // Never touch global editor stores while working inside standalone web tools.
+    const imported = await parseScreenplayImport(file.name, data, {
+      hydrateStores: false,
+      review: options.skipPdfReview ? false : true,
+      reviewPurpose: 'import',
+    });
+    return buildLoadedScriptFromImport(imported, file.name, fallbackTitle, sourcePdfBytes);
+  } catch (err) {
+    // Artwork/scanned PDFs on the Watermark tool may have no extractable screenplay text;
+    // keep them loadable as raw PDFs if pdf-lib can open them.
+    if (ext === 'pdf' && options.skipPdfReview && sourcePdfBytes) {
+      const { stampOriginalPdf } = await import('../../utils/pdfWatermark');
+      await stampOriginalPdf(sourcePdfBytes, {});
+      return {
+        title: fallbackTitle,
+        formatLabel: 'PDF',
+        doc: { type: 'doc', content: [{ type: 'action' }] },
+        warnings: [],
+        characterProfiles: [],
+        beats: [],
+        beatColumns: [],
+        tags: [],
+        tagCategories: [...DEFAULT_TAG_CATEGORIES],
+        shootingSchedule: [],
+        templateId: null,
+        template: null,
+        pageLayout: DEFAULT_PAGE_LAYOUT,
+        sceneNumbersVisible: false,
+        payload: null,
+        sampleId: null,
+        sourceName: file.name,
+        sourcePdfBytes,
+      };
+    }
+    throw err;
+  }
 }
 
 export async function loadScriptFromText(
@@ -165,6 +207,7 @@ export function sampleToLoadedScript(
     payload: null,
     sampleId: sample.id,
     sourceName: overrides.sourceName ?? `${sample.id}.odraft`,
+    sourcePdfBytes: null,
   };
 }
 

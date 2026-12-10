@@ -2,7 +2,8 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
 import { sanitizeExportFilename, uniqueExportFilename } from '../../utils/exportFilename';
-import { exportPDF, renderPDF, watermarkFor, type PdfSecurity, type PdfWatermark } from '../../utils/pdfExporter';
+import { renderPDF } from '../../utils/pdfExporter';
+import { watermarkFor, type PdfSecurity, type PdfWatermark } from '../../utils/pdfSecurity';
 import type { LoadedScript } from './toolTypes';
 
 interface Props {
@@ -40,34 +41,38 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         ? { userPassword: password || undefined, allowPrinting, allowCopying }
         : null;
 
-      const pdfOptions = {
-        template: loaded.template,
-        sceneNumbersVisible: loaded.sceneNumbersVisible,
-        documentTitle: loaded.title,
-        security,
+      const producePdf = async (watermark: PdfWatermark | null): Promise<Uint8Array> => {
+        if (loaded.sourcePdfBytes) {
+          const { stampOriginalPdf } = await import('../../utils/pdfWatermark');
+          return stampOriginalPdf(loaded.sourcePdfBytes, { watermark, security });
+        }
+        const rendered = await renderPDF(loaded.doc, loaded.title, loaded.pageLayout, {
+          template: loaded.template,
+          sceneNumbersVisible: loaded.sceneNumbersVisible,
+          documentTitle: loaded.title,
+          security,
+          watermark,
+        });
+        return rendered.bytes;
       };
+
+      const { saveFile } = await import('../../utils/fileOps');
 
       if (copies.length === 1) {
         const [copy] = copies;
         const outName = copy.recipient ? `${loaded.title} - ${copy.recipient}` : loaded.title;
-        await exportPDF(loaded.doc, outName, loaded.pageLayout, {
-          ...pdfOptions,
-          watermark: copy.watermark,
-        });
+        const bytes = await producePdf(copy.watermark);
+        await saveFile(bytes, `${sanitizeExportFilename(outName || 'screenplay')}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
         return;
       }
 
       const { default: JSZip } = await import('jszip');
-      const { saveFile } = await import('../../utils/fileOps');
       const zip = new JSZip();
       const used = new Set<string>();
       for (const copy of copies) {
-        const rendered = await renderPDF(loaded.doc, loaded.title, loaded.pageLayout, {
-          ...pdfOptions,
-          watermark: copy.watermark,
-        });
+        const bytes = await producePdf(copy.watermark);
         const file = uniqueExportFilename(`${loaded.title} - ${copy.recipient ?? 'Copy'}`, used);
-        zip.file(`${file}.pdf`, rendered.bytes);
+        zip.file(`${file}.pdf`, bytes);
       }
       const bytes = await zip.generateAsync({ type: 'uint8array' });
       const zipName = `${sanitizeExportFilename(loaded.title)}.zip`;
@@ -78,7 +83,7 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [allowCopying, allowPrinting, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, names, onError, opacity, password, style, t, text]);
+  }, [allowCopying, allowPrinting, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.sourcePdfBytes, loaded.template, loaded.title, names, onError, opacity, password, style, t, text]);
 
   return (
     <section className="od-tools-panel">

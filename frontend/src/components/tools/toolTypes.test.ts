@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { useEditorStore } from '../../stores/editorStore';
 import { useFormattingTemplateStore } from '../../stores/formattingTemplateStore';
 import { MULTICAM_SITCOM_ID } from '../../stores/templates/multicamSitcomTemplate';
@@ -88,5 +89,17 @@ describe('standalone tool script loading', () => {
     expect(useEditorStore.getState().documentTitle).toBe('My Active Draft');
     expect(useEditorStore.getState().beats).toEqual([existingBeat]);
     expect(useFormattingTemplateStore.getState().activeTemplateId).toBe(STAGE_PLAY_ID);
+  });
+
+  it('preserves original PDF bytes for watermarking when loading a PDF with skipPdfReview', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([612, 792]);
+    const pdfBytes = await pdf.save();
+    const file = new File([Uint8Array.from(pdfBytes)], 'Deck.pdf', { type: 'application/pdf' });
+
+    const loaded = await loadScriptFromFile(file, { skipPdfReview: true });
+    expect(loaded.sourcePdfBytes).toBeInstanceOf(Uint8Array);
+    expect(loaded.sourcePdfBytes?.length).toBe(pdfBytes.length);
+    expect(loaded.title).toBe('Deck');
   });
 });
