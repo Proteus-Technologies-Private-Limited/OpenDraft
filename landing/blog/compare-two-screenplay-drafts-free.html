@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Two Screenplay Drafts Free (.fdx, PDF, Fountain, Word) - OpenDraft Blog</title>
+  <link rel="canonical" href="https://open-draft.com/blog/compare-two-screenplay-drafts-free.html">
+  <meta name="description" content="Compare any two screenplay drafts side by side for free in your browser. Supports Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx and Word with word-level screenplay diffs.">
+  <meta property="og:title" content="How to compare two screenplay drafts for free (even PDF vs. .fdx)">
+  <meta property="og:description" content="Element-aware screenplay diff with side-by-side, unified, and changes-only views, moved-line detection, and dialogue deltas — privately in your browser.">
+  <meta property="og:image" content="https://open-draft.com/images/version_history_compare.png">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-09">
+  <link rel="icon" type="image/png" href="https://open-draft.com/images/OpenDraft-1024x1024.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How to compare two screenplay drafts for free (even PDF vs. .fdx)",
+    "description": "Compare any two screenplay files side by side with word-level diffs, moved-scene detection, and character dialogue changes locally in your browser.",
+    "image": "https://open-draft.com/images/version_history_compare.png",
+    "datePublished": "2026-12-09",
+    "author": { "@type": "Organization", "name": "Proteus Technologies" },
+    "publisher": { "@type": "Organization", "name": "OpenDraft" },
+    "mainEntityOfPage": "https://open-draft.com/blog/compare-two-screenplay-drafts-free.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Can I compare an .fdx file against a PDF?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each draft slot accepts any supported format independently — so you can compare an .fdx against a PDF, a Fountain draft against a Word file, or two versions of the same format." } },
+      { "@type": "Question", "name": "How is screenplay diff different from a plain text diff?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Plain text diffs break on XML tags or PDF line wrapping. OpenDraft parses both drafts into screenplay elements (scene headings, action, character cues, dialogue) first, then aligns paragraphs, detects moved blocks, and shows word-level edits." } }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(14,14,18,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); }
+    .nav-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--color-text); font-weight: 600; font-size: 17px; }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: var(--color-text-secondary); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta { background: var(--color-accent) !important; color: #fff !important; padding: 6px 16px; border-radius: 6px; font-weight: 600; transition: background 0.15s; }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn { display: none; background: none; border: none; color: var(--color-text); font-size: 24px; cursor: pointer; }
+    .article-header { max-width: 760px; margin: 0 auto; padding: 120px 24px 32px; }
+    .breadcrumb { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; text-wrap: balance; }
+    .article-header .lede { font-size: 18px; color: var(--color-text-secondary); line-height: 1.6; }
+    .meta { margin-top: 20px; font-size: 14px; color: var(--color-text-secondary); }
+    .hero-figure { max-width: 1000px; margin: 8px auto 48px; padding: 0 24px; }
+    figure { margin: 24px 0 32px; }
+    figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--color-border); background: var(--color-surface); }
+    figcaption { margin-top: 10px; font-size: 14px; color: var(--color-text-secondary); text-align: center; }
+    article { max-width: 760px; margin: 0 auto; padding: 0 24px 80px; font-size: 16.5px; }
+    article h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 56px 0 14px; }
+    article h3 { font-size: 18px; font-weight: 600; margin: 32px 0 10px; }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    article code { font-family: var(--font-mono); background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+    .callout { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 24px; font-size: 15px; }
+    .callout.answer { border-color: rgba(196,85,206,0.45); background: rgba(196,85,206,0.07); }
+    .callout-title { font-weight: 600; color: var(--color-accent); margin-bottom: 8px; }
+    .callout ol, .callout ul { margin-bottom: 12px; }
+    .tool-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--color-accent); color: #fff !important; padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none !important; transition: background 0.15s; }
+    .tool-cta:hover { background: var(--color-accent-hover); }
+    footer { padding: 40px 24px; border-top: 1px solid var(--color-border); text-align: center; }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 20px; gap: 14px; }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="../about/" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../about/">Home</a>
+        <a href="../about/#features">Features</a>
+        <a href="../about/#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Tools</div>
+    <h1>How to compare two screenplay drafts for free</h1>
+    <p class="lede">Someone sent back a revised PDF, Word document, or Final Draft file and didn&rsquo;t turn on revision marks. Compare both scripts side by side in your browser &mdash; element by element, word by word &mdash; without uploading either draft.</p>
+    <p class="meta"><time datetime="2026-12-09">9 December 2026</time> &middot; runs locally in your browser</p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="../images/version_history_compare.png" width="1512" height="900" alt="OpenDraft side-by-side screenplay comparison view">
+    <figcaption>See additions, deletions, moved lines, and word-level edits between any two drafts.</figcaption>
+  </figure>
+
+  <article>
+    <div class="callout answer">
+      <p class="callout-title">Compare two scripts in three steps</p>
+      <ol>
+        <li>Open the <a href="https://open-draft.com?tool=compare" target="_blank" rel="noopener">Free Script Diff tool at open-draft.com</a>.</li>
+        <li>Pick <strong>Draft A (Original)</strong> and <strong>Draft B (Revised)</strong> &mdash; each slot accepts <code>.fdx</code>, <code>.pdf</code>, <code>.fountain</code>, <code>.fadein</code>, <code>.celtx</code>, <code>.wdz</code>, or <code>.docx</code>.</li>
+        <li>Switch between <strong>Side-by-Side</strong>, <strong>Unified</strong>, and <strong>Changes Only</strong> views to inspect every edit.</li>
+      </ol>
+      <a href="https://open-draft.com?tool=compare" target="_blank" rel="noopener" class="tool-cta">Compare Two Drafts Free &rarr;</a>
+    </div>
+
+    <h2>Why standard file diffs don&rsquo;t work on scripts</h2>
+    <p>Diffing two <code>.fdx</code> files in a text editor floods you with XML indentation, revision IDs, and SmartType tags. Diffing two PDFs breaks wherever a page number shifts or a speech wraps onto the next page. You want to know what actually changed in the scene: which line of dialogue was trimmed, which action beat moved to Scene 14, and which character gained three speeches.</p>
+
+    <h2>Element-aware screenplay comparison</h2>
+    <ul>
+      <li><strong>Compare across formats:</strong> Match your original <code>.fdx</code> or <code>.fountain</code> against a producer&rsquo;s <code>.pdf</code> or <code>.docx</code> notes pass.</li>
+      <li><strong>Word-level inline diff:</strong> Rewritten lines highlight exact added and removed words rather than marking whole blocks deleted.</li>
+      <li><strong>Moved-block detection:</strong> Cut-and-pasted beats or scenes are flagged as moved instead of appearing as unrelated deletions and additions.</li>
+      <li><strong>Summary &amp; dialogue delta:</strong> See counts of added, deleted, modified, and moved blocks, which scenes changed, and dialogue changes per character.</li>
+    </ul>
+
+    <h2>Need automatic version history too?</h2>
+    <p>When you write inside the <a href="https://open-draft.com" target="_blank" rel="noopener">OpenDraft editor</a> or desktop/mobile apps, every check-in builds a Git-backed version timeline you can diff and restore any time.</p>
+
+    <p style="margin-top:32px;"><a href="https://open-draft.com?tool=compare" target="_blank" rel="noopener" class="tool-cta">Open Script Diff Tool &rarr;</a></p>
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+</body>
+</html>

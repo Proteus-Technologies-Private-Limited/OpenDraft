@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Actor Sides from a Screenplay (.fdx or PDF) Free - OpenDraft Blog</title>
+  <link rel="canonical" href="https://open-draft.com/blog/create-actor-sides-from-screenplay-pdf-or-fdx.html">
+  <meta name="description" content="Make audition and shoot-day actor sides from any .fdx, Fountain, Fade In or PDF screenplay for free. Keep original page and scene numbers, cross out surrounding lines, and export 2-up landscape PDFs.">
+  <meta property="og:title" content="How to create actor sides from a screenplay for free">
+  <meta property="og:description" content="Extract selected scenes or all pages for a character, cross out non-scene lines, and print 2-up landscape sides in your browser.">
+  <meta property="og:image" content="https://open-draft.com/images/macos/scene_details.png">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-09">
+  <link rel="icon" type="image/png" href="https://open-draft.com/images/OpenDraft-1024x1024.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How to create actor sides from a screenplay for free",
+    "description": "Generate on-set and audition actor sides with original page numbers, crossed-out surrounding text, and optional 2-up landscape layout in your browser.",
+    "image": "https://open-draft.com/images/macos/scene_details.png",
+    "datePublished": "2026-12-09",
+    "author": { "@type": "Organization", "name": "Proteus Technologies" },
+    "publisher": { "@type": "Organization", "name": "OpenDraft" },
+    "mainEntityOfPage": "https://open-draft.com/blog/create-actor-sides-from-screenplay-pdf-or-fdx.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Do actor sides keep the original script's page numbers?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each extracted page keeps the exact page number and scene numbers from the full script so cast and crew stay aligned on set." } },
+      { "@type": "Question", "name": "Can I cross out other scenes sharing the same page?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Enable 'Cross out the rest of each page' and the exporter strikes through unselected blocks before or after your chosen scenes on shared pages." } }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(14,14,18,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); }
+    .nav-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--color-text); font-weight: 600; font-size: 17px; }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: var(--color-text-secondary); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta { background: var(--color-accent) !important; color: #fff !important; padding: 6px 16px; border-radius: 6px; font-weight: 600; transition: background 0.15s; }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn { display: none; background: none; border: none; color: var(--color-text); font-size: 24px; cursor: pointer; }
+    .article-header { max-width: 760px; margin: 0 auto; padding: 120px 24px 32px; }
+    .breadcrumb { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; text-wrap: balance; }
+    .article-header .lede { font-size: 18px; color: var(--color-text-secondary); line-height: 1.6; }
+    .meta { margin-top: 20px; font-size: 14px; color: var(--color-text-secondary); }
+    .hero-figure { max-width: 1000px; margin: 8px auto 48px; padding: 0 24px; }
+    figure { margin: 24px 0 32px; }
+    figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--color-border); background: var(--color-surface); }
+    figcaption { margin-top: 10px; font-size: 14px; color: var(--color-text-secondary); text-align: center; }
+    article { max-width: 760px; margin: 0 auto; padding: 0 24px 80px; font-size: 16.5px; }
+    article h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 56px 0 14px; }
+    article h3 { font-size: 18px; font-weight: 600; margin: 32px 0 10px; }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    article code { font-family: var(--font-mono); background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+    .callout { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 24px; font-size: 15px; }
+    .callout.answer { border-color: rgba(196,85,206,0.45); background: rgba(196,85,206,0.07); }
+    .callout-title { font-weight: 600; color: var(--color-accent); margin-bottom: 8px; }
+    .callout ol, .callout ul { margin-bottom: 12px; }
+    .tool-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--color-accent); color: #fff !important; padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none !important; transition: background 0.15s; }
+    .tool-cta:hover { background: var(--color-accent-hover); }
+    footer { padding: 40px 24px; border-top: 1px solid var(--color-border); text-align: center; }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 20px; gap: 14px; }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="../about/" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../about/">Home</a>
+        <a href="../about/#features">Features</a>
+        <a href="../about/#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Production</div>
+    <h1>How to create actor sides from a screenplay for free</h1>
+    <p class="lede">Need audition sides or call-sheet pages for today&rsquo;s shoot? Extract only the scenes or character pages you need &mdash; keeping original page numbers, crossing out surrounding lines, and optionally formatting 2-up landscape sheets.</p>
+    <p class="meta"><time datetime="2026-12-09">9 December 2026</time> &middot; runs locally in your browser</p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft scene breakdown and sides export">
+    <figcaption>Select scenes by number or character, cross out unselected lines, and export print-ready sides.</figcaption>
+  </figure>
+
+  <article>
+    <div class="callout answer">
+      <p class="callout-title">Generate actor sides in under a minute</p>
+      <ol>
+        <li>Open the <a href="https://open-draft.com?tool=sides" target="_blank" rel="noopener">Free Actor Sides PDF tool</a>.</li>
+        <li>Drop your <code>.fdx</code>, <code>.fountain</code>, <code>.pdf</code>, <code>.fadein</code>, or <code>.docx</code> script.</li>
+        <li>Tick the scenes (or choose <strong>Pages with a character</strong> / <strong>Pages at a location</strong>), toggle <strong>Cross out the rest of each page</strong> and <strong>Two pages per sheet</strong>, and export your PDF.</li>
+      </ol>
+      <a href="https://open-draft.com?tool=sides" target="_blank" rel="noopener" class="tool-cta">Create Actor Sides Free &rarr;</a>
+    </div>
+
+    <h2>Real on-set sides, not plain scene crops</h2>
+    <p>When an actor or AD looks at sides on set, they need to match the full script&rsquo;s page numbers. Cropping a scene out onto a renumbered Page 1 causes instant confusion during rehearsal. OpenDraft preserves original page and scene numbering across every extracted sheet.</p>
+    <ul>
+      <li><strong>One-click character scene picker:</strong> Pick a character name and click <em>Add</em> to tick every scene they speak in automatically.</li>
+      <li><strong>Cross out surrounding material:</strong> When a selected scene starts halfway down a page, lines from the previous or next scene stay visible with neat cross-out bars so actors know exactly where to start and stop.</li>
+      <li><strong>Two pages per sheet (2-up landscape):</strong> Print compact pocket sides side-by-side on landscape paper, each keeping its original page number.</li>
+      <li><strong>Department &amp; location pages:</strong> Switch modes to export only pages containing a specific character&rsquo;s dialogue or every scene set at one location.</li>
+    </ul>
+
+    <p style="margin-top:32px;"><a href="https://open-draft.com?tool=sides" target="_blank" rel="noopener" class="tool-cta">Open Actor Sides Generator &rarr;</a></p>
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+</body>
+</html>

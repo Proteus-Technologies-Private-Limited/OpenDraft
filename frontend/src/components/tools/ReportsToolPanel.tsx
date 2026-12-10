@@ -1,0 +1,135 @@
+import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FaDownload } from 'react-icons/fa';
+import type { ReportTable } from '../../plugins/registry';
+import { saveReport } from '../../utils/reportExport';
+import { BUILT_IN_REPORTS } from '../../utils/scriptReports';
+import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
+import type { LoadedScript } from './toolTypes';
+
+interface Props {
+  loaded: LoadedScript;
+  onError: (msg: string | null) => void;
+}
+
+const PREVIEW_ROWS = 200;
+
+const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
+  const { t } = useTranslation(['tools', 'common']);
+  const availableReports = useMemo(
+    () => BUILT_IN_REPORTS.filter((r) => r.id !== 'script-health'),
+    [],
+  );
+  const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
+  const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);
+
+  const table: ReportTable | null = useMemo(() => {
+    const report = availableReports.find((r) => r.id === selectedId) ?? availableReports[0];
+    if (!report) return null;
+    try {
+      return report.build({
+        doc: loaded.doc,
+        characterProfiles: loaded.characterProfiles,
+        tags: loaded.tags,
+        tagCategories: loaded.tagCategories,
+        timing: DEFAULT_TIMING_OPTIONS,
+        notes: [],
+        generalNotes: [],
+        shootingSchedule: loaded.shootingSchedule,
+      });
+    } catch (err) {
+      console.warn('[reports] failed building report:', err);
+      return null;
+    }
+  }, [availableReports, loaded, selectedId]);
+
+  const handleExport = async (kind: 'csv' | 'pdf') => {
+    if (!table) return;
+    onError(null);
+    setBusy(kind);
+    try {
+      await saveReport(table, kind, loaded.title);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      onError(t('tools:reports.exportFailed', { message: msg }));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="od-tools-panel">
+      <div className="od-tools-reports-header">
+        <h2>{t('tools:reports.title')}</h2>
+        <div className="od-tools-actions-row">
+          <button
+            type="button"
+            className="od-tools-btn-secondary"
+            disabled={!table || busy !== null}
+            onClick={() => void handleExport('csv')}
+          >
+            <FaDownload />
+            <span>{t('tools:reports.exportCsv')}</span>
+          </button>
+          <button
+            type="button"
+            className="od-tools-btn-primary"
+            disabled={!table || busy !== null}
+            onClick={() => void handleExport('pdf')}
+          >
+            <FaDownload />
+            <span>{t('tools:reports.exportPdf')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="od-tools-samples" style={{ justifyContent: 'flex-start', borderTop: 0, marginTop: 4, paddingTop: 0 }}>
+        {availableReports.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            className={`od-tools-sample-chip${selectedId === r.id ? ' active' : ''}`}
+            onClick={() => setSelectedId(r.id)}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
+      {table && (
+        <div style={{ marginTop: 16 }}>
+          {table.summary && <p className="od-tools-muted">{table.summary}</p>}
+          {table.rows.length === 0 ? (
+            <p className="od-tools-muted">{t('tools:reports.empty')}</p>
+          ) : (
+            <>
+              {table.rows.length > PREVIEW_ROWS && (
+                <p className="od-tools-muted">
+                  {t('tools:reports.previewLimit', { shown: PREVIEW_ROWS, total: table.rows.length })}
+                </p>
+              )}
+              <div className="od-tools-table-wrap">
+                <table className="od-tools-table">
+                  <thead>
+                    <tr>
+                      {table.columns.map((col, idx) => <th key={idx}>{col}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => <td key={cIdx}>{cell}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default ReportsToolPanel;

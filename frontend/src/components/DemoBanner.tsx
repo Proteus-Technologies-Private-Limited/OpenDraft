@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { isTauri } from '../services/platform';
+
+import { isUtilityLocation } from './tools/toolRoutes';
 
 const DISMISSED_KEY = 'opendraft:demo-banner-dismissed';
 
 const DemoBanner: React.FC = () => {
   const { t } = useTranslation('collab');
+  const { pathname, search } = useLocation();
+  const isUtilityRoute = isUtilityLocation(pathname, search);
   const [message, setMessage] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
@@ -18,8 +23,8 @@ const DemoBanner: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    // Only applies to browser — never show on desktop or mobile apps
-    if (isTauri()) return;
+    // Only applies to browser editor — never show on desktop/mobile apps or standalone converter/timer utilities
+    if (isTauri() || isUtilityRoute) return;
     if (sessionStorage.getItem(DISMISSED_KEY)) return;
 
     api.getDemoInfo()
@@ -30,9 +35,9 @@ const DemoBanner: React.FC = () => {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [isUtilityRoute]);
 
-  if (!visible || !message) return null;
+  if (isUtilityRoute || !visible || !message) return null;
 
   const dismiss = () => {
     setVisible(false);

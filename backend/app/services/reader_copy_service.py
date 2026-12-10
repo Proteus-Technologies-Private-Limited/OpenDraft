@@ -305,6 +305,7 @@ def _summary(meta: dict[str, Any]) -> dict[str, Any]:
         "mode": meta.get("mode") if meta.get("mode") in MODES else "frozen",
         "expires_at": meta.get("expires_at"),
         "expired": is_expired(meta),
+        "show_credit": bool(meta.get("show_credit", False)),
         "paragraphs": meta.get("paragraphs", 0),
         "feedback_count": meta.get("feedback_count", 0),
         "source": meta.get("source") or {},
@@ -357,7 +358,7 @@ def create(
     owner: str, title: str, blocks: Any, source: dict[str, Any],
     per_script: Optional[int] = None, total: Optional[int] = None,
     mode: str = "frozen", expires_at: Optional[datetime] = None,
-    owner_profile: Optional[dict[str, str]] = None,
+    owner_profile: Optional[dict[str, str]] = None, show_credit: bool = False,
 ) -> dict[str, Any]:
     """Make a new copy and return its summary, token included.
 
@@ -386,7 +387,7 @@ def create(
     content_path, meta_path, _ = _paths(token)
     meta = {
         "token": token, "owner": owner, "title": title, "created_at": _now(), "revoked_at": None,
-        "mode": mode, "expires_at": expires,
+        "mode": mode, "expires_at": expires, "show_credit": bool(show_credit),
         "paragraphs": len(clean), "source": src, "feedback_count": 0,
     }
     if mode == "live" and owner_profile:
@@ -464,6 +465,18 @@ def set_expiry(
             # Not counted while expired: bringing it back takes a slot.
             _check_limits(owner, str((meta.get("source") or {}).get("script_id") or ""), per_script, total)
         meta["expires_at"] = expires
+        _write(meta_path, meta)
+    return _summary(meta)
+
+
+def set_show_credit(owner: str, token: str, show_credit: bool) -> dict[str, Any]:
+    """Show or hide the attribution footer on a shared copy."""
+    _, meta_path, _ = _owned(owner, token)
+    with _lock(owner):
+        meta = _locked_meta(owner, meta_path, token)
+        if meta.get("revoked_at"):
+            raise ReaderCopyError("This copy is no longer shared.")
+        meta["show_credit"] = bool(show_credit)
         _write(meta_path, meta)
     return _summary(meta)
 
@@ -546,6 +559,7 @@ def view(meta: dict[str, Any], live_blocks: Optional[list[dict[str, str]]] = Non
     shown = {
         "title": meta.get("title", ""), "created_at": meta.get("created_at", ""),
         "mode": "live" if meta.get("mode") == "live" else "frozen", "expires_at": meta.get("expires_at"),
+        "show_credit": bool(meta.get("show_credit", False)),
     }
     if shown["mode"] == "live":
         return None if live_blocks is None else {**shown, "blocks": live_blocks}
