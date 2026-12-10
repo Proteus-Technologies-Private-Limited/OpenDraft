@@ -528,7 +528,8 @@
     "clickToEditTags": "Click to edit tags",
     "noTags": "no tags",
     "download": "Download",
-    "title": "Asset Manager"
+    "title": "Asset Manager",
+    "openBeside": "Open beside the script"
   },
   "assetViewer": {
     "noAudio": "Your browser does not support the audio element.",
@@ -536,7 +537,8 @@
     "download": "Download File",
     "close": "Close asset viewer",
     "loading": "Loading...",
-    "loadFailed": "Failed to load text content"
+    "loadFailed": "Failed to load text content",
+    "fileFailed": "Could not load this file."
   },
   "sceneSpacing": {
     "title": "Use standard scene heading spacing?",

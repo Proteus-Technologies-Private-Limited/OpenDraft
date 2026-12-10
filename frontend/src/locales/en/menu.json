@@ -363,7 +363,9 @@
     "stacked": "Stacked",
     "onePane": "One Pane",
     "secondPane": "Second Pane",
-    "pageView": "Page View"
+    "pageView": "Page View",
+    "research": "Research",
+    "researchTip": "A PDF, image or saved web page from the project, beside the script"
   },
   "tools": {
     "tools": "Tools",

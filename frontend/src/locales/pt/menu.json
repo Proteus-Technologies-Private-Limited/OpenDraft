@@ -368,7 +368,9 @@
     "secondPane": "Segundo painel",
     "pageView": "Vista de página",
     "sceneDetails": "Detalhes da cena",
-    "sceneDetailsTip": "A cena onde está o cursor: quem está nela, o que vestem, como é o lugar e seus planos"
+    "sceneDetailsTip": "A cena onde está o cursor: quem está nela, o que vestem, como é o lugar e seus planos",
+    "research": "Pesquisa",
+    "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro"
   },
   "tools": {
     "tools": "Ferramentas",

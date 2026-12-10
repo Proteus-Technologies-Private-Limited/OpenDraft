@@ -9,6 +9,7 @@ import { api } from '../services/api';
 import { showToast } from './Toast';
 import Select from './Select';
 import { SyncItemPill } from './SyncIssues';
+import { FaColumns } from 'react-icons/fa';
 
 interface AssetManagerProps {
   projectId: string;
@@ -16,9 +17,11 @@ interface AssetManagerProps {
   /** Upload and tag assets (false where the project is someone else's to change). */
   canUpload?: boolean;
   canDelete?: boolean;
+  /** Show an asset beside the script, where there is a script to show it beside. */
+  onOpenBeside?: (asset: Asset) => void;
 }
 
-const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false, canUpload = true, canDelete = true }) => {
+const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false, canUpload = true, canDelete = true, onOpenBeside }) => {
   const { t } = useTranslation(['tools', 'common']);
   const { assets, setAssets, assetManagerOpen, setAssetManagerOpen } = useAssetStore();
   const [filterText, setFilterText] = useState('');
@@ -274,6 +277,16 @@ const AssetManager: React.FC<AssetManagerProps> = ({ projectId, embedded = false
                     )}
                   </td>
                   <td className="asset-cell-actions">
+                    {onOpenBeside && (
+                      <button
+                        className="asset-action-btn"
+                        onClick={() => onOpenBeside(asset)}
+                        title={t('assets.openBeside')}
+                        aria-label={t('assets.openBeside')}
+                      >
+                        <FaColumns />
+                      </button>
+                    )}
                     <button
                       className="asset-action-btn"
                       onClick={() => handleDownload(asset)}

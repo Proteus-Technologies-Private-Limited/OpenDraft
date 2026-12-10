@@ -363,7 +363,9 @@
     "secondPane": "İkinci bölme",
     "pageView": "Sayfa görünümü",
     "sceneDetails": "Sahne ayrıntıları",
-    "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri"
+    "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri",
+    "research": "Araştırma",
+    "researchTip": "Projeden bir PDF, görsel veya kaydedilmiş web sayfası, senaryonun yanında"
   },
   "tools": {
     "tools": "Araçlar",

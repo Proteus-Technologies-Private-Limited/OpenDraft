@@ -368,7 +368,9 @@
     "secondPane": "Deuxième volet",
     "pageView": "Vue Page",
     "sceneDetails": "Détails de la scène",
-    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans"
+    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans",
+    "research": "Documentation",
+    "researchTip": "Un PDF, une image ou une page web enregistrée du projet, à côté du script"
   },
   "tools": {
     "tools": "Outils",

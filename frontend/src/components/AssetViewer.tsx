@@ -3,7 +3,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import type { Asset } from '../stores/assetStore';
-import { api } from '../services/api';
+import { loadAssetUrl } from '../utils/assetUrl';
 
 interface AssetViewerProps {
   asset: Asset;
@@ -11,55 +11,90 @@ interface AssetViewerProps {
   onClose: () => void;
 }
 
+/** Show an asset inline: the body of the Asset Viewer and the Research pane. */
+export const AssetPreview: React.FC<{ asset: Asset; projectId: string }> = ({ asset, projectId }) => {
+  const { t } = useTranslation('tools');
+  const src = useAssetSrc(projectId, asset);
+  if (!src.url) return <p className="asset-viewer-status">{t(src.failed ? 'assetViewer.fileFailed' : 'assetViewer.loading')}</p>;
+  return <AssetContent asset={asset} assetUrl={src.url} />;
+};
+
+/** The element that shows an asset of this type from a URL the page can load. */
+export const AssetContent: React.FC<{ asset: Asset; assetUrl: string }> = ({ asset, assetUrl }) => {
+  const { t } = useTranslation('tools');
+  const mime = asset.mime_type;
+  if (mime.startsWith('image/')) {
+    return <img src={assetUrl} alt={asset.original_name} className="asset-viewer-image" />;
+  }
+  if (mime === 'application/pdf') {
+    return <embed src={inlineUrl(assetUrl)} type="application/pdf" className="asset-viewer-iframe" title={asset.original_name} />;
+  }
+  if (mime === 'text/html') {
+    // A saved web page. An empty sandbox runs none of its scripts and gives it
+    // no access to the app.
+    return <iframe src={inlineUrl(assetUrl)} sandbox="" className="asset-viewer-iframe" title={asset.original_name} />;
+  }
+  if (mime.startsWith('audio/')) {
+    return (
+      <audio controls className="asset-viewer-audio">
+        <source src={assetUrl} type={mime} />
+        {t('assetViewer.noAudio')}
+      </audio>
+    );
+  }
+  if (mime.startsWith('video/')) {
+    return (
+      <video controls className="asset-viewer-video">
+        <source src={assetUrl} type={mime} />
+        {t('assetViewer.noVideo')}
+      </video>
+    );
+  }
+  if (mime.startsWith('text/')) {
+    return <TextPreview url={assetUrl} />;
+  }
+  return (
+    <div className="asset-viewer-fallback">
+      <div className="asset-viewer-icon">&#128196;</div>
+      <div className="asset-viewer-filename">{asset.original_name}</div>
+      <div className="asset-viewer-meta">
+        {mime} &middot; {formatSize(asset.size_bytes)}
+      </div>
+      <a href={assetUrl} download={asset.original_name} className="asset-viewer-download-link">
+        {t('assetViewer.download')}
+      </a>
+    </div>
+  );
+};
+
+/** The backend sends files as downloads unless asked; asset:// and blob: URLs show inline already. */
+function inlineUrl(assetUrl: string): string {
+  return /^(asset|blob):/.test(assetUrl)
+    ? assetUrl
+    : assetUrl + (assetUrl.includes('?') ? '&' : '?') + 'disposition=inline';
+}
+
+function useAssetSrc(projectId: string, asset: Asset): { url: string; failed: boolean } {
+  const { id, filename } = asset;
+  const key = `${projectId}|${id}|${filename}`;
+  const [loaded, setLoaded] = React.useState<{ key: string; url: string; failed: boolean } | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    let revoke: (() => void) | null = null;
+    loadAssetUrl(projectId, id, filename).then((got) => {
+      if (cancelled) { got?.revoke(); return; }
+      revoke = got?.revoke ?? null;
+      setLoaded({ key, url: got?.url ?? '', failed: !got });
+    });
+    return () => { cancelled = true; revoke?.(); };
+  }, [key, projectId, id, filename]);
+
+  return loaded?.key === key ? loaded : { url: '', failed: false };
+}
+
 const AssetViewer: React.FC<AssetViewerProps> = ({ asset, projectId, onClose }) => {
   const { t } = useTranslation('tools');
-  const assetUrl = api.getAssetUrl(projectId, asset.id, asset.filename);
-  const mime = asset.mime_type;
-
-  const renderPreview = () => {
-    if (mime.startsWith('image/')) {
-      return <img src={assetUrl} alt={asset.original_name} className="asset-viewer-image" />;
-    }
-    if (mime === 'application/pdf') {
-      // Use ?disposition=inline for backend URLs; asset:// protocol serves inline by default
-      const pdfUrl = assetUrl.startsWith('asset://')
-        ? assetUrl
-        : assetUrl + (assetUrl.includes('?') ? '&' : '?') + 'disposition=inline';
-      return <embed src={pdfUrl} type="application/pdf" className="asset-viewer-iframe" title={asset.original_name} />;
-    }
-    if (mime.startsWith('audio/')) {
-      return (
-        <audio controls className="asset-viewer-audio">
-          <source src={assetUrl} type={mime} />
-          {t('assetViewer.noAudio')}
-        </audio>
-      );
-    }
-    if (mime.startsWith('video/')) {
-      return (
-        <video controls className="asset-viewer-video">
-          <source src={assetUrl} type={mime} />
-          {t('assetViewer.noVideo')}
-        </video>
-      );
-    }
-    if (mime.startsWith('text/')) {
-      return <TextPreview url={assetUrl} />;
-    }
-    return (
-      <div className="asset-viewer-fallback">
-        <div className="asset-viewer-icon">&#128196;</div>
-        <div className="asset-viewer-filename">{asset.original_name}</div>
-        <div className="asset-viewer-meta">
-          {mime} &middot; {formatSize(asset.size_bytes)}
-        </div>
-        <a href={assetUrl} download={asset.original_name} className="asset-viewer-download-link">
-          {t('assetViewer.download')}
-        </a>
-      </div>
-    );
-  };
-
   return (
     <ModalOverlay dialogLabel={asset.original_name} className="asset-viewer-overlay" onClick={onClose}>
       <div className="asset-viewer" onClick={(e) => e.stopPropagation()}>
@@ -74,7 +109,7 @@ const AssetViewer: React.FC<AssetViewerProps> = ({ asset, projectId, onClose }) 
           </button>
         </div>
         <div className="asset-viewer-content">
-          {renderPreview()}
+          <AssetPreview asset={asset} projectId={projectId} />
         </div>
       </div>
     </ModalOverlay>

@@ -233,6 +233,7 @@ function sayCannotBeSuggested(what: 'formatting' | 'lineBreak' | 'alternates' | 
 }
 import VersionHistory from './VersionHistory';
 import ParagraphHistoryDialog from './ParagraphHistoryDialog';
+import { useAssetStore } from '../stores/assetStore';
 import AssetManager from './AssetManager';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getSampleScript, resolveSampleParam, applySampleMetadataToStores } from '../utils/sampleScripts';
@@ -6111,6 +6112,7 @@ const ScreenplayEditor: React.FC = () => {
   const companionPanel: FoldablePanel = {
     id: 'companion',
     label: companion.pane === 'page-view' ? tl('story:splitScreen.pageView')
+      : companion.pane === 'research' ? tl('story:splitScreen.research')
       : companion.pane === 'outline' ? tg('menu:view.outline')
       : companion.pane === 'beat-board' ? tg('menu:view.beatBoard') : tg('menu:view.indexCards'),
     open: !!companion.pane && !!editor,
@@ -6739,7 +6741,10 @@ const ScreenplayEditor: React.FC = () => {
       {!isHistoryMode && paragraphHistoryOpen && editor && (
         <ParagraphHistoryDialog editor={editor} onClose={() => setParagraphHistoryOpen(false)} />
       )}
-      {!isHistoryMode && currentProject && <AssetManager projectId={currentProject.id} />}
+      {!isHistoryMode && currentProject && <AssetManager projectId={currentProject.id} onOpenBeside={(asset) => {
+        useAssetStore.getState().setAssetManagerOpen(false);
+        useEditorStore.getState().openResearch(asset.id);
+      }} />}
       {!isHistoryMode && openFileOpen && (
         <OpenFile
           onOpen={handleOpenFile}

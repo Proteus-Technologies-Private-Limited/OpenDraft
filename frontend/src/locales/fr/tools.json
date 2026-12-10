@@ -559,7 +559,8 @@
     "clickToEditTags": "Cliquez pour modifier les balises",
     "noTags": "aucune balise",
     "download": "Télécharger",
-    "title": "Gestionnaire de ressources"
+    "title": "Gestionnaire de ressources",
+    "openBeside": "Ouvrir à côté du script"
   },
   "assetViewer": {
     "noAudio": "Votre navigateur ne prend pas en charge l’élément audio.",
@@ -567,7 +568,8 @@
     "download": "Télécharger le fichier",
     "close": "Fermer la visionneuse de ressources",
     "loading": "Chargement…",
-    "loadFailed": "Échec du chargement du contenu texte"
+    "loadFailed": "Échec du chargement du contenu texte",
+    "fileFailed": "Impossible de charger ce fichier."
   },
   "sceneSpacing": {
     "title": "Utiliser l’espacement standard des intitulés de scène ?",

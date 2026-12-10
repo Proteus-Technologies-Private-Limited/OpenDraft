@@ -653,7 +653,15 @@
     "pageView": "Vista de página",
     "closePageView": "Fechar vista de página",
     "noPages": "Ainda não há páginas. Comece a escrever e as páginas aparecem aqui.",
-    "close": "Fechar tela dividida"
+    "close": "Fechar tela dividida",
+    "research": "Pesquisa",
+    "closeResearch": "Fechar Pesquisa",
+    "researchFile": "Arquivo a mostrar",
+    "researchChoose": "Escolha um arquivo…",
+    "researchPick": "Escolha um arquivo acima para lê-lo ao lado do roteiro.",
+    "researchNoProject": "A Pesquisa mostra os arquivos do projeto. Salve este roteiro num projeto para usá-la.",
+    "researchNoFiles": "Este projeto ainda não tem arquivos. Adicione PDFs, imagens ou páginas web salvas no Gerenciador de recursos.",
+    "researchLoadFailed": "Não foi possível carregar os arquivos do projeto."
   },
   "storyPanels": {
     "wideView": "Visão ampla",

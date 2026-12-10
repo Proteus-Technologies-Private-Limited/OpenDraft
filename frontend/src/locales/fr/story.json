@@ -653,7 +653,15 @@
     "pageView": "Vue Page",
     "closePageView": "Fermer la vue Page",
     "noPages": "Aucune page pour l’instant. Commencez à écrire et les pages apparaîtront ici.",
-    "close": "Fermer l’écran partagé"
+    "close": "Fermer l’écran partagé",
+    "research": "Documentation",
+    "closeResearch": "Fermer la documentation",
+    "researchFile": "Fichier à afficher",
+    "researchChoose": "Choisir un fichier…",
+    "researchPick": "Choisissez un fichier ci-dessus pour le lire à côté du script.",
+    "researchNoProject": "La documentation montre les fichiers du projet. Enregistrez ce script dans un projet pour l’utiliser.",
+    "researchNoFiles": "Ce projet n’a pas encore de fichiers. Ajoutez des PDF, des images ou des pages web enregistrées dans le Gestionnaire de ressources.",
+    "researchLoadFailed": "Impossible de charger les fichiers du projet."
   },
   "storyPanels": {
     "wideView": "Vue large",
