@@ -637,7 +637,9 @@
     "notWhileSuggesting": "Turn off Suggest Changes to remove elements in this script. A copy works either way.",
     "copyNotAllowed": "You can't add scripts to this project here, so a copy can't be made.",
     "copiedUnsaved": "Copy made: {{title}}. This script has unsaved changes, so it stays open.",
-    "openCopy": "Open Copy"
+    "openCopy": "Open Copy",
+    "allKept": "None of these can be removed: each one is alone in an AV table cell or a dual dialogue column, which can’t be left empty.",
+    "removedSomeKept": "Elements removed: {{count}}. Kept: {{kept}}, alone in an AV table cell or a dual dialogue column."
   },
   "shorten": {
     "title": "Shorten Script",

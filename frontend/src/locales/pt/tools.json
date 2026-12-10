@@ -668,7 +668,9 @@
     "notWhileSuggesting": "Desative Sugerir alterações para remover elementos neste roteiro. Uma cópia funciona de qualquer forma.",
     "copyNotAllowed": "Aqui não pode adicionar roteiros a este projeto, por isso não é possível fazer uma cópia.",
     "copiedUnsaved": "Cópia criada: {{title}}. Este roteiro tem alterações não salvas, por isso continua aberto.",
-    "openCopy": "Abrir cópia"
+    "openCopy": "Abrir cópia",
+    "allKept": "Nenhum pode ser removido: cada um está sozinho numa célula de tabela AV ou numa coluna de diálogo duplo, que não pode ficar vazia.",
+    "removedSomeKept": "Elementos removidos: {{count}}. Mantidos: {{kept}}, sozinhos numa célula de tabela AV ou numa coluna de diálogo duplo."
   },
   "shorten": {
     "title": "Encurtar roteiro",

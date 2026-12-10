@@ -668,7 +668,9 @@
     "notWhileSuggesting": "Désactivez Suggérer des modifications pour retirer des éléments de ce script. Une copie fonctionne dans les deux cas.",
     "copyNotAllowed": "Vous ne pouvez pas ajouter de scripts à ce projet ici, donc aucune copie n’est possible.",
     "copiedUnsaved": "Copie créée : {{title}}. Ce script a des modifications non enregistrées, il reste donc ouvert.",
-    "openCopy": "Ouvrir la copie"
+    "openCopy": "Ouvrir la copie",
+    "allKept": "Aucun ne peut être retiré : chacun est seul dans une cellule de tableau AV ou une colonne de dialogue double, qui ne peut pas rester vide.",
+    "removedSomeKept": "Éléments retirés : {{count}}. Conservés : {{kept}}, seuls dans une cellule de tableau AV ou une colonne de dialogue double."
   },
   "shorten": {
     "title": "Raccourcir le scénario",

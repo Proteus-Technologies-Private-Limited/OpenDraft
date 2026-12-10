@@ -668,7 +668,9 @@
     "notWhileSuggesting": "Desactiva Sugerir cambios para quitar elementos en este guion. Una copia funciona en ambos casos.",
     "copyNotAllowed": "Aquí no puedes añadir guiones a este proyecto, así que no se puede hacer una copia.",
     "copiedUnsaved": "Copia creada: {{title}}. Este guion tiene cambios sin guardar, así que sigue abierto.",
-    "openCopy": "Abrir copia"
+    "openCopy": "Abrir copia",
+    "allKept": "No se puede quitar ninguno: cada uno está solo en una celda de tabla AV o en una columna de diálogo dual, que no puede quedar vacía.",
+    "removedSomeKept": "Elementos quitados: {{count}}. Conservados: {{kept}}, solos en una celda de tabla AV o una columna de diálogo dual."
   },
   "shorten": {
     "title": "Acortar guion",

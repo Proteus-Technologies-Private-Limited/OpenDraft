@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { testSchema, block, marked, doc } from '../test/screenplaySchema';
-import { countElements, DIALOGUE_ONLY, removeElementsTransaction } from './removeElements';
+import { countElements, DIALOGUE_ONLY, removedCount, removeElementsTransaction } from './removeElements';
 
 const state = (...blocks: ReturnType<typeof block>[]) =>
   EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(...blocks)) });
@@ -90,6 +90,18 @@ describe('remove elements', () => {
     const rows = tr.doc.child(1);
     expect(rows.child(0).child(0).textContent).toBe('ANA');
     expect(rows.child(1).child(0).textContent).toBe('(only this)');
+    expect(removedCount(s.doc, tr.doc, ['parenthetical'])).toBe(1);
+  });
+
+  it('counts nothing removed when every chosen element is alone in its cell', () => {
+    const av = { type: 'avBlock', content: [{ type: 'avRow', content: [
+      { type: 'avCell', content: [block('parenthetical', '(only this)')] },
+      { type: 'avCell', content: [block('avPara', 'Close up.')] },
+    ] }] };
+    const s = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(block('action', 'Go.'), av)) });
+    const tr = removeElementsTransaction(s, ['parenthetical'])!;
+    expect(tr.docChanged).toBe(false);
+    expect(removedCount(s.doc, tr.doc, ['parenthetical'])).toBe(0);
   });
 
   it('refuses to leave the script empty', () => {

@@ -637,7 +637,9 @@
     "notWhileSuggesting": "Bu senaryoda öğe kaldırmak için Değişiklik Öner'i kapatın. Kopya her durumda çalışır.",
     "copyNotAllowed": "Buradan bu projeye senaryo ekleyemezsiniz, bu yüzden kopya yapılamaz.",
     "copiedUnsaved": "Kopya oluşturuldu: {{title}}. Bu senaryoda kaydedilmemiş değişiklikler var, bu yüzden açık kalıyor.",
-    "openCopy": "Kopyayı Aç"
+    "openCopy": "Kopyayı Aç",
+    "allKept": "Bunların hiçbiri kaldırılamaz: her biri bir AV tablo hücresinde ya da ikili diyalog sütununda tek başına ve orası boş bırakılamaz.",
+    "removedSomeKept": "Kaldırılan öğe: {{count}}. Korunan: {{kept}}, bir AV tablo hücresinde ya da ikili diyalog sütununda tek başına."
   },
   "shorten": {
     "title": "Senaryoyu Kısalt",

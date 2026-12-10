@@ -33,6 +33,15 @@ export function countElements(doc: PmNode): Partial<Record<RemovableElement, num
   return counts;
 }
 
+/** How many elements of `types` are gone from `after` that `before` had. */
+export function removedCount(before: PmNode, after: PmNode, types: Iterable<RemovableElement>): number {
+  const was = countElements(before);
+  const now = countElements(after);
+  let removed = 0;
+  for (const type of types) removed += (was[type] ?? 0) - (now[type] ?? 0);
+  return removed;
+}
+
 /**
  * The ranges to delete, last first. A container left with nothing in it — an
  * alternate — goes with its contents. One its schema would not allow with

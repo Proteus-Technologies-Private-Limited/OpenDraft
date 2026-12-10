@@ -20,7 +20,7 @@ import { offlineCloud } from '../services/offlineCloud';
 import { buildSaveContent } from '../utils/saveContent';
 import { showToast } from './Toast';
 import {
-  countElements, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removeElementsTransaction, type RemovableElement,
+  countElements, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removedCount, removeElementsTransaction, type RemovableElement,
 } from '../utils/removeElements';
 
 export default function RemoveElementsDialog({ editor, isCollabGuest = false, onClose }: {
@@ -109,11 +109,20 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
       setProblem(t('removeElements.wouldEmpty'));
       return;
     }
+    // An element alone in an AV cell or a dual dialogue column stays, or its row or column would break.
+    const removed = removedCount(editor.state.doc, tr.doc, chosen);
+    if (removed === 0 && !(mode === 'copy' && notes)) {
+      setProblem(t('removeElements.allKept'));
+      return;
+    }
+    const removedText = removed < removing
+      ? t('removeElements.removedSomeKept', { count: removed, kept: removing - removed })
+      : t('removeElements.removed', { count: removed });
     if (mode === 'here') {
       // The script may have become read-only, or Suggest Changes come on, since the dialog opened.
       if (!canEdit()) return;
       editor.view.dispatch(tr.scrollIntoView());
-      showToast(t('removeElements.removed', { count: removing }), 'success');
+      showToast(removedText, 'success');
       onClose();
       return;
     }
@@ -132,7 +141,8 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
       const path = `/project/${project.id}/edit/${created.meta.id}`;
       onClose();
       // Unsaved edits here stay put: the copy is offered rather than opened over them.
-      if (useEditorStore.getState().saveStatus === 'unsaved') {
+      const status = useEditorStore.getState().saveStatus;
+      if (status === 'unsaved' || status === 'error') {
         showToast(t('removeElements.copiedUnsaved', { title: name }), 'success', { label: t('removeElements.openCopy'), run: () => navigate(path) });
       } else {
         showToast(t('removeElements.copied', { title: name }), 'success');
