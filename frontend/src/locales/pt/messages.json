@@ -260,7 +260,8 @@
         "time": "Período",
         "pages": "Páginas",
         "cast": "Elenco"
-      }
+      },
+      "banner": "Faixa"
     },
     "dayOutOfDays": {
       "label": "Dias de trabalho do elenco (Day Out of Days)",
@@ -360,7 +361,21 @@
       "title": "Notas abertas",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Nada a relatar."
+    "nothing": "Nada a relatar.",
+    "callSheet": {
+      "title": "Ordem do dia: {{day}}",
+      "dayOf": "Dia {{number}} de {{total}}",
+      "crewCall": "Chamada da equipe {{time}}",
+      "pages": "{{pages}} páginas",
+      "castNumbers": "Elenco",
+      "cast": "Elenco",
+      "scenes": "Cenas",
+      "locations": "Locações",
+      "location": "Locação",
+      "address": "Endereço",
+      "contact": "Contato",
+      "notes": "Observações"
+    }
   },
   "backup": {
     "error": {

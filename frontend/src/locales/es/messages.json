@@ -260,7 +260,8 @@
         "time": "Momento",
         "pages": "Páginas",
         "cast": "Reparto"
-      }
+      },
+      "banner": "Rótulo"
     },
     "dayOutOfDays": {
       "label": "Días de trabajo del reparto (Day Out of Days)",
@@ -360,7 +361,21 @@
       "title": "Notas abiertas",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Nada que informar."
+    "nothing": "Nada que informar.",
+    "callSheet": {
+      "title": "Orden de rodaje: {{day}}",
+      "dayOf": "Día {{number}} de {{total}}",
+      "crewCall": "Citación del equipo {{time}}",
+      "pages": "{{pages}} páginas",
+      "castNumbers": "Reparto",
+      "cast": "Reparto",
+      "scenes": "Escenas",
+      "locations": "Localizaciones",
+      "location": "Localización",
+      "address": "Dirección",
+      "contact": "Contacto",
+      "notes": "Notas"
+    }
   },
   "backup": {
     "error": {

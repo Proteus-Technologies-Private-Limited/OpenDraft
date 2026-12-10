@@ -245,7 +245,8 @@
         "time": "ସମୟ",
         "pages": "ପୃଷ୍ଠା",
         "cast": "କଳାକାର"
-      }
+      },
+      "banner": "ବ୍ୟାନର"
     },
     "dayOutOfDays": {
       "label": "କଳାକାରଙ୍କ କାମ ଦିନ (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "ଖୋଲା ଟିପ୍ପଣୀ",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "ରିପୋର୍ଟ କରିବାକୁ କିଛି ନାହିଁ।"
+    "nothing": "ରିପୋର୍ଟ କରିବାକୁ କିଛି ନାହିଁ।",
+    "callSheet": {
+      "title": "କଲ୍ ସିଟ୍: {{day}}",
+      "dayOf": "ଦିନ {{number}} / {{total}}",
+      "crewCall": "କ୍ରୁ କଲ୍ {{time}}",
+      "pages": "{{pages}} ପୃଷ୍ଠା",
+      "castNumbers": "କଳାକାର",
+      "cast": "କଳାକାର ତାଲିକା",
+      "scenes": "ଦୃଶ୍ୟ",
+      "locations": "ସୁଟିଂ ସ୍ଥାନ",
+      "location": "ସୁଟିଂ ସ୍ଥାନର ନାମ",
+      "address": "ଠିକଣା",
+      "contact": "ଯୋଗାଯୋଗ",
+      "notes": "ଟିପ୍ପଣୀ"
+    }
   },
   "backup": {
     "error": {

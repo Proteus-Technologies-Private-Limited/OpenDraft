@@ -245,7 +245,8 @@
         "time": "સમય",
         "pages": "પાનાં",
         "cast": "કલાકારો"
-      }
+      },
+      "banner": "બેનર"
     },
     "dayOutOfDays": {
       "label": "કલાકારોના કામના દિવસો (Day Out of Days)",
@@ -345,7 +346,21 @@
       "title": "ખુલ્લી નોંધ",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "જણાવવા જેવું કશું નથી."
+    "nothing": "જણાવવા જેવું કશું નથી.",
+    "callSheet": {
+      "title": "કૉલ શીટ: {{day}}",
+      "dayOf": "દિવસ {{number}} / {{total}}",
+      "crewCall": "ક્રૂ કૉલ {{time}}",
+      "pages": "{{pages}} પાનાં",
+      "castNumbers": "કલાકારો",
+      "cast": "કલાકાર સૂચિ",
+      "scenes": "દૃશ્યો",
+      "locations": "શૂટિંગ સ્થળો",
+      "location": "શૂટિંગ સ્થળ",
+      "address": "સરનામું",
+      "contact": "સંપર્ક",
+      "notes": "નોંધો"
+    }
   },
   "backup": {
     "error": {

@@ -18,6 +18,8 @@
 
 <p align="center">
   <a href="https://proteus-technologies-private-limited.github.io/OpenDraft/">Website</a> &bull;
+  <a href="https://open-draft.com/convert">Converter</a> &bull;
+  <a href="https://open-draft.com/script-timer">Script Timer</a> &bull;
   <a href="#download">Download</a> &bull;
   <a href="#screenshots">Screenshots</a> &bull;
   <a href="#features">Features</a> &bull;
@@ -160,9 +162,9 @@ Get the latest version — no account required, just install and start writing. 
 | **macOS** (Intel) | [Download .dmg](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.0_x64.dmg) |
 | **Windows** (64-bit) | [Download .exe](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.0_x64-setup.exe) |
 | **Windows** (MSI) | [Download .msi](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.0_x64_en-US.msi) |
-| **Linux** (Debian/Ubuntu) | [Download .deb](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.0_amd64.deb) |
-| **Linux** (AppImage) | [Download .AppImage](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.0_amd64.AppImage) |
-| **Linux** (RPM/Fedora) | [Download .rpm](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft-2.18.0-1.x86_64.rpm) |
+| **Linux** (Debian/Ubuntu) | [Download .deb](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.1_amd64.deb) |
+| **Linux** (AppImage) | [Download .AppImage](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.18.1_amd64.AppImage) |
+| **Linux** (RPM/Fedora) | [Download .rpm](https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft-2.18.1-1.x86_64.rpm) |
 
 ### Mobile
 
@@ -187,6 +189,9 @@ For all versions and platforms, visit the [Releases](https://github.com/Proteus-
 New to OpenDraft? Here's everything you need:
 
 - **Just want to try it?** [Open the demo](https://open-draft.com) — no account, no install, opens in seconds.
+- **Explore a sample script?** Open a [Short Film](https://open-draft.com?sample=short-film), [TV Pilot](https://open-draft.com?sample=tv-pilot), [Stage Play](https://open-draft.com?sample=stage-play), or [Thriller](https://open-draft.com?sample=thriller) in one click.
+- **Convert or time a script?** Use the browser-local [Screenplay Converter](https://open-draft.com/convert) (`.fdx`, `.pdf`, `.fountain`, `.docx`) or [Script Timer & Breakdown](https://open-draft.com/script-timer).
+- **Single-task utilities:** [Compare Drafts](https://open-draft.com/compare) &bull; [Watermark & Lock PDF](https://open-draft.com/watermark) &bull; [Actor Sides](https://open-draft.com/sides) &bull; [Script Reports](https://open-draft.com/reports) &bull; [Character Name Generator](https://open-draft.com/character-names)
 - **Ready to install?** Grab the [latest download](#download) for your platform.
 - **Need a walkthrough?** Read the [User Manual](https://proteus-technologies-private-limited.github.io/OpenDraft/user-manual/).
 - **Want to learn more?** Visit the [OpenDraft website](https://proteus-technologies-private-limited.github.io/OpenDraft/).

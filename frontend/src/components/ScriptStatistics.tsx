@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import type { Editor } from '@tiptap/react';
@@ -10,6 +10,9 @@ import {
   computeSceneBreakdown,
   computePacingData,
   computeCharacterPresence,
+  computeCharacterInteractions,
+  sortPresence,
+  type PresenceOrder,
 } from '../utils/scriptStatistics';
 import { computeSceneTiming, formatRuntime, formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import {
@@ -19,15 +22,30 @@ import {
 } from 'recharts';
 import '../styles/statistics.css';
 import WritingHeatmap from './WritingHeatmap';
+import Select from './Select';
 
 interface Props {
   editor: Editor;
 }
 
+/** The presence map shows this many characters until the writer asks for everyone. */
+const PRESENCE_ROWS = 20;
+/** The interaction grid compares the characters in the most scenes; more would not fit a dialog. */
+const INTERACTION_CHARACTERS = 12;
+
+/** Opaque, from pale to mid blue, so the dark ink on it stays readable in every theme. */
+const interactionFill = (strength: number) => {
+  const mix = (pale: number, strong: number) => Math.round(pale + (strong - pale) * strength);
+  return `rgb(${mix(219, 96)}, ${mix(234, 165)}, ${mix(254, 250)})`;
+};
+const PRESENCE_ORDERS: PresenceOrder[] = ['scenes', 'first', 'last', 'dialogue', 'name'];
+/** A dot's size by how much the character says in the scene: a line, a few, or a lot. */
+const dotSize = (speeches: number) => (speeches >= 4 ? 12 : speeches >= 2 ? 9 : 6);
+
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'];
 
 const ScriptStatistics: React.FC<Props> = ({ editor }) => {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'messages']);
   const { characterProfiles, pageCount, setStatisticsOpen, statisticsScrollTo, setStatisticsScrollTo } = useEditorStore();
 
   const doc = useMemo(() => editor.getJSON(), [editor]);
@@ -38,6 +56,29 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
   const sceneBreakdown = useMemo(() => computeSceneBreakdown(doc), [doc]);
   const pacingData = useMemo(() => computePacingData(doc), [doc]);
   const charPresence = useMemo(() => computeCharacterPresence(doc, characterProfiles), [doc, characterProfiles]);
+  const [presenceOrder, setPresenceOrder] = useState<PresenceOrder>('scenes');
+  const [presenceAll, setPresenceAll] = useState(false);
+  const [presenceTip, setPresenceTip] = useState<{ name: string; text: string } | null>(null);
+  const presenceRows = useMemo(() => {
+    const sorted = sortPresence(charPresence, presenceOrder);
+    return presenceAll ? sorted : sorted.slice(0, PRESENCE_ROWS);
+  }, [charPresence, presenceOrder, presenceAll]);
+  const interactionCast = useMemo(
+    () => sortPresence(charPresence, 'scenes').slice(0, INTERACTION_CHARACTERS),
+    [charPresence],
+  );
+  const interactions = useMemo(
+    () => computeCharacterInteractions(doc, interactionCast.map((cp) => cp.name)),
+    [doc, interactionCast],
+  );
+  const neverTogether = useMemo(
+    () => interactionCast.flatMap((a, i) => interactionCast.slice(i + 1).flatMap((b, k) =>
+      interactions.shared[i][i + 1 + k] === 0
+        ? [{ key: `${i}:${i + 1 + k}`, label: t('statistics.interactions.pair', { a: a.name, b: b.name }) }]
+        : [])),
+    [interactionCast, interactions, t],
+  );
+  const [interactionTip, setInteractionTip] = useState<{ name: string; text: string } | null>(null);
   const timingResult = useMemo(() => computeSceneTiming(doc), [doc]);
 
   const sceneHeadings = useMemo(() => pacingData.map((d) => d.heading), [pacingData]);
@@ -297,7 +338,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
                 />
                 <YAxis tick={{ fontSize: 10 }} label={{ value: t('statistics.dialogue.wordsLabel'), angle: -90, position: 'insideLeft', fontSize: 10 }} />
                 <Tooltip
-                  labelFormatter={(v: any) => sceneHeadings[v as number] || t('statistics.pacing.sceneLabel', { number: (v as number) + 1 })}
+                  labelFormatter={(v: any) => sceneHeadings[v as number] || t('statistics.pacing.sceneLabel', { number: pacingData[v as number]?.number ?? (v as number) + 1 })}
                   formatter={((value: any, name: any) => [t('statistics.dialogue.wordsValue', { count: Number(value) }), name === 'dialogueWords' ? t('statistics.series.dialogue') : t('statistics.series.action')]) as any}
                   contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: 4, fontSize: 12 }}
                 />
@@ -313,41 +354,172 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
         {charPresence.length > 0 && (
           <div className="stats-section">
             <h3 className="stats-section-title">{t('statistics.presence.title')}</h3>
+            <div className="stats-presence-controls">
+              <label>
+                {t('statistics.presence.order')}
+                <Select value={presenceOrder} onChange={(e) => setPresenceOrder(e.target.value as PresenceOrder)}>
+                  {PRESENCE_ORDERS.map((order) => (
+                    <option key={order} value={order}>{{
+                      scenes: t('statistics.presence.orders.scenes'),
+                      first: t('statistics.presence.orders.first'),
+                      last: t('statistics.presence.orders.last'),
+                      dialogue: t('statistics.presence.orders.dialogue'),
+                      name: t('statistics.presence.orders.name'),
+                    }[order]}</option>
+                  ))}
+                </Select>
+              </label>
+              {charPresence.length > PRESENCE_ROWS && (
+                <label>
+                  <input type="checkbox" checked={presenceAll} onChange={(e) => setPresenceAll(e.target.checked)} />
+                  {t('statistics.presence.showEveryone', { count: charPresence.length })}
+                </label>
+              )}
+            </div>
             <div className="stats-presence-scroll">
               <table className="stats-presence-table">
                 <thead>
                   <tr>
                     <th className="stats-presence-name-col">{t('statistics.dialogue.columns.character')}</th>
-                    {pacingData.map((_, i) => (
-                      <th key={i} className="stats-presence-scene-col" title={sceneHeadings[i]}>
-                        {i + 1}
+                    <th className="stats-presence-absence-col" title={t('statistics.presence.absenceTip')}>{t('statistics.presence.absence')}</th>
+                    {pacingData.map((scene, i) => (
+                      <th key={i} className="stats-presence-scene-col" title={scene.heading}>
+                        {scene.number}
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {charPresence.slice(0, 20).map((cp) => (
-                    <tr key={cp.name}>
-                      <td className="stats-presence-name-col">
-                        <span className="stats-color-dot" style={{ background: cp.color || '#666' }} />
-                        {cp.name}
-                      </td>
-                      {cp.scenes.map((present, i) => (
-                        <td key={i} className="stats-presence-cell">
-                          {present && (
-                            <span className="stats-presence-dot" style={{ background: cp.color || '#3b82f6' }} />
-                          )}
+                  {presenceRows.map((cp) => {
+                    const gap = cp.longestAbsence;
+                    const inGap = (i: number) => !!gap && i >= gap.from && i < gap.from + gap.length;
+                    const absenceTip = gap ? t('statistics.presence.absenceRange', { from: pacingData[gap.from].number, to: pacingData[gap.from + gap.length - 1].number }) : undefined;
+                    return (
+                      <tr key={cp.name}>
+                        <td className="stats-presence-name-col">
+                          <span className="stats-color-dot" style={{ background: cp.color || '#666' }} />
+                          {cp.name}
                         </td>
-                      ))}
+                        <td
+                          className="stats-presence-absence-col"
+                          title={absenceTip}
+                          aria-label={absenceTip}
+                          onClick={() => absenceTip && setPresenceTip({ name: cp.name, text: absenceTip })}
+                        >
+                          {gap ? t('messages:reports.count.scene', { count: gap.length }) : '—'}
+                        </td>
+                        {cp.scenes.map((present, i) => {
+                          const tip = present ? t('statistics.presence.cellTip', {
+                            scene: pacingData[i].number,
+                            speeches: t('statistics.presence.speeches', { count: cp.speeches[i] }),
+                            words: t('statistics.dialogue.wordsValue', { count: cp.words[i] }),
+                          }) : undefined;
+                          return (
+                            <td
+                              key={i}
+                              className={`stats-presence-cell${inGap(i) ? ' stats-presence-gap' : ''}`}
+                              title={tip}
+                              aria-label={tip}
+                              onClick={() => tip && setPresenceTip({ name: cp.name, text: tip })}
+                            >
+                              {present && (
+                                <span
+                                  className="stats-presence-dot"
+                                  style={{ background: cp.color || '#3b82f6', width: dotSize(cp.speeches[i]), height: dotSize(cp.speeches[i]) }}
+                                />
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {/* Tooltips never show on touch: a tapped cell's details appear here instead. */}
+            <p className="stats-presence-tip" aria-live="polite">
+              {presenceTip && <><strong>{presenceTip.name}</strong> {presenceTip.text}</>}
+            </p>
+          </div>
+        )}
+
+        {/* G. Character Interactions */}
+        {interactionCast.length > 1 && (
+          <div className="stats-section" id="stats-interactions">
+            <h3 className="stats-section-title">{t('statistics.interactions.title')}</h3>
+            <p className="stats-interactions-hint">{t('statistics.interactions.hint')}</p>
+            <div className="stats-presence-scroll">
+              <table className="stats-presence-table stats-interactions-table">
+                <thead>
+                  <tr>
+                    <td className="stats-presence-name-col" />
+                    {interactionCast.map((cp) => (
+                      <th key={cp.name} scope="col" className="stats-interactions-head" title={cp.name}>
+                        <span>{cp.name}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {interactionCast.map((a, i) => (
+                    <tr key={a.name}>
+                      <th scope="row" className="stats-presence-name-col">
+                        <span className="stats-color-dot" style={{ background: a.color || '#666' }} />
+                        {a.name}
+                      </th>
+                      {interactionCast.map((b, j) => {
+                        const together = interactions.shared[i][j];
+                        const own = i === j;
+                        const name = own ? a.name : t('statistics.interactions.pair', { a: a.name, b: b.name });
+                        const tip = own
+                          ? t('statistics.interactions.ownTip', { scenes: together })
+                          : together
+                            ? t('statistics.interactions.pairTip', {
+                                scenes: together,
+                                exchanges: interactions.exchanges[i][j],
+                                first: pacingData[interactions.firstTogether[i][j]].number,
+                              })
+                            : t('statistics.interactions.apart');
+                        const strength = own ? 0 : together / Math.max(1, Math.min(interactions.shared[i][i], interactions.shared[j][j]));
+                        return (
+                          <td
+                            key={b.name}
+                            className={`stats-interactions-cell${own ? ' stats-interactions-own' : together ? ' stats-interactions-fill' : ''}`}
+                            style={own || !together ? undefined : { background: interactionFill(strength) }}
+                          >
+                            <button
+                              type="button"
+                              className="stats-interactions-button"
+                              title={`${name}: ${tip}`}
+                              aria-label={`${name}: ${tip}`}
+                              onClick={() => setInteractionTip({ name, text: tip })}
+                            >
+                              {own ? '' : together || ''}
+                            </button>
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p className="stats-presence-tip" aria-live="polite">
+              {interactionTip && <><strong>{interactionTip.name}</strong> {interactionTip.text}</>}
+            </p>
+            {neverTogether.length > 0 && (
+              <div className="stats-interactions-never">
+                <strong id="stats-interactions-never">{t('statistics.interactions.never')}</strong>
+                <ul aria-labelledby="stats-interactions-never">
+                  {neverTogether.map((pair) => <li key={pair.key}>{pair.label}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
         )}
 
-        {/* G. Timing Report */}
+        {/* H. Timing Report */}
         {timingResult.scenes.length > 0 && (
           <div className="stats-section" id="stats-timing-report">
             <h3 className="stats-section-title">{t('statistics.timing.title', { time: formatRuntime(timingResult.totalSeconds) })}</h3>

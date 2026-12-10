@@ -162,7 +162,12 @@
     "versions_other": "{{count}} பதிப்புகள்",
     "addToDictionary": "அகராதியில் சேர்",
     "addToDictionaryMore": "அகராதியில் சேர்…",
-    "projectDictionary": "புராஜெக்ட் அகராதி"
+    "projectDictionary": "புராஜெக்ட் அகராதி",
+    "synonyms": "ஒத்தசொற்கள்",
+    "synonymsLoading": "ஏற்றுகிறது…",
+    "noSynonyms": "ஒத்தசொற்கள் இல்லை",
+    "thesaurus": "ஒத்தசொல் அகராதி…",
+    "synonymsOf": "“{{word}}” என்பதன் ஒத்த சொற்கள்"
   },
   "revisionColors": {
     "white": "வெள்ளை",

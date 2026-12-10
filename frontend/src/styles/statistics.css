@@ -243,6 +243,117 @@
   border-radius: 2px;
 }
 
+/* The longest run of scenes a character is out of, shaded across the row. */
+.stats-presence-gap {
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.stats-presence-absence-col {
+  font-size: 10px;
+  color: var(--fd-text-muted);
+  padding-right: 8px !important;
+  font-weight: 400 !important;
+}
+
+.stats-presence-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-presence-tip {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-presence-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Character Interactions ─────────────────────────────────── */
+
+.stats-interactions-hint,
+.stats-interactions-never {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+.stats-interactions-never {
+  margin: 6px 0 0;
+}
+
+.stats-interactions-never ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+
+.stats-interactions-head {
+  vertical-align: bottom;
+  font-weight: 500 !important;
+  color: var(--fd-text-muted);
+}
+
+.stats-interactions-head span {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-interactions-cell {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border: 1px solid var(--fd-border);
+  color: var(--fd-text);
+}
+
+.stats-interactions-table th[scope='row'] {
+  font-weight: inherit;
+  text-align: start;
+}
+
+/* The whole square is the button, so it is a finger's size and takes Tab. */
+.stats-interactions-button {
+  display: block;
+  width: 100%;
+  min-width: 32px;
+  height: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats-interactions-button:focus-visible {
+  outline: 2px solid var(--fd-accent, #3b82f6);
+  outline-offset: -2px;
+}
+
+/* Its own ink: the fill is the same light blue whatever the theme. */
+.stats-interactions-fill {
+  color: #111827;
+}
+
+/* A character's own square: nothing to compare. */
+.stats-interactions-own {
+  background: rgba(128, 128, 128, 0.16);
+}
+
 /* ── Empty state ─────────────────────────────────────────────── */
 
 .stats-empty {

@@ -769,5 +769,261 @@
     "length_many": "{{pages}} páginas · {{time}}",
     "length_other": "{{pages}} páginas · {{time}}",
     "continued": "(cont.)"
+  },
+  "beatTemplates": {
+    "open": "Plantillas…",
+    "title": "Empezar con una estructura narrativa",
+    "choose": "Estructura",
+    "add": "Añadir al tablero",
+    "addedAfter": "Sus actos se añaden después de las columnas que ya hay en el tablero. Deshacer los quita.",
+    "template": {
+      "threeAct": {
+        "name": "Estructura en tres actos",
+        "hint": "Planteamiento, confrontación y resolución, girados por dos puntos de giro."
+      },
+      "fifteenBeats": {
+        "name": "Hoja de quince pasos",
+        "hint": "Los pasos de Blake Snyder, de ¡Salva al gato!, para un largometraje."
+      },
+      "herosJourney": {
+        "name": "El viaje del héroe",
+        "hint": "Las doce etapas de Christopher Vogler, a partir de Joseph Campbell."
+      },
+      "storyCircle": {
+        "name": "Círculo narrativo",
+        "hint": "Los ocho pasos de Dan Harmon: un personaje sale, cambia y vuelve."
+      },
+      "sequences": {
+        "name": "Ocho secuencias",
+        "hint": "La película en ocho secuencias de unos quince minutos cada una."
+      },
+      "fiveAct": {
+        "name": "Estructura en cinco actos",
+        "hint": "La pirámide de Freytag, como en el drama clásico y en muchas series de una hora."
+      }
+    },
+    "column": {
+      "actOne": "Primer acto",
+      "actTwo": "Segundo acto",
+      "actThree": "Tercer acto",
+      "actFour": "Cuarto acto",
+      "actFive": "Quinto acto",
+      "departure": "Partida",
+      "initiation": "Iniciación",
+      "return": "Regreso",
+      "order": "Orden",
+      "chaos": "Caos",
+      "orderAgain": "Orden restablecido"
+    },
+    "beat": {
+      "setup": {
+        "title": "Planteamiento",
+        "text": "El mundo del héroe y lo que le falta."
+      },
+      "incitingIncident": {
+        "title": "Incidente incitador",
+        "text": "El suceso que altera el mundo del héroe."
+      },
+      "plotPointOne": {
+        "title": "Primer punto de giro",
+        "text": "El héroe se compromete con su meta; la historia gira."
+      },
+      "risingAction": {
+        "title": "Acción ascendente",
+        "text": "Los obstáculos crecen y lo que está en juego aumenta."
+      },
+      "midpoint": {
+        "title": "Punto medio",
+        "text": "Una falsa victoria o derrota que cambia las reglas."
+      },
+      "plotPointTwo": {
+        "title": "Segundo punto de giro",
+        "text": "El punto más bajo y el impulso hacia el último acto."
+      },
+      "climax": {
+        "title": "Clímax",
+        "text": "La confrontación final; el conflicto se decide."
+      },
+      "resolution": {
+        "title": "Resolución",
+        "text": "La nueva normalidad tras el clímax."
+      },
+      "openingImage": {
+        "title": "Imagen de apertura",
+        "text": "Una instantánea del héroe antes de la historia."
+      },
+      "themeStated": {
+        "title": "Tema enunciado",
+        "text": "Alguien insinúa de qué trata la historia."
+      },
+      "setUp": {
+        "title": "Presentación",
+        "text": "La vida del héroe, sus defectos y lo que está en juego."
+      },
+      "catalyst": {
+        "title": "Catalizador",
+        "text": "El suceso que pone en marcha la historia."
+      },
+      "debate": {
+        "title": "Duda",
+        "text": "El héroe duda: ¿debe ir?"
+      },
+      "breakIntoTwo": {
+        "title": "Paso al segundo acto",
+        "text": "El héroe decide actuar y entra en un mundo nuevo."
+      },
+      "bStory": {
+        "title": "Trama B",
+        "text": "Una segunda historia, a menudo una relación, lleva el tema."
+      },
+      "funAndGames": {
+        "title": "Diversión y juegos",
+        "text": "Las escenas que la premisa prepara y que el público vino a ver."
+      },
+      "badGuysCloseIn": {
+        "title": "Los malos se acercan",
+        "text": "Los enemigos se reagrupan y crecen las dudas."
+      },
+      "allIsLost": {
+        "title": "Todo está perdido",
+        "text": "El peor momento del héroe; se pierde algo o a alguien."
+      },
+      "darkNight": {
+        "title": "Noche oscura del alma",
+        "text": "El héroe asimila la pérdida."
+      },
+      "breakIntoThree": {
+        "title": "Paso al tercer acto",
+        "text": "La respuesta, hallada al unir las tramas A y B."
+      },
+      "finale": {
+        "title": "Final",
+        "text": "El héroe aplica lo aprendido y gana o pierde."
+      },
+      "finalImage": {
+        "title": "Imagen final",
+        "text": "La imagen de apertura, transformada."
+      },
+      "ordinaryWorld": {
+        "title": "Mundo ordinario",
+        "text": "El héroe en casa, antes de la aventura."
+      },
+      "callToAdventure": {
+        "title": "Llamada a la aventura",
+        "text": "Aparece un problema o un desafío."
+      },
+      "refusal": {
+        "title": "Rechazo de la llamada",
+        "text": "El miedo frena al héroe."
+      },
+      "mentor": {
+        "title": "Encuentro con el mentor",
+        "text": "Consejo, entrenamiento o un regalo para el camino."
+      },
+      "threshold": {
+        "title": "Cruce del umbral",
+        "text": "El héroe deja el mundo ordinario."
+      },
+      "tests": {
+        "title": "Pruebas, aliados, enemigos",
+        "text": "El héroe aprende las reglas del nuevo mundo."
+      },
+      "approach": {
+        "title": "Acercamiento a la cueva más profunda",
+        "text": "La preparación para la prueba central."
+      },
+      "ordeal": {
+        "title": "La odisea",
+        "text": "El héroe se enfrenta a la muerte o a su mayor miedo."
+      },
+      "reward": {
+        "title": "Recompensa",
+        "text": "El héroe se hace con el premio."
+      },
+      "roadBack": {
+        "title": "El camino de vuelta",
+        "text": "El regreso a casa, a menudo con persecución."
+      },
+      "resurrection": {
+        "title": "Resurrección",
+        "text": "Una última prueba, y el héroe renace."
+      },
+      "elixir": {
+        "title": "Regreso con el elixir",
+        "text": "El héroe vuelve a casa cambiado y trae algo consigo."
+      },
+      "you": {
+        "title": "Tú",
+        "text": "Conocemos al protagonista donde está asentado."
+      },
+      "need": {
+        "title": "Necesidad",
+        "text": "Le falta algo y empieza a desearlo."
+      },
+      "go": {
+        "title": "Ir",
+        "text": "Entra en un mundo que no conoce."
+      },
+      "search": {
+        "title": "Búsqueda",
+        "text": "Lucha y aprende sus reglas."
+      },
+      "find": {
+        "title": "Hallazgo",
+        "text": "Alcanza lo que buscaba."
+      },
+      "take": {
+        "title": "Precio",
+        "text": "Conseguirlo le cuesta caro."
+      },
+      "returnHome": {
+        "title": "Regreso",
+        "text": "Vuelve al mundo que dejó."
+      },
+      "change": {
+        "title": "Cambio",
+        "text": "Ya no es quien era al principio."
+      },
+      "sequence": {
+        "title": "Secuencia {{n}}"
+      },
+      "sequence1": {
+        "text": "El mundo y el héroe, hasta el incidente incitador."
+      },
+      "sequence2": {
+        "text": "El héroe asume el problema y se compromete; fin del primer acto."
+      },
+      "sequence3": {
+        "text": "El primer intento de alcanzar la meta, en la nueva situación."
+      },
+      "sequence4": {
+        "text": "Las complicaciones crecen hasta el punto medio."
+      },
+      "sequence5": {
+        "text": "Las consecuencias del punto medio; un nuevo enfoque."
+      },
+      "sequence6": {
+        "text": "Todo se desmorona, hasta el punto más bajo."
+      },
+      "sequence7": {
+        "text": "El último empujón hacia el clímax."
+      },
+      "sequence8": {
+        "text": "El clímax y sus consecuencias."
+      },
+      "exposition": {
+        "title": "Exposición",
+        "text": "Quién, dónde y cuál será el conflicto."
+      },
+      "fallingAction": {
+        "title": "Acción descendente",
+        "text": "Se desarrollan las consecuencias del clímax."
+      },
+      "denouement": {
+        "title": "Desenlace",
+        "text": "Se atan los cabos sueltos; un nuevo equilibrio."
+      }
+    },
+    "added": "Se añadió {{name}} al tablero."
   }
 }

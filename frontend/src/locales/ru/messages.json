@@ -275,7 +275,8 @@
         "time": "Время",
         "pages": "Страницы",
         "cast": "Актёры"
-      }
+      },
+      "banner": "Баннер"
     },
     "dayOutOfDays": {
       "label": "Рабочие дни актёров (Day Out of Days)",
@@ -375,7 +376,21 @@
       "title": "Открытые заметки",
       "summary": "{{notes}} · {{replies}}"
     },
-    "nothing": "Нечего показывать в отчёте."
+    "nothing": "Нечего показывать в отчёте.",
+    "callSheet": {
+      "title": "Вызывной лист: {{day}}",
+      "dayOf": "День {{number}} из {{total}}",
+      "crewCall": "Сбор группы {{time}}",
+      "pages": "Страниц: {{pages}}",
+      "castNumbers": "Актёры",
+      "cast": "Актёрский состав",
+      "scenes": "Сцены",
+      "locations": "Объекты",
+      "location": "Объект",
+      "address": "Адрес",
+      "contact": "Контакт",
+      "notes": "Заметки"
+    }
   },
   "backup": {
     "error": {

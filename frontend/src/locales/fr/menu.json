@@ -418,7 +418,10 @@
     "showElementNumbersTipNone": "{{name}} ne numérote aucun élément. Activez la numérotation d’un élément dans Numérotation des éléments…",
     "unlockPagesTip": "Libérer de nouveau la numérotation des pages ; les pages A sont renumérotées",
     "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
-    "nameIdeas": "Idées de noms de personnages…"
+    "nameIdeas": "Idées de noms de personnages…",
+    "thesaurus": "Dictionnaire des synonymes…",
+    "shortenScript": "Raccourcir le scénario…",
+    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots"
   },
   "help": {
     "help": "Aide",

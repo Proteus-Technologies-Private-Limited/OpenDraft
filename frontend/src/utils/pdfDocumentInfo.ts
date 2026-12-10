@@ -45,13 +45,17 @@ function sceneTitle(node: JSONContent, numbers: boolean): string {
  * PDF prints scene numbers (`numbers`). Scenes after an act
  * heading are its children; scenes before any act, or in a script without
  * acts, are at the top. Headings with no text, and anything that was not
- * drawn, are left out.
+ * drawn, are left out, and so is a scene struck through (`struck`, as sides
+ * cross out the scenes around the ones chosen). An act struck through is
+ * kept only to hold scenes that are not.
  */
 export function scriptBookmarks(
   content: JSONContent[], firstSheet: ReadonlyMap<number, number>, lastSheet: ReadonlyMap<number, number>, numbers: boolean,
+  struck: (index: number) => boolean = () => false,
 ): PdfBookmark[] {
   const top: PdfBookmark[] = [];
   let act: PdfBookmark | null = null;
+  let actShown = false;
   let scene: PdfBookmark | null = null;
   content.forEach((node, i) => {
     const sheet = firstSheet.get(i);
@@ -61,10 +65,17 @@ export function scriptBookmarks(
       const title = singleLine(jsonBlockText(node)).trim();
       if (!title) return;
       act = { title, sheet, lastSheet: lastSheet.get(i) ?? sheet, children: [] };
-      top.push(act);
+      actShown = !struck(i);
+      if (actShown) top.push(act);
     } else if (node.type === 'sceneHeading') {
-      if (!singleLine(jsonBlockText(node)).trim()) return;
+      if (!singleLine(jsonBlockText(node)).trim() || struck(i)) return;
       scene = { title: sceneTitle(node, numbers), sheet, lastSheet: lastSheet.get(i) ?? sheet, children: [] };
+      if (act && !actShown) {
+        // A struck act heading's bookmark opens where its first scene that is not struck does.
+        Object.assign(act, { sheet: scene.sheet, lastSheet: scene.lastSheet });
+        top.push(act);
+        actShown = true;
+      }
       (act ? act.children : top).push(scene);
     } else if (scene) {
       scene.lastSheet = Math.max(scene.lastSheet, lastSheet.get(i) ?? sheet);
@@ -173,7 +184,12 @@ export function titlePageAuthor(content: JSONContent[]): string {
 /**
  * The writing systems the app's languages are written in. A system only one
  * of them uses names it; one several share tells them apart by the short
- * words every text is full of.
+ * words every text is full of. Neighbours the app has no language for (in
+ * UNDECLARED) are counted too, so an Italian script is not taken for
+ * Portuguese: one of them winning leaves the language off. Their words must
+ * be ones the app's languages do not use every day ("il" and "du" are
+ * French, "die" English, "das" Portuguese, "да" Russian), or they would take
+ * a script's language away from it.
  */
 const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<string, string[]> }> = [
   { test: /\p{Script=Bengali}/u, only: 'bn' },
@@ -195,6 +211,8 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
   } },
   { test: /\p{Script=Cyrillic}/u, words: {
     ru: ['и', 'не', 'что', 'в', 'на', 'я', 'это', 'он', 'ты', 'как', 'мы', 'вы'],
+    uk: ['і', 'що', 'це', 'він', 'ти', 'як', 'ми', 'ви', 'але', 'є', 'мене', 'цей'],
+    bg: ['се', 'е', 'това', 'какво', 'съм', 'си', 'ще', 'са', 'във', 'който', 'беше', 'нещо'],
   } },
   { test: /\p{Script=Latin}/u, words: {
     en: ['the', 'and', 'you', 'to', 'of', 'is', 'it', 'what', 'that', 'in', 'with', 'are'],
@@ -202,8 +220,14 @@ const WRITING_SYSTEMS: Array<{ test: RegExp; only?: string; words?: Record<strin
     fr: ['le', 'la', 'les', 'et', 'est', 'je', 'vous', 'que', 'pas', 'une', 'des', 'qui'],
     pt: ['o', 'que', 'não', 'de', 'e', 'um', 'uma', 'você', 'do', 'da', 'os', 'é'],
     tr: ['ve', 'bir', 'bu', 'ne', 'için', 'ben', 'sen', 'mi', 'değil', 'çok', 'var', 'gibi'],
+    it: ['gli', 'della', 'anche', 'niente', 'molto', 'è', 'per', 'sono', 'questo', 'perché', 'ancora'],
+    de: ['der', 'und', 'ist', 'nicht', 'auch', 'noch', 'ich', 'ein', 'sie', 'mit', 'auf', 'wir'],
+    nl: ['het', 'een', 'ik', 'niet', 'dat', 'wat', 'zijn', 'maar', 'hij', 'ook', 'nog'],
   } },
 ];
+
+/** Languages counted only to tell them from the app's own, never declared. */
+const UNDECLARED = new Set(['uk', 'bg', 'it', 'de', 'nl']);
 
 /** How much of something there must be, against the next, to name it rather than guess. */
 const clearly = (counts: number[], total: number): number => {
@@ -241,7 +265,7 @@ export function scriptLanguage(text: string): string | null {
   }
   const found = counts.reduce((a, b) => a + b, 0);
   const language = found >= 5 ? clearly(counts, 0) : -1;
-  return language < 0 ? null : languages[language][0];
+  return language < 0 || UNDECLARED.has(languages[language][0]) ? null : languages[language][0];
 }
 
 /**

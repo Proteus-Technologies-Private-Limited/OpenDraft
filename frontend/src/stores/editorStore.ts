@@ -976,6 +976,8 @@ interface EditorState {
   deleteBeatColumn: (id: string) => void;
   beats: BeatInfo[];
   setBeats: (beats: BeatInfo[]) => void;
+  /** Replace columns and beats together, as one undoable step. */
+  setBeatBoard: (board: { beatColumns: BeatColumn[]; beats: BeatInfo[] }) => void;
   addBeat: (title: string, columnId: string) => void;
   updateBeat: (id: string, updates: Partial<{ title: string; description: string; columnId: string; position: number; color: string; imageUrl: string; cardWidth: number; cardHeight: number; x: number; y: number; imageHeight: number; plotlineIds: string[]; sceneIds: string[] }>) => void;
   deleteBeat: (id: string) => void;
@@ -1708,6 +1710,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setBeats: (beats) => {
     _pushBeatSnapshot(get);
     set({ beats });
+  },
+  setBeatBoard: ({ beatColumns, beats }) => {
+    // A whole-board change is always its own undo step, even straight after an undo.
+    useEditorStore.setState({ _beatIsUndoing: false } as Partial<EditorState>);
+    _pushBeatSnapshot(get, true);
+    set({ beatColumns, beats });
   },
   addBeat: (title, columnId) => {
     _pushBeatSnapshot(get, true);

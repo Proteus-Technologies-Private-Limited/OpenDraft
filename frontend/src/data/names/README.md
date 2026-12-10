@@ -81,4 +81,4 @@ Download the files above into a folder, and save the Wikipedia pages as HTML in 
 python3 test-script/build_name_lists.py <that folder>
 ```
 
-The script's docstring and its readers (`OFFICIAL_GIVEN`, `OFFICIAL_SURNAMES`) give the file name it expects for each source.
+The script's docstring and its readers (`OFFICIAL_GIVEN`, `OFFICIAL_SURNAMES`) give the file name it expects for each source. The same sources always give the same lists: names that tie on how common they are go alphabetically.

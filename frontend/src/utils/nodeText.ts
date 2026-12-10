@@ -232,3 +232,12 @@ export function elementIdOf(node: PMNode): string {
   }
   return node.type.name;
 }
+
+/**
+ * A scene's number as the editor shows it: its own (a locked or imported
+ * number) or else its place among the scene headings, counting from 1.
+ */
+export function shownSceneNumber(attrs: Record<string, unknown> | undefined, index: number): string {
+  const own = attrs?.sceneNumber;
+  return own != null && String(own).trim() ? String(own) : String(index + 1);
+}

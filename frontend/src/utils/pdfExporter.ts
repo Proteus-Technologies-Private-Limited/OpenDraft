@@ -3,6 +3,14 @@
 import jsPDF from 'jspdf';
 import type { JSONContent } from '@tiptap/react';
 import { resolveMoresContds, resolveHeaderFooter, printedPageNumber, resolveHFFields } from '../stores/editorStore';
+import {
+  pdfEncryption,
+  watermarkFor,
+  type PdfSecurity,
+  type PdfWatermark,
+} from './pdfSecurity';
+
+export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
@@ -706,40 +714,6 @@ export interface PDFExportOptions {
    * Absent: one page per sheet, as laid out.
    */
   sheet?: SheetGrid | null;
-}
-
-export interface PdfWatermark {
-  text: string;
-  /** 0–1. Absent: 0.15 diagonal, 0.6 footer — light enough to read the script through. */
-  opacity?: number;
-  /** Across the middle of the page, or one small line at its foot. Absent: diagonal. */
-  style?: 'diagonal' | 'footer';
-}
-
-/**
- * The watermark one copy carries. `{recipient}` in the text is replaced by the
- * name; text without it gets the name appended, and no text at all is the
- * name alone.
- */
-export function watermarkFor(text: string, recipient: string | null): string {
-  const base = text.trim();
-  if (!recipient) return base.replace(/\s*\{recipient\}\s*/gi, ' ').trim();
-  if (/\{recipient\}/i.test(base)) return base.replace(/\{recipient\}/gi, recipient).trim();
-  return base ? `${base} — ${recipient}` : recipient;
-}
-
-export interface PdfSecurity {
-  /** Needed to open the file at all. Blank: anyone can open it. */
-  userPassword?: string;
-  /**
-   * Needed to change the permissions. Blank: a random one, so the
-   * restrictions below cannot be lifted by a reader who has no password.
-   */
-  ownerPassword?: string;
-  /** Absent: allowed. */
-  allowPrinting?: boolean;
-  /** Absent: allowed. */
-  allowCopying?: boolean;
 }
 
 export interface PdfPageSelection {
@@ -2146,7 +2120,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Bookmarks for the acts and scenes, on the pages they ended up on, and the
   // file's title, author and language for viewers, search and screen readers.
   const content = doc.content ?? [];
-  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible), keep,
+  // Scenes struck through on sides get no bookmark: they are not what the sides are for.
+  const struck = selection?.crossOutOthers ? (i: number) => !selection.keep(i) : undefined;
+  addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible, struck), keep,
     (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
   // The file is named as it is saved ("… - Sides"), and credits the writer only when it prints their title page.
   const titlePagePrinted = titleSheets > 0 && (!keep || keep.has(1));
@@ -2409,35 +2385,7 @@ function drawCrossOut(pdf: jsPDF, leftPt: number, rightPt: number, top: number, 
   pdf.setDrawColor(0, 0, 0);
 }
 
-type PdfPermission = 'print' | 'modify' | 'copy' | 'annot-forms';
-
-/** jsPDF's encryption settings for `security`, or null for an open file. */
-export function pdfEncryption(security: PdfSecurity | null | undefined): {
-  userPassword?: string;
-  ownerPassword: string;
-  userPermissions: PdfPermission[];
-} | null {
-  if (!security) return null;
-  const userPassword = security.userPassword ?? '';
-  const allowPrinting = security.allowPrinting !== false;
-  const allowCopying = security.allowCopying !== false;
-  // Nothing to protect: no password and nothing withheld.
-  if (!userPassword && allowPrinting && allowCopying) return null;
-  const userPermissions: PdfPermission[] = [];
-  if (allowPrinting) userPermissions.push('print');
-  if (allowCopying) userPermissions.push('copy');
-  return {
-    ...(userPassword ? { userPassword } : {}),
-    ownerPassword: security.ownerPassword || randomOwnerPassword(),
-    userPermissions,
-  };
-}
-
-function randomOwnerPassword(): string {
-  const bytes = new Uint8Array(16);
-  globalThis.crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
+// --- Security and watermark ---
 
 /**
  * The watermark on the current sheet: large and diagonal across the middle,
