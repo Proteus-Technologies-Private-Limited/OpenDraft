@@ -122,9 +122,12 @@ function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K
 export function dedup(names: string[]): string[] {
   const used = new Set<string>();
   const paths = (name: string) => [`${name}.json`, `${name}.meta.json`].map((p) => p.toLowerCase());
+  // A body at `X.meta.json` is read as X's metadata by versions without the
+  // manifest, so no script name may end in `.meta`.
+  const taken = (name: string) => name.toLowerCase().endsWith('.meta') || paths(name).some((p) => used.has(p));
   return names.map((n) => {
     let name = n;
-    for (let i = 2; paths(name).some((p) => used.has(p)); i++) name = `${n} (${i})`;
+    for (let i = 2; taken(name); i++) name = `${n} (${i})`;
     paths(name).forEach((p) => used.add(p));
     return name;
   });

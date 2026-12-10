@@ -737,6 +737,11 @@ describe('dedup', () => {
   it('never lets one script\'s content file be another\'s metadata file', () => {
     // "Pilot.meta" would write scripts/Pilot.meta.json, which is Pilot's metadata.
     expect(dedup(['Pilot', 'Pilot.meta'])).toEqual(['Pilot', 'Pilot.meta (2)']);
-    expect(dedup(['pilot.META', 'Pilot'])).toEqual(['pilot.META', 'Pilot (2)']);
+    expect(dedup(['pilot.META', 'Pilot'])).toEqual(['pilot.META (2)', 'Pilot']);
+  });
+
+  it('never writes a body that older versions would read as metadata, even with no other script', () => {
+    expect(dedup(['Pilot.meta'])).toEqual(['Pilot.meta (2)']);
+    expect(dedup(['Pilot.meta', 'Pilot.meta (2)'])).toEqual(['Pilot.meta (2)', 'Pilot.meta (2) (2)']);
   });
 });
