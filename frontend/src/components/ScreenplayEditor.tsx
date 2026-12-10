@@ -121,6 +121,8 @@ import SceneDetailsPanel from './SceneDetailsPanel';
 import DialogueTuner from './DialogueTuner';
 import SuggestionsPanel from './SuggestionsPanel';
 import WritingGoalsDialog from './WritingGoalsDialog';
+import ThesaurusDialog from './ThesaurusDialog';
+import { useThesaurusStore } from '../stores/thesaurusStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
 import FormatPanel from './FormatPanel';
@@ -234,7 +236,8 @@ function sayCannotBeSuggested(what: 'formatting' | 'lineBreak' | 'alternates' | 
 import VersionHistory from './VersionHistory';
 import ParagraphHistoryDialog from './ParagraphHistoryDialog';
 import AssetManager from './AssetManager';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { getSampleScript, resolveSampleParam, applySampleMetadataToStores } from '../utils/sampleScripts';
 import { useGoBack, useGoBackTo } from '../hooks/useGoBack';
 import { useWritingReview } from '../hooks/useWritingReview';
 import { setPendingSaveFlush, leaveEditor as leaveEditorScreen } from '../services/pendingSave';
@@ -494,77 +497,6 @@ function resolveActiveElement(ed: Editor): ElementType | null {
   return null;
 }
 
-// i18n-ignore-start: sample screenplay text is document content, not interface
-const SAMPLE_CONTENT = {
-  type: 'doc',
-  content: [
-    { type: 'sceneHeading', content: [{ type: 'text', text: 'INT. COFFEE SHOP - DAY' }] },
-    { type: 'action', content: [{ type: 'text', text: 'A busy coffee shop in downtown Los Angeles. Patrons sit at small tables, laptops open, headphones on. The hiss of the espresso machine punctuates the low murmur of conversation. A BARISTA calls out orders while steam curls from ceramic cups.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'SARAH CHEN (30s, sharp eyes, worn leather jacket) sits alone at a corner table, nursing a cold coffee. She stares at her phone, waiting. Her leg bounces under the table — the only outward sign of the tension coiled inside her.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'parenthetical', content: [{ type: 'text', text: '(under her breath)' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'Come on... pick up.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'The door SWINGS open. MARCUS WEBB (40s, rumpled suit, easy smile that hides something harder) enters, shaking rain off his umbrella. He spots Sarah and heads her way, weaving between tables with practiced ease.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'MARCUS' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'You know, most people just text when they want to meet.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "Most people aren't being followed." }] },
-    { type: 'action', content: [{ type: 'text', text: "Marcus's smile fades. He sits down across from her, leaning in close. The ambient noise of the coffee shop seems to recede, leaving them in their own bubble of urgency." }] },
-    { type: 'character', content: [{ type: 'text', text: 'MARCUS' }] },
-    { type: 'parenthetical', content: [{ type: 'text', text: '(low)' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'Tell me everything. From the beginning.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "Three weeks ago I found a file on Reeves' server. Something called NIGHTFALL. It had names, dates, bank accounts — everything. The next day, my access was revoked and someone broke into my apartment." }] },
-    { type: 'character', content: [{ type: 'text', text: 'MARCUS' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'Did you make a copy?' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Sarah reaches into her jacket and slides a USB drive across the table. Marcus stares at it like it might explode.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "That's the only copy. Guard it with your life. I mean that literally." }] },
-    { type: 'transition', content: [{ type: 'text', text: 'CUT TO:' }] },
-    { type: 'sceneHeading', content: [{ type: 'text', text: 'EXT. CITY STREET - NIGHT' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Rain slicks the pavement, reflecting neon signs in shattered patterns. Sarah walks quickly, collar up, glancing over her shoulder every few steps. The city feels hostile — every shadow a threat, every passing car a potential tail.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'She turns down an alley. Stops. Listens. Nothing but the patter of rain on dumpsters and the distant wail of a siren. She exhales, allows herself a moment of relief.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Then: FOOTSTEPS. Behind her. Measured. Deliberate.' }] },
-    { type: 'action', content: [{ type: 'text', text: "Sarah doesn't run. She turns slowly, hands loose at her sides, ready." }] },
-    { type: 'action', content: [{ type: 'text', text: 'A FIGURE emerges from the shadows. Tall, broad-shouldered, face hidden under a dark hood. He stops ten feet away.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'HOODED FIGURE' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "You should have left it alone, Sarah." }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "I tried. Your boss wouldn't let me." }] },
-    { type: 'action', content: [{ type: 'text', text: 'The figure takes a step forward. Sarah holds her ground. Rain streams down her face, but her eyes are steady, defiant.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'HOODED FIGURE' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "Give me the drive and you walk away. That's the deal. Only deal you're going to get." }] },
-    { type: 'character', content: [{ type: 'text', text: 'SARAH' }] },
-    { type: 'parenthetical', content: [{ type: 'text', text: '(smiling)' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "I don't have it anymore." }] },
-    { type: 'action', content: [{ type: 'text', text: "The figure's posture shifts. Anger, barely contained." }] },
-    { type: 'character', content: [{ type: 'text', text: 'HOODED FIGURE' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: "Then we have a problem." }] },
-    { type: 'transition', content: [{ type: 'text', text: 'SMASH CUT TO:' }] },
-    { type: 'sceneHeading', content: [{ type: 'text', text: "INT. MARCUS' APARTMENT - NIGHT" }] },
-    { type: 'action', content: [{ type: 'text', text: "A small, cluttered studio. Stacks of newspapers, half-eaten takeout containers, a wall covered in pinned photos and red string. Marcus sits at his desk, the USB drive plugged into his laptop." }] },
-    { type: 'action', content: [{ type: 'text', text: 'His eyes widen as he scrolls through the files. Page after page of financial records, offshore accounts, wire transfers. Names he recognizes — senators, CEOs, a Supreme Court justice.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'MARCUS' }] },
-    { type: 'parenthetical', content: [{ type: 'text', text: '(whispered)' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'Holy shit.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'His phone BUZZES. A text from an unknown number: "CHECK YOUR DOOR."' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Marcus freezes. Slowly turns toward his front door. Through the peephole: nothing but the empty hallway. But on his doormat — a manila envelope.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'He opens it with trembling hands. Inside: a single photograph of Sarah, taken from above, a red X drawn across her face.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Marcus grabs his phone, dials Sarah. It rings. And rings. And rings.' }] },
-    { type: 'character', content: [{ type: 'text', text: 'MARCUS' }] },
-    { type: 'parenthetical', content: [{ type: 'text', text: '(into phone, desperate)' }] },
-    { type: 'dialogue', content: [{ type: 'text', text: 'Pick up, Sarah. Pick up...' }] },
-    { type: 'action', content: [{ type: 'text', text: 'No answer. Marcus stares at the photograph, then at the laptop screen full of secrets. He makes a decision.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'He copies the files to a second drive, tapes it under his desk drawer, grabs his coat and the original drive, and heads for the door.' }] },
-    { type: 'transition', content: [{ type: 'text', text: 'CUT TO:' }] },
-    { type: 'sceneHeading', content: [{ type: 'text', text: 'EXT. CITY STREET - CONTINUOUS' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Marcus bursts out of his building into the rain. He looks left, right — the street is deserted. He starts walking fast, then running.' }] },
-    { type: 'action', content: [{ type: 'text', text: 'Behind him, a black sedan pulls away from the curb. Its headlights stay off.' }] },
-  ],
-};
-
-// i18n-ignore-end
-
 /** Height of the divider that stands in for the gap between sheets in the
  *  phone view. Must match --phone-page-gap in screenplay.css. */
 const PHONE_PAGE_GAP_PX = 36;
@@ -590,6 +522,8 @@ const ScreenplayEditor: React.FC = () => {
   const { t: tl, i18n: i18nInstance } = useTranslation(['editor', 'common', 'story']);
   const { projectId: urlProjectId, scriptId: urlScriptId, commitHash: urlCommitHash, collabToken: urlCollabToken } = useParams<{ projectId?: string; scriptId?: string; commitHash?: string; collabToken?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const sampleParam = resolveSampleParam(location.search);
   const goBack = useGoBack();
   const isHistoryMode = Boolean(urlCommitHash);
   // Read by the revision plugin, which lives as long as the editor does —
@@ -1789,9 +1723,9 @@ const ScreenplayEditor: React.FC = () => {
     return () => { destroyCollab(); };
   }, [destroyCollab]);
 
-  // Welcome dialog — show on first visit
+  // Welcome dialog — show on first visit (suppressed when opening a URL sample)
   const [showWelcome, setShowWelcome] = useState(() => {
-    return !localStorage.getItem('opendraft:welcomed') && !urlScriptId && !urlCollabToken;
+    return !localStorage.getItem('opendraft:welcomed') && !urlScriptId && !urlCollabToken && !sampleParam;
   });
 
   // ── Drag-and-drop file import state ──
@@ -2691,6 +2625,8 @@ const ScreenplayEditor: React.FC = () => {
   // Writing goals: count words written, run sprints (Tools → Writing Goals & Sprints).
   useWritingTracker(editor, currentScriptId || 'unsaved', !isHistoryMode);
   const writingGoalsOpen = useWritingGoalsStore((s) => s.dialogOpen);
+  const thesaurusOpen = useThesaurusStore((s) => s.open);
+  const closeThesaurus = useCallback(() => useThesaurusStore.getState().setOpen(false), []);
 
   // ── Owner starts collaboration — save current content, create own token, switch to collab mode ──
   const handleStartCollab = useCallback(async (guestSession: import('../services/api').CollabSession) => {
@@ -4167,14 +4103,16 @@ const ScreenplayEditor: React.FC = () => {
   // mean a stash left over from an earlier document could land on top of a
   // script that has since been loaded from the library.
   const sessionRestoreDoneRef = useRef(false);
+  const sessionRestoredRef = useRef(false);
   useEffect(() => {
     if (!editor || collabMode || isHistoryMode) return;
     if (sessionRestoreDoneRef.current) return;
     sessionRestoreDoneRef.current = true;
-    if (urlScriptId || urlCommitHash) return;
+    if (urlScriptId || urlCommitHash || sampleParam) return;
 
     const doc = takeSessionDoc(currentProject?.id ?? null, currentScriptId ?? null);
     if (!doc) return;
+    sessionRestoredRef.current = true;
     try {
       editor.commands.setContent(doc as Record<string, unknown>, false);
       clearEditorHistory(editor);
@@ -4184,7 +4122,32 @@ const ScreenplayEditor: React.FC = () => {
       console.error('Could not restore the open document:', err);
       showToast(tg('editor:toast.restoreFailed'), 'error');
     }
-  }, [editor, collabMode, isHistoryMode, urlScriptId, urlCommitHash, currentProject, currentScriptId, updateScenes]);
+  }, [editor, collabMode, isHistoryMode, urlScriptId, urlCommitHash, sampleParam, currentProject, currentScriptId, updateScenes]);
+
+  // 1-click sample script loading via URL (?sample=short-film, etc.)
+  const sampleLoadDoneRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!sampleParam) {
+      sampleLoadDoneRef.current = null;
+      return;
+    }
+    if (!editor || collabMode || isHistoryMode) return;
+    if (urlScriptId || urlCommitHash) return;
+    if (sampleLoadDoneRef.current === sampleParam) return;
+    sampleLoadDoneRef.current = sampleParam;
+
+    const sample = getSampleScript(sampleParam);
+    clearSessionDoc();
+    setCurrentProject(null);
+    setCurrentScriptId(null);
+    applySampleMetadataToStores(sample);
+    editor.commands.setContent(sample.doc, false);
+    clearEditorHistory(editor);
+    updateScenes();
+    localStorage.setItem('opendraft:welcomed', 'true');
+    setShowWelcome(false);
+    navigate('/', { replace: true });
+  }, [editor, collabMode, isHistoryMode, urlScriptId, urlCommitHash, sampleParam, setCurrentProject, setCurrentScriptId, updateScenes, navigate]);
 
   // Reopen the script this window had open when the app last ran.
   //
@@ -4203,7 +4166,7 @@ const ScreenplayEditor: React.FC = () => {
     if (!editor || collabMode || isHistoryMode) return;
     if (lastSessionRestoreRef.current) return;
     lastSessionRestoreRef.current = true;
-    if (urlScriptId || urlCommitHash || currentScriptId) return;
+    if (urlScriptId || urlCommitHash || currentScriptId || sampleParam || sessionRestoredRef.current) return;
     // A project with no script is a new screenplay being started in it
     // (Project ▸ New Document). The store starts empty on launch, so this never
     // holds there; reopening the last script here would put the blank page the
@@ -5270,8 +5233,13 @@ const ScreenplayEditor: React.FC = () => {
     localStorage.setItem('opendraft:welcomed', 'true');
 
     if (choice === 'sample') {
-      editor?.commands.setContent(SAMPLE_CONTENT, true);
-      if (editor) clearEditorHistory(editor);
+      const sample = getSampleScript('thriller');
+      applySampleMetadataToStores(sample);
+      editor?.commands.setContent(sample.doc, true);
+      if (editor) {
+        clearEditorHistory(editor);
+        updateScenes();
+      }
     } else if (choice === 'import') {
       if (!editor) return;
       try {
@@ -6735,6 +6703,7 @@ const ScreenplayEditor: React.FC = () => {
         />
       )}
       {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}
+      {!isHistoryMode && thesaurusOpen && editor && <ThesaurusDialog editor={editor} onClose={closeThesaurus} />}
       {!isHistoryMode && formatPanelOpen && editor && (
         <FormatPanel editor={editor} onClose={() => setFormatPanelOpen(false)} />
       )}

@@ -163,7 +163,12 @@
     "versions_other": "{{count}} versões",
     "addToDictionary": "Adicionar ao dicionário",
     "addToDictionaryMore": "Adicionar ao dicionário…",
-    "projectDictionary": "Dicionário do projeto"
+    "projectDictionary": "Dicionário do projeto",
+    "synonyms": "Sinônimos",
+    "synonymsLoading": "Carregando…",
+    "noSynonyms": "Nenhum sinônimo",
+    "thesaurus": "Dicionário de sinônimos…",
+    "synonymsOf": "Sinônimos de “{{word}}”"
   },
   "revisionColors": {
     "white": "Branca",

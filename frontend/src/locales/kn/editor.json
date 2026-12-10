@@ -162,7 +162,12 @@
     "versions_other": "{{count}} ಆವೃತ್ತಿಗಳು",
     "addToDictionary": "ನಿಘಂಟಿಗೆ ಸೇರಿಸಿ",
     "addToDictionaryMore": "ನಿಘಂಟಿಗೆ ಸೇರಿಸಿ…",
-    "projectDictionary": "ಪ್ರಾಜೆಕ್ಟ್ ನಿಘಂಟು"
+    "projectDictionary": "ಪ್ರಾಜೆಕ್ಟ್ ನಿಘಂಟು",
+    "synonyms": "ಸಮಾನಾರ್ಥಕ ಪದಗಳು",
+    "synonymsLoading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    "noSynonyms": "ಸಮಾನಾರ್ಥಕ ಪದಗಳಿಲ್ಲ",
+    "thesaurus": "ಸಮಾನಾರ್ಥಕ ಕೋಶ…",
+    "synonymsOf": "“{{word}}” ಪದದ ಸಮಾನಾರ್ಥಕಗಳು"
   },
   "revisionColors": {
     "white": "ಬಿಳಿ",

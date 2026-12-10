@@ -162,7 +162,12 @@
     "versions_other": "{{count}} વર્ઝન",
     "addToDictionary": "શબ્દકોશમાં ઉમેરો",
     "addToDictionaryMore": "શબ્દકોશમાં ઉમેરો…",
-    "projectDictionary": "પ્રોજેક્ટ શબ્દકોશ"
+    "projectDictionary": "પ્રોજેક્ટ શબ્દકોશ",
+    "synonyms": "સમાનાર્થી શબ્દો",
+    "synonymsLoading": "લોડ થઈ રહ્યું છે…",
+    "noSynonyms": "કોઈ સમાનાર્થી નથી",
+    "thesaurus": "સમાનાર્થી કોશ…",
+    "synonymsOf": "“{{word}}” ના સમાનાર્થી"
   },
   "revisionColors": {
     "white": "સફેદ",

@@ -166,7 +166,12 @@
     "versions_other": "{{count}} نسخة",
     "addToDictionary": "إضافة إلى القاموس",
     "addToDictionaryMore": "إضافة إلى القاموس…",
-    "projectDictionary": "قاموس المشروع"
+    "projectDictionary": "قاموس المشروع",
+    "synonyms": "مرادفات",
+    "synonymsLoading": "جارٍ التحميل…",
+    "noSynonyms": "لا مرادفات",
+    "thesaurus": "قاموس المرادفات…",
+    "synonymsOf": "مرادفات «{{word}}»"
   },
   "revisionColors": {
     "white": "أبيض",

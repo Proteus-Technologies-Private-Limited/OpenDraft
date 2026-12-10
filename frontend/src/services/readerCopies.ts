@@ -32,6 +32,7 @@ export interface ReaderCopySummary {
   /** ISO time the link stops working, or null for never. */
   expires_at: string | null;
   expired: boolean;
+  show_credit?: boolean;
   paragraphs: number;
   feedback_count: number;
   source: { project_id?: string; script_id?: string };
@@ -52,6 +53,7 @@ export interface ReaderCopy {
   created_at: string;
   mode: ReaderCopyMode;
   expires_at: string | null;
+  show_credit?: boolean;
   blocks: ReaderBlock[];
 }
 
@@ -59,6 +61,28 @@ export interface NewReaderCopy {
   mode?: ReaderCopyMode;
   /** ISO time with a time zone; omitted for no expiry. */
   expiresAt?: string | null;
+  /** Whether the shared page renders the "Written in OpenDraft" link. */
+  showCredit?: boolean;
+}
+
+const CREDIT_PREF_KEY = 'opendraft:readerCopyShowCredit';
+
+/** Remembered writer preference for showing "Written in OpenDraft" on shared reader pages (on by default until unchecked). */
+export function readCreditPreference(storage: Pick<Storage, 'getItem'> | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): boolean {
+  try {
+    return storage?.getItem(CREDIT_PREF_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+/** Save the writer's reader-page credit preference so future links inherit it. */
+export function writeCreditPreference(show: boolean, storage: Pick<Storage, 'setItem'> | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): void {
+  try {
+    storage?.setItem(CREDIT_PREF_KEY, show ? '1' : '0');
+  } catch {
+    /* best effort when storage is blocked */
+  }
 }
 
 /**
@@ -196,6 +220,7 @@ export const readerCopies = {
         title, source, mode,
         ...(mode === 'frozen' ? { blocks: readerBlocks(doc) } : {}),
         ...(options.expiresAt ? { expires_at: options.expiresAt } : {}),
+        ...(options.showCredit !== undefined ? { show_credit: options.showCredit } : {}),
       }),
     });
   },
@@ -203,6 +228,11 @@ export const readerCopies = {
   setExpiry: (token: string, expiresAt: string | null) =>
     call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, {
       method: 'PATCH', body: JSON.stringify({ expires_at: expiresAt }),
+    }),
+  /** Show or hide the "Written in OpenDraft" footer link on an existing shared copy. */
+  setCredit: (token: string, showCredit: boolean) =>
+    call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, {
+      method: 'PATCH', body: JSON.stringify({ show_credit: showCredit }),
     }),
   list: () => call<ReaderCopySummary[]>('/reader-copies'),
   feedback: (token: string) =>

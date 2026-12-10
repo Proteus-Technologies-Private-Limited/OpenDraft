@@ -162,7 +162,12 @@
     "versions_other": "{{count}} versions",
     "addToDictionary": "Add to Dictionary",
     "addToDictionaryMore": "Add to Dictionary…",
-    "projectDictionary": "Project dictionary"
+    "projectDictionary": "Project dictionary",
+    "synonyms": "Synonyms",
+    "synonymsLoading": "Loading…",
+    "noSynonyms": "No synonyms",
+    "thesaurus": "Thesaurus…",
+    "synonymsOf": "Synonyms of “{{word}}”"
   },
   "revisionColors": {
     "white": "White",

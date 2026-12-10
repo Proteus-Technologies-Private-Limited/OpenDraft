@@ -162,7 +162,12 @@
     "versions_other": "{{count}} वर्ज़न",
     "addToDictionary": "शब्दकोश में जोड़ें",
     "addToDictionaryMore": "शब्दकोश में जोड़ें…",
-    "projectDictionary": "प्रोजेक्ट शब्दकोश"
+    "projectDictionary": "प्रोजेक्ट शब्दकोश",
+    "synonyms": "पर्यायवाची",
+    "synonymsLoading": "लोड हो रहा है…",
+    "noSynonyms": "कोई पर्यायवाची नहीं",
+    "thesaurus": "पर्यायवाची कोश…",
+    "synonymsOf": "“{{word}}” के पर्यायवाची"
   },
   "revisionColors": {
     "white": "सफ़ेद",

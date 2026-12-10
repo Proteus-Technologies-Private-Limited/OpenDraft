@@ -163,7 +163,12 @@
     "versions_other": "{{count}} versions",
     "addToDictionary": "Ajouter au dictionnaire",
     "addToDictionaryMore": "Ajouter au dictionnaire…",
-    "projectDictionary": "Dictionnaire du projet"
+    "projectDictionary": "Dictionnaire du projet",
+    "synonyms": "Synonymes",
+    "synonymsLoading": "Chargement…",
+    "noSynonyms": "Aucun synonyme",
+    "thesaurus": "Dictionnaire des synonymes…",
+    "synonymsOf": "Synonymes de « {{word}} »"
   },
   "revisionColors": {
     "white": "Blanc",

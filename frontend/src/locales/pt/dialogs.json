@@ -116,7 +116,9 @@
     "expiredOn": "expirou em {{date}}",
     "changeExpiry": "Alterar expiração…",
     "saveExpiry": "Salvar",
-    "expiryFailed": "Não foi possível alterar a expiração."
+    "expiryFailed": "Não foi possível alterar a expiração.",
+    "creditLabel": "Mostrar a ligação «Escrito no OpenDraft» na página de leitura",
+    "creditFailed": "Não foi possível atualizar o crédito da página de leitura."
   },
   "readerPage": {
     "untitled": "Roteiro sem título",
@@ -139,7 +141,8 @@
     "expires": "O link expira em {{date}}",
     "expired": "Este link expirou. Peça um novo a quem o escreveu.",
     "refused": "Esta cópia de leitura não pode ser aberta aqui.",
-    "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota."
+    "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota.",
+    "writtenIn": "Escrito no <brand>OpenDraft</brand>"
   },
   "submission": {
     "title": "Pacote de envio",

@@ -421,6 +421,7 @@
     "unlockPagesTip": "Deixa os números de página fluírem de novo; as páginas A são renumeradas",
     "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A",
     "nameIdeas": "Ideias de nomes para personagens…",
+    "thesaurus": "Dicionário de sinônimos…",
     "shortenScript": "Encurtar roteiro…",
     "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras"
   },

@@ -162,7 +162,12 @@
     "versions_other": "{{count}} sürüm",
     "addToDictionary": "Sözlüğe ekle",
     "addToDictionaryMore": "Sözlüğe ekle…",
-    "projectDictionary": "Proje sözlüğü"
+    "projectDictionary": "Proje sözlüğü",
+    "synonyms": "Eş anlamlılar",
+    "synonymsLoading": "Yükleniyor…",
+    "noSynonyms": "Eş anlamlı yok",
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "synonymsOf": "“{{word}}” için eş anlamlılar"
   },
   "revisionColors": {
     "white": "Beyaz",
