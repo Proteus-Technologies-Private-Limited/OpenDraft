@@ -9,6 +9,7 @@
 import type { Node as PmNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 
 export const STORYBOARD_ATTR = 'storyboard';
 
@@ -134,20 +135,49 @@ export function changeFrame(
 }
 
 /**
+ * Where the element at `at` is after `before` became `after` in one piece, as
+ * a collaborator's change arrives (y-prosemirror replaces the whole document).
+ * It is where it was if it starts before the first difference, or shifted if
+ * it lies after the last; when both could be true (a like element written
+ * just before it), the one that still reads the same wins. Null once it is gone,
+ * which is also how a like element moving up into its place reads.
+ */
+function throughWholeReplace(before: PmNode, after: PmNode, at: number): number | null {
+  const node = before.nodeAt(at);
+  const start = before.content.findDiffStart(after.content);
+  if (!node || start === null) return at;
+  const end = before.content.findDiffEnd(after.content);
+  // The element that followed it, moved up into its place, means it was deleted.
+  const next = before.nodeAt(at + node.nodeSize);
+  const candidates = [at <= start ? at : null, end && at >= end.a ? at - end.a + end.b : null]
+    .filter((p): p is number => p !== null && after.nodeAt(p)?.type === node.type && !(next && after.nodeAt(p)!.eq(next)));
+  return candidates.find((p) => after.nodeAt(p)!.eq(node)) ?? candidates[0] ?? null;
+}
+
+const replacesWholeDoc = (tr: Transaction) => {
+  const size = tr.before.content.size;
+  return tr.steps.some((step) => step instanceof ReplaceStep && step.from === 0 && step.to === size);
+};
+
+/**
  * Follow a position through every change made while something slow (a file
  * picker, an upload) is under way. `current()` is null once the element at it
  * is deleted.
  */
 export function followPosition(editor: Editor, pos: number): { current(): number | null; stop(): void } {
-  // Followed from just inside the element: an insertion right before it moves it, and only its own deletion covers this point.
-  let inside: number | null = pos + 1;
+  let at: number | null = pos;
   const follow = ({ transaction }: { transaction: Transaction }) => {
-    if (inside === null || !transaction.docChanged) return;
-    const mapped = transaction.mapping.mapResult(inside, -1);
-    inside = mapped.deletedAcross ? null : mapped.pos;
+    if (at === null || !transaction.docChanged) return;
+    if (replacesWholeDoc(transaction)) {
+      at = throughWholeReplace(transaction.before, transaction.doc, at);
+      return;
+    }
+    // Followed from just inside the element: an insertion right before it moves it, and only its own deletion covers this point.
+    const mapped = transaction.mapping.mapResult(at + 1, -1);
+    at = mapped.deletedAcross ? null : mapped.pos - 1;
   };
   editor.on('transaction', follow);
-  return { current: () => (inside === null ? null : inside - 1), stop: () => { editor.off('transaction', follow); } };
+  return { current: () => at, stop: () => { editor.off('transaction', follow); } };
 }
 
 /** Move the frame at `from` to `to` in a copy of the list. */

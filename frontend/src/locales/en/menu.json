@@ -419,7 +419,8 @@
     "storyboard": "Storyboard…",
     "storyboardTip": "Picture frames for each scene and shot",
     "shortenScript": "Shorten Script…",
-    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
+    "thesaurus": "Thesaurus…"
   },
   "help": {
     "help": "Help",

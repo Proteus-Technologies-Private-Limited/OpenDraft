@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Screenplay Runtime Calculator &amp; Script Timer - OpenDraft Blog</title>
+  <link rel="canonical" href="https://open-draft.com/blog/screenplay-runtime-calculator-and-script-timer.html">
+  <meta name="description" content="Calculate screenplay runtime, page count, INT/EXT breakdown, dialogue share and listen to a Table Read preview in your browser for free. Supports .fdx, PDF, Fountain, Fade In and Word.">
+  <meta property="og:title" content="Free screenplay runtime calculator and script timer (no upload)">
+  <meta property="og:description" content="Measure scene-by-scene runtime, brisk vs. measured pacing, character dialogue share and Table Read audio preview locally in your browser.">
+  <meta property="og:image" content="https://open-draft.com/images/macos/scene_details.png">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-09">
+  <link rel="icon" type="image/png" href="https://open-draft.com/images/OpenDraft-1024x1024.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Free screenplay runtime calculator and script timer (no upload)",
+    "description": "Measure screenplay runtime, scene-by-scene timing, dialogue share and a Table Read preview in your browser from .fdx, PDF, Fountain or Word files.",
+    "image": "https://open-draft.com/images/macos/scene_details.png",
+    "datePublished": "2026-12-09",
+    "author": { "@type": "Organization", "name": "Proteus Technologies" },
+    "publisher": { "@type": "Organization", "name": "OpenDraft" },
+    "mainEntityOfPage": "https://open-draft.com/blog/screenplay-runtime-calculator-and-script-timer.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "How does the screenplay timer estimate runtime?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It measures printed screenplay lines wrapped at each element's standard column width (including blank spacing lines) rather than raw word count, using one printed 12pt Courier page per minute of screen time." } },
+      { "@type": "Question", "name": "Which file formats can I time?",
+        "acceptedAnswer": { "@type": "Answer", "text": "You can drop Final Draft (.fdx), PDF, Fountain, Fade In (.fadein), WriterDuet (.wdz), Celtx (.celtx), Highland (.highland), Word (.docx), RTF or plain text files, or paste Fountain text directly." } },
+      { "@type": "Question", "name": "Is my script uploaded to a server?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Parsing, timing calculation, character statistics and Table Read preview all run locally inside your browser." } }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --color-bg: #0e0e12;
+      --color-surface: #16161d;
+      --color-border: #2a2a35;
+      --color-text: #ececf0;
+      --color-text-secondary: #8a8a9a;
+      --color-accent: #c455ce;
+      --color-accent-hover: #d470dd;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-width: 1100px;
+      --radius: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(14,14,18,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); }
+    .nav-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--color-text); font-weight: 600; font-size: 17px; }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: var(--color-text-secondary); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--color-text); }
+    .nav-cta { background: var(--color-accent) !important; color: #fff !important; padding: 6px 16px; border-radius: 6px; font-weight: 600; transition: background 0.15s; }
+    .nav-cta:hover { background: var(--color-accent-hover) !important; }
+    .nav-menu-btn { display: none; background: none; border: none; color: var(--color-text); font-size: 24px; cursor: pointer; }
+    .article-header { max-width: 760px; margin: 0 auto; padding: 120px 24px 32px; }
+    .breadcrumb { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+    .breadcrumb a { color: var(--color-accent); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--color-accent-hover); }
+    .article-header h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; text-wrap: balance; }
+    .article-header .lede { font-size: 18px; color: var(--color-text-secondary); line-height: 1.6; }
+    .meta { margin-top: 20px; font-size: 14px; color: var(--color-text-secondary); }
+    .hero-figure { max-width: 1000px; margin: 8px auto 48px; padding: 0 24px; }
+    figure { margin: 24px 0 32px; }
+    figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--color-border); background: var(--color-surface); }
+    figcaption { margin-top: 10px; font-size: 14px; color: var(--color-text-secondary); text-align: center; }
+    article { max-width: 760px; margin: 0 auto; padding: 0 24px 80px; font-size: 16.5px; }
+    article h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 56px 0 14px; }
+    article h3 { font-size: 18px; font-weight: 600; margin: 32px 0 10px; }
+    article p { margin-bottom: 16px; color: #d6d6de; }
+    article ul, article ol { margin: 0 0 16px 22px; color: #d6d6de; }
+    article li { margin-bottom: 8px; }
+    article a { color: var(--color-accent); text-decoration: none; }
+    article a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+    article strong { color: var(--color-text); }
+    article code { font-family: var(--font-mono); background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+    .callout { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 24px; font-size: 15px; }
+    .callout.answer { border-color: rgba(196,85,206,0.45); background: rgba(196,85,206,0.07); }
+    .callout-title { font-weight: 600; color: var(--color-accent); margin-bottom: 8px; }
+    .callout ol, .callout ul { margin-bottom: 12px; }
+    .tool-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--color-accent); color: #fff !important; padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none !important; transition: background 0.15s; }
+    .tool-cta:hover { background: var(--color-accent-hover); }
+    footer { padding: 40px 24px; border-top: 1px solid var(--color-border); text-align: center; }
+    footer p { font-size: 14px; color: var(--color-text-secondary); }
+    footer a { color: var(--color-text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--color-text); }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 20px; gap: 14px; }
+      .nav-menu-btn { display: block; }
+      .article-header { padding: 96px 16px 24px; }
+      .hero-figure { padding: 0 16px; margin-bottom: 32px; }
+      article { padding: 0 16px 64px; font-size: 16px; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="../about/" class="nav-brand">
+        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
+        OpenDraft
+      </a>
+      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../about/">Home</a>
+        <a href="../about/#features">Features</a>
+        <a href="../about/#download">Download</a>
+        <a href="../user-manual/">User Manual</a>
+        <a href="../faq.html">FAQ</a>
+        <a href="./" style="color:var(--color-text)">Blog</a>
+        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="article-header">
+    <div class="breadcrumb"><a href="./">Blog</a> &middot; Tools</div>
+    <h1>Free screenplay runtime calculator and script timer</h1>
+    <p class="lede">Find out how long your script actually plays &mdash; scene by scene, by brisk or measured pacing, and by character dialogue share &mdash; directly in your browser with zero file uploads.</p>
+    <p class="meta"><time datetime="2026-12-09">9 December 2026</time> &middot; runs locally in your browser</p>
+  </header>
+
+  <figure class="hero-figure">
+    <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft screenplay timing and scene details">
+    <figcaption>Measure scene timing, dialogue balance, and page counts without creating an account.</figcaption>
+  </figure>
+
+  <article>
+    <div class="callout answer">
+      <p class="callout-title">Time your script in seconds</p>
+      <ol>
+        <li>Open the <a href="https://open-draft.com?tool=script-timer" target="_blank" rel="noopener">Free Script Timer at open-draft.com</a>.</li>
+        <li>Drop your <code>.fdx</code>, <code>.pdf</code>, <code>.fountain</code>, <code>.fadein</code>, <code>.celtx</code>, <code>.wdz</code>, or <code>.docx</code> file (or paste Fountain text).</li>
+        <li>See total runtime, scene-by-scene cumulative timing, INT/EXT counts, top speakers, and listen to a Table Read preview.</li>
+      </ol>
+      <a href="https://open-draft.com?tool=script-timer" target="_blank" rel="noopener" class="tool-cta">Open Script Timer Now &rarr;</a>
+    </div>
+
+    <h2>Why word-count timers get screenplay length wrong</h2>
+    <p>Prose timers divide total words by 250 words per page. Screenplays do not pack 250 words onto a page &mdash; most of a screenplay page is white space: blank lines above scene headings and action, narrow 35-character dialogue columns, and character cues on lines of their own. A typical feature script holds around 150&ndash;180 words per page, so prose math drastically underestimates runtime.</p>
+    <p>OpenDraft&rsquo;s Script Timer wraps each element at its real screenplay column width and counts printed lines (including blank spacing lines) at ~55 lines per 12pt Courier page &mdash; the same measure used by industry formatting standards.</p>
+
+    <h2>What you get from one drop</h2>
+    <ul>
+      <li><strong>Estimated runtime &amp; pacing range:</strong> Standard (1 minute per page), plus Brisk and Measured pacing previews so you can judge fast-paced thrillers vs. deliberate dramas.</li>
+      <li><strong>Scene-by-scene timing table:</strong> Each scene heading&rsquo;s estimated runtime and cumulative timestamp across the script, making it easy to spot bloated sequences or late act turns.</li>
+      <li><strong>INT / EXT &amp; Day / Night breakdown:</strong> Instant count of interior vs. exterior and day vs. night scenes alongside total words and dialogue lines.</li>
+      <li><strong>Character dialogue share:</strong> Every speaking character ranked by lines, words, and percentage of total dialogue.</li>
+      <li><strong>Table Read preview:</strong> Press Play Preview to hear your scenes read aloud in your browser so you can catch pacing drags with your ears.</li>
+    </ul>
+
+    <h2>Want to test it without a file handy?</h2>
+    <p>You can load any of the four built-in sample scripts right inside the timer, or jump straight into a <a href="https://open-draft.com?sample=short-film" target="_blank" rel="noopener">3-minute short film sample in the editor</a> to see live statistics and Beat Board cards together.</p>
+
+    <h2>Questions</h2>
+    <h3>Does the timer upload my screenplay?</h3>
+    <p>No. Everything runs locally in your browser. If you click <strong>Open &amp; Edit in OpenDraft</strong>, your script opens straight into the browser editor locally without touching any server.</p>
+
+    <h3>Can I convert my script after timing it?</h3>
+    <p>Yes. The same page includes 1-click downloads to <code>.fdx</code>, <code>.pdf</code>, <code>.fountain</code>, and <code>.docx</code>, or you can jump directly to the <a href="https://open-draft.com?tool=convert" target="_blank" rel="noopener">Free Screenplay Converter</a>.</p>
+
+    <p style="margin-top:32px;"><a href="https://open-draft.com?tool=script-timer" target="_blank" rel="noopener" class="tool-cta">Time Your Screenplay Free &rarr;</a></p>
+  </article>
+
+  <footer>
+    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
+  </footer>
+</body>
+</html>

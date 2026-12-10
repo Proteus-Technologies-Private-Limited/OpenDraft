@@ -424,7 +424,8 @@
     "storyboard": "Scénarimage…",
     "storyboardTip": "Des images pour chaque scène et chaque plan",
     "shortenScript": "Raccourcir le scénario…",
-    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots"
+    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots",
+    "thesaurus": "Dictionnaire des synonymes…"
   },
   "help": {
     "help": "Aide",

@@ -233,6 +233,7 @@ import {
   FaBars,
   FaInfoCircle,
   FaBook,
+  FaBookOpen,
   FaStar,
   FaStethoscope,
   FaClipboardCheck,
@@ -282,6 +283,7 @@ import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import StoryboardDialog from './StoryboardDialog';
+import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
@@ -291,7 +293,7 @@ import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
-import { sanitizeExportFilename } from '../utils/exportFilename';
+import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
@@ -2547,9 +2549,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark: copy.watermark, security });
       warning = warning ?? rendered.warning;
       // Two recipients with the same name must not overwrite each other.
-      let file = sanitizeExportFilename(`${title} - ${copy.recipient ?? 'Copy'}`);
-      for (let n = 2; used.has(file.toLowerCase()); n++) file = sanitizeExportFilename(`${title} - ${copy.recipient ?? 'Copy'} (${n})`);
-      used.add(file.toLowerCase());
+      const file = uniqueExportFilename(`${title} - ${copy.recipient ?? 'Copy'}`, used);
       zip.file(`${file}.pdf`, rendered.bytes);
     }
     const bytes = await zip.generateAsync({ type: 'uint8array' });
@@ -4082,6 +4082,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
+        { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),

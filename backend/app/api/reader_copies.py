@@ -73,6 +73,7 @@ class CreateCopy(BaseModel):
     source: Source
     mode: Literal["frozen", "live"] = "frozen"
     expires_at: Optional[AwareDatetime] = None
+    show_credit: bool = False
 
     @model_validator(mode="after")
     def _blocks_for_frozen(self) -> "CreateCopy":
@@ -81,9 +82,18 @@ class CreateCopy(BaseModel):
         return self
 
 
-class Expiry(BaseModel):
-    #: Required, so removing the expiry is an explicit null.
-    expires_at: Optional[AwareDatetime]
+class UpdateCopy(BaseModel):
+    #: At least one field must be set explicitly (null removes expiry).
+    expires_at: Optional[AwareDatetime] = None
+    show_credit: Optional[bool] = None
+
+    @model_validator(mode="after")
+    def _at_least_one(self) -> "UpdateCopy":
+        if not ({"expires_at", "show_credit"} & self.model_fields_set):
+            raise ValueError("Provide expires_at or show_credit.")
+        if "show_credit" in self.model_fields_set and self.show_credit is None:
+            raise ValueError("show_credit cannot be null.")
+        return self
 
 
 class NewFeedback(BaseModel):
@@ -203,7 +213,8 @@ async def create_copy(body: CreateCopy, user: AuthUser = Depends(require_verifie
         # File work and the writer's lock off the event loop; the limits are
         # counted inside, under that lock.
         made = await run_in_threadpool(
-            copies.create, user.id, body.title, blocks, src, per_script, total, body.mode, body.expires_at, profile,
+            copies.create, user.id, body.title, blocks, src, per_script, total,
+            body.mode, body.expires_at, profile, body.show_credit,
         )
     except shared_projects.ProviderUnavailable:
         raise _busy()
@@ -248,28 +259,35 @@ def delete_feedback(token: str, feedback_id: str, user: AuthUser = Depends(requi
 
 
 @router.patch("/{token}")
-async def set_expiry(token: str, body: Expiry, user: AuthUser = Depends(require_verified_user)) -> dict[str, Any]:
-    """Set, move or remove a shared copy's expiry (null for none). An expired
-    copy brought back takes a slot again, so it passes the same gates and
-    limits as a new copy."""
+async def update_copy(token: str, body: UpdateCopy, user: AuthUser = Depends(require_verified_user)) -> dict[str, Any]:
+    """Update a shared copy's expiry (null for none) or attribution footer.
+    An expired copy brought back takes a slot again, so expiry changes pass
+    the same gates and limits as a new copy."""
     try:
         current = await run_in_threadpool(copies.summary_for, user.id, token)
     except KeyError:
         raise _not_found()
-    if current["expired"] and not current["revoked_at"]:
-        src = current["source"]
-        await gate_create_reader_copy(user, src.get("script_id", ""), src.get("project_id"), current["mode"])
-    plan, per_script, total = await reader_copy_limits(user)
+    fields = body.model_fields_set
+    updated = current
     try:
-        return await run_in_threadpool(copies.set_expiry, user.id, token, body.expires_at, per_script, total)
+        if "expires_at" in fields:
+            if current["expired"] and not current["revoked_at"]:
+                src = current["source"]
+                await gate_create_reader_copy(user, src.get("script_id", ""), src.get("project_id"), current["mode"])
+            plan, per_script, total = await reader_copy_limits(user)
+            try:
+                updated = await run_in_threadpool(copies.set_expiry, user.id, token, body.expires_at, per_script, total)
+            except copies.ReaderCopyLimit as err:
+                raise reader_copy_quota_error(plan, err.kind, err.limit, err.current)
+        if "show_credit" in fields and body.show_credit is not None:
+            updated = await run_in_threadpool(copies.set_show_credit, user.id, token, body.show_credit)
     except KeyError:
         raise _not_found()
-    except copies.ReaderCopyLimit as err:
-        raise reader_copy_quota_error(plan, err.kind, err.limit, err.current)
     except copies.ReaderCopyError as err:
         raise _refused(err)
     except FileLockTimeout:
         raise _busy()
+    return updated
 
 
 @router.delete("/{token}")

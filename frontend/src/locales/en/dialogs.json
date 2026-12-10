@@ -112,7 +112,9 @@
     "expiredOn": "expired {{date}}",
     "changeExpiry": "Change expiry…",
     "saveExpiry": "Save",
-    "expiryFailed": "Could not change the expiry."
+    "expiryFailed": "Could not change the expiry.",
+    "creditLabel": "Show \"Written in OpenDraft\" link on the reader page",
+    "creditFailed": "Could not update the reader page credit."
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -135,7 +137,8 @@
     "expires": "Link expires {{date}}",
     "expired": "This link has expired. Ask the writer for a new one.",
     "refused": "This reader copy cannot be opened here.",
-    "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note."
+    "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note.",
+    "writtenIn": "Written in <brand>OpenDraft</brand>"
   },
   "submission": {
     "title": "Submission Package",
