@@ -245,6 +245,29 @@
         "description": "Description"
       }
     },
+    "representation": {
+      "label": "Représentation",
+      "description": "Dialogue et temps à l’écran par genre et par chacun de vos champs de personnage",
+      "notSet": "Non renseigné",
+      "columns": {
+        "field": "Champ",
+        "value": "Valeur",
+        "characters": "Personnages",
+        "screenTime": "Temps à l’écran",
+        "screenTimeShare": "Part du temps à l’écran",
+        "names": "Qui"
+      }
+    },
+    "firstAppearances": {
+      "label": "Premières apparitions",
+      "description": "La scène où chaque personnage apparaît pour la première fois, et où il parle pour la première fois",
+      "speaks": "Parle",
+      "silent": "Muet",
+      "columns": {
+        "there": "Dans cette scène",
+        "firstLine": "Première réplique en"
+      }
+    },
     "schedule": {
       "label": "Plan de tournage",
       "description": "Les scènes par jour de tournage dans l’ordre de tournage, avec huitièmes de page et distribution, et celles sans jour",

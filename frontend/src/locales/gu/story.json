@@ -621,7 +621,16 @@
       "costumes": "કૉસ્ચ્યુમ, ક્રમમાં",
       "with": "સાથે",
       "lines": "લાઇન"
-    }
+    },
+    "traits": "તમારાં ફીલ્ડ",
+    "traitsHelp": "વંશ, દિવ્યાંગતા, ઉંમર જૂથ… દરેક પાત્ર પર",
+    "traitValue": "{{name}} નું {{field}}",
+    "addTrait": "ફીલ્ડ ઉમેરો",
+    "newTraitPlaceholder": "નવું ફીલ્ડ, દા.ત. વંશ",
+    "traitLimit": "વધુમાં વધુ {{count}} ફીલ્ડ",
+    "removeTrait": "{{field}} ફીલ્ડ દરેક પાત્રમાંથી દૂર કરો",
+    "removeTraitTitle": "ફીલ્ડ દૂર કરો",
+    "removeTraitConfirm": "{{field}} ફીલ્ડ અને તેમાં લખેલું બધું દરેક પાત્રમાંથી દૂર કરીએ?"
   },
   "storyMap": {
     "title": "સ્ટોરી મેપ",
