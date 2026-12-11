@@ -108,6 +108,8 @@
     "subscript": "সাবস্ক্রিপ্ট",
     "superscript": "সুপারস্ক্রিপ্ট",
     "allCaps": "সব বড় হাতের অক্ষর",
+    "lowercase": "সব ছোট হাতের অক্ষর",
+    "capitalizeWords": "প্রতিটি শব্দের প্রথম অক্ষর বড় হাতের",
     "font": "ফন্ট...",
     "sceneProperties": "সিনের বৈশিষ্ট্য...",
     "character": "চরিত্র",

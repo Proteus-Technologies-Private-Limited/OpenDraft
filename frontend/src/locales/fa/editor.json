@@ -108,6 +108,8 @@
     "subscript": "زیرنویس",
     "superscript": "بالانویس",
     "allCaps": "همهٔ حروف بزرگ",
+    "lowercase": "همهٔ حروف کوچک",
+    "capitalizeWords": "بزرگ کردن حرف اول هر کلمه",
     "font": "قلم...",
     "sceneProperties": "ویژگی‌های سکانس...",
     "character": "شخصیت",

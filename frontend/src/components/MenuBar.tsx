@@ -102,6 +102,7 @@ import { scriptApi } from '../services/scriptApi';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { clearEditorHistory } from '../editor/clearHistory';
+import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { clearSessionDoc } from '../utils/sessionDoc';
 import { buildSaveContent as buildSaveContentShared } from '../utils/saveContent';
 import { clearRecoverySnapshot } from '../services/recoveryService';
@@ -1231,6 +1232,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const isEnforceMode = activeTemplate.mode === 'enforce';
   const editorRule = editor ? getCurrentElementRule(editor, activeTemplate) : null;
   const locked = getLockedFormatting(editorRule, isEnforceMode);
+  const caseDisabled = !editor || editor.state.selection.empty || locked.textTransform || !editor.isEditable;
+  const handleCase = (mode: CaseTransform | 'toggle') => {
+    if (!editor || !editor.isEditable) return;
+    const { from, to } = editor.state.selection;
+    if (from >= to) return;
+    editor
+      .chain()
+      .focus(undefined, { scrollIntoView: false })
+      .command(({ tr }) => applyCaseToSelection(tr, from, to, mode))
+      .run();
+  };
   // Manual "start on a new page" flag for the element(s) under the cursor.
   const selectionOnNewPage = selectionStartsNewPage(editor);
   // AV row actions only mean something inside a two-column AV body. The gate is
@@ -3714,6 +3726,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
             { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
+            { separator: true, label: '' },
+            // i18n-ignore-start
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>AA</span>, label: t('menu:format.allCaps'), action: () => handleCase('toggle'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>aa</span>, label: t('menu:format.lowercase'), action: () => handleCase('lower'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
+            // i18n-ignore-end
           ],
         },
         {
