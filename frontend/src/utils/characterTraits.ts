@@ -12,11 +12,13 @@ import type { CharacterProfile } from '../stores/editorStore';
 
 const MAX_NAME = 40;
 const MAX_VALUE = 120;
-const MAX_FIELDS = 30;
+export const MAX_TRAIT_FIELDS = 30;
+const UNSAFE_NAMES = new Set(['__proto__', 'constructor', 'prototype']);
 
-/** A field name as it is kept: trimmed, single-spaced, not too long. */
+/** A field name as it is kept: trimmed, single-spaced, not too long; '' for none or one that cannot be a key. */
 export function cleanTraitName(name: string): string {
-  return name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
+  const clean = name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
+  return UNSAFE_NAMES.has(clean) ? '' : clean;
 }
 
 /** A profile's fields from whatever was saved; {} for none. An empty value keeps its field. */
@@ -25,7 +27,7 @@ export function cleanTraits(raw: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     const name = cleanTraitName(key);
-    if (!name || typeof value !== 'string' || Object.keys(out).length >= MAX_FIELDS) continue;
+    if (!name || typeof value !== 'string' || Object.keys(out).length >= MAX_TRAIT_FIELDS) continue;
     out[name] = value.trim().slice(0, MAX_VALUE);
   }
   return out;
@@ -56,18 +58,20 @@ export function traitNames(profiles: readonly Pick<CharacterProfile, 'traits'>[]
 /** One profile's value for a field, matching the name without regard to case. */
 export function traitValue(profile: Pick<CharacterProfile, 'traits'> | undefined, name: string): string {
   if (!profile?.traits) return '';
-  if (name in profile.traits) return profile.traits[name];
+  if (Object.hasOwn(profile.traits, name)) return profile.traits[name];
   const key = name.toLocaleLowerCase();
   const match = Object.keys(profile.traits).find((n) => n.toLocaleLowerCase() === key);
   return match ? profile.traits[match] : '';
 }
 
-/** A profile's fields with one value set; the field is added if it is new. */
+/** A profile's fields with one value set; the field is added if it is new and there is room. */
 export function withTrait(traits: Record<string, string> | undefined, name: string, value: string): Record<string, string> {
+  const current = traits ?? {};
   const clean = cleanTraitName(name);
   const key = clean.toLocaleLowerCase();
-  const existing = Object.keys(traits ?? {}).find((n) => n.toLocaleLowerCase() === key) ?? clean;
-  return { ...(traits ?? {}), [existing]: value.slice(0, MAX_VALUE) };
+  const existing = Object.keys(current).find((n) => n.toLocaleLowerCase() === key);
+  if (!existing && (!clean || Object.keys(current).length >= MAX_TRAIT_FIELDS)) return current;
+  return { ...current, [existing ?? clean]: value.slice(0, MAX_VALUE) };
 }
 
 /** A profile's fields without one field. */

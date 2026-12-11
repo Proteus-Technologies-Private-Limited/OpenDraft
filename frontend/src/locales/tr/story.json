@@ -627,6 +627,7 @@
     "traitValue": "{{name}} için {{field}}",
     "addTrait": "Alan ekle",
     "newTraitPlaceholder": "Yeni alan, ör. Etnik köken",
+    "traitLimit": "En fazla {{count}} alan",
     "removeTrait": "{{field}} alanını tüm karakterlerden kaldır",
     "removeTraitTitle": "Alanı kaldır",
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?"

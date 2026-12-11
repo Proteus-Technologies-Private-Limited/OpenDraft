@@ -627,6 +627,7 @@
     "traitValue": "{{name}} ಅವರ {{field}}",
     "addTrait": "ಫೀಲ್ಡ್ ಸೇರಿಸಿ",
     "newTraitPlaceholder": "ಹೊಸ ಫೀಲ್ಡ್, ಉದಾ. ಜನಾಂಗ",
+    "traitLimit": "ಗರಿಷ್ಠ {{count}} ಕ್ಷೇತ್ರಗಳು",
     "removeTrait": "{{field}} ಫೀಲ್ಡ್ ಅನ್ನು ಪ್ರತಿಯೊಂದು ಪಾತ್ರದಿಂದ ತೆಗೆದುಹಾಕಿ",
     "removeTraitTitle": "ಫೀಲ್ಡ್ ತೆಗೆದುಹಾಕಿ",
     "removeTraitConfirm": "{{field}} ಫೀಲ್ಡ್ ಮತ್ತು ಅದರಲ್ಲಿರುವುದನ್ನು ಪ್ರತಿಯೊಂದು ಪಾತ್ರದಿಂದ ತೆಗೆದುಹಾಕಬೇಕೇ?"

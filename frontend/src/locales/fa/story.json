@@ -627,6 +627,7 @@
     "traitValue": "{{field}} ِ {{name}}",
     "addTrait": "افزودن فیلد",
     "newTraitPlaceholder": "فیلد جدید، مثلاً قومیت",
+    "traitLimit": "حداکثر {{count}} فیلد",
     "removeTrait": "حذف فیلد {{field}} از همهٔ شخصیت‌ها",
     "removeTraitTitle": "حذف فیلد",
     "removeTraitConfirm": "فیلد {{field}} و محتوای آن از همهٔ شخصیت‌ها حذف شود؟"

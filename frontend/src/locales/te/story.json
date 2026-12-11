@@ -627,6 +627,7 @@
     "traitValue": "{{name}} యొక్క {{field}}",
     "addTrait": "ఫీల్డ్ జోడించు",
     "newTraitPlaceholder": "కొత్త ఫీల్డ్, ఉదా. జాతి",
+    "traitLimit": "గరిష్ఠంగా {{count}} ఫీల్డ్‌లు",
     "removeTrait": "{{field}} ఫీల్డ్‌ను ప్రతి పాత్ర నుండి తీసివేయి",
     "removeTraitTitle": "ఫీల్డ్ తీసివేయి",
     "removeTraitConfirm": "{{field}} ఫీల్డ్‌ను, అందులో ఉన్నదాన్ని ప్రతి పాత్ర నుండి తీసివేయాలా?"

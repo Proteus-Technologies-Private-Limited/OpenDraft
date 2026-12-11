@@ -627,6 +627,7 @@
     "traitValue": "{{name}} کا {{field}}",
     "addTrait": "فیلڈ شامل کریں",
     "newTraitPlaceholder": "نیا فیلڈ، مثلاً نسل",
+    "traitLimit": "زیادہ سے زیادہ {{count}} فیلڈز",
     "removeTrait": "{{field}} فیلڈ ہر کردار سے ہٹائیں",
     "removeTraitTitle": "فیلڈ ہٹائیں",
     "removeTraitConfirm": "{{field}} فیلڈ اور اس کا مواد ہر کردار سے ہٹا دیں؟"

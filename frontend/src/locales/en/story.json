@@ -627,6 +627,7 @@
     "traitValue": "{{field}} of {{name}}",
     "addTrait": "Add field",
     "newTraitPlaceholder": "New field, e.g. Ethnicity",
+    "traitLimit": "Up to {{count}} fields",
     "removeTrait": "Remove the {{field}} field from every character",
     "removeTraitTitle": "Remove field",
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?"

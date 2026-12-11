@@ -627,6 +627,7 @@
     "traitValue": "{{name}}-এর {{field}}",
     "addTrait": "ফিল্ড যোগ করুন",
     "newTraitPlaceholder": "নতুন ফিল্ড, যেমন জাতিগত পরিচয়",
+    "traitLimit": "সর্বোচ্চ {{count}}টি ক্ষেত্র",
     "removeTrait": "প্রতিটি চরিত্র থেকে {{field}} ফিল্ড সরান",
     "removeTraitTitle": "ফিল্ড সরান",
     "removeTraitConfirm": "{{field}} ফিল্ড এবং এতে যা লেখা আছে তা প্রতিটি চরিত্র থেকে সরাবেন?"

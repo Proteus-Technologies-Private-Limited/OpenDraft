@@ -627,6 +627,7 @@
     "traitValue": "{{name}} — {{field}}",
     "addTrait": "புலம் சேர்",
     "newTraitPlaceholder": "புதிய புலம், எ.கா. இனம்",
+    "traitLimit": "அதிகபட்சம் {{count}} புலங்கள்",
     "removeTrait": "{{field}} புலத்தை எல்லா கதாபாத்திரங்களிலிருந்தும் நீக்கு",
     "removeTraitTitle": "புலத்தை நீக்கு",
     "removeTraitConfirm": "{{field}} புலத்தையும் அதில் உள்ளதையும் எல்லா கதாபாத்திரங்களிலிருந்தும் நீக்கவா?"

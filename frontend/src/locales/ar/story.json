@@ -691,6 +691,7 @@
     "traitValue": "{{field}} لـ {{name}}",
     "addTrait": "إضافة حقل",
     "newTraitPlaceholder": "حقل جديد، مثل الأصل العرقي",
+    "traitLimit": "حتى {{count}} حقلًا",
     "removeTrait": "إزالة حقل {{field}} من كل الشخصيات",
     "removeTraitTitle": "إزالة الحقل",
     "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟"

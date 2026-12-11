@@ -659,6 +659,7 @@
     "traitValue": "{{field}}: {{name}}",
     "addTrait": "Добавить поле",
     "newTraitPlaceholder": "Новое поле, напр. Этническая принадлежность",
+    "traitLimit": "Не более {{count}} полей",
     "removeTrait": "Удалить поле «{{field}}» у всех персонажей",
     "removeTraitTitle": "Удалить поле",
     "removeTraitConfirm": "Удалить поле «{{field}}» и его значения у всех персонажей?"

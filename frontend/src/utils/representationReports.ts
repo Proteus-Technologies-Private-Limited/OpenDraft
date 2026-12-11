@@ -10,7 +10,7 @@
 import type { ReportTable } from '../plugins/registry';
 import type { CharacterProfile } from '../stores/editorStore';
 import {
-  collectReportScenes, knownCharacters, plural, silentAppearances, type ReportInput, type ReportScene,
+  collectReportScenes, cueName, knownCharacters, plural, silentAppearances, type ReportInput, type ReportScene,
 } from './scriptReports';
 import { formatSceneDuration } from './scriptTiming';
 import { traitNames, traitValue } from './characterTraits';
@@ -57,7 +57,7 @@ interface Group {
 export function representationReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const presence = presenceByCharacter(input, scenes);
-  const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
+  const profiles = new Map(input.characterProfiles.map((p) => [cueName(p.name), p]));
   const fields: { label: string; value: (p: CharacterProfile | undefined) => string }[] = [
     { label: t('messages:reports.characters.columns.gender'), value: (p) => p?.gender ?? '' },
     ...traitNames(input.characterProfiles).map((name) => ({ label: name, value: (p: CharacterProfile | undefined) => traitValue(p, name) })),

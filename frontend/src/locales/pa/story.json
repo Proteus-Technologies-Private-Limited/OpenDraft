@@ -627,6 +627,7 @@
     "traitValue": "{{name}} ਦਾ {{field}}",
     "addTrait": "ਫੀਲਡ ਜੋੜੋ",
     "newTraitPlaceholder": "ਨਵਾਂ ਫੀਲਡ, ਜਿਵੇਂ ਨਸਲ",
+    "traitLimit": "ਵੱਧ ਤੋਂ ਵੱਧ {{count}} ਖੇਤਰ",
     "removeTrait": "{{field}} ਫੀਲਡ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਓ",
     "removeTraitTitle": "ਫੀਲਡ ਹਟਾਓ",
     "removeTraitConfirm": "ਕੀ {{field}} ਫੀਲਡ ਅਤੇ ਉਸ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਉਣਾ ਹੈ?"

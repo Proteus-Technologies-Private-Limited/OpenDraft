@@ -627,6 +627,7 @@
     "traitValue": "{{name}} चे {{field}}",
     "addTrait": "फील्ड जोडा",
     "newTraitPlaceholder": "नवीन फील्ड, उदा. वंश",
+    "traitLimit": "जास्तीत जास्त {{count}} फील्ड",
     "removeTrait": "{{field}} फील्ड प्रत्येक पात्रातून काढा",
     "removeTraitTitle": "फील्ड काढा",
     "removeTraitConfirm": "{{field}} फील्ड आणि त्यातील मजकूर प्रत्येक पात्रातून काढायचा?"

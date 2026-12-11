@@ -643,6 +643,7 @@
     "traitValue": "{{field}} de {{name}}",
     "addTrait": "Ajouter un champ",
     "newTraitPlaceholder": "Nouveau champ, p. ex. Origine",
+    "traitLimit": "Jusqu’à {{count}} champs",
     "removeTrait": "Retirer le champ {{field}} de tous les personnages",
     "removeTraitTitle": "Retirer le champ",
     "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?"

@@ -643,6 +643,7 @@
     "traitValue": "{{field}} de {{name}}",
     "addTrait": "Adicionar campo",
     "newTraitPlaceholder": "Novo campo, ex.: Etnia",
+    "traitLimit": "Até {{count}} campos",
     "removeTrait": "Remover o campo {{field}} de todos os personagens",
     "removeTraitTitle": "Remover campo",
     "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?"

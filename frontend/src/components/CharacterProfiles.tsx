@@ -33,7 +33,7 @@ import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneD
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { goToPosition, useNarrowPanel, jumpToPanel } from '../utils/storyPanels';
-import { cleanTraitName, traitNames, traitValue, withTrait, withoutTrait } from '../utils/characterTraits';
+import { MAX_TRAIT_FIELDS, cleanTraitName, traitNames, traitValue, withTrait, withoutTrait } from '../utils/characterTraits';
 import { CompletenessRing, DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs, type CompletenessField } from './StoryPanelParts';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -168,6 +168,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   const [newTraitName, setNewTraitName] = useState('');
   const [pendingRemoveTrait, setPendingRemoveTrait] = useState<string | null>(null);
   const fieldNames = useMemo(() => traitNames(characterProfiles), [characterProfiles]);
+  const fieldsFull = fieldNames.length >= MAX_TRAIT_FIELDS;
 
   // Image picker state
   const [imagePickerFor, setImagePickerFor] = useState<string | null>(null);
@@ -784,11 +785,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             <input
               className="sp-input"
               value={newTraitName}
-              placeholder={t('characters.newTraitPlaceholder')}
+              placeholder={fieldsFull ? t('characters.traitLimit', { count: MAX_TRAIT_FIELDS }) : t('characters.newTraitPlaceholder')}
               aria-label={t('characters.addTrait')}
+              disabled={fieldsFull}
               onChange={(e) => setNewTraitName(e.target.value)}
             />
-            <button type="submit" className="sp-btn" disabled={!cleanTraitName(newTraitName)}>{t('characters.addTrait')}</button>
+            <button type="submit" className="sp-btn" disabled={fieldsFull || !cleanTraitName(newTraitName)}>{t('characters.addTrait')}</button>
           </form>
         </div>
 

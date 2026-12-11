@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  cleanTraitName, cleanTraits, mergeTraits, traitNames, traitValue, withTrait, withoutTrait,
+  MAX_TRAIT_FIELDS, cleanTraitName, cleanTraits, mergeTraits, traitNames, traitValue, withTrait, withoutTrait,
 } from './characterTraits';
 import { renameCharacterData, savedProfileFields, type CharacterProfile } from '../stores/editorStore';
 import { BUILT_IN_REPORTS, type ReportInput } from './scriptReports';
@@ -86,6 +86,29 @@ describe('Representation report', () => {
       ['Ethnicity', 'Tamil', 2, 6, '75.0%', 2, 'DEV, MAYA'],
       ['Ethnicity', 'Not set', 1, 2, '25.0%', 1, 'SAM'],
     ]);
+  });
+
+  it('finds a profile whose name is spelt differently from its cue', () => {
+    const profiles = input.characterProfiles.map((p) => (p.name === 'MAYA' ? { ...p, name: ' maya  (V.O.)' } : p));
+    const table = BUILT_IN_REPORTS.find((r) => r.id === 'representation')!.build({ ...input, characterProfiles: profiles });
+    expect(table.rows[0].slice(0, 3)).toEqual(['Gender', 'Female', 1]);
+    expect(table.rows[0][9]).toBe('MAYA');
+  });
+});
+
+describe('field names that are not ordinary keys', () => {
+  it('drops __proto__, constructor and prototype wherever a name comes in', () => {
+    const raw = JSON.parse('{"__proto__": "x", "constructor": "y", "prototype": "z", "Age": "40s"}');
+    expect(cleanTraits(raw)).toEqual({ Age: '40s' });
+    expect(withTrait({}, '__proto__', 'x')).toEqual({});
+    expect(Object.getPrototypeOf(withTrait({}, '__proto__', 'x'))).toBe(Object.prototype);
+    expect(traitValue({ traits: {} }, 'constructor')).toBe('');
+  });
+
+  it('adds no field past the limit, but still edits one that exists', () => {
+    const full = Object.fromEntries(Array.from({ length: MAX_TRAIT_FIELDS }, (_, i) => [`F${i}`, '']));
+    expect(withTrait(full, 'One more', 'x')).toBe(full);
+    expect(withTrait(full, 'f0', 'x').F0).toBe('x');
   });
 });
 
