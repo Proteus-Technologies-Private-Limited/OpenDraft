@@ -253,6 +253,7 @@
 
     // Managing Projects
     { page: 'Managing Projects', title: 'Managing Projects', section: '', text: 'Organize screenplays scripts assets. Projects screen home base. Create project properties.', url: 'projects.html' },
+    { page: 'Managing Projects', title: 'Treatments as E-Books', section: 'Inside a Project', text: 'EPUB e-book ebook export treatment novel manuscript prose outline series bible e-reader Kindle Kobo Apple Books chapters Heading 1 table of contents.', url: 'projects.html#treatment-epub' },
     { page: 'Managing Projects', title: 'Projects Screen', section: 'Screen', text: 'Projects list title creation date modification date status. Sort by custom order title created modified. Drag drop arrange.', url: 'projects.html#projects-screen' },
     { page: 'Managing Projects', title: 'Exporting and Importing a Project', section: 'Export', text: 'Export project zip archive import project move to another device computer account backup copy. Scripts notes tags images color pin order properties. File library research documents reference images. Location Database locations. Version history check-ins include. Could not read left out. Duplicate scripts meta json.', url: 'projects.html#export-import-project' },
     { page: 'Managing Projects', title: 'Project Properties', section: 'Properties', text: 'Genre logline synopsis author contact copyright draft language format production company director producer status target length notes. Metadata.', url: 'projects.html#project-properties' },
