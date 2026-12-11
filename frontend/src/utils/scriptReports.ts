@@ -334,7 +334,7 @@ function locationReport(input: ReportInput): ReportTable {
 }
 
 /** Strip the HTML a profile's rich-text fields are stored in. */
-function plainText(html: string): string {
+export function plainText(html: string): string {
   return (html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/p>/gi, ' ').replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'")

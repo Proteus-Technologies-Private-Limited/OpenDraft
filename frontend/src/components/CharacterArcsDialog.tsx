@@ -14,8 +14,8 @@ import { useEditorStore } from '../stores/editorStore';
 import { characterArcGrid } from '../utils/characterArcs';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { withArc } from '../utils/sceneDetails';
-import { characterKey } from '../utils/nodeText';
-import { topLevelPos } from '../utils/nodeText';
+import { characterKey, topLevelPos } from '../utils/nodeText';
+import { plainText } from '../utils/scriptReports';
 import { writeSceneDetails } from '../utils/storyPanels';
 import { showToast } from './Toast';
 
@@ -99,7 +99,7 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
                   <tr>
                     <th scope="col">{t('characterArcs.scene')}</th>
                     {columns.map((name) => {
-                      const arc = profiles.find((p) => characterKey(p.name) === name)?.arc;
+                      const arc = plainText(profiles.find((p) => characterKey(p.name) === name)?.arc ?? '');
                       return <th key={name} scope="col" title={arc || undefined}>{name}</th>;
                     })}
                   </tr>

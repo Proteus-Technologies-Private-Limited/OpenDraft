@@ -17,6 +17,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
 import { characterKey, topLevelPos } from '../utils/nodeText';
+import { goToPosition } from '../utils/storyPanels';
 import {
   BIBLE_KINDS, STORY_BIBLE_KEY, newBibleEntry, putEntry, readStoryBible, relatedEntries, removeEntry, scenesNaming,
   setLinked, storyBibleValue, type BibleEntry, type BibleKind,
@@ -32,7 +33,11 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
   const raw = usePluginDataStore((s) => s.data[STORY_BIBLE_KEY]);
   const entries = useMemo(() => readStoryBible(raw), [raw]);
   const profiles = useEditorStore((s) => s.characterProfiles);
-  const characters = useMemo(() => [...new Set(profiles.map((p) => characterKey(p.name)).filter(Boolean))].sort(), [profiles]);
+  const speaking = useEditorStore((s) => s.characters);
+  const characters = useMemo(
+    () => [...new Set([...profiles.map((p) => p.name), ...speaking].map(characterKey).filter(Boolean))].sort(),
+    [profiles, speaking],
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [version, setVersion] = useState(0);
@@ -80,11 +85,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
     const pos = topLevelPos(editor.state.doc, nodeIndex);
     if (pos === null) return;
     onClose();
-    requestAnimationFrame(() => {
-      if (editor.isDestroyed) return;
-      editor.chain().focus().setTextSelection(pos + 1).run();
-      (editor.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ block: 'center' });
-    });
+    goToPosition(editor, pos + 1);
   };
 
   const kindLabel = (kind: BibleKind) => t(`storyBible.kinds.${kind}`);

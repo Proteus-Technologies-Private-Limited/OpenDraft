@@ -138,3 +138,12 @@ export function scenesNaming(doc: JSONContent, name: string): MentionScene[] {
   close();
   return out;
 }
+
+/** The entries with a renamed character's links following it; the same list when none links to it. */
+export function renameBibleCharacter(entries: BibleEntry[], from: string, to: string): BibleEntry[] {
+  const [a, b] = [characterKey(from), characterKey(to)];
+  if (!a || !b || a === b || !entries.some((e) => e.characters.includes(a))) return entries;
+  return entries.map((e) => (e.characters.includes(a)
+    ? { ...e, characters: [...new Set(e.characters.map((c) => (c === a ? b : c)))] }
+    : e));
+}

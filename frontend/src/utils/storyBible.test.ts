@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
-  nameMatcher, newBibleEntry, putEntry, readStoryBible, relatedEntries, removeEntry, scenesNaming, setLinked, storyBibleValue,
+  nameMatcher, newBibleEntry, putEntry, readStoryBible, relatedEntries, removeEntry, renameBibleCharacter, scenesNaming, setLinked,
+  storyBibleValue,
   type BibleEntry,
 } from './storyBible';
 
@@ -77,5 +78,19 @@ describe('where an entry is named', () => {
       { nodeIndex: 1, number: '1', heading: 'EXT. HARBOUR - DAY' },
       { nodeIndex: 2, number: '7A', heading: 'INT. LAB - DAY' },
     ]);
+  });
+});
+
+describe('renaming a character', () => {
+  it('moves every link to the new name, once, and leaves the list alone when none links to it', () => {
+    const entries = readStoryBible({ entries: [
+      { id: 'a', name: 'Ring', kind: 'item', characters: ['SAM', 'MAYA'] },
+      { id: 'b', name: 'Quay', kind: 'place', characters: ['ROSA', 'SAMUEL'] },
+      { id: 'c', name: 'Lore', kind: 'lore', characters: ['ROSA'] },
+    ] });
+    const renamed = renameBibleCharacter(entries, 'Sam', 'samuel (V.O.)');
+    expect(renamed.map((e) => e.characters)).toEqual([['SAMUEL', 'MAYA'], ['ROSA', 'SAMUEL'], ['ROSA']]);
+    expect(renamed[2]).toBe(entries[2]);
+    expect(renameBibleCharacter(entries, 'NOBODY', 'X')).toBe(entries);
   });
 });
