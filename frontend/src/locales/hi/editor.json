@@ -108,6 +108,8 @@
     "subscript": "सबस्क्रिप्ट",
     "superscript": "सुपरस्क्रिप्ट",
     "allCaps": "ऑल कैप्स",
+    "lowercase": "सभी छोटे अक्षर",
+    "capitalizeWords": "हर शब्द का पहला अक्षर बड़ा",
     "font": "फ़ॉन्ट...",
     "sceneProperties": "सीन प्रॉपर्टीज़...",
     "character": "कैरेक्टर",

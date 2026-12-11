@@ -108,7 +108,10 @@
       "bulletList": "बुलेट यादी",
       "numberedList": "क्रमांकित यादी",
       "blockQuote": "ब्लॉक अवतरण"
-    }
+    },
+    "exportEpub": "EPUB ई-पुस्तक म्हणून निर्यात करा",
+    "exportEpubFailed": "EPUB निर्यात करता आले नाही",
+    "contents": "अनुक्रमणिका"
   },
   "timeline": {
     "title": "कथा टाइमलाइन",

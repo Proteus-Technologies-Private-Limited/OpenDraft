@@ -74,5 +74,12 @@ describe('sampleScripts', () => {
       expect(store.elementNumbersVisible).toBe(true);
       expect(store.sourceFidelity).toBeNull();
     });
+
+    it('drops the previous script\'s cast and crew when loading a sample', () => {
+      useEditorStore.getState().setProductionContacts([{ id: 'c1', department: 'crew', name: 'Ana Ruiz', role: 'Director' }]);
+      expect(useEditorStore.getState().productionContacts).toHaveLength(1);
+      applySampleMetadataToStores(getSampleScript('short-film'));
+      expect(useEditorStore.getState().productionContacts).toEqual([]);
+    });
   });
 });

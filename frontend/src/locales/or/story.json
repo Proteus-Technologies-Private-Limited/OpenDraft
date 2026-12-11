@@ -108,7 +108,10 @@
       "bulletList": "ବୁଲେଟ୍ ତାଲିକା",
       "numberedList": "ନମ୍ବର ତାଲିକା",
       "blockQuote": "ବ୍ଲକ୍ ଉଦ୍ଧୃତି"
-    }
+    },
+    "exportEpub": "EPUB ଇ-ବୁକ୍ ଭାବେ ରପ୍ତାନି କରନ୍ତୁ",
+    "exportEpubFailed": "EPUB ରପ୍ତାନି କରାଯାଇପାରିଲା ନାହିଁ",
+    "contents": "ସୂଚୀପତ୍ର"
   },
   "timeline": {
     "title": "କାହାଣୀ ଟାଇମଲାଇନ୍",

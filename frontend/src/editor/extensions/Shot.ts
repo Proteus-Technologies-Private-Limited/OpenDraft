@@ -1,5 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { SHOT_COSTUMES_ATTR, readShotCostumes } from '../../utils/sceneDetails';
+import { STORYBOARD_ATTR, storyboardAttribute } from '../../utils/storyboard';
 
 export const Shot = Node.create({
   name: 'shot',
@@ -9,6 +10,8 @@ export const Shot = Node.create({
 
   addAttributes() {
     return {
+      // This shot's storyboard frames (utils/storyboard).
+      [STORYBOARD_ATTR]: storyboardAttribute,
       // Which of a character's scene costumes this shot shows, by character
       // (utils/sceneDetails). Null unless the writer picked one.
       [SHOT_COSTUMES_ATTR]: {

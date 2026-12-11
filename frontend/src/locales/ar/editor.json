@@ -108,6 +108,8 @@
     "subscript": "منخفض",
     "superscript": "مرتفع",
     "allCaps": "أحرف كبيرة",
+    "lowercase": "أحرف صغيرة",
+    "capitalizeWords": "أحرف كبيرة لبداية كل كلمة",
     "font": "الخط...",
     "sceneProperties": "خصائص المشهد...",
     "character": "الشخصية",

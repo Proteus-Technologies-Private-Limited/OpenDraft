@@ -108,7 +108,10 @@
       "bulletList": "বুলেট তালিকা",
       "numberedList": "নম্বর দেওয়া তালিকা",
       "blockQuote": "ব্লক উদ্ধৃতি"
-    }
+    },
+    "exportEpub": "EPUB ই-বুক হিসেবে রপ্তানি করুন",
+    "exportEpubFailed": "EPUB রপ্তানি করা যায়নি",
+    "contents": "সূচিপত্র"
   },
   "timeline": {
     "title": "গল্পের টাইমলাইন",

@@ -108,7 +108,10 @@
       "bulletList": "Bullet list",
       "numberedList": "Numbered list",
       "blockQuote": "Block quote"
-    }
+    },
+    "exportEpub": "Export as EPUB e-book",
+    "exportEpubFailed": "Could not export the EPUB",
+    "contents": "Contents"
   },
   "timeline": {
     "title": "Story Timeline",

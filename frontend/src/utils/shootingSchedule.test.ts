@@ -128,6 +128,31 @@ describe('shooting schedule', () => {
     expect(notes.rows).toEqual([['Hospital: St Mary\'s'], ['Rain cover: scene 3']]);
     expect(callSheet(laid, 0, [])[0].summary).toContain('Crew call 6:00 AM');
   });
+
+  it('lists the actor and phone for each character, and the crew, once there are contacts', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const contacts = [
+      { id: '1', department: 'cast' as const, role: 'Maya', name: 'Ana Ruiz', phone: '555-0101', email: '' },
+      { id: '2', department: 'crew' as const, role: 'Director', name: 'Lee', phone: '555-0102', email: 'lee@example.com' },
+      { id: '3', department: 'crew' as const, role: '', name: '', phone: '', email: '' },
+    ];
+    const tables = callSheet(laid, 0, [], contacts);
+    expect(tables[1].rows).toEqual([[1, 'MAYA', 'Ana Ruiz', '555-0101', '1']]);
+    expect(tables.find((t) => t.title === 'Crew')?.rows).toEqual([['Director', 'Lee', '555-0102', 'lee@example.com']]);
+    expect(callSheet(laid, 0, []).some((t) => t.title === 'Crew')).toBe(false);
+  });
+
+  it('keeps the cast table narrow while the characters are added but no actor is named', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const uncast = [{ id: '1', department: 'cast' as const, role: 'Maya', name: ' ', phone: '', email: '' }];
+    expect(callSheet(laid, 0, [], uncast)[1].rows).toEqual([[1, 'MAYA', '1']]);
+  });
+
+  it('adds the actor columns only for a day whose cast has an actor named', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const elsewhere = [{ id: '1', department: 'cast' as const, role: 'Somebody Else', name: 'Ana Ruiz', phone: '555', email: '' }];
+    expect(callSheet(laid, 0, [], elsewhere)[1].rows).toEqual([[1, 'MAYA', '1']]);
+  });
 });
 
 describe('shooting schedule review fixes', () => {

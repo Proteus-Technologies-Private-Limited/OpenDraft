@@ -108,7 +108,10 @@
       "bulletList": "ਬੁਲੇਟ ਸੂਚੀ",
       "numberedList": "ਨੰਬਰ ਵਾਲੀ ਸੂਚੀ",
       "blockQuote": "ਬਲਾਕ ਕੋਟ"
-    }
+    },
+    "exportEpub": "EPUB ਈ-ਬੁੱਕ ਵਜੋਂ ਨਿਰਯਾਤ ਕਰੋ",
+    "exportEpubFailed": "EPUB ਨਿਰਯਾਤ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    "contents": "ਤਤਕਰਾ"
   },
   "timeline": {
     "title": "ਕਹਾਣੀ ਟਾਈਮਲਾਈਨ",

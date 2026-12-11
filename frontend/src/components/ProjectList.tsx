@@ -19,7 +19,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends, FaFileArchive, FaPlus } from 'react-icons/fa';
-import { api, ApiError } from '../services/api';
+import { api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
 import { forgetLastSessionFor } from '../services/lastSession';
@@ -29,7 +29,8 @@ import { getApiBase } from '../config';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import type { ProjectInfo } from '../services/api';
-import { cloudZipImportClient, importProjectFromZip } from '../utils/zipImport';
+import { cloudZipImportClient, deviceZipImportClient, openProjectArchive, type OpenedArchive, type ZipImportClient } from '../utils/zipImport';
+import { ArchiveImportDialog } from './ProjectArchiveDialog';
 import { showToast } from './Toast';
 import type { MenuItem } from './MenuBar';
 import { useGoBack } from '../hooks/useGoBack';
@@ -273,6 +274,7 @@ const ProjectList: React.FC = () => {
   const [projects, setProjects] = useState<ProjectWithCount[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNewDialog, setShowNewDialog] = useState(false);
+  const [archive, setArchive] = useState<{ archive: OpenedArchive; client: ZipImportClient; toCloud: boolean } | null>(null);
   const [newProjectName, setNewProjectName] = useState('');
   const [creating, setCreating] = useState(false);
   // Where a new local project is kept (desktop, issue #135): the library, or a
@@ -565,9 +567,9 @@ const ProjectList: React.FC = () => {
     [navigate],
   );
 
-  /** Open a project zip as a new project, in whichever place this view shows:
-   *  this device, or the signed-in cloud account. The button and File both
-   *  run this. */
+  /** Open a project zip for the writer to look over, then import it as a new
+   *  project in whichever place this view shows: this device, or the
+   *  signed-in cloud account. The button and File both run this. */
   const handleImportProject = async () => {
     const toCloud = source === 'cloud';
     if (toCloud && !signedIn) {
@@ -580,37 +582,15 @@ const ProjectList: React.FC = () => {
         { name: t('list.zipArchive'), extensions: ['zip'] },
       ]);
       if (!result) return;
-      const res = await importProjectFromZip(
-        result.content,
-        result.name,
-        toCloud ? cloudZipImportClient() : undefined,
-      );
-      // ProjectView reads this marker to send the project's reads and writes
-      // to the cloud; set it before opening, not after the list reloads.
-      if (toCloud) markCloudProject(res.projectId);
-      await fetchProjects();
-      const problems: string[] = [];
-      if (res.failed.length > 0) {
-        problems.push(t('list.import.scriptsFailed', { count: res.failed.length, names: res.failed.join(', ') }));
-      }
-      if (res.assetsOmitted) problems.push(t('list.import.imagesOmitted'));
-      if (res.assetsFailed > 0) problems.push(t('list.import.imagesFailed', { count: res.assetsFailed }));
-      if (!res.propertiesRestored) problems.push(t('list.import.propertiesFailed'));
-      if (problems.length > 0) {
-        showToast(t('list.import.withProblems', { problems: problems.join('; ') }), 'info');
-      } else {
-        showToast(t('list.import.done'), 'success');
-      }
-      openProject(res.projectId);
+      setArchive({
+        archive: await openProjectArchive(result.content, result.name),
+        // Tied to the account signed in now, as the import must be.
+        client: toCloud ? cloudZipImportClient() : deviceZipImportClient(),
+        toCloud,
+      });
     } catch (err) {
-      console.error('[ProjectList] project import failed', err);
-      // Sign-in, quota and verify-email refusals already opened their own
-      // dialog; a toast on top would only repeat it as raw text.
-      if (err instanceof ApiError && err.handled) return;
-      showToast(
-        t('list.import.failed', { error: err instanceof Error ? err.message : String(err) }),
-        'error',
-      );
+      console.error('[ProjectList] could not open the project archive', err);
+      showToast(t('list.import.failed', { error: err instanceof Error ? err.message : String(err) }), 'error');
     }
   };
 
@@ -816,6 +796,21 @@ const ProjectList: React.FC = () => {
       )}
 
       {/* New Project Dialog */}
+      {archive && (
+        <ArchiveImportDialog
+          archive={archive.archive}
+          client={archive.client}
+          onClose={() => setArchive(null)}
+          onImported={async (projectId) => {
+            // ProjectView reads this marker to send the project's reads and
+            // writes to the cloud; set it before opening, not after the list reloads.
+            if (archive.toCloud) markCloudProject(projectId);
+            await fetchProjects();
+          }}
+          onOpen={(projectId) => { setArchive(null); openProject(projectId); }}
+        />
+      )}
+
       {showNewDialog && (
         <ModalOverlay className="dialog-overlay" onClick={() => setShowNewDialog(false)}>
           <div className="dialog-box" onClick={(e) => e.stopPropagation()}>
