@@ -313,7 +313,7 @@ export function remapAssets<T>(
     });
   }
   if (result && typeof result === 'object' && '_visualBoards' in result) {
-    result._visualBoards = remapBoardAssets(result._visualBoards, idMap);
+    result._visualBoards = remapBoardAssets(result._visualBoards, idMap, filenames);
   }
   return result as T;
 }

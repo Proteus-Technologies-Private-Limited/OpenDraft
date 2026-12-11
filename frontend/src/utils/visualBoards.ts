@@ -214,15 +214,23 @@ export function boardAssetIds(raw: unknown): { id: string; filename?: string }[]
     .map((i) => ({ id: i.assetId as string, ...(i.filename ? { filename: i.filename } : {}) }));
 }
 
-/** The boards with asset ids swapped, for a project copied with new ids. */
-export function remapBoardAssets(raw: unknown, idMap: Map<string, string>): unknown {
+/**
+ * The boards with asset ids swapped, for a project copied with new ids, and
+ * each picture's file name updated where the storage named it afresh.
+ */
+export function remapBoardAssets(
+  raw: unknown, idMap: Map<string, string>, filenames: Map<string, string> = new Map(),
+): unknown {
   if (!Array.isArray(raw)) return raw;
   return raw.map((b) => {
     if (!b || typeof b !== 'object' || !Array.isArray((b as Record<string, unknown>).items)) return b;
     const items = ((b as Record<string, unknown>).items as unknown[]).map((i) => {
       if (!i || typeof i !== 'object') return i;
       const rec = i as Record<string, unknown>;
-      return typeof rec.assetId === 'string' && idMap.has(rec.assetId) ? { ...rec, assetId: idMap.get(rec.assetId) } : rec;
+      const newId = typeof rec.assetId === 'string' ? idMap.get(rec.assetId) : undefined;
+      if (!newId) return rec;
+      const filename = filenames.get(newId);
+      return { ...rec, assetId: newId, ...(filename && typeof rec.filename === 'string' ? { filename } : {}) };
     });
     return { ...(b as Record<string, unknown>), items };
   });

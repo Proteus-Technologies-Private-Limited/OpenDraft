@@ -82,5 +82,14 @@ describe('visual boards', () => {
     expect(remapped[0].items[0].assetId).toBe('new-9');
     const copied = remapAssets({ type: 'doc', content: [], _visualBoards: boards }, new Map([['asset-9', 'new-9']]), 'p2') as { _visualBoards: typeof boards };
     expect(copied._visualBoards[0].items[0].assetId).toBe('new-9');
+    expect(copied._visualBoards[0].items[0].filename).toBe('sky.png');
+  });
+
+  it('points an imported board picture at the name its file is stored under', () => {
+    const boards = [addItem(newBoard('mood', 'B'), newImage(0, 0, 'asset-9', 'sky.png'))];
+    const imported = remapAssets(
+      { type: 'doc', content: [], _visualBoards: boards }, new Map([['asset-9', 'new-9']]), 'p2', new Map([['new-9', 'new-9.png']]),
+    ) as { _visualBoards: typeof boards };
+    expect(imported._visualBoards[0].items[0]).toMatchObject({ assetId: 'new-9', filename: 'new-9.png' });
   });
 });
