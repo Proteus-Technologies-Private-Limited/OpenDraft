@@ -419,9 +419,11 @@
     "unlockPagesTip": "Deja que los números de página fluyan de nuevo; las páginas A se renumeran",
     "lockPagesTip": "Mantiene cada número de página donde está; el texto nuevo pasa a páginas A",
     "nameIdeas": "Ideas de nombres para personajes…",
-    "thesaurus": "Diccionario de sinónimos…",
+    "removeElements": "Quitar elementos…",
+    "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
     "shortenScript": "Acortar guion…",
-    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras"
+    "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
+    "thesaurus": "Diccionario de sinónimos…"
   },
   "help": {
     "help": "Ayuda",

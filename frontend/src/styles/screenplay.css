@@ -16218,6 +16218,12 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .external-save-review button:disabled { opacity: .5; cursor: not-allowed; }
 .script-health-dialog { width: 52rem; max-width: calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); min-width: 0; }
 .script-health-findings { padding-inline-start: 1.5rem; }
+.remove-elements-dialog fieldset { border: 1px solid var(--fd-border); border-radius: 6px; margin: 12px 0; padding: 4px 12px; }
+.remove-elements-dialog legend { padding: 0 4px; font-weight: 600; }
+.remove-elements-dialog label { align-items: center; }
+.remove-elements-hint { font-size: 12px; color: var(--fd-text-muted); }
+.remove-elements-name { flex-wrap: wrap; }
+.remove-elements-name input { flex: 1 1 14rem; min-width: 0; }
 .script-health-findings li { padding: 12px 0; border-bottom: 1px solid var(--fd-border); overflow-wrap: anywhere; }
 .script-health-context { display: block; color: var(--fd-text-muted); margin-top: 4px; }
 .script-health-dialog button { padding: 6px 12px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; cursor: pointer; }
