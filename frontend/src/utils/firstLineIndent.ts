@@ -13,7 +13,6 @@
  * Only the first line of a paragraph is indented, so the continuation of a
  * paragraph split across pages starts at the margin, as in print.
  */
-import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 
 /** Characters to an inch on the layout grid (pagination's FD_CPI). */
 const GRID_CPI = 10.33;
@@ -21,6 +20,29 @@ const GRID_CPI = 10.33;
 export interface FirstLineIndentSource {
   /** First-line indent in inches, keyed by template element id. */
   firstLineIndent?: Record<string, number>;
+}
+
+/** The deepest first-line indent a template keeps, in inches. */
+export const MAX_FIRST_LINE_INDENT = 3;
+const UNSAFE_IDS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * Indents as they are stored: element id to inches, above 0 and at most
+ * MAX_FIRST_LINE_INDENT; undefined when none is left. Anything malformed is
+ * dropped, never refused, so a bad value cannot stop a template loading.
+ */
+export function cleanFirstLineIndents(raw: unknown): Record<string, number> | undefined {
+  let value = raw;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return undefined; }
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [id, inches] of Object.entries(value as Record<string, unknown>)) {
+    if (!id || UNSAFE_IDS.has(id) || typeof inches !== 'number' || !Number.isFinite(inches)) continue;
+    if (inches > 0) out[id] = Math.min(MAX_FIRST_LINE_INDENT, inches);
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** The indent for one element, in inches (0 for none). */
@@ -40,14 +62,4 @@ export function firstLineColumns(
 /** Text as it is measured: the indent as leading spaces. */
 export function withFirstLineIndent(text: string, columns: number): string {
   return columns > 0 ? ' '.repeat(columns) + text : text;
-}
-
-/** The active template's indents, for code that lays out the open script. */
-export function activeFirstLineIndents(): FirstLineIndentSource | null {
-  try {
-    return useFormattingTemplateStore.getState().getActiveTemplate();
-  } catch (err) {
-    console.warn('[firstLineIndent] could not read the template, using none', err);
-    return null;
-  }
 }

@@ -135,6 +135,7 @@
     "spaceBefore": "Önceki boşluk (satır)",
     "leftIndent": "Sol girinti (inç)",
     "rightIndent": "Sağ girinti (inç)",
+    "firstLineIndent": "İlk satır girintisi (inç)",
     "nextOnEnter": "Enter ile sonraki",
     "nextOnTab": "Tab ile sonraki",
     "placeholderText": "Yer tutucu metin",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "Sol girinti {{from}} → {{to}}",
       "rightIndent": "Sağ girinti {{from}} → {{to}}",
+      "firstLineIndent": "İlk satır girintisi {{from}} → {{to}}",
       "textAlign": "Hizalama {{from}} → {{to}}",
       "marginTop": "Öncesinde boş satır {{from}} → {{to}}",
       "lineHeight": "Satır aralığı {{from}} → {{to}}",

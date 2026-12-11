@@ -137,6 +137,7 @@
     "spaceBefore": "Espaço antes (linhas)",
     "leftIndent": "Recuo à esquerda (pol.)",
     "rightIndent": "Recuo à direita (pol.)",
+    "firstLineIndent": "Recuo da primeira linha (pol.)",
     "nextOnEnter": "Próximo ao pressionar Enter",
     "nextOnTab": "Próximo ao pressionar Tab",
     "placeholderText": "Texto de espaço reservado",
@@ -221,6 +222,7 @@
     "field": {
       "leftIndent": "Recuo esquerdo {{from}} → {{to}}",
       "rightIndent": "Recuo direito {{from}} → {{to}}",
+      "firstLineIndent": "Recuo da primeira linha {{from}} → {{to}}",
       "textAlign": "Alinhamento {{from}} → {{to}}",
       "marginTop": "Linhas em branco antes {{from}} → {{to}}",
       "lineHeight": "Espaçamento entre linhas {{from}} → {{to}}",

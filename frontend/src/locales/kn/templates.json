@@ -135,6 +135,7 @@
     "spaceBefore": "ಮೊದಲು ಅಂತರ (ಸಾಲುಗಳು)",
     "leftIndent": "ಎಡ ಇಂಡೆಂಟ್ (in)",
     "rightIndent": "ಬಲ ಇಂಡೆಂಟ್ (in)",
+    "firstLineIndent": "ಮೊದಲ ಸಾಲಿನ ಇಂಡೆಂಟ್ (in)",
     "nextOnEnter": "Enter ನಂತರ",
     "nextOnTab": "Tab ನಂತರ",
     "placeholderText": "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಪಠ್ಯ",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "ಎಡ ಇಂಡೆಂಟ್ {{from}} → {{to}}",
       "rightIndent": "ಬಲ ಇಂಡೆಂಟ್ {{from}} → {{to}}",
+      "firstLineIndent": "ಮೊದಲ ಸಾಲಿನ ಇಂಡೆಂಟ್ {{from}} → {{to}}",
       "textAlign": "ಜೋಡಣೆ {{from}} → {{to}}",
       "marginTop": "ಮೊದಲಿನ ಖಾಲಿ ಸಾಲುಗಳು {{from}} → {{to}}",
       "lineHeight": "ಸಾಲುಗಳ ಅಂತರ {{from}} → {{to}}",

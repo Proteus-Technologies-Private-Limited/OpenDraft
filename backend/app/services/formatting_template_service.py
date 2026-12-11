@@ -40,6 +40,29 @@ def _line_spacing(value: object) -> float | None:
     return number
 
 
+_MAX_FIRST_LINE_INDENT = 3.0
+_UNSAFE_IDS = {"__proto__", "constructor", "prototype"}
+
+
+def _first_line_indent(value: object) -> dict | None:
+    """A template's first-line indents as stored: element id to inches, above
+    0 and at most 3, or None when none is left. Malformed entries are dropped,
+    as frontend utils/firstLineIndent.ts drops them."""
+    if not isinstance(value, dict):
+        return None
+    out = {}
+    for element_id, inches in value.items():
+        if not isinstance(element_id, str) or not element_id or element_id in _UNSAFE_IDS:
+            continue
+        if isinstance(inches, bool) or not isinstance(inches, (int, float)):
+            continue
+        number = float(inches)
+        if number != number or number in (float("inf"), float("-inf")) or number <= 0:
+            continue
+        out[element_id] = min(_MAX_FIRST_LINE_INDENT, number)
+    return out or None
+
+
 def get_template(template_id: str) -> dict:
     """Get a single formatting template by ID."""
     path = _templates_dir() / f"{template_id}.json"
@@ -65,6 +88,9 @@ def create_template(data: dict) -> dict:
     spacing = _line_spacing(data.get("lineSpacing"))
     if spacing is not None:
         template["lineSpacing"] = spacing
+    indents = _first_line_indent(data.get("firstLineIndent"))
+    if indents is not None:
+        template["firstLineIndent"] = indents
     path = _templates_dir() / f"{template_id}.json"
     path.write_text(json.dumps(template, indent=2), encoding="utf-8")
     return template
@@ -88,6 +114,13 @@ def update_template(template_id: str, data: dict) -> dict:
             existing.pop("lineSpacing", None)
         else:
             existing["lineSpacing"] = spacing
+    # First-line indents: {} (or nothing usable) clears them.
+    if "firstLineIndent" in data:
+        indents = _first_line_indent(data.get("firstLineIndent"))
+        if indents is None:
+            existing.pop("firstLineIndent", None)
+        else:
+            existing["firstLineIndent"] = indents
     existing["updatedAt"] = now
     path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     return existing

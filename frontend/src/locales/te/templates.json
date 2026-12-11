@@ -135,6 +135,7 @@
     "spaceBefore": "ముందు ఖాళీ (లైన్లు)",
     "leftIndent": "ఎడమ ఇండెంట్ (అంగుళాలు)",
     "rightIndent": "కుడి ఇండెంట్ (అంగుళాలు)",
+    "firstLineIndent": "మొదటి పంక్తి ఇండెంట్ (అంగుళాలు)",
     "nextOnEnter": "Enter తర్వాత తదుపరిది",
     "nextOnTab": "Tab తర్వాత తదుపరిది",
     "placeholderText": "ప్లేస్‌హోల్డర్ టెక్స్ట్",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "ఎడమ ఇండెంట్ {{from}} → {{to}}",
       "rightIndent": "కుడి ఇండెంట్ {{from}} → {{to}}",
+      "firstLineIndent": "మొదటి పంక్తి ఇండెంట్ {{from}} → {{to}}",
       "textAlign": "అమరిక {{from}} → {{to}}",
       "marginTop": "ముందు ఖాళీ పంక్తులు {{from}} → {{to}}",
       "lineHeight": "పంక్తి అంతరం {{from}} → {{to}}",

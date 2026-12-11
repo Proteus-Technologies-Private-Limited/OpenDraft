@@ -139,6 +139,7 @@
     "spaceBefore": "Отступ перед (строк)",
     "leftIndent": "Отступ слева (дюймы)",
     "rightIndent": "Отступ справа (дюймы)",
+    "firstLineIndent": "Отступ первой строки (дюймы)",
     "nextOnEnter": "Далее по Enter",
     "nextOnTab": "Далее по Tab",
     "placeholderText": "Текст-подсказка",
@@ -223,6 +224,7 @@
     "field": {
       "leftIndent": "Отступ слева {{from}} → {{to}}",
       "rightIndent": "Отступ справа {{from}} → {{to}}",
+      "firstLineIndent": "Отступ первой строки {{from}} → {{to}}",
       "textAlign": "Выравнивание {{from}} → {{to}}",
       "marginTop": "Пустых строк перед {{from}} → {{to}}",
       "lineHeight": "Междустрочный интервал {{from}} → {{to}}",

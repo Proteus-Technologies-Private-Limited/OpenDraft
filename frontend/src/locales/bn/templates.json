@@ -135,6 +135,7 @@
     "spaceBefore": "আগে ফাঁক (লাইন)",
     "leftIndent": "বাঁ ইনডেন্ট (ইঞ্চি)",
     "rightIndent": "ডান ইনডেন্ট (ইঞ্চি)",
+    "firstLineIndent": "প্রথম লাইনের ইনডেন্ট (ইঞ্চি)",
     "nextOnEnter": "Enter চাপলে পরেরটি",
     "nextOnTab": "Tab চাপলে পরেরটি",
     "placeholderText": "প্লেসহোল্ডারের লেখা",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "বাম ইন্ডেন্ট {{from}} → {{to}}",
       "rightIndent": "ডান ইন্ডেন্ট {{from}} → {{to}}",
+      "firstLineIndent": "প্রথম লাইনের ইনডেন্ট {{from}} → {{to}}",
       "textAlign": "সারিবদ্ধতা {{from}} → {{to}}",
       "marginTop": "আগের ফাঁকা লাইন {{from}} → {{to}}",
       "lineHeight": "লাইনের ব্যবধান {{from}} → {{to}}",

@@ -135,6 +135,7 @@
     "spaceBefore": "ପୂର୍ବରୁ ଖାଲି ସ୍ଥାନ (ଧାଡ଼ି)",
     "leftIndent": "ବାମ ଇଣ୍ଡେଣ୍ଟ (ଇଞ୍ଚ)",
     "rightIndent": "ଡାହାଣ ଇଣ୍ଡେଣ୍ଟ (ଇଞ୍ଚ)",
+    "firstLineIndent": "ପ୍ରଥମ ଧାଡ଼ି ଇଣ୍ଡେଣ୍ଟ (ଇଞ୍ଚ)",
     "nextOnEnter": "Enter ରେ ପରବର୍ତ୍ତୀ",
     "nextOnTab": "Tab ରେ ପରବର୍ତ୍ତୀ",
     "placeholderText": "ପ୍ଲେସହୋଲ୍ଡର୍ ଲେଖା",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "ବାମ ଇଣ୍ଡେଣ୍ଟ୍ {{from}} → {{to}}",
       "rightIndent": "ଡାହାଣ ଇଣ୍ଡେଣ୍ଟ୍ {{from}} → {{to}}",
+      "firstLineIndent": "ପ୍ରଥମ ଧାଡ଼ି ଇଣ୍ଡେଣ୍ଟ୍ {{from}} → {{to}}",
       "textAlign": "ସଜ୍ଜା {{from}} → {{to}}",
       "marginTop": "ପୂର୍ବରୁ ଖାଲି ଧାଡ଼ି {{from}} → {{to}}",
       "lineHeight": "ଧାଡ଼ି ମଧ୍ୟରେ ବ୍ୟବଧାନ {{from}} → {{to}}",

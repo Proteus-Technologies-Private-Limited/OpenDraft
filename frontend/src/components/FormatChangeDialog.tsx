@@ -58,6 +58,7 @@ function describeChange(change: FieldChange): string {
     switch (field) {
       case 'leftIndent':
       case 'rightIndent':
+      case 'firstLineIndent':
         return `${formatNumber(Number(v), 2)}″`;
       case 'marginTop':
         return formatNumber(Number(v) / 12, 1);
@@ -83,6 +84,7 @@ function describeChange(change: FieldChange): string {
   switch (field) {
     case 'leftIndent': return i18nT('templates:change.field.leftIndent', values);
     case 'rightIndent': return i18nT('templates:change.field.rightIndent', values);
+    case 'firstLineIndent': return i18nT('templates:change.field.firstLineIndent', values);
     case 'textAlign': return i18nT('templates:change.field.textAlign', values);
     case 'marginTop': return i18nT('templates:change.field.marginTop', values);
     case 'lineHeight': return i18nT('templates:change.field.lineHeight', values);

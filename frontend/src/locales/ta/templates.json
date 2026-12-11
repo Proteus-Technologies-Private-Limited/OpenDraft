@@ -135,6 +135,7 @@
     "spaceBefore": "முன் இடைவெளி (வரிகள்)",
     "leftIndent": "இடது உள்தள்ளல் (அங்.)",
     "rightIndent": "வலது உள்தள்ளல் (அங்.)",
+    "firstLineIndent": "முதல் வரி உள்தள்ளல் (அங்.)",
     "nextOnEnter": "Enter-க்குப் பின் அடுத்தது",
     "nextOnTab": "Tab-க்குப் பின் அடுத்தது",
     "placeholderText": "இடஒதுக்கீட்டு உரை",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "இடது உள்தள்ளல் {{from}} → {{to}}",
       "rightIndent": "வலது உள்தள்ளல் {{from}} → {{to}}",
+      "firstLineIndent": "முதல் வரி உள்தள்ளல் {{from}} → {{to}}",
       "textAlign": "சீரமைப்பு {{from}} → {{to}}",
       "marginTop": "முன் வெற்று வரிகள் {{from}} → {{to}}",
       "lineHeight": "வரி இடைவெளி {{from}} → {{to}}",

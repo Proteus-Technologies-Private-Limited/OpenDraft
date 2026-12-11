@@ -48,7 +48,8 @@ import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import { getForceBreakIds, jsonStartsOwnPage, elementIdOf } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
-import { activeFirstLineIndents, firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
+import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
+import { activeTemplate, printStyleResolver } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
 import { titlePageAlignment } from './customTitlePage';
@@ -105,14 +106,9 @@ const STYLE_NAMES: Record<string, string> = {
   lyrics: 'Lyrics', showEpisode: 'Show/Episode', castList: 'Cast List',
 };
 
-const UPPERCASE_TYPES = new Set([
-  'sceneHeading', 'character', 'transition', 'shot', 'newAct', 'endOfAct', 'castList',
-]);
-const CENTERED_TYPES = new Set(['newAct', 'endOfAct', 'showEpisode']);
-const RIGHT_ALIGNED_TYPES = new Set(['transition']);
-const BOLD_TYPES = new Set(['sceneHeading', 'newAct', 'endOfAct', 'showEpisode']);
-const ITALIC_TYPES = new Set(['lyrics', 'parenthetical']);
-const UNDERLINE_TYPES = new Set(['newAct']);
+// Each element's case, weight and alignment, from the template the script is
+// exported with (utils/printStyle); set at the start of every export.
+let printStyle = printStyleResolver(null);
 
 // --- Run extraction ---
 
@@ -123,11 +119,8 @@ function extractRuns(node: JSONContent): RunStyle[] {
   return jsonBlockRuns(node);
 }
 
-function applyTypeStyles(runs: RunStyle[], typeName: string): RunStyle[] {
-  const forceBold = BOLD_TYPES.has(typeName);
-  const forceItalic = ITALIC_TYPES.has(typeName);
-  const forceUnderline = UNDERLINE_TYPES.has(typeName);
-  const forceUpper = UPPERCASE_TYPES.has(typeName);
+function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper } = printStyle(elementId);
   if (!forceBold && !forceItalic && !forceUnderline && !forceUpper) return runs;
   return runs.map((r) => ({
     ...r,
@@ -209,9 +202,11 @@ function indentForType(typeName: string, layout: PageLayout): IndentTwips {
   };
 }
 
-function alignmentForType(typeName: string): (typeof AlignmentType)[keyof typeof AlignmentType] {
-  if (CENTERED_TYPES.has(typeName)) return AlignmentType.CENTER;
-  if (RIGHT_ALIGNED_TYPES.has(typeName)) return AlignmentType.RIGHT;
+function alignmentForType(elementId: string): (typeof AlignmentType)[keyof typeof AlignmentType] {
+  const { align } = printStyle(elementId);
+  if (align === 'center') return AlignmentType.CENTER;
+  if (align === 'right') return AlignmentType.RIGHT;
+  if (align === 'justify') return AlignmentType.JUSTIFIED;
   return AlignmentType.LEFT;
 }
 
@@ -408,9 +403,10 @@ function buildElementParagraph(
   const padding = DUAL_PADDING[typeName] ?? [0.3, 0.1];
   const scale = dualColumn ? Math.min(1, dualColumn.width / (3 * TWIPS_PER_INCH)) : 1;
   const indent = dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout);
-  let alignment = alignmentForType(typeName);
+  const elementId = elementIdOf(node);
+  let alignment = alignmentForType(elementId);
   const sb = dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[typeName] ?? 0) * LINE_HEIGHT_PT;
-  const styledRuns = applyTypeStyles(extractRuns(node), typeName);
+  const styledRuns = applyTypeStyles(extractRuns(node), elementId);
   let children: (TextRun | FootnoteReferenceRun | EndnoteReferenceRun)[] = buildTextRuns(styledRuns, docFont, refs, isEndnote, highlightOpts);
 
   // A revised paragraph's mark, in the right margin where the PDF prints it.
@@ -457,7 +453,7 @@ function buildElementParagraph(
       text: number, font: runFont(number, docFont), size: FONT_SIZE_HALFPT,
       bold: false, italics: false, allCaps: false,
     });
-    if (alignmentForType(typeName) === AlignmentType.LEFT && alignment === AlignmentType.LEFT) {
+    if (alignmentForType(elementId) === AlignmentType.LEFT && alignment === AlignmentType.LEFT) {
       hanging = dualColumn ? Math.min(TWIPS_PER_INCH / 4, indent.left) : TWIPS_PER_INCH;
       tabStops = [
         { type: TabStopType.RIGHT, position: dualColumn ? Math.max(0, indent.left - Math.round(0.15 * TWIPS_PER_INCH)) : indent.left - Math.round(0.15 * TWIPS_PER_INCH) },
@@ -471,7 +467,7 @@ function buildElementParagraph(
     }
   }
 
-  const firstLine = dualColumn ? 0 : Math.round(firstLineIndentIn(firstLineIndents, elementIdOf(node)) * TWIPS_PER_INCH);
+  const firstLine = dualColumn ? 0 : Math.round(firstLineIndentIn(firstLineIndents, elementId) * TWIPS_PER_INCH);
 
   return new Paragraph({
     alignment,
@@ -798,7 +794,9 @@ export async function exportDocx(
   // How far apart each element's lines are drawn — the template's line
   // spacing, which the editor's pagination reads too.
   const lineSpacing = getLineSpacing();
-  const firstLineIndents = activeFirstLineIndents();
+  const template = activeTemplate();
+  const firstLineIndents = template;
+  printStyle = printStyleResolver(template);
 
   // Tables live alongside paragraphs: an AV body is written as a real Word
   // table so Word repeats its header row and keeps each shot whole.

@@ -135,6 +135,7 @@
     "spaceBefore": "आधीची जागा (ओळी)",
     "leftIndent": "डावा इंडेंट (इंच)",
     "rightIndent": "उजवा इंडेंट (इंच)",
+    "firstLineIndent": "पहिल्या ओळीचा इंडेंट (इंच)",
     "nextOnEnter": "Enter नंतर पुढील",
     "nextOnTab": "Tab नंतर पुढील",
     "placeholderText": "प्लेसहोल्डर मजकूर",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "डावा इंडेंट {{from}} → {{to}}",
       "rightIndent": "उजवा इंडेंट {{from}} → {{to}}",
+      "firstLineIndent": "पहिल्या ओळीचा इंडेंट {{from}} → {{to}}",
       "textAlign": "संरेखन {{from}} → {{to}}",
       "marginTop": "आधीच्या रिकाम्या ओळी {{from}} → {{to}}",
       "lineHeight": "ओळींमधील अंतर {{from}} → {{to}}",

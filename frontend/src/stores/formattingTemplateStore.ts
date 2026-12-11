@@ -358,10 +358,12 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
     const updated = get().templates.find((t) => t.id === id);
     if (updated) {
       try {
-        // Standard line spacing is sent as 1, not left out: the backend keeps
-        // any field a request omits, so a template set back to Standard would
-        // otherwise stay opened up there. Stored as absent either way.
-        await (api as any).updateFormattingTemplate(id, { ...updated, lineSpacing: updated.lineSpacing ?? 1 });
+        // Standard line spacing is sent as 1 and no indents as {}, not left
+        // out: the backend keeps any field a request omits, so a template set
+        // back would otherwise keep the old value there. Stored as absent.
+        await (api as any).updateFormattingTemplate(id, {
+          ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
+        });
       } catch (err) {
         // The edit stays in memory for this session; say why it may not last.
         console.warn('[formattingTemplates] could not save the template to storage', err);

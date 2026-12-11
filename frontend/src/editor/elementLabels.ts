@@ -102,6 +102,7 @@ export function templatePlaceholder(raw: string): string {
       case 'Lyrics...': return t('editor:placeholders.lyrics');
       case 'Cast...': return t('editor:placeholders.castList');
       case 'Body text...': return t('editor:placeholders.bodyText');
+      case 'Prose...': return t('editor:placeholders.prose');
       case 'Pre-roll text...': return t('editor:placeholders.preRoll');
       case 'Section name (outline only)': return t('editor:placeholders.section');
       case 'Note (not printed)': return t('editor:placeholders.note');

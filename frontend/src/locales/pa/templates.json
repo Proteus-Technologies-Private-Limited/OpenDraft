@@ -135,6 +135,7 @@
     "spaceBefore": "ਪਹਿਲਾਂ ਵਿੱਥ (ਲਾਈਨਾਂ)",
     "leftIndent": "ਖੱਬਾ ਇੰਡੈਂਟ (ਇੰਚ)",
     "rightIndent": "ਸੱਜਾ ਇੰਡੈਂਟ (ਇੰਚ)",
+    "firstLineIndent": "ਪਹਿਲੀ ਲਾਈਨ ਇੰਡੈਂਟ (ਇੰਚ)",
     "nextOnEnter": "ਐਂਟਰ 'ਤੇ ਅਗਲਾ",
     "nextOnTab": "ਟੈਬ 'ਤੇ ਅਗਲਾ",
     "placeholderText": "ਪਲੇਸਹੋਲਡਰ ਟੈਕਸਟ",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "ਖੱਬਾ ਇੰਡੈਂਟ {{from}} → {{to}}",
       "rightIndent": "ਸੱਜਾ ਇੰਡੈਂਟ {{from}} → {{to}}",
+      "firstLineIndent": "ਪਹਿਲੀ ਲਾਈਨ ਇੰਡੈਂਟ {{from}} → {{to}}",
       "textAlign": "ਇਕਸਾਰਤਾ {{from}} → {{to}}",
       "marginTop": "ਪਹਿਲਾਂ ਖਾਲੀ ਲਾਈਨਾਂ {{from}} → {{to}}",
       "lineHeight": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਫ਼ਾਸਲਾ {{from}} → {{to}}",

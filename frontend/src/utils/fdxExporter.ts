@@ -1,5 +1,6 @@
 // Final Draft XML (.fdx) exporter — full formatting & layout support
-import { firstLineIndentIn, activeFirstLineIndents } from './firstLineIndent';
+import { firstLineIndentIn } from './firstLineIndent';
+import { activeTemplate } from './printStyle';
 import { pluginDataFdxLines } from './pluginData';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
@@ -425,7 +426,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   const lineSpacing = options.template ? lineSpacingResolver(options.template) : getLineSpacing();
   lines.push(buildElementSettings(leftIndent, rightIndent, docFont, docFontSize,
     (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId })),
-    (elementId) => firstLineIndentIn(options.template ?? activeFirstLineIndents(), elementId)));
+    (elementId) => firstLineIndentIn(options.template ?? activeTemplate(), elementId)));
   lines.push('');
 
   // Header and footer — the document's own settings, not a fixed page number.

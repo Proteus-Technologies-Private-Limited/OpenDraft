@@ -398,14 +398,15 @@ export function createPaginationPlugin(
       const node = state.doc.child(index);
       decos.push(Decoration.node(offset, offset + node.nodeSize, { class: 'sp-paragraph-grid' }));
       const plan = getFootnotes();
-      const text = plan ? plan.textWithMarkers(index, node.textContent) : node.textContent;
+      const indent = firstLineColumns(getHints(), getElementId(node), scale);
+      const text = withFirstLineIndent(plan ? plan.textWithMarkers(index, node.textContent) : node.textContent, indent);
       const turns = new Set(
         ps.breaks.filter((b) => b.nodeIndex === index).map((b) => b.contentOffset),
       );
       const lines = paragraphFragments(text, charsPerLine(node.type.name, scale))
         .flatMap((part) => part.lines);
       for (const line of lines.slice(1)) {
-        const from = originalTextOffset(plan, index, line.from);
+        const from = originalTextOffset(plan, index, Math.max(0, line.from - indent));
         if (turns.has(from) || node.textContent[from - 1] === '\n') continue;
         decos.push(
           Decoration.widget(

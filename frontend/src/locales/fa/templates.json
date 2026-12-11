@@ -135,6 +135,7 @@
     "spaceBefore": "فاصله قبل (خط)",
     "leftIndent": "تورفتگی چپ (اینچ)",
     "rightIndent": "تورفتگی راست (اینچ)",
+    "firstLineIndent": "تورفتگی سطر اول (اینچ)",
     "nextOnEnter": "بعدی با Enter",
     "nextOnTab": "بعدی با Tab",
     "placeholderText": "متن راهنما",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "تورفتگی چپ {{from}} ← {{to}}",
       "rightIndent": "تورفتگی راست {{from}} ← {{to}}",
+      "firstLineIndent": "تورفتگی سطر اول {{from}} ← {{to}}",
       "textAlign": "تراز {{from}} ← {{to}}",
       "marginTop": "سطرهای خالی پیش از آن {{from}} ← {{to}}",
       "lineHeight": "فاصلهٔ سطرها {{from}} ← {{to}}",

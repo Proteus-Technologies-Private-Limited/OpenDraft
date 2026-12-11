@@ -283,6 +283,7 @@
     "describeAction": "صف الحدث...",
     "actionDescription": "وصف الحدث...",
     "bodyText": "نص المتن...",
+    "prose": "نص نثري...",
     "preRoll": "نص تمهيدي...",
     "panelDescription": "ما يرسمه الفنان في هذا الإطار..."
   },

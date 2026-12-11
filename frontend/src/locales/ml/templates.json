@@ -135,6 +135,7 @@
     "spaceBefore": "മുമ്പുള്ള ഇടം (വരികൾ)",
     "leftIndent": "ഇടത് ഇൻഡന്റ് (ഇഞ്ച്)",
     "rightIndent": "വലത് ഇൻഡന്റ് (ഇഞ്ച്)",
+    "firstLineIndent": "ആദ്യ വരി ഇൻഡന്റ് (ഇഞ്ച്)",
     "nextOnEnter": "Enter അമർത്തിയാൽ അടുത്തത്",
     "nextOnTab": "Tab അമർത്തിയാൽ അടുത്തത്",
     "placeholderText": "പ്ലേസ്ഹോൾഡർ ടെക്സ്റ്റ്",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "ഇടത് ഇൻഡന്റ് {{from}} → {{to}}",
       "rightIndent": "വലത് ഇൻഡന്റ് {{from}} → {{to}}",
+      "firstLineIndent": "ആദ്യ വരി ഇൻഡന്റ് {{from}} → {{to}}",
       "textAlign": "വിന്യാസം {{from}} → {{to}}",
       "marginTop": "മുമ്പുള്ള ശൂന്യ വരികൾ {{from}} → {{to}}",
       "lineHeight": "വരി അകലം {{from}} → {{to}}",

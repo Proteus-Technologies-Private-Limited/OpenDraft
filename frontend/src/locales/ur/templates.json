@@ -135,6 +135,7 @@
     "spaceBefore": "پہلے کی جگہ (لائنیں)",
     "leftIndent": "بایاں انڈنٹ (انچ)",
     "rightIndent": "دایاں انڈنٹ (انچ)",
+    "firstLineIndent": "پہلی سطر کا انڈنٹ (انچ)",
     "nextOnEnter": "Enter پر اگلا",
     "nextOnTab": "Tab پر اگلا",
     "placeholderText": "پلیس ہولڈر متن",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "بایاں انڈینٹ {{from}} ← {{to}}",
       "rightIndent": "دایاں انڈینٹ {{from}} ← {{to}}",
+      "firstLineIndent": "پہلی سطر کا انڈنٹ {{from}} ← {{to}}",
       "textAlign": "صف بندی {{from}} ← {{to}}",
       "marginTop": "پہلے خالی سطریں {{from}} ← {{to}}",
       "lineHeight": "سطروں کا فاصلہ {{from}} ← {{to}}",

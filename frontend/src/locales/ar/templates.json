@@ -143,6 +143,7 @@
     "spaceBefore": "مسافة قبل (أسطر)",
     "leftIndent": "المسافة البادئة اليسرى (بوصة)",
     "rightIndent": "المسافة البادئة اليمنى (بوصة)",
+    "firstLineIndent": "المسافة البادئة للسطر الأول (بوصة)",
     "nextOnEnter": "التالي عند Enter",
     "nextOnTab": "التالي عند Tab",
     "placeholderText": "نص العنصر النائب",
@@ -227,6 +228,7 @@
     "field": {
       "leftIndent": "المسافة البادئة اليسرى {{from}} ← {{to}}",
       "rightIndent": "المسافة البادئة اليمنى {{from}} ← {{to}}",
+      "firstLineIndent": "المسافة البادئة للسطر الأول {{from}} ← {{to}}",
       "textAlign": "المحاذاة {{from}} ← {{to}}",
       "marginTop": "الأسطر الفارغة قبله {{from}} ← {{to}}",
       "lineHeight": "تباعد الأسطر {{from}} ← {{to}}",

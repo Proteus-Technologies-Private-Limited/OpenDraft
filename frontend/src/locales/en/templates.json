@@ -135,6 +135,7 @@
     "spaceBefore": "Space Before (lines)",
     "leftIndent": "Left Indent (in)",
     "rightIndent": "Right Indent (in)",
+    "firstLineIndent": "First-Line Indent (in)",
     "nextOnEnter": "Next on Enter",
     "nextOnTab": "Next on Tab",
     "placeholderText": "Placeholder Text",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "Left indent {{from}} → {{to}}",
       "rightIndent": "Right indent {{from}} → {{to}}",
+      "firstLineIndent": "First-line indent {{from}} → {{to}}",
       "textAlign": "Alignment {{from}} → {{to}}",
       "marginTop": "Blank lines before {{from}} → {{to}}",
       "lineHeight": "Line spacing {{from}} → {{to}}",

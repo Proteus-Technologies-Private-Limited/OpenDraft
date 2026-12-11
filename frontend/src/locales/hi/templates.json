@@ -135,6 +135,7 @@
     "spaceBefore": "पहले की जगह (लाइनें)",
     "leftIndent": "बायाँ इंडेंट (इंच)",
     "rightIndent": "दायाँ इंडेंट (इंच)",
+    "firstLineIndent": "पहली पंक्ति इंडेंट (इंच)",
     "nextOnEnter": "Enter पर अगला",
     "nextOnTab": "Tab पर अगला",
     "placeholderText": "प्लेसहोल्डर टेक्स्ट",
@@ -219,6 +220,7 @@
     "field": {
       "leftIndent": "बायाँ इंडेंट {{from}} → {{to}}",
       "rightIndent": "दायाँ इंडेंट {{from}} → {{to}}",
+      "firstLineIndent": "पहली पंक्ति इंडेंट {{from}} → {{to}}",
       "textAlign": "संरेखण {{from}} → {{to}}",
       "marginTop": "पहले खाली पंक्तियाँ {{from}} → {{to}}",
       "lineHeight": "पंक्ति अंतर {{from}} → {{to}}",

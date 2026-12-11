@@ -137,6 +137,7 @@
     "spaceBefore": "Espace avant (lignes)",
     "leftIndent": "Retrait gauche (po)",
     "rightIndent": "Retrait droit (po)",
+    "firstLineIndent": "Retrait de première ligne (po)",
     "nextOnEnter": "Suivant avec Entrée",
     "nextOnTab": "Suivant avec Tab",
     "placeholderText": "Texte indicatif",
@@ -221,6 +222,7 @@
     "field": {
       "leftIndent": "Retrait gauche {{from}} → {{to}}",
       "rightIndent": "Retrait droit {{from}} → {{to}}",
+      "firstLineIndent": "Retrait de première ligne {{from}} → {{to}}",
       "textAlign": "Alignement {{from}} → {{to}}",
       "marginTop": "Lignes vides avant {{from}} → {{to}}",
       "lineHeight": "Interligne {{from}} → {{to}}",
