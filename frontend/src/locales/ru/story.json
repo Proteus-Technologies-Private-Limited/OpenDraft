@@ -108,7 +108,10 @@
       "bulletList": "Маркированный список",
       "numberedList": "Нумерованный список",
       "blockQuote": "Цитата"
-    }
+    },
+    "exportEpub": "Экспорт в электронную книгу EPUB",
+    "exportEpubFailed": "Не удалось экспортировать EPUB",
+    "contents": "Содержание"
   },
   "timeline": {
     "title": "Хронология истории",

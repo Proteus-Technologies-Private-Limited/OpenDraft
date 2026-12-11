@@ -108,6 +108,8 @@
     "subscript": "ନିମ୍ନ ଲିପି",
     "superscript": "ଊର୍ଦ୍ଧ୍ୱ ଲିପି",
     "allCaps": "ସମସ୍ତ ବଡ଼ ଅକ୍ଷର",
+    "lowercase": "ସମସ୍ତ ଛୋଟ ଅକ୍ଷର",
+    "capitalizeWords": "ପ୍ରତ୍ୟେକ ଶବ୍ଦର ପ୍ରଥମ ଅକ୍ଷର ବଡ଼",
     "font": "ଫଣ୍ଟ...",
     "sceneProperties": "ସିନ୍ ଗୁଣଧର୍ମ...",
     "character": "ଚରିତ୍ର",

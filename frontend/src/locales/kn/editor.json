@@ -108,6 +108,8 @@
     "subscript": "ಕೆಳಬರಹ",
     "superscript": "ಮೇಲ್ಬರಹ",
     "allCaps": "ಎಲ್ಲಾ ದೊಡ್ಡಕ್ಷರ",
+    "lowercase": "ಎಲ್ಲಾ ಸಣ್ಣಕ್ಷರ",
+    "capitalizeWords": "ಪ್ರತಿ ಪದದ ಮೊದಲಕ್ಷರ ದೊಡ್ಡಕ್ಷರ",
     "font": "ಫಾಂಟ್...",
     "sceneProperties": "ಸೀನ್ ಗುಣಲಕ್ಷಣಗಳು...",
     "character": "ಪಾತ್ರ",

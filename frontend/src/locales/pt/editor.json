@@ -108,6 +108,8 @@
     "subscript": "Subscrito",
     "superscript": "Sobrescrito",
     "allCaps": "TUDO EM MAIÚSCULAS",
+    "lowercase": "tudo em minúsculas",
+    "capitalizeWords": "Capitalizar Cada Palavra",
     "font": "Fonte...",
     "sceneProperties": "Propriedades da cena...",
     "character": "Personagem",

@@ -108,7 +108,10 @@
       "bulletList": "Madde işaretli liste",
       "numberedList": "Numaralı liste",
       "blockQuote": "Alıntı bloğu"
-    }
+    },
+    "exportEpub": "EPUB e-kitap olarak dışa aktar",
+    "exportEpubFailed": "EPUB dışa aktarılamadı",
+    "contents": "İçindekiler"
   },
   "timeline": {
     "title": "Hikâye zaman çizelgesi",

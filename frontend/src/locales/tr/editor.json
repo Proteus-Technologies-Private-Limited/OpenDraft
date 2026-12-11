@@ -108,6 +108,8 @@
     "subscript": "Alt simge",
     "superscript": "Üst simge",
     "allCaps": "BÜYÜK HARF",
+    "lowercase": "küçük harf",
+    "capitalizeWords": "Her Sözcüğün İlk Harfi Büyük",
     "font": "Yazı tipi...",
     "sceneProperties": "Sahne özellikleri...",
     "character": "Karakter",

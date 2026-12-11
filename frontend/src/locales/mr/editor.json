@@ -108,6 +108,8 @@
     "subscript": "अधोलेख",
     "superscript": "उर्ध्वलेख",
     "allCaps": "सर्व कॅपिटल",
+    "lowercase": "सर्व लहान अक्षरे",
+    "capitalizeWords": "प्रत्येक शब्दाचे पहिले अक्षर कॅपिटल",
     "font": "फॉन्ट...",
     "sceneProperties": "सीन गुणधर्म...",
     "character": "पात्र",
