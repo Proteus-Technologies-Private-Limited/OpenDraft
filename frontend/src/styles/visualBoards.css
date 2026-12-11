@@ -42,8 +42,11 @@
 }
 .vb-canvas:focus-visible { box-shadow: 0 0 0 2px var(--fd-accent); }
 .vb-canvas.is-connecting, .vb-canvas.is-connecting .vb-item { cursor: crosshair; }
+/* Board coordinates are physical: the canvas and its resize corner never mirror. */
+/* rtl:ignore */
 .vb-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .vb-canvas-empty { position: absolute; inset: auto 0 16px; margin: 0; text-align: center; font-size: 13px; color: var(--fd-text-muted); pointer-events: none; }
+/* rtl:ignore */
 .vb-links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 .vb-link-line { stroke: var(--fd-text-muted); stroke-width: 2; pointer-events: none; }
 .vb-link-hit { stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
@@ -55,6 +58,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, .18); display: flex; flex-direction: column;
 }
 .vb-item.is-selected { outline: 2px solid var(--fd-accent); outline-offset: 1px; overflow: visible; }
+.vb-item:focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 3px; }
 .vb-item.is-source { outline: 2px dashed var(--fd-accent); outline-offset: 3px; }
 .vb-text { flex: 1; padding: 8px 10px; font-size: 14px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
 .vb-note .vb-text { display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -69,6 +73,7 @@
 }
 .vb-note .vb-edit { text-align: center; }
 .vb-image .vb-edit { flex: 0 0 auto; height: 2.4em; font-size: 12px; padding: 4px 8px; }
+/* rtl:ignore */
 .vb-resize {
   position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; border-radius: 3px;
   background: var(--fd-accent); border: 2px solid var(--fd-bg); cursor: nwse-resize;

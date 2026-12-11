@@ -19,7 +19,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
 import {
   addConnectedIdea, addItem, boardBounds, BOARD_COLORS, connect, disconnect, newBoard, newImage, newNote,
-  raiseItem, removeItem, spotFor, updateItem, IMAGE_SIZE, NOTE_SIZE,
+  raiseItem, removeItem, spotFor, updateItem, IMAGE_SIZE, MIN_ITEM_SIZE, NOTE_SIZE,
   type BoardItem, type BoardKind, type VisualBoard,
 } from '../utils/visualBoards';
 import '../styles/visualBoards.css';
@@ -149,7 +149,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         if (!file.type.startsWith('image/')) continue;
         const data = await api.uploadAsset(projectId, file, [`board:${board.name}`]);
         const id = data?.id || data?.asset?.id;
-        if (id) added.push({ id, filename: file.name });
+        if (id) added.push({ id, filename: data?.filename ?? data?.asset?.filename });
       }
     } catch (err) {
       showToast(t('boards.uploadFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -166,7 +166,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     setSelection(null);
   };
 
-  const zoomAt = (factor: number, cx?: number, cy?: number) => {
+  const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
     const r = canvasRef.current?.getBoundingClientRect();
     if (!r) return;
     const px = cx ?? r.width / 2;
@@ -175,9 +175,10 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       const zoom = clampZoom(v.zoom * factor);
       return { zoom, x: px - ((px - v.x) / v.zoom) * zoom, y: py - ((py - v.y) / v.zoom) * zoom };
     });
-  };
+  }, []);
 
   // Wheel zoom has to be non-passive to stop the page scrolling.
+  const hasCanvas = !!board;
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
@@ -189,7 +190,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  });
+  }, [hasCanvas, zoomAt]);
 
   const onCanvasPointerDown = (e: React.PointerEvent) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -232,7 +233,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const i = gesture.item;
     setDraft(gesture.mode === 'move'
       ? { ...i, x: Math.round(i.x + dx), y: Math.round(i.y + dy) }
-      : { ...i, w: Math.max(60, Math.round(i.w + dx)), h: Math.max(40, Math.round(i.h + dy)) });
+      : { ...i, w: Math.max(MIN_ITEM_SIZE, Math.round(i.w + dx)), h: Math.max(MIN_ITEM_SIZE, Math.round(i.h + dy)) });
   };
 
   const onCanvasPointerUp = (e: React.PointerEvent) => {
@@ -240,7 +241,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (pointers.current.size < 2 && pan.current?.pinch) { pan.current = null; return; }
     pan.current = null;
     if (!gesture || !board) return;
-    if (draft && gesture.moved) save(updateItem(board, draft.id, { x: draft.x, y: draft.y, w: draft.w, h: draft.h }));
+    if (draft && gesture.moved) save(raiseItem(updateItem(board, draft.id, { x: draft.x, y: draft.y, w: draft.w, h: draft.h }), draft.id));
     else if (connectFrom && connectFrom !== gesture.id) {
       save(connect(board, connectFrom, gesture.id));
       setConnectFrom(null);
@@ -255,7 +256,6 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // Captured on the card, not the canvas, so its double-click still reaches it.
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    if (board && board.items[board.items.length - 1]?.id !== item.id) save(raiseItem(board, item.id));
     setSelection({ item: item.id });
     if (editingId) setEditingId(null);
     setGesture({ id: item.id, mode, startX: e.clientX, startY: e.clientY, item, moved: false });
@@ -287,7 +287,9 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const centreOf = (i: BoardItem) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2 });
   const isSelected = (id: string) => !!selection && 'item' in selection && selection.item === id;
-  const label = (i: BoardItem) => i.text || (i.type === 'image' ? i.filename || t('boards.image') : t('boards.emptyNote'));
+  // One card in the tab order: the selected one, or else the first.
+  const focusTarget = selection && 'item' in selection ? selection.item : items[0]?.id;
+  const label = (i: BoardItem) => i.text || (i.type === 'image' ? t('boards.image') : t('boards.emptyNote'));
 
   return (
     <>
@@ -396,8 +398,10 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       {drawOrder.map(({ item, layer }) => (
                         <div key={item.id}
                           className={`vb-item vb-${item.type} vb-color-${item.color || 'none'}${isSelected(item.id) ? ' is-selected' : ''}${connectFrom === item.id ? ' is-source' : ''}`}
-                          style={{ left: item.x, top: item.y, width: item.w, height: item.h, zIndex: layer + 1 }}
+                          style={{ left: item.x, top: item.y, width: item.w, height: item.h, zIndex: item.id === draft?.id ? items.length + 1 : layer + 1 }}
                           role="button" aria-pressed={isSelected(item.id)} aria-label={label(item)}
+                          tabIndex={item.id === focusTarget ? 0 : -1}
+                          onFocus={(e) => { if (e.target === e.currentTarget && !isSelected(item.id)) setSelection({ item: item.id }); }}
                           onPointerDown={(e) => startItemGesture(e, item, 'move')}
                           onDoubleClick={(e) => { e.stopPropagation(); setEditingId(item.id); }}>
                           {item.type === 'image' && item.assetId && (
@@ -415,7 +419,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                               }}
                               onBlur={() => setEditingId((id) => (id === item.id ? null : id))}
                               onKeyDown={(e) => {
-                                if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); }
+                                if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); e.stopPropagation(); (e.currentTarget.closest('.vb-item') as HTMLElement | null)?.focus(); }
                               }} />
                           ) : item.text ? (
                             <div className={item.type === 'image' ? 'vb-caption' : 'vb-text'}>{item.text}</div>
@@ -461,7 +465,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           linkedIds={board.items.flatMap((i) => (i.assetId ? [i.assetId] : []))}
           emptyText={t('boards.noImages')}
           getUrl={(id) => api.getAssetUrl(projectId, id)}
-          onPick={(id) => placeImages([{ id, filename: assets.find((a) => a.id === id)?.original_name }])}
+          onPick={(id) => placeImages([{ id, filename: assets.find((a) => a.id === id)?.filename }])}
           onClose={() => setPickerOpen(false)}
         />
       )}
@@ -472,7 +476,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 /** An image card's picture, fetched with the signed-in user's credentials where the server needs them. */
 const BoardImage: React.FC<{ projectId: string; item: BoardItem }> = ({ projectId, item }) => {
   const { url } = useImageSrc({ assetId: item.assetId, projectId, filename: item.filename });
-  return url ? <img src={url} alt={item.text || item.filename || ''} draggable={false} /> : <span className="vb-image-missing" />;
+  return url ? <img src={url} alt={item.text} draggable={false} /> : <span className="vb-image-missing" />;
 };
 
 function colourName(t: (key: 'boards.colours.none' | 'boards.colours.yellow' | 'boards.colours.pink' | 'boards.colours.blue' | 'boards.colours.green' | 'boards.colours.purple' | 'boards.colours.grey') => string, c: string): string {

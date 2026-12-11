@@ -102,4 +102,9 @@ describe('the real stylesheets', () => {
       await expect(run(readFileSync(join(STYLES, f), 'utf8'), join(STYLES, f))).resolves.toBeTypeOf('string');
     }
   });
+
+  it('leaves a visual board\'s physical canvas unmirrored', async () => {
+    const out = await run(readFileSync(join(STYLES, 'visualBoards.css'), 'utf8'), join(STYLES, 'visualBoards.css'));
+    expect(out).not.toMatch(/\[dir="rtl"\][^{]*\.vb-(world|links|resize)\b/);
+  });
 });
