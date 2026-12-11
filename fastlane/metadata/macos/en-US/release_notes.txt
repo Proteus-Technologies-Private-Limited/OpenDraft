@@ -1,5 +1,7 @@
-• Scribe turns photos, scanned PDFs and recordings into screenplay text. Turn it on in Settings > Add-ons, then review and edit the result before inserting it.
-• Share a frozen draft or the latest saved cloud version with a Reader Copy link. Readers can leave notes on individual paragraphs in their browser without an account.
-• Plan shoot days, see page eighths and cast, and export the shooting schedule as a CSV. The Cast Report now includes silent appearances.
-• Follow a paragraph through earlier checkpoints, import RTF screenplays, and find projects shared with you alongside your own. Sync Issues shows what needs a decision.
-• Sidekick keeps to-dos, ideas and cut passages with your script. You can also design custom title pages and sync whole projects across devices.
+• Import and export scripts in batches, save export presets, and move whole projects with previewable ZIP archives. Import scripts from shared Dropbox and Google Drive links.
+• Track submissions and follow-ups, export a script with a summary and query letter, run reports across episodes, and rename a character or location across scripts.
+• Find dialogue by speaker, compare drafts, remove selected element types, and find lines you can shorten. Look up synonyms, browse name ideas, insert symbols, change letter case, and turn on smart quotes and dashes.
+• Start a Beat Board from a story template, preview screenplay format changes, and export outlines and beat boards as Markdown or PDF.
+• Plan shoots with a stripboard, call sheets, a cast and crew contact list, Day Out of Days, shot lists and breakdown sheets. Review character presence, interactions, word usage and repeated phrases.
+• Add pictures and captions to scenes and shots in a Storyboard, and export it as a PDF.
+• Use PDF scene bookmarks, export scripts as plain text or a web page, print selected index cards, and export treatments as EPUB ebooks. Account Settings opens after sign-in.
