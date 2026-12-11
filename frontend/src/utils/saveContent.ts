@@ -41,6 +41,7 @@ export const SAVE_METADATA_KEYS = [
   '_beatArrangeMode',
   '_plotlines',
   '_shootingSchedule',
+  '_productionContacts',
   '_templateId',
   '_templateSnapshot',
   '_sourceFidelity',
@@ -95,6 +96,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     // saves exactly as before. Absent reads as none.
     ...(store.plotlines.length ? { _plotlines: store.plotlines } : {}),
     ...(store.shootingSchedule.length ? { _shootingSchedule: store.shootingSchedule } : {}),
+    ...(store.productionContacts.length ? { _productionContacts: store.productionContacts } : {}),
     ...(store.sourceFidelity ? { _sourceFidelity: store.sourceFidelity } : {}),
     _templateId: tplStore.activeTemplateId,
     ...(template != null ? { _templateSnapshot: template } : {}),

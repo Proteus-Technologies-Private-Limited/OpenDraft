@@ -489,6 +489,7 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setCharacterRelationships([]);
   store.setPlotlines([]);
   store.setShootingSchedule([]);
+  store.setProductionContacts([]);
   store.setBeatArrangeMode('auto');
   store.setBeatColumns(sample.beatColumns.map((c) => ({ ...c })));
   store.setBeats(sample.beats.map((b) => ({ ...b })));

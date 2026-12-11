@@ -108,6 +108,8 @@
     "subscript": "Subíndice",
     "superscript": "Superíndice",
     "allCaps": "TODO EN MAYÚSCULAS",
+    "lowercase": "todo en minúsculas",
+    "capitalizeWords": "Poner En Mayúsculas Cada Palabra",
     "font": "Fuente...",
     "sceneProperties": "Propiedades de la escena...",
     "character": "Personaje",

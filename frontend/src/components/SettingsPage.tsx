@@ -98,6 +98,7 @@ const SettingsPage: React.FC = () => {
     collabServerUrl, setCollabServerUrl,
     collabAuth, defaultInviteExpiry, setDefaultInviteExpiry,
     elementMenuOnEnter, setElementMenuOnEnter,
+    smartPunctuation, setSmartPunctuation,
     autoMergeEdits, setAutoMergeEdits,
     printViaPdf, setPrintViaPdf,
     docxExactHighlights, setDocxExactHighlights,
@@ -827,6 +828,20 @@ const SettingsPage: React.FC = () => {
                   </label>
                   <div className="settings-hint">
                     {t('editing.menuOnEnterHint')}
+                  </div>
+                </div>
+
+                <div className="settings-row">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={smartPunctuation}
+                      onChange={(e) => setSmartPunctuation(e.target.checked)}
+                    />{' '}
+                    {t('editing.smartPunctuation')}
+                  </label>
+                  <div className="settings-hint">
+                    {t('editing.smartPunctuationHint')}
                   </div>
                 </div>
 

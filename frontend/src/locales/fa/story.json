@@ -108,7 +108,10 @@
       "bulletList": "فهرست گلوله‌ای",
       "numberedList": "فهرست شماره‌دار",
       "blockQuote": "نقل‌قول بلوکی"
-    }
+    },
+    "exportEpub": "خروجی به‌صورت کتاب الکترونیکی EPUB",
+    "exportEpubFailed": "خروجی EPUB ساخته نشد",
+    "contents": "فهرست"
   },
   "timeline": {
     "title": "خط زمانی داستان",
