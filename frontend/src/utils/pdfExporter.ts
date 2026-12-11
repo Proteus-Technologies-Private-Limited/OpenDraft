@@ -13,6 +13,7 @@ import {
 export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
+import { highlightCharacterLines } from './characterHighlight';
 import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
@@ -739,6 +740,12 @@ export interface PDFExportOptions {
    * Absent: one page per sheet, as laid out.
    */
   sheet?: SheetGrid | null;
+  /**
+   * Characters whose cues, parentheticals and dialogue are highlighted, each
+   * in its own colour (utils/characterHighlight) — an actor's copy. Drawn even
+   * when `textColors` is false, which then drops only the writer's own colours.
+   */
+  highlightCharacters?: readonly string[];
 }
 
 export interface PdfPageSelection {
@@ -836,6 +843,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
 
   // Labels for numbered elements, on a copy. The very same document comes back
   // when nothing is numbered, so nothing below can tell the difference.
+  const unnumbered = doc;
   doc = withElementNumbers(doc, {
     visible: options?.elementNumbersVisible !== false,
     // Omitted options preserve stored references without enabling counters.
@@ -845,6 +853,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // An inline number (PANEL 3) prints as the start of its line.
     inlineAsText: true,
   });
+
+  const highlighting = !!options?.highlightCharacters?.length;
+  if (highlighting) {
+    doc = highlightCharacterLines(doc, options!.highlightCharacters!, { clean: options!.textColors === false, cues: unnumbered });
+  }
 
   if (!doc || !doc.content || doc.content.length === 0) {
     const pdf = new jsPDF({
@@ -1125,7 +1138,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       drawn,
     ),
     embedded: embedCustomFonts(pdf, usedFamilies),
-    textColors: options?.textColors !== false,
+    textColors: options?.textColors !== false || highlighting,
   };
 
   let currentY = topMarginPt;
