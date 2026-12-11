@@ -215,7 +215,9 @@
     "seriesReports": "ਸੀਰੀਜ਼ ਰਿਪੋਰਟਾਂ…",
     "renameAcrossScripts": "ਸਾਰੀਆਂ ਸਕ੍ਰਿਪਟਾਂ ਵਿੱਚ ਨਾਂ ਬਦਲੋ…",
     "projectFromZip": "ZIP ਤੋਂ ਪ੍ਰੋਜੈਕਟ…",
-    "scriptFromLink": "ਲਿੰਕ ਤੋਂ ਸਕ੍ਰਿਪਟ…"
+    "scriptFromLink": "ਲਿੰਕ ਤੋਂ ਸਕ੍ਰਿਪਟ…",
+    "exportPlainText": "ਸਾਦਾ ਟੈਕਸਟ (.txt)",
+    "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)"
   },
   "edit": {
     "edit": "ਸੋਧੋ",
@@ -417,6 +419,8 @@
     "unlockPagesTip": "ਪੰਨਾ ਨੰਬਰਾਂ ਨੂੰ ਮੁੜ ਚੱਲਣ ਦਿਓ; A ਪੰਨਿਆਂ ਨੂੰ ਮੁੜ ਨੰਬਰ ਮਿਲਦੇ ਹਨ",
     "lockPagesTip": "ਹਰ ਪੰਨਾ ਨੰਬਰ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਰੱਖੋ; ਨਵਾਂ ਟੈਕਸਟ A ਪੰਨਿਆਂ 'ਤੇ ਜਾਂਦਾ ਹੈ",
     "nameIdeas": "ਕਿਰਦਾਰਾਂ ਦੇ ਨਾਂ ਦੇ ਸੁਝਾਅ…",
+    "storyboard": "ਸਟੋਰੀਬੋਰਡ…",
+    "storyboardTip": "ਹਰ ਸੀਨ ਅਤੇ ਸ਼ਾਟ ਲਈ ਤਸਵੀਰ ਫ੍ਰੇਮ",
     "removeElements": "ਐਲੀਮੈਂਟ ਹਟਾਓ…",
     "removeElementsTip": "ਇੱਕ ਕਿਸਮ ਦੇ ਸਾਰੇ ਐਲੀਮੈਂਟ ਸਕ੍ਰਿਪਟ ਵਿੱਚੋਂ ਕੱਢੋ, ਜਾਂ ਉਹਨਾਂ ਤੋਂ ਬਿਨਾਂ ਇੱਕ ਕਾਪੀ ਬਣਾਓ",
     "shortenScript": "ਸਕ੍ਰਿਪਟ ਛੋਟੀ ਕਰੋ…",

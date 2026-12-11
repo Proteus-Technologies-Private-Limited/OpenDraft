@@ -449,7 +449,9 @@
     "menuOnEnterHint": "On a blank line, Enter opens a menu of element types. Press Enter again — or choose Blank Line — to keep the blank line instead. Turn this off to make Enter always insert a plain line.",
     "shortcut": "Element menu shortcut",
     "shortcutHintMac": "Opens the element menu wherever the cursor is, on a blank line or a line with text. This is the way to it if you turn the setting above off. Click the box and press the keys you want; the combination needs at least one of ⌘, ⌥ or ⌃.",
-    "shortcutHintOther": "Opens the element menu wherever the cursor is, on a blank line or a line with text. This is the way to it if you turn the setting above off. Click the box and press the keys you want; the combination needs at least one of Ctrl or Alt."
+    "shortcutHintOther": "Opens the element menu wherever the cursor is, on a blank line or a line with text. This is the way to it if you turn the setting above off. Click the box and press the keys you want; the combination needs at least one of Ctrl or Alt.",
+    "smartPunctuation": "Smart quotes and dashes",
+    "smartPunctuationHint": "Type curly quotes instead of straight ones, and turn two hyphens into an em dash."
   },
   "smartType": {
     "title": "SmartType lists",

@@ -626,6 +626,64 @@
     "more": "Başka Fikirler",
     "source": "{{count}} ülkeden yaygın adlar, resmî istatistiklerden ve Vikipedi'den. Kaynaklar kılavuzda."
   },
+  "storyboard": {
+    "title": "Hikâye panosu",
+    "intro": "Her sahne ve sahnedeki her çekim için resim kareleri. Sahneyi taşıdığınızda onunla gider ve senaryoyla yazdırılmaz; paylaşmak için PDF olarak dışa aktarın.",
+    "needsProject": "Kare eklemek için senaryoyu bir projeye kaydedin.",
+    "readOnly": "Bu senaryo burada salt okunur: kareler görülebilir ama değiştirilemez.",
+    "noScenes": "Hikâye panosuna başlamak için bir sahne başlığı ekleyin.",
+    "count": "Kare: {{frames}} · Sahne: {{scenes}}",
+    "withFramesOnly": "Yalnızca kareli sahneler",
+    "goTo": "Senaryoda buraya git",
+    "untitledScene": "Adsız sahne",
+    "untitledShot": "Adsız çekim",
+    "frameNumber": "Kare {{number}}",
+    "captionFor": "Açıklama: {{frame}}",
+    "captionPlaceholder": "Karede ne görünüyor",
+    "earlier": "Öne al: {{frame}}",
+    "later": "Geri al: {{frame}}",
+    "remove": "Kaldır",
+    "removeFrame": "Kaldır: {{frame}}",
+    "missing": "Görsel bulunamadı",
+    "addFrame": "Kare ekle…",
+    "adding": "Ekleniyor…",
+    "addFailed": "Kare eklenemedi: {{message}}",
+    "changeFailed": "Kareler değiştirilemedi. Sahne silinmiş olabilir.",
+    "suggesting": "Değişiklik Öner açık. Kareler öneri olarak izlenmez; değiştirmek için kapatın.",
+    "avNote": "Her AV satırının kendi resmi vardır ({{command}}). Buradaki kareler sahne başlıklarına ve çekimlere aittir.",
+    "exportPdf": "PDF olarak dışa aktar…",
+    "exporting": "Dışa aktarılıyor…",
+    "exported": "Storyboard dışa aktarıldı",
+    "exportFailed": "Storyboard dışa aktarılamadı: {{message}}",
+    "page": "Sayfa {{number}} / {{total}}",
+    "notStored": "Resim projeye kaydedilemedi.",
+    "targetGone": "Resim eklenirken sahne başlığı ya da çekim silindi."
+  },
+  "castCrew": {
+    "open": "Oyuncular ve ekip…",
+    "title": "Oyuncular ve ekip",
+    "intro": "Her karakteri kimin oynadığı ve ekipte kimlerin olduğu. Çağrı listeleri onları telefonlarıyla gösterir.",
+    "cast": "Oyuncular",
+    "crew": "Ekip",
+    "role": {
+      "cast": "Karakter",
+      "crew": "Görev"
+    },
+    "name": "Ad",
+    "phone": "Telefon",
+    "email": "E-posta",
+    "empty": {
+      "cast": "Henüz oyuncu yok.",
+      "crew": "Henüz ekip yok."
+    },
+    "add": {
+      "cast": "Oyuncu ekle",
+      "crew": "Ekip üyesi ekle"
+    },
+    "addCharacters": "Oyuncusu olmayan karakterleri ekle ({{count}})",
+    "remove": "{{name}} kişisini kaldır",
+    "removeRow": "{{number}}. satırı kaldır"
+  },
   "removeElements": {
     "title": "Öğeleri kaldır",
     "intro": "İşaretlediğiniz türlerdeki tüm öğeleri senaryodan çıkarır. Karakter adları ve diyaloglar her zaman kalır.",

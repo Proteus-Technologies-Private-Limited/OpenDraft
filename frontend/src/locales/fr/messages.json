@@ -374,7 +374,13 @@
       "location": "Décor",
       "address": "Adresse",
       "contact": "Contact sur place",
-      "notes": "Remarques"
+      "notes": "Remarques",
+      "actor": "Comédien",
+      "phone": "Téléphone",
+      "crew": "Équipe",
+      "role": "Poste",
+      "name": "Nom",
+      "email": "E-mail"
     }
   },
   "backup": {

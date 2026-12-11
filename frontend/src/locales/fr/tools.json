@@ -660,6 +660,64 @@
     "more": "Autres idées",
     "source": "Des noms courants de {{count}} pays, issus des statistiques officielles et de Wikipédia. Le manuel cite les sources."
   },
+  "storyboard": {
+    "title": "Scénarimage",
+    "intro": "Des images pour chaque scène et pour chacun de ses plans. Elles suivent la scène quand vous la déplacez et ne s’impriment pas avec le script ; exportez-les en PDF pour les partager.",
+    "needsProject": "Enregistrez le scénario dans un projet pour ajouter des images.",
+    "readOnly": "Ce scénario est en lecture seule ici : les images se consultent mais ne peuvent pas être modifiées.",
+    "noScenes": "Ajoutez un en-tête de scène pour commencer un scénarimage.",
+    "count": "Images : {{frames}} · Scènes : {{scenes}}",
+    "withFramesOnly": "Seulement les scènes avec des images",
+    "goTo": "Aller à cet endroit du scénario",
+    "untitledScene": "Scène sans titre",
+    "untitledShot": "Plan sans titre",
+    "frameNumber": "Image {{number}}",
+    "captionFor": "Légende de l’{{frame}}",
+    "captionPlaceholder": "Ce que montre l’image",
+    "earlier": "Avancer l’{{frame}}",
+    "later": "Reculer l’{{frame}}",
+    "remove": "Retirer",
+    "removeFrame": "Retirer l’{{frame}}",
+    "missing": "Image introuvable",
+    "addFrame": "Ajouter une image…",
+    "adding": "Ajout…",
+    "addFailed": "Impossible d’ajouter l’image : {{message}}",
+    "changeFailed": "Impossible de modifier les images. La scène a peut-être été supprimée.",
+    "suggesting": "Le mode Suggérer des modifications est activé. Les images ne sont pas suivies comme suggestions ; désactivez-le pour les modifier.",
+    "avNote": "Chaque ligne AV a sa propre image ({{command}}). Les images d’ici appartiennent aux en-têtes de scène et aux plans.",
+    "exportPdf": "Exporter en PDF…",
+    "exporting": "Exportation…",
+    "exported": "Storyboard exporté",
+    "exportFailed": "Impossible d’exporter le storyboard : {{message}}",
+    "page": "Page {{number}} sur {{total}}",
+    "notStored": "L’image n’a pas pu être enregistrée dans le projet.",
+    "targetGone": "Son en-tête de scène ou son plan a été supprimé pendant l’ajout de l’image."
+  },
+  "castCrew": {
+    "open": "Distribution et équipe…",
+    "title": "Distribution et équipe",
+    "intro": "Qui joue chaque personnage et qui fait partie de l’équipe. Les feuilles de service les listent avec leur téléphone.",
+    "cast": "Distribution",
+    "crew": "Équipe",
+    "role": {
+      "cast": "Personnage",
+      "crew": "Poste"
+    },
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "empty": {
+      "cast": "Aucun comédien pour l’instant.",
+      "crew": "Aucun membre d’équipe pour l’instant."
+    },
+    "add": {
+      "cast": "Ajouter un comédien",
+      "crew": "Ajouter un membre d’équipe"
+    },
+    "addCharacters": "Ajouter les personnages sans comédien ({{count}})",
+    "remove": "Retirer {{name}}",
+    "removeRow": "Retirer la ligne {{number}}"
+  },
   "removeElements": {
     "title": "Supprimer des éléments",
     "intro": "Retire du scénario tous les éléments des types cochés. Les noms des personnages et les dialogues restent toujours.",

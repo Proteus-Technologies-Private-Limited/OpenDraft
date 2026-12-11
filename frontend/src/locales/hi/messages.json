@@ -359,7 +359,13 @@
       "location": "लोकेशन का नाम",
       "address": "पता",
       "contact": "संपर्क",
-      "notes": "नोट्स"
+      "notes": "नोट्स",
+      "actor": "अभिनेता",
+      "phone": "फ़ोन",
+      "crew": "क्रू",
+      "role": "पद",
+      "name": "नाम",
+      "email": "ईमेल"
     }
   },
   "backup": {

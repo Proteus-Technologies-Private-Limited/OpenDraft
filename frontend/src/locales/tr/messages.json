@@ -359,7 +359,13 @@
       "location": "Mekân",
       "address": "Adres",
       "contact": "İrtibat",
-      "notes": "Notlar"
+      "notes": "Notlar",
+      "actor": "Oyuncu",
+      "phone": "Telefon",
+      "crew": "Ekip",
+      "role": "Görev",
+      "name": "Ad",
+      "email": "E-posta"
     }
   },
   "backup": {
