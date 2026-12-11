@@ -108,7 +108,10 @@
       "bulletList": "ಬುಲೆಟ್ ಪಟ್ಟಿ",
       "numberedList": "ಸಂಖ್ಯೆ ಪಟ್ಟಿ",
       "blockQuote": "ಬ್ಲಾಕ್ ಕೋಟ್"
-    }
+    },
+    "exportEpub": "EPUB ಇ-ಪುಸ್ತಕವಾಗಿ ರಫ್ತು ಮಾಡಿ",
+    "exportEpubFailed": "EPUB ರಫ್ತು ಮಾಡಲಾಗಲಿಲ್ಲ",
+    "contents": "ಪರಿವಿಡಿ"
   },
   "timeline": {
     "title": "ಕಥೆಯ ಟೈಮ್‌ಲೈನ್",

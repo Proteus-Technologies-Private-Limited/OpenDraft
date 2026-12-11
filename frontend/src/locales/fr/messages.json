@@ -374,7 +374,13 @@
       "location": "Décor",
       "address": "Adresse",
       "contact": "Contact sur place",
-      "notes": "Remarques"
+      "notes": "Remarques",
+      "actor": "Comédien",
+      "phone": "Téléphone",
+      "crew": "Équipe",
+      "role": "Poste",
+      "name": "Nom",
+      "email": "E-mail"
     },
     "bechdel": {
       "label": "Test de Bechdel",
@@ -551,9 +557,6 @@
     "highlandImages": "Les images stockées dans le fichier Highland n’ont pas été importées."
   },
   "export": {
-    "zipUnreadable_one": "Impossible de lire le scénario : {{names}}",
-    "zipUnreadable_many": "Impossible de lire les scénarios : {{names}}",
-    "zipUnreadable_other": "Impossible de lire les scénarios : {{names}}",
     "twoUpPageSize": "La taille de page n’est pas valide ; les pages ne peuvent donc pas être placées deux par feuille.",
     "sheetSize": "Les pages ne tiennent pas sur la feuille où elles doivent être imprimées.",
     "twoUpStructure": "Impossible de placer les pages deux par feuille : le PDF avait une structure inattendue.",

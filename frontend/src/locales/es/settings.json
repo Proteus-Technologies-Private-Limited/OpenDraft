@@ -460,7 +460,9 @@
     "menuOnEnterHint": "En una línea en blanco, Intro abre un menú de tipos de elemento. Pulsa Intro de nuevo, o elige Línea en blanco, para conservar la línea en blanco. Desactívalo para que Intro siempre inserte una línea normal.",
     "shortcut": "Atajo del menú de elementos",
     "shortcutHintMac": "Abre el menú de elementos donde esté el cursor, en una línea en blanco o en una con texto. Es la forma de acceder a él si desactivas el ajuste anterior. Haz clic en el cuadro y pulsa las teclas que quieras; la combinación necesita al menos una de las teclas ⌘, ⌥ o ⌃.",
-    "shortcutHintOther": "Abre el menú de elementos donde esté el cursor, en una línea en blanco o en una con texto. Es la forma de acceder a él si desactivas el ajuste anterior. Haz clic en el cuadro y pulsa las teclas que quieras; la combinación necesita al menos una de las teclas Ctrl o Alt."
+    "shortcutHintOther": "Abre el menú de elementos donde esté el cursor, en una línea en blanco o en una con texto. Es la forma de acceder a él si desactivas el ajuste anterior. Haz clic en el cuadro y pulsa las teclas que quieras; la combinación necesita al menos una de las teclas Ctrl o Alt.",
+    "smartPunctuation": "Comillas y rayas tipográficas",
+    "smartPunctuationHint": "Escribe comillas curvas en lugar de rectas y convierte dos guiones en una raya."
   },
   "smartType": {
     "title": "Listas de SmartType",

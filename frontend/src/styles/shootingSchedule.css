@@ -86,3 +86,25 @@
 .call-sheet-section table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .call-sheet-section th { text-align: start; font-weight: 600; background: var(--fd-overlay-subtle, rgba(127, 127, 127, 0.12)); }
 .call-sheet-section th, .call-sheet-section td { padding: 4px 6px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }
+
+.dialog-box.cast-crew { width: min(760px, calc(100vw - 24px)); max-width: none; }
+.cast-crew .dialog-body { max-height: min(70vh, 640px); overflow-y: auto; }
+.cast-crew-section h3 { font-size: 14px; margin: 14px 0 6px; }
+.cast-crew-section table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cast-crew-section th { font-size: 11px; font-weight: 600; text-align: start; color: var(--fd-text-muted); padding: 0 4px 4px; }
+.cast-crew-section th:last-child { width: 28px; }
+.cast-crew-section td { padding: 2px 4px 2px 0; }
+.cast-crew-section input {
+  width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 13px; border-radius: 4px;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.cast-crew-remove {
+  width: 24px; height: 24px; border: none; border-radius: 4px; background: none;
+  color: var(--fd-text-muted); cursor: pointer; font-size: 16px; line-height: 1;
+}
+.cast-crew-remove:hover { background: var(--fd-menu-hover); color: var(--fd-text); }
+.cast-crew-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cast-crew-add button {
+  padding: 4px 10px; font-size: 12px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
