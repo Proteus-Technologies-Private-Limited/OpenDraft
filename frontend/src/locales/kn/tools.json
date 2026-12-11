@@ -665,7 +665,8 @@
       "crew": "ತಂಡದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ"
     },
     "addCharacters": "ನಟರಿಲ್ಲದ ಪಾತ್ರಗಳನ್ನು ಸೇರಿಸಿ ({{count}})",
-    "remove": "{{name}} ತೆಗೆದುಹಾಕಿ"
+    "remove": "{{name}} ತೆಗೆದುಹಾಕಿ",
+    "removeRow": "ಸಾಲು {{number}} ತೆಗೆದುಹಾಕಿ"
   },
   "removeElements": {
     "title": "ಅಂಶಗಳನ್ನು ತೆಗೆದುಹಾಕಿ",

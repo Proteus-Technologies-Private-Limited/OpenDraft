@@ -665,7 +665,8 @@
       "crew": "Add crew member"
     },
     "addCharacters": "Add characters without an actor ({{count}})",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "removeRow": "Remove row {{number}}"
   },
   "removeElements": {
     "title": "Remove Elements",

@@ -727,7 +727,8 @@
       "crew": "Добавить члена группы"
     },
     "addCharacters": "Добавить персонажей без актёра ({{count}})",
-    "remove": "Удалить {{name}}"
+    "remove": "Удалить {{name}}",
+    "removeRow": "Убрать строку {{number}}"
   },
   "removeElements": {
     "title": "Удалить элементы",

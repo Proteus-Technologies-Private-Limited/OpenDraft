@@ -4,6 +4,7 @@
  * beside the shooting schedule as `_productionContacts` (utils/saveContent).
  */
 import { uuid } from './uuid';
+import { characterKey } from './nodeText';
 
 export type ContactDepartment = 'cast' | 'crew';
 
@@ -34,14 +35,19 @@ export function newContact(department: ContactDepartment, role = ''): Production
   return { id: uuid(), department, role, name: '', phone: '', email: '' };
 }
 
-const key = (s: string) => s.trim().toLocaleUpperCase();
-
-/** The cast contact playing `character`, matched without regard to case. */
+/** The cast contact playing `character`, matched as cues are: without regard to case or an extension such as (V.O.). */
 export function castFor(contacts: readonly ProductionContact[], character: string): ProductionContact | undefined {
-  return contacts.find((c) => c.department === 'cast' && key(c.role) === key(character));
+  const name = characterKey(character);
+  return contacts.find((c) => c.department === 'cast' && characterKey(c.role) === name);
 }
 
-/** The characters, in order, that no cast contact plays yet. */
+/** The characters, in order and once each, that no cast contact plays yet. */
 export function uncastCharacters(contacts: readonly ProductionContact[], characters: readonly string[]): string[] {
-  return [...new Set(characters)].filter((c) => !castFor(contacts, c));
+  const seen = new Set<string>();
+  return characters.filter((c) => {
+    const name = characterKey(c);
+    if (!name || seen.has(name)) return false;
+    seen.add(name);
+    return !castFor(contacts, c);
+  });
 }

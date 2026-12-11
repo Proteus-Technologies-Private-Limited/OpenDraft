@@ -665,7 +665,8 @@
       "crew": "কলাকুশলী যোগ করুন"
     },
     "addCharacters": "অভিনেতাহীন চরিত্র যোগ করুন ({{count}})",
-    "remove": "{{name}} সরান"
+    "remove": "{{name}} সরান",
+    "removeRow": "সারি {{number}} সরান"
   },
   "removeElements": {
     "title": "উপাদান সরান",

@@ -665,7 +665,8 @@
       "crew": "افزودن عضو گروه"
     },
     "addCharacters": "افزودن شخصیت‌های بدون بازیگر ({{count}})",
-    "remove": "حذف {{name}}"
+    "remove": "حذف {{name}}",
+    "removeRow": "حذف ردیف {{number}}"
   },
   "removeElements": {
     "title": "حذف عناصر",

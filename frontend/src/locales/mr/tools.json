@@ -665,7 +665,8 @@
       "crew": "क्रू सदस्य जोडा"
     },
     "addCharacters": "अभिनेता नसलेली पात्रे जोडा ({{count}})",
-    "remove": "{{name}} काढा"
+    "remove": "{{name}} काढा",
+    "removeRow": "ओळ {{number}} काढा"
   },
   "removeElements": {
     "title": "घटक काढा",

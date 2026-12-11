@@ -789,7 +789,8 @@
       "crew": "إضافة عضو في الطاقم"
     },
     "addCharacters": "إضافة الشخصيات بلا ممثل ({{count}})",
-    "remove": "إزالة {{name}}"
+    "remove": "إزالة {{name}}",
+    "removeRow": "إزالة الصف {{number}}"
   },
   "removeElements": {
     "title": "إزالة العناصر",

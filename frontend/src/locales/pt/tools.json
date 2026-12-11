@@ -696,7 +696,8 @@
       "crew": "Adicionar membro da equipe"
     },
     "addCharacters": "Adicionar personagens sem ator ({{count}})",
-    "remove": "Remover {{name}}"
+    "remove": "Remover {{name}}",
+    "removeRow": "Remover a linha {{number}}"
   },
   "removeElements": {
     "title": "Remover elementos",

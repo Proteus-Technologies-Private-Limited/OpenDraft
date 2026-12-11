@@ -665,7 +665,8 @@
       "crew": "குழு உறுப்பினரைச் சேர்"
     },
     "addCharacters": "நடிகர் இல்லாத கதாபாத்திரங்களைச் சேர் ({{count}})",
-    "remove": "{{name}} ஐ நீக்கு"
+    "remove": "{{name}} ஐ நீக்கு",
+    "removeRow": "வரிசை {{number}} நீக்கு"
   },
   "removeElements": {
     "title": "கூறுகளை நீக்கு",

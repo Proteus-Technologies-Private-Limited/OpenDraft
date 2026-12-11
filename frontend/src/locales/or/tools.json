@@ -665,7 +665,8 @@
       "crew": "କ୍ରୁ ସଦସ୍ୟ ଯୋଡ଼ନ୍ତୁ"
     },
     "addCharacters": "ଅଭିନେତା ନଥିବା ଚରିତ୍ର ଯୋଡ଼ନ୍ତୁ ({{count}})",
-    "remove": "{{name}} କୁ ହଟାନ୍ତୁ"
+    "remove": "{{name}} କୁ ହଟାନ୍ତୁ",
+    "removeRow": "ଧାଡ଼ି {{number}} ହଟାନ୍ତୁ"
   },
   "removeElements": {
     "title": "ଉପାଦାନ ହଟାନ୍ତୁ",

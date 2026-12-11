@@ -665,7 +665,8 @@
       "crew": "Ekip üyesi ekle"
     },
     "addCharacters": "Oyuncusu olmayan karakterleri ekle ({{count}})",
-    "remove": "{{name}} kişisini kaldır"
+    "remove": "{{name}} kişisini kaldır",
+    "removeRow": "{{number}}. satırı kaldır"
   },
   "removeElements": {
     "title": "Öğeleri kaldır",

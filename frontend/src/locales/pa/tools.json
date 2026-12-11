@@ -665,7 +665,8 @@
       "crew": "ਅਮਲੇ ਦਾ ਮੈਂਬਰ ਜੋੜੋ"
     },
     "addCharacters": "ਬਿਨਾਂ ਅਦਾਕਾਰ ਵਾਲੇ ਕਿਰਦਾਰ ਜੋੜੋ ({{count}})",
-    "remove": "{{name}} ਨੂੰ ਹਟਾਓ"
+    "remove": "{{name}} ਨੂੰ ਹਟਾਓ",
+    "removeRow": "ਕਤਾਰ {{number}} ਹਟਾਓ"
   },
   "removeElements": {
     "title": "ਐਲੀਮੈਂਟ ਹਟਾਓ",

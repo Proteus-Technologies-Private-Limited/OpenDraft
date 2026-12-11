@@ -15,6 +15,7 @@ import { spaceBeforeFor } from './elementSpacing';
 import { titlePageEntries } from './fountainExporter';
 import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
 import { elementIdOf, startsOwnPage } from './pageBreaks';
+import { isNonPrintingType } from './nonPrinting';
 import { sanitizeExportFilename } from './exportFilename';
 
 export interface TextExportOptions {
@@ -34,7 +35,8 @@ interface Block {
   newPage: boolean;
 }
 
-const SKIPPED = new Set(['titlePage', 'screenplayImage', 'avImage', 'note']);
+/** Never printed, so never exported either: the title page is written separately, and sections and notes are not on the page (utils/nonPrinting). */
+const SKIPPED = new Set(['titlePage', 'screenplayImage', 'avImage']);
 const COLUMNS_PER_INCH = 10;
 const PAGE_COLUMNS = 60;
 
@@ -47,7 +49,7 @@ function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
   const forceBreakIds = new Set(options.template.forceBreakBefore ?? []);
   const blocks: Block[] = [];
   const visit = (node: JSONContent) => {
-    if (!node.type || SKIPPED.has(node.type)) return;
+    if (!node.type || SKIPPED.has(node.type) || isNonPrintingType(node.type)) return;
     if (!isLeaf(node)) {
       node.content?.forEach(visit);
       return;
@@ -206,9 +208,9 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
 body{margin:0;background:#fff;color:#000}
 main{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:${inches(bodyWidth)};margin:1in auto;padding:0 0.5in 0 0.75in}
 p{margin:0;white-space:pre-wrap;overflow-wrap:break-word;max-width:100%}
-.scene-number{display:inline-block;margin-left:-0.75in;width:0.75in}
+.scene-number{display:inline-block;margin-inline-start:-0.75in;width:0.75in}
 .title-page{min-height:9in;display:flex;flex-direction:column;justify-content:center;gap:1em;text-align:center;break-after:page}
-.title-corner{text-align:left}
+.title-corner{text-align:start}
 .new-page{break-before:page;margin-top:2em}
 ${styles}
 </style>

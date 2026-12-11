@@ -58,6 +58,8 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
     });
   }, [doc]);
   const layout = useMemo(() => layOutSchedule(days, scenes), [days, scenes]);
+  // Scheduled cast in call-sheet order, then anyone in scenes not yet on a day.
+  const characters = useMemo(() => [...castOrder(layout.days), ...scenes.flatMap((s) => s.cast)], [layout.days, scenes]);
   const total = layout.days.reduce((n, d) => n + d.eighths, 0);
   const update = (next: ShootDay[]) => { if (next !== days) setDays(next); };
   const dayName = (index: number, day: ShootDay) => day.label || t('schedule.dayN', { number: index + 1 });
@@ -278,11 +280,9 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
       </div>
     </ModalOverlay>
     {callSheetDay && layout.days.some((d) => d.day.id === callSheetDay) && (
-      <CallSheetDialog days={layout.days} dayId={callSheetDay} onClose={() => setCallSheetDay(null)} />
+      <CallSheetDialog days={layout.days} dayId={callSheetDay} characters={characters} onClose={() => setCallSheetDay(null)} />
     )}
-    {castCrewOpen && (
-      <CastCrewDialog characters={[...castOrder(layout.days), ...scenes.flatMap((s) => s.cast)]} onClose={() => setCastCrewOpen(false)} />
-    )}
+    {castCrewOpen && <CastCrewDialog characters={characters} onClose={() => setCastCrewOpen(false)} />}
     </>
   );
 };

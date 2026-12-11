@@ -3,12 +3,12 @@
  * frames, its heading, then its frames in rows, then each shot's. Scenes and
  * shots without frames are left out. Text is set in Helvetica; what Helvetica
  * cannot write — Cyrillic, Greek, Devanagari, accented Latin — is drawn in the
- * bundled faces the script export uses (utils/pdfUnicodeFont).
+ * bundled faces the script export uses (utils/pdfUnicodeFont), and through the
+ * same line drawing as the script (freeFlowText), so right-to-left lines are
+ * reordered and Indic scripts shaped.
  */
 import type { jsPDF } from 'jspdf';
-import {
-  embedUnicodeFonts, requiredUnicodeFaces, segmentByFace, styleKey, type FontStyle, type StyledText,
-} from './pdfUnicodeFont';
+import { embedUnicodeFonts, requiredUnicodeFaces, styleKey, type FontStyle, type StyledText } from './pdfUnicodeFont';
 import { loadImageData, resolveImageUrl } from './imageAsset';
 import type { StoryboardFrame, StoryboardScene } from './storyboard';
 
@@ -63,8 +63,9 @@ export async function storyboardToPdf(
   const allFrames = shown.flatMap((scene) => [...scene.frames, ...scene.shots.flatMap((s) => s.frames)]);
   // The same picture used for several frames is loaded once.
   const pictures = new Map<string, LoadedPicture>();
+  const pictureKey = (frame: StoryboardFrame) => `${frame.projectId}/${frame.assetId}`;
   for (const frame of allFrames) {
-    if (!pictures.has(frame.assetId)) pictures.set(frame.assetId, await load(frame).catch(() => null));
+    if (!pictures.has(pictureKey(frame))) pictures.set(pictureKey(frame), await load(frame).catch(() => null));
   }
 
   const caption = (frame: StoryboardFrame, number: number) =>
@@ -85,29 +86,43 @@ export async function storyboardToPdf(
   ].map((item) => ({ ...item, sans: true }));
   const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawn), 0);
 
-  const segments = (line: string) => segmentByFace(line, fonts, { sansBase: true });
-  /** Set the face `sample` is measured in, so it wraps at the width it is drawn at. */
-  const setFontFor = (sample: string, style: FontStyle) => {
-    const [first, ...rest] = segments(sample);
-    pdf.setFont(!rest.length && first.fallback ? first.fallback.id : 'helvetica', style);
-  };
-  /** One line, each part in the face that can write it. */
+  const { freeFlowText } = await import('./pdfExporter');
+  const textOut = freeFlowText(pdf, fonts);
+  const isBold = (style: FontStyle) => style === 'bold' || style === 'bolditalic';
+  const isItalic = (style: FontStyle) => style === 'italic' || style === 'bolditalic';
+  const measure = (line: string, style: FontStyle) => textOut.measure(line, isBold(style), isItalic(style));
+  /** One line, at the current size, measured and drawn in the faces that write it. */
   const write = (line: string, x: number, at: number, style: FontStyle,
-    options: { align?: 'center' | 'right'; baseline?: 'middle' } = {}) => {
-    const parts = segments(line);
-    const face = (part: (typeof parts)[number]) => part.fallback?.id ?? 'helvetica';
-    if (parts.length === 1) {
-      pdf.setFont(face(parts[0]), style);
-      pdf.text(line, x, at, options);
-      return;
+    options: { align?: 'center' | 'right'; middle?: boolean } = {}) => {
+    const width = options.align ? measure(line, style) : 0;
+    const left = options.align === 'right' ? x - width : options.align === 'center' ? x - width / 2 : x;
+    const baseline = options.middle ? at + pdf.getFontSize() * 0.35 : at;
+    textOut.draw(line, left, baseline, isBold(style), isItalic(style));
+  };
+  /** Word-wrapped to `width` at the current size, measured as it will be drawn. */
+  const wrap = (text: string, width: number, style: FontStyle): string[] => {
+    const out: string[] = [];
+    let line = '';
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (!line || measure(next, style) <= width) {
+        line = next;
+        continue;
+      }
+      out.push(line);
+      line = word;
     }
-    const widths = parts.map((part) => { pdf.setFont(face(part), style); return pdf.getTextWidth(part.text); });
-    const total = widths.reduce((a, b) => a + b, 0);
-    let left = options.align === 'right' ? x - total : options.align === 'center' ? x - total / 2 : x;
-    parts.forEach((part, i) => {
-      pdf.setFont(face(part), style);
-      pdf.text(part.text, left, at, { baseline: options.baseline });
-      left += widths[i];
+    if (line) out.push(line);
+    // A word too long for the line on its own is broken where it overflows.
+    return out.flatMap((l) => {
+      if (measure(l, style) <= width) return [l];
+      const parts: string[] = [];
+      let part = '';
+      for (const char of l) {
+        if (part && measure(part + char, style) > width) { parts.push(part); part = ''; }
+        part += char;
+      }
+      return part ? [...parts, part] : parts;
     });
   };
 
@@ -128,9 +143,8 @@ export async function storyboardToPdf(
 
   const heading = (label: string, size: number, bold: boolean) => {
     const style = styleKey(bold, !bold);
-    setFontFor(label, style);
     pdf.setFontSize(size);
-    const lines = pdf.splitTextToSize(label, usable) as string[];
+    const lines = wrap(label, usable, style);
     // A heading never ends a page: it keeps at least one row of frames with it.
     ensure(lines.length * size * 1.25 + 6 + pictureH + captionLineH * 2);
     lines.forEach((line, i) => write(line, MARGIN, y + size + i * size * 1.25, style));
@@ -143,8 +157,7 @@ export async function storyboardToPdf(
       pdf.setFontSize(captionSize);
       const captions = row.map((frame, i) => {
         const label = caption(frame, start + i + 1);
-        setFontFor(label, 'normal');
-        const lines = pdf.splitTextToSize(label, cellW) as string[];
+        const lines = wrap(label, cellW, 'normal');
         if (lines.length > CAPTION_LINES) {
           lines.length = CAPTION_LINES;
           lines[CAPTION_LINES - 1] = `${lines[CAPTION_LINES - 1].replace(/\s*\S*$/, '')}…`;
@@ -158,13 +171,13 @@ export async function storyboardToPdf(
         pdf.setDrawColor(160);
         pdf.setLineWidth(0.5);
         pdf.rect(x, y, cellW, pictureH);
-        const picture = pictures.get(frame.assetId);
+        const picture = pictures.get(pictureKey(frame));
         if (picture) {
           const box = fitPicture(picture.width, picture.height, cellW, pictureH);
           pdf.addImage(picture.dataUrl, 'PNG', x + box.x, y + box.y, box.w, box.h);
         } else {
           pdf.setTextColor(140);
-          write(text.missing, x + cellW / 2, y + pictureH / 2, 'normal', { align: 'center', baseline: 'middle' });
+          write(text.missing, x + cellW / 2, y + pictureH / 2, 'normal', { align: 'center', middle: true });
           pdf.setTextColor(0);
         }
         captions[i].forEach((line, n) => write(line, x, y + pictureH + 4 + captionSize + n * captionLineH, 'normal'));

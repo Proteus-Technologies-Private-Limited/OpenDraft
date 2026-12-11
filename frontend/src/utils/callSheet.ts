@@ -66,9 +66,12 @@ export function callSheet(
 
   const cast = [...new Set(day.scenes.flatMap((s) => s.cast))].sort((a, b) => (numbers.get(a) ?? 0) - (numbers.get(b) ?? 0));
   const scenesOf = (c: string) => day.scenes.filter((s) => s.cast.includes(c)).map((s) => s.number).join(', ');
-  // The actor and phone columns appear once an actor is named, so a sheet
-  // without them — or with only the characters added, uncast — stays as narrow as before.
-  const actors = contacts.some((c) => c.department === 'cast' && (c.name.trim() || c.phone.trim()));
+  // The actor and phone columns appear once an actor is named for someone
+  // called that day, so a sheet without them stays as narrow as before.
+  const actors = cast.some((c) => {
+    const actor = castFor(contacts, c);
+    return !!actor && !!(actor.name.trim() || actor.phone.trim());
+  });
   tables.push({
     title: t('messages:reports.callSheet.cast'),
     columns: actors

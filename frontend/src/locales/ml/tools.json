@@ -665,7 +665,8 @@
       "crew": "സംഘാംഗത്തെ ചേർക്കുക"
     },
     "addCharacters": "അഭിനേതാവില്ലാത്ത കഥാപാത്രങ്ങളെ ചേർക്കുക ({{count}})",
-    "remove": "{{name}} നീക്കുക"
+    "remove": "{{name}} നീക്കുക",
+    "removeRow": "വരി {{number}} നീക്കുക"
   },
   "removeElements": {
     "title": "ഘടകങ്ങൾ നീക്കുക",

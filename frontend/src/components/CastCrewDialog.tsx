@@ -46,7 +46,11 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
           <table>
             <thead><tr>{FIELDS.map((f) => <th key={f}>{label(f)}</th>)}<th /></tr></thead>
             <tbody>
-              {rows.map((c) => (
+              {rows.map((c, i) => {
+                const removeLabel = c.name.trim() || c.role.trim()
+                  ? t('castCrew.remove', { name: c.name.trim() || c.role.trim() })
+                  : t('castCrew.removeRow', { number: i + 1 });
+                return (
                 <tr key={c.id}>
                   {FIELDS.map((f) => (
                     <td key={f}>
@@ -60,10 +64,11 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
                   ))}
                   <td>
                     <button type="button" className="cast-crew-remove" onClick={() => remove(c.id)}
-                      aria-label={t('castCrew.remove', { name: c.name || c.role })} title={t('castCrew.remove', { name: c.name || c.role })}>×</button>
+                      aria-label={removeLabel} title={removeLabel}>×</button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

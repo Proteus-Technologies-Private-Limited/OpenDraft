@@ -665,7 +665,8 @@
       "crew": "क्रू सदस्य जोड़ें"
     },
     "addCharacters": "बिना अभिनेता वाले पात्र जोड़ें ({{count}})",
-    "remove": "{{name}} को हटाएँ"
+    "remove": "{{name}} को हटाएँ",
+    "removeRow": "पंक्ति {{number}} हटाएँ"
   },
   "removeElements": {
     "title": "एलिमेंट हटाएँ",

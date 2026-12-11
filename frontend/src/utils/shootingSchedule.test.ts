@@ -147,6 +147,12 @@ describe('shooting schedule', () => {
     const uncast = [{ id: '1', department: 'cast' as const, role: 'Maya', name: ' ', phone: '', email: '' }];
     expect(callSheet(laid, 0, [], uncast)[1].rows).toEqual([[1, 'MAYA', '1']]);
   });
+
+  it('adds the actor columns only for a day whose cast has an actor named', () => {
+    const laid = layOutSchedule([day('b', ['k'])], scheduleScenes(input)).days;
+    const elsewhere = [{ id: '1', department: 'cast' as const, role: 'Somebody Else', name: 'Ana Ruiz', phone: '555', email: '' }];
+    expect(callSheet(laid, 0, [], elsewhere)[1].rows).toEqual([[1, 'MAYA', '1']]);
+  });
 });
 
 describe('shooting schedule review fixes', () => {

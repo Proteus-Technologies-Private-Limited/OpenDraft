@@ -10,13 +10,14 @@ import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { useLocationStore } from '../stores/locationStore';
 import { useProjectStore } from '../stores/projectStore';
-import { callSheet, castOrder } from '../utils/callSheet';
+import { callSheet } from '../utils/callSheet';
 import CastCrewDialog from './CastCrewDialog';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { saveTablesPdf } from '../utils/reportExport';
 import type { ScheduledDay, ShootDay } from '../utils/shootingSchedule';
 
-const CallSheetDialog: React.FC<{ days: ScheduledDay[]; dayId: string; onClose: () => void }> = ({ days, dayId, onClose }) => {
+const CallSheetDialog: React.FC<{ days: ScheduledDay[]; dayId: string; /** Every character in the script, scheduled first, for Cast & Crew. */
+  characters: string[]; onClose: () => void }> = ({ days, dayId, characters, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const setSchedule = useEditorStore((s) => s.setShootingSchedule);
   const documentTitle = useEditorStore((s) => s.documentTitle);
@@ -92,7 +93,7 @@ const CallSheetDialog: React.FC<{ days: ScheduledDay[]; dayId: string; onClose: 
         </div>
       </div>
     </ModalOverlay>
-    {castCrewOpen && <CastCrewDialog characters={castOrder(days)} onClose={() => setCastCrewOpen(false)} />}
+    {castCrewOpen && <CastCrewDialog characters={characters} onClose={() => setCastCrewOpen(false)} />}
     </>
   );
 };

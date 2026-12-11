@@ -665,7 +665,8 @@
       "crew": "عملے کا رکن شامل کریں"
     },
     "addCharacters": "بغیر اداکار والے کردار شامل کریں ({{count}})",
-    "remove": "{{name}} کو ہٹائیں"
+    "remove": "{{name}} کو ہٹائیں",
+    "removeRow": "قطار {{number}} ہٹائیں"
   },
   "removeElements": {
     "title": "عناصر ہٹائیں",

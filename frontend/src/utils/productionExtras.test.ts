@@ -15,6 +15,9 @@ describe('production contacts', () => {
     expect(contacts).toHaveLength(2);
     expect(castFor(contacts, 'MAYA')?.name).toBe('Ana Ruiz');
     expect(uncastCharacters(contacts, ['MAYA', 'TOM'])).toEqual(['TOM']);
+    // Matched as cues are: an extension such as (V.O.) or (CONT'D) is not part of the name.
+    expect(castFor(contacts, "MAYA (V.O.)")?.name).toBe('Ana Ruiz');
+    expect(uncastCharacters(contacts, ["TOM (CONT'D)", 'TOM', 'MAYA (O.S.)'])).toEqual(["TOM (CONT'D)"]);
     expect(normalizeContacts(null)).toEqual([]);
   });
 });
@@ -34,6 +37,13 @@ describe('smart punctuation', () => {
     expect(smartPunctuation('well-', '"')).toEqual({ text: '”', replace: 0 });
   });
 
+  it('opens a quote after a line break, or after a dash with no quote open', () => {
+    expect(smartPunctuation('First line\n', '"')).toEqual({ text: '“', replace: 0 });
+    expect(smartPunctuation('First line\n', "'")).toEqual({ text: '‘', replace: 0 });
+    expect(smartPunctuation('He turns—', '"')).toEqual({ text: '“', replace: 0 });
+    expect(smartPunctuation('“One.” Then—', '"')).toEqual({ text: '“', replace: 0 });
+  });
+
   it('turns two hyphens into an em dash, once', () => {
     expect(smartPunctuation('wait-', '-')).toEqual({ text: '—', replace: 1 });
     expect(smartPunctuation('wait--', '-')).toBeNull();
@@ -51,6 +61,7 @@ const doc: JSONContent = {
     el('character', 'Maya'),
     el('dialogue', 'Of course. <Of course> & so on.'),
     { type: 'note', content: [{ type: 'text', text: 'private note' }] },
+    { type: 'section', content: [{ type: 'text', text: 'ACT TWO OUTLINE' }] },
   ],
 };
 const options = { template: INDUSTRY_STANDARD_TEMPLATE, leftMargin: 1.5, sceneNumbersVisible: true };
@@ -68,6 +79,7 @@ describe('plain text and web page export', () => {
     expect(lines.find((l) => l.trim() === 'MAYA')).toMatch(/^ {10,}MAYA$/);
     expect(Math.max(...lines.map((l) => l.length))).toBeLessThanOrEqual(70);
     expect(text).not.toContain('private note');
+    expect(text).not.toContain('ACT TWO OUTLINE');
   });
 
   it('writes a standalone, escaped web page with a class per element', () => {
@@ -77,6 +89,10 @@ describe('plain text and web page export', () => {
     expect(html).toContain('class="el-character"');
     expect(html).toContain('&lt;Of course&gt; &amp; so on.');
     expect(html).not.toContain('private note');
+    expect(html).not.toContain('ACT TWO OUTLINE');
+    // Scene numbers and title-page corners follow each line's own direction.
+    expect(html).toContain('.scene-number{display:inline-block;margin-inline-start:-0.75in');
+    expect(html).toContain('.title-corner{text-align:start}');
   });
 
   it('starts a new page where the template breaks', () => {
@@ -159,6 +175,39 @@ describe('storyboard PDF', () => {
       const mapped = new Set([...pdf.matchAll(/<[0-9a-fA-F]+>\s*<([0-9a-fA-F]+)>/g)].map((m) => parseInt(m[1], 16)));
       for (const char of 'ИНТКУХРаскдовТихийДон') expect(mapped).toContain(char.codePointAt(0));
       expect(load).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('paints a Hebrew heading and caption from the right, as the script export does', async () => {
+    const testWindow = globalThis.window as unknown as Record<string, unknown>;
+    if (typeof testWindow.atob !== 'function') Object.assign(testWindow, { atob, btoa });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      try {
+        const file = readFileSync(join(process.cwd(), 'public', url));
+        return { ok: true, arrayBuffer: async () => file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) };
+      } catch {
+        return { ok: false };
+      }
+    }));
+    try {
+      const frame = { id: 'f', assetId: 'a', projectId: 'p', filename: null, caption: 'שלום עולם' };
+      const bytes = await storyboardToPdf(
+        [{ pos: 0, heading: 'פנים', number: null, frames: [frame], shots: [] }],
+        '', { title: 'Storyboard', frame: (n) => `${n}`, missing: '-', page: (n, t) => `${n}/${t}` },
+        { load: async () => null },
+      );
+      const pdf = new TextDecoder('latin1').decode(bytes);
+      const glyphs = new Map<number, string>();
+      for (const section of pdf.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
+        for (const pair of section[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) {
+          glyphs.set(parseInt(pair[1], 16), String.fromCodePoint(parseInt(pair[2], 16)));
+        }
+      }
+      const painted = [...pdf.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)]
+        .map((m) => m[1].match(/.{4}/g)!.map((h) => glyphs.get(parseInt(h, 16)) ?? '').join('')).join('|');
+      expect(painted).toContain('םינפ');
+      expect(painted).toContain('םלוע םולש');
     } finally {
       vi.unstubAllGlobals();
     }
