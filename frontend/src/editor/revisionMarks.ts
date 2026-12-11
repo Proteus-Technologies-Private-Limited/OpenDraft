@@ -251,6 +251,18 @@ export function setAuthor(tr: Transaction, from: number, to: number, name: strin
   if (type) setStyleAttr(tr, type, from, to, AUTHOR_ATTR, name);
 }
 
+/**
+ * Clear who wrote [from, to) and the revision it was written in. Suggested
+ * text is neither yet; it would otherwise take both from the text beside it,
+ * as textStyle is inclusive.
+ */
+export function clearWrittenBy(tr: Transaction, from: number, to: number): void {
+  for (const attr of [AUTHOR_ATTR, REVISION_ATTR]) {
+    const type = carrierType({ schema: tr.doc.type.schema }, attr);
+    if (type) setStyleAttr(tr, type, from, to, attr, null);
+  }
+}
+
 /** Remove every revision mark and block flag — "Clear Revision Marks". */
 export function clearRevisions(state: EditorState): Transaction {
   const tr = state.tr;

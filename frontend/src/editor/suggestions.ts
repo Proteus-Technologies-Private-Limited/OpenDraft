@@ -40,7 +40,7 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import { uuid } from '../utils/uuid';
 import { SCENE_UID_ATTR, dropTakenSceneUids, sceneUidOf } from '../utils/beatScenes';
-import { KEEP_AUTHOR_META, REVISION_SKIP_META, setAuthor } from './revisionMarks';
+import { KEEP_AUTHOR_META, REVISION_SKIP_META, clearWrittenBy, setAuthor } from './revisionMarks';
 
 export const SUGGEST_INSERT = 'suggestionInsert';
 export const SUGGEST_DELETE = 'suggestionDelete';
@@ -353,6 +353,8 @@ function markInserted(ctx: Ctx, from: number, to: number, preferredId: string | 
     out.removeMark(from, to, formatType);
   }
   out.addMark(from, to, types.ins.create(stamp));
+  // Written by no one until accepted, which gives it to the suggester (resolveSuggestionsTransaction).
+  clearWrittenBy(out, from, to);
   out.doc.nodesBetween(from, to, (node, pos) => {
     if (node.isTextblock && pos >= from && pos < to && pos > 0 && tracksBlocks(node)) {
       if (!stampOf(node, SUGGESTED_SPLIT)) out.setNodeAttribute(pos, SUGGESTED_SPLIT, stamp);

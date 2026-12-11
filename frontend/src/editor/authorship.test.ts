@@ -129,4 +129,22 @@ describe('who wrote what, as text moves', () => {
     state = state.apply(resolveSuggestionsTransaction(state, () => true, true)!);
     expect(runs(state.doc)).toEqual([['He waits.', null, null], [' Runs.', 'Ana', null]]);
   });
+
+  const blueAna = [{ type: 'action', content: [{ type: 'text', text: 'He waits.', marks: [{ type: 'textStyle', attrs: { [AUTHOR_ATTR]: 'Ana', revision: 'Blue' } }] }] }];
+  const suggestByBen = (uid?: string) => {
+    const state = setup(blueAna, { enabled: false, color: 'Blue', author: null });
+    return state.apply(suggestTransaction(state, state.tr.insertText(' Runs.', end(state.doc)), { by: 'Ben', uid, now: 1000 }));
+  };
+
+  it('leaves a pending suggestion unwritten, not in the neighbour\'s name or revision', () => {
+    expect(runs(suggestByBen('ben-window').doc)).toEqual([['He waits.', 'Ana', 'Blue'], [' Runs.', null, null]]);
+  });
+
+  it('gives an accepted suggestion to its suggester only', () => {
+    for (const [uid, who] of [['ben-window', 'Ben'], [undefined, null]] as const) {
+      const state = setup([suggestByBen(uid).doc.toJSON().content[0]], { enabled: false, color: 'Blue', author: null });
+      const accepted = state.apply(resolveSuggestionsTransaction(state, () => true, true)!);
+      expect(runs(accepted.doc)).toEqual([['He waits.', 'Ana', 'Blue'], [' Runs.', who, null]]);
+    }
+  });
 });
