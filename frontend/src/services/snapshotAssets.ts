@@ -18,6 +18,7 @@ import type { OdraftAsset } from '../utils/odraftFormat';
 import { api } from './api';
 import { collectScratchIds } from '../utils/scratchRefs';
 import { getScratchBytes, getScratchMeta, putScratchAssetWithId } from './scratchAssets';
+import { boardAssetIds } from '../utils/visualBoards';
 
 /** Default ceiling on embedded image bytes per snapshot. */
 export const DEFAULT_ASSET_CAP_BYTES = 25 * 1024 * 1024;
@@ -35,7 +36,7 @@ function addRef(out: Map<string, AssetRef>, id: unknown, filename: unknown): voi
 
 /**
  * Every asset the payload references: inline screenplay images, title-page
- * images, and character-profile images.
+ * images, character-profile images, and the images on visual boards.
  */
 export function collectAssetRefs(content: Record<string, unknown> | null | undefined): AssetRef[] {
   const out = new Map<string, AssetRef>();
@@ -64,6 +65,8 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
       }
     }
   }
+
+  for (const ref of boardAssetIds(content._visualBoards)) addRef(out, ref.id, ref.filename);
 
   return Array.from(out.values());
 }

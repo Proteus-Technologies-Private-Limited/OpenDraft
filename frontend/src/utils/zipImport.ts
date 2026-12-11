@@ -15,6 +15,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import type { AssetIndexEntry } from './zipExport';
 import { uuid } from './uuid';
 import { t } from '../i18n';
+import { remapBoardAssets } from './visualBoards';
 
 /** The part of `api` the import writes through. */
 export interface ZipImportClient {
@@ -229,6 +230,9 @@ export function remapAssets<T>(content: T, idMap: Map<string, string>, newProjec
       });
       return { ...(p as Record<string, unknown>), images };
     });
+  }
+  if (result && typeof result === 'object' && '_visualBoards' in result) {
+    result._visualBoards = remapBoardAssets(result._visualBoards, idMap);
   }
   return result as T;
 }

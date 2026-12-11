@@ -343,6 +343,8 @@
     "outline": "المخطط",
     "storyTimeline": "الخط الزمني للقصة…",
     "plotlinesAcrossTheScenesByScreen": "الخطوط الدرامية عبر المشاهد، حسب زمن الشاشة",
+    "visualBoards": "اللوحات المرئية…",
+    "visualBoardsTip": "خرائط ذهنية ولوحات إلهام تُحفظ مع السيناريو",
     "notesPanel": "لوحة الملاحظات",
     "characters": "ملفات الشخصيات",
     "tags": "الوسوم",
