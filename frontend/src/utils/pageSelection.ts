@@ -64,7 +64,6 @@ export function keepLocation(doc: JSONContent, location: string): (i: number) =>
   return inRanges(sceneRanges(doc).filter((r) => r.location === wanted));
 }
 
-/** Whether a dual-dialogue block has the character speaking in it. */
 /** Whether a cue for `name` sits anywhere inside a dual-dialogue or AV block. */
 function holdsSpeaker(node: JSONContent, name: string): boolean {
   return (node.content ?? []).some((c) => (c.type === 'character' ? cueName(jsonBlockText(c)) === name : holdsSpeaker(c, name)));
