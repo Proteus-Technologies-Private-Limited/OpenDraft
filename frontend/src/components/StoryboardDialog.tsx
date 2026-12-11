@@ -18,6 +18,9 @@ import { api } from '../services/api';
 import { goToPosition } from '../utils/storyPanels';
 import { uuid } from '../utils/uuid';
 import { showToast } from './Toast';
+import { useEditorStore } from '../stores/editorStore';
+import { savePdf } from '../utils/reportExport';
+import { storyboardToPdf } from '../utils/storyboardPdf';
 import {
   changeFrame, collectStoryboard, followPosition, frameCount, moveFrame, writeStoryboard, type StoryboardFrame,
 } from '../utils/storyboard';
@@ -79,6 +82,8 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   const suggesting = useSuggestModeStore((s) => s.suggesting);
   const [busy, setBusy] = useState(false);
   const [withFramesOnly, setWithFramesOnly] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const documentTitle = useEditorStore((s) => s.documentTitle);
   const editable = !!editor && !editor.isDestroyed && editor.isEditable && !!project && !suggesting;
   const scenes = useMemo(() => (doc ? collectStoryboard(doc) : []), [doc]);
   const av = useMemo(() => !!doc && hasAvContent(docJSON(doc)), [doc]);
@@ -145,6 +150,24 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
       target.stop();
       if (unused) api.deleteAsset(unused.projectId, unused.assetId).catch((err) => console.warn('[storyboard] could not remove the unused picture', err));
       if (mounted.current) setBusy(false);
+    }
+  };
+
+  const exportPdf = async () => {
+    setExporting(true);
+    try {
+      const bytes = await storyboardToPdf(scenes, documentTitle, {
+        title: t('storyboard.title'),
+        frame: (number) => t('storyboard.frameNumber', { number }),
+        missing: t('storyboard.missing'),
+        page: (number, total) => t('storyboard.page', { number, total }),
+      });
+      if (await savePdf(bytes, t('storyboard.title'), documentTitle)) showToast(t('storyboard.exported'), 'success');
+    } catch (err) {
+      console.error('[storyboard] export failed', err);
+      showToast(t('storyboard.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -225,6 +248,9 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
         </>
       )}
       <div className="dialog-actions">
+        <button type="button" onClick={exportPdf} disabled={exporting || frameCount(scenes) === 0}>
+          {exporting ? t('storyboard.exporting') : t('storyboard.exportPdf')}
+        </button>
         <button type="button" onClick={onClose}>{t('common:close')}</button>
       </div>
     </dialog>

@@ -215,7 +215,9 @@
     "seriesReports": "मालिका अहवाल…",
     "renameAcrossScripts": "सर्व स्क्रिप्टमध्ये नाव बदला…",
     "projectFromZip": "ZIP मधून प्रकल्प…",
-    "scriptFromLink": "लिंकवरून स्क्रिप्ट…"
+    "scriptFromLink": "लिंकवरून स्क्रिप्ट…",
+    "exportPlainText": "साधा मजकूर (.txt)",
+    "exportWebPage": "वेब पान (.html)"
   },
   "edit": {
     "edit": "संपादन",

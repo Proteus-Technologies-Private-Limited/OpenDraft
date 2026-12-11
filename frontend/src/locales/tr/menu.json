@@ -215,7 +215,9 @@
     "seriesReports": "Dizi Raporları…",
     "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…",
     "projectFromZip": "ZIP'ten proje…",
-    "scriptFromLink": "Bağlantıdan senaryo…"
+    "scriptFromLink": "Bağlantıdan senaryo…",
+    "exportPlainText": "Düz metin (.txt)",
+    "exportWebPage": "Web sayfası (.html)"
   },
   "edit": {
     "edit": "Düzen",

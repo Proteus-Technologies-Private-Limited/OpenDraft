@@ -215,7 +215,9 @@
     "seriesReports": "സീരീസ് റിപ്പോർട്ടുകൾ…",
     "renameAcrossScripts": "എല്ലാ സ്ക്രിപ്റ്റുകളിലും പേര് മാറ്റുക…",
     "projectFromZip": "ZIP-ൽ നിന്ന് പ്രോജക്റ്റ്…",
-    "scriptFromLink": "ലിങ്കിൽ നിന്ന് സ്ക്രിപ്റ്റ്…"
+    "scriptFromLink": "ലിങ്കിൽ നിന്ന് സ്ക്രിപ്റ്റ്…",
+    "exportPlainText": "പ്ലെയിൻ ടെക്സ്റ്റ് (.txt)",
+    "exportWebPage": "വെബ് പേജ് (.html)"
   },
   "edit": {
     "edit": "എഡിറ്റ്",

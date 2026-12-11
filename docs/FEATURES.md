@@ -22,7 +22,8 @@ A complete list of features in OpenDraft.
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
-- **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, and never printed
+- **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
+- **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
 - **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
 - **Character Interactions** -- A grid in Script Statistics of the scenes each pair of main characters speaks in together, with how often they answer each other, the first scene they share, and the pairs who never meet
 
@@ -81,6 +82,7 @@ A complete list of features in OpenDraft.
 - **Fountain (.fountain)** -- Import and export
 - **Fade In (.fadein) / Open Screenplay Format (.osf)** -- Import and export, carrying elements, emphasis, colour, fonts, page breaks, scene numbers, synopses, dual dialogue and the title page
 - **Microsoft Word (.docx)** -- Import and export
+- **Plain Text (.txt) and Web Page (.html)** -- Export laid out by the formatting template, for email or a browser
 - **OpenDraft (.odraft)** -- Lossless export: the script plus its notes, tags, beats, character profiles and images
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
 - **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
@@ -100,6 +102,7 @@ A complete list of features in OpenDraft.
 
 - **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks and unresolved script notes. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
 - **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
+- **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
 - **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Breakdown Sheets…)

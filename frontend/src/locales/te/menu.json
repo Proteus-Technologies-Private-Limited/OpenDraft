@@ -215,7 +215,9 @@
     "seriesReports": "సిరీస్ నివేదికలు…",
     "renameAcrossScripts": "అన్ని స్క్రిప్ట్‌లలో పేరు మార్చు…",
     "projectFromZip": "ZIP నుండి ప్రాజెక్ట్…",
-    "scriptFromLink": "లింక్ నుండి స్క్రిప్ట్…"
+    "scriptFromLink": "లింక్ నుండి స్క్రిప్ట్…",
+    "exportPlainText": "సాదా టెక్స్ట్ (.txt)",
+    "exportWebPage": "వెబ్ పేజీ (.html)"
   },
   "edit": {
     "edit": "సవరించు",

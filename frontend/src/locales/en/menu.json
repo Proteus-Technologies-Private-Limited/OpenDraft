@@ -215,7 +215,9 @@
     "seriesReports": "Series Reports…",
     "renameAcrossScripts": "Rename Across Scripts…",
     "projectFromZip": "Project from ZIP…",
-    "scriptFromLink": "Script from Link…"
+    "scriptFromLink": "Script from Link…",
+    "exportPlainText": "Plain Text (.txt)",
+    "exportWebPage": "Web Page (.html)"
   },
   "edit": {
     "edit": "Edit",
