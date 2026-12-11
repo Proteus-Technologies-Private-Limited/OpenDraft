@@ -18,6 +18,7 @@ import type { ArchiveManifest, AssetIndexEntry, HistoryEntry, LeftOut, VersionSc
 import { sanitizeLocations } from './locationData';
 import { uuid } from './uuid';
 import { t } from '../i18n';
+import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 
 /** The part of `api` the import writes through. */
 export interface ZipImportClient {
@@ -286,6 +287,18 @@ export function remapAssets<T>(
         assetId: newId,
         ...('projectId' in attrs ? { projectId: newProjectId } : {}),
         ...(typeof attrs.filename === 'string' && filenames.has(newId) ? { filename: filenames.get(newId) } : {}),
+      };
+    }
+    // Storyboard frames on a scene heading or shot (utils/storyboard).
+    const frames = storyboardFramesIn(out.attrs as Record<string, unknown> | undefined);
+    if (frames.some((f) => idMap.has(f.assetId))) {
+      out.attrs = {
+        ...(out.attrs as Record<string, unknown>),
+        [STORYBOARD_ATTR]: frames.map((f) => {
+          const newId = idMap.get(f.assetId);
+          if (!newId) return f;
+          return { ...f, assetId: newId, projectId: newProjectId, ...(f.filename && filenames.has(newId) ? { filename: filenames.get(newId)! } : {}) };
+        }),
       };
     }
     return out;
