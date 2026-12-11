@@ -406,12 +406,20 @@
 
     <h2 id="export-import-project">Exporting and Importing a Project</h2>
 
-    <p><strong>Export Project as ZIP&hellip;</strong>, in the <strong>Project</strong> menu inside a project, saves the whole project as a single <code>.zip</code> file. <strong>Import Project from ZIP&hellip;</strong>, under the &#9662; beside <strong>+ New Project</strong> on the Projects screen, opens one as a new project, with its scripts, its properties and its images; <strong>File &gt; Import &gt; Project from ZIP&hellip;</strong> there does the same. The project is made where you are looking: when the Projects screen shows OpenDraft Cloud it goes into your cloud account (sign in first), and when it shows this device it stays on this device. In the cloud the whole project, its scripts and images together, has to fit your plan&rsquo;s file and storage limits: if it would not, nothing is imported and you are told which limit it would pass. Use them to move a project to another device or to keep a copy outside the app.</p>
+    <p><strong>Export Project as ZIP&hellip;</strong>, in the <strong>Project</strong> menu inside a project, saves the whole project as a single <code>.zip</code> file, to move it to another computer or account or to keep a copy outside the app. <strong>Import Project from ZIP&hellip;</strong>, under the &#9662; beside <strong>+ New Project</strong> on the Projects screen, opens one as a new project; <strong>File &gt; Import &gt; Project from ZIP&hellip;</strong> there does the same.</p>
+    <p>Exporting first reads the project and shows what the archive will hold:</p>
     <ul>
-      <li>The archive carries every script, including its notes, tags, beats and character profiles, along with each script's color, pin and order, and the project's properties.</li>
-      <li>Images in your scripts travel with them when you export from the desktop or mobile app. A project exported from the web version arrives without its images, and the import tells you so.</li>
-      <li>Importing never changes an existing project: it always creates a new one. If any script cannot be imported, the message names it.</li>
-      <li>Version history is not included in the archive.</li>
+      <li>Every script, including its notes, tags, beats and character profiles, along with each script&rsquo;s colour, pin and order, and the project&rsquo;s properties.</li>
+      <li>The project&rsquo;s whole file library: the pictures in your scripts and on your characters and locations, and the research documents and reference images you added that are not placed in any script, with their names and tags. Files travel when you export from the desktop or mobile app; a project exported from the web version or from OpenDraft Cloud arrives without them, and both export and import say so.</li>
+      <li>The Location Database, every location with its looks, notes and pictures.</li>
+      <li><strong>Include the version history</strong> &mdash; every check-in, with its message and date; in the desktop and mobile apps, also the check-ins of scripts deleted since. Leave it off for a smaller archive to hand to someone; keep it on for a full backup. A script&rsquo;s text that did not change between check-ins is stored once.</li>
+    </ul>
+    <p>A script or the Location Database that OpenDraft could not read is listed by name before you save. Files are read as the archive is written, so one that cannot be read is counted when it is saved. The archive keeps the list of what it left out, so whoever imports it is told too. <strong>Save Archive&hellip;</strong> writes the rest; with the version history included, it counts the check-ins as it reads them.</p>
+    <p>Importing first shows what the archive holds, and nothing is created until you click <strong>Import</strong>. The project is made where you are looking: when the Projects screen shows OpenDraft Cloud it goes into your cloud account (sign in first), and when it shows this device it stays on this device. In the cloud the whole project, its scripts and files together, has to fit your plan&rsquo;s file and storage limits: if it would not, nothing is imported and you are told which limit it would pass. Afterwards the dialog lists what came in and names anything that could not be brought in, then <strong>Open Project</strong> takes you to it.</p>
+    <ul>
+      <li>Importing never changes an existing project: it always creates a new one. Two scripts with the same title each come back as themselves, with their own history.</li>
+      <li>The version history is brought in by the desktop and mobile apps. OpenDraft Cloud and the web version keep no history from an archive: the import says so before you click <strong>Import</strong>, and afterwards how many check-ins were left out.</li>
+      <li>Archives exported by earlier versions of OpenDraft still open, and an earlier version can open the scripts and pictures of an archive made by this one.</li>
     </ul>
 
     <h2 id="delete-project">Deleting a Project</h2>
