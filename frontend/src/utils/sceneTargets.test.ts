@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { testSchema, block, doc } from '../test/screenplaySchema';
 import { cleanPageTarget, EMPTY_SCENE_DETAILS, readSceneDetails, withPageTarget } from './sceneDetails';
+import { Schema } from '@tiptap/pm/model';
 import { scenePageTargets, targetProgress } from './sceneTargets';
 
 describe('a scene’s page target', () => {
@@ -27,6 +28,19 @@ describe('a scene’s page target', () => {
       block('sceneHeading', 'INT. B - DAY'),
     );
     expect(scenePageTargets(testSchema.nodeFromJSON(d))).toEqual([2, 0]);
+  });
+
+  it('counts the scenes the Outline lists, not headings nested in a block', () => {
+    const schema = new Schema({ nodes: {
+      doc: { content: 'block+' }, text: {},
+      sceneHeading: { group: 'block', content: 'text*', attrs: { sceneDetails: { default: null } } },
+      cell: { group: 'block', content: 'block+' },
+    } });
+    const heading = (target?: number) => ({ type: 'sceneHeading', attrs: { sceneDetails: target ? { pageTarget: target } : null } });
+    const d = schema.nodeFromJSON({ type: 'doc', content: [
+      heading(2), { type: 'cell', content: [heading(5)] }, heading(3),
+    ] });
+    expect(scenePageTargets(d)).toEqual([2, 3]);
   });
 });
 

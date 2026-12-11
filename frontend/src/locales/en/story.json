@@ -195,7 +195,8 @@
     "target": "Target",
     "targetTitle": "Page target for this scene",
     "targetForScene": "Page target for scene {{number}}",
-    "targetProgress": "Pages written / page target"
+    "targetProgress": "Pages written / page target",
+    "targetFailed": "Could not set the page target."
   },
   "relMap": {
     "characterA": "Character A",

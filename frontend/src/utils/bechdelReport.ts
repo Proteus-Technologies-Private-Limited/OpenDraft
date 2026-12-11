@@ -26,6 +26,7 @@ export interface BechdelScene {
 }
 
 export interface BechdelResult {
+  /** Women with a profile who have at least one line. */
   women: string[];
   scenes: BechdelScene[];
 }
@@ -34,10 +35,11 @@ type WordList = 'messages:reports.bechdel.femaleWords' | 'messages:reports.bechd
 
 const words = (key: WordList): string[] => [t(key, { lng: 'en' }), t(key)]
   .flatMap((list) => list.split(/[,،、]/))
-  .map((w) => w.trim().toLocaleLowerCase())
+  .map((w) => w.trim().normalize('NFC').toLocaleLowerCase())
   .filter(Boolean);
 
-const tokens = (text: string) => text.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/** Words as the lists hold them: composed (NFC), lower case, with their combining marks (Indic vowel signs among them). */
+const tokens = (text: string) => text.normalize('NFC').toLocaleLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
 function genderOf(gender: string, female: Set<string>, male: Set<string>): 'female' | 'male' | '' {
   const found = tokens(gender);
@@ -86,12 +88,13 @@ export function bechdelTest(input: ReportInput): BechdelResult {
   const doc = input.doc.content ?? [];
   const reportScenes = collectReportScenes(input.doc, input.timing);
   const scenes: BechdelScene[] = [];
-  const speaking = new Set<string>();
+  const spoke = new Set<string>();
   reportScenes.forEach((scene, i) => {
     const end = reportScenes[i + 1]?.nodeIndex ?? doc.length;
     const runs: Speech[][] = [];
     let run: Speech[] = [];
     for (const speech of speechesIn(doc.slice(scene.nodeIndex + 1, end))) {
+      spoke.add(speech.speaker);
       if (women.has(speech.speaker)) {
         run.push(speech);
       } else {
@@ -104,7 +107,6 @@ export function bechdelTest(input: ReportInput): BechdelResult {
     if (!conversations.length) return;
     const there: string[] = [];
     for (const s of conversations.flat()) if (!there.includes(s.speaker)) there.push(s.speaker);
-    there.forEach((w) => speaking.add(w));
     const passing = conversations.find((r) => !r.some((s) => aboutAMan(s.text)));
     scenes.push({
       number: scene.number,
@@ -114,7 +116,7 @@ export function bechdelTest(input: ReportInput): BechdelResult {
       passingLine: passing ? passing[0].text : '',
     });
   });
-  return { women: [...women], scenes };
+  return { women: [...women].filter((w) => spoke.has(w)), scenes };
 }
 
 export function bechdelReport(input: ReportInput): ReportTable {

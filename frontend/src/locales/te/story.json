@@ -195,7 +195,8 @@
     "target": "లక్ష్యం",
     "targetTitle": "ఈ సన్నివేశానికి పేజీల లక్ష్యం",
     "targetForScene": "సన్నివేశం {{number}} కోసం పేజీల లక్ష్యం",
-    "targetProgress": "రాసిన పేజీలు / లక్ష్యం"
+    "targetProgress": "రాసిన పేజీలు / లక్ష్యం",
+    "targetFailed": "పేజీ లక్ష్యాన్ని సెట్ చేయలేకపోయాం."
   },
   "relMap": {
     "characterA": "క్యారెక్టర్ A",

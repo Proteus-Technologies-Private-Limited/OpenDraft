@@ -195,7 +195,8 @@
     "target": "ଲକ୍ଷ୍ୟ",
     "targetTitle": "ଏହି ଦୃଶ୍ୟ ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
     "targetForScene": "ଦୃଶ୍ୟ {{number}} ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
-    "targetProgress": "ଲେଖାଯାଇଥିବା ପୃଷ୍ଠା / ଲକ୍ଷ୍ୟ"
+    "targetProgress": "ଲେଖାଯାଇଥିବା ପୃଷ୍ଠା / ଲକ୍ଷ୍ୟ",
+    "targetFailed": "ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ ସେଟ୍ କରାଯାଇପାରିଲା ନାହିଁ।"
   },
   "relMap": {
     "characterA": "ଚରିତ୍ର A",

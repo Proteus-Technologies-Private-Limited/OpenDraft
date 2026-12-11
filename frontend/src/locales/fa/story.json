@@ -195,7 +195,8 @@
     "target": "هدف",
     "targetTitle": "هدف صفحه برای این صحنه",
     "targetForScene": "هدف صفحه برای صحنهٔ {{number}}",
-    "targetProgress": "صفحه‌های نوشته‌شده / هدف"
+    "targetProgress": "صفحه‌های نوشته‌شده / هدف",
+    "targetFailed": "تعیین هدف صفحه ممکن نشد."
   },
   "relMap": {
     "characterA": "شخصیت الف",

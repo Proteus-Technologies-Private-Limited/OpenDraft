@@ -195,7 +195,8 @@
     "target": "લક્ષ્ય",
     "targetTitle": "આ દૃશ્ય માટે પાનાંનું લક્ષ્ય",
     "targetForScene": "દૃશ્ય {{number}} માટે પાનાંનું લક્ષ્ય",
-    "targetProgress": "લખેલાં પાનાં / લક્ષ્ય"
+    "targetProgress": "લખેલાં પાનાં / લક્ષ્ય",
+    "targetFailed": "પૃષ્ઠ લક્ષ્ય સેટ કરી શકાયું નહીં."
   },
   "relMap": {
     "characterA": "કેરેક્ટર A",

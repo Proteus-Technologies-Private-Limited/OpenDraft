@@ -195,7 +195,8 @@
     "target": "ಗುರಿ",
     "targetTitle": "ಈ ದೃಶ್ಯಕ್ಕೆ ಪುಟಗಳ ಗುರಿ",
     "targetForScene": "ದೃಶ್ಯ {{number}} ಗೆ ಪುಟಗಳ ಗುರಿ",
-    "targetProgress": "ಬರೆದ ಪುಟಗಳು / ಗುರಿ"
+    "targetProgress": "ಬರೆದ ಪುಟಗಳು / ಗುರಿ",
+    "targetFailed": "ಪುಟ ಗುರಿಯನ್ನು ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ."
   },
   "relMap": {
     "characterA": "ಪಾತ್ರ A",

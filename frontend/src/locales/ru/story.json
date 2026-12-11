@@ -203,7 +203,8 @@
     "target": "Цель",
     "targetTitle": "Цель по страницам для этой сцены",
     "targetForScene": "Цель по страницам для сцены {{number}}",
-    "targetProgress": "Написано страниц / цель"
+    "targetProgress": "Написано страниц / цель",
+    "targetFailed": "Не удалось задать цель по страницам."
   },
   "relMap": {
     "characterA": "Персонаж A",

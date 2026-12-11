@@ -7,6 +7,7 @@ import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { bechdelReport, bechdelTest } from './bechdelReport';
 import type { ReportInput } from './scriptReports';
+import { i18next, loadLanguage } from '../i18n';
 
 const T = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
 const line = (who: string, text: string) => [T('character', who), T('dialogue', text)];
@@ -66,5 +67,25 @@ describe('the Bechdel test', () => {
   it('says why it fails when fewer than two women have a gender', () => {
     expect(bechdelReport(input([T('sceneHeading', 'INT. LAB - DAY'), ...line('MAYA', 'Hi.')], [profile('MAYA', 'female')])).summary)
       .toMatch(/fewer than two named women/);
+  });
+
+  it('counts only the women who have a line', () => {
+    const result = bechdelTest(input([T('sceneHeading', 'INT. LAB - DAY'), ...line('MAYA', 'Hi.'), T('action', 'Rosa sleeps.')]));
+    expect(result.women).toEqual(['MAYA']);
+  });
+
+  it('reads a gender written in a script with vowel signs, composed or not', async () => {
+    const before = i18next.language;
+    try {
+      await loadLanguage('hi');
+      await i18next.changeLanguage('hi');
+      const decomposed = 'लड़की'.normalize('NFD');
+      const result = bechdelTest(input([
+        T('sceneHeading', 'INT. LAB - DAY'), ...line('MAYA', 'Ready.'), ...line('ROSA', 'Go.'),
+      ], [profile('MAYA', 'महिला'), profile('ROSA', decomposed)]));
+      expect(result.women).toEqual(['MAYA', 'ROSA']);
+    } finally {
+      await i18next.changeLanguage(before);
+    }
   });
 });

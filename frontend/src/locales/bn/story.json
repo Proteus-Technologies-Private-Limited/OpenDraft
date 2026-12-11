@@ -195,7 +195,8 @@
     "target": "লক্ষ্য",
     "targetTitle": "এই দৃশ্যের পাতার লক্ষ্য",
     "targetForScene": "দৃশ্য {{number}}-এর পাতার লক্ষ্য",
-    "targetProgress": "লেখা পাতা / লক্ষ্য"
+    "targetProgress": "লেখা পাতা / লক্ষ্য",
+    "targetFailed": "পৃষ্ঠার লক্ষ্য সেট করা যায়নি।"
   },
   "relMap": {
     "characterA": "চরিত্র A",

@@ -195,7 +195,8 @@
     "target": "लक्ष्य",
     "targetTitle": "इस दृश्य के लिए पेज लक्ष्य",
     "targetForScene": "दृश्य {{number}} के लिए पेज लक्ष्य",
-    "targetProgress": "लिखे गए पेज / लक्ष्य"
+    "targetProgress": "लिखे गए पेज / लक्ष्य",
+    "targetFailed": "पृष्ठ लक्ष्य सेट नहीं किया जा सका।"
   },
   "relMap": {
     "characterA": "कैरेक्टर A",

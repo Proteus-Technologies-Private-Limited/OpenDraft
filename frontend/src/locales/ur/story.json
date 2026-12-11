@@ -195,7 +195,8 @@
     "target": "ہدف",
     "targetTitle": "اس منظر کے لیے صفحات کا ہدف",
     "targetForScene": "منظر {{number}} کے لیے صفحات کا ہدف",
-    "targetProgress": "لکھے گئے صفحات / ہدف"
+    "targetProgress": "لکھے گئے صفحات / ہدف",
+    "targetFailed": "صفحے کا ہدف مقرر نہیں ہو سکا۔"
   },
   "relMap": {
     "characterA": "کردار الف",

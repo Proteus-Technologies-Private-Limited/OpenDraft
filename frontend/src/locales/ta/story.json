@@ -195,7 +195,8 @@
     "target": "இலக்கு",
     "targetTitle": "இந்தக் காட்சிக்கான பக்க இலக்கு",
     "targetForScene": "காட்சி {{number}}-க்கான பக்க இலக்கு",
-    "targetProgress": "எழுதிய பக்கங்கள் / இலக்கு"
+    "targetProgress": "எழுதிய பக்கங்கள் / இலக்கு",
+    "targetFailed": "பக்க இலக்கை அமைக்க முடியவில்லை."
   },
   "relMap": {
     "characterA": "கதாபாத்திரம் A",

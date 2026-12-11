@@ -195,7 +195,8 @@
     "target": "लक्ष्य",
     "targetTitle": "या दृश्यासाठी पानांचे लक्ष्य",
     "targetForScene": "दृश्य {{number}} साठी पानांचे लक्ष्य",
-    "targetProgress": "लिहिलेली पाने / लक्ष्य"
+    "targetProgress": "लिहिलेली पाने / लक्ष्य",
+    "targetFailed": "पृष्ठ लक्ष्य सेट करता आले नाही."
   },
   "relMap": {
     "characterA": "पात्र A",

@@ -199,7 +199,8 @@
     "target": "Objectif",
     "targetTitle": "Objectif de pages pour cette scène",
     "targetForScene": "Objectif de pages de la scène {{number}}",
-    "targetProgress": "Pages écrites / objectif"
+    "targetProgress": "Pages écrites / objectif",
+    "targetFailed": "Impossible de définir l’objectif de pages."
   },
   "relMap": {
     "characterA": "Personnage A",

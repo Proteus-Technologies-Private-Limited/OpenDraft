@@ -199,7 +199,8 @@
     "target": "Meta",
     "targetTitle": "Meta de páginas para esta cena",
     "targetForScene": "Meta de páginas da cena {{number}}",
-    "targetProgress": "Páginas escritas / meta"
+    "targetProgress": "Páginas escritas / meta",
+    "targetFailed": "Não foi possível definir a meta de páginas."
   },
   "relMap": {
     "characterA": "Personagem A",

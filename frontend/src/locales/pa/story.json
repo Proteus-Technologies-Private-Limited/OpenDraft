@@ -195,7 +195,8 @@
     "target": "ਟੀਚਾ",
     "targetTitle": "ਇਸ ਦ੍ਰਿਸ਼ ਲਈ ਪੰਨਿਆਂ ਦਾ ਟੀਚਾ",
     "targetForScene": "ਦ੍ਰਿਸ਼ {{number}} ਲਈ ਪੰਨਿਆਂ ਦਾ ਟੀਚਾ",
-    "targetProgress": "ਲਿਖੇ ਪੰਨੇ / ਟੀਚਾ"
+    "targetProgress": "ਲਿਖੇ ਪੰਨੇ / ਟੀਚਾ",
+    "targetFailed": "ਪੰਨਾ ਟੀਚਾ ਸੈੱਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।"
   },
   "relMap": {
     "characterA": "ਕਿਰਦਾਰ A",

@@ -195,7 +195,8 @@
     "target": "ലക്ഷ്യം",
     "targetTitle": "ഈ രംഗത്തിനുള്ള പേജ് ലക്ഷ്യം",
     "targetForScene": "രംഗം {{number}}-ന്റെ പേജ് ലക്ഷ്യം",
-    "targetProgress": "എഴുതിയ പേജുകൾ / ലക്ഷ്യം"
+    "targetProgress": "എഴുതിയ പേജുകൾ / ലക്ഷ്യം",
+    "targetFailed": "പേജ് ലക്ഷ്യം സജ്ജമാക്കാനായില്ല."
   },
   "relMap": {
     "characterA": "കഥാപാത്രം A",

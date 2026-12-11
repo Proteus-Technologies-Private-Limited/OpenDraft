@@ -4,11 +4,11 @@
  */
 import type { Node } from '@tiptap/pm/model';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
-import { sceneHeadingPositions } from './sceneHeadingPositions';
+import { topLevelSceneHeadingPositions } from './sceneHeadingPositions';
 
-/** Each scene's page target, in script order; 0 where none is set. */
+/** Each Outline scene's page target, in script order; 0 where none is set. */
 export function scenePageTargets(doc: Node): number[] {
-  return sceneHeadingPositions(doc).map((pos) => readSceneDetails(doc.nodeAt(pos)?.attrs[SCENE_DETAILS_ATTR]).pageTarget ?? 0);
+  return topLevelSceneHeadingPositions(doc).map((pos) => readSceneDetails(doc.nodeAt(pos)?.attrs[SCENE_DETAILS_ATTR]).pageTarget ?? 0);
 }
 
 export interface TargetProgress {

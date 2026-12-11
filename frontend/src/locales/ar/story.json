@@ -211,7 +211,8 @@
     "target": "الهدف",
     "targetTitle": "هدف الصفحات لهذا المشهد",
     "targetForScene": "هدف الصفحات للمشهد {{number}}",
-    "targetProgress": "الصفحات المكتوبة / الهدف"
+    "targetProgress": "الصفحات المكتوبة / الهدف",
+    "targetFailed": "تعذّر تعيين هدف الصفحات."
   },
   "relMap": {
     "characterA": "الشخصية أ",

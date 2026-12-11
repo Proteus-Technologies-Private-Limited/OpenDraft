@@ -9,24 +9,30 @@ export function soundsLikeTyping(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'met
 let context: AudioContext | null = null;
 
 function click(heavy: boolean): void {
-  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return;
-  context ??= new Ctor();
-  if (context.state === 'suspended') void context.resume();
-  const now = context.currentTime;
-  const length = Math.floor(context.sampleRate * (heavy ? 0.05 : 0.025));
-  const buffer = context.createBuffer(1, length, context.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  const filter = context.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = (heavy ? 900 : 2200) + Math.random() * 400;
-  const gain = context.createGain();
-  gain.gain.value = heavy ? 0.5 : 0.35;
-  source.connect(filter).connect(gain).connect(context.destination);
-  source.start(now);
+  // A sound is never worth an error while typing: a context the browser will
+  // not start, or has closed, just stays quiet.
+  try {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    context ??= new Ctor();
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    const now = context.currentTime;
+    const length = Math.floor(context.sampleRate * (heavy ? 0.05 : 0.025));
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = (heavy ? 900 : 2200) + Math.random() * 400;
+    const gain = context.createGain();
+    gain.gain.value = heavy ? 0.5 : 0.35;
+    source.connect(filter).connect(gain).connect(context.destination);
+    source.start(now);
+  } catch {
+    context = null;
+  }
 }
 
 /** Plays a soft key click for each key typed into `target` while `on`. */
