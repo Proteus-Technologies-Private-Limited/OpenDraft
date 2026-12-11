@@ -627,6 +627,7 @@
     "earlier": "{{frame}} ముందుకు",
     "later": "{{frame}} వెనక్కి",
     "remove": "తీసివేయండి",
+    "removeFrame": "{{frame}} తీసివేయండి",
     "missing": "చిత్రం దొరకలేదు",
     "addFrame": "ఫ్రేమ్ జోడించండి…",
     "adding": "జోడిస్తోంది…",

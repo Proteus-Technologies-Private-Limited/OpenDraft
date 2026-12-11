@@ -627,6 +627,7 @@
     "earlier": "{{frame}} पहले करें",
     "later": "{{frame}} बाद में करें",
     "remove": "हटाएँ",
+    "removeFrame": "{{frame}} हटाएँ",
     "missing": "तस्वीर नहीं मिली",
     "addFrame": "फ़्रेम जोड़ें…",
     "adding": "जोड़ा जा रहा है…",

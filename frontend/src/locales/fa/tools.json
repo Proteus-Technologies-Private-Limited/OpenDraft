@@ -627,6 +627,7 @@
     "earlier": "جلو بردن {{frame}}",
     "later": "عقب بردن {{frame}}",
     "remove": "حذف",
+    "removeFrame": "حذف {{frame}}",
     "missing": "تصویر پیدا نشد",
     "addFrame": "افزودن قاب…",
     "adding": "در حال افزودن…",

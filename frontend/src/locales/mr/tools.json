@@ -627,6 +627,7 @@
     "earlier": "{{frame}} आधी घ्या",
     "later": "{{frame}} नंतर घ्या",
     "remove": "काढा",
+    "removeFrame": "{{frame}} काढा",
     "missing": "चित्र सापडले नाही",
     "addFrame": "फ्रेम जोडा…",
     "adding": "जोडत आहे…",

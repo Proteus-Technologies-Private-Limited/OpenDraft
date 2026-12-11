@@ -627,6 +627,7 @@
     "earlier": "{{frame}} আগে নিন",
     "later": "{{frame}} পরে নিন",
     "remove": "সরান",
+    "removeFrame": "{{frame}} সরান",
     "missing": "ছবি পাওয়া যায়নি",
     "addFrame": "ফ্রেম যোগ করুন…",
     "adding": "যোগ হচ্ছে…",

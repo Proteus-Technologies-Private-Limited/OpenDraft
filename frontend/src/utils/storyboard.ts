@@ -10,6 +10,9 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
 import { ReplaceStep } from '@tiptap/pm/transform';
+import { Fragment, Slice } from '@tiptap/pm/model';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { uuid } from './uuid';
 
 export const STORYBOARD_ATTR = 'storyboard';
 
@@ -106,11 +109,15 @@ const holdsFrames = (node: PmNode | null | undefined) => node?.type.name === 'sc
  * Rewrite the frames on the scene heading or shot at `pos`. Throws when there
  * is none there, so the caller can tell the writer.
  */
-export function writeStoryboard(editor: Editor, pos: number, change: (frames: StoryboardFrame[]) => StoryboardFrame[]): void {
+export function writeStoryboard(
+  editor: Editor, pos: number, change: (frames: StoryboardFrame[]) => StoryboardFrame[], options: { history?: boolean } = {},
+): void {
   const node = editor.state.doc.nodeAt(pos);
   if (!node || !holdsFrames(node)) throw new Error('The scene heading or shot is gone.');
   const frames = change(readStoryboard(node.attrs[STORYBOARD_ATTR]));
-  editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, STORYBOARD_ATTR, storyboardAttr(frames)));
+  const tr = editor.state.tr.setNodeAttribute(pos, STORYBOARD_ATTR, storyboardAttr(frames));
+  if (options.history === false) tr.setMeta('addToHistory', false);
+  editor.view.dispatch(tr);
 }
 
 /** Where the scene heading or shot holding the frame is now, or null when it is gone. */
@@ -128,30 +135,79 @@ export function frameOwner(doc: PmNode, frameId: string): number | null {
  */
 export function changeFrame(
   editor: Editor, frameId: string, change: (frames: StoryboardFrame[], index: number) => StoryboardFrame[],
+  options: { history?: boolean } = {},
 ): void {
   const pos = frameOwner(editor.state.doc, frameId);
   if (pos === null) throw new Error('The frame is gone.');
-  writeStoryboard(editor, pos, (frames) => change(frames, frames.findIndex((f) => f.id === frameId)));
+  writeStoryboard(editor, pos, (frames) => change(frames, frames.findIndex((f) => f.id === frameId)), options);
+}
+
+/** The top-level blocks of a document with where each starts. */
+function blocks(doc: PmNode): Array<{ node: PmNode; pos: number }> {
+  const out: Array<{ node: PmNode; pos: number }> = [];
+  doc.forEach((node, pos) => { out.push({ node, pos }); });
+  return out;
+}
+
+/** Above this many block pairs to compare, a change is too big to follow an element through. */
+const MAX_ALIGNED = 1_000_000;
+
+/**
+ * Pairs of blocks that are the same in `a` and `b`, in order: the longest
+ * common subsequence, so a run of like blocks (empty shots) pairs up in order.
+ */
+function alignBlocks(a: PmNode[], b: PmNode[]): Array<[number, number]> {
+  const n = a.length;
+  const m = b.length;
+  const len: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      len[i][j] = a[i].eq(b[j]) ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+    }
+  }
+  const pairs: Array<[number, number]> = [];
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i].eq(b[j])) { pairs.push([i, j]); i++; j++; } else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
+  }
+  return pairs;
 }
 
 /**
- * Where the element at `at` is after `before` became `after` in one piece, as
- * a collaborator's change arrives (y-prosemirror replaces the whole document).
- * It is where it was if it starts before the first difference, or shifted if
- * it lies after the last; when both could be true (a like element written
- * just before it), the one that still reads the same wins. Null once it is gone,
- * which is also how a like element moving up into its place reads.
+ * Where the block at `at` is after `before` became `after` in one piece, as a
+ * collaborator's change arrives (y-prosemirror replaces the whole document).
+ *
+ * The blocks both documents share are lined up in order. A block among them
+ * is where its partner is. One that changed is found between the shared
+ * blocks around it: the same element if that stretch holds as many blocks of
+ * its type on both sides, in the same place among them. Otherwise it was
+ * deleted, or too much changed to tell, and the answer is null.
  */
-function throughWholeReplace(before: PmNode, after: PmNode, at: number): number | null {
-  const node = before.nodeAt(at);
-  const start = before.content.findDiffStart(after.content);
-  if (!node || start === null) return at;
-  const end = before.content.findDiffEnd(after.content);
-  // The element that followed it, moved up into its place, means it was deleted.
-  const next = before.nodeAt(at + node.nodeSize);
-  const candidates = [at <= start ? at : null, end && at >= end.a ? at - end.a + end.b : null]
-    .filter((p): p is number => p !== null && after.nodeAt(p)?.type === node.type && !(next && after.nodeAt(p)!.eq(next)));
-  return candidates.find((p) => after.nodeAt(p)!.eq(node)) ?? candidates[0] ?? null;
+export function throughWholeReplace(before: PmNode, after: PmNode, at: number): number | null {
+  const a = blocks(before);
+  const b = blocks(after);
+  const index = a.findIndex((block) => block.pos === at);
+  if (index < 0) return null;
+  let head = 0;
+  while (head < a.length && head < b.length && a[head].node.eq(b[head].node)) head++;
+  if (index < head) return b[index].pos;
+  let tail = 0;
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail].node.eq(b[b.length - 1 - tail].node)) tail++;
+  if (index >= a.length - tail) return b[b.length - (a.length - index)].pos;
+
+  const midA = a.slice(head, a.length - tail);
+  const midB = b.slice(head, b.length - tail);
+  if (midA.length * midB.length > MAX_ALIGNED) return null;
+  const pairs = alignBlocks(midA.map((x) => x.node), midB.map((x) => x.node));
+  const target = index - head;
+  const matched = pairs.find(([i]) => i === target);
+  if (matched) return midB[matched[1]].pos;
+  const prev = pairs.filter(([i]) => i < target).pop() ?? [-1, -1];
+  const next = pairs.find(([i]) => i > target) ?? [midA.length, midB.length];
+  const type = midA[target].node.type;
+  const likeA = midA.slice(prev[0] + 1, next[0]).filter((x) => x.node.type === type);
+  const likeB = midB.slice(prev[1] + 1, next[1]).filter((x) => x.node.type === type);
+  if (likeA.length !== likeB.length) return null;
+  return likeB[likeA.findIndex((x) => x.pos === midA[target].pos)].pos;
 }
 
 const replacesWholeDoc = (tr: Transaction) => {
@@ -192,4 +248,44 @@ export function moveFrame(frames: StoryboardFrame[], from: number, to: number): 
 /** The frames in a stored node's attributes, for the code that packs and remaps assets. */
 export function storyboardFramesIn(attrs: Record<string, unknown> | null | undefined): StoryboardFrame[] {
   return attrs ? readStoryboard(attrs[STORYBOARD_ATTR]) : [];
+}
+
+/** The pasted blocks, with new ids for frames whose ids the script already has. */
+export function freshFrameIds(content: Fragment, taken: ReadonlySet<string>): Fragment {
+  let changed = false;
+  const nodes: PmNode[] = [];
+  content.forEach((node) => {
+    const frames = holdsFrames(node) ? readStoryboard(node.attrs[STORYBOARD_ATTR]) : [];
+    if (frames.some((f) => taken.has(f.id))) {
+      changed = true;
+      const renamed = frames.map((f) => (taken.has(f.id) ? { ...f, id: uuid() } : f));
+      nodes.push(node.type.create({ ...node.attrs, [STORYBOARD_ATTR]: renamed }, node.content, node.marks));
+    } else {
+      nodes.push(node);
+    }
+  });
+  return changed ? Fragment.fromArray(nodes) : content;
+}
+
+/**
+ * A pasted scene or shot gets its frames under new ids: a frame is found by
+ * its id (frameOwner), so a copy sharing them would be edited in place of the
+ * original. A drag that moves text keeps them, as the original goes.
+ */
+export function storyboardPastePlugin(): Plugin {
+  return new Plugin({
+    key: new PluginKey('storyboardPaste'),
+    props: {
+      transformPasted: (slice, view) => {
+        if (view.dragging?.move) return slice;
+        const taken = new Set<string>();
+        view.state.doc.forEach((node) => {
+          if (holdsFrames(node)) for (const f of readStoryboard(node.attrs[STORYBOARD_ATTR])) taken.add(f.id);
+        });
+        if (taken.size === 0) return slice;
+        const content = freshFrameIds(slice.content, taken);
+        return content === slice.content ? slice : new Slice(content, slice.openStart, slice.openEnd);
+      },
+    },
+  });
 }

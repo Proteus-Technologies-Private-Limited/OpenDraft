@@ -658,6 +658,7 @@
     "earlier": "Mover la {{frame}} antes",
     "later": "Mover la {{frame}} después",
     "remove": "Quitar",
+    "removeFrame": "Quitar la {{frame}}",
     "missing": "No se encuentra la imagen",
     "addFrame": "Añadir imagen…",
     "adding": "Añadiendo…",

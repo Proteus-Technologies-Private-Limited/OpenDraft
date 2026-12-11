@@ -627,6 +627,7 @@
     "earlier": "Öne al: {{frame}}",
     "later": "Geri al: {{frame}}",
     "remove": "Kaldır",
+    "removeFrame": "Kaldır: {{frame}}",
     "missing": "Görsel bulunamadı",
     "addFrame": "Kare ekle…",
     "adding": "Ekleniyor…",

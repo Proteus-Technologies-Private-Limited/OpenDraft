@@ -751,6 +751,7 @@
     "earlier": "تقديم {{frame}}",
     "later": "تأخير {{frame}}",
     "remove": "إزالة",
+    "removeFrame": "إزالة {{frame}}",
     "missing": "الصورة غير موجودة",
     "addFrame": "إضافة إطار…",
     "adding": "جارٍ الإضافة…",

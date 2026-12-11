@@ -627,6 +627,7 @@
     "earlier": "{{frame}} முன்னே",
     "later": "{{frame}} பின்னே",
     "remove": "நீக்கு",
+    "removeFrame": "{{frame}} நீக்கு",
     "missing": "படம் கிடைக்கவில்லை",
     "addFrame": "ஃப்ரேம் சேர்…",
     "adding": "சேர்க்கிறது…",
