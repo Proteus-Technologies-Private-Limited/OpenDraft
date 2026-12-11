@@ -5,6 +5,7 @@
  */
 import { Fragment, type Node as PmNode, type Schema } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { hasSuggestions, withoutSuggestionsJSON } from '../editor/suggestions';
 
 /** The element types that can be removed, in the order they are offered. */
 export const REMOVABLE_ELEMENTS = [
@@ -51,6 +52,7 @@ export function removedCount(before: PmNode, after: PmNode, types: Iterable<Remo
 function removalRanges(doc: PmNode, types: ReadonlySet<string>): Array<[number, number]> | null {
   const ranges: Array<[number, number]> = [];
   const visit = (parent: PmNode, start: number): boolean => {
+    const root = parent === doc;
     const first = ranges.length;
     const kept: PmNode[] = [];
     parent.forEach((child, offset) => {
@@ -67,6 +69,8 @@ function removalRanges(doc: PmNode, types: ReadonlySet<string>): Array<[number, 
       if (visit(child, pos + 1)) ranges.splice(mark, ranges.length - mark, [pos, pos + child.nodeSize]);
       else kept.push(child);
     });
+    // A title page alone is not a script.
+    if (root && kept.every((child) => child.type.name === 'titlePage')) return true;
     if (kept.length === parent.childCount) return false;
     if (kept.length === 0) return true;
     if (!parent.type.validContent(Fragment.fromArray(kept))) ranges.splice(first);
@@ -92,4 +96,13 @@ export function removeElementsTransaction(
   const noteMark = (state.schema as Schema).marks.scriptNote;
   if (notes && noteMark) tr.removeMark(0, tr.doc.content.size, noteMark);
   return tr;
+}
+
+/**
+ * The script as it stands without anyone's pending suggestions, as exports
+ * print it: what a copy is made from, so a suggested type or split cannot
+ * bring back an element after the removal.
+ */
+export function withoutSuggestionsDoc(doc: PmNode): PmNode {
+  return hasSuggestions(doc) ? doc.type.schema.nodeFromJSON(withoutSuggestionsJSON(doc.toJSON())) : doc;
 }

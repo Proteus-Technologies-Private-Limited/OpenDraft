@@ -742,6 +742,7 @@
     "historyOption_other": "Sürüm geçmişini dahil et ({{count}} sürüm)",
     "historyHint": "Teslim edilecek daha küçük bir arşiv için dışarıda bırakın; tam yedek için dahil edin.",
     "noHistory": "Bu projenin dahil edilecek sürüm geçmişi yok.",
+    "historyUnread": "Bu depolama sürüm geçmişini veremiyor, bu yüzden arşiv onu içermeyecek.",
     "filesOmitted": "Projenin dosyaları dışarıda kalır: yalnızca masaüstü ve mobil uygulamalarda okunabilirler.",
     "filesOmittedImport": "Bu arşivde dosya yok: dosyaların okunamadığı bir yerde oluşturuldu.",
     "historyNotHere": "Bu depolama geçmiş kayıtları alamıyor, bu yüzden sürüm geçmişi dışarıda bırakılacak.",

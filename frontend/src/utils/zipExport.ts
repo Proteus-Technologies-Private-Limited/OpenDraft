@@ -99,6 +99,8 @@ export interface ProjectScan {
   locations: LocationEntry[];
   /** Check-ins, newest first, as getVersions lists them; empty where there is no history. */
   versions: VersionInfo[];
+  /** This storage could not list the version history, so none goes in (not the same as having none). */
+  historyUnread: boolean;
   leftOut: LeftOut[];
 }
 
@@ -179,16 +181,18 @@ export async function scanProject(projectId: string, client: ZipExportClient = a
   }
 
   let versions: VersionInfo[] = [];
-  if (client.getVersions && (client.getVersionScripts || client.getScriptAtVersion)) {
+  let historyUnread = !(client.getVersions && (client.getVersionScripts || client.getScriptAtVersion));
+  if (!historyUnread) {
     try {
-      versions = await client.getVersions(projectId);
+      versions = await client.getVersions!(projectId);
     } catch (err) {
       console.warn('[zipExport] could not list the version history', err);
+      historyUnread = true;
     }
   }
 
   return {
-    projectId, project, scripts, assets: readable ? [...library.values()] : [], assetsOmitted: library.size > 0 && !readable, locations, versions, leftOut,
+    projectId, project, scripts, assets: readable ? [...library.values()] : [], assetsOmitted: library.size > 0 && !readable, locations, versions, historyUnread, leftOut,
   };
 }
 
@@ -209,6 +213,11 @@ async function versionScripts(scan: ProjectScan, client: ZipExportClient, hash: 
   const found = await Promise.allSettled(
     scan.scripts.map((s) => client.getScriptAtVersion!(scan.projectId, hash, s.meta.id)),
   );
+  // A script added after this check-in is simply not in it (404). Any other
+  // failure loses that script's text, so the check-in counts as left out.
+  const failed = found.find((r): r is PromiseRejectedResult => r.status === 'rejected'
+    && (r.reason as { status?: number } | null)?.status !== 404);
+  if (failed) throw failed.reason;
   return found.flatMap((r, i) => (r.status === 'fulfilled'
     ? [{ script_id: scan.scripts[i].meta.id, title: r.value.meta.title, content: r.value.content as Record<string, unknown> | null }]
     : []));
@@ -287,7 +296,7 @@ export async function buildProjectZip(
     const stored = new Map<string, string>();
     let done = 0;
     for (const version of [...scan.versions].reverse()) {
-      options.onHistory?.(done++, scan.versions.length);
+      options.onHistory?.(++done, scan.versions.length);
       try {
         const scripts = [];
         for (const s of await versionScripts(scan, client, version.hash)) {

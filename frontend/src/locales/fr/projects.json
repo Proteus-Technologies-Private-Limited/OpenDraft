@@ -770,6 +770,7 @@
     "historyOption_other": "Inclure l’historique des versions ({{count}} versions)",
     "historyHint": "Laissez-le de côté pour une archive plus légère à transmettre ; gardez-le pour une sauvegarde complète.",
     "noHistory": "Ce projet n’a aucun historique des versions à inclure.",
+    "historyUnread": "Ce stockage ne peut pas fournir son historique des versions : l’archive ne l’inclura pas.",
     "filesOmitted": "Les fichiers du projet sont laissés de côté : ils ne peuvent être lus que dans les applications de bureau et mobiles.",
     "filesOmittedImport": "Cette archive ne contient aucun fichier : elle a été créée là où ils ne pouvaient pas être lus.",
     "historyNotHere": "Cet emplacement ne peut pas reprendre les versions enregistrées : l’historique des versions sera laissé de côté.",

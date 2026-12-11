@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { testSchema, block, marked, doc } from '../test/screenplaySchema';
-import { countElements, DIALOGUE_ONLY, removedCount, removeElementsTransaction } from './removeElements';
+import { countElements, DIALOGUE_ONLY, removedCount, removeElementsTransaction, withoutSuggestionsDoc } from './removeElements';
 
 const state = (...blocks: ReturnType<typeof block>[]) =>
   EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(...blocks)) });
@@ -113,5 +113,22 @@ describe('remove elements', () => {
     const hasNote = (d: EditorState['doc']) => d.rangeHasMark(0, d.content.size, testSchema.marks.scriptNote);
     expect(hasNote(removeElementsTransaction(noted, [])!.doc)).toBe(true);
     expect(hasNote(removeElementsTransaction(noted, [], true)!.doc)).toBe(false);
+  });
+
+  it('refuses to leave only a title page', () => {
+    const titled = state(block('titlePage', 'THE SCRIPT'), block('action', 'Ana pours coffee.'));
+    expect(removeElementsTransaction(titled, ['action'])).toBeNull();
+  });
+
+  it('works on the script without pending suggestions when asked', () => {
+    // Dialogue a reviewer suggested turning into: still action once the suggestion is set aside.
+    const suggested = { ...block('dialogue', 'Ana pours coffee.'), attrs: { suggestedType: { id: 's1', by: 'Reviewer', from: 'action' } } };
+    const live = state(block('sceneHeading', 'INT. KITCHEN - DAY'), suggested);
+    const plain = withoutSuggestionsDoc(live.doc);
+    expect(countElements(plain)).toEqual({ action: 1 });
+    const tr = removeElementsTransaction(EditorState.create({ doc: plain }), ['action'])!;
+    expect(types(tr)).toEqual(['sceneHeading']);
+    // Nothing to set aside: the same document back.
+    expect(withoutSuggestionsDoc(plain)).toBe(plain);
   });
 });
