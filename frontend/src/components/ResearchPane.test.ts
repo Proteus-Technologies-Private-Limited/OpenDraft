@@ -54,6 +54,19 @@ describe('AssetContent', () => {
     expect(html('application/pdf')).toContain('/assets/a1?disposition=inline');
     expect(html('image/png')).toMatch(/<img[^>]+src="http:\/\/localhost\/api\/projects\/p1\/assets\/a1"/);
   });
+
+  it('leaves the desktop app\'s own file URLs as they are, on every platform', () => {
+    for (const url of ['asset://localhost/x.pdf', 'https://asset.localhost/x.pdf', 'http://asset.localhost/x.pdf']) {
+      expect(html('application/pdf', url)).toContain(`src="${url}"`);
+    }
+  });
+
+  it('lets the desktop app frame those URLs', async () => {
+    const { readFileSync } = await import('node:fs');
+    const conf = JSON.parse(readFileSync(new URL('../../../src-tauri/tauri.conf.json', import.meta.url), 'utf8'));
+    const frameSrc = (conf.app.security.csp as string).split(';').find((d) => d.trim().startsWith('frame-src'))!.split(/\s+/);
+    expect(frameSrc).toEqual(expect.arrayContaining(['asset://localhost', 'https://asset.localhost', 'http://asset.localhost']));
+  });
 });
 
 describe('openResearch', () => {

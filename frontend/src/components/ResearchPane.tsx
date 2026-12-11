@@ -21,7 +21,8 @@ const ResearchPane: React.FC<{ onRequestClose: () => void }> = ({ onRequestClose
   const assetId = useEditorStore((s) => s.researchAssetId);
   const openResearch = useEditorStore((s) => s.openResearch);
   const [failedFor, setFailedFor] = useState<string | null>(null);
-  const failed = !!projectId && failedFor === projectId;
+  // Until the files are listed some other way, e.g. by the Asset Manager.
+  const failed = !!projectId && failedFor === projectId && assets.length === 0;
 
   useEffect(() => {
     if (!projectId) return;
@@ -30,7 +31,7 @@ const ResearchPane: React.FC<{ onRequestClose: () => void }> = ({ onRequestClose
       .then((list) => { if (live) { setAssets(list); setFailedFor(null); } })
       .catch((err) => {
         console.error('[research] could not list assets', err);
-        if (live) setFailedFor(projectId);
+        if (live) { setAssets([]); setFailedFor(projectId); }
       });
     return () => { live = false; };
   }, [projectId, setAssets]);

@@ -36,7 +36,7 @@ export const AssetContent: React.FC<{ asset: Asset; assetUrl: string }> = ({ ass
   }
   if (mime.startsWith('audio/')) {
     return (
-      <audio controls className="asset-viewer-audio">
+      <audio key={assetUrl} controls className="asset-viewer-audio">
         <source src={assetUrl} type={mime} />
         {t('assetViewer.noAudio')}
       </audio>
@@ -44,7 +44,7 @@ export const AssetContent: React.FC<{ asset: Asset; assetUrl: string }> = ({ ass
   }
   if (mime.startsWith('video/')) {
     return (
-      <video controls className="asset-viewer-video">
+      <video key={assetUrl} controls className="asset-viewer-video">
         <source src={assetUrl} type={mime} />
         {t('assetViewer.noVideo')}
       </video>
@@ -67,9 +67,9 @@ export const AssetContent: React.FC<{ asset: Asset; assetUrl: string }> = ({ ass
   );
 };
 
-/** The backend sends files as downloads unless asked; asset:// and blob: URLs show inline already. */
+/** The backend sends files as downloads unless asked; Tauri asset and blob: URLs show inline already. */
 function inlineUrl(assetUrl: string): string {
-  return /^(asset|blob):/.test(assetUrl)
+  return /^(asset:|blob:|https?:\/\/asset\.localhost\/)/.test(assetUrl)
     ? assetUrl
     : assetUrl + (assetUrl.includes('?') ? '&' : '?') + 'disposition=inline';
 }
@@ -86,6 +86,9 @@ function useAssetSrc(projectId: string, asset: Asset): { url: string; failed: bo
       if (cancelled) { got?.revoke(); return; }
       revoke = got?.revoke ?? null;
       setLoaded({ key, url: got?.url ?? '', failed: !got });
+    }).catch((err) => {
+      console.error('[assets] could not load file', err);
+      if (!cancelled) setLoaded({ key, url: '', failed: true });
     });
     return () => { cancelled = true; revoke?.(); };
   }, [key, projectId, id, filename]);
@@ -123,15 +126,21 @@ const TextPreview: React.FC<{ url: string }> = ({ url }) => {
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
+    const abort = new AbortController();
     setText(null);
     setFailed(false);
-    fetch(url)
-      .then((r) => r.text())
+    fetch(url, { signal: abort.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
       .then(setText)
       .catch((err) => {
+        if (abort.signal.aborted) return;
         console.error('[assets] could not load text preview', err);
         setFailed(true);
       });
+    return () => abort.abort();
   }, [url]);
 
   return <pre className="asset-viewer-text">{failed ? t('assetViewer.loadFailed') : text ?? t('assetViewer.loading')}</pre>;
