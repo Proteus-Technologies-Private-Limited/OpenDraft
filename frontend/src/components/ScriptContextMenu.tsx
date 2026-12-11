@@ -44,7 +44,7 @@ import {
 import { showToast } from './Toast';
 import { removeScriptNoteMarks } from '../editor/scriptNoteMarks';
 import { pendingTagForRange } from '../utils/annotationSelection';
-import { applyCaseToRange, shouldUpperCase } from '../editor/caseTransform';
+import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
 import { REVISION_COLORS } from '../editor/revisionColors';
@@ -427,19 +427,11 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const handleStrike = () => { editor.chain().focus().toggleStrike().run(); onClose(); };
   const handleSubscript = () => { editor.chain().focus().toggleSubscript().run(); onClose(); };
   const handleSuperscript = () => { editor.chain().focus().toggleSuperscript().run(); onClose(); };
-  const handleAllCaps = () => {
-    if (!hasSelection) { onClose(); return; }
+  const caseDisabled = !hasSelection || locked.textTransform || !editor.isEditable;
+  const handleCase = (mode: CaseTransform | 'toggle') => {
+    if (caseDisabled) { onClose(); return; }
     const { from, to } = editor.state.selection;
-    // '\n' between blocks so the toggle reads the selection the way the page
-    // reads it; without a separator "END" and "Anna" ran together as "ENDAnna".
-    const upper = shouldUpperCase(editor.state.doc.textBetween(from, to, '\n'));
-    editor.chain().focus().command(({ tr, state }) => {
-      if (!applyCaseToRange(tr, state.doc, from, to, upper)) return false;
-      // Keep the selection on what was just changed, so the writer can see it
-      // and toggle straight back.
-      tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(from), tr.mapping.map(to)));
-      return true;
-    }).run();
+    editor.chain().focus().command(({ tr }) => applyCaseToSelection(tr, from, to, mode)).run();
     onClose();
   };
 
@@ -975,8 +967,14 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
               <span>{t('contextMenu.superscript')}</span>
             </div>
             <div className="ctx-separator" />
-            <div className={`ctx-item${locked.textTransform ? ' ctx-disabled' : ''}`} onClick={() => { if (!locked.textTransform) handleAllCaps(); }}>
+            <div className={`ctx-item${caseDisabled ? ' ctx-disabled' : ''}`} onClick={() => { if (!caseDisabled) handleCase('toggle'); }}>
               <span>{t('contextMenu.allCaps')}</span>
+            </div>
+            <div className={`ctx-item${caseDisabled ? ' ctx-disabled' : ''}`} onClick={() => { if (!caseDisabled) handleCase('lower'); }}>
+              <span>{t('contextMenu.lowercase')}</span>
+            </div>
+            <div className={`ctx-item${caseDisabled ? ' ctx-disabled' : ''}`} onClick={() => { if (!caseDisabled) handleCase('capitalize'); }}>
+              <span>{t('contextMenu.capitalizeWords')}</span>
             </div>
           </CtxSubmenu>
         )}

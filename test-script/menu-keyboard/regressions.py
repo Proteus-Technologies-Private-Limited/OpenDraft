@@ -817,8 +817,12 @@ class MenuKeyboard(unittest.TestCase):
         ).to_be_visible()
         self.page.get_by_role("button", name="Cancel", exact=True).click()
         self.open("Project")
+        self.row("Export Project as ZIP…").click()
+        dialog = self.page.get_by_role("dialog", name="Export Project")
+        save = dialog.get_by_role("button", name="Save Archive…")
+        expect(save).to_be_enabled()
         with self.page.expect_download() as download:
-            self.row("Export Project as ZIP…").click()
+            save.click()
         self.assertEqual(download.value.suggested_filename, "Keyboard Project.zip")
         self.assertEqual(self.errors, [])
 

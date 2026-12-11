@@ -8,6 +8,18 @@ import { useSettingsStore } from '../stores/settingsStore';
 type UsageLimit = { used: number; limit: number | null };
 type Usage = { plan_label: string; files: UsageLimit; storage_bytes: UsageLimit };
 
+function isUsageLimit(value: unknown): value is UsageLimit {
+  if (!value || typeof value !== 'object') return false;
+  const { used, limit } = value as Partial<UsageLimit>;
+  return Number.isFinite(used) && (limit === null || Number.isFinite(limit));
+}
+
+function isUsage(value: unknown): value is Usage {
+  if (!value || typeof value !== 'object') return false;
+  const { plan_label, files, storage_bytes } = value as Partial<Usage>;
+  return typeof plan_label === 'string' && isUsageLimit(files) && isUsageLimit(storage_bytes);
+}
+
 function formatStorage(value: number) {
   const options = { style: 'unit', maximumFractionDigits: 2 } as const;
   if (value >= 1e9) return formatNumber(value / 1e9, { ...options, unit: 'gigabyte' });
@@ -36,8 +48,8 @@ export default function AccountUsage() {
         // Servers without account limits answer 404: nothing to show.
         const usage = await authedFetch(`${base}/account/usage`, options, current);
         if (usage.ok && current()) {
-          const value: Usage = await usage.json();
-          if (current()) setResponse({ user: account, base, usage: value });
+          const value: unknown = await usage.json();
+          if (isUsage(value) && current()) setResponse({ user: account, base, usage: value });
         }
       } catch {
         // Usage is optional when a server is offline or does not support it.
@@ -47,7 +59,7 @@ export default function AccountUsage() {
     return () => abort.abort();
   }, [user, base]);
 
-  const usage = response?.user === user && response.base === base ? response.usage : null;
+  const usage = response && response.user === user && response.base === base ? response.usage : null;
   if (!usage || (usage.files.limit === null && usage.storage_bytes.limit === null)) return null;
 
   return (
