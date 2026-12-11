@@ -187,3 +187,74 @@ describeSqlite('local storage deleteVersion', () => {
     await expect(storage.deleteVersion(PROJECT, 'nope')).rejects.toThrow(/not found/i);
   });
 });
+
+describeSqlite('local storage version history from a project archive', () => {
+  it('writes check-ins under their own dates, and reads every script back, deleted ones too', async () => {
+    const { storage, textAt } = await setup();
+    const at = (text: string) => ({ text });
+    const first = await storage.importVersion(PROJECT, { message: 'First draft', date: '2025-03-01T09:00:00.000Z', scripts: [
+      { script_id: 'a', title: 'A', content: at('a1') },
+      { script_id: 'gone', title: 'Cut Scene', content: at('cut') },
+    ] });
+    const second = await storage.importVersion(PROJECT, { message: 'Second draft', date: '2025-04-01T09:00:00.000Z', scripts: [
+      { script_id: 'a', title: 'A', content: at('a1') }, // unchanged: stored once, inherited here
+      { script_id: 'b', title: 'B', content: at('b1') },
+    ] });
+
+    expect((await storage.getVersions(PROJECT)).map((v) => [v.message, v.date]))
+      .toEqual([['Second draft', '2025-04-01T09:00:00.000Z'], ['First draft', '2025-03-01T09:00:00.000Z']]);
+    expect(await textAt(second.hash, 'a')).toBe('a1');
+    expect(await storage.getVersionScripts(PROJECT, first.hash)).toEqual([
+      { script_id: 'a', title: 'A', content: { text: 'a1' } },
+      { script_id: 'gone', title: 'Cut Scene', content: { text: 'cut' } },
+    ]);
+  });
+
+  it('keeps an unchanged script readable when two check-ins share a date', async () => {
+    const { storage, textAt } = await setup();
+    const version = { message: 'Draft', date: '2025-03-01T09:00:00+00:00', scripts: [{ script_id: 'a', title: 'A', content: { text: 'a1' } }] };
+    const first = await storage.importVersion(PROJECT, version);
+    const second = await storage.importVersion(PROJECT, version);
+    expect(await textAt(second.hash, 'a')).toBe('a1');
+    expect(Date.parse(second.date) - Date.parse(first.date)).toBe(1);
+    expect((await storage.getVersions(PROJECT)).map((v) => v.hash)).toEqual([second.hash, first.hash]);
+  });
+
+  it('dates a check-in whose date cannot be read as now, so later check-ins still come after it', async () => {
+    const { storage, checkin } = await setup();
+    vi.setSystemTime(clock);
+    const imported = await storage.importVersion(PROJECT, { message: 'Imported', date: 'not a date', scripts: [] });
+    expect(imported.date).toBe(new Date(clock).toISOString());
+    const later = await checkin('Later');
+    expect((await storage.getVersions(PROJECT)).map((v) => v.message)).toEqual(['Later', 'Imported']);
+    expect(later.hash).not.toBe(imported.hash);
+  });
+
+  it('dates a check-in from the future as now, so the writer\'s next check-in still comes after it', async () => {
+    const { storage, checkin } = await setup();
+    vi.setSystemTime(clock);
+    const imported = await storage.importVersion(PROJECT, { message: 'Imported', date: '2999-01-01T00:00:00.000Z', scripts: [] });
+    expect(imported.date).toBe(new Date(clock).toISOString());
+    await checkin('Later');
+    expect((await storage.getVersions(PROJECT)).map((v) => v.message)).toEqual(['Later', 'Imported']);
+  });
+});
+
+describeSqlite('local storage importAsset', () => {
+  it('stores a file brought in under its id, whatever name it came with', async () => {
+    const { storage } = await setup();
+    const bring = (id: string, filename: string) =>
+      storage.importAsset(PROJECT, { id, filename, mime_type: 'image/png', bytes: new Uint8Array([1]) });
+    await bring('x1', '../../outside.png');
+    await bring('x2', 'poster.png');
+    await bring('x3', 'poster.png');
+    await bring('x4', 'no extension');
+    const names = sqlite.prepare('SELECT id, filename, original_name FROM assets ORDER BY id').all();
+    expect(names).toEqual([
+      { id: 'x1', filename: 'x1.png', original_name: '../../outside.png' },
+      { id: 'x2', filename: 'x2.png', original_name: 'poster.png' },
+      { id: 'x3', filename: 'x3.png', original_name: 'poster.png' },
+      { id: 'x4', filename: 'x4', original_name: 'no extension' },
+    ]);
+  });
+});

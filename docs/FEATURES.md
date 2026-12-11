@@ -22,6 +22,7 @@ A complete list of features in OpenDraft.
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
+- **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
 - **Character Interactions** -- A grid in Script Statistics of the scenes each pair of main characters speaks in together, with how often they answer each other, the first scene they share, and the pairs who never meet
 
 ## Story Planning
@@ -43,6 +44,7 @@ A complete list of features in OpenDraft.
 - **Multiple Projects** -- Organize all your screenplays with metadata (genre, logline, synopsis)
 - **Project Folders** -- On the desktop, save a project's scripts as files in any folder (external disk, RAID, network drive), with changes made elsewhere detected
 - **Asset Management** -- Attach reference images, research docs, and notes to projects
+- **Project Archives** -- Export a whole project as one ZIP to move it to another computer or account: every script, the project's properties, its whole file library, the Location Database and, if you choose, the version history. Both export and import show what the archive holds first and name anything that could not be read or brought in; import always makes a new project
 - **Location Profiles** -- A record of every place in the story, discovered from scene headings or added by hand, and kept with the project on every platform: what it looks like, named looks (Day, Night, Dressed for the party) with their own images, address, contact, availability, notes, aliases, tags, reference images with a main image shown in the list, and a Scenes tab with the look, setting note and who is there for every scene set there
 - **Scene Details** -- A panel that follows the cursor and shows the scene it is in: synopsis, location and the look it shows, a setting note, every character with the costumes they wear in order (including changes during the scene) and people there without speaking, production tags in the scene, and its shots with the references each needs. Add-ons can add buttons per scene or per shot (`sceneActions`), e.g. to make a clip from those references
 - **Sidekick** -- Track rewrites, collect ideas, and keep cut passages with the screenplay. File a selection into a task type, jump to its source, or put the text back. Built into every release as an add-on; turn it on in Settings → Add-ons. See the [Sidekick manual](../user-manual/sidekick.html).

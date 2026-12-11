@@ -108,7 +108,10 @@
       "bulletList": "ബുള്ളറ്റ് ലിസ്റ്റ്",
       "numberedList": "നമ്പറിട്ട ലിസ്റ്റ്",
       "blockQuote": "ബ്ലോക്ക് ഉദ്ധരണി"
-    }
+    },
+    "exportEpub": "EPUB ഇ-ബുക്കായി എക്സ്പോർട്ട് ചെയ്യുക",
+    "exportEpubFailed": "EPUB എക്സ്പോർട്ട് ചെയ്യാനായില്ല",
+    "contents": "ഉള്ളടക്കം"
   },
   "timeline": {
     "title": "സ്റ്റോറി ടൈംലൈൻ",
