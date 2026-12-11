@@ -9,6 +9,7 @@ import { InkAwareColor } from './extensions/InkAwareColor';
 import { Authorship } from './extensions/Authorship';
 import { KEEP_AUTHOR_META, revisionMarksPlugin, revisionOf, type RevisionConfig } from './revisionMarks';
 import { reorderSceneTransaction } from './sceneReorder';
+import { resolveSuggestionsTransaction, suggestTransaction } from './suggestions';
 import { AUTHOR_ATTR, authorColor, authorOf, authorsIn } from './authorship';
 
 const schema = getSchema([...testExtensions, RevisionTextStyle, InkAwareColor, RevisionMark, Authorship]);
@@ -106,5 +107,26 @@ describe('who wrote what, as text moves', () => {
     const rule = schema.marks.textStyle.spec.parseDOM!.find((r) => 'tag' in r && r.tag === 'span')!;
     const parsed = (rule.getAttrs as (el: HTMLElement) => Record<string, unknown>)(el);
     expect(parsed[AUTHOR_ATTR]).toBe('Ana');
+  });
+  it('keeps a moved scene\'s revision marks with Revision Mode off', () => {
+    const blueByAna = { type: 'text', text: 'Revised.', marks: [{ type: 'textStyle', attrs: { [AUTHOR_ATTR]: 'Ana', revision: 'Blue' } }] };
+    const state = setup([
+      { type: 'sceneHeading', content: [{ type: 'text', text: 'INT. A' }] },
+      { type: 'action', content: [blueByAna] },
+      { type: 'sceneHeading', content: [{ type: 'text', text: 'INT. B' }] },
+      { type: 'action', content: [{ type: 'text', text: 'Nobody.' }] },
+    ], { enabled: false, color: 'Pink', author: 'Ben' });
+    const moved = runs(state.apply(reorderSceneTransaction(state, 0, 1)!).doc).find(([text]) => text === 'Revised.');
+    expect(moved).toEqual(['Revised.', 'Ana', 'Blue']);
+  });
+
+  it('gives accepted words to whoever suggested them in the session', () => {
+    const config: RevisionConfig = { enabled: false, color: 'Blue', author: 'Ben' };
+    let state = setup([block('action', 'He waits.')], { ...config, author: 'Ana' });
+    const typing = state.tr.insertText(' Runs.', end(state.doc));
+    state = state.apply(suggestTransaction(state, typing, { by: 'Ana', uid: 'ana-window', now: 1000 }));
+    state = setup([state.doc.toJSON().content[0]], config);
+    state = state.apply(resolveSuggestionsTransaction(state, () => true, true)!);
+    expect(runs(state.doc)).toEqual([['He waits.', null, null], [' Runs.', 'Ana', null]]);
   });
 });

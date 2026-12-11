@@ -16,7 +16,7 @@ const AuthorLegend: React.FC<{ editor: Editor | null }> = ({ editor }) => {
   const authors = useMemo(() => (doc ? authorsIn(doc) : []), [doc]);
   const setVisible = useEditorStore((s) => s.setAuthorsVisible);
   return (
-    <div className="author-legend" role="status">
+    <div className="author-legend" role="group" aria-label={t('authors.title')}>
       <span className="author-legend-title">{t('authors.title')}</span>
       {authors.length === 0
         ? <span className="author-legend-empty">{t('authors.none')}</span>

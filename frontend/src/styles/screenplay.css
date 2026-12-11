@@ -4918,7 +4918,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .author-legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .author-legend-swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--fd-border); }
 .author-legend-close {
-  margin-left: auto; border: none; background: none; color: var(--fd-text-muted);
+  margin-inline-start: auto; border: none; background: none; color: var(--fd-text-muted);
   font-size: 16px; line-height: 1; cursor: pointer;
   min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center;
 }

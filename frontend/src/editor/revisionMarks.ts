@@ -234,7 +234,8 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
       if (config.enabled) {
         if (text) setRevision(tr, type, from, to, config.color);
         else flagBlock(tr, to, config.color);
-      } else if (text) {
+      } else if (text && !r.keepAuthor) {
+        // Moved or accepted text keeps the revision it was written in.
         setRevision(tr, type, from, to, null);
       }
     } else if (config.enabled && r.deleted) {
@@ -242,6 +243,12 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
     }
   }
   return tr;
+}
+
+/** Record `name` as the writer of the text in [from, to). */
+export function setAuthor(tr: Transaction, from: number, to: number, name: string): void {
+  const type = carrierType({ schema: tr.doc.type.schema }, AUTHOR_ATTR);
+  if (type) setStyleAttr(tr, type, from, to, AUTHOR_ATTR, name);
 }
 
 /** Remove every revision mark and block flag — "Clear Revision Marks". */
