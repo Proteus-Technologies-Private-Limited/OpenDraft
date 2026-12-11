@@ -46,7 +46,7 @@ import { importBatchItem, singleImport } from '../utils/batchImport';
 import { isImportCancelled } from '../utils/pdfImportReview';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportSavedScript, uniqueFileNames, SAVED_EXPORT_EXTENSIONS, type SavedExportFormat } from '../utils/savedScriptExport';
-import { exportProjectAsZip } from '../utils/zipExport';
+import { ArchiveExportDialog } from './ProjectArchiveDialog';
 import { DEFAULT_TAG_CATEGORIES, useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -1145,6 +1145,7 @@ const ProjectView: React.FC = () => {
 
   // Several scripts in one ZIP (BatchExportDialog), or straight away with a preset. Treatments are not scripts to print.
   const [batchExport, setBatchExport] = useState<{ preset?: ExportPreset } | null>(null);
+  const [showArchiveExport, setShowArchiveExport] = useState(false);
   const exportPresets = useSettingsStore((s) => s.exportPresets);
   const exportableScripts = React.useMemo(
     () => allSortedScripts.filter((s) => s.format !== 'treatment'),
@@ -1201,23 +1202,6 @@ const ProjectView: React.FC = () => {
     }
   };
 
-  /** Export the whole project as a zip, from the Project menu. */
-  const handleExportProject = () => {
-    if (!projectId) return;
-    exportProjectAsZip(projectId, client)
-      .then(({ saved, assetsOmitted, missingAssets }) => {
-        if (!saved) return;
-        if (assetsOmitted) {
-          showToast(translate('projects:view.zip.assetsOmitted'), 'info');
-        } else if (missingAssets.length > 0) {
-          showToast(translate('projects:view.zip.missingImages', { count: missingAssets.length }), 'info');
-        } else {
-          showToast(translate('projects:view.zip.done'), 'success');
-        }
-      })
-      .catch((err) => showToast(translate('projects:view.exportFailed', { error: err instanceof Error ? err.message : String(err) }), 'error'));
-  };
-
   // The open project's own commands. One list, shown twice: as the Project
   // menu in the menu bar and as the Project ▾ button in the header.
   const projectMenuItems: MenuItem[] = tidySeparators([
@@ -1263,7 +1247,7 @@ const ProjectView: React.FC = () => {
     {
       icon: <FaFileArchive />,
       label: translate('menu:file.exportProjectZip'),
-      action: handleExportProject,
+      action: () => setShowArchiveExport(true),
       disabled: !projectId || loading,
     },
   ]);
@@ -1763,6 +1747,10 @@ const ProjectView: React.FC = () => {
           onProjectChanged={(updated) => setProject(updated)}
           onScriptsChanged={() => { void fetchScripts(); void fetchFileLinks(); }}
         />
+      )}
+
+      {showArchiveExport && projectId && (
+        <ArchiveExportDialog projectId={projectId} client={client} onClose={() => setShowArchiveExport(false)} />
       )}
 
       {batchExport && projectId && (

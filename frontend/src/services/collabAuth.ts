@@ -211,6 +211,20 @@ export interface DeviceRecord {
   current: boolean;
 }
 
+function isDeviceRecord(value: unknown): value is DeviceRecord {
+  if (!value || typeof value !== 'object') return false;
+  const device = value as Partial<DeviceRecord>;
+  return typeof device.deviceId === 'string'
+    && typeof device.deviceName === 'string'
+    && (device.platform === null || typeof device.platform === 'string')
+    && (device.userAgent === null || typeof device.userAgent === 'string')
+    && (device.ipAddress === null || typeof device.ipAddress === 'string')
+    && typeof device.trusted === 'boolean'
+    && typeof device.firstSeenAt === 'string'
+    && typeof device.lastSeenAt === 'string'
+    && typeof device.current === 'boolean';
+}
+
 // ── API methods ──
 
 export const collabAuthApi = {
@@ -311,9 +325,14 @@ export const collabAuthApi = {
       body: JSON.stringify({ enabled }),
     }),
 
-  listDevices: () =>
-    backendAuthedRequest<{ devices: DeviceRecord[] }>('/devices')
-      .then((r) => r.devices),
+  listDevices: async (): Promise<DeviceRecord[]> => {
+    const response = await backendAuthedRequest<{ devices?: unknown } | null>('/devices');
+    const devices = response?.devices;
+    if (!Array.isArray(devices) || !devices.every(isDeviceRecord)) {
+      throw new Error('Invalid signed-in devices response');
+    }
+    return devices;
+  },
 
   revokeDevice: (deviceId: string) =>
     backendAuthedRequest<{ message: string }>(

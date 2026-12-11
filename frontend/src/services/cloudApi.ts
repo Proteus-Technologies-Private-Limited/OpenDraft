@@ -119,6 +119,16 @@ export const cloudApi = {
       method: 'PUT', body: JSON.stringify({ locations, expected_revision: revision }),
     }, scope),
 
+  /** The project's Location Database, for an archive of the project. */
+  listLocations: (projectId: string, scope?: CloudRequestScope) =>
+    request<{ locations: LocationEntry[] }>(`/projects/${projectId}/location-list`, undefined, scope).then((r) => r.locations ?? []),
+
+  /** Replace an asset's tags. */
+  updateAssetTags: (projectId: string, assetId: string, tags: string[], scope?: CloudRequestScope) =>
+    request<unknown>(`/projects/${projectId}/assets/${encodeURIComponent(assetId)}/tags`, {
+      method: 'PUT', body: JSON.stringify(tags),
+    }, scope),
+
   listAssets: (projectId: string, scope?: CloudRequestScope) =>
     request<{ assets: Array<{ id: string; filename: string; original_name: string; mime_type: string; size_bytes: number }> }>(
       `/projects/${projectId}/assets/`, undefined, scope).then(r => r.assets ?? []),
@@ -153,7 +163,7 @@ export const cloudApi = {
       throw new CloudUnreachable(t('messages:cloud.cannotReach', { detail: err instanceof Error ? err.message : String(err) }));
     }
     if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null), `Cloud asset: ${res.status}`);
-    return readBody(() => res.json() as Promise<{ id: string }>);
+    return readBody(() => res.json() as Promise<{ id: string; filename?: string }>);
   },
 
   /** Whether a batch of new files fits the account's limits, before any is

@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { testSchema, block, doc } from '../test/screenplaySchema';
 import { EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
-import { collectStoryboard, followPosition, frameCount, frameOwner, moveFrame, readStoryboard, type StoryboardFrame } from './storyboard';
+import {
+  collectStoryboard, followPosition, frameCount, frameOwner, freshFrameIds, moveFrame, readStoryboard, throughWholeReplace, type StoryboardFrame,
+} from './storyboard';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { remapAssets } from './zipImport';
 
@@ -89,6 +91,37 @@ describe('storyboard', () => {
     remote((b) => b.filter((n) => n.content?.[0]?.text !== 'WIDE - ANGLE ON THE SEA'));
     expect(followed.current()).toBeNull();
     followed.stop();
+  });
+
+  it('follows an element through one change that edits text on both sides of it', () => {
+    const before = testSchema.nodeFromJSON(doc(
+      block('sceneHeading', 'INT. A'), block('action', 'One.'), block('shot', 'TARGET'), block('action', 'Two.'),
+    ));
+    const after = testSchema.nodeFromJSON(doc(
+      block('sceneHeading', 'INT. A'), block('action', 'One, edited.'), block('shot', 'TARGET'), block('action', 'Two, edited.'),
+    ));
+    const at = before.child(0).nodeSize + before.child(1).nodeSize;
+    const found = throughWholeReplace(before, after, at);
+    expect(found === null ? null : after.nodeAt(found)!.textContent).toBe('TARGET');
+  });
+
+  it('tells apart like empty shots side by side', () => {
+    const shots = (...texts: string[]) => texts.map((text) => (text ? block('shot', text) : { type: 'shot' }));
+    const before = testSchema.nodeFromJSON(doc(block('action', 'Start.'), ...shots('', '', 'LAST')));
+    const after = testSchema.nodeFromJSON(doc(block('action', 'Start, edited.'), ...shots('', '', 'LAST')));
+    const second = before.child(0).nodeSize + before.child(1).nodeSize;
+    expect(throughWholeReplace(before, after, second)).toBe(after.child(0).nodeSize + after.child(1).nodeSize);
+    const first = before.child(0).nodeSize;
+    expect(throughWholeReplace(before, after, first)).toBe(after.child(0).nodeSize);
+  });
+
+  it('gives pasted frames new ids when the script already has them', () => {
+    const pasted = testSchema.nodeFromJSON(doc(withFrames(block('shot', 'COPY'), [frame('f2'), frame('new')]))).content;
+    const fresh = readStoryboard(freshFrameIds(pasted, new Set(['f1', 'f2'])).child(0).attrs.storyboard);
+    expect(fresh.map((f) => f.id === 'f2')).toEqual([false, false]);
+    expect(fresh[1].id).toBe('new');
+    expect(fresh.map((f) => f.assetId)).toEqual(['a-f2', 'a-new']);
+    expect(freshFrameIds(pasted, new Set(['other']))).toBe(pasted);
   });
 
   it('finds the element holding a frame wherever it is now', () => {

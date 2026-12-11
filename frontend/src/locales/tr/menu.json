@@ -266,6 +266,9 @@
     "strikethrough": "Üstü çizili",
     "subscript": "Alt simge",
     "superscript": "Üst simge",
+    "allCaps": "BÜYÜK HARF",
+    "lowercase": "küçük harf",
+    "capitalizeWords": "Her Sözcüğün İlk Harfi Büyük",
     "alignment": "Hizalama",
     "alignLeft": "Sola hizala",
     "alignCenter": "Ortala",
@@ -418,6 +421,8 @@
     "nameIdeas": "Karakter Adı Fikirleri…",
     "storyboard": "Hikâye panosu…",
     "storyboardTip": "Her sahne ve çekim için kareler",
+    "removeElements": "Öğeleri kaldır…",
+    "removeElementsTip": "Bir türdeki tüm öğeleri senaryodan çıkarın ya da onlarsız bir kopya oluşturun",
     "shortenScript": "Senaryoyu Kısalt…",
     "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar",
     "thesaurus": "Eş Anlamlılar Sözlüğü…"

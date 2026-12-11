@@ -271,6 +271,9 @@
     "strikethrough": "Tachado",
     "subscript": "Subíndice",
     "superscript": "Superíndice",
+    "allCaps": "TODO EN MAYÚSCULAS",
+    "lowercase": "todo en minúsculas",
+    "capitalizeWords": "Poner En Mayúsculas Cada Palabra",
     "alignment": "Alineación",
     "alignLeft": "Alinear a la izquierda",
     "alignCenter": "Centrar",
@@ -423,6 +426,8 @@
     "nameIdeas": "Ideas de nombres para personajes…",
     "storyboard": "Guion gráfico…",
     "storyboardTip": "Imágenes para cada escena y cada plano",
+    "removeElements": "Quitar elementos…",
+    "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
     "shortenScript": "Acortar guion…",
     "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
     "thesaurus": "Diccionario de sinónimos…"

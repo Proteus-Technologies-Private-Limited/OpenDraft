@@ -286,6 +286,9 @@
     "strikethrough": "يتوسطه خط",
     "subscript": "منخفض",
     "superscript": "مرتفع",
+    "allCaps": "أحرف كبيرة",
+    "lowercase": "أحرف صغيرة",
+    "capitalizeWords": "أحرف كبيرة لبداية كل كلمة",
     "alignment": "المحاذاة",
     "alignLeft": "محاذاة لليسار",
     "alignCenter": "توسيط",
@@ -438,6 +441,8 @@
     "nameIdeas": "أفكار لأسماء الشخصيات…",
     "storyboard": "لوحة القصة…",
     "storyboardTip": "إطارات مصورة لكل مشهد ولقطة",
+    "removeElements": "إزالة العناصر…",
+    "removeElementsTip": "إخراج كل عناصر نوع ما من النص، أو إنشاء نسخة بدونها",
     "shortenScript": "تقصير السيناريو…",
     "shortenScriptTip": "العثور على الأسطر التي يمكن للسيناريو الاستغناء عنها: المسافات الزائدة والفقرات التي تنتهي بكلمة أو كلمتين",
     "thesaurus": "قاموس المرادفات…"

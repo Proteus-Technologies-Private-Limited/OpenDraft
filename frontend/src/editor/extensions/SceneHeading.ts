@@ -2,7 +2,7 @@ import { Node, mergeAttributes } from '@tiptap/core';
 import { sceneUidPastePlugin } from '../../utils/beatScenes';
 import { safeSequenceColor } from '../../utils/formatAnnotations';
 import { SCENE_DETAILS_ATTR, readSceneDetails, sceneDetailsAttr } from '../../utils/sceneDetails';
-import { STORYBOARD_ATTR, storyboardAttribute } from '../../utils/storyboard';
+import { STORYBOARD_ATTR, storyboardAttribute, storyboardPastePlugin } from '../../utils/storyboard';
 
 export const SceneHeading = Node.create({
   name: 'sceneHeading',
@@ -140,6 +140,6 @@ export const SceneHeading = Node.create({
   },
 
   addProseMirrorPlugins() {
-    return [sceneUidPastePlugin()];
+    return [sceneUidPastePlugin(), storyboardPastePlugin()];
   },
 });

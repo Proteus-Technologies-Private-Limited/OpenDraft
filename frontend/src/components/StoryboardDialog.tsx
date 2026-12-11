@@ -14,6 +14,7 @@ import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { hasAvContent } from '../utils/avDocument';
 import { pickImageFile } from '../utils/avFrame';
 import { buildImageAttrs } from '../utils/insertImage';
+import { api } from '../services/api';
 import { goToPosition } from '../utils/storyPanels';
 import { uuid } from '../utils/uuid';
 import { showToast } from './Toast';
@@ -63,7 +64,7 @@ function Frame({ frame, index, count, editable, onCaption, onMove, onRemove }: F
         <span className="storyboard-frame-buttons">
           <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label={t('storyboard.earlier', { frame: number })}>{back}</button>
           <button type="button" onClick={() => onMove(1)} disabled={index === count - 1} aria-label={t('storyboard.later', { frame: number })}>{ahead}</button>
-          <button type="button" onClick={onRemove}>{t('storyboard.remove')}</button>
+          <button type="button" onClick={onRemove} aria-label={t('storyboard.removeFrame', { frame: number })}>{t('storyboard.remove')}</button>
         </span>
       )}
     </li>
@@ -74,6 +75,7 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   const { t } = useTranslation(['tools', 'common', 'messages', 'menu']);
   const dialog = useRef<HTMLDialogElement>(null);
   const restoreFocus = useRef(true);
+  const mounted = useRef(true);
   const doc = useEditorDoc(editor);
   const project = useProjectStore((s) => s.currentProject);
   // Suggest Changes tracks text, not frames, so frames wait until it is off.
@@ -90,9 +92,11 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   useEffect(() => {
     const opener = document.activeElement;
     const element = dialog.current;
+    mounted.current = true;
     element?.showModal();
     const unregister = element ? registerModal(element) : () => {};
     return () => {
+      mounted.current = false;
       element?.close();
       unregister();
       if (restoreFocus.current && opener instanceof HTMLElement && opener.isConnected) opener.focus();
@@ -102,10 +106,10 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   // Read at the moment of the change: the script may have become read-only, or Suggest Changes come on.
   const canEdit = () => !!editor && !editor.isDestroyed && editor.isEditable && !useSuggestModeStore.getState().suggesting;
 
-  const change = (frameId: string, edit: (frames: StoryboardFrame[], index: number) => StoryboardFrame[]) => {
+  const change = (frameId: string, edit: (frames: StoryboardFrame[], index: number) => StoryboardFrame[], history = true) => {
     if (!editor || !canEdit()) return;
     try {
-      changeFrame(editor, frameId, edit);
+      changeFrame(editor, frameId, edit, { history });
     } catch (err) {
       console.error('[storyboard] could not change the frames', err);
       showToast(t('storyboard.changeFailed'), 'error');
@@ -117,6 +121,8 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
     setBusy(true);
     // The writer can keep editing while the picture is picked and stored; the frame follows its scene or shot.
     const target = followPosition(editor, pos);
+    // A picture stored but not yet in a frame: closed, made read-only or its scene deleted during the upload.
+    let unused: { projectId: string; assetId: string } | null = null;
     try {
       const file = await pickImageFile();
       if (!file) return;
@@ -124,21 +130,26 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
         showToast(t('messages:avFrame.notImage'), 'error');
         return;
       }
-      // Gone while the picker was open: nothing is stored for a frame with nowhere to go.
+      // Checked again before anything is stored: a picture with nowhere to go would only take up room.
+      const stillWanted = () => mounted.current && canEdit();
+      if (!stillWanted()) return;
       if (target.current() === null) throw new Error(t('storyboard.targetGone'));
       const image = await buildImageAttrs(file, ['storyboard']);
       if (!image.assetId || !image.projectId) throw new Error(t('storyboard.notStored'));
-      const frame: StoryboardFrame = { id: uuid(), assetId: image.assetId, projectId: image.projectId, filename: image.filename, caption: '' };
+      unused = { projectId: image.projectId, assetId: image.assetId };
       const at = target.current();
-      if (!canEdit()) return;
+      if (!stillWanted()) return;
       if (at === null) throw new Error(t('storyboard.targetGone'));
+      const frame: StoryboardFrame = { id: uuid(), assetId: image.assetId, projectId: image.projectId, filename: image.filename, caption: '' };
       writeStoryboard(editor, at, (frames) => [...frames, frame]);
+      unused = null;
     } catch (err) {
       console.error('[storyboard] could not add the frame', err);
       showToast(t('storyboard.addFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
       target.stop();
-      setBusy(false);
+      if (unused) api.deleteAsset(unused.projectId, unused.assetId).catch((err) => console.warn('[storyboard] could not remove the unused picture', err));
+      if (mounted.current) setBusy(false);
     }
   };
 
@@ -177,7 +188,8 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
               index={i}
               count={frames.length}
               editable={editable}
-              onCaption={(caption) => change(frame.id, (list) => list.map((f) => (f.id === frame.id ? { ...f, caption } : f)))}
+              // Kept out of Undo, as other scene details are: a step per keystroke would bury the script's own edits.
+              onCaption={(caption) => change(frame.id, (list) => list.map((f) => (f.id === frame.id ? { ...f, caption } : f)), false)}
               onMove={(by) => change(frame.id, (list, at) => moveFrame(list, at, at + by))}
               onRemove={() => change(frame.id, (list) => list.filter((f) => f.id !== frame.id))}
             />
