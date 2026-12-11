@@ -6697,7 +6697,7 @@ const ScreenplayEditor: React.FC = () => {
           isCollabGuest={isCollabGuest}
         />
       )}
-      {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}
+      {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog editor={editor} />}
       {!isHistoryMode && thesaurusOpen && editor && <ThesaurusDialog editor={editor} onClose={closeThesaurus} />}
       {!isHistoryMode && formatPanelOpen && editor && (
         <FormatPanel editor={editor} onClose={() => setFormatPanelOpen(false)} />

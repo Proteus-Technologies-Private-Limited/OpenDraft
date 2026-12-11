@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import type { Editor } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
-import { useProjectStore } from '../stores/projectStore';
-import { dayKey, draftPlan, type DraftPlan } from '../utils/writingGoals';
+import { useEditorStore } from '../stores/editorStore';
+import { countWords, dayKey, draftPlan, type DraftPlan } from '../utils/writingGoals';
 import Select from './Select';
 
 const SPRINT_LENGTHS = [5, 10, 15, 20, 25, 30, 45, 60];
 
 /** Tools → Writing Goals & Sprints: set goals, see today, start a sprint. */
-const WritingGoalsDialog: React.FC = () => {
+const WritingGoalsDialog: React.FC<{ editor: Editor | null }> = ({ editor }) => {
   const { t } = useTranslation(['tools', 'common']);
   const goals = useWritingGoalsStore((s) => s.goals);
   const setGoals = useWritingGoalsStore((s) => s.setGoals);
@@ -19,16 +20,19 @@ const WritingGoalsDialog: React.FC = () => {
   const startSprint = useWritingGoalsStore((s) => s.startSprint);
   const endSprint = useWritingGoalsStore((s) => s.endSprint);
   const setOpen = useWritingGoalsStore((s) => s.setDialogOpen);
-  // The open script's length, as the tracker last counted it. Just after
-  // switching scripts that is still the previous one's, so it is not shown.
-  const baseline = useWritingGoalsStore((s) => s.baseline);
-  const scriptKey = useProjectStore((s) => s.currentScriptId) || 'unsaved';
+  // Counted from the open script itself: the tracker's count lags a switch of script.
+  const pages = useEditorStore((s) => s.pageCount);
+  const words = useMemo(() => {
+    if (!editor || editor.isDestroyed) return 0;
+    const doc = editor.state.doc;
+    return countWords(doc.textBetween(0, doc.content.size, ' ', ' '));
+  }, [editor]);
   const [minutes, setMinutes] = useState(15);
   const [noBackspace, setNoBackspace] = useState(false);
   const today = history[dayKey(new Date())]?.words ?? 0;
   const close = () => setOpen(false);
   const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0));
-  const plan = baseline && baseline.scriptKey === scriptKey ? draftPlan(goals, baseline, new Date()) : null;
+  const plan = editor ? draftPlan(goals, { words, pages }, new Date()) : null;
   const amount = (p: DraftPlan, n: number) => (p.unit === 'pages' ? t('goals.draft.pages', { count: n }) : t('goals.draft.words', { count: n }));
   const planText = (p: DraftPlan) => {
     const progress = t('goals.draft.progress', { done: p.done, target: amount(p, p.target) });

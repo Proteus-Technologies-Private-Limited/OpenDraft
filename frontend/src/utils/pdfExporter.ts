@@ -818,6 +818,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
 
   // Labels for numbered elements, on a copy. The very same document comes back
   // when nothing is numbered, so nothing below can tell the difference.
+  const unnumbered = doc;
   doc = withElementNumbers(doc, {
     visible: options?.elementNumbersVisible !== false,
     // Omitted options preserve stored references without enabling counters.
@@ -830,7 +831,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
 
   const highlighting = !!options?.highlightCharacters?.length;
   if (highlighting) {
-    doc = highlightCharacterLines(doc, options!.highlightCharacters!, { clean: options!.textColors === false });
+    doc = highlightCharacterLines(doc, options!.highlightCharacters!, { clean: options!.textColors === false, cues: unnumbered });
   }
 
   if (!doc || !doc.content || doc.content.length === 0) {

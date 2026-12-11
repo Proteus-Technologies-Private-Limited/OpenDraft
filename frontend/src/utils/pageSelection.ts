@@ -65,9 +65,9 @@ export function keepLocation(doc: JSONContent, location: string): (i: number) =>
 }
 
 /** Whether a dual-dialogue block has the character speaking in it. */
-function dualHasSpeaker(node: JSONContent, name: string): boolean {
-  return (node.content ?? []).some((col) => (col.content ?? [])
-    .some((c) => c.type === 'character' && cueName(jsonBlockText(c)) === name));
+/** Whether a cue for `name` sits anywhere inside a dual-dialogue or AV block. */
+function holdsSpeaker(node: JSONContent, name: string): boolean {
+  return (node.content ?? []).some((c) => (c.type === 'character' ? cueName(jsonBlockText(c)) === name : holdsSpeaker(c, name)));
 }
 
 /**
@@ -87,7 +87,7 @@ export function keepCharacter(doc: JSONContent, character: string): (i: number) 
       if (speaking) keep.add(i);
     } else {
       speaking = false;
-      if (type === 'dualDialogue' && dualHasSpeaker(node, name)) keep.add(i);
+      if (holdsSpeaker(node, name)) keep.add(i);
     }
   });
   return (i) => keep.has(i);
@@ -187,7 +187,7 @@ export function speakingCharacters(doc: JSONContent): string[] {
       const name = cueName(jsonBlockText(node));
       if (name && !names.includes(name)) names.push(name);
     }
-    if (node.type === 'dualDialogue' || node.type === 'dualDialogueColumn') (node.content ?? []).forEach(add);
+    else (node.content ?? []).forEach(add);
   };
   (doc.content ?? []).forEach(add);
   return names;

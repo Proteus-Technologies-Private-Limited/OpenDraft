@@ -10,6 +10,7 @@
 import type { JSONContent } from '@tiptap/react';
 import { cueName } from './scriptStatistics';
 import { jsonBlockText } from './nodeText';
+import { isNonPrintingType } from './nonPrinting';
 
 /** Light enough to read black text through, and told apart from each other. */
 export const CHARACTER_HIGHLIGHT_COLORS = ['#fff176', '#a5d6a7', '#90caf9', '#f48fb1', '#ffcc80', '#ce93d8'] as const;
@@ -59,20 +60,28 @@ const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'av
 /**
  * `names` are character names as speakingCharacters() gives them; each is
  * highlighted in characterHighlightColor(its index).
+ *
+ * `cues` is the same document before labels were written into its text
+ * (withElementNumbers' inlineAsText): cue names are read from it, so a
+ * numbered cue still matches. It must have the same blocks as `doc`.
  */
-export function highlightCharacterLines(doc: JSONContent, names: readonly string[], options: { clean: boolean }): JSONContent {
+export function highlightCharacterLines(
+  doc: JSONContent, names: readonly string[], options: { clean: boolean; cues?: JSONContent },
+): JSONContent {
   const colours = new Map(names.map((name, i) => [cueName(name), characterHighlightColor(i)]));
-  const walk = (content: JSONContent[]): JSONContent[] => {
+  const walk = (content: JSONContent[], source: JSONContent[]): JSONContent[] => {
     let colour: string | null = null;
-    return content.map((node) => {
+    return content.map((node, i) => {
       if (CONTAINERS.has(node.type ?? '')) {
         colour = null;
-        return { ...node, content: walk(node.content ?? []) };
+        return { ...node, content: walk(node.content ?? [], source[i]?.content ?? []) };
       }
-      if (node.type === 'character') colour = colours.get(cueName(jsonBlockText(node))) ?? null;
+      // Off the page, so it does not come between a cue and its speech.
+      if (isNonPrintingType(node.type)) return node;
+      if (node.type === 'character') colour = colours.get(cueName(jsonBlockText(source[i] ?? node))) ?? null;
       else if (!SPEECH.has(node.type ?? '')) colour = null;
       return paint(node, colour, options.clean);
     });
   };
-  return { ...doc, content: walk(doc.content ?? []) };
+  return { ...doc, content: walk(doc.content ?? [], (options.cues ?? doc).content ?? []) };
 }

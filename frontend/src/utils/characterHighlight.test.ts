@@ -82,4 +82,19 @@ describe('highlighting characters\' lines', () => {
     const out = highlightCharacterLines(doc, ['maya (cont\'d)'], { clean: false });
     expect(highlightOf(out.content![1])).toBe(characterHighlightColor(0));
   });
+  it('carries a cue\'s highlight past a note or section, which never prints', () => {
+    const d: JSONContent = { type: 'doc', content: [
+      block('character', 'MAYA'), block('note', 'Fix this'), block('section', 'Act two'), block('dialogue', 'Hi.'),
+    ] };
+    const out = highlightCharacterLines(d, ['MAYA'], { clean: false });
+    expect(out.content!.map(highlightOf)).toEqual([characterHighlightColor(0), null, null, characterHighlightColor(0)]);
+  });
+
+  it('reads cue names from the document before inline numbers were written in', () => {
+    const before: JSONContent = { type: 'doc', content: [block('character', 'MAYA'), block('dialogue', 'Hi.')] };
+    const numbered: JSONContent = { type: 'doc', content: [block('character', '1 MAYA'), block('dialogue', '2 Hi.')] };
+    const out = highlightCharacterLines(numbered, ['MAYA'], { clean: false, cues: before });
+    expect(out.content!.map(highlightOf)).toEqual([characterHighlightColor(0), characterHighlightColor(0)]);
+    expect(out.content![0].content![0].text).toBe('1 MAYA');
+  });
 });
