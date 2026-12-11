@@ -641,6 +641,64 @@
     "more": "Más ideas",
     "source": "Nombres frecuentes de {{count}} países, de estadísticas oficiales y de Wikipedia. El manual indica las fuentes."
   },
+  "storyboard": {
+    "title": "Guion gráfico",
+    "intro": "Marcos de imagen para cada escena y para cada plano. Se mueven con la escena y no se imprimen con el guion; expórtalos como PDF para compartirlos.",
+    "needsProject": "Guarda el guion en un proyecto para añadir imágenes.",
+    "readOnly": "Este guion es de solo lectura aquí: las imágenes se pueden ver pero no cambiar.",
+    "noScenes": "Añade un encabezado de escena para empezar un guion gráfico.",
+    "count": "Imágenes: {{frames}} · Escenas: {{scenes}}",
+    "withFramesOnly": "Solo escenas con imágenes",
+    "goTo": "Ir a esto en el guion",
+    "untitledScene": "Escena sin título",
+    "untitledShot": "Plano sin título",
+    "frameNumber": "Imagen {{number}}",
+    "captionFor": "Pie de la {{frame}}",
+    "captionPlaceholder": "Lo que muestra la imagen",
+    "earlier": "Mover la {{frame}} antes",
+    "later": "Mover la {{frame}} después",
+    "remove": "Quitar",
+    "removeFrame": "Quitar la {{frame}}",
+    "missing": "No se encuentra la imagen",
+    "addFrame": "Añadir imagen…",
+    "adding": "Añadiendo…",
+    "addFailed": "No se pudo añadir la imagen: {{message}}",
+    "changeFailed": "No se pudieron cambiar las imágenes. Puede que la escena se haya borrado.",
+    "suggesting": "Sugerir cambios está activado. Los fotogramas no se registran como sugerencias; desactívalo para cambiarlos.",
+    "avNote": "Cada fila AV tiene su propia imagen ({{command}}). Los fotogramas de aquí pertenecen a los encabezados de escena y a los planos.",
+    "exportPdf": "Exportar PDF…",
+    "exporting": "Exportando…",
+    "exported": "Guion gráfico exportado",
+    "exportFailed": "No se pudo exportar el guion gráfico: {{message}}",
+    "page": "Página {{number}} de {{total}}",
+    "notStored": "No se pudo guardar la imagen en el proyecto.",
+    "targetGone": "Su encabezado de escena o plano se eliminó mientras se añadía la imagen."
+  },
+  "castCrew": {
+    "open": "Reparto y equipo…",
+    "title": "Reparto y equipo",
+    "intro": "Quién interpreta a cada personaje y quién forma el equipo. Las hojas de llamado los incluyen con sus teléfonos.",
+    "cast": "Reparto",
+    "crew": "Equipo",
+    "role": {
+      "cast": "Personaje",
+      "crew": "Cargo"
+    },
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "empty": {
+      "cast": "Aún no hay reparto.",
+      "crew": "Aún no hay equipo."
+    },
+    "add": {
+      "cast": "Añadir miembro del reparto",
+      "crew": "Añadir miembro del equipo"
+    },
+    "addCharacters": "Añadir personajes sin actor ({{count}})",
+    "remove": "Quitar a {{name}}",
+    "removeRow": "Quitar la fila {{number}}"
+  },
   "removeElements": {
     "title": "Quitar elementos",
     "intro": "Quita del guion todos los elementos de los tipos que marques. Los nombres de los personajes y los diálogos siempre se quedan.",

@@ -610,6 +610,64 @@
     "more": "More Ideas",
     "source": "Common names from {{count}} countries, from official statistics and Wikipedia. The manual lists the sources."
   },
+  "storyboard": {
+    "title": "Storyboard",
+    "intro": "Picture frames for each scene, and for each shot in it. They stay with the scene when you move it and don't print with the script; export them as a PDF to share.",
+    "needsProject": "Save the script in a project to add frames.",
+    "readOnly": "This script is read-only here, so frames can be looked at but not changed.",
+    "noScenes": "Add a scene heading to start a storyboard.",
+    "count": "Frames: {{frames}} · Scenes: {{scenes}}",
+    "withFramesOnly": "Only scenes with frames",
+    "goTo": "Go to this in the script",
+    "untitledScene": "Untitled scene",
+    "untitledShot": "Untitled shot",
+    "frameNumber": "Frame {{number}}",
+    "captionFor": "Caption for {{frame}}",
+    "captionPlaceholder": "What the frame shows",
+    "earlier": "Move {{frame}} earlier",
+    "later": "Move {{frame}} later",
+    "remove": "Remove",
+    "removeFrame": "Remove {{frame}}",
+    "missing": "Picture not found",
+    "addFrame": "Add Frame…",
+    "adding": "Adding…",
+    "addFailed": "Could not add the frame: {{message}}",
+    "changeFailed": "Could not change the frames. The scene may have been deleted.",
+    "suggesting": "Suggest Changes is on. Frames are not tracked as suggestions, so turn it off to change them.",
+    "avNote": "Each AV row keeps its own picture ({{command}}). The frames here belong to the scene headings and shots.",
+    "exportPdf": "Export PDF…",
+    "exporting": "Exporting…",
+    "exported": "Storyboard exported",
+    "exportFailed": "Couldn't export the storyboard: {{message}}",
+    "page": "Page {{number}} of {{total}}",
+    "notStored": "The picture could not be stored in the project.",
+    "targetGone": "Its scene heading or shot was deleted while the picture was being added."
+  },
+  "castCrew": {
+    "open": "Cast & Crew…",
+    "title": "Cast & Crew",
+    "intro": "Who plays each character and who is on the crew. Call sheets list them with their phone numbers.",
+    "cast": "Cast",
+    "crew": "Crew",
+    "role": {
+      "cast": "Character",
+      "crew": "Job"
+    },
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "empty": {
+      "cast": "No cast yet.",
+      "crew": "No crew yet."
+    },
+    "add": {
+      "cast": "Add cast member",
+      "crew": "Add crew member"
+    },
+    "addCharacters": "Add characters without an actor ({{count}})",
+    "remove": "Remove {{name}}",
+    "removeRow": "Remove row {{number}}"
+  },
   "removeElements": {
     "title": "Remove Elements",
     "intro": "Take every element of the types you tick out of the script. Character names and dialogue always stay.",

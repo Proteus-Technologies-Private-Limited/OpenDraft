@@ -2,6 +2,7 @@ import { Node, mergeAttributes } from '@tiptap/core';
 import { sceneUidPastePlugin } from '../../utils/beatScenes';
 import { safeSequenceColor } from '../../utils/formatAnnotations';
 import { SCENE_DETAILS_ATTR, readSceneDetails, sceneDetailsAttr } from '../../utils/sceneDetails';
+import { STORYBOARD_ATTR, storyboardAttribute, storyboardPastePlugin } from '../../utils/storyboard';
 
 export const SceneHeading = Node.create({
   name: 'sceneHeading',
@@ -49,6 +50,9 @@ export const SceneHeading = Node.create({
         renderHTML: (attrs: Record<string, unknown>) =>
           typeof attrs.sceneUid === 'string' && attrs.sceneUid ? { 'data-scene-uid': attrs.sceneUid } : {},
       },
+      // The scene's storyboard frames (utils/storyboard). Not copied onto a
+      // heading split off this one.
+      [STORYBOARD_ATTR]: storyboardAttribute,
       // Costumes, the location's look, a setting note and who is there without
       // speaking (utils/sceneDetails). Null when nothing has been entered. Not
       // copied onto a heading split off this one: a new scene starts empty.
@@ -136,6 +140,6 @@ export const SceneHeading = Node.create({
   },
 
   addProseMirrorPlugins() {
-    return [sceneUidPastePlugin()];
+    return [sceneUidPastePlugin(), storyboardPastePlugin()];
   },
 });

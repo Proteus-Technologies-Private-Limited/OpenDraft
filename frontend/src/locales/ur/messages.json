@@ -359,7 +359,13 @@
       "location": "مقام",
       "address": "پتا",
       "contact": "رابطہ",
-      "notes": "نوٹس"
+      "notes": "نوٹس",
+      "actor": "اداکار",
+      "phone": "فون",
+      "crew": "عملہ",
+      "role": "عہدہ",
+      "name": "نام",
+      "email": "ای میل"
     }
   },
   "backup": {

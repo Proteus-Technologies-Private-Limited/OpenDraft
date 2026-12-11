@@ -220,7 +220,9 @@
     "seriesReports": "Relatórios da série…",
     "renameAcrossScripts": "Renomear em todos os roteiros…",
     "projectFromZip": "Projeto de ZIP…",
-    "scriptFromLink": "Roteiro de um link…"
+    "scriptFromLink": "Roteiro de um link…",
+    "exportPlainText": "Texto simples (.txt)",
+    "exportWebPage": "Página da web (.html)"
   },
   "edit": {
     "edit": "Editar",
@@ -424,6 +426,8 @@
     "unlockPagesTip": "Deixa os números de página fluírem de novo; as páginas A são renumeradas",
     "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A",
     "nameIdeas": "Ideias de nomes para personagens…",
+    "storyboard": "Roteiro ilustrado…",
+    "storyboardTip": "Imagens para cada cena e cada plano",
     "removeElements": "Remover elementos…",
     "removeElementsTip": "Tirar do roteiro todos os elementos de um tipo, ou fazer uma cópia sem eles",
     "shortenScript": "Encurtar roteiro…",

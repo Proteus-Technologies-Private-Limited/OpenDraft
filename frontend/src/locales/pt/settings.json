@@ -460,7 +460,9 @@
     "menuOnEnterHint": "Em uma linha em branco, Enter abre um menu de tipos de elemento. Pressione Enter de novo — ou escolha Linha em branco — para manter a linha em branco. Desative para que Enter sempre insira uma linha simples.",
     "shortcut": "Atalho do menu de elementos",
     "shortcutHintMac": "Abre o menu de elementos onde quer que esteja o cursor, em uma linha em branco ou com texto. É o caminho até ele se você desativar a configuração acima. Clique na caixa e pressione as teclas desejadas; a combinação precisa de pelo menos um entre ⌘, ⌥ ou ⌃.",
-    "shortcutHintOther": "Abre o menu de elementos onde quer que esteja o cursor, em uma linha em branco ou com texto. É o caminho até ele se você desativar a configuração acima. Clique na caixa e pressione as teclas desejadas; a combinação precisa de pelo menos um entre Ctrl ou Alt."
+    "shortcutHintOther": "Abre o menu de elementos onde quer que esteja o cursor, em uma linha em branco ou com texto. É o caminho até ele se você desativar a configuração acima. Clique na caixa e pressione as teclas desejadas; a combinação precisa de pelo menos um entre Ctrl ou Alt.",
+    "smartPunctuation": "Aspas e travessões tipográficos",
+    "smartPunctuationHint": "Digita aspas curvas em vez de retas e transforma dois hífens em travessão."
   },
   "smartType": {
     "title": "Listas do SmartType",

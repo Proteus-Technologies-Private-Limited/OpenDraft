@@ -16,6 +16,7 @@
 import type { JSONContent } from '@tiptap/react';
 import type { OdraftAsset } from '../utils/odraftFormat';
 import { api } from './api';
+import { storyboardFramesIn } from '../utils/storyboard';
 import { collectScratchIds } from '../utils/scratchRefs';
 import { getScratchBytes, getScratchMeta, putScratchAssetWithId } from './scratchAssets';
 import { boardAssetIds } from '../utils/visualBoards';
@@ -36,7 +37,7 @@ function addRef(out: Map<string, AssetRef>, id: unknown, filename: unknown): voi
 
 /**
  * Every asset the payload references: inline screenplay images, title-page
- * images, character-profile images, and the images on visual boards.
+ * images, storyboard frames, character-profile images, and the images on visual boards.
  */
 export function collectAssetRefs(content: Record<string, unknown> | null | undefined): AssetRef[] {
   const out = new Map<string, AssetRef>();
@@ -45,7 +46,10 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
   const walk = (node: JSONContent | null | undefined): void => {
     if (!node || typeof node !== 'object') return;
     const attrs = node.attrs as Record<string, unknown> | undefined;
-    if (attrs) addRef(out, attrs.assetId, attrs.filename);
+    if (attrs) {
+      addRef(out, attrs.assetId, attrs.filename);
+      for (const frame of storyboardFramesIn(attrs)) addRef(out, frame.assetId, frame.filename);
+    }
     if (Array.isArray(node.content)) node.content.forEach(walk);
   };
   walk(content as JSONContent);

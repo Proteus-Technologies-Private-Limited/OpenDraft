@@ -215,7 +215,9 @@
     "seriesReports": "گزارش‌های سریال…",
     "renameAcrossScripts": "تغییر نام در همهٔ فیلمنامه‌ها…",
     "projectFromZip": "پروژه از ZIP…",
-    "scriptFromLink": "فیلمنامه از پیوند…"
+    "scriptFromLink": "فیلمنامه از پیوند…",
+    "exportPlainText": "متن ساده (.txt)",
+    "exportWebPage": "صفحهٔ وب (.html)"
   },
   "edit": {
     "edit": "ویرایش",
@@ -419,6 +421,8 @@
     "unlockPagesTip": "بگذار شمارهٔ صفحه‌ها دوباره جابه‌جا شوند؛ صفحه‌های A دوباره شماره‌گذاری می‌شوند",
     "lockPagesTip": "هر شمارهٔ صفحه را سر جایش نگه دار؛ متن تازه در صفحه‌های A می‌ریزد",
     "nameIdeas": "ایده‌هایی برای نام شخصیت‌ها…",
+    "storyboard": "استوری‌بورد…",
+    "storyboardTip": "قاب‌های تصویری برای هر صحنه و نما",
     "removeElements": "حذف عناصر…",
     "removeElementsTip": "همهٔ عناصر یک نوع را از فیلمنامه بردارید، یا نسخه‌ای بدون آن‌ها بسازید",
     "shortenScript": "کوتاه کردن فیلم‌نامه…",

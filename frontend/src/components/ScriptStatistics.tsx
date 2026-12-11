@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n/format';
 import type { Editor } from '@tiptap/react';
+import { docJSON, useEditorDoc } from '../hooks/useEditorTransactions';
 import { useEditorStore } from '../stores/editorStore';
 import {
   computeOverviewStats,
@@ -48,7 +49,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
   const { t } = useTranslation(['tools', 'common', 'messages']);
   const { characterProfiles, pageCount, setStatisticsOpen, statisticsScrollTo, setStatisticsScrollTo } = useEditorStore();
 
-  const doc = useMemo(() => editor.getJSON(), [editor]);
+  const doc = docJSON(useEditorDoc(editor) ?? editor.state.doc);
 
   const overview = useMemo(() => computeOverviewStats(doc, pageCount), [doc, pageCount]);
   const charDialogue = useMemo(() => computeCharacterDialogue(doc, characterProfiles), [doc, characterProfiles]);

@@ -374,7 +374,13 @@
       "location": "Localización",
       "address": "Dirección",
       "contact": "Contacto",
-      "notes": "Notas"
+      "notes": "Notas",
+      "actor": "Intérprete",
+      "phone": "Teléfono",
+      "crew": "Equipo",
+      "role": "Cargo",
+      "name": "Nombre",
+      "email": "Correo"
     }
   },
   "backup": {
