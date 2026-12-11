@@ -108,6 +108,8 @@
     "subscript": "Подстрочный",
     "superscript": "Надстрочный",
     "allCaps": "ВСЕ ПРОПИСНЫЕ",
+    "lowercase": "все строчные",
+    "capitalizeWords": "Начинать С Прописной",
     "font": "Шрифт...",
     "sceneProperties": "Свойства сцены...",
     "character": "Персонаж",
