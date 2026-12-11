@@ -337,15 +337,15 @@ function appendToFirstLine(lines: string[], from: number, notes: string[]): void
   }
 }
 
-export function exportFountain(doc: JSONContent, options: FountainExportOptions = {}): string {
-  const lines: string[] = [];
-
-  if (!doc.content) return '';
-
-  // Extract title page metadata from titlePage nodes
+/**
+ * The title page's fields, keyed by their Fountain names (Title, Credit,
+ * Author, Source, Draft, Draft date, Contact, Copyright, Notes, WGA
+ * registration), in that order. Shared with the plain text and HTML exports.
+ */
+export function titlePageEntries(content: readonly JSONContent[]): Record<string, string> {
   const titlePageMeta: Record<string, string> = {};
-  const customTitle = readCustomTitleFields(doc.content);
-  const titleFields = customTitle ?? doc.content.find(node =>
+  const customTitle = readCustomTitleFields(content);
+  const titleFields = customTitle ?? content.find(node =>
     node.type === 'titlePage' && node.attrs?.field === 'title',
   )?.attrs;
   if (titleFields) {
@@ -365,6 +365,16 @@ export function exportFountain(doc: JSONContent, options: FountainExportOptions 
     if (notes) titlePageMeta['Notes'] = notes;
     if (titleFields.tpWgaRegistration) titlePageMeta['WGA registration'] = titleFields.tpWgaRegistration;
   }
+  return titlePageMeta;
+}
+
+export function exportFountain(doc: JSONContent, options: FountainExportOptions = {}): string {
+  const lines: string[] = [];
+
+  if (!doc.content) return '';
+
+  const titlePageMeta = titlePageEntries(doc.content);
+  const customTitle = readCustomTitleFields(doc.content);
   if (Object.keys(titlePageMeta).length > 0) {
     for (const [key, value] of Object.entries(titlePageMeta)) {
       // A value that runs over several lines is written the way the spec says

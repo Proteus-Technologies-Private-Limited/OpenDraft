@@ -1,0 +1,6 @@
+• Batch import and export scripts, save presets, and move whole projects with ZIP archives.
+• Track submissions, run series reports, and rename across scripts.
+• Compare drafts, filter Find & Replace, look up synonyms, and use smart quotes.
+• Plan shoots with a stripboard, call sheets, cast and crew contacts, and shot lists.
+• Storyboard scenes and shots, and export them as a PDF.
+• Start from Beat Board templates, export as EPUB, plain text or a web page, and use PDF scene bookmarks.

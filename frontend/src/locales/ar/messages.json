@@ -419,7 +419,13 @@
       "location": "موقع التصوير",
       "address": "العنوان",
       "contact": "جهة الاتصال",
-      "notes": "ملاحظات"
+      "notes": "ملاحظات",
+      "actor": "الممثل",
+      "phone": "الهاتف",
+      "crew": "الطاقم",
+      "role": "الوظيفة",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني"
     },
     "characterArcs": {
       "label": "أقواس الشخصيات",
@@ -608,12 +614,6 @@
     "highlandImages": "لم تُستورد الصور المخزّنة في ملف Highland."
   },
   "export": {
-    "zipUnreadable_zero": "لا سيناريوهات تعذّرت قراءتها: {{names}}",
-    "zipUnreadable_one": "تعذّرت قراءة السيناريو: {{names}}",
-    "zipUnreadable_two": "تعذّرت قراءة السيناريوهين: {{names}}",
-    "zipUnreadable_few": "تعذّرت قراءة السيناريوهات: {{names}}",
-    "zipUnreadable_many": "تعذّرت قراءة السيناريوهات: {{names}}",
-    "zipUnreadable_other": "تعذّرت قراءة السيناريوهات: {{names}}",
     "twoUpPageSize": "حجم الصفحة غير صالح، لذا لا يمكن وضع صفحتين في الورقة.",
     "sheetSize": "الصفحات لا تتسع في الورقة التي ستُطبع عليها.",
     "twoUpStructure": "تعذّر وضع صفحتين في الورقة: بنية PDF غير متوقعة.",

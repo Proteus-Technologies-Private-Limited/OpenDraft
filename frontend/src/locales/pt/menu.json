@@ -220,7 +220,9 @@
     "seriesReports": "Relatórios da série…",
     "renameAcrossScripts": "Renomear em todos os roteiros…",
     "projectFromZip": "Projeto de ZIP…",
-    "scriptFromLink": "Roteiro de um link…"
+    "scriptFromLink": "Roteiro de um link…",
+    "exportPlainText": "Texto simples (.txt)",
+    "exportWebPage": "Página da web (.html)"
   },
   "edit": {
     "edit": "Editar",
@@ -269,6 +271,9 @@
     "strikethrough": "Tachado",
     "subscript": "Subscrito",
     "superscript": "Sobrescrito",
+    "allCaps": "TUDO EM MAIÚSCULAS",
+    "lowercase": "tudo em minúsculas",
+    "capitalizeWords": "Capitalizar Cada Palavra",
     "alignment": "Alinhamento",
     "alignLeft": "Alinhar à esquerda",
     "alignCenter": "Centralizar",
@@ -419,13 +424,17 @@
     "unlockPagesTip": "Deixa os números de página fluírem de novo; as páginas A são renumeradas",
     "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A",
     "nameIdeas": "Ideias de nomes para personagens…",
-    "thesaurus": "Dicionário de sinônimos…",
+    "storyboard": "Roteiro ilustrado…",
+    "storyboardTip": "Imagens para cada cena e cada plano",
+    "removeElements": "Remover elementos…",
+    "removeElementsTip": "Tirar do roteiro todos os elementos de um tipo, ou fazer uma cópia sem eles",
     "shortenScript": "Encurtar roteiro…",
     "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras",
     "characterArcs": "Arcos dos personagens…",
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
-    "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens"
+    "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
+    "thesaurus": "Dicionário de sinônimos…"
   },
   "help": {
     "help": "Ajuda",

@@ -257,13 +257,15 @@ describe('parseScreenplayImport', () => {
     );
   });
 
-  it('leaves the replaced script\'s plotlines and shooting schedule behind', () => {
+  it('leaves the replaced script\'s plotlines, shooting schedule and cast & crew behind', () => {
     const store = useEditorStore.getState();
     store.setPlotlines([{ id: 'p1', name: 'A story', color: '#f00' }] as never);
     store.setShootingSchedule([{ id: 'd1', label: 'Day 1', date: '', sceneIds: ['s1'] }]);
+    store.setProductionContacts([{ id: 'c1', department: 'cast', name: 'Ana', role: 'Mara', phone: '555 0100', email: 'ana@example.com' }]);
     resetStoresForImport();
     expect(useEditorStore.getState().plotlines).toEqual([]);
     expect(useEditorStore.getState().shootingSchedule).toEqual([]);
+    expect(useEditorStore.getState().productionContacts).toEqual([]);
   });
 
   describe('the script format of the script being replaced', () => {

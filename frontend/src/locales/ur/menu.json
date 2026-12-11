@@ -215,7 +215,9 @@
     "seriesReports": "سیریز رپورٹس…",
     "renameAcrossScripts": "تمام اسکرپٹس میں نام بدلیں…",
     "projectFromZip": "ZIP سے پروجیکٹ…",
-    "scriptFromLink": "لنک سے اسکرپٹ…"
+    "scriptFromLink": "لنک سے اسکرپٹ…",
+    "exportPlainText": "سادہ متن (.txt)",
+    "exportWebPage": "ویب صفحہ (.html)"
   },
   "edit": {
     "edit": "ترمیم",
@@ -264,6 +266,9 @@
     "strikethrough": "لفظ پر لکیر",
     "subscript": "زیرِ حرف",
     "superscript": "بالائے حرف",
+    "allCaps": "سب بڑے حروف",
+    "lowercase": "سب چھوٹے حروف",
+    "capitalizeWords": "ہر لفظ کا پہلا حرف بڑا",
     "alignment": "سیدھ",
     "alignLeft": "بائیں سیدھ",
     "alignCenter": "درمیان میں",
@@ -414,13 +419,17 @@
     "unlockPagesTip": "صفحہ نمبروں کو دوبارہ آزادانہ چلنے دیں؛ A صفحات کو نئے نمبر مل جائیں گے",
     "lockPagesTip": "ہر صفحہ نمبر اپنی جگہ رکھیں؛ نیا متن A صفحات پر جائے گا",
     "nameIdeas": "کرداروں کے ناموں کے خیالات…",
-    "thesaurus": "مترادفات کی لغت…",
+    "storyboard": "اسٹوری بورڈ…",
+    "storyboardTip": "ہر منظر اور شاٹ کے لیے تصویری فریم",
+    "removeElements": "عناصر ہٹائیں…",
+    "removeElementsTip": "کسی ایک قسم کے سب عناصر اسکرپٹ سے نکالیں، یا ان کے بغیر ایک کاپی بنائیں",
     "shortenScript": "اسکرپٹ مختصر کریں…",
     "shortenScriptTip": "وہ سطریں تلاش کریں جو اسکرپٹ کم کر سکتا ہے: اضافی خالی جگہیں اور ایک دو الفاظ پر ختم ہونے والے پیراگراف",
     "characterArcs": "کرداروں کے آرک…",
     "characterArcsTip": "ہر کردار ہر منظر میں کہاں کھڑا ہے، ایک جدول میں",
     "storyBible": "کہانی کی بائبل…",
-    "storyBibleTip": "اشیا، جگہیں، اصول اور پس منظر، آپس میں اور کرداروں سے جڑے"
+    "storyBibleTip": "اشیا، جگہیں، اصول اور پس منظر، آپس میں اور کرداروں سے جڑے",
+    "thesaurus": "مترادفات کی لغت…"
   },
   "help": {
     "help": "مدد",

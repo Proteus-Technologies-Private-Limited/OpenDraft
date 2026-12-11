@@ -102,6 +102,7 @@ import { scriptApi } from '../services/scriptApi';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { clearEditorHistory } from '../editor/clearHistory';
+import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { clearSessionDoc } from '../utils/sessionDoc';
 import { buildSaveContent as buildSaveContentShared } from '../utils/saveContent';
 import { clearRecoverySnapshot } from '../services/recoveryService';
@@ -193,6 +194,8 @@ import {
   FaKeyboard,
   FaBullseye,
   FaUserTag,
+  FaImages,
+  FaFilter,
   FaCompressAlt,
   FaComments,
   FaSpellCheck,
@@ -284,6 +287,8 @@ import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
 import StoryBibleDialog from './StoryBibleDialog';
+import StoryboardDialog from './StoryboardDialog';
+import RemoveElementsDialog from './RemoveElementsDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1232,6 +1237,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const isEnforceMode = activeTemplate.mode === 'enforce';
   const editorRule = editor ? getCurrentElementRule(editor, activeTemplate) : null;
   const locked = getLockedFormatting(editorRule, isEnforceMode);
+  const caseDisabled = !editor || editor.state.selection.empty || locked.textTransform || !editor.isEditable;
+  const handleCase = (mode: CaseTransform | 'toggle') => {
+    if (!editor || !editor.isEditable) return;
+    const { from, to } = editor.state.selection;
+    if (from >= to) return;
+    editor
+      .chain()
+      .focus(undefined, { scrollIntoView: false })
+      .command(({ tr }) => applyCaseToSelection(tr, from, to, mode))
+      .run();
+  };
   // Manual "start on a new page" flag for the element(s) under the cursor.
   const selectionOnNewPage = selectionStartsNewPage(editor);
   // AV row actions only mean something inside a two-column AV body. The gate is
@@ -1430,6 +1446,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
+  const [storyboardOpen, setStoryboardOpen] = useState(false);
+  const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
@@ -2123,6 +2141,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -2399,6 +2418,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
       });
     } catch (err) {
       console.error('Fountain export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
+  const handleExportText = useCallback(async (kind: 'txt' | 'html') => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const { downloadTextExport } = await import('../utils/textExport');
+      await downloadTextExport(kind, exportJSON(editor), documentTitle, {
+        template: useFormattingTemplateStore.getState().getActiveTemplate(),
+        leftMargin: s.pageLayout.leftMargin,
+        sceneNumbersVisible: s.sceneNumbersVisible,
+        sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
+      });
+    } catch (err) {
+      console.error(`${kind} export failed:`, err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle]);
@@ -3474,6 +3510,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+          { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportOutline'),
@@ -3716,6 +3754,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
             { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
+            { separator: true, label: '' },
+            // i18n-ignore-start
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>AA</span>, label: t('menu:format.allCaps'), action: () => handleCase('toggle'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>aa</span>, label: t('menu:format.lowercase'), action: () => handleCase('lower'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
+            // i18n-ignore-end
           ],
         },
         {
@@ -4065,6 +4109,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor || isCollabGuest },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor || isCollabGuest },
+        { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
+        { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
         {
@@ -5052,14 +5098,31 @@ const MenuBar: React.FC<MenuBarProps> = ({
           <div className="dialog-body about-body">
             <div className="about-title">Open Draft</div>{/* i18n-ignore: product name */}
             {/* i18n-ignore: release.sh rewrites these two literals each release */}
-            <div className="about-version">Version 2.18.1</div>
+            <div className="about-version">Version 2.19.0</div>
             <div className="about-tagline">{t('menu:about.tagline')}</div>
 
             <div className="about-whats-new">
               {/* i18n-ignore: release.sh rewrites this literal each release */}
-              <div className="about-section-title">What's New in 2.18.1</div>
+              <div className="about-section-title">What's New in 2.19.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.19.0</div>
+              <ul className="about-list">
+                <li><strong>Batch Import and Export</strong> &mdash; Bring several scripts or a whole folder into a project at once. Import from shared Dropbox and Google Drive links, or export selected scripts in several formats with saved presets and reading-copy options.</li>
+                <li><strong>Project Archives</strong> &mdash; Preview a project before saving or opening its ZIP archive. Move scripts, treatments, project details and locations between device and cloud projects. Device archives can also carry assets and version history.</li>
+                <li><strong>Project Menus and Series Tools</strong> &mdash; Use the Project menu, card menus and sync control to manage a project. Run Series Reports across episodes, or preview and apply a character or location rename across selected scripts. Projects that support versions save a checkpoint before the rename.</li>
+                <li><strong>Submission Packages and Follow-Ups</strong> &mdash; Export a package with the script, a one-page summary and a query letter. The project&rsquo;s Submissions tab shows status and history and flags submissions due for a follow-up.</li>
+                <li><strong>Editing and Rewriting</strong> &mdash; Find and replace text by element type or by speaker, remove selected element types from a script or a copy, and compare your draft with an external file. Shorten Script shows where small edits could reclaim lines.</li>
+                <li><strong>Words, Names and Symbols</strong> &mdash; Look up English synonyms in the Thesaurus, browse character name ideas, and insert common symbols from the editor. Change selected text to lowercase or capitalize each word, and turn on smart quotes and dashes in Settings.</li>
+                <li><strong>Formats and Story Structure</strong> &mdash; Preview format changes, choose where act breaks go, undo a format switch, or reapply an edited template. Import WriterDuet templates as new scripts, start a Beat Board from a story structure template, and export the Outline and Beat Board as Markdown or PDF.</li>
+                <li><strong>Production Planning</strong> &mdash; View the shooting schedule as a stripboard, prepare call sheets, and see when cast members work in Day Out of Days. Track story days and costumes, export shot lists and breakdown sheets, and keep a Cast &amp; Crew contact list whose actors and phone numbers appear on call sheets.</li>
+                <li><strong>Script and Character Analysis</strong> &mdash; See where characters appear and how much they speak, see which characters share scenes, and review word usage and repeated phrases.</li>
+                <li><strong>Storyboard</strong> &mdash; Add pictures and captions to each scene and shot, put them in order, and export the storyboard as a PDF.</li>
+                <li><strong>Export, Print and EPUB</strong> &mdash; Navigate exported PDFs with scene bookmarks and see the script&rsquo;s title, author and language in document properties. Export scripts as plain text or as a web page, print selected index cards, and export treatments as EPUB ebooks.</li>
+                <li><strong>Reader Copies</strong> &mdash; Choose whether shared reader pages display the OpenDraft credit. OpenDraft remembers your choice.</li>
+                <li><strong>Free Web Tools</strong> &mdash; Open the converter, script timer, draft comparison, PDF watermarking, sides, reports and character name tools directly in your browser. Open a sample script to try the editor.</li>
+                <li><strong>Fixes and Improvements</strong> &mdash; Account Settings opens after sign-in, and Script Statistics refreshes when a script loads. Menus open and dismiss more reliably, typing works in browsers without touch events, and imports better preserve Final Draft RTF text and WriterDuet revisions. Table Read starts more reliably in the background on supported devices. The mobile app can ask for a store rating after saved edits.</li>
+              </ul>
               <div className="about-subsection-title">v2.18.1</div>
               <ul className="about-list">
                 <li><strong>Linux AppImage</strong> &mdash; The AppImage now opens for users without administrator privileges.</li>
@@ -5723,6 +5786,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
     {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
+    {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
+    {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />

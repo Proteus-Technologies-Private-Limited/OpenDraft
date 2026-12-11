@@ -449,7 +449,9 @@
     "menuOnEnterHint": "Boş bir satırda Enter, öğe türleri menüsünü açar. Boş satırı korumak için yeniden Enter'a basın — ya da Boş satır'ı seçin. Enter'ın her zaman düz bir satır eklemesi için bunu kapatın.",
     "shortcut": "Öğe menüsü kısayolu",
     "shortcutHintMac": "İmleç nerede olursa olsun, boş satırda ya da metin içeren satırda öğe menüsünü açar. Yukarıdaki ayarı kapatırsanız menüye ulaşmanın yolu budur. Kutuya tıklayın ve istediğiniz tuşlara basın; birleşimde ⌘, ⌥ veya ⌃ tuşlarından en az biri olmalıdır.",
-    "shortcutHintOther": "İmleç nerede olursa olsun, boş satırda ya da metin içeren satırda öğe menüsünü açar. Yukarıdaki ayarı kapatırsanız menüye ulaşmanın yolu budur. Kutuya tıklayın ve istediğiniz tuşlara basın; birleşimde Ctrl veya Alt tuşlarından en az biri olmalıdır."
+    "shortcutHintOther": "İmleç nerede olursa olsun, boş satırda ya da metin içeren satırda öğe menüsünü açar. Yukarıdaki ayarı kapatırsanız menüye ulaşmanın yolu budur. Kutuya tıklayın ve istediğiniz tuşlara basın; birleşimde Ctrl veya Alt tuşlarından en az biri olmalıdır.",
+    "smartPunctuation": "Akıllı tırnaklar ve tireler",
+    "smartPunctuationHint": "Düz tırnak yerine kıvrık tırnak yazar ve iki kısa çizgiyi uzun tireye çevirir."
   },
   "smartType": {
     "title": "SmartType listeleri",

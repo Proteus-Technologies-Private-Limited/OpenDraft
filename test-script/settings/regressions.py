@@ -4,8 +4,8 @@ is changed through the page, survives a reload, and does what it says.
 Run against the dev server the user already has open:
     OPENDRAFT_TEST_URL=http://localhost:5173/ venv/bin/python test-script/settings/regressions.py [-k name]
 
-The signed-in account checks fulfil the backend's /api/auth/* calls with a
-synthetic user and devices; nothing reaches a real server. Backups, project
+The signed-in account checks mock the backend's auth, devices and usage
+responses with synthetic data. Backups, project
 folders and the Add-ons pane's real add-ons exist only in the app builds and
 are not covered here (Add-ons uses a synthetic opt-in plugin).
 """
@@ -57,6 +57,8 @@ LABELS = {
     "signIn": ["settings:auth.signIn"],
     "createAccount": ["settings:auth.createAccount"],
     "accountTitle": ["settings:account.title"],
+    "devicesLoadFailed": ["settings:account.devices.loadFailed"],
+    "devicesRefresh": ["settings:account.devices.refresh"],
     "thisDevice": ["settings:account.devices.thisDevice"],
     "revoke": ["settings:account.devices.revoke"],
     "deleteOpen": ["settings:account.delete.open"],
@@ -445,6 +447,11 @@ class SettingsPage(unittest.TestCase):
 
         # The backend is the dev server's host on port 8008 (127.0.0.1 or localhost).
         self.page.route(re.compile(r"^http://(127\.0\.0\.1|localhost):8008/api/auth/"), handle)
+        self.page.route("**/api/account/usage", lambda route: route.fulfill(json={
+            "plan_label": "Test plan",
+            "files": {"used": 1, "limit": 5},
+            "storage_bytes": {"used": 1024, "limit": None},
+        }))
         self.page.evaluate(
             "u => localStorage.setItem('opendraft:collabAuth', JSON.stringify("
             "{accessToken:'test-access', refreshToken:'test-refresh', user:u}))",
@@ -460,6 +467,8 @@ class SettingsPage(unittest.TestCase):
         content = self.page.locator(".settings-content")
         expect(content.get_by_text(USER["displayName"], exact=True)).to_be_visible()
         expect(content.get_by_text(self.L["accountTitle"], exact=True)).to_be_visible()
+        expect(content.get_by_text("Test plan", exact=True)).to_be_visible()
+        expect(content.locator("meter")).to_have_count(1)
         # The device list loads by itself when the pane opens.
         expect(content.locator(".settings-device-row")).to_have_count(2)
         expect(content.get_by_text("Old laptop")).to_be_visible()
@@ -485,6 +494,38 @@ class SettingsPage(unittest.TestCase):
         last.get_by_role("button", name=self.L["cancel"]).click()
         expect(confirm).to_have_count(0)
         self.assertNotIn(("DELETE", "/account"), calls)
+
+    def test_signed_in_account_stays_open_when_cloud_usage_is_incomplete(self):
+        self.signed_in()
+        self.settings("#general")
+        self.reload()
+        self.page.route("**/api/account/usage", lambda route: route.fulfill(json={
+            "plan_label": "Test plan",
+            "files": {"used": 1, "limit": 5},
+        }))
+        with self.page.expect_response("**/api/account/usage"):
+            self.nav("account").click()
+        content = self.page.locator(".settings-content")
+        content.get_by_role("button", name=self.L["deleteOpen"]).click()
+        self.expect_pane("account")
+        expect(content.get_by_role("button", name=self.L["deleteConfirm"])).to_be_visible()
+        expect(content.locator("meter")).to_have_count(0)
+
+    def test_signed_in_account_recovers_from_malformed_devices(self):
+        self.signed_in()
+        self.settings("#general")
+        self.reload()
+        endpoint = "**/api/auth/devices"
+        self.page.route(endpoint, lambda route: route.fulfill(json={"devices": [None]}))
+        self.pane("account")
+        content = self.page.locator(".settings-content")
+        failure = content.get_by_role("alert").filter(has_text=self.L["devicesLoadFailed"])
+        expect(failure).to_be_visible()
+        expect(content.get_by_text(self.L["accountTitle"], exact=True)).to_be_visible()
+        self.page.unroute(endpoint)
+        content.get_by_role("button", name=self.L["devicesRefresh"]).click()
+        expect(content.locator(".settings-device-row")).to_have_count(2)
+        expect(failure).to_have_count(0)
 
     # ── Add-ons ──
 
