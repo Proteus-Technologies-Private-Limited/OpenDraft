@@ -374,7 +374,13 @@
       "location": "Locação",
       "address": "Endereço",
       "contact": "Contato",
-      "notes": "Observações"
+      "notes": "Observações",
+      "actor": "Ator",
+      "phone": "Telefone",
+      "crew": "Equipe",
+      "role": "Função",
+      "name": "Nome",
+      "email": "E-mail"
     }
   },
   "backup": {
@@ -534,9 +540,6 @@
     "highlandImages": "As imagens armazenadas no arquivo do Highland não foram importadas."
   },
   "export": {
-    "zipUnreadable_one": "Não foi possível ler o roteiro: {{names}}",
-    "zipUnreadable_many": "Não foi possível ler os roteiros: {{names}}",
-    "zipUnreadable_other": "Não foi possível ler os roteiros: {{names}}",
     "twoUpPageSize": "O tamanho da página não é válido, então não é possível colocar duas páginas por folha.",
     "sheetSize": "As páginas não cabem na folha em que serão impressas.",
     "twoUpStructure": "Não foi possível colocar duas páginas por folha: o PDF tinha uma estrutura inesperada.",

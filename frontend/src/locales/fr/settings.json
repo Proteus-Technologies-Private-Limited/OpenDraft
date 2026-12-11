@@ -460,7 +460,9 @@
     "menuOnEnterHint": "Sur une ligne vide, Entrée ouvre un menu de types d’éléments. Appuyez de nouveau sur Entrée, ou choisissez Ligne vide, pour conserver la ligne vide. Désactivez cette option pour que Entrée insère toujours une ligne simple.",
     "shortcut": "Raccourci du menu des éléments",
     "shortcutHintMac": "Ouvre le menu des éléments où que soit le curseur, sur une ligne vide ou une ligne contenant du texte. C’est le moyen d’y accéder si vous désactivez le réglage ci-dessus. Cliquez dans la zone et appuyez sur les touches voulues ; la combinaison nécessite au moins une des touches ⌘, ⌥ ou ⌃.",
-    "shortcutHintOther": "Ouvre le menu des éléments où que soit le curseur, sur une ligne vide ou une ligne contenant du texte. C’est le moyen d’y accéder si vous désactivez le réglage ci-dessus. Cliquez dans la zone et appuyez sur les touches voulues ; la combinaison nécessite au moins une des touches Ctrl ou Alt."
+    "shortcutHintOther": "Ouvre le menu des éléments où que soit le curseur, sur une ligne vide ou une ligne contenant du texte. C’est le moyen d’y accéder si vous désactivez le réglage ci-dessus. Cliquez dans la zone et appuyez sur les touches voulues ; la combinaison nécessite au moins une des touches Ctrl ou Alt.",
+    "smartPunctuation": "Guillemets et tirets typographiques",
+    "smartPunctuationHint": "Tape des apostrophes et guillemets courbes au lieu de droits, et transforme deux traits d’union en tiret cadratin."
   },
   "smartType": {
     "title": "Listes SmartType",

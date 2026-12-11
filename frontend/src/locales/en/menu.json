@@ -215,7 +215,9 @@
     "seriesReports": "Series Reports…",
     "renameAcrossScripts": "Rename Across Scripts…",
     "projectFromZip": "Project from ZIP…",
-    "scriptFromLink": "Script from Link…"
+    "scriptFromLink": "Script from Link…",
+    "exportPlainText": "Plain Text (.txt)",
+    "exportWebPage": "Web Page (.html)"
   },
   "edit": {
     "edit": "Edit",
@@ -264,6 +266,9 @@
     "strikethrough": "Strikethrough",
     "subscript": "Subscript",
     "superscript": "Superscript",
+    "allCaps": "ALL CAPS",
+    "lowercase": "lowercase",
+    "capitalizeWords": "Capitalize Each Word",
     "alignment": "Alignment",
     "alignLeft": "Align Left",
     "alignCenter": "Align Center",
@@ -416,9 +421,13 @@
     "unlockPagesTip": "Let page numbers flow again; A pages are renumbered",
     "lockPagesTip": "Keep every page number where it is; new text spills onto A pages",
     "nameIdeas": "Character Name Ideas…",
-    "thesaurus": "Thesaurus…",
+    "storyboard": "Storyboard…",
+    "storyboardTip": "Picture frames for each scene and shot",
+    "removeElements": "Remove Elements…",
+    "removeElementsTip": "Take every element of a type out of the script, or make a copy without them",
     "shortenScript": "Shorten Script…",
-    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two"
+    "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
+    "thesaurus": "Thesaurus…"
   },
   "help": {
     "help": "Help",

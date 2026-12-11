@@ -108,7 +108,10 @@
       "bulletList": "قائمة نقطية",
       "numberedList": "قائمة مرقّمة",
       "blockQuote": "اقتباس"
-    }
+    },
+    "exportEpub": "تصدير ككتاب إلكتروني EPUB",
+    "exportEpubFailed": "تعذّر تصدير ملف EPUB",
+    "contents": "المحتويات"
   },
   "timeline": {
     "title": "الخط الزمني للقصة",

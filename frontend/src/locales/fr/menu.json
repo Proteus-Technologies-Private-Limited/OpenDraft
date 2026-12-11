@@ -220,7 +220,9 @@
     "seriesReports": "Rapports de la série…",
     "renameAcrossScripts": "Renommer dans tous les scripts…",
     "projectFromZip": "Projet depuis un ZIP…",
-    "scriptFromLink": "Scénario depuis un lien…"
+    "scriptFromLink": "Scénario depuis un lien…",
+    "exportPlainText": "Texte brut (.txt)",
+    "exportWebPage": "Page web (.html)"
   },
   "edit": {
     "edit": "Édition",
@@ -269,6 +271,9 @@
     "strikethrough": "Barré",
     "subscript": "Indice",
     "superscript": "Exposant",
+    "allCaps": "MAJUSCULES",
+    "lowercase": "minuscules",
+    "capitalizeWords": "Majuscule En Début De Mot",
     "alignment": "Alignement",
     "alignLeft": "Aligner à gauche",
     "alignCenter": "Centrer",
@@ -421,9 +426,13 @@
     "unlockPagesTip": "Libérer de nouveau la numérotation des pages ; les pages A sont renumérotées",
     "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
     "nameIdeas": "Idées de noms de personnages…",
-    "thesaurus": "Dictionnaire des synonymes…",
+    "storyboard": "Scénarimage…",
+    "storyboardTip": "Des images pour chaque scène et chaque plan",
+    "removeElements": "Supprimer des éléments…",
+    "removeElementsTip": "Retirer du scénario tous les éléments d’un type, ou en faire une copie sans eux",
     "shortenScript": "Raccourcir le scénario…",
-    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots"
+    "shortenScriptTip": "Trouver les lignes que le scénario peut perdre : espaces en trop et paragraphes finissant par un ou deux mots",
+    "thesaurus": "Dictionnaire des synonymes…"
   },
   "help": {
     "help": "Aide",

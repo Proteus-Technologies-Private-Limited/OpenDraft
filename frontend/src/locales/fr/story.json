@@ -108,7 +108,10 @@
       "bulletList": "Liste à puces",
       "numberedList": "Liste numérotée",
       "blockQuote": "Citation"
-    }
+    },
+    "exportEpub": "Exporter en livre numérique EPUB",
+    "exportEpubFailed": "Impossible d’exporter l’EPUB",
+    "contents": "Sommaire"
   },
   "timeline": {
     "title": "Chronologie de l’histoire",

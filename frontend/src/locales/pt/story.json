@@ -108,7 +108,10 @@
       "bulletList": "Lista com marcadores",
       "numberedList": "Lista numerada",
       "blockQuote": "Citação em bloco"
-    }
+    },
+    "exportEpub": "Exportar como e-book EPUB",
+    "exportEpubFailed": "Não foi possível exportar o EPUB",
+    "contents": "Índice"
   },
   "timeline": {
     "title": "Linha do tempo da história",

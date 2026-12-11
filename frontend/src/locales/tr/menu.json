@@ -215,7 +215,9 @@
     "seriesReports": "Dizi Raporları…",
     "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…",
     "projectFromZip": "ZIP'ten proje…",
-    "scriptFromLink": "Bağlantıdan senaryo…"
+    "scriptFromLink": "Bağlantıdan senaryo…",
+    "exportPlainText": "Düz metin (.txt)",
+    "exportWebPage": "Web sayfası (.html)"
   },
   "edit": {
     "edit": "Düzen",
@@ -264,6 +266,9 @@
     "strikethrough": "Üstü çizili",
     "subscript": "Alt simge",
     "superscript": "Üst simge",
+    "allCaps": "BÜYÜK HARF",
+    "lowercase": "küçük harf",
+    "capitalizeWords": "Her Sözcüğün İlk Harfi Büyük",
     "alignment": "Hizalama",
     "alignLeft": "Sola hizala",
     "alignCenter": "Ortala",
@@ -416,9 +421,13 @@
     "unlockPagesTip": "Sayfa numaraları yeniden aksın; A sayfaları yeniden numaralanır",
     "lockPagesTip": "Her sayfa numarası olduğu yerde kalsın; yeni metin A sayfalarına taşar",
     "nameIdeas": "Karakter Adı Fikirleri…",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "storyboard": "Hikâye panosu…",
+    "storyboardTip": "Her sahne ve çekim için kareler",
+    "removeElements": "Öğeleri kaldır…",
+    "removeElementsTip": "Bir türdeki tüm öğeleri senaryodan çıkarın ya da onlarsız bir kopya oluşturun",
     "shortenScript": "Senaryoyu Kısalt…",
-    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar"
+    "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar",
+    "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
   "help": {
     "help": "Yardım",

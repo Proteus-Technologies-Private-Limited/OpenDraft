@@ -108,7 +108,10 @@
       "bulletList": "نقطے والی فہرست",
       "numberedList": "نمبر والی فہرست",
       "blockQuote": "بلاک اقتباس"
-    }
+    },
+    "exportEpub": "EPUB ای بک کے طور پر برآمد کریں",
+    "exportEpubFailed": "EPUB برآمد نہیں ہو سکا",
+    "contents": "فہرست"
   },
   "timeline": {
     "title": "اسٹوری ٹائم لائن",

@@ -108,7 +108,10 @@
       "bulletList": "બુલેટ લિસ્ટ",
       "numberedList": "નંબર આપેલું લિસ્ટ",
       "blockQuote": "બ્લૉક કોટ"
-    }
+    },
+    "exportEpub": "EPUB ઇ-બુક તરીકે નિકાસ કરો",
+    "exportEpubFailed": "EPUB નિકાસ થઈ શક્યું નહીં",
+    "contents": "અનુક્રમણિકા"
   },
   "timeline": {
     "title": "સ્ટોરી ટાઇમલાઇન",
