@@ -25,7 +25,7 @@ import {
   REVISION_COLORS, latestRevision, revisionMarkFor, revisionPaper, type RevisionSettings,
 } from '../editor/revisionColors';
 import type { WrapRun } from './wrapText';
-import { wrapForDrawing } from './bidi';
+import { visualRuns, wrapForDrawing } from './bidi';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
 import { titlePageAlignment, titlePageTextLines, titlePageTextSize } from './customTitlePage';
@@ -504,6 +504,31 @@ function measurePieces(pdf: jsPDF, pieces: DrawnPiece[], bold: boolean, italic: 
     total += pieceWidth(pdf, piece);
   }
   return total;
+}
+
+/**
+ * Lines of plain text in Helvetica, free-flow, for PDFs laid out on their own
+ * terms rather than on the script's cell (the storyboard). Each line is put in
+ * the order it is drawn and in the faces that can write it, Arabic and Hebrew
+ * reordered and Indic scripts shaped, exactly as the script's own lines are.
+ */
+export interface FreeFlowText {
+  /** How wide `line` (as typed) draws at the current font size. */
+  measure(line: string, bold?: boolean, italic?: boolean): number;
+  /** Draw `line` (as typed) with its left end at `x`, baseline at `y`. */
+  draw(line: string, x: number, y: number, bold?: boolean, italic?: boolean): void;
+}
+
+export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks): FreeFlowText {
+  const fonts: FontContext = { courierSpace: 0, fallbacks, embedded: new Map(), textColors: false };
+  const pieces = (line: string, bold: boolean, italic: boolean) => {
+    const visual = visualRuns([{ text: line, bold, italic, underline: false }]).map((run) => run.text).join('');
+    return drawnPieces(visual, 'Helvetica', fonts, { freeFlow: true });
+  };
+  return {
+    measure: (line, bold = false, italic = false) => measurePieces(pdf, pieces(line, bold, italic), bold, italic),
+    draw: (line, x, y, bold = false, italic = false) => { drawPieces(pdf, pieces(line, bold, italic), x, y, bold, italic); },
+  };
 }
 
 /** A highlight's box, measured from the baseline: one 12pt line. */

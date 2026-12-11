@@ -194,6 +194,7 @@ import {
   FaKeyboard,
   FaBullseye,
   FaUserTag,
+  FaImages,
   FaFilter,
   FaCompressAlt,
   FaComments,
@@ -283,6 +284,7 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
+import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
@@ -1443,6 +1445,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
+  const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
@@ -2137,6 +2140,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -2413,6 +2417,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
       });
     } catch (err) {
       console.error('Fountain export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
+  const handleExportText = useCallback(async (kind: 'txt' | 'html') => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const { downloadTextExport } = await import('../utils/textExport');
+      await downloadTextExport(kind, exportJSON(editor), documentTitle, {
+        template: useFormattingTemplateStore.getState().getActiveTemplate(),
+        leftMargin: s.pageLayout.leftMargin,
+        sceneNumbersVisible: s.sceneNumbersVisible,
+        sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
+      });
+    } catch (err) {
+      console.error(`${kind} export failed:`, err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle]);
@@ -3488,6 +3509,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+          { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+          { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportOutline'),
@@ -4084,6 +4107,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
@@ -5741,6 +5765,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
+    {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
