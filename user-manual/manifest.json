@@ -1,11 +1,11 @@
 {
-  "version": "c8a7aca91f3660a1",
+  "version": "fa7d51062c6f7312",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "becbd649f0065e25"
+      "hash": "46ff38e8f27e569b"
     },
     {
       "slug": "getting-started.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "756137af433e18cb"
+      "hash": "6b97e7687b3d3686"
     },
     {
       "slug": "formatting.html",
@@ -47,7 +47,7 @@
       "slug": "spell-check.html",
       "title": "Spell Check",
       "section": "Writing",
-      "hash": "dc82dab4d80779d1"
+      "hash": "e814aad9e70580c7"
     },
     {
       "slug": "ai-assistant.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "d482102135cf3311"
+      "hash": "365037acaedcaff8"
     },
     {
       "slug": "outline.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "a905690b3b843b86"
+      "hash": "f50df01aa747bd86"
     },
     {
       "slug": "table-read.html",
@@ -125,7 +125,7 @@
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "839d0e580221c7b8"
+      "hash": "cdf57ee4666b72ce"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "f22e6ff1a417ba32"
+      "hash": "7149ca8040a89f89"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "6cf182eeffd5f9b4"
+      "hash": "c4d58fbb89f4b558"
     },
     {
       "slug": "format-compatibility.html",
