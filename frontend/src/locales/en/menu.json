@@ -264,6 +264,9 @@
     "strikethrough": "Strikethrough",
     "subscript": "Subscript",
     "superscript": "Superscript",
+    "allCaps": "ALL CAPS",
+    "lowercase": "lowercase",
+    "capitalizeWords": "Capitalize Each Word",
     "alignment": "Alignment",
     "alignLeft": "Align Left",
     "alignCenter": "Align Center",
@@ -416,6 +419,8 @@
     "nameIdeas": "Character Name Ideas…",
     "storyboard": "Storyboard…",
     "storyboardTip": "Picture frames for each scene and shot",
+    "removeElements": "Remove Elements…",
+    "removeElementsTip": "Take every element of a type out of the script, or make a copy without them",
     "shortenScript": "Shorten Script…",
     "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
     "thesaurus": "Thesaurus…"

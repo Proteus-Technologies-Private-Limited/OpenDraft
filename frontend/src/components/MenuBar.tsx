@@ -102,6 +102,7 @@ import { scriptApi } from '../services/scriptApi';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { clearEditorHistory } from '../editor/clearHistory';
+import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { clearSessionDoc } from '../utils/sessionDoc';
 import { buildSaveContent as buildSaveContentShared } from '../utils/saveContent';
 import { clearRecoverySnapshot } from '../services/recoveryService';
@@ -194,6 +195,7 @@ import {
   FaBullseye,
   FaUserTag,
   FaImages,
+  FaFilter,
   FaCompressAlt,
   FaComments,
   FaSpellCheck,
@@ -283,6 +285,7 @@ import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import StoryboardDialog from './StoryboardDialog';
+import RemoveElementsDialog from './RemoveElementsDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1231,6 +1234,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const isEnforceMode = activeTemplate.mode === 'enforce';
   const editorRule = editor ? getCurrentElementRule(editor, activeTemplate) : null;
   const locked = getLockedFormatting(editorRule, isEnforceMode);
+  const caseDisabled = !editor || editor.state.selection.empty || locked.textTransform || !editor.isEditable;
+  const handleCase = (mode: CaseTransform | 'toggle') => {
+    if (!editor || !editor.isEditable) return;
+    const { from, to } = editor.state.selection;
+    if (from >= to) return;
+    editor
+      .chain()
+      .focus(undefined, { scrollIntoView: false })
+      .command(({ tr }) => applyCaseToSelection(tr, from, to, mode))
+      .run();
+  };
   // Manual "start on a new page" flag for the element(s) under the cursor.
   const selectionOnNewPage = selectionStartsNewPage(editor);
   // AV row actions only mean something inside a two-column AV body. The gate is
@@ -1428,6 +1442,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
+  const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
@@ -3714,6 +3729,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
             { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
+            { separator: true, label: '' },
+            // i18n-ignore-start
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>AA</span>, label: t('menu:format.allCaps'), action: () => handleCase('toggle'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>aa</span>, label: t('menu:format.lowercase'), action: () => handleCase('lower'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
+            // i18n-ignore-end
           ],
         },
         {
@@ -4062,6 +4083,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
+        { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
         {
@@ -5719,6 +5741,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
+    {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />

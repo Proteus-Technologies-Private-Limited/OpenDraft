@@ -108,6 +108,8 @@
     "subscript": "Indice",
     "superscript": "Exposant",
     "allCaps": "MAJUSCULES",
+    "lowercase": "minuscules",
+    "capitalizeWords": "Majuscule En Début De Mot",
     "font": "Police…",
     "sceneProperties": "Propriétés de la scène…",
     "character": "Personnage",

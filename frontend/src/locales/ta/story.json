@@ -108,7 +108,10 @@
       "bulletList": "புள்ளிப் பட்டியல்",
       "numberedList": "எண்ணிடப்பட்ட பட்டியல்",
       "blockQuote": "மேற்கோள் தொகுதி"
-    }
+    },
+    "exportEpub": "EPUB மின்னூலாக ஏற்றுமதி செய்",
+    "exportEpubFailed": "EPUB ஏற்றுமதி செய்ய முடியவில்லை",
+    "contents": "பொருளடக்கம்"
   },
   "timeline": {
     "title": "கதை காலவரிசை",

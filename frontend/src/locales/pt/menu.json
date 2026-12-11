@@ -269,6 +269,9 @@
     "strikethrough": "Tachado",
     "subscript": "Subscrito",
     "superscript": "Sobrescrito",
+    "allCaps": "TUDO EM MAIÚSCULAS",
+    "lowercase": "tudo em minúsculas",
+    "capitalizeWords": "Capitalizar Cada Palavra",
     "alignment": "Alinhamento",
     "alignLeft": "Alinhar à esquerda",
     "alignCenter": "Centralizar",
@@ -421,6 +424,8 @@
     "nameIdeas": "Ideias de nomes para personagens…",
     "storyboard": "Roteiro ilustrado…",
     "storyboardTip": "Imagens para cada cena e cada plano",
+    "removeElements": "Remover elementos…",
+    "removeElementsTip": "Tirar do roteiro todos os elementos de um tipo, ou fazer uma cópia sem eles",
     "shortenScript": "Encurtar roteiro…",
     "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras",
     "thesaurus": "Dicionário de sinônimos…"

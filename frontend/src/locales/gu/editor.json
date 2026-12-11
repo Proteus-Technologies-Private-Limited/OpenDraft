@@ -108,6 +108,8 @@
     "subscript": "સબસ્ક્રિપ્ટ",
     "superscript": "સુપરસ્ક્રિપ્ટ",
     "allCaps": "બધા કૅપિટલ",
+    "lowercase": "બધા સ્મૉલ",
+    "capitalizeWords": "દરેક શબ્દનો પ્રથમ અક્ષર કૅપિટલ",
     "font": "ફૉન્ટ...",
     "sceneProperties": "સીનના ગુણધર્મ...",
     "character": "કેરેક્ટર",
