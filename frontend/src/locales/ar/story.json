@@ -108,7 +108,10 @@
       "bulletList": "قائمة نقطية",
       "numberedList": "قائمة مرقّمة",
       "blockQuote": "اقتباس"
-    }
+    },
+    "exportEpub": "تصدير ككتاب إلكتروني EPUB",
+    "exportEpubFailed": "تعذّر تصدير ملف EPUB",
+    "contents": "المحتويات"
   },
   "timeline": {
     "title": "الخط الزمني للقصة",
@@ -769,9 +772,6 @@
     "shotCostume": "أي زيّ يرتديه {{name}} في اللقطة {{n}}",
     "saveFailed": "تعذّر حفظ المشهد. حاول مرة أخرى.",
     "addFrame": "إضافة إطار لوحة قصة إلى اللقطة {{n}}",
-    "changeFrame": "تغيير إطار لوحة القصة للقطة {{n}}",
-    "removeFrame": "إزالة إطار لوحة القصة من اللقطة {{n}}",
-    "frameNotImage": "هذا الملف ليس صورة.",
     "frameFailed": "تعذّرت إضافة الإطار: {{message}}",
     "shotField": {
       "size": "حجم اللقطة {{n}}",

@@ -108,7 +108,10 @@
       "bulletList": "बुलेट यादी",
       "numberedList": "क्रमांकित यादी",
       "blockQuote": "ब्लॉक अवतरण"
-    }
+    },
+    "exportEpub": "EPUB ई-पुस्तक म्हणून निर्यात करा",
+    "exportEpubFailed": "EPUB निर्यात करता आले नाही",
+    "contents": "अनुक्रमणिका"
   },
   "timeline": {
     "title": "कथा टाइमलाइन",
@@ -701,9 +704,6 @@
     "shotCostume": "शॉट {{n}} मध्ये {{name}} कोणता पोशाख घालतो",
     "saveFailed": "सीन सेव्ह करता आला नाही. पुन्हा प्रयत्न करा.",
     "addFrame": "शॉट {{n}} ला स्टोरीबोर्ड फ्रेम जोडा",
-    "changeFrame": "शॉट {{n}} ची स्टोरीबोर्ड फ्रेम बदला",
-    "removeFrame": "शॉट {{n}} ची स्टोरीबोर्ड फ्रेम काढा",
-    "frameNotImage": "ही फाइल चित्र नाही.",
     "frameFailed": "फ्रेम जोडता आली नाही: {{message}}",
     "shotField": {
       "size": "शॉट {{n}} चा आकार",

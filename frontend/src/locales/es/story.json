@@ -108,7 +108,10 @@
       "bulletList": "Lista con viñetas",
       "numberedList": "Lista numerada",
       "blockQuote": "Cita en bloque"
-    }
+    },
+    "exportEpub": "Exportar como libro electrónico EPUB",
+    "exportEpubFailed": "No se pudo exportar el EPUB",
+    "contents": "Contenido"
   },
   "timeline": {
     "title": "Línea de tiempo de la historia",
@@ -718,9 +721,6 @@
     "shotCostume": "Qué vestuario lleva {{name}} en el plano {{n}}",
     "saveFailed": "No se pudo guardar la escena. Inténtalo de nuevo.",
     "addFrame": "Añadir una viñeta de storyboard al plano {{n}}",
-    "changeFrame": "Cambiar la viñeta de storyboard del plano {{n}}",
-    "removeFrame": "Quitar la viñeta de storyboard del plano {{n}}",
-    "frameNotImage": "Ese archivo no es una imagen.",
     "frameFailed": "No se pudo añadir la viñeta: {{message}}",
     "shotField": {
       "size": "Tamaño del plano {{n}}",

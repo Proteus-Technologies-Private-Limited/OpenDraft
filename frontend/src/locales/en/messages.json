@@ -365,7 +365,13 @@
       "location": "Location",
       "address": "Address",
       "contact": "Contact",
-      "notes": "Notes"
+      "notes": "Notes",
+      "actor": "Actor",
+      "phone": "Phone",
+      "crew": "Crew",
+      "role": "Job",
+      "name": "Name",
+      "email": "Email"
     }
   },
   "backup": {
@@ -517,8 +523,6 @@
     "highlandImages": "Images stored in the Highland file were not imported."
   },
   "export": {
-    "zipUnreadable_one": "Could not read script: {{names}}",
-    "zipUnreadable_other": "Could not read scripts: {{names}}",
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",
     "sheetSize": "The pages do not fit the sheet they are to be printed on.",
     "twoUpStructure": "Could not put the pages two to a sheet: the PDF had an unexpected structure.",

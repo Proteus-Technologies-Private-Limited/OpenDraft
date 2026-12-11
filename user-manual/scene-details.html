@@ -190,7 +190,7 @@
       <li><strong>Lens</strong> &mdash; whatever you write, such as <code>35mm</code> or <code>24&ndash;70 at 50</code>.</li>
       <li><strong>Setup</strong> &mdash; how many minutes the shot takes to set up.</li>
     </ul>
-    <p>The box to the left of the shot is its <strong>storyboard frame</strong>. Click it to choose a picture: a sketch, a photo or a frame from a previs. Click it again to change the picture, or click the &times; to remove it. The picture is kept with the project&rsquo;s other assets, so it goes with the script into backups, <code>.odraft</code> files and exported projects.</p>
+    <p>The box to the left of the shot shows its first <strong>storyboard frame</strong>, with a count when it has more. Click it to add a frame: a sketch, a photo or a frame from a previs. These are the same frames as in <a href="#storyboard">Tools &gt; Storyboard</a>, where you caption, reorder and remove them. The picture is kept with the project&rsquo;s other assets, so it goes with the script into backups, <code>.odraft</code> files and exported projects.</p>
     <p>The details belong to the shot itself, so they move with it when you move, copy or cut the shot.</p>
 
     <div class="callout callout-info">
@@ -200,7 +200,7 @@
       </div>
     </div>
 
-    <p>The <strong>Shot List</strong> report (<strong>Tools &gt; Analytics &gt; Reports&hellip;</strong>) lists every shot in the script, scene by scene and numbered within its scene, with the characters it shows and the costume each wears in it, and what is tagged in it &mdash; ready to print or export for the shoot. Once any shot has camera details, the report adds columns for its size, angle, movement, lens and setup time, and adds up the setup time for the whole script. Once any shot has a storyboard frame, the frames appear beside their shots in the report and in its PDF. A CSV export has no pictures.</p>
+    <p>The <strong>Shot List</strong> report (<strong>Tools &gt; Analytics &gt; Reports&hellip;</strong>) lists every shot in the script, scene by scene and numbered within its scene, with the characters it shows and the costume each wears in it, and what is tagged in it &mdash; ready to print or export for the shoot. Once any shot has camera details, the report adds columns for its size, angle, movement, lens and setup time, and adds up the setup time for the whole script. Once any shot has a storyboard frame, each shot&rsquo;s first frame appears beside it in the report and in its PDF. A CSV export has no pictures.</p>
 
     <h2 id="cross-views">Seeing It the Other Way Round</h2>
 
@@ -211,6 +211,23 @@
     </ul>
 
     <p>Costumes, looks and setting notes are the same data in all three places: change one anywhere and the others show it.</p>
+
+    <h2 id="storyboard">Storyboard</h2>
+
+    <p><strong>Tools &rarr; Storyboard&hellip;</strong> lists every scene in order, each with its shots below it, and gives each one a strip of picture frames. Use it for sketches, reference photos or stills from a location scout.</p>
+
+    <ul>
+      <li><strong>Add Frame&hellip;</strong> picks a picture and stores it in the project&rsquo;s assets, like an inline image. A scene&rsquo;s frames sit under its heading; a shot&rsquo;s frames sit under that shot.</li>
+      <li>Type a <strong>caption</strong> under a frame for what it shows; it is saved as you type.</li>
+      <li>The arrow buttons move a frame earlier or later; <strong>Remove</strong> takes it out. Undo works for all of these.</li>
+      <li>Click a scene heading or shot to go to it in the script. <strong>Only scenes with frames</strong> hides the rest.</li>
+    </ul>
+
+    <p>Frames belong to the scene heading or shot they are under, so they move with the scene when you reorder the script, travel through save, collaboration, backups and project archives, and never print with the script. They are kept only in OpenDraft&rsquo;s own files: a Final Draft, Fade In or Fountain export leaves them out. Frames need the script to be saved in a project, where their pictures are kept.</p>
+
+    <p>While <strong>Suggest Changes</strong> is on, frames can be looked at but not changed, because frames are not tracked as suggestions. In an AV script, each row keeps its own picture in the picture column (<strong>Add / Replace Frame&hellip;</strong>); the frames here belong to the script&rsquo;s scene headings and shots.</p>
+
+    <p><strong>Export PDF&hellip;</strong> saves the storyboard on its own: landscape pages with each scene&rsquo;s heading, then its frames three to a row with their numbers and captions, then each shot&rsquo;s. Scenes and shots without frames are left out. A frame whose picture cannot be found prints as an empty box marked as missing.</p>
 
     <div class="page-nav">
       <a href="locations.html">
@@ -225,7 +242,7 @@
 
   </div>
   <footer class="footer">
-    OpenDraft User Manual &middot; v2.18.1 &middot; Made by Proteus Technologies
+    OpenDraft User Manual &middot; v2.19.0 &middot; Made by Proteus Technologies
   </footer>
 </main>
 

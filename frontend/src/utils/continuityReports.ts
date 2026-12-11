@@ -17,7 +17,8 @@ import {
 } from './sceneDetails';
 import { characterKey, jsonBlockText, singleLine } from './nodeText';
 import { t } from '../i18n';
-import { SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotFrameOf, formatSetup, type ShotDetails, type ShotField, type ShotFrame } from './shotDetails';
+import { SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, formatSetup, type ShotDetails, type ShotField } from './shotDetails';
+import { storyboardFramesIn, type StoryboardFrame } from './storyboard';
 import { resolveImageUrl } from './imageAsset';
 
 interface DetailedScene {
@@ -122,7 +123,7 @@ export function shotListReport(input: ReportInput): ReportTable {
   const nameOf = costumeNamer(input);
   const tags = new Map(input.tags.map((tag) => [tag.id, (tag.name || tag.text).trim()]));
 
-  type Shot = { scene: string; index: number; text: string; characters: string; tagged: string; details: ShotDetails; frame: ShotFrame | null };
+  type Shot = { scene: string; index: number; text: string; characters: string; tagged: string; details: ShotDetails; frame: StoryboardFrame | null };
   const shots: Shot[] = [];
   const withShots = new Set<string>();
   let current: DetailedScene | null = null;
@@ -153,7 +154,8 @@ export function shotListReport(input: ReportInput): ReportTable {
       scene: scene?.scene.number ?? '', index: shotIndex + 1, text,
       characters: characters.join(', '), tagged: tagged.join(', '),
       details: readShotDetails(node.attrs?.[SHOT_DETAILS_ATTR]),
-      frame: shotFrameOf(node.attrs),
+      // The first storyboard frame stands for the shot.
+      frame: storyboardFramesIn(node.attrs)[0] ?? null,
     });
     shotIndex++;
   });

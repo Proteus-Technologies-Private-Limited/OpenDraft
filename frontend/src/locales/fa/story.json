@@ -108,7 +108,10 @@
       "bulletList": "فهرست گلوله‌ای",
       "numberedList": "فهرست شماره‌دار",
       "blockQuote": "نقل‌قول بلوکی"
-    }
+    },
+    "exportEpub": "خروجی به‌صورت کتاب الکترونیکی EPUB",
+    "exportEpubFailed": "خروجی EPUB ساخته نشد",
+    "contents": "فهرست"
   },
   "timeline": {
     "title": "خط زمانی داستان",
@@ -701,9 +704,6 @@
     "shotCostume": "لباسی که {{name}} در نمای {{n}} می‌پوشد",
     "saveFailed": "ذخیرهٔ سکانس ممکن نشد. دوباره تلاش کنید.",
     "addFrame": "افزودن قاب استوری‌بورد به نمای {{n}}",
-    "changeFrame": "تغییر قاب استوری‌بورد نمای {{n}}",
-    "removeFrame": "حذف قاب استوری‌بورد نمای {{n}}",
-    "frameNotImage": "این پرونده تصویر نیست.",
     "frameFailed": "افزودن قاب ممکن نشد: {{message}}",
     "shotField": {
       "size": "اندازهٔ نمای {{n}}",

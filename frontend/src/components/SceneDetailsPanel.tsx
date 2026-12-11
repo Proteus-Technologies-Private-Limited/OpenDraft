@@ -33,9 +33,11 @@ import { DraftText, StoryPanelHeader } from './StoryPanelParts';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
 import {
-  SHOT_CHOICES, SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotDetailsAttr, shotFrameAttrs, withShotDetail,
-  type ShotDetails, type ShotField, type ShotFrame,
+  SHOT_CHOICES, SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotDetailsAttr, withShotDetail,
+  type ShotDetails, type ShotField,
 } from '../utils/shotDetails';
+import type { StoryboardFrame } from '../utils/storyboard';
+import { addStoryboardFrame, canEditScript } from '../utils/storyboardUpload';
 import { showToast } from './Toast';
 import {
   pluginRegistry, resolvePluginText,
@@ -146,19 +148,17 @@ const PluginActions: React.FC<{ actions: PluginSceneAction[]; ctx: PluginSceneAc
   );
 };
 
-/** A shot's storyboard frame, or the button that adds one. */
-const ShotFrameButton: React.FC<{ frame?: ShotFrame; label: string; onChoose: () => void; onRemove: () => void; removeLabel: string }> = ({
-  frame, label, onChoose, onRemove, removeLabel,
+/** A shot's first storyboard frame, with how many it has, and the button that adds one. */
+const ShotFrameButton: React.FC<{ frames: StoryboardFrame[]; label: string; busy: boolean; onAdd: () => void }> = ({
+  frames, label, busy, onAdd,
 }) => {
-  const { url } = useImageSrc(frame ?? {});
+  const { url } = useImageSrc(frames[0] ?? {});
   return (
     <div className="sp-shot-frame">
-      <button type="button" className="sp-shot-frame-pick" onClick={onChoose} aria-label={label} title={label}>
-        {frame && url ? <img src={url} alt="" /> : <span aria-hidden="true">+</span>}
+      <button type="button" className="sp-shot-frame-pick" onClick={onAdd} disabled={busy} aria-label={label} title={label}>
+        {frames.length > 0 && url ? <img src={url} alt="" /> : <span aria-hidden="true">+</span>}
       </button>
-      {frame && (
-        <button type="button" className="sp-shot-frame-remove" onClick={onRemove} aria-label={removeLabel} title={removeLabel}>×</button>
-      )}
+      {frames.length > 1 && <span className="sp-shot-frame-count" aria-hidden="true">{frames.length}</span>}
     </div>
   );
 };
@@ -245,53 +245,37 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   }, [editor, t]);
 
   const writeShotDetails = useCallback((pos: number, change: (details: ShotDetails) => ShotDetails) => {
-    if (!editor || editor.isDestroyed) return;
+    if (!canEditScript(editor)) return;
     try {
       const node = editor.state.doc.nodeAt(pos);
-      if (!node || node.type.name !== 'shot') return;
-      const tr = editor.state.tr.setNodeAttribute(pos, SHOT_DETAILS_ATTR, shotDetailsAttr(change(readShotDetails(node.attrs[SHOT_DETAILS_ATTR]))));
-      editor.view.dispatch(tr);
+      if (!node || node.type.name !== 'shot') throw new Error(`No shot at ${pos}.`);
+      const before = readShotDetails(node.attrs[SHOT_DETAILS_ATTR]);
+      const after = shotDetailsAttr(change(before));
+      if (JSON.stringify(after) === JSON.stringify(shotDetailsAttr(before))) return;
+      // Kept out of Undo, as the scene's own details are (writeSceneDetails).
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, SHOT_DETAILS_ATTR, after).setMeta('addToHistory', false));
     } catch (err) {
       console.error('[scene details] could not save the shot', err);
       showToast(t('sceneDetails.saveFailed'), 'error');
     }
   }, [editor, t]);
 
-  const writeShotFrame = useCallback((pos: number, frame: ShotFrame | null) => {
-    if (!editor || editor.isDestroyed) return;
+  // Added the way the Storyboard adds one; the frame follows its shot while the picture is stored.
+  const [addingFrame, setAddingFrame] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  const addShotFrame = useCallback(async (pos: number) => {
+    if (!canEditScript(editor)) return;
+    setAddingFrame(true);
     try {
-      const node = editor.state.doc.nodeAt(pos);
-      if (!node || node.type.name !== 'shot') return;
-      editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...shotFrameAttrs(frame) }));
-    } catch (err) {
-      console.error('[scene details] could not save the frame', err);
-      showToast(t('sceneDetails.saveFailed'), 'error');
-    }
-  }, [editor, t]);
-
-  /** A picture for the shot's storyboard frame, kept in the project's assets like any inserted image. */
-  const chooseShotFrame = useCallback(async (pos: number) => {
-    try {
-      const { pickImageFile } = await import('../utils/avFrame');
-      const file = await pickImageFile();
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        showToast(t('sceneDetails.frameNotImage'), 'error');
-        return;
-      }
-      const { buildImageAttrs, warnIfImageDegraded } = await import('../utils/insertImage');
-      const attrs = await buildImageAttrs(file, ['storyboard']);
-      const frame: ShotFrame = {
-        assetId: attrs.assetId ?? null, projectId: attrs.projectId ?? null, scratchId: attrs.scratchId ?? null,
-        filename: attrs.filename ?? null, src: attrs.src ?? null,
-      };
-      writeShotFrame(pos, frame);
-      warnIfImageDegraded(attrs);
+      await addStoryboardFrame(editor, pos, () => mounted.current);
     } catch (err) {
       console.error('[scene details] could not add the frame', err);
       showToast(t('sceneDetails.frameFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      if (mounted.current) setAddingFrame(false);
     }
-  }, [writeShotFrame, t]);
+  }, [editor, t]);
 
   /** A new costume on the character's profile, worn in this scene. */
   const addNewCostume = useCallback((brief: SceneBrief, character: string, name: string) => {
@@ -701,11 +685,10 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
             return (
               <div key={shot.pos} className="sp-shot">
                 <ShotFrameButton
-                  frame={shot.frame ?? undefined}
-                  label={t(shot.frame ? 'sceneDetails.changeFrame' : 'sceneDetails.addFrame', { n: i + 1 })}
-                  removeLabel={t('sceneDetails.removeFrame', { n: i + 1 })}
-                  onChoose={() => { void chooseShotFrame(shot.pos); }}
-                  onRemove={() => writeShotFrame(shot.pos, null)}
+                  frames={shot.frames}
+                  label={t('sceneDetails.addFrame', { n: i + 1 })}
+                  busy={addingFrame}
+                  onAdd={() => { void addShotFrame(shot.pos); }}
                 />
                 <div className="sp-shot-body">
                   <button type="button" className="sp-shot-text" onClick={() => goToPosition(editor, shot.pos + 1)}>

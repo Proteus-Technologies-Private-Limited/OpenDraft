@@ -1,16 +1,10 @@
 /**
- * Camera details for a Shot element: size, angle, movement, lens, how long it
- * takes to set up, and a storyboard frame.
+ * Camera details for a Shot element: size, angle, movement, lens and how long
+ * it takes to set up. Its pictures are its storyboard frames (utils/storyboard).
  *
  * Kept on the shot node itself (`shotDetails`), like the costume a shot shows,
  * so moving, copying or cutting a shot takes its details with it and the
  * Shot List report reads them where the shot is.
- *
- * The frame is the shot node's own image attributes — `assetId`, `projectId`,
- * `scratchId`, `filename`, `src` — the shape an inserted picture has. So
- * everything that finds a document's pictures by those attributes (moving
- * them into a project on first save, backups, .odraft and ZIP packing, the
- * scratch store's sweep) finds a shot's frame too, with nothing new to learn.
  *
  * Size, angle and movement are stored as short ids and shown translated; an id
  * this version does not know (from a later one) is kept and shown as it is.
@@ -18,15 +12,6 @@
 import { t } from '../i18n';
 
 export const SHOT_DETAILS_ATTR = 'shotDetails';
-
-/** A storyboard frame: an image the asset store holds, named as an image node names it. */
-export interface ShotFrame {
-  assetId?: string | null;
-  projectId?: string | null;
-  scratchId?: string | null;
-  filename?: string | null;
-  src?: string | null;
-}
 
 export interface ShotDetails {
   size?: string;
@@ -36,9 +21,6 @@ export interface ShotDetails {
   /** Minutes to set the shot up. */
   setup?: number;
 }
-
-/** The shot node attributes that name its frame. */
-export const SHOT_FRAME_ATTRS = ['assetId', 'projectId', 'scratchId', 'filename', 'src'] as const;
 
 /** Standard shot sizes, widest last. The id is the abbreviation crews use. */
 export const SHOT_SIZES = ['ECU', 'CU', 'MCU', 'MS', 'MLS', 'LS', 'ELS', 'OTS', 'POV', 'INSERT', 'TWO'] as const;
@@ -61,25 +43,6 @@ const text = (v: unknown): string | undefined => {
   const s = v.trim().slice(0, MAX_TEXT);
   return s || undefined;
 };
-
-/** A shot's frame from its node attributes, or null when it has none. */
-export function shotFrameOf(attrs: Record<string, unknown> | null | undefined): ShotFrame | null {
-  if (!attrs) return null;
-  const str = (k: string) => (typeof attrs[k] === 'string' && attrs[k] ? (attrs[k] as string) : null);
-  const frame: ShotFrame = {
-    assetId: str('assetId'), projectId: str('projectId'), scratchId: str('scratchId'),
-    filename: str('filename'), src: str('src'),
-  };
-  return frame.assetId || frame.scratchId || frame.src ? frame : null;
-}
-
-/** The node attributes for a frame; null clears them all. */
-export function shotFrameAttrs(frame: ShotFrame | null): Record<(typeof SHOT_FRAME_ATTRS)[number], string | null> {
-  return {
-    assetId: frame?.assetId ?? null, projectId: frame?.projectId ?? null, scratchId: frame?.scratchId ?? null,
-    filename: frame?.filename ?? null, src: frame?.src ?? null,
-  };
-}
 
 /** A shot's details from its attribute, whatever shape it arrives in; {} for none. */
 export function readShotDetails(raw: unknown): ShotDetails {

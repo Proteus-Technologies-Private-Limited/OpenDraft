@@ -108,7 +108,10 @@
       "bulletList": "બુલેટ લિસ્ટ",
       "numberedList": "નંબર આપેલું લિસ્ટ",
       "blockQuote": "બ્લૉક કોટ"
-    }
+    },
+    "exportEpub": "EPUB ઇ-બુક તરીકે નિકાસ કરો",
+    "exportEpubFailed": "EPUB નિકાસ થઈ શક્યું નહીં",
+    "contents": "અનુક્રમણિકા"
   },
   "timeline": {
     "title": "સ્ટોરી ટાઇમલાઇન",
@@ -701,9 +704,6 @@
     "shotCostume": "શોટ {{n}} માં {{name}} કયો કૉસ્ચ્યુમ પહેરે છે",
     "saveFailed": "સીન સાચવી શકાયો નથી. ફરી પ્રયાસ કરો.",
     "addFrame": "શૉટ {{n}} માં સ્ટોરીબોર્ડ ફ્રેમ ઉમેરો",
-    "changeFrame": "શૉટ {{n}} ની સ્ટોરીબોર્ડ ફ્રેમ બદલો",
-    "removeFrame": "શૉટ {{n}} ની સ્ટોરીબોર્ડ ફ્રેમ દૂર કરો",
-    "frameNotImage": "આ ફાઇલ ચિત્ર નથી.",
     "frameFailed": "ફ્રેમ ઉમેરી શકાઈ નહીં: {{message}}",
     "shotField": {
       "size": "શૉટ {{n}} નું કદ",

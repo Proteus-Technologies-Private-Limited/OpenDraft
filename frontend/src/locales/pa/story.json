@@ -108,7 +108,10 @@
       "bulletList": "ਬੁਲੇਟ ਸੂਚੀ",
       "numberedList": "ਨੰਬਰ ਵਾਲੀ ਸੂਚੀ",
       "blockQuote": "ਬਲਾਕ ਕੋਟ"
-    }
+    },
+    "exportEpub": "EPUB ਈ-ਬੁੱਕ ਵਜੋਂ ਨਿਰਯਾਤ ਕਰੋ",
+    "exportEpubFailed": "EPUB ਨਿਰਯਾਤ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    "contents": "ਤਤਕਰਾ"
   },
   "timeline": {
     "title": "ਕਹਾਣੀ ਟਾਈਮਲਾਈਨ",
@@ -701,9 +704,6 @@
     "shotCostume": "ਸ਼ਾਟ {{n}} ਵਿੱਚ {{name}} ਕਿਹੜੀ ਪੁਸ਼ਾਕ ਪਹਿਨਦਾ ਹੈ",
     "saveFailed": "ਸੀਨ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "addFrame": "ਸ਼ਾਟ {{n}} ਵਿੱਚ ਸਟੋਰੀਬੋਰਡ ਫ੍ਰੇਮ ਜੋੜੋ",
-    "changeFrame": "ਸ਼ਾਟ {{n}} ਦਾ ਸਟੋਰੀਬੋਰਡ ਫ੍ਰੇਮ ਬਦਲੋ",
-    "removeFrame": "ਸ਼ਾਟ {{n}} ਦਾ ਸਟੋਰੀਬੋਰਡ ਫ੍ਰੇਮ ਹਟਾਓ",
-    "frameNotImage": "ਇਹ ਫ਼ਾਈਲ ਤਸਵੀਰ ਨਹੀਂ ਹੈ।",
     "frameFailed": "ਫ੍ਰੇਮ ਨਹੀਂ ਜੋੜਿਆ ਜਾ ਸਕਿਆ: {{message}}",
     "shotField": {
       "size": "ਸ਼ਾਟ {{n}} ਦਾ ਆਕਾਰ",

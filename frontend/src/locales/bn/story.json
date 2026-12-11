@@ -108,7 +108,10 @@
       "bulletList": "বুলেট তালিকা",
       "numberedList": "নম্বর দেওয়া তালিকা",
       "blockQuote": "ব্লক উদ্ধৃতি"
-    }
+    },
+    "exportEpub": "EPUB ই-বুক হিসেবে রপ্তানি করুন",
+    "exportEpubFailed": "EPUB রপ্তানি করা যায়নি",
+    "contents": "সূচিপত্র"
   },
   "timeline": {
     "title": "গল্পের টাইমলাইন",
@@ -701,9 +704,6 @@
     "shotCostume": "শট {{n}}-এ {{name}} কোন পোশাক পরে",
     "saveFailed": "সিন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
     "addFrame": "শট {{n}}-এ স্টোরিবোর্ড ফ্রেম যোগ করুন",
-    "changeFrame": "শট {{n}}-এর স্টোরিবোর্ড ফ্রেম বদলান",
-    "removeFrame": "শট {{n}}-এর স্টোরিবোর্ড ফ্রেম সরান",
-    "frameNotImage": "এই ফাইলটি ছবি নয়।",
     "frameFailed": "ফ্রেম যোগ করা যায়নি: {{message}}",
     "shotField": {
       "size": "শট {{n}}-এর আকার",

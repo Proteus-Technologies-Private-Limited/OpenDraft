@@ -1,6 +1,7 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { SHOT_COSTUMES_ATTR, readShotCostumes } from '../../utils/sceneDetails';
-import { SHOT_DETAILS_ATTR, SHOT_FRAME_ATTRS, shotDetailsAttr, readShotDetails } from '../../utils/shotDetails';
+import { STORYBOARD_ATTR, storyboardAttribute } from '../../utils/storyboard';
+import { SHOT_DETAILS_ATTR, shotDetailsAttr, readShotDetails } from '../../utils/shotDetails';
 
 export const Shot = Node.create({
   name: 'shot',
@@ -10,6 +11,8 @@ export const Shot = Node.create({
 
   addAttributes() {
     return {
+      // This shot's storyboard frames (utils/storyboard).
+      [STORYBOARD_ATTR]: storyboardAttribute,
       // Which of a character's scene costumes this shot shows, by character
       // (utils/sceneDetails). Null unless the writer picked one.
       [SHOT_COSTUMES_ATTR]: {
@@ -24,8 +27,7 @@ export const Shot = Node.create({
           return Object.keys(picked).length ? { 'data-shot-costumes': JSON.stringify(picked) } : {};
         },
       },
-      // Size, angle, movement, lens, setup time and storyboard frame
-      // (utils/shotDetails). Null until the writer sets one.
+      // Size, angle, movement, lens and setup time (utils/shotDetails). Null until the writer sets one.
       [SHOT_DETAILS_ATTR]: {
         default: null,
         keepOnSplit: false,
@@ -35,17 +37,6 @@ export const Shot = Node.create({
           return details ? { 'data-shot-details': JSON.stringify(details) } : {};
         },
       },
-      // The storyboard frame, as an image node names its picture, so every
-      // pass that finds a document's pictures finds it (utils/shotDetails).
-      ...Object.fromEntries(SHOT_FRAME_ATTRS.map((name) => [name, {
-        default: null,
-        keepOnSplit: false,
-        parseHTML: (el: HTMLElement) => el.getAttribute(`data-frame-${name.toLowerCase()}`) || null,
-        renderHTML: (attrs: Record<string, unknown>) => {
-          const value = attrs[name];
-          return typeof value === 'string' && value ? { [`data-frame-${name.toLowerCase()}`]: value } : {};
-        },
-      }])),
     };
   },
 

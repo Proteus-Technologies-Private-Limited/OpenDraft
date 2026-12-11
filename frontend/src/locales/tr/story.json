@@ -108,7 +108,10 @@
       "bulletList": "Madde işaretli liste",
       "numberedList": "Numaralı liste",
       "blockQuote": "Alıntı bloğu"
-    }
+    },
+    "exportEpub": "EPUB e-kitap olarak dışa aktar",
+    "exportEpubFailed": "EPUB dışa aktarılamadı",
+    "contents": "İçindekiler"
   },
   "timeline": {
     "title": "Hikâye zaman çizelgesi",
@@ -701,9 +704,6 @@
     "shotCostume": "{{name}}, {{n}}. çekimde hangi kostümü giyiyor",
     "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin.",
     "addFrame": "{{n}}. çekime storyboard karesi ekle",
-    "changeFrame": "{{n}}. çekimin storyboard karesini değiştir",
-    "removeFrame": "{{n}}. çekimin storyboard karesini kaldır",
-    "frameNotImage": "Bu dosya bir resim değil.",
     "frameFailed": "Kare eklenemedi: {{message}}",
     "shotField": {
       "size": "{{n}}. çekimin boyutu",

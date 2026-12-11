@@ -16,6 +16,12 @@ Environment:
     ASC_BUNDLE_ID   (default com.proteus.opendraft)
     ASC_BUILD_LIMIT (default 5) how many recent builds to inspect
 
+Apple's diagnostics API only takes DISK_WRITES, HANGS and LAUNCHES as
+diagnostic types (CRASHES is refused with a 400), so App Store crash logs are
+not reachable here: they live in Xcode > Organizer > Crashes. What this script
+does add is TestFlight crash submissions (betaFeedbackCrashSubmissions), which
+the API does expose, with their crash logs.
+
 Writes raw JSON logs to test-script/output/crashes/ and prints a summary.
 """
 
@@ -130,7 +136,7 @@ def main() -> int:
         try:
             sigs = api.get(
                 f"builds/{build['id']}/diagnosticSignatures",
-                **{"filter[diagnosticType]": "DISK_WRITES,HANGS,CRASHES", "limit": 50},
+                **{"filter[diagnosticType]": "DISK_WRITES,HANGS,LAUNCHES", "limit": 50},
             )["data"]
         except SystemExit as exc:
             # A build with no diagnostics at all can 404 rather than return []
@@ -154,6 +160,33 @@ def main() -> int:
             out.write_text(json.dumps({"signature": sig, "logs": logs}, indent=2))
             print(f"      {len(logs)} log(s) -> {out.relative_to(Path.cwd()) if str(out).startswith(str(Path.cwd())) else out}")
         print()
+
+    print("TestFlight crash submissions (newest first):")
+    try:
+        crashes = api.get(
+            f"apps/{app_id}/betaFeedbackCrashSubmissions",
+            **{"sort": "-createdDate", "limit": 50},
+        )["data"]
+    except SystemExit as exc:
+        crashes = []
+        print(f"  (could not read TestFlight crashes: {exc})")
+    if not crashes:
+        print("  none")
+    for crash in crashes:
+        attrs = crash["attributes"]
+        print(
+            f"  {attrs.get('createdDate')}  {attrs.get('deviceModel')}  "
+            f"{attrs.get('osVersion')}  build={attrs.get('buildBundleId') or ''}  "
+            f"comment={attrs.get('comment')!r}  id={crash['id']}"
+        )
+        try:
+            log = api.get(f"betaFeedbackCrashSubmissions/{crash['id']}/crashLog")
+        except SystemExit as exc:
+            log = {"error": str(exc)}
+        out = OUT_DIR / f"testflight-crash-{crash['id'][:12]}.json"
+        out.write_text(json.dumps({"submission": crash, "crashLog": log}, indent=2))
+        print(f"      -> {out}")
+    print()
 
     print(f"Done. {total_signatures} signature(s) across {len(builds)} build(s). JSON in {OUT_DIR}")
     return 0

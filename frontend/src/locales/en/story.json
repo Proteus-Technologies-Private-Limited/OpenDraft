@@ -108,7 +108,10 @@
       "bulletList": "Bullet list",
       "numberedList": "Numbered list",
       "blockQuote": "Block quote"
-    }
+    },
+    "exportEpub": "Export as EPUB e-book",
+    "exportEpubFailed": "Could not export the EPUB",
+    "contents": "Contents"
   },
   "timeline": {
     "title": "Story Timeline",
@@ -701,9 +704,6 @@
     "shotCostume": "Which costume {{name}} wears in shot {{n}}",
     "saveFailed": "Could not save the scene. Try again.",
     "addFrame": "Add a storyboard frame to shot {{n}}",
-    "changeFrame": "Change the storyboard frame of shot {{n}}",
-    "removeFrame": "Remove the storyboard frame of shot {{n}}",
-    "frameNotImage": "That file is not a picture.",
     "frameFailed": "Could not add the frame: {{message}}",
     "shotField": {
       "size": "Size of shot {{n}}",

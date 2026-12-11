@@ -1,7 +1,7 @@
 /**
- * A shot's camera details and storyboard frame (utils/shotDetails): how they
- * are read and kept on the shot node, what the Shot List report makes of
- * them, and that the frame is found by every pass that looks for pictures.
+ * A shot's camera details (utils/shotDetails): how they are read and kept on
+ * the shot node, and what the Shot List report makes of them and of the
+ * shot's storyboard frames.
  */
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
@@ -9,10 +9,8 @@ import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { shotListReport } from './continuityReports';
 import type { ReportInput } from './scriptReports';
 import {
-  readShotDetails, shotDetailsAttr, withShotDetail, shotFrameOf, shotFrameAttrs, shotChoiceLabel, formatSetup,
+  readShotDetails, shotDetailsAttr, withShotDetail, shotChoiceLabel, formatSetup,
 } from './shotDetails';
-import { collectScratchIds, planImagePromotions } from './scratchRefs';
-import { collectAssetRefs } from '../services/snapshotAssets';
 import { testSchema } from '../test/screenplaySchema';
 
 const shot = (text: string, attrs: Record<string, unknown> = {}): JSONContent => ({ type: 'shot', attrs, content: [{ type: 'text', text }] });
@@ -46,32 +44,14 @@ describe('shot details', () => {
     expect(formatSetup(90)).toBe('1 h 30 min');
   });
 
-  it('are kept on the shot node, frame included', () => {
-    const node = testSchema.nodeFromJSON(shot('CLOSE ON MAYA', { shotDetails: { size: 'CU' }, ...shotFrameAttrs({ assetId: 'a1', projectId: 'p1', filename: 'f.png' }) }));
+  it('are kept on the shot node', () => {
+    const node = testSchema.nodeFromJSON(shot('CLOSE ON MAYA', { shotDetails: { size: 'CU' } }));
     expect(readShotDetails(node.attrs.shotDetails)).toEqual({ size: 'CU' });
-    expect(shotFrameOf(node.attrs)).toEqual({ assetId: 'a1', projectId: 'p1', scratchId: null, filename: 'f.png', src: null });
-    expect(shotFrameOf(shotFrameAttrs(null))).toBeNull();
-  });
-});
-
-describe('a shot’s storyboard frame', () => {
-  const doc = { type: 'doc', content: [
-    shot('A', shotFrameAttrs({ scratchId: 's1', filename: 'a.png' })),
-    shot('B', shotFrameAttrs({ assetId: 'a2', projectId: 'p1', filename: 'b.png' })),
-  ] };
-
-  it('moves into the project on first save, like any picture', () => {
-    expect(collectScratchIds(doc)).toEqual(new Set(['s1']));
-    expect(planImagePromotions(doc)).toEqual([{ scratchId: 's1', dataUrl: null, filename: 'a.png' }]);
-  });
-
-  it('is packed into backups and exports, like any picture', () => {
-    expect(collectAssetRefs(doc).map((r) => r.id)).toEqual(['a2']);
   });
 });
 
 describe('the Shot List report', () => {
-  it('reads as it always did when no shot records camera details or a frame', () => {
+  it('reads as it always did when no shot records camera details or a storyboard frame', () => {
     const table = shotListReport(input([heading, shot('CLOSE ON A DIAL')]));
     expect(table.columns).toHaveLength(5);
     expect(table.rows).toEqual([['1', 1, 'CLOSE ON A DIAL', '', '']]);
@@ -79,11 +59,14 @@ describe('the Shot List report', () => {
     expect(table.summary).toBe('1 shot · 1 scene');
   });
 
-  it('adds the camera columns, the total setup time and the frames', () => {
+  it('adds the camera columns, the total setup time and each shot’s first storyboard frame', () => {
     const table = shotListReport(input([
       heading,
       shot('CLOSE ON A DIAL', { shotDetails: { size: 'CU', angle: 'high', movement: 'static', lens: '100mm', setup: 30 } }),
-      shot('WIDE: THE LAB', { shotDetails: { size: 'LS', setup: 60 }, ...shotFrameAttrs({ src: 'data:image/png;base64,AAAA' }) }),
+      shot('WIDE: THE LAB', { shotDetails: { size: 'LS', setup: 60 }, storyboard: [
+        { id: 'f1', assetId: 'a2', projectId: 'p1', filename: 'a2.png', caption: '' },
+        { id: 'f2', assetId: 'a3', projectId: 'p1', filename: 'a3.png', caption: '' },
+      ] }),
     ]));
     expect(table.columns.slice(2, 7)).toEqual(['Size', 'Angle', 'Movement', 'Lens', 'Setup']);
     expect(table.rows).toEqual([
@@ -91,7 +74,8 @@ describe('the Shot List report', () => {
       ['1', 2, 'LS – Long / wide shot', '', '', '', '1 h', 'WIDE: THE LAB', '', ''],
     ]);
     expect(table.summary).toBe('2 shots · 1 scene · 1 h 30 min setup');
-    expect(table.rowImages).toEqual([null, 'data:image/png;base64,AAAA']);
+    expect(table.rowImages?.[0]).toBeNull();
+    expect(table.rowImages?.[1]).toContain('a2');
     expect(table.repeatColumns).toBe(2);
   });
 });

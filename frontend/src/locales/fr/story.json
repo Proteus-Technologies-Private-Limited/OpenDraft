@@ -108,7 +108,10 @@
       "bulletList": "Liste à puces",
       "numberedList": "Liste numérotée",
       "blockQuote": "Citation"
-    }
+    },
+    "exportEpub": "Exporter en livre numérique EPUB",
+    "exportEpubFailed": "Impossible d’exporter l’EPUB",
+    "contents": "Sommaire"
   },
   "timeline": {
     "title": "Chronologie de l’histoire",
@@ -718,9 +721,6 @@
     "shotCostume": "Costume que porte {{name}} dans le plan {{n}}",
     "saveFailed": "Impossible d’enregistrer la scène. Réessayez.",
     "addFrame": "Ajouter une vignette de storyboard au plan {{n}}",
-    "changeFrame": "Changer la vignette de storyboard du plan {{n}}",
-    "removeFrame": "Retirer la vignette de storyboard du plan {{n}}",
-    "frameNotImage": "Ce fichier n’est pas une image.",
     "frameFailed": "Impossible d’ajouter la vignette : {{message}}",
     "shotField": {
       "size": "Valeur du plan {{n}}",
