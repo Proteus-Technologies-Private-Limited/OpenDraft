@@ -439,6 +439,32 @@ function extensionOf(name: string): string {
  * text only, so archives come back with `bytes: null`; callers should report
  * that rather than trying to parse the string.
  */
+/**
+ * A Scrivener project is a folder: the .scriv itself, which macOS shows as one
+ * file, or the folder holding the .scrivx picked inside it elsewhere.
+ */
+function scrivenerFolderOf(path: string): { folder: string; name: string } | null {
+  const sep = path.includes('\\') ? '\\' : '/';
+  const ext = extensionOf(path);
+  if (ext !== 'scriv' && ext !== 'scrivx') return null;
+  const folder = ext === 'scriv' ? path.replace(/[/\\]+$/, '') : path.slice(0, path.lastIndexOf(sep));
+  const base = folder.split(/[/\\]/).pop() || 'Scrivener';
+  return { folder, name: /\.scriv$/i.test(base) ? base : `${base}.scriv` };
+}
+
+async function readScrivenerFolder(folder: string): Promise<ArrayBuffer> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  const { scrivenerFolderZip } = await import('./scrivenerImport');
+  const sep = folder.includes('\\') ? '\\' : '/';
+  const at = (rel: string) => [folder, ...rel.split('/')].join(sep);
+  return scrivenerFolderZip({
+    binders: async () => (await invoke<Array<{ name: string; is_dir: boolean }>>('list_dir_entries', { path: folder, extension: 'scrivx' }))
+      .filter((e) => !e.is_dir).map((e) => e.name),
+    readText: (rel) => invoke<string>('read_text_file', { path: at(rel) }),
+    readBytes: (rel) => readBinaryPath(at(rel)).catch(() => null),
+  });
+}
+
 export async function openTextOrBinaryFile(
   filters: FileFilter[] | undefined,
   binaryExtensions: string[],
@@ -473,6 +499,8 @@ export async function openTextOrBinaryFile(
 
     const path = selected as string;
     const name = path.split(/[/\\]/).pop() || 'file';
+    const scrivener = scrivenerFolderOf(path);
+    if (scrivener) return { name: scrivener.name, text: null, bytes: await readScrivenerFolder(scrivener.folder) };
     if (isBinary(name)) {
       return { name, text: null, bytes: await readBinaryPath(path) };
     }

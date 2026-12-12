@@ -566,7 +566,10 @@
     "docxNoBody": "Não é um arquivo .docx válido: falta <w:body>",
     "highlandNoFountain": "Não é um roteiro do Highland: o arquivo não tem text.fountain{{contents}}.",
     "highlandNotFountain": "Este documento do Highland está armazenado como {{name}} em vez de Fountain, então foi lido como texto Fountain; confira os tipos de elemento após a importação.",
-    "highlandImages": "As imagens armazenadas no arquivo do Highland não foram importadas."
+    "highlandImages": "As imagens armazenadas no arquivo do Highland não foram importadas.",
+    "scrivenerNoProject": "Este arquivo não contém nenhum projeto do Scrivener. Compacte toda a pasta .scriv em zip e importe o zip.",
+    "scrivenerEmpty": "A pasta Draft deste projeto do Scrivener não tem texto para importar.",
+    "scrivenerZip": "Um arquivo .scrivx não pode ser lido sozinho aqui. Compacte em zip toda a pasta .scriv que o contém e importe o zip."
   },
   "export": {
     "twoUpPageSize": "O tamanho da página não é válido, então não é possível colocar duas páginas por folha.",

@@ -52,13 +52,16 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
   'wdz',
   'wdt',
   'celtx',
+  'scriv',
+  'scrivx',
+  'zip',
 ] as const;
 
 /**
  * Built-in extensions whose files are archives or binary rather than text, so
  * they have to be read as bytes.  Reading one as UTF-8 corrupts it.
  */
-export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx', 'docx'];
+export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx', 'docx', 'scriv', 'zip'];
 
 /**
  * A Word document is read by best guess, so the editor's File > Import keeps
@@ -77,6 +80,8 @@ const ARCHIVE_SOURCE_APPS: Record<string, string> = {
   wdz: 'WriterDuet',
   wdt: 'WriterDuet',
   celtx: 'Celtx',
+  scriv: 'Scrivener',
+  zip: 'Scrivener',
 };
 
 export function extensionOf(filename: string): string {
@@ -160,6 +165,10 @@ const FORMAT_LABELS: Record<string, string> = {
   wdt: 'WriterDuet template (.wdt)',
   celtx: 'Celtx (.celtx)',
   docx: 'Microsoft Word (.docx)',
+  scriv: 'Scrivener (.scriv)',
+  scrivx: 'Scrivener (.scrivx)',
+  // A .scriv is a folder, so it usually travels zipped.
+  zip: 'Scrivener (.scriv, zipped)',
 };
 
 /** Human-readable name for the format an extension denotes. */
@@ -389,6 +398,10 @@ async function parseScreenplayImportInternal(
   const ext = extensionOf(filename);
   const formatLabel = importFormatLabel(ext);
 
+  // The binder alone, without the folder of documents around it. The desktop
+  // app reads that folder when a .scrivx is picked (utils/fileOps), so this is
+  // only reached where a picked file is all there is.
+  if (ext === 'scrivx') throw new Error(t('messages:import.scrivenerZip'));
   if (isBinaryImportExtension(ext) && typeof data === 'string') {
     throw new Error(
       t('messages:import.archiveNotOpenable', { format: formatLabel, app: ARCHIVE_SOURCE_APPS[ext] ?? 'Fade In' }),
@@ -410,12 +423,15 @@ async function parseScreenplayImportInternal(
   }
 
   // A PDF and an RTF keep no element types, only where each line sits; both
-  // are read by layout and go through the same preview.
-  if (ext === 'pdf' || ext === 'rtf') {
+  // are read by layout and go through the same preview. So is a Scrivener
+  // project, whose documents are RTF files.
+  if (ext === 'pdf' || ext === 'rtf' || ext === 'scriv' || ext === 'zip') {
     // Loaded on demand: the PDF reader is large, and only these imports need it.
     const parsed = ext === 'pdf'
       ? await (await import('./pdfImport')).parsePdfScreenplay(data as ArrayBuffer)
-      : (await import('./rtfImport')).parseRtfScreenplay(data as ArrayBuffer | string);
+      : ext === 'rtf'
+        ? (await import('./rtfImport')).parseRtfScreenplay(data as ArrayBuffer | string)
+        : await (await import('./scrivenerImport')).parseScrivener(data as ArrayBuffer);
     // The preview comes before anything touches the stores: Cancel must leave
     // the open script exactly as it was.
     if (review) parsed.doc = await reviewPdfImport(filename, parsed, reviewPurpose);
