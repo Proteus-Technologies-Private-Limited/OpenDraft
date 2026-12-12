@@ -168,7 +168,8 @@
     "empty": "Ainda não há nada para relatar.",
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
-    "exportPdf": "Exportar PDF…"
+    "exportPdf": "Exportar PDF…",
+    "picture": "Imagem"
   },
   "pdfExport": {
     "untitledScene": "Cena sem título",
@@ -578,7 +579,8 @@
     "clickToEditTags": "Clique para editar as tags",
     "noTags": "sem tags",
     "download": "Baixar",
-    "title": "Gerenciador de recursos"
+    "title": "Gerenciador de recursos",
+    "openBeside": "Abrir ao lado do roteiro"
   },
   "assetViewer": {
     "noAudio": "Seu navegador não é compatível com o elemento de áudio.",
@@ -586,7 +588,8 @@
     "download": "Baixar arquivo",
     "close": "Fechar visualizador de recursos",
     "loading": "Carregando...",
-    "loadFailed": "Falha ao carregar o conteúdo de texto"
+    "loadFailed": "Falha ao carregar o conteúdo de texto",
+    "fileFailed": "Não foi possível carregar este arquivo."
   },
   "sceneSpacing": {
     "title": "Usar o espaçamento padrão dos cabeçalhos de cena?",

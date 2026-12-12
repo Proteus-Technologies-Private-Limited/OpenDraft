@@ -742,6 +742,7 @@
     "historyOption_other": "Include the version history ({{count}} check-ins)",
     "historyHint": "Leave it out for a smaller archive to hand over; keep it for a full backup.",
     "noHistory": "This project has no version history to include.",
+    "historyUnread": "This storage can't hand back its version history, so the archive won't include it.",
     "filesOmitted": "The project’s files are left out: they can only be read in the desktop and mobile apps.",
     "filesOmittedImport": "This archive has no files: it was made where they could not be read.",
     "historyNotHere": "This storage can’t bring in past check-ins, so the version history will be left out.",

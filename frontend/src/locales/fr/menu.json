@@ -377,6 +377,8 @@
     "focusStrip": "Bandeau du nombre de mots",
     "focusPlain": "Texte seul (sans bords de page)",
     "focusSound": "Sons de frappe",
+    "research": "Documentation",
+    "researchTip": "Un PDF, une image ou une page web enregistrée du projet, à côté du script",
     "whoWroteWhat": "Qui a écrit quoi",
     "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
   },

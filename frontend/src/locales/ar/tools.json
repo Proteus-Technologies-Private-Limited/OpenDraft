@@ -201,7 +201,8 @@
     "empty": "لا شيء للإبلاغ عنه بعد.",
     "previewLimit": "يُعرض {{shown}} من {{total}} صفًا — ويتضمنها التصدير كلها.",
     "exportCsv": "تصدير CSV…",
-    "exportPdf": "تصدير PDF…"
+    "exportPdf": "تصدير PDF…",
+    "picture": "صورة"
   },
   "pdfExport": {
     "untitledScene": "مشهد بلا عنوان",
@@ -680,7 +681,8 @@
     "clickToEditTags": "انقر لتحرير الوسوم",
     "noTags": "بلا وسوم",
     "download": "تنزيل",
-    "title": "مدير الأصول"
+    "title": "مدير الأصول",
+    "openBeside": "فتح بجانب النص"
   },
   "assetViewer": {
     "noAudio": "متصفحك لا يدعم عنصر الصوت.",
@@ -688,7 +690,8 @@
     "download": "تنزيل الملف",
     "close": "إغلاق عارض الأصول",
     "loading": "جارٍ التحميل...",
-    "loadFailed": "تعذّر تحميل محتوى النص"
+    "loadFailed": "تعذّر تحميل محتوى النص",
+    "fileFailed": "تعذّر تحميل هذا الملف."
   },
   "sceneSpacing": {
     "title": "استخدام التباعد المعياري لعناوين المشاهد؟",

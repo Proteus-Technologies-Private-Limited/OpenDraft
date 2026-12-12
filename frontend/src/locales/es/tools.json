@@ -168,7 +168,8 @@
     "empty": "Todavía no hay nada que informar.",
     "previewLimit": "Se muestran {{shown}} de {{total}} filas; la exportación las incluye todas.",
     "exportCsv": "Exportar CSV…",
-    "exportPdf": "Exportar PDF…"
+    "exportPdf": "Exportar PDF…",
+    "picture": "Imagen"
   },
   "pdfExport": {
     "untitledScene": "Escena sin título",
@@ -578,7 +579,8 @@
     "clickToEditTags": "Haz clic para editar las etiquetas",
     "noTags": "sin etiquetas",
     "download": "Descargar",
-    "title": "Administrador de recursos"
+    "title": "Administrador de recursos",
+    "openBeside": "Abrir junto al guion"
   },
   "assetViewer": {
     "noAudio": "Tu navegador no admite el elemento de audio.",
@@ -586,7 +588,8 @@
     "download": "Descargar archivo",
     "close": "Cerrar el visor de recursos",
     "loading": "Cargando...",
-    "loadFailed": "No se pudo cargar el contenido de texto"
+    "loadFailed": "No se pudo cargar el contenido de texto",
+    "fileFailed": "No se pudo cargar este archivo."
   },
   "sceneSpacing": {
     "title": "¿Usar el espaciado estándar de los encabezados de escena?",

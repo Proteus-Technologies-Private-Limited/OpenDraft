@@ -370,15 +370,21 @@
     },
     "shotList": {
       "label": "قائمة اللقطات",
-      "description": "كل لقطة، مشهدًا بمشهد، مع الشخصيات التي تظهرها وما ترتديه وما وُسم فيها",
+      "description": "كل لقطة، مشهدًا مشهدًا: حجمها وزاويتها وحركتها وعدستها ووقت تجهيزها، والشخصيات التي تظهرها وما ترتديه، وما وُسم فيها، وإطار لوحة القصة",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "المشهد",
         "shot": "اللقطة",
         "description": "الوصف",
         "characters": "الشخصيات",
-        "tagged": "الموسوم"
-      }
+        "tagged": "الموسوم",
+        "size": "الحجم",
+        "angle": "الزاوية",
+        "movement": "الحركة",
+        "lens": "العدسة",
+        "setup": "التجهيز"
+      },
+      "setupTotal": "{{time}} تجهيز"
     },
     "wordUsage": {
       "label": "استخدام الكلمات",
@@ -722,5 +728,53 @@
     "nothingTagged": "لا شيء موسوم في هذا المشهد بعد.",
     "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – لقطة قريبة جدًا",
+      "CU": "CU – لقطة قريبة",
+      "MCU": "MCU – لقطة متوسطة قريبة",
+      "MS": "MS – لقطة متوسطة",
+      "MLS": "MLS – لقطة متوسطة بعيدة",
+      "LS": "LS – لقطة بعيدة / واسعة",
+      "ELS": "ELS – لقطة بعيدة جدًا",
+      "OTS": "OTS – من فوق الكتف",
+      "POV": "POV – وجهة نظر",
+      "INSERT": "لقطة إدراج",
+      "TWO": "لقطة ثنائية"
+    },
+    "angle": {
+      "eye": "بمستوى العين",
+      "high": "زاوية عالية",
+      "low": "زاوية منخفضة",
+      "overhead": "من الأعلى",
+      "dutch": "زاوية مائلة",
+      "ground": "بمستوى الأرض"
+    },
+    "movement": {
+      "static": "ثابتة",
+      "pan": "بانورامية",
+      "tilt": "إمالة",
+      "dolly": "دوللي",
+      "track": "تتبع",
+      "crane": "رافعة",
+      "handheld": "محمولة باليد",
+      "steadicam": "ستيديكام",
+      "zoom": "تقريب",
+      "drone": "طائرة مسيّرة"
+    },
+    "minutes_few": "{{count}} د",
+    "hours_few": "{{count}} س",
+    "minutes_many": "{{count}} د",
+    "hours_many": "{{count}} س",
+    "minutes_one": "{{count}} د",
+    "hours_one": "{{count}} س",
+    "minutes_two": "{{count}} د",
+    "hours_two": "{{count}} س",
+    "minutes_zero": "{{count}} د",
+    "hours_zero": "{{count}} س",
+    "minutes_other": "{{count}} د",
+    "hours_other": "{{count}} س",
+    "hoursMinutes": "{{hours}} س {{minutes}} د"
   }
 }

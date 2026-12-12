@@ -325,15 +325,21 @@
     },
     "shotList": {
       "label": "Lista de planos",
-      "description": "Cada plano, cena a cena, com os personagens que mostra, o que vestem e o que foi marcado nele",
+      "description": "Cada plano, cena por cena: enquadramento, ângulo, movimento, lente e tempo de preparação, os personagens que mostra, o que vestem, o que está etiquetado e seu quadro de storyboard",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Cena",
         "shot": "Plano",
         "description": "Descrição",
         "characters": "Personagens",
-        "tagged": "Marcado"
-      }
+        "tagged": "Marcado",
+        "size": "Enquadramento",
+        "angle": "Ângulo",
+        "movement": "Movimento",
+        "lens": "Lente",
+        "setup": "Preparação"
+      },
+      "setupTotal": "{{time}} de preparação"
     },
     "wordUsage": {
       "label": "Uso de palavras",
@@ -653,5 +659,47 @@
     "nothingTagged": "Nada marcado nesta cena ainda.",
     "noScenes": "O roteiro ainda não tem cenas para decupar.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Plano detalhe extremo",
+      "CU": "CU – Primeiro plano",
+      "MCU": "MCU – Plano próximo",
+      "MS": "MS – Plano médio",
+      "MLS": "MLS – Plano americano",
+      "LS": "LS – Plano geral",
+      "ELS": "ELS – Grande plano geral",
+      "OTS": "OTS – Sobre o ombro",
+      "POV": "POV – Ponto de vista",
+      "INSERT": "Inserto",
+      "TWO": "Plano a dois"
+    },
+    "angle": {
+      "eye": "Altura dos olhos",
+      "high": "Plongée",
+      "low": "Contra-plongée",
+      "overhead": "Zenital",
+      "dutch": "Ângulo holandês",
+      "ground": "Rente ao chão"
+    },
+    "movement": {
+      "static": "Fixo",
+      "pan": "Panorâmica",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Travelling",
+      "crane": "Grua",
+      "handheld": "Câmera na mão",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Drone"
+    },
+    "minutes_many": "{{count}} min",
+    "hours_many": "{{count}} h",
+    "minutes_one": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "minutes_other": "{{count}} min",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

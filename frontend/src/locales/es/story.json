@@ -670,7 +670,15 @@
     "pageView": "Vista de página",
     "closePageView": "Cerrar la vista de página",
     "noPages": "Aún no hay páginas. Empieza a escribir y las páginas aparecerán aquí.",
-    "close": "Cerrar la pantalla dividida"
+    "close": "Cerrar la pantalla dividida",
+    "research": "Documentación",
+    "closeResearch": "Cerrar Documentación",
+    "researchFile": "Archivo que mostrar",
+    "researchChoose": "Elige un archivo…",
+    "researchPick": "Elige arriba un archivo para leerlo junto al guion.",
+    "researchNoProject": "Documentación muestra los archivos del proyecto. Guarda este guion en un proyecto para usarla.",
+    "researchNoFiles": "Este proyecto aún no tiene archivos. Añade PDF, imágenes o páginas web guardadas en el Administrador de recursos.",
+    "researchLoadFailed": "No se pudieron cargar los archivos del proyecto."
   },
   "storyPanels": {
     "wideView": "Vista amplia",
@@ -733,7 +741,23 @@
     "noShots": "No hay líneas de plano en esta escena. Los planos escritos en el guion aparecen aquí.",
     "emptyShot": "(plano vacío)",
     "shotCostume": "Qué vestuario lleva {{name}} en el plano {{n}}",
-    "saveFailed": "No se pudo guardar la escena. Inténtalo de nuevo."
+    "saveFailed": "No se pudo guardar la escena. Inténtalo de nuevo.",
+    "addFrame": "Añadir una viñeta de storyboard al plano {{n}}",
+    "frameFailed": "No se pudo añadir la viñeta: {{message}}",
+    "shotField": {
+      "size": "Tamaño del plano {{n}}",
+      "angle": "Ángulo del plano {{n}}",
+      "movement": "Movimiento de cámara del plano {{n}}",
+      "lens": "Lente del plano {{n}}",
+      "setup": "Tiempo de preparación del plano {{n}}, en minutos"
+    },
+    "shotFieldEmpty": {
+      "size": "Tamaño",
+      "angle": "Ángulo",
+      "movement": "Movimiento"
+    },
+    "lensPlaceholder": "Lente",
+    "setupMinutes": "min de preparación"
   },
   "popout": {
     "movePanel": "Mover {{panel}} a una ventana nueva",

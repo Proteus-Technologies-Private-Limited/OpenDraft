@@ -188,8 +188,8 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
   const bodyWidth = Math.max(6, ...rules.map(([, rule]) => (rule ? rule.rightIndent - options.leftMargin : 0)));
   const { centred, corner } = titleLines(doc.content ?? []);
   const titlePage = centred.length || corner.length
-    ? `<header class="title-page">\n${centred.map((v) => `<p class="title-centred">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n${
-      corner.map((v) => `<p class="title-corner">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n</header>\n`
+    ? `<header class="title-page">\n${centred.map((v) => `<p class="title-centred" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n${
+      corner.map((v) => `<p class="title-corner" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n</header>\n`
     : '';
   const body = blocks.map((b, i) => {
     const classes = [`el-${b.id.replace(/[^\w-]/g, '_')}`, b.newPage && i > 0 ? 'new-page' : ''].filter(Boolean).join(' ');

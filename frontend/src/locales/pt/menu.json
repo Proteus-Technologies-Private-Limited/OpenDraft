@@ -377,6 +377,8 @@
     "focusStrip": "Faixa de contagem de palavras",
     "focusPlain": "Só texto (sem bordas de página)",
     "focusSound": "Sons de digitação",
+    "research": "Pesquisa",
+    "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro",
     "whoWroteWhat": "Quem escreveu o quê",
     "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor"
   },

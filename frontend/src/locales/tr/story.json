@@ -654,7 +654,15 @@
     "pageView": "Sayfa görünümü",
     "closePageView": "Sayfa görünümünü kapat",
     "noPages": "Henüz sayfa yok. Yazmaya başlayın, sayfalar burada görünsün.",
-    "close": "Bölünmüş ekranı kapat"
+    "close": "Bölünmüş ekranı kapat",
+    "research": "Araştırma",
+    "closeResearch": "Araştırmayı kapat",
+    "researchFile": "Gösterilecek dosya",
+    "researchChoose": "Bir dosya seçin…",
+    "researchPick": "Senaryonun yanında okumak için yukarıdan bir dosya seçin.",
+    "researchNoProject": "Araştırma projenin dosyalarını gösterir. Kullanmak için bu senaryoyu bir projeye kaydedin.",
+    "researchNoFiles": "Bu projede henüz dosya yok. Varlık yöneticisi içinden PDF, görsel veya kaydedilmiş web sayfaları ekleyin.",
+    "researchLoadFailed": "Projenin dosyaları yüklenemedi."
   },
   "storyPanels": {
     "wideView": "Geniş görünüm",
@@ -716,7 +724,23 @@
     "noShots": "Bu sahnede çekim satırı yok. Senaryoda yazılan çekimler burada görünür.",
     "emptyShot": "(boş çekim)",
     "shotCostume": "{{name}}, {{n}}. çekimde hangi kostümü giyiyor",
-    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin."
+    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin.",
+    "addFrame": "{{n}}. çekime storyboard karesi ekle",
+    "frameFailed": "Kare eklenemedi: {{message}}",
+    "shotField": {
+      "size": "{{n}}. çekimin boyutu",
+      "angle": "{{n}}. çekimin açısı",
+      "movement": "{{n}}. çekimin kamera hareketi",
+      "lens": "{{n}}. çekimin lensi",
+      "setup": "{{n}}. çekimin hazırlık süresi, dakika"
+    },
+    "shotFieldEmpty": {
+      "size": "Boyut",
+      "angle": "Açı",
+      "movement": "Hareket"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "dk hazırlık"
   },
   "popout": {
     "movePanel": "{{panel}} panelini yeni pencereye taşı",
