@@ -338,6 +338,8 @@
     "outline": "План",
     "storyTimeline": "Хронология истории…",
     "plotlinesAcrossTheScenesByScreen": "Сюжетные линии по сценам в экранном времени",
+    "visualBoards": "Визуальные доски…",
+    "visualBoardsTip": "Ментальные карты и доски настроения, сохраняемые со сценарием",
     "notesPanel": "Панель заметок",
     "characters": "Карточки персонажей",
     "tags": "Теги",

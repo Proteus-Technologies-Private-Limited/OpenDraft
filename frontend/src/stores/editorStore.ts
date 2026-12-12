@@ -8,6 +8,7 @@ import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/ch
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
+import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
@@ -973,6 +974,9 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** Mind maps and mood boards (utils/visualBoards). */
+  visualBoards: VisualBoard[];
+  setVisualBoards: (boards: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1689,6 +1693,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  visualBoards: [],
+  setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   addPlotline: () => {

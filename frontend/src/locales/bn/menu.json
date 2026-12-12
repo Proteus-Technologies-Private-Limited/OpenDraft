@@ -328,6 +328,8 @@
     "outline": "আউটলাইন",
     "storyTimeline": "গল্পের টাইমলাইন…",
     "plotlinesAcrossTheScenesByScreen": "সিনগুলো জুড়ে প্লটলাইন, পর্দার সময় অনুযায়ী",
+    "visualBoards": "ভিজ্যুয়াল বোর্ড…",
+    "visualBoardsTip": "মাইন্ড ম্যাপ ও মুড বোর্ড, স্ক্রিপ্টের সঙ্গে সংরক্ষিত",
     "notesPanel": "নোট প্যানেল",
     "characters": "চরিত্রের প্রোফাইল",
     "tags": "ট্যাগ",

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
+import { newBoard } from './visualBoards';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { MULTICAM_SITCOM_ID } from '../stores/templates/multicamSitcomTemplate';
 import {
@@ -75,11 +76,13 @@ describe('sampleScripts', () => {
       expect(store.sourceFidelity).toBeNull();
     });
 
-    it('drops the previous script\'s cast and crew when loading a sample', () => {
+    it('drops the previous script\'s cast and crew and visual boards when loading a sample', () => {
       useEditorStore.getState().setProductionContacts([{ id: 'c1', department: 'crew', name: 'Ana Ruiz', role: 'Director' }]);
+      useEditorStore.getState().setVisualBoards([newBoard('mood', 'Look')]);
       expect(useEditorStore.getState().productionContacts).toHaveLength(1);
       applySampleMetadataToStores(getSampleScript('short-film'));
       expect(useEditorStore.getState().productionContacts).toEqual([]);
+      expect(useEditorStore.getState().visualBoards).toEqual([]);
     });
   });
 });

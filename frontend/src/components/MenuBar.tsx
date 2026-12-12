@@ -284,6 +284,7 @@ import {
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
@@ -1447,6 +1448,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
@@ -2147,6 +2149,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setPlotlines([]);
     store.setShootingSchedule([]);
     store.setProductionContacts([]);
+    store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -3973,6 +3976,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               if (s.statisticsOpen) s.setStatisticsOpen(false);
               s.setStoryTimelineOpen(true);
             } },
+            { icon: <FaImages />, label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => setBoardsOpen(true) },
             { icon: <FaStickyNote />, ...check(scriptNotesOpen, t('menu:view.notesPanel')), action: toggleScriptNotes },
             { icon: <FaUsers />, ...check(characterProfilesOpen, t('menu:view.characters')), action: toggleCharacterProfiles },
             { icon: <FaTags />, ...check(tagsPanelOpen, t('menu:view.tags')), action: toggleTagsPanel },
@@ -5809,6 +5813,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
     )}
+    {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}

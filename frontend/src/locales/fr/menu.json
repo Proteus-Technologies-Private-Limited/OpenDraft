@@ -333,6 +333,8 @@
     "outline": "Séquencier",
     "storyTimeline": "Chronologie de l’histoire…",
     "plotlinesAcrossTheScenesByScreen": "Intrigues à travers les scènes, selon le temps à l’écran",
+    "visualBoards": "Tableaux visuels…",
+    "visualBoardsTip": "Cartes mentales et tableaux d’ambiance, enregistrés avec le script",
     "notesPanel": "Panneau des notes",
     "characters": "Fiches personnages",
     "tags": "Balises",

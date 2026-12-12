@@ -18,6 +18,7 @@ import type { ArchiveManifest, AssetIndexEntry, HistoryEntry, LeftOut, VersionSc
 import { sanitizeLocations } from './locationData';
 import { uuid } from './uuid';
 import { t } from '../i18n';
+import { remapBoardAssets } from './visualBoards';
 import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 
 /** The part of `api` the import writes through. */
@@ -323,6 +324,9 @@ export function remapAssets<T>(
       });
       return { ...(p as Record<string, unknown>), images };
     });
+  }
+  if (result && typeof result === 'object' && '_visualBoards' in result) {
+    result._visualBoards = remapBoardAssets(result._visualBoards, idMap, filenames);
   }
   return result as T;
 }

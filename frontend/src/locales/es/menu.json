@@ -333,6 +333,8 @@
     "outline": "Esquema",
     "storyTimeline": "Línea de tiempo de la historia…",
     "plotlinesAcrossTheScenesByScreen": "Líneas argumentales a lo largo de las escenas, según el tiempo en pantalla",
+    "visualBoards": "Tableros visuales…",
+    "visualBoardsTip": "Mapas mentales y tableros de inspiración, guardados con el guion",
     "notesPanel": "Panel de notas",
     "characters": "Fichas de personajes",
     "tags": "Etiquetas",

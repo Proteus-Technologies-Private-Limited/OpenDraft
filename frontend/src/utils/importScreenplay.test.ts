@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { DOMParser as XmlDOMParser } from '@xmldom/xmldom';
+import { newBoard } from './visualBoards';
 import JSZip from 'jszip';
 import {
   extensionOf,
@@ -257,12 +258,14 @@ describe('parseScreenplayImport', () => {
     );
   });
 
-  it('leaves the replaced script\'s plotlines, shooting schedule and cast & crew behind', () => {
+  it('leaves the replaced script\'s plotlines, shooting schedule, cast & crew and visual boards behind', () => {
     const store = useEditorStore.getState();
     store.setPlotlines([{ id: 'p1', name: 'A story', color: '#f00' }] as never);
     store.setShootingSchedule([{ id: 'd1', label: 'Day 1', date: '', sceneIds: ['s1'] }]);
     store.setProductionContacts([{ id: 'c1', department: 'cast', name: 'Ana', role: 'Mara', phone: '555 0100', email: 'ana@example.com' }]);
+    store.setVisualBoards([newBoard('mind', 'Ideas', 'The heist')]);
     resetStoresForImport();
+    expect(useEditorStore.getState().visualBoards).toEqual([]);
     expect(useEditorStore.getState().plotlines).toEqual([]);
     expect(useEditorStore.getState().shootingSchedule).toEqual([]);
     expect(useEditorStore.getState().productionContacts).toEqual([]);
