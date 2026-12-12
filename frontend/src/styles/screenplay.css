@@ -4990,6 +4990,16 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .split-pane .outline-view { flex: 1 1 auto; }
 .split-pane .beat-board { flex: 1 1 auto; min-height: 0; }
+/* Research: a project file beside the script. */
+.research-pane-header { gap: 8px; }
+.research-pane-header .page-preview-title { margin-right: 4px; }
+.research-pane-select { flex: 1 1 auto; min-width: 0; max-width: 360px; margin-right: auto; }
+.research-pane-body { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.research-pane-body .asset-viewer-iframe { height: 100%; min-height: 0; align-self: stretch; }
+.research-pane-body .asset-viewer-image, .research-pane-body .asset-viewer-video { max-height: 100%; }
+.research-pane-body .asset-viewer-text { background: var(--fd-input-bg); max-height: none; height: 100%; align-self: stretch; box-sizing: border-box; }
+.research-pane-empty { margin: 0; max-width: 320px; text-align: center; font-size: 13px; color: var(--fd-text-muted); }
+.research-pane-empty p { margin: 0 0 8px; }
 /* Page View: the read-only pages in the split screen. */
 .page-preview-pane {
   display: flex;
@@ -10581,6 +10591,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   white-space: pre-wrap;
   word-break: break-word;
 }
+.asset-viewer-status { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
 .asset-viewer-fallback {
   text-align: center;
   padding: 24px;

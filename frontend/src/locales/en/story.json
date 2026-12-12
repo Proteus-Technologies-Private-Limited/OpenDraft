@@ -649,7 +649,15 @@
     "pageView": "Page View",
     "closePageView": "Close Page View",
     "noPages": "No pages yet. Start writing and the pages appear here.",
-    "close": "Close split screen"
+    "close": "Close split screen",
+    "research": "Research",
+    "closeResearch": "Close Research",
+    "researchFile": "File to show",
+    "researchChoose": "Choose a file…",
+    "researchPick": "Choose a file above to read it beside the script.",
+    "researchNoProject": "Research shows the project's files. Save this script in a project to use it.",
+    "researchNoFiles": "This project has no files yet. Add PDFs, images or saved web pages in the Asset Manager.",
+    "researchLoadFailed": "Could not load the project's files."
   },
   "storyPanels": {
     "wideView": "Wide view",

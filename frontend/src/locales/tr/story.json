@@ -649,7 +649,15 @@
     "pageView": "Sayfa görünümü",
     "closePageView": "Sayfa görünümünü kapat",
     "noPages": "Henüz sayfa yok. Yazmaya başlayın, sayfalar burada görünsün.",
-    "close": "Bölünmüş ekranı kapat"
+    "close": "Bölünmüş ekranı kapat",
+    "research": "Araştırma",
+    "closeResearch": "Araştırmayı kapat",
+    "researchFile": "Gösterilecek dosya",
+    "researchChoose": "Bir dosya seçin…",
+    "researchPick": "Senaryonun yanında okumak için yukarıdan bir dosya seçin.",
+    "researchNoProject": "Araştırma projenin dosyalarını gösterir. Kullanmak için bu senaryoyu bir projeye kaydedin.",
+    "researchNoFiles": "Bu projede henüz dosya yok. Varlık yöneticisi içinden PDF, görsel veya kaydedilmiş web sayfaları ekleyin.",
+    "researchLoadFailed": "Projenin dosyaları yüklenemedi."
   },
   "storyPanels": {
     "wideView": "Geniş görünüm",

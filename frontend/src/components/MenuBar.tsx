@@ -276,6 +276,7 @@ import {
   FaTrashAlt,
   FaTextHeight,
   FaThLarge,
+  FaPaperclip,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -3956,6 +3957,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                     { icon: <FaTh />, ...check(shownPane === 'index-cards' && splitShown, t('menu:view.indexCards'), true), action: () => setSplitScreenPane('index-cards') },
                     { icon: <FaListUl />, ...check(shownPane === 'outline' && splitShown, t('menu:view.outline'), true), action: () => setSplitScreenPane('outline') },
                     { icon: <FaStream />, ...check(shownPane === 'beat-board' && splitShown, t('menu:view.beatBoard'), true), action: () => setSplitScreenPane('beat-board') },
+                    { icon: <FaPaperclip />, ...check(shownPane === 'research' && splitShown, t('menu:view.research'), true), title: t('menu:view.researchTip'), action: () => setSplitScreenPane('research') },
                   ],
                 },
               ],
