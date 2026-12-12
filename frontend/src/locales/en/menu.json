@@ -372,7 +372,11 @@
     "research": "Research",
     "researchTip": "A PDF, image or saved web page from the project, beside the script",
     "whoWroteWhat": "Who Wrote What",
-    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour"
+    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour",
+    "collapseScenes": "Collapse Scenes",
+    "toggleSceneFold": "Collapse or Expand This Scene",
+    "collapseAllScenes": "Collapse All Scenes",
+    "expandAllScenes": "Expand All Scenes"
   },
   "tools": {
     "tools": "Tools",

@@ -329,5 +329,9 @@
     "title": "Quién escribió qué:",
     "none": "Aún no hay texto de una sesión de colaboración",
     "hide": "Ocultar quién escribió qué"
+  },
+  "sceneFolding": {
+    "collapse": "Contraer escena",
+    "expand": "Expandir escena"
   }
 }

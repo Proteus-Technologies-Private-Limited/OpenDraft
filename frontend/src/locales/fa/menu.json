@@ -372,7 +372,11 @@
     "research": "پژوهش",
     "researchTip": "یک PDF، تصویر یا صفحهٔ وب ذخیره‌شده از پروژه، کنار فیلم‌نامه",
     "whoWroteWhat": "چه کسی چه نوشت",
-    "whoWroteWhatTip": "متن هر همکار را با رنگ خودش سایه بزن"
+    "whoWroteWhatTip": "متن هر همکار را با رنگ خودش سایه بزن",
+    "collapseScenes": "جمع کردن صحنه‌ها",
+    "toggleSceneFold": "جمع یا باز کردن این صحنه",
+    "collapseAllScenes": "جمع کردن همه صحنه‌ها",
+    "expandAllScenes": "باز کردن همه صحنه‌ها"
   },
   "tools": {
     "tools": "ابزارها",

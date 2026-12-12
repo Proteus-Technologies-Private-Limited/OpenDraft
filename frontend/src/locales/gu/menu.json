@@ -372,7 +372,11 @@
     "research": "સંશોધન",
     "researchTip": "પ્રોજેક્ટમાંથી PDF, છબી અથવા સાચવેલું વેબ પેજ, સ્ક્રિપ્ટની બાજુમાં",
     "whoWroteWhat": "કોણે શું લખ્યું",
-    "whoWroteWhatTip": "દરેક સહયોગીનું લખાણ તેમના પોતાના રંગમાં બતાવો"
+    "whoWroteWhatTip": "દરેક સહયોગીનું લખાણ તેમના પોતાના રંગમાં બતાવો",
+    "collapseScenes": "દૃશ્યો સંકેલો",
+    "toggleSceneFold": "આ દૃશ્ય સંકેલો અથવા વિસ્તારો",
+    "collapseAllScenes": "બધા દૃશ્યો સંકેલો",
+    "expandAllScenes": "બધા દૃશ્યો વિસ્તારો"
   },
   "tools": {
     "tools": "ટૂલ્સ",

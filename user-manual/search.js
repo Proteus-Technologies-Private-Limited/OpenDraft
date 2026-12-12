@@ -127,6 +127,7 @@
 
     // Scene Navigator
     { page: 'Scene Navigator', title: 'Scene Navigator', section: '', text: 'Jump between scenes script structure at a glance. Side panel navigation.', url: 'scene-navigator.html' },
+    { page: 'Scene Navigator', title: 'Collapsing Scenes', section: 'Scenes', text: 'Collapse expand fold scene to its heading in the script. Arrow left margin. Collapse all scenes expand all. View menu. Scroll headings only. Opens when cursor goes inside. Not saved does not change export print.', url: 'scene-navigator.html#collapse-scenes' },
     { page: 'Scene Navigator', title: 'Scenes Tab', section: 'Scenes', text: 'Lists every scene heading in order. Scene heading text number. Click scene jump to. Fast navigate long screenplay. Updates real-time.', url: 'scene-navigator.html#scenes-tab' },
     { page: 'Scene Navigator', title: 'Reading and Editing Synopses', section: 'Scenes', text: 'Show synopsis arrow each scene collapse expand. Show all synopses hide all. Edit synopsis in place click text Enter saves Shift+Enter new line Esc cancels. More dialog scene duration. Remembered per script.', url: 'scene-navigator.html#synopses' },
     { page: 'Scene Navigator', title: 'Colour Coding Scenes', section: 'Scenes', text: 'Scene color colour coding click scene number right-click row of colours swatch strip clear custom color arrow keys.', url: 'scene-navigator.html#scene-colours' },

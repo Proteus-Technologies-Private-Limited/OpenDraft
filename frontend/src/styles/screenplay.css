@@ -2460,6 +2460,40 @@ body {
   text-align: left;
 }
 
+/* Collapsible scenes (editor/extensions/SceneFolding): a toggle in the left
+   margin of every heading; a folded scene shows only its heading. */
+.sp-fold-toggle {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.15in);
+  width: 1.4em;
+  height: 1.2em;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: normal;
+  line-height: 1.2em;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  transition: opacity .12s;
+}
+.sp-fold-toggle::before { content: '\25BE'; }
+.sp-fold-toggle.is-folded::before { content: '\25B8'; }
+.show-scene-numbers .sp-fold-toggle { right: calc(100% + 0.75in); }
+.scene-heading:hover > .sp-fold-toggle,
+.sp-fold-toggle:focus-visible,
+.sp-fold-toggle.is-folded { opacity: .55; }
+.sp-fold-toggle:hover { opacity: 1; background: var(--fd-overlay-subtle); }
+@media (hover: none) { .sp-fold-toggle { opacity: .4; } }
+.sp-scene-folded { text-decoration: underline dotted; text-underline-offset: 4px; }
+@media screen { .sp-folded-away { display: none !important; } }
+@media print { .sp-fold-toggle { display: none; } .sp-scene-folded { text-decoration: none; } }
+
 /* Element numbers (utils/elementNumbers) — beside every element a format
    numbers, in the left margin, while .show-element-numbers is on the page.
    The attribute is a decoration (editor/extensions/ElementNumbers), never in

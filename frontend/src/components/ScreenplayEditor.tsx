@@ -46,6 +46,7 @@ import {
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
@@ -1115,8 +1116,12 @@ const ScreenplayEditor: React.FC = () => {
   pageLayoutRef.current = pageLayout;
   // Phone view: the same pages, reflowed to the screen (see ViewLayout).
   const phoneView = viewLayout === 'phone' || (foldState.foldable && foldState.fold === 'book');
+  // Folded scenes (editor/extensions/SceneFolding) hide whole runs of the
+  // script, so the page breaks would land in the wrong places: while any scene
+  // is folded the sheet is drawn as in speed view.
+  const [scenesFolded, setScenesFolded] = useState(false);
   // Speed view: the page's sheet with the page breaks taken out, for drafting.
-  const speedView = viewLayout === 'speed';
+  const speedView = viewLayout === 'speed' || scenesFolded;
   const phoneViewRef = useRef(phoneView);
   phoneViewRef.current = phoneView;
   // Speed view draws no gap between pages, so the overlay must not subtract
@@ -2409,6 +2414,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
+      SceneFolding.configure({ onFoldedChange: setScenesFolded }),
       FocusMode.configure({
         getConfig: () => {
           const st = useEditorStore.getState();
