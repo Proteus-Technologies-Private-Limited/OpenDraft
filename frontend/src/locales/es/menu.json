@@ -158,6 +158,7 @@
     "import": "Importar",
     "scriptFile": "Archivo de guion (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
     "avDocument": "Documento AV (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Notas de un PDF anotado (.pdf / .fdf / .xfdf)…",
     "openScript": "Abrir guion…",
     "openFileFromDisk": "Abrir archivo del disco…",
     "openFromFiles": "Abrir desde Archivos…",

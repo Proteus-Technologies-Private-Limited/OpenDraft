@@ -153,6 +153,7 @@
     "import": "امپورٹ",
     "scriptFile": "اسکرپٹ فائل (Final Draft، Fountain، Fade In، PDF، Highland، WriterDuet، Celtx، OpenDraft)…",
     "avDocument": "AV دستاویز (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "نشان زدہ PDF سے نوٹس (.pdf / .fdf / .xfdf)…",
     "openScript": "اسکرپٹ کھولیں…",
     "openFileFromDisk": "ڈسک سے فائل کھولیں…",
     "openFromFiles": "فائلز سے کھولیں…",

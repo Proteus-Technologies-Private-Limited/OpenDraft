@@ -68,6 +68,8 @@
   "collab:notes.filterType",
   "collab:notes.title",
   "collab:share.expiry.m30",
+  "dialogs:pdfNotes.kind.other",
+  "dialogs:pdfNotes.page",
   "dialogs:readerCopies.feedbackCount_other",
   "dialogs:submission.field.genre",
   "dialogs:submission.field.synopsis",

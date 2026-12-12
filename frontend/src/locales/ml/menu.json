@@ -153,6 +153,7 @@
     "import": "ഇമ്പോർട്ട്",
     "scriptFile": "സ്ക്രിപ്റ്റ് ഫയൽ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
     "avDocument": "AV ഡോക്യുമെന്റ് (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "അടയാളപ്പെടുത്തിയ PDF-ൽ നിന്നുള്ള കുറിപ്പുകൾ (.pdf / .fdf / .xfdf)…",
     "openScript": "സ്ക്രിപ്റ്റ് തുറക്കുക…",
     "openFileFromDisk": "ഡിസ്കിൽ നിന്ന് ഫയൽ തുറക്കുക…",
     "openFromFiles": "Files-ൽ നിന്ന് തുറക്കുക…",

@@ -163,6 +163,7 @@
     "import": "Импорт",
     "scriptFile": "Файл сценария (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
     "avDocument": "AV-документ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Заметки из размеченного PDF (.pdf / .fdf / .xfdf)…",
     "openScript": "Открыть сценарий…",
     "openFileFromDisk": "Открыть файл с диска…",
     "openFromFiles": "Открыть из «Файлов»…",

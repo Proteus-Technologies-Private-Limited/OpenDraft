@@ -153,6 +153,7 @@
     "import": "درون‌ریزی",
     "scriptFile": "فایل فیلمنامه (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
     "avDocument": "سند صدا و تصویر (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "یادداشت‌ها از PDF علامت‌گذاری‌شده (.pdf / .fdf / .xfdf)…",
     "openScript": "باز کردن فیلمنامه…",
     "openFileFromDisk": "باز کردن فایل از دیسک…",
     "openFromFiles": "باز کردن از Files…",
