@@ -374,6 +374,8 @@
     "pageView": "Vista de página",
     "sceneDetails": "Detalhes da cena",
     "sceneDetailsTip": "A cena onde está o cursor: quem está nela, o que vestem, como é o lugar e seus planos",
+    "research": "Pesquisa",
+    "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro",
     "whoWroteWhat": "Quem escreveu o quê",
     "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor"
   },
@@ -441,6 +443,8 @@
   "help": {
     "help": "Ajuda",
     "userManual": "Manual do usuário…",
+    "website": "Site do OpenDraft",
+    "getApps": "Baixar os apps para computador e celular",
     "checking": "Verificando…",
     "checkForUpdates": "Verificar atualizações…",
     "experimentalUpdates": "Atualizações experimentais",

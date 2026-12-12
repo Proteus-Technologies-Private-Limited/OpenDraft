@@ -137,7 +137,7 @@ export const ArchiveExportDialog: React.FC<{ projectId: string; client: ZipExpor
                 </label>
                 <p className="batch-export-pdf-only">{t('archive.historyHint')}</p>
               </>
-            ) : <p className="batch-export-pdf-only">{t('archive.noHistory')}</p>}
+            ) : <p className="batch-export-pdf-only">{t(scan.historyUnread ? 'archive.historyUnread' : 'archive.noHistory')}</p>}
           </fieldset>
           <LeftOutList heading={t('archive.leftOutExport')} items={scan.leftOut} />
         </>

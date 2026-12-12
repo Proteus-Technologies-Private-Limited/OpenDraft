@@ -181,7 +181,7 @@ export type StoryMapUnits = 'pages' | 'time';
 export type SplitScreenMode = 'side-by-side' | 'stacked';
 
 /** What the split screen shows beside the script. */
-export type SplitScreenPane = 'page-view' | 'index-cards' | 'outline' | 'beat-board';
+export type SplitScreenPane = 'page-view' | 'index-cards' | 'outline' | 'beat-board' | 'research';
 
 function defaultViewLayout(): ViewLayout {
   return isPhoneDevice() ? 'phone' : 'page';
@@ -918,6 +918,10 @@ interface EditorState {
   setSplitScreenMode: (mode: SplitScreenMode) => void;
   splitScreenPane: SplitScreenPane;
   setSplitScreenPane: (pane: SplitScreenPane) => void;
+  /** The project asset the Research pane shows. */
+  researchAssetId: string | null;
+  /** Show a project asset in the Research pane beside the script. */
+  openResearch: (assetId: string | null) => void;
   /** Dedicated outline editor (acts, sequences, sections, scenes). */
   outlineOpen: boolean;
   toggleOutline: () => void;
@@ -1513,6 +1517,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
       splitScreenPane: pane, splitScreenOpen: true, splitScreenActivation: s.splitScreenActivation + 1,
       statisticsOpen: false, beatBoardOpen: false, outlineOpen: false, indexCardsOpen: false,
     })),
+  researchAssetId: null,
+  openResearch: (assetId) => {
+    set({ researchAssetId: assetId });
+    get().setSplitScreenPane('research');
+  },
   outlineOpen: false,
   toggleOutline: () => set((s) => {
     const open = !s.outlineOpen;

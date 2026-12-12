@@ -665,7 +665,15 @@
     "pageView": "Vue Page",
     "closePageView": "Fermer la vue Page",
     "noPages": "Aucune page pour l’instant. Commencez à écrire et les pages apparaîtront ici.",
-    "close": "Fermer l’écran partagé"
+    "close": "Fermer l’écran partagé",
+    "research": "Documentation",
+    "closeResearch": "Fermer la documentation",
+    "researchFile": "Fichier à afficher",
+    "researchChoose": "Choisir un fichier…",
+    "researchPick": "Choisissez un fichier ci-dessus pour le lire à côté du script.",
+    "researchNoProject": "La documentation montre les fichiers du projet. Enregistrez ce script dans un projet pour l’utiliser.",
+    "researchNoFiles": "Ce projet n’a pas encore de fichiers. Ajoutez des PDF, des images ou des pages web enregistrées dans le Gestionnaire de ressources.",
+    "researchLoadFailed": "Impossible de charger les fichiers du projet."
   },
   "storyPanels": {
     "wideView": "Vue large",
@@ -728,7 +736,23 @@
     "noShots": "Aucune ligne de plan dans cette scène. Les plans écrits dans le scénario apparaissent ici.",
     "emptyShot": "(plan vide)",
     "shotCostume": "Costume que porte {{name}} dans le plan {{n}}",
-    "saveFailed": "Impossible d’enregistrer la scène. Réessayez."
+    "saveFailed": "Impossible d’enregistrer la scène. Réessayez.",
+    "addFrame": "Ajouter une vignette de storyboard au plan {{n}}",
+    "frameFailed": "Impossible d’ajouter la vignette : {{message}}",
+    "shotField": {
+      "size": "Valeur du plan {{n}}",
+      "angle": "Angle du plan {{n}}",
+      "movement": "Mouvement de caméra du plan {{n}}",
+      "lens": "Objectif du plan {{n}}",
+      "setup": "Temps d’installation du plan {{n}}, en minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Valeur",
+      "angle": "Angle",
+      "movement": "Mouvement"
+    },
+    "lensPlaceholder": "Objectif",
+    "setupMinutes": "min d’installation"
   },
   "popout": {
     "movePanel": "Déplacer {{panel}} dans une nouvelle fenêtre",

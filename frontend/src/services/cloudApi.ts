@@ -130,7 +130,7 @@ export const cloudApi = {
     }, scope),
 
   listAssets: (projectId: string, scope?: CloudRequestScope) =>
-    request<{ assets: Array<{ id: string; filename: string; original_name: string; mime_type: string; size_bytes: number }> }>(
+    request<{ assets: Array<{ id: string; filename: string; original_name: string; mime_type: string; size_bytes: number; tags?: string[] }> }>(
       `/projects/${projectId}/assets/`, undefined, scope).then(r => r.assets ?? []),
 
   /** An asset's bytes, for bringing a picture onto the device. */

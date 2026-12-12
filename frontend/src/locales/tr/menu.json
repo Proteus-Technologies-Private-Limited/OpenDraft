@@ -369,6 +369,8 @@
     "pageView": "Sayfa görünümü",
     "sceneDetails": "Sahne ayrıntıları",
     "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri",
+    "research": "Araştırma",
+    "researchTip": "Projeden bir PDF, görsel veya kaydedilmiş web sayfası, senaryonun yanında",
     "whoWroteWhat": "Kim ne yazdı",
     "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster"
   },
@@ -436,6 +438,8 @@
   "help": {
     "help": "Yardım",
     "userManual": "Kullanım kılavuzu…",
+    "website": "OpenDraft Web Sitesi",
+    "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",
     "checking": "Denetleniyor…",
     "checkForUpdates": "Güncellemeleri denetle…",
     "experimentalUpdates": "Deneysel Güncellemeler",

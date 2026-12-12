@@ -157,7 +157,8 @@
     "empty": "Henüz raporlanacak bir şey yok.",
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
-    "exportPdf": "PDF olarak dışa aktar…"
+    "exportPdf": "PDF olarak dışa aktar…",
+    "picture": "Resim"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
@@ -544,7 +545,8 @@
     "clickToEditTags": "Etiketleri düzenlemek için tıklayın",
     "noTags": "etiket yok",
     "download": "İndir",
-    "title": "Varlık yöneticisi"
+    "title": "Varlık yöneticisi",
+    "openBeside": "Senaryonun yanında aç"
   },
   "assetViewer": {
     "noAudio": "Tarayıcınız ses öğesini desteklemiyor.",
@@ -552,7 +554,8 @@
     "download": "Dosyayı indir",
     "close": "Varlık görüntüleyiciyi kapat",
     "loading": "Yükleniyor...",
-    "loadFailed": "Metin içeriği yüklenemedi"
+    "loadFailed": "Metin içeriği yüklenemedi",
+    "fileFailed": "Bu dosya yüklenemedi."
   },
   "sceneSpacing": {
     "title": "Standart sahne başlığı aralığı kullanılsın mı?",

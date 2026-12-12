@@ -374,6 +374,8 @@
     "pageView": "Vue Page",
     "sceneDetails": "Détails de la scène",
     "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans",
+    "research": "Documentation",
+    "researchTip": "Un PDF, une image ou une page web enregistrée du projet, à côté du script",
     "whoWroteWhat": "Qui a écrit quoi",
     "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
   },
@@ -441,6 +443,8 @@
   "help": {
     "help": "Aide",
     "userManual": "Manuel d’utilisation…",
+    "website": "Site web d’OpenDraft",
+    "getApps": "Obtenir les applications de bureau et mobiles",
     "checking": "Vérification…",
     "checkForUpdates": "Rechercher des mises à jour…",
     "experimentalUpdates": "Mises à jour expérimentales",

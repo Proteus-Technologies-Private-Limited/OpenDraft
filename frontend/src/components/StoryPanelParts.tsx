@@ -97,6 +97,8 @@ interface DraftTextProps {
   className?: string;
   id?: string;
   'aria-label'?: string;
+  /** The on-screen keyboard a single-line field asks for, such as numeric. */
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
 }
 
 /**
@@ -150,6 +152,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
     <input
       {...common}
       type="text"
+      inputMode={rest.inputMode}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
