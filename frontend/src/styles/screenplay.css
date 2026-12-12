@@ -1232,6 +1232,7 @@ body {
 }
 .treatment-tool-btn:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
 .treatment-tool-btn.active { background: var(--fd-accent); color: white; }
+.treatment-tool-btn:disabled { opacity: 0.5; cursor: default; background: none; color: var(--fd-text-muted); }
 .treatment-tool-sep {
   width: 1px; height: 20px; background: var(--fd-border); margin: 0 6px;
 }
