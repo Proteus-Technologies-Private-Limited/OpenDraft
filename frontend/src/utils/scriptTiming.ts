@@ -190,15 +190,23 @@ interface SceneAccumulator {
   overrideSeconds: number | null;
 }
 
+/** A top-level element's printed lines, and the scene it plays in (-1 before the first). */
+interface MeasuredElement {
+  index: number;
+  lines: number;
+  scene: number;
+}
+
 function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
   const scenes: SceneAccumulator[] = [];
+  const elements: MeasuredElement[] = [];
   // Whatever plays before the first scene heading — a cold open's action, a
   // FADE IN: — is screen time too, though it belongs to no scene.
   let preambleLines = 0;
   let current: SceneAccumulator | null = null;
   let isFirst = true;
 
-  for (const node of doc.content ?? []) {
+  for (const [index, node] of (doc.content ?? []).entries()) {
     const type = node.type || '';
     // Neither the title page nor a Section/Note is ever on a script page.
     if (type === 'titlePage' || isNonPrintingType(type)) continue;
@@ -209,6 +217,7 @@ function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
     const space = isFirst ? 0 : (opts.spaceBefore[elementIdOf(node)] ?? 0);
     const lines = space + elementLines(node, opts);
     isFirst = false;
+    elements.push({ index, lines, scene: type === 'sceneHeading' ? scenes.length : scenes.length - 1 });
 
     if (type === 'sceneHeading') {
       current = {
@@ -231,7 +240,7 @@ function measureScriptLines(doc: JSONContent, opts: TimingOptions) {
     }
   }
 
-  return { scenes, preambleLines };
+  return { scenes, preambleLines, elements };
 }
 
 function timeMeasuredScenes(measured: ReturnType<typeof measureScriptLines>, opts: TimingOptions): TimingResult {
@@ -258,6 +267,37 @@ export function pacingPreviewSeconds(doc: JSONContent, opts: TimingOptions = act
   return PACING_OPTIONS.map(({ id, multiplier }) => ({
     id, seconds: timeMeasuredScenes(measured, { ...opts, pacingMultiplier: multiplier }).totalSeconds,
   }));
+}
+
+/** When a top-level element plays, and for how long, on the runtime estimate. */
+export interface ElementTiming {
+  index: number;
+  startSeconds: number;
+  seconds: number;
+}
+
+/**
+ * Each printed element's place on the runtime estimate, so the times agree
+ * with the scene runtimes: a scene given its own time spreads it over its
+ * elements by their length.
+ */
+export function elementTimeline(doc: JSONContent, opts: TimingOptions = activeTimingOptions()): ElementTiming[] {
+  const measured = measureScriptLines(doc, opts);
+  const timed = timeMeasuredScenes(measured, opts);
+  const secondsPerLine = (opts.pageTimeSeconds / opts.linesPerPage) * (opts.pacingMultiplier || 1);
+  const sceneLines = new Map<number, number>();
+  for (const e of measured.elements) sceneLines.set(e.scene, (sceneLines.get(e.scene) ?? 0) + e.lines);
+  const clock = new Map<number, number>();
+  return measured.elements.map((e) => {
+    const scene = timed.scenes[e.scene];
+    const perLine = scene && sceneLines.get(e.scene)
+      ? scene.finalSeconds / sceneLines.get(e.scene)!
+      : secondsPerLine;
+    const start = clock.get(e.scene) ?? (scene ? scene.cumulativeSeconds - scene.finalSeconds : 0);
+    const seconds = e.lines * perLine;
+    clock.set(e.scene, start + seconds);
+    return { index: e.index, startSeconds: start, seconds };
+  });
 }
 
 function timeScene(current: SceneAccumulator, secondsPerLine: number, sceneIndex: number): SceneTiming {

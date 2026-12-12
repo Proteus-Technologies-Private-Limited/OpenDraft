@@ -574,6 +574,7 @@
     "twoUpStructure": "No se pudieron poner las páginas de dos en dos por hoja: el PDF tenía una estructura inesperada.",
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
+    "subtitlesEmpty": "No hay diálogo que subtitular.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {

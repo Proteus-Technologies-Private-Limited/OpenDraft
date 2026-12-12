@@ -574,6 +574,7 @@
     "twoUpStructure": "Impossible de placer les pages deux par feuille : le PDF avait une structure inattendue.",
     "twoUpPageStructure": "Impossible de placer les pages deux par feuille : la page {{page}} avait une structure inattendue.",
     "avEmpty": "Ce document ne contient aucun contenu AV à exporter.",
+    "subtitlesEmpty": "Il n’y a aucun dialogue à sous-titrer.",
     "cannotWrite": "OpenDraft ne peut pas écrire de fichiers .{{format}}."
   },
   "file": {

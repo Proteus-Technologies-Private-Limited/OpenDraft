@@ -50,6 +50,8 @@ export interface AvExportRow {
   shot: string;
   /** Running start timestamp, as displayed. */
   start: string;
+  /** Where the row starts on the running clock, in seconds. */
+  startSeconds: number;
   /** This row's duration, as displayed (empty when unset). */
   duration: string;
   /** Duration in whole seconds — for a spreadsheet that wants a number. */
@@ -227,6 +229,7 @@ export function readAvBlock(block: JSONContent, offset: AvTimingOffset = {}): Av
     return {
       shot: t?.shot ?? `${(offset.startIndex ?? 0) + i + 1}.`,
       start: t?.start ?? '',
+      startSeconds: t?.startSeconds ?? 0,
       duration: t?.duration ?? '',
       durationSeconds: t?.durationSeconds ?? 0,
       video: cellText(video),
