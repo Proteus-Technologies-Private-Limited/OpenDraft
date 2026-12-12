@@ -65,6 +65,7 @@ import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/lin
 import { exportPDF, renderPDF, type PDFExportOptions, type PdfPageSelection } from '../utils/pdfExporter';
 import { buildExportFootnotePlan } from '../utils/exportFootnotes';
 import { downloadDocx } from '../utils/docxExporter';
+import { exportOdt } from '../utils/odtExporter';
 import { parseDocx } from '../utils/docxImporter';
 import { downloadOdraft } from '../utils/odraftFormat';
 import { packScratchAssets } from '../services/snapshotAssets';
@@ -2949,6 +2950,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle, pageLayout]);
 
+  const handleExportOdt = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const store = useEditorStore.getState();
+      await exportOdt(exportJSON(editor), documentTitle, pageLayout, {
+        documentTitle: store.documentTitle,
+        revisionColor: store.revisionMode ? store.revisionColor : '',
+        documentFont: store.fontFamily,
+        scriptPageCount: store.pageCount,
+        includeTitlePage: store.includeTitlePageInOutput,
+        elementNumbersVisible: store.elementNumbersVisible,
+        sceneNumbersVisible: store.sceneNumbersVisible,
+      });
+    } catch (err) {
+      console.error('OpenDocument export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle, pageLayout]);
+
   // ── Backups ────────────────────────────────────────────────────────────
   // "Back Up Now" writes a snapshot into the configured folder immediately,
   // with no dialog. That is what makes it different from File → Export →
@@ -3519,6 +3539,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           },
           { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
+          { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
           { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
           { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },

@@ -74,7 +74,7 @@ const LINE_HEIGHT_PT = 12;
 const FONT_FAMILY = 'Courier Prime';
 const FONT_SIZE_HALFPT = 24; // 12pt
 
-const FD_INDENTS: Record<string, [number, number]> = {
+export const FD_INDENTS: Record<string, [number, number]> = {
   sceneHeading: [1.50, 7.50], action: [1.50, 7.50], character: [3.50, 7.50],
   dialogue: [2.50, 6.00], parenthetical: [3.00, 5.50], transition: [5.50, 7.50],
   general: [1.50, 7.50], shot: [1.50, 7.50], newAct: [1.50, 7.50],
@@ -97,7 +97,7 @@ const FD_INDENTS: Record<string, [number, number]> = {
  * the vocabulary Final Draft and Fade In use, so their files gain the same
  * fidelity in the other direction.
  */
-const STYLE_NAMES: Record<string, string> = {
+export const STYLE_NAMES: Record<string, string> = {
   sceneHeading: 'Scene Heading', action: 'Action', character: 'Character',
   dialogue: 'Dialogue', parenthetical: 'Parenthetical', transition: 'Transition',
   general: 'General', shot: 'Shot', newAct: 'New Act', endOfAct: 'End of Act',
@@ -107,8 +107,8 @@ const STYLE_NAMES: Record<string, string> = {
 const UPPERCASE_TYPES = new Set([
   'sceneHeading', 'character', 'transition', 'shot', 'newAct', 'endOfAct', 'castList',
 ]);
-const CENTERED_TYPES = new Set(['newAct', 'endOfAct', 'showEpisode']);
-const RIGHT_ALIGNED_TYPES = new Set(['transition']);
+export const CENTERED_TYPES = new Set(['newAct', 'endOfAct', 'showEpisode']);
+export const RIGHT_ALIGNED_TYPES = new Set(['transition']);
 const BOLD_TYPES = new Set(['sceneHeading', 'newAct', 'endOfAct', 'showEpisode']);
 const ITALIC_TYPES = new Set(['lyrics', 'parenthetical']);
 const UNDERLINE_TYPES = new Set(['newAct']);
@@ -122,7 +122,7 @@ function extractRuns(node: JSONContent): RunStyle[] {
   return jsonBlockRuns(node);
 }
 
-function applyTypeStyles(runs: RunStyle[], typeName: string): RunStyle[] {
+export function applyTypeStyles(runs: RunStyle[], typeName: string): RunStyle[] {
   const forceBold = BOLD_TYPES.has(typeName);
   const forceItalic = ITALIC_TYPES.has(typeName);
   const forceUnderline = UNDERLINE_TYPES.has(typeName);
@@ -234,54 +234,45 @@ function templateToChildren(
   docFont: string = FONT_FAMILY,
   totalPages?: number,
 ): TextRun[] {
+  return headerFooterParts(template, title, revisionColor, totalPages).map((part) => (
+    typeof part === 'string'
+      ? new TextRun({ text: part, font: runFont(part, docFont), size: FONT_SIZE_HALFPT })
+      : new TextRun({
+        children: [part.field === 'page' ? PageNumber.CURRENT : PageNumber.TOTAL_PAGES],
+        font: docFont,
+        size: FONT_SIZE_HALFPT,
+      })
+  ));
+}
+
+/** A header/footer template as text, and the page fields the file's own app fills in. */
+export type HeaderFooterPart = string | { field: 'page' | 'pages' };
+
+export function headerFooterParts(
+  template: string,
+  title: string,
+  revisionColor: string,
+  totalPages?: number,
+): HeaderFooterPart[] {
   if (!template) return [];
   const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\})/gi;
-  const out: TextRun[] = [];
+  const out: HeaderFooterPart[] = [];
   let lastIndex = 0;
   let m: RegExpExecArray | null;
-
-  const pushText = (txt: string) => {
-    if (txt.length === 0) return;
-    out.push(new TextRun({ text: txt, font: runFont(txt, docFont), size: FONT_SIZE_HALFPT }));
-  };
-
+  const pushText = (txt: string) => { if (txt) out.push(txt); };
   while ((m = tokenRe.exec(template)) !== null) {
-    if (m.index > lastIndex) {
-      pushText(template.slice(lastIndex, m.index));
-    }
+    pushText(template.slice(lastIndex, m.index));
     const token = m[0].toLowerCase();
-    if (token === '{page}') {
-      out.push(
-        new TextRun({
-          children: [PageNumber.CURRENT],
-          font: docFont,
-          size: FONT_SIZE_HALFPT,
-        }),
-      );
-    } else if (token === '{pages}') {
-      if (typeof totalPages === 'number') {
-        pushText(String(totalPages));
-      } else {
-        out.push(
-          new TextRun({
-            children: [PageNumber.TOTAL_PAGES],
-            font: docFont,
-            size: FONT_SIZE_HALFPT,
-          }),
-        );
-      }
-    } else if (token === '{title}') {
-      pushText(title);
-    } else if (token === '{date}') {
-      pushText(new Date().toLocaleDateString());
-    } else if (token === '{revision}') {
-      pushText(revisionColor);
-    }
+    if (token === '{page}') out.push({ field: 'page' });
+    else if (token === '{pages}') {
+      if (typeof totalPages === 'number') pushText(String(totalPages));
+      else out.push({ field: 'pages' });
+    } else if (token === '{title}') pushText(title);
+    else if (token === '{date}') pushText(new Date().toLocaleDateString());
+    else if (token === '{revision}') pushText(revisionColor);
     lastIndex = tokenRe.lastIndex;
   }
-  if (lastIndex < template.length) {
-    pushText(template.slice(lastIndex));
-  }
+  pushText(template.slice(lastIndex));
   return out;
 }
 
