@@ -13,6 +13,7 @@ import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 
 export interface PrintStyle {
   uppercase: boolean;
+  lowercase: boolean;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -31,6 +32,7 @@ const RIGHT = new Set(['transition']);
 function fallbackStyle(elementId: string): PrintStyle {
   return {
     uppercase: UPPERCASE.has(elementId),
+    lowercase: false,
     bold: BOLD.has(elementId),
     italic: ITALIC.has(elementId),
     underline: UNDERLINE.has(elementId),
@@ -38,15 +40,21 @@ function fallbackStyle(elementId: string): PrintStyle {
   };
 }
 
-/** Each element's print style, by element id, from these rules. */
-export function printStyleResolver(template: Pick<FormattingTemplate, 'rules'> | null | undefined): (elementId: string) => PrintStyle {
+export type PrintStyleOf = (elementId: string) => PrintStyle;
+
+/**
+ * Each element's print style, by element id, from these rules. A rule that is
+ * turned off is not drawn by the editor's stylesheet either, so the element
+ * prints with the screenplay style it shows on screen.
+ */
+export function printStyleResolver(template: Pick<FormattingTemplate, 'rules'> | null | undefined): PrintStyleOf {
   const cache = new Map<string, PrintStyle>();
   return (elementId) => {
     let style = cache.get(elementId);
     if (!style) {
       const rule = template?.rules && Object.hasOwn(template.rules, elementId) ? template.rules[elementId] : null;
-      style = rule
-        ? { uppercase: rule.textTransform === 'uppercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left' }
+      style = rule?.enabled
+        ? { uppercase: rule.textTransform === 'uppercase', lowercase: rule.textTransform === 'lowercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left' }
         : fallbackStyle(elementId);
       cache.set(elementId, style);
     }

@@ -20,6 +20,8 @@ const GRID_CPI = 10.33;
 export interface FirstLineIndentSource {
   /** First-line indent in inches, keyed by template element id. */
   firstLineIndent?: Record<string, number>;
+  /** The elements' columns, which an indent never fills (maxFirstLineIndent). */
+  rules?: Record<string, { leftIndent?: number; rightIndent?: number } | undefined>;
 }
 
 /** The deepest first-line indent a template keeps, in inches. */
@@ -45,10 +47,34 @@ export function cleanFirstLineIndents(raw: unknown): Record<string, number> | un
   return Object.keys(out).length ? out : undefined;
 }
 
-/** The indent for one element, in inches (0 for none). */
+/** Of an element's first line, what an indent always leaves for its text, in inches. */
+const MIN_FIRST_LINE_TEXT = 1;
+
+/** The deepest first-line indent an element of this width takes, in inches. */
+export function maxFirstLineIndent(rule: { leftIndent?: number; rightIndent?: number }): number {
+  const width = (rule.rightIndent ?? NaN) - (rule.leftIndent ?? NaN);
+  return Number.isFinite(width) ? Math.max(0, Math.min(MAX_FIRST_LINE_INDENT, width - MIN_FIRST_LINE_TEXT)) : MAX_FIRST_LINE_INDENT;
+}
+
+/**
+ * The indent for one element, in inches (0 for none), kept within the element
+ * when the source has its rule, so the first line always holds some text.
+ */
 export function firstLineIndentIn(source: FirstLineIndentSource | null | undefined, elementId: string): number {
   const value = source?.firstLineIndent?.[elementId];
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0;
+  const rule = source?.rules && Object.hasOwn(source.rules, elementId) ? source.rules[elementId] : undefined;
+  return rule ? Math.min(value, maxFirstLineIndent(rule)) : value;
+}
+
+/** Every indent as firstLineIndentIn reads it, for a copy that no longer carries the rules. */
+export function fittedFirstLineIndents(source: FirstLineIndentSource): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const id of Object.keys(source.firstLineIndent ?? {})) {
+    const inches = firstLineIndentIn(source, id);
+    if (inches > 0) out[id] = inches;
+  }
+  return out;
 }
 
 /** The indent in grid columns at a font scale, for measuring and drawing. */

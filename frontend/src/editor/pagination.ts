@@ -10,7 +10,7 @@ import { elementIdOf as getElementId, singleLine } from '../utils/nodeText';
 // agree exactly or the editor paginates differently from the exported file.
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '../utils/paragraphPagination';
 import { getTextLines } from '../utils/wrapText';
-import { firstLineColumns, withFirstLineIndent } from '../utils/firstLineIndent';
+import { firstLineColumns, fittedFirstLineIndents, withFirstLineIndent } from '../utils/firstLineIndent';
 import { fontScaleOf, scaledCpl } from '../utils/fontScale';
 import { DEFAULT_SPACE_BEFORE, buildSpaceBefore, getSpaceBefore, type SpaceBeforeSource } from '../utils/elementSpacing';
 import { lineMultiplierFor, normalizeLineSpacing } from '../utils/lineSpacing';
@@ -70,6 +70,7 @@ export interface HintSource extends SpaceBeforeSource {
   lineHeightMultiplier?: Record<string, number>;
   lineSpacing?: number;
   firstLineIndent?: Record<string, number>;
+  rules?: Record<string, { marginTop?: number; leftIndent?: number; rightIndent?: number } | undefined>;
 }
 
 // computeBreaks runs on every doc change, so cache the derived Set per template
@@ -86,7 +87,7 @@ export function buildTemplateHints(tpl: HintSource | null | undefined): Template
     lineHeightMultiplier: tpl.lineHeightMultiplier ?? {},
     lineSpacing: normalizeLineSpacing(tpl.lineSpacing),
     spaceBefore: buildSpaceBefore(tpl),
-    ...(tpl.firstLineIndent ? { firstLineIndent: tpl.firstLineIndent } : {}),
+    ...(tpl.firstLineIndent ? { firstLineIndent: fittedFirstLineIndents(tpl) } : {}),
   };
   hintCache.set(tpl as object, hints);
   return hints;

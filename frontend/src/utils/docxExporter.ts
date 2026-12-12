@@ -107,7 +107,9 @@ const STYLE_NAMES: Record<string, string> = {
 };
 
 // Each element's case, weight and alignment, from the template the script is
-// exported with (utils/printStyle); set at the start of every export.
+// exported with (utils/printStyle). Set at the start of every export and read
+// only while the document is built, which runs without an await, so two
+// exports cannot interleave here (the PDF renderer, which awaits, keeps its own).
 let printStyle = printStyleResolver(null);
 
 // --- Run extraction ---
@@ -120,11 +122,11 @@ function extractRuns(node: JSONContent): RunStyle[] {
 }
 
 function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
-  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper } = printStyle(elementId);
-  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper) return runs;
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower } = printStyle(elementId);
+  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower) return runs;
   return runs.map((r) => ({
     ...r,
-    text: forceUpper ? r.text.toUpperCase() : r.text,
+    text: forceUpper ? r.text.toUpperCase() : forceLower ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,

@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import { cleanFirstLineIndents, MAX_FIRST_LINE_INDENT } from '../utils/firstLineIndent';
+import { cleanFirstLineIndents, maxFirstLineIndent } from '../utils/firstLineIndent';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import { t as translate } from '../i18n';
@@ -181,7 +181,9 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
       // a stored value instead of keeping it).
       lineSpacing: lineSpacing === STANDARD_LINE_SPACING ? undefined : lineSpacing,
       firstLineIndent: cleanFirstLineIndents(
-        Object.fromEntries(Object.entries(firstLineIndent).filter(([id]) => rules[id])),
+        Object.fromEntries(Object.entries(firstLineIndent)
+          .filter(([id]) => rules[id])
+          .map(([id, inches]) => [id, Math.min(inches, maxFirstLineIndent(rules[id]))])),
       ),
       updatedAt: new Date().toISOString(),
     });
@@ -536,13 +538,14 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                     <input
                       type="number"
                       className="dialog-input template-num-input"
-                      value={firstLineIndent[selectedId!] ?? 0}
+                      value={Math.min(firstLineIndent[selectedId!] ?? 0, maxFirstLineIndent(selectedRule))}
                       onChange={(e) => {
-                        const inches = Number(e.target.value) || 0;
+                        // Kept within the element's own width, so its first line always holds text.
+                        const inches = Math.min(Math.max(0, Number(e.target.value) || 0), maxFirstLineIndent(selectedRule));
                         setFirstLineIndent((prev) => ({ ...prev, [selectedId!]: inches }));
                       }}
                       min={0}
-                      max={MAX_FIRST_LINE_INDENT}
+                      max={maxFirstLineIndent(selectedRule)}
                       step={0.25}
                     />
                   </div>
