@@ -643,6 +643,7 @@
     "twoUpStructure": "تعذّر وضع صفحتين في الورقة: بنية PDF غير متوقعة.",
     "twoUpPageStructure": "تعذّر وضع صفحتين في الورقة: بنية الصفحة {{page}} غير متوقعة.",
     "avEmpty": "لا يحتوي هذا المستند على محتوى AV للتصدير.",
+    "subtitlesEmpty": "لا يوجد حوار لترجمته.",
     "cannotWrite": "لا يستطيع OpenDraft كتابة ملفات .{{format}}."
   },
   "file": {
