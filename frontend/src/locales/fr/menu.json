@@ -376,7 +376,9 @@
     "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans",
     "focusStrip": "Bandeau du nombre de mots",
     "focusPlain": "Texte seul (sans bords de page)",
-    "focusSound": "Sons de frappe"
+    "focusSound": "Sons de frappe",
+    "whoWroteWhat": "Qui a écrit quoi",
+    "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
   },
   "tools": {
     "tools": "Outils",

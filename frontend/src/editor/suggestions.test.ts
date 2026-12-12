@@ -7,6 +7,7 @@ import {
   hasSuggestions, isHousekeeping, isLocalEdit, listSuggestions, resolveSuggestionTransaction, resolveSuggestionsTransaction,
   suggestTransaction, suggestionAt, withoutSuggestionsJSON,
 } from './suggestions';
+import { KEEP_AUTHOR_META, REVISION_SKIP_META } from './revisionMarks';
 import { buildSuggestionDecorations } from './extensions/Suggestions';
 
 function stateOf(...blocks: JSONContent[]) {
@@ -404,5 +405,16 @@ describe('suggestions and Revision Mode', () => {
     s = s.apply(resolveSuggestionsTransaction(s, () => true, true)!);
     expect(s.doc.textContent).toBe('She waits Alone.');
     expect(revisedText(s)).toBe(' Alone');
+  });
+});
+
+describe('who wrote accepted words', () => {
+  it('keeps the suggester as their author on accept, and skips revision marking on reject', () => {
+    const s = suggest(stateOf(block('action', 'He waits.')), (tr) => tr.insertText(' Runs.', at(stateOf(block('action', 'He waits.')), 0, 9)));
+    const accept = resolveSuggestionsTransaction(s, () => true, true)!;
+    expect(accept.getMeta(KEEP_AUTHOR_META)).toBe(true);
+    expect(accept.getMeta(REVISION_SKIP_META)).toBeUndefined();
+    const reject = resolveSuggestionsTransaction(s, () => true, false)!;
+    expect(reject.getMeta(REVISION_SKIP_META)).toBe(true);
   });
 });

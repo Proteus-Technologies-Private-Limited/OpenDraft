@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaPlus, FaPen, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
-import { topLevelSceneHeadingPositions } from '../utils/sceneHeadingPositions';
+import { topLevelSceneHeadingPositions, topLevelSceneOrdinals } from '../utils/sceneHeadingPositions';
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
 import { computeScriptStructure, type StructureScene, type StructureSection } from '../utils/scriptStructure';
 import { safeSequenceColor } from '../utils/formatAnnotations';
@@ -108,6 +108,8 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   }, [editor, pageLayout, version, scenes]);
 
   const targets = useMemo(() => (editor ? scenePageTargets(editor.state.doc) : []), [editor, version]);
+  // The navigator's scene list also counts headings in AV cells; each row is labelled from its own entry.
+  const ordinals = useMemo(() => (editor ? topLevelSceneOrdinals(editor.state.doc) : []), [editor, version]);
 
   const setTarget = useCallback((sceneIndex: number, value: string) => {
     if (!editor) return;
@@ -250,7 +252,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   }, [editingSequence, updateSequence]);
 
   const sceneRow = (scene: StructureScene) => {
-    const info = scenes[scene.sceneIndex];
+    const info = scenes[ordinals[scene.sceneIndex]];
     const pageLength = lengths[scene.sceneIndex] ?? 0;
     return (
       <div

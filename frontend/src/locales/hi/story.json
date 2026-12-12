@@ -626,7 +626,16 @@
       "costumes": "कॉस्ट्यूम, क्रम से",
       "with": "साथ में",
       "lines": "लाइनें"
-    }
+    },
+    "traits": "आपके फ़ील्ड",
+    "traitsHelp": "जातीयता, दिव्यांगता, आयु वर्ग… हर कैरेक्टर पर",
+    "traitValue": "{{name}} का {{field}}",
+    "addTrait": "फ़ील्ड जोड़ें",
+    "newTraitPlaceholder": "नया फ़ील्ड, जैसे जातीयता",
+    "traitLimit": "अधिकतम {{count}} फ़ील्ड",
+    "removeTrait": "{{field}} फ़ील्ड हर कैरेक्टर से हटाएँ",
+    "removeTraitTitle": "फ़ील्ड हटाएँ",
+    "removeTraitConfirm": "{{field}} फ़ील्ड और उसमें लिखा सब हर कैरेक्टर से हटाएँ?"
   },
   "storyMap": {
     "title": "स्टोरी मैप",

@@ -245,6 +245,29 @@
         "description": "Descrição"
       }
     },
+    "representation": {
+      "label": "Representação",
+      "description": "Diálogo e tempo de tela por gênero e por cada um dos seus campos de personagem",
+      "notSet": "Não definido",
+      "columns": {
+        "field": "Campo",
+        "value": "Valor",
+        "characters": "Personagens",
+        "screenTime": "Tempo de tela",
+        "screenTimeShare": "Parcela do tempo de tela",
+        "names": "Quem"
+      }
+    },
+    "firstAppearances": {
+      "label": "Primeiras aparições",
+      "description": "A cena em que cada personagem aparece pela primeira vez, e onde fala pela primeira vez",
+      "speaks": "Fala",
+      "silent": "Em silêncio",
+      "columns": {
+        "there": "Nessa cena",
+        "firstLine": "Primeira fala em"
+      }
+    },
     "schedule": {
       "label": "Plano de filmagem",
       "description": "Cenas por dia de filmagem na ordem de filmagem, com oitavos de página e elenco, e as cenas ainda sem dia",

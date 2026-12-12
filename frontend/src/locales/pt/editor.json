@@ -324,5 +324,10 @@
   "dualDialogue": {
     "placeCursor": "Coloque o cursor em um elemento de personagem ou diálogo",
     "needsTwoGroups": "O diálogo simultâneo exige dois grupos adjacentes de personagem/diálogo"
+  },
+  "authors": {
+    "title": "Quem escreveu o quê:",
+    "none": "Ainda não há texto de uma sessão de colaboração",
+    "hide": "Ocultar quem escreveu o quê"
   }
 }

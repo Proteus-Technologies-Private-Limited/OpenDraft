@@ -230,6 +230,29 @@
         "description": "Description"
       }
     },
+    "representation": {
+      "label": "Representation",
+      "description": "Dialogue and screen time by gender and by each of your own character fields",
+      "notSet": "Not set",
+      "columns": {
+        "field": "Field",
+        "value": "Value",
+        "characters": "Characters",
+        "screenTime": "Screen Time",
+        "screenTimeShare": "Screen Time Share",
+        "names": "Who"
+      }
+    },
+    "firstAppearances": {
+      "label": "First Appearances",
+      "description": "The scene each character first appears in, and where they first speak",
+      "speaks": "Speaks",
+      "silent": "Silent",
+      "columns": {
+        "there": "In That Scene",
+        "firstLine": "First Line In"
+      }
+    },
     "schedule": {
       "label": "Shooting Schedule",
       "description": "Scenes by shoot day in shooting order, with page eighths and cast, and the scenes not scheduled yet",

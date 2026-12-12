@@ -33,3 +33,12 @@ export function topLevelSceneHeadingPositions(doc: Node): readonly number[] {
   topLevelByDocument.set(doc, positions);
   return positions;
 }
+
+/**
+ * For each scene the Outline lists, its place among every scene heading
+ * (AV cells included), which is how the scene navigator's list is numbered.
+ */
+export function topLevelSceneOrdinals(doc: Node): number[] {
+  const all = new Map(sceneHeadingPositions(doc).map((pos, i) => [pos, i]));
+  return topLevelSceneHeadingPositions(doc).map((pos) => all.get(pos)!);
+}

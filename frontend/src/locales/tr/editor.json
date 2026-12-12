@@ -321,5 +321,10 @@
   "dualDialogue": {
     "placeCursor": "İmleci bir karakter veya diyalog öğesine getirin",
     "needsTwoGroups": "Çift diyalog için yan yana iki karakter/diyalog grubu gerekir"
+  },
+  "authors": {
+    "title": "Kim ne yazdı:",
+    "none": "Henüz bir ortak çalışma oturumundan metin yok",
+    "hide": "Kim ne yazdı gizle"
   }
 }

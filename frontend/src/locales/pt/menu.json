@@ -376,7 +376,9 @@
     "sceneDetailsTip": "A cena onde está o cursor: quem está nela, o que vestem, como é o lugar e seus planos",
     "focusStrip": "Faixa de contagem de palavras",
     "focusPlain": "Só texto (sem bordas de página)",
-    "focusSound": "Sons de digitação"
+    "focusSound": "Sons de digitação",
+    "whoWroteWhat": "Quem escreveu o quê",
+    "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor"
   },
   "tools": {
     "tools": "Ferramentas",

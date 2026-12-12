@@ -376,7 +376,9 @@
     "sceneDetailsTip": "La escena donde está el cursor: quién está, qué lleva puesto, cómo se ve el lugar y sus planos",
     "focusStrip": "Barra de recuento de palabras",
     "focusPlain": "Solo texto (sin bordes de página)",
-    "focusSound": "Sonidos de tecleo"
+    "focusSound": "Sonidos de tecleo",
+    "whoWroteWhat": "Quién escribió qué",
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
   },
   "tools": {
     "tools": "Herramientas",

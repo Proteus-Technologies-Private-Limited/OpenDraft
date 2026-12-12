@@ -371,7 +371,9 @@
     "sceneDetailsTip": "İmlecin bulunduğu sahne: kimler var, ne giyiyorlar, mekân nasıl görünüyor ve çekimleri",
     "focusStrip": "Kelime sayısı şeridi",
     "focusPlain": "Yalnızca metin (sayfa kenarı yok)",
-    "focusSound": "Yazma sesleri"
+    "focusSound": "Yazma sesleri",
+    "whoWroteWhat": "Kim ne yazdı",
+    "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster"
   },
   "tools": {
     "tools": "Araçlar",

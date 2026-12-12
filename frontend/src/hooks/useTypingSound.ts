@@ -31,6 +31,8 @@ function click(heavy: boolean): void {
     source.connect(filter).connect(gain).connect(context.destination);
     source.start(now);
   } catch {
+    // Let the failed context go, so the browser does not keep its audio device.
+    context?.close().catch(() => {});
     context = null;
   }
 }

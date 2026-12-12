@@ -642,7 +642,16 @@
       "costumes": "Vestuario, en orden",
       "with": "Con",
       "lines": "Líneas"
-    }
+    },
+    "traits": "Tus campos",
+    "traitsHelp": "etnia, discapacidad, rango de edad… en cada personaje",
+    "traitValue": "{{field}} de {{name}}",
+    "addTrait": "Añadir campo",
+    "newTraitPlaceholder": "Campo nuevo, p. ej. Etnia",
+    "traitLimit": "Hasta {{count}} campos",
+    "removeTrait": "Quitar el campo {{field}} de todos los personajes",
+    "removeTraitTitle": "Quitar campo",
+    "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?"
   },
   "storyMap": {
     "title": "Mapa de la historia",
