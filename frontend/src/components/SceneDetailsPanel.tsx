@@ -39,6 +39,7 @@ import {
 import type { StoryboardFrame } from '../utils/storyboard';
 import { addStoryboardFrame, canEditScript } from '../utils/storyboardUpload';
 import { showToast } from './Toast';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import {
   pluginRegistry, resolvePluginText,
   type PluginSceneAction, type PluginSceneActionContext, type PluginSceneBrief, type PluginSceneImage, type PluginSceneShot,
@@ -149,14 +150,19 @@ const PluginActions: React.FC<{ actions: PluginSceneAction[]; ctx: PluginSceneAc
 };
 
 /** A shot's first storyboard frame, with how many it has, and the button that adds one. */
-const ShotFrameButton: React.FC<{ frames: StoryboardFrame[]; label: string; busy: boolean; onAdd: () => void }> = ({
-  frames, label, busy, onAdd,
-}) => {
-  const { url } = useImageSrc(frames[0] ?? {});
+const ShotFrameButton: React.FC<{
+  frames: StoryboardFrame[]; label: string; missingLabel: string; disabled: boolean; onAdd: () => void;
+}> = ({ frames, label, missingLabel, disabled, onAdd }) => {
+  const { url, missing } = useImageSrc(frames[0] ?? {});
+  const broken = frames.length > 0 && missing;
   return (
     <div className="sp-shot-frame">
-      <button type="button" className="sp-shot-frame-pick" onClick={onAdd} disabled={busy} aria-label={label} title={label}>
-        {frames.length > 0 && url ? <img src={url} alt="" /> : <span aria-hidden="true">+</span>}
+      <button
+        type="button" className={`sp-shot-frame-pick${broken ? ' missing' : ''}`} onClick={onAdd} disabled={disabled}
+        aria-label={label} title={broken ? `${missingLabel} · ${label}` : label}
+      >
+        {frames.length > 0 && url ? <img src={url} alt="" />
+          : <span aria-hidden="true">{broken ? '!' : frames.length > 0 ? '' : '+'}</span>}
       </button>
       {frames.length > 1 && <span className="sp-shot-frame-count" aria-hidden="true">{frames.length}</span>}
     </div>
@@ -164,7 +170,7 @@ const ShotFrameButton: React.FC<{ frames: StoryboardFrame[]; label: string; busy
 };
 
 const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t } = useTranslation(['story', 'common', 'tools']);
   const sceneDetailsOpen = useEditorStore((s) => s.sceneDetailsOpen);
   const toggleSceneDetails = useEditorStore((s) => s.toggleSceneDetails);
   const profiles = useEditorStore((s) => s.characterProfiles);
@@ -263,9 +269,17 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   // Added the way the Storyboard adds one; the frame follows its shot while the picture is stored.
   const [addingFrame, setAddingFrame] = useState(false);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  // Set again on every mount: development's double mount runs the cleanup once in between.
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  // A frame's picture is stored in the project, so a script outside one cannot take frames.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canAddFrames = !!projectId && editable && !suggesting;
   const addShotFrame = useCallback(async (pos: number) => {
-    if (!canEditScript(editor)) return;
+    if (!projectId || !canEditScript(editor)) return;
     setAddingFrame(true);
     try {
       await addStoryboardFrame(editor, pos, () => mounted.current);
@@ -275,7 +289,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
     } finally {
       if (mounted.current) setAddingFrame(false);
     }
-  }, [editor, t]);
+  }, [editor, projectId, t]);
 
   /** A new costume on the character's profile, worn in this scene. */
   const addNewCostume = useCallback((brief: SceneBrief, character: string, name: string) => {
@@ -687,7 +701,8 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
                 <ShotFrameButton
                   frames={shot.frames}
                   label={t('sceneDetails.addFrame', { n: i + 1 })}
-                  busy={addingFrame}
+                  missingLabel={t('tools:storyboard.missing')}
+                  disabled={addingFrame || !canAddFrames}
                   onAdd={() => { void addShotFrame(shot.pos); }}
                 />
                 <div className="sp-shot-body">

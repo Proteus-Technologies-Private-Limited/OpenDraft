@@ -10,23 +10,29 @@ import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
-import { loadImageData } from '../utils/imageAsset';
+import { toLoadableUrl } from '../utils/imageAsset';
 
 /** A row's picture in the preview, loaded the way the PDF loads it. */
 const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
-  const [loaded, setLoaded] = useState<{ url: string; dataUrl: string | null } | null>(null);
+  // The picture as a blob URL (the asset endpoint needs a token), let go when the row goes.
+  const [loaded, setLoaded] = useState<{ url: string; src: string | null } | null>(null);
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
-    loadImageData(url)
-      .then((picture) => { if (!cancelled) setLoaded({ url, dataUrl: picture?.dataUrl ?? null }); })
+    let revoke = () => {};
+    toLoadableUrl(url)
+      .then((picture) => {
+        if (cancelled) { picture?.revoke(); return; }
+        revoke = picture?.revoke ?? revoke;
+        setLoaded({ url, src: picture?.url ?? null });
+      })
       .catch((err) => {
         console.warn('[reports] could not load a picture for the preview', err);
-        if (!cancelled) setLoaded({ url, dataUrl: null });
+        if (!cancelled) setLoaded({ url, src: null });
       });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; revoke(); };
   }, [url]);
-  const src = loaded && loaded.url === url ? loaded.dataUrl : null;
+  const src = loaded && loaded.url === url ? loaded.src : null;
   return <td className="reports-thumb">{src && <img src={src} alt="" />}</td>;
 };
 

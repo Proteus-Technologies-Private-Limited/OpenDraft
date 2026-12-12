@@ -877,9 +877,9 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         const picture = table.rowImages?.[r] ? pictures.get(table.rowImages[r]!) ?? null : null;
         while (cells.length) {
           // The picture's row is never split: its first part is tall enough to hold it.
-          const tallest = Math.max(1, started ? 0 : imgLines, ...cells.map((l) => l.length));
+          const tallest = Math.max(1, started || !picture ? 0 : imgLines, ...cells.map((l) => l.length));
           const fit = Math.floor((pageH - margin - y - pad * 2) / lineH);
-          if (fit < 1 || (!started && ((fit < tallest && tallest <= freshRoom()) || (fit < imgLines && imgLines <= freshRoom())))) {
+          if (fit < 1 || (!started && ((fit < tallest && tallest <= freshRoom()) || (picture !== null && fit < imgLines && imgLines <= freshRoom())))) {
             pdf.addPage();
             y = margin;
             header();
