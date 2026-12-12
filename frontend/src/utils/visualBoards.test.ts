@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   addConnectedIdea, addItem, boardAssetIds, boardBounds, connect, disconnect, newBoard, newImage, newNote,
-  normalizeBoards, raiseItem, remapBoardAssets, removeItem, spotFor, updateItem, NOTE_SIZE,
+  clampItemSize, nearestItem, normalizeBoards, raiseItem, remapBoardAssets, removeItem, spotFor, updateItem, MAX_ITEM_SIZE, MIN_ITEM_SIZE, NOTE_SIZE,
 } from './visualBoards';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { remapAssets } from './zipImport';
@@ -91,5 +91,24 @@ describe('visual boards', () => {
       { type: 'doc', content: [], _visualBoards: boards }, new Map([['asset-9', 'new-9']]), 'p2', new Map([['new-9', 'new-9.png']]),
     ) as { _visualBoards: typeof boards };
     expect(imported._visualBoards[0].items[0]).toMatchObject({ assetId: 'new-9', filename: 'new-9.png' });
+  });
+});
+
+describe('moving between cards from the keyboard', () => {
+  const card = (id: string, x: number, y: number) => ({ id, type: 'note' as const, x, y, w: 100, h: 100, text: id, color: '' });
+  const cards = [card('centre', 0, 0), card('right', 300, 20), card('far-right', 600, 0), card('below', 10, 300), card('up-right', 200, -400)];
+
+  it('goes to the nearest card that way, preferring one straight ahead', () => {
+    expect(nearestItem(cards, 'centre', 'right')?.id).toBe('right');
+    expect(nearestItem(cards, 'right', 'right')?.id).toBe('far-right');
+    expect(nearestItem(cards, 'centre', 'down')?.id).toBe('below');
+    expect(nearestItem(cards, 'centre', 'up')?.id).toBe('up-right');
+    expect(nearestItem(cards, 'centre', 'left')).toBeNull();
+  });
+
+  it('keeps a resized card within the sizes a board keeps', () => {
+    expect(clampItemSize(2500)).toBe(MAX_ITEM_SIZE);
+    expect(clampItemSize(10)).toBe(MIN_ITEM_SIZE);
+    expect(clampItemSize(120.4)).toBe(120);
   });
 });

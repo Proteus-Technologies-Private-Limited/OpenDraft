@@ -1030,7 +1030,7 @@
     "fromAssets": "From assets",
     "needsProject": "Save the script in a project to add images",
     "addIdea": "Connected idea",
-    "addIdeaTip": "Add an idea connected to the selected card (Tab)",
+    "addIdeaTip": "Add an idea connected to the selected card (Ctrl/⌘+Enter)",
     "connect": "Connect",
     "connectHint": "Click another card to draw a line to it. Esc to stop.",
     "colour": "Colour",
@@ -1056,7 +1056,7 @@
     "noteText": "Note text",
     "deleteBoard": "Delete board",
     "deleteConfirm": "Delete {{name}} and everything on it?",
-    "help": "Drag to move · double-click to edit · Tab adds a connected idea · Delete removes",
+    "help": "Drag to move · double-click to edit · Ctrl/⌘+Enter adds a connected idea · Delete removes",
     "pickImages": "Add images to {{name}}",
     "noImages": "This project has no images yet. Use Image to upload one.",
     "uploadFailed": "Could not upload the image: {{message}}"

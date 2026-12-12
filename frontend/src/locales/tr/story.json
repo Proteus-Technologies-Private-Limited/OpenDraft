@@ -1030,7 +1030,7 @@
     "fromAssets": "Varlıklardan",
     "needsProject": "Görsel eklemek için senaryoyu bir projeye kaydedin",
     "addIdea": "Bağlı fikir",
-    "addIdeaTip": "Seçili karta bağlı bir fikir ekle (Tab)",
+    "addIdeaTip": "Seçili karta bağlı bir fikir ekle (Ctrl/⌘+Enter)",
     "connect": "Bağla",
     "connectHint": "Çizgi çekmek için başka bir karta tıklayın. Durdurmak için Esc.",
     "colour": "Renk",
@@ -1056,7 +1056,7 @@
     "noteText": "Not metni",
     "deleteBoard": "Panoyu sil",
     "deleteConfirm": "{{name}} ve üzerindeki her şey silinsin mi?",
-    "help": "Taşımak için sürükleyin · düzenlemek için çift tıklayın · Tab bağlı fikir ekler · Delete siler",
+    "help": "Taşımak için sürükleyin · düzenlemek için çift tıklayın · Ctrl/⌘+Enter bağlı fikir ekler · Delete siler",
     "pickImages": "{{name}} panosuna görsel ekle",
     "noImages": "Bu projede henüz görsel yok. Yüklemek için Görsel’i kullanın.",
     "uploadFailed": "Görsel yüklenemedi: {{message}}"

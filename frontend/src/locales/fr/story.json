@@ -1048,7 +1048,7 @@
     "fromAssets": "Depuis les ressources",
     "needsProject": "Enregistrez le script dans un projet pour ajouter des images",
     "addIdea": "Idée liée",
-    "addIdeaTip": "Ajouter une idée liée à la carte sélectionnée (Tab)",
+    "addIdeaTip": "Ajouter une idée liée à la carte sélectionnée (Ctrl/⌘+Enter)",
     "connect": "Relier",
     "connectHint": "Cliquez sur une autre carte pour tracer un trait jusqu’à elle. Échap pour arrêter.",
     "colour": "Couleur",
@@ -1074,7 +1074,7 @@
     "noteText": "Texte de la note",
     "deleteBoard": "Supprimer le tableau",
     "deleteConfirm": "Supprimer {{name}} et tout ce qu’il contient ?",
-    "help": "Glisser pour déplacer · double-clic pour modifier · Tab ajoute une idée liée · Suppr retire",
+    "help": "Glisser pour déplacer · double-clic pour modifier · Ctrl/⌘+Enter ajoute une idée liée · Suppr retire",
     "pickImages": "Ajouter des images à {{name}}",
     "noImages": "Ce projet n’a pas encore d’images. Utilisez Image pour en envoyer une.",
     "uploadFailed": "Impossible d’envoyer l’image : {{message}}"

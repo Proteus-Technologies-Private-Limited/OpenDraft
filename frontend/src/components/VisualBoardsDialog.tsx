@@ -19,7 +19,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
 import {
   addConnectedIdea, addItem, boardBounds, BOARD_COLORS, connect, disconnect, newBoard, newImage, newNote,
-  raiseItem, removeItem, spotFor, updateItem, IMAGE_SIZE, MIN_ITEM_SIZE, NOTE_SIZE,
+  raiseItem, removeItem, spotFor, updateItem, clampItemSize, nearestItem, type BoardDirection, IMAGE_SIZE, NOTE_SIZE,
   type BoardItem, type BoardKind, type VisualBoard,
 } from '../utils/visualBoards';
 import '../styles/visualBoards.css';
@@ -32,6 +32,8 @@ interface Gesture { id: string; mode: 'move' | 'resize'; startX: number; startY:
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 3;
 const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+
+const ARROW_DIRECTIONS: Partial<Record<string, BoardDirection>> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 
 const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useTranslation(['story', 'common']);
@@ -164,6 +166,8 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if ('item' in selection) save(removeItem(board, selection.item));
     else save(disconnect(board, selection.link));
     setSelection(null);
+    // The removed card had focus; keep it in the board so the keys still work.
+    canvasRef.current?.focus();
   };
 
   const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
@@ -233,7 +237,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const i = gesture.item;
     setDraft(gesture.mode === 'move'
       ? { ...i, x: Math.round(i.x + dx), y: Math.round(i.y + dy) }
-      : { ...i, w: Math.max(MIN_ITEM_SIZE, Math.round(i.w + dx)), h: Math.max(MIN_ITEM_SIZE, Math.round(i.h + dy)) });
+      : { ...i, w: clampItemSize(i.w + dx), h: clampItemSize(i.h + dy) });
   };
 
   const onCanvasPointerUp = (e: React.PointerEvent) => {
@@ -268,14 +272,24 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
     if (editingId || (e.target as HTMLElement).closest('input, textarea, select, button')) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && selection) { e.preventDefault(); removeSelection(); }
-    else if (e.key === 'Tab' && selectedItem) { e.preventDefault(); addIdea(); }
+    // Tab is left to move through the dialog; a connected idea is Ctrl/⌘+Enter.
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && selectedItem) { e.preventDefault(); addIdea(); }
     else if (e.key === 'Enter' && selectedItem) { e.preventDefault(); setEditingId(selectedItem.id); }
-    else if (selectedItem && board && e.key.startsWith('Arrow')) {
+    else if (board && e.key.startsWith('Arrow')) {
+      const direction = ARROW_DIRECTIONS[e.key];
+      if (!direction) return;
       e.preventDefault();
-      const step = e.shiftKey ? 50 : 10;
-      const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
-      const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-      save(updateItem(board, selectedItem.id, { x: selectedItem.x + dx, y: selectedItem.y + dy }));
+      if (e.altKey && selectedItem) {
+        // Alt+arrows move the card; with Shift, further.
+        const step = e.shiftKey ? 50 : 10;
+        const dx = direction === 'left' ? -step : direction === 'right' ? step : 0;
+        const dy = direction === 'up' ? -step : direction === 'down' ? step : 0;
+        save(updateItem(board, selectedItem.id, { x: selectedItem.x + dx, y: selectedItem.y + dy }));
+        return;
+      }
+      // Arrows go from card to card; from the canvas, to the first card.
+      const next = selectedItem ? nearestItem(items, selectedItem.id, direction) : items[0] ?? null;
+      if (next) canvasRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(next.id)}"]`)?.focus();
     }
   };
 
@@ -400,7 +414,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                           className={`vb-item vb-${item.type} vb-color-${item.color || 'none'}${isSelected(item.id) ? ' is-selected' : ''}${connectFrom === item.id ? ' is-source' : ''}`}
                           style={{ left: item.x, top: item.y, width: item.w, height: item.h, zIndex: item.id === draft?.id ? items.length + 1 : layer + 1 }}
                           role="button" aria-pressed={isSelected(item.id)} aria-label={label(item)}
-                          tabIndex={item.id === focusTarget ? 0 : -1}
+                          tabIndex={item.id === focusTarget ? 0 : -1} data-item-id={item.id}
                           onFocus={(e) => { if (e.target === e.currentTarget && !isSelected(item.id)) setSelection({ item: item.id }); }}
                           onPointerDown={(e) => startItemGesture(e, item, 'move')}
                           onDoubleClick={(e) => { e.stopPropagation(); setEditingId(item.id); }}>

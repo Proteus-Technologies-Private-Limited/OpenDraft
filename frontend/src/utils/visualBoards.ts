@@ -48,7 +48,7 @@ export const BOARD_COLORS = ['yellow', 'pink', 'blue', 'green', 'purple', 'grey'
 export const NOTE_SIZE = { w: 180, h: 72 };
 export const IMAGE_SIZE = { w: 240, h: 180 };
 export const MIN_ITEM_SIZE = 60;
-const MAX_SIZE = 2000;
+export const MAX_ITEM_SIZE = 2000;
 const MAX_TEXT = 2000;
 const MAX_COORD = 100000;
 
@@ -70,7 +70,7 @@ function normalizeItem(raw: unknown, seen: Set<string>): BoardItem | null {
   return {
     id, type,
     x: num(r.x, 0, -MAX_COORD, MAX_COORD), y: num(r.y, 0, -MAX_COORD, MAX_COORD),
-    w: num(r.w, size.w, MIN_ITEM_SIZE, MAX_SIZE), h: num(r.h, size.h, MIN_ITEM_SIZE, MAX_SIZE),
+    w: num(r.w, size.w, MIN_ITEM_SIZE, MAX_ITEM_SIZE), h: num(r.h, size.h, MIN_ITEM_SIZE, MAX_ITEM_SIZE),
     text: str(r.text, MAX_TEXT),
     color: (BOARD_COLORS as readonly string[]).includes(color) ? color : '',
     ...(type === 'image' ? { assetId, ...(str(r.filename, 300) ? { filename: str(r.filename, 300) } : {}) } : {}),
@@ -234,4 +234,33 @@ export function remapBoardAssets(
     });
     return { ...(b as Record<string, unknown>), items };
   });
+}
+
+/** A card's size while it is resized, within what a board keeps. */
+export const clampItemSize = (size: number) => Math.min(MAX_ITEM_SIZE, Math.max(MIN_ITEM_SIZE, Math.round(size)));
+
+export type BoardDirection = 'left' | 'right' | 'up' | 'down';
+
+/**
+ * The card an arrow key moves focus to: the nearest one whose centre lies that
+ * way, with cards straight ahead preferred over ones off to the side.
+ */
+export function nearestItem(items: readonly BoardItem[], fromId: string, direction: BoardDirection): BoardItem | null {
+  const from = items.find((i) => i.id === fromId);
+  if (!from) return null;
+  const cx = from.x + from.w / 2;
+  const cy = from.y + from.h / 2;
+  let best: BoardItem | null = null;
+  let bestScore = Infinity;
+  for (const item of items) {
+    if (item.id === fromId) continue;
+    const dx = item.x + item.w / 2 - cx;
+    const dy = item.y + item.h / 2 - cy;
+    const ahead = direction === 'right' ? dx : direction === 'left' ? -dx : direction === 'down' ? dy : -dy;
+    const aside = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
+    if (ahead <= 0) continue;
+    const score = ahead + aside * 2;
+    if (score < bestScore) { bestScore = score; best = item; }
+  }
+  return best;
 }

@@ -1048,7 +1048,7 @@
     "fromAssets": "Dos recursos",
     "needsProject": "Salve o roteiro em um projeto para adicionar imagens",
     "addIdea": "Ideia conectada",
-    "addIdeaTip": "Adicionar uma ideia conectada ao cartão selecionado (Tab)",
+    "addIdeaTip": "Adicionar uma ideia conectada ao cartão selecionado (Ctrl/⌘+Enter)",
     "connect": "Conectar",
     "connectHint": "Clique em outro cartão para traçar uma linha até ele. Esc para parar.",
     "colour": "Cor",
@@ -1074,7 +1074,7 @@
     "noteText": "Texto da nota",
     "deleteBoard": "Excluir quadro",
     "deleteConfirm": "Excluir {{name}} e tudo o que há nele?",
-    "help": "Arraste para mover · clique duplo para editar · Tab adiciona uma ideia conectada · Delete remove",
+    "help": "Arraste para mover · clique duplo para editar · Ctrl/⌘+Enter adiciona uma ideia conectada · Delete remove",
     "pickImages": "Adicionar imagens a {{name}}",
     "noImages": "Este projeto ainda não tem imagens. Use Imagem para enviar uma.",
     "uploadFailed": "Não foi possível enviar a imagem: {{message}}"
