@@ -751,9 +751,10 @@ export interface PDFExportOptions {
 export interface PdfPageSelection {
   /**
    * Whether the top-level element at this index of the document belongs in the
-   * selection. A page is kept when anything on it does.
+   * selection. A page is kept when anything on it does. For an AV table, `row`
+   * asks about one of its rows.
    */
-  keep: (srcIndex: number) => boolean;
+  keep: (srcIndex: number, row?: number) => boolean;
   /**
    * Strike through what is on a kept page but not selected — the rest of the
    * page around an audition scene — as sides are printed.
@@ -1673,6 +1674,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       const avStartY = currentY;
       const bodies = extractAvBodies({ type: 'doc', content: [node.raw] });
       const body = bodies[0];
+      let rowsPlaced = false;
       if (body) {
         const cfg = readColumnConfig(node.attrs);
         const repeatHeaders = (node.attrs as { repeatHeaders?: boolean } | undefined)?.repeatHeaders !== false;
@@ -1695,16 +1697,21 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             setY: (y) => { currentY = y; },
             newPage,
             images: avImageMap,
+            rowPlaced: placements ? (row, top, bottom) => {
+              rowsPlaced = true;
+              placements.push({ srcIndex: node.srcIndex, sheet: pageNumber, top, bottom, row });
+            } : undefined,
           },
           body,
           avRowNodes(node.raw),
           { widths: cfg.widths, repeatHeaders },
         );
       }
-      // The table paginates itself, so it is placed sheet by sheet: from where
-      // it started to the foot of each page, and the last down to where it ended.
+      // Its rows are placed one by one, so a selection can keep or strike each.
+      // A table with no rows is placed sheet by sheet: from where it started
+      // to the foot of each page, and the last down to where it ended.
       if (!firstSheet.has(node.srcIndex)) firstSheet.set(node.srcIndex, avStartSheet);
-      if (placements) {
+      if (placements && !rowsPlaced) {
         for (let sheet = avStartSheet; sheet <= pageNumber; sheet++) {
           placements.push({
             srcIndex: node.srcIndex,
@@ -2366,15 +2373,17 @@ export interface Placement {
   sheet: number;
   top: number;
   bottom: number;
+  /** The row of an AV table, which is placed row by row. */
+  row?: number;
 }
 
 /** The sheets holding at least one selected element. The title page never is one. */
 export function selectedSheets(
-  placements: Placement[], keep: (srcIndex: number) => boolean, titleSheets: number,
+  placements: Placement[], keep: PdfPageSelection['keep'], titleSheets: number,
 ): Set<number> {
   const sheets = new Set<number>();
   for (const p of placements) {
-    if (p.sheet > titleSheets && keep(p.srcIndex)) sheets.add(p.sheet);
+    if (p.sheet > titleSheets && keep(p.srcIndex, p.row)) sheets.add(p.sheet);
   }
   return sheets;
 }
@@ -2385,13 +2394,13 @@ export function selectedSheets(
  * drawn between them — a (MORE), a CONT'D — falls inside the run it belongs to.
  */
 export function crossOutBands(
-  placements: Placement[], keep: (srcIndex: number) => boolean, sheet: number,
+  placements: Placement[], keep: PdfPageSelection['keep'], sheet: number,
 ): Array<{ top: number; bottom: number }> {
   const onSheet = placements.filter((p) => p.sheet === sheet).sort((a, b) => a.top - b.top);
   const bands: Array<{ top: number; bottom: number }> = [];
   let open: { top: number; bottom: number } | null = null;
   for (const p of onSheet) {
-    if (keep(p.srcIndex)) {
+    if (keep(p.srcIndex, p.row)) {
       if (open) { bands.push(open); open = null; }
       continue;
     }
