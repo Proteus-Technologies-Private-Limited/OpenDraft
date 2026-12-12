@@ -40,7 +40,13 @@
       "title": "फाइल इम्पोर्ट करा",
       "hint": ".fdx, .fountain, .pdf आणि आणखी"
     },
-    "footer": "वरील मेनूंमधून सुविधा पाहा"
+    "footer": "वरील मेनूंमधून सुविधा पाहा",
+    "links": {
+      "label": "OpenDraft वेबसाइट",
+      "about": "OpenDraft विषयी",
+      "apps": "मोफत ॲप्स मिळवा",
+      "blog": "ब्लॉग"
+    }
   },
   "deleteEmpty": {
     "title": "प्रकल्पही हटवायचा?",

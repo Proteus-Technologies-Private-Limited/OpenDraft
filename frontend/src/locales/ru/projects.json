@@ -42,7 +42,13 @@
       "title": "Импорт файла",
       "hint": ".fdx, .fountain, .pdf и другие"
     },
-    "footer": "Возможности — в меню выше"
+    "footer": "Возможности — в меню выше",
+    "links": {
+      "label": "Сайт OpenDraft",
+      "about": "Что такое OpenDraft",
+      "apps": "Бесплатные приложения",
+      "blog": "Блог"
+    }
   },
   "deleteEmpty": {
     "title": "Удалить и проект?",

@@ -10797,6 +10797,28 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   margin: 0;
 }
 .welcome-footer strong { color: var(--fd-text); }
+/* Web only: the website's pages, under the footer. */
+.welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  margin-top: -10px;
+  padding: 0 24px 18px;
+  font-size: 12px;
+}
+.welcome-links a {
+  color: var(--fd-accent);
+  text-decoration: none;
+}
+.welcome-links a:hover,
+.welcome-links a:focus-visible { text-decoration: underline; }
+.welcome-links a + a::before {
+  content: '\00b7';
+  display: inline-block;
+  padding: 0 8px;
+  color: var(--fd-text-muted);
+}
 
 /* ============ PRODUCTION TAGS ============ */
 .production-tag-highlight {

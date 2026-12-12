@@ -432,6 +432,8 @@
   "help": {
     "help": "Yardım",
     "userManual": "Kullanım kılavuzu…",
+    "website": "OpenDraft Web Sitesi",
+    "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",
     "checking": "Denetleniyor…",
     "checkForUpdates": "Güncellemeleri denetle…",
     "experimentalUpdates": "Deneysel Güncellemeler",
