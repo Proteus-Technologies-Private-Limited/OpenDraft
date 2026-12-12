@@ -157,7 +157,8 @@
     "empty": "ଏପର୍ଯ୍ୟନ୍ତ ରିପୋର୍ଟ କରିବାକୁ କିଛି ନାହିଁ।",
     "previewLimit": "{{total}} ଧାଡ଼ିରୁ {{shown}} ଦେଖାଯାଉଛି — ଏକ୍ସପୋର୍ଟରେ ସବୁ ଅଛି।",
     "exportCsv": "CSV ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ…",
-    "exportPdf": "PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ…"
+    "exportPdf": "PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ…",
+    "picture": "ଛବି"
   },
   "pdfExport": {
     "untitledScene": "ନାମହୀନ ସିନ୍",

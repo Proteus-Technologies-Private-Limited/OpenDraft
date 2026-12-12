@@ -157,7 +157,8 @@
     "empty": "ఇంకా రిపోర్ట్ చేయడానికి ఏమీ లేదు.",
     "previewLimit": "{{total}} వరుసలలో {{shown}} చూపబడుతున్నాయి — ఎగుమతిలో అన్నీ ఉంటాయి.",
     "exportCsv": "CSV ఎగుమతి చేయి…",
-    "exportPdf": "PDF ఎగుమతి చేయి…"
+    "exportPdf": "PDF ఎగుమతి చేయి…",
+    "picture": "చిత్రం"
   },
   "pdfExport": {
     "untitledScene": "పేరు లేని సీన్",

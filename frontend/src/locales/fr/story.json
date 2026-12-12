@@ -728,7 +728,23 @@
     "noShots": "Aucune ligne de plan dans cette scène. Les plans écrits dans le scénario apparaissent ici.",
     "emptyShot": "(plan vide)",
     "shotCostume": "Costume que porte {{name}} dans le plan {{n}}",
-    "saveFailed": "Impossible d’enregistrer la scène. Réessayez."
+    "saveFailed": "Impossible d’enregistrer la scène. Réessayez.",
+    "addFrame": "Ajouter une vignette de storyboard au plan {{n}}",
+    "frameFailed": "Impossible d’ajouter la vignette : {{message}}",
+    "shotField": {
+      "size": "Valeur du plan {{n}}",
+      "angle": "Angle du plan {{n}}",
+      "movement": "Mouvement de caméra du plan {{n}}",
+      "lens": "Objectif du plan {{n}}",
+      "setup": "Temps d’installation du plan {{n}}, en minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Valeur",
+      "angle": "Angle",
+      "movement": "Mouvement"
+    },
+    "lensPlaceholder": "Objectif",
+    "setupMinutes": "min d’installation"
   },
   "popout": {
     "movePanel": "Déplacer {{panel}} dans une nouvelle fenêtre",

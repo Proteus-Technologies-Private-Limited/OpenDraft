@@ -325,15 +325,21 @@
     },
     "shotList": {
       "label": "Lista de planos",
-      "description": "Cada plano, escena por escena, con los personajes que muestra, lo que llevan y lo etiquetado en él",
+      "description": "Cada plano, escena por escena: su tamaño, ángulo, movimiento, lente y tiempo de preparación, los personajes que muestra, lo que llevan puesto, lo que está etiquetado y su viñeta de storyboard",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Escena",
         "shot": "Plano",
         "description": "Descripción",
         "characters": "Personajes",
-        "tagged": "Etiquetado"
-      }
+        "tagged": "Etiquetado",
+        "size": "Tamaño",
+        "angle": "Ángulo",
+        "movement": "Movimiento",
+        "lens": "Lente",
+        "setup": "Preparación"
+      },
+      "setupTotal": "{{time}} de preparación"
     },
     "wordUsage": {
       "label": "Uso de palabras",
@@ -636,5 +642,47 @@
     "nothingTagged": "Aún no hay nada etiquetado en esta escena.",
     "noScenes": "El guion aún no tiene escenas que desglosar.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Primerísimo primer plano",
+      "CU": "CU – Primer plano",
+      "MCU": "MCU – Primer plano medio",
+      "MS": "MS – Plano medio",
+      "MLS": "MLS – Plano americano",
+      "LS": "LS – Plano general",
+      "ELS": "ELS – Gran plano general",
+      "OTS": "OTS – Sobre el hombro",
+      "POV": "POV – Punto de vista",
+      "INSERT": "Inserto",
+      "TWO": "Plano a dos"
+    },
+    "angle": {
+      "eye": "A la altura de los ojos",
+      "high": "Picado",
+      "low": "Contrapicado",
+      "overhead": "Cenital",
+      "dutch": "Plano holandés",
+      "ground": "A ras de suelo"
+    },
+    "movement": {
+      "static": "Fijo",
+      "pan": "Panorámica",
+      "tilt": "Inclinación (tilt)",
+      "dolly": "Dolly",
+      "track": "Travelling",
+      "crane": "Grúa",
+      "handheld": "Cámara en mano",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Dron"
+    },
+    "minutes_many": "{{count}} min",
+    "hours_many": "{{count}} h",
+    "minutes_one": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "minutes_other": "{{count}} min",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

@@ -310,15 +310,21 @@
     },
     "shotList": {
       "label": "Çekim Listesi",
-      "description": "Her çekim, sahne sahne: gösterdiği karakterler, ne giydikleri ve içinde etiketlenenler",
+      "description": "Sahne sahne her çekim: boyutu, açısı, hareketi, lensi ve hazırlık süresi, gösterdiği karakterler, giydikleri, etiketlenenler ve storyboard karesi",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Sahne",
         "shot": "Çekim",
         "description": "Açıklama",
         "characters": "Karakterler",
-        "tagged": "Etiketli"
-      }
+        "tagged": "Etiketli",
+        "size": "Boyut",
+        "angle": "Açı",
+        "movement": "Hareket",
+        "lens": "Lens",
+        "setup": "Hazırlık"
+      },
+      "setupTotal": "{{time}} hazırlık"
     },
     "wordUsage": {
       "label": "Kelime Kullanımı",
@@ -613,5 +619,45 @@
     "nothingTagged": "Bu sahnede henüz etiketlenmiş bir şey yok.",
     "noScenes": "Senaryoda henüz dökümü çıkarılacak sahne yok.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Aşırı yakın çekim",
+      "CU": "CU – Yakın çekim",
+      "MCU": "MCU – Orta yakın çekim",
+      "MS": "MS – Orta çekim",
+      "MLS": "MLS – Orta uzak çekim",
+      "LS": "LS – Uzak / geniş çekim",
+      "ELS": "ELS – Çok uzak çekim",
+      "OTS": "OTS – Omuz üstü",
+      "POV": "POV – Bakış açısı",
+      "INSERT": "Ara çekim",
+      "TWO": "İkili çekim"
+    },
+    "angle": {
+      "eye": "Göz hizası",
+      "high": "Yüksek açı",
+      "low": "Alçak açı",
+      "overhead": "Tepeden",
+      "dutch": "Eğik açı",
+      "ground": "Yer seviyesi"
+    },
+    "movement": {
+      "static": "Sabit",
+      "pan": "Pan",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Kaydırma",
+      "crane": "Vinç",
+      "handheld": "Elde",
+      "steadicam": "Steadicam",
+      "zoom": "Zum",
+      "drone": "Drone"
+    },
+    "minutes_one": "{{count}} dk",
+    "hours_one": "{{count}} sa",
+    "minutes_other": "{{count}} dk",
+    "hours_other": "{{count}} sa",
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk"
   }
 }

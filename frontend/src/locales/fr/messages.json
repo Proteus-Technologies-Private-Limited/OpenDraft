@@ -325,15 +325,21 @@
     },
     "shotList": {
       "label": "Liste des plans",
-      "description": "Chaque plan, scène par scène, avec les personnages qu’il montre, ce qu’ils portent et ce qui y est étiqueté",
+      "description": "Chaque plan, scène par scène : sa valeur, son angle, son mouvement, son objectif et son temps d’installation, les personnages qu’il montre, ce qu’ils portent, ce qui y est étiqueté et sa vignette de storyboard",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Scène",
         "shot": "Plan",
         "description": "Description",
         "characters": "Personnages",
-        "tagged": "Étiqueté"
-      }
+        "tagged": "Étiqueté",
+        "size": "Valeur",
+        "angle": "Angle",
+        "movement": "Mouvement",
+        "lens": "Objectif",
+        "setup": "Installation"
+      },
+      "setupTotal": "{{time}} d’installation"
     },
     "wordUsage": {
       "label": "Usage des mots",
@@ -636,5 +642,47 @@
     "nothingTagged": "Rien n’est encore étiqueté dans cette scène.",
     "noScenes": "Le script n’a pas encore de scènes à dépouiller.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Très gros plan",
+      "CU": "CU – Gros plan",
+      "MCU": "MCU – Plan rapproché épaule",
+      "MS": "MS – Plan moyen",
+      "MLS": "MLS – Plan américain",
+      "LS": "LS – Plan large",
+      "ELS": "ELS – Plan de grand ensemble",
+      "OTS": "OTS – Par-dessus l’épaule",
+      "POV": "POV – Point de vue",
+      "INSERT": "Insert",
+      "TWO": "Plan à deux"
+    },
+    "angle": {
+      "eye": "À hauteur d’yeux",
+      "high": "Plongée",
+      "low": "Contre-plongée",
+      "overhead": "Vue zénithale",
+      "dutch": "Plan débullé",
+      "ground": "Au ras du sol"
+    },
+    "movement": {
+      "static": "Fixe",
+      "pan": "Panoramique",
+      "tilt": "Panoramique vertical",
+      "dolly": "Dolly",
+      "track": "Travelling",
+      "crane": "Grue",
+      "handheld": "Caméra à l’épaule",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Drone"
+    },
+    "minutes_many": "{{count}} min",
+    "hours_many": "{{count}} h",
+    "minutes_one": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "minutes_other": "{{count}} min",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

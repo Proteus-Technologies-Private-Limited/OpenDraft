@@ -157,7 +157,8 @@
     "empty": "હજી જણાવવા જેવું કશું નથી.",
     "previewLimit": "{{total}} માંથી {{shown}} પંક્તિ બતાવી છે — એક્સપોર્ટમાં બધી સામેલ છે.",
     "exportCsv": "CSV એક્સપોર્ટ કરો…",
-    "exportPdf": "PDF એક્સપોર્ટ કરો…"
+    "exportPdf": "PDF એક્સપોર્ટ કરો…",
+    "picture": "ચિત્ર"
   },
   "pdfExport": {
     "untitledScene": "શીર્ષક વગરનો સીન",

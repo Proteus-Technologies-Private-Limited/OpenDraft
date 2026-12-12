@@ -157,7 +157,8 @@
     "empty": "இன்னும் அறிக்கையிட எதுவும் இல்லை.",
     "previewLimit": "{{total}} வரிசைகளில் {{shown}} காட்டப்படுகிறது — ஏற்றுமதியில் அனைத்தும் இருக்கும்.",
     "exportCsv": "CSV ஏற்றுமதி…",
-    "exportPdf": "PDF ஏற்றுமதி…"
+    "exportPdf": "PDF ஏற்றுமதி…",
+    "picture": "படம்"
   },
   "pdfExport": {
     "untitledScene": "தலைப்பில்லாத சீன்",

@@ -705,6 +705,42 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
 
 // ── Output ──────────────────────────────────────────────────────────────────
 
+/** A report picture's box in the PDF, in points: 16:9, the shape of most frames. */
+const REPORT_IMAGE_W = 88;
+const REPORT_IMAGE_H = 49.5;
+
+type ReportPicture = { dataUrl: string; width: number; height: number };
+
+/** Every picture the tables name, loaded once; one that will not load is left out. */
+async function loadReportImages(tables: ReportTable[]): Promise<Map<string, ReportPicture | null>> {
+  const urls = new Set(tables.flatMap((table) => (table.rowImages ?? []).filter((u): u is string => !!u)));
+  const out = new Map<string, ReportPicture | null>();
+  if (urls.size === 0) return out;
+  const { loadImageData } = await import('./imageAsset');
+  await Promise.all([...urls].map(async (url) => {
+    try {
+      out.set(url, await loadImageData(url));
+    } catch (err) {
+      console.warn('[reports] could not load a picture for the PDF', err);
+      out.set(url, null);
+    }
+  }));
+  return out;
+}
+
+/** A picture fitted inside the report's picture box, centred. */
+function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | null, x: number, y: number): void {
+  if (!picture || picture.width <= 0 || picture.height <= 0) return;
+  const scale = Math.min(REPORT_IMAGE_W / picture.width, REPORT_IMAGE_H / picture.height);
+  const w = picture.width * scale;
+  const h = picture.height * scale;
+  try {
+    pdf.addImage(picture.dataUrl, 'PNG', x + (REPORT_IMAGE_W - w) / 2, y + (REPORT_IMAGE_H - h) / 2, w, h);
+  } catch (err) {
+    console.warn('[reports] could not draw a picture in the PDF', err);
+  }
+}
+
 /**
  * A report as CSV: RFC 4180 quoting, CRLF line ends, and a byte-order mark so
  * Excel opens it as UTF-8 rather than mangling every accented name.
@@ -742,8 +778,15 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
   const lineH = fontSize * 1.25;
   const pad = 3;
 
+  const list = Array.isArray(tables) ? tables : [tables];
+  const pictures = await loadReportImages(list);
+
   let y = margin;
-  (Array.isArray(tables) ? tables : [tables]).forEach((table, index) => {
+  list.forEach((table, index) => {
+    // Pictures sit in their own column before the first, the same on every section.
+    const imgW = table.rowImages ? REPORT_IMAGE_W + pad * 2 : 0;
+    const imgLines = table.rowImages ? Math.ceil((REPORT_IMAGE_H + pad * 2) / lineH) : 0;
+    const textUsable = usable - imgW;
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(fontSize);
     // Columns share the width by how much they hold, within limits, so a
@@ -756,15 +799,15 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     const natural = table.columns.map((col, c) => {
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
       const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
-      return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), usable * 0.4);
+      return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
     const all = table.columns.map((_, c) => c);
     const lead = all.slice(0, repeat);
-    const split = lead.length > 0 && sum(all) > usable;
+    const split = lead.length > 0 && sum(all) > textUsable;
     if (split) {
       // Repeated columns take at most a third of the page, so each section has room for the rest.
-      const leadScale = Math.min(1, usable / 3 / sum(lead));
+      const leadScale = Math.min(1, textUsable / 3 / sum(lead));
       lead.forEach((c) => { natural[c] *= leadScale; });
     }
     const sections: number[][] = [];
@@ -773,7 +816,7 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     } else {
       let part: number[] = [];
       for (const c of all.slice(lead.length)) {
-        if (part.length && sum([...lead, ...part, c]) > usable) {
+        if (part.length && sum([...lead, ...part, c]) > textUsable) {
           sections.push([...lead, ...part]);
           part = [];
         }
@@ -787,9 +830,9 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
 
     sections.forEach((cols, section) => {
       // One section fills the width, as a table always has; sections of a split table keep their natural widths.
-      const scale = sections.length === 1 ? usable / sum(cols) : Math.min(1, usable / sum(cols));
+      const scale = sections.length === 1 ? textUsable / sum(cols) : Math.min(1, textUsable / sum(cols));
       const widths = cols.map((c) => natural[c] * scale);
-      const tableW = widths.reduce((a, b) => a + b, 0);
+      const tableW = imgW + widths.reduce((a, b) => a + b, 0);
       const header = () => {
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(13);
@@ -805,7 +848,7 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
         pdf.setFillColor(235, 235, 235);
         pdf.rect(margin, y, tableW, h, 'F');
-        let x = margin;
+        let x = margin + imgW;
         cells.forEach((lines, i) => {
           lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
           x += widths[i];
@@ -834,15 +877,18 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         // A row taller than a page (a long call-sheet note) carries on over the next;
         // one that would fit on a fresh page starts there instead of splitting.
         let started = false;
+        const picture = table.rowImages?.[r] ? pictures.get(table.rowImages[r]!) ?? null : null;
         while (cells.length) {
-          const tallest = Math.max(1, ...cells.map((l) => l.length));
+          // The picture's row is never split: its first part is tall enough to hold it.
+          const tallest = Math.max(1, started || !picture ? 0 : imgLines, ...cells.map((l) => l.length));
           const fit = Math.floor((pageH - margin - y - pad * 2) / lineH);
-          if (fit < 1 || (fit < tallest && !started && tallest <= freshRoom())) {
+          if (fit < 1 || (!started && ((fit < tallest && tallest <= freshRoom()) || (picture !== null && fit < imgLines && imgLines <= freshRoom())))) {
             pdf.addPage();
             y = margin;
             header();
             continue;
           }
+          const first = !started;
           started = true;
           const lines = Math.min(tallest, fit);
           const h = lines * lineH + pad * 2;
@@ -850,13 +896,14 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
             pdf.setFillColor(248, 248, 248);
             pdf.rect(margin, y, tableW, h, 'F');
           }
-          let x = margin;
+          if (first && picture) drawReportImage(pdf, picture, margin + pad, y + pad);
+          let x = margin + imgW;
           cells.forEach((cell, i) => {
             cell.slice(0, lines).forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
             x += widths[i];
           });
           y += h;
-          cells = tallest > lines ? cells.map((cell) => cell.slice(lines)) : [];
+          cells = cells.some((cell) => cell.length > lines) ? cells.map((cell) => cell.slice(lines)) : [];
         }
       });
     });

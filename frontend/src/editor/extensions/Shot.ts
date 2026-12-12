@@ -1,6 +1,7 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { SHOT_COSTUMES_ATTR, readShotCostumes } from '../../utils/sceneDetails';
 import { STORYBOARD_ATTR, storyboardAttribute } from '../../utils/storyboard';
+import { SHOT_DETAILS_ATTR, shotDetailsAttr, readShotDetails } from '../../utils/shotDetails';
 
 export const Shot = Node.create({
   name: 'shot',
@@ -24,6 +25,16 @@ export const Shot = Node.create({
         renderHTML: (attrs: Record<string, unknown>) => {
           const picked = readShotCostumes(attrs[SHOT_COSTUMES_ATTR]);
           return Object.keys(picked).length ? { 'data-shot-costumes': JSON.stringify(picked) } : {};
+        },
+      },
+      // Size, angle, movement, lens and setup time (utils/shotDetails). Null until the writer sets one.
+      [SHOT_DETAILS_ATTR]: {
+        default: null,
+        keepOnSplit: false,
+        parseHTML: (el: HTMLElement) => shotDetailsAttr(readShotDetails(el.getAttribute('data-shot-details'))),
+        renderHTML: (attrs: Record<string, unknown>) => {
+          const details = shotDetailsAttr(readShotDetails(attrs[SHOT_DETAILS_ATTR]));
+          return details ? { 'data-shot-details': JSON.stringify(details) } : {};
         },
       },
     };

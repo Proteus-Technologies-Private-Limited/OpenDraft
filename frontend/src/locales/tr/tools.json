@@ -157,7 +157,8 @@
     "empty": "Henüz raporlanacak bir şey yok.",
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
-    "exportPdf": "PDF olarak dışa aktar…"
+    "exportPdf": "PDF olarak dışa aktar…",
+    "picture": "Resim"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
