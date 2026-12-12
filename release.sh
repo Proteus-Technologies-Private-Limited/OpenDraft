@@ -216,10 +216,10 @@ echo "=== Step 1/4: Updating version numbers ==="
 # Any version, not just OLD_VERSION: a platform left out of an earlier release
 # is still advertised at the version it last shipped.
 ADVERTISED=$(grep -ohE "OpenDraft[_-][0-9]+\.[0-9]+\.[0-9]+[_-][A-Za-z0-9_.-]*\.(dmg|exe|msi|deb|rpm|AppImage|apk)" \
-  "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/index.html" 2>/dev/null \
+  "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/about/index.html" 2>/dev/null \
   | sort -u || true)
 if [ -z "$ADVERTISED" ]; then
-  echo "Error: no download links found in README.md or landing/index.html."
+  echo "Error: no download links found in README.md or landing/about/index.html."
   echo "       Refusing to release: the backfill in step 3.5 would upload nothing"
   echo "       and every download link would 404 until the PR merged."
   exit 1
@@ -257,11 +257,11 @@ echo "  ✓ frontend/src/components/MenuBar.tsx"
 # Diagnostics and the update check read the version from tauri.conf.json
 # (frontend/src/services/appVersion.ts), so there is no copy to bump there.
 
-# README.md and landing/index.html download links — only for the platforms
+# README.md and landing/about/index.html download links — only for the platforms
 # this release builds; the rest keep pointing at the files they already have.
 bump_link() {  # <platform> <sed pattern for the old name> <new name>
   builds "$1" || return 0
-  for f in "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/index.html"; do
+  for f in "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/about/index.html"; do
     sed -i '' "s/$2/$3/g" "$f"
   done
 }
@@ -275,12 +275,12 @@ bump_link linux   "OpenDraft_${V}_amd64\.deb"          "OpenDraft_${NEW_VERSION}
 bump_link linux   "OpenDraft_${V}_amd64\.AppImage"     "OpenDraft_${NEW_VERSION}_amd64.AppImage"
 bump_link linux   "OpenDraft-${V}-1\.x86_64\.rpm"     "OpenDraft-${NEW_VERSION}-1.x86_64.rpm"
 bump_link android "OpenDraft_${V}_android\.apk"        "OpenDraft_${NEW_VERSION}_android.apk"
-echo "  ✓ README.md, landing/index.html (download links)"
+echo "  ✓ README.md, landing/about/index.html (download links)"
 
 # Advertised files this release does not replace. They are copied into it in
 # step 3.5 like the rest, and are the ones left there after the PR merges.
 STILL_ADVERTISED=$(grep -ohE "OpenDraft[_-][0-9]+\.[0-9]+\.[0-9]+[_-][A-Za-z0-9_.-]*\.(dmg|exe|msi|deb|rpm|AppImage|apk)" \
-  "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/index.html" 2>/dev/null \
+  "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/about/index.html" 2>/dev/null \
   | grep -v "[_-]${NEW_VERSION}[_-]" | sort -u || true)
 if [ -n "$STILL_ADVERTISED" ]; then
   echo "  Kept at their current version (platform not in this release):"
