@@ -392,6 +392,8 @@
     "assetManager": "Gestionnaire de ressources",
     "tableRead": "Lecture à la table",
     "tableReadTip": "Écouter le scénario lu à voix haute, avec une voix pour chaque personnage",
+    "runLines": "Répéter son texte",
+    "runLinesTip": "Répétez un rôle pendant que la lecture à voix haute lit les autres",
     "writingGoalsSprints": "Objectifs et sprints d’écriture…",
     "analytics": "Analyses",
     "scriptStatistics": "Statistiques du scénario",

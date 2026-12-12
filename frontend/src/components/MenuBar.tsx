@@ -229,6 +229,7 @@ import {
   FaToolbox,
   FaUserFriends,
   FaMicrophoneAlt,
+  FaTheaterMasks,
   FaSignInAlt,
   FaProjectDiagram,
   FaFilm,
@@ -4109,6 +4110,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
             // A browser asks where the voices come from before the first
             // read, rather than at the first Play; so does a choice of AI
             // voices with no provider set up yet.
+            const vs = useVoiceSettingsStore.getState();
+            if (activeEngineKind(vs) === 'ai' && !isAiProviderConfigured(vs)) tr.setNeedsProvider(true);
+          },
+          disabled: !editor,
+        },
+        {
+          icon: <FaTheaterMasks />, label: t('menu:tools.runLines'), title: t('menu:tools.runLinesTip'),
+          action: () => {
+            const tr = useTableReadStore.getState();
+            if (!tr.open) tr.openTableRead();
+            tr.patch({ rehearsePrompt: tr.rehearsePrompt + 1 });
             const vs = useVoiceSettingsStore.getState();
             if (activeEngineKind(vs) === 'ai' && !isAiProviderConfigured(vs)) tr.setNeedsProvider(true);
           },

@@ -387,6 +387,8 @@
     "assetManager": "Asset Manager",
     "tableRead": "Table Read",
     "tableReadTip": "Hear the script read aloud, with a voice for each character",
+    "runLines": "Run Lines",
+    "runLinesTip": "Rehearse one part while Table Read reads the others",
     "writingGoalsSprints": "Writing Goals & Sprints…",
     "analytics": "Analytics",
     "scriptStatistics": "Script Statistics",

@@ -387,6 +387,8 @@
     "assetManager": "Varlık yöneticisi",
     "tableRead": "Masa okuması",
     "tableReadTip": "Senaryoyu her karakter için ayrı bir sesle sesli dinleyin",
+    "runLines": "Replik Çalış",
+    "runLinesTip": "Sesli okuma diğer rolleri okurken bir rolü çalışın",
     "writingGoalsSprints": "Yazma hedefleri ve sprintler…",
     "analytics": "Analiz",
     "scriptStatistics": "Senaryo istatistikleri",
