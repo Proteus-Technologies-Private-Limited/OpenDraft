@@ -109,6 +109,7 @@
   "messages:grammar.harper.Style.label",
   "messages:image.fileFallbackName",
   "messages:pacing.standard.label",
+  "messages:reports.bechdel.columns.conversations",
   "messages:reports.breakdown.columns.notes",
   "messages:reports.cast.columns.description",
   "messages:reports.count.note_other",

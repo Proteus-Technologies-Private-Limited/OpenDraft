@@ -191,7 +191,12 @@
     "sequenceName": "സീക്വൻസിന്റെ പേര്",
     "renameSequence": "സീക്വൻസിന്റെ പേര് മാറ്റുക",
     "deleteSequence": "സീക്വൻസ് ഇല്ലാതാക്കുക (പഴയപടിയാക്കാം)",
-    "untitledSection": "പേരില്ലാത്ത വിഭാഗം"
+    "untitledSection": "പേരില്ലാത്ത വിഭാഗം",
+    "target": "ലക്ഷ്യം",
+    "targetTitle": "ഈ രംഗത്തിനുള്ള പേജ് ലക്ഷ്യം",
+    "targetForScene": "രംഗം {{number}}-ന്റെ പേജ് ലക്ഷ്യം",
+    "targetProgress": "എഴുതിയ പേജുകൾ / ലക്ഷ്യം",
+    "targetFailed": "പേജ് ലക്ഷ്യം സജ്ജമാക്കാനായില്ല."
   },
   "relMap": {
     "characterA": "കഥാപാത്രം A",

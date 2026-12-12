@@ -191,7 +191,12 @@
     "sequenceName": "ಸೀಕ್ವೆನ್ಸ್ ಹೆಸರು",
     "renameSequence": "ಸೀಕ್ವೆನ್ಸ್ ಮರುಹೆಸರಿಸಿ",
     "deleteSequence": "ಸೀಕ್ವೆನ್ಸ್ ಅಳಿಸಿ (ರದ್ದುಗೊಳಿಸಬಹುದು)",
-    "untitledSection": "ಶೀರ್ಷಿಕೆರಹಿತ ವಿಭಾಗ"
+    "untitledSection": "ಶೀರ್ಷಿಕೆರಹಿತ ವಿಭಾಗ",
+    "target": "ಗುರಿ",
+    "targetTitle": "ಈ ದೃಶ್ಯಕ್ಕೆ ಪುಟಗಳ ಗುರಿ",
+    "targetForScene": "ದೃಶ್ಯ {{number}} ಗೆ ಪುಟಗಳ ಗುರಿ",
+    "targetProgress": "ಬರೆದ ಪುಟಗಳು / ಗುರಿ",
+    "targetFailed": "ಪುಟ ಗುರಿಯನ್ನು ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ."
   },
   "relMap": {
     "characterA": "ಪಾತ್ರ A",

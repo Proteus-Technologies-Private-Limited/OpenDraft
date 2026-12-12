@@ -395,6 +395,23 @@
       "role": "Görev",
       "name": "Ad",
       "email": "E-posta"
+    },
+    "bechdel": {
+      "label": "Bechdel Testi",
+      "description": "Karakter profillerindeki cinsiyete göre, adı olan iki kadının birbiriyle bir erkek dışında bir şey hakkında konuştuğu sahneler",
+      "femaleWords": "kadın, kız, dişi, k, bayan",
+      "maleWords": "erkek, adam, oğlan, e, bay",
+      "manWords": "adam, erkek, erkekler, oğlan, kocası, koca, sevgilisi, baba, babam, oğul, oğlu, kardeşi, amca, dayı, dede, bey, bay",
+      "fewWomen": "Geçemedi: adı olan ikiden az kadın var. Karakter profillerinde cinsiyet belirtin.",
+      "noConversation": "Geçemedi: adı olan hiçbir iki kadın birbiriyle konuşmuyor",
+      "passes": "Geçti · sahne: {{scenes}}",
+      "onlyMen": "Geçemedi: kadınlar arasındaki her konuşma bir erkekten söz ediyor",
+      "columns": {
+        "women": "Kadınlar",
+        "conversations": "Konuşmalar",
+        "passes": "Geçti",
+        "line": "İlk replik"
+      }
     }
   },
   "backup": {
