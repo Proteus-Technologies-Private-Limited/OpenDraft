@@ -387,6 +387,8 @@
     "assetManager": "Varlık yöneticisi",
     "tableRead": "Masa okuması",
     "tableReadTip": "Senaryoyu her karakter için ayrı bir sesle sesli dinleyin",
+    "teleprompter": "Prompter",
+    "teleprompterTip": "Metni tam ekranda kayarken kameraya ya da mikrofona okuyun",
     "writingGoalsSprints": "Yazma hedefleri ve sprintler…",
     "analytics": "Analiz",
     "scriptStatistics": "Senaryo istatistikleri",

@@ -392,6 +392,8 @@
     "assetManager": "Administrador de recursos",
     "tableRead": "Lectura de mesa",
     "tableReadTip": "Escucha el guion leído en voz alta, con una voz para cada personaje",
+    "teleprompter": "Teleprónter",
+    "teleprompterTip": "Lee el guion a pantalla completa mientras se desplaza, a cámara o al micrófono",
     "writingGoalsSprints": "Metas y sprints de escritura…",
     "analytics": "Análisis",
     "scriptStatistics": "Estadísticas del guion",

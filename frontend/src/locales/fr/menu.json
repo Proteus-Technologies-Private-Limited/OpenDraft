@@ -392,6 +392,8 @@
     "assetManager": "Gestionnaire de ressources",
     "tableRead": "Lecture à la table",
     "tableReadTip": "Écouter le scénario lu à voix haute, avec une voix pour chaque personnage",
+    "teleprompter": "Prompteur",
+    "teleprompterTip": "Lisez le script en plein écran pendant qu’il défile, face caméra ou au micro",
     "writingGoalsSprints": "Objectifs et sprints d’écriture…",
     "analytics": "Analyses",
     "scriptStatistics": "Statistiques du scénario",
