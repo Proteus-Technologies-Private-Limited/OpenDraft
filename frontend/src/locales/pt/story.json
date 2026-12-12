@@ -670,7 +670,15 @@
     "pageView": "Vista de página",
     "closePageView": "Fechar vista de página",
     "noPages": "Ainda não há páginas. Comece a escrever e as páginas aparecem aqui.",
-    "close": "Fechar tela dividida"
+    "close": "Fechar tela dividida",
+    "research": "Pesquisa",
+    "closeResearch": "Fechar Pesquisa",
+    "researchFile": "Arquivo a mostrar",
+    "researchChoose": "Escolha um arquivo…",
+    "researchPick": "Escolha um arquivo acima para lê-lo ao lado do roteiro.",
+    "researchNoProject": "A Pesquisa mostra os arquivos do projeto. Salve este roteiro num projeto para usá-la.",
+    "researchNoFiles": "Este projeto ainda não tem arquivos. Adicione PDFs, imagens ou páginas web salvas no Gerenciador de recursos.",
+    "researchLoadFailed": "Não foi possível carregar os arquivos do projeto."
   },
   "storyPanels": {
     "wideView": "Visão ampla",
@@ -733,7 +741,23 @@
     "noShots": "Nenhuma linha de plano nesta cena. Os planos escritos no roteiro aparecem aqui.",
     "emptyShot": "(plano vazio)",
     "shotCostume": "Qual figurino {{name}} usa no plano {{n}}",
-    "saveFailed": "Não foi possível salvar a cena. Tente novamente."
+    "saveFailed": "Não foi possível salvar a cena. Tente novamente.",
+    "addFrame": "Adicionar um quadro de storyboard ao plano {{n}}",
+    "frameFailed": "Não foi possível adicionar o quadro: {{message}}",
+    "shotField": {
+      "size": "Enquadramento do plano {{n}}",
+      "angle": "Ângulo do plano {{n}}",
+      "movement": "Movimento de câmera do plano {{n}}",
+      "lens": "Lente do plano {{n}}",
+      "setup": "Tempo de preparação do plano {{n}}, em minutos"
+    },
+    "shotFieldEmpty": {
+      "size": "Enquadramento",
+      "angle": "Ângulo",
+      "movement": "Movimento"
+    },
+    "lensPlaceholder": "Lente",
+    "setupMinutes": "min de preparação"
   },
   "popout": {
     "movePanel": "Mover {{panel}} para uma nova janela",

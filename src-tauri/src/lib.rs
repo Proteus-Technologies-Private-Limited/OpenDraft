@@ -2687,6 +2687,8 @@ fn guess_mime(path: &std::path::Path) -> &'static str {
         Some("ogg") => "audio/ogg",
         Some("json") => "application/json",
         Some("txt") => "text/plain",
+        // Saved web pages, shown in the Research pane's sandboxed frame.
+        Some("html") | Some("htm") => "text/html; charset=utf-8",
         _ => "application/octet-stream",
     }
 }
@@ -3851,6 +3853,19 @@ mod webkit_env_tests {
         let vars = webkit_env_for_drivers(&drivers(&["i915", "nouveau"]));
         assert!(vars.contains(&("WEBKIT_DISABLE_COMPOSITING_MODE", "1")));
         assert!(vars.contains(&("WEBKIT_DISABLE_DMABUF_RENDERER", "1")));
+    }
+}
+
+#[cfg(test)]
+mod guess_mime_tests {
+    use super::guess_mime;
+    use std::path::Path;
+
+    #[test]
+    fn a_saved_web_page_is_served_as_html() {
+        assert_eq!(guess_mime(Path::new("page.html")), "text/html; charset=utf-8");
+        assert_eq!(guess_mime(Path::new("PAGE.HTM")), "text/html; charset=utf-8");
+        assert_eq!(guess_mime(Path::new("file.bin")), "application/octet-stream");
     }
 }
 

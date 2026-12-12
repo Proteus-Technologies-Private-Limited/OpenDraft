@@ -2506,7 +2506,7 @@ jobs:
   # ── Publish release & update download links ─────────────────────────────
   # Runs only after ALL build jobs succeed. Verifies assets exist on the
   # draft release, publishes it, then updates download links in README.md
-  # and landing/index.html so they always point to verified files.
+  # and landing/about/index.html so they always point to verified files.
   # submit-stores is skipped outright when no store platform was built, so
   # this waits on the builds directly as well, and runs unless something
   # actually failed or was cancelled.

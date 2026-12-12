@@ -654,7 +654,15 @@
     "pageView": "Page View",
     "closePageView": "Close Page View",
     "noPages": "No pages yet. Start writing and the pages appear here.",
-    "close": "Close split screen"
+    "close": "Close split screen",
+    "research": "Research",
+    "closeResearch": "Close Research",
+    "researchFile": "File to show",
+    "researchChoose": "Choose a file…",
+    "researchPick": "Choose a file above to read it beside the script.",
+    "researchNoProject": "Research shows the project's files. Save this script in a project to use it.",
+    "researchNoFiles": "This project has no files yet. Add PDFs, images or saved web pages in the Asset Manager.",
+    "researchLoadFailed": "Could not load the project's files."
   },
   "storyPanels": {
     "wideView": "Wide view",
@@ -716,7 +724,23 @@
     "noShots": "No shot lines in this scene. Shots written in the script appear here.",
     "emptyShot": "(empty shot)",
     "shotCostume": "Which costume {{name}} wears in shot {{n}}",
-    "saveFailed": "Could not save the scene. Try again."
+    "saveFailed": "Could not save the scene. Try again.",
+    "addFrame": "Add a storyboard frame to shot {{n}}",
+    "frameFailed": "Could not add the frame: {{message}}",
+    "shotField": {
+      "size": "Size of shot {{n}}",
+      "angle": "Angle of shot {{n}}",
+      "movement": "Camera movement of shot {{n}}",
+      "lens": "Lens of shot {{n}}",
+      "setup": "Setup time of shot {{n}}, in minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Size",
+      "angle": "Angle",
+      "movement": "Movement"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "min setup"
   },
   "popout": {
     "movePanel": "Move {{panel}} to a new window",

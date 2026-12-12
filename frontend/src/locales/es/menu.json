@@ -377,6 +377,8 @@
     "focusStrip": "Barra de recuento de palabras",
     "focusPlain": "Solo texto (sin bordes de página)",
     "focusSound": "Sonidos de tecleo",
+    "research": "Documentación",
+    "researchTip": "Un PDF, una imagen o una página web guardada del proyecto, junto al guion",
     "whoWroteWhat": "Quién escribió qué",
     "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
   },
@@ -440,6 +442,8 @@
   "help": {
     "help": "Ayuda",
     "userManual": "Manual del usuario…",
+    "website": "Sitio web de OpenDraft",
+    "getApps": "Obtener las apps de escritorio y móviles",
     "checking": "Comprobando…",
     "checkForUpdates": "Buscar actualizaciones…",
     "experimentalUpdates": "Actualizaciones experimentales",

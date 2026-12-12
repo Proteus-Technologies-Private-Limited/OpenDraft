@@ -26,6 +26,8 @@ import type { Transaction } from '@tiptap/pm/state';
 import { characterKey, singleLine } from './nodeText';
 import { parseHeadingLocation, type LocationType } from './locationData';
 import { sceneUidOf } from './beatScenes';
+import { SHOT_DETAILS_ATTR, readShotDetails, type ShotDetails } from './shotDetails';
+import { storyboardFramesIn, type StoryboardFrame } from './storyboard';
 
 export const SCENE_DETAILS_ATTR = 'sceneDetails';
 export const SHOT_COSTUMES_ATTR = 'shotCostumes';
@@ -395,6 +397,9 @@ export interface SceneShot {
   pos: number;
   text: string;
   costumes: Record<string, string>;
+  details: ShotDetails;
+  /** Its storyboard frames (utils/storyboard). */
+  frames: StoryboardFrame[];
 }
 
 export interface SceneCastMember {
@@ -498,7 +503,7 @@ export function collectSceneBriefs(doc: PmNode): SceneBrief[] {
       return false;
     }
     if (type === 'shot') {
-      current.shots.push({ pos, text: singleLine(node.textContent), costumes: readShotCostumes(node.attrs[SHOT_COSTUMES_ATTR]) });
+      current.shots.push({ pos, text: singleLine(node.textContent), costumes: readShotCostumes(node.attrs[SHOT_COSTUMES_ATTR]), details: readShotDetails(node.attrs[SHOT_DETAILS_ATTR]), frames: storyboardFramesIn(node.attrs) });
       return false;
     }
     if (node.isTextblock) {

@@ -372,6 +372,8 @@
     "focusStrip": "Kelime sayısı şeridi",
     "focusPlain": "Yalnızca metin (sayfa kenarı yok)",
     "focusSound": "Yazma sesleri",
+    "research": "Araştırma",
+    "researchTip": "Projeden bir PDF, görsel veya kaydedilmiş web sayfası, senaryonun yanında",
     "whoWroteWhat": "Kim ne yazdı",
     "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster"
   },
@@ -435,6 +437,8 @@
   "help": {
     "help": "Yardım",
     "userManual": "Kullanım kılavuzu…",
+    "website": "OpenDraft Web Sitesi",
+    "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",
     "checking": "Denetleniyor…",
     "checkForUpdates": "Güncellemeleri denetle…",
     "experimentalUpdates": "Deneysel Güncellemeler",

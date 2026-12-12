@@ -372,6 +372,8 @@
     "focusStrip": "শব্দ গণনা স্ট্রিপ",
     "focusPlain": "শুধু লেখা (পাতার কিনারা নেই)",
     "focusSound": "টাইপিংয়ের শব্দ",
+    "research": "গবেষণা",
+    "researchTip": "প্রকল্পের একটি PDF, ছবি বা সংরক্ষিত ওয়েব পেজ, স্ক্রিপ্টের পাশে",
     "whoWroteWhat": "কে কী লিখেছেন",
     "whoWroteWhatTip": "প্রত্যেক সহযোগীর লেখা তাঁর নিজের রঙে দেখান"
   },
@@ -435,6 +437,8 @@
   "help": {
     "help": "সহায়তা",
     "userManual": "ব্যবহার নির্দেশিকা…",
+    "website": "OpenDraft ওয়েবসাইট",
+    "getApps": "ডেস্কটপ ও মোবাইল অ্যাপ পান",
     "checking": "দেখা হচ্ছে…",
     "checkForUpdates": "আপডেট দেখুন…",
     "experimentalUpdates": "পরীক্ষামূলক আপডেট",

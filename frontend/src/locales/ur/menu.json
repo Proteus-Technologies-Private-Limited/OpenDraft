@@ -372,6 +372,8 @@
     "focusStrip": "الفاظ کی گنتی کی پٹی",
     "focusPlain": "صرف متن (صفحے کے کنارے نہیں)",
     "focusSound": "ٹائپنگ کی آوازیں",
+    "research": "تحقیق",
+    "researchTip": "پروجیکٹ سے PDF، تصویر یا محفوظ ویب صفحہ، اسکرپٹ کے ساتھ",
     "whoWroteWhat": "کس نے کیا لکھا",
     "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں"
   },
@@ -435,6 +437,8 @@
   "help": {
     "help": "مدد",
     "userManual": "صارف دستی…",
+    "website": "OpenDraft ویب سائٹ",
+    "getApps": "ڈیسک ٹاپ اور موبائل ایپس حاصل کریں",
     "checking": "جانچ ہو رہی ہے…",
     "checkForUpdates": "اپ ڈیٹس کی جانچ کریں…",
     "experimentalUpdates": "تجرباتی اپ ڈیٹس",

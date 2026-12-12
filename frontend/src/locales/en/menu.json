@@ -372,6 +372,8 @@
     "focusStrip": "Word Count Strip",
     "focusPlain": "Text Only (No Page Edges)",
     "focusSound": "Typing Sounds",
+    "research": "Research",
+    "researchTip": "A PDF, image or saved web page from the project, beside the script",
     "whoWroteWhat": "Who Wrote What",
     "whoWroteWhatTip": "Shade each collaborator’s text in their own colour"
   },
@@ -435,6 +437,8 @@
   "help": {
     "help": "Help",
     "userManual": "User Manual…",
+    "website": "OpenDraft Website",
+    "getApps": "Get the Desktop and Mobile Apps",
     "checking": "Checking…",
     "checkForUpdates": "Check for Updates…",
     "experimentalUpdates": "Experimental Updates",

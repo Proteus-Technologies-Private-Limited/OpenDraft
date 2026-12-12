@@ -377,6 +377,8 @@
     "focusStrip": "Faixa de contagem de palavras",
     "focusPlain": "Só texto (sem bordas de página)",
     "focusSound": "Sons de digitação",
+    "research": "Pesquisa",
+    "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro",
     "whoWroteWhat": "Quem escreveu o quê",
     "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor"
   },
@@ -440,6 +442,8 @@
   "help": {
     "help": "Ajuda",
     "userManual": "Manual do usuário…",
+    "website": "Site do OpenDraft",
+    "getApps": "Baixar os apps para computador e celular",
     "checking": "Verificando…",
     "checkForUpdates": "Verificar atualizações…",
     "experimentalUpdates": "Atualizações experimentais",

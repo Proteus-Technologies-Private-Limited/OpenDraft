@@ -31,7 +31,15 @@ import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '..
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
 import Select from './Select';
+import { useImageSrc } from '../hooks/useImageSrc';
+import {
+  SHOT_CHOICES, SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotDetailsAttr, withShotDetail,
+  type ShotDetails, type ShotField,
+} from '../utils/shotDetails';
+import type { StoryboardFrame } from '../utils/storyboard';
+import { addStoryboardFrame, canEditScript } from '../utils/storyboardUpload';
 import { showToast } from './Toast';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import {
   pluginRegistry, resolvePluginText,
   type PluginSceneAction, type PluginSceneActionContext, type PluginSceneBrief, type PluginSceneImage, type PluginSceneShot,
@@ -141,8 +149,28 @@ const PluginActions: React.FC<{ actions: PluginSceneAction[]; ctx: PluginSceneAc
   );
 };
 
+/** A shot's first storyboard frame, with how many it has, and the button that adds one. */
+const ShotFrameButton: React.FC<{
+  frames: StoryboardFrame[]; label: string; missingLabel: string; disabled: boolean; onAdd: () => void;
+}> = ({ frames, label, missingLabel, disabled, onAdd }) => {
+  const { url, missing } = useImageSrc(frames[0] ?? {});
+  const broken = frames.length > 0 && missing;
+  return (
+    <div className="sp-shot-frame">
+      <button
+        type="button" className={`sp-shot-frame-pick${broken ? ' missing' : ''}`} onClick={onAdd} disabled={disabled}
+        aria-label={label} title={broken ? `${missingLabel} · ${label}` : label}
+      >
+        {frames.length > 0 && url ? <img src={url} alt="" />
+          : <span aria-hidden="true">{broken ? '!' : frames.length > 0 ? '' : '+'}</span>}
+      </button>
+      {frames.length > 1 && <span className="sp-shot-frame-count" aria-hidden="true">{frames.length}</span>}
+    </div>
+  );
+};
+
 const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t } = useTranslation(['story', 'common', 'tools']);
   const sceneDetailsOpen = useEditorStore((s) => s.sceneDetailsOpen);
   const toggleSceneDetails = useEditorStore((s) => s.toggleSceneDetails);
   const profiles = useEditorStore((s) => s.characterProfiles);
@@ -221,6 +249,47 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
       showToast(t('sceneDetails.saveFailed'), 'error');
     }
   }, [editor, t]);
+
+  const writeShotDetails = useCallback((pos: number, change: (details: ShotDetails) => ShotDetails) => {
+    if (!canEditScript(editor)) return;
+    try {
+      const node = editor.state.doc.nodeAt(pos);
+      if (!node || node.type.name !== 'shot') throw new Error(`No shot at ${pos}.`);
+      const before = readShotDetails(node.attrs[SHOT_DETAILS_ATTR]);
+      const after = shotDetailsAttr(change(before));
+      if (JSON.stringify(after) === JSON.stringify(shotDetailsAttr(before))) return;
+      // Kept out of Undo, as the scene's own details are (writeSceneDetails).
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, SHOT_DETAILS_ATTR, after).setMeta('addToHistory', false));
+    } catch (err) {
+      console.error('[scene details] could not save the shot', err);
+      showToast(t('sceneDetails.saveFailed'), 'error');
+    }
+  }, [editor, t]);
+
+  // Added the way the Storyboard adds one; the frame follows its shot while the picture is stored.
+  const [addingFrame, setAddingFrame] = useState(false);
+  const mounted = useRef(true);
+  // Set again on every mount: development's double mount runs the cleanup once in between.
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  // A frame's picture is stored in the project, so a script outside one cannot take frames.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canAddFrames = !!projectId && editable && !suggesting;
+  const addShotFrame = useCallback(async (pos: number) => {
+    if (!projectId || !canEditScript(editor)) return;
+    setAddingFrame(true);
+    try {
+      await addStoryboardFrame(editor, pos, () => mounted.current);
+    } catch (err) {
+      console.error('[scene details] could not add the frame', err);
+      showToast(t('sceneDetails.frameFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      if (mounted.current) setAddingFrame(false);
+    }
+  }, [editor, projectId, t]);
 
   /** A new costume on the character's profile, worn in this scene. */
   const addNewCostume = useCallback((brief: SceneBrief, character: string, name: string) => {
@@ -629,6 +698,13 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
             const pShot = brief.shots[i];
             return (
               <div key={shot.pos} className="sp-shot">
+                <ShotFrameButton
+                  frames={shot.frames}
+                  label={t('sceneDetails.addFrame', { n: i + 1 })}
+                  missingLabel={t('tools:storyboard.missing')}
+                  disabled={addingFrame || !canAddFrames}
+                  onAdd={() => { void addShotFrame(shot.pos); }}
+                />
                 <div className="sp-shot-body">
                   <button type="button" className="sp-shot-text" onClick={() => goToPosition(editor, shot.pos + 1)}>
                     {i + 1} · {shot.text || t('sceneDetails.emptyShot')}
@@ -662,6 +738,44 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
                       }
                       return <span key={c.name} className="sp-chip">{c.name}{c.costume ? ` · ${c.costume.name}` : ''}</span>;
                     })}
+                  </div>
+                  <div className="sp-shot-camera">
+                    {(Object.keys(SHOT_CHOICES) as ShotField[]).map((field) => {
+                      const value = shot.details[field] ?? '';
+                      const known = SHOT_CHOICES[field].includes(value);
+                      return (
+                        <Select
+                          key={field}
+                          value={value}
+                          aria-label={t(`sceneDetails.shotField.${field}`, { n: i + 1 })}
+                          onChange={(e) => writeShotDetails(shot.pos, (d) => withShotDetail(d, field, e.target.value))}
+                        >
+                          <option value="">{t(`sceneDetails.shotFieldEmpty.${field}`)}</option>
+                          {value && !known && <option value={value}>{value}</option>}
+                          {SHOT_CHOICES[field].map((id) => <option key={id} value={id}>{shotChoiceLabel(field, id)}</option>)}
+                        </Select>
+                      );
+                    })}
+                    <DraftText
+                      className="sp-shot-lens"
+                      value={shot.details.lens ?? ''}
+                      placeholder={t('sceneDetails.lensPlaceholder')}
+                      aria-label={t('sceneDetails.shotField.lens', { n: i + 1 })}
+                      onCommit={(v) => writeShotDetails(shot.pos, (d) => withShotDetail(d, 'lens', v.trim()))}
+                    />
+                    <label className="sp-shot-setup">
+                      <DraftText
+                        value={shot.details.setup ? String(shot.details.setup) : ''}
+                        inputMode="numeric"
+                        placeholder="0"
+                        aria-label={t('sceneDetails.shotField.setup', { n: i + 1 })}
+                        onCommit={(v) => {
+                          const minutes = Number.parseInt(v, 10);
+                          writeShotDetails(shot.pos, (d) => withShotDetail(d, 'setup', Number.isFinite(minutes) && minutes > 0 ? minutes : null));
+                        }}
+                      />
+                      <span>{t('sceneDetails.setupMinutes')}</span>
+                    </label>
                   </div>
                   <PluginActions actions={shotActions} ctx={shotCtx(pShot)} />
                 </div>

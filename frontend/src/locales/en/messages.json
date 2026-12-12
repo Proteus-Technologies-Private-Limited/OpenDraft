@@ -310,15 +310,21 @@
     },
     "shotList": {
       "label": "Shot List",
-      "description": "Every shot, scene by scene, with the characters it shows, what they wear and what is tagged in it",
+      "description": "Every shot, scene by scene: its size, angle, movement, lens and setup time, the characters it shows, what they wear, what is tagged in it, and its storyboard frame",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Scene",
         "shot": "Shot",
         "description": "Description",
         "characters": "Characters",
-        "tagged": "Tagged"
-      }
+        "tagged": "Tagged",
+        "size": "Size",
+        "angle": "Angle",
+        "movement": "Movement",
+        "lens": "Lens",
+        "setup": "Setup"
+      },
+      "setupTotal": "{{time}} setup"
     },
     "wordUsage": {
       "label": "Word Usage",
@@ -630,5 +636,45 @@
     "nothingTagged": "Nothing tagged in this scene yet.",
     "noScenes": "The script has no scenes to break down yet.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Extreme close-up",
+      "CU": "CU – Close-up",
+      "MCU": "MCU – Medium close-up",
+      "MS": "MS – Medium shot",
+      "MLS": "MLS – Medium long shot",
+      "LS": "LS – Long / wide shot",
+      "ELS": "ELS – Extreme long shot",
+      "OTS": "OTS – Over the shoulder",
+      "POV": "POV – Point of view",
+      "INSERT": "Insert",
+      "TWO": "Two-shot"
+    },
+    "angle": {
+      "eye": "Eye level",
+      "high": "High angle",
+      "low": "Low angle",
+      "overhead": "Overhead",
+      "dutch": "Dutch angle",
+      "ground": "Ground level"
+    },
+    "movement": {
+      "static": "Static",
+      "pan": "Pan",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Tracking",
+      "crane": "Crane / jib",
+      "handheld": "Handheld",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Drone"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }
