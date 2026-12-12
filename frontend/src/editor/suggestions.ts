@@ -40,7 +40,7 @@ import {
 import type { JSONContent } from '@tiptap/core';
 import { uuid } from '../utils/uuid';
 import { SCENE_UID_ATTR, dropTakenSceneUids, sceneUidOf } from '../utils/beatScenes';
-import { REVISION_SKIP_META } from './revisionMarks';
+import { KEEP_AUTHOR_META, REVISION_SKIP_META, clearWrittenBy, setAuthor } from './revisionMarks';
 
 export const SUGGEST_INSERT = 'suggestionInsert';
 export const SUGGEST_DELETE = 'suggestionDelete';
@@ -353,6 +353,8 @@ function markInserted(ctx: Ctx, from: number, to: number, preferredId: string | 
     out.removeMark(from, to, formatType);
   }
   out.addMark(from, to, types.ins.create(stamp));
+  // Written by no one until accepted, which gives it to the suggester (resolveSuggestionsTransaction).
+  clearWrittenBy(out, from, to);
   out.doc.nodesBetween(from, to, (node, pos) => {
     if (node.isTextblock && pos >= from && pos < to && pos > 0 && tracksBlocks(node)) {
       if (!stampOf(node, SUGGESTED_SPLIT)) out.setNodeAttribute(pos, SUGGESTED_SPLIT, stamp);
@@ -803,6 +805,7 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
   const unmark: Array<[number, number, MarkType]> = [];
   /** Accepted words, written back without their mark — a change Revision Mode can see. */
   const settle: Array<[number, number, PmNode]> = [];
+  const authored: Array<[number, number, string]> = [];
   const clearAttr: Array<[number, string]> = [];
   const joins: number[] = [];
   const retype: Array<[number, string]> = [];
@@ -825,7 +828,13 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
         formats.push({ from: pos, to: end, mark });
     const ins = types.ins.isInSet(node.marks);
     if (ins && isStamp(ins.attrs) && which(ins.attrs as SuggestionStamp)) {
-      if (accept) settle.push([pos, end, node.mark(ins.removeFromSet(node.marks))]); else removeText.push([pos, end]);
+      if (accept) {
+        settle.push([pos, end, node.mark(ins.removeFromSet(node.marks))]);
+        // Suggested in a collaboration session (it has the suggester's id there):
+        // accepted, the words are theirs, as if they had typed them.
+        const { by, uid } = ins.attrs as SuggestionStamp;
+        if (uid && by) authored.push([pos, end, by]);
+      } else removeText.push([pos, end]);
     }
     const del = types.del.isInSet(node.marks);
     if (del && isStamp(del.attrs) && which(del.attrs as SuggestionStamp)) {
@@ -839,6 +848,7 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
   // Marks, attributes and same-size rewrites first: they move nothing.
   for (const [a, b, type] of unmark) tr.removeMark(a, b, type);
   for (const [a, b, node] of settle) tr.replaceWith(a, b, node);
+  for (const [a, b, by] of authored) setAuthor(tr, a, b, by);
   for (const { from, to, mark } of formats) {
     const stamp = mark.attrs as FormatStamp;
     const type = state.schema.marks[stamp.format];
@@ -890,6 +900,8 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
   tr.setMeta(SUGGESTION_META, true);
   // Rejecting puts the script back as it was: nothing there to revise.
   if (!accept) tr.setMeta(REVISION_SKIP_META, true);
+  // Accepted words stay the suggester's, not the reviewer's.
+  else tr.setMeta(KEEP_AUTHOR_META, true);
   return tr;
 }
 

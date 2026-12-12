@@ -25,6 +25,8 @@ import TextAlign from '@tiptap/extension-text-align';
 import Placeholder from '@tiptap/extension-placeholder';
 import { InkAwareColor } from '../editor/extensions/InkAwareColor';
 import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMark';
+import { Authorship } from '../editor/extensions/Authorship';
+import AuthorLegend from './AuthorLegend';
 import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
@@ -539,7 +541,7 @@ const ScreenplayEditor: React.FC = () => {
 
   const {
     setActiveElement, setScenes, setPageCount, setCurrentPage,
-    zoomLevel, setZoomLevel, fontFamily, fontSize, pageLayout, tagsVisible, notesVisible,
+    zoomLevel, setZoomLevel, fontFamily, fontSize, pageLayout, tagsVisible, notesVisible, authorsVisible,
     viewLayout,
     beatBoardOpen, statisticsOpen, indexCardsOpen,
     splitScreenOpen, splitScreenMode, splitScreenPane, splitScreenActivation,
@@ -2399,10 +2401,12 @@ const ScreenplayEditor: React.FC = () => {
         getConfig: () => {
           if (isHistoryModeRef.current) return null;
           const st = useEditorStore.getState();
-          return { enabled: st.revisionMode, color: st.revisionColor };
+          // The name is set only while a collaboration session is live.
+          return { enabled: st.revisionMode, color: st.revisionColor, author: st.collabSelfName };
         },
         getSettings: () => useEditorStore.getState().revisionSettings,
       }),
+      Authorship,
       StartsNewPage,
       Bookmark,
       FocusMode.configure({
@@ -6341,6 +6345,7 @@ const ScreenplayEditor: React.FC = () => {
           </>
         )}
         <div className="editor-center">
+          {authorsVisible && !isHistoryMode && !companionMain && !statisticsMain && <AuthorLegend editor={editor} />}
           <div className={`editor-main-area${companionSplit ? ` split-screen split-${splitScreenMode}` : ''}`}>
           <div className="companion-main-home" ref={companionMainHome} hidden={!companionMain} />
           {statisticsMain && editor && <ScriptStatistics editor={editor} />}
@@ -6390,7 +6395,7 @@ const ScreenplayEditor: React.FC = () => {
                     A paragraph in another language carries its own `lang`, as it always has. */}
                 <div
                   lang="en"
-                  className={`page${phoneView ? ' phone-view' : ''}${speedView ? ' speed-view' : ''}${!tagsVisible ? ' tags-hidden' : ''}${!notesVisible ? ' notes-hidden' : ''}${isHistoryMode ? ' history-readonly' : ''}${sceneNumbersVisible ? ' show-scene-numbers' : ''}${elementNumbersVisible ? ' show-element-numbers' : ''}${includeTitlePageInOutput ? '' : ' print-skip-title-page'}${showRevisionColors ? ' show-revision-colors' : ''}`}
+                  className={`page${phoneView ? ' phone-view' : ''}${speedView ? ' speed-view' : ''}${!tagsVisible ? ' tags-hidden' : ''}${!notesVisible ? ' notes-hidden' : ''}${authorsVisible && !isHistoryMode ? ' show-authors' : ''}${isHistoryMode ? ' history-readonly' : ''}${sceneNumbersVisible ? ' show-scene-numbers' : ''}${elementNumbersVisible ? ' show-element-numbers' : ''}${includeTitlePageInOutput ? '' : ' print-skip-title-page'}${showRevisionColors ? ' show-revision-colors' : ''}`}
                   ref={pageRef}
                   style={{
                     fontFamily: fontStack(fontFamily),
@@ -6706,7 +6711,7 @@ const ScreenplayEditor: React.FC = () => {
           isCollabGuest={isCollabGuest}
         />
       )}
-      {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog />}
+      {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog editor={editor} />}
       {!isHistoryMode && thesaurusOpen && editor && <ThesaurusDialog editor={editor} onClose={closeThesaurus} />}
       {!isHistoryMode && formatPanelOpen && editor && (
         <FormatPanel editor={editor} onClose={() => setFormatPanelOpen(false)} />

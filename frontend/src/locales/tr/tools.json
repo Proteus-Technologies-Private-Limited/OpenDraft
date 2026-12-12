@@ -475,7 +475,23 @@
       "start": "Sprinti başlat",
       "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz"
     },
-    "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz."
+    "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz.",
+    "draft": {
+      "label": "Taslak hedefi",
+      "unit": "Taslak hedefi birimi",
+      "by": "son tarih",
+      "deadline": "Son tarih",
+      "progress": "{{done}} / {{target}}",
+      "perDay": "günde {{amount}}, {{days}} kaldı",
+      "reached": "hedefe ulaşıldı",
+      "passed": "son tarih geçti",
+      "pages_one": "{{count}} sayfa",
+      "pages_other": "{{count}} sayfa",
+      "words_one": "{{count}} sözcük",
+      "words_other": "{{count}} sözcük",
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün"
+    }
   },
   "renameCharacter": {
     "enterName": "Bir ad girin.",
@@ -732,6 +748,9 @@
     "locked": "Sayfalar kilitli olduğundan kazanılan bir satır yalnızca kendi sayfasında yer açar. Sayfa sayısı, kilit kaldırılınca düşer.",
     "spaceMark": "Fazla boşluk",
     "previewLimit": "Her listede {{total}} paragraftan ilk {{shown}} tanesi gösteriliyor."
+  },
+  "characterHighlight": {
+    "label": "Repliklerini vurgula"
   },
   "thesaurus": {
     "title": "Eş Anlamlılar Sözlüğü",

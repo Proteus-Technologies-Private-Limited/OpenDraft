@@ -475,7 +475,23 @@
       "start": "Start Sprint",
       "noBackspace": "No backspace — keep going forward; Backspace and Delete do nothing until the sprint ends"
     },
-    "note": "Words written are counted from your scripts a few seconds after you stop typing, and kept only on this device. Opening a script, imports and large pastes are not counted."
+    "note": "Words written are counted from your scripts a few seconds after you stop typing, and kept only on this device. Opening a script, imports and large pastes are not counted.",
+    "draft": {
+      "label": "Draft target",
+      "unit": "Draft target unit",
+      "by": "by",
+      "deadline": "Deadline",
+      "progress": "{{done}} of {{target}}",
+      "perDay": "{{amount}} a day, {{days}} left",
+      "reached": "target reached",
+      "passed": "deadline passed",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
   },
   "renameCharacter": {
     "enterName": "Enter a name.",
@@ -732,6 +748,9 @@
     "locked": "Pages are locked, so a saved line only frees room on its own page. The page count drops once the pages are unlocked.",
     "spaceMark": "Extra space",
     "previewLimit": "Showing the first {{shown}} of {{total}} paragraphs in each list."
+  },
+  "characterHighlight": {
+    "label": "Highlight lines of"
   },
   "thesaurus": {
     "title": "Thesaurus",
