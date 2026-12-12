@@ -15,3 +15,30 @@ export function sceneHeadingPositions(doc: Node): readonly number[] {
   byDocument.set(doc, positions);
   return positions;
 }
+
+const topLevelByDocument = new WeakMap<Node, readonly number[]>();
+
+/**
+ * Positions of the scenes the Outline lists: headings at the top of the
+ * document, counted as its structure and scene lengths count them (not those
+ * inside an AV script's table cells).
+ */
+export function topLevelSceneHeadingPositions(doc: Node): readonly number[] {
+  const cached = topLevelByDocument.get(doc);
+  if (cached) return cached;
+  const positions: number[] = [];
+  doc.forEach((node, offset) => {
+    if (node.type.name === 'sceneHeading') positions.push(offset);
+  });
+  topLevelByDocument.set(doc, positions);
+  return positions;
+}
+
+/**
+ * For each scene the Outline lists, its place among every scene heading
+ * (AV cells included), which is how the scene navigator's list is numbered.
+ */
+export function topLevelSceneOrdinals(doc: Node): number[] {
+  const all = new Map(sceneHeadingPositions(doc).map((pos, i) => [pos, i]));
+  return topLevelSceneHeadingPositions(doc).map((pos) => all.get(pos)!);
+}

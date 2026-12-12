@@ -55,6 +55,8 @@ export interface SceneDetails {
    * story days existed read exactly as they did.
    */
   storyDay?: string;
+  /** How long the writer means the scene to run, in pages (Outline). Absent when none is set. */
+  pageTarget?: number;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -68,7 +70,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'pageTarget']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -115,14 +117,36 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
-  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  const pageTarget = cleanPageTarget(r.pageTarget);
+  const details: SceneDetails = {
+    ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}), ...(pageTarget ? { pageTarget } : {}),
+  };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.pageTarget
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
+}
+
+// ── Page targets ────────────────────────────────────────────────────────────
+
+/** A page target as it is kept: a positive number of pages to the nearest eighth, or 0 for none. */
+export function cleanPageTarget(value: unknown): number {
+  const n = typeof value === 'string' ? Number(value.trim().replace(',', '.')) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(999, Math.max(1, Math.round(n * 8)) / 8);
+}
+
+/** The scene with its page target set; 0 or nothing clears it. */
+export function withPageTarget(d: SceneDetails, value: unknown): SceneDetails {
+  const pageTarget = cleanPageTarget(value);
+  if (pageTarget === (d.pageTarget ?? 0)) return d;
+  const next: SceneDetails = { ...d };
+  if (pageTarget) next.pageTarget = pageTarget;
+  else delete next.pageTarget;
+  return next;
 }
 
 // ── Story days ──────────────────────────────────────────────────────────────
