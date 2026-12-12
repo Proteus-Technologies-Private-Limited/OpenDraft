@@ -207,6 +207,8 @@
     "exportBreakdownSheetsTip": "كل مشهد في صفحة خاصة: الممثلون والأزياء وكل ما وُسم فيه، بصيغة PDF",
     "exportSubmission": "حزمة التقديم…",
     "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
+    "exportPitch": "وثيقة العرض…",
+    "exportPitchTip": "المشروع في صفحات أفقية قليلة لإرسالها أو عرضها: الفكرة الرئيسية والقصة والشخصيات بصورها والكاتب",
     "avSpreadsheet": "جدول AV (.xlsx)",
     "avSpreadsheet2": "جدول AV (.csv)",
     "avPlainText": "نص AV عادي (.txt)",

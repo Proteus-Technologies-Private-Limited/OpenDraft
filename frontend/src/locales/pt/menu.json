@@ -192,6 +192,8 @@
     "exportBreakdownSheetsTip": "Cada cena em sua própria página: elenco, figurino e tudo o que foi marcado nela, em PDF",
     "exportSubmission": "Pacote de envio…",
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
+    "exportPitch": "Documento de pitch…",
+    "exportPitchTip": "O projeto em poucas páginas na horizontal para enviar ou apresentar: logline, história, personagens com suas fotos e o autor",
     "avSpreadsheet": "Planilha AV (.xlsx)",
     "avSpreadsheet2": "Planilha AV (.csv)",
     "avPlainText": "Texto simples AV (.txt)",

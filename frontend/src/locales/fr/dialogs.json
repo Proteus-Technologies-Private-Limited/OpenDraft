@@ -144,6 +144,22 @@
     "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note.",
     "writtenIn": "Écrit avec <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Dossier de présentation",
+    "intro": "Le projet en quelques pages à l’italienne, à envoyer avant un rendez-vous ou à montrer à l’écran : une couverture avec le pitch, l’histoire, le scénario en bref, ses personnages et vous. Une page sans contenu est omise.",
+    "story": "L’histoire",
+    "glance": "En bref",
+    "length": "Longueur",
+    "lengthValue": "{{pages}} · environ {{runtime}}",
+    "characters": "Personnages",
+    "charactersHint": "Quatre personnages tiennent sur une page. Leurs photos viennent de leurs fiches.",
+    "noCharacters": "Aucun personnage pour l’instant.",
+    "page": "{{number}} sur {{total}}",
+    "fileSuffix": "Dossier",
+    "saved": "{{name}} enregistré",
+    "failed": "Impossible de créer le dossier de présentation : {{message}}",
+    "save": "Enregistrer le PDF…"
+  },
   "submission": {
     "title": "Dossier d’envoi",
     "intro": "Ce que demande en général une prise de contact : le scénario en PDF, un résumé d’une page et une lettre de présentation, enregistrés ensemble dans un fichier ZIP.",

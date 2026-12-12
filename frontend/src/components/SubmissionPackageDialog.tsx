@@ -6,20 +6,21 @@
  * is for, and the query letter to edit before saving. Everything chosen is
  * saved as one ZIP; see utils/submissionPackage.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { JSONContent } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
+import SubmissionDetailField from './SubmissionDetailField';
+import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
-import type { ProjectInfo } from '../services/api';
 import type { FontProgress } from '../utils/pdfUnicodeFont';
 import { uuid } from '../utils/uuid';
 import {
   anonymousLayout, layoutHasOwnText, onePagerDocument, summaryLayout, titlePageOwnLines, writerNames, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
-  submissionDetails, submissionLogEntry, submissionScript, wordCount,
+  submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
 } from '../utils/submissionPackage';
 
@@ -33,37 +34,10 @@ interface Props {
 
 const LONG_LETTER = 250;
 
-type DetailKey = keyof SubmissionDetails;
-const MULTILINE: ReadonlySet<DetailKey> = new Set(['logline', 'comparables', 'synopsis', 'bio', 'contact', 'representation']);
 
 const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const { t } = useTranslation(['dialogs', 'common']);
-  const projectId = useProjectStore((s) => s.currentProject?.id);
-  const documentTitle = useEditorStore((s) => s.documentTitle);
-
-  // The project as it is saved now, not as it was when the editor opened it.
-  const [project, setProject] = useState<ProjectInfo | null>(null);
-  const [details, setDetails] = useState<SubmissionDetails | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    const genres = useEditorStore.getState().scriptProfile.genres;
-    // i18n-ignore: the script's own name when it has none, as every export names it
-    const fallbackTitle = documentTitle || 'Untitled';
-    // Without the saved project, nothing is written back to it: the details
-    // still start from what the editor holds.
-    const load = projectId
-      ? projectApi.getProject(projectId).then(
-        (fresh) => ({ fresh, properties: fresh.properties }),
-        () => ({ fresh: null, properties: useProjectStore.getState().currentProject?.properties ?? null }),
-      )
-      : Promise.resolve({ fresh: null, properties: null });
-    void load.then(({ fresh, properties }) => {
-      if (cancelled) return;
-      setProject(fresh);
-      setDetails(submissionDetails(doc, properties, fallbackTitle, genres));
-    });
-    return () => { cancelled = true; };
-  }, [doc, projectId, documentTitle]);
+  const { project, setProject, details, setDetail } = useSubmissionDetails(doc);
 
   const [choices, setChoices] = useState<SubmissionChoices>({
     script: true, onePager: true, letter: true, anonymous: false, repContact: false, watermark: false, recipient: '',
@@ -83,8 +57,6 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
 
   const choose = <K extends keyof SubmissionChoices>(key: K, value: SubmissionChoices[K]) =>
     setChoices((prev) => ({ ...prev, [key]: value }));
-  const setDetail = (key: DetailKey, value: string) =>
-    setDetails((prev) => (prev ? { ...prev, [key]: value } : prev));
 
   const hasRep = !!details?.representation.trim();
   const hasRecipient = !!choices.recipient.trim();
@@ -169,21 +141,8 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
     }
   };
 
-  const field = (key: DetailKey, hint?: string) => {
-    const id = `submission-${key}`;
-    const value = details?.[key] ?? '';
-    return (
-      <div className={`props-field${MULTILINE.has(key) ? ' props-field-wide' : ''}`} key={key}>
-        <label className="props-label" htmlFor={id}>{t(`submission.field.${key}`)}</label>
-        {MULTILINE.has(key) ? (
-          <textarea id={id} className="props-textarea" rows={key === 'synopsis' ? 5 : 2} value={value}
-            placeholder={hint} onChange={(e) => setDetail(key, e.target.value)} />
-        ) : (
-          <input id={id} className="props-input" value={value} placeholder={hint} onChange={(e) => setDetail(key, e.target.value)} />
-        )}
-      </div>
-    );
-  };
+  const field = (key: keyof SubmissionDetails, hint?: string) =>
+    details && <SubmissionDetailField key={key} name={key} details={details} onChange={setDetail} hint={hint} idPrefix="submission" />;
 
   const check = (checked: boolean, onChange: (value: boolean) => void, label: string, disabled = false, title?: string) => (
     <label className={`submission-check${disabled ? ' disabled' : ''}`} title={title}>

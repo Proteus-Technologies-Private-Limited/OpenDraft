@@ -192,6 +192,8 @@
     "exportBreakdownSheetsTip": "Chaque scène sur sa propre page : distribution, costumes et tout ce qui y est étiqueté, en PDF",
     "exportSubmission": "Dossier d’envoi…",
     "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
+    "exportPitch": "Dossier de présentation…",
+    "exportPitchTip": "Le projet en quelques pages à l’italienne, à envoyer ou présenter : pitch, histoire, personnages avec leurs photos et l’auteur",
     "avSpreadsheet": "Tableur AV (.xlsx)",
     "avSpreadsheet2": "Tableur AV (.csv)",
     "avPlainText": "Texte brut AV (.txt)",

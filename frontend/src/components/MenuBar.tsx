@@ -273,6 +273,7 @@ import {
   FaTable,
   FaUserShield,
   FaFileContract,
+  FaBullhorn,
   FaPuzzlePiece,
   FaLayerGroup,
   FaUserEdit,
@@ -292,6 +293,7 @@ import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
+import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1454,6 +1456,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
@@ -3555,6 +3558,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
               // The reading copy prints no notes, so its length leaves out the endnote pages.
               const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
               setSubmission({ doc: exportJSON(editor), pages });
+            },
+            disabled: !editor,
+          },
+          {
+            icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
+            title: t('menu:file.exportPitchTip'),
+            action: () => {
+              if (!editor) return;
+              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+              setPitch({ doc: exportJSON(editor), pages });
             },
             disabled: !editor,
           },
@@ -5822,6 +5835,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {submission && (
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
+    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}

@@ -192,6 +192,8 @@
     "exportBreakdownSheetsTip": "Cada escena en su propia página: reparto, vestuario y todo lo etiquetado en ella, en PDF",
     "exportSubmission": "Paquete de envío…",
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
+    "exportPitch": "Documento de pitch…",
+    "exportPitchTip": "El proyecto en unas pocas páginas apaisadas para enviar o presentar: logline, historia, personajes con sus fotos y el autor",
     "avSpreadsheet": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheet2": "Hoja de cálculo AV (.csv)",
     "avPlainText": "Texto sin formato AV (.txt)",

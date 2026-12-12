@@ -144,6 +144,22 @@
     "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota.",
     "writtenIn": "Escrito no <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Documento de pitch",
+    "intro": "O projeto em poucas páginas na horizontal, para enviar antes de uma reunião ou mostrar na tela: uma capa com a logline, a história, o roteiro num relance, seus personagens e você. Uma página sem conteúdo é omitida.",
+    "story": "A história",
+    "glance": "Num relance",
+    "length": "Extensão",
+    "lengthValue": "{{pages}} · cerca de {{runtime}}",
+    "characters": "Personagens",
+    "charactersHint": "Cabem quatro personagens por página. As fotos vêm dos perfis.",
+    "noCharacters": "Ainda não há personagens.",
+    "page": "{{number}} de {{total}}",
+    "fileSuffix": "Pitch",
+    "saved": "{{name}} salvo",
+    "failed": "Não foi possível criar o documento de pitch: {{message}}",
+    "save": "Salvar PDF…"
+  },
   "submission": {
     "title": "Pacote de envio",
     "intro": "O que uma consulta costuma pedir: o roteiro em PDF, um resumo de uma página e uma carta de apresentação, salvos juntos num arquivo ZIP.",

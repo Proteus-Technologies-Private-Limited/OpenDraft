@@ -187,6 +187,8 @@
     "exportBreakdownSheetsTip": "ਹਰ ਸੀਨ ਆਪਣੇ ਪੰਨੇ ’ਤੇ: ਕਲਾਕਾਰ, ਪੁਸ਼ਾਕਾਂ ਅਤੇ ਉਸ ਵਿੱਚ ਟੈਗ ਕੀਤੀ ਹਰ ਚੀਜ਼, PDF ਵਜੋਂ",
     "exportSubmission": "ਸਬਮਿਸ਼ਨ ਪੈਕੇਜ…",
     "exportSubmissionTip": "ਪੜ੍ਹਨ ਵਾਲੀ ਕਾਪੀ ਵਜੋਂ ਸਕ੍ਰਿਪਟ, ਇੱਕ ਪੰਨੇ ਦਾ ਸਾਰ ਅਤੇ ਜਾਣ-ਪਛਾਣ ਪੱਤਰ, ਇੱਕ ZIP ਵਿੱਚ",
+    "exportPitch": "ਪਿੱਚ ਦਸਤਾਵੇਜ਼…",
+    "exportPitchTip": "ਭੇਜਣ ਜਾਂ ਦਿਖਾਉਣ ਲਈ ਕੁਝ ਲੇਟਵੇਂ ਪੰਨਿਆਂ ਵਿੱਚ ਪ੍ਰੋਜੈਕਟ: ਲੌਗਲਾਈਨ, ਕਹਾਣੀ, ਤਸਵੀਰਾਂ ਸਮੇਤ ਪਾਤਰ ਅਤੇ ਲੇਖਕ",
     "avSpreadsheet": "AV ਸਪ੍ਰੈੱਡਸ਼ੀਟ (.xlsx)",
     "avSpreadsheet2": "AV ਸਪ੍ਰੈੱਡਸ਼ੀਟ (.csv)",
     "avPlainText": "AV ਸਾਦਾ ਟੈਕਸਟ (.txt)",
