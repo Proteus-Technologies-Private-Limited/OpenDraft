@@ -3599,6 +3599,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .character-arcs-dialog { width: min(1180px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
 .character-arcs-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
 .character-arcs-intro { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.story-tool-note { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
 .character-arcs-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .character-arcs-chip {
   padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fd-border); background: transparent;

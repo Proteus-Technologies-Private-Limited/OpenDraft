@@ -1074,5 +1074,9 @@
       "lore": "Trasfondo",
       "other": "Otros"
     }
+  },
+  "storyTools": {
+    "readOnly": "Este guion es de solo lectura aquí: estas notas se pueden leer pero no cambiar.",
+    "suggesting": "Sugerir cambios está activado. Estas notas no se registran como sugerencias; desactívalo para cambiarlas."
   }
 }

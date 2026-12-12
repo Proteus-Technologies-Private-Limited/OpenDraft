@@ -11,6 +11,7 @@ import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import { useEditorStore } from '../stores/editorStore';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { characterArcGrid } from '../utils/characterArcs';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { withArc } from '../utils/sceneDetails';
@@ -32,6 +33,9 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
   const profiles = useEditorStore((s) => s.characterProfiles);
   const pageLayout = useEditorStore((s) => s.pageLayout);
   const [version, setVersion] = useState(0);
+  const suggesting = useSuggestModeStore((s) => s.suggesting);
+  const readOnly = !!editor && !editor.isEditable;
+  const editable = !!editor && !readOnly && !suggesting;
 
   useEffect(() => {
     if (!editor) return;
@@ -52,7 +56,7 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
     : grid.characters.filter((c) => c === name || columns.includes(c)));
 
   const save = (nodeIndex: number, character: string, note: string) => {
-    if (!editor) return;
+    if (!editor || editor.isDestroyed || !editor.isEditable || useSuggestModeStore.getState().suggesting) return;
     const pos = topLevelPos(editor.state.doc, nodeIndex);
     if (pos === null) return;
     try {
@@ -75,6 +79,8 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
         <div className="dialog-header" id="character-arcs-title">{t('characterArcs.title')}</div>
         <div className="dialog-body character-arcs-body">
           <p className="character-arcs-intro">{t('characterArcs.intro')}</p>
+          {readOnly && <p className="story-tool-note">{t('storyTools.readOnly')}</p>}
+          {!readOnly && suggesting && <p className="story-tool-note">{t('storyTools.suggesting')}</p>}
           {grid.characters.length > 0 && (
             <div className="character-arcs-pick" role="group" aria-label={t('characterArcs.characters')}>
               {grid.characters.map((name) => (
@@ -117,6 +123,7 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
                             key={`${scene.nodeIndex}-${name}-${scene.arcs[name] ?? ''}`}
                             defaultValue={scene.arcs[name] ?? ''}
                             rows={2}
+                            readOnly={!editable}
                             aria-label={t('characterArcs.cell', { character: name, scene: scene.number })}
                             onBlur={(e) => save(scene.nodeIndex, name, e.target.value)}
                           />

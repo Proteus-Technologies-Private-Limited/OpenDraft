@@ -15,6 +15,7 @@ import Select from './Select';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { usePluginDataStore } from '../stores/pluginDataStore';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { pluginRegistry } from '../plugins/registry';
 import { characterKey, topLevelPos } from '../utils/nodeText';
 import { goToPosition } from '../utils/storyPanels';
@@ -41,6 +42,9 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [version, setVersion] = useState(0);
+  const suggesting = useSuggestModeStore((s) => s.suggesting);
+  const readOnly = !!editor && !editor.isEditable;
+  const editable = !readOnly && !suggesting;
   const selected = entries.find((e) => e.id === selectedId) ?? entries[0] ?? null;
 
   useEffect(() => {
@@ -53,6 +57,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
   // Read the list afresh for every change: a field's blur saves just before
   // the click that caused it, and that click must not undo it.
   const change = (edit: (list: BibleEntry[]) => BibleEntry[]) => {
+    if ((editor && !editor.isEditable) || useSuggestModeStore.getState().suggesting) return;
     const before = readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]);
     const next = edit(before);
     if (JSON.stringify(next) === JSON.stringify(before)) return;
@@ -108,6 +113,8 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
         <div className="dialog-header" id="story-bible-title">{t('storyBible.title')}</div>
         <div className="dialog-body story-bible-body">
           <div className="story-bible-side">
+            {readOnly && <p className="story-tool-note">{t('storyTools.readOnly')}</p>}
+            {!readOnly && suggesting && <p className="story-tool-note">{t('storyTools.suggesting')}</p>}
             <div className="story-bible-tools">
               <input
                 className="dialog-input"
@@ -117,7 +124,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 aria-label={t('storyBible.search')}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <button type="button" className="dialog-btn" onClick={add}><FaPlus /> {t('storyBible.add')}</button>
+              <button type="button" className="dialog-btn" onClick={add} disabled={!editable}><FaPlus /> {t('storyBible.add')}</button>
             </div>
             {entries.length === 0 ? (
               <p className="reports-empty">{t('storyBible.empty')}</p>
@@ -155,11 +162,12 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                   defaultValue={selected.name}
                   placeholder={t('storyBible.name')}
                   aria-label={t('storyBible.name')}
-                  autoFocus={!selected.name}
+                  autoFocus={!selected.name && editable}
+                  readOnly={!editable}
                   onBlur={(e) => update({ name: e.target.value.trim() })}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                 />
-                <Select value={selected.kind} aria-label={t('storyBible.kind')} onChange={(e) => update({ kind: e.target.value as BibleKind })}>
+                <Select value={selected.kind} disabled={!editable} aria-label={t('storyBible.kind')} onChange={(e) => update({ kind: e.target.value as BibleKind })}>
                   {BIBLE_KINDS.map((kind) => <option key={kind} value={kind}>{kindLabel(kind)}</option>)}
                 </Select>
                 <button
@@ -167,6 +175,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                   className="dialog-btn story-bible-delete"
                   title={t('storyBible.delete')}
                   aria-label={t('storyBible.delete')}
+                  disabled={!editable}
                   onClick={() => { change((list) => removeEntry(list, selected.id)); setSelectedId(null); }}
                 >
                   <FaTrashAlt />
@@ -178,6 +187,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 placeholder={t('storyBible.description')}
                 aria-label={t('storyBible.description')}
                 rows={6}
+                readOnly={!editable}
                 onBlur={(e) => update({ description: e.target.value })}
               />
 
@@ -186,16 +196,16 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 {related.map((e) => (
                   <span key={e.id} className="story-bible-chip">
                     <button type="button" className="story-bible-chip-name" onClick={() => setSelectedId(e.id)}>{e.name || untitled}</button>
-                    <button type="button" aria-label={t('storyBible.unlink', { name: e.name || untitled })} onClick={() => change((list) => setLinked(list, selected.id, e.id, false))}><FaTimes /></button>
+                    <button type="button" disabled={!editable} aria-label={t('storyBible.unlink', { name: e.name || untitled })} onClick={() => change((list) => setLinked(list, selected.id, e.id, false))}><FaTimes /></button>
                   </span>
                 ))}
                 {selected.characters.map((c) => (
                   <span key={c} className="story-bible-chip is-character">
                     <span className="story-bible-chip-name">{c}</span>
-                    <button type="button" aria-label={t('storyBible.unlink', { name: c })} onClick={() => update({ characters: selected.characters.filter((x) => x !== c) })}><FaTimes /></button>
+                    <button type="button" disabled={!editable} aria-label={t('storyBible.unlink', { name: c })} onClick={() => update({ characters: selected.characters.filter((x) => x !== c) })}><FaTimes /></button>
                   </span>
                 ))}
-                {(linkable.length > 0 || freeCharacters.length > 0) && (
+                {editable && (linkable.length > 0 || freeCharacters.length > 0) && (
                   <Select
                     value=""
                     aria-label={t('storyBible.linkTo')}

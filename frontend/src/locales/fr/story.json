@@ -1074,5 +1074,9 @@
       "lore": "Univers",
       "other": "Autres"
     }
+  },
+  "storyTools": {
+    "readOnly": "Ce scénario est en lecture seule ici : ces notes se consultent mais ne peuvent pas être modifiées.",
+    "suggesting": "Le mode Suggérer des modifications est activé. Ces notes ne sont pas suivies comme suggestions ; désactivez-le pour les modifier."
   }
 }

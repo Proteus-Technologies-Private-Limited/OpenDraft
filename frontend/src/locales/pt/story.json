@@ -1074,5 +1074,9 @@
       "lore": "Lore",
       "other": "Outros"
     }
+  },
+  "storyTools": {
+    "readOnly": "Este roteiro é somente leitura aqui: estas notas podem ser lidas, mas não alteradas.",
+    "suggesting": "Sugerir alterações está ativado. Estas notas não são registradas como sugestões; desative para alterá-las."
   }
 }

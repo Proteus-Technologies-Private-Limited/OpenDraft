@@ -1056,5 +1056,9 @@
       "lore": "Evren bilgisi",
       "other": "Diğer"
     }
+  },
+  "storyTools": {
+    "readOnly": "Bu senaryo burada salt okunur: bu notlar okunabilir ama değiştirilemez.",
+    "suggesting": "Değişiklik Öner açık. Bu notlar öneri olarak izlenmez; değiştirmek için kapatın."
   }
 }

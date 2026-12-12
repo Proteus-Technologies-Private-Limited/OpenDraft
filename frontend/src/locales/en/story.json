@@ -1056,5 +1056,9 @@
       "lore": "Lore",
       "other": "Other"
     }
+  },
+  "storyTools": {
+    "readOnly": "This script is read-only here, so these notes can be read but not changed.",
+    "suggesting": "Suggest Changes is on. These notes are not tracked as suggestions, so turn it off to change them."
   }
 }
