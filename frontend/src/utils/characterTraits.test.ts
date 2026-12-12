@@ -122,3 +122,17 @@ describe('First Appearances report', () => {
     ]);
   });
 });
+
+describe('a field the script already lists', () => {
+  it('takes a value on a profile that is already full', () => {
+    const full = Object.fromEntries(Array.from({ length: MAX_TRAIT_FIELDS }, (_, i) => [`Field ${i}`, 'x']));
+    expect(withTrait(full, 'Accent', 'Irish', ['accent'])).toMatchObject({ Accent: 'Irish' });
+    expect(withTrait(full, 'Accent', 'Irish')).toBe(full);
+  });
+
+  it('merges a field named like an inherited property', () => {
+    expect(mergeTraits({ toString: 'kept' }, {})).toEqual({ toString: 'kept' });
+    expect(mergeTraits({ constructor: '' }, {})).toEqual({ constructor: '' });
+  });
+});
+

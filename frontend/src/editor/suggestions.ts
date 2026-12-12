@@ -848,6 +848,9 @@ export function resolveSuggestionsTransaction(state: EditorState, which: Which, 
   // Marks, attributes and same-size rewrites first: they move nothing.
   for (const [a, b, type] of unmark) tr.removeMark(a, b, type);
   for (const [a, b, node] of settle) tr.replaceWith(a, b, node);
+  // Words suggested before markInserted cleared them, or on an older version,
+  // can carry a neighbour's author and revision: accepted, they are written anew.
+  for (const [a, b] of settle) clearWrittenBy(tr, a, b);
   for (const [a, b, by] of authored) setAuthor(tr, a, b, by);
   for (const { from, to, mark } of formats) {
     const stamp = mark.attrs as FormatStamp;

@@ -147,4 +147,16 @@ describe('who wrote what, as text moves', () => {
       expect(runs(accepted.doc)).toEqual([['He waits.', 'Ana', 'Blue'], [' Runs.', who, null]]);
     }
   });
+
+  it('writes an accepted suggestion anew when it was saved carrying a neighbour\'s name and revision', () => {
+    // As an older version saved it: the suggested words inside the neighbour's textStyle.
+    const stamp = { id: 's1', by: 'Ben', at: 1000 };
+    const saved = [{ type: 'action', content: [
+      { type: 'text', text: 'He waits.', marks: [{ type: 'textStyle', attrs: { [AUTHOR_ATTR]: 'Ana', revision: 'Blue' } }] },
+      { type: 'text', text: ' Runs.', marks: [{ type: 'suggestionInsert', attrs: stamp }, { type: 'textStyle', attrs: { [AUTHOR_ATTR]: 'Ana', revision: 'Blue' } }] },
+    ] }];
+    const state = setup(saved, { enabled: false, color: 'Blue', author: null });
+    const accepted = state.apply(resolveSuggestionsTransaction(state, () => true, true)!);
+    expect(runs(accepted.doc)).toEqual([['He waits.', 'Ana', 'Blue'], [' Runs.', null, null]]);
+  });
 });

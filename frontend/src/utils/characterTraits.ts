@@ -38,7 +38,7 @@ export function mergeTraits(target: Record<string, string> | undefined, source: 
   if (!target && !source) return undefined;
   const out = { ...(source ?? {}) };
   for (const [name, value] of Object.entries(target ?? {})) {
-    if (value || !(name in out)) out[name] = value;
+    if (value || !Object.hasOwn(out, name)) out[name] = value;
   }
   return out;
 }
@@ -64,13 +64,20 @@ export function traitValue(profile: Pick<CharacterProfile, 'traits'> | undefined
   return match ? profile.traits[match] : '';
 }
 
-/** A profile's fields with one value set; the field is added if it is new and there is room. */
-export function withTrait(traits: Record<string, string> | undefined, name: string, value: string): Record<string, string> {
+/**
+ * A profile's fields with one value set. A field new to the profile is added
+ * when there is room, or when it is one of `known`, the fields the script
+ * already lists: a value typed into a listed field is never dropped.
+ */
+export function withTrait(
+  traits: Record<string, string> | undefined, name: string, value: string, known: readonly string[] = [],
+): Record<string, string> {
   const current = traits ?? {};
   const clean = cleanTraitName(name);
   const key = clean.toLocaleLowerCase();
   const existing = Object.keys(current).find((n) => n.toLocaleLowerCase() === key);
-  if (!existing && (!clean || Object.keys(current).length >= MAX_TRAIT_FIELDS)) return current;
+  const listed = known.some((n) => n.toLocaleLowerCase() === key);
+  if (!existing && (!clean || (!listed && Object.keys(current).length >= MAX_TRAIT_FIELDS))) return current;
   return { ...current, [existing ?? clean]: value.slice(0, MAX_VALUE) };
 }
 

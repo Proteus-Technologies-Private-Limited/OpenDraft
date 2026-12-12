@@ -764,7 +764,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                   <DraftText
                     value={traitValue(prof, field)}
                     aria-label={t('characters.traitValue', { field, name })}
-                    onCommit={(v) => upsertCharacterProfile(name, { traits: withTrait(prof.traits, field, v.trim()) })}
+                    onCommit={(v) => upsertCharacterProfile(name, { traits: withTrait(prof.traits, field, v.trim(), fieldNames) })}
                   />
                 </div>
               ))}
