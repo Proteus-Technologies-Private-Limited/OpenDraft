@@ -500,7 +500,26 @@
       "start": "Iniciar sprint",
       "noBackspace": "Sin borrar: sigue siempre adelante; Retroceso y Supr no hacen nada hasta que termine el sprint"
     },
-    "note": "Las palabras escritas se cuentan a partir de tus guiones unos segundos después de que dejas de teclear, y se guardan solo en este dispositivo. No se cuentan al abrir un guion, al importar ni al pegar grandes cantidades de texto."
+    "note": "Las palabras escritas se cuentan a partir de tus guiones unos segundos después de que dejas de teclear, y se guardan solo en este dispositivo. No se cuentan al abrir un guion, al importar ni al pegar grandes cantidades de texto.",
+    "draft": {
+      "label": "Objetivo del borrador",
+      "unit": "Unidad del objetivo del borrador",
+      "by": "para el",
+      "deadline": "Fecha límite",
+      "progress": "{{done}} de {{target}}",
+      "perDay": "{{amount}} al día, quedan {{days}}",
+      "reached": "objetivo alcanzado",
+      "passed": "fecha límite superada",
+      "pages_one": "{{count}} página",
+      "pages_many": "{{count}} de páginas",
+      "pages_other": "{{count}} páginas",
+      "words_one": "{{count}} palabra",
+      "words_many": "{{count}} de palabras",
+      "words_other": "{{count}} palabras",
+      "days_one": "{{count}} día",
+      "days_many": "{{count}} de días",
+      "days_other": "{{count}} días"
+    }
   },
   "renameCharacter": {
     "enterName": "Introduce un nombre.",
@@ -767,6 +786,9 @@
     "locked": "Las páginas están bloqueadas, así que una línea ahorrada solo libera espacio en su propia página. El número de páginas baja cuando se desbloquean.",
     "spaceMark": "Espacio de más",
     "previewLimit": "Se muestran los primeros {{shown}} de {{total}} párrafos de cada lista."
+  },
+  "characterHighlight": {
+    "label": "Resaltar las líneas de"
   },
   "thesaurus": {
     "title": "Diccionario de sinónimos",

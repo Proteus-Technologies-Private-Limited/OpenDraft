@@ -27,6 +27,8 @@ import type { LocationEntry } from '../services/api';
 import { characterKey } from './nodeText';
 import { readRevisionState } from './revisionState';
 import { REVISION_ATTR, REVISION_CARRIER } from '../editor/revisionMarks';
+import { normalizePluginData } from './pluginData';
+import { STORY_BIBLE_KEY, readStoryBible, renameBibleCharacter, storyBibleValue } from './storyBible';
 
 export type RenameKind = 'character' | 'location';
 
@@ -234,6 +236,16 @@ function renameCharacterDetails(content: Record<string, unknown>, next: Record<s
   for (const [field, saved] of Object.entries(keys) as Array<[keyof CharacterData, string]>) {
     if (JSON.stringify(renamed[field]) !== JSON.stringify(data[field])) {
       next[saved] = renamed[field];
+      changed++;
+    }
+  }
+  // The Story Bible's links to the character follow it, as a rename in the open script does.
+  const plugins = normalizePluginData(content._pluginData);
+  if (plugins[STORY_BIBLE_KEY] !== undefined) {
+    const before = readStoryBible(plugins[STORY_BIBLE_KEY]);
+    const after = renameBibleCharacter(before, from, to);
+    if (after !== before) {
+      next._pluginData = { ...plugins, [STORY_BIBLE_KEY]: storyBibleValue(after) };
       changed++;
     }
   }

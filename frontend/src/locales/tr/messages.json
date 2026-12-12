@@ -230,6 +230,29 @@
         "description": "Açıklama"
       }
     },
+    "representation": {
+      "label": "Temsil",
+      "description": "Cinsiyete ve kendi karakter alanlarınızın her birine göre diyalog ve ekran süresi",
+      "notSet": "Belirtilmemiş",
+      "columns": {
+        "field": "Alan",
+        "value": "Değer",
+        "characters": "Karakterler",
+        "screenTime": "Ekran süresi",
+        "screenTimeShare": "Ekran süresi payı",
+        "names": "Kimler"
+      }
+    },
+    "firstAppearances": {
+      "label": "İlk görünümler",
+      "description": "Her karakterin ilk göründüğü sahne ve ilk konuştuğu yer",
+      "speaks": "Konuşuyor",
+      "silent": "Sessiz",
+      "columns": {
+        "there": "O sahnede",
+        "firstLine": "İlk repliği"
+      }
+    },
     "schedule": {
       "label": "Çekim planı",
       "description": "Çekim gününe ve çekim sırasına göre sahneler, sayfa sekizlikleri ve oyuncularla; henüz günü olmayan sahneler",

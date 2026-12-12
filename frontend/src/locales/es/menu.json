@@ -373,7 +373,9 @@
     "secondPane": "Segundo panel",
     "pageView": "Vista de página",
     "sceneDetails": "Detalles de escena",
-    "sceneDetailsTip": "La escena donde está el cursor: quién está, qué lleva puesto, cómo se ve el lugar y sus planos"
+    "sceneDetailsTip": "La escena donde está el cursor: quién está, qué lleva puesto, cómo se ve el lugar y sus planos",
+    "whoWroteWhat": "Quién escribió qué",
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
   },
   "tools": {
     "tools": "Herramientas",

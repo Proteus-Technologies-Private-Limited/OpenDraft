@@ -110,6 +110,15 @@ describe('changing', () => {
     expect(content._tags).toEqual(before._tags);
   });
 
+  it('carries the Story Bible’s links to the character over to the new name, keeping other plugins’ data', () => {
+    const entry = { id: 'e1', name: 'The harbour', kind: 'place', description: '', links: [], characters: ['SARAH', 'SAM'] };
+    const withBible = { type: 'doc', content: [block('action', 'Empty harbour.')], _pluginData: JSON.stringify({ keep: 'me', 'opendraft.storyBible': { entries: [entry] } }) };
+    expect(characterDetailChanges(withBible, 'SARAH', 'SAM REED')).toBe(1);
+    const { content } = applyRenameChanges(withBible, 'character', 'SARAH', 'SAM REED', new Set());
+    expect(content._pluginData).toEqual({ keep: 'me', 'opendraft.storyBible': { entries: [{ ...entry, characters: ['SAM REED', 'SAM'] }] } });
+    expect(characterDetailChanges(withBible, 'NOBODY', 'SOMEBODY')).toBe(0);
+  });
+
   it('finds a script whose only trace of the character is its details, and renames them there', () => {
     const detailsOnly = { type: 'doc', content: [block('action', 'Empty harbour.')], _characterProfiles: [{ name: 'SARAH', role: '', images: [], costumes: [] }] };
     expect(findRenameChanges(detailsOnly as JSONContent, 'character', 'SARAH', 'SAM REED')).toEqual([]);

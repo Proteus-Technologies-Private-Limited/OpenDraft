@@ -621,7 +621,16 @@
       "costumes": "ପୋଷାକ, କ୍ରମ ଅନୁସାରେ",
       "with": "ସହିତ",
       "lines": "ଧାଡ଼ି"
-    }
+    },
+    "traits": "ଆପଣଙ୍କ ଫିଲ୍ଡ",
+    "traitsHelp": "ଜାତିଗତ ପରିଚୟ, ଅକ୍ଷମତା, ବୟସ ବର୍ଗ… ପ୍ରତ୍ୟେକ ଚରିତ୍ରରେ",
+    "traitValue": "{{name}}ଙ୍କ {{field}}",
+    "addTrait": "ଫିଲ୍ଡ ଯୋଡ଼ନ୍ତୁ",
+    "newTraitPlaceholder": "ନୂଆ ଫିଲ୍ଡ, ଯେପରି ଜାତିଗତ ପରିଚୟ",
+    "traitLimit": "ସର୍ବାଧିକ {{count}}ଟି କ୍ଷେତ୍ର",
+    "removeTrait": "ପ୍ରତ୍ୟେକ ଚରିତ୍ରରୁ {{field}} ଫିଲ୍ଡ ହଟାନ୍ତୁ",
+    "removeTraitTitle": "ଫିଲ୍ଡ ହଟାନ୍ତୁ",
+    "removeTraitConfirm": "{{field}} ଫିଲ୍ଡ ଓ ସେଥିରେ ଥିବା ସବୁ ପ୍ରତ୍ୟେକ ଚରିତ୍ରରୁ ହଟାଇବେ?"
   },
   "storyMap": {
     "title": "କାହାଣୀ ମାନଚିତ୍ର",

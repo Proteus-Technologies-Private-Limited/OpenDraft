@@ -9,6 +9,7 @@ import SynopsisModal from './SynopsisModal';
 import StoryExportDialog from './StoryExportDialog';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
+import { KEEP_AUTHOR_META } from '../editor/revisionMarks';
 
 interface IndexCardsProps {
   editor: Editor | null;
@@ -343,7 +344,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
 
     // Replace the scene portion of the document
     tr.replaceWith(sceneStart, sceneEnd, nodes);
-    editor.view.dispatch(tr);
+    editor.view.dispatch(tr.setMeta(KEEP_AUTHOR_META, true));
 
     // Clean up
     setPendingScenes(null);

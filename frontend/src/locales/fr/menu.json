@@ -373,7 +373,9 @@
     "secondPane": "Deuxième volet",
     "pageView": "Vue Page",
     "sceneDetails": "Détails de la scène",
-    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans"
+    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans",
+    "whoWroteWhat": "Qui a écrit quoi",
+    "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
   },
   "tools": {
     "tools": "Outils",

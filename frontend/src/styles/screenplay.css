@@ -3835,6 +3835,17 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .sides-scene-heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sides-count { font-size: 12px; color: var(--fd-text-muted); }
 
+.character-highlight { border: none; margin: 12px 0 0; padding: 0; min-width: 0; }
+.character-highlight legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: var(--fd-text); }
+.character-highlight-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px;
+  max-height: 132px; overflow-y: auto; padding: 4px 6px;
+  border: 1px solid var(--fd-border); border-radius: 4px;
+}
+.character-highlight-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fd-text); cursor: pointer; min-width: 0; }
+.character-highlight-swatch { width: 12px; height: 12px; flex: none; border-radius: 2px; border: 1px solid var(--fd-border); }
+.character-highlight-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .pdf-security-dialog { max-width: 480px; width: 100%; }
 .pdf-export-dialog { max-width: 540px; width: 100%; }
 .pdf-export-body { display: flex; flex-direction: column; gap: 14px; }
@@ -4981,6 +4992,27 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 
 /* Split screen: the script in one pane, a second view in the other. */
+.page.show-authors [data-author] { background-color: var(--author-color); }
+.author-legend {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px;
+  padding: 5px 12px; font-size: 12px; color: var(--fd-text);
+  background: var(--fd-toolbar-bg); border-bottom: 1px solid var(--fd-border);
+}
+.author-legend-title { font-weight: 600; }
+.author-legend-empty { color: var(--fd-text-muted); }
+.author-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.author-legend-swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--fd-border); }
+.author-legend-close {
+  margin-inline-start: auto; border: none; background: none; color: var(--fd-text-muted);
+  font-size: 16px; line-height: 1; cursor: pointer;
+  min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center;
+}
+.author-legend-close:hover { color: var(--fd-text); }
+@media print {
+  .page.show-authors [data-author] { background-color: transparent; }
+  .author-legend { display: none; }
+}
+
 .editor-main-area {
   display: flex;
   flex-direction: column;
@@ -15770,6 +15802,8 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 .writing-goals-row { margin-top: 14px; }
 .writing-goals-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .writing-goals-inline input { flex: 1; min-width: 90px; }
+.writing-goals-inline .writing-goals-date { flex: 0 1 auto; min-width: 130px; }
+.writing-goals-draft { margin: 6px 0 0; font-size: 13px; color: var(--fd-text-muted); }
 .writing-goals-sprint { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--fd-border); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .writing-goals-sprint-title { font-weight: 600; }
 .writing-goals-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--fd-text-muted); cursor: pointer; }
@@ -17061,6 +17095,11 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-kv dd { margin: 0; min-width: 0; }
 .sp-inline-form { display: flex; gap: 6px; align-items: center; }
 .sp-inline-form .sp-input { flex: 1; min-width: 80px; }
+.char-traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 12px; margin-bottom: 8px; }
+.char-traits .sp-field { margin: 0; }
+.char-trait-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.char-trait-label .sp-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.char-trait-label .sp-icon-btn { width: 22px; height: 22px; font-size: 13px; }
 
 /* Scene Details */
 .sp-scene-head { display: flex; align-items: center; gap: 8px; }

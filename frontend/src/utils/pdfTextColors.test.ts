@@ -181,6 +181,32 @@ describe('PDF strikethrough', () => {
   });
 });
 
+describe('PDF with characters\' lines highlighted', () => {
+  const scene = doc(
+    { type: 'character', content: [txt('MAYA')] },
+    { type: 'dialogue', content: [txt('Hello there.')] },
+    action(txt('hot', red), txt(' and '), txt('marked', yellow)),
+  );
+  const highlighted = async (textColors: boolean) => {
+    await renderPDF(scene, 'Test', DEFAULT_PAGE_LAYOUT, {
+      includeTitlePage: false, pageNumbers: false, textColors, highlightCharacters: ['MAYA'],
+    });
+  };
+
+  it('highlights the character\'s lines even with text colours off, and nothing of the writer\'s', async () => {
+    await highlighted(false);
+    expect(new Set(highlights().map((b) => b.fill))).toEqual(new Set(['#fff176']));
+    expect(highlights().length).toBeGreaterThanOrEqual(2);
+    expect(texts.every((t) => t.color === '#000000')).toBe(true);
+  });
+
+  it('keeps the writer\'s colours beside it when text colours are on', async () => {
+    await highlighted(true);
+    expect(new Set(highlights().map((b) => b.fill))).toEqual(new Set(['#fff176', '#ffff66']));
+    expect(drawn('hot').every((t) => t.color === '#ff0000')).toBe(true);
+  });
+});
+
 describe('PDF without text colours', () => {
   it('prints everything black on white when switched off', async () => {
     await render(doc(action(txt('hot', red), txt(' and '), txt('marked', yellow))), false);
