@@ -444,6 +444,8 @@
   "help": {
     "help": "Справка",
     "userManual": "Руководство пользователя…",
+    "website": "Сайт OpenDraft",
+    "getApps": "Приложения для компьютера и телефона",
     "checking": "Проверка…",
     "checkForUpdates": "Проверить обновления…",
     "experimentalUpdates": "Экспериментальные обновления",

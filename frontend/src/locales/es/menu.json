@@ -439,6 +439,8 @@
   "help": {
     "help": "Ayuda",
     "userManual": "Manual del usuario…",
+    "website": "Sitio web de OpenDraft",
+    "getApps": "Obtener las apps de escritorio y móviles",
     "checking": "Comprobando…",
     "checkForUpdates": "Buscar actualizaciones…",
     "experimentalUpdates": "Actualizaciones experimentales",

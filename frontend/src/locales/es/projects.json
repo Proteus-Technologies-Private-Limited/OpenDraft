@@ -41,7 +41,13 @@
       "title": "Importar archivo",
       "hint": ".fdx, .fountain, .pdf y más"
     },
-    "footer": "Explora las funciones en los menús de arriba"
+    "footer": "Explora las funciones en los menús de arriba",
+    "links": {
+      "label": "Sitio web de OpenDraft",
+      "about": "Acerca de OpenDraft",
+      "apps": "Consigue las apps gratuitas",
+      "blog": "Blog"
+    }
   },
   "deleteEmpty": {
     "title": "¿Eliminar también el proyecto?",

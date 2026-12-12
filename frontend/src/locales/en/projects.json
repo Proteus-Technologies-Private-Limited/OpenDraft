@@ -40,7 +40,13 @@
       "title": "Import File",
       "hint": ".fdx, .fountain, .pdf and more"
     },
-    "footer": "Explore features in the menus above"
+    "footer": "Explore features in the menus above",
+    "links": {
+      "label": "OpenDraft website",
+      "about": "About OpenDraft",
+      "apps": "Get the free apps",
+      "blog": "Blog"
+    }
   },
   "deleteEmpty": {
     "title": "Delete the Project Too?",

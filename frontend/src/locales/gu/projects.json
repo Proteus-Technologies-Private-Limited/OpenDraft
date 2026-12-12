@@ -40,7 +40,13 @@
       "title": "ફાઇલ ઇમ્પોર્ટ કરો",
       "hint": ".fdx, .fountain, .pdf અને વધુ"
     },
-    "footer": "ઉપરના મેનૂમાં સુવિધાઓ જુઓ"
+    "footer": "ઉપરના મેનૂમાં સુવિધાઓ જુઓ",
+    "links": {
+      "label": "OpenDraft વેબસાઇટ",
+      "about": "OpenDraft વિશે",
+      "apps": "મફત ઍપ્સ મેળવો",
+      "blog": "બ્લોગ"
+    }
   },
   "deleteEmpty": {
     "title": "પ્રોજેક્ટ પણ કાઢી નાખવો છે?",

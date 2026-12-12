@@ -40,7 +40,13 @@
       "title": "Dosya içe aktar",
       "hint": ".fdx, .fountain, .pdf ve daha fazlası"
     },
-    "footer": "Özellikleri yukarıdaki menülerden keşfedin"
+    "footer": "Özellikleri yukarıdaki menülerden keşfedin",
+    "links": {
+      "label": "OpenDraft web sitesi",
+      "about": "OpenDraft Hakkında",
+      "apps": "Ücretsiz uygulamaları edinin",
+      "blog": "Blog"
+    }
   },
   "deleteEmpty": {
     "title": "Proje de silinsin mi?",

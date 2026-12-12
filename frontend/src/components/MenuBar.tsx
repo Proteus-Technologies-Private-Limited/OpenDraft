@@ -149,7 +149,8 @@ import {
   supportsOpenInPlace,
   type InPlaceDocument,
 } from '../utils/fileOps';
-import { isDesktopTauri, isWeb, printRoute, supportsApplePencil, supportsMultipleWindows } from '../services/platform';
+import { isDesktopTauri, isWeb, openExternal, printRoute, supportsApplePencil, supportsMultipleWindows } from '../services/platform';
+import { DOWNLOAD_APPS_URL, WEBSITE_URL } from '../services/siteLinks';
 import {
   checkForUpdate,
   betaUpdatesAvailableHere,
@@ -236,6 +237,8 @@ import {
   FaInfoCircle,
   FaBook,
   FaBookOpen,
+  FaGlobe,
+  FaDownload,
   FaStar,
   FaStethoscope,
   FaClipboardCheck,
@@ -4322,6 +4325,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   };
 
+  const openSite = async (url: string) => {
+    try {
+      await openExternal(url);
+    } catch (err) {
+      console.error('[MenuBar] could not open the website:', url, err);
+      showToast(t('menu:manual.errors.openPage'), 'error');
+    }
+  };
+
   const helpMenu: MenuSection = {
     id: 'Help',
     label: t('menu:help.help'),
@@ -4331,6 +4343,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
         label: t('menu:help.userManual'),
         action: () => setManualOpen(true),
       },
+      // The website shares open-draft.com with the web app, which keeps the
+      // root, so this is how someone who arrived at the editor finds it.
+      {
+        icon: <FaGlobe />,
+        label: t('menu:help.website'),
+        action: () => { void openSite(WEBSITE_URL); },
+      },
+      // Someone with an app installed already has one.
+      ...(isWeb() ? [{
+        icon: <FaDownload />,
+        label: t('menu:help.getApps'),
+        action: () => { void openSite(DOWNLOAD_APPS_URL); },
+      }] : []),
       { separator: true, label: '' },
       // Meaningless in a browser, where a reload already serves the newest
       // build, so it is not offered there.
