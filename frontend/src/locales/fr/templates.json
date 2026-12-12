@@ -38,6 +38,11 @@
       "name": "Scénario AV (deux colonnes)",
       "description": "Scénario audio | image en deux colonnes : publicités, vidéo d’entreprise, documentaire. Chaque ligne associe un plan vidéo à son son.",
       "tagline": "Scénario en deux colonnes pour publicité / entreprise / documentaire"
+    },
+    "manuscript": {
+      "name": "Manuscrit",
+      "description": "Un roman ou un autre livre au format manuscrit standard : chapitres commençant sur une nouvelle page, paragraphes en double interligne avec un alinéa en première ligne, et séparateurs de scène.",
+      "tagline": "Roman / manuscrit en prose, double interligne, chapitre par chapitre"
     }
   },
   "group": {
@@ -45,7 +50,8 @@
     "stage": "Théâtre",
     "audio": "Audio",
     "comics": "BD",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prose"
   },
   "picker": {
     "title": "Choisir un format de scénario",
@@ -131,6 +137,7 @@
     "spaceBefore": "Espace avant (lignes)",
     "leftIndent": "Retrait gauche (po)",
     "rightIndent": "Retrait droit (po)",
+    "firstLineIndent": "Retrait de première ligne (po)",
     "nextOnEnter": "Suivant avec Entrée",
     "nextOnTab": "Suivant avec Tab",
     "placeholderText": "Texte indicatif",
@@ -215,6 +222,7 @@
     "field": {
       "leftIndent": "Retrait gauche {{from}} → {{to}}",
       "rightIndent": "Retrait droit {{from}} → {{to}}",
+      "firstLineIndent": "Retrait de première ligne {{from}} → {{to}}",
       "textAlign": "Alignement {{from}} → {{to}}",
       "marginTop": "Lignes vides avant {{from}} → {{to}}",
       "lineHeight": "Interligne {{from}} → {{to}}",

@@ -277,6 +277,7 @@
     "describeAction": "Describe la acción...",
     "actionDescription": "Descripción de la acción...",
     "bodyText": "Texto principal...",
+    "prose": "Prosa...",
     "preRoll": "Texto de apertura...",
     "panelDescription": "Lo que el artista dibuja en esta viñeta..."
   },

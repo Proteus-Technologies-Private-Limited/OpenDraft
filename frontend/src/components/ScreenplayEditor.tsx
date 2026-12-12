@@ -58,7 +58,7 @@ import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
-import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, injectTemplateCss } from '../utils/templateCss';
+import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { fontScaleOf } from '../utils/fontScale';
@@ -2554,11 +2554,11 @@ const ScreenplayEditor: React.FC = () => {
       const titlePageCss = generateTemplateCss(template, pageLayout, { titlePageOnly: true });
       // Line spacing is emitted here too: the static stylesheet has none, and
       // pagination counts it whichever template is in use.
-      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), overrideCss].filter(Boolean).join('\n');
+      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
       injectTemplateCss(combined || null);
       return () => { injectTemplateCss(null); };
     }
-    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template)].filter(Boolean).join('\n');
+    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout)].filter(Boolean).join('\n');
     injectTemplateCss(overrideCss ? `${css}\n${overrideCss}` : css);
 
     return () => { injectTemplateCss(null); };

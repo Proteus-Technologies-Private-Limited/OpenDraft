@@ -12,6 +12,8 @@ import { fontStack } from './fonts';
 import { templatePlaceholder } from '../editor/elementLabels';
 import { pageInk, pagePaper } from './inkColor';
 import { lineMultiplierFor } from './lineSpacing';
+import { firstLineColumns } from './firstLineIndent';
+import { fontScaleOf, SCREEN_CHAR_PX } from './fontScale';
 
 const STYLE_ELEMENT_ID = 'opendraft-template-css';
 
@@ -162,6 +164,25 @@ export function generateLineSpacingCss(template: FormattingTemplate): string {
       ? `.screenplay-element.${builtInClass}`
       : `.screenplay-element.custom-element[data-custom-type="${escapeCssString(elementId)}"]`;
     lines.push(`.screenplay-content > ${element}:not(.${TITLE_REGION_CLASS}) { line-height: ${multiplier}; }`);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * First-line indents on screen, in the editor's own character width so the
+ * indent covers exactly the columns pagination counts for it.
+ */
+export function generateFirstLineIndentCss(template: FormattingTemplate, pageLayout: PageLayout): string {
+  const lines: string[] = [];
+  const scale = fontScaleOf(pageLayout);
+  for (const elementId of Object.keys(template.firstLineIndent ?? {})) {
+    const columns = firstLineColumns(template, elementId, scale);
+    if (columns === 0) continue;
+    const builtInClass = ELEMENT_CSS_CLASS[elementId];
+    const element = builtInClass
+      ? `.screenplay-element.${builtInClass}`
+      : `.screenplay-element.custom-element[data-custom-type="${escapeCssString(elementId)}"]`;
+    lines.push(`.screenplay-content > ${element}:not(.${TITLE_REGION_CLASS}) { text-indent: ${(columns * SCREEN_CHAR_PX * scale).toFixed(2)}px; }`);
   }
   return lines.join('\n');
 }

@@ -15,10 +15,11 @@
 import type { JSONContent } from '@tiptap/core';
 import type { FormattingElementRule, FormattingTemplate } from '../stores/formattingTypes';
 import { BUILT_IN_ELEMENT_IDS } from '../stores/formattingTypes';
+import { firstLineIndentIn } from './firstLineIndent';
 
 /** The rule fields a reader can see on the page, in the order they are listed. */
 export const VISIBLE_RULE_FIELDS = [
-  'leftIndent', 'rightIndent', 'textAlign', 'marginTop', 'lineHeight',
+  'leftIndent', 'rightIndent', 'firstLineIndent', 'textAlign', 'marginTop', 'lineHeight',
   'textTransform', 'bold', 'italic', 'underline', 'strikethrough',
   'fontFamily', 'fontSize', 'numbering',
 ] as const;
@@ -101,6 +102,7 @@ export function countElements(doc: JSONContent | null | undefined): Map<string, 
 
 function fieldValue(template: FormattingTemplate, rule: FormattingElementRule, field: RuleField): FieldValue {
   if (field === 'lineHeight') return template.lineHeightMultiplier?.[rule.id] ?? 1;
+  if (field === 'firstLineIndent') return firstLineIndentIn(template, rule.id);
   // Running numbers beside the element (a podcast's numbered lines): shown or not.
   if (field === 'numbering') return !!rule.numbering?.enabled;
   const value = rule[field];

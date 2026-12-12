@@ -275,6 +275,7 @@
     "describeAction": "Describe the action...",
     "actionDescription": "Action description...",
     "bodyText": "Body text...",
+    "prose": "Prose...",
     "preRoll": "Pre-roll text...",
     "panelDescription": "What the artist draws in this panel..."
   },

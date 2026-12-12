@@ -37,7 +37,9 @@ export function fontScaleOf(layout: { fontSize?: number } | null | undefined): n
  * it twice (here, then once more for the line width) put a scaled line a
  * character short of what the browser fits.
  */
-const SCREEN_CPI = 96 / 9.29;
+/** Width of one Courier Prime character on screen at 12pt, letter-spacing trim applied. */
+export const SCREEN_CHAR_PX = 9.29;
+const SCREEN_CPI = 96 / SCREEN_CHAR_PX;
 
 /**
  * Characters to a line at this scale, from the count at 12pt.
