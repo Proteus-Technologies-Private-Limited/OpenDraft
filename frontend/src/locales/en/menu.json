@@ -187,6 +187,8 @@
     "exportBreakdownSheetsTip": "Every scene on a page of its own: cast, costumes and every element tagged in it, as PDF",
     "exportSubmission": "Submission Package…",
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
+    "exportPitch": "Pitch Document…",
+    "exportPitchTip": "The project on a few landscape pages to send or present: logline, story, characters with their pictures, and the writer",
     "avSpreadsheet": "AV Spreadsheet (.xlsx)",
     "avSpreadsheet2": "AV Spreadsheet (.csv)",
     "avPlainText": "AV Plain Text (.txt)",

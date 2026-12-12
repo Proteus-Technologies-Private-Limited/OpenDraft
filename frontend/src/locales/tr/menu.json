@@ -187,6 +187,8 @@
     "exportBreakdownSheetsTip": "Her sahne kendi sayfasında: oyuncular, kostümler ve sahnede etiketlenen her şey, PDF olarak",
     "exportSubmission": "Gönderim paketi…",
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
+    "exportPitch": "Sunum Dosyası…",
+    "exportPitchTip": "Proje, göndermek ya da sunmak için birkaç yatay sayfada: logline, hikâye, fotoğraflarıyla karakterler ve yazar",
     "avSpreadsheet": "AV elektronik tablo (.xlsx)",
     "avSpreadsheet2": "AV elektronik tablo (.csv)",
     "avPlainText": "AV düz metin (.txt)",

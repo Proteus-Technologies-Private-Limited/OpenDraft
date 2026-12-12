@@ -187,6 +187,8 @@
     "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
     "exportSubmission": "सबमिशन पैकेज…",
     "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
+    "exportPitch": "पिच दस्तावेज़…",
+    "exportPitchTip": "भेजने या दिखाने के लिए कुछ आड़े पन्नों में प्रोजेक्ट: लॉगलाइन, कहानी, तस्वीरों के साथ किरदार और लेखक",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",
     "avSpreadsheet2": "AV स्प्रेडशीट (.csv)",
     "avPlainText": "AV सादा टेक्स्ट (.txt)",

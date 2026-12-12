@@ -1,0 +1,282 @@
+/**
+ * File → Export → Pitch Document…: the project on a few landscape pages to
+ * send or present: a cover with the logline, the story, the script at a
+ * glance, its characters with their pictures, and the writer. A page with
+ * nothing to say is left out.
+ *
+ * The details are the submission details (utils/submissionPackage); the
+ * characters come from their profiles.
+ */
+import type { jsPDF } from 'jspdf';
+import type { JSONContent } from '@tiptap/react';
+import type { CharacterProfile } from '../stores/editorStore';
+import type { SubmissionDetails } from './submissionPackage';
+import { computeCharacterDialogue } from './scriptStatistics';
+import { plainText } from './scriptReports';
+import { embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
+import { pdfTextKit } from './pdfTextKit';
+import { setDocumentInfo } from './pdfDocumentInfo';
+import { fitPicture, type LoadedPicture } from './storyboardPdf';
+
+export interface PitchCharacter {
+  name: string;
+  role: string;
+  age: string;
+  description: string;
+  imageUrl: string | null;
+}
+
+export interface PitchContent {
+  details: SubmissionDetails;
+  /** "110 pages · about 1h 50m", or empty. */
+  length: string;
+  characters: PitchCharacter[];
+}
+
+export interface PitchText {
+  writtenBy: (author: string) => string;
+  story: string;
+  logline: string;
+  synopsis: string;
+  glance: string;
+  genre: string;
+  length: string;
+  comparables: string;
+  characters: string;
+  writer: string;
+  contact: string;
+  representation: string;
+  page: (number: number, total: number) => string;
+}
+
+export type PitchPictureLoader = (url: string) => Promise<LoadedPicture>;
+
+const ROLE_ORDER = ['lead', 'supporting', 'featured'];
+const roleRank = (role: string) => {
+  const i = ROLE_ORDER.indexOf(role.trim().toLowerCase());
+  return i < 0 ? ROLE_ORDER.length : i;
+};
+
+/**
+ * The characters worth a place in a pitch, leads first and then by how much
+ * they speak: everyone who speaks, and anyone with a profile that says
+ * something about them.
+ */
+export function pitchCharacters(
+  doc: JSONContent,
+  profiles: CharacterProfile[],
+  imageUrl: (assetId: string) => string | null,
+): PitchCharacter[] {
+  const lines = new Map(computeCharacterDialogue(doc, profiles).map((c) => [c.name, c.lineCount]));
+  const byName = new Map(profiles.map((p) => [p.name, p]));
+  const names = new Set([
+    ...lines.keys(),
+    ...profiles.filter((p) => p.role || p.description || p.arc || p.images?.length).map((p) => p.name),
+  ]);
+  return [...names]
+    .map((name) => {
+      const profile = byName.get(name);
+      return {
+        name,
+        role: profile?.role ?? '',
+        age: profile?.age ?? '',
+        description: plainText(profile?.description ?? '') || plainText(profile?.arc ?? ''),
+        imageUrl: profile?.images?.[0] ? imageUrl(profile.images[0]) : null,
+      };
+    })
+    .sort((a, b) => roleRank(a.role) - roleRank(b.role) || (lines.get(b.name) ?? 0) - (lines.get(a.name) ?? 0));
+}
+
+const MARGIN = 54;
+const ACCENT: [number, number, number] = [44, 82, 130];
+const MUTED = 110;
+const CARD_GAP = 24;
+const PORTRAIT = { w: 96, h: 120 };
+
+export async function pitchDocumentPdf(content: PitchContent, text: PitchText, load?: PitchPictureLoader): Promise<Uint8Array> {
+  const { details, characters } = content;
+  const loadPicture = load ?? (async (url: string) => (await import('./imageAsset')).loadImageData(url));
+  const { default: JsPDF } = await import('jspdf');
+  const pdf: jsPDF = new JsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  const usable = pageW - MARGIN * 2;
+  const bottom = pageH - MARGIN;
+
+  const pictures = new Map<string, LoadedPicture>();
+  for (const url of new Set(characters.map((c) => c.imageUrl).filter((u): u is string => !!u))) {
+    pictures.set(url, await loadPicture(url).catch(() => null));
+  }
+
+  const comparables = details.comparables.trim();
+  const glance = [
+    [text.genre, details.genre.trim()],
+    [text.length, content.length],
+    [text.comparables, comparables],
+  ].filter(([, value]) => value);
+  const writer = [details.bio, details.contact, details.representation].some((v) => v.trim());
+
+  const drawn: StyledText[] = [
+    { text: details.title, bold: true },
+    { text: text.writtenBy(details.author) },
+    { text: details.logline, italic: true },
+    ...[details.synopsis, details.bio, details.contact, details.representation, ...glance.flat(), text.page(1, 1)].map((t) => ({ text: t })),
+    ...[text.story, text.logline, text.synopsis, text.glance, text.characters, text.writer, text.contact, text.representation]
+      .map((t) => ({ text: t, bold: true })),
+    ...characters.flatMap((c) => [{ text: c.name, bold: true }, { text: [c.role, c.age].join(' ') }, { text: c.description }]),
+  ].map((item) => ({ ...item, sans: true }));
+  const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawn), 0);
+  const { write, wrap } = await pdfTextKit(pdf, fonts);
+
+  let first = true;
+  let y = MARGIN;
+  const newPage = () => {
+    if (!first) pdf.addPage();
+    first = false;
+    y = MARGIN;
+  };
+  const heading = (label: string) => {
+    newPage();
+    pdf.setFillColor(...ACCENT);
+    pdf.rect(MARGIN, y, 40, 3, 'F');
+    pdf.setTextColor(...ACCENT);
+    pdf.setFontSize(22);
+    write(label, MARGIN, y + 30, 'bold');
+    pdf.setTextColor(0);
+    y += 52;
+  };
+  const label = (name: string) => {
+    pdf.setTextColor(...ACCENT);
+    pdf.setFontSize(10);
+    write(name.toLocaleUpperCase(), MARGIN, y + 10, 'bold');
+    pdf.setTextColor(0);
+    y += 18;
+  };
+  /** Paragraphs that run on to a fresh page under the same heading when they fill this one. */
+  const flow = (body: string, size: number, again: string, x = MARGIN, width = usable, gap = size * 0.6) => {
+    pdf.setFontSize(size);
+    const lineH = size * 1.45;
+    for (const para of body.split(/\n+/).map((p) => p.trim()).filter(Boolean)) {
+      for (const line of wrap(para, width, 'normal')) {
+        if (y + lineH > bottom) { heading(again); pdf.setFontSize(size); }
+        write(line, x, y + size, 'normal');
+        y += lineH;
+      }
+      y += gap;
+    }
+  };
+
+  // Cover.
+  newPage();
+  pdf.setFillColor(...ACCENT);
+  pdf.rect(0, 0, pageW, 10, 'F');
+  pdf.setFontSize(40);
+  const titleLines = wrap(details.title, usable, 'bold');
+  let cy = pageH * 0.36 - ((titleLines.length - 1) * 46) / 2;
+  titleLines.forEach((line) => { write(line, pageW / 2, cy, 'bold', { align: 'center' }); cy += 46; });
+  pdf.setFontSize(13);
+  pdf.setTextColor(MUTED);
+  if (details.genre.trim()) { write(details.genre.trim(), pageW / 2, cy, 'normal', { align: 'center' }); cy += 22; }
+  if (details.author.trim()) { write(text.writtenBy(details.author.trim()), pageW / 2, cy, 'normal', { align: 'center' }); cy += 22; }
+  pdf.setTextColor(0);
+  if (details.logline.trim()) {
+    cy += 24;
+    pdf.setFontSize(15);
+    for (const line of wrap(details.logline.trim(), usable * 0.75, 'italic')) {
+      write(line, pageW / 2, cy, 'italic', { align: 'center' });
+      cy += 22;
+    }
+  }
+
+  if (details.synopsis.trim() || details.logline.trim()) {
+    heading(text.story);
+    if (details.logline.trim()) { label(text.logline); flow(details.logline, 13, text.story); y += 8; }
+    if (details.synopsis.trim()) { label(text.synopsis); flow(details.synopsis, 12, text.story); }
+  }
+
+  if (glance.length) {
+    heading(text.glance);
+    for (const [name, value] of glance) { label(name); flow(value, 13, text.glance); y += 6; }
+  }
+
+  if (characters.length) {
+    const withPictures = characters.some((c) => c.imageUrl);
+    const cardW = (usable - CARD_GAP) / 2;
+    const cardH = (bottom - MARGIN - 52 - CARD_GAP) / 2;
+    characters.forEach((c, i) => {
+      if (i % 4 === 0) heading(text.characters);
+      const x = MARGIN + (i % 2) * (cardW + CARD_GAP);
+      const top = MARGIN + 52 + Math.floor((i % 4) / 2) * (cardH + CARD_GAP);
+      let tx = x;
+      if (withPictures) {
+        pdf.setDrawColor(200);
+        pdf.setLineWidth(0.5);
+        pdf.rect(x, top, PORTRAIT.w, PORTRAIT.h);
+        const picture = c.imageUrl ? pictures.get(c.imageUrl) : null;
+        if (picture) {
+          const box = fitPicture(picture.width, picture.height, PORTRAIT.w, PORTRAIT.h);
+          try { pdf.addImage(picture.dataUrl, 'PNG', x + box.x, top + box.y, box.w, box.h); } catch { /* drawn as an empty frame */ }
+        }
+        tx += PORTRAIT.w + 14;
+      }
+      const tw = x + cardW - tx;
+      let ty = top;
+      pdf.setFontSize(15);
+      write(c.name, tx, ty + 14, 'bold');
+      ty += 22;
+      const meta = [c.role, c.age].filter((v) => v.trim()).join(' · ');
+      if (meta) {
+        pdf.setFontSize(10);
+        pdf.setTextColor(MUTED);
+        write(meta, tx, ty + 10, 'normal');
+        pdf.setTextColor(0);
+        ty += 18;
+      }
+      if (c.description) {
+        pdf.setFontSize(10.5);
+        const lineH = 10.5 * 1.4;
+        const lines = wrap(c.description, tw, 'normal');
+        const room = Math.max(1, Math.floor((top + cardH - ty) / lineH));
+        if (lines.length > room) {
+          lines.length = room;
+          lines[room - 1] = `${lines[room - 1].replace(/\s*\S*$/, '')}…`;
+        }
+        lines.forEach((line, n) => write(line, tx, ty + 10.5 + n * lineH, 'normal'));
+      }
+    });
+  }
+
+  if (writer) {
+    heading(text.writer);
+    if (details.bio.trim()) { flow(details.bio, 12, text.writer); y += 8; }
+    const half = (usable - CARD_GAP) / 2;
+    const top = y;
+    let end = y;
+    ([[text.contact, details.contact], [text.representation, details.representation]] as const)
+      .filter(([, value]) => value.trim())
+      .forEach(([name, value], i) => {
+        y = top;
+        const x = MARGIN + i * (half + CARD_GAP);
+        pdf.setTextColor(...ACCENT);
+        pdf.setFontSize(10);
+        write(name.toLocaleUpperCase(), x, y + 10, 'bold');
+        pdf.setTextColor(0);
+        y += 18;
+        flow(value, 11, text.writer, x, half, 0);
+        end = Math.max(end, y);
+      });
+    y = end;
+  }
+
+  const total = pdf.getNumberOfPages();
+  for (let n = 2; n <= total; n++) {
+    pdf.setPage(n);
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(MUTED);
+    write(details.title, MARGIN, pageH - MARGIN / 2, 'normal');
+    write(text.page(n, total), pageW - MARGIN, pageH - MARGIN / 2, 'normal', { align: 'right' });
+    pdf.setTextColor(0);
+  }
+  setDocumentInfo(pdf, { title: details.title, author: details.author, language: null, encrypted: false });
+  return new Uint8Array(pdf.output('arraybuffer'));
+}

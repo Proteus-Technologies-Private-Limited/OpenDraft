@@ -187,6 +187,8 @@
     "exportBreakdownSheetsTip": "ہر منظر اپنے صفحے پر: کاسٹ، ملبوسات اور اس میں ٹیگ کی گئی ہر چیز، PDF میں",
     "exportSubmission": "جمع کرانے کا پیکج…",
     "exportSubmissionTip": "پڑھنے کی کاپی کے طور پر اسکرپٹ، ایک صفحے کا خلاصہ اور تعارفی خط، ایک ZIP میں",
+    "exportPitch": "پچ دستاویز…",
+    "exportPitchTip": "بھیجنے یا دکھانے کے لیے چند افقی صفحات میں پروجیکٹ: لاگ لائن، کہانی، تصویروں کے ساتھ کردار اور مصنف",
     "avSpreadsheet": "AV اسپریڈ شیٹ (.xlsx)",
     "avSpreadsheet2": "AV اسپریڈ شیٹ (.csv)",
     "avPlainText": "AV سادہ متن (.txt)",
