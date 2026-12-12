@@ -410,6 +410,11 @@
       "role": "Função",
       "name": "Nome",
       "email": "E-mail"
+    },
+    "characterArcs": {
+      "label": "Arcos dos personagens",
+      "description": "Onde cada personagem está em cada cena, de Ferramentas → Arcos dos personagens",
+      "summary": "Personagens: {{characters}} · Cenas: {{scenes}}"
     }
   },
   "backup": {

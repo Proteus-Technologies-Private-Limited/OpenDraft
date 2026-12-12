@@ -395,6 +395,11 @@
       "role": "عہدہ",
       "name": "نام",
       "email": "ای میل"
+    },
+    "characterArcs": {
+      "label": "کرداروں کے آرک",
+      "description": "ہر کردار ہر منظر میں کہاں کھڑا ہے، ٹولز ← کرداروں کے آرک سے",
+      "summary": "کردار: {{characters}} · مناظر: {{scenes}}"
     }
   },
   "backup": {

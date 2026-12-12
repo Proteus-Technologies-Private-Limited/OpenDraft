@@ -1061,5 +1061,46 @@
       }
     },
     "added": "Se añadió {{name}} al tablero."
+  },
+  "characterArcs": {
+    "title": "Arcos de personajes",
+    "intro": "Anota dónde está cada personaje en cada escena: qué quiere, siente o sabe. Las celdas sombreadas son escenas en las que el personaje habla o figura.",
+    "characters": "Personajes",
+    "scene": "Escena",
+    "cell": "{{character}} en la escena {{scene}}",
+    "noScenes": "Escribe primero un encabezado de escena.",
+    "noCharacters": "Elige arriba los personajes que mostrar.",
+    "saveFailed": "No se pudo guardar la nota."
+  },
+  "storyBible": {
+    "title": "Biblia de la historia",
+    "search": "Buscar entradas",
+    "add": "Entrada",
+    "empty": "Aún no hay entradas. Añade los objetos, lugares, reglas y trasfondo de los que depende la historia.",
+    "untitled": "Sin título",
+    "name": "Nombre",
+    "kind": "Tipo",
+    "delete": "Eliminar entrada",
+    "description": "Descripción, reglas, historia…",
+    "links": "Enlazada con",
+    "linkTo": "Enlazar con…",
+    "unlink": "Desenlazar {{name}}",
+    "entries": "Entradas",
+    "characters": "Personajes",
+    "appearsIn": "Nombrada en las escenas",
+    "notNamed": "Aún no se nombra en ninguna escena.",
+    "saveFailed": "No se pudo guardar la biblia de la historia.",
+    "kinds": {
+      "item": "Objetos",
+      "place": "Lugares",
+      "rule": "Reglas",
+      "group": "Grupos",
+      "lore": "Trasfondo",
+      "other": "Otros"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Este guion es de solo lectura aquí: estas notas se pueden leer pero no cambiar.",
+    "suggesting": "Sugerir cambios está activado. Estas notas no se registran como sugerencias; desactívalo para cambiarlas."
   }
 }

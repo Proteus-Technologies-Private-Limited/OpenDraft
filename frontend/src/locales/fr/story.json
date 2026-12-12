@@ -1061,5 +1061,46 @@
       }
     },
     "added": "{{name}} a été ajouté au tableau."
+  },
+  "characterArcs": {
+    "title": "Arcs des personnages",
+    "intro": "Notez où en est chaque personnage dans chaque scène : ce qu’il veut, ressent ou sait. Les cases grisées sont les scènes où le personnage parle ou figure.",
+    "characters": "Personnages",
+    "scene": "Scène",
+    "cell": "{{character}} dans la scène {{scene}}",
+    "noScenes": "Écrivez d’abord un en-tête de scène.",
+    "noCharacters": "Choisissez ci-dessus les personnages à afficher.",
+    "saveFailed": "Impossible d’enregistrer la note."
+  },
+  "storyBible": {
+    "title": "Bible de l’histoire",
+    "search": "Rechercher des fiches",
+    "add": "Fiche",
+    "empty": "Aucune fiche pour l’instant. Ajoutez les accessoires, lieux, règles et l’univers dont l’histoire dépend.",
+    "untitled": "Sans titre",
+    "name": "Nom",
+    "kind": "Type",
+    "delete": "Supprimer la fiche",
+    "description": "Description, règles, histoire…",
+    "links": "Liée à",
+    "linkTo": "Lier à…",
+    "unlink": "Délier {{name}}",
+    "entries": "Fiches",
+    "characters": "Personnages",
+    "appearsIn": "Nommée dans les scènes",
+    "notNamed": "Nommée dans aucune scène pour l’instant.",
+    "saveFailed": "Impossible d’enregistrer la bible de l’histoire.",
+    "kinds": {
+      "item": "Accessoires et objets",
+      "place": "Lieux",
+      "rule": "Règles",
+      "group": "Groupes",
+      "lore": "Univers",
+      "other": "Autres"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Ce scénario est en lecture seule ici : ces notes se consultent mais ne peuvent pas être modifiées.",
+    "suggesting": "Le mode Suggérer des modifications est activé. Ces notes ne sont pas suivies comme suggestions ; désactivez-le pour les modifier."
   }
 }

@@ -1043,5 +1043,46 @@
       }
     },
     "added": "{{name}} panoya eklendi."
+  },
+  "characterArcs": {
+    "title": "Karakter yayları",
+    "intro": "Her karakterin her sahnede nerede durduğunu not edin: ne istediğini, hissettiğini ya da bildiğini. Gölgeli hücreler, karakterin konuştuğu ya da listelendiği sahnelerdir.",
+    "characters": "Karakterler",
+    "scene": "Sahne",
+    "cell": "{{scene}}. sahnede {{character}}",
+    "noScenes": "Önce bir sahne başlığı yazın.",
+    "noCharacters": "Yukarıdan gösterilecek karakterleri seçin.",
+    "saveFailed": "Not kaydedilemedi."
+  },
+  "storyBible": {
+    "title": "Hikâye kılavuzu",
+    "search": "Kayıtlarda ara",
+    "add": "Kayıt",
+    "empty": "Henüz kayıt yok. Hikâyenin dayandığı eşyaları, mekânları, kuralları ve evren bilgisini ekleyin.",
+    "untitled": "Adsız",
+    "name": "Ad",
+    "kind": "Tür",
+    "delete": "Kaydı sil",
+    "description": "Açıklama, kurallar, geçmiş…",
+    "links": "Bağlantılı",
+    "linkTo": "Bağla…",
+    "unlink": "{{name}} bağlantısını kaldır",
+    "entries": "Kayıtlar",
+    "characters": "Karakterler",
+    "appearsIn": "Geçtiği sahneler",
+    "notNamed": "Henüz hiçbir sahnede geçmiyor.",
+    "saveFailed": "Hikâye kılavuzu kaydedilemedi.",
+    "kinds": {
+      "item": "Eşyalar",
+      "place": "Mekânlar",
+      "rule": "Kurallar",
+      "group": "Gruplar",
+      "lore": "Evren bilgisi",
+      "other": "Diğer"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Bu senaryo burada salt okunur: bu notlar okunabilir ama değiştirilemez.",
+    "suggesting": "Değişiklik Öner açık. Bu notlar öneri olarak izlenmez; değiştirmek için kapatın."
   }
 }

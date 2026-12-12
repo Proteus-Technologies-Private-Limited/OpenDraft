@@ -1061,5 +1061,46 @@
       }
     },
     "added": "{{name}} foi adicionado ao quadro."
+  },
+  "characterArcs": {
+    "title": "Arcos dos personagens",
+    "intro": "Anote onde cada personagem está em cada cena: o que quer, sente ou sabe. As células sombreadas são cenas em que o personagem fala ou aparece.",
+    "characters": "Personagens",
+    "scene": "Cena",
+    "cell": "{{character}} na cena {{scene}}",
+    "noScenes": "Escreva primeiro um cabeçalho de cena.",
+    "noCharacters": "Escolha acima os personagens a mostrar.",
+    "saveFailed": "Não foi possível salvar a nota."
+  },
+  "storyBible": {
+    "title": "Bíblia da história",
+    "search": "Buscar verbetes",
+    "add": "Verbete",
+    "empty": "Ainda não há verbetes. Adicione os objetos, lugares, regras e lore de que a história depende.",
+    "untitled": "Sem título",
+    "name": "Nome",
+    "kind": "Tipo",
+    "delete": "Excluir verbete",
+    "description": "Descrição, regras, história…",
+    "links": "Ligado a",
+    "linkTo": "Ligar a…",
+    "unlink": "Desligar {{name}}",
+    "entries": "Verbetes",
+    "characters": "Personagens",
+    "appearsIn": "Citado nas cenas",
+    "notNamed": "Ainda não é citado em nenhuma cena.",
+    "saveFailed": "Não foi possível salvar a bíblia da história.",
+    "kinds": {
+      "item": "Objetos",
+      "place": "Lugares",
+      "rule": "Regras",
+      "group": "Grupos",
+      "lore": "Lore",
+      "other": "Outros"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Este roteiro é somente leitura aqui: estas notas podem ser lidas, mas não alteradas.",
+    "suggesting": "Sugerir alterações está ativado. Estas notas não são registradas como sugestões; desative para alterá-las."
   }
 }

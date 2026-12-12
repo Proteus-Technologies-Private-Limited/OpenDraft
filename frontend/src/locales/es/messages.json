@@ -410,6 +410,11 @@
       "role": "Cargo",
       "name": "Nombre",
       "email": "Correo"
+    },
+    "characterArcs": {
+      "label": "Arcos de personajes",
+      "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
+      "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
     }
   },
   "backup": {

@@ -410,6 +410,11 @@
       "role": "Poste",
       "name": "Nom",
       "email": "E-mail"
+    },
+    "characterArcs": {
+      "label": "Arcs des personnages",
+      "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
+      "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
     }
   },
   "backup": {

@@ -429,6 +429,10 @@
     "removeElementsTip": "Bir türdeki tüm öğeleri senaryodan çıkarın ya da onlarsız bir kopya oluşturun",
     "shortenScript": "Senaryoyu Kısalt…",
     "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar",
+    "characterArcs": "Karakter yayları…",
+    "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
+    "storyBible": "Hikâye kılavuzu…",
+    "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
   "help": {

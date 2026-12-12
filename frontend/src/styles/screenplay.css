@@ -3598,6 +3598,81 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .reports-list { width: 100%; }
 }
 
+/* Tools → Character Arcs: scenes against characters, a note in each cell. */
+.character-arcs-dialog { width: min(1180px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.character-arcs-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.character-arcs-intro { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.story-tool-note { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.character-arcs-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.character-arcs-chip {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fd-border); background: transparent;
+  color: var(--fd-text-muted); font-size: 12px; cursor: pointer;
+}
+.character-arcs-chip.on { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.character-arcs-wrap { overflow: auto; min-height: 0; border: 1px solid var(--fd-border); border-radius: 6px; }
+.character-arcs-table { border-collapse: separate; border-spacing: 0; font-size: 12px; color: var(--fd-text); }
+.character-arcs-table th, .character-arcs-table td { border-bottom: 1px solid var(--fd-border); border-right: 1px solid var(--fd-border); }
+.character-arcs-table thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--fd-dropdown-bg);
+  padding: 6px 8px; text-align: left; white-space: nowrap; font-weight: 600; min-width: 180px;
+}
+.character-arcs-table tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--fd-dropdown-bg);
+  padding: 6px 8px; text-align: left; font-weight: 500; width: 220px; min-width: 220px; vertical-align: top;
+}
+.character-arcs-table thead th:first-child { left: 0; z-index: 3; min-width: 220px; }
+.character-arcs-num { display: inline-block; min-width: 22px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
+.character-arcs-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.02em; }
+.character-arcs-table td { padding: 0; vertical-align: top; }
+.character-arcs-table td.in-scene { background: rgba(37, 99, 235, 0.12); background: color-mix(in srgb, var(--fd-accent) 14%, transparent); }
+.dialog-body .character-arcs-table textarea:not(:focus) { background: transparent !important; }
+.character-arcs-table textarea {
+  display: block; width: 100%; min-width: 180px; box-sizing: border-box; border: 0; background: transparent;
+  color: var(--fd-text); font: inherit; padding: 6px 8px; resize: vertical;
+}
+.character-arcs-table textarea:focus { outline: 2px solid var(--fd-accent); outline-offset: -2px; background: var(--fd-input-bg); }
+
+/* Tools → Story Bible: entries on the left, the chosen one on the right. */
+.story-bible-dialog { width: min(980px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.story-bible-body { display: flex; gap: 16px; min-height: 0; overflow: hidden; }
+.story-bible-side { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.story-bible-tools { display: flex; gap: 6px; }
+.story-bible-tools input { flex: 1; min-width: 0; }
+.story-bible-list { width: auto; overflow: auto; min-height: 0; }
+.story-bible-list .story-bible-kind {
+  padding: 8px 10px 2px; cursor: default; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--fd-text-muted);
+}
+.story-bible-list .story-bible-kind:hover { background: none; }
+.story-bible-list .reports-list-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.story-bible-entry { flex: 1; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.story-bible-entry h3 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fd-text-muted); }
+.story-bible-row { display: flex; gap: 8px; align-items: center; }
+.story-bible-entry .story-bible-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+.story-bible-entry .story-bible-description { height: auto; padding: 8px 10px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; }
+.story-bible-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.story-bible-chip {
+  display: inline-flex; align-items: center; gap: 2px; height: 26px; box-sizing: border-box; border: 1px solid var(--fd-border);
+  border-radius: 999px; padding: 0 4px 0 10px; font-size: 12px; line-height: 1; background: var(--fd-input-bg);
+}
+.story-bible-chip.is-character { border-style: dashed; }
+.story-bible-chip button {
+  display: inline-flex; align-items: center; margin: 0; border: 0; background: none; color: var(--fd-text-muted);
+  cursor: pointer; padding: 2px 4px; font-size: 11px; line-height: 1;
+}
+.story-bible-chip .story-bible-chip-name { color: var(--fd-text); font-size: 12px; padding: 0; }
+.story-bible-none { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.story-bible-scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.story-bible-scenes button {
+  width: 100%; text-align: left; border: 0; background: none; color: var(--fd-text);
+  padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 12px; text-transform: uppercase;
+}
+.story-bible-scenes button:hover { background: var(--fd-menu-hover); }
+@media (max-width: 700px) {
+  .story-bible-body { flex-direction: column; overflow: auto; }
+  .story-bible-side { width: 100%; }
+}
+
 /* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
 .batch-export-dialog { width: min(560px, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; }
 .batch-export-body { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }

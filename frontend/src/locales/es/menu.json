@@ -434,6 +434,10 @@
     "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
     "shortenScript": "Acortar guion…",
     "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
+    "characterArcs": "Arcos de personajes…",
+    "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
+    "storyBible": "Biblia de la historia…",
+    "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
     "thesaurus": "Diccionario de sinónimos…"
   },
   "help": {

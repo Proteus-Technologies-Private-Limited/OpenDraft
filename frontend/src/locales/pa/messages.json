@@ -395,6 +395,11 @@
       "role": "ਅਹੁਦਾ",
       "name": "ਨਾਂ",
       "email": "ਈਮੇਲ"
+    },
+    "characterArcs": {
+      "label": "ਪਾਤਰਾਂ ਦੇ ਆਰਕ",
+      "description": "ਹਰ ਪਾਤਰ ਹਰ ਦ੍ਰਿਸ਼ ਵਿੱਚ ਕਿੱਥੇ ਖੜ੍ਹਾ ਹੈ, ਟੂਲ → ਪਾਤਰਾਂ ਦੇ ਆਰਕ ਤੋਂ",
+      "summary": "ਪਾਤਰ: {{characters}} · ਦ੍ਰਿਸ਼: {{scenes}}"
     }
   },
   "backup": {

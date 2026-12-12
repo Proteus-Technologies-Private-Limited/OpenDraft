@@ -55,6 +55,8 @@ export interface SceneDetails {
    * story days existed read exactly as they did.
    */
   storyDay?: string;
+  /** Where each character stands in this scene — their state or goal (Character Arcs), by character key. */
+  arcs?: Record<string, string>;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -68,7 +70,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'arcs']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -115,14 +117,45 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
-  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  const arcs: Record<string, string> = {};
+  if (r.arcs && typeof r.arcs === 'object' && !Array.isArray(r.arcs)) {
+    for (const [name, note] of Object.entries(r.arcs as Record<string, unknown>)) {
+      const key = characterKey(name);
+      if (key && !UNSAFE_KEYS.has(key) && typeof note === 'string' && note.trim()) arcs[key] = note;
+    }
+  }
+  const details: SceneDetails = {
+    ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}),
+    ...(Object.keys(arcs).length ? { arcs } : {}),
+  };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
   return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+    && !Object.keys(d.arcs ?? {}).length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
+}
+
+// ── Character arcs ──────────────────────────────────────────────────────────
+
+/** A character's arc note in the scene, or empty. */
+export function arcIn(d: SceneDetails, character: string): string {
+  return d.arcs?.[characterKey(character)] ?? '';
+}
+
+/** The scene with a character's arc note set; a blank note clears it. */
+export function withArc(d: SceneDetails, character: string, note: string): SceneDetails {
+  const key = characterKey(character);
+  const value = note.trim() ? note : '';
+  if (!key || UNSAFE_KEYS.has(key) || value === arcIn(d, key)) return d;
+  const arcs = { ...d.arcs };
+  if (value) arcs[key] = value;
+  else delete arcs[key];
+  const next: SceneDetails = { ...d, arcs };
+  if (!Object.keys(arcs).length) delete next.arcs;
+  return next;
 }
 
 // ── Story days ──────────────────────────────────────────────────────────────
@@ -243,8 +276,8 @@ export function removePresentCharacter(d: SceneDetails, character: string): Scen
 }
 
 /**
- * The details after a character is renamed. The new name keeps the old one's
- * costumes after any it already had; a rename onto a character who speaks in
+ * The details after a character is renamed. The new name keeps the old one's arc note
+ * (after its own) and costumes after any it already had; a rename onto a character who speaks in
  * the scene drops the old name from those present without speaking.
  */
 export function renameCharacterInDetails(d: SceneDetails, from: string, to: string): SceneDetails {
@@ -253,8 +286,15 @@ export function renameCharacterInDetails(d: SceneDetails, from: string, to: stri
   if (!a || !b || a === b) return d;
   const moved = d.costumes[a];
   const wasPresent = d.present.includes(a);
-  if (!moved && !wasPresent) return d;
+  const arc = d.arcs?.[a];
+  if (!moved && !wasPresent && !arc) return d;
   let next: SceneDetails = { ...d, costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
+  if (arc) {
+    const arcs = { ...d.arcs };
+    delete arcs[a];
+    arcs[b] = arcs[b] ? `${arcs[b]}\n${arc}` : arc;
+    next.arcs = arcs;
+  }
   delete next.costumes[a];
   if (moved) {
     const have = next.costumes[b] ?? [];

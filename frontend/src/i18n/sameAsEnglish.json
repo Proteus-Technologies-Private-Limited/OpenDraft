@@ -290,6 +290,7 @@
   "story:scriptProfile.genres.noir",
   "story:scriptProfile.genres.romance",
   "story:scriptProfile.genres.thriller",
+  "story:storyBible.kinds.lore",
   "story:synopsis.auto",
   "story:synopsis.autoWithDuration",
   "story:synopsis.manual",
