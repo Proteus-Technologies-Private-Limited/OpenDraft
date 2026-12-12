@@ -407,6 +407,8 @@
     "assetManager": "مدير الأصول",
     "tableRead": "قراءة جماعية",
     "tableReadTip": "استمع إلى قراءة السيناريو بصوت مسموع، بصوت لكل شخصية",
+    "teleprompter": "الملقّن",
+    "teleprompterTip": "اقرأ النص بملء الشاشة وهو يتمرر، أمام الكاميرا أو في الميكروفون",
     "writingGoalsSprints": "أهداف الكتابة والسباقات…",
     "analytics": "التحليلات",
     "scriptStatistics": "إحصاءات السيناريو",

@@ -838,5 +838,19 @@
     "draftBLabel": "Draft B (Revised)",
     "pickDraftFile": "Choose Draft File",
     "noDraftYet": "No draft loaded yet"
+  },
+  "teleprompter": {
+    "title": "Teleprompter",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Back to the start",
+    "speed": "Speed",
+    "size": "Text size",
+    "mirror": "Mirror",
+    "spokenOnly": "Spoken lines only",
+    "speaker": "Lines for",
+    "everyone": "Everyone",
+    "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
+    "empty": "Nothing to read here."
   }
 }

@@ -17291,3 +17291,26 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-context del { color: var(--fd-text-muted); }
 .project-rename-context ins { text-decoration: none; font-weight: 700; margin-inline-start: 4px; color: var(--fd-accent); }
 .project-rename-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
+.teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
+.teleprompter-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
+  background: #161616; font-size: 13px; opacity: 0.85;
+}
+.teleprompter-controls:hover, .teleprompter-controls:focus-within { opacity: 1; }
+.teleprompter-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.teleprompter-btn { background: transparent; border: 1px solid #555; color: inherit; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+.teleprompter-btn:hover { background: #2a2a2a; }
+.teleprompter-keys { color: #999; }
+.teleprompter-close { margin-inline-start: auto; }
+.teleprompter-scroll { flex: 1; overflow-y: auto; outline: none; cursor: pointer; }
+.teleprompter-text { max-width: 30em; margin: 0 auto; padding: 35vh 5vw 70vh; line-height: 1.35; }
+.teleprompter-text.mirrored { transform: scaleX(-1); }
+.teleprompter-line { margin: 0 0 0.6em; white-space: pre-wrap; }
+.teleprompter-line.heading { font-weight: 700; text-transform: uppercase; color: #ffd166; }
+.teleprompter-line.character { font-weight: 700; text-transform: uppercase; margin-bottom: 0.1em; color: #8ecae6; }
+.teleprompter-line.parenthetical, .teleprompter-line.direction { font-style: italic; color: #aaa; }
+.teleprompter-line.action, .teleprompter-line.transition { color: #ccc; }
+.teleprompter-guide { position: absolute; left: 0; right: 0; top: 35%; border-top: 2px solid rgba(255, 80, 80, 0.6); pointer-events: none; }
+@media (max-width: 600px) { .teleprompter-keys { display: none; } }

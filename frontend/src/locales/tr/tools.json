@@ -838,5 +838,19 @@
     "draftBLabel": "Taslak B (Yeni)",
     "pickDraftFile": "Taslak Dosyası Seç",
     "noDraftYet": "Henüz taslak yüklenmedi"
+  },
+  "teleprompter": {
+    "title": "Prompter",
+    "play": "Oynat",
+    "pause": "Duraklat",
+    "restart": "Başa dön",
+    "speed": "Hız",
+    "size": "Yazı boyutu",
+    "mirror": "Ayna",
+    "spokenOnly": "Yalnızca söylenen satırlar",
+    "speaker": "Satırları",
+    "everyone": "Herkes",
+    "keys": "Boşluk: oynat ya da duraklat · ↑ ↓: hız · + −: boyut",
+    "empty": "Burada okunacak bir şey yok."
   }
 }

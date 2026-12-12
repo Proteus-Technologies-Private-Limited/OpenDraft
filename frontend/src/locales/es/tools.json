@@ -878,5 +878,19 @@
     "draftBLabel": "Borrador B (Revisado)",
     "pickDraftFile": "Elegir archivo de borrador",
     "noDraftYet": "Aún no hay borrador cargado"
+  },
+  "teleprompter": {
+    "title": "Teleprónter",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "restart": "Volver al principio",
+    "speed": "Velocidad",
+    "size": "Tamaño del texto",
+    "mirror": "Espejo",
+    "spokenOnly": "Solo lo que se dice",
+    "speaker": "Líneas de",
+    "everyone": "Todos",
+    "keys": "Espacio: reproducir o pausar · ↑ ↓: velocidad · + −: tamaño",
+    "empty": "No hay nada que leer."
   }
 }

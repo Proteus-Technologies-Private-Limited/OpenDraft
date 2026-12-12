@@ -387,6 +387,8 @@
     "assetManager": "Asset Manager",
     "tableRead": "Table Read",
     "tableReadTip": "Hear the script read aloud, with a voice for each character",
+    "teleprompter": "Teleprompter",
+    "teleprompterTip": "Read the script full screen as it scrolls, to camera or into a microphone",
     "writingGoalsSprints": "Writing Goals & Sprints…",
     "analytics": "Analytics",
     "scriptStatistics": "Script Statistics",

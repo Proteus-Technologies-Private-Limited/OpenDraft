@@ -392,6 +392,8 @@
     "assetManager": "Gerenciador de recursos",
     "tableRead": "Leitura de mesa",
     "tableReadTip": "Ouça o roteiro lido em voz alta, com uma voz para cada personagem",
+    "teleprompter": "Teleponto",
+    "teleprompterTip": "Leia o roteiro em tela cheia enquanto rola, para a câmera ou o microfone",
     "writingGoalsSprints": "Metas e sprints de escrita…",
     "analytics": "Análises",
     "scriptStatistics": "Estatísticas do roteiro",

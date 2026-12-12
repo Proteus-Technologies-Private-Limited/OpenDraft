@@ -878,5 +878,19 @@
     "draftBLabel": "Version B (Révisée)",
     "pickDraftFile": "Choisir un fichier",
     "noDraftYet": "Aucune version chargée"
+  },
+  "teleprompter": {
+    "title": "Prompteur",
+    "play": "Lecture",
+    "pause": "Mettre en pause",
+    "restart": "Revenir au début",
+    "speed": "Vitesse",
+    "size": "Taille du texte",
+    "mirror": "Miroir",
+    "spokenOnly": "Seulement ce qui est dit",
+    "speaker": "Répliques de",
+    "everyone": "Tout le monde",
+    "keys": "Espace : lecture ou pause · ↑ ↓ : vitesse · + − : taille",
+    "empty": "Rien à lire ici."
   }
 }

@@ -878,5 +878,19 @@
     "draftBLabel": "Rascunho B (Revisado)",
     "pickDraftFile": "Escolher arquivo",
     "noDraftYet": "Nenhum rascunho carregado"
+  },
+  "teleprompter": {
+    "title": "Teleponto",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "restart": "Voltar ao início",
+    "speed": "Velocidade",
+    "size": "Tamanho do texto",
+    "mirror": "Espelhar",
+    "spokenOnly": "Só as falas",
+    "speaker": "Falas de",
+    "everyone": "Todos",
+    "keys": "Espaço: reproduzir ou pausar · ↑ ↓: velocidade · + −: tamanho",
+    "empty": "Nada para ler aqui."
   }
 }
