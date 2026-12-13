@@ -30,6 +30,7 @@ import { characterKey } from '../utils/nodeText';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import SceneStatusFields from './SceneStatusFields';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
 import {
@@ -556,6 +557,8 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           onCommit={(v) => writeSynopsis(scene, v)}
         />
       </div>
+
+      <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)} />
 
       <div className="sp-field">
         <label className="sp-label" htmlFor={`sd-day-${scene.index}`}>{t('sceneDetails.storyDay')}</label>

@@ -207,6 +207,7 @@ export function resetStoresForImport(): void {
   store.setPlotlines([]);
   store.setShootingSchedule([]);
   store.setProductionContacts([]);
+  store.setSceneFieldSetup(null);
   store.setBeatArrangeMode('auto');
   store.setNotes([]);
   store.setGeneralNotes([]);

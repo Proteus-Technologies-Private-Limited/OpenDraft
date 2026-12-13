@@ -55,6 +55,10 @@ export interface SceneDetails {
    * story days existed read exactly as they did.
    */
   storyDay?: string;
+  /** Id of the scene's status (utils/sceneStatus). Absent for none. */
+  status?: string;
+  /** The scene's field values, by field id (utils/sceneStatus). Absent when none is filled in. */
+  fields?: Record<string, string>;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -68,7 +72,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'status', 'fields']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -115,14 +119,64 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
-  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  const status = text(r.status);
+  const fields = readFieldValues(r.fields);
+  const details: SceneDetails = {
+    ...unknownKeys(r), costumes, present, lookId, setting,
+    ...(storyDay ? { storyDay } : {}),
+    ...(status ? { status } : {}),
+    ...(fields ? { fields } : {}),
+  };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
   return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+    && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
+}
+
+// ── Status and fields ───────────────────────────────────────────────────────
+
+/** Field values as kept: text values on one line, empty ones dropped; null when none is left. */
+function readFieldValues(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Record<string, string> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (UNSAFE_KEYS.has(id)) continue;
+    const v = typeof value === 'string' ? singleLine(value).trim() : '';
+    if (id && v) out[id] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** A heading's status and field values, as the scene list keeps them; absent when unset. */
+export function sceneStatusFields(attrs: Record<string, unknown> | null | undefined): { status?: string; fields?: Record<string, string> } {
+  const d = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
+  return { ...(d.status ? { status: d.status } : {}), ...(d.fields ? { fields: d.fields } : {}) };
+}
+
+/** The scene with its status set; an empty id clears it. */
+export function withSceneStatus(d: SceneDetails, statusId: string): SceneDetails {
+  if (statusId === (d.status ?? '')) return d;
+  const next: SceneDetails = { ...d };
+  if (statusId) next.status = statusId;
+  else delete next.status;
+  return next;
+}
+
+/** The scene with one field's value set; an empty value clears it. */
+export function withSceneField(d: SceneDetails, fieldId: string, value: string): SceneDetails {
+  const v = singleLine(value).trim();
+  if (!fieldId || UNSAFE_KEYS.has(fieldId) || v === (d.fields?.[fieldId] ?? '')) return d;
+  const fields = { ...d.fields };
+  if (v) fields[fieldId] = v;
+  else delete fields[fieldId];
+  const next: SceneDetails = { ...d };
+  if (Object.keys(fields).length) next.fields = fields;
+  else delete next.fields;
+  return next;
 }
 
 // ── Story days ──────────────────────────────────────────────────────────────

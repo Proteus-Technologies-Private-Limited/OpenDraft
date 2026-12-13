@@ -296,6 +296,15 @@
         "notes": "Notes"
       }
     },
+    "sceneStatus": {
+      "label": "Scene Status",
+      "description": "Every scene with its status and scene fields, and how many scenes stand at each status",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "No status: {{count}}",
+      "columns": {
+        "status": "Status"
+      }
+    },
     "storyDays": {
       "label": "Story Days",
       "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",

@@ -411,6 +411,7 @@
     "timeFilter": "Günün saati...",
     "allColors": "Tüm renkler",
     "synopsisFilter": "Sinopsis içeriyor...",
+    "statusFilter": "Durum…",
     "clearAll": "Tümünü temizle",
     "searchPlaceholder": "Başlıklarda ve sinopsislerde ara...",
     "noMatch": "Geçerli süzgeçlerle eşleşen sahne yok.",
@@ -1043,5 +1044,46 @@
       }
     },
     "added": "{{name}} panoya eklendi."
+  },
+  "sceneStatus": {
+    "status": "Durum",
+    "edit": "Durumları ve alanları düzenle",
+    "none": "Yok",
+    "noneSet": "Durum yok",
+    "unnamed": "Adsız",
+    "statusIs": "Durum: {{status}}",
+    "statusFor": "{{heading}} durumu",
+    "dialogTitle": "Sahne durumları ve alanları",
+    "intro": "Durumlar her sahnenin hangi aşamada olduğunu gösterir. Alanlar, sahnenin kimin bakış açısından anlatıldığı gibi sahneye ait diğer bilgileri tutar. İkisi de bu senaryoyla birlikte kaydedilir.",
+    "statuses": "Durumlar",
+    "fields": "Sahne alanları",
+    "noStatuses": "Durum yok. Her sahnenin aşamasını izlemek için bir durum ekleyin.",
+    "noFields": "Sahne alanı yok.",
+    "statusName": "Durum adı",
+    "fieldName": "Alan adı",
+    "fieldType": "{{name}} için değer türü",
+    "colorOf": "{{name}} rengi",
+    "moveUp": "{{name}} yukarı taşı",
+    "moveDown": "{{name}} aşağı taşı",
+    "remove": "{{name}} kaldır",
+    "addStatus": "Durum ekle",
+    "addField": "Alan ekle",
+    "newStatus": "Yeni durum",
+    "newField": "Yeni alan",
+    "optionsPlaceholder": "Her satıra bir seçenek",
+    "optionsOf": "{{name}} seçenekleri",
+    "restoreDefaults": "Varsayılanları geri yükle",
+    "type": {
+      "text": "Metin",
+      "choice": "Listeden seçim",
+      "character": "Karakter"
+    },
+    "defaults": {
+      "outline": "Taslak plan",
+      "firstDraft": "İlk taslak",
+      "revised": "Gözden geçirildi",
+      "locked": "Kilitli",
+      "pov": "Bakış açısı"
+    }
   }
 }
