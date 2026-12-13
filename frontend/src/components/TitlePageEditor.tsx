@@ -6,6 +6,8 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import type { TitlePageAttrs } from '../editor/extensions/TitlePage';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import type { FormattingTemplate } from '../stores/formattingTypes';
+import { bodyWordCount, formatWordCount, roundWordCount, withWordCount, WORD_COUNT_FIELD } from '../utils/titlePageWordCount';
 import { buildImageAttrs, warnIfImageDegraded } from '../utils/insertImage';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { getPageMetrics } from '../editor/pagination';
@@ -45,6 +47,7 @@ const EMPTY_ATTRS: Omit<TitlePageAttrs, 'field'> = {
   tpCopyright: '',
   tpWgaRegistration: '',
   tpNotes: '',
+  tpWordCount: '',
   tpTitleFontSize: 12,
 };
 
@@ -84,6 +87,7 @@ function readTitlePageData(editor: Editor, nodes: PMNode[]): Omit<TitlePageAttrs
     result.tpCopyright = titleNode.attrs.tpCopyright || '';
     result.tpWgaRegistration = titleNode.attrs.tpWgaRegistration || '';
     result.tpNotes = titleNode.attrs.tpNotes || '';
+    result.tpWordCount = titleNode.attrs.tpWordCount || '';
     return result;
   }
 
@@ -99,6 +103,7 @@ function readTitlePageData(editor: Editor, nodes: PMNode[]): Omit<TitlePageAttrs
         case 'date': result.tpDraftDate = text; break;
         case 'draft': result.tpDraft = text; break;
         case 'copyright': result.tpCopyright = text; break;
+        case WORD_COUNT_FIELD: result.tpWordCount = text; break;
       }
     }
     return true;
@@ -167,13 +172,37 @@ function replaceTitleRegion(editor: Editor, current: PMNode[], built: PMNode[]):
   editor.view.dispatch(tr.replaceWith(0, end, built));
 }
 
+/** The active format, or null when the store cannot answer. */
+function activeFormat(): FormattingTemplate | null {
+  try {
+    return useFormattingTemplateStore.getState().getActiveTemplate();
+  } catch {
+    return null;
+  }
+}
+
 const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
-  const { t } = useTranslation(['format', 'common']);
+  const { t, i18n } = useTranslation(['format', 'common']);
+  // The active script-format template can restrict which title-page fields appear
+  // (e.g. stage plays don't have WGA Registration). Unset = show all default fields.
+  const [format] = useState(activeFormat);
+  const activeTpFields = format?.titlePageFields;
+  const showField = (id: string): boolean => !activeTpFields || activeTpFields.includes(id);
+  const arrangement = format?.titlePageLayout ?? 'standard';
   const [initial] = useState(() => {
     const nodes = titlePageNodes(editor);
+    const data = readTitlePageData(editor, nodes);
+    // The count as it stands now: filled in for a format that asks for one,
+    // and brought up to date where the line is already there.
+    if (showField('tpWordCount')) {
+      const count = roundWordCount(bodyWordCount(editor.state.doc));
+      data.tpWordCount = data.tpWordCount
+        ? withWordCount(data.tpWordCount, count)
+        : t('titlePage.wordCountValue', { words: formatWordCount(count, i18n.language) });
+    }
     return {
       nodes,
-      data: readTitlePageData(editor, nodes),
+      data,
       images: classifyTitleImages(nodes),
       custom: nodes.some(node => node.attrs.tpCustom === true),
     };
@@ -217,7 +246,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
         return;
       }
       const built = custom ? customBlocks
-        : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage());
+        : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage(), arrangement);
       replaceTitleRegion(editor, current, built);
       onClose();
     } catch (err) {
@@ -240,7 +269,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
         if (!draft) {
           const standard = data === initial.data && images === initial.images && initial.nodes.length
             ? initial.nodes
-            : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage());
+            : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage(), arrangement);
           draft = customizeTitlePageBlocks(standard, editor.schema, data);
         }
         setCustomDraft(draft);
@@ -303,23 +332,13 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
     showToast(t('titlePage.synced'), 'success');
   }, [t]);
 
-  // The active script-format template can restrict which title-page fields appear
-  // (e.g. stage plays don't have WGA Registration). Unset = show all default fields.
-  const activeTpFields: string[] | undefined = (() => {
-    try {
-      return useFormattingTemplateStore.getState().getActiveTemplate().titlePageFields;
-    } catch {
-      return undefined;
-    }
-  })();
-  const showField = (id: string): boolean => !activeTpFields || activeTpFields.includes(id);
-
   // Preview = the classic layout from the LIVE fields + the current images
   // (classified above/below the title), so it matches what Apply produces.
   const { byLine, draftLine, copyrightLine } = deriveFields(data);
   const { imagesAbove, imagesBelow } = images;
   const titlePx = `${Math.max(8, Math.round(data.tpTitleFontSize * 0.85))}px`;
-  const bottomRight = [data.tpContact, copyrightLine].filter(Boolean).join('\n');
+  const shortStory = arrangement === 'shortStory';
+  const bottomRight = (shortStory ? [copyrightLine] : [data.tpContact, data.tpWordCount, copyrightLine]).filter(Boolean).join('\n');
 
   const editImages = (mutate: (above: Record<string, unknown>[], below: Record<string, unknown>[]) => void) => {
     setImages(prev => {
@@ -460,6 +479,18 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
               />
             </div>
             )}
+            {showField('tpWordCount') && (
+            <div className="props-field">
+              <label className="props-label">{t('titlePage.wordCount')}</label>
+              <input
+                className="props-input"
+                value={data.tpWordCount}
+                onChange={(e) => setField('tpWordCount', e.target.value)}
+                placeholder={t('titlePage.wordCountValue', { words: formatWordCount(85000, i18n.language) })}
+                title={t('titlePage.wordCountHint')}
+              />
+            </div>
+            )}
             {showField('tpCopyright') && (
             <div className="props-field">
               <label className="props-label">{t('titlePage.copyright')}</label>
@@ -570,6 +601,12 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
           <div className="tp-editor-preview">
             <div className="tp-preview-page" style={{ display: 'flex', flexDirection: 'column', padding: '7% 9%' }}>
               {imagesAbove.map((a, i) => <TpImageThumb key={`a${i}`} attrs={a} align />)}
+              {shortStory && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: 9, gap: 8 }}>
+                  <div style={{ textAlign: 'left', whiteSpace: 'pre-wrap' }}>{data.tpContact}</div>
+                  <div style={{ textAlign: 'right', whiteSpace: 'pre-wrap' }}>{data.tpWordCount}</div>
+                </div>
+              )}
               <div style={{ marginTop: '20%', textAlign: 'center' }}>
                 <div style={{ fontWeight: 700, textTransform: 'uppercase', fontSize: titlePx }}>{data.tpTitle || t('titlePage.untitledPreview')}</div>
                 {byLine && <div style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{byLine}</div>}

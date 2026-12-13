@@ -195,7 +195,10 @@
     "watermark": "Marca d'água",
     "watermarkText": "Texto da marca d'água",
     "hint": "Um intervalo exporta essas cenas; Escolher cenas exporta qualquer combinação. De qualquer forma, as páginas recomeçam em 1, e Uma cena por página inicia cada cena em uma folha nova.",
-    "export": "Exportar PDF"
+    "export": "Exportar PDF",
+    "firstPages": "Só as primeiras páginas",
+    "firstPagesCount": "Número de páginas",
+    "firstPagesHint": "Um excerto, como as primeiras 90 a 100 páginas que a Black List pede."
   },
   "pdfImport": {
     "importFailed": "Falha na importação: {{message}}",

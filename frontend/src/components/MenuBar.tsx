@@ -2725,11 +2725,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A range's pages are its own, so the labels of the full script would be
       // wrong on it; the same goes for one-scene-per-page, which re-paginates.
       const keepsPageLabels = fullRange && !choice.oneScenePerPage;
-      const name = keepsPageLabels
+      const scenesName = keepsPageLabels
         ? documentTitle
         : choice.mode === 'pick'
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
+      const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
@@ -2740,6 +2741,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
+        firstPages: choice.firstPages,
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,

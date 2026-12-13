@@ -1,5 +1,5 @@
 /**
- * How each element prints: its case, weight, slant, underline and alignment,
+ * How each element prints: its face, case, weight, slant, underline and alignment,
  * from the formatting template's rules, as the editor's stylesheet draws them
  * (utils/templateCss). The PDF and Word exporters read them here so a script
  * prints the way it looks in whichever format it is in.
@@ -18,6 +18,8 @@ export interface PrintStyle {
   italic: boolean;
   underline: boolean;
   align: 'left' | 'center' | 'right' | 'justify';
+  /** The rule's typeface, drawn under any font the writer set on the text itself. Null: the document's. */
+  fontFamily: string | null;
 }
 
 // For an element the template has no rule for: the screenplay styles the
@@ -37,6 +39,7 @@ function fallbackStyle(elementId: string): PrintStyle {
     italic: ITALIC.has(elementId),
     underline: UNDERLINE.has(elementId),
     align: CENTERED.has(elementId) ? 'center' : RIGHT.has(elementId) ? 'right' : 'left',
+    fontFamily: null,
   };
 }
 
@@ -54,7 +57,7 @@ export function printStyleResolver(template: Pick<FormattingTemplate, 'rules'> |
     if (!style) {
       const rule = template?.rules && Object.hasOwn(template.rules, elementId) ? template.rules[elementId] : null;
       style = rule?.enabled
-        ? { uppercase: rule.textTransform === 'uppercase', lowercase: rule.textTransform === 'lowercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left' }
+        ? { uppercase: rule.textTransform === 'uppercase', lowercase: rule.textTransform === 'lowercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left', fontFamily: rule.fontFamily || null }
         : fallbackStyle(elementId);
       cache.set(elementId, style);
     }

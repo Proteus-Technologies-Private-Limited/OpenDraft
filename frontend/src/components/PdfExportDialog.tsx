@@ -29,7 +29,12 @@ export interface PdfExportChoice {
   watermarkText: string;
   /** Print text colours and highlights (#226). */
   textColors: boolean;
+  /** Only the first this many pages (an excerpt); null for every page. */
+  firstPages: number | null;
 }
+
+/** What a Black List excerpt runs to, and the number the field opens on. */
+const DEFAULT_FIRST_PAGES = 100;
 
 interface Props {
   /**
@@ -66,6 +71,10 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
   const rememberedTextColors = useSettingsStore((s) => s.pdfTextColors);
   const setPdfTextColors = useSettingsStore((s) => s.setPdfTextColors);
   const [textColors, setTextColors] = useState(rememberedTextColors);
+  const [firstPagesOnly, setFirstPagesOnly] = useState(false);
+  const [firstPages, setFirstPages] = useState(String(DEFAULT_FIRST_PAGES));
+  const firstPageCount = Math.floor(Number(firstPages));
+  const firstPagesInvalid = firstPagesOnly && !(firstPageCount >= 1);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -138,6 +147,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
       watermark,
       watermarkText,
       textColors,
+      firstPages: firstPagesOnly ? firstPageCount : null,
     });
   };
 
@@ -253,7 +263,26 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
               <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} />
               <span>{t('pdfExport.watermark')}</span>
             </label>
+            <label className="pdf-export-check">
+              <input type="checkbox" checked={firstPagesOnly} onChange={(e) => setFirstPagesOnly(e.target.checked)} />
+              <span>{t('pdfExport.firstPages')}</span>
+            </label>
           </div>
+
+          {firstPagesOnly && (
+            <div className="pdf-export-field">
+              <span>{t('pdfExport.firstPagesCount')}</span>
+              <input
+                aria-label={t('pdfExport.firstPagesCount')}
+                type="number"
+                min={1}
+                step={1}
+                value={firstPages}
+                onChange={(e) => setFirstPages(e.target.value)}
+                title={t('pdfExport.firstPagesHint')}
+              />
+            </div>
+          )}
 
           {watermark && (
             <div className="pdf-export-field">
@@ -275,7 +304,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim())}>
+          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim()) || firstPagesInvalid}>
             {t('pdfExport.export')}
           </button>
         </div>
