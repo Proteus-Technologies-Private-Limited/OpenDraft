@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   addConnectedIdea, addItem, boardAssetIds, boardBounds, connect, disconnect, newBoard, newImage, newNote,
-  clampItemSize, nearestItem, normalizeBoards, raiseItem, remapBoardAssets, removeItem, spotFor, updateItem, MAX_ITEM_SIZE, MIN_ITEM_SIZE, NOTE_SIZE,
+  clampItemSize, nearestItem, normalizeBoards, raiseItem, remapBoardAssets, removeItem, spotFor, updateItem, MAX_ITEM_SIZE, MIN_ITEM_SIZE, NOTE_SIZE, viewShowing,
 } from './visualBoards';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { remapAssets } from './zipImport';
@@ -110,5 +110,19 @@ describe('moving between cards from the keyboard', () => {
     expect(clampItemSize(2500)).toBe(MAX_ITEM_SIZE);
     expect(clampItemSize(10)).toBe(MIN_ITEM_SIZE);
     expect(clampItemSize(120.4)).toBe(120);
+  });
+});
+
+describe('viewShowing', () => {
+  const view = { x: 0, y: 0, zoom: 1 };
+  it('leaves the view alone when the card is on screen', () => {
+    expect(viewShowing(view, { x: 100, y: 100, w: 50, h: 50 }, 800, 600)).toBe(view);
+  });
+  it('pans just enough to bring an off-screen card in', () => {
+    expect(viewShowing(view, { x: 1000, y: 700, w: 100, h: 50 }, 800, 600)).toEqual({ x: -324, y: -174, zoom: 1 });
+    expect(viewShowing(view, { x: -300, y: -20, w: 100, h: 50 }, 800, 600)).toEqual({ x: 324, y: 44, zoom: 1 });
+  });
+  it('shows the top-left of a card larger than the canvas', () => {
+    expect(viewShowing({ x: 0, y: 0, zoom: 2 }, { x: 500, y: 0, w: 600, h: 100 }, 800, 600).x).toBe(-976);
   });
 });

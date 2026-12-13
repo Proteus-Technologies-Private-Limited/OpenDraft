@@ -264,3 +264,22 @@ export function nearestItem(items: readonly BoardItem[], fromId: string, directi
   }
   return best;
 }
+
+/**
+ * The pan/zoom view moved as little as it takes to show `item` inside a canvas
+ * of `width` by `height`, with `margin` around it. The same view comes back
+ * when the card is already on screen.
+ */
+export function viewShowing<V extends { x: number; y: number; zoom: number }>(
+  view: V, item: Pick<BoardItem, 'x' | 'y' | 'w' | 'h'>, width: number, height: number, margin = 24,
+): V {
+  const shift = (start: number, size: number, room: number) => {
+    const end = start + size;
+    if (start < margin) return margin - start;
+    if (end > room - margin) return Math.max(margin - start, room - margin - end);
+    return 0;
+  };
+  const dx = shift(item.x * view.zoom + view.x, item.w * view.zoom, width);
+  const dy = shift(item.y * view.zoom + view.y, item.h * view.zoom, height);
+  return dx || dy ? { ...view, x: view.x + dx, y: view.y + dy } : view;
+}

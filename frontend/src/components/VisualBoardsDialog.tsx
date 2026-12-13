@@ -20,7 +20,7 @@ import { useAssetStore } from '../stores/assetStore';
 import {
   addConnectedIdea, addItem, boardBounds, BOARD_COLORS, connect, disconnect, newBoard, newImage, newNote,
   raiseItem, removeItem, spotFor, updateItem, clampItemSize, nearestItem, type BoardDirection, IMAGE_SIZE, NOTE_SIZE,
-  type BoardItem, type BoardKind, type VisualBoard,
+  type BoardItem, type BoardKind, type VisualBoard, viewShowing,
 } from '../utils/visualBoards';
 import '../styles/visualBoards.css';
 
@@ -50,6 +50,8 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
+  const listRef = useRef<HTMLUListElement>(null);
+  const newRef = useRef<HTMLDivElement>(null);
   const [gesture, setGesture] = useState<Gesture | null>(null);
   const [draft, setDraft] = useState<BoardItem | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -111,6 +113,23 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const rest = boards.filter((b) => b.id !== board.id);
     setBoards(rest);
     setActiveId(rest[0]?.id ?? null);
+    // The confirm button goes away with the board; keep focus in the dialog so
+    // Escape still closes it.
+    setTimeout(() => {
+      const target = rest.length ? listRef.current?.querySelector<HTMLElement>('button[aria-current="true"]') : newRef.current?.querySelector<HTMLElement>('button');
+      target?.focus();
+    });
+  };
+
+  /**
+   * Pan so a focused card is on screen. The canvas clips its world and moves
+   * it with `view`, so the browser's own scroll-into-view must never apply:
+   * it would scroll the clipped canvas behind the view's back.
+   */
+  const panToItem = (item: BoardItem) => {
+    const r = canvasRef.current?.getBoundingClientRect();
+    if (!r) return;
+    setView((v) => viewShowing(v, item, r.width, r.height));
   };
 
   const addNoteAt = (x: number, y: number, exact = false) => {
@@ -289,7 +308,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       }
       // Arrows go from card to card; from the canvas, to the first card.
       const next = selectedItem ? nearestItem(items, selectedItem.id, direction) : items[0] ?? null;
-      if (next) canvasRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(next.id)}"]`)?.focus();
+      if (next) canvasRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(next.id)}"]`)?.focus({ preventScroll: true });
     }
   };
 
@@ -313,11 +332,11 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="dialog-header" id="vb-title">{t('boards.title')}</div>
           <div className="vb-body">
             <aside className="vb-list">
-              <div className="vb-new">
+              <div className="vb-new" ref={newRef}>
                 <button type="button" className="dialog-btn" onClick={() => create('mind')}><FaProjectDiagram aria-hidden /> {t('boards.newMindMap')}</button>
                 <button type="button" className="dialog-btn" onClick={() => create('mood')}><FaImages aria-hidden /> {t('boards.newMoodBoard')}</button>
               </div>
-              <ul aria-label={t('boards.listLabel')}>
+              <ul aria-label={t('boards.listLabel')} ref={listRef}>
                 {boards.map((b) => (
                   <li key={b.id} className={b.id === board?.id ? 'is-active' : ''}>
                     <button type="button" onClick={() => setActiveId(b.id)} aria-current={b.id === board?.id}>
@@ -385,6 +404,9 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     aria-label={t('boards.canvas', { name: board.name || t('boards.untitled') })}
                     onPointerDown={onCanvasPointerDown} onPointerMove={onCanvasPointerMove}
                     onPointerUp={onCanvasPointerUp} onPointerCancel={onCanvasPointerUp}
+                    // Tab, or a note's editor taking focus, can still make the
+                    // browser scroll this clipped box; undo it, the view pans instead.
+                    onScroll={(e) => { e.currentTarget.scrollLeft = 0; e.currentTarget.scrollTop = 0; }}
                     onDoubleClick={(e) => {
                       if (e.target !== e.currentTarget && !(e.target as Element).classList.contains('vb-world')) return;
                       const p = toWorld(e.clientX, e.clientY);
@@ -415,7 +437,11 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                           style={{ left: item.x, top: item.y, width: item.w, height: item.h, zIndex: item.id === draft?.id ? items.length + 1 : layer + 1 }}
                           role="button" aria-pressed={isSelected(item.id)} aria-label={label(item)}
                           tabIndex={item.id === focusTarget ? 0 : -1} data-item-id={item.id}
-                          onFocus={(e) => { if (e.target === e.currentTarget && !isSelected(item.id)) setSelection({ item: item.id }); }}
+                          onFocus={(e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (!isSelected(item.id)) setSelection({ item: item.id });
+                            panToItem(item);
+                          }}
                           onPointerDown={(e) => startItemGesture(e, item, 'move')}
                           onDoubleClick={(e) => { e.stopPropagation(); setEditingId(item.id); }}>
                           {item.type === 'image' && item.assetId && (
