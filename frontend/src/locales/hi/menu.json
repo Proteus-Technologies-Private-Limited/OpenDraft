@@ -380,7 +380,11 @@
     "research": "शोध",
     "researchTip": "प्रोजेक्ट से PDF, चित्र या सहेजा गया वेब पेज, स्क्रिप्ट के साथ",
     "whoWroteWhat": "किसने क्या लिखा",
-    "whoWroteWhatTip": "हर सहयोगी का लिखा उसके अपने रंग में दिखाएँ"
+    "whoWroteWhatTip": "हर सहयोगी का लिखा उसके अपने रंग में दिखाएँ",
+    "collapseScenes": "दृश्य समेटें",
+    "toggleSceneFold": "यह दृश्य समेटें या फैलाएँ",
+    "collapseAllScenes": "सभी दृश्य समेटें",
+    "expandAllScenes": "सभी दृश्य फैलाएँ"
   },
   "tools": {
     "tools": "टूल्स",

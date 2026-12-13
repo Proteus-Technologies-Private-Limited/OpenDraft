@@ -380,7 +380,11 @@
     "research": "تحقیق",
     "researchTip": "پروجیکٹ سے PDF، تصویر یا محفوظ ویب صفحہ، اسکرپٹ کے ساتھ",
     "whoWroteWhat": "کس نے کیا لکھا",
-    "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں"
+    "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں",
+    "collapseScenes": "مناظر سمیٹیں",
+    "toggleSceneFold": "یہ منظر سمیٹیں یا پھیلائیں",
+    "collapseAllScenes": "تمام مناظر سمیٹیں",
+    "expandAllScenes": "تمام مناظر پھیلائیں"
   },
   "tools": {
     "tools": "ٹولز",

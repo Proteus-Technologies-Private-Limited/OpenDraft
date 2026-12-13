@@ -380,7 +380,11 @@
     "research": "Araştırma",
     "researchTip": "Projeden bir PDF, görsel veya kaydedilmiş web sayfası, senaryonun yanında",
     "whoWroteWhat": "Kim ne yazdı",
-    "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster"
+    "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster",
+    "collapseScenes": "Sahneleri Daralt",
+    "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
+    "collapseAllScenes": "Tüm Sahneleri Daralt",
+    "expandAllScenes": "Tüm Sahneleri Genişlet"
   },
   "tools": {
     "tools": "Araçlar",

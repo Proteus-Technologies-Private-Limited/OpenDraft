@@ -385,7 +385,11 @@
     "research": "Documentación",
     "researchTip": "Un PDF, una imagen o una página web guardada del proyecto, junto al guion",
     "whoWroteWhat": "Quién escribió qué",
-    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color",
+    "collapseScenes": "Contraer escenas",
+    "toggleSceneFold": "Contraer o expandir esta escena",
+    "collapseAllScenes": "Contraer todas las escenas",
+    "expandAllScenes": "Expandir todas las escenas"
   },
   "tools": {
     "tools": "Herramientas",

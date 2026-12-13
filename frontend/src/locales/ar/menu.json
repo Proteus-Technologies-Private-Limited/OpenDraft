@@ -400,7 +400,11 @@
     "research": "المراجع",
     "researchTip": "ملف PDF أو صورة أو صفحة ويب محفوظة من المشروع، بجانب النص",
     "whoWroteWhat": "من كتب ماذا",
-    "whoWroteWhatTip": "تظليل نص كل متعاون بلونه الخاص"
+    "whoWroteWhatTip": "تظليل نص كل متعاون بلونه الخاص",
+    "collapseScenes": "طي المشاهد",
+    "toggleSceneFold": "طي هذا المشهد أو توسيعه",
+    "collapseAllScenes": "طي كل المشاهد",
+    "expandAllScenes": "توسيع كل المشاهد"
   },
   "tools": {
     "tools": "أدوات",

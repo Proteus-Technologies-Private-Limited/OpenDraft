@@ -4056,6 +4056,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ] : []),
           ],
         },
+        {
+          icon: <FaCompressAlt />, label: t('menu:view.collapseScenes'),
+          children: [
+            { label: t('menu:view.toggleSceneFold'), action: () => editor?.chain().focus().toggleSceneFold().run(), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:view.collapseAllScenes'), action: () => editor?.chain().focus().foldAllScenes(true).run(), disabled: !editor },
+            { label: t('menu:view.expandAllScenes'), action: () => editor?.chain().focus().foldAllScenes(false).run(), disabled: !editor },
+          ],
+        },
         { separator: true, label: '' },
         {
           icon: <FaAdjust />, label: t('menu:view.theme'),

@@ -46,6 +46,7 @@ import {
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
@@ -1119,10 +1120,14 @@ const ScreenplayEditor: React.FC = () => {
   pageLayoutRef.current = pageLayout;
   // Phone view: the same pages, reflowed to the screen (see ViewLayout).
   const phoneView = viewLayout === 'phone' || (foldState.foldable && foldState.fold === 'book');
+  // Folded scenes (editor/extensions/SceneFolding) hide whole runs of the
+  // script, so the page breaks would land in the wrong places: while any scene
+  // is folded the sheet is drawn as in speed view.
+  const [scenesFolded, setScenesFolded] = useState(false);
   // Speed view: the page's sheet with the page breaks taken out, for drafting.
   // Focus Mode's text-only option writes on the same sheet.
   const focusPlainActive = useEditorStore((s) => s.focusMode && s.focusPlain) && !isHistoryMode;
-  const speedView = viewLayout === 'speed' || focusPlainActive;
+  const speedView = viewLayout === 'speed' || focusPlainActive || scenesFolded;
   const phoneViewRef = useRef(phoneView);
   phoneViewRef.current = phoneView;
   // Speed view draws no gap between pages, so the overlay must not subtract
@@ -1872,7 +1877,13 @@ const ScreenplayEditor: React.FC = () => {
     const showContd = resolveMoresContds(pageLayoutRef.current).dialogueBreakContd;
     const newOverlays: OverlayInfo[] = [];
     for (const brk of breaks) {
-      const el = children[brk.nodeIndex];
+      let el = children[brk.nodeIndex] as HTMLElement | undefined;
+      if (!el) continue;
+      // A page that starts inside a folded scene has no height on screen: its
+      // marker goes on the folded heading above it, so the status bar and Go
+      // to Page land there instead of on whatever follows the fold.
+      let anchorIndex = brk.nodeIndex;
+      while (el && anchorIndex > 0 && el.classList.contains('sp-folded-away')) el = children[--anchorIndex] as HTMLElement | undefined;
       if (!el) continue;
       const dualGap = brk.dualRow === undefined ? null
         : el.querySelector<HTMLElement>(`[data-dual-row="${brk.dualRow}"]`);
@@ -2415,6 +2426,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
+      SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {
           const st = useEditorStore.getState();
