@@ -151,7 +151,16 @@
     "inNoPlotline": "{{scene}} — em nenhuma trama",
     "addHint": "Adicione uma trama — a história A, a história B, o arco de um personagem — e clique nas cenas que a sustentam.",
     "deleteHeader": "Excluir trama",
-    "deleteConfirm": "Excluir “{{name}}”? As cenas e os beats dela permanecem no roteiro; apenas saem desta trama."
+    "deleteConfirm": "Excluir “{{name}}”? As cenas e os beats dela permanecem no roteiro; apenas saem desta trama.",
+    "setupsPayoffs": "Preparações e pagamentos",
+    "setupsSummary": "Preparações: {{setups}} · Sem pagamento: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nClique para ir à cena",
+    "linksAtScene": "Preparações e pagamentos na cena {{number}} — ir para a cena",
+    "setupLine": "Preparação: {{label}}",
+    "unpaidSetupLine": "Preparação sem pagamento: {{label}}",
+    "payoffLine": "Pagamento: {{label}}",
+    "orphanPayoffLine": "Pagamento sem preparação: {{label}}",
+    "untitledNote": "Nota sem título"
   },
   "indexCards": {
     "title": "Fichas",
@@ -195,7 +204,12 @@
     "sequenceName": "Nome da sequência",
     "renameSequence": "Renomear sequência",
     "deleteSequence": "Excluir sequência (pode ser desfeito)",
-    "untitledSection": "Seção sem título"
+    "untitledSection": "Seção sem título",
+    "target": "Meta",
+    "targetTitle": "Meta de páginas para esta cena",
+    "targetForScene": "Meta de páginas da cena {{number}}",
+    "targetProgress": "Páginas escritas / meta",
+    "targetFailed": "Não foi possível definir a meta de páginas."
   },
   "relMap": {
     "characterA": "Personagem A",
@@ -637,7 +651,16 @@
       "costumes": "Figurinos, em ordem",
       "with": "Com",
       "lines": "Falas"
-    }
+    },
+    "traits": "Seus campos",
+    "traitsHelp": "etnia, deficiência, faixa etária… em cada personagem",
+    "traitValue": "{{field}} de {{name}}",
+    "addTrait": "Adicionar campo",
+    "newTraitPlaceholder": "Novo campo, ex.: Etnia",
+    "traitLimit": "Até {{count}} campos",
+    "removeTrait": "Remover o campo {{field}} de todos os personagens",
+    "removeTraitTitle": "Remover campo",
+    "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?"
   },
   "storyMap": {
     "title": "Mapa da história",
@@ -656,7 +679,15 @@
     "pageView": "Vista de página",
     "closePageView": "Fechar vista de página",
     "noPages": "Ainda não há páginas. Comece a escrever e as páginas aparecem aqui.",
-    "close": "Fechar tela dividida"
+    "close": "Fechar tela dividida",
+    "research": "Pesquisa",
+    "closeResearch": "Fechar Pesquisa",
+    "researchFile": "Arquivo a mostrar",
+    "researchChoose": "Escolha um arquivo…",
+    "researchPick": "Escolha um arquivo acima para lê-lo ao lado do roteiro.",
+    "researchNoProject": "A Pesquisa mostra os arquivos do projeto. Salve este roteiro num projeto para usá-la.",
+    "researchNoFiles": "Este projeto ainda não tem arquivos. Adicione PDFs, imagens ou páginas web salvas no Gerenciador de recursos.",
+    "researchLoadFailed": "Não foi possível carregar os arquivos do projeto."
   },
   "storyPanels": {
     "wideView": "Visão ampla",
@@ -719,7 +750,23 @@
     "noShots": "Nenhuma linha de plano nesta cena. Os planos escritos no roteiro aparecem aqui.",
     "emptyShot": "(plano vazio)",
     "shotCostume": "Qual figurino {{name}} usa no plano {{n}}",
-    "saveFailed": "Não foi possível salvar a cena. Tente novamente."
+    "saveFailed": "Não foi possível salvar a cena. Tente novamente.",
+    "addFrame": "Adicionar um quadro de storyboard ao plano {{n}}",
+    "frameFailed": "Não foi possível adicionar o quadro: {{message}}",
+    "shotField": {
+      "size": "Enquadramento do plano {{n}}",
+      "angle": "Ângulo do plano {{n}}",
+      "movement": "Movimento de câmera do plano {{n}}",
+      "lens": "Lente do plano {{n}}",
+      "setup": "Tempo de preparação do plano {{n}}, em minutos"
+    },
+    "shotFieldEmpty": {
+      "size": "Enquadramento",
+      "angle": "Ângulo",
+      "movement": "Movimento"
+    },
+    "lensPlaceholder": "Lente",
+    "setupMinutes": "min de preparação"
   },
   "popout": {
     "movePanel": "Mover {{panel}} para uma nova janela",

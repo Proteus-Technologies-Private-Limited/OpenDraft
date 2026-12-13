@@ -14,6 +14,18 @@
          unaffected. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Open Draft - Screenwriting</title>
+    <!-- open-draft.com serves this page at its root and at every route of the
+         web app, and the website lives beside it under /about/, /blog/ and
+         /user-manual/. These tags are what search results and link previews
+         show for the most-linked address; the noscript block below gives
+         crawlers that do not run the app a way into the site. -->
+    <meta name="description" content="OpenDraft is free, open-source screenwriting software. Write in your browser, or get the desktop and mobile apps. Real-time collaboration, beat boards and version control. No subscription." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenDraft" />
+    <meta property="og:title" content="OpenDraft — Free Screenwriting Software" />
+    <meta property="og:description" content="Write screenplays in your browser for free, or get the desktop and mobile apps. Open source, with real-time collaboration." />
+    <meta property="og:image" content="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // Built-ins the app and its libraries call that Safari 15.0–15.3 lacks
       // (iOS 15 and macOS 12 web views that have not taken 15.4) — and, for
@@ -138,6 +150,15 @@
     </script>
   </head>
   <body>
+    <noscript>
+      <p>OpenDraft is free, open-source screenwriting software. The editor needs JavaScript.</p>
+      <p>
+        <a href="https://open-draft.com/about/">About OpenDraft</a> ·
+        <a href="https://open-draft.com/about/#download">Download the apps</a> ·
+        <a href="https://open-draft.com/blog/">Blog</a> ·
+        <a href="https://open-draft.com/user-manual/">User manual</a>
+      </p>
+    </noscript>
     <div id="root"></div>
     <script>
       // Set by main.tsx the moment it is about to mount React. Until then a

@@ -192,6 +192,9 @@
     "exportBreakdownSheetsTip": "Chaque scène sur sa propre page : distribution, costumes et tout ce qui y est étiqueté, en PDF",
     "exportSubmission": "Dossier d’envoi…",
     "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
+    "subtitlesSrt": "Sous-titres (.srt)",
+    "subtitlesVtt": "Sous-titres (.vtt)",
+    "subtitlesTip": "Chaque réplique en sous-titre minuté : d’après la durée des lignes dans un script AV, d’après l’estimation de durée dans un scénario",
     "avSpreadsheet": "Tableur AV (.xlsx)",
     "avSpreadsheet2": "Tableur AV (.csv)",
     "avPlainText": "Texte brut AV (.txt)",
@@ -375,7 +378,14 @@
     "secondPane": "Deuxième volet",
     "pageView": "Vue Page",
     "sceneDetails": "Détails de la scène",
-    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans"
+    "sceneDetailsTip": "La scène où se trouve le curseur : qui est là, ce que chacun porte, l’aspect du lieu et ses plans",
+    "focusStrip": "Bandeau du nombre de mots",
+    "focusPlain": "Texte seul (sans bords de page)",
+    "focusSound": "Sons de frappe",
+    "research": "Documentation",
+    "researchTip": "Un PDF, une image ou une page web enregistrée du projet, à côté du script",
+    "whoWroteWhat": "Qui a écrit quoi",
+    "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
   },
   "tools": {
     "tools": "Outils",
@@ -437,6 +447,8 @@
   "help": {
     "help": "Aide",
     "userManual": "Manuel d’utilisation…",
+    "website": "Site web d’OpenDraft",
+    "getApps": "Obtenir les applications de bureau et mobiles",
     "checking": "Vérification…",
     "checkForUpdates": "Rechercher des mises à jour…",
     "experimentalUpdates": "Mises à jour expérimentales",

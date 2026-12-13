@@ -60,6 +60,18 @@ describe('choosing what to keep', () => {
     expect(scenesWithCharacter(script, 'dev')).toEqual([2]);
   });
 
+  it('finds speakers who only speak inside AV cells, and keeps their blocks', () => {
+    const cell = (...content: JSONContent[]): JSONContent => ({ type: 'avCell', content });
+    const p = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
+    const av: JSONContent = { type: 'doc', content: [
+      p('action', 'Open.'),
+      { type: 'avBlock', content: [{ type: 'avRow', content: [cell(p('action', 'Wide.')), cell(p('character', 'NARRATOR'), p('dialogue', 'Once.'))] }] },
+    ] };
+    expect(speakingCharacters(av)).toEqual(['NARRATOR']);
+    const keep = keepCharacter(av, 'narrator');
+    expect([keep(0), keep(1)]).toEqual([false, true]);
+  });
+
   it('keeps a character\'s cues and speeches, and nothing else', () => {
     const keep = keepCharacter(script, 'MAYA');
     const kept = (script.content ?? []).map((_, i) => i).filter(keep);

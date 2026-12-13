@@ -13,14 +13,14 @@ import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { REVIEW_SNAPSHOT_KEY } from '../utils/reviewSave';
-import { withoutSuggestionsJSON } from '../editor/suggestions';
+import { EditorState } from '@tiptap/pm/state';
 import { api } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
 import { buildSaveContent } from '../utils/saveContent';
 import { showToast } from './Toast';
 import {
-  countElements, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removedCount, removeElementsTransaction, type RemovableElement,
+  countElements, withoutSuggestionsDoc, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removedCount, removeElementsTransaction, type RemovableElement,
 } from '../utils/removeElements';
 
 export default function RemoveElementsDialog({ editor, isCollabGuest = false, onClose }: {
@@ -62,7 +62,8 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
   // A message about the last attempt goes once the choice it was about changes.
   useEffect(() => setProblem(null), [chosen, notes, mode, copyName]);
 
-  const counts = useMemo(() => (doc ? countElements(doc) : {}), [doc]);
+  // A copy is made from the script without pending suggestions, so it is counted that way too.
+  const counts = useMemo(() => (doc ? countElements(mode === 'copy' ? withoutSuggestionsDoc(doc) : doc) : {}), [doc, mode]);
   const present = REMOVABLE_ELEMENTS.filter((type) => counts[type]);
   const label = (type: RemovableElement) =>
     type === 'screenplayImage' ? t('removeElements.images') : t(`editor:elements.${type}`);
@@ -104,13 +105,16 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
   const apply = async () => {
     if (!editor || editor.isDestroyed || disabled) return;
     setProblem(null);
-    const tr = removeElementsTransaction(editor.state, chosen, mode === 'copy' && notes);
+    const source = mode === 'copy'
+      ? EditorState.create({ doc: withoutSuggestionsDoc(editor.state.doc) })
+      : editor.state;
+    const tr = removeElementsTransaction(source, chosen, mode === 'copy' && notes);
     if (!tr) {
       setProblem(t('removeElements.wouldEmpty'));
       return;
     }
     // An element alone in an AV cell or a dual dialogue column stays, or its row or column would break.
-    const removed = removedCount(editor.state.doc, tr.doc, chosen);
+    const removed = removedCount(source.doc, tr.doc, chosen);
     if (removed === 0 && !(mode === 'copy' && notes)) {
       setProblem(t('removeElements.allKept'));
       return;
@@ -129,8 +133,7 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
     if (!project || nameProblem) return;
     setBusy(true);
     try {
-      // The copy is the script as it stands without anyone's pending suggestions, as exports print it.
-      const content: Record<string, unknown> = { ...buildSaveContent(editor), ...withoutSuggestionsJSON(tr.doc.toJSON()) };
+      const content: Record<string, unknown> = { ...buildSaveContent(editor), ...tr.doc.toJSON() };
       if (notes) Object.assign(content, { _notes: [], _generalNotes: [] });
       // The copy starts its own history: the original's pending review is not its own.
       delete content[REVIEW_SNAPSHOT_KEY];

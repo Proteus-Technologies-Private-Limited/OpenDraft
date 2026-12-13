@@ -275,6 +275,7 @@
     "describeAction": "Describe the action...",
     "actionDescription": "Action description...",
     "bodyText": "Body text...",
+    "prose": "Prose...",
     "preRoll": "Pre-roll text...",
     "panelDescription": "What the artist draws in this panel..."
   },
@@ -321,5 +322,10 @@
   "dualDialogue": {
     "placeCursor": "Place cursor on a character or dialogue element",
     "needsTwoGroups": "Dual dialogue requires two adjacent character/dialogue groups"
+  },
+  "authors": {
+    "title": "Who wrote what:",
+    "none": "No text from a collaboration session yet",
+    "hide": "Hide who wrote what"
   }
 }

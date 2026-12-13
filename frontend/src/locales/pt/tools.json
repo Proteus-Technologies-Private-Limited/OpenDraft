@@ -5,7 +5,7 @@
     "excerpts": "Os trechos são limitados a 180 caracteres; as exportações incluem todos os resultados.",
     "dialogueSkipped": "As verificações de diálogo foram ignoradas. O formato deve ativar Personagem e Diálogo e definir Diálogo como a ação de Enter após Personagem.",
     "title": "Verificação do roteiro",
-    "intro": "Verificações locais de referências, diálogos e notas abertas. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
+    "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e pagamentos. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
     "summary": "Itens para revisar: {{count}}",
     "clean": "Nenhum item encontrado nestas verificações.",
     "emptyScript": "O roteiro não tem texto imprimível.",
@@ -22,7 +22,10 @@
     "scene": "Cena",
     "finding": "Item",
     "excerpt": "Trecho",
-    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado."
+    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado.",
+    "unpaidSetup": "Esta preparação nunca é paga.",
+    "payoffWithoutSetup": "Este pagamento não tem preparação.",
+    "payoffBeforeSetup": "Este pagamento vem antes da sua preparação, “{{reference}}”."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",
@@ -168,7 +171,8 @@
     "empty": "Ainda não há nada para relatar.",
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
-    "exportPdf": "Exportar PDF…"
+    "exportPdf": "Exportar PDF…",
+    "picture": "Imagem"
   },
   "pdfExport": {
     "untitledScene": "Cena sem título",
@@ -500,7 +504,26 @@
       "start": "Iniciar sprint",
       "noBackspace": "Sem apagar — continue avançando; Backspace e Delete não fazem nada até o sprint terminar"
     },
-    "note": "As palavras escritas são contadas a partir dos seus roteiros alguns segundos depois de você parar de digitar, e ficam apenas neste dispositivo. Abrir um roteiro, importações e colagens grandes não são contados."
+    "note": "As palavras escritas são contadas a partir dos seus roteiros alguns segundos depois de você parar de digitar, e ficam apenas neste dispositivo. Abrir um roteiro, importações e colagens grandes não são contados.",
+    "draft": {
+      "label": "Meta do rascunho",
+      "unit": "Unidade da meta do rascunho",
+      "by": "até",
+      "deadline": "Prazo",
+      "progress": "{{done}} de {{target}}",
+      "perDay": "{{amount}} por dia, faltam {{days}}",
+      "reached": "meta alcançada",
+      "passed": "prazo encerrado",
+      "pages_one": "{{count}} página",
+      "pages_many": "{{count}} de páginas",
+      "pages_other": "{{count}} páginas",
+      "words_one": "{{count}} palavra",
+      "words_many": "{{count}} de palavras",
+      "words_other": "{{count}} palavras",
+      "days_one": "{{count}} dia",
+      "days_many": "{{count}} de dias",
+      "days_other": "{{count}} dias"
+    }
   },
   "renameCharacter": {
     "enterName": "Digite um nome.",
@@ -559,7 +582,8 @@
     "clickToEditTags": "Clique para editar as tags",
     "noTags": "sem tags",
     "download": "Baixar",
-    "title": "Gerenciador de recursos"
+    "title": "Gerenciador de recursos",
+    "openBeside": "Abrir ao lado do roteiro"
   },
   "assetViewer": {
     "noAudio": "Seu navegador não é compatível com o elemento de áudio.",
@@ -567,7 +591,8 @@
     "download": "Baixar arquivo",
     "close": "Fechar visualizador de recursos",
     "loading": "Carregando...",
-    "loadFailed": "Falha ao carregar o conteúdo de texto"
+    "loadFailed": "Falha ao carregar o conteúdo de texto",
+    "fileFailed": "Não foi possível carregar este arquivo."
   },
   "sceneSpacing": {
     "title": "Usar o espaçamento padrão dos cabeçalhos de cena?",
@@ -767,6 +792,9 @@
     "locked": "As páginas estão bloqueadas, então uma linha economizada só libera espaço na própria página. O número de páginas cai depois que as páginas são desbloqueadas.",
     "spaceMark": "Espaço a mais",
     "previewLimit": "Mostrando os primeiros {{shown}} de {{total}} parágrafos em cada lista."
+  },
+  "characterHighlight": {
+    "label": "Destacar as falas de"
   },
   "thesaurus": {
     "title": "Dicionário de sinônimos",

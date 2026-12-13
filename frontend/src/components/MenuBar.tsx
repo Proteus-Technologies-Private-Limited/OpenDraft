@@ -149,7 +149,8 @@ import {
   supportsOpenInPlace,
   type InPlaceDocument,
 } from '../utils/fileOps';
-import { isDesktopTauri, isWeb, printRoute, supportsApplePencil, supportsMultipleWindows } from '../services/platform';
+import { isDesktopTauri, isWeb, openExternal, printRoute, supportsApplePencil, supportsMultipleWindows } from '../services/platform';
+import { DOWNLOAD_APPS_URL, WEBSITE_URL } from '../services/siteLinks';
 import {
   checkForUpdate,
   betaUpdatesAvailableHere,
@@ -236,6 +237,8 @@ import {
   FaInfoCircle,
   FaBook,
   FaBookOpen,
+  FaGlobe,
+  FaDownload,
   FaStar,
   FaStethoscope,
   FaClipboardCheck,
@@ -276,6 +279,8 @@ import {
   FaTrashAlt,
   FaTextHeight,
   FaThLarge,
+  FaPaperclip,
+  FaClosedCaptioning,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -297,6 +302,7 @@ import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
+import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
@@ -498,6 +504,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setNotesVisible,
     tagsVisible,
     setTagsVisible,
+    authorsVisible,
+    setAuthorsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -529,6 +537,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setFocusTypewriter,
     focusDim,
     setFocusDim,
+    focusStrip,
+    setFocusStrip,
+    focusPlain,
+    setFocusPlain,
+    focusSound,
+    setFocusSound,
     viewLayout,
     setViewLayout,
     zoomLevel,
@@ -579,6 +593,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setNotesVisible',
     'tagsVisible',
     'setTagsVisible',
+    'authorsVisible',
+    'setAuthorsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -610,6 +626,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setFocusTypewriter',
     'focusDim',
     'setFocusDim',
+    'focusStrip',
+    'setFocusStrip',
+    'focusPlain',
+    'setFocusPlain',
+    'focusSound',
+    'setFocusSound',
     'viewLayout',
     'setViewLayout',
     'zoomLevel',
@@ -1456,6 +1478,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * live store still holds a pending suggested heading, `exportJSON` does not).
    */
   const [pdfExportScenes, setPdfExportScenes] = useState<string[]>([]);
+  const [pdfExportCharacters, setPdfExportCharacters] = useState<string[]>([]);
   // File › Delete Script…: what the dialog shows, captured when it opens so a
   // later change to the editor cannot retarget the delete.
   const [deleteScriptInfo, setDeleteScriptInfo] = useState<{
@@ -2469,6 +2492,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+    if (!editor) return;
+    try {
+      const { downloadSubtitles } = await import('../utils/subtitles');
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+    } catch (err) {
+      console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
   /** Everything the PDF exporter needs beyond the document itself. Shared, so
    *  what Print sends to the printer is the file Export would have written. */
   const pdfOptions = useCallback((json: JSONContent): PDFExportOptions => {
@@ -2508,13 +2542,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
-  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string) => {
+  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
     if (!sidesDoc) return;
     const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
       ...pdfOptions(sidesDoc),
       // Sides are script pages; the title page never goes with them.
       includeTitlePage: false,
       pageSelection: selection,
+      highlightCharacters: highlight,
     });
     if (warning) showToast(warning, 'error');
   }, [sidesDoc, documentTitle, pageLayout, pdfOptions]);
@@ -2526,7 +2561,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * something only the exporter can lay out. Throws to the dialog, which says
    * why; a font warning still reaches a toast.
    */
-  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string) => {
+  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
     if (!sidesDoc) return;
     const route = printRoute();
     showToast(route === 'ios-share-sheet'
@@ -2536,6 +2571,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       ...pdfOptions(sidesDoc),
       includeTitlePage: false,
       pageSelection: selection,
+      highlightCharacters: highlight,
     });
     const { printPDFOnRoute } = await import('../utils/printPdf');
     const outcome = await printPDFOnRoute(bytes, filename, route, isDesktopTauri());
@@ -2642,7 +2678,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     // Number the scenes from the same document the export will use, so a
     // pending suggestion cannot shift the list against the file.
-    setPdfExportScenes(sceneHeadings(exportJSON(editor)));
+    const json = exportJSON(editor);
+    setPdfExportScenes(sceneHeadings(json));
+    setPdfExportCharacters(speakingCharacters(json));
     setPdfExportOpen(true);
   }, [editor]);
 
@@ -2742,6 +2780,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
+        highlightCharacters: choice.highlightCharacters,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
@@ -3546,6 +3585,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             disabled: !editor,
           },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('srt'); },
+            disabled: !editor,
+          },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('vtt'); },
+            disabled: !editor,
+          },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
           ...(hasAv
@@ -3948,6 +3999,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                     { icon: <FaTh />, ...check(shownPane === 'index-cards' && splitShown, t('menu:view.indexCards'), true), action: () => setSplitScreenPane('index-cards') },
                     { icon: <FaListUl />, ...check(shownPane === 'outline' && splitShown, t('menu:view.outline'), true), action: () => setSplitScreenPane('outline') },
                     { icon: <FaStream />, ...check(shownPane === 'beat-board' && splitShown, t('menu:view.beatBoard'), true), action: () => setSplitScreenPane('beat-board') },
+                    { icon: <FaPaperclip />, ...check(shownPane === 'research' && splitShown, t('menu:view.research'), true), title: t('menu:view.researchTip'), action: () => setSplitScreenPane('research') },
                   ],
                 },
               ],
@@ -3975,6 +4027,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaHighlighter />, ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
+            { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
           ],
         },
         {
@@ -4016,6 +4069,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: formatShortcut(FOCUS_MODE_SHORTCUT), action: () => setFocusMode(!focusMode) },
             { separator: true, label: '' },
             { ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
+            { ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
+            { ...check(focusPlain, t('menu:view.focusPlain')), action: () => setFocusPlain(!focusPlain) },
+            { ...check(focusSound, t('menu:view.focusSound')), action: () => setFocusSound(!focusSound) },
             { separator: true, label: '' },
             { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
             { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
@@ -4312,6 +4368,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   };
 
+  const openSite = async (url: string) => {
+    try {
+      await openExternal(url);
+    } catch (err) {
+      console.error('[MenuBar] could not open the website:', url, err);
+      showToast(t('menu:manual.errors.openPage'), 'error');
+    }
+  };
+
   const helpMenu: MenuSection = {
     id: 'Help',
     label: t('menu:help.help'),
@@ -4321,6 +4386,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
         label: t('menu:help.userManual'),
         action: () => setManualOpen(true),
       },
+      // The website shares open-draft.com with the web app, which keeps the
+      // root, so this is how someone who arrived at the editor finds it.
+      {
+        icon: <FaGlobe />,
+        label: t('menu:help.website'),
+        action: () => { void openSite(WEBSITE_URL); },
+      },
+      // Someone with an app installed already has one.
+      ...(isWeb() ? [{
+        icon: <FaDownload />,
+        label: t('menu:help.getApps'),
+        action: () => { void openSite(DOWNLOAD_APPS_URL); },
+      }] : []),
       { separator: true, label: '' },
       // Meaningless in a browser, where a reload already serves the newest
       // build, so it is not offered there.
@@ -5810,6 +5888,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {pdfExportOpen && (
       <PdfExportDialog
         scenes={pdfExportScenes}
+        characters={pdfExportCharacters}
         onExport={handleExportPDFWithChoice}
         onClose={() => setPdfExportOpen(false)}
       />

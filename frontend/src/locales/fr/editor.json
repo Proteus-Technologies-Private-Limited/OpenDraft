@@ -277,6 +277,7 @@
     "describeAction": "Décrivez l’action...",
     "actionDescription": "Description de l’action...",
     "bodyText": "Corps du texte...",
+    "prose": "Texte en prose...",
     "preRoll": "Texte d’introduction...",
     "panelDescription": "Ce que l’artiste dessine dans cette case..."
   },
@@ -324,5 +325,10 @@
   "dualDialogue": {
     "placeCursor": "Placez le curseur sur un élément Personnage ou Dialogue",
     "needsTwoGroups": "Le dialogue simultané nécessite deux groupes Personnage/Dialogue adjacents"
+  },
+  "authors": {
+    "title": "Qui a écrit quoi :",
+    "none": "Pas encore de texte d’une session de collaboration",
+    "hide": "Masquer qui a écrit quoi"
   }
 }

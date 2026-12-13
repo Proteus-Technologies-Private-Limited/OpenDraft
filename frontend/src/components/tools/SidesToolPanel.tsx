@@ -10,6 +10,7 @@ import {
 } from '../../utils/pageSelection';
 import { exportPDF } from '../../utils/pdfExporter';
 import type { LoadedScript } from './toolTypes';
+import CharacterHighlightPicker from '../CharacterHighlightPicker';
 
 interface Props {
   loaded: LoadedScript;
@@ -33,12 +34,14 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
   const [character, setCharacter] = useState(characters[0] ?? '');
   const [location, setLocation] = useState(locations[0] ?? '');
   const [twoUp, setTwoUp] = useState(false);
+  const [highlight, setHighlight] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setChosen(new Set(scenes.length > 0 ? [0] : []));
     setCharacter(characters[0] ?? '');
     setLocation(locations[0] ?? '');
+    setHighlight([]);
   }, [characters, locations, scenes]);
 
   const toggleScene = (index: number) => {
@@ -75,6 +78,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         documentTitle: loaded.title,
         includeTitlePage: false,
         pageSelection: built.selection,
+        highlightCharacters: highlight,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -82,7 +86,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [built, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
+  }, [built, highlight, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
 
   return (
     <section className="od-tools-panel">
@@ -172,6 +176,10 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
           <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} />
           <span>{t('tools:sides.twoUp')}</span>
         </label>
+      </div>
+
+      <div style={{ marginTop: 12 }}>
+        <CharacterHighlightPicker characters={characters} value={highlight} onChange={setHighlight} />
       </div>
 
       <div style={{ marginTop: 16 }}>

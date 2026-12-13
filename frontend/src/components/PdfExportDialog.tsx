@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
+import CharacterHighlightPicker from './CharacterHighlightPicker';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -29,6 +30,8 @@ export interface PdfExportChoice {
   watermarkText: string;
   /** Print text colours and highlights (#226). */
   textColors: boolean;
+  /** Characters whose lines are highlighted, in the order chosen. */
+  highlightCharacters: string[];
 }
 
 interface Props {
@@ -38,11 +41,13 @@ interface Props {
    * so the numbers here cannot shift against the file.
    */
   scenes: string[];
+  /** The characters who speak in it, for "Highlight lines of". */
+  characters: string[];
   onClose: () => void;
   onExport: (choice: PdfExportChoice) => void;
 }
 
-const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
+const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExport }) => {
   const { t } = useTranslation(['tools', 'common']);
   const includeTitlePageInOutput = useEditorStore((s) => s.includeTitlePageInOutput);
   const sceneNumbersVisible = useEditorStore((s) => s.sceneNumbersVisible);
@@ -66,6 +71,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
   const rememberedTextColors = useSettingsStore((s) => s.pdfTextColors);
   const setPdfTextColors = useSettingsStore((s) => s.setPdfTextColors);
   const [textColors, setTextColors] = useState(rememberedTextColors);
+  const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -138,6 +144,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
       watermark,
       watermarkText,
       textColors,
+      highlightCharacters,
     });
   };
 
@@ -254,6 +261,8 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
               <span>{t('pdfExport.watermark')}</span>
             </label>
           </div>
+
+          <CharacterHighlightPicker characters={characters} value={highlightCharacters} onChange={setHighlightCharacters} />
 
           {watermark && (
             <div className="pdf-export-field">

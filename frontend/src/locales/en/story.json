@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — in no plotline",
     "addHint": "Add a plotline — the A story, the B story, a character’s arc — then click the scenes that carry it.",
     "deleteHeader": "Delete Plotline",
-    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline."
+    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline.",
+    "setupsPayoffs": "Setups & payoffs",
+    "setupsSummary": "Setups: {{setups}} · Unpaid: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nClick to go to the scene",
+    "linksAtScene": "Setups and payoffs in scene {{number}} — go to the scene",
+    "setupLine": "Setup: {{label}}",
+    "unpaidSetupLine": "Setup, no payoff: {{label}}",
+    "payoffLine": "Payoff: {{label}}",
+    "orphanPayoffLine": "Payoff, no setup: {{label}}",
+    "untitledNote": "Untitled note"
   },
   "indexCards": {
     "title": "Index Cards",
@@ -191,7 +200,12 @@
     "sequenceName": "Sequence name",
     "renameSequence": "Rename sequence",
     "deleteSequence": "Delete sequence (undoable)",
-    "untitledSection": "Untitled section"
+    "untitledSection": "Untitled section",
+    "target": "Target",
+    "targetTitle": "Page target for this scene",
+    "targetForScene": "Page target for scene {{number}}",
+    "targetProgress": "Pages written / page target",
+    "targetFailed": "Could not set the page target."
   },
   "relMap": {
     "characterA": "Character A",
@@ -621,7 +635,16 @@
       "costumes": "Costumes, in order",
       "with": "With",
       "lines": "Lines"
-    }
+    },
+    "traits": "Your fields",
+    "traitsHelp": "ethnicity, disability, age range… on every character",
+    "traitValue": "{{field}} of {{name}}",
+    "addTrait": "Add field",
+    "newTraitPlaceholder": "New field, e.g. Ethnicity",
+    "traitLimit": "Up to {{count}} fields",
+    "removeTrait": "Remove the {{field}} field from every character",
+    "removeTraitTitle": "Remove field",
+    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?"
   },
   "storyMap": {
     "title": "Story Map",
@@ -640,7 +663,15 @@
     "pageView": "Page View",
     "closePageView": "Close Page View",
     "noPages": "No pages yet. Start writing and the pages appear here.",
-    "close": "Close split screen"
+    "close": "Close split screen",
+    "research": "Research",
+    "closeResearch": "Close Research",
+    "researchFile": "File to show",
+    "researchChoose": "Choose a file…",
+    "researchPick": "Choose a file above to read it beside the script.",
+    "researchNoProject": "Research shows the project's files. Save this script in a project to use it.",
+    "researchNoFiles": "This project has no files yet. Add PDFs, images or saved web pages in the Asset Manager.",
+    "researchLoadFailed": "Could not load the project's files."
   },
   "storyPanels": {
     "wideView": "Wide view",
@@ -702,7 +733,23 @@
     "noShots": "No shot lines in this scene. Shots written in the script appear here.",
     "emptyShot": "(empty shot)",
     "shotCostume": "Which costume {{name}} wears in shot {{n}}",
-    "saveFailed": "Could not save the scene. Try again."
+    "saveFailed": "Could not save the scene. Try again.",
+    "addFrame": "Add a storyboard frame to shot {{n}}",
+    "frameFailed": "Could not add the frame: {{message}}",
+    "shotField": {
+      "size": "Size of shot {{n}}",
+      "angle": "Angle of shot {{n}}",
+      "movement": "Camera movement of shot {{n}}",
+      "lens": "Lens of shot {{n}}",
+      "setup": "Setup time of shot {{n}}, in minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Size",
+      "angle": "Angle",
+      "movement": "Movement"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "min setup"
   },
   "popout": {
     "movePanel": "Move {{panel}} to a new window",

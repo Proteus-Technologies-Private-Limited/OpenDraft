@@ -160,7 +160,16 @@
     "inNoPlotline": "{{scene}} — ليس في أي خط درامي",
     "addHint": "أضف خطًا دراميًا — القصة أ، القصة ب، قوس شخصية — ثم انقر المشاهد التي تحمله.",
     "deleteHeader": "حذف الخط الدرامي",
-    "deleteConfirm": "حذف “{{name}}”؟ تبقى مشاهده ونقاطه الدرامية في السيناريو؛ وتغادر هذا الخط الدرامي فقط."
+    "deleteConfirm": "حذف “{{name}}”؟ تبقى مشاهده ونقاطه الدرامية في السيناريو؛ وتغادر هذا الخط الدرامي فقط.",
+    "setupsPayoffs": "التمهيدات والثمار",
+    "setupsSummary": "التمهيدات: {{setups}} · بلا ثمرة: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nانقر للانتقال إلى المشهد",
+    "linksAtScene": "التمهيدات والثمار في المشهد {{number}} — الانتقال إلى المشهد",
+    "setupLine": "تمهيد: {{label}}",
+    "unpaidSetupLine": "تمهيد بلا ثمرة: {{label}}",
+    "payoffLine": "ثمرة: {{label}}",
+    "orphanPayoffLine": "ثمرة بلا تمهيد: {{label}}",
+    "untitledNote": "ملاحظة بلا عنوان"
   },
   "indexCards": {
     "title": "البطاقات",
@@ -207,7 +216,12 @@
     "sequenceName": "اسم التتابع",
     "renameSequence": "إعادة تسمية التتابع",
     "deleteSequence": "حذف التتابع (يمكن التراجع)",
-    "untitledSection": "قسم بلا عنوان"
+    "untitledSection": "قسم بلا عنوان",
+    "target": "الهدف",
+    "targetTitle": "هدف الصفحات لهذا المشهد",
+    "targetForScene": "هدف الصفحات للمشهد {{number}}",
+    "targetProgress": "الصفحات المكتوبة / الهدف",
+    "targetFailed": "تعذّر تعيين هدف الصفحات."
   },
   "relMap": {
     "characterA": "الشخصية أ",
@@ -685,7 +699,16 @@
       "costumes": "الأزياء بالترتيب",
       "with": "مع",
       "lines": "الأسطر"
-    }
+    },
+    "traits": "حقولك",
+    "traitsHelp": "الأصل العرقي، الإعاقة، الفئة العمرية… لكل شخصية",
+    "traitValue": "{{field}} لـ {{name}}",
+    "addTrait": "إضافة حقل",
+    "newTraitPlaceholder": "حقل جديد، مثل الأصل العرقي",
+    "traitLimit": "حتى {{count}} حقلًا",
+    "removeTrait": "إزالة حقل {{field}} من كل الشخصيات",
+    "removeTraitTitle": "إزالة الحقل",
+    "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟"
   },
   "storyMap": {
     "title": "خريطة القصة",
@@ -704,7 +727,15 @@
     "pageView": "عرض الصفحة",
     "closePageView": "إغلاق عرض الصفحة",
     "noPages": "لا توجد صفحات بعد. ابدأ الكتابة وستظهر الصفحات هنا.",
-    "close": "إغلاق تقسيم الشاشة"
+    "close": "إغلاق تقسيم الشاشة",
+    "research": "المراجع",
+    "closeResearch": "إغلاق المراجع",
+    "researchFile": "الملف المعروض",
+    "researchChoose": "اختر ملفًا…",
+    "researchPick": "اختر ملفًا من الأعلى لتقرأه بجانب النص.",
+    "researchNoProject": "تعرض المراجع ملفات المشروع. احفظ هذا النص في مشروع لاستخدامها.",
+    "researchNoFiles": "لا توجد ملفات في هذا المشروع بعد. أضف ملفات PDF أو صورًا أو صفحات ويب محفوظة من مدير الأصول.",
+    "researchLoadFailed": "تعذّر تحميل ملفات المشروع."
   },
   "storyPanels": {
     "wideView": "عرض واسع",
@@ -770,7 +801,23 @@
     "noShots": "لا أسطر لقطات في هذا المشهد. تظهر هنا اللقطات المكتوبة في السيناريو.",
     "emptyShot": "(لقطة فارغة)",
     "shotCostume": "أي زيّ يرتديه {{name}} في اللقطة {{n}}",
-    "saveFailed": "تعذّر حفظ المشهد. حاول مرة أخرى."
+    "saveFailed": "تعذّر حفظ المشهد. حاول مرة أخرى.",
+    "addFrame": "إضافة إطار لوحة قصة إلى اللقطة {{n}}",
+    "frameFailed": "تعذّرت إضافة الإطار: {{message}}",
+    "shotField": {
+      "size": "حجم اللقطة {{n}}",
+      "angle": "زاوية اللقطة {{n}}",
+      "movement": "حركة الكاميرا في اللقطة {{n}}",
+      "lens": "عدسة اللقطة {{n}}",
+      "setup": "وقت تجهيز اللقطة {{n}} بالدقائق"
+    },
+    "shotFieldEmpty": {
+      "size": "الحجم",
+      "angle": "الزاوية",
+      "movement": "الحركة"
+    },
+    "lensPlaceholder": "العدسة",
+    "setupMinutes": "د تجهيز"
   },
   "popout": {
     "movePanel": "نقل {{panel}} إلى نافذة جديدة",

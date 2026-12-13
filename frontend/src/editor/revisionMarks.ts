@@ -28,6 +28,10 @@
  * With Revision Mode off, newly inserted text is stripped of the attribute
  * instead: `textStyle` is inclusive, so text typed next to a revised run, or
  * pasted from one, would otherwise inherit it.
+ *
+ * The same pass records who wrote the text in a collaboration session — the
+ * `author` attribute, editor/authorship — so it is kept out of the same
+ * transactions and waits out the same IME compositions.
  */
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
@@ -39,6 +43,7 @@ import { isHistoryTransaction } from '@tiptap/pm/history';
 import {
   REVISION_COLORS, latestRevision, revisionMarkFor, type RevisionSettings,
 } from './revisionColors';
+import { AUTHOR_ATTR } from './authorship';
 
 /** The mark that carries the revision, and the attribute it is carried in. */
 export const REVISION_CARRIER = 'textStyle';
@@ -47,6 +52,10 @@ export const REVISED_ATTR = 'revised';
 
 /** Set on a transaction to keep it out of revision marking entirely. */
 export const REVISION_SKIP_META = 'revisionSkip';
+
+/** Set on a transaction that moves or accepts text someone already wrote: it is
+ *  still marked as revised, but keeps the name of whoever wrote it. */
+export const KEEP_AUTHOR_META = 'keepAuthor';
 
 /** y-prosemirror's sync plugin key, as `tr.getMeta` sees it. Named by string so
  *  this module does not pull in Yjs; `new PluginKey('y-sync')` keys as 'y-sync$'. */
@@ -57,6 +66,8 @@ export interface RevisionConfig {
   enabled: boolean;
   /** The current revision colour name, e.g. "Blue". */
   color: string;
+  /** Who is typing, in a collaboration session; null or absent records no one. */
+  author?: string | null;
 }
 
 interface Range {
@@ -64,6 +75,8 @@ interface Range {
   to: number;
   /** The edit removed content here. */
   deleted: boolean;
+  /** The text here was moved or accepted, not written: leave its author alone. */
+  keepAuthor?: boolean;
 }
 
 interface PluginState {
@@ -77,9 +90,9 @@ export const revisionPluginKey = new PluginKey<PluginState>('revisionMarks');
 
 // ── Reading and writing the attribute ───────────────────────────────────
 
-function carrierType(state: { schema: EditorState['schema'] }): MarkType | undefined {
+function carrierType(state: { schema: EditorState['schema'] }, attr = REVISION_ATTR): MarkType | undefined {
   const type = state.schema.marks[REVISION_CARRIER];
-  return type && type.spec.attrs && REVISION_ATTR in type.spec.attrs ? type : undefined;
+  return type && type.spec.attrs && attr in type.spec.attrs ? type : undefined;
 }
 
 /** The revision colour a text node carries, or null. */
@@ -90,36 +103,39 @@ export function revisionOf(node: PMNode): string | null {
   return null;
 }
 
-/** True when every other attribute of a textStyle mark is empty. */
-function onlyRevision(mark: Mark): boolean {
-  return Object.entries(mark.attrs).every(([k, v]) => k === REVISION_ATTR || v === null || v === undefined || v === '');
+/** True when every attribute of a textStyle mark but `attr` is empty. */
+function onlyAttr(mark: Mark, attr: string): boolean {
+  return Object.entries(mark.attrs).every(([k, v]) => k === attr || v === null || v === undefined || v === '');
 }
 
 /**
- * Set (or with `color` null, clear) the revision on every text node in
- * [from, to), keeping whatever colour, font or size the node's textStyle
- * already carries. A textStyle left holding nothing is removed outright, so a
- * cleared script is the same JSON it was before it was ever revised.
+ * Set (or with `value` null, clear) `attr` on every text node in [from, to),
+ * keeping whatever colour, font or size the node's textStyle already carries.
+ * A textStyle left holding nothing is removed outright, so a cleared script is
+ * the same JSON it was before it was ever marked.
  */
-function setRevision(tr: Transaction, type: MarkType, from: number, to: number, color: string | null): void {
+function setStyleAttr(tr: Transaction, type: MarkType, from: number, to: number, attr: string, value: string | null): void {
   const edits: Array<{ from: number; to: number; existing: Mark | undefined }> = [];
   tr.doc.nodesBetween(from, to, (node, pos) => {
     if (!node.isText) return true;
     const existing = node.marks.find((m) => m.type === type);
-    const current = existing?.attrs[REVISION_ATTR] ?? null;
-    if (current === color) return false;
-    if (color === null && !existing) return false;
+    const current = existing?.attrs[attr] ?? null;
+    if (current === value) return false;
+    if (value === null && !existing) return false;
     edits.push({ from: Math.max(pos, from), to: Math.min(pos + node.nodeSize, to), existing });
     return false;
   });
   for (const e of edits) {
-    if (color === null && e.existing && onlyRevision(e.existing)) {
+    if (value === null && e.existing && onlyAttr(e.existing, attr)) {
       tr.removeMark(e.from, e.to, type);
     } else {
-      tr.addMark(e.from, e.to, type.create({ ...(e.existing?.attrs ?? {}), [REVISION_ATTR]: color }));
+      tr.addMark(e.from, e.to, type.create({ ...(e.existing?.attrs ?? {}), [attr]: value }));
     }
   }
 }
+
+const setRevision = (tr: Transaction, type: MarkType, from: number, to: number, color: string | null) =>
+  setStyleAttr(tr, type, from, to, REVISION_ATTR, color);
 
 // ── Which transactions are the writer revising ──────────────────────────
 
@@ -149,7 +165,7 @@ export function isRevisableTransaction(tr: Transaction): boolean {
 function mapRange(r: Range, mapping: Mapping): Range {
   const from = mapping.map(r.from, -1);
   const to = mapping.map(r.to, 1);
-  return { from: Math.min(from, to), to: Math.max(from, to), deleted: r.deleted };
+  return { ...r, from: Math.min(from, to), to: Math.max(from, to) };
 }
 
 /** Every range a transaction touched, in the transaction's final document. */
@@ -206,6 +222,7 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
   const tr = state.tr;
   const type = carrierType(state);
   if (!type) return tr;
+  const authorType = carrierType(state, AUTHOR_ATTR);
   const size = () => tr.doc.content.size;
   for (const raw of ranges) {
     const r = mapRange(raw, tr.mapping);
@@ -213,10 +230,12 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
     const to = Math.max(0, Math.min(r.to, size()));
     if (to > from) {
       const text = hasText(tr.doc, from, to);
+      if (text && authorType && !r.keepAuthor) setStyleAttr(tr, authorType, from, to, AUTHOR_ATTR, config.author || null);
       if (config.enabled) {
         if (text) setRevision(tr, type, from, to, config.color);
         else flagBlock(tr, to, config.color);
-      } else if (text) {
+      } else if (text && !r.keepAuthor) {
+        // Moved or accepted text keeps the revision it was written in.
         setRevision(tr, type, from, to, null);
       }
     } else if (config.enabled && r.deleted) {
@@ -224,6 +243,24 @@ export function applyRevisionRanges(state: EditorState, ranges: Range[], config:
     }
   }
   return tr;
+}
+
+/** Record `name` as the writer of the text in [from, to). */
+export function setAuthor(tr: Transaction, from: number, to: number, name: string): void {
+  const type = carrierType({ schema: tr.doc.type.schema }, AUTHOR_ATTR);
+  if (type) setStyleAttr(tr, type, from, to, AUTHOR_ATTR, name);
+}
+
+/**
+ * Clear who wrote [from, to) and the revision it was written in. Suggested
+ * text is neither yet; it would otherwise take both from the text beside it,
+ * as textStyle is inclusive.
+ */
+export function clearWrittenBy(tr: Transaction, from: number, to: number): void {
+  for (const attr of [AUTHOR_ATTR, REVISION_ATTR]) {
+    const type = carrierType({ schema: tr.doc.type.schema }, attr);
+    if (type) setStyleAttr(tr, type, from, to, attr, null);
+  }
 }
 
 /** Remove every revision mark and block flag — "Clear Revision Marks". */
@@ -447,7 +484,10 @@ export function revisionMarksPlugin(
       let ranges: Range[] = [];
       for (const tr of trs) {
         if (tr.docChanged) ranges = ranges.map((r) => mapRange(r, tr.mapping));
-        if (isRevisableTransaction(tr)) ranges.push(...changedRanges(tr));
+        if (isRevisableTransaction(tr)) {
+          const changed = changedRanges(tr);
+          ranges.push(...(tr.getMeta(KEEP_AUTHOR_META) ? changed.map((r) => ({ ...r, keepAuthor: true })) : changed));
+        }
       }
       if (!config) return null;
 

@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — hiçbir olay örgüsünde değil",
     "addHint": "Bir olay örgüsü ekleyin — A hikâyesi, B hikâyesi, bir karakterin yayı — sonra onu taşıyan sahnelere tıklayın.",
     "deleteHeader": "Olay örgüsünü sil",
-    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar."
+    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar.",
+    "setupsPayoffs": "Hazırlıklar ve karşılıklar",
+    "setupsSummary": "Hazırlık: {{setups}} · Karşılıksız: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nSahneye gitmek için tıklayın",
+    "linksAtScene": "Sahne {{number}} içindeki hazırlıklar ve karşılıklar — sahneye git",
+    "setupLine": "Hazırlık: {{label}}",
+    "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
+    "payoffLine": "Karşılık: {{label}}",
+    "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
+    "untitledNote": "Adsız not"
   },
   "indexCards": {
     "title": "Fişler",
@@ -191,7 +200,12 @@
     "sequenceName": "Sekans adı",
     "renameSequence": "Sekansı yeniden adlandır",
     "deleteSequence": "Sekansı sil (geri alınabilir)",
-    "untitledSection": "Adsız bölüm"
+    "untitledSection": "Adsız bölüm",
+    "target": "Hedef",
+    "targetTitle": "Bu sahne için sayfa hedefi",
+    "targetForScene": "{{number}}. sahne için sayfa hedefi",
+    "targetProgress": "Yazılan sayfa / hedef",
+    "targetFailed": "Sayfa hedefi ayarlanamadı."
   },
   "relMap": {
     "characterA": "Karakter A",
@@ -621,7 +635,16 @@
       "costumes": "Kostümler, sırayla",
       "with": "Kiminle",
       "lines": "Satır"
-    }
+    },
+    "traits": "Kendi alanlarınız",
+    "traitsHelp": "etnik köken, engellilik, yaş aralığı… her karakterde",
+    "traitValue": "{{name}} için {{field}}",
+    "addTrait": "Alan ekle",
+    "newTraitPlaceholder": "Yeni alan, ör. Etnik köken",
+    "traitLimit": "En fazla {{count}} alan",
+    "removeTrait": "{{field}} alanını tüm karakterlerden kaldır",
+    "removeTraitTitle": "Alanı kaldır",
+    "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?"
   },
   "storyMap": {
     "title": "Hikâye haritası",
@@ -640,7 +663,15 @@
     "pageView": "Sayfa görünümü",
     "closePageView": "Sayfa görünümünü kapat",
     "noPages": "Henüz sayfa yok. Yazmaya başlayın, sayfalar burada görünsün.",
-    "close": "Bölünmüş ekranı kapat"
+    "close": "Bölünmüş ekranı kapat",
+    "research": "Araştırma",
+    "closeResearch": "Araştırmayı kapat",
+    "researchFile": "Gösterilecek dosya",
+    "researchChoose": "Bir dosya seçin…",
+    "researchPick": "Senaryonun yanında okumak için yukarıdan bir dosya seçin.",
+    "researchNoProject": "Araştırma projenin dosyalarını gösterir. Kullanmak için bu senaryoyu bir projeye kaydedin.",
+    "researchNoFiles": "Bu projede henüz dosya yok. Varlık yöneticisi içinden PDF, görsel veya kaydedilmiş web sayfaları ekleyin.",
+    "researchLoadFailed": "Projenin dosyaları yüklenemedi."
   },
   "storyPanels": {
     "wideView": "Geniş görünüm",
@@ -702,7 +733,23 @@
     "noShots": "Bu sahnede çekim satırı yok. Senaryoda yazılan çekimler burada görünür.",
     "emptyShot": "(boş çekim)",
     "shotCostume": "{{name}}, {{n}}. çekimde hangi kostümü giyiyor",
-    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin."
+    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin.",
+    "addFrame": "{{n}}. çekime storyboard karesi ekle",
+    "frameFailed": "Kare eklenemedi: {{message}}",
+    "shotField": {
+      "size": "{{n}}. çekimin boyutu",
+      "angle": "{{n}}. çekimin açısı",
+      "movement": "{{n}}. çekimin kamera hareketi",
+      "lens": "{{n}}. çekimin lensi",
+      "setup": "{{n}}. çekimin hazırlık süresi, dakika"
+    },
+    "shotFieldEmpty": {
+      "size": "Boyut",
+      "angle": "Açı",
+      "movement": "Hareket"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "dk hazırlık"
   },
   "popout": {
     "movePanel": "{{panel}} panelini yeni pencereye taşı",

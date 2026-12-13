@@ -1,0 +1,67 @@
+import { describe, it, expect } from 'vitest';
+import type { JSONContent } from '@tiptap/react';
+import { formatSubtitles, subtitleCues, wrapSubtitleText } from './subtitles';
+import { DEFAULT_TIMING_OPTIONS, computeSceneTiming } from './scriptTiming';
+
+const el = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({
+  type, content: [{ type: 'text', text }], ...(attrs ? { attrs } : {}),
+});
+const opts = DEFAULT_TIMING_OPTIONS;
+
+const script: JSONContent = { type: 'doc', content: [
+  el('sceneHeading', 'INT. KITCHEN - NIGHT'),
+  el('action', 'Maya stirs a pot.'),
+  el('character', 'MAYA (V.O.)'),
+  el('parenthetical', '(quietly)'),
+  el('dialogue', 'It was never about the soup.'),
+  el('action', 'Dev walks in.'),
+  el('character', 'DEV'),
+  el('dialogue', 'Then what was it about? Because I have been standing in this kitchen for an hour and nobody will tell me anything.'),
+] };
+
+describe('subtitles', () => {
+  it('wraps to lines of 42 characters', () => {
+    const lines = wrapSubtitleText('Then what was it about? Because I have been standing in this kitchen for an hour.');
+    expect(lines.every((l) => l.length <= 42)).toBe(true);
+    expect(lines.join(' ')).toBe('Then what was it about? Because I have been standing in this kitchen for an hour.');
+  });
+
+  it('times each speech of a screenplay on the runtime estimate, in order and within the script', () => {
+    const cues = subtitleCues(script, opts);
+    expect(cues[0]).toMatchObject({ speaker: 'MAYA', lines: ['It was never about the soup.'] });
+    expect(cues.slice(1).every((c) => c.speaker === 'DEV')).toBe(true);
+    expect(cues.length).toBe(3);
+    for (let i = 1; i < cues.length; i++) expect(cues[i].start).toBeGreaterThanOrEqual(cues[i - 1].end - 1e-9);
+    expect(cues.every((c) => c.end > c.start && c.lines.length <= 2)).toBe(true);
+    expect(cues[cues.length - 1].end).toBeCloseTo(computeSceneTiming(script, opts).totalSeconds, 0);
+  });
+
+  it('spreads a scene given its own time over its lines', () => {
+    const timed: JSONContent = { ...script, content: [el('sceneHeading', 'INT. KITCHEN - NIGHT', { timingOverride: 120 }), ...script.content!.slice(1)] };
+    const cues = subtitleCues(timed, opts);
+    expect(cues[cues.length - 1].end).toBeCloseTo(120, 5);
+  });
+
+  it('times an AV script by its rows, and skips a row with no duration', () => {
+    const cell = (side: string, ...content: JSONContent[]): JSONContent => ({ type: 'avCell', attrs: { side }, content });
+    const row = (duration: string | null, ...audio: JSONContent[]): JSONContent => ({
+      type: 'avRow', attrs: { duration }, content: [cell('video', el('avPara', 'Wide shot.')), cell('audio', ...audio)],
+    });
+    const av: JSONContent = { type: 'doc', content: [{ type: 'avBlock', content: [
+      row('0:05', el('character', 'NARRATOR'), el('dialogue', 'The harbour wakes.')),
+      row(null, el('avPara', 'Never timed.')),
+      row('0:04', el('avDirection', 'Gulls.'), el('avPara', 'Boats go out.')),
+    ] }] };
+    const cues = subtitleCues(av, opts);
+    expect(cues.map((c) => [c.start, c.end, c.speaker, c.lines.join(' ')])).toEqual([
+      [0, 5, 'NARRATOR', 'The harbour wakes.'],
+      [5, 9, '', 'Boats go out.'],
+    ]);
+  });
+
+  it('writes SubRip and WebVTT', () => {
+    const cues = [{ start: 0, end: 2.5, speaker: 'MAYA', lines: ['Fish & chips', '<now>'] }, { start: 3661.001, end: 3662, speaker: '', lines: ['Hi.'] }];
+    expect(formatSubtitles(cues, 'srt')).toBe('1\n00:00:00,000 --> 00:00:02,500\nFish & chips\n<now>\n\n2\n01:01:01,001 --> 01:01:02,000\nHi.\n');
+    expect(formatSubtitles(cues, 'vtt')).toBe('WEBVTT\n\n00:00:00.000 --> 00:00:02.500\n<v MAYA>Fish &amp; chips\n&lt;now&gt;\n\n01:01:01.001 --> 01:01:02.000\nHi.\n');
+  });
+});

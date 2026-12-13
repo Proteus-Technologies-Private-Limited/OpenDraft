@@ -2,6 +2,8 @@ import React from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import logoUrl from '../assets/opendraft-icon.svg';
+import { isWeb } from '../services/platform';
+import { BLOG_URL, DOWNLOAD_APPS_URL, WEBSITE_URL } from '../services/siteLinks';
 
 export type WelcomeChoice = 'blank' | 'sample' | 'import';
 
@@ -65,6 +67,18 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({ onChoice }) => {
         <p className="welcome-footer">
           {t('welcome.footer')}
         </p>
+
+        {/* The web app owns the root of open-draft.com, so a first visit lands
+            here rather than on the website. In a new tab, so the dialog and
+            the editor stay where they are. Apps already installed need none
+            of this. */}
+        {isWeb() && (
+          <nav className="welcome-links" aria-label={t('welcome.links.label')}>
+            <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">{t('welcome.links.about')}</a>
+            <a href={DOWNLOAD_APPS_URL} target="_blank" rel="noopener noreferrer">{t('welcome.links.apps')}</a>
+            <a href={BLOG_URL} target="_blank" rel="noopener noreferrer">{t('welcome.links.blog')}</a>
+          </nav>
+        )}
       </div>
     </ModalOverlay>
   );
