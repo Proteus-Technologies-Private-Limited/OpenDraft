@@ -764,7 +764,18 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                   <DraftText
                     value={traitValue(prof, field)}
                     aria-label={t('characters.traitValue', { field, name })}
-                    onCommit={(v) => upsertCharacterProfile(name, { traits: withTrait(prof.traits, field, v.trim(), fieldNames) })}
+                    onCommit={(v) => {
+                      const value = v.trim();
+                      const traits = withTrait(prof.traits, field, value);
+                      // A field another character added, on a profile that is
+                      // already full: say so rather than keep a value that
+                      // would be gone when the script is reopened.
+                      if (value && !Object.keys(traits).some((n) => n.toLocaleLowerCase() === field.toLocaleLowerCase())) {
+                        showToast(t('characters.traitLimit', { count: MAX_TRAIT_FIELDS }), 'error');
+                        return;
+                      }
+                      upsertCharacterProfile(name, { traits });
+                    }}
                   />
                 </div>
               ))}

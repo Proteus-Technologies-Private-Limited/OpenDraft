@@ -66,18 +66,18 @@ export function traitValue(profile: Pick<CharacterProfile, 'traits'> | undefined
 
 /**
  * A profile's fields with one value set. A field new to the profile is added
- * when there is room, or when it is one of `known`, the fields the script
- * already lists: a value typed into a listed field is never dropped.
+ * only when there is room, the same limit loading applies (`cleanTraits`), so
+ * a value that is accepted here is still there when the script is reopened.
+ * When there is no room the same object comes back, and the caller says so.
  */
 export function withTrait(
-  traits: Record<string, string> | undefined, name: string, value: string, known: readonly string[] = [],
+  traits: Record<string, string> | undefined, name: string, value: string,
 ): Record<string, string> {
   const current = traits ?? {};
   const clean = cleanTraitName(name);
   const key = clean.toLocaleLowerCase();
   const existing = Object.keys(current).find((n) => n.toLocaleLowerCase() === key);
-  const listed = known.some((n) => n.toLocaleLowerCase() === key);
-  if (!existing && (!clean || (!listed && Object.keys(current).length >= MAX_TRAIT_FIELDS))) return current;
+  if (!existing && (!clean || Object.keys(current).length >= MAX_TRAIT_FIELDS)) return current;
   return { ...current, [existing ?? clean]: value.slice(0, MAX_VALUE) };
 }
 
