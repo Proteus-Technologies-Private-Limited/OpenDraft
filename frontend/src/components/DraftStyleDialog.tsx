@@ -63,7 +63,7 @@ const DraftStyleDialog: React.FC<Props> = ({ onClose }) => {
       >
         <div className="dialog-header" id="draft-style-title">{t('draftStyle.title')}</div>
         <div className="tp-editor-body" style={{ display: 'block', padding: 20 }}>
-          <p style={{ marginTop: 0 }}>{t('draftStyle.help')}</p>
+          <p style={{ marginTop: 0, marginBottom: 14 }}>{t('draftStyle.help')}</p>
           {STYLES.map((id) => (
             <label key={id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', marginBottom: 12 }}>
               <input type="radio" name="draft-style" checked={style === id} onChange={() => setStyle(id)} />
