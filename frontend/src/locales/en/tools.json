@@ -5,7 +5,7 @@
     "excerpts": "Excerpts are shortened to 180 characters; exports include every finding.",
     "dialogueSkipped": "Dialogue checks are skipped. This format must enable Character and Dialogue, with Character → Enter set to Dialogue.",
     "title": "Script Health",
-    "intro": "Local checks for references, dialogue and open notes. This report does not grade story quality or certify submission readiness.",
+    "intro": "Local checks for references, dialogue, open notes, and setups and payoffs. This report does not grade story quality or certify submission readiness.",
     "summary": "Findings to review: {{count}}",
     "clean": "No findings in these checks.",
     "emptyScript": "The script has no printable text.",
@@ -22,7 +22,10 @@
     "scene": "Scene",
     "finding": "Finding",
     "excerpt": "Excerpt",
-    "changed": "The script changed. Try again with the updated report."
+    "changed": "The script changed. Try again with the updated report.",
+    "unpaidSetup": "This setup never pays off.",
+    "payoffWithoutSetup": "This payoff has no setup.",
+    "payoffBeforeSetup": "This payoff comes before its setup, “{{reference}}”."
   },
   "statistics": {
     "title": "Script Statistics",

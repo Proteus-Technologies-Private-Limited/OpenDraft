@@ -281,6 +281,7 @@ import {
   FaTextHeight,
   FaThLarge,
   FaPaperclip,
+  FaClosedCaptioning,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -536,6 +537,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setFocusTypewriter,
     focusDim,
     setFocusDim,
+    focusStrip,
+    setFocusStrip,
+    focusPlain,
+    setFocusPlain,
+    focusSound,
+    setFocusSound,
     viewLayout,
     setViewLayout,
     zoomLevel,
@@ -619,6 +626,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setFocusTypewriter',
     'focusDim',
     'setFocusDim',
+    'focusStrip',
+    'setFocusStrip',
+    'focusPlain',
+    'setFocusPlain',
+    'focusSound',
+    'setFocusSound',
     'viewLayout',
     'setViewLayout',
     'zoomLevel',
@@ -2477,6 +2490,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+    if (!editor) return;
+    try {
+      const { downloadSubtitles } = await import('../utils/subtitles');
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+    } catch (err) {
+      console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
   /** Everything the PDF exporter needs beyond the document itself. Shared, so
    *  what Print sends to the printer is the file Export would have written. */
   const pdfOptions = useCallback((json: JSONContent): PDFExportOptions => {
@@ -3559,6 +3583,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             disabled: !editor,
           },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('srt'); },
+            disabled: !editor,
+          },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('vtt'); },
+            disabled: !editor,
+          },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
           ...(hasAv
@@ -4030,6 +4066,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: formatShortcut(FOCUS_MODE_SHORTCUT), action: () => setFocusMode(!focusMode) },
             { separator: true, label: '' },
             { ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
+            { ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
+            { ...check(focusPlain, t('menu:view.focusPlain')), action: () => setFocusPlain(!focusPlain) },
+            { ...check(focusSound, t('menu:view.focusSound')), action: () => setFocusSound(!focusSound) },
             { separator: true, label: '' },
             { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
             { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },

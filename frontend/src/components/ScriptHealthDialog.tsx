@@ -65,7 +65,7 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
     onClose();
     if (finding.position === null) {
       const state = useEditorStore.getState();
-      if (finding.check === 'openNote') {
+      if (finding.noteId) {
         state.setNoteFilter({ elementType: null, contextLabel: null, color: null, noteId: finding.noteId ?? null });
         if (!state.scriptNotesOpen) state.toggleScriptNotes();
       }
@@ -111,9 +111,9 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
             <strong id={`${findingId}-${index}-message`}>{message(finding)}</strong>
             <span id={`${findingId}-${index}-context`} className="script-health-context" dir="auto">{finding.scene ?? t('scriptHealth.noScene')}</span>
             {finding.excerpt && <p id={`${findingId}-${index}-excerpt`} dir="auto">{finding.excerpt}</p>}
-            {(finding.position !== null || finding.check === 'openNote') && <button type="button" onClick={() => visit(finding)}
+            {(finding.position !== null || finding.noteId) && <button type="button" onClick={() => visit(finding)}
               aria-describedby={`${findingId}-${index}-message ${findingId}-${index}-context${finding.excerpt ? ` ${findingId}-${index}-excerpt` : ''}`}>
-              {finding.position === null && finding.check === 'openNote' ? t('scriptHealth.openNotes') : t('scriptHealth.jump')}
+              {finding.position === null && finding.noteId ? t('scriptHealth.openNotes') : t('scriptHealth.jump')}
             </button>}
           </li>
         ))}
