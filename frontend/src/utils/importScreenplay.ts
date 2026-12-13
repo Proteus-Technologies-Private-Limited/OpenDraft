@@ -11,6 +11,7 @@
  * title, clearing project context, marking the source — because those differ
  * between entry points.
  */
+import { plainSceneNumber } from './sceneNumbers';
 import { extractFountainPluginData, hasPluginData } from './pluginData';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { spellChecker } from '../editor/spellchecker';
@@ -236,9 +237,10 @@ export function importedSceneNumbering(doc: { content?: Array<{ type?: string; a
     .map((n) => (n.attrs?.sceneNumber == null ? '' : String(n.attrs.sceneNumber).trim()))
     .filter(Boolean);
   if (numbered.length === 0) return null;
-  const production = numbered.some((n) => !/^\d+$/.test(n))
-    || numbered.some((n, i) => Number(n) !== i + 1);
-  return production ? { visible: true, locked: true } : null;
+  // Plain 1, 2, 3… or A, B, C… (a multi-camera script) is a script's own
+  // running order; anything else is a production's numbering, kept locked.
+  const plain = (letters: boolean) => numbered.every((n, i) => n.toUpperCase() === plainSceneNumber(i, letters));
+  return plain(false) || plain(true) ? null : { visible: true, locked: true };
 }
 
 /**

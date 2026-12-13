@@ -99,6 +99,9 @@ describe('imported scene numbers', () => {
   it('shows and locks production numbering, and leaves plain 1, 2, 3 alone', () => {
     expect(importedSceneNumbering(doc(heading('1'), heading('2')))).toBeNull();
     expect(importedSceneNumbering(doc(heading('1'), heading('1A'), heading('2')))).toEqual({ visible: true, locked: true });
+    // A multi-camera script's plain A, B, C is its running order, not locked numbering.
+    expect(importedSceneNumbering(doc(heading('A'), heading('B'), heading('C')))).toBeNull();
+    expect(importedSceneNumbering(doc(heading('A'), heading('B1'), heading('C')))).toEqual({ visible: true, locked: true });
     expect(importedSceneNumbering(doc(heading('1'), heading('3')))).toEqual({ visible: true, locked: true });
     expect(importedSceneNumbering(doc(heading(), heading()))).toBeNull();
   });

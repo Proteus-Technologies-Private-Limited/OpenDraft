@@ -5,6 +5,7 @@
  * marked in its notes (utils/setupPayoff). Also the edits the timeline makes
  * to scene headings.
  */
+import { scenePlaceNumber } from './scenePlace';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { computeSceneTiming, type TimingOptions } from './scriptTiming';
@@ -44,7 +45,7 @@ export function timelineScenes(doc: PmNode, timing: TimingOptions): TimelineScen
       index,
       number: node.attrs.sceneNumber != null && String(node.attrs.sceneNumber).trim()
         ? String(node.attrs.sceneNumber)
-        : String(index + 1),
+        : scenePlaceNumber(index),
       heading: node.textContent.trim(),
       seconds,
       startSeconds: start,

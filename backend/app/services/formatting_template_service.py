@@ -91,6 +91,9 @@ def create_template(data: dict) -> dict:
     indents = _first_line_indent(data.get("firstLineIndent"))
     if indents is not None:
         template["firstLineIndent"] = indents
+    # Lettered scenes (A, B, C): stored only when true.
+    if data.get("sceneLetters") is True:
+        template["sceneLetters"] = True
     path = _templates_dir() / f"{template_id}.json"
     path.write_text(json.dumps(template, indent=2), encoding="utf-8")
     return template
@@ -121,6 +124,11 @@ def update_template(template_id: str, data: dict) -> dict:
             existing.pop("firstLineIndent", None)
         else:
             existing["firstLineIndent"] = indents
+    if "sceneLetters" in data:
+        if data.get("sceneLetters") is True:
+            existing["sceneLetters"] = True
+        else:
+            existing.pop("sceneLetters", None)
     existing["updatedAt"] = now
     path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     return existing

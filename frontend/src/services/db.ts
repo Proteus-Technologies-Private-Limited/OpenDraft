@@ -231,6 +231,8 @@ async function migrate(db: Database): Promise<void> {
       line_spacing  REAL DEFAULT NULL,
       -- JSON object: element id -> first-line indent in inches (NULL = none)
       first_line_indent TEXT DEFAULT NULL,
+      -- 1 when scenes are lettered A, B, C (FormattingTemplate.sceneLetters; NULL = numbered)
+      scene_letters INTEGER DEFAULT NULL,
       created_at    TEXT NOT NULL,
       updated_at    TEXT NOT NULL
     );
@@ -472,6 +474,10 @@ async function migrateFromOldSchema(db: Database): Promise<void> {
   // ...and first-line indents per element (utils/firstLineIndent). NULL is none.
   if (!tplColNames.has('first_line_indent')) {
     await db.execute(`ALTER TABLE formatting_templates ADD COLUMN first_line_indent TEXT DEFAULT NULL`);
+  }
+  // ...and lettered scenes (FormattingTemplate.sceneLetters). NULL is numbered.
+  if (!tplColNames.has('scene_letters')) {
+    await db.execute(`ALTER TABLE formatting_templates ADD COLUMN scene_letters INTEGER DEFAULT NULL`);
   }
 }
 

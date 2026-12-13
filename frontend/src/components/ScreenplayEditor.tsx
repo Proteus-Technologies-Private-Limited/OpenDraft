@@ -28,7 +28,7 @@ import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMa
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import { LockedPages } from '../editor/extensions/LockedPages';
-import { assignSceneNumbers, plainSceneNumber } from '../utils/sceneNumbers';
+import { assignSceneNumbers, lettersFor, plainSceneNumber } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
 import * as Y from 'yjs';
@@ -2746,17 +2746,16 @@ const ScreenplayEditor: React.FC = () => {
   const updateScenes = useCallback(() => {
     if (!editor) return;
     const { sceneNumbersLocked: locked, sceneNumbersVisible: visible } = useEditorStore.getState();
-    const letters = useFormattingTemplateStore.getState().getActiveTemplate().sceneLetters === true;
     const headings: { pos: number; node: import('@tiptap/pm/model').Node }[] = [];
     editor.state.doc.descendants((node, pos) => {
       if (node.type.name === 'sceneHeading') headings.push({ pos, node });
       // Headings are blocks; there is nothing to find inside a block's text.
       return !node.isTextblock;
     });
-    const numbers = assignSceneNumbers(
-      headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber))),
-      { visible, locked, letters },
-    );
+    const current = headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber)));
+    // A script whose scenes already carry numbers keeps them: only a new one is lettered.
+    const letters = lettersFor(useFormattingTemplateStore.getState().getActiveTemplate().sceneLetters === true, current);
+    const numbers = assignSceneNumbers(current, { visible, locked, letters });
     const list: SceneInfo[] = headings.map(({ node }, i) => ({
       id: `scene-${i + 1}`,
       heading: node.textContent || 'Untitled Scene',

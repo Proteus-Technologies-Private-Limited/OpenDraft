@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assignSceneNumbers, newDuplicateNumbers } from './sceneNumbers';
+import { assignSceneNumbers, lettersFor, newDuplicateNumbers } from './sceneNumbers';
 import { testSchema } from '../test/screenplaySchema';
 
 const locked = { visible: true, locked: true };
@@ -46,7 +46,21 @@ describe('assignSceneNumbers', () => {
     const lettered = { ...locked, letters: true };
     expect(assignSceneNumbers(['C', null, null, 'D'], lettered)).toEqual(['C', 'C1', 'C2', 'D']);
     expect(assignSceneNumbers([null, 'A', 'B'], lettered)).toEqual(['A0', 'A', 'B']);
-    expect(assignSceneNumbers(['C', null, 'C1'], lettered)).toEqual(['C', 'C2', 'C1']);
+    expect(assignSceneNumbers(['C', null, 'C1'], lettered)).toEqual(['C', 'C0', 'C1']);
+  });
+
+  it('keeps inserts in a locked lettered script in reading order', () => {
+    const lettered = { ...locked, letters: true };
+    // Two scenes before A count down from it.
+    expect(assignSceneNumbers([null, null, 'A', 'B'], lettered)).toEqual(['A00', 'A0', 'A', 'B']);
+    // One more before A0, and one between A0 and A.
+    expect(assignSceneNumbers([null, 'A0', 'A'], lettered)).toEqual(['A00', 'A0', 'A']);
+    expect(assignSceneNumbers(['A0', null, 'A'], lettered)).toEqual(['A0', 'A0A', 'A']);
+    // Between C1 and C2, and after C1 with D next.
+    expect(assignSceneNumbers(['C', 'C1', null, 'C2'], lettered)).toEqual(['C', 'C1', 'C1A', 'C2']);
+    expect(assignSceneNumbers(['C1', null, 'D'], lettered)).toEqual(['C1', 'C2', 'D']);
+    // Up to the next one under the same letter, then letters after the digits.
+    expect(assignSceneNumbers(['C', null, null, 'C3'], lettered)).toEqual(['C', 'C1', 'C2', 'C3']);
   });
 
   it('keeps numbered inserts lettered as before when the format numbers its scenes', () => {
@@ -78,5 +92,18 @@ describe('newDuplicateNumbers', () => {
 
   it('leaves duplicates that were already there to assignSceneNumbers', () => {
     expect(newDuplicateNumbers(d('3', '3'), d('3', '3', '4'))).toEqual([]);
+  });
+});
+
+describe('lettersFor', () => {
+  it('letters a new script, or one already lettered', () => {
+    expect(lettersFor(true, [null, null])).toBe(true);
+    expect(lettersFor(true, ['A', 'B', null])).toBe(true);
+  });
+
+  it('keeps an existing numbered script numbered', () => {
+    expect(lettersFor(true, ['1', '2', null])).toBe(false);
+    expect(lettersFor(true, ['12A'])).toBe(false);
+    expect(lettersFor(false, [null])).toBe(false);
   });
 });

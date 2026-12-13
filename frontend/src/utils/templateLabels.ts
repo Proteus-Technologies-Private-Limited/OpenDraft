@@ -81,6 +81,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
   },
 };
 
+/** The stored (English) label of each element a built-in format renames, as its rules have it. */
+const SYSTEM_ELEMENT_LABELS: Record<string, Record<string, string>> = {
+  __vertical_series__: { newAct: 'Episode' }, // i18n-ignore: the rule's stored label, matched not shown
+};
+
 const GROUP_TEXT: Record<string, () => string> = {
   TV: () => t('templates:group.tv'),
   Stage: () => t('templates:group.stage'),
@@ -124,13 +129,25 @@ export function templateTagline(
   return tpl.scriptTypeTagline || templateDescription(tpl);
 }
 
+/** A built-in format's rename that a copy of it still carries, matched by the rule's stored label. */
+function copiedRename(id: string, label: string | undefined): (() => string) | undefined {
+  if (!label) return undefined;
+  for (const [templateId, text] of Object.entries(SYSTEM_TEXT)) {
+    const rename = text.elements?.[id];
+    if (rename && SYSTEM_ELEMENT_LABELS[templateId]?.[id] === label) return rename;
+  }
+  return undefined;
+}
+
 /** Label for one of a template's elements: the format's own name for it where it renames a built-in one. */
 export function templateElementLabel(
   tpl: Pick<FormattingTemplate, 'id' | 'category' | 'rules'>,
   id: string,
 ): string {
-  const rename = systemText(tpl)?.elements?.[id];
   const fallback = tpl.rules[id]?.label;
+  // A copy of a built-in format (Line Spacing, Edit Document Format, Duplicate)
+  // is the writer's own, but still calls the element what the original did.
+  const rename = systemText(tpl)?.elements?.[id] ?? copiedRename(id, fallback);
   return rename ? safe(rename, fallback ?? id) : elementLabel(id, fallback);
 }
 
