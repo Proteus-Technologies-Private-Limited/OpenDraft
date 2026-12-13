@@ -4,7 +4,7 @@
  *
  * @vitest-environment node
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { ReportTable } from '../plugins/registry';
 
 const testWindow = globalThis.window as unknown as Record<string, unknown> | undefined;
@@ -12,6 +12,13 @@ if (testWindow && typeof testWindow.atob !== 'function') {
   testWindow.atob = atob;
   testWindow.btoa = btoa;
 }
+
+// A 1×1 PNG for every picture, except one whose file is gone, as a missing frame's is.
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+vi.mock('./imageAsset', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./imageAsset')>()),
+  loadImageData: async (url: string) => (url.includes('gone') ? null : { dataUrl: PIXEL, width: 1, height: 1 }),
+}));
 
 const { reportToPdf } = await import('./scriptReports');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -120,5 +127,26 @@ describe('long rows and empty tables as PDF', () => {
     const nothing = page.find((i) => i.str.includes('Nothing'))!;
     const next = page.find((i) => i.str === 'Next')!;
     expect(nothing.y - next.y).toBeGreaterThan(28);
+  });
+});
+
+describe('a report with a picture for each row', () => {
+  const rows = Array.from({ length: 40 }, (_, i) => [i + 1, `Shot ${i + 1}`]);
+  const table: ReportTable = { title: 'Shot List', columns: ['#', 'Description'], rows };
+
+  it('moves the text past the picture column, and gives each picture row its height', async () => {
+    const plain = await read(table);
+    const pictured = await read({ ...table, rowImages: rows.map(() => 'data:image/png;base64,AAAA') });
+    const x = (pages: typeof plain) => pages[0].find((i) => i.str === '#')!.x;
+    expect(x(pictured)).toBeGreaterThan(x(plain) + 80);
+    expect(pictured.length).toBeGreaterThan(plain.length);
+    const all = pictured.flat().map((i) => i.str);
+    for (let n = 1; n <= 40; n++) expect(all).toContain(`Shot ${n}`);
+  });
+
+  it('gives a row whose picture is gone only the height of its text', async () => {
+    const plain = await read(table);
+    const gone = await read({ ...table, rowImages: rows.map(() => 'https://example.test/gone.png') });
+    expect(gone.length).toBe(plain.length);
   });
 });

@@ -245,6 +245,29 @@
         "description": "Descrição"
       }
     },
+    "representation": {
+      "label": "Representação",
+      "description": "Diálogo e tempo de tela por gênero e por cada um dos seus campos de personagem",
+      "notSet": "Não definido",
+      "columns": {
+        "field": "Campo",
+        "value": "Valor",
+        "characters": "Personagens",
+        "screenTime": "Tempo de tela",
+        "screenTimeShare": "Parcela do tempo de tela",
+        "names": "Quem"
+      }
+    },
+    "firstAppearances": {
+      "label": "Primeiras aparições",
+      "description": "A cena em que cada personagem aparece pela primeira vez, e onde fala pela primeira vez",
+      "speaks": "Fala",
+      "silent": "Em silêncio",
+      "columns": {
+        "there": "Nessa cena",
+        "firstLine": "Primeira fala em"
+      }
+    },
     "schedule": {
       "label": "Plano de filmagem",
       "description": "Cenas por dia de filmagem na ordem de filmagem, com oitavos de página e elenco, e as cenas ainda sem dia",
@@ -302,15 +325,21 @@
     },
     "shotList": {
       "label": "Lista de planos",
-      "description": "Cada plano, cena a cena, com os personagens que mostra, o que vestem e o que foi marcado nele",
+      "description": "Cada plano, cena por cena: enquadramento, ângulo, movimento, lente e tempo de preparação, os personagens que mostra, o que vestem, o que está etiquetado e seu quadro de storyboard",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Cena",
         "shot": "Plano",
         "description": "Descrição",
         "characters": "Personagens",
-        "tagged": "Marcado"
-      }
+        "tagged": "Marcado",
+        "size": "Enquadramento",
+        "angle": "Ângulo",
+        "movement": "Movimento",
+        "lens": "Lente",
+        "setup": "Preparação"
+      },
+      "setupTotal": "{{time}} de preparação"
     },
     "wordUsage": {
       "label": "Uso de palavras",
@@ -381,6 +410,23 @@
       "role": "Função",
       "name": "Nome",
       "email": "E-mail"
+    },
+    "bechdel": {
+      "label": "Teste de Bechdel",
+      "description": "Cenas em que duas mulheres com nome conversam entre si sobre algo que não seja um homem, segundo o gênero nos perfis de personagem",
+      "femaleWords": "feminino, feminina, mulher, mulheres, garota, menina, f, ela",
+      "maleWords": "masculino, homem, homens, garoto, menino, m, ele",
+      "manWords": "ele, dele, seu, homem, homens, garoto, garotos, cara, marido, namorado, pai, filho, irmão, tio, avô, senhor, sr",
+      "fewWomen": "Não passa: menos de duas mulheres com nome. Defina o gênero nos perfis de personagem.",
+      "noConversation": "Não passa: nenhuma dupla de mulheres com nome conversa entre si",
+      "passes": "Passa · cenas: {{scenes}}",
+      "onlyMen": "Não passa: toda conversa entre mulheres menciona um homem",
+      "columns": {
+        "women": "Mulheres",
+        "conversations": "Conversas",
+        "passes": "Passa",
+        "line": "Primeira fala"
+      }
     }
   },
   "backup": {
@@ -545,6 +591,7 @@
     "twoUpStructure": "Não foi possível colocar duas páginas por folha: o PDF tinha uma estrutura inesperada.",
     "twoUpPageStructure": "Não foi possível colocar duas páginas por folha: a página {{page}} tinha uma estrutura inesperada.",
     "avEmpty": "Este documento não tem conteúdo AV para exportar.",
+    "subtitlesEmpty": "Não há diálogo para legendar.",
     "cannotWrite": "O OpenDraft não consegue gravar arquivos .{{format}}."
   },
   "file": {
@@ -613,5 +660,47 @@
     "nothingTagged": "Nada marcado nesta cena ainda.",
     "noScenes": "O roteiro ainda não tem cenas para decupar.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Plano detalhe extremo",
+      "CU": "CU – Primeiro plano",
+      "MCU": "MCU – Plano próximo",
+      "MS": "MS – Plano médio",
+      "MLS": "MLS – Plano americano",
+      "LS": "LS – Plano geral",
+      "ELS": "ELS – Grande plano geral",
+      "OTS": "OTS – Sobre o ombro",
+      "POV": "POV – Ponto de vista",
+      "INSERT": "Inserto",
+      "TWO": "Plano a dois"
+    },
+    "angle": {
+      "eye": "Altura dos olhos",
+      "high": "Plongée",
+      "low": "Contra-plongée",
+      "overhead": "Zenital",
+      "dutch": "Ângulo holandês",
+      "ground": "Rente ao chão"
+    },
+    "movement": {
+      "static": "Fixo",
+      "pan": "Panorâmica",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Travelling",
+      "crane": "Grua",
+      "handheld": "Câmera na mão",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Drone"
+    },
+    "minutes_many": "{{count}} min",
+    "hours_many": "{{count}} h",
+    "minutes_one": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "minutes_other": "{{count}} min",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

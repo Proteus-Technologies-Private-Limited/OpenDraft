@@ -13,6 +13,7 @@ import { ReplaceStep } from '@tiptap/pm/transform';
 import { Fragment, Slice } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { uuid } from './uuid';
+import { sceneUidOf } from './beatScenes';
 
 export const STORYBOARD_ATTR = 'storyboard';
 
@@ -123,8 +124,11 @@ export function writeStoryboard(
 /** Where the scene heading or shot holding the frame is now, or null when it is gone. */
 export function frameOwner(doc: PmNode, frameId: string): number | null {
   let found: number | null = null;
-  doc.forEach((node, pos) => {
-    if (found === null && holdsFrames(node) && readStoryboard(node.attrs[STORYBOARD_ATTR]).some((f) => f.id === frameId)) found = pos;
+  // Scene headings and shots in AV cells hold frames too.
+  doc.descendants((node, pos) => {
+    if (found !== null) return false;
+    if (holdsFrames(node) && readStoryboard(node.attrs[STORYBOARD_ATTR]).some((f) => f.id === frameId)) found = pos;
+    return !node.isTextblock;
   });
   return found;
 }
@@ -207,7 +211,34 @@ export function throughWholeReplace(before: PmNode, after: PmNode, at: number): 
   const likeA = midA.slice(prev[0] + 1, next[0]).filter((x) => x.node.type === type);
   const likeB = midB.slice(prev[1] + 1, next[1]).filter((x) => x.node.type === type);
   if (likeA.length !== likeB.length) return null;
-  return likeB[likeA.findIndex((x) => x.pos === midA[target].pos)].pos;
+  const partner = likeB[likeA.findIndex((x) => x.pos === midA[target].pos)];
+  // A scene deleted and another written in its place: the two scene ids tell them apart.
+  const was = sceneUidOf(midA[target].node.attrs);
+  const now = sceneUidOf(partner.node.attrs);
+  return was && now && was !== now ? null : partner.pos;
+}
+
+/**
+ * Where the element at `at` is after a whole-document replace, when it may
+ * be inside a block (an AV cell): its block is followed, then the element is
+ * found in it at the same place, or by its scene id once the block changed.
+ */
+function throughWholeReplaceNested(before: PmNode, after: PmNode, at: number): number | null {
+  const $at = before.resolve(at);
+  if ($at.depth === 0) return throughWholeReplace(before, after, at);
+  const top = $at.before(1);
+  const moved = throughWholeReplace(before, after, top);
+  if (moved === null) return null;
+  const block = after.nodeAt(moved)!;
+  if (block.eq(before.nodeAt(top)!)) return moved + (at - top);
+  const uid = sceneUidOf(before.nodeAt(at)?.attrs);
+  if (!uid) return null;
+  let found: number | null = null;
+  block.descendants((node, pos) => {
+    if (found === null && sceneUidOf(node.attrs) === uid) found = moved + 1 + pos;
+    return found === null && !node.isTextblock;
+  });
+  return found;
 }
 
 const replacesWholeDoc = (tr: Transaction) => {
@@ -225,7 +256,7 @@ export function followPosition(editor: Editor, pos: number): { current(): number
   const follow = ({ transaction }: { transaction: Transaction }) => {
     if (at === null || !transaction.docChanged) return;
     if (replacesWholeDoc(transaction)) {
-      at = throughWholeReplace(transaction.before, transaction.doc, at);
+      at = throughWholeReplaceNested(transaction.before, transaction.doc, at);
       return;
     }
     // Followed from just inside the element: an insertion right before it moves it, and only its own deletion covers this point.

@@ -187,6 +187,9 @@
     "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
     "exportSubmission": "सबमिशन पैकेज…",
     "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
+    "subtitlesSrt": "सबटाइटल (.srt)",
+    "subtitlesVtt": "सबटाइटल (.vtt)",
+    "subtitlesTip": "हर बोली गई पंक्ति समय के साथ कैप्शन के रूप में: AV स्क्रिप्ट में पंक्तियों की अवधि से, पटकथा में अनुमानित अवधि से",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",
     "avSpreadsheet2": "AV स्प्रेडशीट (.csv)",
     "avPlainText": "AV सादा टेक्स्ट (.txt)",
@@ -368,7 +371,14 @@
     "secondPane": "दूसरा पैन",
     "pageView": "पेज व्यू",
     "sceneDetails": "सीन विवरण",
-    "sceneDetailsTip": "जिस सीन में कर्सर है: वहाँ कौन है, क्या पहने है, जगह कैसी दिखती है, और उसके शॉट"
+    "sceneDetailsTip": "जिस सीन में कर्सर है: वहाँ कौन है, क्या पहने है, जगह कैसी दिखती है, और उसके शॉट",
+    "focusStrip": "शब्द गणना पट्टी",
+    "focusPlain": "केवल पाठ (पेज के किनारे नहीं)",
+    "focusSound": "टाइपिंग ध्वनियाँ",
+    "research": "शोध",
+    "researchTip": "प्रोजेक्ट से PDF, चित्र या सहेजा गया वेब पेज, स्क्रिप्ट के साथ",
+    "whoWroteWhat": "किसने क्या लिखा",
+    "whoWroteWhatTip": "हर सहयोगी का लिखा उसके अपने रंग में दिखाएँ"
   },
   "tools": {
     "tools": "टूल्स",
@@ -430,6 +440,8 @@
   "help": {
     "help": "मदद",
     "userManual": "यूज़र मैन्युअल…",
+    "website": "OpenDraft वेबसाइट",
+    "getApps": "डेस्कटॉप और मोबाइल ऐप पाएँ",
     "checking": "जाँच हो रही है…",
     "checkForUpdates": "अपडेट जाँचें…",
     "experimentalUpdates": "प्रायोगिक अपडेट",

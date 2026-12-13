@@ -5,6 +5,7 @@ import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
+import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -21,6 +22,7 @@ import {
   type FootnoteMarkerStyle,
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
+import type { StoryRole } from '../utils/setupPayoff';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -62,6 +64,7 @@ interface ViewState extends PosturePreferences {
   dialogueTunerOpen?: boolean;
   notesVisible?: boolean;
   tagsVisible?: boolean;
+  authorsVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -87,6 +90,9 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusStrip?: boolean;
+  focusPlain?: boolean;
+  focusSound?: boolean;
   characterSortBy?: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
   grammarRulesEnabled?: Record<string, boolean>;
   spellingSettings?: SpellingSettings;
@@ -179,7 +185,7 @@ export type StoryMapUnits = 'pages' | 'time';
 export type SplitScreenMode = 'side-by-side' | 'stacked';
 
 /** What the split screen shows beside the script. */
-export type SplitScreenPane = 'page-view' | 'index-cards' | 'outline' | 'beat-board';
+export type SplitScreenPane = 'page-view' | 'index-cards' | 'outline' | 'beat-board' | 'research';
 
 function defaultViewLayout(): ViewLayout {
   return isPhoneDevice() ? 'phone' : 'page';
@@ -575,6 +581,10 @@ export const NOTE_COLORS = [
 
 export type NoteColor = typeof NOTE_COLORS[number]['name'];
 
+export function noteColorHex(name: NoteColor): string {
+  return (NOTE_COLORS.find((color) => color.name === name) ?? NOTE_COLORS[0]).hex;
+}
+
 export interface NoteInfo extends NoteThread {
   id: string;
   content: string;
@@ -600,6 +610,10 @@ export interface NoteInfo extends NoteThread {
   /** Height in 12pt lines of this note's images, measured once after they load
    *  and then persisted, so the space reserved on the page stops guessing. */
   printImageLines?: number;
+  /** Marks the text as a setup, or as the payoff of the setup note `setupId`
+   *  (utils/setupPayoff). Optional, so older documents read back as neither. */
+  storyRole?: StoryRole;
+  setupId?: string;
 }
 
 /** Where a printing note goes. */
@@ -751,6 +765,12 @@ export interface CharacterProfile {
    * absent on every profile written before Table Read existed.
    */
   voice?: CharacterVoice;
+  /**
+   * The writer's own fields, by name — ethnicity, disability, age range,
+   * whatever the script needs to track (utils/characterTraits). Optional,
+   * and absent on every profile written before they existed.
+   */
+  traits?: Record<string, string>;
 }
 
 /**
@@ -795,6 +815,8 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     images: Array.isArray(prof.images) ? (prof.images as string[]) : [],
     costumes: cleanCostumes(prof.costumes),
   };
+  const traits = cleanTraits(prof.traits);
+  if (Object.keys(traits).length) fields.traits = traits;
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
@@ -908,6 +930,10 @@ interface EditorState {
   setSplitScreenMode: (mode: SplitScreenMode) => void;
   splitScreenPane: SplitScreenPane;
   setSplitScreenPane: (pane: SplitScreenPane) => void;
+  /** The project asset the Research pane shows. */
+  researchAssetId: string | null;
+  /** Show a project asset in the Research pane beside the script. */
+  openResearch: (assetId: string | null) => void;
   /** Dedicated outline editor (acts, sequences, sections, scenes). */
   outlineOpen: boolean;
   toggleOutline: () => void;
@@ -1099,6 +1125,9 @@ interface EditorState {
   deleteTag: (id: string) => void;
   tagsVisible: boolean;
   setTagsVisible: (v: boolean) => void;
+  /** View → Highlights → Who Wrote What (editor/authorship). */
+  authorsVisible: boolean;
+  setAuthorsVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1200,6 +1229,15 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** In Focus Mode, show the word count, goal and page along the bottom. */
+  focusStrip: boolean;
+  setFocusStrip: (on: boolean) => void;
+  /** In Focus Mode, write on one plain sheet with no page edges or breaks. */
+  focusPlain: boolean;
+  setFocusPlain: (on: boolean) => void;
+  /** In Focus Mode, play a soft key click while typing. */
+  focusSound: boolean;
+  setFocusSound: (on: boolean) => void;
 
   // Character sort preference
   characterSortBy: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
@@ -1384,12 +1422,14 @@ export function renameCharacterData(data: CharacterData, from: string, to: strin
   if (source && target) {
     const merged: CharacterProfile = { ...target };
     for (const [k, v] of Object.entries(source) as [keyof CharacterProfile, unknown][]) {
-      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes') continue;
+      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes' || k === 'traits') continue;
       if (typeof v === 'string' && v && !merged[k]) (merged as unknown as Record<string, unknown>)[k] = v;
     }
     merged.images = [...target.images, ...source.images.filter((i) => !target.images.includes(i))];
     if (!target.voice && source.voice) merged.voice = source.voice;
     merged.costumes = mergeCostumes(target.costumes ?? [], source.costumes ?? []);
+    const traits = mergeTraits(target.traits, source.traits);
+    if (traits) merged.traits = traits;
     characterProfiles = data.characterProfiles
       .filter((p) => p.name !== from)
       .map((p) => (p.name === to ? merged : p));
@@ -1498,6 +1538,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
       splitScreenPane: pane, splitScreenOpen: true, splitScreenActivation: s.splitScreenActivation + 1,
       statisticsOpen: false, beatBoardOpen: false, outlineOpen: false, indexCardsOpen: false,
     })),
+  researchAssetId: null,
+  openResearch: (assetId) => {
+    set({ researchAssetId: assetId });
+    get().setSplitScreenPane('research');
+  },
   outlineOpen: false,
   toggleOutline: () => set((s) => {
     const open = !s.outlineOpen;
@@ -1936,6 +1981,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     saveViewState({ tagsVisible: v });
     set({ tagsVisible: v });
   },
+  authorsVisible: _vs.authorsVisible ?? false,
+  setAuthorsVisible: (v) => {
+    saveViewState({ authorsVisible: v });
+    set({ authorsVisible: v });
+  },
   tagsPanelOpen: _vs.tagsPanelOpen ?? false,
   toggleTagsPanel: () => set((s) => {
     const v = !s.tagsPanelOpen;
@@ -2121,6 +2171,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusStrip: _vs.focusStrip ?? false,
+  setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
+  focusPlain: _vs.focusPlain ?? false,
+  setFocusPlain: (on) => { set({ focusPlain: on }); saveViewState({ focusPlain: on }); },
+  focusSound: _vs.focusSound ?? false,
+  setFocusSound: (on) => { set({ focusSound: on }); saveViewState({ focusSound: on }); },
 
   characterSortBy: (_vs.characterSortBy as 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance') ?? 'importance',
   setCharacterSortBy: (sort) => { set({ characterSortBy: sort }); saveViewState({ characterSortBy: sort }); },

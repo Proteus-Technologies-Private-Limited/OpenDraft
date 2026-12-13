@@ -197,6 +197,11 @@ export interface ReportTable {
    * without it the columns are narrowed to fit one page.
    */
   repeatColumns?: number;
+  /**
+   * A picture for each row (a URL, or null for none), drawn as a thumbnail
+   * before the first column in the preview and the PDF. CSV leaves it out.
+   */
+  rowImages?: Array<string | null>;
 }
 
 export interface PluginReport {

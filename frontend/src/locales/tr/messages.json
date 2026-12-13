@@ -230,6 +230,29 @@
         "description": "Açıklama"
       }
     },
+    "representation": {
+      "label": "Temsil",
+      "description": "Cinsiyete ve kendi karakter alanlarınızın her birine göre diyalog ve ekran süresi",
+      "notSet": "Belirtilmemiş",
+      "columns": {
+        "field": "Alan",
+        "value": "Değer",
+        "characters": "Karakterler",
+        "screenTime": "Ekran süresi",
+        "screenTimeShare": "Ekran süresi payı",
+        "names": "Kimler"
+      }
+    },
+    "firstAppearances": {
+      "label": "İlk görünümler",
+      "description": "Her karakterin ilk göründüğü sahne ve ilk konuştuğu yer",
+      "speaks": "Konuşuyor",
+      "silent": "Sessiz",
+      "columns": {
+        "there": "O sahnede",
+        "firstLine": "İlk repliği"
+      }
+    },
     "schedule": {
       "label": "Çekim planı",
       "description": "Çekim gününe ve çekim sırasına göre sahneler, sayfa sekizlikleri ve oyuncularla; henüz günü olmayan sahneler",
@@ -287,15 +310,21 @@
     },
     "shotList": {
       "label": "Çekim Listesi",
-      "description": "Her çekim, sahne sahne: gösterdiği karakterler, ne giydikleri ve içinde etiketlenenler",
+      "description": "Sahne sahne her çekim: boyutu, açısı, hareketi, lensi ve hazırlık süresi, gösterdiği karakterler, giydikleri, etiketlenenler ve storyboard karesi",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Sahne",
         "shot": "Çekim",
         "description": "Açıklama",
         "characters": "Karakterler",
-        "tagged": "Etiketli"
-      }
+        "tagged": "Etiketli",
+        "size": "Boyut",
+        "angle": "Açı",
+        "movement": "Hareket",
+        "lens": "Lens",
+        "setup": "Hazırlık"
+      },
+      "setupTotal": "{{time}} hazırlık"
     },
     "wordUsage": {
       "label": "Kelime Kullanımı",
@@ -366,6 +395,23 @@
       "role": "Görev",
       "name": "Ad",
       "email": "E-posta"
+    },
+    "bechdel": {
+      "label": "Bechdel Testi",
+      "description": "Karakter profillerindeki cinsiyete göre, adı olan iki kadının birbiriyle bir erkek dışında bir şey hakkında konuştuğu sahneler",
+      "femaleWords": "kadın, kız, dişi, k, bayan",
+      "maleWords": "erkek, adam, oğlan, e, bay",
+      "manWords": "adam, erkek, erkekler, oğlan, kocası, koca, sevgilisi, baba, babam, oğul, oğlu, kardeşi, amca, dayı, dede, bey, bay",
+      "fewWomen": "Geçemedi: adı olan ikiden az kadın var. Karakter profillerinde cinsiyet belirtin.",
+      "noConversation": "Geçemedi: adı olan hiçbir iki kadın birbiriyle konuşmuyor",
+      "passes": "Geçti · sahne: {{scenes}}",
+      "onlyMen": "Geçemedi: kadınlar arasındaki her konuşma bir erkekten söz ediyor",
+      "columns": {
+        "women": "Kadınlar",
+        "conversations": "Konuşmalar",
+        "passes": "Geçti",
+        "line": "İlk replik"
+      }
     }
   },
   "backup": {
@@ -522,6 +568,7 @@
     "twoUpStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: PDF beklenmedik bir yapıya sahipti.",
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
+    "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {
@@ -590,5 +637,45 @@
     "nothingTagged": "Bu sahnede henüz etiketlenmiş bir şey yok.",
     "noScenes": "Senaryoda henüz dökümü çıkarılacak sahne yok.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Aşırı yakın çekim",
+      "CU": "CU – Yakın çekim",
+      "MCU": "MCU – Orta yakın çekim",
+      "MS": "MS – Orta çekim",
+      "MLS": "MLS – Orta uzak çekim",
+      "LS": "LS – Uzak / geniş çekim",
+      "ELS": "ELS – Çok uzak çekim",
+      "OTS": "OTS – Omuz üstü",
+      "POV": "POV – Bakış açısı",
+      "INSERT": "Ara çekim",
+      "TWO": "İkili çekim"
+    },
+    "angle": {
+      "eye": "Göz hizası",
+      "high": "Yüksek açı",
+      "low": "Alçak açı",
+      "overhead": "Tepeden",
+      "dutch": "Eğik açı",
+      "ground": "Yer seviyesi"
+    },
+    "movement": {
+      "static": "Sabit",
+      "pan": "Pan",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Kaydırma",
+      "crane": "Vinç",
+      "handheld": "Elde",
+      "steadicam": "Steadicam",
+      "zoom": "Zum",
+      "drone": "Drone"
+    },
+    "minutes_one": "{{count}} dk",
+    "hours_one": "{{count}} sa",
+    "minutes_other": "{{count}} dk",
+    "hours_other": "{{count}} sa",
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk"
   }
 }

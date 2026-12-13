@@ -91,7 +91,7 @@ const STYLE = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
 h1 { text-align: center; margin: 2em 0 1em; page-break-before: always; }
 h2, h3 { margin: 1.5em 0 0.5em; }
 p { margin: 0; text-indent: 1.5em; }
-h1 + p, h2 + p, h3 + p, blockquote p { text-indent: 0; }
+h1 + p, h2 + p, h3 + p, blockquote p, li p { text-indent: 0; }
 blockquote { margin: 1em 2em; font-style: italic; }
 `;
 

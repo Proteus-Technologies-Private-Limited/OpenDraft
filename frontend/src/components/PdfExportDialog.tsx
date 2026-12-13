@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
+import CharacterHighlightPicker from './CharacterHighlightPicker';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -31,6 +32,8 @@ export interface PdfExportChoice {
   textColors: boolean;
   /** Only the first this many pages (an excerpt); null for every page. */
   firstPages: number | null;
+  /** Characters whose lines are highlighted, in the order chosen. */
+  highlightCharacters: string[];
 }
 
 /** What a Black List excerpt runs to, and the number the field opens on. */
@@ -43,11 +46,13 @@ interface Props {
    * so the numbers here cannot shift against the file.
    */
   scenes: string[];
+  /** The characters who speak in it, for "Highlight lines of". */
+  characters: string[];
   onClose: () => void;
   onExport: (choice: PdfExportChoice) => void;
 }
 
-const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
+const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExport }) => {
   const { t } = useTranslation(['tools', 'common']);
   const includeTitlePageInOutput = useEditorStore((s) => s.includeTitlePageInOutput);
   const sceneNumbersVisible = useEditorStore((s) => s.sceneNumbersVisible);
@@ -75,6 +80,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
   const [firstPages, setFirstPages] = useState(String(DEFAULT_FIRST_PAGES));
   const firstPageCount = Math.floor(Number(firstPages));
   const firstPagesInvalid = firstPagesOnly && !(firstPageCount >= 1);
+  const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -148,6 +154,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
       watermarkText,
       textColors,
       firstPages: firstPagesOnly ? firstPageCount : null,
+      highlightCharacters,
     });
   };
 
@@ -283,6 +290,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, onClose, onExport }) => {
               />
             </div>
           )}
+          <CharacterHighlightPicker characters={characters} value={highlightCharacters} onChange={setHighlightCharacters} />
 
           {watermark && (
             <div className="pdf-export-field">

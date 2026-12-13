@@ -192,6 +192,9 @@
     "exportBreakdownSheetsTip": "Cada escena en su propia página: reparto, vestuario y todo lo etiquetado en ella, en PDF",
     "exportSubmission": "Paquete de envío…",
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
+    "subtitlesSrt": "Subtítulos (.srt)",
+    "subtitlesVtt": "Subtítulos (.vtt)",
+    "subtitlesTip": "Cada línea hablada como subtítulo con tiempos: de la duración de las filas en un guion AV, de la estimación de duración en un guion",
     "avSpreadsheet": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheet2": "Hoja de cálculo AV (.csv)",
     "avPlainText": "Texto sin formato AV (.txt)",
@@ -373,7 +376,14 @@
     "secondPane": "Segundo panel",
     "pageView": "Vista de página",
     "sceneDetails": "Detalles de escena",
-    "sceneDetailsTip": "La escena donde está el cursor: quién está, qué lleva puesto, cómo se ve el lugar y sus planos"
+    "sceneDetailsTip": "La escena donde está el cursor: quién está, qué lleva puesto, cómo se ve el lugar y sus planos",
+    "focusStrip": "Barra de recuento de palabras",
+    "focusPlain": "Solo texto (sin bordes de página)",
+    "focusSound": "Sonidos de tecleo",
+    "research": "Documentación",
+    "researchTip": "Un PDF, una imagen o una página web guardada del proyecto, junto al guion",
+    "whoWroteWhat": "Quién escribió qué",
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
   },
   "tools": {
     "tools": "Herramientas",
@@ -435,6 +445,8 @@
   "help": {
     "help": "Ayuda",
     "userManual": "Manual del usuario…",
+    "website": "Sitio web de OpenDraft",
+    "getApps": "Obtener las apps de escritorio y móviles",
     "checking": "Comprobando…",
     "checkForUpdates": "Buscar actualizaciones…",
     "experimentalUpdates": "Actualizaciones experimentales",

@@ -41,7 +41,13 @@
       "title": "Importar archivo",
       "hint": ".fdx, .fountain, .pdf y más"
     },
-    "footer": "Explora las funciones en los menús de arriba"
+    "footer": "Explora las funciones en los menús de arriba",
+    "links": {
+      "label": "Sitio web de OpenDraft",
+      "about": "Acerca de OpenDraft",
+      "apps": "Consigue las apps gratuitas",
+      "blog": "Blog"
+    }
   },
   "deleteEmpty": {
     "title": "¿Eliminar también el proyecto?",
@@ -770,6 +776,7 @@
     "historyOption_other": "Incluir el historial de versiones ({{count}} versiones)",
     "historyHint": "Déjalo fuera para un archivo más pequeño que entregar; inclúyelo para una copia de seguridad completa.",
     "noHistory": "Este proyecto no tiene historial de versiones que incluir.",
+    "historyUnread": "Este almacenamiento no puede devolver su historial de versiones, así que el archivo no lo incluirá.",
     "filesOmitted": "Los archivos del proyecto quedan fuera: solo se pueden leer en las aplicaciones de escritorio y móviles.",
     "filesOmittedImport": "Este archivo no contiene archivos del proyecto: se creó donde no se podían leer.",
     "historyNotHere": "Este almacenamiento no puede traer las versiones guardadas anteriores, así que el historial de versiones se quedará fuera.",

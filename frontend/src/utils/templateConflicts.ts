@@ -9,6 +9,8 @@
  */
 
 import type { Editor } from '@tiptap/core';
+import type { Mark, MarkType } from '@tiptap/pm/model';
+import type { Transaction } from '@tiptap/pm/state';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { BUILT_IN_ELEMENT_IDS } from '../stores/formattingTypes';
 import { getLockedFormatting } from './effectiveFormatting';
@@ -109,6 +111,27 @@ function isMarkLocked(markName: string, locked: LockedFormatting): boolean {
     case 'highlight': return locked.backgroundColor;
     case 'formatOverride': return true; // always stale when switching templates
     default: return false;
+  }
+}
+
+/**
+ * Clear the font and size a template locks from the textStyle marks in
+ * [from, to). textStyle also carries a word's colour, the revision it was
+ * written in and who wrote it, so only the locked attributes go, never the
+ * whole mark.
+ */
+export function clearLockedTextStyle(tr: Transaction, type: MarkType, from: number, to: number, locked: LockedFormatting): void {
+  const attrs = [...(locked.fontFamily ? ['fontFamily'] : []), ...(locked.fontSize ? ['fontSize'] : [])];
+  const edits: Array<{ from: number; to: number; mark: Mark }> = [];
+  tr.doc.nodesBetween(from, to, (node, pos) => {
+    const mark = node.isText ? node.marks.find((m) => m.type === type) : undefined;
+    if (mark && attrs.some((a) => mark.attrs[a] != null)) edits.push({ from: Math.max(pos, from), to: Math.min(pos + node.nodeSize, to), mark });
+  });
+  for (const e of edits) {
+    const next = { ...e.mark.attrs };
+    for (const a of attrs) next[a] = null;
+    if (Object.values(next).every((v) => v == null || v === '')) tr.removeMark(e.from, e.to, type);
+    else tr.addMark(e.from, e.to, type.create(next));
   }
 }
 
@@ -329,19 +352,8 @@ export function resolveTemplateConflicts(
         if (isMarkLocked(markName, locked)) {
           const markType = editor.schema.marks[markName];
           if (markType) {
-            // textStyle also carries Revision Mode's mark: the template owns
-            // the font and size, not the record of what was revised.
-            const revisions: Array<{ from: number; to: number; color: unknown }> = [];
-            if (markName === 'textStyle') {
-              tr.doc.nodesBetween(from, to, (n, p) => {
-                const m = n.isText ? n.marks.find((mk) => mk.type === markType) : undefined;
-                if (m?.attrs.revision) {
-                  revisions.push({ from: Math.max(p, from), to: Math.min(p + n.nodeSize, to), color: m.attrs.revision });
-                }
-              });
-            }
-            tr.removeMark(from, to, markType);
-            for (const r of revisions) tr.addMark(r.from, r.to, markType.create({ revision: r.color }));
+            if (markName === 'textStyle') clearLockedTextStyle(tr, markType, from, to, locked);
+            else tr.removeMark(from, to, markType);
           }
         }
       }

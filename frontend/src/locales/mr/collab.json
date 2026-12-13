@@ -400,6 +400,16 @@
     "titlePlaceholder": "टिपेचे शीर्षक...",
     "generalPlaceholder": "आपली टीप लिहा...",
     "generalPrintTitle": "सामान्य टीप फक्त स्क्रिप्टच्या शेवटी छापता येते",
-    "deleteGeneralConfirm": "ही सामान्य टीप हटवायची का?"
+    "deleteGeneralConfirm": "ही सामान्य टीप हटवायची का?",
+    "setupBadge": "सेटअप",
+    "unpaidSetupBadge": "सेटअप · पेऑफ नाही",
+    "payoffBadge": "पेऑफ",
+    "payoffNoSetupBadge": "पेऑफ · सेटअप नाही",
+    "storyLinkTitle": "सेटअप किंवा पेऑफ",
+    "storyLinkNone": "ना सेटअप, ना पेऑफ",
+    "storyLinkSetup": "सेटअप",
+    "storyLinkPayoff": "पेऑफ, कोणताही सेटअप जोडलेला नाही",
+    "storyLinkPaysOff": "याचा पेऑफ: {{setup}}",
+    "storyLinkUntitled": "शीर्षक नसलेला सेटअप"
   }
 }
