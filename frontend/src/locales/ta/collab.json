@@ -400,6 +400,16 @@
     "titlePlaceholder": "குறிப்புத் தலைப்பு...",
     "generalPlaceholder": "உங்கள் குறிப்பை எழுதுங்கள்...",
     "generalPrintTitle": "பொதுக் குறிப்பு ஸ்கிரிப்டின் இறுதியில் மட்டுமே அச்சாகும்",
-    "deleteGeneralConfirm": "இந்தப் பொதுக் குறிப்பை நீக்கவா?"
+    "deleteGeneralConfirm": "இந்தப் பொதுக் குறிப்பை நீக்கவா?",
+    "setupBadge": "செட்அப்",
+    "unpaidSetupBadge": "செட்அப் · பேஆஃப் இல்லை",
+    "payoffBadge": "பேஆஃப்",
+    "payoffNoSetupBadge": "பேஆஃப் · செட்அப் இல்லை",
+    "storyLinkTitle": "செட்அப் அல்லது பேஆஃப்",
+    "storyLinkNone": "செட்அப்பும் இல்லை, பேஆஃப்பும் இல்லை",
+    "storyLinkSetup": "செட்அப்",
+    "storyLinkPayoff": "பேஆஃப், செட்அப் இணைக்கப்படவில்லை",
+    "storyLinkPaysOff": "இதன் பேஆஃப்: {{setup}}",
+    "storyLinkUntitled": "தலைப்பில்லாத செட்அப்"
   }
 }

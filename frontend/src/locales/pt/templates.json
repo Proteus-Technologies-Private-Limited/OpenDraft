@@ -48,6 +48,11 @@
       "name": "Musical",
       "description": "Musical de palco: a página de uma peça com as letras em maiúsculas, canções numeradas por ato e cena e duetos lado a lado.",
       "tagline": "Musical de palco (canções, letras, duetos)"
+    },
+    "manuscript": {
+      "name": "Manuscrito",
+      "description": "Um romance ou outro livro no formato de manuscrito padrão: capítulos que começam em nova página, parágrafos em espaço duplo com recuo na primeira linha e quebras de cena.",
+      "tagline": "Romance / manuscrito em prosa, espaço duplo, capítulo a capítulo"
     }
   },
   "group": {
@@ -55,7 +60,8 @@
     "stage": "Teatro",
     "audio": "Áudio",
     "comics": "Quadrinhos",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prosa"
   },
   "picker": {
     "title": "Escolher formato de roteiro",
@@ -141,6 +147,7 @@
     "spaceBefore": "Espaço antes (linhas)",
     "leftIndent": "Recuo à esquerda (pol.)",
     "rightIndent": "Recuo à direita (pol.)",
+    "firstLineIndent": "Recuo da primeira linha (pol.)",
     "nextOnEnter": "Próximo ao pressionar Enter",
     "nextOnTab": "Próximo ao pressionar Tab",
     "placeholderText": "Texto de espaço reservado",
@@ -227,6 +234,7 @@
     "field": {
       "leftIndent": "Recuo esquerdo {{from}} → {{to}}",
       "rightIndent": "Recuo direito {{from}} → {{to}}",
+      "firstLineIndent": "Recuo da primeira linha {{from}} → {{to}}",
       "textAlign": "Alinhamento {{from}} → {{to}}",
       "marginTop": "Linhas em branco antes {{from}} → {{to}}",
       "lineHeight": "Espaçamento entre linhas {{from}} → {{to}}",

@@ -409,6 +409,16 @@
     "titlePlaceholder": "Título de la nota...",
     "generalPlaceholder": "Escribe tu nota...",
     "generalPrintTitle": "Una nota general solo puede imprimirse al final del guion",
-    "deleteGeneralConfirm": "¿Eliminar esta nota general?"
+    "deleteGeneralConfirm": "¿Eliminar esta nota general?",
+    "setupBadge": "Planteamiento",
+    "unpaidSetupBadge": "Planteamiento · sin resolución",
+    "payoffBadge": "Resolución",
+    "payoffNoSetupBadge": "Resolución · sin planteamiento",
+    "storyLinkTitle": "Planteamiento o resolución",
+    "storyLinkNone": "Ni planteamiento ni resolución",
+    "storyLinkSetup": "Planteamiento",
+    "storyLinkPayoff": "Resolución, sin planteamiento vinculado",
+    "storyLinkPaysOff": "Resuelve: {{setup}}",
+    "storyLinkUntitled": "Planteamiento sin título"
   }
 }

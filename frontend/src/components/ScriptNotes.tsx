@@ -8,6 +8,7 @@ import { panelCloseDelay, useDelayedUnmount, useSwipeDismiss } from '../hooks/us
 import {
   useEditorStore,
   NOTE_COLORS,
+  noteColorHex,
   type NoteColor,
   type NoteFilter,
 } from '../stores/editorStore';
@@ -34,6 +35,8 @@ import {
   type NoteThreadUpdate,
 } from '../utils/noteThreads';
 import { useSettingsStore } from '../stores/settingsStore';
+import { storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
+import { takeCharacters } from '../utils/textSegmentation';
 import Select from './Select';
 import NoteThread, { MentionDropdown } from './NoteThread';
 import {
@@ -391,6 +394,11 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
     nudgePagination();
   }, [updateGeneralNote, ensureEnabled, nudgePagination]);
 
+  const links = useMemo(() => storyLinks(notes), [notes]);
+  const handleStoryLinkChange = useCallback((id: string, value: string) => {
+    updateNote(id, storyLinkUpdate(value));
+  }, [updateNote]);
+
   // Track which note is being edited (shows textarea), null = preview mode for all
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 
@@ -476,11 +484,6 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
     [scenes],
   );
 
-  const getNoteColorHex = (colorName: NoteColor): string => {
-    const c = NOTE_COLORS.find((nc) => nc.name === colorName);
-    return c ? c.hex : NOTE_COLORS[0].hex;
-  };
-
   const handleClearFilter = useCallback(() => {
     const cleared: NoteFilter = { elementType: null, contextLabel: null, color: null, noteId: null };
     setLocalFilter(cleared);
@@ -560,7 +563,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
   const handleColorChange = useCallback(
     (id: string, color: NoteColor) => {
       updateNote(id, { color });
-      recolorScriptNoteMarks(editor, id, getNoteColorHex(color));
+      recolorScriptNoteMarks(editor, id, noteColorHex(color));
     },
     [editor, updateNote],
   );
@@ -812,7 +815,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
               <span
                 className="sn-filter-chip"
                 onClick={() => toggleColorFilter(localFilter.color!)}
-                style={{ borderColor: getNoteColorHex(localFilter.color) }}
+                style={{ borderColor: noteColorHex(localFilter.color) }}
               >
                 {colorLabel(localFilter.color, t)}
                 <span className="sn-chip-x">&times;</span>
@@ -892,7 +895,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
           </div>
         ) : (
           filteredNotes.map((note) => {
-            const hex = getNoteColorHex(note.color);
+            const hex = noteColorHex(note.color);
             const sceneName = getSceneName(note.sceneId);
             const elemLabel = elementLabel(note.elementType);
             const isEditing = editingNoteId === note.id;
@@ -927,6 +930,16 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                     )}
                     {!marker && note.printInScript && (
                       <span className="note-item-fn-badge muted">{t('notes.notPrinted')}</span>
+                    )}
+                    {note.storyRole === 'setup' && (
+                      <span className={`note-item-fn-badge${links.payoffsOf.get(note.id)?.length ? '' : ' muted'}`}>
+                        {t(links.payoffsOf.get(note.id)?.length ? 'notes.setupBadge' : 'notes.unpaidSetupBadge')}
+                      </span>
+                    )}
+                    {note.storyRole === 'payoff' && (
+                      <span className={`note-item-fn-badge${links.orphanPayoffs.includes(note) ? ' muted' : ''}`}>
+                        {t(links.orphanPayoffs.includes(note) ? 'notes.payoffNoSetupBadge' : 'notes.payoffBadge')}
+                      </span>
                     )}
                   </div>
                   <span className="note-item-date">
@@ -1051,6 +1064,24 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       <FaTrash />
                     </button>
                   </div>
+                  <div className="note-item-controls">
+                    <Select
+                      className={`note-print-select${note.storyRole ? ' active' : ''}`}
+                      value={links.orphanPayoffs.includes(note) ? 'payoff' : storyLinkValue(note)}
+                      onChange={(e) => handleStoryLinkChange(note.id, e.target.value)}
+                      title={t('notes.storyLinkTitle')}
+                      aria-label={t('notes.storyLinkTitle')}
+                    >
+                      <option value="">{t('notes.storyLinkNone')}</option>
+                      <option value="setup">{t('notes.storyLinkSetup')}</option>
+                      <option value="payoff">{t('notes.storyLinkPayoff')}</option>
+                      {links.setups.filter((setup) => setup.id !== note.id).map((setup) => (
+                        <option key={setup.id} value={`payoff:${setup.id}`}>
+                          {t('notes.storyLinkPaysOff', { setup: takeCharacters(storyLinkLabel(setup), 60) || t('notes.storyLinkUntitled') })}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
                 </div>
               </div>
             );
@@ -1090,7 +1121,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
               </div>
             ) : (
               visibleGeneralNotes.map((gn) => {
-                const hex = getNoteColorHex(gn.color);
+                const hex = noteColorHex(gn.color);
                 const isEditing = editingGeneralNoteId === gn.id;
                 const gnMarker = markerFor(gn.id);
                 const resolved = isNoteResolved(gn);
