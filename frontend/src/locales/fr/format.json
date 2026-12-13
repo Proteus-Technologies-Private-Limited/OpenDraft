@@ -279,5 +279,19 @@
     "scope": "S'applique à ce script uniquement et le suit partout. Les lignes vides entre les éléments et l'estimation de durée ne changent pas.",
     "reset": "Revenir au normal",
     "failed": "Impossible d'appliquer l'interlignage. Le script garde son interlignage actuel."
+  },
+  "draftStyle": {
+    "title": "Style de version",
+    "help": "Règle en une fois les en-têtes de scène en gras, le CONT'D après l’action, (MORE) et (CONT'D) aux sauts de page et les numéros de scène de ce script.",
+    "spec": {
+      "label": "Version spec",
+      "sets": "En-têtes de scène en gras. Pas de numéros de scène, pas de CONT'D après l’action, pas de (MORE) ni de (CONT'D) aux sauts de page."
+    },
+    "production": {
+      "label": "Version de production",
+      "sets": "En-têtes de scène sans gras, numéros de scène affichés, CONT'D après l’action, et (MORE) et (CONT'D) aux sauts de page."
+    },
+    "mixed": "Les réglages actuels de ce script ne correspondent à aucun des deux styles.",
+    "failed": "Impossible d’appliquer le style de version."
   }
 }

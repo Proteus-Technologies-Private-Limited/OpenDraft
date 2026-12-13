@@ -16,6 +16,8 @@
     "orphanDialogue": "Ce dialogue n’est précédé d’aucun nom de personnage dans son bloc.",
     "orphanParenthetical": "Cette indication entre parenthèses n’est précédée d’aucun nom de personnage dans son bloc.",
     "openNote": "Note du scénario non résolue.",
+    "tooShort": "{{pages}} pages, c’est court pour ce format, qui compte d’habitude de {{minPages}} à {{maxPages}} pages.",
+    "tooLong": "{{pages}} pages, c’est long pour ce format, qui compte d’habitude de {{minPages}} à {{maxPages}} pages.",
     "jump": "Aller au point relevé",
     "openNotes": "Ouvrir les notes",
     "noScene": "Aucune scène nommée",

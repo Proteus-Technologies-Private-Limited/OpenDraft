@@ -317,7 +317,9 @@
     "avRowHint": "Önce imleci bir AV senaryosunun Görüntü veya Ses hücresine getirin",
     "formattingTemplate": "Biçimlendirme şablonu ({{name}})...",
     "lineSpacing": "Satır Aralığı…",
-    "lineSpacingTip": "Satırlar arasındaki boşluğu açın ve uygulamadan önce sayfa sayısını görün"
+    "lineSpacingTip": "Satırlar arasındaki boşluğu açın ve uygulamadan önce sayfa sayısını görün",
+    "draftStyle": "Taslak Stili…",
+    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın"
   },
   "view": {
     "view": "Görünüm",

@@ -3,8 +3,9 @@ import { getSchema, type JSONContent } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
 import { testExtensions, block, doc as jsonDoc } from '../test/screenplaySchema';
 import { ElementNumbers } from '../editor/extensions/ElementNumbers';
-import { analyzeScriptHealth, healthOptionsForFormat, type HealthOptions } from './scriptHealth';
+import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthOptions } from './scriptHealth';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
+import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
 
 const schema = getSchema([...testExtensions, ElementNumbers]);
 const document = (...nodes: JSONContent[]) => schema.nodeFromJSON(jsonDoc(...nodes));
@@ -16,6 +17,29 @@ const numbered = (type: string, text: string, number: string, extra = {}) =>
   ({ ...block(type, text), attrs: { elementNumber: number, elementNumberLocked: true, ...extra } });
 const speech = (name = 'SARAH') => [block('character', name), block('dialogue', 'Hello.')];
 const column = (...content: JSONContent[]) => ({ type: 'dualDialogueColumn', content });
+
+describe('script length per format', () => {
+  const scene = [heading('INT. ROOM - DAY'), block('action', 'A door opens.')];
+  const lengthChecks = (pages: number) =>
+    checks(scene, { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, pages) }).map(finding => finding.check);
+
+  it('flags a feature outside 90 to 120 pages and passes one inside it', () => {
+    expect(lengthChecks(60)).toEqual(['tooShort']);
+    expect(lengthChecks(90)).toEqual([]);
+    expect(lengthChecks(120)).toEqual([]);
+    expect(lengthChecks(131)).toEqual(['tooLong']);
+  });
+
+  it('carries the pages and range for the message', () => {
+    expect(checks(scene, { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 60) })[0].length)
+      .toEqual({ pages: 60, minPages: 90, maxPages: 120 });
+  });
+
+  it('skips formats without a range and empty scripts', () => {
+    expect(scriptLengthFor(STAGE_PLAY_TEMPLATE, 3)).toBeUndefined();
+    expect(checks([], { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 1) }).map(finding => finding.check)).toEqual(['emptyScript']);
+  });
+});
 
 describe('local script health', () => {
   it.each(['😀', '👩🏽', '👨‍👩‍👧‍👦', '🇮🇳', 'कि', 'क्ष', 'e\u0301'])('keeps the final %s grapheme intact in excerpts and scene context', cluster => {

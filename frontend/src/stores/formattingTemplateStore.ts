@@ -137,6 +137,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.pageLayout) out.pageLayout = source.pageLayout;
   if (source.starterDocument?.length) out.starterDocument = source.starterDocument;
   if (source.pageTimeSeconds !== undefined) out.pageTimeSeconds = source.pageTimeSeconds;
+  if (source.lengthTarget) out.lengthTarget = source.lengthTarget;
   if (source.titlePageFields?.length) out.titlePageFields = source.titlePageFields;
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
   if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;

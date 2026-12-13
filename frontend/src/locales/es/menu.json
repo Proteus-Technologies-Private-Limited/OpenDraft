@@ -322,7 +322,9 @@
     "avRowHint": "Primero coloca el cursor en una celda de video o audio de un guion AV",
     "formattingTemplate": "Plantilla de formato ({{name}})...",
     "lineSpacing": "Interlineado…",
-    "lineSpacingTip": "Amplía el espacio entre líneas y muestra el número de páginas antes de aplicarlo"
+    "lineSpacingTip": "Amplía el espacio entre líneas y muestra el número de páginas antes de aplicarlo",
+    "draftStyle": "Estilo de borrador…",
+    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso"
   },
   "view": {
     "view": "Ver",

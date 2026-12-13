@@ -10,7 +10,7 @@
  * SmartType offers those parts as you type them, from two sources:
  *
  * - saved lists, initially the shipped defaults (scene prefixes, times of
- *   day, character extensions and the standard transitions);
+ *   day, character extensions, shot headings and the standard transitions);
  * - what the script already uses, so a location or a character only has to be
  *   typed once.
  *
@@ -338,6 +338,10 @@ export function suggestSmartType(
     }
 
     return suggestion(from, filter(index.locations, text.slice(from)));
+  }
+
+  if (element === 'shot') {
+    return suggestion(0, filter(lists.shots, text));
   }
 
   if (element === 'transition') {

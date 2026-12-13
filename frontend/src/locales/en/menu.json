@@ -317,7 +317,9 @@
     "avRowHint": "Put the cursor in an AV script’s Video or Audio cell first",
     "formattingTemplate": "Formatting Template ({{name}})...",
     "lineSpacing": "Line Spacing…",
-    "lineSpacingTip": "Open up the space between lines, and see the page count before you apply it"
+    "lineSpacingTip": "Open up the space between lines, and see the page count before you apply it",
+    "draftStyle": "Draft Style…",
+    "draftStyleTip": "Switch between a spec draft and a production draft in one step"
   },
   "view": {
     "view": "View",

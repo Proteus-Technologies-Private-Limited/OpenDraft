@@ -16,6 +16,8 @@
     "orphanDialogue": "Este diálogo no tiene una indicación de personaje anterior en su bloque.",
     "orphanParenthetical": "Este paréntesis no tiene una indicación de personaje anterior en su bloque.",
     "openNote": "Nota del guion sin resolver.",
+    "tooShort": "{{pages}} páginas es poco para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
+    "tooLong": "{{pages}} páginas es mucho para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
     "jump": "Ir al resultado",
     "openNotes": "Abrir notas",
     "noScene": "Sin escena con nombre",

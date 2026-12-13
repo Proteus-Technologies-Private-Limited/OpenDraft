@@ -242,6 +242,11 @@ export function parseTemplateSnapshot(
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)
     )
       return null;
+    if (value.lengthTarget !== undefined) {
+      const range = value.lengthTarget;
+      if (!record(range) || !finite(range.minPages) || !finite(range.maxPages)
+        || range.minPages < 0 || range.maxPages < range.minPages) return null;
+    }
     // Clone at the document boundary: edits or a subsequent save must not mutate
     // the caller's payload, another script's snapshot or a library template.
     return JSON.parse(

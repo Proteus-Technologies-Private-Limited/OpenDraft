@@ -3012,7 +3012,7 @@ const ScreenplayEditor: React.FC = () => {
     const compute = () => {
       const { $from } = editor.state.selection;
       const element = $from.parent.type.name;
-      if (element !== 'character' && element !== 'sceneHeading' && element !== 'transition') {
+      if (element !== 'character' && element !== 'sceneHeading' && element !== 'shot' && element !== 'transition') {
         hide();
         smartTypeHiddenForRef.current = null;
         return;
@@ -3053,7 +3053,7 @@ const ScreenplayEditor: React.FC = () => {
         position: { top: coords.bottom + 4, left: coords.left },
         suggestions: result.items,
         from: result.from,
-        // A location or transition suggestion is only accepted once the
+        // A location, shot or transition suggestion is only accepted once the
         // writer has stepped into the list; Enter and Tab keep moving on.
         requireNavigation: element !== 'character',
       });

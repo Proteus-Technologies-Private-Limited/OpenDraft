@@ -123,6 +123,11 @@ export interface ElementNumbering {
   countWith?: string;
 }
 
+export interface PageRange {
+  minPages: number;
+  maxPages: number;
+}
+
 /** Template category: system templates are read-only, user templates are editable. */
 export type TemplateCategory = 'system' | 'user';
 
@@ -156,6 +161,8 @@ export interface FormattingTemplate {
   starterDocument?: StarterNode[];
   /** Pages-per-runtime metric for stats (60 = 1 min/page screenplay; 30 = 30 sec/page sitcom). */
   pageTimeSeconds?: number;
+  /** The page range readers and contests expect for this format, checked by Script Health. */
+  lengthTarget?: PageRange;
   /** Subset of title-page fields to display, in order. If unset, shows all default fields. */
   titlePageFields?: string[];
   /** Element ids that must start on a new page (e.g. sitcom: every sceneHeading). */

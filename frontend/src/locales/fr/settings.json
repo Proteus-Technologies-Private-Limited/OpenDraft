@@ -484,6 +484,11 @@
         "hint": "Par exemple V.O. ou AU TÉLÉPHONE. Les parenthèses sont ajoutées automatiquement.",
         "restore": "Restaurer les extensions par défaut"
       },
+      "shots": {
+        "label": "Plans",
+        "hint": "Par exemple ON SCREEN ou BACK TO SCENE.",
+        "restore": "Rétablir les plans par défaut"
+      },
       "transitions": {
         "label": "Transitions",
         "hint": "Par exemple CUT TO: ou FONDU AU BLANC:. Incluez la ponctuation à insérer.",

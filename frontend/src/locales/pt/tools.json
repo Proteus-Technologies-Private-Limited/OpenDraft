@@ -16,6 +16,8 @@
     "orphanDialogue": "Este diálogo não tem uma indicação de personagem anterior em seu bloco.",
     "orphanParenthetical": "Esta rubrica não tem uma indicação de personagem anterior em seu bloco.",
     "openNote": "Nota do roteiro não resolvida.",
+    "tooShort": "{{pages}} páginas é pouco para este formato, que costuma ter de {{minPages}} a {{maxPages}} páginas.",
+    "tooLong": "{{pages}} páginas é muito para este formato, que costuma ter de {{minPages}} a {{maxPages}} páginas.",
     "jump": "Ir para o item",
     "openNotes": "Abrir notas",
     "noScene": "Sem cena nomeada",
