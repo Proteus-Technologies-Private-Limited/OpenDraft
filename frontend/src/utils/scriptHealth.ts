@@ -8,10 +8,11 @@ import { numberingGroups } from './lockedElementNumbers';
 import { isNonPrintingType } from './nonPrinting';
 import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
+import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'tooShort' | 'tooLong';
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong';
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -30,9 +31,7 @@ export interface ScriptLength extends PageRange {
   pages: number;
 }
 
-export interface HealthNote {
-  id: string;
-  content: string;
+export interface HealthNote extends StoryLinkNote {
   resolved?: boolean;
   replies?: readonly { content?: string }[];
 }
@@ -206,12 +205,30 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     };
     scan(doc, 0, null);
   }
+  const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;
+  const addNote = (note: HealthNote, check: HealthCheck, text: string, reference?: string) => {
+    const position = positionOf(note);
+    findings.push({ check, noteId: note.id, position, reference, scene: scenes.get(indexAt(position)) ?? null, excerpt: excerpt(text) });
+  };
+  // Setups and payoffs are story structure, not to-dos: they are checked by
+  // their links whether resolved or not, and never reported as open notes.
   for (const note of options.notes) {
-    if (note.resolved) continue;
-    const position = anchors.get(note.id)?.position ?? null;
-    const index = indexAt(position);
-    findings.push({ check: 'openNote', noteId: note.id, position, scene: scenes.get(index) ?? null, excerpt: excerpt(note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' ')) });
+    if (note.resolved || note.storyRole) continue;
+    addNote(note, 'openNote', note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' '));
   }
+  const links = storyLinks(options.notes);
+  for (const setup of links.setups) {
+    const payoffs = links.payoffsOf.get(setup.id) ?? [];
+    if (!payoffs.length) addNote(setup, 'unpaidSetup', storyLinkLabel(setup));
+    const setupAt = positionOf(setup);
+    for (const payoff of payoffs) {
+      const payoffAt = positionOf(payoff);
+      if (setupAt !== null && payoffAt !== null && payoffAt < setupAt) {
+        addNote(payoff, 'payoffBeforeSetup', storyLinkLabel(payoff), takeCharacters(storyLinkLabel(setup), 60));
+      }
+    }
+  }
+  for (const payoff of links.orphanPayoffs) addNote(payoff, 'payoffWithoutSetup', storyLinkLabel(payoff));
   for (const finding of findings) {
     finding.sceneNumber = sceneNumbers.get(indexAt(finding.position)) ?? null;
   }

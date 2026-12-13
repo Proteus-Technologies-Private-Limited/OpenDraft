@@ -38,6 +38,11 @@
       "name": "AV Script (Two Column)",
       "description": "Two-column Audio | Video script — commercials, corporate video, documentary. Each row pairs a video shot with its audio.",
       "tagline": "Two-column commercial / corporate / documentary script"
+    },
+    "manuscript": {
+      "name": "Manuscript",
+      "description": "A novel or other book in standard manuscript format: chapters that start a new page, double-spaced paragraphs with an indented first line, and scene breaks.",
+      "tagline": "Novel / prose manuscript, double-spaced, chapter by chapter"
     }
   },
   "group": {
@@ -45,7 +50,8 @@
     "stage": "Stage",
     "audio": "Audio",
     "comics": "Comics",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prose"
   },
   "picker": {
     "title": "Choose script format",
@@ -129,6 +135,7 @@
     "spaceBefore": "Space Before (lines)",
     "leftIndent": "Left Indent (in)",
     "rightIndent": "Right Indent (in)",
+    "firstLineIndent": "First-Line Indent (in)",
     "nextOnEnter": "Next on Enter",
     "nextOnTab": "Next on Tab",
     "placeholderText": "Placeholder Text",
@@ -213,6 +220,7 @@
     "field": {
       "leftIndent": "Left indent {{from}} → {{to}}",
       "rightIndent": "Right indent {{from}} → {{to}}",
+      "firstLineIndent": "First-line indent {{from}} → {{to}}",
       "textAlign": "Alignment {{from}} → {{to}}",
       "marginTop": "Blank lines before {{from}} → {{to}}",
       "lineHeight": "Line spacing {{from}} → {{to}}",

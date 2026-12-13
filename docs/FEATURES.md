@@ -35,6 +35,7 @@ A complete list of features in OpenDraft.
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
 - **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline
+- **Setups & Payoffs** -- Mark a script note as a setup or as the payoff of one; Script Health flags setups that never pay off and payoffs with no setup, and the Story Timeline draws the links
 - **Character Profiles** -- Track characters with role types, highlight colors, rich descriptions and named costumes with reference images; one character at a time on Profile, Story, Voice, Relationships and Scenes tabs, where Scenes lists every scene they are in with the location, look, costumes in order and who else is there
 - **Global Character Rename** -- Rename a character everywhere in one undoable step: cues keep their extensions, the profile, relationships and Cast tags follow, and mentions in action and dialogue are offered for review
 - **Dialogue Tuner** -- Every line one character speaks, in order and with the line before for context, editable in place and playable in Table Read
@@ -100,7 +101,7 @@ A complete list of features in OpenDraft.
 
 ## Analysis & Reports
 
-- **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks and unresolved script notes. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
+- **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, and setups without a payoff or payoffs without (or before) their setup. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
 - **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF

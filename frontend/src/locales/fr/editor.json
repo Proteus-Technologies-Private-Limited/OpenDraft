@@ -277,6 +277,7 @@
     "describeAction": "Décrivez l’action...",
     "actionDescription": "Description de l’action...",
     "bodyText": "Corps du texte...",
+    "prose": "Texte en prose...",
     "preRoll": "Texte d’introduction...",
     "panelDescription": "Ce que l’artiste dessine dans cette case..."
   },
