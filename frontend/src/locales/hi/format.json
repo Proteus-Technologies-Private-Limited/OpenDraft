@@ -230,7 +230,10 @@
     "untitledPreview": "बिना शीर्षक",
     "includeInOutput": "प्रिंट करते या PDF/Word में एक्सपोर्ट करते समय टाइटल पेज शामिल करें",
     "includeInOutputHelp": "तुरंत लागू होता है और इस डिवाइस पर याद रखा जाता है। Final Draft, Fountain और Fade In फ़ाइलों में टाइटल पेज हमेशा रहता है।",
-    "delete": "टाइटल पेज हटाएँ"
+    "delete": "टाइटल पेज हटाएँ",
+    "wordCount": "शब्द संख्या",
+    "wordCountValue": "लगभग {{words}} शब्द",
+    "wordCountHint": "लिखते समय अपडेट रहती है: सिर्फ़ संख्या बदलती है, इसलिए पंक्ति जैसे चाहें लिखें।"
   },
   "formatPanel": {
     "image": "इमेज",

@@ -199,7 +199,10 @@
     "watermark": "Filigrane",
     "watermarkText": "Texte du filigrane",
     "hint": "Une plage exporte ces scènes ; Choisir des scènes exporte n’importe quelle combinaison. Dans les deux cas, les pages repartent de 1, et Une scène par page commence chaque scène sur une nouvelle feuille.",
-    "export": "Exporter en PDF"
+    "export": "Exporter en PDF",
+    "firstPages": "Seulement les premières pages",
+    "firstPagesCount": "Nombre de pages",
+    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List."
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",

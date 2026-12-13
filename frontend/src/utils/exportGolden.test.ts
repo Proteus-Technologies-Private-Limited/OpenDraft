@@ -521,3 +521,29 @@ async function docxXmlFromSaved(): Promise<string> {
   if (!xml) throw new Error('docx has no word/document.xml');
   return xml.replace(/></g, '>\n<');
 }
+
+describe('golden export: element fonts in a screenplay format', () => {
+  // A format that names a font for each element, as every Fade In import does.
+  const withFonts = async () => {
+    const { INDUSTRY_STANDARD_TEMPLATE } = await import('../stores/industryStandardTemplate');
+    const rules = Object.fromEntries(Object.entries(INDUSTRY_STANDARD_TEMPLATE.rules)
+      .map(([id, rule]) => [id, { ...rule, fontFamily: 'Arial' }]));
+    return { ...INDUSTRY_STANDARD_TEMPLATE, id: 'osf-import:golden', category: 'user' as const, rules };
+  };
+  const script = doc(...feature(3));
+
+  it('prints exactly as Industry Standard: only prose formats print element fonts', async () => {
+    useFormattingTemplateStore.setState({ activeTemplateId: INDUSTRY_STANDARD_ID });
+    const plainPdf = await pdfCalls(script, false);
+    await exportDocx(script, 'Golden', DEFAULT_PAGE_LAYOUT);
+    const plainDocx = await docxXmlFromSaved();
+
+    const fonts = await withFonts();
+    useFormattingTemplateStore.setState({ templates: [fonts], activeTemplateId: fonts.id });
+    expect(useFormattingTemplateStore.getState().getActiveTemplate().rules.action.fontFamily).toBe('Arial');
+    expect(await pdfCalls(script, false)).toEqual(plainPdf);
+    await exportDocx(script, 'Golden', DEFAULT_PAGE_LAYOUT);
+    expect(await docxXmlFromSaved()).toBe(plainDocx);
+    useFormattingTemplateStore.setState({ templates: [], activeTemplateId: INDUSTRY_STANDARD_ID });
+  });
+});

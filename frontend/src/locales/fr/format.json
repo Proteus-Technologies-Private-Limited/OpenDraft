@@ -235,7 +235,10 @@
     "untitledPreview": "SANS TITRE",
     "includeInOutput": "Inclure la page de titre à l’impression ou à l’exportation en PDF ou Word",
     "includeInOutputHelp": "Prend effet immédiatement et est mémorisé sur cet appareil. Les fichiers Final Draft, Fountain et Fade In contiennent toujours la page de titre.",
-    "delete": "Supprimer la page de titre"
+    "delete": "Supprimer la page de titre",
+    "wordCount": "Nombre de mots",
+    "wordCountValue": "environ {{words}} mots",
+    "wordCountHint": "Tenu à jour pendant que vous écrivez : seul le nombre change, formulez donc la ligne comme vous voulez."
   },
   "formatPanel": {
     "image": "Image",

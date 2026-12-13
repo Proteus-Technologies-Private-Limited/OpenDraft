@@ -1,4 +1,5 @@
 import ElementNumberDialog from './ElementNumberDialog';
+import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
@@ -54,7 +55,8 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  * stands before any pending suggestion, so nothing nobody has accepted reaches
  * paper (editor/suggestions).
  */
-const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(editor.getJSON());
+// The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
+const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
 import { downloadFDX } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
@@ -2771,11 +2773,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A range's pages are its own, so the labels of the full script would be
       // wrong on it; the same goes for one-scene-per-page, which re-paginates.
       const keepsPageLabels = fullRange && !choice.oneScenePerPage;
-      const name = keepsPageLabels
+      const scenesName = keepsPageLabels
         ? documentTitle
         : choice.mode === 'pick'
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
+      const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
@@ -2787,6 +2790,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         highlightCharacters: choice.highlightCharacters,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
+        firstPages: choice.firstPages,
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,

@@ -188,7 +188,10 @@
     "watermark": "Watermark",
     "watermarkText": "Watermark text",
     "hint": "A range exports those scenes; Pick scenes exports any combination. Either way the pages start again at 1, and One scene per page starts every scene on a fresh sheet.",
-    "export": "Export PDF"
+    "export": "Export PDF",
+    "firstPages": "Only the first pages",
+    "firstPagesCount": "Number of pages",
+    "firstPagesHint": "An excerpt, such as the first 90 to 100 pages the Black List asks for."
   },
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",

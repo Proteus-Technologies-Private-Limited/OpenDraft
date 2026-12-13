@@ -21,6 +21,7 @@ const standard: TpData = {
   tpCopyright: '',
   tpWgaRegistration: '',
   tpNotes: '',
+  tpWordCount: '',
   tpTitleFontSize: 12,
 };
 
