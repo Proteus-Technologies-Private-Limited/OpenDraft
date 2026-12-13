@@ -22,7 +22,7 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const notes = useEditorStore((state) => state.notes);
   const sceneNumbersVisible = useEditorStore((state) => state.sceneNumbersVisible);
   const documentTitle = useEditorStore((state) => state.documentTitle);
-  const pageCount = useEditorStore((state) => state.pageCount);
+  const pageCount = useEditorStore((state) => state.scriptPageCount);
   const template = useFormattingTemplateStore((state) => state.getActiveTemplate());
   const findingId = useId();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean; doc: PmNode | null } | null>(null);

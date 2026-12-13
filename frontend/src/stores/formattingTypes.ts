@@ -126,6 +126,8 @@ export interface ElementNumbering {
 export interface PageRange {
   minPages: number;
   maxPages: number;
+  /** Whether Script Health checks it (utils/lengthTarget). Off unless the writer turns it on. */
+  enabled?: boolean;
 }
 
 /** Template category: system templates are read-only, user templates are editable. */
@@ -161,7 +163,8 @@ export interface FormattingTemplate {
   starterDocument?: StarterNode[];
   /** Pages-per-runtime metric for stats (60 = 1 min/page screenplay; 30 = 30 sec/page sitcom). */
   pageTimeSeconds?: number;
-  /** The page range readers and contests expect for this format, checked by Script Health. */
+  /** The page range readers and contests expect for this format. Script Health checks it
+   *  only once the writer switches it on (`enabled`); a built-in format's range is a starting value. */
   lengthTarget?: PageRange;
   /** Subset of title-page fields to display, in order. If unset, shows all default fields. */
   titlePageFields?: string[];

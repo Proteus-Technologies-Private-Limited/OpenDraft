@@ -1953,6 +1953,7 @@ const ScreenplayEditor: React.FC = () => {
           createPaginationPlugin(
             (state) => {
               setPageCountRef.current(state.pageCount);
+              useEditorStore.getState().setScriptPageCount(state.pageCount - (state.endnotePages?.length ?? 0));
               breaksRef.current = state.breaks;
               useEditorStore.getState().setPageLabels(state.pageLabels ?? null);
               // Keep the identity stable when nothing prints, so the overlays

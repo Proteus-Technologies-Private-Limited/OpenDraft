@@ -1,4 +1,5 @@
 /** Local, deterministic checks. No model, network access, grading or edits. */
+import { lengthCheckOn } from './lengthTarget';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { collectNumberedElements } from '../editor/extensions/ElementNumbers';
 import type { FormattingTemplate, PageRange } from '../stores/formattingTypes';
@@ -55,7 +56,8 @@ export function healthOptionsForFormat(
 }
 
 export function scriptLengthFor(template: Pick<FormattingTemplate, 'lengthTarget'>, pages: number): ScriptLength | undefined {
-  return template.lengthTarget ? { ...template.lengthTarget, pages } : undefined;
+  const range = template.lengthTarget;
+  return lengthCheckOn(range) ? { minPages: range.minPages, maxPages: range.maxPages, pages } : undefined;
 }
 
 const excerpt = (text: string) => {

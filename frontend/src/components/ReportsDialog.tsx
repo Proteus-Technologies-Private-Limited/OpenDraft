@@ -36,7 +36,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
         const s = useEditorStore.getState();
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
-          ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.pageCount)) : undefined;
+          ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         return r.build({
           doc,
           characterProfiles: s.characterProfiles,

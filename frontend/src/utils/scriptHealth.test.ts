@@ -20,8 +20,14 @@ const column = (...content: JSONContent[]) => ({ type: 'dualDialogueColumn', con
 
 describe('script length per format', () => {
   const scene = [heading('INT. ROOM - DAY'), block('action', 'A door opens.')];
+  // The writer has switched the check on for this format.
+  const switchedOn = { lengthTarget: { ...INDUSTRY_STANDARD_TEMPLATE.lengthTarget!, enabled: true } };
   const lengthChecks = (pages: number) =>
-    checks(scene, { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, pages) }).map(finding => finding.check);
+    checks(scene, { length: scriptLengthFor(switchedOn, pages) }).map(finding => finding.check);
+
+  it('is off by default for every built-in format', () => {
+    expect(scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 20)).toBeUndefined();
+  });
 
   it('flags a feature outside 90 to 120 pages and passes one inside it', () => {
     expect(lengthChecks(60)).toEqual(['tooShort']);
@@ -31,13 +37,13 @@ describe('script length per format', () => {
   });
 
   it('carries the pages and range for the message', () => {
-    expect(checks(scene, { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 60) })[0].length)
+    expect(checks(scene, { length: scriptLengthFor(switchedOn, 60) })[0].length)
       .toEqual({ pages: 60, minPages: 90, maxPages: 120 });
   });
 
   it('skips formats without a range and empty scripts', () => {
     expect(scriptLengthFor(STAGE_PLAY_TEMPLATE, 3)).toBeUndefined();
-    expect(checks([], { length: scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 1) }).map(finding => finding.check)).toEqual(['emptyScript']);
+    expect(checks([], { length: scriptLengthFor(switchedOn, 1) }).map(finding => finding.check)).toEqual(['emptyScript']);
   });
 });
 

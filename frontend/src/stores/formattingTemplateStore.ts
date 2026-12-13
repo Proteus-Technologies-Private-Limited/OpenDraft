@@ -364,6 +364,7 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
         // back would otherwise keep the old value there. Stored as absent.
         await (api as any).updateFormattingTemplate(id, {
           ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
+          lengthTarget: updated.lengthTarget ?? {},
         });
       } catch (err) {
         // The edit stays in memory for this session; say why it may not last.

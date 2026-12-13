@@ -80,6 +80,8 @@ export function importedLineSpacingFormat(spacing: ImportedLineSpacing): Formatt
     name: 'Imported Final Draft formatting', // i18n-ignore: stored as the format's name
     category: 'user',
     lineSpacing: spacing.lineSpacing,
+    // An imported file may be a feature or a TV episode, so it claims no length target.
+    lengthTarget: undefined,
     ...(Object.keys(spacing.lineHeightMultiplier).length > 0
       ? { lineHeightMultiplier: { ...spacing.lineHeightMultiplier } }
       : {}),

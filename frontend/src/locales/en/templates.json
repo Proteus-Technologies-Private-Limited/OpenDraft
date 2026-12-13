@@ -173,7 +173,11 @@
     "sampleText": "Sample text...",
     "selectElement": "Select an element from the list to edit its formatting.",
     "lineSpacing": "Line spacing",
-    "lineSpacingHint": "Opens up the lines of every element. An element the format already spaces out, such as double-spaced dialogue, opens up by the same amount. The page count is for the script that is open."
+    "lineSpacingHint": "Opens up the lines of every element. An element the format already spaces out, such as double-spaced dialogue, opens up by the same amount. The page count is for the script that is open.",
+    "lengthCheck": "Check the script's length",
+    "lengthCheckHint": "Script Health warns when a script in this format runs shorter or longer than this many pages.",
+    "lengthMin": "Minimum pages",
+    "lengthMax": "Maximum pages"
   },
   "select": {
     "title": "Script Format / Template",
