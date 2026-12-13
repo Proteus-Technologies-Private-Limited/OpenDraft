@@ -217,7 +217,9 @@
     "projectFromZip": "ZIP ਤੋਂ ਪ੍ਰੋਜੈਕਟ…",
     "scriptFromLink": "ਲਿੰਕ ਤੋਂ ਸਕ੍ਰਿਪਟ…",
     "exportPlainText": "ਸਾਦਾ ਟੈਕਸਟ (.txt)",
-    "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)"
+    "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)",
+    "exportBook": "ਕਿਤਾਬ (EPUB ਜਾਂ ਛਪਾਈ ਲਈ PDF)…",
+    "exportBookTip": "ਇਸ ਖਰੜੇ ਨੂੰ ਈ-ਬੁੱਕ ਜਾਂ ਛਪਾਈ ਲਈ ਤਿਆਰ PDF ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ"
   },
   "edit": {
     "edit": "ਸੋਧੋ",

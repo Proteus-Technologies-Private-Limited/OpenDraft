@@ -507,11 +507,11 @@ export interface FreeFlowText {
   draw(line: string, x: number, y: number, bold?: boolean, italic?: boolean): void;
 }
 
-export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks): FreeFlowText {
+export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks, family = 'Helvetica'): FreeFlowText {
   const fonts: FontContext = { courierSpace: 0, fallbacks, embedded: new Map(), textColors: false };
   const pieces = (line: string, bold: boolean, italic: boolean) => {
     const visual = visualRuns([{ text: line, bold, italic, underline: false }]).map((run) => run.text).join('');
-    return drawnPieces(visual, 'Helvetica', fonts, { freeFlow: true });
+    return drawnPieces(visual, family, fonts, { freeFlow: true });
   };
   return {
     measure: (line, bold = false, italic = false) => measurePieces(pdf, pieces(line, bold, italic), bold, italic),

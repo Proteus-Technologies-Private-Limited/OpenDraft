@@ -217,7 +217,9 @@
     "projectFromZip": "Project from ZIP…",
     "scriptFromLink": "Script from Link…",
     "exportPlainText": "Plain Text (.txt)",
-    "exportWebPage": "Web Page (.html)"
+    "exportWebPage": "Web Page (.html)",
+    "exportBook": "Book (EPUB or Print PDF)…",
+    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF"
   },
   "edit": {
     "edit": "Edit",

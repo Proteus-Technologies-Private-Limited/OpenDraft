@@ -217,7 +217,9 @@
     "projectFromZip": "ZIP-ൽ നിന്ന് പ്രോജക്റ്റ്…",
     "scriptFromLink": "ലിങ്കിൽ നിന്ന് സ്ക്രിപ്റ്റ്…",
     "exportPlainText": "പ്ലെയിൻ ടെക്സ്റ്റ് (.txt)",
-    "exportWebPage": "വെബ് പേജ് (.html)"
+    "exportWebPage": "വെബ് പേജ് (.html)",
+    "exportBook": "പുസ്തകം (EPUB അല്ലെങ്കിൽ അച്ചടി PDF)…",
+    "exportBookTip": "ഈ കൈയെഴുത്തുപ്രതി ഇ-ബുക്കായോ അച്ചടിക്ക് തയ്യാറായ PDF ആയോ പ്രസിദ്ധീകരിക്കുക"
   },
   "edit": {
     "edit": "എഡിറ്റ്",

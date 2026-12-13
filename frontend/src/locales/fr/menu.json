@@ -222,7 +222,9 @@
     "projectFromZip": "Projet depuis un ZIP…",
     "scriptFromLink": "Scénario depuis un lien…",
     "exportPlainText": "Texte brut (.txt)",
-    "exportWebPage": "Page web (.html)"
+    "exportWebPage": "Page web (.html)",
+    "exportBook": "Livre (EPUB ou PDF pour l'impression)…",
+    "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer"
   },
   "edit": {
     "edit": "Édition",

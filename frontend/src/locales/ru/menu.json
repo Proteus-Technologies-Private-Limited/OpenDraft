@@ -227,7 +227,9 @@
     "projectFromZip": "Проект из ZIP…",
     "scriptFromLink": "Сценарий по ссылке…",
     "exportPlainText": "Обычный текст (.txt)",
-    "exportWebPage": "Веб-страница (.html)"
+    "exportWebPage": "Веб-страница (.html)",
+    "exportBook": "Книга (EPUB или PDF для печати)…",
+    "exportBookTip": "Издать эту рукопись как электронную книгу или PDF для печати"
   },
   "edit": {
     "edit": "Правка",

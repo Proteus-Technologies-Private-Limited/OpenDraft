@@ -853,5 +853,43 @@
     "draftBLabel": "Rascunho B (Revisado)",
     "pickDraftFile": "Escolher arquivo",
     "noDraftYet": "Nenhum rascunho carregado"
+  },
+  "bookExport": {
+    "title": "Publicar como livro",
+    "summary": "Título: {{title}} · Capítulos: {{count}}",
+    "noAuthor": "Adicione o nome do autor na folha de rosto para imprimi-lo no livro.",
+    "format": "Formato",
+    "printPdf": "PDF para impressão",
+    "epub": "E-book EPUB",
+    "trimSize": "Tamanho do corte",
+    "trimInches": "{{width}} × {{height}} pol.",
+    "chapterStyle": "Estilo de capítulo",
+    "chapterStyles": {
+      "classic": "Clássico (centralizado)",
+      "modern": "Moderno (à esquerda, com fio)"
+    },
+    "sceneBreak": "Quebra de cena",
+    "ornaments": {
+      "asterisks": "Asteriscos  * * *",
+      "asterism": "Asterismo  ⁂",
+      "dots": "Pontos  • • •",
+      "rule": "Fio curto",
+      "blank": "Linha em branco"
+    },
+    "dropCaps": "Capitular em cada capítulo",
+    "tableOfContents": "Sumário",
+    "rectoChapters": "Capítulos começam em página ímpar",
+    "copyright": "Página de créditos",
+    "copyrightPlaceholder": "Copyright © 2026 Seu nome. Todos os direitos reservados.",
+    "dedication": "Dedicatória",
+    "dedicationPlaceholder": "Para…",
+    "aboutAuthor": "Sobre o autor",
+    "aboutAuthorPlaceholder": "Algumas linhas sobre você, impressas no fim do livro.",
+    "pdfHint": "Composto em Times, justificado, com margens espelhadas, cabeçalhos correntes e números de página. Partes, capítulos, quebras de cena e Fim vêm dos elementos do Manuscrito.",
+    "epubHint": "Um EPUB 3 refluível com um sumário que todo leitor mostra. Partes, capítulos, quebras de cena e Fim vêm dos elementos do Manuscrito.",
+    "export": "Exportar",
+    "failed": "Falha ao exportar o livro: {{message}}",
+    "contentsHeading": "Sumário",
+    "aboutAuthorHeading": "Sobre o autor"
   }
 }

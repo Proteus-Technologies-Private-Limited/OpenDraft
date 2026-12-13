@@ -217,7 +217,9 @@
     "projectFromZip": "ZIP ରୁ ପ୍ରୋଜେକ୍ଟ…",
     "scriptFromLink": "ଲିଙ୍କରୁ ସ୍କ୍ରିପ୍ଟ…",
     "exportPlainText": "ସାଧା ଲେଖା (.txt)",
-    "exportWebPage": "ୱେବ୍ ପୃଷ୍ଠା (.html)"
+    "exportWebPage": "ୱେବ୍ ପୃଷ୍ଠା (.html)",
+    "exportBook": "ପୁସ୍ତକ (EPUB କିମ୍ବା ଛପା ପାଇଁ PDF)…",
+    "exportBookTip": "ଏହି ପାଣ୍ଡୁଲିପିକୁ ଇ-ବୁକ କିମ୍ବା ଛପା ପାଇଁ ପ୍ରସ୍ତୁତ PDF ଭାବେ ପ୍ରକାଶ କରନ୍ତୁ"
   },
   "edit": {
     "edit": "ସମ୍ପାଦନା",

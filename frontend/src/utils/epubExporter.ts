@@ -27,6 +27,8 @@ interface Chapter { title: string; blocks: JSONContent[] }
 const XML_ILLEGAL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 const esc = (s: string) => s.replace(XML_ILLEGAL, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+export const escapeXml = esc;
+
 const MARK_TAGS: Record<string, string> = { bold: 'strong', italic: 'em', underline: 'u' };
 
 function inline(nodes: JSONContent[] = []): string {
@@ -97,12 +99,48 @@ blockquote { margin: 1em 2em; font-style: italic; }
 
 /** The document as an EPUB file. */
 export async function proseToEpub(doc: JSONContent, options: EpubOptions): Promise<Uint8Array> {
-  const title = options.title.trim() || 'Untitled' /* i18n-ignore: e-book metadata, never shown in the app */;
-  const lang = options.language || 'en';
-  const id = options.identifier ?? `urn:uuid:${uuid()}`;
-  const modified = (options.modified ?? new Date()).toISOString().replace(/\.\d+Z$/, 'Z');
+  const title = options.title.trim() || UNTITLED;
   const chapters = epubChapters(doc, title);
+  return buildEpub({
+    ...options,
+    title,
+    css: STYLE,
+    documents: chapters.map((ch) => ({ title: ch.title, body: ch.blocks.map(block).join('\n'), contents: true })),
+  });
+}
+
+const EPUB_NS = ' xmlns:epub="http://www.idpf.org/2007/ops"';
+const UNTITLED = 'Untitled' /* i18n-ignore: e-book metadata, never shown in the app */;
+
+/** One XHTML file of the book, in reading order. */
+export interface EpubDocument {
+  title: string;
+  /** XHTML for inside <body>. */
+  body: string;
+  /** Listed in the table of contents. */
+  contents: boolean;
+}
+
+export interface EpubPackage extends EpubOptions {
+  author?: string;
+  css: string;
+  documents: EpubDocument[];
+  /**
+   * Where the table of contents is read as a page of the book, as an index
+   * into `documents`. Left out, it is the reader's navigation only.
+   */
+  contentsAt?: number;
+}
+
+/** Any list of XHTML documents as an EPUB 3 file, with an EPUB 2 toc.ncx beside the navigation document. */
+export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
+  const title = pkg.title.trim() || UNTITLED;
+  const lang = pkg.language || 'en';
+  const id = pkg.identifier ?? `urn:uuid:${uuid()}`;
+  const modified = (pkg.modified ?? new Date()).toISOString().replace(/\.\d+Z$/, 'Z');
+  const docs = pkg.documents.length ? pkg.documents : [{ title, body: '', contents: true }];
   const file = (i: number) => `chapter-${i + 1}.xhtml`;
+  const listed = docs.map((d, i) => ({ ...d, i })).filter((d) => d.contents && d.title.trim());
 
   const zip = new JSZip();
   // The mimetype entry must come first and be stored uncompressed.
@@ -112,18 +150,17 @@ export async function proseToEpub(doc: JSONContent, options: EpubOptions): Promi
   <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
 </container>
 `);
-  zip.file('OEBPS/style.css', STYLE);
-  chapters.forEach((ch, i) => {
-    zip.file(`OEBPS/${file(i)}`, xhtml(ch.title, lang, ch.blocks.map(block).join('\n')));
+  zip.file('OEBPS/style.css', pkg.css);
+  docs.forEach((d, i) => {
+    zip.file(`OEBPS/${file(i)}`, xhtml(d.title || title, lang, d.body, EPUB_NS));
   });
 
-  const navItems = chapters.map((ch, i) => `<li><a href="${file(i)}">${esc(ch.title)}</a></li>`).join('');
-  zip.file('OEBPS/nav.xhtml', xhtml(options.contentsLabel, lang,
-    `<nav epub:type="toc" id="toc"><h1>${esc(options.contentsLabel)}</h1><ol>${navItems}</ol></nav>`,
-    ' xmlns:epub="http://www.idpf.org/2007/ops"'));
+  const navItems = listed.map((d) => `<li><a href="${file(d.i)}">${esc(d.title)}</a></li>`).join('');
+  zip.file('OEBPS/nav.xhtml', xhtml(pkg.contentsLabel, lang,
+    `<nav epub:type="toc" id="toc"><h1>${esc(pkg.contentsLabel)}</h1><ol>${navItems}</ol></nav>`, EPUB_NS));
 
-  const navPoints = chapters.map((ch, i) =>
-    `<navPoint id="np${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(ch.title)}</text></navLabel><content src="${file(i)}"/></navPoint>`).join('\n    ');
+  const navPoints = listed.map((d, n) =>
+    `<navPoint id="np${n + 1}" playOrder="${n + 1}"><navLabel><text>${esc(d.title)}</text></navLabel><content src="${file(d.i)}"/></navPoint>`).join('\n    ');
   zip.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="UTF-8"?>
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
   <head><meta name="dtb:uid" content="${esc(id)}"/></head>
@@ -134,13 +171,15 @@ export async function proseToEpub(doc: JSONContent, options: EpubOptions): Promi
 </ncx>
 `);
 
-  const manifest = chapters.map((_, i) => `<item id="c${i + 1}" href="${file(i)}" media-type="application/xhtml+xml"/>`).join('\n    ');
-  const spine = chapters.map((_, i) => `<itemref idref="c${i + 1}"/>`).join('');
+  const manifest = docs.map((_, i) => `<item id="c${i + 1}" href="${file(i)}" media-type="application/xhtml+xml"/>`).join('\n    ');
+  const order = docs.map((_, i) => `<itemref idref="c${i + 1}"/>`);
+  if (pkg.contentsAt !== undefined) order.splice(Math.max(0, Math.min(pkg.contentsAt, order.length)), 0, '<itemref idref="nav"/>');
+  const creator = pkg.author?.trim() ? `\n    <dc:creator>${esc(pkg.author.trim())}</dc:creator>` : '';
   zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="${esc(lang)}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="bookid">${esc(id)}</dc:identifier>
-    <dc:title>${esc(title)}</dc:title>
+    <dc:title>${esc(title)}</dc:title>${creator}
     <dc:language>${esc(lang)}</dc:language>
     <meta property="dcterms:modified">${modified}</meta>
   </metadata>
@@ -150,7 +189,7 @@ export async function proseToEpub(doc: JSONContent, options: EpubOptions): Promi
     <item id="css" href="style.css" media-type="text/css"/>
     ${manifest}
   </manifest>
-  <spine toc="ncx">${spine}</spine>
+  <spine toc="ncx">${order.join('')}</spine>
 </package>
 `);
 

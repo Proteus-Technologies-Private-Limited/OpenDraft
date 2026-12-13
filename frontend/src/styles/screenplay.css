@@ -17198,3 +17198,14 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-context del { color: var(--fd-text-muted); }
 .project-rename-context ins { text-decoration: none; font-weight: 700; margin-inline-start: 4px; color: var(--fd-accent); }
 .project-rename-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* File → Export → Book */
+.book-export-dialog .pdf-export-body { gap: 12px; }
+.book-export-text { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.book-export-text > span { color: var(--fd-text-muted); }
+.book-export-text textarea {
+  resize: vertical; padding: 6px 8px; font: inherit;
+  background: var(--fd-input-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 3px; outline: none;
+}
+.book-export-text textarea:focus { border-color: var(--fd-accent); }

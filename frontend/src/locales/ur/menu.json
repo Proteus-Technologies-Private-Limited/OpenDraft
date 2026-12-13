@@ -217,7 +217,9 @@
     "projectFromZip": "ZIP سے پروجیکٹ…",
     "scriptFromLink": "لنک سے اسکرپٹ…",
     "exportPlainText": "سادہ متن (.txt)",
-    "exportWebPage": "ویب صفحہ (.html)"
+    "exportWebPage": "ویب صفحہ (.html)",
+    "exportBook": "کتاب (EPUB یا پرنٹ PDF)…",
+    "exportBookTip": "اس مسودے کو ای بک یا چھپائی کے لیے تیار PDF کے طور پر شائع کریں"
   },
   "edit": {
     "edit": "ترمیم",

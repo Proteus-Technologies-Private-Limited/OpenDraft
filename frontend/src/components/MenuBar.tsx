@@ -292,6 +292,8 @@ import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
+import PublishBookDialog from './PublishBookDialog';
+import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
@@ -1447,6 +1449,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
+  /** File → Export → Book: the script it was opened on. */
+  const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -3507,6 +3511,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
           { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
           { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
           { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
+          // A novel written in the Manuscript format, published as a book.
+          ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
+            icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
+            action: () => { if (editor) setBookDoc(exportJSON(editor)); },
+            disabled: !editor,
+          }] : []),
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportOutline'),
@@ -5800,6 +5810,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onOpenProject={handleDeleteScriptOpenProject}
         onCancel={() => setDeleteScriptInfo(null)}
         onConfirm={handleConfirmDeleteScript}
+      />
+    )}
+    {bookDoc && (
+      <PublishBookDialog
+        doc={bookDoc}
+        documentTitle={documentTitle}
+        scriptKey={currentScriptId ?? documentTitle}
+        onClose={() => setBookDoc(null)}
       />
     )}
     {pdfExportOpen && (
