@@ -409,6 +409,16 @@
     "titlePlaceholder": "Titre de la note…",
     "generalPlaceholder": "Écrivez votre note…",
     "generalPrintTitle": "Une note générale ne peut être imprimée qu’à la fin du scénario",
-    "deleteGeneralConfirm": "Supprimer cette note générale ?"
+    "deleteGeneralConfirm": "Supprimer cette note générale ?",
+    "setupBadge": "Préparation",
+    "unpaidSetupBadge": "Préparation · sans paiement",
+    "payoffBadge": "Paiement",
+    "payoffNoSetupBadge": "Paiement · sans préparation",
+    "storyLinkTitle": "Préparation ou paiement",
+    "storyLinkNone": "Ni préparation ni paiement",
+    "storyLinkSetup": "Préparation",
+    "storyLinkPayoff": "Paiement, aucune préparation liée",
+    "storyLinkPaysOff": "Paie : {{setup}}",
+    "storyLinkUntitled": "Préparation sans titre"
   }
 }

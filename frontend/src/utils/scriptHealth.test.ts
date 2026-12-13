@@ -175,4 +175,40 @@ describe('local script health', () => {
     expect(findings.map(finding => finding.sceneNumber)).toEqual(['12A', '2']);
   });
 
+  describe('setups and payoffs', () => {
+    const anchored = (id: string, text: string) =>
+      ({ type: 'action', content: [{ type: 'text', text, marks: [{ type: 'scriptNote', attrs: { noteId: id } }] }] });
+    const doc = document(heading('INT. KITCHEN - DAY', '1'), anchored('gun', 'A gun in the drawer.'),
+      heading('EXT. YARD - NIGHT', '2'), anchored('shot', 'She fires the gun.'));
+
+    it('accepts a setup that pays off later and never reports either as an open note', () => {
+      expect(analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'gun', content: '', storyRole: 'setup' },
+        { id: 'shot', content: 'Pays off the gun.', storyRole: 'payoff', setupId: 'gun' },
+      ] })).toEqual([]);
+    });
+    it('flags a setup with no payoff and a payoff with no setup, resolved or not', () => {
+      const findings = analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'gun', content: '', anchorText: 'A gun in the drawer.', storyRole: 'setup', resolved: true },
+        { id: 'shot', content: 'She fires the gun.', storyRole: 'payoff', setupId: 'deleted' },
+      ] });
+      expect(findings.map(f => [f.check, f.scene, f.excerpt, f.sceneNumber])).toEqual([
+        ['unpaidSetup', 'INT. KITCHEN - DAY', 'A gun in the drawer.', '1'],
+        ['payoffWithoutSetup', 'EXT. YARD - NIGHT', 'She fires the gun.', '2'],
+      ]);
+    });
+    it('treats a payoff of a note that is no longer a setup as having no setup', () => {
+      expect(checks([block('action', 'A door.')], { notes: [
+        { id: 'gun', content: 'Plain note.', resolved: true },
+        { id: 'shot', content: 'Fires.', storyRole: 'payoff', setupId: 'gun' },
+      ] })).toMatchObject([{ check: 'payoffWithoutSetup', noteId: 'shot', position: null, excerpt: 'Fires.' }]);
+    });
+    it('flags a payoff placed before its setup', () => {
+      const findings = analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'shot', content: '', anchorText: 'She fires the gun.', storyRole: 'setup' },
+        { id: 'gun', content: '', anchorText: 'A gun in the drawer.', storyRole: 'payoff', setupId: 'shot' },
+      ] });
+      expect(findings).toMatchObject([{ check: 'payoffBeforeSetup', noteId: 'gun', reference: 'She fires the gun.' }]);
+    });
+  });
 });

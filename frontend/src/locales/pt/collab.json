@@ -409,6 +409,16 @@
     "titlePlaceholder": "Título da nota...",
     "generalPlaceholder": "Escreva sua nota...",
     "generalPrintTitle": "Uma nota geral só pode ser impressa no final do roteiro",
-    "deleteGeneralConfirm": "Excluir esta nota geral?"
+    "deleteGeneralConfirm": "Excluir esta nota geral?",
+    "setupBadge": "Preparação",
+    "unpaidSetupBadge": "Preparação · sem pagamento",
+    "payoffBadge": "Pagamento",
+    "payoffNoSetupBadge": "Pagamento · sem preparação",
+    "storyLinkTitle": "Preparação ou pagamento",
+    "storyLinkNone": "Nem preparação nem pagamento",
+    "storyLinkSetup": "Preparação",
+    "storyLinkPayoff": "Pagamento, sem preparação vinculada",
+    "storyLinkPaysOff": "Paga: {{setup}}",
+    "storyLinkUntitled": "Preparação sem título"
   }
 }

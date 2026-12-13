@@ -7,6 +7,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
+import { cleanFirstLineIndents, maxFirstLineIndent } from '../utils/firstLineIndent';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
 import { t as translate } from '../i18n';
@@ -121,6 +122,11 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
   /** Script-wide line spacing (utils/lineSpacing); Standard is 1. */
   const [lineSpacing, setLineSpacing] = useState(() => normalizeLineSpacing(initial.lineSpacing));
 
+  /** First-line indent in inches by element id (utils/firstLineIndent). */
+  const [firstLineIndent, setFirstLineIndent] = useState<Record<string, number>>(
+    () => ({ ...(initial.firstLineIndent ?? {}) }),
+  );
+
   const selectedRule = selectedId ? rules[selectedId] : null;
 
   const updateRule = useCallback(
@@ -174,6 +180,11 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
       // to Standard saves as the template it was before (and an update clears
       // a stored value instead of keeping it).
       lineSpacing: lineSpacing === STANDARD_LINE_SPACING ? undefined : lineSpacing,
+      firstLineIndent: cleanFirstLineIndents(
+        Object.fromEntries(Object.entries(firstLineIndent)
+          .filter(([id]) => rules[id])
+          .map(([id, inches]) => [id, Math.min(inches, maxFirstLineIndent(rules[id]))])),
+      ),
       updatedAt: new Date().toISOString(),
     });
   };
@@ -519,6 +530,22 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                       value={selectedRule.rightIndent}
                       onChange={(e) => updateRule(selectedId!, { rightIndent: Number(e.target.value) || 0 })}
                       min={0}
+                      step={0.25}
+                    />
+                  </div>
+                  <div className="template-editor-field">
+                    <label>{t('editor.firstLineIndent')}</label>
+                    <input
+                      type="number"
+                      className="dialog-input template-num-input"
+                      value={Math.min(firstLineIndent[selectedId!] ?? 0, maxFirstLineIndent(selectedRule))}
+                      onChange={(e) => {
+                        // Kept within the element's own width, so its first line always holds text.
+                        const inches = Math.min(Math.max(0, Number(e.target.value) || 0), maxFirstLineIndent(selectedRule));
+                        setFirstLineIndent((prev) => ({ ...prev, [selectedId!]: inches }));
+                      }}
+                      min={0}
+                      max={maxFirstLineIndent(selectedRule)}
                       step={0.25}
                     />
                   </div>

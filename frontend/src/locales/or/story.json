@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — କୌଣସି ପ୍ଲଟ୍‌ଲାଇନ୍‌ରେ ନାହିଁ",
     "addHint": "ଏକ ପ୍ଲଟ୍‌ଲାଇନ୍ ଯୋଡ଼ନ୍ତୁ — A କାହାଣୀ, B କାହାଣୀ, ଏକ ଚରିତ୍ରର ଯାତ୍ରା — ତା’ପରେ ତାହାକୁ ବହନ କରୁଥିବା ସିନ୍‌ଗୁଡ଼ିକ ଉପରେ କ୍ଲିକ୍ କରନ୍ତୁ।",
     "deleteHeader": "ପ୍ଲଟ୍‌ଲାଇନ୍ ଡିଲିଟ୍ କରନ୍ତୁ",
-    "deleteConfirm": "“{{name}}” ଡିଲିଟ୍ କରିବେ? ଏହାର ସିନ୍ ଓ ବିଟ୍ ସ୍କ୍ରିପ୍ଟରେ ରହେ; ସେଗୁଡ଼ିକ କେବଳ ଏହି ପ୍ଲଟ୍‌ଲାଇନ୍ ଛାଡ଼େ।"
+    "deleteConfirm": "“{{name}}” ଡିଲିଟ୍ କରିବେ? ଏହାର ସିନ୍ ଓ ବିଟ୍ ସ୍କ୍ରିପ୍ଟରେ ରହେ; ସେଗୁଡ଼ିକ କେବଳ ଏହି ପ୍ଲଟ୍‌ଲାଇନ୍ ଛାଡ଼େ।",
+    "setupsPayoffs": "ସେଟଅପ ଓ ପେଅଫ",
+    "setupsSummary": "ସେଟଅପ: {{setups}} · ପେଅଫ ବିନା: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nଦୃଶ୍ୟକୁ ଯିବା ପାଇଁ କ୍ଲିକ କରନ୍ତୁ",
+    "linksAtScene": "ଦୃଶ୍ୟ {{number}}ରେ ସେଟଅପ ଓ ପେଅଫ — ଦୃଶ୍ୟକୁ ଯାଆନ୍ତୁ",
+    "setupLine": "ସେଟଅପ: {{label}}",
+    "unpaidSetupLine": "ପେଅଫ ବିନା ସେଟଅପ: {{label}}",
+    "payoffLine": "ପେଅଫ: {{label}}",
+    "orphanPayoffLine": "ସେଟଅପ ବିନା ପେଅଫ: {{label}}",
+    "untitledNote": "ଶୀର୍ଷକହୀନ ଟିପ୍ପଣୀ"
   },
   "indexCards": {
     "title": "ଇଣ୍ଡେକ୍ସ କାର୍ଡ",
@@ -191,7 +200,12 @@
     "sequenceName": "ସିକ୍ୱେନ୍ସର ନାମ",
     "renameSequence": "ସିକ୍ୱେନ୍ସର ନାମ ବଦଳାନ୍ତୁ",
     "deleteSequence": "ସିକ୍ୱେନ୍ସ ଡିଲିଟ୍ କରନ୍ତୁ (ପୂର୍ବବତ୍ ଯୋଗ୍ୟ)",
-    "untitledSection": "ନାମହୀନ ବିଭାଗ"
+    "untitledSection": "ନାମହୀନ ବିଭାଗ",
+    "target": "ଲକ୍ଷ୍ୟ",
+    "targetTitle": "ଏହି ଦୃଶ୍ୟ ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
+    "targetForScene": "ଦୃଶ୍ୟ {{number}} ପାଇଁ ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ",
+    "targetProgress": "ଲେଖାଯାଇଥିବା ପୃଷ୍ଠା / ଲକ୍ଷ୍ୟ",
+    "targetFailed": "ପୃଷ୍ଠା ଲକ୍ଷ୍ୟ ସେଟ୍ କରାଯାଇପାରିଲା ନାହିଁ।"
   },
   "relMap": {
     "characterA": "ଚରିତ୍ର A",
