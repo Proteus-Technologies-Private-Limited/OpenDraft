@@ -135,6 +135,23 @@ describe('pagination plugin — oversized paragraph line grid', () => {
     expect(lineWidgets(plugin, moved).map((w) => w.type.spec!.key)).toEqual(keys);
 
   });
+
+  it('breaks an indented paragraph where its first line actually ends', () => {
+    const lineStarts = (source: Parameters<typeof buildTemplateHints>[0]) => {
+      const tpl = buildTemplateHints(source);
+      const plugin = createPaginationPlugin(() => {}, () => DEFAULT_PAGE_LAYOUT, () => tpl);
+      const state = EditorState.create({ doc: pmDoc(doc(block('action', oversized))), plugins: [plugin] });
+      const text = state.doc.child(0).textContent;
+      const starts = lineWidgets(plugin, state).map((w) => w.from - 1);
+      // Every grid line starts on a word, not a few letters into one.
+      for (const at of starts) expect(text[at - 1]).toBe(' ');
+      return starts;
+    };
+    const plain = lineStarts({});
+    const indented = lineStarts({ firstLineIndent: { action: 1.5 } });
+    // The indent takes room from the first line only, so it ends sooner.
+    expect(indented[0]).toBeLessThan(plain[0]);
+  });
 });
 
 describe('pagination plugin — decorations are reused while nothing they show has changed', () => {

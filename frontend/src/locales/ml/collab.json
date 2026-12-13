@@ -400,6 +400,16 @@
     "titlePlaceholder": "കുറിപ്പിന്റെ തലക്കെട്ട്...",
     "generalPlaceholder": "നിങ്ങളുടെ കുറിപ്പ് എഴുതുക...",
     "generalPrintTitle": "പൊതുവായ കുറിപ്പ് സ്ക്രിപ്റ്റിന്റെ അവസാനത്തിൽ മാത്രമേ പ്രിന്റ് ചെയ്യാനാകൂ",
-    "deleteGeneralConfirm": "ഈ പൊതുവായ കുറിപ്പ് ഇല്ലാതാക്കണോ?"
+    "deleteGeneralConfirm": "ഈ പൊതുവായ കുറിപ്പ് ഇല്ലാതാക്കണോ?",
+    "setupBadge": "സെറ്റപ്പ്",
+    "unpaidSetupBadge": "സെറ്റപ്പ് · പേഓഫ് ഇല്ല",
+    "payoffBadge": "പേഓഫ്",
+    "payoffNoSetupBadge": "പേഓഫ് · സെറ്റപ്പ് ഇല്ല",
+    "storyLinkTitle": "സെറ്റപ്പ് അല്ലെങ്കിൽ പേഓഫ്",
+    "storyLinkNone": "സെറ്റപ്പോ പേഓഫോ അല്ല",
+    "storyLinkSetup": "സെറ്റപ്പ്",
+    "storyLinkPayoff": "പേഓഫ്, സെറ്റപ്പ് ബന്ധിപ്പിച്ചിട്ടില്ല",
+    "storyLinkPaysOff": "ഇതിന്റെ പേഓഫ്: {{setup}}",
+    "storyLinkUntitled": "പേരില്ലാത്ത സെറ്റപ്പ്"
   }
 }

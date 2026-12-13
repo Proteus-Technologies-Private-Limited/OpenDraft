@@ -169,6 +169,9 @@ export interface FormattingTemplate {
    * means Standard. See utils/lineSpacing.ts for why the steps are eighths.
    */
   lineSpacing?: number;
+  /** Per-element first-line indent in inches (prose paragraphs). Keyed by element id.
+   *  Measured, drawn and exported as the first line's indent — see utils/firstLineIndent.ts. */
+  firstLineIndent?: Record<string, number>;
   /** Optional human-readable category for grouping in the format picker (e.g. "TV", "Stage", "Audio"). */
   scriptTypeGroup?: string;
   /** Short tagline shown in the format-picker card. */
