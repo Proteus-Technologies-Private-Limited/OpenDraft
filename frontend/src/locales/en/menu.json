@@ -372,7 +372,9 @@
     "research": "Research",
     "researchTip": "A PDF, image or saved web page from the project, beside the script",
     "whoWroteWhat": "Who Wrote What",
-    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour"
+    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour",
+    "structureColors": "Act and Sequence Colors",
+    "structureColorsTip": "Colored bands in the margin show each scene’s act and sequence"
   },
   "tools": {
     "tools": "Tools",

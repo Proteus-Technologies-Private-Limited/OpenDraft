@@ -377,7 +377,9 @@
     "research": "Documentation",
     "researchTip": "Un PDF, une image ou une page web enregistrée du projet, à côté du script",
     "whoWroteWhat": "Qui a écrit quoi",
-    "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur"
+    "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur",
+    "structureColors": "Couleurs des actes et séquences",
+    "structureColorsTip": "Des bandes de couleur dans la marge indiquent l’acte et la séquence de chaque scène"
   },
   "tools": {
     "tools": "Outils",

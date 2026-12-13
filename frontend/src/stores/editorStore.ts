@@ -64,6 +64,7 @@ interface ViewState extends PosturePreferences {
   notesVisible?: boolean;
   tagsVisible?: boolean;
   authorsVisible?: boolean;
+  structureBandsVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -1116,6 +1117,9 @@ interface EditorState {
   /** View → Highlights → Who Wrote What (editor/authorship). */
   authorsVisible: boolean;
   setAuthorsVisible: (v: boolean) => void;
+  /** View → Highlights → Act and Sequence Colours (utils/structureBands). */
+  structureBandsVisible: boolean;
+  setStructureBandsVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1964,6 +1968,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setAuthorsVisible: (v) => {
     saveViewState({ authorsVisible: v });
     set({ authorsVisible: v });
+  },
+  structureBandsVisible: _vs.structureBandsVisible ?? false,
+  setStructureBandsVisible: (v) => {
+    saveViewState({ structureBandsVisible: v });
+    set({ structureBandsVisible: v });
   },
   tagsPanelOpen: _vs.tagsPanelOpen ?? false,
   toggleTagsPanel: () => set((s) => {

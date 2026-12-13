@@ -504,6 +504,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setTagsVisible,
     authorsVisible,
     setAuthorsVisible,
+    structureBandsVisible,
+    setStructureBandsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -587,6 +589,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setTagsVisible',
     'authorsVisible',
     'setAuthorsVisible',
+    'structureBandsVisible',
+    'setStructureBandsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -2494,6 +2498,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // The writer's last answer in the Export PDF dialog, so print, revised
       // pages and sides — which have no dialog — follow it as well (#226).
       textColors: useSettingsStore.getState().pdfTextColors,
+      structureBands: store.structureBandsVisible,
     };
   }, [pageLayout]);
 
@@ -2753,6 +2758,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
+        structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         watermark: choice.watermark
@@ -3988,6 +3994,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
+            { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
           ],
         },
         {

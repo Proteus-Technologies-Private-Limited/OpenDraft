@@ -67,6 +67,9 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
+import {
+  ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
+} from './structureBands';
 
 // --- Constants matching pagination.ts ---
 
@@ -746,6 +749,11 @@ export interface PDFExportOptions {
    * when `textColors` is false, which then drops only the writer's own colours.
    */
   highlightCharacters?: readonly string[];
+  /**
+   * Draw the act and sequence colour bands in the left margin
+   * (utils/structureBands). Absent or false draws none.
+   */
+  structureBands?: boolean;
 }
 
 export interface PdfPageSelection {
@@ -1150,7 +1158,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -2136,6 +2144,17 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
+  if (options?.structureBands && placements) {
+    const bands = structureBands(doc.content ?? []);
+    if (hasStructureBands(bands)) {
+      for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
+        if (keep && !keep.has(sheet)) continue;
+        pdf.setPage(sheet);
+        drawStructureBands(pdf, placements, bands, sheet);
+      }
+    }
+  }
+
   if (watermark) {
     for (let sheet = 1; sheet <= totalSheets; sheet++) {
       if (keep && !keep.has(sheet)) continue;
@@ -2421,6 +2440,46 @@ function drawCrossOut(pdf: jsPDF, leftPt: number, rightPt: number, top: number, 
   pdf.line(leftPt, y0, rightPt, y1);
   pdf.line(leftPt, y1, rightPt, y0);
   pdf.setDrawColor(0, 0, 0);
+}
+
+/**
+ * The runs of one colour band on a sheet: each unbroken stretch of elements
+ * sharing a colour, from the top of the first to the foot of the last.
+ */
+export function bandRuns(
+  placements: Placement[], bands: readonly StructureBand[], sheet: number, key: keyof StructureBand,
+): Array<{ top: number; bottom: number; color: string }> {
+  const onSheet = placements.filter((p) => p.sheet === sheet).sort((a, b) => a.top - b.top);
+  const runs: Array<{ top: number; bottom: number; color: string }> = [];
+  let open: { top: number; bottom: number; color: string } | null = null;
+  for (const p of onSheet) {
+    const color = bands[p.srcIndex]?.[key] ?? null;
+    if (open && color === open.color) {
+      open.bottom = Math.max(open.bottom, p.bottom);
+      continue;
+    }
+    if (open) runs.push(open);
+    open = color ? { top: p.top, bottom: p.bottom, color } : null;
+  }
+  if (open) runs.push(open);
+  return runs;
+}
+
+function drawStructureBands(pdf: jsPDF, placements: Placement[], bands: readonly StructureBand[], sheet: number): void {
+  const lanes: Array<[keyof StructureBand, number]> = [['act', ACT_BAND_X_IN], ['sequence', SEQUENCE_BAND_X_IN]];
+  const previousFill = pdf.getFillColor();
+  for (const [key, xIn] of lanes) {
+    for (const run of bandRuns(placements, bands, sheet, key)) {
+      // The same vertical extent drawCrossOut gives the text of a run.
+      const y0 = run.top + 2;
+      const y1 = run.bottom + 4;
+      if (y1 <= y0) continue;
+      // jsPDF reads six-digit hex only; a stored colour may be #rgb.
+      pdf.setFillColor(run.color.length === 4 ? run.color.replace(/[0-9a-f]/gi, (d) => d + d) : run.color);
+      pdf.rect(xIn * PTS_PER_INCH, y0, BAND_WIDTH_IN * PTS_PER_INCH, y1 - y0, 'F');
+    }
+  }
+  pdf.setFillColor(previousFill);
 }
 
 // --- Security and watermark ---

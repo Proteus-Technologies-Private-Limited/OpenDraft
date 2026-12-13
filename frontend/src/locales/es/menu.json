@@ -377,7 +377,9 @@
     "research": "Documentación",
     "researchTip": "Un PDF, una imagen o una página web guardada del proyecto, junto al guion",
     "whoWroteWhat": "Quién escribió qué",
-    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color",
+    "structureColors": "Colores de actos y secuencias",
+    "structureColorsTip": "Bandas de color en el margen muestran el acto y la secuencia de cada escena"
   },
   "tools": {
     "tools": "Herramientas",

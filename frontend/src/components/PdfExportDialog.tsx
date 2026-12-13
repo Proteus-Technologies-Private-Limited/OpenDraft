@@ -30,6 +30,8 @@ export interface PdfExportChoice {
   watermarkText: string;
   /** Print text colours and highlights (#226). */
   textColors: boolean;
+  /** Act and sequence colour bands in the margin (utils/structureBands). */
+  structureBands: boolean;
   /** Characters whose lines are highlighted, in the order chosen. */
   highlightCharacters: string[];
 }
@@ -51,6 +53,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const { t } = useTranslation(['tools', 'common']);
   const includeTitlePageInOutput = useEditorStore((s) => s.includeTitlePageInOutput);
   const sceneNumbersVisible = useEditorStore((s) => s.sceneNumbersVisible);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const lastIndex = Math.max(0, scenes.length - 1);
   const [mode, setMode] = useState<'range' | 'pick'>('range');
@@ -63,6 +66,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const [pageNumbers, setPageNumbers] = useState(true);
   const [sceneNumbers, setSceneNumbers] = useState(sceneNumbersVisible);
   const [oneScenePerPage, setOneScenePerPage] = useState(false);
+  const [structureBands, setStructureBands] = useState(structureBandsVisible);
   const [watermark, setWatermark] = useState(false);
   // i18n-ignore: watermark text is written into the PDF, so it stays as it always was
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
@@ -144,6 +148,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       watermark,
       watermarkText,
       textColors,
+      structureBands,
       highlightCharacters,
     });
   };
@@ -255,6 +260,10 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
             <label className="pdf-export-check">
               <input type="checkbox" checked={textColors} onChange={(e) => setTextColors(e.target.checked)} />
               <span>{t('pdfExport.textColors')}</span>
+            </label>
+            <label className="pdf-export-check">
+              <input type="checkbox" checked={structureBands} onChange={(e) => setStructureBands(e.target.checked)} />
+              <span>{t('pdfExport.structureColors')}</span>
             </label>
             <label className="pdf-export-check">
               <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} />
