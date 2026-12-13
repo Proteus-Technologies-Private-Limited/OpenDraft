@@ -153,6 +153,7 @@
     "import": "ଇମ୍ପୋର୍ଟ",
     "scriptFile": "ସ୍କ୍ରିପ୍ଟ ଫାଇଲ୍ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ଡକ୍ୟୁମେଣ୍ଟ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ଚିହ୍ନିତ PDFରୁ ନୋଟ୍ (.pdf / .fdf / .xfdf)…",
     "openScript": "ସ୍କ୍ରିପ୍ଟ ଖୋଲନ୍ତୁ…",
     "openFileFromDisk": "ଡିସ୍କରୁ ଫାଇଲ୍ ଖୋଲନ୍ତୁ…",
     "openFromFiles": "Files ରୁ ଖୋଲନ୍ତୁ…",

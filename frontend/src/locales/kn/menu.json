@@ -153,6 +153,7 @@
     "import": "ಇಂಪೋರ್ಟ್",
     "scriptFile": "ಸ್ಕ್ರಿಪ್ಟ್ ಫೈಲ್ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ಡಾಕ್ಯುಮೆಂಟ್ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ಗುರುತು ಹಾಕಿದ PDF ನಿಂದ ಟಿಪ್ಪಣಿಗಳು (.pdf / .fdf / .xfdf)…",
     "openScript": "ಸ್ಕ್ರಿಪ್ಟ್ ತೆರೆಯಿರಿ…",
     "openFileFromDisk": "ಡಿಸ್ಕ್‌ನಿಂದ ಫೈಲ್ ತೆರೆಯಿರಿ…",
     "openFromFiles": "Files ನಿಂದ ತೆರೆಯಿರಿ…",

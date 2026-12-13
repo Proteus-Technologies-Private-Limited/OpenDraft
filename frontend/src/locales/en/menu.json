@@ -153,6 +153,7 @@
     "import": "Import",
     "scriptFile": "Script File (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV Document (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Notes from a Marked-up PDF (.pdf / .fdf / .xfdf)…",
     "openScript": "Open Script…",
     "openFileFromDisk": "Open File from Disk…",
     "openFromFiles": "Open from Files…",

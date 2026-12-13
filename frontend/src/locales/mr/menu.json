@@ -153,6 +153,7 @@
     "import": "इम्पोर्ट",
     "scriptFile": "स्क्रिप्ट फाइल (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV दस्तऐवज (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "खुणा केलेल्या PDF मधून नोट्स (.pdf / .fdf / .xfdf)…",
     "openScript": "स्क्रिप्ट उघडा…",
     "openFileFromDisk": "डिस्कमधून फाइल उघडा…",
     "openFromFiles": "Files मधून उघडा…",

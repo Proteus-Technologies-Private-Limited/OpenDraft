@@ -81,6 +81,7 @@ import { trackChangesPluginKey } from '../editor/trackChanges';
 import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
+import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
 import { useFormattingTemplateStore, ensureTemplatesLoaded } from '../stores/formattingTemplateStore';
@@ -1194,6 +1195,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
+  const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
   // `formatPrefsOpen` controls the multi-select preferences dialog. When `firstRun`
@@ -3436,6 +3438,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
+        // Into the open script, not a new one: a reader's marks on a PDF of it.
+        ...(inEditor ? [{
+          icon: <FaStickyNote />,
+          label: t('menu:file.notesFromPdf'),
+          action: () => setPdfNotesOpen(true),
+          disabled: !editor?.isEditable,
+        }] : []),
         ...(!inEditor && importItems && importItems.length > 0 ? [{ separator: true, label: '' }, ...importItems] : []),
       ],
     },
@@ -5099,6 +5108,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {templateSelectOpen && canEditDocumentFormat && (
       <TemplateSelectDialog editor={editor} onClose={() => setTemplateSelectOpen(false)} />
+    )}
+    {pdfNotesOpen && (
+      <PdfNotesImportDialog editor={editor} onClose={() => setPdfNotesOpen(false)} />
     )}
     {lineSpacingOpen && canEditDocumentFormat && (
       <LineSpacingDialog editor={editor} onClose={() => setLineSpacingOpen(false)} />
