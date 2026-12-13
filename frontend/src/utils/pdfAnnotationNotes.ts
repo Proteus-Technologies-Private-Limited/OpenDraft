@@ -21,7 +21,7 @@
  * Free of React so the parsing and matching can be tested in node.
  */
 import type { Editor } from '@tiptap/core';
-import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
 import { useEditorStore, NOTE_COLORS, type NoteColor } from '../stores/editorStore';
 import type { NoteReply } from './noteThreads';
 import { sceneIdAtAnnotation } from './annotationSelection';
@@ -236,6 +236,8 @@ export function parseXfdf(xml: string): RawAnnotation[] {
   if (!annots) return [];
   const out: RawAnnotation[] = [];
   const elements = (parent: Element) => Array.from(parent.childNodes).filter((n): n is Element => n.nodeType === 1);
+  // A name shared by two annotations would share a checkbox in the dialog.
+  const seen = new Set<string>();
   for (const el of elements(annots)) {
     const kind = kindOf(el.localName);
     if (!kind) continue;
@@ -243,7 +245,12 @@ export function parseXfdf(xml: string): RawAnnotation[] {
     const rich = elements(el).find((c) => c.localName === 'contents-richtext');
     const comment = (contents?.textContent ?? rich?.textContent ?? '').trim();
     out.push({
-      id: el.getAttribute('name') || uuid(),
+      id: (() => {
+        const name = el.getAttribute('name');
+        const id = name && !seen.has(name) ? name : uuid();
+        seen.add(id);
+        return id;
+      })(),
       page: Number(el.getAttribute('page') ?? 0) || 0,
       kind,
       author: (el.getAttribute('title') ?? '').trim(),
@@ -269,7 +276,10 @@ function decodePdfStringBytes(bytes: number[]): string {
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
     return new TextDecoder('utf-8').decode(new Uint8Array(bytes.slice(3)));
   }
-  return String.fromCharCode(...bytes);
+  // In chunks: spreading a very long comment into one call overflows the stack.
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.slice(i, i + 8192));
+  return out;
 }
 
 /** Read a literal `( … )` or hex `< … >` string starting at `i`. */
@@ -478,10 +488,13 @@ interface ScriptIndex {
 export function indexScript(doc: PMNode): ScriptIndex {
   let text = '';
   const pos: number[] = [];
-  const push = (c: string, p: number) => {
-    if (c === ' ' && (text === '' || text.endsWith(' '))) return;
-    text += c;
-    pos.push(p);
+  // One position per UTF-16 unit appended: a folded character can be longer
+  // than its source (Turkish İ lower-cases to two units, an emoji is two), and
+  // every later note would land that much further off.
+  const push = (folded: string, p: number, sourceLength = 1) => {
+    if (folded === ' ' && (text === '' || text.endsWith(' '))) return;
+    text += folded;
+    for (let k = 0; k < folded.length; k++) pos.push(p < 0 ? p : p + Math.min(k, sourceLength - 1));
   };
   doc.descendants((node, nodePos) => {
     if (!node.isTextblock) return true;
@@ -491,7 +504,7 @@ export function indexScript(doc: PMNode): ScriptIndex {
       if (child.isText) {
         let i = 0;
         for (const c of child.text ?? '') {
-          push(/\s/.test(c) ? ' ' : foldChar(c), start + i);
+          push(/\s/.test(c) ? ' ' : foldChar(c), start + i, c.length);
           i += c.length;
         }
       } else if (child.type.name === 'hardBreak') push(' ', -1);
@@ -512,12 +525,25 @@ function trimFurniture(s: string): string {
     .trim();
 }
 
+const WORD_CHAR = /[\p{L}\p{N}\p{M}]/u;
+
+/** Every place `needle` stands as whole words: "Ann" is not found inside "planned". */
 function findAll(haystack: string, needle: string): number[] {
   const hits: number[] = [];
   if (!needle) return hits;
-  for (let i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) hits.push(i);
+  const edgeStart = WORD_CHAR.test(needle[0]);
+  const edgeEnd = WORD_CHAR.test(needle[needle.length - 1]);
+  for (let i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) {
+    if (edgeStart && i > 0 && WORD_CHAR.test(haystack[i - 1])) continue;
+    const after = i + needle.length;
+    if (edgeEnd && after < haystack.length && WORD_CHAR.test(haystack[after])) continue;
+    hits.push(i);
+  }
   return hits;
 }
+
+/** The longest prefix tried for a long highlight, in words, so one can't stall the import. */
+const MAX_PREFIX_WORDS = 60;
 
 /**
  * Where in the script `marked` is. With several hits, the one nearest where
@@ -532,7 +558,7 @@ export function locateText(
   pageFraction: number,
 ): { start: number; end: number } | null {
   const tries = [fold(marked), fold(trimFurniture(marked))];
-  const words = tries[1].split(' ');
+  const words = tries[1].split(' ').slice(0, MAX_PREFIX_WORDS + 1);
   for (let n = words.length - 1; n >= 3; n--) tries.push(words.slice(0, n).join(' '));
   for (const needle of tries) {
     if (needle.length < 2) continue;
@@ -583,8 +609,10 @@ function stampDate(list: 'notes' | 'generalNotes', id: string, createdAt: string
 }
 
 /**
- * Add the chosen matches as notes, in one transaction so one undo takes the
- * marks back out. A match with a range becomes a Script Note on that text; one
+ * Add the chosen matches as notes, in one transaction, so one undo takes the
+ * highlights back out (the notes themselves stay in the Notes panel).
+ * Text that already carries a note keeps it: the new note marks only the
+ * rest of its range, and becomes a general note when nothing is left. A match with a range becomes a Script Note on that text; one
  * without becomes a general note, titled with `unanchoredTitle(markup)`.
  *
  * `bodyFor` supplies the note's text, so a highlight with no comment still
@@ -608,7 +636,8 @@ export function addMarkupNotes(
       ...(markup.replies.length ? { replies: toReplies(markup.replies) } : {}),
     };
     const color = colorFor(markup.kind);
-    if (range && markType) {
+    const free = range && markType ? unnotedRanges(tr.doc, range.from, range.to, markType) : [];
+    if (range && markType && free.length) {
       const text = doc.textBetween(range.from, range.to, ' ');
       const { elementType, contextLabel } = noteContextAt(doc, range.from);
       const id = store.addNote({
@@ -621,7 +650,7 @@ export function addMarkupNotes(
         ...thread,
       });
       if (markup.date) stampDate('notes', id, markup.date);
-      tr.addMark(range.from, range.to, markType.create({ noteId: id, color: color.hex }));
+      for (const piece of free) tr.addMark(piece.from, piece.to, markType.create({ noteId: id, color: color.hex }));
       anchored++;
     } else {
       const id = store.addGeneralNote({ title: unanchoredTitle(markup), content: bodyFor(markup), color: color.name, ...thread });
@@ -634,4 +663,25 @@ export function addMarkupNotes(
     editor.emit('update', { editor, transaction: tr });
   }
   return { anchored, general };
+}
+
+/**
+ * The parts of `from`–`to` with no note on them yet. A note mark replaces any
+ * other note mark on the same text, so adding one over an existing note would
+ * take that note's highlight away and leave it pointing at nothing.
+ */
+export function unnotedRanges(doc: PMNode, from: number, to: number, markType: MarkType): Array<{ from: number; to: number }> {
+  const out: Array<{ from: number; to: number }> = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText) return true;
+    if (markType.isInSet(node.marks)) return false;
+    const start = Math.max(from, pos);
+    const end = Math.min(to, pos + node.nodeSize);
+    if (end <= start) return false;
+    const last = out[out.length - 1];
+    if (last && last.to === start) last.to = end;
+    else out.push({ from: start, to: end });
+    return false;
+  });
+  return out;
 }

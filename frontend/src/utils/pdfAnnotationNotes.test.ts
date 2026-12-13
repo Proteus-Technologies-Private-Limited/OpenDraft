@@ -121,6 +121,21 @@ describe('matching to the script', () => {
     expect(doc.resolve(late.range!.from).parent.textContent).toMatch(/^The car stalls/);
   });
 
+  it('matches whole words only', () => {
+    const doc = schema.nodeFromJSON(jsonDoc(block('action', 'They planned it. Ann waits.')));
+    const [m] = matchMarkup(doc, [markup('Ann')], 1);
+    expect(m.scriptText).toBe('Ann');
+    expect(m.range!.from).toBeGreaterThan(doc.textContent.indexOf('planned') + 2);
+  });
+
+  it('keeps positions right after characters that fold to two units', () => {
+    const doc = schema.nodeFromJSON(jsonDoc(block('action', 'İSTANBUL 🌧 rain falls. Ann waits.')));
+    const index = indexScript(doc);
+    expect(index.pos).toHaveLength(index.text.length);
+    const [m] = matchMarkup(doc, [markup('Ann waits.')], 1);
+    expect(m.scriptText).toBe('Ann waits.');
+  });
+
   it('falls back to a shorter prefix when the end of the line was rewritten', () => {
     const index = indexScript(script());
     expect(locateText(index, 'The car stalls. Snow covers the road.', 0)).not.toBeNull();
@@ -163,6 +178,13 @@ describe('reading FDF and XFDF', () => {
     expect(() => parseFdf(new TextEncoder().encode('%PDF-1.7').buffer as ArrayBuffer)).toThrow('not-fdf');
   });
 
+  it('reads a very long FDF comment', () => {
+    const long = 'x'.repeat(300000);
+    const fdf = `%FDF-1.2\n1 0 obj << /FDF << /Annots [2 0 R] >> >> endobj\n2 0 obj << /Type /Annot /Subtype /Text /Page 0 /Rect [1 2 3 4] /Contents (${long}) >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
+    const [a] = parseFdf(new TextEncoder().encode(fdf).buffer as ArrayBuffer);
+    expect(a.comment).toHaveLength(long.length);
+  });
+
   it('reads an XFDF file', () => {
     vi.stubGlobal('DOMParser', XmlDOMParser);
     const xfdf = `<?xml version="1.0" encoding="UTF-8"?>
@@ -177,6 +199,14 @@ describe('reading FDF and XFDF', () => {
     expect(m.markedText).toBe('');
     expect(m.replies).toEqual([{ author: 'Sam', comment: 'Done', date: undefined }]);
     expect(() => parseXfdf('<html/>')).toThrow('not-xfdf');
+  });
+
+  it('gives annotations that share a name their own ids', () => {
+    vi.stubGlobal('DOMParser', XmlDOMParser);
+    const raw = parseXfdf(`<xfdf xmlns="http://ns.adobe.com/xfdf/"><annots>
+  <highlight page="0" name="dup" rect="0,0,1,1"/><underline page="0" name="dup" rect="0,0,1,1"/>
+</annots></xfdf>`);
+    expect(new Set(raw.map((r) => r.id)).size).toBe(2);
   });
 });
 
@@ -212,5 +242,26 @@ describe('addMarkupNotes', () => {
 
     const [general] = useEditorStore.getState().generalNotes;
     expect(general).toMatchObject({ title: 'PDF note, page 1', content: 'Strike-out', author: 'Dana', createdAt: '2024-12-01T12:00:00.000Z' });
+  });
+
+  it('leaves an existing note highlight alone and marks only the rest', () => {
+    const editor = fakeEditor();
+    const markup = (id: string, markedText: string): PdfMarkup =>
+      ({ id, page: 0, kind: 'highlight', author: '', comment: id, markedText, replies: [] });
+    addMarkupNotes(editor, matchMarkup(editor.state.doc, [markup('first', "We can't stay here.")], 1), (m) => m.comment, () => '');
+    const result = addMarkupNotes(editor, matchMarkup(editor.state.doc, [
+      markup('wider', "We can't stay here. Not tonight."), markup('same', "We can't stay here."),
+    ], 1), (m) => m.comment, () => 'general');
+    expect(result).toEqual({ anchored: 1, general: 1 });
+    const [first, wider] = useEditorStore.getState().notes;
+    const textOf = (id: string) => {
+      let out = '';
+      editor.state.doc.descendants((n) => {
+        if (n.isText && n.marks.some((mk) => mk.type.name === 'scriptNote' && mk.attrs.noteId === id)) out += n.text;
+      });
+      return out;
+    };
+    expect(textOf(first.id)).toBe("We can't stay here.");
+    expect(textOf(wider.id).trim()).toBe('Not tonight.');
   });
 });
