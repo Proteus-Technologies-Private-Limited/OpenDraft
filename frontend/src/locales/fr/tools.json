@@ -5,7 +5,7 @@
     "excerpts": "Les extraits sont limités à 180 caractères ; les exports incluent tous les résultats.",
     "dialogueSkipped": "Les vérifications des dialogues sont ignorées. Le format doit activer Personnage et Dialogue, avec Entrée après Personnage réglée sur Dialogue.",
     "title": "État du scénario",
-    "intro": "Vérifications locales des références, dialogues et notes ouvertes. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
+    "intro": "Vérifications locales des références, dialogues, notes ouvertes, préparations et paiements. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
     "summary": "Points à examiner : {{count}}",
     "clean": "Aucun point relevé par ces vérifications.",
     "emptyScript": "Le scénario ne contient aucun texte imprimable.",
@@ -22,7 +22,10 @@
     "scene": "Scène",
     "finding": "Point relevé",
     "excerpt": "Extrait",
-    "changed": "Le scénario a changé. Réessayez avec le rapport actualisé."
+    "changed": "Le scénario a changé. Réessayez avec le rapport actualisé.",
+    "unpaidSetup": "Cette préparation n’est jamais payée.",
+    "payoffWithoutSetup": "Ce paiement n’a pas de préparation.",
+    "payoffBeforeSetup": "Ce paiement arrive avant sa préparation, « {{reference}} »."
   },
   "statistics": {
     "title": "Statistiques du scénario",

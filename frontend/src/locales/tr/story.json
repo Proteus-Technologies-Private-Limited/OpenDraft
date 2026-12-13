@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — hiçbir olay örgüsünde değil",
     "addHint": "Bir olay örgüsü ekleyin — A hikâyesi, B hikâyesi, bir karakterin yayı — sonra onu taşıyan sahnelere tıklayın.",
     "deleteHeader": "Olay örgüsünü sil",
-    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar."
+    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar.",
+    "setupsPayoffs": "Hazırlıklar ve karşılıklar",
+    "setupsSummary": "Hazırlık: {{setups}} · Karşılıksız: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nSahneye gitmek için tıklayın",
+    "linksAtScene": "Sahne {{number}} içindeki hazırlıklar ve karşılıklar — sahneye git",
+    "setupLine": "Hazırlık: {{label}}",
+    "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
+    "payoffLine": "Karşılık: {{label}}",
+    "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
+    "untitledNote": "Adsız not"
   },
   "indexCards": {
     "title": "Fişler",

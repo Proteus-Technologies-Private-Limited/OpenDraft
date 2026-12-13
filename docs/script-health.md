@@ -30,6 +30,11 @@ The first version covers:
   notes are excluded. General notes and Fountain notes are not threaded script notes and are not treated as open
   review tasks by this report. Note anchors are shared with Open Notes and include
   Sections, Fountain notes, title-page content and nested blocks.
+- Setups and payoffs (`utils/setupPayoff.ts`): a script note marked as a setup
+  with no payoff, a payoff whose setup is missing or no longer a setup, and a
+  payoff anchored before its setup. These notes are story structure rather than
+  review tasks, so they are never reported as open notes and resolving one does
+  not hide it from these checks.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that

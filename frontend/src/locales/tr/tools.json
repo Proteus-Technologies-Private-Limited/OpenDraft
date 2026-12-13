@@ -5,7 +5,7 @@
     "excerpts": "Alıntılar 180 karakterle sınırlıdır; dışa aktarımlar tüm bulguları içerir.",
     "dialogueSkipped": "Diyalog kontrolleri atlandı. Biçimde Karakter ve Diyalog etkin olmalı ve Karakter sonrasında Enter tuşu Diyalog öğesine geçmelidir.",
     "title": "Senaryo denetimi",
-    "intro": "Referanslar, diyaloglar ve açık notlar için yerel denetimler. Bu rapor öykü kalitesini puanlamaz veya senaryonun sunuma hazır olduğunu belgelemez.",
+    "intro": "Referanslar, diyaloglar, açık notlar, hazırlıklar ve karşılıklar için yerel denetimler. Bu rapor öykü kalitesini puanlamaz veya senaryonun sunuma hazır olduğunu belgelemez.",
     "summary": "İncelenecek bulgular: {{count}}",
     "clean": "Bu denetimlerde bulgu yok.",
     "emptyScript": "Senaryoda yazdırılabilir metin yok.",
@@ -22,7 +22,10 @@
     "scene": "Sahne",
     "finding": "Bulgu",
     "excerpt": "Alıntı",
-    "changed": "Senaryo değişti. Güncellenmiş raporla yeniden deneyin."
+    "changed": "Senaryo değişti. Güncellenmiş raporla yeniden deneyin.",
+    "unpaidSetup": "Bu hazırlığın hiç karşılığı yok.",
+    "payoffWithoutSetup": "Bu karşılığın hazırlığı yok.",
+    "payoffBeforeSetup": "Bu karşılık, hazırlığından önce geliyor: “{{reference}}”."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",

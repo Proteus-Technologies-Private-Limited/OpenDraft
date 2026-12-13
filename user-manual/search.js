@@ -188,6 +188,7 @@
     // Script Notes
     { page: 'Script Notes', title: 'Script Notes', section: '', text: 'Annotations reminders reference material. Anchored notes color-coded. Media embedding.', url: 'script-notes.html' },
     { page: 'Script Notes', title: 'Creating a Note', section: 'Create', text: 'Select text annotate. Right-click Add Script Note. Toolbar Script Notes button. Shift Cmd N shortcut. Whole line when nothing selected. Type note text. Anchored to selected text. Stays connected through edits.', url: 'script-notes.html#create-note' },
+    { page: 'Script Notes', title: 'Setups and Payoffs', section: 'Setups', text: 'Setup payoff plant pay off Chekhov gun. Mark note as setup or payoff. Script Health unpaid setup payoff without setup. Story Timeline arcs.', url: 'script-notes.html#setups-payoffs' },
     { page: 'Script Notes', title: 'Note Colors', section: 'Colors', text: 'Yellow general reminders. Red issues problems. Blue research references. Green approved completed. Orange feedback collaborators. Purple creative ideas alternatives.', url: 'script-notes.html#note-colors' },
     { page: 'Script Notes', title: 'Embedding Media', section: 'Media', text: 'Images reference photos mood boards. Videos YouTube Vimeo URLs. Asset references @AssetName syntax link project assets.', url: 'script-notes.html#media' },
     { page: 'Script Notes', title: 'Filtering Notes', section: 'Filter', text: 'Filter by color. Filter by element type dialogue. Filter by scene context.', url: 'script-notes.html#filtering' },
