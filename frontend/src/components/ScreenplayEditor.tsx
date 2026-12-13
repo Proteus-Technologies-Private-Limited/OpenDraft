@@ -3307,6 +3307,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
@@ -3878,6 +3879,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4397,6 +4399,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
@@ -4435,6 +4438,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
@@ -5084,6 +5088,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5125,6 +5130,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
