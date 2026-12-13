@@ -12,9 +12,13 @@
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
 import { jsonBlockRuns, jsonBlockText, type Run } from './nodeText';
-import {
-  FD_INDENTS, STYLE_NAMES, CENTERED_TYPES, RIGHT_ALIGNED_TYPES, applyTypeStyles, headerFooterParts,
-} from './docxExporter';
+import { FD_INDENTS, STYLE_NAMES, applyPrintStyle, headerFooterParts } from './docxExporter';
+import { activeTemplate, printStyleResolver, type PrintStyleOf } from './printStyle';
+import { runFont } from './docxScriptFonts';
+import { scriptLanguage } from './pdfDocumentInfo';
+import { hasRtl } from './bidi';
+import { extractAvBodies, avParaStyle, type AvExportBody } from './avDocument';
+import { readColumnConfig } from '../editor/extensions/AvBlock';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import { getForceBreakIds, jsonStartsOwnPage } from './pageBreaks';
@@ -26,7 +30,7 @@ import { titlePageAlignment } from './customTitlePage';
 import { isNonPrintingType } from './nonPrinting';
 import { DUAL_PADDING } from './dualDialogue';
 import { withElementNumbers, elementNumberOf } from './elementNumbers';
-import { avRowNodes } from './avPdfTable';
+import { avRowNodes, avFrameKey } from './avPdfTable';
 import { resolveImageUrl, loadImageBytes } from './imageAsset';
 
 export interface OdtExportOptions {
@@ -45,6 +49,8 @@ export interface OdtExportOptions {
 const LINE_PT = 12;
 const DEFAULT_FONT = 'Courier Prime';
 const PX_PER_INCH = 96;
+/** The most opening pages given a master page of their own while the header or footer waits to start. */
+const MAX_LEAD_PAGES = 50;
 
 const NAMESPACES = [
   'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"',
@@ -66,6 +72,9 @@ export function escapeXml(text: string): string {
     // Characters XML 1.0 cannot carry at all.
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+    // A surrogate without its other half is not a character; written out it
+    // is invalid UTF-8, and LibreOffice refuses the whole file.
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
@@ -83,14 +92,66 @@ const points = (n: number) => `${+n.toFixed(2)}pt`;
 /** A style name ODF can carry in an attribute, with its display name kept apart. */
 const styleId = (name: string) => name.replace(/[^A-Za-z0-9]/g, (c) => `_${c.charCodeAt(0).toString(16)}_`);
 
-type Align = 'start' | 'center' | 'end';
-const alignOf = (type: string): Align => (CENTERED_TYPES.has(type) ? 'center' : RIGHT_ALIGNED_TYPES.has(type) ? 'end' : 'start');
+type Align = 'start' | 'center' | 'end' | 'justify';
+/** The element's alignment as the template prints it (utils/printStyle). */
+const alignOf = (printStyle: PrintStyleOf, type: string): Align => {
+  const { align } = printStyle(type);
+  return align === 'center' ? 'center' : align === 'right' ? 'end' : align === 'justify' ? 'justify' : 'start';
+};
+
+/** Complex-script languages ODF files under `style:language-complex`, not `fo:language`. */
+const COMPLEX_LANGUAGES = new Set(['hi', 'mr', 'bn', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml', 'ar', 'fa', 'ur']);
+
+/** The text properties that declare the script's language, when it is clear (scriptLanguage). */
+export function languageProps(language: string | null): string {
+  if (!language) return 'fo:language="zxx" fo:country="none"';
+  return COMPLEX_LANGUAGES.has(language)
+    ? `style:language-complex="${language}" style:country-complex="none"`
+    : `fo:language="${language}" fo:country="none"`;
+}
 
 /** Automatic styles, made once per distinct set of properties. */
 class StyleBook {
   private paragraphs = new Map<string, string>();
   private texts = new Map<string, string>();
   readonly xml: string[] = [];
+  /** Every family a style names, each declared as a font face. */
+  readonly faces = new Set<string>();
+
+  readonly docFont: string;
+
+  constructor(docFont: string) {
+    this.docFont = docFont;
+    this.faces.add(docFont);
+  }
+
+  /**
+   * The font names for a run: its own family, or the document's, for Latin;
+   * and for Devanagari, Arabic, CJK and the other scripts the Latin face can't
+   * write, the face the Word export names for them (utils/docxScriptFonts).
+   */
+  fontProps(text: string, fontFamily?: string): string {
+    const family = fontFamily || this.docFont;
+    const font = runFont(text, family);
+    const latin = typeof font === 'string' ? font : (font.ascii ?? family);
+    const complex = typeof font === 'string' ? null : font.cs;
+    const asian = typeof font === 'string' ? null : font.eastAsia;
+    const props: string[] = [];
+    if (latin !== this.docFont) props.push(`style:font-name="${this.face(latin)}"`);
+    if (complex && complex !== this.docFont) props.push(`style:font-name-complex="${this.face(complex)}"`);
+    if (asian && asian !== this.docFont) props.push(`style:font-name-asian="${this.face(asian)}"`);
+    return props.join(' ');
+  }
+
+  private face(family: string): string {
+    this.faces.add(family);
+    return escapeXml(family);
+  }
+
+  /** The font-face declarations for every family used. */
+  faceDecls(): string {
+    return `<office:font-face-decls>${[...this.faces].map((f) => `<style:font-face style:name="${escapeXml(f)}" svg:font-family="'${escapeXml(f)}'"${f === this.docFont ? ' style:font-pitch="fixed"' : ''}/>`).join('')}</office:font-face-decls>`;
+  }
 
   paragraph(parent: string, props: string, text = ''): string {
     const key = `${parent}|${props}|${text}`;
@@ -108,8 +169,9 @@ class StyleBook {
     return name;
   }
 
-  text(run: Pick<Run, 'bold' | 'italic' | 'underline' | 'strike'>): string | null {
+  text(run: Pick<Run, 'text' | 'bold' | 'italic' | 'underline' | 'strike' | 'fontFamily'>): string | null {
     const props = [
+      this.fontProps(run.text, run.fontFamily),
       run.bold && 'fo:font-weight="bold"',
       run.italic && 'fo:font-style="italic"',
       run.underline && 'style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"',
@@ -135,9 +197,9 @@ function runsXml(runs: Run[], styles: StyleBook): string {
   }).join('');
 }
 
-function elementRuns(node: JSONContent): Run[] {
+function elementRuns(node: JSONContent, printStyle: PrintStyleOf): Run[] {
   const type = node.type || 'general';
-  const runs = applyTypeStyles(jsonBlockRuns(node), type);
+  const runs = applyPrintStyle(jsonBlockRuns(node), printStyle(type));
   const number = elementNumberOf(node);
   return number
     ? [{ text: `${number} `, bold: false, italic: false, underline: false, strike: false, isBreak: false }, ...runs]
@@ -145,12 +207,12 @@ function elementRuns(node: JSONContent): Run[] {
 }
 
 /** The named style each element type is written with. */
-function elementStyleXml(type: string, layout: PageLayout): string {
+function elementStyleXml(type: string, layout: PageLayout, printStyle: PrintStyleOf): string {
   const [left, right] = FD_INDENTS[type] ?? FD_INDENTS.general;
   return `<style:style style:name="${styleId(STYLE_NAMES[type])}" style:display-name="${escapeXml(STYLE_NAMES[type])}" `
     + 'style:family="paragraph" style:parent-style-name="Standard" style:class="text">'
     + `<style:paragraph-properties fo:margin-left="${inches(left - layout.leftMargin)}" `
-    + `fo:margin-right="${inches(layout.pageWidth - layout.rightMargin - right)}" fo:text-align="${alignOf(type)}"/>`
+    + `fo:margin-right="${inches(layout.pageWidth - layout.rightMargin - right)}" fo:text-align="${alignOf(printStyle, type)}"/>`
     + '</style:style>';
 }
 
@@ -171,7 +233,7 @@ async function pictureXml(node: JSONContent, maxWidthPx: number, pictures: Pictu
     + `<draw:image xlink:href="${path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
 }
 
-const imageAlign = (node: JSONContent): Align => {
+const imageAlign = (node: JSONContent): Exclude<Align, 'justify'> => {
   const align = (node.attrs as { align?: string } | undefined)?.align;
   return align === 'left' ? 'start' : align === 'right' ? 'end' : 'center';
 };
@@ -200,7 +262,8 @@ export async function odtBytes(
   const font = options.documentFont || DEFAULT_FONT;
   const docTitle = options.documentTitle || title;
   const contentWidthIn = layout.pageWidth - layout.leftMargin - layout.rightMargin;
-  const styles = new StyleBook();
+  const styles = new StyleBook(font);
+  const printStyle = printStyleResolver(activeTemplate());
   const pictures: Picture[] = [];
 
   const nodes = doc.content ?? [];
@@ -208,11 +271,16 @@ export async function odtBytes(
     nodes.map((n) => titlePageNodeInfo(n.type || 'general', jsonBlockText(n), n.attrs)),
   );
   const keepTitle = region.isReal && options.includeTitlePage !== false;
-  const titleNodes = keepTitle ? nodes.slice(0, region.length) : [];
+  // Comments and other non-printing nodes inside the region are left out, as the Word export does.
+  const titleNodes = keepTitle ? nodes.slice(0, region.length).filter((n) => !isNonPrintingType(n.type)) : [];
   // Without a real title page its nodes are script, all but blank title-page spacers.
   const bodyNodes = nodes
     .slice(region.isReal ? region.length : 0)
     .filter((n) => !isNonPrintingType(n.type) && !(n.type === 'titlePage' && !jsonBlockText(n).trim()));
+
+  // The language the script is written in, when its text makes that clear
+  // (as the PDF export declares it); otherwise none, rather than a wrong one.
+  const language = scriptLanguage(bodyNodes.map((n) => jsonBlockText(n)).join('\n'));
 
   const hf = resolveHeaderFooter(layout);
   const firstPrinted = hf.startingPageNumber;
@@ -239,9 +307,13 @@ export async function odtBytes(
       `fo:text-align="${align === 'left' ? 'start' : align === 'right' ? 'end' : 'center'}" fo:line-height="${points(size)}" ${master}`,
       isTitle ? `fo:font-weight="bold" fo:font-size="${points(size)}"` : '');
     const text = jsonBlockText(node);
-    body.push(`<text:p text:style-name="${style}">${odfText(isTitle ? text.toUpperCase() : text)}</text:p>`);
+    const shown = isTitle ? text.toUpperCase() : text;
+    const face = styles.text({ text: shown, bold: false, italic: false, underline: false, strike: false });
+    body.push(`<text:p text:style-name="${style}">${face ? `<text:span text:style-name="${face}">${odfText(shown)}</text:span>` : odfText(shown)}</text:p>`);
   }
 
+  /** Right-to-left text reads from the right edge, as it does on screen. */
+  const rtlOf = (node: JSONContent) => (hasRtl(jsonBlockText(node)) ? 'style:writing-mode="rl-tb"' : '');
   const forceBreakIds = getForceBreakIds();
   const spaceBefore = getSpaceBefore();
   const lineSpacing = getLineSpacing();
@@ -254,7 +326,7 @@ export async function odtBytes(
     const lineHeight = LINE_PT * lineSpacing.multiplierOf(node as { type?: string; attrs?: Record<string, unknown> });
     const pageBreak = index > 0 && jsonStartsOwnPage(node, forceBreakIds) ? 'fo:break-before="page"' : '';
     return styles.paragraph(styleId(STYLE_NAMES[type]),
-      `fo:margin-top="${points(before)}" fo:line-height="${points(lineHeight)}" ${pageBreak} ${index === 0 ? firstBody : ''}`.trim());
+      `fo:margin-top="${points(before)}" fo:line-height="${points(lineHeight)}" ${pageBreak} ${rtlOf(node)} ${index === 0 ? firstBody : ''}`.replace(/\s+/g, ' ').trim());
   };
 
   const plainParagraph = (index: number, props = '') =>
@@ -271,6 +343,69 @@ export async function odtBytes(
       + '</table:table>';
   };
 
+  /**
+   * An AV body as the Word export writes it: the cue, video, audio and
+   * storyboard columns the block has turned on, at its widths, under a header
+   * row repeated on every page, with each row kept whole.
+   */
+  const avTableXml = async (av: AvExportBody, block: JSONContent, name: string) => {
+    const cfg = readColumnConfig(block.attrs);
+    const repeat = (block.attrs as { repeatHeaders?: boolean } | undefined)?.repeatHeaders !== false;
+    const keys: Array<'cue' | 'video' | 'audio' | 'image'> = [
+      ...(av.columns.cue ? ['cue' as const] : []), 'video', 'audio', ...(av.columns.image ? ['image' as const] : []),
+    ];
+    const totalWidth = keys.reduce((sum, k) => sum + (cfg.widths[k] || 1), 0) || 1;
+    const widthsIn = keys.map((k) => (contentWidthIn * (cfg.widths[k] || 1)) / totalWidth);
+    const cellParas = (cell: JSONContent | null) => (cell?.content ?? []).map((child) => {
+      const look = avParaStyle(child.type);
+      const runs = jsonBlockRuns(child).map((r) => ({
+        ...r,
+        text: look.upper && !look.smallCaps ? r.text.toUpperCase() : r.text,
+        bold: r.bold || look.bold,
+        italic: r.italic || look.italic,
+      }));
+      const para = styles.paragraph('Standard', rtlOf(child), look.smallCaps ? 'fo:font-variant="small-caps"' : '');
+      return `<text:p text:style-name="${para}">${runsXml(runs, styles)}</text:p>`;
+    }).join('');
+    const rowStyle = `${name}.R`;
+    styles.xml.push(`<style:style style:name="${rowStyle}" style:family="table-row"><style:table-row-properties fo:keep-together="always"/></style:style>`);
+    styles.xml.push(`<style:style style:name="${name}.H" style:family="table-cell"><style:table-cell-properties fo:border-bottom="0.5pt solid #999999" fo:padding="0.03in"/></style:style>`);
+    styles.xml.push(`<style:style style:name="${name}.D" style:family="table-cell"><style:table-cell-properties fo:padding="0.03in"/></style:style>`);
+    const headerLabel = { cue: av.headers.cue, video: av.headers.video, audio: av.headers.audio, image: av.headers.image };
+    const header = `<table:table-row table:style-name="${rowStyle}">${keys.map((k) => `<table:table-cell table:style-name="${name}.H" office:value-type="string"><text:p text:style-name="${plainParagraph(1)}">${runsXml([{ text: headerLabel[k], bold: true, italic: false, underline: false, strike: false, isBreak: false }], styles)}</text:p></table:table-cell>`).join('')}</table:table-row>`;
+    const rows = avRowNodes(block);
+    const bodyRows: string[] = [];
+    for (const [index, row] of av.rows.entries()) {
+      const nodesOf = rows[index] ?? { video: null, audio: null, image: null };
+      const cells: string[] = [];
+      for (const [c, k] of keys.entries()) {
+        let xml = '';
+        if (k === 'cue') {
+          xml = [row.shot, row.start, row.duration ? `(${row.duration})` : ''].filter(Boolean).map((text, li) =>
+            `<text:p text:style-name="${plainParagraph(1)}">${runsXml([{ text, bold: li === 0, italic: false, underline: false, strike: false, isBreak: false }], styles)}</text:p>`).join('');
+        } else if (k === 'image') {
+          const frame = nodesOf.image && avFrameKey(nodesOf.image.attrs as { src?: string | null; assetId?: string | null; scratchId?: string | null })
+            ? await pictureXml({ ...nodesOf.image, attrs: { ...nodesOf.image.attrs, width: Math.round(widthsIn[c] * PX_PER_INCH) - 8 } }, widthsIn[c] * PX_PER_INCH - 8, pictures, 1)
+            : '';
+          xml = frame ? `<text:p text:style-name="${plainParagraph(1)}">${frame}</text:p>` : '';
+        } else {
+          xml = cellParas(k === 'video' ? nodesOf.video : nodesOf.audio);
+        }
+        cells.push(`<table:table-cell table:style-name="${name}.D" office:value-type="string">${xml || '<text:p/>'}</table:table-cell>`);
+      }
+      bodyRows.push(`<table:table-row table:style-name="${rowStyle}">${cells.join('')}</table:table-row>`);
+    }
+    styles.xml.push(`<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(contentWidthIn)}" table:align="left"/></style:style>`);
+    widthsIn.forEach((w, c) => styles.xml.push(
+      `<style:style style:name="${name}.C${c}" style:family="table-column"><style:table-column-properties style:column-width="${inches(w)}"/></style:style>`,
+    ));
+    return `<table:table table:name="${name}" table:style-name="${name}">`
+      + widthsIn.map((_, c) => `<table:table-column table:style-name="${name}.C${c}"/>`).join('')
+      + (repeat ? `<table:table-header-rows>${header}</table:table-header-rows>` : header)
+      + bodyRows.join('')
+      + '</table:table>';
+  };
+
   let tables = 0;
   for (let i = 0; i < bodyNodes.length; i++) {
     const node = bodyNodes[i];
@@ -284,18 +419,21 @@ export async function odtBytes(
         const type = child.type || 'dialogue';
         const [l, r] = DUAL_PADDING[type] ?? [0.3, 0.1];
         const style = styles.paragraph(styleId(STYLE_NAMES[type] ?? 'General'),
-          `fo:margin-left="${inches(l * scale)}" fo:margin-right="${inches(r * scale)}" fo:margin-top="${points(idx === 0 && type === 'character' ? LINE_PT : 0)}" fo:line-height="${points(LINE_PT)}" fo:text-align="start"`);
-        return `<text:p text:style-name="${style}">${runsXml(elementRuns(child), styles)}</text:p>`;
+          `fo:margin-left="${inches(l * scale)}" fo:margin-right="${inches(r * scale)}" fo:margin-top="${points(idx === 0 && type === 'character' ? LINE_PT : 0)}" fo:line-height="${points(LINE_PT)}" fo:text-align="start" ${rtlOf(child)}`.trim());
+        return `<text:p text:style-name="${style}">${runsXml(elementRuns(child, printStyle), styles)}</text:p>`;
       }).join(''));
       body.push(lead + tableXml(`Dual${++tables}`, [half, half], [cells]));
       continue;
     }
     if (node.type === 'avBlock') {
-      const rows = avRowNodes(node).map((row) => [row.video, row.audio].map((cell) => (cell?.content ?? []).map((child) =>
-        `<text:p text:style-name="${plainParagraph(1)}">${runsXml(applyTypeStyles(jsonBlockRuns(child), child.type || 'general'), styles)}</text:p>`,
-      ).join('')));
-      const lead = i === 0 ? `<text:p text:style-name="${plainParagraph(0)}"/>` : '';
-      body.push(lead + tableXml(`AV${++tables}`, [contentWidthIn / 2, contentWidthIn / 2], rows));
+      const av = extractAvBodies({ type: 'doc', content: [node] })[0];
+      if (!av) continue;
+      const lead = i === 0 || jsonStartsOwnPage(node, forceBreakIds)
+        ? `<text:p text:style-name="${plainParagraph(i, i > 0 ? 'fo:break-before="page"' : '')}"/>` : '';
+      body.push(lead + await avTableXml(av, node, `AV${++tables}`));
+      if (av.totalFormatted) {
+        body.push(`<text:p text:style-name="${plainParagraph(1)}">${runsXml([{ text: `Total runtime: ${av.totalFormatted}`, bold: true, italic: false, underline: false, strike: false, isBreak: false }], styles)}</text:p>`);
+      }
       continue;
     }
     if (node.type === 'screenplayImage') {
@@ -303,12 +441,12 @@ export async function odtBytes(
       body.push(`<text:p text:style-name="${plainParagraph(i, `fo:text-align="${imageAlign(node)}"`)}">${frame}</text:p>`);
       continue;
     }
-    body.push(`<text:p text:style-name="${paragraphStyle(node, i)}">${runsXml(elementRuns(node), styles)}</text:p>`);
+    body.push(`<text:p text:style-name="${paragraphStyle(node, i)}">${runsXml(elementRuns(node, printStyle), styles)}</text:p>`);
   }
   if (!bodyNodes.length) body.push(`<text:p text:style-name="${plainParagraph(0)}"/>`);
 
   const content = `${XML_HEAD}<office:document-content ${NAMESPACES} office:version="1.3">`
-    + `<office:font-face-decls><style:font-face style:name="${escapeXml(font)}" svg:font-family="'${escapeXml(font)}'" style:font-pitch="fixed"/></office:font-face-decls>`
+    + styles.faceDecls()
     + `<office:automatic-styles>${styles.xml.join('')}</office:automatic-styles>`
     + `<office:body><office:text>${body.join('')}</office:text></office:body></office:document-content>`;
 
@@ -332,27 +470,39 @@ export async function odtBytes(
     + band(withFooter, layout.footerMargin, layout.bottomMargin, 'footer')
     + '</style:page-layout>';
 
-  const headerOnFirst = showHeader && hf.headerStartPage <= firstPrinted;
-  const footerOnFirst = showFooter && hf.footerStartPage <= firstPrinted;
+  // The script's opening pages, each its own master page, until the header
+  // and footer have both started: a header that starts on page 4 is absent
+  // from the first pages however many there are (up to a sane limit).
+  const lead = Math.min(MAX_LEAD_PAGES, Math.max(
+    showHeader ? hf.headerStartPage - firstPrinted : 0,
+    showFooter ? hf.footerStartPage - firstPrinted : 0,
+    1,
+  ));
+  const leadPages = Array.from({ length: lead }, (_, n) => {
+    const printed = firstPrinted + n;
+    return { header: showHeader && hf.headerStartPage <= printed, footer: showFooter && hf.footerStartPage <= printed };
+  });
+  const leadName = (n: number) => (n === 0 ? 'First_20_Script_20_Page' : `Script_20_Page_20_${n + 1}`);
   const stylesXml = `${XML_HEAD}<office:document-styles ${NAMESPACES} office:version="1.3">`
-    + `<office:font-face-decls><style:font-face style:name="${escapeXml(font)}" svg:font-family="'${escapeXml(font)}'" style:font-pitch="fixed"/></office:font-face-decls>`
+    + styles.faceDecls()
     + '<office:styles>'
     + `<style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${points(LINE_PT)}" fo:margin-top="0pt" fo:margin-bottom="0pt"/>`
-    + `<style:text-properties style:font-name="${escapeXml(font)}" fo:font-size="12pt" fo:language="en" fo:country="US"/></style:default-style>`
+    + `<style:text-properties style:font-name="${escapeXml(font)}" fo:font-size="12pt" ${languageProps(language)}/></style:default-style>`
     + '<style:style style:name="Standard" style:family="paragraph" style:class="text"/>'
-    + Object.keys(STYLE_NAMES).map((type) => elementStyleXml(type, layout)).join('')
+    + Object.keys(STYLE_NAMES).map((type) => elementStyleXml(type, layout, printStyle)).join('')
     + `<style:style style:name="HeaderFooter" style:display-name="Header and Footer" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties><style:tab-stops>`
     + `<style:tab-stop style:position="${inches(contentWidthIn / 2)}" style:type="center"/><style:tab-stop style:position="${inches(contentWidthIn)}" style:type="right"/>`
     + '</style:tab-stops></style:paragraph-properties></style:style>'
     + '</office:styles>'
     + '<office:automatic-styles>'
     + pageLayout('pmTitle', false, false)
-    + pageLayout('pmFirst', headerOnFirst, footerOnFirst)
+    + leadPages.map((p, n) => pageLayout(`pmLead${n}`, p.header, p.footer)).join('')
     + pageLayout('pmScript', showHeader, showFooter)
     + '</office:automatic-styles>'
     + '<office:master-styles>'
     + `<style:master-page style:name="Standard" style:page-layout-name="pmScript">${header}${footer}</style:master-page>`
-    + `<style:master-page style:name="First_20_Script_20_Page" style:display-name="First Script Page" style:page-layout-name="pmFirst" style:next-style-name="Standard">${headerOnFirst ? header : ''}${footerOnFirst ? footer : ''}</style:master-page>`
+    + leadPages.map((p, n) => `<style:master-page style:name="${leadName(n)}" style:display-name="${n === 0 ? 'First Script Page' : `Script Page ${n + 1}`}" `
+      + `style:page-layout-name="pmLead${n}" style:next-style-name="${n + 1 < lead ? leadName(n + 1) : 'Standard'}">${p.header ? header : ''}${p.footer ? footer : ''}</style:master-page>`).join('')
     + '<style:master-page style:name="Title_20_Page" style:display-name="Title Page" style:page-layout-name="pmTitle" style:next-style-name="Standard"/>'
     + '</office:master-styles></office:document-styles>';
 

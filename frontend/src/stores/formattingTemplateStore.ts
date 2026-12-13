@@ -20,6 +20,7 @@ import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplat
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
 import { AV_SCRIPT_TEMPLATE, AV_SCRIPT_ID } from './templates/avScriptTemplate';
+import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID } from './templates/manuscriptTemplate';
 import { api } from '../services/api';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
@@ -34,6 +35,7 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [PODCAST_ID]: PODCAST_TEMPLATE,
   [COMIC_ID]: COMIC_TEMPLATE,
   [AV_SCRIPT_ID]: AV_SCRIPT_TEMPLATE,
+  [MANUSCRIPT_ID]: MANUSCRIPT_TEMPLATE,
 };
 
 /** Works in older WebViews as well as current browsers. */
@@ -51,6 +53,7 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   PODCAST_TEMPLATE,
   COMIC_TEMPLATE,
   AV_SCRIPT_TEMPLATE,
+  MANUSCRIPT_TEMPLATE,
 ];
 
 interface FormattingTemplateState {
@@ -141,6 +144,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
   if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;
   if (source.lineSpacing !== undefined) out.lineSpacing = source.lineSpacing;
+  if (source.firstLineIndent) out.firstLineIndent = source.firstLineIndent;
   if (source.scriptTypeGroup) out.scriptTypeGroup = source.scriptTypeGroup;
   if (source.scriptTypeTagline) out.scriptTypeTagline = source.scriptTypeTagline;
   return out;
@@ -354,10 +358,12 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
     const updated = get().templates.find((t) => t.id === id);
     if (updated) {
       try {
-        // Standard line spacing is sent as 1, not left out: the backend keeps
-        // any field a request omits, so a template set back to Standard would
-        // otherwise stay opened up there. Stored as absent either way.
-        await (api as any).updateFormattingTemplate(id, { ...updated, lineSpacing: updated.lineSpacing ?? 1 });
+        // Standard line spacing is sent as 1 and no indents as {}, not left
+        // out: the backend keeps any field a request omits, so a template set
+        // back would otherwise keep the old value there. Stored as absent.
+        await (api as any).updateFormattingTemplate(id, {
+          ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
+        });
       } catch (err) {
         // The edit stays in memory for this session; say why it may not last.
         console.warn('[formattingTemplates] could not save the template to storage', err);

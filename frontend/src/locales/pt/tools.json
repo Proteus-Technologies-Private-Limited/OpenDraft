@@ -5,7 +5,7 @@
     "excerpts": "Os trechos são limitados a 180 caracteres; as exportações incluem todos os resultados.",
     "dialogueSkipped": "As verificações de diálogo foram ignoradas. O formato deve ativar Personagem e Diálogo e definir Diálogo como a ação de Enter após Personagem.",
     "title": "Verificação do roteiro",
-    "intro": "Verificações locais de referências, diálogos e notas abertas. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
+    "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e pagamentos. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
     "summary": "Itens para revisar: {{count}}",
     "clean": "Nenhum item encontrado nestas verificações.",
     "emptyScript": "O roteiro não tem texto imprimível.",
@@ -22,7 +22,10 @@
     "scene": "Cena",
     "finding": "Item",
     "excerpt": "Trecho",
-    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado."
+    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado.",
+    "unpaidSetup": "Esta preparação nunca é paga.",
+    "payoffWithoutSetup": "Este pagamento não tem preparação.",
+    "payoffBeforeSetup": "Este pagamento vem antes da sua preparação, “{{reference}}”."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",

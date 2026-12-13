@@ -400,6 +400,16 @@
     "titlePlaceholder": "नोट का शीर्षक...",
     "generalPlaceholder": "अपना नोट लिखें...",
     "generalPrintTitle": "सामान्य नोट सिर्फ़ स्क्रिप्ट के अंत में प्रिंट हो सकता है",
-    "deleteGeneralConfirm": "यह सामान्य नोट हटाएँ?"
+    "deleteGeneralConfirm": "यह सामान्य नोट हटाएँ?",
+    "setupBadge": "सेटअप",
+    "unpaidSetupBadge": "सेटअप · पेऑफ़ नहीं",
+    "payoffBadge": "पेऑफ़",
+    "payoffNoSetupBadge": "पेऑफ़ · सेटअप नहीं",
+    "storyLinkTitle": "सेटअप या पेऑफ़",
+    "storyLinkNone": "न सेटअप, न पेऑफ़",
+    "storyLinkSetup": "सेटअप",
+    "storyLinkPayoff": "पेऑफ़, कोई सेटअप जुड़ा नहीं",
+    "storyLinkPaysOff": "इसका पेऑफ़: {{setup}}",
+    "storyLinkUntitled": "बिना शीर्षक का सेटअप"
   }
 }

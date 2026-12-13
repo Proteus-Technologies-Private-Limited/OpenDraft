@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
 import { DOMParser } from '@xmldom/xmldom';
-import { odtBytes, odfText } from './odtExporter';
+import { odtBytes, odfText, escapeXml } from './odtExporter';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { block, doc, marked, BR } from '../test/screenplaySchema';
 
@@ -82,5 +82,56 @@ describe('ODT export', () => {
 
   it('writes spaces and tabs as ODF keeps them', () => {
     expect(odfText(' a\tb   c')).toBe('<text:s/>a<text:tab/>b <text:s text:c="2"/>c');
+  });
+
+  it('names a face for complex scripts, and keeps a run\'s own font', async () => {
+    const hindi = doc(block('sceneHeading', 'INT. ROOM - DAY'), block('dialogue', 'यह मेरा घर है और यह नहीं है।'),
+      { type: 'action', content: [{ type: 'text', text: 'Typed.', marks: [{ type: 'textStyle', attrs: { fontFamily: 'Georgia' } }] }] });
+    const { xml } = await open(await odtBytes(hindi, 'Ghar', DEFAULT_PAGE_LAYOUT));
+    const content = (await xml('content.xml')).text;
+    expect(content).toContain('style:font-name-complex="Noto Sans Devanagari"');
+    expect(content).toContain('style:font-name="Georgia"');
+    expect(content).toMatch(/<style:font-face style:name="Noto Sans Devanagari"/);
+  });
+
+  it('declares the script\'s language and sets right-to-left text right to left', async () => {
+    const arabic = doc(block('sceneHeading', 'INT. ROOM - DAY'),
+      block('dialogue', 'هل هذا من الذي كان في التي على إلى لا ما هذا من في على'));
+    const { xml } = await open(await odtBytes(arabic, 'Bayt', DEFAULT_PAGE_LAYOUT));
+    expect((await xml('styles.xml')).text).toContain('style:language-complex="ar"');
+    expect((await xml('content.xml')).text).toContain('style:writing-mode="rl-tb"');
+    const { xml: xml2 } = await open(await odtBytes(script, 'Harbour Lights', DEFAULT_PAGE_LAYOUT));
+    expect((await xml2('styles.xml')).text).not.toContain('fo:country="US"');
+  });
+
+  it('keeps an AV body\'s columns, header row and runtime', async () => {
+    const av = doc({
+      type: 'avBlock',
+      attrs: { columns: { cue: true, image: false, widths: { cue: 1, video: 2, audio: 3, image: 1 } } },
+      content: [{ type: 'avRow', attrs: { duration: 5 }, content: [
+        { type: 'avCell', attrs: { kind: 'video' }, content: [block('avShot', 'wide shot')] },
+        { type: 'avCell', attrs: { kind: 'audio' }, content: [block('avDirection', 'Music up.')] },
+      ] }],
+    });
+    const { xml } = await open(await odtBytes(av, 'Spot', DEFAULT_PAGE_LAYOUT));
+    const content = (await xml('content.xml')).text;
+    expect(content).toContain('<table:table-header-rows>');
+    expect((content.match(/<table:table-column /g) ?? []).length).toBe(3);
+    expect(content).toContain('WIDE SHOT');
+    expect(content).toContain('Total runtime');
+  });
+
+  it('starts the header on the page Page Setup says, however late', async () => {
+    const layout = { ...DEFAULT_PAGE_LAYOUT, headerContent: { left: '', center: '', right: '{page}.' }, headerStartPage: 4 } as typeof DEFAULT_PAGE_LAYOUT;
+    const { xml } = await open(await odtBytes(script, 'Harbour Lights', layout));
+    const styles = (await xml('styles.xml')).text;
+    const masters = [...styles.matchAll(/<style:master-page style:name="([^"]+)"[^>]*style:next-style-name="([^"]+)">(.*?)<\/style:master-page>/g)];
+    const chain = masters.map((m) => [m[1], m[3].includes('<style:header>')]);
+    expect(chain.slice(0, 3)).toEqual([['First_20_Script_20_Page', false], ['Script_20_Page_20_2', false], ['Script_20_Page_20_3', false]]);
+    expect(styles).toMatch(/Script_20_Page_20_3"[^>]*style:next-style-name="Standard"/);
+  });
+
+  it('drops lone surrogates, which would make the file unreadable', () => {
+    expect(escapeXml('a\uD800b\uDC00c\uD83D\uDE00')).toBe('abc\uD83D\uDE00');
   });
 });
