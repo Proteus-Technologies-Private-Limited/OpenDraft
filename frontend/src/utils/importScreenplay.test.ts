@@ -12,6 +12,7 @@ import {
   SCREENPLAY_IMPORT_EXTENSIONS,
 } from './importScreenplay';
 import { useEditorStore } from '../stores/editorStore';
+import { pluginRegistry } from '../plugins/registry';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { STAGE_PLAY_ID } from '../stores/templates/stagePlayTemplate';
@@ -166,6 +167,25 @@ describe('parseScreenplayImport', () => {
       expect(importFormatLabel('highland')).toBe('Highland (.highland)');
       expect(importFormatLabel('wdz')).toBe('WriterDuet (.wdz)');
       expect(importFormatLabel('celtx')).toBe('Celtx (.celtx)');
+    });
+
+    it('gives a plugin every .zip that is not a Scrivener project', async () => {
+      const doc = { type: 'doc', content: [{ type: 'action', content: [{ type: 'text', text: 'From plugin.' }] }] };
+      pluginRegistry.register({ id: 'zip-claim', name: 'Zip claim', version: '1', importers: [
+        { id: 'z', label: 'Plugin zip', extensions: ['zip'], binary: true, parse: async () => ({ doc, title: 'P' }) },
+      ] });
+      try {
+        const other = new JSZip();
+        other.file('pages.txt', 'x');
+        const result = await parseScreenplayImport('bundle.zip', await other.generateAsync({ type: 'arraybuffer' }), { review: false });
+        expect(result.title).toBe('P');
+        const scriv = new JSZip();
+        scriv.file('S.scriv/S.scrivx', '<ScrivenerProject><Binder></Binder></ScrivenerProject>');
+        await expect(parseScreenplayImport('S.zip', await scriv.generateAsync({ type: 'arraybuffer' }), { review: false }))
+          .rejects.toThrow(/scrivenerEmpty|Draft/);
+      } finally {
+        pluginRegistry.unregister('zip-claim');
+      }
     });
 
     it('dispatches .highland to the Fountain inside it', async () => {

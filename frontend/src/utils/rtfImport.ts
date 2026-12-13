@@ -432,7 +432,7 @@ export function layOutRtf(doc: Document): PdfPageText[] {
  * code page says and `\bin` data, both of which the reader takes as bytes;
  * reading the file as UTF-8 would merge or replace them.
  */
-function bytesAsText(data: ArrayBuffer | Uint8Array): string {
+export function bytesAsText(data: ArrayBuffer | Uint8Array): string {
   const view = data instanceof Uint8Array ? data : new Uint8Array(data);
   let out = '';
   for (let at = 0; at < view.length; at += 0x8000) out += String.fromCharCode(...view.subarray(at, at + 0x8000));
@@ -485,8 +485,17 @@ export function markCues(doc: Document): void {
 const CAPITALISED = new Set(['sceneHeading', 'character', 'transition', 'shot']);
 
 export function parseRtfScreenplay(data: ArrayBuffer | Uint8Array | string): ParsedPdfScreenplay {
-  const doc = readRtf(typeof data === 'string' ? data : bytesAsText(data));
-  markCues(doc);
+  return screenplayFromRtfDocuments([readRtf(typeof data === 'string' ? data : bytesAsText(data))]);
+}
+
+/**
+ * Several RTF documents read as one script, one after another, on the first
+ * one's page: a Scrivener project keeps each scene in a file of its own.
+ */
+export function screenplayFromRtfDocuments(docs: Document[]): ParsedPdfScreenplay {
+  if (!docs.length) throw new Error(t('messages:import.rtfNoText'));
+  docs.forEach(markCues);
+  const doc: Document = { ...docs[0], paragraphs: docs.flatMap((d) => d.paragraphs) };
   const pages = layOutRtf(doc);
   if (!pages.length) throw new Error(t('messages:import.rtfNoText'));
   const parsed = screenplayFromPdfPages(pages);

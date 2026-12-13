@@ -560,7 +560,10 @@
     "docxNoBody": "സാധുവായ .docx ഫയൽ അല്ല: <w:body> ഇല്ല",
     "highlandNoFountain": "Highland സ്ക്രീൻപ്ലേ അല്ല: ഫയലിൽ text.fountain{{contents}} ഇല്ല.",
     "highlandNotFountain": "ഈ Highland ഡോക്യുമെന്റ് Fountain ആയല്ല, {{name}} ആയാണ് സൂക്ഷിച്ചിരിക്കുന്നത്, അതിനാൽ Fountain ടെക്സ്റ്റ് ആയി വായിച്ചു; ഇമ്പോർട്ടിന് ശേഷം എലമെന്റ് തരങ്ങൾ പരിശോധിക്കുക.",
-    "highlandImages": "Highland ഫയലിൽ സൂക്ഷിച്ചിരുന്ന ചിത്രങ്ങൾ ഇമ്പോർട്ട് ചെയ്തില്ല."
+    "highlandImages": "Highland ഫയലിൽ സൂക്ഷിച്ചിരുന്ന ചിത്രങ്ങൾ ഇമ്പോർട്ട് ചെയ്തില്ല.",
+    "scrivenerNoProject": "ഈ ആർക്കൈവിൽ Scrivener പ്രോജക്റ്റ് ഒന്നുമില്ല. മുഴുവൻ .scriv ഫോൾഡറും zip ചെയ്ത് ആ zip ഇമ്പോർട്ട് ചെയ്യുക.",
+    "scrivenerEmpty": "ഈ Scrivener പ്രോജക്റ്റിന്റെ Draft ഫോൾഡറിൽ ഇമ്പോർട്ട് ചെയ്യാൻ ടെക്സ്റ്റ് ഒന്നുമില്ല.",
+    "scrivenerZip": ".scrivx ഫയൽ ഇവിടെ ഒറ്റയ്ക്ക് വായിക്കാൻ കഴിയില്ല. അത് ഉള്ള മുഴുവൻ .scriv ഫോൾഡറും zip ചെയ്ത് ആ zip ഇമ്പോർട്ട് ചെയ്യുക."
   },
   "export": {
     "twoUpPageSize": "പേജ് വലുപ്പം സാധുവല്ല, അതിനാൽ ഒരു ഷീറ്റിൽ രണ്ട് പേജ് വയ്ക്കാനാവില്ല.",

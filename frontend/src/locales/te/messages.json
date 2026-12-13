@@ -560,7 +560,10 @@
     "docxNoBody": "చెల్లుబాటయ్యే .docx ఫైల్ కాదు: <w:body> లేదు",
     "highlandNoFountain": "Highland స్క్రీన్‌ప్లే కాదు: ఫైల్‌లో text.fountain{{contents}} లేదు.",
     "highlandNotFountain": "ఈ Highland డాక్యుమెంట్ Fountain కాకుండా {{name}}గా నిల్వ ఉంది, అందువల్ల Fountain టెక్స్ట్‌గా చదవబడింది; దిగుమతి తర్వాత ఎలిమెంట్ రకాలను తనిఖీ చేయండి.",
-    "highlandImages": "Highland ఫైల్‌లో నిల్వ ఉన్న చిత్రాలు దిగుమతి కాలేదు."
+    "highlandImages": "Highland ఫైల్‌లో నిల్వ ఉన్న చిత్రాలు దిగుమతి కాలేదు.",
+    "scrivenerNoProject": "ఈ ఆర్కైవ్‌లో Scrivener ప్రాజెక్ట్ ఏదీ లేదు. మొత్తం .scriv ఫోల్డర్‌ను zip చేసి ఆ zip‌ను దిగుమతి చేయండి.",
+    "scrivenerEmpty": "ఈ Scrivener ప్రాజెక్ట్ యొక్క Draft ఫోల్డర్‌లో దిగుమతి చేయడానికి వచనం ఏదీ లేదు.",
+    "scrivenerZip": ".scrivx ఫైల్‌ను ఇక్కడ ఒంటరిగా చదవలేము. అది ఉన్న మొత్తం .scriv ఫోల్డర్‌ను zip చేసి ఆ zip‌ను దిగుమతి చేయండి."
   },
   "export": {
     "twoUpPageSize": "పేజీ పరిమాణం చెల్లదు, అందువల్ల పేజీలను షీట్‌కు రెండుగా ఉంచలేం.",
