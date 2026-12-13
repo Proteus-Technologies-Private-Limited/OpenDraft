@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — কোনো প্লটলাইনে নেই",
     "addHint": "একটি প্লটলাইন যোগ করুন — A গল্প, B গল্প, কোনো চরিত্রের যাত্রা — তারপর যে সিনগুলো তা বহন করে সেগুলোতে ক্লিক করুন।",
     "deleteHeader": "প্লটলাইন মুছুন",
-    "deleteConfirm": "“{{name}}” মুছবেন? এর সিন ও বিট স্ক্রিপ্টে থাকবে; শুধু এই প্লটলাইন ছেড়ে যাবে।"
+    "deleteConfirm": "“{{name}}” মুছবেন? এর সিন ও বিট স্ক্রিপ্টে থাকবে; শুধু এই প্লটলাইন ছেড়ে যাবে।",
+    "setupsPayoffs": "সেটআপ ও পেঅফ",
+    "setupsSummary": "সেটআপ: {{setups}} · পেঅফ ছাড়া: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nদৃশ্যে যেতে ক্লিক করুন",
+    "linksAtScene": "দৃশ্য {{number}}-এ সেটআপ ও পেঅফ — দৃশ্যে যান",
+    "setupLine": "সেটআপ: {{label}}",
+    "unpaidSetupLine": "পেঅফ ছাড়া সেটআপ: {{label}}",
+    "payoffLine": "পেঅফ: {{label}}",
+    "orphanPayoffLine": "সেটআপ ছাড়া পেঅফ: {{label}}",
+    "untitledNote": "শিরোনামহীন নোট"
   },
   "indexCards": {
     "title": "ইনডেক্স কার্ড",
@@ -191,7 +200,12 @@
     "sequenceName": "সিকোয়েন্সের নাম",
     "renameSequence": "সিকোয়েন্সের নাম বদলান",
     "deleteSequence": "সিকোয়েন্স মুছুন (আনডু করা যায়)",
-    "untitledSection": "শিরোনামহীন সেকশন"
+    "untitledSection": "শিরোনামহীন সেকশন",
+    "target": "লক্ষ্য",
+    "targetTitle": "এই দৃশ্যের পাতার লক্ষ্য",
+    "targetForScene": "দৃশ্য {{number}}-এর পাতার লক্ষ্য",
+    "targetProgress": "লেখা পাতা / লক্ষ্য",
+    "targetFailed": "পৃষ্ঠার লক্ষ্য সেট করা যায়নি।"
   },
   "relMap": {
     "characterA": "চরিত্র A",

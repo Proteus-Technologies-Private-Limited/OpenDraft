@@ -38,6 +38,11 @@
       "name": "AV senaryo (iki sütunlu)",
       "description": "İki sütunlu Ses | Görüntü senaryosu — reklam, kurumsal video, belgesel. Her satır bir görüntü çekimini sesiyle eşleştirir.",
       "tagline": "İki sütunlu reklam / kurumsal / belgesel senaryosu"
+    },
+    "manuscript": {
+      "name": "Müsvedde",
+      "description": "Standart müsvedde biçiminde bir roman ya da başka bir kitap: yeni sayfada başlayan bölümler, ilk satırı girintili çift aralıklı paragraflar ve sahne ayraçları.",
+      "tagline": "Roman / düzyazı müsveddesi, çift aralıklı, bölüm bölüm"
     }
   },
   "group": {
@@ -45,7 +50,8 @@
     "stage": "Sahne",
     "audio": "Ses",
     "comics": "Çizgi roman",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Düzyazı"
   },
   "picker": {
     "title": "Senaryo biçimini seçin",
@@ -129,6 +135,7 @@
     "spaceBefore": "Önceki boşluk (satır)",
     "leftIndent": "Sol girinti (inç)",
     "rightIndent": "Sağ girinti (inç)",
+    "firstLineIndent": "İlk satır girintisi (inç)",
     "nextOnEnter": "Enter ile sonraki",
     "nextOnTab": "Tab ile sonraki",
     "placeholderText": "Yer tutucu metin",
@@ -213,6 +220,7 @@
     "field": {
       "leftIndent": "Sol girinti {{from}} → {{to}}",
       "rightIndent": "Sağ girinti {{from}} → {{to}}",
+      "firstLineIndent": "İlk satır girintisi {{from}} → {{to}}",
       "textAlign": "Hizalama {{from}} → {{to}}",
       "marginTop": "Öncesinde boş satır {{from}} → {{to}}",
       "lineHeight": "Satır aralığı {{from}} → {{to}}",

@@ -23,6 +23,7 @@ import {
   type FootnoteMarkerStyle,
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
+import type { StoryRole } from '../utils/setupPayoff';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -90,6 +91,9 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusStrip?: boolean;
+  focusPlain?: boolean;
+  focusSound?: boolean;
   characterSortBy?: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
   grammarRulesEnabled?: Record<string, boolean>;
   spellingSettings?: SpellingSettings;
@@ -583,6 +587,10 @@ export const NOTE_COLORS = [
 
 export type NoteColor = typeof NOTE_COLORS[number]['name'];
 
+export function noteColorHex(name: NoteColor): string {
+  return (NOTE_COLORS.find((color) => color.name === name) ?? NOTE_COLORS[0]).hex;
+}
+
 export interface NoteInfo extends NoteThread {
   id: string;
   content: string;
@@ -608,6 +616,10 @@ export interface NoteInfo extends NoteThread {
   /** Height in 12pt lines of this note's images, measured once after they load
    *  and then persisted, so the space reserved on the page stops guessing. */
   printImageLines?: number;
+  /** Marks the text as a setup, or as the payoff of the setup note `setupId`
+   *  (utils/setupPayoff). Optional, so older documents read back as neither. */
+  storyRole?: StoryRole;
+  setupId?: string;
 }
 
 /** Where a printing note goes. */
@@ -1226,6 +1238,15 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** In Focus Mode, show the word count, goal and page along the bottom. */
+  focusStrip: boolean;
+  setFocusStrip: (on: boolean) => void;
+  /** In Focus Mode, write on one plain sheet with no page edges or breaks. */
+  focusPlain: boolean;
+  setFocusPlain: (on: boolean) => void;
+  /** In Focus Mode, play a soft key click while typing. */
+  focusSound: boolean;
+  setFocusSound: (on: boolean) => void;
 
   // Character sort preference
   characterSortBy: 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance';
@@ -2161,6 +2182,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusStrip: _vs.focusStrip ?? false,
+  setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
+  focusPlain: _vs.focusPlain ?? false,
+  setFocusPlain: (on) => { set({ focusPlain: on }); saveViewState({ focusPlain: on }); },
+  focusSound: _vs.focusSound ?? false,
+  setFocusSound: (on) => { set({ focusSound: on }); saveViewState({ focusSound: on }); },
 
   characterSortBy: (_vs.characterSortBy as 'name' | 'importance' | 'scenes' | 'dialogues' | 'appearance') ?? 'importance',
   setCharacterSortBy: (sort) => { set({ characterSortBy: sort }); saveViewState({ characterSortBy: sort }); },

@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — કોઈ પ્લૉટલાઇનમાં નથી",
     "addHint": "પ્લૉટલાઇન ઉમેરો — A સ્ટોરી, B સ્ટોરી, કોઈ પાત્રની સફર — પછી તેને વહન કરતા સીન પર ક્લિક કરો.",
     "deleteHeader": "પ્લૉટલાઇન કાઢી નાખો",
-    "deleteConfirm": "“{{name}}” કાઢી નાખવી છે? તેના સીન અને બીટ સ્ક્રિપ્ટમાં રહે છે; ફક્ત આ પ્લૉટલાઇનમાંથી નીકળે છે."
+    "deleteConfirm": "“{{name}}” કાઢી નાખવી છે? તેના સીન અને બીટ સ્ક્રિપ્ટમાં રહે છે; ફક્ત આ પ્લૉટલાઇનમાંથી નીકળે છે.",
+    "setupsPayoffs": "સેટઅપ અને પેઑફ",
+    "setupsSummary": "સેટઅપ: {{setups}} · પેઑફ વિના: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nસીન પર જવા માટે ક્લિક કરો",
+    "linksAtScene": "સીન {{number}} માં સેટઅપ અને પેઑફ — સીન પર જાઓ",
+    "setupLine": "સેટઅપ: {{label}}",
+    "unpaidSetupLine": "પેઑફ વિનાનું સેટઅપ: {{label}}",
+    "payoffLine": "પેઑફ: {{label}}",
+    "orphanPayoffLine": "સેટઅપ વિનાનું પેઑફ: {{label}}",
+    "untitledNote": "શીર્ષક વિનાની નોંધ"
   },
   "indexCards": {
     "title": "ઇન્ડેક્સ કાર્ડ",
@@ -191,7 +200,12 @@
     "sequenceName": "સિક્વન્સનું નામ",
     "renameSequence": "સિક્વન્સનું નામ બદલો",
     "deleteSequence": "સિક્વન્સ કાઢી નાખો (પૂર્વવત્ થઈ શકે)",
-    "untitledSection": "શીર્ષક વગરનું સેક્શન"
+    "untitledSection": "શીર્ષક વગરનું સેક્શન",
+    "target": "લક્ષ્ય",
+    "targetTitle": "આ દૃશ્ય માટે પાનાંનું લક્ષ્ય",
+    "targetForScene": "દૃશ્ય {{number}} માટે પાનાંનું લક્ષ્ય",
+    "targetProgress": "લખેલાં પાનાં / લક્ષ્ય",
+    "targetFailed": "પૃષ્ઠ લક્ષ્ય સેટ કરી શકાયું નહીં."
   },
   "relMap": {
     "characterA": "કેરેક્ટર A",
