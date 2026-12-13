@@ -197,6 +197,14 @@ interface SettingsState {
   setPdfTextColors: (v: boolean) => void;
 
   /**
+   * The writer's last answer to "Act and sequence colours" in Export PDF, which
+   * print, revised pages and sides follow too. Null until first answered: those
+   * then follow View → Highlights → Act and Sequence Colours.
+   */
+  pdfStructureBands: boolean | null;
+  setPdfStructureBands: (v: boolean) => void;
+
+  /**
    * Write highlights to Word as shading in their exact colours (#226), rather
    * than as Word's own highlights in the nearest of its colours. Off by
    * default: only a real highlight is one Word's highlighter can remove, and
@@ -230,6 +238,7 @@ const STORAGE_KEY_SMART_PUNCTUATION = 'opendraft:smartPunctuation';
 const STORAGE_KEY_AUTO_MERGE_EDITS = 'opendraft:autoMergeEdits';
 const STORAGE_KEY_PRINT_VIA_PDF = 'opendraft:printViaPdf';
 const STORAGE_KEY_PDF_TEXT_COLORS = 'opendraft:pdfTextColors';
+const STORAGE_KEY_PDF_STRUCTURE_BANDS = 'opendraft:pdfStructureBands';
 const STORAGE_KEY_DOCX_EXACT_HIGHLIGHTS = 'opendraft:docxExactHighlights';
 const STORAGE_KEY_ELEMENT_MENU_SHORTCUT = 'opendraft:elementMenuShortcut';
 const STORAGE_KEY_MACROS = 'opendraft:macros';
@@ -553,6 +562,17 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setPdfTextColors: (v) => {
     try { localStorage.setItem(STORAGE_KEY_PDF_TEXT_COLORS, v ? '1' : '0'); } catch { /* ignore */ }
     set({ pdfTextColors: v });
+  },
+
+  pdfStructureBands: (() => {
+    try {
+      const v = localStorage.getItem(STORAGE_KEY_PDF_STRUCTURE_BANDS);
+      return v === '1' ? true : v === '0' ? false : null;
+    } catch { return null; }
+  })(),
+  setPdfStructureBands: (v) => {
+    try { localStorage.setItem(STORAGE_KEY_PDF_STRUCTURE_BANDS, v ? '1' : '0'); } catch { /* ignore */ }
+    set({ pdfStructureBands: v });
   },
 
   docxExactHighlights: loadBool(STORAGE_KEY_DOCX_EXACT_HIGHLIGHTS, false),

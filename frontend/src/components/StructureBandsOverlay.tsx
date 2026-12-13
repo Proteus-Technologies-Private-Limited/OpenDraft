@@ -8,6 +8,8 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
+import type { Transaction } from '@tiptap/pm/state';
+import { paginationPluginKey } from '../editor/pagination';
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from '../utils/structureBands';
@@ -55,23 +57,39 @@ function measure(editor: Editor, container: HTMLElement): BandRect[] {
     }
     const top = offsetWithin(el, container);
     const bottom = top + el.offsetHeight;
+    // A paragraph or dual dialogue split across pages carries the gap between
+    // the pages inside it; each piece gets its own band, so none crosses it.
     // A new page opens with the gap that stands for the foot of the last one;
     // a band must not run across it.
-    const pageStart = el.classList.contains('sp-page-start');
-    for (const [lane] of LANES) {
-      const color = bands[index][lane];
-      const current = open[lane];
-      if (current && current.color === color && !pageStart) {
-        current.height = bottom - current.top;
-        continue;
-      }
-      close(lane);
-      if (color) open[lane] = { key: `${lane}-${index}`, lane, top, height: bottom - top, color };
+    const pieces: Array<[number, number, boolean]> = [];
+    let from = top;
+    let breaks = el.classList.contains('sp-page-start');
+    for (const gap of el.querySelectorAll<HTMLElement>('.sp-paragraph-page-break, .sp-dual-page-break')) {
+      const gapTop = offsetWithin(gap, container);
+      if (gapTop > from) pieces.push([from, gapTop, breaks]);
+      from = Math.max(from, gapTop + gap.offsetHeight);
+      breaks = true;
     }
+    pieces.push([from, Math.max(from, bottom), breaks]);
+    pieces.forEach(([pieceTop, pieceBottom, pageBreak], piece) => {
+      for (const [lane] of LANES) {
+        const color = bands[index][lane];
+        const current = open[lane];
+        if (current && current.color === color && !pageBreak) {
+          current.height = pieceBottom - current.top;
+          continue;
+        }
+        close(lane);
+        if (color) open[lane] = { key: `${lane}-${index}-${piece}`, lane, top: pieceTop, height: pieceBottom - pieceTop, color };
+      }
+    });
   });
   for (const [lane] of LANES) close(lane);
   return rects;
 }
+
+const sameRects = (a: BandRect[], b: BandRect[]) => a.length === b.length
+  && a.every((r, i) => r.key === b[i].key && r.top === b[i].top && r.height === b[i].height && r.color === b[i].color);
 
 const StructureBandsOverlay: React.FC<{ editor: Editor }> = ({ editor }) => {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -85,16 +103,26 @@ const StructureBandsOverlay: React.FC<{ editor: Editor }> = ({ editor }) => {
         frame = 0;
         const container = ref.current?.parentElement;
         if (!container || editor.isDestroyed) return;
-        setRects(measure(editor, container));
+        const next = measure(editor, container);
+        setRects((prev) => (sameRects(prev, next) ? prev : next));
       });
     };
     schedule();
-    // Pagination moves elements in transactions of its own, which `update` skips.
-    editor.on('transaction', schedule);
+    // Only a change to the script or to where its pages break moves a band.
+    // Every keystroke and cursor move used to force a layout read of every
+    // block here, which long scripts feel.
+    let pagination = paginationPluginKey.getState(editor.state);
+    const onTransaction = ({ transaction }: { transaction: Transaction }) => {
+      const next = paginationPluginKey.getState(editor.state);
+      if (!transaction.docChanged && next === pagination) return;
+      pagination = next;
+      schedule();
+    };
+    editor.on('transaction', onTransaction);
     const observer = new ResizeObserver(schedule);
     observer.observe(editor.view.dom);
     return () => {
-      editor.off('transaction', schedule);
+      editor.off('transaction', onTransaction);
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };

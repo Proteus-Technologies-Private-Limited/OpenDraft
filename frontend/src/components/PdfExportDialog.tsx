@@ -66,7 +66,9 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const [pageNumbers, setPageNumbers] = useState(true);
   const [sceneNumbers, setSceneNumbers] = useState(sceneNumbersVisible);
   const [oneScenePerPage, setOneScenePerPage] = useState(false);
-  const [structureBands, setStructureBands] = useState(structureBandsVisible);
+  const rememberedBands = useSettingsStore((s) => s.pdfStructureBands);
+  const setPdfStructureBands = useSettingsStore((s) => s.setPdfStructureBands);
+  const [structureBands, setStructureBands] = useState(rememberedBands ?? structureBandsVisible);
   const [watermark, setWatermark] = useState(false);
   // i18n-ignore: watermark text is written into the PDF, so it stays as it always was
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
@@ -136,6 +138,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
 
   const exportNow = () => {
     if (textColors !== rememberedTextColors) setPdfTextColors(textColors);
+    if (structureBands !== rememberedBands) setPdfStructureBands(structureBands);
     onExport({
       mode,
       fromIndex,

@@ -25,6 +25,8 @@ export function structureBands(blocks: readonly BandBlock[]): StructureBand[] {
   let act: string | null = null;
   let sequence: string | null = null;
   return blocks.map((block) => {
+    const stamped = stampedBand(block);
+    if (stamped) return stamped;
     if (block.type === 'newAct') {
       act = safeSequenceColor(block.attrs?.actColor) || null;
       sequence = null;
@@ -38,6 +40,29 @@ export function structureBands(blocks: readonly BandBlock[]): StructureBand[] {
     }
     return band;
   });
+}
+
+/** Attribute that carries a block's band into an export cut from the script. */
+const BAND_ATTR = 'structureBand';
+
+function stampedBand(block: BandBlock): StructureBand | null {
+  const band = block.attrs?.[BAND_ATTR] as Partial<StructureBand> | undefined;
+  if (!band || typeof band !== 'object') return null;
+  return {
+    act: safeSequenceColor(band.act) || null,
+    sequence: safeSequenceColor(band.sequence) || null,
+  };
+}
+
+/**
+ * The blocks with their band written on them, read from the whole script.
+ * Exporting a scene range cuts the script before it is laid out, which would
+ * lose the act marker of a range that starts mid-act; stamping first keeps the
+ * bands each block has in the full script.
+ */
+export function withStructureBands<T extends BandBlock>(blocks: readonly T[]): T[] {
+  const bands = structureBands(blocks);
+  return blocks.map((block, i) => ({ ...block, attrs: { ...(block.attrs ?? {}), [BAND_ATTR]: bands[i] } }));
 }
 
 /** Whether any block carries a band — nothing to draw otherwise. */

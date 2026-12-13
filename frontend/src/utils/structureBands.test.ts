@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasStructureBands, structureBands } from './structureBands';
+import { hasStructureBands, structureBands, withStructureBands } from './structureBands';
 
 const act = (actColor?: string) => ({ type: 'newAct', attrs: { actColor } });
 const scene = (sequenceId?: string, sequenceColor?: string) => ({ type: 'sceneHeading', attrs: { sequenceId, sequenceColor } });
@@ -33,5 +33,19 @@ describe('structureBands', () => {
 
   it('leaves a script without colours unbanded', () => {
     expect(hasStructureBands(structureBands([act(), scene(), action]))).toBe(false);
+  });
+});
+
+describe('withStructureBands', () => {
+  it('keeps the act colour of a range cut from the middle of an act', () => {
+    const stamped = withStructureBands([act('#ef4444'), scene('a', '#059669'), action, scene(), action]);
+    // Export scenes 2 on: the act marker and scene 1 are cut away.
+    const bands = structureBands(stamped.slice(3));
+    expect(bands).toEqual([{ act: '#ef4444', sequence: null }, { act: '#ef4444', sequence: null }]);
+  });
+
+  it('still refuses colours that are not plain hex', () => {
+    const block = { type: 'action', attrs: { structureBand: { act: 'url(x)', sequence: '#059669' } } };
+    expect(structureBands([block])).toEqual([{ act: null, sequence: '#059669' }]);
   });
 });

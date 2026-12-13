@@ -301,6 +301,7 @@ import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
+import { withStructureBands } from '../utils/structureBands';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
@@ -2522,7 +2523,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // The writer's last answer in the Export PDF dialog, so print, revised
       // pages and sides — which have no dialog — follow it as well (#226).
       textColors: useSettingsStore.getState().pdfTextColors,
-      structureBands: store.structureBandsVisible,
+      structureBands: useSettingsStore.getState().pdfStructureBands ?? store.structureBandsVisible,
     };
   }, [pageLayout]);
 
@@ -2749,7 +2750,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     setPdfExportOpen(false);
     try {
-      const json = exportJSON(editor);
+      const exported = exportJSON(editor);
+      // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
+      const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
       const doc = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,

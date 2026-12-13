@@ -32,7 +32,8 @@ import Select from './Select';
 import { listBookmarks } from '../utils/bookmarks';
 import { goToBookmark, removeBookmark } from './bookmarkActions';
 import { elementLabel } from '../editor/elementLabels';
-import { docJSON, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { docJSON, useEditorSelector, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 
 type NavTab = 'scenes' | 'pages' | 'locations' | 'structure' | 'bookmarks';
 const ALL_TABS: NavTab[] = ['scenes', 'pages', 'locations', 'structure', 'bookmarks'];
@@ -351,6 +352,10 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const pageCount = useEditorStore((s) => s.pageCount);
   const plotlines = useEditorStore((s) => s.plotlines);
   const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
+  // Colours are part of the script: a read-only copy, a viewer or a suggester only sees them.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canColor = editable && !suggesting;
   const fontFamily = useEditorStore((s) => s.fontFamily);
   const fontSize = useEditorStore((s) => s.fontSize);
   const visibleTabs = tabs && tabs.length > 0 ? tabs : ALL_TABS;
@@ -1440,7 +1445,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                       onClick={() => toggleAct(act.actNumber)}
                     >
                       <span className={`structure-chevron${isCollapsed ? '' : ' expanded'}`}>&#9662;</span>
-                      {act.nodeIndex >= 0 && (
+                      {act.nodeIndex >= 0 && (canColor || act.actColor) && (
                         <button
                           type="button"
                           className={`structure-color-dot${act.actColor ? '' : ' structure-color-dot--none'}`}
@@ -1448,13 +1453,14 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                           aria-expanded={actColorOpen}
                           aria-label={t('navigator.colorFor', { name: displayName })}
                           title={t('navigator.actColor')}
+                          disabled={!canColor}
                           onClick={(e) => { e.stopPropagation(); setColorTarget(actColorOpen ? null : { act: act.nodeIndex }); }}
                         />
                       )}
                       <span className="structure-act-name">{displayName}</span>
                       <span className="structure-act-count">{act.scenes.length}</span>
                     </div>
-                    {actColorOpen && (
+                    {actColorOpen && canColor && (
                       <div className="structure-color-strip">
                         <SceneColorSwatches
                           compact
@@ -1464,7 +1470,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                             setActColor(act.nodeIndex, color);
                             if (source === 'preset') setColorTarget(null);
                           }}
-                          onKeyDown={(e) => { if (e.key === 'Escape') setColorTarget(null); }}
+                          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
                         />
                       </div>
                     )}
@@ -1487,12 +1493,13 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                                   aria-expanded={seqColorOpen}
                                   aria-label={t('navigator.colorFor', { name: seq.name })}
                                   title={t('navigator.sequenceColor')}
+                                  disabled={!canColor}
                                   onClick={(e) => { e.stopPropagation(); setColorTarget(seqColorOpen ? null : { sequence: seq.id }); }}
                                 />
                                 <span className="structure-sequence-name">{seq.name}</span>
                                 <span className="structure-sequence-count">{seq.scenes.length}</span>
                               </div>
-                              {seqColorOpen && (
+                              {seqColorOpen && canColor && (
                                 <div className="structure-color-strip">
                                   <SceneColorSwatches
                                     compact
@@ -1502,7 +1509,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                                       setSequenceColor(seq.id, color);
                                       if (source === 'preset') setColorTarget(null);
                                     }}
-                                    onKeyDown={(e) => { if (e.key === 'Escape') setColorTarget(null); }}
+                                    onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
                                   />
                                 </div>
                               )}
