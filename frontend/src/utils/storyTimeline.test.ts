@@ -2,7 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { Schema } from '@tiptap/pm/model';
 import { sceneHeadingPositions } from './sceneHeadingPositions';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
-import { secondsByScenePosition, storyMapTimeStep, timelineScenes } from './storyTimeline';
+import { getSchema } from '@tiptap/core';
+import { secondsByScenePosition, storyMapTimeStep, timelineScenes, timelineStoryLinks } from './storyTimeline';
+import type { StoryLinkNote } from './setupPayoff';
+import { testExtensions, block, doc as jsonDoc } from '../test/screenplaySchema';
 
 describe('secondsByScenePosition', () => {
   it('keeps an empty heading between timed scenes and refreshes positions after an edit', () => {
@@ -44,5 +47,22 @@ describe('storyMapTimeStep', () => {
     expect(storyMapTimeStep(600)).toBe(60);
     expect(storyMapTimeStep(1200)).toBe(120);
     expect(storyMapTimeStep(3600)).toBe(300);
+  });
+});
+
+describe('timelineStoryLinks', () => {
+  it('places setups and payoffs in the scenes their text is in and leaves out unplaced ones', () => {
+    const schema = getSchema(testExtensions);
+    const anchored = (id: string, text: string) =>
+      ({ type: 'action', content: [{ type: 'text', text, marks: [{ type: 'scriptNote', attrs: { noteId: id } }] }] });
+    const doc = schema.nodeFromJSON(jsonDoc(anchored('before', 'Before any scene.'), block('sceneHeading', 'INT. A - DAY'),
+      anchored('gun', 'A gun.'), block('sceneHeading', 'INT. B - DAY'), anchored('shot', 'Bang.'), anchored('stray', 'Huh.')));
+    const note = (id: string, extra: Partial<StoryLinkNote>) => ({ id, content: '', ...extra });
+    const links = timelineStoryLinks(doc, timelineScenes(doc, DEFAULT_TIMING_OPTIONS), [
+      note('gun', { storyRole: 'setup' }), note('shot', { storyRole: 'payoff', setupId: 'gun' }),
+      note('stray', { storyRole: 'payoff' }), note('before', { storyRole: 'setup' }), note('gone', { storyRole: 'payoff', setupId: 'gun' }),
+    ]);
+    expect(links.setups.map(s => [s.note.id, s.scene, s.payoffs.map(p => [p.note.id, p.scene])])).toEqual([['gun', 0, [['shot', 1]]]]);
+    expect(links.orphanPayoffs.map(p => [p.note.id, p.scene])).toEqual([['stray', 1]]);
   });
 });

@@ -87,6 +87,14 @@ describe('diffTemplates', () => {
     expect(diff.noVisibleChange).toBe(false);
   });
 
+  it('shows a first-line indent change', () => {
+    const indented: FormattingTemplate = { ...INDUSTRY_STANDARD_TEMPLATE, firstLineIndent: { action: 0.5 } };
+    const diff = diffTemplates(INDUSTRY_STANDARD_TEMPLATE, indented, FILM);
+    expect(diff.elements.find((e) => e.id === 'action')?.changes)
+      .toEqual([{ field: 'firstLineIndent', from: 0, to: 0.5 }]);
+    expect(diff.noVisibleChange).toBe(false);
+  });
+
   it('switching to the same format changes nothing', () => {
     const diff = diffTemplates(ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_TEMPLATE, FILM);
     expect(diff.elements).toEqual([]);

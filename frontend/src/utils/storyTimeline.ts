@@ -1,13 +1,16 @@
 /**
  * The Story Timeline: the script's scenes laid out by screen time, from the
  * same timing engine as the status bar and the Timing Report, with the
- * plotlines each one carries (utils/plotlines). Also the edits the timeline
- * makes to scene headings.
+ * plotlines each one carries (utils/plotlines) and the setups and payoffs
+ * marked in its notes (utils/setupPayoff). Also the edits the timeline makes
+ * to scene headings.
  */
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { computeSceneTiming, type TimingOptions } from './scriptTiming';
 import { plotlineIdsOf } from './plotlines';
+import { noteAnchors } from './noteAnchors';
+import { storyLinks, type StoryLinkNote } from './setupPayoff';
 
 export interface TimelineScene {
   /** Position of the scene heading in the document. */
@@ -112,4 +115,41 @@ export function plotlineSummary(scenes: TimelineScene[], plotlineId: string): { 
     }
   }
   return { scenes: count, seconds };
+}
+
+export interface TimelineStoryNote<N extends StoryLinkNote> {
+  note: N;
+  /** Index of the scene its text is in, in `timelineScenes`. */
+  scene: number;
+}
+
+export interface TimelineSetup<N extends StoryLinkNote> extends TimelineStoryNote<N> {
+  payoffs: TimelineStoryNote<N>[];
+}
+
+/**
+ * Setups with their payoffs, and payoffs with no setup, placed in the scenes
+ * their text is in. A note whose text is gone, or sits before the first scene,
+ * has no place on the timeline and is left out; Script Health still lists it.
+ */
+export function timelineStoryLinks<N extends StoryLinkNote>(
+  doc: PmNode,
+  scenes: ReadonlyArray<Pick<TimelineScene, 'pos'>>,
+  notes: readonly N[],
+): { setups: TimelineSetup<N>[]; orphanPayoffs: TimelineStoryNote<N>[] } {
+  const anchors = noteAnchors(doc);
+  const sceneOf = (note: N) => {
+    const position = anchors.get(note.id)?.position;
+    if (position == null) return -1;
+    let found = -1;
+    for (let i = 0; i < scenes.length && scenes[i].pos <= position; i++) found = i;
+    return found;
+  };
+  const placed = (note: N) => ({ note, scene: sceneOf(note) });
+  const links = storyLinks(notes);
+  const setups = links.setups.map((setup) => ({
+    ...placed(setup),
+    payoffs: (links.payoffsOf.get(setup.id) ?? []).map(placed).filter((payoff) => payoff.scene >= 0),
+  })).filter((setup) => setup.scene >= 0);
+  return { setups, orphanPayoffs: links.orphanPayoffs.map(placed).filter((payoff) => payoff.scene >= 0) };
 }

@@ -229,6 +229,8 @@ async function migrate(db: Database): Promise<void> {
       force_break_before TEXT DEFAULT NULL,
       -- Script-wide line spacing (1 = standard; NULL = standard)
       line_spacing  REAL DEFAULT NULL,
+      -- JSON object: element id -> first-line indent in inches (NULL = none)
+      first_line_indent TEXT DEFAULT NULL,
       created_at    TEXT NOT NULL,
       updated_at    TEXT NOT NULL
     );
@@ -466,6 +468,10 @@ async function migrateFromOldSchema(db: Database): Promise<void> {
   // ...and a script-wide line spacing (utils/lineSpacing). NULL is standard.
   if (!tplColNames.has('line_spacing')) {
     await db.execute(`ALTER TABLE formatting_templates ADD COLUMN line_spacing REAL DEFAULT NULL`);
+  }
+  // ...and first-line indents per element (utils/firstLineIndent). NULL is none.
+  if (!tplColNames.has('first_line_indent')) {
+    await db.execute(`ALTER TABLE formatting_templates ADD COLUMN first_line_indent TEXT DEFAULT NULL`);
   }
 }
 
