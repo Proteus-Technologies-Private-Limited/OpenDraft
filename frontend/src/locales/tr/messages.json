@@ -551,6 +551,7 @@
     "twoUpStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: PDF beklenmedik bir yapıya sahipti.",
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
+    "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {

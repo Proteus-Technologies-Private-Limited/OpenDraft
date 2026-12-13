@@ -280,6 +280,7 @@ import {
   FaTextHeight,
   FaThLarge,
   FaPaperclip,
+  FaClosedCaptioning,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -2476,6 +2477,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+    if (!editor) return;
+    try {
+      const { downloadSubtitles } = await import('../utils/subtitles');
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+    } catch (err) {
+      console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
   /** Everything the PDF exporter needs beyond the document itself. Shared, so
    *  what Print sends to the printer is the file Export would have written. */
   const pdfOptions = useCallback((json: JSONContent): PDFExportOptions => {
@@ -3556,6 +3568,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
               const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
               setSubmission({ doc: exportJSON(editor), pages });
             },
+            disabled: !editor,
+          },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('srt'); },
+            disabled: !editor,
+          },
+          {
+            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+            title: t('menu:file.subtitlesTip'),
+            action: () => { void handleExportSubtitles('vtt'); },
             disabled: !editor,
           },
           // AV formats are offered only for documents that have an AV body —
