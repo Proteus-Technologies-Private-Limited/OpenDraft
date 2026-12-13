@@ -38,6 +38,7 @@ export interface TitlePageBlock {
 /** The fields the Title Page dialog reads and writes. */
 export interface TitlePageFields {
   tpTitle?: string;
+  tpGenre?: string;
   tpCredit?: string;
   tpWrittenBy?: string;
   tpBasedOn?: string;
@@ -80,9 +81,9 @@ export function deriveTitlePageLines(data: TitlePageFields): {
   const writtenBy = str(data.tpWrittenBy);
   const basedOn = str(data.tpBasedOn);
   const credit = str(data.tpCredit) || DEFAULT_TITLE_PAGE_CREDIT;
-  const byLine = writtenBy
+  const byLine = withGenre(str(data.tpGenre), writtenBy
     ? [credit, writtenBy, basedOn].filter(Boolean).join('\n')
-    : '';
+    : '');
   const draftLine = [str(data.tpDraft), str(data.tpDraftDate)].filter(Boolean).join(' - ');
   const copyrightLine = [str(data.tpCopyright), str(data.tpWgaRegistration)]
     .filter(Boolean)
@@ -98,11 +99,45 @@ export function hasTitlePageContent(data: TitlePageFields): boolean {
   );
 }
 
+/**
+ * How a format lays its title page out. 'screenplay' puts the title about a
+ * third of the way down; 'play' centres the title, genre and byline halfway
+ * down and puts the copyright at the bottom left, as play publishers ask.
+ */
+export type TitlePageStyle = 'screenplay' | 'play';
+
+/** A play's genre line heads the credit block, under the title and above "by". */
+export function withGenre(genre: string, byLine: string): string {
+  return [genre, byLine].filter(Boolean).join('\n');
+}
+
+/**
+ * The line the title sits on, from the top of a page of `linesPerPage`.
+ * `byLineLines` is the height of the credit block under it, which a play's
+ * layout centres along with the title.
+ */
+export function titleLineFor(linesPerPage: number, style: TitlePageStyle = 'screenplay', byLineLines = 0): number {
+  if (style === 'play') {
+    const block = 1 + (byLineLines ? 2 + byLineLines : 0);
+    return Math.max(3, Math.round(linesPerPage / 2 - block / 2));
+  }
+  return Math.max(3, Math.round(linesPerPage / 3.6));
+}
+
 /** Where the title sits (~⅓ down) and the line the bottom block ends on. */
-export function titlePageLines(layout: PageLayout = DEFAULT_PAGE_LAYOUT): { titleLine: number; pageLines: number } {
+export function titlePageLines(
+  layout: PageLayout = DEFAULT_PAGE_LAYOUT,
+  style: TitlePageStyle = 'screenplay',
+  byLineLines = 0,
+): { titleLine: number; pageLines: number } {
   const { linesPerPage } = getPageMetrics(layout);
-  const titleLine = Math.max(3, Math.round(linesPerPage / 3.6));
+  const titleLine = titleLineFor(linesPerPage, style, byLineLines);
   return { titleLine, pageLines: Math.max(titleLine + 4, linesPerPage - 4) };
+}
+
+/** Attributes of a bottom block: a play's copyright sits at the bottom left. */
+export function bottomBlockAttrs(field: string, style: TitlePageStyle = 'screenplay'): Record<string, unknown> {
+  return style === 'play' && field === 'copyright' ? { field, tpAlign: 'left' } : { field };
 }
 
 /**
@@ -123,11 +158,13 @@ export function titlePageLines(layout: PageLayout = DEFAULT_PAGE_LAYOUT): { titl
 export function buildTitlePageBlocks(
   data: TitlePageFields,
   layout: PageLayout = DEFAULT_PAGE_LAYOUT,
+  style: TitlePageStyle = 'screenplay',
 ): TitlePageBlock[] {
   if (!hasTitlePageContent(data)) return [];
 
   const { byLine, draftLine, copyrightLine } = deriveTitlePageLines(data);
-  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout);
+  const byLineLines = byLine ? byLine.split('\n').length : 0;
+  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout, style, byLineLines);
 
   const blocks: TitlePageBlock[] = [];
 
@@ -158,7 +195,7 @@ export function buildTitlePageBlocks(
     const bottomLines = bottom.reduce((sum, [, text]) => sum + text.split('\n').length, 0);
     const gap = Math.max(2, PAGE_LINES - used - bottomLines);
     for (let i = 0; i < gap; i++) blocks.push(blank());
-    for (const [field, text] of bottom) blocks.push(node({ field }, text));
+    for (const [field, text] of bottom) blocks.push(node(bottomBlockAttrs(field, style), text));
   }
 
   return blocks;

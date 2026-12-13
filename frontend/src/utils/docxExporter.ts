@@ -45,7 +45,7 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { sanitizeExportFilename } from './exportFilename';
@@ -235,7 +235,7 @@ function templateToChildren(
   totalPages?: number,
 ): TextRun[] {
   if (!template) return [];
-  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\})/gi;
+  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\}|\{act-scene-page\})/gi;
   const out: TextRun[] = [];
   let lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -250,7 +250,9 @@ function templateToChildren(
       pushText(template.slice(lastIndex, m.index));
     }
     const token = m[0].toLowerCase();
-    if (token === '{page}') {
+    // Word has one header per section, not per page, so it cannot print each
+    // page's act and scene: {act-scene-page} keeps the part it can, the number.
+    if (token === '{page}' || token === '{act-scene-page}') {
       out.push(
         new TextRun({
           children: [PageNumber.CURRENT],
@@ -358,7 +360,7 @@ function buildTitlePageFlow(
     // the title — which is bold, uppercased and possibly 72pt.
     const field = node.type === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank';
     const isTitle = field === 'title';
-    const alignment = titlePageAlignment(field, node.attrs?.tpCustom ? node.attrs.tpAlign : undefined);
+    const alignment = titlePageAlignment(field, node.attrs?.tpAlign);
     const align = alignment === 'left' ? AlignmentType.LEFT
       : alignment === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER;
     const size = isTitle ? (Number(node.attrs?.tpTitleFontSize) || 12) * 2 : FONT_SIZE_HALFPT;
@@ -803,7 +805,7 @@ export async function exportDocx(
     // paragraph on top of it would leave a blank sheet in between.
     // The template's forced-break elements and the per-element "start on new
     // page" flag still each open a page of their own.
-    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds);
+    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds, printingIdBefore(bodyNodes, i));
     if (bodyNodes[i].type === 'dualDialogue') {
       if (forcePageBreak) bodyParagraphs.push(new Paragraph({ pageBreakBefore: true, children: [] }));
       const widths = [Math.floor(contentWidthTw / 2), contentWidthTw - Math.floor(contentWidthTw / 2)];

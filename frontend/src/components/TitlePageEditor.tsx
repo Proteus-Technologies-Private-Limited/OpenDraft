@@ -36,6 +36,7 @@ interface Props {
 
 const EMPTY_ATTRS: Omit<TitlePageAttrs, 'field'> = {
   tpTitle: '',
+  tpGenre: '',
   tpCredit: '',
   tpWrittenBy: '',
   tpBasedOn: '',
@@ -75,6 +76,7 @@ function readTitlePageData(editor: Editor, nodes: PMNode[]): Omit<TitlePageAttrs
     // Structured data exists — use it
     result.tpTitle = titleNode.attrs.tpTitle || '';
     result.tpTitleFontSize = Number(titleNode.attrs.tpTitleFontSize) || 12;
+    result.tpGenre = titleNode.attrs.tpGenre || '';
     result.tpCredit = titleNode.attrs.tpCredit || '';
     result.tpWrittenBy = titleNode.attrs.tpWrittenBy || '';
     result.tpBasedOn = titleNode.attrs.tpBasedOn || '';
@@ -179,6 +181,17 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
     };
   });
   const [data, setData] = useState(initial.data);
+  // The active script format can restrict which title-page fields appear (stage
+  // plays have no WGA Registration) and lay the page out its own way.
+  const activeTemplate = (() => {
+    try {
+      return useFormattingTemplateStore.getState().getActiveTemplate();
+    } catch {
+      return undefined;
+    }
+  })();
+  const activeTpFields = activeTemplate?.titlePageFields;
+  const titleStyle = activeTemplate?.titlePageStyle ?? 'screenplay';
   const [images, setImages] = useState(initial.images);
   const [custom, setCustom] = useState(initial.custom);
   const [customDraft, setCustomDraft] = useState<PMNode[] | null>(initial.custom ? initial.nodes : null);
@@ -217,7 +230,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
         return;
       }
       const built = custom ? customBlocks
-        : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage());
+        : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage(), titleStyle);
       replaceTitleRegion(editor, current, built);
       onClose();
     } catch (err) {
@@ -240,7 +253,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
         if (!draft) {
           const standard = data === initial.data && images === initial.images && initial.nodes.length
             ? initial.nodes
-            : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage());
+            : buildTitlePageBlocks(editor, data, images.imagesAbove, images.imagesBelow, currentLinesPerPage(), titleStyle);
           draft = customizeTitlePageBlocks(standard, editor.schema, data);
         }
         setCustomDraft(draft);
@@ -303,23 +316,18 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
     showToast(t('titlePage.synced'), 'success');
   }, [t]);
 
-  // The active script-format template can restrict which title-page fields appear
-  // (e.g. stage plays don't have WGA Registration). Unset = show all default fields.
-  const activeTpFields: string[] | undefined = (() => {
-    try {
-      return useFormattingTemplateStore.getState().getActiveTemplate().titlePageFields;
-    } catch {
-      return undefined;
-    }
-  })();
-  const showField = (id: string): boolean => !activeTpFields || activeTpFields.includes(id);
+  const showField = (id: string): boolean =>
+    id === 'tpGenre' ? !!activeTpFields?.includes(id) : !activeTpFields || activeTpFields.includes(id);
 
   // Preview = the classic layout from the LIVE fields + the current images
   // (classified above/below the title), so it matches what Apply produces.
   const { byLine, draftLine, copyrightLine } = deriveFields(data);
   const { imagesAbove, imagesBelow } = images;
   const titlePx = `${Math.max(8, Math.round(data.tpTitleFontSize * 0.85))}px`;
-  const bottomRight = [data.tpContact, copyrightLine].filter(Boolean).join('\n');
+  // A play puts its copyright at the bottom left, under the draft.
+  const playLayout = titleStyle === 'play';
+  const bottomLeft = [draftLine, playLayout ? copyrightLine : ''].filter(Boolean).join('\n');
+  const bottomRight = [data.tpContact, playLayout ? '' : copyrightLine].filter(Boolean).join('\n');
 
   const editImages = (mutate: (above: Record<string, unknown>[], below: Record<string, unknown>[]) => void) => {
     setImages(prev => {
@@ -385,6 +393,17 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
               >
                 {TITLE_FONT_SIZES.map((s) => <option key={s} value={s}>{t('titlePage.points', { size: s })}</option>)}
               </Select>
+            </div>
+            )}
+            {showField('tpGenre') && (
+            <div className="props-field">
+              <label className="props-label">{t('titlePage.genre')}</label>
+              <input
+                className="props-input"
+                value={data.tpGenre ?? ''}
+                onChange={(e) => setField('tpGenre', e.target.value)}
+                placeholder={t('titlePage.genrePlaceholder')}
+              />
             </div>
             )}
             {showField('tpCredit') && (
@@ -570,12 +589,12 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
           <div className="tp-editor-preview">
             <div className="tp-preview-page" style={{ display: 'flex', flexDirection: 'column', padding: '7% 9%' }}>
               {imagesAbove.map((a, i) => <TpImageThumb key={`a${i}`} attrs={a} align />)}
-              <div style={{ marginTop: '20%', textAlign: 'center' }}>
+              <div style={{ marginTop: playLayout ? '40%' : '20%', textAlign: 'center' }}>
                 <div style={{ fontWeight: 700, textTransform: 'uppercase', fontSize: titlePx }}>{data.tpTitle || t('titlePage.untitledPreview')}</div>
                 {byLine && <div style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{byLine}</div>}
               </div>
               <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 9, gap: 8 }}>
-                <div style={{ textAlign: 'left', whiteSpace: 'pre-wrap' }}>{draftLine}</div>
+                <div style={{ textAlign: 'left', whiteSpace: 'pre-wrap' }}>{bottomLeft}</div>
                 <div style={{ textAlign: 'right', whiteSpace: 'pre-wrap' }}>{bottomRight}</div>
               </div>
               {imagesBelow.map((a, i) => <TpImageThumb key={`b${i}`} attrs={a} align />)}

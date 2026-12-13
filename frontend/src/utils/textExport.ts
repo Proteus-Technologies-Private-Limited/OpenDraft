@@ -64,7 +64,7 @@ function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
       runs: mergeRuns(jsonBlockRuns(node)),
       number,
       linesBefore: space[id] ?? 0,
-      newPage: startsOwnPage(node, forceBreakIds),
+      newPage: startsOwnPage(node, forceBreakIds, { after: blocks.at(-1)?.id }),
     });
   };
   doc.content?.forEach(visit);

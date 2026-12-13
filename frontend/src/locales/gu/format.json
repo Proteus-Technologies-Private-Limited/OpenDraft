@@ -64,6 +64,10 @@
       "revision": {
         "label": "રિવિઝન",
         "hint": "હાલના રિવિઝનનો રંગ"
+      },
+      "actScenePage": {
+        "label": "અંક-દૃશ્ય-પાનું",
+        "hint": "અંક, દૃશ્ય અને પાનું, નાટકોનાં પાનાં જે રીતે ક્રમાંકિત થાય છે (II-1-51)"
       }
     },
     "position": {
@@ -230,7 +234,9 @@
     "untitledPreview": "શીર્ષક વગર",
     "includeInOutput": "PDF કે Word માં છાપતી કે એક્સપોર્ટ કરતી વખતે ટાઇટલ પેજ સામેલ કરો",
     "includeInOutputHelp": "તરત અમલમાં આવે છે અને આ ડિવાઇસ પર યાદ રહે છે. Final Draft, Fountain અને Fade In ફાઇલમાં ટાઇટલ પેજ હંમેશાં હોય છે.",
-    "delete": "ટાઇટલ પેજ કાઢી નાખો"
+    "delete": "ટાઇટલ પેજ કાઢી નાખો",
+    "genre": "પ્રકાર",
+    "genrePlaceholder": "બે અંકની એક કૉમેડી"
   },
   "formatPanel": {
     "image": "ઇમેજ",

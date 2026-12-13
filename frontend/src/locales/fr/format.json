@@ -65,6 +65,10 @@
       "revision": {
         "label": "Révision",
         "hint": "La couleur de la révision en cours"
+      },
+      "actScenePage": {
+        "label": "Acte-scène-page",
+        "hint": "Acte, scène et page, comme on numérote les pages d’une pièce (II-1-51)"
       }
     },
     "position": {
@@ -235,7 +239,9 @@
     "untitledPreview": "SANS TITRE",
     "includeInOutput": "Inclure la page de titre à l’impression ou à l’exportation en PDF ou Word",
     "includeInOutputHelp": "Prend effet immédiatement et est mémorisé sur cet appareil. Les fichiers Final Draft, Fountain et Fade In contiennent toujours la page de titre.",
-    "delete": "Supprimer la page de titre"
+    "delete": "Supprimer la page de titre",
+    "genre": "Genre",
+    "genrePlaceholder": "Une comédie en deux actes"
   },
   "formatPanel": {
     "image": "Image",

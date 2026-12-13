@@ -410,6 +410,16 @@
       "role": "Cargo",
       "name": "Nombre",
       "email": "Correo"
+    },
+    "musicalNumbers": {
+      "label": "Números musicales",
+      "description": "Cada canción por acto y escena, con quién la canta",
+      "columns": {
+        "act": "Acto",
+        "scene": "Escena",
+        "song": "Canción",
+        "singers": "Cantada por"
+      }
     }
   },
   "backup": {

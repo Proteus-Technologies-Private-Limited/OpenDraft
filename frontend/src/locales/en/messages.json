@@ -395,6 +395,16 @@
       "role": "Job",
       "name": "Name",
       "email": "Email"
+    },
+    "musicalNumbers": {
+      "label": "Musical Numbers",
+      "description": "Every song by act and scene, with who sings it",
+      "columns": {
+        "act": "Act",
+        "scene": "Scene",
+        "song": "Song",
+        "singers": "Sung by"
+      }
     }
   },
   "backup": {

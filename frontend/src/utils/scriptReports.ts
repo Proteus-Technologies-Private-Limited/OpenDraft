@@ -24,6 +24,7 @@ import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { firstAppearancesReport, representationReport } from './representationReports';
+import { collectMusicalNumbers } from './musicalNumbers';
 
 export { cueName };
 
@@ -330,6 +331,18 @@ function locationReport(input: ReportInput): ReportTable {
       t('messages:reports.locations.columns.location'), t('messages:reports.locations.columns.intExt'), t('messages:reports.locations.columns.times'), t('messages:reports.locations.columns.scenes'), t('messages:reports.locations.columns.totalLength'), t('messages:reports.locations.columns.sceneNumbers'),
     ],
     rows,
+  };
+}
+
+function musicalNumbersReport(input: ReportInput): ReportTable {
+  return {
+    title: t('messages:reports.musicalNumbers.label'),
+    columns: [
+      '#', t('messages:reports.musicalNumbers.columns.act'), t('messages:reports.musicalNumbers.columns.scene'),
+      t('messages:reports.musicalNumbers.columns.song'), t('messages:reports.musicalNumbers.columns.singers'),
+    ],
+    rows: collectMusicalNumbers(input.doc).map((s) => [s.number, s.act, s.scene, s.title, s.singers.join(', ')]),
+    repeatColumns: 1,
   };
 }
 
@@ -699,6 +712,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
+  { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];

@@ -64,6 +64,10 @@
       "revision": {
         "label": "Revision",
         "hint": "The current revision colour"
+      },
+      "actScenePage": {
+        "label": "Act-Scene-Page",
+        "hint": "Act, scene and page, as plays number their pages (II-1-51)"
       }
     },
     "position": {
@@ -230,7 +234,9 @@
     "untitledPreview": "UNTITLED",
     "includeInOutput": "Include title page when printing or exporting to PDF or Word",
     "includeInOutputHelp": "Takes effect straight away and is remembered on this device. Final Draft, Fountain and Fade In files always carry the title page.",
-    "delete": "Delete Title Page"
+    "delete": "Delete Title Page",
+    "genre": "Genre",
+    "genrePlaceholder": "A Comedy in Two Acts"
   },
   "formatPanel": {
     "image": "Image",

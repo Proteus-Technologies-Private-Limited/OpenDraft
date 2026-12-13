@@ -410,6 +410,16 @@
       "role": "Função",
       "name": "Nome",
       "email": "E-mail"
+    },
+    "musicalNumbers": {
+      "label": "Números musicais",
+      "description": "Cada canção por ato e cena, com quem a canta",
+      "columns": {
+        "act": "Ato",
+        "scene": "Cena",
+        "song": "Canção",
+        "singers": "Cantada por"
+      }
     }
   },
   "backup": {

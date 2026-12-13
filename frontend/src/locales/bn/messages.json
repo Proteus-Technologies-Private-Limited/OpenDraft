@@ -395,6 +395,16 @@
       "role": "পদ",
       "name": "নাম",
       "email": "ইমেল"
+    },
+    "musicalNumbers": {
+      "label": "সংগীত পর্ব",
+      "description": "প্রতিটি গান অঙ্ক ও দৃশ্য অনুযায়ী, কে গায় সহ",
+      "columns": {
+        "act": "অঙ্ক",
+        "scene": "দৃশ্য",
+        "song": "গান",
+        "singers": "গায়ক"
+      }
     }
   },
   "backup": {

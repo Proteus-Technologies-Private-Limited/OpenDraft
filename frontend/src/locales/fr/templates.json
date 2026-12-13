@@ -38,6 +38,16 @@
       "name": "Scénario AV (deux colonnes)",
       "description": "Scénario audio | image en deux colonnes : publicités, vidéo d’entreprise, documentaire. Chaque ligne associe un plan vidéo à son son.",
       "tagline": "Scénario en deux colonnes pour publicité / entreprise / documentaire"
+    },
+    "stagePlayUk": {
+      "name": "Pièce de théâtre (Royaume-Uni)",
+      "description": "Pièce de théâtre à la britannique : le nom du personnage dans la marge de gauche, la réplique à côté.",
+      "tagline": "Pièce de théâtre, mise en page britannique (noms à côté des répliques)"
+    },
+    "musical": {
+      "name": "Comédie musicale",
+      "description": "Comédie musicale : la page d’une pièce de théâtre, les paroles en capitales, les chansons numérotées par acte et par scène, les duos côte à côte.",
+      "tagline": "Comédie musicale (chansons, paroles, duos)"
     }
   },
   "group": {
@@ -168,7 +178,9 @@
     "sampleText": "Texte d’exemple…",
     "selectElement": "Sélectionnez un élément dans la liste pour modifier sa mise en forme.",
     "lineSpacing": "Interlignage",
-    "lineSpacingHint": "Aère les lignes de chaque élément. Un élément que le format espace déjà, comme un dialogue en double interligne, s'aère d'autant. Le nombre de pages est celui du script ouvert."
+    "lineSpacingHint": "Aère les lignes de chaque élément. Un élément que le format espace déjà, comme un dialogue en double interligne, s'aère d'autant. Le nombre de pages est celui du script ouvert.",
+    "runIn": "Réplique à côté du nom",
+    "runInHint": "Le nom se place dans la marge de gauche et la réplique commence à côté, sur la même ligne, comme dans les pièces britanniques."
   },
   "select": {
     "title": "Format de scénario / modèle",

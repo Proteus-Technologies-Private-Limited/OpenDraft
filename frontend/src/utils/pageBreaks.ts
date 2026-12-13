@@ -12,6 +12,7 @@
 import type { JSONContent } from '@tiptap/react';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { startsLockedPage } from './lockedPages';
+import { isNonPrintingType } from './nonPrinting';
 
 /** Minimal node shape both exporters can satisfy. */
 export interface BreakableNode {
@@ -55,16 +56,38 @@ export function getForceBreakIds(): Set<string> {
 export function startsOwnPage(
   node: BreakableNode,
   forceBreakIds: Set<string>,
-  opts: { lockedPages?: boolean } = {},
+  opts: { lockedPages?: boolean; after?: string | null } = {},
 ): boolean {
   if (node.attrs?.startsNewPage === true) return true;
   if (opts.lockedPages && startsLockedPage(node.attrs)) return true;
-  return forceBreakIds.has(elementIdOf(node));
+  const id = elementIdOf(node);
+  return forceBreakIds.has(id) && templateBreakApplies(id, opts.after);
+}
+
+/**
+ * Whether the template's forced break before element `id` still applies when
+ * `after` — the element id printed just before it — precedes it.
+ *
+ * A New Act heads the page its first scene starts on. A format that starts
+ * every scene on a new page (a stage play, a multi-cam sitcom) otherwise left
+ * the act's heading alone on a page of its own. Two acts in a row still break:
+ * each is a page of its own.
+ */
+export function templateBreakApplies(id: string, after: string | null | undefined): boolean {
+  return after !== 'newAct' || id === 'newAct';
+}
+
+/** The element id of the last printing node in `nodes` before index `index`, or null. */
+export function printingIdBefore(nodes: readonly BreakableNode[], index: number): string | null {
+  for (let j = index - 1; j >= 0; j--) {
+    if (!isNonPrintingType(nodes[j].type)) return elementIdOf(nodes[j]);
+  }
+  return null;
 }
 
 /** Convenience wrapper for callers holding Tiptap JSON. */
-export function jsonStartsOwnPage(node: JSONContent, forceBreakIds: Set<string>): boolean {
-  return startsOwnPage(node as BreakableNode, forceBreakIds);
+export function jsonStartsOwnPage(node: JSONContent, forceBreakIds: Set<string>, after?: string | null): boolean {
+  return startsOwnPage(node as BreakableNode, forceBreakIds, { after });
 }
 
 /**

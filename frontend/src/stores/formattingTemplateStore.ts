@@ -16,6 +16,8 @@ import { titlePageRules, avBlockRule } from './templates/_helpers';
 import { MULTICAM_SITCOM_TEMPLATE, MULTICAM_SITCOM_ID } from './templates/multicamSitcomTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_ID } from './templates/oneHourDramaTemplate';
 import { STAGE_PLAY_TEMPLATE, STAGE_PLAY_ID } from './templates/stagePlayTemplate';
+import { STAGE_PLAY_UK_TEMPLATE, STAGE_PLAY_UK_ID } from './templates/stagePlayUkTemplate';
+import { MUSICAL_TEMPLATE, MUSICAL_ID } from './templates/musicalTemplate';
 import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplate';
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
@@ -30,6 +32,8 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [MULTICAM_SITCOM_ID]: MULTICAM_SITCOM_TEMPLATE,
   [ONE_HOUR_DRAMA_ID]: ONE_HOUR_DRAMA_TEMPLATE,
   [STAGE_PLAY_ID]: STAGE_PLAY_TEMPLATE,
+  [STAGE_PLAY_UK_ID]: STAGE_PLAY_UK_TEMPLATE,
+  [MUSICAL_ID]: MUSICAL_TEMPLATE,
   [RADIO_PLAY_ID]: RADIO_PLAY_TEMPLATE,
   [PODCAST_ID]: PODCAST_TEMPLATE,
   [COMIC_ID]: COMIC_TEMPLATE,
@@ -47,6 +51,8 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   ONE_HOUR_DRAMA_TEMPLATE,
   MULTICAM_SITCOM_TEMPLATE,
   STAGE_PLAY_TEMPLATE,
+  STAGE_PLAY_UK_TEMPLATE,
+  MUSICAL_TEMPLATE,
   RADIO_PLAY_TEMPLATE,
   PODCAST_TEMPLATE,
   COMIC_TEMPLATE,
@@ -138,6 +144,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.starterDocument?.length) out.starterDocument = source.starterDocument;
   if (source.pageTimeSeconds !== undefined) out.pageTimeSeconds = source.pageTimeSeconds;
   if (source.titlePageFields?.length) out.titlePageFields = source.titlePageFields;
+  if (source.titlePageStyle) out.titlePageStyle = source.titlePageStyle;
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
   if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;
   if (source.lineSpacing !== undefined) out.lineSpacing = source.lineSpacing;

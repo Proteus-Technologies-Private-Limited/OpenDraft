@@ -38,6 +38,16 @@
       "name": "AV senaryo (iki sütunlu)",
       "description": "İki sütunlu Ses | Görüntü senaryosu — reklam, kurumsal video, belgesel. Her satır bir görüntü çekimini sesiyle eşleştirir.",
       "tagline": "İki sütunlu reklam / kurumsal / belgesel senaryosu"
+    },
+    "stagePlayUk": {
+      "name": "Tiyatro Oyunu (BK)",
+      "description": "İngiliz düzeninde tiyatro metni: karakter adları sol kenarda, replik yanlarında.",
+      "tagline": "Tiyatro metni, İngiliz düzeni (adlar repliğin yanında)"
+    },
+    "musical": {
+      "name": "Müzikal",
+      "description": "Sahne müzikali: tiyatro sayfası, büyük harfli şarkı sözleri, perde ve sahneye göre numaralı şarkılar ve yan yana düetler.",
+      "tagline": "Sahne müzikali (şarkılar, sözler, düetler)"
     }
   },
   "group": {
@@ -166,7 +176,9 @@
     "sampleText": "Örnek metin...",
     "selectElement": "Biçimlendirmesini düzenlemek için listeden bir öğe seçin.",
     "lineSpacing": "Satır aralığı",
-    "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir."
+    "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir.",
+    "runIn": "Replik adın yanında",
+    "runInHint": "Ad sol kenarda durur, replik aynı satırda yanında başlar; İngiliz tiyatro metinlerindeki gibi."
   },
   "select": {
     "title": "Senaryo biçimi / şablon",

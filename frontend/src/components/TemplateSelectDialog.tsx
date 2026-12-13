@@ -25,6 +25,7 @@ import TemplateEditorDialog from './TemplateEditorDialog';
 import FormatChangeDialog from './FormatChangeDialog';
 import { detectTemplateConflicts } from '../utils/templateConflicts';
 import { setFormat } from '../utils/formatChange';
+import { adoptTemplatePageLayout } from '../utils/applyScriptFormat';
 import { offersActBreaks } from '../utils/actStructure';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -99,6 +100,7 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
       showToast(t('select.invalidDocumentApplied'), 'error');
       return;
     }
+    if (isEmptyDoc()) adoptTemplatePageLayout(template);
     if (template.starterDocument && template.starterDocument.length > 0 && editor && !editor.isDestroyed && isEmptyDoc()) {
       try {
         editor.chain().focus().setContent({ type: 'doc', content: template.starterDocument as unknown as Record<string, unknown>[] }).run();

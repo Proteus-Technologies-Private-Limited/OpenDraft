@@ -9,6 +9,7 @@ export type TitlePageAlignment = (typeof TITLE_PAGE_ALIGNMENTS)[number];
 
 export const CUSTOM_TITLE_FIELDS = {
   title: 'tpTitle', // i18n-ignore: internal field name
+  genre: 'tpGenre',
   credit: 'tpCredit',
   author: 'tpWrittenBy',
   basedOn: 'tpBasedOn',
@@ -27,6 +28,7 @@ type CustomTitleFields = Partial<Record<TitlePageDataKey, string>> & { tpTitleFo
 /** The extra custom fields use the same typography as their standard blocks. */
 export function titlePageStyleField(field: string): string {
   switch (field) {
+    case 'genre':
     case 'credit':
     case 'basedOn': return 'author';
     case 'draftDate': return 'draft';

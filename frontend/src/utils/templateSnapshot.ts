@@ -125,7 +125,7 @@ export function parseTemplateSnapshot(
         typeof raw.isBuiltIn !== 'boolean'
       )
         return null;
-      const ruleKeys = new Set([...Object.keys(createDefaultRule(id, raw.label, raw.isBuiltIn)), 'avCell', 'numbering']);
+      const ruleKeys = new Set([...Object.keys(createDefaultRule(id, raw.label, raw.isBuiltIn)), 'avCell', 'numbering', 'runIn']);
       if (Object.keys(raw).some(key => !ruleKeys.has(key))) return null;
       for (const key of [
         'enabled',
@@ -134,6 +134,7 @@ export function parseTemplateSnapshot(
         'underline',
         'strikethrough',
         'allowFormatOverride',
+        'runIn',
       ]) {
         if (key in raw && typeof raw[key] !== 'boolean') return null;
       }
@@ -209,6 +210,8 @@ export function parseTemplateSnapshot(
     )
       return null;
     if (value.titlePageFields !== undefined && !strings(value.titlePageFields))
+      return null;
+    if (value.titlePageStyle !== undefined && !['screenplay', 'play'].includes(String(value.titlePageStyle)))
       return null;
     const starterTypes = new Set([
       ...Object.keys(rules), 'text', 'hardBreak', 'customElement', 'dualDialogue',

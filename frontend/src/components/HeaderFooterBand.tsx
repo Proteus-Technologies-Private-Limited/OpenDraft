@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveHFFields } from '../stores/editorStore';
 import type { HeaderFooterContent } from '../stores/editorStore';
+import type { ActScene } from '../utils/actScenePages';
 
 export type BandKind = 'header' | 'footer';
 
@@ -22,6 +23,8 @@ interface HeaderFooterBandProps {
   printedPage: number;
   /** A locked page's label ("12A"), printed for `{page}` instead of the number. */
   pageLabel?: string;
+  /** The act and scene at the top of this page, for `{act-scene-page}`. */
+  actScene?: ActScene;
   totalPages: number;
   docTitle: string;
   revisionColor: string;
@@ -161,6 +164,7 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
   content,
   printedPage,
   pageLabel,
+  actScene,
   totalPages,
   docTitle,
   revisionColor,
@@ -203,7 +207,7 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
     >
       {SLOTS.map((slot) => (
         <span key={slot} className={SLOT_CLASS[slot]}>
-          {resolveHFFields(content[slot], pageLabel ?? printedPage, totalPages, docTitle, revisionColor)}
+          {resolveHFFields(content[slot], pageLabel ?? printedPage, totalPages, docTitle, revisionColor, actScene)}
         </span>
       ))}
       {editable && isEmpty && (

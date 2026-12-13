@@ -64,6 +64,10 @@
       "revision": {
         "label": "रिविज़न",
         "hint": "मौजूदा रिविज़न का रंग"
+      },
+      "actScenePage": {
+        "label": "अंक-दृश्य-पृष्ठ",
+        "hint": "अंक, दृश्य और पृष्ठ, जैसे नाटकों के पृष्ठ क्रमांकित होते हैं (II-1-51)"
       }
     },
     "position": {
@@ -230,7 +234,9 @@
     "untitledPreview": "बिना शीर्षक",
     "includeInOutput": "प्रिंट करते या PDF/Word में एक्सपोर्ट करते समय टाइटल पेज शामिल करें",
     "includeInOutputHelp": "तुरंत लागू होता है और इस डिवाइस पर याद रखा जाता है। Final Draft, Fountain और Fade In फ़ाइलों में टाइटल पेज हमेशा रहता है।",
-    "delete": "टाइटल पेज हटाएँ"
+    "delete": "टाइटल पेज हटाएँ",
+    "genre": "विधा",
+    "genrePlaceholder": "दो अंकों की एक कॉमेडी"
   },
   "formatPanel": {
     "image": "इमेज",

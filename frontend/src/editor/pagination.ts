@@ -17,7 +17,8 @@ import { findTitlePageRegion, titlePageNodeInfo } from '../utils/titlePageRegion
 import { customTitleBlockLines } from '../utils/customTitlePage';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { isNonPrintingType } from '../utils/nonPrinting';
-import { laysItselfOut } from '../utils/pageBreaks';
+import { laysItselfOut, templateBreakApplies } from '../utils/pageBreaks';
+import { actScenesByPage, pageOfFromBreaks, usesActScenePage, type ActScene } from '../utils/actScenePages';
 import { lockedPageLabels, lockedPageOf, startPages, startsLockedPage, type PageAnchor } from '../utils/lockedPages';
 import {
   dualDialogueLineCount, dualRows, dualContinuations, fitDualRows,
@@ -223,6 +224,9 @@ export interface PaginationState {
   /** Present only while pages are locked: the printed label of every page,
    *  index 0 being script page 1 (see utils/lockedPages). */
   pageLabels?: string[];
+  /** Present only when a header or footer prints `{act-scene-page}`: the act
+   *  and scene at the top of each script page, index 0 being page 1. */
+  actScenes?: ActScene[];
 }
 
 /** True when two break sets would place content differently on the page. */
@@ -506,9 +510,15 @@ export function computeBreaks(
   // null not one line below behaves differently from before footnotes existed.
   plan: FootnotePlan | null = null,
 ): PaginationState {
-  const result = computeBreaksUnlabelled(doc, layout, hints, plan);
+  let result = computeBreaksUnlabelled(doc, layout, hints, plan);
   const labels = lockedLabelsFor(doc, result);
-  return labels ? { ...result, pageLabels: labels } : result;
+  if (labels) result = { ...result, pageLabels: labels };
+  if (usesActScenePage(layout)) {
+    const nodes: { type: string }[] = [];
+    doc.forEach((node) => { nodes.push({ type: node.type.name }); });
+    result = { ...result, actScenes: actScenesByPage(nodes, pageOfFromBreaks(result.breaks), result.pageCount) };
+  }
+  return result;
 }
 
 /**
@@ -829,8 +839,11 @@ function computeBreaksUnlabelled(
     // Force break: the template can require certain elements to start a new page
     // (e.g. sitcom sceneHeading, TV newAct), or the writer can flag a single
     // element manually via Format → Start On New Page.
+    let before = i - 1;
+    while (before >= 0 && isNonPrintingType(nodes[before].typeName)) before--;
     const forceBreak = lineCount > 0
-      && !node.continuation && (node.startsNewPage || hints.forceBreakBefore.has(node.elementId));
+      && !node.continuation && (node.startsNewPage || (hints.forceBreakBefore.has(node.elementId)
+        && templateBreakApplies(node.elementId, nodes[before]?.elementId)));
 
     // Lines this page still has for script, once room is held back for the
     // footnotes it would then be carrying.

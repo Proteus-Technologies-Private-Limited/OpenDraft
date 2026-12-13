@@ -93,7 +93,31 @@ export function generateTemplateCss(
     }
   }
 
+  for (const [elementId, rule] of Object.entries(template.rules)) {
+    if (rule.enabled && rule.runIn && !options.titlePageOnly) lines.push(...runInCss(getSelector(elementId, rule), rule, pageLayout));
+  }
+
   return lines.join('\n');
+}
+
+/**
+ * A run-in element floats in the column its indents give it, and the element
+ * after it starts beside it, on the same line. The space above moves to that
+ * element as well, so the two share a first line; everything else clears the
+ * float. Inside dual dialogue, where each column is narrow, it keeps its line.
+ */
+function runInCss(selector: string, rule: FormattingElementRule, pageLayout: PageLayout): string[] {
+  const space = `calc(${rule.marginTop}pt * var(--script-scale, 1))`;
+  const width = Math.max(0.1, rule.rightIndent - pageLayout.leftMargin);
+  const inner = selector.replace(/^\.page /, '');
+  return [
+    '.page .screenplay-element { clear: left; }',
+    `${selector} { float: left; box-sizing: border-box; width: calc(${width}in * var(--indent-scale, 1)); padding-right: 0; margin-top: ${space}; }`,
+    `${selector}:first-child { margin-top: 0; }`,
+    `${selector} + .screenplay-element { clear: none; margin-top: ${space}; }`,
+    `.page .dual-dialogue ${inner} { float: none; width: auto; }`,
+    '',
+  ];
 }
 
 /**

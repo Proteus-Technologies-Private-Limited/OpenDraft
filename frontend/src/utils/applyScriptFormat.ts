@@ -10,7 +10,8 @@
 
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
+import { INDUSTRY_STANDARD_ID, type FormattingTemplate } from '../stores/formattingTypes';
+import { useEditorStore } from '../stores/editorStore';
 
 const DEFAULT_DOC = {
   type: 'doc',
@@ -31,6 +32,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   // Industry Standard is the implicit default — store represents it as null.
   const idForStore = tpl && templateId !== INDUSTRY_STANDARD_ID ? templateId : null;
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
+  if (tpl) adoptTemplatePageLayout(tpl);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast
@@ -47,4 +49,16 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
     }
   }
   editor.commands.setContent(DEFAULT_DOC as unknown as Parameters<Editor['commands']['setContent']>[0], true);
+}
+
+/**
+ * Give a script that is starting on `tpl` the page settings the format brings
+ * with it — a stage play's (Cont.) and act-scene-page header. Only for a new or
+ * empty script: the page settings are the document's, and a format applied to
+ * a script with content restyles it without touching them.
+ */
+export function adoptTemplatePageLayout(tpl: FormattingTemplate): void {
+  if (!tpl.pageLayout) return;
+  const store = useEditorStore.getState();
+  store.setPageLayout({ ...store.pageLayout, ...tpl.pageLayout });
 }

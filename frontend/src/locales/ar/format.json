@@ -68,6 +68,10 @@
       "revision": {
         "label": "المراجعة",
         "hint": "لون المراجعة الحالية"
+      },
+      "actScenePage": {
+        "label": "الفصل-المشهد-الصفحة",
+        "hint": "الفصل والمشهد والصفحة، كما تُرقَّم صفحات المسرحيات (II-1-51)"
       }
     },
     "position": {
@@ -250,7 +254,9 @@
     "untitledPreview": "بدون عنوان",
     "includeInOutput": "تضمين صفحة العنوان عند الطباعة أو التصدير إلى PDF أو Word",
     "includeInOutputHelp": "يسري فورًا ويُحفظ على هذا الجهاز. ملفات Final Draft وFountain وFade In تحمل صفحة العنوان دائمًا.",
-    "delete": "حذف صفحة العنوان"
+    "delete": "حذف صفحة العنوان",
+    "genre": "النوع",
+    "genrePlaceholder": "كوميديا في فصلين"
   },
   "formatPanel": {
     "image": "صورة",

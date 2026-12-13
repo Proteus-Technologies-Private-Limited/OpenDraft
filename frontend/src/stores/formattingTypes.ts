@@ -81,6 +81,13 @@ export interface FormattingElementRule {
   /** Which AV cell (if any) offers this element. Absent is read as 'none'. */
   avCell?: AvCellPlacement;
 
+  // ── Run-in ──
+  /** The element shares its line with the one after it, which hangs beside
+   *  it from its own indent — a UK stage play's character name at the left
+   *  margin with the speech beside it. Drawn on screen (utils/templateCss).
+   *  Absent: the element has a line of its own. */
+  runIn?: boolean;
+
   // ── Element numbering ──
   /** Running numbers printed beside this element (utils/elementNumbers.ts).
    *  Absent — every template saved before numbering existed — is not numbered. */
@@ -158,6 +165,8 @@ export interface FormattingTemplate {
   pageTimeSeconds?: number;
   /** Subset of title-page fields to display, in order. If unset, shows all default fields. */
   titlePageFields?: string[];
+  /** How the title page is laid out. Absent: 'screenplay'. See utils/titlePageBlocks. */
+  titlePageStyle?: 'screenplay' | 'play';
   /** Element ids that must start on a new page (e.g. sitcom: every sceneHeading). */
   forceBreakBefore?: string[];
   /** Per-element line-height multiplier (e.g. 2.0 for double-spaced sitcom dialogue). Keyed by element id.

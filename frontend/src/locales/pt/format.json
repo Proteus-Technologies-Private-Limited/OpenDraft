@@ -65,6 +65,10 @@
       "revision": {
         "label": "Revisão",
         "hint": "A cor da revisão atual"
+      },
+      "actScenePage": {
+        "label": "Ato-cena-página",
+        "hint": "Ato, cena e página, como as peças numeram as páginas (II-1-51)"
       }
     },
     "position": {
@@ -235,7 +239,9 @@
     "untitledPreview": "SEM TÍTULO",
     "includeInOutput": "Incluir a página de rosto ao imprimir ou exportar para PDF ou Word",
     "includeInOutputHelp": "Entra em vigor imediatamente e fica gravado neste dispositivo. Arquivos do Final Draft, Fountain e Fade In sempre levam a página de rosto.",
-    "delete": "Excluir página de rosto"
+    "delete": "Excluir página de rosto",
+    "genre": "Gênero",
+    "genrePlaceholder": "Uma comédia em dois atos"
   },
   "formatPanel": {
     "image": "Imagem",

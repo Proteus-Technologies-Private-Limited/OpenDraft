@@ -395,6 +395,16 @@
       "role": "Görev",
       "name": "Ad",
       "email": "E-posta"
+    },
+    "musicalNumbers": {
+      "label": "Müzikal Numaralar",
+      "description": "Her şarkı, perde ve sahneye göre, kimin söylediğiyle",
+      "columns": {
+        "act": "Perde",
+        "scene": "Sahne",
+        "song": "Şarkı",
+        "singers": "Söyleyen"
+      }
     }
   },
   "backup": {

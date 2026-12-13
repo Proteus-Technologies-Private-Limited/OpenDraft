@@ -5,6 +5,8 @@ export interface TitlePageAttrs {
   field: string;
   // Structured title page metadata
   tpTitle: string;
+  /** A play's genre line under the title — "A Comedy in Two Acts". */
+  tpGenre?: string;
   /** The label line above the author — Fountain's `Credit:`. Blank = "Written by". */
   tpCredit: string;
   tpWrittenBy: string;
@@ -32,6 +34,7 @@ export const TitlePage = Node.create({
       tpAlign: { default: null },
       // Structured fields (stored on the title node with field='title')
       tpTitle: { default: '' },
+      tpGenre: { default: '' },
       tpCredit: { default: '' },
       tpWrittenBy: { default: '' },
       tpBasedOn: { default: '' },
@@ -59,6 +62,10 @@ export const TitlePage = Node.create({
     };
     // Apply a custom title font size (default 12pt is left to CSS).
     if (field === 'title' && size !== 12) attrs.style = `font-size: ${size}pt`;
+    // A standard block whose layout sets its own side (a play's copyright, bottom left).
+    if (node.attrs.tpAlign && !node.attrs.tpCustom) {
+      attrs.style = `${attrs.style ? `${attrs.style}; ` : ''}text-align: ${titlePageAlignment(field, node.attrs.tpAlign)}`;
+    }
     if (node.attrs.tpCustom) {
       const fontPt = titlePageTextSize(field, size);
       attrs.style = `text-align: ${titlePageAlignment(field, node.attrs.tpAlign)}; font-size: ${fontPt}pt; line-height: ${fontPt}pt`;

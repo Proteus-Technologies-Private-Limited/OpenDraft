@@ -64,6 +64,10 @@
       "revision": {
         "label": "রিভিশন",
         "hint": "বর্তমান রিভিশনের রং"
+      },
+      "actScenePage": {
+        "label": "অঙ্ক-দৃশ্য-পৃষ্ঠা",
+        "hint": "অঙ্ক, দৃশ্য ও পৃষ্ঠা, নাটকের পৃষ্ঠা যেভাবে নম্বর দেওয়া হয় (II-1-51)"
       }
     },
     "position": {
@@ -230,7 +234,9 @@
     "untitledPreview": "শিরোনামহীন",
     "includeInOutput": "PDF বা Word-এ প্রিন্ট বা এক্সপোর্টের সময় টাইটেল পেজ রাখুন",
     "includeInOutputHelp": "সঙ্গে সঙ্গে কার্যকর হয় এবং এই ডিভাইসে মনে রাখা হয়। Final Draft, Fountain ও Fade In ফাইলে টাইটেল পেজ সবসময় থাকে।",
-    "delete": "টাইটেল পেজ মুছুন"
+    "delete": "টাইটেল পেজ মুছুন",
+    "genre": "ধরন",
+    "genrePlaceholder": "দুই অঙ্কের একটি কমেডি"
   },
   "formatPanel": {
     "image": "ছবি",

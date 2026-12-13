@@ -276,7 +276,10 @@
     "actionDescription": "Action description...",
     "bodyText": "Body text...",
     "preRoll": "Pre-roll text...",
-    "panelDescription": "What the artist draws in this panel..."
+    "panelDescription": "What the artist draws in this panel...",
+    "castEntry": "NAME, age. Description.",
+    "setting": "Setting: where the scene takes place",
+    "atRise": "At Rise: who is on stage, doing what"
   },
   "collab": {
     "joining": "Joining collaboration session...",

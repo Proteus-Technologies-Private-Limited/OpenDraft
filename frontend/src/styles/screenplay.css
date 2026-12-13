@@ -2743,7 +2743,8 @@ body {
   padding-left: calc(0.8in * var(--indent-scale, 1));
   margin-top: 0;
 }
-.dual-dialogue .screenplay-element.dialogue {
+.dual-dialogue .screenplay-element.dialogue,
+.dual-dialogue .screenplay-element.lyrics {
   padding-left: calc(0.3in * var(--indent-scale, 1));
   padding-right: calc(0.1in * var(--indent-scale, 1));
 }

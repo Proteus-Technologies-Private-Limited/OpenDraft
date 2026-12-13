@@ -38,6 +38,7 @@ import {
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
 } from '../utils/workspaceLayout';
+import { formatActScenePage, type ActScene } from '../utils/actScenePages';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
 
@@ -322,7 +323,8 @@ export const ELEMENT_LABELS: Record<string, string> = {
 
 /** Header/footer content for left, center, right positions.
  *  Dynamic fields: {page} = page number, {pages} = total pages,
- *  {title} = document title, {date} = current date, {revision} = revision color. */
+ *  {title} = document title, {date} = current date, {revision} = revision color,
+ *  {act-scene-page} = act, scene and page as a stage play numbers them (II-1-51). */
 export interface HeaderFooterContent {
   left: string;
   center: string;
@@ -525,9 +527,12 @@ export function resolveHFFields(
   totalPages: number,
   title: string,
   revisionColor: string,
+  /** The act and scene at the top of the page, for `{act-scene-page}`. */
+  actScene?: ActScene | null,
 ): string {
   if (!text) return '';
   return text
+    .replace(/\{act-scene-page\}/gi, () => formatActScenePage(actScene, pageNum))
     .replace(/\{page\}/gi, String(pageNum))
     .replace(/\{pages\}/gi, String(totalPages))
     .replace(/\{title\}/gi, title)

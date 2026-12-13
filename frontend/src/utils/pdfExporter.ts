@@ -42,6 +42,7 @@ import { embedCustomFonts, type EmbeddedFace } from './pdfCustomFonts';
 import { layoutShaped, drawShaped, shapedWidth, shapedAsString } from './pdfShapedText';
 import { genericFor } from './fonts';
 import { isNonPrintingType } from './nonPrinting';
+import { actScenesByPage, type ActScene } from './actScenePages';
 import {
   dualChildBounds, dualCharsPerLine, dualColumnLeadLines, dualDialogueLineCount,
   dualRows, dualContinuations, fitDualRows, dualRowRuns, dualRefsInRows,
@@ -1215,7 +1216,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       } else {
         const isTitle = it.field === 'title';
         const custom = it.attrs?.tpCustom === true;
-        const align = titlePageAlignment(it.field ?? 'blank', custom ? it.attrs?.tpAlign : undefined);
+        const align = titlePageAlignment(it.field ?? 'blank', it.attrs?.tpAlign);
         const customSize = titlePageTextSize(it.field ?? 'blank', it.titleSize);
         const lineH = custom || isTitle ? customSize : LINE_HEIGHT_PT;
         pdf.setFontSize(custom || isTitle ? customSize : FONT_PT);
@@ -1430,9 +1431,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     (n.continuation ? 0 : spaceBeforeLines[elementIdOf({ type: n.typeName, attrs: n.attrs })] ?? 0) * LINE_HEIGHT_PT;
 
   /** True when this node must open a fresh page (template rule or manual flag). */
-  function mustStartNewPage(node: NodeInfo): boolean {
+  function mustStartNewPage(node: NodeInfo, previous: NodeInfo | undefined): boolean {
     if (isFirstElement || currentY <= topMarginPt || node.continuation) return false;
-    return startsOwnPage({ type: node.typeName, attrs: node.attrs }, forceBreakIds, { lockedPages: true });
+    const after = previous ? elementIdOf({ type: previous.typeName, attrs: previous.attrs }) : null;
+    return startsOwnPage({ type: node.typeName, attrs: node.attrs }, forceBreakIds, { lockedPages: true, after });
   }
 
   /** A scene heading's number, either side of it, when numbers are shown. */
@@ -1475,7 +1477,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   while (i < nodes.length) {
     const node = nodes[i];
     const typeName = node.typeName;
-    const forcedBreak = mustStartNewPage(node);
+    const forcedBreak = mustStartNewPage(node, nodes[i - 1]);
 
     // Decided jointly with the block, exactly as the paginator decides it: if
     // the block plus its own notes will not fit, both move to the next page and
@@ -2080,8 +2082,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const labels = options?.pageLabels !== undefined
     ? options.pageLabels
     : lockedLabelsFromSheets(doc.content ?? [], firstSheet, titleSheets, scriptPages);
+  const actScenes = actScenesByPage(doc.content ?? [], scriptPageOf(firstSheet, titleSheets, doc.content?.length ?? 0), scriptPages);
   for (let sheet = 1; sheet <= totalSheets; sheet++) {
     if (sheet <= titleSheets) continue; // the title page is never numbered
+    const actScene = actScenes[sheet - titleSheets - 1];
     const p = printedPageNumber(sheet - titleSheets, hf.startingPageNumber);
     // A locked page prints its label ("12A"); the start-page rules still go by
     // where the page falls.
@@ -2090,12 +2094,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // Header
     if (p >= hStart && (hContent.left || hContent.center || hContent.right)) {
       const headerY = layout.headerMargin + 12;
-      renderHFLine(pdf, hContent, label, totalPages, docTitle, revColor, headerY, layout, fonts);
+      renderHFLine(pdf, hContent, label, totalPages, docTitle, revColor, headerY, layout, fonts, actScene);
     }
     // Footer
     if (p >= fStart && (fContent.left || fContent.center || fContent.right)) {
       const footerY = pageHeightPt - layout.footerMargin;
-      renderHFLine(pdf, fContent, label, totalPages, docTitle, revColor, footerY, layout, fonts);
+      renderHFLine(pdf, fContent, label, totalPages, docTitle, revColor, footerY, layout, fonts, actScene);
     }
   }
 
@@ -2220,14 +2224,14 @@ export function withoutPageFields(content: HeaderFooterContent): HeaderFooterCon
     drop(/\b(?:page|pagina|p.gina|seite)\s*\{page\}/gi);
     drop(/\b(?:of|di|de|da|von|sur)\s*\{pages\}/gi);
     // A token on its own, and anything left around it.
-    drop(/\{(?:page|pages)\}/gi);
+    drop(/\{(?:page|pages|act-scene-page)\}/gi);
     // A line with no page field is left exactly as written: tidying it would
     // turn "Blue Rev." into "Blue Rev".
     if (!removed) return text;
     // Attached punctuation can introduce a trailing field ("Draft: {page}").
     // When text follows the last field, its punctuation belongs to the writer
     // instead ("Page {page} - Draft:"). Allow field wrappers and separators.
-    const trailingField = /\{(?:page|pages)\}[\s.,:;|/\\\-\u2013\u2014()[\]]*$/i.test(text);
+    const trailingField = /\{(?:page|pages|act-scene-page)\}[\s.,:;|/\\\-\u2013\u2014()[\]]*$/i.test(text);
     let out = stripped
       .replace(/\s+/g, ' ')
       .trim();
@@ -2269,6 +2273,7 @@ function renderHFLine(
   y: number,
   layout: PageLayout,
   fonts: FontContext,
+  actScene: ActScene | undefined,
 ): void {
   const leftMarginPt = layout.leftMargin * PTS_PER_INCH;
   const rightMarginPt = (layout.pageWidth - layout.rightMargin) * PTS_PER_INCH;
@@ -2279,19 +2284,19 @@ function renderHFLine(
   pdf.setFontSize(FONT_PT);
 
   // Left
-  const leftText = resolveFields(content.left, pageNum, totalPages, title, revisionColor);
+  const leftText = resolveFields(content.left, pageNum, totalPages, title, revisionColor, actScene);
   if (leftText) {
     drawPlain(pdf, leftText, leftMarginPt, y, fonts);
   }
 
   // Center
-  const centerText = resolveFields(content.center, pageNum, totalPages, title, revisionColor);
+  const centerText = resolveFields(content.center, pageNum, totalPages, title, revisionColor, actScene);
   if (centerText) {
     drawPlain(pdf, centerText, centerPt - measurePlain(pdf, centerText, fonts) / 2, y, fonts);
   }
 
   // Right
-  const rightText = resolveFields(content.right, pageNum, totalPages, title, revisionColor);
+  const rightText = resolveFields(content.right, pageNum, totalPages, title, revisionColor, actScene);
   if (rightText) {
     drawPlain(pdf, rightText, rightMarginPt - measurePlain(pdf, rightText, fonts), y, fonts);
   }
@@ -2510,6 +2515,22 @@ export async function downloadPDF(doc: JSONContent, title: string, layout: PageL
  * editor's `lockedLabelsFor`, for a script exported without being opened.
  * Null when nothing is anchored.
  */
+/**
+ * The script page each top-level node starts on, from the sheet it was first
+ * drawn on. A node never drawn (a note, the title page) takes the page of the
+ * one before it, so pages never go backwards.
+ */
+function scriptPageOf(firstSheet: ReadonlyMap<number, number>, titleSheets: number, count: number): (index: number) => number {
+  const pages: number[] = [];
+  let last = 0;
+  for (let i = 0; i < count; i++) {
+    const sheet = firstSheet.get(i);
+    if (sheet !== undefined) last = Math.max(last, sheet - titleSheets);
+    pages.push(last);
+  }
+  return (index) => pages[index] ?? last;
+}
+
 function lockedLabelsFromSheets(
   content: JSONContent[],
   firstSheet: ReadonlyMap<number, number>,

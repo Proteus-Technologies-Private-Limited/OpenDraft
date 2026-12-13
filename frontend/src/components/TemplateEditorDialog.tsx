@@ -605,6 +605,21 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                   </span>
                 </div>
 
+                {/* Run-in: the speech beside the name, a UK stage play's layout. */}
+                {selectedId === 'character' && (
+                  <div className="template-editor-field">
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={selectedRule.runIn === true}
+                        onChange={(e) => updateRule(selectedId, { runIn: e.target.checked })}
+                      />
+                      {t('editor.runIn')}
+                    </label>
+                    <span className="template-editor-hint">{t('editor.runInHint')}</span>
+                  </div>
+                )}
+
                 {/* Numbering — running numbers beside this element (utils/elementNumbers). */}
                 {isNumberableElementId(selectedRule.id) && (
                   <div className="template-editor-field">
