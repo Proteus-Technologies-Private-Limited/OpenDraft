@@ -112,12 +112,40 @@ export function wordCountUpdate(state: EditorState): Transaction | null {
   return tr.docChanged ? tr : null;
 }
 
+/** Whether `tr` puts a whole document in (a script opened, a version restored), not an edit. */
+function loadsDocument(tr: Transaction): boolean {
+  if (tr.getMeta('preventUpdate')) return true;
+  const size = tr.before.content.size;
+  return tr.steps.some((step) => {
+    const { from, to } = step as unknown as { from?: number; to?: number };
+    return from === 0 && to === size && size > 0;
+  });
+}
+
+/** Whether the page has a word count line, read from the top of the document where the title page is. */
+function hasWordCountLine(doc: EditorState['doc']): boolean {
+  for (let i = 0; i < doc.childCount; i++) {
+    const node = doc.child(i);
+    if (node.type.name !== 'titlePage') return false;
+    if (node.attrs.field === WORD_COUNT_FIELD) return true;
+  }
+  return false;
+}
+
+/** Whether the editor is in a shared session (y-prosemirror's sync plugin is there). */
+function collaborative(state: EditorState): boolean {
+  return state.plugins.some((plugin) => (plugin as unknown as { key?: string }).key === 'y-sync$');
+}
+
 /**
  * Keeps the number in the title page's word count current.
  *
- * Only the editor that made an edit recounts, a second after typing stops, so
- * collaborators do not all rewrite the same line at once; theirs follows
- * through the shared document. The rewrite is left out of undo history: it is
+ * Only the editor that made an edit recounts, a second after typing stops, and
+ * only while it can be edited; opening a script never rewrites it. In a shared
+ * session no editor rewrites it as people type: two at once would both
+ * replace the number and the shared text would merge them. There the count
+ * is brought up to date when the title page is opened and at every export
+ * (titlePageWordCountJSON). The rewrite is left out of undo history: it is
  * bookkeeping, not something the writer did.
  */
 function wordCountPlugin(): Plugin<boolean> {
@@ -128,7 +156,7 @@ function wordCountPlugin(): Plugin<boolean> {
       apply: (tr, pending) => {
         const meta = tr.getMeta(wordCountKey) as boolean | undefined;
         if (meta !== undefined) return meta;
-        if (tr.docChanged && !tr.getMeta('y-sync$')) return true;
+        if (tr.docChanged && !tr.getMeta('y-sync$') && !loadsDocument(tr)) return true;
         return pending;
       },
     },
@@ -136,13 +164,15 @@ function wordCountPlugin(): Plugin<boolean> {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const recount = () => {
         timer = undefined;
-        if (view.isDestroyed || !wordCountKey.getState(view.state)) return;
-        const tr = wordCountUpdate(view.state) ?? view.state.tr;
-        view.dispatch(tr.setMeta(wordCountKey, false).setMeta('addToHistory', false));
+        if (view.isDestroyed || !wordCountKey.getState(view.state) || !view.editable) return;
+        const tr = wordCountUpdate(view.state);
+        // Nothing to change sends nothing: the next edit schedules the next look.
+        if (tr) view.dispatch(tr.setMeta(wordCountKey, false).setMeta('addToHistory', false));
       };
       return {
         update: (_view, prev) => {
-          if (view.state.doc === prev.doc || !wordCountKey.getState(view.state)) return;
+          if (view.state.doc === prev.doc || !wordCountKey.getState(view.state) || !view.editable) return;
+          if (collaborative(view.state) || !hasWordCountLine(view.state.doc)) return;
           clearTimeout(timer);
           timer = setTimeout(recount, WORD_COUNT_DELAY_MS);
         },
@@ -150,4 +180,9 @@ function wordCountPlugin(): Plugin<boolean> {
       };
     },
   });
+}
+
+/** The document as JSON with its word count brought up to date, for an export. */
+export function titlePageWordCountJSON(state: EditorState): Record<string, unknown> {
+  return (wordCountUpdate(state)?.doc ?? state.doc).toJSON();
 }

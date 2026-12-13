@@ -1,4 +1,5 @@
 import ElementNumberDialog from './ElementNumberDialog';
+import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
@@ -54,7 +55,8 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  * stands before any pending suggestion, so nothing nobody has accepted reaches
  * paper (editor/suggestions).
  */
-const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(editor.getJSON());
+// The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
+const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
 import { downloadFDX } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';

@@ -46,18 +46,33 @@ function fallbackStyle(elementId: string): PrintStyle {
 export type PrintStyleOf = (elementId: string) => PrintStyle;
 
 /**
+ * Whether the format's element typefaces print. Only the prose formats
+ * (Manuscript and Short Story, and copies of them) ask for one: a submission
+ * is set in Times New Roman. Every other format prints in the document's font
+ * as it always has, so a format that names a font for an element — every
+ * Fade In import does — exports exactly as before.
+ */
+export function printsElementFonts(template: Partial<Pick<FormattingTemplate, 'id' | 'scriptTypeGroup'>> | null | undefined): boolean {
+  if (!template) return false;
+  return template.id === '__manuscript__' || template.id === '__short_story__' || template.scriptTypeGroup === 'Prose';
+}
+
+/**
  * Each element's print style, by element id, from these rules. A rule that is
  * turned off is not drawn by the editor's stylesheet either, so the element
  * prints with the screenplay style it shows on screen.
  */
-export function printStyleResolver(template: Pick<FormattingTemplate, 'rules'> | null | undefined): PrintStyleOf {
+export function printStyleResolver(
+  template: (Pick<FormattingTemplate, 'rules'> & Partial<Pick<FormattingTemplate, 'id' | 'scriptTypeGroup'>>) | null | undefined,
+): PrintStyleOf {
   const cache = new Map<string, PrintStyle>();
+  const fonts = printsElementFonts(template);
   return (elementId) => {
     let style = cache.get(elementId);
     if (!style) {
       const rule = template?.rules && Object.hasOwn(template.rules, elementId) ? template.rules[elementId] : null;
       style = rule?.enabled
-        ? { uppercase: rule.textTransform === 'uppercase', lowercase: rule.textTransform === 'lowercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left', fontFamily: rule.fontFamily || null }
+        ? { uppercase: rule.textTransform === 'uppercase', lowercase: rule.textTransform === 'lowercase', bold: !!rule.bold, italic: !!rule.italic, underline: !!rule.underline, align: rule.textAlign ?? 'left', fontFamily: (fonts && rule.fontFamily) || null }
         : fallbackStyle(elementId);
       cache.set(elementId, style);
     }

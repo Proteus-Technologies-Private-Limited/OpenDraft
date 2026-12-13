@@ -49,8 +49,9 @@ export function roundWordCount(words: number): number {
   return Math.max(step, Math.round(words / step) * step);
 }
 
-// A grouped number ("85,000", "85.000", "85 000", "85'000", or with the Arabic separator) or a plain one.
-const NUMBER = /\d{1,3}(?:([,.'\u00a0\u202f\u066c ])\d{3})+|\d+/;
+// A grouped number ("85,000", "85.000", "85 000", "85'000", with the Arabic
+// separator, or in Indian grouping, "1,50,000") or a plain one.
+const NUMBER = /\d{1,3}(?:([,.'\u00a0\u202f\u066c ])\d{2,3})(?:\1\d{2,3})*|\d+/;
 
 /**
  * The line with its number replaced by `count`, grouped with the separator the
@@ -62,7 +63,11 @@ export function withWordCount(line: string, count: number): string {
   if (!match) return line;
   const separator = match[1] ?? ',';
   const digits = String(Math.max(0, Math.round(count)));
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  // A line grouped in twos above the thousands (1,50,000) keeps that grouping.
+  const indian = !!match[1] && match[0].split(separator).slice(1, -1).some((group) => group.length === 2);
+  const grouped = indian
+    ? digits.replace(/\B(?=(\d{2})*\d{3}$)/g, separator)
+    : digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
   return line.slice(0, match.index) + grouped + line.slice(match.index + match[0].length);
 }
 

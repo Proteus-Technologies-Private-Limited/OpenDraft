@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { testSchema } from '../test/screenplaySchema';
 import { bodyWordCount, formatWordCount, roundWordCount, withWordCount } from './titlePageWordCount';
-import { wordCountUpdate } from '../editor/extensions/TitlePage';
+import { titlePageWordCountJSON, wordCountUpdate } from '../editor/extensions/TitlePage';
 
 const s = testSchema;
 const tp = (field: string, text = '', attrs: Record<string, unknown> = {}) =>
@@ -33,6 +33,10 @@ describe('the title page word count', () => {
   it('changes only the number, grouped as the line already groups it', () => {
     expect(withWordCount('about 85,000 words', 86_000)).toBe('about 86,000 words');
     expect(withWordCount('environ 85 000 mots', 1_200)).toBe('environ 1 200 mots');
+    // Indian grouping, as Hindi, Bengali and Tamil interfaces write it.
+    expect(withWordCount('लगभग 1,50,000 शब्द', 151_000)).toBe('लगभग 1,51,000 शब्द');
+    expect(withWordCount('लगभग 1,50,000 शब्द', 12_50_000)).toBe('लगभग 12,50,000 शब्द');
+    expect(withWordCount(withWordCount('about 1,50,000 words', 151_000), 152_000)).toBe('about 1,52,000 words');
     expect(withWordCount('ca. 900 Wörter', 1_000)).toBe('ca. 1,000 Wörter');
     expect(withWordCount('word count to follow', 1_000)).toBe('word count to follow');
   });
@@ -59,5 +63,15 @@ describe('the title page word count', () => {
   it('does nothing on a page without a word count', () => {
     const doc = s.nodes.doc.create(null, [tp('title', 'Beacon', { tpTitle: 'Beacon' }), action(words(10))]);
     expect(wordCountUpdate(EditorState.create({ schema: s, doc }))).toBeNull();
+  });
+});
+
+describe('titlePageWordCountJSON', () => {
+  it('exports the count as it stands, without changing the editor', () => {
+    const doc = s.nodes.doc.create(null, [tp('wordCount', 'about 0 words'), action(words(250))]);
+    const state = EditorState.create({ schema: s, doc });
+    const json = titlePageWordCountJSON(state) as { content: Array<{ content?: Array<{ text: string }> }> };
+    expect(json.content[0].content?.[0].text).toBe('about 300 words');
+    expect(state.doc.firstChild?.textContent).toBe('about 0 words');
   });
 });
