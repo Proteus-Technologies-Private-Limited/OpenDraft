@@ -400,6 +400,16 @@
     "titlePlaceholder": "ଟିପ୍ପଣୀ ଶୀର୍ଷକ...",
     "generalPlaceholder": "ଆପଣଙ୍କ ଟିପ୍ପଣୀ ଲେଖନ୍ତୁ...",
     "generalPrintTitle": "ଏକ ସାଧାରଣ ଟିପ୍ପଣୀ କେବଳ ସ୍କ୍ରିପ୍ଟର ଶେଷରେ ଛପା ହୋଇପାରେ",
-    "deleteGeneralConfirm": "ଏହି ସାଧାରଣ ଟିପ୍ପଣୀ ଡିଲିଟ୍ କରିବେ?"
+    "deleteGeneralConfirm": "ଏହି ସାଧାରଣ ଟିପ୍ପଣୀ ଡିଲିଟ୍ କରିବେ?",
+    "setupBadge": "ସେଟଅପ",
+    "unpaidSetupBadge": "ସେଟଅପ · ପେଅଫ ନାହିଁ",
+    "payoffBadge": "ପେଅଫ",
+    "payoffNoSetupBadge": "ପେଅଫ · ସେଟଅପ ନାହିଁ",
+    "storyLinkTitle": "ସେଟଅପ ବା ପେଅଫ",
+    "storyLinkNone": "ସେଟଅପ କିମ୍ବା ପେଅଫ ନୁହେଁ",
+    "storyLinkSetup": "ସେଟଅପ",
+    "storyLinkPayoff": "ପେଅଫ, କୌଣସି ସେଟଅପ ଯୋଡ଼ା ନାହିଁ",
+    "storyLinkPaysOff": "ଏହାର ପେଅଫ: {{setup}}",
+    "storyLinkUntitled": "ଶୀର୍ଷକହୀନ ସେଟଅପ"
   }
 }

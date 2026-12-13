@@ -160,7 +160,16 @@
     "inNoPlotline": "{{scene}} — ليس في أي خط درامي",
     "addHint": "أضف خطًا دراميًا — القصة أ، القصة ب، قوس شخصية — ثم انقر المشاهد التي تحمله.",
     "deleteHeader": "حذف الخط الدرامي",
-    "deleteConfirm": "حذف “{{name}}”؟ تبقى مشاهده ونقاطه الدرامية في السيناريو؛ وتغادر هذا الخط الدرامي فقط."
+    "deleteConfirm": "حذف “{{name}}”؟ تبقى مشاهده ونقاطه الدرامية في السيناريو؛ وتغادر هذا الخط الدرامي فقط.",
+    "setupsPayoffs": "التمهيدات والثمار",
+    "setupsSummary": "التمهيدات: {{setups}} · بلا ثمرة: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nانقر للانتقال إلى المشهد",
+    "linksAtScene": "التمهيدات والثمار في المشهد {{number}} — الانتقال إلى المشهد",
+    "setupLine": "تمهيد: {{label}}",
+    "unpaidSetupLine": "تمهيد بلا ثمرة: {{label}}",
+    "payoffLine": "ثمرة: {{label}}",
+    "orphanPayoffLine": "ثمرة بلا تمهيد: {{label}}",
+    "untitledNote": "ملاحظة بلا عنوان"
   },
   "indexCards": {
     "title": "البطاقات",
@@ -207,7 +216,12 @@
     "sequenceName": "اسم التتابع",
     "renameSequence": "إعادة تسمية التتابع",
     "deleteSequence": "حذف التتابع (يمكن التراجع)",
-    "untitledSection": "قسم بلا عنوان"
+    "untitledSection": "قسم بلا عنوان",
+    "target": "الهدف",
+    "targetTitle": "هدف الصفحات لهذا المشهد",
+    "targetForScene": "هدف الصفحات للمشهد {{number}}",
+    "targetProgress": "الصفحات المكتوبة / الهدف",
+    "targetFailed": "تعذّر تعيين هدف الصفحات."
   },
   "relMap": {
     "characterA": "الشخصية أ",

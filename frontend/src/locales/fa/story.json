@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — در هیچ خط داستانی نیست",
     "addHint": "یک خط داستانی اضافه کنید — داستان اصلی، داستان فرعی، قوس یک شخصیت — سپس روی سکانس‌هایی که آن را پیش می‌برند کلیک کنید.",
     "deleteHeader": "حذف خط داستانی",
-    "deleteConfirm": "«{{name}}» حذف شود؟ سکانس‌ها و بیت‌های آن در فیلمنامه می‌مانند؛ فقط از این خط داستانی بیرون می‌روند."
+    "deleteConfirm": "«{{name}}» حذف شود؟ سکانس‌ها و بیت‌های آن در فیلمنامه می‌مانند؛ فقط از این خط داستانی بیرون می‌روند.",
+    "setupsPayoffs": "کاشت‌ها و برداشت‌ها",
+    "setupsSummary": "کاشت‌ها: {{setups}} · بی‌برداشت: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nبرای رفتن به صحنه کلیک کنید",
+    "linksAtScene": "کاشت‌ها و برداشت‌ها در صحنهٔ {{number}} — رفتن به صحنه",
+    "setupLine": "کاشت: {{label}}",
+    "unpaidSetupLine": "کاشت بی‌برداشت: {{label}}",
+    "payoffLine": "برداشت: {{label}}",
+    "orphanPayoffLine": "برداشت بی‌کاشت: {{label}}",
+    "untitledNote": "یادداشت بی‌عنوان"
   },
   "indexCards": {
     "title": "کارت‌ها",
@@ -191,7 +200,12 @@
     "sequenceName": "نام توالی",
     "renameSequence": "تغییر نام توالی",
     "deleteSequence": "حذف توالی (قابل واگرد)",
-    "untitledSection": "بخش بدون عنوان"
+    "untitledSection": "بخش بدون عنوان",
+    "target": "هدف",
+    "targetTitle": "هدف صفحه برای این صحنه",
+    "targetForScene": "هدف صفحه برای صحنهٔ {{number}}",
+    "targetProgress": "صفحه‌های نوشته‌شده / هدف",
+    "targetFailed": "تعیین هدف صفحه ممکن نشد."
   },
   "relMap": {
     "characterA": "شخصیت الف",

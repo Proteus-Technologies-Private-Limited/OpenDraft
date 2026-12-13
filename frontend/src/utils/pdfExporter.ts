@@ -59,6 +59,8 @@ import {
 } from './footnotes';
 import { noteEntryLabel } from './noteNumbering';
 import { getTextLines } from './wrapText';
+import { firstLineColumns } from './firstLineIndent';
+import { activeTemplate, printStyleResolver, type PrintStyle, type PrintStyleOf } from './printStyle';
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset, sliceParagraphRuns } from './paragraphPagination';
 import { withElementNumbers, elementNumberOf, numberingRulesOf } from './elementNumbers';
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
@@ -120,21 +122,8 @@ const charsPerLine = (typeName: string): number => {
 // template via getSpaceBefore() — see utils/elementSpacing.ts, which pagination
 // and the DOCX exporter read too.
 
-// Types that render in uppercase (CSS text-transform: uppercase)
-const UPPERCASE_TYPES = new Set([
-  'sceneHeading', 'character', 'transition', 'shot', 'newAct', 'endOfAct', 'castList',
-]);
-
-// Types that are centered (CSS text-align: center)
-const CENTERED_TYPES = new Set(['newAct', 'endOfAct', 'showEpisode']);
-
-// Types that are right-aligned (CSS text-align: right)
-const RIGHT_ALIGNED_TYPES = new Set(['transition']);
-
-// Types with inherent CSS styles applied by element class
-const BOLD_TYPES = new Set(['sceneHeading', 'newAct', 'endOfAct', 'showEpisode']);
-const ITALIC_TYPES = new Set(['lyrics']);
-const UNDERLINE_TYPES = new Set(['newAct']);
+/** The id an element's style is kept under: its type, or a custom element's own id. */
+const elementKey = (n: { typeName: string; attrs?: Record<string, unknown> }) => elementIdOf({ type: n.typeName, attrs: n.attrs });
 
 // Dialogue-family types
 const DIALOGUE_BLOCK_TYPES = new Set(['dialogue', 'parenthetical', 'lyrics']);
@@ -194,14 +183,13 @@ export function extractRuns(node: JSONContent): TextRun[] {
   return runs;
 }
 
-/** Apply type-level CSS styles (bold, italic, underline) to runs */
-function applyTypeStyles(runs: TextRun[], typeName: string): TextRun[] {
-  const forceBold = BOLD_TYPES.has(typeName);
-  const forceItalic = ITALIC_TYPES.has(typeName);
-  const forceUnderline = UNDERLINE_TYPES.has(typeName);
-  if (!forceBold && !forceItalic && !forceUnderline) return runs;
+/** Apply the element's own bold, italic and underline (utils/printStyle) to runs */
+function applyTypeStyles(runs: TextRun[], style: PrintStyle): TextRun[] {
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, lowercase } = style;
+  if (!forceBold && !forceItalic && !forceUnderline && !lowercase) return runs;
   return runs.map(r => ({
     ...r,
+    text: lowercase ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
@@ -218,16 +206,16 @@ function applyTypeStyles(runs: TextRun[], typeName: string): TextRun[] {
  * can write it is never embedded and a Hindi AV script or a Cyrillic
  * simultaneous speech comes out of the exporter blank.
  */
-function collectNestedText(node: JSONContent, out: StyledText[], documentFont?: string): void {
+function collectNestedText(node: JSONContent, out: StyledText[], printStyle: PrintStyleOf, documentFont?: string): void {
   const content = node.content ?? [];
   if (content.some((child) => child.type === 'text')) {
-    const runs = applyTypeStyles(extractRuns(node), String(node.type ?? ''));
+    const runs = applyTypeStyles(extractRuns(node), printStyle(elementIdOf(node as { type?: string; attrs?: Record<string, unknown> })));
     for (const run of runs) {
       out.push({ text: run.text, bold: run.bold, italic: run.italic, sans: isSansFamily(run.fontFamily || documentFont) });
     }
   }
   for (const child of content) {
-    if (child.type !== 'text') collectNestedText(child, out, documentFont);
+    if (child.type !== 'text') collectNestedText(child, out, printStyle, documentFont);
   }
 }
 
@@ -889,6 +877,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Line spacing (utils/lineSpacing): how far apart each element's lines are
   // drawn, from the same template the editor paginates with.
   const lineSpacing = options?.template ? lineSpacingResolver(options.template) : getLineSpacing();
+  const template = options?.template ?? activeTemplate();
+  const firstLineIndents = template;
+  // Each element's case, weight and alignment, for this render only (utils/printStyle).
+  const printStyle = printStyleResolver(template);
   /** The pitch of an element's lines, in points — 12 at standard spacing. */
   const lineHeightPtOf = (n: { typeName: string; attrs?: Record<string, unknown> }): number =>
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
@@ -1004,14 +996,21 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
 
     const rawRuns = extractRuns(node);
-    const styled = applyTypeStyles(rawRuns, typeName);
+    const elementId = elementIdOf({ type: typeName, attrs: node.attrs as Record<string, unknown> | undefined });
+    const styled = applyTypeStyles(rawRuns, printStyle(elementId));
     // References anchored in this block. A superscript rides beside the text
     // and advances nothing; a bracketed one is spliced in as real characters,
     // padded to the width the editor reserved — see utils/footnotes.
     const refs = plan?.refsByNode.get(index);
-    const runs = refs && refs.length > 0
+    const marked = refs && refs.length > 0
       ? applyFootnoteMarkers(styled, refs, plan!.settings.markerStyle, plan!.markerWidth)
       : styled;
+    // A first-line indent is drawn and measured as leading spaces, exactly as
+    // pagination counts it; fragment offsets step back over it below.
+    const indent = firstLineColumns(firstLineIndents, elementId, FONT_SCALE);
+    const runs: TextRun[] = indent > 0
+      ? [{ text: ' '.repeat(indent), bold: false, italic: false, underline: false }, ...marked]
+      : marked;
     const text = getPlainText(runs);
     const cpl = charsPerLine(typeName);
     const pageLines = Math.floor((pageHeightPt - topMarginPt - bottomMarginPt) / LINE_HEIGHT_PT);
@@ -1044,12 +1043,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             wrapForDrawing(
               sliceParagraphRuns(runs, line.from, line.to),
               Infinity,
-              UPPERCASE_TYPES.has(typeName),
+              printStyle(elementId).uppercase,
             ),
           ),
           continuation: part > 0,
-          fragmentFrom: originalTextOffset(plan, index, fragment.from),
-          fragmentTo: originalTextOffset(plan, index, fragment.to),
+          fragmentFrom: originalTextOffset(plan, index, Math.max(0, fragment.from - indent)),
+          fragmentTo: originalTextOffset(plan, index, Math.max(0, fragment.to - indent)),
         });
       });
     } else
@@ -1082,7 +1081,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // A dialogue block broken across a page repeats the character name.
     if (node.typeName === 'character') drawn.push({ text: node.plainText, sans: isSansFamily(documentFont) });
     // A block that draws itself carries its text below the run list.
-    if (node.raw) collectNestedText(node.raw, drawn, documentFont);
+    if (node.raw) collectNestedText(node.raw, drawn, printStyle, documentFont);
   }
   for (const it of titleItems) {
     if (it.kind === 'text') drawn.push({ text: it.text || '', bold: it.field === 'title', sans: isSansFamily(it.font || documentFont) });
@@ -1506,7 +1505,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
           return {
             type: childType,
             text: getPlainText(runs),
-            runs: applyTypeStyles(runs, childType),
+            runs: applyTypeStyles(runs, printStyle(childType)),
             number: elementNumberOf(child),
           };
         }));
@@ -1588,11 +1587,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
               const runs = dualRowRuns(markedRuns[cell.column][cell.child], cell.drawFrom, cell.drawTo);
               renderElement(
                 pdf,
-                wrapForDrawing(runs, Infinity, UPPERCASE_TYPES.has(cell.type)),
+                wrapForDrawing(runs, Infinity, printStyle(cell.type).uppercase),
                 left * PTS_PER_INCH,
                 right * PTS_PER_INCH,
                 currentY,
-                cell.type,
+                printStyle(cell.type).align,
                 fonts,
                 revisionMarkX,
               );
@@ -1647,10 +1646,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         for (const child of children) {
           const [leftIn, rightIn] = dualChildBounds(col, child.type);
           const wrapped = wrapForDrawing(
-            child.runs, dualCharsPerLine(child.type), UPPERCASE_TYPES.has(child.type),
+            child.runs, dualCharsPerLine(child.type), printStyle(child.type).uppercase,
           );
           renderElement(
-            pdf, wrapped, leftIn * PTS_PER_INCH, rightIn * PTS_PER_INCH, y, child.type, fonts,
+            pdf, wrapped, leftIn * PTS_PER_INCH, rightIn * PTS_PER_INCH, y, printStyle(child.type).align, fonts,
             revisionMarkX,
           );
           if (child.number) drawElementNumber(pdf, child.number, leftIn * PTS_PER_INCH, y, fonts);
@@ -1748,7 +1747,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const leftPt = indents[0] * PTS_PER_INCH;
     const rightPt = indents[1] * PTS_PER_INCH;
     const maxChars = charsPerLine(typeName);
-    const forceUpper = UPPERCASE_TYPES.has(typeName);
+    const styleKey = elementKey(node);
+    const forceUpper = printStyle(styleKey).uppercase;
 
     const spaceBeforePt = isFirstElement ? 0 : spaceBeforePtOf(node);
 
@@ -1778,7 +1778,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const measure = (at: number): BlockPart => {
       const n = nodes[at];
       const w = n.fragmentWrapped ?? wrapForDrawing(
-        n.runs, charsPerLine(n.typeName), UPPERCASE_TYPES.has(n.typeName),
+        n.runs, charsPerLine(n.typeName), printStyle(elementKey(n)).uppercase,
       );
       const sb = spaceBeforePtOf(n);
       const lh = lineHeightPtOf(n);
@@ -1842,7 +1842,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       if (withSpaceBefore) currentY += part.sbPt;
       renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
-        currentY, dNode.typeName, fonts, revisionMarkX, part.lineHeightPt,
+        currentY, printStyle(elementKey(dNode)).align, fonts, revisionMarkX, part.lineHeightPt,
       );
       const partLead = (part.lineHeightPt - LINE_HEIGHT_PT) / 2;
       const partNumber = elementNumberOf(dNode);
@@ -2001,7 +2001,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
 
     // Render the element
-    renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, typeName, fonts, revisionMarkX, lineHeightPt);
+    renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt);
     const number = elementNumberOf(node);
     if (number) drawElementNumber(pdf, number, leftPt, currentY + leadPt, fonts);
 
@@ -2304,15 +2304,16 @@ function renderElement(
   leftPt: number,
   rightPt: number,
   startY: number,
-  typeName: string,
+  /** The element's alignment (utils/printStyle). */
+  align: PrintStyle['align'],
   fonts: FontContext,
   /** Where to draw a revised line's margin mark; null draws none. */
   revisionMarkX: RevisionMarker | null = null,
   /** The element's line pitch (utils/lineSpacing); 12pt at standard spacing. */
   lineHeightPt: number = LINE_HEIGHT_PT,
 ): void {
-  const isCentered = CENTERED_TYPES.has(typeName);
-  const isRightAligned = RIGHT_ALIGNED_TYPES.has(typeName);
+  const isCentered = align === 'center';
+  const isRightAligned = align === 'right';
   const maxWidthPt = rightPt - leftPt;
   // Opened-up lines sit in the middle of their taller slot, as the editor's
   // CSS line box centres them. At standard spacing this is 0.
