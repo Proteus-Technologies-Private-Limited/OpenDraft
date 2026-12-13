@@ -26,6 +26,9 @@ The first version covers:
   does not change the speaker: later dialogue remains attributed to HAMLET until
   a new cue or speech boundary. This structural check does not interpret entrances
   or infer a speaker from stage-direction text.
+- Page count outside the format's `lengthTarget` (Film Screenplay 90–120,
+  1-Hour TV Drama 45–75, Multi-Cam Sitcom 35–65). Formats without one, and
+  formats imported from another app, skip it. Copies of a format keep it.
 - All unresolved script notes, including empty roots with replies. Resolved
   notes are excluded. General notes and Fountain notes are not threaded script notes and are not treated as open
   review tasks by this report. Note anchors are shared with Open Notes and include
