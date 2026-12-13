@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import JSZip from 'jszip';
 import { DOMParser as XmlDOMParser } from '@xmldom/xmldom';
-import { draftTexts, parseScrivener, scrivenerFolderZip } from './scrivenerImport';
+import { draftTexts, isScrivenerZip, parseScrivener, scrivenerFolderZip } from './scrivenerImport';
 
 beforeAll(() => {
   (globalThis as { DOMParser?: unknown }).DOMParser ??= XmlDOMParser;
@@ -61,10 +61,38 @@ describe('Scrivener import', () => {
   it('lists the Draft documents in binder order, without those left out of the compile', () => {
     expect(draftTexts(binder(item('UUID="A"', 'One', item('UUID="B"', 'Two')) + item('UUID="C"', 'Off', '', 'No'))))
       .toEqual([
-        { path: 'Files/Data/A/content.rtf', title: 'One' },
-        { path: 'Files/Data/B/content.rtf', title: 'Two' },
+        { paths: ['Files/Data/A/content.rtf'], title: 'One' },
+        { paths: ['Files/Data/B/content.rtf'], title: 'Two' },
       ]);
-    expect(draftTexts(binder(item('ID="7"', 'Old'))).map((t) => t.path)).toEqual(['Files/Docs/7.rtf']);
+    expect(draftTexts(binder(item('ID="7"', 'Old'))).map((t) => t.paths))
+      .toEqual([['Files/Docs/7.rtf', 'Files/Docs/7.rtfd/TXT.rtf']]);
+  });
+
+  it('leaves out documents whose IncludeInCompile is missing, as Scrivener writes an unticked box', () => {
+    const unticked = `<BinderItem UUID="U" Type="Text"><Title>Unticked</Title><MetaData></MetaData></BinderItem>`;
+    expect(draftTexts(binder(item('UUID="A"', 'One') + unticked)).map((t) => t.title)).toEqual(['One']);
+    // A binder with no compile flags at all keeps every document.
+    const bare = `<BinderItem UUID="A" Type="Text"><Title>One</Title></BinderItem>`;
+    expect(draftTexts(binder(bare)).map((t) => t.title)).toEqual(['One']);
+  });
+
+  it('refuses binder ids that would reach outside the project', () => {
+    expect(draftTexts(binder(item('UUID="../../../../etc"', 'Bad') + item('ID="../x"', 'Bad2') + item('UUID="A"', 'Ok'))))
+      .toEqual([{ paths: ['Files/Data/A/content.rtf'], title: 'Ok' }]);
+  });
+
+  it('reads a Scrivener 2 document kept as an .rtfd bundle', async () => {
+    const parsed = await parseScrivener(await project({
+      'Old.scrivx': binder(item('ID="4"', 'Pictures')),
+      'Files/Docs/4.rtfd/TXT.rtf': sceneRtf('INT. GALLERY - DAY', 'Frames.', 'ANN', 'Look.'),
+    }));
+    expect(elements(parsed.doc)[0]).toEqual(['sceneHeading', 'INT. GALLERY - DAY']);
+  });
+
+  it('tells a Scrivener zip from any other zip', async () => {
+    expect(await isScrivenerZip(await v3())).toBe(true);
+    expect(await isScrivenerZip(await project({ 'notes.txt': 'x' }))).toBe(false);
+    expect(await isScrivenerZip(new TextEncoder().encode('not a zip').buffer as ArrayBuffer)).toBe(false);
   });
 
   it('reads a zipped Scrivener 3 project as one script, by layout', async () => {

@@ -71,6 +71,12 @@ export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wd
 const PROJECT_ONLY_EXTENSIONS = ['docx'];
 
 /**
+ * Built-in extensions a plugin may also read. A .zip is Scrivener's only when
+ * it holds a .scrivx; any other zip goes to a plugin that takes .zip.
+ */
+const SHARED_EXTENSIONS = ['zip'];
+
+/**
  * The app each archive format comes from, so the "cannot be opened on this
  * platform" message names the app to export from rather than always Fade In.
  */
@@ -98,7 +104,7 @@ function isBuiltInExtension(ext: string): boolean {
  * plugin, so a plugin cannot quietly change how an .fdx opens.
  */
 function pluginImporterFor(ext: string): PluginImporter | null {
-  if (!ext || isBuiltInExtension(ext) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
+  if (!ext || (isBuiltInExtension(ext) && !SHARED_EXTENSIONS.includes(ext)) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
   return pluginRegistry.getImporterFor(ext);
 }
 
@@ -415,7 +421,8 @@ async function parseScreenplayImportInternal(
   // file that failed to parse had already wiped the open script's beats, notes,
   // tags, cast and scene list, while its text stayed on screen — and saving it
   // then saved it without them.
-  const plugin = pluginImporterFor(ext);
+  const scrivenerZip = ext === 'zip' && await (await import('./scrivenerImport')).isScrivenerZip(data as ArrayBuffer);
+  const plugin = scrivenerZip ? null : pluginImporterFor(ext);
   if (plugin) {
     const parsed = await plugin.parse(filename, data);
     if (hydrateStores) resetStoresForImport();

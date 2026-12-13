@@ -19,8 +19,11 @@ import type { ParsedPdfScreenplay } from './pdfImport';
 import { t } from '../i18n';
 
 export interface ScrivenerText {
-  /** Where the document's text is, relative to the .scriv folder. */
-  path: string;
+  /**
+   * Where the document's text may be, relative to the .scriv folder, in the
+   * order to try. Scrivener 2 keeps a document with images as an .rtfd bundle.
+   */
+  paths: string[];
   title: string;
 }
 
@@ -31,17 +34,25 @@ const childElements = (el: Element, tag?: string): Element[] =>
 
 const childText = (el: Element, tag: string) => childElements(el, tag)[0]?.textContent?.trim() ?? '';
 
-function textPath(item: Element): string | null {
+/**
+ * The binder's ids become part of a path, so anything but Scrivener's own
+ * letters, digits and hyphens is refused: `../` in a crafted project must not
+ * reach files outside it.
+ */
+const SAFE_ID = /^[A-Za-z0-9-]+$/;
+
+function textPaths(item: Element): string[] {
   const uuid = item.getAttribute('UUID');
-  if (uuid) return `Files/Data/${uuid}/content.rtf`;
+  if (uuid) return SAFE_ID.test(uuid) ? [`Files/Data/${uuid}/content.rtf`] : [];
   const id = item.getAttribute('ID');
-  return id ? `Files/Docs/${id}.rtf` : null;
+  if (!id || !SAFE_ID.test(id)) return [];
+  return [`Files/Docs/${id}.rtf`, `Files/Docs/${id}.rtfd/TXT.rtf`];
 }
 
-function includedInCompile(item: Element): boolean {
+const compileFlag = (item: Element) => {
   const meta = childElements(item, 'MetaData')[0];
-  return !meta || childText(meta, 'IncludeInCompile') !== 'No';
-}
+  return meta ? childElements(meta, 'IncludeInCompile')[0] : undefined;
+};
 
 /** The Draft folder's documents in binder order, without those left out of the compile. */
 export function draftTexts(scrivx: string): ScrivenerText[] {
@@ -49,13 +60,18 @@ export function draftTexts(scrivx: string): ScrivenerText[] {
   const binder = xml.getElementsByTagName('Binder')[0];
   const draft = binder && childElements(binder, 'BinderItem').find((el) => el.getAttribute('Type') === 'DraftFolder');
   if (!draft) return [];
+  // Scrivener writes IncludeInCompile only as "Yes" and leaves it out when the
+  // box is unticked. A binder with no flag at all wasn't written by Scrivener's
+  // compile settings, so every document is taken.
+  const flagged = Array.from(draft.getElementsByTagName('IncludeInCompile')).length > 0;
+  const included = (item: Element) => !flagged || compileFlag(item)?.textContent?.trim() === 'Yes';
   const out: ScrivenerText[] = [];
   const walk = (parent: Element) => {
     for (const children of childElements(parent, 'Children')) {
       for (const item of childElements(children, 'BinderItem')) {
-        if (!includedInCompile(item)) continue;
-        const path = textPath(item);
-        if (path) out.push({ path, title: childText(item, 'Title') });
+        if (!included(item)) continue;
+        const paths = textPaths(item);
+        if (paths.length) out.push({ paths, title: childText(item, 'Title') });
         walk(item);
       }
     }
@@ -74,6 +90,15 @@ function findBinder(zip: JSZip): { path: string; folder: string } | null {
   return { path, folder: path.slice(0, path.lastIndexOf('/') + 1) };
 }
 
+/** True when a zip holds a Scrivener project, so a plugin can have every other .zip. */
+export async function isScrivenerZip(data: ArrayBuffer): Promise<boolean> {
+  try {
+    return findBinder(await JSZip.loadAsync(data)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 const projectName = (binderPath: string) => binderPath.replace(/^.*\//, '').replace(/\.scrivx$/i, '');
 
 export async function parseScrivener(data: ArrayBuffer): Promise<ParsedPdfScreenplay> {
@@ -83,7 +108,7 @@ export async function parseScrivener(data: ArrayBuffer): Promise<ParsedPdfScreen
   const texts = draftTexts(await zip.file(binder.path)!.async('string'));
   const docs: Document[] = [];
   for (const text of texts) {
-    const entry = zip.file(binder.folder + text.path);
+    const entry = text.paths.map((path) => zip.file(binder.folder + path)).find(Boolean);
     // A document with no text has no file.
     if (!entry) continue;
     const doc = readRtf(bytesAsText(await entry.async('uint8array')));
@@ -98,7 +123,7 @@ export interface ScrivenerFolderReader {
   /** The names of the .scrivx files directly in the folder. */
   binders: () => Promise<string[]>;
   readText: (path: string) => Promise<string>;
-  /** Null when the file is not there. */
+  /** Null when the file is not there, or not inside the folder. */
   readBytes: (path: string) => Promise<ArrayBuffer | null>;
 }
 
@@ -113,9 +138,14 @@ export async function scrivenerFolderZip(reader: ScrivenerFolderReader): Promise
   const scrivx = await reader.readText(binder);
   const zip = new JSZip();
   zip.file(binder, scrivx);
-  for (const { path } of draftTexts(scrivx)) {
-    const bytes = await reader.readBytes(path);
-    if (bytes) zip.file(path, bytes);
+  for (const { paths } of draftTexts(scrivx)) {
+    for (const path of paths) {
+      const bytes = await reader.readBytes(path);
+      if (bytes) {
+        zip.file(path, bytes);
+        break;
+      }
+    }
   }
   return zip.generateAsync({ type: 'arraybuffer' });
 }

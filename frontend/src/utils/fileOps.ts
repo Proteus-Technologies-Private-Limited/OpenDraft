@@ -429,17 +429,6 @@ function extensionOf(name: string): string {
 }
 
 /**
- * Open a file whose reading mode depends on its extension.
- *
- * Screenplay import accepts both plain-text formats (.fountain, .fdx) and
- * archives (.fadein), but which one the user picks isn't known until the
- * dialog closes — so the read mode has to be decided from the chosen name.
- *
- * Note: on Android Tauri the native picker reads through ContentResolver as
- * text only, so archives come back with `bytes: null`; callers should report
- * that rather than trying to parse the string.
- */
-/**
  * A Scrivener project is a folder: the .scriv itself, which macOS shows as one
  * file, or the folder holding the .scrivx picked inside it elsewhere.
  */
@@ -455,16 +444,29 @@ function scrivenerFolderOf(path: string): { folder: string; name: string } | nul
 async function readScrivenerFolder(folder: string): Promise<ArrayBuffer> {
   const { invoke } = await import('@tauri-apps/api/core');
   const { scrivenerFolderZip } = await import('./scrivenerImport');
-  const sep = folder.includes('\\') ? '\\' : '/';
-  const at = (rel: string) => [folder, ...rel.split('/')].join(sep);
+  // Every path after the binder's own name comes from inside the binder, so
+  // each read goes through the command that refuses anything outside the folder.
+  const inFolder = (relative: string) =>
+    withTimeout(invoke<ArrayBuffer>('read_file_in_folder', { folder, relative }), FILE_TIMEOUT_MS, timedOutMessage(relative));
   return scrivenerFolderZip({
     binders: async () => (await invoke<Array<{ name: string; is_dir: boolean }>>('list_dir_entries', { path: folder, extension: 'scrivx' }))
       .filter((e) => !e.is_dir).map((e) => e.name),
-    readText: (rel) => invoke<string>('read_text_file', { path: at(rel) }),
-    readBytes: (rel) => readBinaryPath(at(rel)).catch(() => null),
+    readText: async (rel) => new TextDecoder('utf-8').decode(await inFolder(rel)),
+    readBytes: (rel) => inFolder(rel).catch(() => null),
   });
 }
 
+/**
+ * Open a file whose reading mode depends on its extension.
+ *
+ * Screenplay import accepts both plain-text formats (.fountain, .fdx) and
+ * archives (.fadein), but which one the user picks isn't known until the
+ * dialog closes — so the read mode has to be decided from the chosen name.
+ *
+ * Note: on Android Tauri the native picker reads through ContentResolver as
+ * text only, so archives come back with `bytes: null`; callers should report
+ * that rather than trying to parse the string.
+ */
 export async function openTextOrBinaryFile(
   filters: FileFilter[] | undefined,
   binaryExtensions: string[],
@@ -628,8 +630,12 @@ export async function pickImportFiles(extensions: string[], folder: boolean): Pr
     const out: PickedImportFile[] = [];
     for (const path of paths) {
       const name = path.split(/[/\\]/).pop() || 'file';
-      out.push(await readPicked(name, wanted(name), () =>
-        withTimeout(readBinaryPath(path), FILE_TIMEOUT_MS, timedOutMessage(name))));
+      // A picked .scrivx is read as the project folder around it, as File ▸ Import does.
+      const scrivener = wanted(name) ? scrivenerFolderOf(path) : null;
+      out.push(scrivener
+        ? await readPicked(scrivener.name, true, () => readScrivenerFolder(scrivener.folder))
+        : await readPicked(name, wanted(name), () =>
+          withTimeout(readBinaryPath(path), FILE_TIMEOUT_MS, timedOutMessage(name))));
     }
     return out;
   }
