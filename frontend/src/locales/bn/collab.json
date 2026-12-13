@@ -400,6 +400,16 @@
     "titlePlaceholder": "নোটের শিরোনাম...",
     "generalPlaceholder": "আপনার নোট লিখুন...",
     "generalPrintTitle": "সাধারণ নোট শুধু স্ক্রিপ্টের শেষে ছাপা যায়",
-    "deleteGeneralConfirm": "এই সাধারণ নোট মুছবেন?"
+    "deleteGeneralConfirm": "এই সাধারণ নোট মুছবেন?",
+    "setupBadge": "সেটআপ",
+    "unpaidSetupBadge": "সেটআপ · পেঅফ নেই",
+    "payoffBadge": "পেঅফ",
+    "payoffNoSetupBadge": "পেঅফ · সেটআপ নেই",
+    "storyLinkTitle": "সেটআপ বা পেঅফ",
+    "storyLinkNone": "সেটআপ বা পেঅফ কোনোটিই নয়",
+    "storyLinkSetup": "সেটআপ",
+    "storyLinkPayoff": "পেঅফ, কোনো সেটআপ যুক্ত নেই",
+    "storyLinkPaysOff": "যার পেঅফ: {{setup}}",
+    "storyLinkUntitled": "শিরোনামহীন সেটআপ"
   }
 }
