@@ -46,6 +46,27 @@ describe('pitch document', () => {
     expect(chars[2].description).toBe('Learns to look up.');
   });
 
+  it('lists a character once when the profile and the cue are spelled differently', () => {
+    const doc: JSONContent = { type: 'doc', content: [
+      el('character', 'SAM (YOUNG)'), el('dialogue', 'Hi.'), el('character', 'ROSA'), el('dialogue', 'Hey.'),
+    ] };
+    const chars = pitchCharacters(doc, [profile('Rosa', { role: 'Lead', images: ['r'] }), profile('SAM', { role: 'Supporting' })], (id) => id);
+    expect(chars.map((c) => [c.name, c.role, c.imageUrl])).toEqual([['Rosa', 'Lead', 'r'], ['SAM', 'Supporting', null]]);
+  });
+
+  it('keeps Contact and Representation together, with their labels, after a long bio', async () => {
+    const bio = Array.from({ length: 22 }, (_, i) => `Line ${i} of a long biography that goes on.`).join('\n');
+    const pages = await pageText(await pitchDocumentPdf({
+      details: { ...details, logline: '', synopsis: '', genre: '', bio, contact: 'a@example.com\n555 0100', representation: 'Agency\nAgent' },
+      length: '', characters: [],
+    }, text, async () => null));
+    const last = pages[pages.length - 1];
+    expect(last).toContain('CONTACT');
+    expect(last).toContain('a@example.com');
+    expect(last).toContain('REPRESENTATION');
+    expect(last).toContain('Agent');
+  });
+
   it('writes the cover, the story, the glance, characters and the writer, leaving out empty pages', async () => {
     const characters = pitchCharacters(script, [profile('ROSA', { role: 'Lead', description: 'An astronomer.' })], () => null);
     const pages = await pageText(await pitchDocumentPdf({ details, length: '3 pages · about 0:30', characters }, text, async () => null));

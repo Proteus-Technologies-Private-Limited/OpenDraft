@@ -12,6 +12,7 @@ import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile } from '../stores/editorStore';
 import type { SubmissionDetails } from './submissionPackage';
 import { computeCharacterDialogue } from './scriptStatistics';
+import { characterKey } from './nodeText';
 import { plainText } from './scriptReports';
 import { embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
 import { pdfTextKit } from './pdfTextKit';
@@ -67,24 +68,37 @@ export function pitchCharacters(
   profiles: CharacterProfile[],
   imageUrl: (assetId: string) => string | null,
 ): PitchCharacter[] {
-  const lines = new Map(computeCharacterDialogue(doc, profiles).map((c) => [c.name, c.lineCount]));
-  const byName = new Map(profiles.map((p) => [p.name, p]));
-  const names = new Set([
+  // Cues are upper-case and may carry an extension ("SAM (YOUNG)"); profiles
+  // keep the writer's spelling. Both are matched by the same key, so one
+  // character is listed once.
+  const lines = new Map<string, number>();
+  const spoken = new Map<string, string>();
+  for (const c of computeCharacterDialogue(doc, profiles)) {
+    const key = characterKey(c.name);
+    if (!key) continue;
+    lines.set(key, (lines.get(key) ?? 0) + c.lineCount);
+    if (!spoken.has(key)) spoken.set(key, c.name);
+  }
+  const byKey = new Map(profiles.map((p) => [characterKey(p.name), p]));
+  const keys = new Set([
     ...lines.keys(),
-    ...profiles.filter((p) => p.role || p.description || p.arc || p.images?.length).map((p) => p.name),
+    ...profiles.filter((p) => p.role || p.description || p.arc || p.images?.length).map((p) => characterKey(p.name)),
   ]);
-  return [...names]
-    .map((name) => {
-      const profile = byName.get(name);
+  keys.delete('');
+  return [...keys]
+    .map((key) => {
+      const profile = byKey.get(key);
       return {
-        name,
+        key,
+        name: profile?.name ?? spoken.get(key) ?? key,
         role: profile?.role ?? '',
         age: profile?.age ?? '',
         description: plainText(profile?.description ?? '') || plainText(profile?.arc ?? ''),
         imageUrl: profile?.images?.[0] ? imageUrl(profile.images[0]) : null,
       };
     })
-    .sort((a, b) => roleRank(a.role) - roleRank(b.role) || (lines.get(b.name) ?? 0) - (lines.get(a.name) ?? 0));
+    .sort((a, b) => roleRank(a.role) - roleRank(b.role) || (lines.get(b.key) ?? 0) - (lines.get(a.key) ?? 0))
+    .map(({ key: _key, ...character }) => character);
 }
 
 const MARGIN = 54;
@@ -145,12 +159,24 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     pdf.setTextColor(0);
     y += 52;
   };
-  const label = (name: string) => {
+  /** A label never sits alone at the foot of a page: with less than three lines' room under it, it starts the next one. */
+  const label = (name: string, again: string, x = MARGIN, size = 13) => {
+    if (y + 18 + size * 1.45 * 3 > bottom) heading(again);
     pdf.setTextColor(...ACCENT);
     pdf.setFontSize(10);
-    write(name.toLocaleUpperCase(), MARGIN, y + 10, 'bold');
+    write(name.toLocaleUpperCase(), x, y + 10, 'bold');
     pdf.setTextColor(0);
     y += 18;
+  };
+  /** One line of `body`, cut short with an ellipsis when it is wider than `width`. */
+  const fitted = (body: string, width: number, style: 'normal' | 'bold' | 'italic', maxLines = 1): string[] => {
+    const lines = wrap(body, width, style);
+    if (lines.length <= maxLines) return lines;
+    const kept = lines.slice(0, maxLines);
+    let last = `${kept[maxLines - 1]}…`;
+    while (last.length > 1 && wrap(last, width, style).length > 1) last = `${last.slice(0, -2)}…`;
+    kept[maxLines - 1] = last;
+    return kept;
   };
   /** Paragraphs that run on to a fresh page under the same heading when they fill this one. */
   const flow = (body: string, size: number, again: string, x = MARGIN, width = usable, gap = size * 0.6) => {
@@ -190,13 +216,13 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
 
   if (details.synopsis.trim() || details.logline.trim()) {
     heading(text.story);
-    if (details.logline.trim()) { label(text.logline); flow(details.logline, 13, text.story); y += 8; }
-    if (details.synopsis.trim()) { label(text.synopsis); flow(details.synopsis, 12, text.story); }
+    if (details.logline.trim()) { label(text.logline, text.story); flow(details.logline, 13, text.story); y += 8; }
+    if (details.synopsis.trim()) { label(text.synopsis, text.story, MARGIN, 12); flow(details.synopsis, 12, text.story); }
   }
 
   if (glance.length) {
     heading(text.glance);
-    for (const [name, value] of glance) { label(name); flow(value, 13, text.glance); y += 6; }
+    for (const [name, value] of glance) { label(name, text.glance); flow(value, 13, text.glance); y += 6; }
   }
 
   if (characters.length) {
@@ -222,13 +248,13 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
       const tw = x + cardW - tx;
       let ty = top;
       pdf.setFontSize(15);
-      write(c.name, tx, ty + 14, 'bold');
-      ty += 22;
+      for (const line of fitted(c.name, tw, 'bold', 2)) { write(line, tx, ty + 14, 'bold'); ty += 19; }
+      ty += 3;
       const meta = [c.role, c.age].filter((v) => v.trim()).join(' · ');
       if (meta) {
         pdf.setFontSize(10);
         pdf.setTextColor(MUTED);
-        write(meta, tx, ty + 10, 'normal');
+        write(fitted(meta, tw, 'normal')[0], tx, ty + 10, 'normal');
         pdf.setTextColor(0);
         ty += 18;
       }
@@ -250,22 +276,30 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     heading(text.writer);
     if (details.bio.trim()) { flow(details.bio, 12, text.writer); y += 8; }
     const half = (usable - CARD_GAP) / 2;
-    const top = y;
-    let end = y;
-    ([[text.contact, details.contact], [text.representation, details.representation]] as const)
-      .filter(([, value]) => value.trim())
-      .forEach(([name, value], i) => {
+    const blocks = ([[text.contact, details.contact], [text.representation, details.representation]] as const)
+      .filter(([, value]) => value.trim());
+    // Side by side when both fit on what is left of a page, after a fresh
+    // page if need be; one under the other, flowing on, when they don't.
+    pdf.setFontSize(11);
+    const lineH = 11 * 1.45;
+    const height = (value: string) => 18 + value.split(/\n+/).map((p) => p.trim()).filter(Boolean)
+      .reduce((sum, para) => sum + wrap(para, half, 'normal').length * lineH, 0);
+    const tallest = Math.max(0, ...blocks.map(([, value]) => height(value)));
+    if (y + tallest > bottom && MARGIN + 52 + tallest <= bottom) heading(text.writer);
+    if (y + tallest <= bottom) {
+      const top = y;
+      let end = y;
+      blocks.forEach(([name, value], i) => {
         y = top;
         const x = MARGIN + i * (half + CARD_GAP);
-        pdf.setTextColor(...ACCENT);
-        pdf.setFontSize(10);
-        write(name.toLocaleUpperCase(), x, y + 10, 'bold');
-        pdf.setTextColor(0);
-        y += 18;
+        label(name, text.writer, x, 11);
         flow(value, 11, text.writer, x, half, 0);
         end = Math.max(end, y);
       });
-    y = end;
+      y = end;
+    } else {
+      for (const [name, value] of blocks) { label(name, text.writer, MARGIN, 11); flow(value, 11, text.writer, MARGIN, usable, 0); y += 8; }
+    }
   }
 
   const total = pdf.getNumberOfPages();
@@ -273,7 +307,7 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     pdf.setPage(n);
     pdf.setFontSize(8.5);
     pdf.setTextColor(MUTED);
-    write(details.title, MARGIN, pageH - MARGIN / 2, 'normal');
+    write(fitted(details.title, usable - 120, 'normal')[0] ?? '', MARGIN, pageH - MARGIN / 2, 'normal');
     write(text.page(n, total), pageW - MARGIN, pageH - MARGIN / 2, 'normal', { align: 'right' });
     pdf.setTextColor(0);
   }
