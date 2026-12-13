@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — ಯಾವ ಕಥಾಹಂದರದಲ್ಲೂ ಇಲ್ಲ",
     "addHint": "ಕಥಾಹಂದರ ಸೇರಿಸಿ — A ಕಥೆ, B ಕಥೆ, ಪಾತ್ರದ ಪಯಣ — ನಂತರ ಅದನ್ನು ಹೊತ್ತಿರುವ ಸೀನ್‌ಗಳನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
     "deleteHeader": "ಕಥಾಹಂದರ ಅಳಿಸಿ",
-    "deleteConfirm": "“{{name}}” ಅಳಿಸಬೇಕೇ? ಅದರ ಸೀನ್‌ಗಳು ಮತ್ತು ಬೀಟ್‌ಗಳು ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ; ಈ ಕಥಾಹಂದರದಿಂದ ಮಾತ್ರ ಹೊರಹೋಗುತ್ತವೆ."
+    "deleteConfirm": "“{{name}}” ಅಳಿಸಬೇಕೇ? ಅದರ ಸೀನ್‌ಗಳು ಮತ್ತು ಬೀಟ್‌ಗಳು ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ; ಈ ಕಥಾಹಂದರದಿಂದ ಮಾತ್ರ ಹೊರಹೋಗುತ್ತವೆ.",
+    "setupsPayoffs": "ಸೆಟಪ್ ಮತ್ತು ಪೇಆಫ್",
+    "setupsSummary": "ಸೆಟಪ್: {{setups}} · ಪೇಆಫ್ ಇಲ್ಲದವು: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nದೃಶ್ಯಕ್ಕೆ ಹೋಗಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+    "linksAtScene": "ದೃಶ್ಯ {{number}} ರಲ್ಲಿನ ಸೆಟಪ್ ಮತ್ತು ಪೇಆಫ್ — ದೃಶ್ಯಕ್ಕೆ ಹೋಗಿ",
+    "setupLine": "ಸೆಟಪ್: {{label}}",
+    "unpaidSetupLine": "ಪೇಆಫ್ ಇಲ್ಲದ ಸೆಟಪ್: {{label}}",
+    "payoffLine": "ಪೇಆಫ್: {{label}}",
+    "orphanPayoffLine": "ಸೆಟಪ್ ಇಲ್ಲದ ಪೇಆಫ್: {{label}}",
+    "untitledNote": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಟಿಪ್ಪಣಿ"
   },
   "indexCards": {
     "title": "ಇಂಡೆಕ್ಸ್ ಕಾರ್ಡ್‌ಗಳು",
@@ -191,7 +200,12 @@
     "sequenceName": "ಸೀಕ್ವೆನ್ಸ್ ಹೆಸರು",
     "renameSequence": "ಸೀಕ್ವೆನ್ಸ್ ಮರುಹೆಸರಿಸಿ",
     "deleteSequence": "ಸೀಕ್ವೆನ್ಸ್ ಅಳಿಸಿ (ರದ್ದುಗೊಳಿಸಬಹುದು)",
-    "untitledSection": "ಶೀರ್ಷಿಕೆರಹಿತ ವಿಭಾಗ"
+    "untitledSection": "ಶೀರ್ಷಿಕೆರಹಿತ ವಿಭಾಗ",
+    "target": "ಗುರಿ",
+    "targetTitle": "ಈ ದೃಶ್ಯಕ್ಕೆ ಪುಟಗಳ ಗುರಿ",
+    "targetForScene": "ದೃಶ್ಯ {{number}} ಗೆ ಪುಟಗಳ ಗುರಿ",
+    "targetProgress": "ಬರೆದ ಪುಟಗಳು / ಗುರಿ",
+    "targetFailed": "ಪುಟ ಗುರಿಯನ್ನು ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ."
   },
   "relMap": {
     "characterA": "ಪಾತ್ರ A",

@@ -418,6 +418,16 @@
     "titlePlaceholder": "Заголовок заметки...",
     "generalPlaceholder": "Напишите заметку...",
     "generalPrintTitle": "Общая заметка печатается только в конце сценария",
-    "deleteGeneralConfirm": "Удалить эту общую заметку?"
+    "deleteGeneralConfirm": "Удалить эту общую заметку?",
+    "setupBadge": "Подготовка",
+    "unpaidSetupBadge": "Подготовка · без отыгрыша",
+    "payoffBadge": "Отыгрыш",
+    "payoffNoSetupBadge": "Отыгрыш · без подготовки",
+    "storyLinkTitle": "Подготовка или отыгрыш",
+    "storyLinkNone": "Не подготовка и не отыгрыш",
+    "storyLinkSetup": "Подготовка",
+    "storyLinkPayoff": "Отыгрыш, подготовка не связана",
+    "storyLinkPaysOff": "Отыгрывает: {{setup}}",
+    "storyLinkUntitled": "Подготовка без названия"
   }
 }
