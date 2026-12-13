@@ -400,6 +400,16 @@
     "titlePlaceholder": "Note title...",
     "generalPlaceholder": "Write your note...",
     "generalPrintTitle": "A general note can only print at the end of the script",
-    "deleteGeneralConfirm": "Delete this general note?"
+    "deleteGeneralConfirm": "Delete this general note?",
+    "setupBadge": "Setup",
+    "unpaidSetupBadge": "Setup · no payoff",
+    "payoffBadge": "Payoff",
+    "payoffNoSetupBadge": "Payoff · no setup",
+    "storyLinkTitle": "Setup or payoff",
+    "storyLinkNone": "Not a setup or payoff",
+    "storyLinkSetup": "Setup",
+    "storyLinkPayoff": "Payoff, no setup linked",
+    "storyLinkPaysOff": "Pays off: {{setup}}",
+    "storyLinkUntitled": "Untitled setup"
   }
 }

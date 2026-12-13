@@ -400,6 +400,16 @@
     "titlePlaceholder": "నోట్ టైటిల్...",
     "generalPlaceholder": "మీ నోట్ రాయండి...",
     "generalPrintTitle": "సాధారణ నోట్ స్క్రిప్ట్ చివరన మాత్రమే ప్రింట్ అవుతుంది",
-    "deleteGeneralConfirm": "ఈ సాధారణ నోట్‌ను తొలగించాలా?"
+    "deleteGeneralConfirm": "ఈ సాధారణ నోట్‌ను తొలగించాలా?",
+    "setupBadge": "సెటప్",
+    "unpaidSetupBadge": "సెటప్ · పేఆఫ్ లేదు",
+    "payoffBadge": "పేఆఫ్",
+    "payoffNoSetupBadge": "పేఆఫ్ · సెటప్ లేదు",
+    "storyLinkTitle": "సెటప్ లేదా పేఆఫ్",
+    "storyLinkNone": "సెటప్ కాదు, పేఆఫ్ కాదు",
+    "storyLinkSetup": "సెటప్",
+    "storyLinkPayoff": "పేఆఫ్, సెటప్ జోడించలేదు",
+    "storyLinkPaysOff": "దీని పేఆఫ్: {{setup}}",
+    "storyLinkUntitled": "శీర్షిక లేని సెటప్"
   }
 }

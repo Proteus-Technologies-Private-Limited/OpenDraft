@@ -22,6 +22,7 @@ import {
   type FootnoteMarkerStyle,
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
+import type { StoryRole } from '../utils/setupPayoff';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -577,6 +578,10 @@ export const NOTE_COLORS = [
 
 export type NoteColor = typeof NOTE_COLORS[number]['name'];
 
+export function noteColorHex(name: NoteColor): string {
+  return (NOTE_COLORS.find((color) => color.name === name) ?? NOTE_COLORS[0]).hex;
+}
+
 export interface NoteInfo extends NoteThread {
   id: string;
   content: string;
@@ -602,6 +607,10 @@ export interface NoteInfo extends NoteThread {
   /** Height in 12pt lines of this note's images, measured once after they load
    *  and then persisted, so the space reserved on the page stops guessing. */
   printImageLines?: number;
+  /** Marks the text as a setup, or as the payoff of the setup note `setupId`
+   *  (utils/setupPayoff). Optional, so older documents read back as neither. */
+  storyRole?: StoryRole;
+  setupId?: string;
 }
 
 /** Where a printing note goes. */

@@ -151,7 +151,16 @@
     "inNoPlotline": "{{scene}} – dans aucune intrigue",
     "addHint": "Ajoutez une intrigue (l’histoire A, l’histoire B, l’arc d’un personnage), puis cliquez sur les scènes qui la portent.",
     "deleteHeader": "Supprimer l’intrigue",
-    "deleteConfirm": "Supprimer « {{name}} » ? Ses scènes et ses beats restent dans le scénario ; ils quittent simplement cette intrigue."
+    "deleteConfirm": "Supprimer « {{name}} » ? Ses scènes et ses beats restent dans le scénario ; ils quittent simplement cette intrigue.",
+    "setupsPayoffs": "Préparations et paiements",
+    "setupsSummary": "Préparations : {{setups}} · Non payées : {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nCliquez pour aller à la scène",
+    "linksAtScene": "Préparations et paiements à la scène {{number}} – aller à la scène",
+    "setupLine": "Préparation : {{label}}",
+    "unpaidSetupLine": "Préparation sans paiement : {{label}}",
+    "payoffLine": "Paiement : {{label}}",
+    "orphanPayoffLine": "Paiement sans préparation : {{label}}",
+    "untitledNote": "Note sans titre"
   },
   "indexCards": {
     "title": "Fiches",

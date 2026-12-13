@@ -151,7 +151,16 @@
     "inNoPlotline": "{{scene}} — em nenhuma trama",
     "addHint": "Adicione uma trama — a história A, a história B, o arco de um personagem — e clique nas cenas que a sustentam.",
     "deleteHeader": "Excluir trama",
-    "deleteConfirm": "Excluir “{{name}}”? As cenas e os beats dela permanecem no roteiro; apenas saem desta trama."
+    "deleteConfirm": "Excluir “{{name}}”? As cenas e os beats dela permanecem no roteiro; apenas saem desta trama.",
+    "setupsPayoffs": "Preparações e pagamentos",
+    "setupsSummary": "Preparações: {{setups}} · Sem pagamento: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nClique para ir à cena",
+    "linksAtScene": "Preparações e pagamentos na cena {{number}} — ir para a cena",
+    "setupLine": "Preparação: {{label}}",
+    "unpaidSetupLine": "Preparação sem pagamento: {{label}}",
+    "payoffLine": "Pagamento: {{label}}",
+    "orphanPayoffLine": "Pagamento sem preparação: {{label}}",
+    "untitledNote": "Nota sem título"
   },
   "indexCards": {
     "title": "Fichas",

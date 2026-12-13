@@ -400,6 +400,16 @@
     "titlePlaceholder": "ਨੋਟ ਦਾ ਸਿਰਲੇਖ...",
     "generalPlaceholder": "ਆਪਣਾ ਨੋਟ ਲਿਖੋ...",
     "generalPrintTitle": "ਆਮ ਨੋਟ ਸਿਰਫ਼ ਸਕ੍ਰਿਪਟ ਦੇ ਅੰਤ 'ਤੇ ਪ੍ਰਿੰਟ ਹੋ ਸਕਦਾ ਹੈ",
-    "deleteGeneralConfirm": "ਇਹ ਆਮ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?"
+    "deleteGeneralConfirm": "ਇਹ ਆਮ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?",
+    "setupBadge": "ਸੈੱਟਅੱਪ",
+    "unpaidSetupBadge": "ਸੈੱਟਅੱਪ · ਪੇਆਫ਼ ਨਹੀਂ",
+    "payoffBadge": "ਪੇਆਫ਼",
+    "payoffNoSetupBadge": "ਪੇਆਫ਼ · ਸੈੱਟਅੱਪ ਨਹੀਂ",
+    "storyLinkTitle": "ਸੈੱਟਅੱਪ ਜਾਂ ਪੇਆਫ਼",
+    "storyLinkNone": "ਨਾ ਸੈੱਟਅੱਪ, ਨਾ ਪੇਆਫ਼",
+    "storyLinkSetup": "ਸੈੱਟਅੱਪ",
+    "storyLinkPayoff": "ਪੇਆਫ਼, ਕੋਈ ਸੈੱਟਅੱਪ ਜੁੜਿਆ ਨਹੀਂ",
+    "storyLinkPaysOff": "ਇਸ ਦਾ ਪੇਆਫ਼: {{setup}}",
+    "storyLinkUntitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਸੈੱਟਅੱਪ"
   }
 }

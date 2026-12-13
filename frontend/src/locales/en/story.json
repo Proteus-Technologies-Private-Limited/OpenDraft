@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — in no plotline",
     "addHint": "Add a plotline — the A story, the B story, a character’s arc — then click the scenes that carry it.",
     "deleteHeader": "Delete Plotline",
-    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline."
+    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline.",
+    "setupsPayoffs": "Setups & payoffs",
+    "setupsSummary": "Setups: {{setups}} · Unpaid: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nClick to go to the scene",
+    "linksAtScene": "Setups and payoffs in scene {{number}} — go to the scene",
+    "setupLine": "Setup: {{label}}",
+    "unpaidSetupLine": "Setup, no payoff: {{label}}",
+    "payoffLine": "Payoff: {{label}}",
+    "orphanPayoffLine": "Payoff, no setup: {{label}}",
+    "untitledNote": "Untitled note"
   },
   "indexCards": {
     "title": "Index Cards",

@@ -400,6 +400,16 @@
     "titlePlaceholder": "نوٹ کا عنوان...",
     "generalPlaceholder": "اپنا نوٹ لکھیں...",
     "generalPrintTitle": "عمومی نوٹ صرف اسکرپٹ کے آخر میں پرنٹ ہو سکتا ہے",
-    "deleteGeneralConfirm": "یہ عمومی نوٹ حذف کریں؟"
+    "deleteGeneralConfirm": "یہ عمومی نوٹ حذف کریں؟",
+    "setupBadge": "سیٹ اپ",
+    "unpaidSetupBadge": "سیٹ اپ · کوئی پے آف نہیں",
+    "payoffBadge": "پے آف",
+    "payoffNoSetupBadge": "پے آف · کوئی سیٹ اپ نہیں",
+    "storyLinkTitle": "سیٹ اپ یا پے آف",
+    "storyLinkNone": "نہ سیٹ اپ نہ پے آف",
+    "storyLinkSetup": "سیٹ اپ",
+    "storyLinkPayoff": "پے آف، کوئی سیٹ اپ منسلک نہیں",
+    "storyLinkPaysOff": "پے آف برائے: {{setup}}",
+    "storyLinkUntitled": "بے عنوان سیٹ اپ"
   }
 }
