@@ -22,6 +22,7 @@ import type { JSONContent } from '@tiptap/react';
 import { characterNameInBlock, isAllLower, wholeWordMatches } from '../editor/characterRename';
 import { renameCharacterData, type CharacterData } from '../stores/editorStore';
 import { renamedCharacterAttr } from './sceneDetails';
+import { characterFieldIds, normalizeSceneFieldSetup } from './sceneStatus';
 import { locationNamed, normalizeLocationName, parseLocationFromHeading } from './locationData';
 import type { LocationEntry } from '../services/api';
 import { characterKey } from './nodeText';
@@ -214,8 +215,9 @@ export function renamesCharacterData(changes: readonly RenameChange[], chosen: R
 function renameCharacterDetails(content: Record<string, unknown>, next: Record<string, unknown>, from: string, to: string): number {
   const root = next as JSONContent;
   let changed = 0;
+  const characterFields = characterFieldIds(normalizeSceneFieldSetup(content._sceneFields));
   const walk = (node: JSONContent, path: number[]) => {
-    const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to);
+    const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to, characterFields);
     if (update) {
       const copy = cloneTo(root, path);
       copy.attrs = { ...copy.attrs, [update.attr]: update.value };

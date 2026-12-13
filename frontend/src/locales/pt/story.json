@@ -1116,6 +1116,8 @@
       "revised": "Revisada",
       "locked": "Fechada",
       "pov": "Ponto de vista"
-    }
+    },
+    "restored": "Os estados e campos voltaram ao padrão.",
+    "undo": "Desfazer"
   }
 }

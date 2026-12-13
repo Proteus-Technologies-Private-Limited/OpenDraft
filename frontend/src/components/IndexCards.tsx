@@ -11,6 +11,7 @@ import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
 import { KEEP_AUTHOR_META } from '../editor/revisionMarks';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
+import { sceneFieldValue } from '../utils/sceneDetails';
 
 interface IndexCardsProps {
   editor: Editor | null;
@@ -773,11 +774,11 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                         </div>
                       )}
                     </div>
-                    {fieldSetup.fields.some((f) => scene.fields?.[f.id]) && (
+                    {fieldSetup.fields.some((f) => sceneFieldValue(scene.fields, f.id)) && (
                       <div className="index-card-fields">
-                        {fieldSetup.fields.filter((f) => scene.fields?.[f.id]).map((f) => (
+                        {fieldSetup.fields.filter((f) => sceneFieldValue(scene.fields, f.id)).map((f) => (
                           <span key={f.id} className="ic-field">
-                            <span className="ic-field-name">{sceneFieldName(f) || t('sceneStatus.unnamed')}</span> {scene.fields![f.id]}
+                            <span className="ic-field-name">{sceneFieldName(f) || t('sceneStatus.unnamed')}</span> {sceneFieldValue(scene.fields, f.id)}
                           </span>
                         ))}
                       </div>

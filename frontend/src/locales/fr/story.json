@@ -1116,6 +1116,8 @@
       "revised": "Révisée",
       "locked": "Verrouillée",
       "pov": "Point de vue"
-    }
+    },
+    "restored": "Les statuts et les champs sont revenus aux valeurs par défaut.",
+    "undo": "Annuler"
   }
 }

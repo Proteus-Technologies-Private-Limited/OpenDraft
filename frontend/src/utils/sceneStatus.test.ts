@@ -3,10 +3,11 @@ import type { JSONContent } from '@tiptap/core';
 import { block, doc } from '../test/screenplaySchema';
 import {
   DEFAULT_SCENE_FIELD_SETUP, activeSceneFieldSetup, cleanOptions, moveItem, newSceneStatus, normalizeSceneFieldSetup,
-  sceneFieldName, sceneStatusName, statusById,
+  sceneFieldName, sceneStatusName, statusById, characterFieldIds, copyOfDefaults, sceneFieldsInUse,
 } from './sceneStatus';
 import {
   EMPTY_SCENE_DETAILS, readSceneDetails, sceneDetailsAttr, sceneStatusFields, withSceneField, withSceneStatus,
+  renameCharacterInDetails, renamedCharacterAttr, sceneFieldValue,
 } from './sceneDetails';
 import { sceneStatusReport } from './sceneStatusReport';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
@@ -136,5 +137,41 @@ describe('saving the setup', () => {
 
     hydrateEditorStoresFromContent({ _notes: [] });
     expect(useEditorStore.getState().sceneFieldSetup).toBeNull();
+  });
+});
+
+describe('review fixes', () => {
+  it('refuses field and status ids that mean the prototype', () => {
+    const setup = normalizeSceneFieldSetup({
+      statuses: [{ id: '__proto__', name: 'x' }, { id: 'ok', name: 'Fine' }],
+      fields: [{ id: 'constructor', name: 'c' }, { id: '__proto__', name: 'p' }, { id: 'mood', name: 'Mood' }],
+    });
+    expect(setup?.statuses.map((s) => s.id)).toEqual(['ok']);
+    expect(setup?.fields.map((f) => f.id)).toEqual(['mood']);
+  });
+
+  it('never reads a value off Object.prototype', () => {
+    expect(sceneFieldValue({}, '__proto__')).toBe('');
+    expect(sceneFieldValue({}, 'constructor')).toBe('');
+    expect(sceneFieldValue({ mood: 'Tense' }, 'mood')).toBe('Tense');
+  });
+
+  it('renames a character in character fields only', () => {
+    const d = withSceneField(withSceneField(EMPTY_SCENE_DETAILS, 'pov', 'JOHN'), 'note', 'JOHN');
+    const next = renameCharacterInDetails(d, 'JOHN', 'JACK', characterFieldIds(null));
+    expect(next.fields).toEqual({ pov: 'JACK', note: 'JOHN' });
+  });
+
+  it('renames character fields across a project', () => {
+    const heading = { type: 'sceneHeading', attrs: { sceneDetails: sceneDetailsAttr(withSceneField(EMPTY_SCENE_DETAILS, 'pov', 'JOHN')) } };
+    const update = renamedCharacterAttr('sceneHeading', heading.attrs, 'JOHN', 'JACK', characterFieldIds(normalizeSceneFieldSetup(null)));
+    expect(readSceneDetails(update?.value).fields).toEqual({ pov: 'JACK' });
+  });
+
+  it('shows statuses only once a script uses them', () => {
+    expect(sceneFieldsInUse(null, [{}, {}])).toBe(false);
+    expect(sceneFieldsInUse(null, [{}, { status: 'outline' }])).toBe(true);
+    expect(sceneFieldsInUse(null, [{ fields: { pov: 'A' } }])).toBe(true);
+    expect(sceneFieldsInUse(copyOfDefaults(), [])).toBe(true);
   });
 });

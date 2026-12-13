@@ -170,10 +170,16 @@ export function withSceneStatus(d: SceneDetails, statusId: string): SceneDetails
   return next;
 }
 
+/** A field's value on a scene, or '' — never a value inherited from Object.prototype. */
+export function sceneFieldValue(fields: Record<string, string> | null | undefined, id: string): string {
+  const value = fields && Object.hasOwn(fields, id) ? fields[id] : '';
+  return typeof value === 'string' ? value : '';
+}
+
 /** The scene with one field's value set; an empty value clears it. */
 export function withSceneField(d: SceneDetails, fieldId: string, value: string): SceneDetails {
   const v = singleLine(value).trim();
-  if (!fieldId || UNSAFE_KEYS.has(fieldId) || v === (d.fields?.[fieldId] ?? '')) return d;
+  if (!fieldId || UNSAFE_KEYS.has(fieldId) || v === sceneFieldValue(d.fields, fieldId)) return d;
   const fields = { ...d.fields };
   if (v) fields[fieldId] = v;
   else delete fields[fieldId];
@@ -319,19 +325,28 @@ export function removePresentCharacter(d: SceneDetails, character: string): Scen
   return { ...next, present: next.present.filter((x) => x !== key) };
 }
 
+const NO_FIELDS: ReadonlySet<string> = new Set();
+
 /**
  * The details after a character is renamed. The new name keeps the old one's
  * costumes after any it already had; a rename onto a character who speaks in
  * the scene drops the old name from those present without speaking.
  */
-export function renameCharacterInDetails(d: SceneDetails, from: string, to: string): SceneDetails {
+export function renameCharacterInDetails(
+  d: SceneDetails, from: string, to: string, characterFields: ReadonlySet<string> = NO_FIELDS,
+): SceneDetails {
   const a = characterKey(from);
   const b = characterKey(to);
   if (!a || !b || a === b) return d;
+  // Character-type scene fields (the POV field, say) name the character too.
+  let fields = d.fields;
+  for (const [id, value] of Object.entries(d.fields ?? {})) {
+    if (characterFields.has(id) && characterKey(value) === a) fields = { ...fields, [id]: b };
+  }
   const moved = d.costumes[a];
   const wasPresent = d.present.includes(a);
-  if (!moved && !wasPresent) return d;
-  let next: SceneDetails = { ...d, costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
+  if (!moved && !wasPresent) return fields === d.fields ? d : { ...d, fields };
+  let next: SceneDetails = { ...d, ...(fields ? { fields } : {}), costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
   delete next.costumes[a];
   if (moved) {
     const have = next.costumes[b] ?? [];
@@ -346,10 +361,12 @@ export function renameCharacterInDetails(d: SceneDetails, from: string, to: stri
  * after `a` is renamed `b` (canonical names), or null when it names neither.
  * Shared by the editor's rename and a project's rename of saved scripts.
  */
-export function renamedCharacterAttr(type: string, attrs: Record<string, unknown> | undefined, a: string, b: string): { attr: string; value: unknown } | null {
+export function renamedCharacterAttr(
+  type: string, attrs: Record<string, unknown> | undefined, a: string, b: string, characterFields: ReadonlySet<string> = NO_FIELDS,
+): { attr: string; value: unknown } | null {
   if (type === 'sceneHeading') {
     const before = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
-    const after = renameCharacterInDetails(before, a, b);
+    const after = renameCharacterInDetails(before, a, b, characterFields);
     return after !== before ? { attr: SCENE_DETAILS_ATTR, value: sceneDetailsAttr(after) } : null;
   }
   if (type === 'shot') {
@@ -368,14 +385,14 @@ export function renamedCharacterAttr(type: string, attrs: Record<string, unknown
  * choice, on the document as `tr` has it now (after the cues were rewritten).
  * Returns how many nodes changed.
  */
-export function renameCharacterInScript(tr: Transaction, from: string, to: string): number {
+export function renameCharacterInScript(tr: Transaction, from: string, to: string, characterFields: ReadonlySet<string> = NO_FIELDS): number {
   const a = characterKey(from);
   const b = characterKey(to);
   if (!a || !b || a === b) return 0;
   const updates: { pos: number; attr: string; value: unknown }[] = [];
   tr.doc.descendants((node, pos) => {
     if (node.type.name === 'sceneHeading' || node.type.name === 'shot') {
-      const update = renamedCharacterAttr(node.type.name, node.attrs, a, b);
+      const update = renamedCharacterAttr(node.type.name, node.attrs, a, b, characterFields);
       if (update) updates.push({ pos, ...update });
       return false;
     }

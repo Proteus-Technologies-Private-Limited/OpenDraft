@@ -3,13 +3,14 @@
  * scene can fill in, saved with the script (utils/sceneStatus). Opened from
  * Scene Details and the Navigator's filters.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { useEditorStore } from '../stores/editorStore';
+import { showToast } from './Toast';
 import {
-  DEFAULT_SCENE_FIELD_SETUP, activeSceneFieldSetup, cleanOptions, moveItem, newSceneField, newSceneStatus,
+  activeSceneFieldSetup, copyOfDefaults, cleanOptions, moveItem, newSceneField, newSceneStatus,
   sceneFieldName, sceneStatusName, type SceneField, type SceneFieldSetup, type SceneFieldType, type SceneStatus,
 } from '../utils/sceneStatus';
 
@@ -24,12 +25,39 @@ const SceneFieldsDialog: React.FC<Props> = ({ onClose }) => {
   const setSetup = useEditorStore((s) => s.setSceneFieldSetup);
   // Names are kept as typed while the dialog is open; the store keeps them trimmed.
   const [draft, setDraft] = useState<SceneFieldSetup>(() => activeSceneFieldSetup(useEditorStore.getState().sceneFieldSetup));
+  // Opening the dialog is how a writer starts using statuses: from then on the
+  // script shows them (useSceneFieldsInUse), even before anything is changed.
+  useEffect(() => {
+    if (!useEditorStore.getState().sceneFieldSetup) setSetup(copyOfDefaults());
+  }, [setSetup]);
   // A choice field's options as typed, one per line, until the field loses focus.
   const [optionText, setOptionText] = useState<Record<string, string>>({});
 
   const commit = (next: SceneFieldSetup) => {
     setDraft(next);
     setSetup(next);
+  };
+  /** Close, keeping choices typed into a field that never lost focus (Escape, a click outside). */
+  const close = () => {
+    const pending = Object.entries(optionText);
+    if (pending.length) {
+      setSetup({
+        ...draft,
+        fields: draft.fields.map((f) => (Object.hasOwn(optionText, f.id) ? { ...f, options: cleanOptions(optionText[f.id].split('\n')) } : f)),
+      });
+    }
+    onClose();
+  };
+  const restoreDefaults = () => {
+    const before = draft;
+    const defaults = copyOfDefaults();
+    setDraft(defaults);
+    setOptionText({});
+    setSetup(defaults);
+    showToast(t('sceneStatus.restored'), 'info', {
+      label: t('sceneStatus.undo'),
+      run: () => { setSetup(before); setDraft(before); },
+    });
   };
   const editStatus = (id: string, patch: Partial<SceneStatus>) =>
     commit({ ...draft, statuses: draft.statuses.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
@@ -46,9 +74,9 @@ const SceneFieldsDialog: React.FC<Props> = ({ onClose }) => {
   );
 
   return (
-    <ModalOverlay className="dialog-overlay" onClick={onClose}>
+    <ModalOverlay className="dialog-overlay" onClick={close}>
       <div className="dialog-box scene-fields-dialog" role="dialog" aria-modal="true" aria-labelledby="scene-fields-title"
-        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
         <div className="dialog-header" id="scene-fields-title">{t('sceneStatus.dialogTitle')}</div>
         <div className="dialog-body">
           <p className="scene-fields-intro">{t('sceneStatus.intro')}</p>
@@ -112,9 +140,9 @@ const SceneFieldsDialog: React.FC<Props> = ({ onClose }) => {
           </button>
         </div>
         <div className="dialog-footer">
-          <button type="button" className="dialog-btn" onClick={() => { setDraft(DEFAULT_SCENE_FIELD_SETUP); setOptionText({}); setSetup(null); }}>{t('sceneStatus.restoreDefaults')}</button>
+          <button type="button" className="dialog-btn" onClick={restoreDefaults}>{t('sceneStatus.restoreDefaults')}</button>
           <div style={{ flex: 1 }} />
-          <button type="button" className="dialog-btn dialog-btn-primary" onClick={onClose}>{t('common:close')}</button>
+          <button type="button" className="dialog-btn dialog-btn-primary" onClick={close}>{t('common:close')}</button>
         </div>
       </div>
     </ModalOverlay>

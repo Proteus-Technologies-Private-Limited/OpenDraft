@@ -1098,6 +1098,8 @@
       "revised": "Revised",
       "locked": "Locked",
       "pov": "POV"
-    }
+    },
+    "restored": "Statuses and fields are back to the defaults.",
+    "undo": "Undo"
   }
 }

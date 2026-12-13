@@ -1098,6 +1098,8 @@
       "revised": "Gözden geçirildi",
       "locked": "Kilitli",
       "pov": "Bakış açısı"
-    }
+    },
+    "restored": "Durumlar ve alanlar varsayılana döndü.",
+    "undo": "Geri al"
   }
 }

@@ -54,6 +54,7 @@ export const DEFAULT_SCENE_FIELD_SETUP: SceneFieldSetup = Object.freeze({
   fields: [{ id: 'pov', name: '', type: 'character' as const, options: [] }],
 });
 
+const UNSAFE_IDS = new Set(['__proto__', 'constructor', 'prototype', 'hasOwnProperty', 'toString', 'valueOf']);
 const TYPES: SceneFieldType[] = ['text', 'choice', 'character'];
 const COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -70,7 +71,8 @@ export function normalizeSceneFieldSetup(raw: unknown): SceneFieldSetup | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const r = value as Record<string, unknown>;
   const fresh = (seen: Set<string>, id: unknown): boolean => {
-    if (typeof id !== 'string' || !id || seen.has(id)) return false;
+    // Ids are used as keys of each scene's field values: never one that means the prototype.
+    if (typeof id !== 'string' || !id || UNSAFE_IDS.has(id) || seen.has(id)) return false;
     seen.add(id);
     return true;
   };
@@ -147,4 +149,34 @@ export function moveItem<T>(list: T[], index: number, by: -1 | 1): T[] {
   const next = [...list];
   [next[index], next[to]] = [next[to], next[index]];
   return next;
+}
+
+/** Ids of the fields whose values name a character, which follow a character's rename. */
+export function characterFieldIds(setup: SceneFieldSetup | null | undefined): Set<string> {
+  return new Set(activeSceneFieldSetup(setup).fields.filter((f) => f.type === 'character').map((f) => f.id));
+}
+
+/** A writable copy of the defaults, kept as the script's own setup. */
+export function copyOfDefaults(): SceneFieldSetup {
+  return {
+    statuses: DEFAULT_SCENE_FIELD_SETUP.statuses.map((st) => ({ ...st })),
+    fields: DEFAULT_SCENE_FIELD_SETUP.fields.map((f) => ({ ...f, options: [...f.options] })),
+  };
+}
+
+/**
+ * Whether the script uses statuses and fields: its setup has been opened or
+ * changed, or a scene has a status or a field value. Until then the panels
+ * show no status picker, filter or POV field, so a script that does not use
+ * them looks as it did before.
+ */
+export function sceneFieldsInUse(
+  setup: SceneFieldSetup | null | undefined,
+  scenes: Iterable<{ status?: string; fields?: Record<string, string> }>,
+): boolean {
+  if (setup) return true;
+  for (const scene of scenes) {
+    if (scene.status || (scene.fields && Object.keys(scene.fields).length)) return true;
+  }
+  return false;
 }

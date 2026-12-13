@@ -4402,9 +4402,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setPlotlines([]);
           store.setShootingSchedule([]);
           store.setProductionContacts([]);
-        store.setSceneFieldSetup(null);
           store.setSceneFieldSetup(null);
-    store.setSceneFieldSetup(null);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5094,7 +5092,6 @@ const ScreenplayEditor: React.FC = () => {
         store.setShootingSchedule([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
-    store.setSceneFieldSetup(null);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));

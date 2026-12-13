@@ -5,7 +5,7 @@
  */
 import type { ReportTable } from '../plugins/registry';
 import { collectReportScenes, formatEighths, plural, type ReportInput } from './scriptReports';
-import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
+import { readSceneDetails, sceneFieldValue, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from './sceneStatus';
 import { t } from '../i18n';
 
@@ -25,7 +25,7 @@ export function sceneStatusReport(input: ReportInput): ReportTable {
       scene.number,
       scene.heading,
       status ? sceneStatusName(status) : '',
-      ...setup.fields.map((f) => details.fields?.[f.id] ?? ''),
+      ...setup.fields.map((f) => sceneFieldValue(details.fields, f.id)),
       formatEighths(scene.eighths),
     ];
   });

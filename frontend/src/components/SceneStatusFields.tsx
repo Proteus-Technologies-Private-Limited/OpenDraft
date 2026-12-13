@@ -8,7 +8,7 @@ import Select from './Select';
 import { DraftText } from './StoryPanelParts';
 import SceneFieldsDialog from './SceneFieldsDialog';
 import { useEditorStore } from '../stores/editorStore';
-import { withSceneField, withSceneStatus, type SceneDetails } from '../utils/sceneDetails';
+import { sceneFieldValue, withSceneField, withSceneStatus, type SceneDetails } from '../utils/sceneDetails';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
 
 interface Props {
@@ -16,21 +16,37 @@ interface Props {
   sceneKey: string | number;
   details: SceneDetails;
   onChange: (change: (d: SceneDetails) => SceneDetails) => void;
+  /** False in a read-only script, for a viewer and while suggesting: values show, nothing changes. */
+  canEdit: boolean;
+  /** Whether the script uses statuses and fields (utils/sceneStatus sceneFieldsInUse). */
+  inUse: boolean;
 }
 
-const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange }) => {
+const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange, canEdit, inUse }) => {
   const { t } = useTranslation(['story', 'common']);
   const setup = activeSceneFieldSetup(useEditorStore((s) => s.sceneFieldSetup));
   const characters = useEditorStore((s) => s.characters);
   const [editing, setEditing] = useState(false);
   const status = statusById(setup, details.status);
 
+  // A script that has never used statuses keeps the panel as it was, with only the way in.
+  if (!inUse) {
+    return canEdit ? (
+      <>
+        <div className="sp-field">
+          <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
+        </div>
+        {editing && <SceneFieldsDialog onClose={() => setEditing(false)} />}
+      </>
+    ) : null;
+  }
+
   return (
     <>
       <div className="sp-field">
         <div className="sp-label-row">
           <label className="sp-label" htmlFor={`sd-status-${sceneKey}`}>{t('sceneStatus.status')}</label>
-          <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
+          {canEdit && <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>}
         </div>
         <div className="sp-status-row">
           <span className="sp-status-dot" style={status ? { background: status.color } : undefined} aria-hidden="true" />
@@ -38,6 +54,7 @@ const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange }) => 
             id={`sd-status-${sceneKey}`}
             className="sp-select"
             value={status?.id ?? ''}
+            disabled={!canEdit}
             onChange={(e) => onChange((d) => withSceneStatus(d, e.target.value))}
           >
             <option value="">{t('sceneStatus.none')}</option>
@@ -47,16 +64,16 @@ const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange }) => 
       </div>
       {setup.fields.map((f) => {
         const id = `sd-field-${sceneKey}-${f.id}`;
-        const value = details.fields?.[f.id] ?? '';
+        const value = sceneFieldValue(details.fields, f.id);
         const set = (v: string) => onChange((d) => withSceneField(d, f.id, v));
         const choices = f.type === 'choice' ? f.options : f.type === 'character' ? characters : [];
         return (
           <div key={f.id} className="sp-field">
             <label className="sp-label" htmlFor={id}>{sceneFieldName(f) || t('sceneStatus.unnamed')}</label>
             {f.type === 'text' ? (
-              <DraftText id={id} value={value} onCommit={set} />
+              <DraftText id={id} value={value} onCommit={set} disabled={!canEdit} />
             ) : (
-              <Select id={id} className="sp-select" value={value} onChange={(e) => set(e.target.value)}>
+              <Select id={id} className="sp-select" value={value} disabled={!canEdit} onChange={(e) => set(e.target.value)}>
                 <option value="">{t('sceneStatus.none')}</option>
                 {/* A value no longer offered (a renamed choice, a cut character) still shows. */}
                 {value && !choices.includes(value) && <option value={value}>{value}</option>}
@@ -66,7 +83,7 @@ const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange }) => 
           </div>
         );
       })}
-      {editing && <SceneFieldsDialog onClose={() => setEditing(false)} />}
+      {editing && canEdit && <SceneFieldsDialog onClose={() => setEditing(false)} />}
     </>
   );
 };
