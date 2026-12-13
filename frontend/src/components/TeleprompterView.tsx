@@ -10,6 +10,7 @@ import { FaPause, FaPlay, FaTimes, FaUndo } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { prompterLines, prompterSpeakers } from '../utils/prompterScript';
+import { withoutSuggestionsJSON } from '../editor/suggestions';
 
 interface Props {
   editor: Editor | null;
@@ -51,7 +52,8 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
   const [playing, setPlaying] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const doc = useMemo(() => (editor ? editor.getJSON() : { type: 'doc', content: [] }), [editor]);
+  // What the script reads with pending suggestions left out, as the exports do.
+  const doc = useMemo(() => (editor ? withoutSuggestionsJSON(editor.getJSON()) : { type: 'doc', content: [] }), [editor]);
   const speakers = useMemo(() => prompterSpeakers(doc), [doc]);
   const lines = useMemo(() => prompterLines(doc, { spokenOnly: settings.spokenOnly, speaker }), [doc, settings.spokenOnly, speaker]);
 
@@ -65,11 +67,16 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
     const el = scroller.current;
     if (!playing || !el) return;
     let position = el.scrollTop;
+    let shown = el.scrollTop;
     let last = performance.now();
     let frame = requestAnimationFrame(function step(now) {
+      // Page Up/Down, the wheel or a drag moved it since the last frame:
+      // carry on from there rather than jump back.
+      if (Math.abs(el.scrollTop - shown) > 1) position = el.scrollTop;
       position += (settings.speed * (now - last)) / 1000;
       last = now;
       el.scrollTop = position;
+      shown = el.scrollTop;
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) { setPlaying(false); return; }
       frame = requestAnimationFrame(step);
     });
@@ -84,7 +91,11 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest('.teleprompter-controls')) return;
+    const target = e.target as HTMLElement;
+    // Sliders, checkboxes and the speaker list keep their own keys, and a
+    // focused button keeps Space and Enter.
+    if (target.closest('input, select, textarea, [role="listbox"], [role="combobox"]')) return;
+    if (target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
     const page = (scroller.current?.clientHeight ?? 0) * 0.8;
     if (e.key === ' ') setPlaying((p) => !p);
     else if (e.key === 'ArrowUp') change({ speed: clamp(settings.speed + SPEED.step, SPEED) });
@@ -101,6 +112,9 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
   return (
     <ModalOverlay className="teleprompter" role="dialog" aria-modal="true" dialogLabel={t('teleprompter.title')}
       onKeyDown={onKeyDown} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      {/* One box for everything: the modal treats the overlay's first child as
+          the dialog and makes its siblings inert, so the scroller lives inside it. */}
+      <div className="teleprompter-box">
       <div className="teleprompter-controls">
         <button type="button" className="teleprompter-btn" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('teleprompter.pause') : t('teleprompter.play')} title={playing ? t('teleprompter.pause') : t('teleprompter.play')}>
           {playing ? <FaPause /> : <FaPlay />}
@@ -138,6 +152,7 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
             ? <p className="teleprompter-line">{t('teleprompter.empty')}</p>
             : lines.map((line, i) => <p key={i} className={`teleprompter-line ${line.kind}`} dir="auto">{line.text}</p>)}
         </div>
+      </div>
       </div>
     </ModalOverlay>
   );

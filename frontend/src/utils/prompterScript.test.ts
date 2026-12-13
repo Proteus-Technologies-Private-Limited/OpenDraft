@@ -46,4 +46,15 @@ describe('teleprompter script', () => {
     ]);
     expect(prompterSpeakers(script)).toEqual(['MAYA', 'DEV']);
   });
+
+  it('counts a cue with any parenthetical as the same speaker', () => {
+    const doc = { type: 'doc', content: [
+      { type: 'character', content: [{ type: 'text', text: 'MAYA (INTO RADIO)' }] },
+      { type: 'dialogue', content: [{ type: 'text', text: 'Copy that.' }] },
+      { type: 'character', content: [{ type: 'text', text: 'SAM' }] },
+      { type: 'dialogue', content: [{ type: 'text', text: 'Over.' }] },
+    ] };
+    expect(prompterSpeakers(doc)).toEqual(['MAYA', 'SAM']);
+    expect(prompterLines(doc, { speaker: 'MAYA' }).map((l) => l.text)).toEqual(['MAYA (INTO RADIO)', 'Copy that.']);
+  });
 });

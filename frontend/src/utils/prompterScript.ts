@@ -6,7 +6,7 @@ import type { JSONContent } from '@tiptap/react';
 import { avRowNodes } from './avPdfTable';
 import { jsonBlockText } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
-import { cueName } from './scriptStatistics';
+import { characterKey } from './nodeText';
 
 export type PrompterKind = 'heading' | 'action' | 'character' | 'parenthetical' | 'dialogue' | 'transition' | 'direction';
 
@@ -64,12 +64,12 @@ function rawLines(doc: JSONContent): PrompterLine[] {
 
 export function prompterLines(doc: JSONContent, options: PrompterOptions = {}): PrompterLine[] {
   const lines = rawLines(doc);
-  const speaker = options.speaker ? cueName(options.speaker) : '';
+  const speaker = options.speaker ? characterKey(options.speaker) : '';
   if (!speaker && !options.spokenOnly) return lines;
   const kept: PrompterLine[] = [];
   let current = '';
   for (const line of lines) {
-    if (line.kind === 'character') current = cueName(line.text);
+    if (line.kind === 'character') current = characterKey(line.text);
     else if (line.kind !== 'dialogue' && line.kind !== 'parenthetical') current = '';
     if (speaker && current !== speaker) continue;
     if (options.spokenOnly && line.kind !== 'character' && line.kind !== 'dialogue') continue;
@@ -80,5 +80,5 @@ export function prompterLines(doc: JSONContent, options: PrompterOptions = {}): 
 
 /** Everyone with a cue, in the order they first speak. */
 export function prompterSpeakers(doc: JSONContent): string[] {
-  return [...new Set(rawLines(doc).filter((l) => l.kind === 'character').map((l) => cueName(l.text)).filter(Boolean))];
+  return [...new Set(rawLines(doc).filter((l) => l.kind === 'character').map((l) => characterKey(l.text)).filter(Boolean))];
 }

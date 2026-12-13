@@ -154,7 +154,7 @@ import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
 const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smarttype-popup, '
-  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel';
+  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel, .teleprompter';
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
