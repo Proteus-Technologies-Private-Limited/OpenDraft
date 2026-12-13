@@ -195,7 +195,12 @@
     "sequenceName": "Nombre de la secuencia",
     "renameSequence": "Renombrar secuencia",
     "deleteSequence": "Eliminar secuencia (se puede deshacer)",
-    "untitledSection": "Sección sin título"
+    "untitledSection": "Sección sin título",
+    "target": "Objetivo",
+    "targetTitle": "Objetivo de páginas para esta escena",
+    "targetForScene": "Objetivo de páginas de la escena {{number}}",
+    "targetProgress": "Páginas escritas / objetivo",
+    "targetFailed": "No se pudo fijar el objetivo de páginas."
   },
   "relMap": {
     "characterA": "Personaje A",

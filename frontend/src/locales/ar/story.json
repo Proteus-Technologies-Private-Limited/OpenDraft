@@ -207,7 +207,12 @@
     "sequenceName": "اسم التتابع",
     "renameSequence": "إعادة تسمية التتابع",
     "deleteSequence": "حذف التتابع (يمكن التراجع)",
-    "untitledSection": "قسم بلا عنوان"
+    "untitledSection": "قسم بلا عنوان",
+    "target": "الهدف",
+    "targetTitle": "هدف الصفحات لهذا المشهد",
+    "targetForScene": "هدف الصفحات للمشهد {{number}}",
+    "targetProgress": "الصفحات المكتوبة / الهدف",
+    "targetFailed": "تعذّر تعيين هدف الصفحات."
   },
   "relMap": {
     "characterA": "الشخصية أ",

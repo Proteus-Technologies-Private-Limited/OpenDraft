@@ -191,7 +191,12 @@
     "sequenceName": "સિક્વન્સનું નામ",
     "renameSequence": "સિક્વન્સનું નામ બદલો",
     "deleteSequence": "સિક્વન્સ કાઢી નાખો (પૂર્વવત્ થઈ શકે)",
-    "untitledSection": "શીર્ષક વગરનું સેક્શન"
+    "untitledSection": "શીર્ષક વગરનું સેક્શન",
+    "target": "લક્ષ્ય",
+    "targetTitle": "આ દૃશ્ય માટે પાનાંનું લક્ષ્ય",
+    "targetForScene": "દૃશ્ય {{number}} માટે પાનાંનું લક્ષ્ય",
+    "targetProgress": "લખેલાં પાનાં / લક્ષ્ય",
+    "targetFailed": "પૃષ્ઠ લક્ષ્ય સેટ કરી શકાયું નહીં."
   },
   "relMap": {
     "characterA": "કેરેક્ટર A",

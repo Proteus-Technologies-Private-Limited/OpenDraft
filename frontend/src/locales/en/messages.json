@@ -395,6 +395,23 @@
       "role": "Job",
       "name": "Name",
       "email": "Email"
+    },
+    "bechdel": {
+      "label": "Bechdel Test",
+      "description": "Scenes where two named women talk to each other about something other than a man, using the gender in character profiles",
+      "femaleWords": "female, woman, women, girl, f, she, her, feminine",
+      "maleWords": "male, man, men, boy, m, he, him, masculine",
+      "manWords": "he, him, his, himself, man, men, boy, boys, guy, guys, husband, boyfriend, father, dad, son, brother, uncle, grandfather, mister, sir, mr",
+      "fewWomen": "Fails: fewer than two named women. Set a gender in their character profiles.",
+      "noConversation": "Fails: no two named women talk to each other",
+      "passes": "Passes · scenes: {{scenes}}",
+      "onlyMen": "Fails: every conversation between women mentions a man",
+      "columns": {
+        "women": "Women",
+        "conversations": "Conversations",
+        "passes": "Passes",
+        "line": "Opening Line"
+      }
     }
   },
   "backup": {
