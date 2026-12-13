@@ -9,10 +9,21 @@
       "description": "Saatlik diziler için tek kameralı televizyon senaryosu. TV perde yapısıyla (Teaser, Perde I–V) uzun metraj senaryo görünümünde.",
       "tagline": "1 saatlik tek kameralı drama (Breaking Bad, Stranger Things)"
     },
+    "halfHourSingleCam": {
+      "name": "Yarım saatlik tek kamera",
+      "description": "Yarım saatlik komediler için tek kameralı televizyon senaryosu. Soğuk açılış, iki ya da üç perde ve isteğe bağlı kısa kapanışla uzun metraj senaryo görünümünde.",
+      "tagline": "Yarım saatlik tek kameralı komedi (Abbott Elementary, The Bear)"
+    },
     "multicamSitcom": {
       "name": "Çok kameralı sitcom",
       "description": "Çok kameralı televizyon senaryosu (seyirci karşısında sitcom'lar): çift aralıklı diyalog, büyük harfli altı çizili sahne yönergeleri, sahne karakter listesi, sayfa başına bir sahne.",
       "tagline": "Seyirci karşısında sitcom (Big Bang Theory, Mom)"
+    },
+    "verticalSeries": {
+      "name": "Dikey dizi",
+      "description": "Telefon ekranları için mikro dizi: tek senaryoda bir ila üç dakikalık çok sayıda bölüm, her biri ortalanmış BÖLÜM başlığının altında, altında senaryo öğeleri.",
+      "tagline": "Mikro dizi, 1 ila 3 dakikalık bölümler",
+      "episode": "Bölüm"
     },
     "stagePlay": {
       "name": "Tiyatro oyunu",

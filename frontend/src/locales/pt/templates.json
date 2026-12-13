@@ -9,10 +9,21 @@
       "description": "Roteiro de câmera única para dramas de uma hora. Mesmo visual de um roteiro de longa-metragem, com a estrutura de atos da TV (Teaser, Atos I–V).",
       "tagline": "Drama de câmera única de 1 hora (Breaking Bad, Stranger Things)"
     },
+    "halfHourSingleCam": {
+      "name": "Comédia de meia hora (câmera única)",
+      "description": "Roteiro de câmera única para comédias de meia hora. Mesmo visual de um roteiro de longa-metragem, com cold open, dois ou três atos e um tag curto opcional.",
+      "tagline": "Comédia de câmera única de meia hora (Abbott Elementary, The Bear)"
+    },
     "multicamSitcom": {
       "name": "Sitcom multicâmera",
       "description": "Roteiro multicâmera (sitcoms com plateia): diálogo em espaço duplo, rubricas em maiúsculas e sublinhadas, lista de personagens da cena, uma cena por página.",
       "tagline": "Sitcom com plateia (Big Bang Theory, Mom)"
+    },
+    "verticalSeries": {
+      "name": "Série vertical",
+      "description": "Microdrama para telas de celular: muitos episódios de um a três minutos em um só roteiro, cada um sob um título EPISÓDIO centralizado, com elementos de roteiro abaixo.",
+      "tagline": "Microdrama, episódios de 1 a 3 minutos",
+      "episode": "Episódio"
     },
     "stagePlay": {
       "name": "Peça de teatro",

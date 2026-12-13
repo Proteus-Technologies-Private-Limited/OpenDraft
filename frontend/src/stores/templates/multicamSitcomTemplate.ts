@@ -5,7 +5,7 @@
  *  - Stage directions ALL CAPS + UNDERLINED
  *  - Scene headings ALL CAPS + UNDERLINED
  *  - Dialogue is double-spaced
- *  - Each scene starts on a new page
+ *  - Each scene starts on a new page, lettered A, B, C…
  *  - Scene character list (parenthesized, all-caps) immediately after scene heading
  *  - Page = ~30 sec of screen time (vs 60 sec for single-cam)
  */
@@ -44,6 +44,7 @@ export const MULTICAM_SITCOM_TEMPLATE: FormattingTemplate = {
   scriptTypeTagline: 'Live-audience sitcom (Big Bang Theory, Mom)',
   pageTimeSeconds: 30,
   forceBreakBefore: ['newAct', 'sceneHeading'],
+  sceneLetters: true,
   lineHeightMultiplier: { dialogue: 2.0 },
   starterDocument: STARTER,
   rules: {

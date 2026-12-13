@@ -34,6 +34,25 @@ describe('assignSceneNumbers', () => {
     expect(assignSceneNumbers(['4', '5', '5', '6'], locked)).toEqual(['4', '4A', '5', '6']);
   });
 
+  it('letters scenes A, B, C in a lettered format, past Z to AA', () => {
+    const lettered = { visible: true, locked: false, letters: true };
+    expect(assignSceneNumbers([null, '2', null], lettered)).toEqual(['A', 'B', 'C']);
+    const many = assignSceneNumbers(new Array(28).fill(null), lettered);
+    expect(many.slice(24)).toEqual(['Y', 'Z', 'AA', 'AB']);
+    expect(assignSceneNumbers([null, null], { ...lettered, locked: true })).toEqual(['A', 'B']);
+  });
+
+  it('gives a scene added to a locked lettered script C1, C2, or A0 before A', () => {
+    const lettered = { ...locked, letters: true };
+    expect(assignSceneNumbers(['C', null, null, 'D'], lettered)).toEqual(['C', 'C1', 'C2', 'D']);
+    expect(assignSceneNumbers([null, 'A', 'B'], lettered)).toEqual(['A0', 'A', 'B']);
+    expect(assignSceneNumbers(['C', null, 'C1'], lettered)).toEqual(['C', 'C2', 'C1']);
+  });
+
+  it('keeps numbered inserts lettered as before when the format numbers its scenes', () => {
+    expect(assignSceneNumbers(['A1', null, '1'], locked)).toEqual(['A1', 'A1A', '1']);
+  });
+
   it('runs past Z without colliding', () => {
     expect(assignSceneNumbers(['3Z', null], locked)).toEqual(['3Z', '3AA']);
   });

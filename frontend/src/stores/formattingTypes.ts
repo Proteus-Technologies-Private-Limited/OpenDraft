@@ -169,6 +169,8 @@ export interface FormattingTemplate {
    * means Standard. See utils/lineSpacing.ts for why the steps are eighths.
    */
   lineSpacing?: number;
+  /** Scenes are lettered A, B, C… instead of numbered, as multi-camera scripts are. */
+  sceneLetters?: boolean;
   /** Optional human-readable category for grouping in the format picker (e.g. "TV", "Stage", "Audio"). */
   scriptTypeGroup?: string;
   /** Short tagline shown in the format-picker card. */

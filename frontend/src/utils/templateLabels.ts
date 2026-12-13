@@ -13,11 +13,14 @@
 
 import { t } from '../i18n';
 import type { FormattingTemplate } from '../stores/formattingTypes';
+import { elementLabel } from '../editor/elementLabels';
 
 interface SystemText {
   name: () => string;
   description: () => string;
   tagline?: () => string;
+  /** Built-in elements this format calls something else: New Act is Episode in a vertical series. */
+  elements?: Record<string, () => string>;
 }
 
 const SYSTEM_TEXT: Record<string, SystemText> = {
@@ -29,6 +32,17 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     name: () => t('templates:system.oneHourDrama.name'),
     description: () => t('templates:system.oneHourDrama.description'),
     tagline: () => t('templates:system.oneHourDrama.tagline'),
+  },
+  __half_hour_single_cam__: {
+    name: () => t('templates:system.halfHourSingleCam.name'),
+    description: () => t('templates:system.halfHourSingleCam.description'),
+    tagline: () => t('templates:system.halfHourSingleCam.tagline'),
+  },
+  __vertical_series__: {
+    name: () => t('templates:system.verticalSeries.name'),
+    description: () => t('templates:system.verticalSeries.description'),
+    tagline: () => t('templates:system.verticalSeries.tagline'),
+    elements: { newAct: () => t('templates:system.verticalSeries.episode') },
   },
   __multicam_sitcom__: {
     name: () => t('templates:system.multicamSitcom.name'),
@@ -102,6 +116,16 @@ export function templateTagline(
   const s = systemText(tpl);
   if (s && tpl.scriptTypeTagline && s.tagline) return safe(s.tagline, tpl.scriptTypeTagline);
   return tpl.scriptTypeTagline || templateDescription(tpl);
+}
+
+/** Label for one of a template's elements: the format's own name for it where it renames a built-in one. */
+export function templateElementLabel(
+  tpl: Pick<FormattingTemplate, 'id' | 'category' | 'rules'>,
+  id: string,
+): string {
+  const rename = systemText(tpl)?.elements?.[id];
+  const fallback = tpl.rules[id]?.label;
+  return rename ? safe(rename, fallback ?? id) : elementLabel(id, fallback);
 }
 
 export function templateGroup(tpl: Pick<FormattingTemplate, 'category' | 'scriptTypeGroup'>): string | undefined {

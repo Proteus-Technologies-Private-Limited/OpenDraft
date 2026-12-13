@@ -9,10 +9,21 @@
       "description": "Single-camera teleplay for hour-long dramas. Same look as a feature screenplay with TV act structure (Teaser, Acts I–V).",
       "tagline": "1-hour single-camera drama (Breaking Bad, Stranger Things)"
     },
+    "halfHourSingleCam": {
+      "name": "Half-Hour Single-Cam",
+      "description": "Single-camera teleplay for half-hour comedies. Same look as a feature screenplay with a cold open, two or three acts and an optional short tag.",
+      "tagline": "Half-hour single-camera comedy (Abbott Elementary, The Bear)"
+    },
     "multicamSitcom": {
       "name": "Multi-Cam Sitcom",
       "description": "Multi-camera teleplay (live-audience sitcoms): double-spaced dialogue, all-caps underlined stage directions, scene character list, scene-per-page.",
       "tagline": "Live-audience sitcom (Big Bang Theory, Mom)"
+    },
+    "verticalSeries": {
+      "name": "Vertical Series",
+      "description": "Micro drama for phone screens: many one- to three-minute episodes in one script, each under a centred EPISODE heading, with screenplay elements below.",
+      "tagline": "Micro drama, episodes of 1 to 3 minutes",
+      "episode": "Episode"
     },
     "stagePlay": {
       "name": "Stage Play",

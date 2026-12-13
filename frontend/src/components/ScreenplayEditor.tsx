@@ -28,7 +28,7 @@ import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMa
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import { LockedPages } from '../editor/extensions/LockedPages';
-import { assignSceneNumbers } from '../utils/sceneNumbers';
+import { assignSceneNumbers, plainSceneNumber } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
 import * as Y from 'yjs';
@@ -2732,9 +2732,11 @@ const ScreenplayEditor: React.FC = () => {
   // --- Scene navigator + scene number assignment ---
   // The numbering rules — locked numbers kept, A-numbers for inserted scenes,
   // numbers that survive being hidden — live in utils/sceneNumbers.
+  const sceneLetters = useFormattingTemplateStore((s) => s.getActiveTemplate().sceneLetters === true);
   const updateScenes = useCallback(() => {
     if (!editor) return;
     const { sceneNumbersLocked: locked, sceneNumbersVisible: visible } = useEditorStore.getState();
+    const letters = useFormattingTemplateStore.getState().getActiveTemplate().sceneLetters === true;
     const headings: { pos: number; node: import('@tiptap/pm/model').Node }[] = [];
     editor.state.doc.descendants((node, pos) => {
       if (node.type.name === 'sceneHeading') headings.push({ pos, node });
@@ -2743,14 +2745,14 @@ const ScreenplayEditor: React.FC = () => {
     });
     const numbers = assignSceneNumbers(
       headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber))),
-      { visible, locked },
+      { visible, locked, letters },
     );
     const list: SceneInfo[] = headings.map(({ node }, i) => ({
       id: `scene-${i + 1}`,
       heading: node.textContent || 'Untitled Scene',
       // The navigator always shows a number; hidden unlocked numbers are
       // just the scene's place in the script.
-      sceneNumber: numbers[i] ?? String(i + 1),
+      sceneNumber: numbers[i] ?? plainSceneNumber(i, letters),
       color: node.attrs.sceneColor || '',
       synopsis: node.attrs.synopsis || '',
       plotlineIds: plotlineIdsOf(node.attrs),
@@ -2777,10 +2779,10 @@ const ScreenplayEditor: React.FC = () => {
     return () => { editor.off('update', updateScenes); };
   }, [editor, updateScenes]);
 
-  // Re-run when scene numbering visibility or lock state changes
+  // Re-run when scene numbering visibility, lock state or lettering changes
   useEffect(() => {
     if (editor) updateScenes();
-  }, [editor, sceneNumbersVisible, sceneNumbersLocked, updateScenes]);
+  }, [editor, sceneNumbersVisible, sceneNumbersLocked, sceneLetters, updateScenes]);
 
   // --- Collect character names from document ---
   // `characterKey` (utils/nodeText) is the one normalization: collapse hard

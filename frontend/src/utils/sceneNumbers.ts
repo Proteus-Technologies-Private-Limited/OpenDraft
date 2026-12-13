@@ -17,6 +17,10 @@
  *    the scene after it — keep the number on the later scene, the original;
  *  - hiding the numbers hides them and nothing more. They stay on the scenes,
  *    so showing them again shows the numbers the production knows.
+ *
+ * A format that letters its scenes (multi-camera: A, B, C…) is numbered the
+ * same way with letters. Locked, a scene added after C is C1, then C2; one
+ * added before A is A0.
  */
 
 /** The letters after a scene number's digits: "12A" → ["12", "A"]. */
@@ -41,8 +45,34 @@ function nextLetters(letters: string): string {
   return 'A' + chars.join('');
 }
 
+/** "A", "B" … "Z", "AA", "AB": scene `n` (from 1) of a lettered script. */
+function sceneLetter(n: number): string {
+  let out = '';
+  for (let rest = n; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+    out = String.fromCharCode(65 + ((rest - 1) % 26)) + out;
+  }
+  return out;
+}
+
+/** Scene `index` (from 0) as an unlocked script numbers it: "3", or "C" when lettered. */
+export function plainSceneNumber(index: number, letters = false): string {
+  return letters ? sceneLetter(index + 1) : String(index + 1);
+}
+
+const isLettered = (num: string) => /^[A-Z]+$/i.test(num);
+
+/** The first free `base` + digits, counting up from `from`: C1, C2… */
+function withDigits(base: string, from: number, used: Set<string>): string {
+  let n = from;
+  while (n < 2000 && used.has(`${base}${n}`)) n++;
+  return `${base}${n}`;
+}
+
 /** The first number of the form `stem + letters` not already taken. */
-function after(prev: string, used: Set<string>): string {
+function after(prev: string, used: Set<string>, lettered: boolean): string {
+  if (isLettered(prev)) return withDigits(prev.toUpperCase(), 1, used);
+  const inserted = lettered ? /^([A-Z]+)(\d+)$/i.exec(prev) : null;
+  if (inserted) return withDigits(inserted[1].toUpperCase(), Number(inserted[2]) + 1, used);
   const { stem, letters } = split(prev);
   let candidate = letters ? stem + nextLetters(letters) : `${stem}A`;
   // Bounded: a script would need hundreds of inserts after one scene.
@@ -55,6 +85,7 @@ function after(prev: string, used: Set<string>): string {
 
 /** A1, B1… for a scene placed before the first numbered one. */
 function before(next: string, used: Set<string>): string {
+  if (isLettered(next)) return withDigits(next.toUpperCase(), 0, used);
   let prefix = 'A';
   for (let guard = 0; guard < 2000 && used.has(prefix + next); guard++) prefix = nextLetters(prefix);
   return prefix + next;
@@ -63,6 +94,8 @@ function before(next: string, used: Set<string>): string {
 export interface SceneNumberOptions {
   visible: boolean;
   locked: boolean;
+  /** Letter the scenes A, B, C… (FormattingTemplate.sceneLetters). */
+  letters?: boolean;
 }
 
 /**
@@ -71,9 +104,10 @@ export interface SceneNumberOptions {
  */
 export function assignSceneNumbers(current: Array<string | null | undefined>, opts: SceneNumberOptions): Array<string | null> {
   const norm = current.map((c) => (c == null ? '' : String(c).trim()));
+  const fresh = (i: number) => plainSceneNumber(i, opts.letters);
 
   if (!opts.locked) {
-    return norm.map((_c, i) => (opts.visible ? String(i + 1) : null));
+    return norm.map((_c, i) => (opts.visible ? fresh(i) : null));
   }
 
   // Locked: a number held by a later scene is not this scene's to keep.
@@ -87,7 +121,7 @@ export function assignSceneNumbers(current: Array<string | null | undefined>, op
   // Nothing was ever numbered (locked straight from a fresh script): number
   // them, and the lock holds from here on.
   if (kept.every((k) => k === null)) {
-    return opts.visible ? norm.map((_c, i) => String(i + 1)) : norm.map(() => null);
+    return opts.visible ? norm.map((_c, i) => fresh(i)) : norm.map(() => null);
   }
 
   const out: Array<string | null> = [...kept];
@@ -96,9 +130,9 @@ export function assignSceneNumbers(current: Array<string | null | undefined>, op
     const prev = i > 0 ? out[i - 1] : null;
     let num: string;
     if (prev) {
-      num = after(prev, used);
+      num = after(prev, used, !!opts.letters);
     } else {
-      const next = out.slice(i + 1).find((n): n is string => n !== null) ?? '1';
+      const next = out.slice(i + 1).find((n): n is string => n !== null) ?? fresh(0);
       num = before(next, used);
     }
     out[i] = num;
