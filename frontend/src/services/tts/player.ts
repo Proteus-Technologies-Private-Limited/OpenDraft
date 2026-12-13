@@ -211,6 +211,12 @@ function refreshLines(): ReadLine[] {
   const lines = buildReadLines(ed.state.doc, readOptions());
   lineMapping = new Mapping();
   stale = false;
+  // A new, imported or sample script that doesn't have the rehearsed
+  // character ends the rehearsal rather than hiding a stranger's lines.
+  const who = store().rehearsing;
+  if (who && !lines.some((l) => l.speaker === who)) {
+    store().patch({ rehearsing: null, yourTurn: null, revealed: false, listening: false });
+  }
   store().patch({ lines });
   applyHidden();
   return lines;
@@ -229,6 +235,13 @@ function applyHidden() {
     const from = s.lines[s.yourTurn.start]?.from ?? -1;
     const to = s.lines[s.yourTurn.end]?.to ?? -1;
     ranges = ranges.filter((r) => r.from < from || r.to > to);
+  }
+  // The lines are from before any edit since they were built; follow those
+  // edits so the blur lands on the same speeches.
+  if (stale) {
+    ranges = ranges
+      .map((r) => ({ from: lineMapping.map(r.from, 1), to: lineMapping.map(r.to, -1) }))
+      .filter((r) => r.to > r.from);
   }
   highlight({ hidden: ranges });
 }
@@ -251,8 +264,10 @@ async function awaitTurn(signal: AbortSignal, start: number, end: number): Promi
       if (!listen) return;
       store().patch({ listening: true });
       listenForLine(listening.signal).then(resolve, (err) => {
-        // No microphone: the read still waits, for Next.
+        // No microphone: the read still waits, for Next. A failure that
+        // arrives after the turn is over says nothing about this one.
         console.warn('[tableRead] could not listen for the line:', err);
+        if (listening.signal.aborted) return;
         store().patch({ listening: false, error: t('tools:tableRead.rehearse.micFailed') });
       });
     });
@@ -650,6 +665,10 @@ export async function previewVoice(kind: 'system' | 'ai', voiceId: string | null
 
 /** Called when the editor goes away or the panel closes. */
 export function teardown() {
+  // The blur belongs to an open Table Read: closing it (or the editor going
+  // away) shows the script in full again, with no control left to undo it.
+  store().patch({ rehearsing: null, yourTurn: null, revealed: false, listening: false });
+  highlight({ hidden: null });
   stop();
   detachEditor?.();
   editorRef = null;

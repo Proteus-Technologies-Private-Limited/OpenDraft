@@ -200,6 +200,14 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
     if (kind === 'ai' && !isAiProviderConfigured(vs)) useTableReadStore.getState().setNeedsProvider(true);
   }, []);
 
+  // Next and Show line go away when the turn ends; keep focus in the panel so
+  // Space still works for the next turn.
+  const keepFocus = () => setTimeout(() => {
+    if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
+  });
+  const endTurn = () => { player.continueTurn(); keepFocus(); };
+  const reveal = () => { player.revealTurn(); keepFocus(); };
+
   const close = useCallback(() => {
     useTableReadStore.getState().setOpen(false);
   }, []);
@@ -209,7 +217,9 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
   const onKeyDown = (e: React.KeyboardEvent) => {
     const target = e.target as HTMLElement;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
-    if (e.key === ' ' && useTableReadStore.getState().yourTurn) { e.preventDefault(); player.continueTurn(); }
+    // A focused button keeps Space: Show line reveals, it doesn't skip.
+    if (e.key === ' ' && target.closest('button')) return;
+    if (e.key === ' ' && useTableReadStore.getState().yourTurn) { e.preventDefault(); endTurn(); }
     else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); player.step(1); }
@@ -340,9 +350,9 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
                     ))}
                   <div className="table-read-turn-actions">
                     {!revealed && options.rehearsalMask !== 'show' && (
-                      <button onClick={() => player.revealTurn()}><FaEye aria-hidden="true" /> {t('tableRead.rehearse.reveal')}</button>
+                      <button onClick={reveal}><FaEye aria-hidden="true" /> {t('tableRead.rehearse.reveal')}</button>
                     )}
-                    <button className="table-read-turn-next" onClick={() => player.continueTurn()} title={t('tableRead.rehearse.nextTitle')}>
+                    <button className="table-read-turn-next" onClick={endTurn} title={t('tableRead.rehearse.nextTitle')}>
                       <FaCheck aria-hidden="true" /> {t('tableRead.rehearse.next')}
                     </button>
                   </div>

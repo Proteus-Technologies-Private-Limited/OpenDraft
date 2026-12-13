@@ -70,6 +70,9 @@ export function listeningSupported(): boolean {
   if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
   // WebKitGTK in the Linux app offers no microphone to the page.
   if (isTauri() && getOS() === 'linux') return false;
+  // The Android app has no microphone permission for the page (Dictation
+  // uses the system recogniser there instead).
+  if (isTauri() && getOS() === 'android') return false;
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   return !!navigator.mediaDevices?.getUserMedia && !!Ctx;
 }
@@ -132,11 +135,19 @@ export async function listenForLine(signal: AbortSignal, opts: SpeechEndOptions 
     audio: { echoCancellation: true, noiseSuppression: true },
   });
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const context = new Ctx();
+  let context: AudioContext;
+  try {
+    context = new Ctx();
+  } catch (err) {
+    for (const track of stream.getTracks()) track.stop();
+    throw err;
+  }
   const release = () => {
     for (const track of stream.getTracks()) track.stop();
     void context.close().catch(() => {});
   };
+  // Made outside a click, so WebKit may start it suspended.
+  if (context.state === 'suspended') await context.resume().catch(() => {});
   if (signal.aborted) { release(); return; }
   try {
     const source = context.createMediaStreamSource(stream);

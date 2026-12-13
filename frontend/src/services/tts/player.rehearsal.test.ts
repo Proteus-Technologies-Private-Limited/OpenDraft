@@ -102,4 +102,28 @@ describe('Run Lines in the Table Read player', () => {
     expect(store.getState().status).toBe('idle');
     expect(fixture.spoken).toEqual(['line 0', 'line 1']);
   });
+
+  it('shows the script in full again when Table Read closes mid-rehearsal', async () => {
+    player.setRehearsing('JOHN');
+    player.play(editor, 0);
+    await vi.waitFor(() => expect(store.getState().yourTurn).not.toBeNull());
+    player.teardown();
+    expect(fixture.meta).toContainEqual({ hidden: null });
+    expect(store.getState().rehearsing).toBeNull();
+    await vi.waitFor(() => expect(store.getState().yourTurn).toBeNull());
+    expect(store.getState().revealed).toBe(false);
+  });
+
+  it('ends the rehearsal when a script without that character is loaded', () => {
+    player.setRehearsing('JOHN');
+    const kept = fixture.lines;
+    fixture.lines = kept.filter((l) => l.speaker !== 'JOHN');
+    try {
+      player.play(editor, 0);
+      expect(store.getState().rehearsing).toBeNull();
+    } finally {
+      player.stop();
+      fixture.lines = kept;
+    }
+  });
 });
