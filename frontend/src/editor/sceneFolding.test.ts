@@ -3,6 +3,7 @@ import { getExtensionField } from '@tiptap/core';
 import { EditorState, TextSelection, type Plugin, type Transaction } from '@tiptap/pm/state';
 import type { Decoration } from '@tiptap/pm/view';
 import { testSchema, block, doc } from '../test/screenplaySchema';
+import { Slice } from '@tiptap/pm/model';
 import { SceneFolding, sceneFoldingPluginKey } from './extensions/SceneFolding';
 
 const script = testSchema.nodeFromJSON(doc(
@@ -29,7 +30,7 @@ function setup() {
   let state = EditorState.create({ schema: testSchema, doc: script, plugins });
   const api = {
     get state() { return state; },
-    apply(tr: Transaction) { state = state.apply(tr); },
+    apply(tr: Transaction) { state = state.applyTransaction(tr).state; },
     run(command: Command) {
       const tr = state.tr;
       const ok = command({ state, tr, dispatch: () => {} });
@@ -114,5 +115,33 @@ describe('collapsible scenes', () => {
     t.apply(t.state.tr.setMeta(sceneFoldingPluginKey, { toggle: inside(t.state, 'INT. B - DAY') - 1 }));
     expect(folded(t.state)).toEqual(['INT. B - DAY']);
     expect(toggles()).toEqual(['fold-open', 'fold-closed']);
+  });
+
+  it('moves a selection out of a scene folded by its arrow', () => {
+    const t = setup();
+    const from = inside(t.state, 'In A.');
+    t.apply(t.state.tr.setSelection(TextSelection.create(t.state.doc, from, from + 3)));
+    t.apply(t.state.tr.setMeta(sceneFoldingPluginKey, { toggle: inside(t.state, 'INT. A - DAY') - 1 }));
+    expect(folded(t.state)).toEqual(['INT. A - DAY']);
+    expect(t.state.selection.empty).toBe(true);
+    expect(t.state.selection.$from.parent.textContent).toBe('INT. A - DAY');
+  });
+
+  it('keeps folds when a collaborator\'s change replaces the whole document', () => {
+    const t = setup();
+    t.caretAt('Cold open.');
+    t.run(t.commands.foldAllScenes(true));
+    const edited = t.state.tr.insertText('Remote. ', inside(t.state, 'Cold open.')).doc;
+    t.apply(t.state.tr.replace(0, t.state.doc.content.size, new Slice(edited.content, 0, 0)));
+    expect(folded(t.state)).toEqual(['INT. A - DAY', 'INT. B - DAY']);
+    expect(hidden(t.state)).toEqual(['In A.', 'Said in A.', 'In B.']);
+  });
+
+  it('keeps the hidden lines right while typing elsewhere', () => {
+    const t = setup();
+    t.caretAt('Cold open.');
+    t.run(t.commands.foldAllScenes(true));
+    t.apply(t.state.tr.insertText('x', inside(t.state, 'INT. B - DAY')));
+    expect(hidden(t.state)).toEqual(['In A.', 'Said in A.', 'In B.']);
   });
 });

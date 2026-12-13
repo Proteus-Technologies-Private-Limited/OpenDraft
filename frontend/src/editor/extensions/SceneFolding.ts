@@ -11,17 +11,22 @@
 import { Extension } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { t } from '../../i18n';
 
 export interface SceneFoldingOptions {
   /** Called whenever the script goes from no folded scenes to some, or back. */
   onFoldedChange: (anyFolded: boolean) => void;
+  /** Called whenever a scene folds or opens, for anything measured from the screen. */
+  onFoldsChange: () => void;
 }
 
 interface FoldState {
   /** Positions of the folded scene headings, ascending. */
   folded: number[];
+  /** Positions of every scene heading, ascending, as the decorations were built for. */
+  heads: number[];
   decorations: DecorationSet;
 }
 
@@ -109,6 +114,54 @@ function buildDecorations(doc: PMNode, folded: number[]): DecorationSet {
   return DecorationSet.create(doc, decos);
 }
 
+/**
+ * The folded headings found again after `oldDoc` was replaced as a whole, as
+ * y-prosemirror applies every remote change and collaborative undo: mapping
+ * marks every heading deleted. Each is looked for by its text near the same
+ * place among the headings, then by its place alone.
+ */
+export function refindFolded(oldDoc: PMNode, doc: PMNode, folded: number[]): number[] {
+  const oldHeads = sceneHeadingPositions(oldDoc);
+  const newHeads = sceneHeadingPositions(doc);
+  const out = new Set<number>();
+  for (const pos of folded) {
+    const index = oldHeads.indexOf(pos);
+    if (index < 0) continue;
+    const text = oldDoc.nodeAt(pos)!.textContent;
+    let best = -1;
+    newHeads.forEach((p, i) => {
+      if (doc.nodeAt(p)!.textContent !== text) return;
+      if (best < 0 || Math.abs(i - index) < Math.abs(best - index)) best = i;
+    });
+    if (best < 0 && newHeads.length === oldHeads.length) best = index;
+    if (best >= 0) out.add(newHeads[best]);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/**
+ * Whether the old decorations still describe the document after `tr`: the
+ * same headings and folds, just moved, and no edit inside a folded range
+ * (a collaborator's new line there would miss its hidden class).
+ */
+function canMap(tr: Transaction, old: FoldState, folded: number[], heads: number[]): boolean {
+  if (!tr.docChanged) return false;
+  if (heads.length !== old.heads.length || folded.length !== old.folded.length) return false;
+  if (heads.some((p, i) => tr.mapping.map(old.heads[i], 1) !== p)) return false;
+  if (folded.some((p, i) => tr.mapping.map(old.folded[i], 1) !== p)) return false;
+  const ranges = old.folded.map((pos) => foldedRange(tr.before, pos));
+  let touched = false;
+  for (const map of tr.mapping.maps) {
+    map.forEach((from, to) => {
+      if (ranges.some((r) => from <= r.to && to >= r.from - 1)) touched = true;
+    });
+  }
+  return !touched;
+}
+
+const replacesWholeDoc = (tr: Transaction) =>
+  tr.steps.some((step) => step instanceof ReplaceStep && step.from === 0 && step.to >= tr.docs[tr.steps.indexOf(step)].content.size);
+
 function nextFolded(tr: Transaction, prev: number[], state: EditorState): number[] {
   const { doc } = state;
   let folded = prev;
@@ -118,6 +171,7 @@ function nextFolded(tr: Transaction, prev: number[], state: EditorState): number
       const mapped = tr.mapping.mapResult(pos, 1);
       if (!mapped.deleted && doc.nodeAt(mapped.pos)?.type.name === 'sceneHeading') folded.push(mapped.pos);
     }
+    if (folded.length < prev.length && replacesWholeDoc(tr)) folded = refindFolded(tr.before, doc, prev);
   }
   const meta = tr.getMeta(sceneFoldingPluginKey) as FoldMeta | undefined;
   if (meta && 'all' in meta) folded = meta.all ? sceneHeadingPositions(doc) : [];
@@ -165,7 +219,7 @@ export const SceneFolding = Extension.create<SceneFoldingOptions>({
   name: 'sceneFolding',
 
   addOptions() {
-    return { onFoldedChange: () => {} };
+    return { onFoldedChange: () => {}, onFoldsChange: () => {} };
   },
 
   addCommands() {
@@ -187,25 +241,50 @@ export const SceneFolding = Extension.create<SceneFoldingOptions>({
   },
 
   addProseMirrorPlugins() {
-    const { onFoldedChange } = this.options;
+    const { onFoldedChange, onFoldsChange } = this.options;
     return [
       new Plugin<FoldState>({
         key: sceneFoldingPluginKey,
         state: {
-          init: (_, state) => ({ folded: [], decorations: buildDecorations(state.doc, []) }),
+          init: (_, state) => ({ folded: [], heads: sceneHeadingPositions(state.doc), decorations: buildDecorations(state.doc, []) }),
           apply: (tr, old, _oldState, newState) => {
             const folded = nextFolded(tr, old.folded, newState);
             if (folded === old.folded && !tr.docChanged) return old;
-            return { folded, decorations: buildDecorations(newState.doc, folded) };
+            const heads = sceneHeadingPositions(newState.doc);
+            // Typing in the script moves the toggles and fold classes but
+            // changes neither: map them rather than rebuild every one.
+            if (canMap(tr, old, folded, heads)) return { folded, heads, decorations: old.decorations.map(tr.mapping, tr.doc) };
+            return { folded, heads, decorations: buildDecorations(newState.doc, folded) };
           },
         },
         props: {
           decorations: (state) => sceneFoldingPluginKey.getState(state)?.decorations,
         },
+        // A scene folded by its arrow (a meta-only transaction) would leave a
+        // selection inside the hidden text, where Backspace deletes what the
+        // writer can't see. Collapse it onto the end of the folded heading.
+        appendTransaction: (trs, _old, state) => {
+          if (!trs.some((tr) => tr.getMeta(sceneFoldingPluginKey))) return null;
+          const folded = sceneFoldingPluginKey.getState(state)?.folded ?? [];
+          const { from, to } = state.selection;
+          for (const pos of folded) {
+            const range = foldedRange(state.doc, pos);
+            if (range.from === range.to || to < range.from || from >= range.to) continue;
+            const end = pos + state.doc.nodeAt(pos)!.nodeSize - 1;
+            return state.tr.setSelection(TextSelection.create(state.doc, end)).setMeta('addToHistory', false);
+          }
+          return null;
+        },
         view: () => {
           let wasFolded = false;
+          let lastFolds: number[] | undefined;
           return {
             update: (view) => {
+              const folds = sceneFoldingPluginKey.getState(view.state)?.folded;
+              if (folds !== lastFolds) {
+                lastFolds = folds;
+                onFoldsChange();
+              }
               const nowFolded = anyScenesFolded(view.state);
               if (nowFolded !== wasFolded) {
                 wasFolded = nowFolded;

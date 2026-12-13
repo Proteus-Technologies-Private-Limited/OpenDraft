@@ -2484,6 +2484,9 @@ body {
 }
 .sp-fold-toggle::before { content: '\25BE'; }
 .sp-fold-toggle.is-folded::before { content: '\25B8'; }
+/* Folded points the way the text reads. */
+.sp-fold-toggle.is-folded:dir(rtl)::before,
+.scene-heading[dir="rtl"] > .sp-fold-toggle.is-folded::before { content: '\25C2'; }
 .show-scene-numbers .sp-fold-toggle { right: calc(100% + 0.75in); }
 .scene-heading:hover > .sp-fold-toggle,
 .sp-fold-toggle:focus-visible,

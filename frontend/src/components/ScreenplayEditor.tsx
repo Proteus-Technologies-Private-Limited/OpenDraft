@@ -1877,7 +1877,13 @@ const ScreenplayEditor: React.FC = () => {
     const showContd = resolveMoresContds(pageLayoutRef.current).dialogueBreakContd;
     const newOverlays: OverlayInfo[] = [];
     for (const brk of breaks) {
-      const el = children[brk.nodeIndex];
+      let el = children[brk.nodeIndex] as HTMLElement | undefined;
+      if (!el) continue;
+      // A page that starts inside a folded scene has no height on screen: its
+      // marker goes on the folded heading above it, so the status bar and Go
+      // to Page land there instead of on whatever follows the fold.
+      let anchorIndex = brk.nodeIndex;
+      while (el && anchorIndex > 0 && el.classList.contains('sp-folded-away')) el = children[--anchorIndex] as HTMLElement | undefined;
       if (!el) continue;
       const dualGap = brk.dualRow === undefined ? null
         : el.querySelector<HTMLElement>(`[data-dual-row="${brk.dualRow}"]`);
@@ -2420,7 +2426,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
-      SceneFolding.configure({ onFoldedChange: setScenesFolded }),
+      SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {
           const st = useEditorStore.getState();
