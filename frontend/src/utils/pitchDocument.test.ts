@@ -67,6 +67,25 @@ describe('pitch document', () => {
     expect(last).toContain('Agent');
   });
 
+  it('never splits short Contact and Representation onto two new pages, whatever room the bio leaves', async () => {
+    // Each bio length leaves a different gap at the foot of the page; somewhere in
+    // this range it is under the three lines a label wants but over the blocks' height.
+    for (let n = 14; n <= 40; n++) {
+      const bio = Array.from({ length: n }, (_, i) => `Line ${i} of a biography.`).join('\n');
+      const pages = await pageText(await pitchDocumentPdf({
+        details: { ...details, logline: '', synopsis: '', genre: '', bio, contact: 'a@example.com', representation: 'Agency' },
+        length: '', characters: [],
+      }, text, async () => null));
+      const contact = pages.findIndex((p) => p.includes('CONTACT'));
+      const representation = pages.findIndex((p) => p.includes('REPRESENTATION'));
+      expect({ n, page: representation }).toEqual({ n, page: contact });
+      expect(pages[contact]).toContain('a@example.com');
+      expect(pages[contact]).toContain('Agency');
+      // No page is left holding only one of them: the pair ends the document.
+      expect({ n, page: contact }).toEqual({ n, page: pages.length - 1 });
+    }
+  });
+
   it('writes the cover, the story, the glance, characters and the writer, leaving out empty pages', async () => {
     const characters = pitchCharacters(script, [profile('ROSA', { role: 'Lead', description: 'An astronomer.' })], () => null);
     const pages = await pageText(await pitchDocumentPdf({ details, length: '3 pages · about 0:30', characters }, text, async () => null));

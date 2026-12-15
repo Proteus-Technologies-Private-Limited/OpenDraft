@@ -284,7 +284,9 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     const lineH = 11 * 1.45;
     const height = (value: string) => 18 + value.split(/\n+/).map((p) => p.trim()).filter(Boolean)
       .reduce((sum, para) => sum + wrap(para, half, 'normal').length * lineH, 0);
-    const tallest = Math.max(0, ...blocks.map(([, value]) => height(value)));
+    // At least the room label() keeps under a label (three lines), or it would
+    // start a page of its own for each block and split the pair.
+    const tallest = Math.max(18 + 3 * lineH, ...blocks.map(([, value]) => height(value)));
     if (y + tallest > bottom && MARGIN + 52 + tallest <= bottom) heading(text.writer);
     if (y + tallest <= bottom) {
       const top = y;
