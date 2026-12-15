@@ -52,7 +52,8 @@ import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent
 import { activeTemplate, printStyleResolver } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { titlePageAlignment } from './customTitlePage';
+import { titlePageAlignment, titlePageStyleField } from './customTitlePage';
+import { titlePageRuleId } from '../stores/formattingTypes';
 import { extractAvBodies } from './avDocument';
 import { buildAvTable, buildAvTotalParagraph, type AvDocxImage } from './avDocxTable';
 import { avRowNodes, avFrameKey } from './avPdfTable';
@@ -122,14 +123,15 @@ function extractRuns(node: JSONContent): RunStyle[] {
 }
 
 function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
-  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower } = printStyle(elementId);
-  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower) return runs;
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower, fontFamily } = printStyle(elementId);
+  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower && !fontFamily) return runs;
   return runs.map((r) => ({
     ...r,
     text: forceUpper ? r.text.toUpperCase() : forceLower ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
+    fontFamily: r.fontFamily || fontFamily || undefined,
   }));
 }
 
@@ -356,16 +358,17 @@ function buildTitlePageFlow(
     // the title — which is bold, uppercased and possibly 72pt.
     const field = node.type === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank';
     const isTitle = field === 'title';
-    const alignment = titlePageAlignment(field, node.attrs?.tpCustom ? node.attrs.tpAlign : undefined);
+    const alignment = titlePageAlignment(field, node.attrs?.tpAlign);
     const align = alignment === 'left' ? AlignmentType.LEFT
       : alignment === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER;
     const size = isTitle ? (Number(node.attrs?.tpTitleFontSize) || 12) * 2 : FONT_SIZE_HALFPT;
     const lines = nodeText(node).split('\n');
+    const font = printStyle(titlePageRuleId(titlePageStyleField(field))).fontFamily || docFont;
     const children = lines.map((line, idx) => {
       const txt = isTitle ? line.toUpperCase() : line;
       return new TextRun({
         text: txt,
-        font: runFont(txt, docFont),
+        font: runFont(txt, font),
         size,
         bold: isTitle || undefined,
         break: idx > 0 ? 1 : undefined,

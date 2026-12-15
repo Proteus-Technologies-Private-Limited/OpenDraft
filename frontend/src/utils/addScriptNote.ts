@@ -1,8 +1,35 @@
 import type { Editor } from '@tiptap/core';
-import type { Mark } from '@tiptap/pm/model';
+import type { Mark, Node as PMNode } from '@tiptap/pm/model';
 import { useEditorStore, NOTE_COLORS } from '../stores/editorStore';
 import { annotationText, sceneIdAtAnnotation, type AnnotationSelection } from './annotationSelection';
 import { singleLine } from './nodeText';
+
+/**
+ * The element a note at `pos` belongs to, and the label the Notes panel shows
+ * for it: the speaker for dialogue, the heading for a scene heading, the
+ * start of the line otherwise.
+ */
+export function noteContextAt(doc: PMNode, pos: number): { elementType: string; contextLabel: string } {
+  const parent = doc.resolve(Math.max(1, Math.min(pos, doc.content.size))).parent;
+  const elementType = parent.type.name;
+  const nodeText = singleLine(parent.textContent);
+  let contextLabel = nodeText.slice(0, 60);
+  if (elementType === 'character') {
+    contextLabel = nodeText.replace(/\s*\([^)]*\)\s*/g, '').trim();
+  } else if (elementType === 'sceneHeading') {
+    contextLabel = nodeText;
+  } else if (elementType === 'dialogue' || elementType === 'parenthetical') {
+    let charName = '';
+    doc.nodesBetween(0, pos, (node) => {
+      if (node.type.name === 'character') {
+        charName = singleLine(node.textContent).replace(/\s*\([^)]*\)\s*/g, '').trim();
+      }
+      return true;
+    });
+    if (charName) contextLabel = charName;
+  }
+  return { elementType, contextLabel };
+}
 
 /** The note mark under the caret, or null. */
 function scriptNoteAtSelection(editor: Editor): Mark | null {
@@ -54,24 +81,7 @@ export function addScriptNoteAtSelection(editor: Editor, selection?: AnnotationS
     return;
   }
 
-  const parent = doc.resolve(Math.max(1, selFrom)).parent;
-  const currentNodeType = parent.type.name;
-  const nodeText = singleLine(parent.textContent);
-  let contextLabel = nodeText.slice(0, 60);
-  if (currentNodeType === 'character') {
-    contextLabel = nodeText.replace(/\s*\([^)]*\)\s*/g, '').trim();
-  } else if (currentNodeType === 'sceneHeading') {
-    contextLabel = nodeText;
-  } else if (currentNodeType === 'dialogue' || currentNodeType === 'parenthetical') {
-    let charName = '';
-    editor.state.doc.nodesBetween(0, selFrom, (node) => {
-      if (node.type.name === 'character') {
-        charName = singleLine(node.textContent).replace(/\s*\([^)]*\)\s*/g, '').trim();
-      }
-      return true;
-    });
-    if (charName) contextLabel = charName;
-  }
+  const { elementType: currentNodeType, contextLabel } = noteContextAt(doc, selFrom);
 
   const defaultColor = NOTE_COLORS[0];
   const noteId = addNote({

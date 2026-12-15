@@ -1,4 +1,5 @@
 import ElementNumberDialog from './ElementNumberDialog';
+import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
@@ -54,7 +55,8 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  * stands before any pending suggestion, so nothing nobody has accepted reaches
  * paper (editor/suggestions).
  */
-const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(editor.getJSON());
+// The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
+const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
 import { downloadFDX } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
@@ -81,6 +83,9 @@ import { trackChangesPluginKey } from '../editor/trackChanges';
 import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
+import DraftStyleDialog from './DraftStyleDialog';
+import { draftStyleApplies } from '../utils/draftStyle';
+import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
 import { useFormattingTemplateStore, ensureTemplatesLoaded } from '../stores/formattingTemplateStore';
@@ -229,6 +234,8 @@ import {
   FaToolbox,
   FaUserFriends,
   FaMicrophoneAlt,
+  FaTheaterMasks,
+  FaTv,
   FaSignInAlt,
   FaProjectDiagram,
   FaFilm,
@@ -280,18 +287,23 @@ import {
   FaTrashAlt,
   FaTextHeight,
   FaThLarge,
+  FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
+import CharacterArcsDialog from './CharacterArcsDialog';
+import StoryBibleDialog from './StoryBibleDialog';
 import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
+import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import PitchDocumentDialog from './PitchDocumentDialog';
@@ -303,6 +315,7 @@ import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
+import { withStructureBands } from '../utils/structureBands';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
@@ -507,6 +520,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setTagsVisible,
     authorsVisible,
     setAuthorsVisible,
+    structureBandsVisible,
+    setStructureBandsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -596,6 +611,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setTagsVisible',
     'authorsVisible',
     'setAuthorsVisible',
+    'structureBandsVisible',
+    'setStructureBandsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -1193,6 +1210,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
+  const [draftStyleOpen, setDraftStyleOpen] = useState(false);
+  const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
   // `formatPrefsOpen` controls the multi-select preferences dialog. When `firstRun`
@@ -1462,11 +1481,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
+  const [arcsOpen, setArcsOpen] = useState(false);
+  const [bibleOpen, setBibleOpen] = useState(false);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
+  const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
@@ -2163,6 +2186,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setPlotlines([]);
     store.setShootingSchedule([]);
     store.setProductionContacts([]);
+    store.setSceneFieldSetup(null);
+    store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     // General notes belong to the document too — leaving them behind carried
@@ -2521,6 +2546,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // The writer's last answer in the Export PDF dialog, so print, revised
       // pages and sides — which have no dialog — follow it as well (#226).
       textColors: useSettingsStore.getState().pdfTextColors,
+      structureBands: useSettingsStore.getState().pdfStructureBands ?? store.structureBandsVisible,
     };
   }, [pageLayout]);
 
@@ -2747,7 +2773,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     setPdfExportOpen(false);
     try {
-      const json = exportJSON(editor);
+      const exported = exportJSON(editor);
+      // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
+      const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
       const doc = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,
@@ -2766,11 +2794,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A range's pages are its own, so the labels of the full script would be
       // wrong on it; the same goes for one-scene-per-page, which re-paginates.
       const keepsPageLabels = fullRange && !choice.oneScenePerPage;
-      const name = keepsPageLabels
+      const scenesName = keepsPageLabels
         ? documentTitle
         : choice.mode === 'pick'
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
+      const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
@@ -2780,8 +2809,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
+        structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
+        firstPages: choice.firstPages,
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
@@ -3433,6 +3464,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
         { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
+        // Into the open script, not a new one: a reader's marks on a PDF of it.
+        ...(inEditor ? [{
+          icon: <FaStickyNote />,
+          label: t('menu:file.notesFromPdf'),
+          action: () => setPdfNotesOpen(true),
+          disabled: !editor?.isEditable,
+        }] : []),
         ...(!inEditor && importItems && importItems.length > 0 ? [{ separator: true, label: '' }, ...importItems] : []),
       ],
     },
@@ -3979,6 +4017,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaStream />, label: t('menu:format.genrePacing'), title: t('menu:format.genresForThisScriptAndThe'), action: () => useEditorStore.getState().setScriptProfileOpen(true) },
         { icon: <FaFileAlt />, label: t('menu:format.formattingTemplate', { name: activeTemplate.name }), action: () => setTemplateSelectOpen(true), disabled: !canEditDocumentFormat },
         { icon: <FaTextHeight />, label: t('menu:format.lineSpacing'), title: t('menu:format.lineSpacingTip'), action: () => setLineSpacingOpen(true), disabled: !canEditDocumentFormat },
+        ...(draftStyleApplies(activeTemplate) ? [{ icon: <FaFileAlt />, label: t('menu:format.draftStyle'), title: t('menu:format.draftStyleTip'), action: () => setDraftStyleOpen(true), disabled: !canEditDocumentFormat }] : []),
         { icon: <FaFileAlt />, label: t('menu:format.scriptFormatPreferences'), action: () => setFormatPrefsOpen({ firstRun: false, afterSave: null }) },
       ],
     },
@@ -4022,6 +4061,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               if (s.statisticsOpen) s.setStatisticsOpen(false);
               s.setStoryTimelineOpen(true);
             } },
+            { icon: <FaImages />, label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => setBoardsOpen(true) },
             { icon: <FaStickyNote />, ...check(scriptNotesOpen, t('menu:view.notesPanel')), action: toggleScriptNotes },
             { icon: <FaUsers />, ...check(characterProfilesOpen, t('menu:view.characters')), action: toggleCharacterProfiles },
             { icon: <FaTags />, ...check(tagsPanelOpen, t('menu:view.tags')), action: toggleTagsPanel },
@@ -4037,6 +4077,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
+            { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
           ],
         },
         {
@@ -4060,6 +4101,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
               { separator: true, label: '' },
               { icon: <FaThLarge />, label: t('toolbar:layout.editLayouts'), action: () => setLayoutDialog('panels') },
             ] : []),
+          ],
+        },
+        {
+          icon: <FaCompressAlt />, label: t('menu:view.collapseScenes'),
+          children: [
+            { label: t('menu:view.toggleSceneFold'), action: () => editor?.chain().focus().toggleSceneFold().run(), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:view.collapseAllScenes'), action: () => editor?.chain().focus().foldAllScenes(true).run(), disabled: !editor },
+            { label: t('menu:view.expandAllScenes'), action: () => editor?.chain().focus().foldAllScenes(false).run(), disabled: !editor },
           ],
         },
         { separator: true, label: '' },
@@ -4166,11 +4216,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           disabled: !editor,
         },
+        { icon: <FaTv />, label: t('menu:tools.teleprompter'), title: t('menu:tools.teleprompterTip'), action: () => setTeleprompterOpen(true), disabled: !editor },
+        {
+          icon: <FaTheaterMasks />, label: t('menu:tools.runLines'), title: t('menu:tools.runLinesTip'),
+          action: () => {
+            const tr = useTableReadStore.getState();
+            if (!tr.open) tr.openTableRead();
+            tr.patch({ rehearsePrompt: tr.rehearsePrompt + 1 });
+            const vs = useVoiceSettingsStore.getState();
+            if (activeEngineKind(vs) === 'ai' && !isAiProviderConfigured(vs)) tr.setNeedsProvider(true);
+          },
+          disabled: !editor,
+        },
         {
           icon: <FaBullseye />, label: t('menu:tools.writingGoalsSprints'),
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
@@ -5096,8 +5160,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {templateSelectOpen && canEditDocumentFormat && (
       <TemplateSelectDialog editor={editor} onClose={() => setTemplateSelectOpen(false)} />
     )}
+    {pdfNotesOpen && (
+      <PdfNotesImportDialog editor={editor} onClose={() => setPdfNotesOpen(false)} />
+    )}
     {lineSpacingOpen && canEditDocumentFormat && (
       <LineSpacingDialog editor={editor} onClose={() => setLineSpacingOpen(false)} />
+    )}
+    {draftStyleOpen && canEditDocumentFormat && (
+      <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
     )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog
@@ -5861,6 +5931,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
     )}
+    {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}
@@ -5868,7 +5939,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
+    {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
+    {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (

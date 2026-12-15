@@ -9,8 +9,15 @@ import { createDefaultRule } from '../stores/formattingTypes';
 describe('how an element prints', () => {
   it('follows the format: a manuscript chapter is centred, in its own case, not bold', () => {
     const style = printStyleResolver(SYSTEM_TEMPLATES[MANUSCRIPT_ID]);
-    expect(style('sceneHeading')).toEqual({ uppercase: false, lowercase: false, bold: false, italic: false, underline: false, align: 'center' });
+    expect(style('sceneHeading')).toEqual({ uppercase: false, lowercase: false, bold: false, italic: false, underline: false, align: 'center', fontFamily: 'Times New Roman' });
     expect(style('newAct')).toMatchObject({ bold: false, underline: false });
+  });
+
+  it('prints a manuscript and its title page in Times New Roman, and a screenplay in the document font', () => {
+    const manuscript = printStyleResolver(SYSTEM_TEMPLATES[MANUSCRIPT_ID]);
+    expect(manuscript('action').fontFamily).toBe('Times New Roman');
+    expect(manuscript('titlePage:title').fontFamily).toBe('Times New Roman');
+    expect(printStyleResolver(SYSTEM_TEMPLATES[INDUSTRY_STANDARD_ID])('action').fontFamily).toBeNull();
   });
 
   it('prints a screenplay as it always has', () => {

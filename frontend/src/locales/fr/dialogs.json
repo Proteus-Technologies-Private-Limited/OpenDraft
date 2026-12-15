@@ -229,5 +229,31 @@
       "status": "Préparé",
       "notes": "Fichiers : {{files}}"
     }
+  },
+  "pdfNotes": {
+    "title": "Importer les notes d’un PDF annoté",
+    "help": "Les surlignages, soulignements, barrés et commentaires d’un PDF de ce scénario deviennent des notes du scénario sur les mêmes mots. Choisissez un PDF, ou un fichier FDF ou XFDF exporté depuis celui-ci, puis les notes à ajouter.",
+    "choose": "Choisir un fichier…",
+    "choosePdf": "Choisir le PDF…",
+    "needsPdf": "Ce fichier indique où se trouve chaque note sur la page, pas les mots qu’elle marque. Choisissez le PDF sur lequel il a été créé pour ancrer les notes ; sans lui, elles sont ajoutées comme notes générales.",
+    "reading": "Lecture…",
+    "none": "Ce fichier ne contient ni surlignage ni commentaire.",
+    "page": "Page {{page}}",
+    "on": "Sur : « {{text}} »",
+    "notFound": "Introuvable dans le scénario : ajoutée comme note générale",
+    "selectAll": "Tout sélectionner",
+    "add": "Ajouter les notes ({{count}})",
+    "replies": "Réponses : {{count}}",
+    "emptyBody": "{{kind}} sur le PDF annoté",
+    "generalTitle": "Note du PDF, page {{page}}",
+    "added": "Notes ajoutées : {{anchored}} sur le scénario, {{general}} générales",
+    "unreadable": "Impossible de lire ce fichier comme PDF, FDF ou XFDF.",
+    "kind": {
+      "highlight": "Surlignage",
+      "underline": "Soulignement",
+      "strikeout": "Barré",
+      "comment": "Commentaire",
+      "other": "Annotation"
+    }
   }
 }

@@ -27,6 +27,7 @@ import { InkAwareColor } from '../editor/extensions/InkAwareColor';
 import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMark';
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
+import StructureBandsOverlay from './StructureBandsOverlay';
 import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
@@ -46,6 +47,7 @@ import {
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
@@ -154,7 +156,7 @@ import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
 const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smarttype-popup, '
-  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel';
+  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel, .teleprompter';
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
@@ -269,6 +271,7 @@ import MoresContdsDialog from './MoresContdsDialog';
 import FontsDialog from './FontsDialog';
 import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
+import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
@@ -578,6 +581,7 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
   const paragraphHistoryOpen = useProjectStore((s) => s.paragraphHistoryOpen);
@@ -1119,10 +1123,14 @@ const ScreenplayEditor: React.FC = () => {
   pageLayoutRef.current = pageLayout;
   // Phone view: the same pages, reflowed to the screen (see ViewLayout).
   const phoneView = viewLayout === 'phone' || (foldState.foldable && foldState.fold === 'book');
+  // Folded scenes (editor/extensions/SceneFolding) hide whole runs of the
+  // script, so the page breaks would land in the wrong places: while any scene
+  // is folded the sheet is drawn as in speed view.
+  const [scenesFolded, setScenesFolded] = useState(false);
   // Speed view: the page's sheet with the page breaks taken out, for drafting.
   // Focus Mode's text-only option writes on the same sheet.
   const focusPlainActive = useEditorStore((s) => s.focusMode && s.focusPlain) && !isHistoryMode;
-  const speedView = viewLayout === 'speed' || focusPlainActive;
+  const speedView = viewLayout === 'speed' || focusPlainActive || scenesFolded;
   const phoneViewRef = useRef(phoneView);
   phoneViewRef.current = phoneView;
   // Speed view draws no gap between pages, so the overlay must not subtract
@@ -1872,7 +1880,13 @@ const ScreenplayEditor: React.FC = () => {
     const showContd = resolveMoresContds(pageLayoutRef.current).dialogueBreakContd;
     const newOverlays: OverlayInfo[] = [];
     for (const brk of breaks) {
-      const el = children[brk.nodeIndex];
+      let el = children[brk.nodeIndex] as HTMLElement | undefined;
+      if (!el) continue;
+      // A page that starts inside a folded scene has no height on screen: its
+      // marker goes on the folded heading above it, so the status bar and Go
+      // to Page land there instead of on whatever follows the fold.
+      let anchorIndex = brk.nodeIndex;
+      while (el && anchorIndex > 0 && el.classList.contains('sp-folded-away')) el = children[--anchorIndex] as HTMLElement | undefined;
       if (!el) continue;
       const dualGap = brk.dualRow === undefined ? null
         : el.querySelector<HTMLElement>(`[data-dual-row="${brk.dualRow}"]`);
@@ -1953,6 +1967,7 @@ const ScreenplayEditor: React.FC = () => {
           createPaginationPlugin(
             (state) => {
               setPageCountRef.current(state.pageCount);
+              useEditorStore.getState().setScriptPageCount(state.pageCount - (state.endnotePages?.length ?? 0));
               breaksRef.current = state.breaks;
               useEditorStore.getState().setPageLabels(state.pageLabels ?? null);
               // Keep the identity stable when nothing prints, so the overlays
@@ -2415,6 +2430,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
+      SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {
           const st = useEditorStore.getState();
@@ -2764,6 +2780,7 @@ const ScreenplayEditor: React.FC = () => {
       color: node.attrs.sceneColor || '',
       synopsis: node.attrs.synopsis || '',
       plotlineIds: plotlineIdsOf(node.attrs),
+      ...sceneStatusFields(node.attrs),
     }));
     const attrUpdates = headings
       .map((h, i) => ({ pos: h.pos, number: numbers[i], was: h.node.attrs.sceneNumber }))
@@ -3022,7 +3039,7 @@ const ScreenplayEditor: React.FC = () => {
     const compute = () => {
       const { $from } = editor.state.selection;
       const element = $from.parent.type.name;
-      if (element !== 'character' && element !== 'sceneHeading' && element !== 'transition') {
+      if (element !== 'character' && element !== 'sceneHeading' && element !== 'shot' && element !== 'transition') {
         hide();
         smartTypeHiddenForRef.current = null;
         return;
@@ -3063,7 +3080,7 @@ const ScreenplayEditor: React.FC = () => {
         position: { top: coords.bottom + 4, left: coords.left },
         suggestions: result.items,
         from: result.from,
-        // A location or transition suggestion is only accepted once the
+        // A location, shot or transition suggestion is only accepted once the
         // writer has stepped into the list; Enter and Tab keep moving on.
         requireNavigation: element !== 'character',
       });
@@ -3307,7 +3324,9 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setVisualBoards([]);
     store.setProductionContacts([]);
+    store.setSceneFieldSetup(null);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -3878,7 +3897,9 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
+        state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4397,7 +4418,9 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setVisualBoards([]);
           store.setProductionContacts([]);
+          store.setSceneFieldSetup(null);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -4435,7 +4458,9 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
+            store.setSceneFieldSetup(c._sceneFields ?? null);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5084,7 +5109,9 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setVisualBoards([]);
         store.setProductionContacts([]);
+        store.setSceneFieldSetup(null);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));
@@ -5125,7 +5152,9 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
+          store.setSceneFieldSetup(c._sceneFields ?? null);
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
           useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });
@@ -6457,6 +6486,9 @@ const ScreenplayEditor: React.FC = () => {
                       </span>
                     </div>
                   ))}
+
+                  {/* Act and sequence colours in the left margin, under the page separators. */}
+                  {structureBandsVisible && !phoneView && editor && <StructureBandsOverlay editor={editor} />}
 
                   {/* Page break separators — absolutely positioned, full page width */}
                   {!phoneView && !speedView && overlays.map((ov) => {

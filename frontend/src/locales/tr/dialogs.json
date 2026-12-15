@@ -224,5 +224,31 @@
       "status": "Hazırlandı",
       "notes": "Dosyalar: {{files}}"
     }
+  },
+  "pdfNotes": {
+    "title": "İşaretlenmiş PDF’ten notları içe aktar",
+    "help": "Bu senaryonun bir PDF’indeki vurgular, alt çizgiler, üstü çizili metinler ve yorumlar aynı kelimeler üzerinde Senaryo Notu olur. Bir PDF veya ondan dışa aktarılmış bir FDF ya da XFDF dosyası seçin, sonra eklenecek notları işaretleyin.",
+    "choose": "Dosya Seç…",
+    "choosePdf": "PDF’i Seç…",
+    "needsPdf": "Bu dosya her notun sayfada nerede durduğunu kaydeder, işaretlediği kelimeleri değil. Notları sabitlemek için dosyanın yapıldığı PDF’i seçin; o olmadan notlar genel not olarak eklenir.",
+    "reading": "Okunuyor…",
+    "none": "Bu dosyada vurgu veya yorum yok.",
+    "page": "Sayfa {{page}}",
+    "on": "Üzerinde: “{{text}}”",
+    "notFound": "Senaryoda bulunamadı: genel not olarak eklendi",
+    "selectAll": "Tümünü seç",
+    "add": "Notları Ekle ({{count}})",
+    "replies": "Yanıtlar: {{count}}",
+    "emptyBody": "İşaretlenmiş PDF’te {{kind}}",
+    "generalTitle": "PDF notu, sayfa {{page}}",
+    "added": "Eklenen notlar: senaryoda {{anchored}}, genel {{general}}",
+    "unreadable": "Bu dosya PDF, FDF veya XFDF olarak okunamadı.",
+    "kind": {
+      "highlight": "Vurgu",
+      "underline": "Alt çizgi",
+      "strikeout": "Üstü çizili",
+      "comment": "Yorum",
+      "other": "İşaret"
+    }
   }
 }

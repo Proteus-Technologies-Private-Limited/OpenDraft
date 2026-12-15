@@ -229,5 +229,31 @@
       "status": "Preparado",
       "notes": "Archivos: {{files}}"
     }
+  },
+  "pdfNotes": {
+    "title": "Importar notas de un PDF anotado",
+    "help": "Los resaltados, subrayados, tachados y comentarios de un PDF de este guion se convierten en notas del guion sobre las mismas palabras. Elige un PDF, o un archivo FDF o XFDF exportado de él, y luego las notas que quieras añadir.",
+    "choose": "Elegir archivo…",
+    "choosePdf": "Elegir el PDF…",
+    "needsPdf": "Este archivo guarda dónde está cada nota en la página, no las palabras que marca. Elige el PDF sobre el que se hizo para anclar las notas; sin él se añaden como notas generales.",
+    "reading": "Leyendo…",
+    "none": "Este archivo no tiene resaltados ni comentarios.",
+    "page": "Página {{page}}",
+    "on": "Sobre: «{{text}}»",
+    "notFound": "No se encontró en el guion: se añade como nota general",
+    "selectAll": "Seleccionar todo",
+    "add": "Añadir notas ({{count}})",
+    "replies": "Respuestas: {{count}}",
+    "emptyBody": "{{kind}} en el PDF anotado",
+    "generalTitle": "Nota del PDF, página {{page}}",
+    "added": "Notas añadidas: {{anchored}} en el guion, {{general}} generales",
+    "unreadable": "No se pudo leer este archivo como PDF, FDF o XFDF.",
+    "kind": {
+      "highlight": "Resaltado",
+      "underline": "Subrayado",
+      "strikeout": "Tachado",
+      "comment": "Comentario",
+      "other": "Anotación"
+    }
   }
 }

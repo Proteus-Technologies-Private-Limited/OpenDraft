@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Import &amp; Export - OpenDraft User Manual</title>
-  <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, PDF, RTF and plain text formats.">
+  <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, Scrivener, PDF, RTF and plain text formats.">
   <link rel="canonical" href="https://open-draft.com/user-manual/import-export.html">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="../images/OpenDraft.png">
@@ -105,7 +105,7 @@
     </div>
 
     <h1>Import &amp; Export</h1>
-    <p class="page-subtitle">Work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, PDF, RTF and plain text formats.</p>
+    <p class="page-subtitle">Work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, Scrivener, PDF, RTF and plain text formats.</p>
 
     <h2 id="import">Importing Scripts</h2>
 
@@ -176,6 +176,15 @@
       <li>Bold, italic and underline</li>
     </ul>
     <p>A Celtx project can hold several scripts; the first one is imported and you are told the others were skipped. Storyboards, catalog items and breakdowns are not imported. The current Celtx web app saves to the cloud rather than to <code>.celtx</code> files &mdash; export Final Draft or PDF from it and import that.</p>
+
+    <h3 id="import-scrivener">Scrivener (.scriv)</h3>
+    <p>Import a <a href="https://www.literatureandlatte.com/scrivener/overview" target="_blank" rel="noopener">Scrivener</a> 2 or 3 project. The script is what Scrivener would compile: the documents in the <strong>Draft</strong> folder, in binder order, leaving out any with <em>Include in Compile</em> turned off. Research, notes, snapshots and the trash are not imported.</p>
+    <p>A Scrivener project is a folder, so how you pick it depends on where you are:</p>
+    <ul>
+      <li><strong>Desktop app:</strong> choose the <code>.scriv</code> project itself, or the <code>.scrivx</code> file inside its folder.</li>
+      <li><strong>Web and mobile:</strong> zip the whole <code>.scriv</code> folder (on a Mac, right-click it and choose <em>Compress</em>; on Windows, <em>Send to &rarr; Compressed (zipped) folder</em>) and import the <code>.zip</code>.</li>
+    </ul>
+    <p>Scrivener keeps each document as a rich text file, so the project is read the way an <a href="#import-rtf">RTF</a> is: each line&rsquo;s element is worked out from where it sits, and you check it in the Import Preview before anything replaces the open script. A script written in Scrivener&rsquo;s script mode comes across best; prose comes in as action.</p>
 
     <div class="callout callout-info">
       <span class="callout-icon">&#8505;&#65039;</span>
@@ -349,6 +358,7 @@
       <li><strong>Text colors and highlights</strong> &mdash; on by default: text prints in the colours you gave it, with its highlights behind. Untick it for a clean black-on-white copy. OpenDraft remembers your choice, so the dialog opens the way you left it, and printing, revised pages and sides follow the same choice. Bold, italic, underline and strikethrough print either way.</li>
       <li id="highlight-characters"><strong>Highlight lines of</strong> &mdash; tick characters to mark their cues, parentheticals and dialogue as with a highlighter pen, each in its own colour (the first ticked is yellow, then green, blue, pink, orange and purple). An actor can find their lines at a glance. The highlight prints even with text colours off; a clean copy then highlights only those lines.</li>
       <li><strong>Watermark</strong> &mdash; prints faint diagonal text across every page. The text starts as <code>CONFIDENTIAL</code> and can be changed. For a password or a separate copy for each recipient, use <a href="#export-pdf-secure">PDF with a Watermark or Password</a> instead.</li>
+      <li><strong>Only the first pages</strong> &mdash; saves just the opening pages, for an excerpt such as the first 90 to 100 pages the Black List asks for. Enter the number of pages; it starts at 100. The title page goes with them when it is ticked, and the file name says what it holds, for example <em>My Script - First 100 Pages</em>. It works for screenplays and manuscripts alike.</li>
     </ul>
     <p>These choices apply only to this export. They don&rsquo;t change the script&rsquo;s own settings, and the dialog starts fresh each time. A partial export numbers its pages from 1, and its file name says what it holds, for example <em>My Script - Scenes 3-7</em> or <em>My Script - Selected Scenes</em>. The opening matter before the first scene heading is included only when scene 1 is. An act break just before a scene goes with that scene. To keep the full script&rsquo;s page and scene numbers on a few pages, for an actor&rsquo;s sides, use <a href="#export-sides">Sides &amp; Selected Pages</a>.</p>
     <p>Locked page numbers such as 12A appear only when you export the whole script without <strong>One scene per page</strong>. File &gt; Print and the other PDF exports don&rsquo;t use this dialog.</p>

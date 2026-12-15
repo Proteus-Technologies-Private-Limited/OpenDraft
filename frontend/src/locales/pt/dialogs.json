@@ -229,5 +229,31 @@
       "status": "Preparado",
       "notes": "Arquivos: {{files}}"
     }
+  },
+  "pdfNotes": {
+    "title": "Importar notas de um PDF anotado",
+    "help": "Destaques, sublinhados, riscados e comentários em um PDF deste roteiro viram notas do roteiro nas mesmas palavras. Escolha um PDF, ou um arquivo FDF ou XFDF exportado dele, e depois as notas a adicionar.",
+    "choose": "Escolher arquivo…",
+    "choosePdf": "Escolher o PDF…",
+    "needsPdf": "Este arquivo registra onde cada nota fica na página, não as palavras que ela marca. Escolha o PDF em que ele foi feito para ancorar as notas; sem ele, elas são adicionadas como notas gerais.",
+    "reading": "Lendo…",
+    "none": "Este arquivo não tem destaques nem comentários.",
+    "page": "Página {{page}}",
+    "on": "Em: “{{text}}”",
+    "notFound": "Não encontrado no roteiro: adicionada como nota geral",
+    "selectAll": "Selecionar tudo",
+    "add": "Adicionar notas ({{count}})",
+    "replies": "Respostas: {{count}}",
+    "emptyBody": "{{kind}} no PDF anotado",
+    "generalTitle": "Nota do PDF, página {{page}}",
+    "added": "Notas adicionadas: {{anchored}} no roteiro, {{general}} gerais",
+    "unreadable": "Não foi possível ler este arquivo como PDF, FDF ou XFDF.",
+    "kind": {
+      "highlight": "Destaque",
+      "underline": "Sublinhado",
+      "strikeout": "Riscado",
+      "comment": "Comentário",
+      "other": "Anotação"
+    }
   }
 }

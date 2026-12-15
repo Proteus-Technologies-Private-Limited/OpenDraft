@@ -151,8 +151,9 @@
     "newScript": "فیلمنامهٔ جدید",
     "newWindow": "پنجرهٔ جدید",
     "import": "درون‌ریزی",
-    "scriptFile": "فایل فیلمنامه (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "فایل فیلمنامه (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "سند صدا و تصویر (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "یادداشت‌ها از PDF علامت‌گذاری‌شده (.pdf / .fdf / .xfdf)…",
     "openScript": "باز کردن فیلمنامه…",
     "openFileFromDisk": "باز کردن فایل از دیسک…",
     "openFromFiles": "باز کردن از Files…",
@@ -322,7 +323,9 @@
     "avRowHint": "ابتدا نشانگر را در خانهٔ تصویر یا صدای یک فیلمنامهٔ صدا و تصویر بگذارید",
     "formattingTemplate": "قالب قالب‌بندی ({{name}})...",
     "lineSpacing": "فاصلهٔ سطرها…",
-    "lineSpacingTip": "فاصلهٔ میان سطرها را بازتر کنید و پیش از اعمال، تعداد صفحه‌ها را ببینید"
+    "lineSpacingTip": "فاصلهٔ میان سطرها را بازتر کنید و پیش از اعمال، تعداد صفحه‌ها را ببینید",
+    "draftStyle": "سبک پیش‌نویس…",
+    "draftStyleTip": "جابه‌جایی میان پیش‌نویس spec و پیش‌نویس تولید در یک گام"
   },
   "view": {
     "view": "نما",
@@ -333,6 +336,8 @@
     "outline": "طرح کلی",
     "storyTimeline": "خط زمانی داستان…",
     "plotlinesAcrossTheScenesByScreen": "خطوط داستانی در سکانس‌ها، بر پایهٔ زمان روی پرده",
+    "visualBoards": "تابلوهای تصویری…",
+    "visualBoardsTip": "نقشه‌های ذهنی و تابلوهای حال‌وهوا، ذخیره‌شده با فیلم‌نامه",
     "notesPanel": "پنل یادداشت‌ها",
     "characters": "پروفایل شخصیت‌ها",
     "tags": "برچسب‌ها",
@@ -380,7 +385,13 @@
     "research": "پژوهش",
     "researchTip": "یک PDF، تصویر یا صفحهٔ وب ذخیره‌شده از پروژه، کنار فیلم‌نامه",
     "whoWroteWhat": "چه کسی چه نوشت",
-    "whoWroteWhatTip": "متن هر همکار را با رنگ خودش سایه بزن"
+    "whoWroteWhatTip": "متن هر همکار را با رنگ خودش سایه بزن",
+    "structureColors": "رنگ پرده‌ها و سکانس‌ها",
+    "structureColorsTip": "نوارهای رنگی در حاشیه، پرده و سکانس هر صحنه را نشان می‌دهند",
+    "collapseScenes": "جمع کردن صحنه‌ها",
+    "toggleSceneFold": "جمع یا باز کردن این صحنه",
+    "collapseAllScenes": "جمع کردن همه صحنه‌ها",
+    "expandAllScenes": "باز کردن همه صحنه‌ها"
   },
   "tools": {
     "tools": "ابزارها",
@@ -395,6 +406,10 @@
     "assetManager": "مدیریت دارایی‌ها",
     "tableRead": "خوانش دورمیزی",
     "tableReadTip": "فیلمنامه را با صدایی برای هر شخصیت بلند بشنوید",
+    "runLines": "تمرین دیالوگ",
+    "runLinesTip": "یک نقش را تمرین کنید، در حالی که خوانش گروهی نقش‌های دیگر را می‌خواند",
+    "teleprompter": "تله‌پرامپتر",
+    "teleprompterTip": "فیلمنامه را تمام‌صفحه و در حال پیمایش بخوانید، جلوی دوربین یا میکروفون",
     "writingGoalsSprints": "هدف‌ها و اسپرینت‌های نوشتن…",
     "analytics": "تحلیل",
     "scriptStatistics": "آمار فیلمنامه",
@@ -437,6 +452,10 @@
     "removeElementsTip": "همهٔ عناصر یک نوع را از فیلمنامه بردارید، یا نسخه‌ای بدون آن‌ها بسازید",
     "shortenScript": "کوتاه کردن فیلم‌نامه…",
     "shortenScriptTip": "یافتن سطرهایی که فیلم‌نامه می‌تواند از دست بدهد: فاصله‌های اضافه و بندهایی که با یکی دو کلمه تمام می‌شوند",
+    "characterArcs": "قوس شخصیت‌ها…",
+    "characterArcsTip": "جایگاه هر شخصیت در هر صحنه، در یک جدول",
+    "storyBible": "کتاب داستان…",
+    "storyBibleTip": "اشیا، مکان‌ها، قانون‌ها و پیشینهٔ جهان، پیوندخورده با هم و با شخصیت‌ها",
     "thesaurus": "فرهنگ مترادف‌ها…"
   },
   "help": {

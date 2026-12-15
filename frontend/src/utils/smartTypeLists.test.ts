@@ -13,10 +13,11 @@ describe('SmartType vocabulary', () => {
       scenePrefixes: [' dream. ', 'DREAM.', 'STOCK   FOOTAGE:'],
       times: ['Magic Hour', '  ', 'magic hour', 'noon'],
       characterExtensions: ['through phone', '(V.O.)', 'THROUGH PHONE', '()'],
+      shots: ['on   screen', 'ON SCREEN', ' '],
       transitions: ['fade to white:', 'MATCH   CUT:', 'Fade to white:'],
     })).toEqual({
       scenePrefixes: ['DREAM. ', 'STOCK FOOTAGE: '], times: ['MAGIC HOUR', 'NOON'],
-      characterExtensions: ['(THROUGH PHONE)', '(V.O.)'], transitions: ['FADE TO WHITE:', 'MATCH CUT:'],
+      characterExtensions: ['(THROUGH PHONE)', '(V.O.)'], shots: ['ON SCREEN'], transitions: ['FADE TO WHITE:', 'MATCH CUT:'],
     });
   });
 

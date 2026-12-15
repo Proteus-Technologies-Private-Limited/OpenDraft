@@ -517,6 +517,11 @@
         "hint": "مثل V.O. أو THROUGH PHONE. تُضاف الأقواس تلقائيًا.",
         "restore": "استعادة الامتدادات الافتراضية"
       },
+      "shots": {
+        "label": "اللقطات",
+        "hint": "مثل ON SCREEN أو BACK TO SCENE.",
+        "restore": "استعادة اللقطات الافتراضية"
+      },
       "transitions": {
         "label": "الانتقالات",
         "hint": "مثل CUT TO: أو FADE TO WHITE:. أدرج علامات الترقيم التي تريد إدراجها.",
