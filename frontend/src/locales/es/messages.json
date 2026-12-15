@@ -311,6 +311,15 @@
         "notes": "Notas"
       }
     },
+    "sceneStatus": {
+      "label": "Estado de las escenas",
+      "description": "Cada escena con su estado y sus campos, y cuántas escenas hay en cada estado",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "Sin estado: {{count}}",
+      "columns": {
+        "status": "Estado"
+      }
+    },
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",
@@ -410,6 +419,11 @@
       "role": "Cargo",
       "name": "Nombre",
       "email": "Correo"
+    },
+    "characterArcs": {
+      "label": "Arcos de personajes",
+      "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
+      "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
     },
     "bechdel": {
       "label": "Test de Bechdel",
@@ -583,7 +597,10 @@
     "docxNoBody": "No es un archivo .docx válido: falta <w:body>",
     "highlandNoFountain": "No es un guion de Highland: el archivo no tiene text.fountain{{contents}}.",
     "highlandNotFountain": "Este documento de Highland se guarda como {{name}} y no como Fountain, así que se leyó como texto Fountain; revisa los tipos de elemento después de importar.",
-    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron."
+    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron.",
+    "scrivenerNoProject": "Este archivo no contiene ningún proyecto de Scrivener. Comprime toda la carpeta .scriv en un zip e importa el zip.",
+    "scrivenerEmpty": "La carpeta Draft de este proyecto de Scrivener no tiene texto para importar.",
+    "scrivenerZip": "Un archivo .scrivx no se puede leer solo aquí. Comprime en un zip toda la carpeta .scriv que lo contiene e importa el zip."
   },
   "export": {
     "twoUpPageSize": "El tamaño de página no es válido, así que no se pueden poner las páginas de dos en dos por hoja.",

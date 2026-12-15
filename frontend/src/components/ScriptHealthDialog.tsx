@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { analyzeScriptHealth, healthOptionsForFormat, type HealthFinding } from '../utils/scriptHealth';
-import { reportToCsv, scriptHealthReport } from '../utils/scriptReports';
+import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
+import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { saveFile } from '../utils/fileOps';
 
@@ -22,11 +22,13 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const notes = useEditorStore((state) => state.notes);
   const sceneNumbersVisible = useEditorStore((state) => state.sceneNumbersVisible);
   const documentTitle = useEditorStore((state) => state.documentTitle);
+  const pageCount = useEditorStore((state) => state.scriptPageCount);
   const template = useFormattingTemplateStore((state) => state.getActiveTemplate());
   const findingId = useId();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean; doc: PmNode | null } | null>(null);
   const [busy, setBusy] = useState(false);
-  const options = useMemo(() => healthOptionsForFormat(template.rules, sceneNumbersVisible, notes), [template.rules, sceneNumbersVisible, notes]);
+  const options = useMemo(() => healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
+    [template, sceneNumbersVisible, notes, pageCount]);
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -75,7 +77,6 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(doc.resolve(position))).scrollIntoView());
     editor.view.focus();
   };
-  const message = (finding: HealthFinding) => t(`scriptHealth.${finding.check}`, { reference: finding.reference });
   const summary = t('scriptHealth.summary', { count: findings.length });
   const exportCsv = async () => {
     if (error || !current()) return;
@@ -108,7 +109,7 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
       <ol className="script-health-findings">
         {findings.slice(0, PREVIEW_LIMIT).map((finding, index) => (
           <li key={`${finding.check}:${finding.position}:${index}`}>
-            <strong id={`${findingId}-${index}-message`}>{message(finding)}</strong>
+            <strong id={`${findingId}-${index}-message`}>{healthFindingMessage(finding)}</strong>
             <span id={`${findingId}-${index}-context`} className="script-health-context" dir="auto">{finding.scene ?? t('scriptHealth.noScene')}</span>
             {finding.excerpt && <p id={`${findingId}-${index}-excerpt`} dir="auto">{finding.excerpt}</p>}
             {(finding.position !== null || finding.noteId) && <button type="button" onClick={() => visit(finding)}

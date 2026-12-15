@@ -473,6 +473,11 @@
         "hint": "ਜਿਵੇਂ V.O. ਜਾਂ THROUGH PHONE। ਬਰੈਕਟ ਆਪਣੇ-ਆਪ ਜੁੜ ਜਾਂਦੇ ਹਨ।",
         "restore": "ਮੂਲ ਕਿਰਦਾਰ ਵਾਧੇ ਬਹਾਲ ਕਰੋ"
       },
+      "shots": {
+        "label": "ਸ਼ਾਟ",
+        "hint": "ਜਿਵੇਂ ON SCREEN ਜਾਂ BACK TO SCENE।",
+        "restore": "ਮੂਲ ਸ਼ਾਟ ਬਹਾਲ ਕਰੋ"
+      },
       "transitions": {
         "label": "ਟ੍ਰਾਂਜ਼ਿਸ਼ਨ",
         "hint": "ਜਿਵੇਂ CUT TO: ਜਾਂ FADE TO WHITE:। ਜੋ ਵਿਸ਼ਰਾਮ-ਚਿੰਨ੍ਹ ਪਾਉਣੇ ਹਨ ਉਹ ਸ਼ਾਮਲ ਕਰੋ।",

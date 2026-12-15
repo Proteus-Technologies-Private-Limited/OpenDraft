@@ -330,5 +330,9 @@
     "title": "Qui a écrit quoi :",
     "none": "Pas encore de texte d’une session de collaboration",
     "hide": "Masquer qui a écrit quoi"
+  },
+  "sceneFolding": {
+    "collapse": "Replier la scène",
+    "expand": "Déplier la scène"
   }
 }

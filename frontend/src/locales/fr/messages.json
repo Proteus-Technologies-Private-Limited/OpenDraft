@@ -311,6 +311,15 @@
         "notes": "Notes"
       }
     },
+    "sceneStatus": {
+      "label": "Statut des scènes",
+      "description": "Chaque scène avec son statut et ses champs, et le nombre de scènes par statut",
+      "count": "{{status}} : {{count}}",
+      "noStatusCount": "Aucun statut : {{count}}",
+      "columns": {
+        "status": "Statut"
+      }
+    },
     "storyDays": {
       "label": "Jours du récit",
       "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",
@@ -410,6 +419,11 @@
       "role": "Poste",
       "name": "Nom",
       "email": "E-mail"
+    },
+    "characterArcs": {
+      "label": "Arcs des personnages",
+      "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
+      "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
     },
     "bechdel": {
       "label": "Test de Bechdel",
@@ -583,7 +597,10 @@
     "docxNoBody": "Fichier .docx invalide : <w:body> manquant",
     "highlandNoFountain": "Ce n’est pas un scénario Highland : le fichier ne contient pas de text.fountain{{contents}}.",
     "highlandNotFountain": "Ce document Highland est stocké sous {{name}} plutôt qu’en Fountain ; il a donc été lu comme du texte Fountain. Vérifiez les types d’éléments après l’importation.",
-    "highlandImages": "Les images stockées dans le fichier Highland n’ont pas été importées."
+    "highlandImages": "Les images stockées dans le fichier Highland n’ont pas été importées.",
+    "scrivenerNoProject": "Cette archive ne contient aucun projet Scrivener. Compressez tout le dossier .scriv en zip et importez ce zip.",
+    "scrivenerEmpty": "Le dossier Draft de ce projet Scrivener ne contient aucun texte à importer.",
+    "scrivenerZip": "Un fichier .scrivx ne peut pas être lu seul ici. Compressez en zip tout le dossier .scriv qui le contient et importez ce zip."
   },
   "export": {
     "twoUpPageSize": "La taille de page n’est pas valide ; les pages ne peuvent donc pas être placées deux par feuille.",

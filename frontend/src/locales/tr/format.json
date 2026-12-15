@@ -230,7 +230,10 @@
     "untitledPreview": "ADSIZ",
     "includeInOutput": "Yazdırırken veya PDF ya da Word olarak dışa aktarırken kapak sayfasını dahil et",
     "includeInOutputHelp": "Hemen geçerli olur ve bu cihazda hatırlanır. Final Draft, Fountain ve Fade In dosyaları kapak sayfasını her zaman taşır.",
-    "delete": "Kapak sayfasını sil"
+    "delete": "Kapak sayfasını sil",
+    "wordCount": "Sözcük sayısı",
+    "wordCountValue": "yaklaşık {{words}} sözcük",
+    "wordCountHint": "Siz yazdıkça güncel tutulur: yalnızca sayı değişir, satırı istediğiniz gibi yazabilirsiniz."
   },
   "formatPanel": {
     "image": "Resim",
@@ -274,5 +277,19 @@
     "scope": "Yalnızca bu senaryoya uygulanır ve onunla birlikte taşınır. Öğeler arasındaki boş satırlar ve süre tahmini değişmez.",
     "reset": "Standarda sıfırla",
     "failed": "Satır aralığı uygulanamadı. Senaryo mevcut aralığını korur."
+  },
+  "draftStyle": {
+    "title": "Taslak Stili",
+    "help": "Bu senaryo için kalın sahne başlıklarını, aksiyondan sonra CONT'D'yi, sayfa sonlarında (MORE) ve (CONT'D)'yi ve sahne numaralarını birlikte ayarlar.",
+    "spec": {
+      "label": "Spec taslak",
+      "sets": "Kalın sahne başlıkları. Sahne numarası yok, aksiyondan sonra CONT'D yok, sayfa sonlarında (MORE) veya (CONT'D) yok."
+    },
+    "production": {
+      "label": "Prodüksiyon taslağı",
+      "sets": "Düz sahne başlıkları, sahne numaraları gösterilir, aksiyondan sonra CONT'D ve sayfa sonlarında (MORE) ve (CONT'D)."
+    },
+    "mixed": "Bu senaryonun mevcut ayarları iki stile de uymuyor.",
+    "failed": "Taslak stili uygulanamadı."
   }
 }

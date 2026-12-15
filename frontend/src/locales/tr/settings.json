@@ -473,6 +473,11 @@
         "hint": "Örneğin V.O. veya TELEFONDA. Parantezler otomatik eklenir.",
         "restore": "Varsayılan uzantıları geri yükle"
       },
+      "shots": {
+        "label": "Çekimler",
+        "hint": "Örneğin ON SCREEN veya BACK TO SCENE.",
+        "restore": "Varsayılan çekimleri geri yükle"
+      },
       "transitions": {
         "label": "Geçişler",
         "hint": "Örneğin CUT TO: veya BEYAZA SOLMA:. Eklenmesini istediğiniz noktalamayı da yazın.",

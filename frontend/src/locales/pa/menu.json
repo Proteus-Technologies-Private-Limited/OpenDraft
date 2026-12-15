@@ -151,8 +151,9 @@
     "newScript": "ਨਵੀਂ ਸਕ੍ਰਿਪਟ",
     "newWindow": "ਨਵੀਂ ਵਿੰਡੋ",
     "import": "ਇੰਪੋਰਟ",
-    "scriptFile": "ਸਕ੍ਰਿਪਟ ਫਾਈਲ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "ਸਕ੍ਰਿਪਟ ਫਾਈਲ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ਦਸਤਾਵੇਜ਼ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ਨਿਸ਼ਾਨ ਲੱਗੀ PDF ਤੋਂ ਨੋਟਸ (.pdf / .fdf / .xfdf)…",
     "openScript": "ਸਕ੍ਰਿਪਟ ਖੋਲ੍ਹੋ…",
     "openFileFromDisk": "ਡਿਸਕ ਤੋਂ ਫਾਈਲ ਖੋਲ੍ਹੋ…",
     "openFromFiles": "ਫਾਈਲਾਂ ਵਿੱਚੋਂ ਖੋਲ੍ਹੋ…",
@@ -320,7 +321,9 @@
     "avRowHint": "ਪਹਿਲਾਂ ਕਰਸਰ ਨੂੰ AV ਸਕ੍ਰਿਪਟ ਦੇ ਵੀਡੀਓ ਜਾਂ ਆਡੀਓ ਸੈੱਲ ਵਿੱਚ ਰੱਖੋ",
     "formattingTemplate": "ਫਾਰਮੈਟਿੰਗ ਟੈਂਪਲੇਟ ({{name}})...",
     "lineSpacing": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਫ਼ਾਸਲਾ…",
-    "lineSpacingTip": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਥਾਂ ਵਧਾਓ ਅਤੇ ਲਾਗੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ ਵੇਖੋ"
+    "lineSpacingTip": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਥਾਂ ਵਧਾਓ ਅਤੇ ਲਾਗੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ ਵੇਖੋ",
+    "draftStyle": "ਡਰਾਫ਼ਟ ਸ਼ੈਲੀ…",
+    "draftStyleTip": "ਇੱਕੋ ਕਦਮ ਵਿੱਚ spec ਡਰਾਫ਼ਟ ਅਤੇ ਪ੍ਰੋਡਕਸ਼ਨ ਡਰਾਫ਼ਟ ਵਿਚਕਾਰ ਬਦਲੋ"
   },
   "view": {
     "view": "ਵੇਖੋ",
@@ -331,6 +334,8 @@
     "outline": "ਆਊਟਲਾਈਨ",
     "storyTimeline": "ਕਹਾਣੀ ਟਾਈਮਲਾਈਨ…",
     "plotlinesAcrossTheScenesByScreen": "ਸੀਨਾਂ ਵਿੱਚ ਪਲਾਟ ਲਾਈਨਾਂ, ਸਕ੍ਰੀਨ ਸਮੇਂ ਅਨੁਸਾਰ",
+    "visualBoards": "ਵਿਜ਼ੂਅਲ ਬੋਰਡ…",
+    "visualBoardsTip": "ਮਾਈਂਡ ਮੈਪ ਅਤੇ ਮੂਡ ਬੋਰਡ, ਸਕ੍ਰਿਪਟ ਨਾਲ ਸੇਵ",
     "notesPanel": "ਨੋਟ ਪੈਨਲ",
     "characters": "ਕਿਰਦਾਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ",
     "tags": "ਟੈਗ",
@@ -378,7 +383,13 @@
     "research": "ਖੋਜ",
     "researchTip": "ਪ੍ਰੋਜੈਕਟ ਤੋਂ PDF, ਤਸਵੀਰ ਜਾਂ ਸੰਭਾਲਿਆ ਵੈੱਬ ਪੰਨਾ, ਸਕ੍ਰਿਪਟ ਦੇ ਨਾਲ",
     "whoWroteWhat": "ਕਿਸ ਨੇ ਕੀ ਲਿਖਿਆ",
-    "whoWroteWhatTip": "ਹਰ ਸਹਿਯੋਗੀ ਦਾ ਲਿਖਿਆ ਉਸ ਦੇ ਆਪਣੇ ਰੰਗ ਵਿੱਚ ਦਿਖਾਓ"
+    "whoWroteWhatTip": "ਹਰ ਸਹਿਯੋਗੀ ਦਾ ਲਿਖਿਆ ਉਸ ਦੇ ਆਪਣੇ ਰੰਗ ਵਿੱਚ ਦਿਖਾਓ",
+    "structureColors": "ਐਕਟ ਅਤੇ ਸੀਕੁਐਂਸ ਦੇ ਰੰਗ",
+    "structureColorsTip": "ਹਾਸ਼ੀਏ ਵਿੱਚ ਰੰਗੀਨ ਪੱਟੀਆਂ ਹਰ ਦ੍ਰਿਸ਼ ਦਾ ਐਕਟ ਅਤੇ ਸੀਕੁਐਂਸ ਦਿਖਾਉਂਦੀਆਂ ਹਨ",
+    "collapseScenes": "ਦ੍ਰਿਸ਼ ਸਮੇਟੋ",
+    "toggleSceneFold": "ਇਹ ਦ੍ਰਿਸ਼ ਸਮੇਟੋ ਜਾਂ ਫੈਲਾਓ",
+    "collapseAllScenes": "ਸਾਰੇ ਦ੍ਰਿਸ਼ ਸਮੇਟੋ",
+    "expandAllScenes": "ਸਾਰੇ ਦ੍ਰਿਸ਼ ਫੈਲਾਓ"
   },
   "tools": {
     "tools": "ਟੂਲ",
@@ -393,6 +404,10 @@
     "assetManager": "ਸੰਪਤੀ ਪ੍ਰਬੰਧਕ",
     "tableRead": "ਟੇਬਲ ਰੀਡ",
     "tableReadTip": "ਹਰ ਕਿਰਦਾਰ ਲਈ ਵੱਖਰੀ ਆਵਾਜ਼ ਨਾਲ ਸਕ੍ਰਿਪਟ ਨੂੰ ਉੱਚੀ ਪੜ੍ਹਿਆ ਸੁਣੋ",
+    "runLines": "ਸੰਵਾਦ ਅਭਿਆਸ",
+    "runLinesTip": "ਟੇਬਲ ਰੀਡ ਬਾਕੀ ਕਿਰਦਾਰ ਪੜ੍ਹਦੇ ਸਮੇਂ ਇੱਕ ਕਿਰਦਾਰ ਦਾ ਅਭਿਆਸ ਕਰੋ",
+    "teleprompter": "ਟੈਲੀਪ੍ਰੌਂਪਟਰ",
+    "teleprompterTip": "ਕੈਮਰੇ ਜਾਂ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸਾਹਮਣੇ ਸਕ੍ਰੋਲ ਹੁੰਦੀ ਸਕ੍ਰਿਪਟ ਪੂਰੀ ਸਕ੍ਰੀਨ 'ਤੇ ਪੜ੍ਹੋ",
     "writingGoalsSprints": "ਲਿਖਣ ਦੇ ਟੀਚੇ ਅਤੇ ਸਪ੍ਰਿੰਟ…",
     "analytics": "ਵਿਸ਼ਲੇਸ਼ਣ",
     "scriptStatistics": "ਸਕ੍ਰਿਪਟ ਅੰਕੜੇ",
@@ -435,6 +450,10 @@
     "removeElementsTip": "ਇੱਕ ਕਿਸਮ ਦੇ ਸਾਰੇ ਐਲੀਮੈਂਟ ਸਕ੍ਰਿਪਟ ਵਿੱਚੋਂ ਕੱਢੋ, ਜਾਂ ਉਹਨਾਂ ਤੋਂ ਬਿਨਾਂ ਇੱਕ ਕਾਪੀ ਬਣਾਓ",
     "shortenScript": "ਸਕ੍ਰਿਪਟ ਛੋਟੀ ਕਰੋ…",
     "shortenScriptTip": "ਉਹ ਲਾਈਨਾਂ ਲੱਭੋ ਜੋ ਸਕ੍ਰਿਪਟ ਘਟਾ ਸਕਦੀ ਹੈ: ਵਾਧੂ ਖਾਲੀ ਥਾਂਵਾਂ ਅਤੇ ਇੱਕ-ਦੋ ਸ਼ਬਦਾਂ ’ਤੇ ਖਤਮ ਹੁੰਦੇ ਪੈਰੇ",
+    "characterArcs": "ਪਾਤਰਾਂ ਦੇ ਆਰਕ…",
+    "characterArcsTip": "ਹਰ ਪਾਤਰ ਹਰ ਦ੍ਰਿਸ਼ ਵਿੱਚ ਕਿੱਥੇ ਖੜ੍ਹਾ ਹੈ, ਇੱਕ ਗਰਿੱਡ ਵਿੱਚ",
+    "storyBible": "ਕਹਾਣੀ ਦੀ ਬਾਈਬਲ…",
+    "storyBibleTip": "ਵਸਤਾਂ, ਥਾਵਾਂ, ਨਿਯਮ ਅਤੇ ਕਹਾਣੀ ਦੀ ਦੁਨੀਆ, ਆਪਸ ਵਿੱਚ ਅਤੇ ਪਾਤਰਾਂ ਨਾਲ ਜੁੜੇ",
     "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…"
   },
   "help": {

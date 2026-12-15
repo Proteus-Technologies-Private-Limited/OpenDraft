@@ -73,8 +73,10 @@ export function escapeXml(text: string): string {
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
     // A surrogate without its other half is not a character; written out it
-    // is invalid UTF-8, and LibreOffice refuses the whole file.
-    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
+    // is invalid UTF-8, and LibreOffice refuses the whole file. Pairs match
+    // first and are kept; any half left over is dropped. (No lookbehind: the
+    // iOS 15 web view can't parse one, and this module loads at startup.)
+    .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (m) => (m.length === 2 ? m : ''))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
@@ -102,9 +104,13 @@ const alignOf = (printStyle: PrintStyleOf, type: string): Align => {
 /** Complex-script languages ODF files under `style:language-complex`, not `fo:language`. */
 const COMPLEX_LANGUAGES = new Set(['hi', 'mr', 'bn', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml', 'ar', 'fa', 'ur']);
 
-/** The text properties that declare the script's language, when it is clear (scriptLanguage). */
+/**
+ * The text properties that declare the script's language, when it is clear
+ * (scriptLanguage). When it isn't, none: "zxx" would tell LibreOffice the text
+ * has no language and turn spell-check off for the whole document.
+ */
 export function languageProps(language: string | null): string {
-  if (!language) return 'fo:language="zxx" fo:country="none"';
+  if (!language) return '';
   return COMPLEX_LANGUAGES.has(language)
     ? `style:language-complex="${language}" style:country-complex="none"`
     : `fo:language="${language}" fo:country="none"`;
@@ -455,6 +461,12 @@ export async function odtBytes(
   const revision = options.revisionColor || '';
   const header = showHeader ? headerFooterXml(hf.headerContent, 'header', docTitle, revision, total) : '';
   const footer = showFooter ? headerFooterXml(hf.footerContent, 'footer', docTitle, revision, total) : '';
+  // A Devanagari or Arabic title in the header needs the same complex-script face as the body.
+  const hfText = [...(showHeader ? [hf.headerContent] : []), ...(showFooter ? [hf.footerContent] : [])]
+    .flatMap((c) => [c.left, c.center, c.right])
+    .flatMap((t) => headerFooterParts(t || '', docTitle, revision, total).filter((part): part is string => typeof part === 'string'))
+    .join(' ');
+  const hfFont = styles.fontProps(hfText);
 
   // The header sits headerMargin from the top edge, and the text starts topMargin down.
   const band = (on: boolean, margin: number, edge: number, tag: 'header' | 'footer') => on
@@ -492,7 +504,9 @@ export async function odtBytes(
     + Object.keys(STYLE_NAMES).map((type) => elementStyleXml(type, layout, printStyle)).join('')
     + `<style:style style:name="HeaderFooter" style:display-name="Header and Footer" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties><style:tab-stops>`
     + `<style:tab-stop style:position="${inches(contentWidthIn / 2)}" style:type="center"/><style:tab-stop style:position="${inches(contentWidthIn)}" style:type="right"/>`
-    + '</style:tab-stops></style:paragraph-properties></style:style>'
+    + '</style:tab-stops></style:paragraph-properties>'
+    + (hfFont ? `<style:text-properties ${hfFont}/>` : '')
+    + '</style:style>'
     + '</office:styles>'
     + '<office:automatic-styles>'
     + pageLayout('pmTitle', false, false)

@@ -429,6 +429,34 @@ function extensionOf(name: string): string {
 }
 
 /**
+ * A Scrivener project is a folder: the .scriv itself, which macOS shows as one
+ * file, or the folder holding the .scrivx picked inside it elsewhere.
+ */
+function scrivenerFolderOf(path: string): { folder: string; name: string } | null {
+  const sep = path.includes('\\') ? '\\' : '/';
+  const ext = extensionOf(path);
+  if (ext !== 'scriv' && ext !== 'scrivx') return null;
+  const folder = ext === 'scriv' ? path.replace(/[/\\]+$/, '') : path.slice(0, path.lastIndexOf(sep));
+  const base = folder.split(/[/\\]/).pop() || 'Scrivener';
+  return { folder, name: /\.scriv$/i.test(base) ? base : `${base}.scriv` };
+}
+
+async function readScrivenerFolder(folder: string): Promise<ArrayBuffer> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  const { scrivenerFolderZip } = await import('./scrivenerImport');
+  // Every path after the binder's own name comes from inside the binder, so
+  // each read goes through the command that refuses anything outside the folder.
+  const inFolder = (relative: string) =>
+    withTimeout(invoke<ArrayBuffer>('read_file_in_folder', { folder, relative }), FILE_TIMEOUT_MS, timedOutMessage(relative));
+  return scrivenerFolderZip({
+    binders: async () => (await invoke<Array<{ name: string; is_dir: boolean }>>('list_dir_entries', { path: folder, extension: 'scrivx' }))
+      .filter((e) => !e.is_dir).map((e) => e.name),
+    readText: async (rel) => new TextDecoder('utf-8').decode(await inFolder(rel)),
+    readBytes: (rel) => inFolder(rel).catch(() => null),
+  });
+}
+
+/**
  * Open a file whose reading mode depends on its extension.
  *
  * Screenplay import accepts both plain-text formats (.fountain, .fdx) and
@@ -473,6 +501,8 @@ export async function openTextOrBinaryFile(
 
     const path = selected as string;
     const name = path.split(/[/\\]/).pop() || 'file';
+    const scrivener = scrivenerFolderOf(path);
+    if (scrivener) return { name: scrivener.name, text: null, bytes: await readScrivenerFolder(scrivener.folder) };
     if (isBinary(name)) {
       return { name, text: null, bytes: await readBinaryPath(path) };
     }
@@ -600,8 +630,12 @@ export async function pickImportFiles(extensions: string[], folder: boolean): Pr
     const out: PickedImportFile[] = [];
     for (const path of paths) {
       const name = path.split(/[/\\]/).pop() || 'file';
-      out.push(await readPicked(name, wanted(name), () =>
-        withTimeout(readBinaryPath(path), FILE_TIMEOUT_MS, timedOutMessage(name))));
+      // A picked .scrivx is read as the project folder around it, as File ▸ Import does.
+      const scrivener = wanted(name) ? scrivenerFolderOf(path) : null;
+      out.push(scrivener
+        ? await readPicked(scrivener.name, true, () => readScrivenerFolder(scrivener.folder))
+        : await readPicked(name, wanted(name), () =>
+          withTimeout(readBinaryPath(path), FILE_TIMEOUT_MS, timedOutMessage(name))));
     }
     return out;
   }

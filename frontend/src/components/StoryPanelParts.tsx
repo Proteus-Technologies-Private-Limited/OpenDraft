@@ -99,6 +99,8 @@ interface DraftTextProps {
   'aria-label'?: string;
   /** The on-screen keyboard a single-line field asks for, such as numeric. */
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  /** Shown but not editable. */
+  disabled?: boolean;
 }
 
 /**
@@ -108,7 +110,7 @@ interface DraftTextProps {
  * per letter.
  */
 export const DraftText: React.FC<DraftTextProps> = ({
-  value, onCommit, placeholder, multiline, rows = 2, className, id, ...rest
+  value, onCommit, placeholder, multiline, rows = 2, className, id, disabled, ...rest
 }) => {
   const [draft, setDraft] = useState(value);
   const [synced, setSynced] = useState(value);
@@ -133,6 +135,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
     value: draft,
     placeholder,
     'aria-label': rest['aria-label'],
+    readOnly: disabled,
     onFocus: () => setEditing(true),
     onBlur: commit,
   };

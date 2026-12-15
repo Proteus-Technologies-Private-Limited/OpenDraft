@@ -52,7 +52,8 @@ import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent
 import { activeTemplate, printStyleResolver, type PrintStyle } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { titlePageAlignment } from './customTitlePage';
+import { titlePageAlignment, titlePageStyleField } from './customTitlePage';
+import { titlePageRuleId } from '../stores/formattingTypes';
 import { extractAvBodies } from './avDocument';
 import { buildAvTable, buildAvTotalParagraph, type AvDocxImage } from './avDocxTable';
 import { avRowNodes, avFrameKey } from './avPdfTable';
@@ -125,16 +126,17 @@ function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
   return applyPrintStyle(runs, printStyle(elementId));
 }
 
-/** Runs with an element's print style laid over them: its case, weight, slant and underline. */
+/** Runs with an element's print style laid over them: its case, weight, slant, underline and font. */
 export function applyPrintStyle<R extends RunStyle>(runs: R[], style: PrintStyle): R[] {
-  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower } = style;
-  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower) return runs;
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower, fontFamily } = style;
+  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower && !fontFamily) return runs;
   return runs.map((r) => ({
     ...r,
     text: forceUpper ? r.text.toUpperCase() : forceLower ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
+    fontFamily: r.fontFamily || fontFamily || undefined,
   }));
 }
 
@@ -352,16 +354,17 @@ function buildTitlePageFlow(
     // the title — which is bold, uppercased and possibly 72pt.
     const field = node.type === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank';
     const isTitle = field === 'title';
-    const alignment = titlePageAlignment(field, node.attrs?.tpCustom ? node.attrs.tpAlign : undefined);
+    const alignment = titlePageAlignment(field, node.attrs?.tpAlign);
     const align = alignment === 'left' ? AlignmentType.LEFT
       : alignment === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER;
     const size = isTitle ? (Number(node.attrs?.tpTitleFontSize) || 12) * 2 : FONT_SIZE_HALFPT;
     const lines = nodeText(node).split('\n');
+    const font = printStyle(titlePageRuleId(titlePageStyleField(field))).fontFamily || docFont;
     const children = lines.map((line, idx) => {
       const txt = isTitle ? line.toUpperCase() : line;
       return new TextRun({
         text: txt,
-        font: runFont(txt, docFont),
+        font: runFont(txt, font),
         size,
         bold: isTitle || undefined,
         break: idx > 0 ? 1 : undefined,

@@ -18,9 +18,9 @@ import { api, type LocationEntry } from '../services/api';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import {
-  SHOT_COSTUMES_ATTR,
+  SCENE_DETAILS_ATTR, SHOT_COSTUMES_ATTR,
   addPresentCharacter, addSceneCostume, collectSceneBriefs, costumesIn, moveSceneCostume,
-  readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
+  readSceneDetails, readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
   setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, withStoryDay,
   type SceneBrief, type SceneDetails,
 } from '../utils/sceneDetails';
@@ -30,6 +30,8 @@ import { characterKey } from '../utils/nodeText';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import SceneStatusFields from './SceneStatusFields';
+import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
 import {
@@ -278,6 +280,12 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   const suggesting = useSuggestModeStore((st) => st.suggesting);
   const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
   const canAddFrames = !!projectId && editable && !suggesting;
+  const ownFieldSetup = useEditorStore((s) => s.sceneFieldSetup);
+  const fieldsInUse = useMemo(() => {
+    const scenes: SceneDetails[] = [];
+    doc?.forEach((child) => { if (child.type.name === 'sceneHeading') scenes.push(readSceneDetails(child.attrs[SCENE_DETAILS_ATTR])); });
+    return sceneFieldsInUse(ownFieldSetup, scenes);
+  }, [doc, ownFieldSetup]);
   const addShotFrame = useCallback(async (pos: number) => {
     if (!projectId || !canEditScript(editor)) return;
     setAddingFrame(true);
@@ -556,6 +564,9 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           onCommit={(v) => writeSynopsis(scene, v)}
         />
       </div>
+
+      <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
+        canEdit={editable && !suggesting} inUse={fieldsInUse} />
 
       <div className="sp-field">
         <label className="sp-label" htmlFor={`sd-day-${scene.index}`}>{t('sceneDetails.storyDay')}</label>

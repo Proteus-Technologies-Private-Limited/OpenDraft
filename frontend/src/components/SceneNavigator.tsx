@@ -16,6 +16,8 @@ import { getSpaceBefore } from '../utils/elementSpacing';
 import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
 import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import { computeScriptStructure, sceneActLabel, type ScriptStructure, type StructureSection } from '../utils/scriptStructure';
+import { safeSequenceColor } from '../utils/formatAnnotations';
+import type { StructureBand } from '../utils/structureBands';
 import SynopsisModal from './SynopsisModal';
 import SceneColorSwatches from './SceneColorSwatches';
 import { headingCaseClass } from '../utils/navigatorHeadingCase';
@@ -30,10 +32,17 @@ import Select from './Select';
 import { listBookmarks } from '../utils/bookmarks';
 import { goToBookmark, removeBookmark } from './bookmarkActions';
 import { elementLabel } from '../editor/elementLabels';
-import { docJSON, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { docJSON, useEditorSelector, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
+import { activeSceneFieldSetup, sceneFieldName, sceneFieldsInUse, sceneStatusName, statusById } from '../utils/sceneStatus';
+import { sceneFieldValue, withSceneStatus } from '../utils/sceneDetails';
+import { writeSceneDetails } from '../utils/storyPanels';
+import SceneFieldsDialog from './SceneFieldsDialog';
 
 type NavTab = 'scenes' | 'pages' | 'locations' | 'structure' | 'bookmarks';
 const ALL_TABS: NavTab[] = ['scenes', 'pages', 'locations', 'structure', 'bookmarks'];
+/** The status filter's choice for scenes with no status. */
+const NO_STATUS = '__none';
 
 interface SceneNavigatorProps {
   editor: Editor | null;
@@ -348,6 +357,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const pageLayout = useEditorStore((s) => s.pageLayout);
   const pageCount = useEditorStore((s) => s.pageCount);
   const plotlines = useEditorStore((s) => s.plotlines);
+  const ownFieldSetup = useEditorStore((s) => s.sceneFieldSetup);
+  const fieldSetup = activeSceneFieldSetup(ownFieldSetup);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
+  // Statuses and colours are part of the script: a read-only copy, a viewer or a suggester only sees them.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canEditFields = editable && !suggesting;
+  const canColor = editable && !suggesting;
+  const [fieldsDialogOpen, setFieldsDialogOpen] = useState(false);
   const fontFamily = useEditorStore((s) => s.fontFamily);
   const fontSize = useEditorStore((s) => s.fontSize);
   const visibleTabs = tabs && tabs.length > 0 ? tabs : ALL_TABS;
@@ -409,6 +427,10 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const [filterTime, setFilterTime] = useState('');
   const [filterColor, setFilterColor] = useState('');
   const [filterSynopsis, setFilterSynopsis] = useState('');
+  /** A status id, NO_STATUS for scenes without one, or '' for any. */
+  const [filterStatus, setFilterStatus] = useState('');
+  /** A value per scene field id; an absent or empty one is any. */
+  const [filterFields, setFilterFields] = useState<Record<string, string>>({});
 
   // Page preview state
   const pageGridRef = useRef<HTMLDivElement>(null);
@@ -449,6 +471,16 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     },
     [editor, updateSceneSynopsis, updateSceneColor, t],
   );
+
+  const writeSceneStatus = useCallback((sceneIdx: number, statusId: string) => {
+    if (!editor) return;
+    try {
+      writeSceneDetails(editor, sceneHeadingPos(editor.state.doc, sceneIdx), (d) => withSceneStatus(d, statusId));
+    } catch (err) {
+      console.error('[navigator] could not save the scene status', err);
+      showToast(t('navigator.sceneSaveFailed'), 'error');
+    }
+  }, [editor, t]);
 
   const handleSaveSynopsis = useCallback(
     (synopsis: string, color: string, timingOverride?: number | null) => {
@@ -603,6 +635,41 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, doc, pageLayout, pageCount]);
 
+  /** Each scene's act and sequence colour, for its bands in the Scenes tab. */
+  const sceneBands = useMemo(() => {
+    const bands: StructureBand[] = [];
+    for (const act of structure.acts) {
+      for (const scene of act.scenes) {
+        bands[scene.sceneIndex] = { act: act.actColor, sequence: scene.sequenceId ? scene.sequenceColor : null };
+      }
+    }
+    return bands;
+  }, [structure]);
+
+  // ── Act and sequence colours (Structure tab) ──
+  const [colorTarget, setColorTarget] = useState<{ act: number } | { sequence: string } | null>(null);
+
+  const setActColor = useCallback((nodeIndex: number, color: string) => {
+    if (!editor) return;
+    let pos: number | null = null;
+    editor.state.doc.forEach((child, offset, index) => {
+      if (index === nodeIndex && child.type.name === 'newAct') pos = offset;
+    });
+    if (pos === null) return;
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'actColor', safeSequenceColor(color) || null));
+  }, [editor]);
+
+  const setSequenceColor = useCallback((id: string, color: string) => {
+    if (!editor) return;
+    const tr = editor.state.tr;
+    editor.state.doc.forEach((child, offset) => {
+      if (child.type.name === 'sceneHeading' && child.attrs.sequenceId === id) {
+        tr.setNodeAttribute(offset, 'sequenceColor', safeSequenceColor(color) || null);
+      }
+    });
+    if (tr.docChanged) editor.view.dispatch(tr);
+  }, [editor]);
+
   // ── Collapsed acts / sequences (Structure tab state) ──
   const [collapsedActs, setCollapsedActs] = useState<Set<number>>(new Set());
   const [collapsedSequences, setCollapsedSequences] = useState<Set<string>>(new Set());
@@ -746,9 +813,24 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     return Array.from(t).sort();
   }, [sceneDetails]);
 
+  /** The values each scene field holds somewhere in the script, for its filter. */
+  const fieldsInUse = useMemo(() => sceneFieldsInUse(ownFieldSetup, scenes), [ownFieldSetup, scenes]);
+  const fieldValues = useMemo(() => {
+    const out: Record<string, string[]> = {};
+    for (const f of fieldSetup.fields) {
+      out[f.id] = [...new Set(scenes.map((sc) => sceneFieldValue(sc.fields, f.id)).filter((v): v is string => !!v))].sort();
+    }
+    return out;
+  }, [scenes, fieldSetup]);
+
   // ── Filtered scene indices ──
 
-  const hasActiveFilter = filterCharacters.length > 0 || !!filterLocation || !!filterPrefix || !!filterTime || !!filterColor || !!filterSynopsis;
+  const activeFieldFilters = useMemo(
+    () => Object.entries(filterFields).filter(([id, v]) => v && fieldSetup.fields.some((f) => f.id === id)),
+    [filterFields, fieldSetup],
+  );
+  const hasActiveFilter = filterCharacters.length > 0 || !!filterLocation || !!filterPrefix || !!filterTime || !!filterColor || !!filterSynopsis
+    || !!filterStatus || activeFieldFilters.length > 0;
 
   const filteredIndices = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -771,10 +853,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
       if (filterTime && detail.timeOfDay !== filterTime) return acc;
       if (filterColor && (scene.color || '') !== filterColor) return acc;
       if (synopsisPhrase && !(scene.synopsis || '').toLowerCase().includes(synopsisPhrase)) return acc;
+      if (filterStatus) {
+        const status = statusById(fieldSetup, scene.status);
+        if (filterStatus === NO_STATUS ? status : status?.id !== filterStatus) return acc;
+      }
+      if (activeFieldFilters.some(([id, v]) => sceneFieldValue(scene.fields, id) !== v)) return acc;
       acc.push(idx);
       return acc;
     }, [] as number[]);
-  }, [scenes, sceneDetails, searchQuery, filterCharacters, filterLocation, filterPrefix, filterTime, filterColor, filterSynopsis, hasActiveFilter]);
+  }, [scenes, sceneDetails, searchQuery, filterCharacters, filterLocation, filterPrefix, filterTime, filterColor, filterSynopsis, filterStatus, activeFieldFilters, fieldSetup, hasActiveFilter]);
 
   // ── Navigate to a scene by index ──
 
@@ -1080,6 +1167,31 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   onChange={(e) => setFilterSynopsis(e.target.value)}
                 />
               </div>
+              {fieldsInUse && (
+              <div className="scene-filter-row">
+                <Select className="scene-filter-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
+                  aria-label={t('story:sceneStatus.status')}>
+                  <option value="">{t('navigator.statusFilter')}</option>
+                  {fieldSetup.statuses.map((st) => <option key={st.id} value={st.id}>{sceneStatusName(st) || t('story:sceneStatus.unnamed')}</option>)}
+                  <option value={NO_STATUS}>{t('story:sceneStatus.none')}</option>
+                </Select>
+                {canEditFields && <button type="button" className="filter-clear-btn" onClick={() => setFieldsDialogOpen(true)}>{t('story:sceneStatus.edit')}</button>}
+              </div>
+              )}
+              {fieldSetup.fields.some((f) => fieldValues[f.id]?.length) && (
+                <div className="scene-filter-row scene-filter-fields">
+                  {fieldSetup.fields.filter((f) => fieldValues[f.id]?.length).map((f) => {
+                    const name = sceneFieldName(f) || t('story:sceneStatus.unnamed');
+                    return (
+                      <Select key={f.id} className="scene-filter-select" value={filterFields[f.id] ?? ''} aria-label={name}
+                        onChange={(e) => setFilterFields({ ...filterFields, [f.id]: e.target.value })}>
+                        <option value="">{name}</option>
+                        {fieldValues[f.id].map((v) => <option key={v} value={v}>{v}</option>)}
+                      </Select>
+                    );
+                  })}
+                </div>
+              )}
               <div className="scene-filter-row">
                 {hasActiveFilter && (
                   <button className="filter-clear-btn" onClick={() => {
@@ -1089,6 +1201,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                     setFilterTime('');
                     setFilterColor('');
                     setFilterSynopsis('');
+                    setFilterStatus('');
+                    setFilterFields({});
                   }}>{t('navigator.clearAll')}</button>
                 )}
               </div>
@@ -1142,6 +1256,12 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                       setColorStripId(isColorOpen ? null : scene.id);
                     }}
                   >
+                    {structureBandsVisible && (sceneBands[sceneIdx]?.act || sceneBands[sceneIdx]?.sequence) && (
+                      <span className="scene-structure-bands" aria-hidden="true">
+                        <span style={{ background: sceneBands[sceneIdx].act ?? 'transparent' }} />
+                        <span style={{ background: sceneBands[sceneIdx].sequence ?? 'transparent' }} />
+                      </span>
+                    )}
                     <div className="scene-info" onClick={() => goToScene(sceneIdx)}>
                       <div className="scene-heading-row">
                         <button
@@ -1171,6 +1291,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                             return label ? <span className="scene-act-badge" title={t('navigator.actTitle', { number: label.slice(1) })}>{label}</span> : null;
                           })()}
                           <span className={`scene-heading-label${caseClass}`} title={scene.heading}>{highlightText(scene.heading, searchQuery)}</span>
+                          {(() => {
+                            const status = statusById(fieldSetup, scene.status);
+                            if (!status) return null;
+                            const name = sceneStatusName(status) || t('story:sceneStatus.unnamed');
+                            return (
+                              <span className="scene-status-chip" style={{ '--status-color': status.color } as React.CSSProperties}
+                                title={t('story:sceneStatus.statusIs', { status: name })}>{name}</span>
+                            );
+                          })()}
                           {/* The plotlines this scene carries — View → Story Timeline. */}
                           {plotlines.some((p) => scene.plotlineIds?.includes(p.id)) && (
                             <span className="scene-plotline-dots">
@@ -1237,6 +1366,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                               )}
                             </div>
                           )}
+                          {fieldsInUse && canEditFields && <Select
+                            className="scene-filter-select scene-status-select"
+                            value={statusById(fieldSetup, scene.status)?.id ?? ''}
+                            aria-label={t('story:sceneStatus.statusFor', { heading: scene.heading })}
+                            onChange={(e) => writeSceneStatus(sceneIdx, e.target.value)}
+                          >
+                            <option value="">{t('story:sceneStatus.noneSet')}</option>
+                            {fieldSetup.statuses.map((st) => <option key={st.id} value={st.id}>{sceneStatusName(st) || t('story:sceneStatus.unnamed')}</option>)}
+                          </Select>}
                           {isEditingSynopsis ? (
                             <>
                               <textarea
@@ -1385,6 +1523,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
             ) : (
               structure.acts.map((act) => {
                 const isCollapsed = collapsedActs.has(act.actNumber);
+                const actColorOpen = !!colorTarget && 'act' in colorTarget && colorTarget.act === act.nodeIndex;
                 const displayName = act.customName
                   ? `${act.actName}: ${act.customName}`
                   : act.actName;
@@ -1395,13 +1534,40 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                       onClick={() => toggleAct(act.actNumber)}
                     >
                       <span className={`structure-chevron${isCollapsed ? '' : ' expanded'}`}>&#9662;</span>
+                      {act.nodeIndex >= 0 && (canColor || act.actColor) && (
+                        <button
+                          type="button"
+                          className={`structure-color-dot${act.actColor ? '' : ' structure-color-dot--none'}`}
+                          style={act.actColor ? { background: act.actColor } : undefined}
+                          aria-expanded={actColorOpen}
+                          aria-label={t('navigator.colorFor', { name: displayName })}
+                          title={t('navigator.actColor')}
+                          disabled={!canColor}
+                          onClick={(e) => { e.stopPropagation(); setColorTarget(actColorOpen ? null : { act: act.nodeIndex }); }}
+                        />
+                      )}
                       <span className="structure-act-name">{displayName}</span>
                       <span className="structure-act-count">{act.scenes.length}</span>
                     </div>
+                    {actColorOpen && canColor && (
+                      <div className="structure-color-strip">
+                        <SceneColorSwatches
+                          compact
+                          autoFocus
+                          value={act.actColor ?? ''}
+                          onChange={(color, source) => {
+                            setActColor(act.nodeIndex, color);
+                            if (source === 'preset') setColorTarget(null);
+                          }}
+                          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
+                        />
+                      </div>
+                    )}
                     {!isCollapsed && (
                       <div className="structure-act-body">
                         {act.sequences.map((seq) => {
                           const seqCollapsed = collapsedSequences.has(seq.id);
+                          const seqColorOpen = !!colorTarget && 'sequence' in colorTarget && colorTarget.sequence === seq.id;
                           return (
                             <div key={seq.id} className="structure-sequence">
                               <div
@@ -1409,10 +1575,33 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                                 onClick={() => toggleSequence(seq.id)}
                               >
                                 <span className={`structure-chevron${seqCollapsed ? '' : ' expanded'}`}>&#9662;</span>
-                                <span className="structure-sequence-dot" style={{ background: seq.color }} />
+                                <button
+                                  type="button"
+                                  className="structure-color-dot"
+                                  style={{ background: seq.color }}
+                                  aria-expanded={seqColorOpen}
+                                  aria-label={t('navigator.colorFor', { name: seq.name })}
+                                  title={t('navigator.sequenceColor')}
+                                  disabled={!canColor}
+                                  onClick={(e) => { e.stopPropagation(); setColorTarget(seqColorOpen ? null : { sequence: seq.id }); }}
+                                />
                                 <span className="structure-sequence-name">{seq.name}</span>
                                 <span className="structure-sequence-count">{seq.scenes.length}</span>
                               </div>
+                              {seqColorOpen && canColor && (
+                                <div className="structure-color-strip">
+                                  <SceneColorSwatches
+                                    compact
+                                    autoFocus
+                                    value={seq.color}
+                                    onChange={(color, source) => {
+                                      setSequenceColor(seq.id, color);
+                                      if (source === 'preset') setColorTarget(null);
+                                    }}
+                                    onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
+                                  />
+                                </div>
+                              )}
                               {!seqCollapsed && (
                                 <div className="structure-scene-list">
                                   {seq.scenes.map((s) => (
@@ -1566,6 +1755,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         </>
       )}
     </div>
+    {fieldsDialogOpen && canEditFields && createPortal(<SceneFieldsDialog onClose={() => setFieldsDialogOpen(false)} />, navPanelRef.current?.ownerDocument.body ?? document.body)}
     {synopsisModal && createPortal(
       <SynopsisModal
         sceneHeading={synopsisModal.heading}

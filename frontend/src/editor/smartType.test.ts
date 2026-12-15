@@ -89,12 +89,23 @@ describe('suggestSmartType: characters', () => {
 
   it('offers extensions after an opening parenthesis', () => {
     expect(items('character', 'TEO (V', index)).toEqual(['(V.O.)']);
-    expect(items('character', 'TEO (')).toEqual(['(V.O.)', '(O.S.)', '(O.C.)', "(CONT'D)"]);
+    expect(items('character', 'TEO (')).toEqual(['(V.O.)', '(O.S.)', '(O.C.)', "(CONT'D)", '(PRE-LAP)']);
   });
 
   it('replaces only the extension, leaving the name in place', () => {
     const result = suggestSmartType('character', 'TEO (V', 6, index);
     expect(result?.from).toBe(4);
+  });
+});
+
+describe('suggestSmartType: shots and extensions for screens and phones', () => {
+  it('offers ON SCREEN, ON THE PHONE and BACK TO SCENE in a shot', () => {
+    expect(items('shot', 'ON')).toEqual(['ON SCREEN', 'ON THE PHONE']);
+    expect(items('shot', 'back')).toEqual(['BACK TO SCENE']);
+  });
+
+  it('offers PRE-LAP as a character extension', () => {
+    expect(items('character', 'TEO (P')).toEqual(['(PRE-LAP)']);
   });
 });
 
@@ -315,7 +326,7 @@ describe('smartTypeMove', () => {
 describe('custom SmartType lists', () => {
   const lists = {
     scenePrefixes: ['DREAM. ', 'INT. DREAM: ', '[PAST]+ '], times: ['MAGIC HOUR', 'NOON'],
-    characterExtensions: ['(THROUGH PHONE)'], transitions: ['FADE TO WHITE:', 'CUT TO:'],
+    characterExtensions: ['(THROUGH PHONE)'], shots: ['INSERT'], transitions: ['FADE TO WHITE:', 'CUT TO:'],
   };
   const customItems = (element: string, text: string, script = emptyScriptIndex()) =>
     suggestSmartType(element, text, text.length, script, lists)?.items ?? [];
@@ -327,6 +338,8 @@ describe('custom SmartType lists', () => {
     expect(customItems('character', 'MARY (T')).toEqual(['(THROUGH PHONE)']);
     expect(customItems('character', 'MARY (V')).toEqual([]);
     expect(customItems('transition', 'FA')).toEqual(['FADE TO WHITE:']);
+    expect(customItems('shot', 'IN')).toEqual(['INSERT']);
+    expect(customItems('shot', 'ON')).toEqual([]);
   });
 
   it('indexes locations after custom prefixes and offers them at the correct offset', () => {
@@ -349,7 +362,7 @@ describe('custom SmartType lists', () => {
   });
 
   it('continues suggesting script-used times and transitions with empty saved lists', () => {
-    const empty = { scenePrefixes: [], times: [], characterExtensions: [], transitions: [] };
+    const empty = { scenePrefixes: [], times: [], characterExtensions: [], shots: [], transitions: [] };
     const script = buildScriptIndex([
       { type: 'sceneHeading', text: 'INT. DINER - NIGHT' },
       { type: 'transition', text: 'SMASH CUT TO:' },

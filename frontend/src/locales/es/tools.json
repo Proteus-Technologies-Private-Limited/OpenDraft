@@ -16,6 +16,8 @@
     "orphanDialogue": "Este diálogo no tiene una indicación de personaje anterior en su bloque.",
     "orphanParenthetical": "Este paréntesis no tiene una indicación de personaje anterior en su bloque.",
     "openNote": "Nota del guion sin resolver.",
+    "tooShort": "{{pages}} páginas es poco para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
+    "tooLong": "{{pages}} páginas es mucho para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
     "jump": "Ir al resultado",
     "openNotes": "Abrir notas",
     "noScene": "Sin escena con nombre",
@@ -196,10 +198,14 @@
     "sceneNumbers": "Números de escena",
     "oneScenePerPage": "Una escena por página",
     "textColors": "Colores del texto y resaltados",
+    "structureColors": "Colores de actos y secuencias",
     "watermark": "Marca de agua",
     "watermarkText": "Texto de la marca de agua",
     "hint": "Un rango exporta esas escenas; Elegir escenas exporta cualquier combinación. En ambos casos las páginas vuelven a empezar en 1, y Una escena por página inicia cada escena en una hoja nueva.",
-    "export": "Exportar PDF"
+    "export": "Exportar PDF",
+    "firstPages": "Solo las primeras páginas",
+    "firstPagesCount": "Número de páginas",
+    "firstPagesHint": "Un extracto, como las primeras 90 a 100 páginas que pide la Black List."
   },
   "pdfImport": {
     "importFailed": "Error al importar: {{message}}",
@@ -468,7 +474,28 @@
     "fromCursorTitle": "Leer desde donde está el cursor en el guion",
     "fromCursor": "Desde el cursor",
     "speed": "Velocidad {{value}}×",
-    "readingSpeed": "Velocidad de lectura"
+    "readingSpeed": "Velocidad de lectura",
+    "rehearse": {
+      "title": "Ensayar diálogos",
+      "as": "Ensayar como",
+      "asTitle": "Elige tu papel. La lectura en voz alta lee los demás papeles y espera a que digas el tuyo.",
+      "nobody": "Nadie",
+      "yourLine": "Tu frase, {{name}}",
+      "listening": "Escuchando…",
+      "reveal": "Mostrar frase",
+      "next": "Siguiente",
+      "nextTitle": "Ya dijiste tu frase: seguir leyendo (Espacio)",
+      "showLines": "Mostrar tus frases",
+      "mask": {
+        "show": "Completas",
+        "initials": "Primeras letras",
+        "hidden": "Ocultas"
+      },
+      "listen": "Seguir cuando haya dicho mi frase",
+      "listenHint": "Solo se mide el volumen del micrófono. No se graba ni se envía nada.",
+      "hint": "Pulsa Siguiente o Espacio después de cada una de tus frases.",
+      "micFailed": "No se pudo abrir el micrófono. Pulsa Siguiente después de cada una de tus frases."
+    }
   },
   "goals": {
     "title": "Metas y sprints de escritura",
@@ -826,11 +853,11 @@
     "openEditor": "Abrir editor",
     "privacyBadge": "Se ejecuta localmente en tu navegador — tu guion nunca se sube.",
     "convertHeading": "Conversor gratuito de guiones",
-    "convertSubheading": "Convierte guiones de Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx o Word en segundos.",
+    "convertSubheading": "Convierte guiones de Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener o Word en segundos.",
     "timerHeading": "Temporizador y desglose gratuito de guiones",
     "timerSubheading": "Calcula la duración, páginas, reparto de diálogos, desglose de escenas y escucha una lectura de mesa.",
     "dropTitle": "Suelta un archivo de guion aquí o elige un archivo",
-    "dropFormats": "Compatible con .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf y .txt",
+    "dropFormats": "Compatible con .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf y .txt",
     "chooseFile": "Elegir archivo",
     "pasteToggle": "O pega texto Fountain o de guion",
     "pastePlaceholder": "INT. CAFETERÍA - DÍA\n\nSARAH\nLa mayoría de la gente no está siendo seguida.",
@@ -881,5 +908,19 @@
     "draftBLabel": "Borrador B (Revisado)",
     "pickDraftFile": "Elegir archivo de borrador",
     "noDraftYet": "Aún no hay borrador cargado"
+  },
+  "teleprompter": {
+    "title": "Teleprónter",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "restart": "Volver al principio",
+    "speed": "Velocidad",
+    "size": "Tamaño del texto",
+    "mirror": "Espejo",
+    "spokenOnly": "Solo lo que se dice",
+    "speaker": "Líneas de",
+    "everyone": "Todos",
+    "keys": "Espacio: reproducir o pausar · ↑ ↓: velocidad · + −: tamaño",
+    "empty": "No hay nada que leer."
   }
 }

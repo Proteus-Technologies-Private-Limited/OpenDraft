@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
 import { DOMParser } from '@xmldom/xmldom';
-import { odtBytes, odfText, escapeXml } from './odtExporter';
+import { odtBytes, odfText, escapeXml, languageProps } from './odtExporter';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { block, doc, marked, BR } from '../test/screenplaySchema';
 
@@ -133,5 +133,30 @@ describe('ODT export', () => {
 
   it('drops lone surrogates, which would make the file unreadable', () => {
     expect(escapeXml('a\uD800b\uDC00c\uD83D\uDE00')).toBe('abc\uD83D\uDE00');
+    expect(escapeXml('\uDC00\uD83D\uDE00\uD800')).toBe('\uD83D\uDE00');
+    expect(escapeXml('\uD800\uD800\uDC00')).toBe('\uD800\uDC00');
+  });
+
+  it('parses without a regex lookbehind, which the iOS 15 web view cannot read at startup', () => {
+    expect(escapeXml.toString()).not.toMatch(/\(\?<[=!]/);
+  });
+
+  it('leaves the language out when it is unclear, so spell-check stays on', async () => {
+    expect(languageProps(null)).toBe('');
+    const short = doc(block('sceneHeading', 'INT. ZIMMER - TAG'), block('action', 'Sie lacht.'));
+    const { xml } = await open(await odtBytes(short, 'Zimmer', DEFAULT_PAGE_LAYOUT));
+    expect((await xml('styles.xml')).text).not.toContain('zxx');
+  });
+
+  it('gives a header in a complex script the same face as the body', async () => {
+    const layout = { ...DEFAULT_PAGE_LAYOUT, headerContent: { left: '{title}', center: '', right: '{page}.' } } as typeof DEFAULT_PAGE_LAYOUT;
+    const { xml } = await open(await odtBytes(script, 'घर की रोशनी', layout));
+    const headerStyle = (styles: string) => /<style:style style:name="HeaderFooter".*?<\/style:style>/.exec(styles)?.[0] ?? '';
+    const styles = (await xml('styles.xml')).text;
+    expect(headerStyle(styles)).toContain('style:font-name-complex="Noto Sans Devanagari"');
+    expect(styles).toMatch(/<style:font-face style:name="Noto Sans Devanagari"/);
+    // A Latin header keeps the document's face and adds nothing.
+    const { xml: plain } = await open(await odtBytes(script, 'Harbour Lights', layout));
+    expect(headerStyle((await plain('styles.xml')).text)).not.toContain('<style:text-properties');
   });
 });

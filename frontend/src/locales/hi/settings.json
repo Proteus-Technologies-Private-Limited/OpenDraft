@@ -473,6 +473,11 @@
         "hint": "जैसे V.O. या THROUGH PHONE। कोष्ठक अपने-आप जुड़ जाते हैं।",
         "restore": "कैरेक्टर एक्सटेंशन डिफ़ॉल्ट पर लौटाएँ"
       },
+      "shots": {
+        "label": "शॉट",
+        "hint": "जैसे ON SCREEN या BACK TO SCENE।",
+        "restore": "डिफ़ॉल्ट शॉट बहाल करें"
+      },
       "transitions": {
         "label": "ट्रांज़िशन",
         "hint": "जैसे CUT TO: या FADE TO WHITE:। जो विराम चिह्न डालना चाहें वे भी लिखें।",

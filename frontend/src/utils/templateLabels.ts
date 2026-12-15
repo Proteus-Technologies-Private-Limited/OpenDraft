@@ -65,6 +65,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.manuscript.description'),
     tagline: () => t('templates:system.manuscript.tagline'),
   },
+  __short_story__: {
+    name: () => t('templates:system.shortStory.name'),
+    description: () => t('templates:system.shortStory.description'),
+    tagline: () => t('templates:system.shortStory.tagline'),
+  },
 };
 
 const GROUP_TEXT: Record<string, () => string> = {

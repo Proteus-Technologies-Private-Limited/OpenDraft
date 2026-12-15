@@ -21,7 +21,7 @@ import { buildTitlePageBlocks, type TitlePageBuildSource } from './titlePageDial
 const EMPTY = {
   tpTitle: '', tpCredit: '', tpWrittenBy: '', tpBasedOn: '', tpDraft: '',
   tpDraftDate: '', tpContact: '', tpCopyright: '', tpWgaRegistration: '',
-  tpNotes: '', tpTitleFontSize: 12,
+  tpNotes: '', tpWordCount: '', tpTitleFontSize: 12,
 };
 
 /** An editor holding nothing but a blank body line. */
@@ -70,5 +70,22 @@ describe("the dialog's buildTitlePageBlocks", () => {
 
   it('treats whitespace-only fields as empty', () => {
     expect(build({ tpTitle: '   ', tpNotes: '\n ' })).toEqual([]);
+  });
+
+  it('puts the contact at the top left and the word count at the top right on a short story page', () => {
+    const blocks = buildTitlePageBlocks(source(), { ...EMPTY, tpTitle: 'Beacon', tpWrittenBy: 'Jo Doe', tpContact: 'Jo Doe\n1 Main St', tpWordCount: 'about 4,300 words' }, [], [], 58, 'shortStory');
+    expect(blocks[0].attrs).toMatchObject({ field: 'wordCount', tpAlign: 'right' });
+    expect(blocks[0].textContent).toBe('about 4,300 words');
+    expect(blocks[1].attrs).toMatchObject({ field: 'contact', tpAlign: 'left' });
+    const title = blocks.findIndex((n) => n.attrs.field === 'title');
+    const linesAbove = blocks.slice(0, title).reduce((sum, n) => sum + Math.max(1, n.textContent.split('\n').length), 0);
+    expect(linesAbove).toBe(Math.round(58 / 3.6) - 1);
+    expect(blocks.slice(title).some((n) => n.attrs.field === 'contact')).toBe(false);
+  });
+
+  it('puts the word count with the contact at the foot of a standard page', () => {
+    const blocks = build({ tpTitle: 'Beacon', tpContact: 'Jo Doe', tpWordCount: 'about 85,000 words' });
+    const fields = blocks.map((n) => n.attrs.field).filter((f) => f !== 'blank');
+    expect(fields).toEqual(['title', 'contact', 'wordCount']);
   });
 });
