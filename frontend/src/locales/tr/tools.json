@@ -452,7 +452,28 @@
     "fromCursorTitle": "Senaryoda imlecin bulunduğu yerden oku",
     "fromCursor": "İmleçten",
     "speed": "Hız {{value}}×",
-    "readingSpeed": "Okuma hızı"
+    "readingSpeed": "Okuma hızı",
+    "rehearse": {
+      "title": "Replik Çalış",
+      "as": "Şu rolü çalış",
+      "asTitle": "Rolünüzü seçin. Sesli okuma diğer rolleri okur ve sizin repliğinizi söylemenizi bekler.",
+      "nobody": "Kimse",
+      "yourLine": "Sıra sizde, {{name}}",
+      "listening": "Dinleniyor…",
+      "reveal": "Repliği göster",
+      "next": "Sonraki",
+      "nextTitle": "Repliğinizi söylediniz: okumaya devam et (Boşluk)",
+      "showLines": "Repliklerinizi göster",
+      "mask": {
+        "show": "Tamamen",
+        "initials": "İlk harfler",
+        "hidden": "Gizli"
+      },
+      "listen": "Repliğimi söyleyince devam et",
+      "listenHint": "Yalnızca mikrofonun ses düzeyi ölçülür. Hiçbir şey kaydedilmez veya gönderilmez.",
+      "hint": "Her repliğinizden sonra Sonraki'ye veya Boşluk tuşuna basın.",
+      "micFailed": "Mikrofon açılamadı. Her repliğinizden sonra Sonraki'ye basın."
+    }
   },
   "goals": {
     "title": "Yazma hedefleri ve sprintler",

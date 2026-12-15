@@ -452,7 +452,28 @@
     "fromCursorTitle": "Read from where the cursor is in the script",
     "fromCursor": "From cursor",
     "speed": "Speed {{value}}×",
-    "readingSpeed": "Reading speed"
+    "readingSpeed": "Reading speed",
+    "rehearse": {
+      "title": "Run Lines",
+      "as": "Run lines as",
+      "asTitle": "Pick your part. Table Read reads the other parts and waits for you to say yours.",
+      "nobody": "Nobody",
+      "yourLine": "Your line, {{name}}",
+      "listening": "Listening…",
+      "reveal": "Show line",
+      "next": "Next",
+      "nextTitle": "Done with your line: carry on reading (Space)",
+      "showLines": "Show your lines",
+      "mask": {
+        "show": "In full",
+        "initials": "First letters",
+        "hidden": "Hidden"
+      },
+      "listen": "Move on when I've said my line",
+      "listenHint": "Listening only checks how loud the microphone is. Nothing is recorded or sent.",
+      "hint": "Press Next or Space after each of your lines.",
+      "micFailed": "The microphone couldn't be opened. Press Next after each of your lines."
+    }
   },
   "goals": {
     "title": "Writing Goals & Sprints",

@@ -232,6 +232,7 @@ import {
   FaToolbox,
   FaUserFriends,
   FaMicrophoneAlt,
+  FaTheaterMasks,
   FaTv,
   FaSignInAlt,
   FaProjectDiagram,
@@ -4188,6 +4189,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
           disabled: !editor,
         },
         { icon: <FaTv />, label: t('menu:tools.teleprompter'), title: t('menu:tools.teleprompterTip'), action: () => setTeleprompterOpen(true), disabled: !editor },
+        {
+          icon: <FaTheaterMasks />, label: t('menu:tools.runLines'), title: t('menu:tools.runLinesTip'),
+          action: () => {
+            const tr = useTableReadStore.getState();
+            if (!tr.open) tr.openTableRead();
+            tr.patch({ rehearsePrompt: tr.rehearsePrompt + 1 });
+            const vs = useVoiceSettingsStore.getState();
+            if (activeEngineKind(vs) === 'ai' && !isAiProviderConfigured(vs)) tr.setNeedsProvider(true);
+          },
+          disabled: !editor,
+        },
         {
           icon: <FaBullseye />, label: t('menu:tools.writingGoalsSprints'),
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),

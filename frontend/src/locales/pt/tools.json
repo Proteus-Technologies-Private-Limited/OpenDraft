@@ -471,7 +471,28 @@
     "fromCursorTitle": "Ler a partir de onde o cursor está no roteiro",
     "fromCursor": "Do cursor",
     "speed": "Velocidade {{value}}×",
-    "readingSpeed": "Velocidade de leitura"
+    "readingSpeed": "Velocidade de leitura",
+    "rehearse": {
+      "title": "Ensaiar falas",
+      "as": "Ensaiar como",
+      "asTitle": "Escolha o seu papel. A leitura em voz alta lê os outros papéis e espera que você diga o seu.",
+      "nobody": "Ninguém",
+      "yourLine": "Sua fala, {{name}}",
+      "listening": "Ouvindo…",
+      "reveal": "Mostrar fala",
+      "next": "Próxima",
+      "nextTitle": "Terminou sua fala: continuar a leitura (Espaço)",
+      "showLines": "Mostrar suas falas",
+      "mask": {
+        "show": "Completas",
+        "initials": "Primeiras letras",
+        "hidden": "Ocultas"
+      },
+      "listen": "Continuar quando eu disser minha fala",
+      "listenHint": "Só é medido o volume do microfone. Nada é gravado nem enviado.",
+      "hint": "Pressione Próxima ou Espaço depois de cada uma das suas falas.",
+      "micFailed": "Não foi possível abrir o microfone. Pressione Próxima depois de cada uma das suas falas."
+    }
   },
   "goals": {
     "title": "Metas e sprints de escrita",

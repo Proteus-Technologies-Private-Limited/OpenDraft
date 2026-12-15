@@ -405,6 +405,8 @@
     "assetManager": "Gestionnaire de ressources",
     "tableRead": "Lecture à la table",
     "tableReadTip": "Écouter le scénario lu à voix haute, avec une voix pour chaque personnage",
+    "runLines": "Répéter son texte",
+    "runLinesTip": "Répétez un rôle pendant que la lecture à voix haute lit les autres",
     "teleprompter": "Prompteur",
     "teleprompterTip": "Lisez le script en plein écran pendant qu’il défile, face caméra ou au micro",
     "writingGoalsSprints": "Objectifs et sprints d’écriture…",

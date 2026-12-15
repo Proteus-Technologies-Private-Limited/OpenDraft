@@ -471,7 +471,28 @@
     "fromCursorTitle": "Lire à partir de l’endroit où se trouve le curseur dans le scénario",
     "fromCursor": "Depuis le curseur",
     "speed": "Vitesse {{value}}×",
-    "readingSpeed": "Vitesse de lecture"
+    "readingSpeed": "Vitesse de lecture",
+    "rehearse": {
+      "title": "Répéter son texte",
+      "as": "Répéter le rôle de",
+      "asTitle": "Choisissez votre rôle. La lecture à voix haute lit les autres rôles et attend que vous disiez le vôtre.",
+      "nobody": "Personne",
+      "yourLine": "À vous, {{name}}",
+      "listening": "À l’écoute…",
+      "reveal": "Afficher la réplique",
+      "next": "Suivant",
+      "nextTitle": "Réplique dite : continuer la lecture (Espace)",
+      "showLines": "Afficher vos répliques",
+      "mask": {
+        "show": "En entier",
+        "initials": "Premières lettres",
+        "hidden": "Masquées"
+      },
+      "listen": "Continuer quand j’ai dit ma réplique",
+      "listenHint": "Seul le volume du micro est mesuré. Rien n’est enregistré ni envoyé.",
+      "hint": "Appuyez sur Suivant ou Espace après chacune de vos répliques.",
+      "micFailed": "Impossible d’ouvrir le micro. Appuyez sur Suivant après chacune de vos répliques."
+    }
   },
   "goals": {
     "title": "Objectifs et sprints d’écriture",
