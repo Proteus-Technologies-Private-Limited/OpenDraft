@@ -283,6 +283,7 @@ import {
   FaTrashAlt,
   FaTextHeight,
   FaThLarge,
+  FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
 } from 'react-icons/fa';
@@ -294,6 +295,8 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import NameIdeasDialog from './NameIdeasDialog';
+import CharacterArcsDialog from './CharacterArcsDialog';
+import StoryBibleDialog from './StoryBibleDialog';
 import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
 import TeleprompterView from './TeleprompterView';
@@ -1471,6 +1474,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
+  const [arcsOpen, setArcsOpen] = useState(false);
+  const [bibleOpen, setBibleOpen] = useState(false);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
@@ -4188,6 +4193,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
@@ -5889,6 +5896,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
+    {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}

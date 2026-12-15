@@ -411,6 +411,11 @@
       "name": "Nom",
       "email": "E-mail"
     },
+    "characterArcs": {
+      "label": "Arcs des personnages",
+      "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
+      "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
+    },
     "bechdel": {
       "label": "Test de Bechdel",
       "description": "Scènes où deux femmes nommées se parlent d’autre chose que d’un homme, d’après le genre des fiches personnage",

@@ -396,6 +396,11 @@
       "name": "Ad",
       "email": "E-posta"
     },
+    "characterArcs": {
+      "label": "Karakter yayları",
+      "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
+      "summary": "Karakterler: {{characters}} · Sahneler: {{scenes}}"
+    },
     "bechdel": {
       "label": "Bechdel Testi",
       "description": "Karakter profillerindeki cinsiyete göre, adı olan iki kadının birbiriyle bir erkek dışında bir şey hakkında konuştuğu sahneler",
