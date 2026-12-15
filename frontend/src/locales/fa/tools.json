@@ -185,10 +185,14 @@
     "sceneNumbers": "شمارهٔ سکانس‌ها",
     "oneScenePerPage": "هر سکانس در یک صفحه",
     "textColors": "رنگ متن و هایلایت‌ها",
+    "structureColors": "رنگ پرده‌ها و سکانس‌ها",
     "watermark": "واترمارک",
     "watermarkText": "متن واترمارک",
     "hint": "«بازه» آن سکانس‌ها را خروجی می‌گیرد؛ «انتخاب سکانس‌ها» هر ترکیبی را. در هر دو حالت شمارهٔ صفحه‌ها از 1 دوباره شروع می‌شود، و «هر سکانس در یک صفحه» هر سکانس را روی برگی تازه آغاز می‌کند.",
-    "export": "خروجی PDF"
+    "export": "خروجی PDF",
+    "firstPages": "فقط صفحه‌های نخست",
+    "firstPagesCount": "تعداد صفحه‌ها",
+    "firstPagesHint": "گزیده‌ای، مانند ۹۰ تا ۱۰۰ صفحهٔ نخستی که Black List می‌خواهد."
   },
   "pdfImport": {
     "importFailed": "درون‌ریزی ناموفق بود: {{message}}",
@@ -449,7 +453,28 @@
     "fromCursorTitle": "خواندن از جای نشانگر در فیلمنامه",
     "fromCursor": "از نشانگر",
     "speed": "سرعت {{value}}×",
-    "readingSpeed": "سرعت خواندن"
+    "readingSpeed": "سرعت خواندن",
+    "rehearse": {
+      "title": "تمرین دیالوگ",
+      "as": "تمرین نقشِ",
+      "asTitle": "نقش خود را انتخاب کنید. خوانش گروهی نقش‌های دیگر را می‌خواند و منتظر می‌ماند تا شما نقش خود را بگویید.",
+      "nobody": "هیچ‌کس",
+      "yourLine": "نوبت شماست، {{name}}",
+      "listening": "در حال گوش دادن…",
+      "reveal": "نمایش جمله",
+      "next": "بعدی",
+      "nextTitle": "جمله را گفتید: ادامهٔ خواندن (فاصله)",
+      "showLines": "نمایش جمله‌های شما",
+      "mask": {
+        "show": "کامل",
+        "initials": "حروف اول",
+        "hidden": "پنهان"
+      },
+      "listen": "وقتی جمله‌ام را گفتم ادامه بده",
+      "listenHint": "فقط بلندی صدای میکروفون سنجیده می‌شود. چیزی ضبط یا ارسال نمی‌شود.",
+      "hint": "پس از هر جملهٔ خود، بعدی یا کلید فاصله را بزنید.",
+      "micFailed": "میکروفون باز نشد. پس از هر جملهٔ خود، بعدی را بزنید."
+    }
   },
   "goals": {
     "title": "هدف‌ها و اسپرینت‌های نوشتن",
@@ -786,11 +811,11 @@
     "openEditor": "باز کردن ویرایشگر",
     "privacyBadge": "به‌صورت محلی در مرورگر شما اجرا می‌شود — فیلمنامه هرگز بارگذاری نمی‌شود.",
     "convertHeading": "مبدل رایگان فیلمنامه",
-    "convertSubheading": "فیلمنامه‌های Final Draft (.fdx)، PDF، Fountain، Fade In، WriterDuet، Celtx یا Word را در چند ثانیه تبدیل کنید.",
+    "convertSubheading": "فیلمنامه‌های Final Draft (.fdx)، PDF، Fountain، Fade In، WriterDuet، Celtx، Scrivener یا Word را در چند ثانیه تبدیل کنید.",
     "timerHeading": "زمان‌سنج و تحلیل رایگان فیلمنامه",
     "timerSubheading": "مدت‌زمان اجرا، تعداد صفحه، سهم دیالوگ‌ها، تفکیک سکانس‌ها و پیش‌نمایش روخوانی را بررسی کنید.",
     "dropTitle": "فایل فیلمنامه را اینجا رها کنید یا یک فایل انتخاب کنید",
-    "dropFormats": "پشتیبانی از .fdx، .pdf، .fountain، .fadein، .celtx، .wdz، .highland، .docx، .rtf و .txt",
+    "dropFormats": "پشتیبانی از .fdx، .pdf، .fountain، .fadein، .celtx، .scriv، .wdz، .highland، .docx، .rtf و .txt",
     "chooseFile": "انتخاب فایل",
     "pasteToggle": "یا متن Fountain یا فیلمنامه را بچسبانید",
     "pastePlaceholder": "داخلی. کافه - روز\n\nسارا\nبیشتر آدم‌ها تحت تعقیب نیستند.",
@@ -841,5 +866,19 @@
     "draftBLabel": "پیش‌نویس دوم",
     "pickDraftFile": "انتخاب فایل پیش‌نویس",
     "noDraftYet": "هنوز پیش‌نویسی بارگذاری نشده است"
+  },
+  "teleprompter": {
+    "title": "تله‌پرامپتر",
+    "play": "پخش",
+    "pause": "مکث",
+    "restart": "بازگشت به ابتدا",
+    "speed": "سرعت",
+    "size": "اندازهٔ متن",
+    "mirror": "آینه‌ای",
+    "spokenOnly": "فقط سطرهای گفتاری",
+    "speaker": "سطرهای",
+    "everyone": "همه",
+    "keys": "فاصله: پخش یا مکث · ↑ ↓: سرعت · + −: اندازه",
+    "empty": "چیزی برای خواندن نیست."
   }
 }

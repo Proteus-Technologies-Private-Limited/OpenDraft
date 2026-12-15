@@ -465,6 +465,11 @@
       "name": "الاسم",
       "email": "البريد الإلكتروني"
     },
+    "characterArcs": {
+      "label": "أقواس الشخصيات",
+      "description": "موقع كل شخصية في كل مشهد، من الأدوات ← أقواس الشخصيات",
+      "summary": "الشخصيات: {{characters}} · المشاهد: {{scenes}}"
+    },
     "bechdel": {
       "label": "اختبار بيكدل",
       "description": "مشاهد تتحدث فيها امرأتان مسمّاتان معًا عن شيء غير رجل، وفق الجنس المحدد في ملفات الشخصيات",
@@ -661,7 +666,10 @@
     "docxNoBody": "ليس ملف .docx صالحًا: <w:body> مفقود",
     "highlandNoFountain": "ليس سيناريو Highland: لا يحتوي الملف على text.fountain{{contents}}.",
     "highlandNotFountain": "هذا المستند من Highland مخزّن بصيغة {{name}} وليس Fountain، لذا قُرئ كنص Fountain؛ تحقق من أنواع العناصر بعد الاستيراد.",
-    "highlandImages": "لم تُستورد الصور المخزّنة في ملف Highland."
+    "highlandImages": "لم تُستورد الصور المخزّنة في ملف Highland.",
+    "scrivenerNoProject": "لا يحتوي هذا الأرشيف على مشروع Scrivener. اضغط مجلد ‎.scriv‎ كاملًا في ملف zip واستورده.",
+    "scrivenerEmpty": "لا يحتوي مجلد المسودة في مشروع Scrivener هذا على نص للاستيراد.",
+    "scrivenerZip": "لا يمكن قراءة ملف ‎.scrivx‎ وحده هنا. اضغط مجلد ‎.scriv‎ الذي يحتويه كاملًا في ملف zip واستورده."
   },
   "export": {
     "twoUpPageSize": "حجم الصفحة غير صالح، لذا لا يمكن وضع صفحتين في الورقة.",

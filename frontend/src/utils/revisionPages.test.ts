@@ -137,3 +137,18 @@ describe('locked page labels', () => {
     expect(headers).toContain('3:2.');
   });
 });
+
+describe('the first pages only', () => {
+  it('keeps the first pages and drops the rest, for an excerpt', async () => {
+    await renderPDF({ type: 'doc', content: filler(120) }, 't', DEFAULT_PAGE_LAYOUT, { firstPages: 2 });
+    expect(page).toBeGreaterThanOrEqual(3);
+    expect(deleted).not.toContain(1);
+    expect(deleted).not.toContain(2);
+    expect([...deleted].sort((a, b) => a - b)).toEqual(Array.from({ length: page - 2 }, (_, i) => i + 3));
+  });
+
+  it('keeps every page of a script shorter than the excerpt', async () => {
+    await renderPDF({ type: 'doc', content: filler(5) }, 't', DEFAULT_PAGE_LAYOUT, { firstPages: 100 });
+    expect(deleted).toEqual([]);
+  });
+});

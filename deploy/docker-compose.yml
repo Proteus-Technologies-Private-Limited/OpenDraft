@@ -29,6 +29,9 @@ services:
     environment:
       OPENDRAFT_DATA_DIR: /app/data
       PORT: "8080"
+      # The app's public address: the pages name their canonical address on
+      # it (backend/app/canonical.py). Same value the collab service gets.
+      APP_URL: ${APP_URL:-https://${DEMO_HOST}}
     volumes:
       - demo_data:/app/data
 

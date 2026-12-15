@@ -185,10 +185,14 @@
     "sceneNumbers": "سین نمبر",
     "oneScenePerPage": "ایک صفحے پر ایک سین",
     "textColors": "متن کے رنگ اور ہائی لائٹ",
+    "structureColors": "ایکٹ اور سیکوئنس کے رنگ",
     "watermark": "واٹر مارک",
     "watermarkText": "واٹر مارک کا متن",
     "hint": "حد ان سینز کو ایکسپورٹ کرتی ہے؛ «سین چنیں» کوئی بھی مجموعہ ایکسپورٹ کرتا ہے۔ دونوں صورتوں میں صفحات دوبارہ 1 سے شروع ہوتے ہیں، اور «ایک صفحے پر ایک سین» ہر سین کو نئی شیٹ پر شروع کرتا ہے۔",
-    "export": "PDF ایکسپورٹ کریں"
+    "export": "PDF ایکسپورٹ کریں",
+    "firstPages": "صرف پہلے صفحات",
+    "firstPagesCount": "صفحات کی تعداد",
+    "firstPagesHint": "ایک اقتباس، جیسے پہلے 90 سے 100 صفحات جو Black List مانگتی ہے۔"
   },
   "pdfImport": {
     "importFailed": "امپورٹ ناکام ہوا: {{message}}",
@@ -449,7 +453,28 @@
     "fromCursorTitle": "اسکرپٹ میں جہاں کرسر ہے وہاں سے پڑھیں",
     "fromCursor": "کرسر سے",
     "speed": "رفتار {{value}}×",
-    "readingSpeed": "پڑھنے کی رفتار"
+    "readingSpeed": "پڑھنے کی رفتار",
+    "rehearse": {
+      "title": "مکالمے کی مشق",
+      "as": "اس کردار کی مشق",
+      "asTitle": "اپنا کردار چنیں۔ ٹیبل ریڈ باقی کردار پڑھتا ہے اور آپ کے اپنا مکالمہ بولنے کا انتظار کرتا ہے۔",
+      "nobody": "کوئی نہیں",
+      "yourLine": "آپ کی باری، {{name}}",
+      "listening": "سن رہا ہے…",
+      "reveal": "مکالمہ دکھائیں",
+      "next": "اگلا",
+      "nextTitle": "مکالمہ بول دیا: پڑھنا جاری رکھیں (اسپیس)",
+      "showLines": "اپنے مکالمے دکھائیں",
+      "mask": {
+        "show": "پورے",
+        "initials": "پہلے حروف",
+        "hidden": "چھپے ہوئے"
+      },
+      "listen": "میرا مکالمہ بولنے کے بعد آگے بڑھیں",
+      "listenHint": "صرف مائیکروفون کی آواز کی بلندی دیکھی جاتی ہے۔ کچھ ریکارڈ یا بھیجا نہیں جاتا۔",
+      "hint": "اپنے ہر مکالمے کے بعد اگلا یا اسپیس دبائیں۔",
+      "micFailed": "مائیکروفون نہیں کھل سکا۔ اپنے ہر مکالمے کے بعد اگلا دبائیں۔"
+    }
   },
   "goals": {
     "title": "تحریری اہداف اور اسپرنٹس",
@@ -786,11 +811,11 @@
     "openEditor": "ایڈیٹر کھولیں",
     "privacyBadge": "آپ کے براؤزر میں مقامی طور پر چلتا ہے — اسکرپٹ کبھی اپ لوڈ نہیں ہوتا۔",
     "convertHeading": "مفت اسکرین پلے کنورٹر",
-    "convertSubheading": "Final Draft (.fdx)، PDF، Fountain، Fade In، WriterDuet، Celtx یا Word اسکرپٹس کو سیکنڈوں میں تبدیل کریں۔",
+    "convertSubheading": "Final Draft (.fdx)، PDF، Fountain، Fade In، WriterDuet، Celtx، Scrivener یا Word اسکرپٹس کو سیکنڈوں میں تبدیل کریں۔",
     "timerHeading": "مفت اسکرپٹ ٹائمر اور بریک ڈاؤن",
     "timerSubheading": "دورانیہ، صفحات، مکالموں کا تناسب، مناظر کی تفصیل دیکھیں اور ٹیبل ریڈ سنیں۔",
     "dropTitle": "اسکرپٹ فائل یہاں چھوڑیں یا فائل منتخب کریں",
-    "dropFormats": ".fdx، .pdf، .fountain، .fadein، .celtx، .wdz، .highland، .docx، .rtf اور .txt کی سہولت",
+    "dropFormats": ".fdx، .pdf، .fountain، .fadein، .celtx، .scriv، .wdz، .highland، .docx، .rtf اور .txt کی سہولت",
     "chooseFile": "فائل منتخب کریں",
     "pasteToggle": "یا Fountain / اسکرپٹ متن پیسٹ کریں",
     "pastePlaceholder": "اندرونی۔ کافی شاپ - دن\n\nسارہ\nزیادہ تر لوگوں کا پیچھا نہیں کیا جاتا۔",
@@ -841,5 +866,19 @@
     "draftBLabel": "مسودہ ب (ترمیم شدہ)",
     "pickDraftFile": "مسودہ فائل منتخب کریں",
     "noDraftYet": "ابھی تک کوئی مسودہ لوڈ نہیں ہوا"
+  },
+  "teleprompter": {
+    "title": "ٹیلی پرامپٹر",
+    "play": "چلائیں",
+    "pause": "روکیں",
+    "restart": "شروع پر واپس",
+    "speed": "رفتار",
+    "size": "متن کا سائز",
+    "mirror": "آئینہ",
+    "spokenOnly": "صرف بولی جانے والی سطریں",
+    "speaker": "کس کی سطریں",
+    "everyone": "سب",
+    "keys": "اسپیس: چلائیں یا روکیں · ↑ ↓: رفتار · + −: سائز",
+    "empty": "یہاں پڑھنے کو کچھ نہیں۔"
   }
 }

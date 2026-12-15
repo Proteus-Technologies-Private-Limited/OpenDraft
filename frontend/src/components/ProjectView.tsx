@@ -896,6 +896,7 @@ const ProjectView: React.FC = () => {
     edStore.setShootingSchedule([]);
     edStore.setProductionContacts([]);
     edStore.setSceneFieldSetup(null);
+    edStore.setVisualBoards([]);
     edStore.setBeatArrangeMode('auto');
     edStore.setNotes([]);
     edStore.setGeneralNotes([]);

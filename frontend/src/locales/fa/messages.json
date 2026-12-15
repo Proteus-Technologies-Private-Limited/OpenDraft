@@ -405,6 +405,11 @@
       "name": "نام",
       "email": "ایمیل"
     },
+    "characterArcs": {
+      "label": "قوس شخصیت‌ها",
+      "description": "جایگاه هر شخصیت در هر صحنه، از ابزارها ← قوس شخصیت‌ها",
+      "summary": "شخصیت‌ها: {{characters}} · صحنه‌ها: {{scenes}}"
+    },
     "bechdel": {
       "label": "آزمون بکدل",
       "description": "صحنه‌هایی که دو زن نام‌دار درباره چیزی جز یک مرد با هم حرف می‌زنند، بر پایه جنسیت در نمایه شخصیت‌ها",
@@ -569,7 +574,10 @@
     "docxNoBody": "فایل .docx معتبر نیست: <w:body> وجود ندارد",
     "highlandNoFountain": "فیلمنامهٔ Highland نیست: فایل متن ندارد.fountain{{contents}}.",
     "highlandNotFountain": "این سند Highland به‌جای Fountain به‌صورت {{name}} ذخیره شده است، پس به‌عنوان متن Fountain خوانده شد؛ پس از درون‌ریزی نوع عناصر را بررسی کنید.",
-    "highlandImages": "تصاویر ذخیره‌شده در فایل Highland درون‌ریزی نشدند."
+    "highlandImages": "تصاویر ذخیره‌شده در فایل Highland درون‌ریزی نشدند.",
+    "scrivenerNoProject": "این بایگانی هیچ پروژهٔ Scrivener ندارد. کل پوشهٔ ‎.scriv‎ را zip کنید و آن zip را وارد کنید.",
+    "scrivenerEmpty": "پوشهٔ Draft این پروژهٔ Scrivener متنی برای وارد کردن ندارد.",
+    "scrivenerZip": "فایل ‎.scrivx‎ را اینجا نمی‌توان به‌تنهایی خواند. کل پوشهٔ ‎.scriv‎ که آن را در خود دارد zip کنید و آن zip را وارد کنید."
   },
   "export": {
     "twoUpPageSize": "اندازهٔ صفحه معتبر نیست، پس نمی‌توان دو صفحه را در یک برگ گذاشت.",

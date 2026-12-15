@@ -8,6 +8,9 @@ import { applyCharacterRename, findCharacterRenameMatches } from '../editor/char
 import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
 import { showToast } from './Toast';
+import { usePluginDataStore } from '../stores/pluginDataStore';
+import { pluginRegistry } from '../plugins/registry';
+import { STORY_BIBLE_KEY, readStoryBible, renameBibleCharacter, storyBibleValue } from '../utils/storyBible';
 import { elementLabel } from '../editor/elementLabels';
 
 interface RenameCharacterDialogProps {
@@ -22,6 +25,18 @@ interface RenameCharacterDialogProps {
  * the profile, relationships and Cast tags, plus — reviewed one by one — the
  * name where it appears in action, dialogue and headings. One undo step.
  */
+/** Story Bible entries linked to the character follow it to the new name. */
+function renameInStoryBible(from: string, to: string): void {
+  const before = readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]);
+  const after = renameBibleCharacter(before, from, to);
+  if (after === before) return;
+  try {
+    pluginRegistry.setDocumentData(STORY_BIBLE_KEY, storyBibleValue(after));
+  } catch (err) {
+    console.error('[RenameCharacter] could not update the Story Bible', err);
+  }
+}
+
 const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, name, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const [newName, setNewName] = useState(name);
@@ -84,7 +99,10 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
     if (changed > 0 || detailsChanged > 0) editor.view.dispatch(tr);
     // Back to the script, so the very next Undo reverts the rename.
     editor.commands.focus();
-    if (targetKey !== name) renameCharacter(name, targetKey);
+    if (targetKey !== name) {
+      renameCharacter(name, targetKey);
+      renameInStoryBible(name, targetKey);
+    }
     const cueCount = matches.cues.length;
     const details = [
       t('renameCharacter.cueCount', { count: cueCount }),

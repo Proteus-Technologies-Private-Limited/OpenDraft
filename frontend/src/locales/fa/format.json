@@ -230,7 +230,10 @@
     "untitledPreview": "بدون عنوان",
     "includeInOutput": "درج صفحهٔ عنوان هنگام چاپ یا خروجی PDF یا Word",
     "includeInOutputHelp": "بلافاصله اعمال می‌شود و روی این دستگاه به خاطر سپرده می‌شود. فایل‌های Final Draft، Fountain و Fade In همیشه صفحهٔ عنوان را دارند.",
-    "delete": "حذف صفحهٔ عنوان"
+    "delete": "حذف صفحهٔ عنوان",
+    "wordCount": "تعداد واژه‌ها",
+    "wordCountValue": "حدود {{words}} واژه",
+    "wordCountHint": "هنگام نوشتن به‌روز می‌ماند: فقط عدد تغییر می‌کند، پس سطر را هر طور می‌خواهید بنویسید."
   },
   "formatPanel": {
     "image": "تصویر",

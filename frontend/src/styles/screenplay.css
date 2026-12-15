@@ -2063,6 +2063,27 @@ body {
   cursor: pointer;
 }
 .structure-sequence-header:hover { background: var(--fd-overlay-subtle); }
+/* Act and sequence colours: the swatch button in a Structure header, its
+   strip of colours, and the two bands beside a scene in the Scenes tab. */
+.structure-color-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--fd-border);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.structure-color-dot--none { background: transparent; border-style: dashed; }
+.structure-color-strip { padding: 6px 12px; }
+.scene-structure-bands {
+  display: flex;
+  gap: 2px;
+  align-self: stretch;
+  margin: -6px 8px -6px -8px;
+}
+.scene-structure-bands > span { width: 3px; border-radius: 2px; }
+
 .structure-sequence-dot {
   width: 8px;
   height: 8px;
@@ -2486,6 +2507,43 @@ body {
   left: calc(100% + 0.15in);
   text-align: left;
 }
+
+/* Collapsible scenes (editor/extensions/SceneFolding): a toggle in the left
+   margin of every heading; a folded scene shows only its heading. */
+.sp-fold-toggle {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.15in);
+  width: 1.4em;
+  height: 1.2em;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: normal;
+  line-height: 1.2em;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  transition: opacity .12s;
+}
+.sp-fold-toggle::before { content: '\25BE'; }
+.sp-fold-toggle.is-folded::before { content: '\25B8'; }
+/* Folded points the way the text reads. */
+.sp-fold-toggle.is-folded:dir(rtl)::before,
+.scene-heading[dir="rtl"] > .sp-fold-toggle.is-folded::before { content: '\25C2'; }
+.show-scene-numbers .sp-fold-toggle { right: calc(100% + 0.75in); }
+.scene-heading:hover > .sp-fold-toggle,
+.sp-fold-toggle:focus-visible,
+.sp-fold-toggle.is-folded { opacity: .55; }
+.sp-fold-toggle:hover { opacity: 1; background: var(--fd-overlay-subtle); }
+@media (hover: none) { .sp-fold-toggle { opacity: .4; } }
+.sp-scene-folded { text-decoration: underline dotted; text-underline-offset: 4px; }
+@media screen { .sp-folded-away { display: none !important; } }
+@media print { .sp-fold-toggle { display: none; } .sp-scene-folded { text-decoration: none; } }
 
 /* Element numbers (utils/elementNumbers) — beside every element a format
    numbers, in the left margin, while .show-element-numbers is on the page.
@@ -3017,6 +3075,21 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
    ==================================================================== */
 
 /* Overlay wrapper — absolutely positioned inside .page, full width */
+/* Act and sequence colour bands in the left margin (StructureBandsOverlay). */
+.structure-bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.structure-band {
+  position: absolute;
+  border-radius: 2px;
+}
+@media print {
+  .structure-bands { display: none; }
+}
+
 .page-sep {
   position: absolute;
   left: 0;
@@ -3623,6 +3696,81 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 @media (max-width: 700px) {
   .reports-body { flex-direction: column; }
   .reports-list { width: 100%; }
+}
+
+/* Tools → Character Arcs: scenes against characters, a note in each cell. */
+.character-arcs-dialog { width: min(1180px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.character-arcs-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.character-arcs-intro { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.story-tool-note { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.character-arcs-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.character-arcs-chip {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fd-border); background: transparent;
+  color: var(--fd-text-muted); font-size: 12px; cursor: pointer;
+}
+.character-arcs-chip.on { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.character-arcs-wrap { overflow: auto; min-height: 0; border: 1px solid var(--fd-border); border-radius: 6px; }
+.character-arcs-table { border-collapse: separate; border-spacing: 0; font-size: 12px; color: var(--fd-text); }
+.character-arcs-table th, .character-arcs-table td { border-bottom: 1px solid var(--fd-border); border-right: 1px solid var(--fd-border); }
+.character-arcs-table thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--fd-dropdown-bg);
+  padding: 6px 8px; text-align: left; white-space: nowrap; font-weight: 600; min-width: 180px;
+}
+.character-arcs-table tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--fd-dropdown-bg);
+  padding: 6px 8px; text-align: left; font-weight: 500; width: 220px; min-width: 220px; vertical-align: top;
+}
+.character-arcs-table thead th:first-child { left: 0; z-index: 3; min-width: 220px; }
+.character-arcs-num { display: inline-block; min-width: 22px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
+.character-arcs-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.02em; }
+.character-arcs-table td { padding: 0; vertical-align: top; }
+.character-arcs-table td.in-scene { background: rgba(37, 99, 235, 0.12); background: color-mix(in srgb, var(--fd-accent) 14%, transparent); }
+.dialog-body .character-arcs-table textarea:not(:focus) { background: transparent !important; }
+.character-arcs-table textarea {
+  display: block; width: 100%; min-width: 180px; box-sizing: border-box; border: 0; background: transparent;
+  color: var(--fd-text); font: inherit; padding: 6px 8px; resize: vertical;
+}
+.character-arcs-table textarea:focus { outline: 2px solid var(--fd-accent); outline-offset: -2px; background: var(--fd-input-bg); }
+
+/* Tools → Story Bible: entries on the left, the chosen one on the right. */
+.story-bible-dialog { width: min(980px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.story-bible-body { display: flex; gap: 16px; min-height: 0; overflow: hidden; }
+.story-bible-side { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.story-bible-tools { display: flex; gap: 6px; }
+.story-bible-tools input { flex: 1; min-width: 0; }
+.story-bible-list { width: auto; overflow: auto; min-height: 0; }
+.story-bible-list .story-bible-kind {
+  padding: 8px 10px 2px; cursor: default; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--fd-text-muted);
+}
+.story-bible-list .story-bible-kind:hover { background: none; }
+.story-bible-list .reports-list-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.story-bible-entry { flex: 1; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.story-bible-entry h3 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fd-text-muted); }
+.story-bible-row { display: flex; gap: 8px; align-items: center; }
+.story-bible-entry .story-bible-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+.story-bible-entry .story-bible-description { height: auto; padding: 8px 10px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; }
+.story-bible-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.story-bible-chip {
+  display: inline-flex; align-items: center; gap: 2px; height: 26px; box-sizing: border-box; border: 1px solid var(--fd-border);
+  border-radius: 999px; padding: 0 4px 0 10px; font-size: 12px; line-height: 1; background: var(--fd-input-bg);
+}
+.story-bible-chip.is-character { border-style: dashed; }
+.story-bible-chip button {
+  display: inline-flex; align-items: center; margin: 0; border: 0; background: none; color: var(--fd-text-muted);
+  cursor: pointer; padding: 2px 4px; font-size: 11px; line-height: 1;
+}
+.story-bible-chip .story-bible-chip-name { color: var(--fd-text); font-size: 12px; padding: 0; }
+.story-bible-none { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.story-bible-scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.story-bible-scenes button {
+  width: 100%; text-align: left; border: 0; background: none; color: var(--fd-text);
+  padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 12px; text-transform: uppercase;
+}
+.story-bible-scenes button:hover { background: var(--fd-menu-hover); }
+@media (max-width: 700px) {
+  .story-bible-body { flex-direction: column; overflow: auto; }
+  .story-bible-side { width: 100%; }
 }
 
 /* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
@@ -17409,3 +17557,27 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-context del { color: var(--fd-text-muted); }
 .project-rename-context ins { text-decoration: none; font-weight: 700; margin-inline-start: 4px; color: var(--fd-accent); }
 .project-rename-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
+.teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
+.teleprompter-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
+  background: #161616; font-size: 13px; opacity: 0.85;
+}
+.teleprompter-controls:hover, .teleprompter-controls:focus-within { opacity: 1; }
+.teleprompter-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.teleprompter-btn { background: transparent; border: 1px solid #555; color: inherit; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+.teleprompter-btn:hover { background: #2a2a2a; }
+.teleprompter-keys { color: #999; }
+.teleprompter-close { margin-inline-start: auto; }
+.teleprompter-box { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.teleprompter-scroll { flex: 1; overflow-y: auto; outline: none; cursor: pointer; }
+.teleprompter-text { max-width: 30em; margin: 0 auto; padding: 35vh 5vw 70vh; line-height: 1.35; }
+.teleprompter-text.mirrored { transform: scaleX(-1); }
+.teleprompter-line { margin: 0 0 0.6em; white-space: pre-wrap; }
+.teleprompter-line.heading { font-weight: 700; text-transform: uppercase; color: #ffd166; }
+.teleprompter-line.character { font-weight: 700; text-transform: uppercase; margin-bottom: 0.1em; color: #8ecae6; }
+.teleprompter-line.parenthetical, .teleprompter-line.direction { font-style: italic; color: #aaa; }
+.teleprompter-line.action, .teleprompter-line.transition { color: #ccc; }
+.teleprompter-guide { position: absolute; left: 0; right: 0; top: 35%; border-top: 2px solid rgba(255, 80, 80, 0.6); pointer-events: none; }
+@media (max-width: 600px) { .teleprompter-keys { display: none; } }

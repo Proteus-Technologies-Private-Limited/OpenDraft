@@ -230,7 +230,10 @@
     "untitledPreview": "શીર્ષક વગર",
     "includeInOutput": "PDF કે Word માં છાપતી કે એક્સપોર્ટ કરતી વખતે ટાઇટલ પેજ સામેલ કરો",
     "includeInOutputHelp": "તરત અમલમાં આવે છે અને આ ડિવાઇસ પર યાદ રહે છે. Final Draft, Fountain અને Fade In ફાઇલમાં ટાઇટલ પેજ હંમેશાં હોય છે.",
-    "delete": "ટાઇટલ પેજ કાઢી નાખો"
+    "delete": "ટાઇટલ પેજ કાઢી નાખો",
+    "wordCount": "શબ્દસંખ્યા",
+    "wordCountValue": "આશરે {{words}} શબ્દો",
+    "wordCountHint": "લખતી વખતે અદ્યતન રહે છે: ફક્ત સંખ્યા બદલાય છે, તેથી લીટી જેમ ઇચ્છો તેમ લખો."
   },
   "formatPanel": {
     "image": "ઇમેજ",

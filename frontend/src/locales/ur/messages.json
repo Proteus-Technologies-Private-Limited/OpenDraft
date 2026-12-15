@@ -405,6 +405,11 @@
       "name": "نام",
       "email": "ای میل"
     },
+    "characterArcs": {
+      "label": "کرداروں کے آرک",
+      "description": "ہر کردار ہر منظر میں کہاں کھڑا ہے، ٹولز ← کرداروں کے آرک سے",
+      "summary": "کردار: {{characters}} · مناظر: {{scenes}}"
+    },
     "bechdel": {
       "label": "بیکڈل ٹیسٹ",
       "description": "وہ مناظر جن میں دو نام والی عورتیں آپس میں کسی مرد کے سوا کسی اور بات پر بات کرتی ہیں، کرداروں کے پروفائل میں درج جنس کے مطابق",
@@ -569,7 +574,10 @@
     "docxNoBody": "درست .docx فائل نہیں: <w:body> غائب ہے",
     "highlandNoFountain": "Highland اسکرین پلے نہیں: فائل میں text.fountain{{contents}} نہیں ہے۔",
     "highlandNotFountain": "یہ Highland دستاویز Fountain کے بجائے {{name}} کے طور پر محفوظ ہے، اس لیے اسے Fountain متن کے طور پر پڑھا گیا؛ امپورٹ کے بعد عناصر کی اقسام دیکھ لیں۔",
-    "highlandImages": "Highland فائل میں محفوظ تصاویر امپورٹ نہیں ہوئیں۔"
+    "highlandImages": "Highland فائل میں محفوظ تصاویر امپورٹ نہیں ہوئیں۔",
+    "scrivenerNoProject": "اس آرکائیو میں کوئی Scrivener پروجیکٹ نہیں ہے۔ پورے ‎.scriv‎ فولڈر کو zip کریں اور وہ zip درآمد کریں۔",
+    "scrivenerEmpty": "اس Scrivener پروجیکٹ کے Draft فولڈر میں درآمد کرنے کے لیے کوئی متن نہیں ہے۔",
+    "scrivenerZip": "‎.scrivx‎ فائل یہاں اکیلے نہیں پڑھی جا سکتی۔ جس ‎.scriv‎ فولڈر میں یہ ہے اسے پورا zip کریں اور وہ zip درآمد کریں۔"
   },
   "export": {
     "twoUpPageSize": "صفحے کا سائز درست نہیں، اس لیے صفحات کو ایک شیٹ پر دو دو نہیں رکھا جا سکتا۔",

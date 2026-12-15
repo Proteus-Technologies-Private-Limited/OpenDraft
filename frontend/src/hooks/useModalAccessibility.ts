@@ -37,6 +37,9 @@ export function useModalAccessibility(ref: RefObject<HTMLDivElement | null>, ena
     const keydown = (event: KeyboardEvent) => {
       if (!isTopModal(box) || event.defaultPrevented || event.isComposing) return;
       if (event.key === 'Escape') {
+        // A field that saves on blur gets its blur first: closing unmounts it without one.
+        const active = doc.activeElement as HTMLElement | null;
+        if (active && box.contains(active) && active.matches('input, textarea, select, [contenteditable="true"]')) active.blur();
         // Reuse the existing outside-click handler, including busy/first-run guards.
         overlay.click();
         event.preventDefault();

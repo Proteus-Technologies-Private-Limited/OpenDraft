@@ -123,6 +123,14 @@ export interface ElementNumbering {
   countWith?: string;
 }
 
+/**
+ * How a title page arranges its fields. 'standard' is the screenplay cover:
+ * the title a third down, everything else in a block at the foot. 'shortStory'
+ * is the standard short story manuscript (Shunn): name and contact at the top
+ * left, the word count at the top right, then the title.
+ */
+export type TitlePageLayout = 'standard' | 'shortStory';
+
 /** Template category: system templates are read-only, user templates are editable. */
 export type TemplateCategory = 'system' | 'user';
 
@@ -172,6 +180,8 @@ export interface FormattingTemplate {
   /** Per-element first-line indent in inches (prose paragraphs). Keyed by element id.
    *  Measured, drawn and exported as the first line's indent — see utils/firstLineIndent.ts. */
   firstLineIndent?: Record<string, number>;
+  /** How the Title Page dialog arranges the fields (utils/titlePageBlocks). Absent: 'standard'. */
+  titlePageLayout?: TitlePageLayout;
   /** Optional human-readable category for grouping in the format picker (e.g. "TV", "Stage", "Audio"). */
   scriptTypeGroup?: string;
   /** Short tagline shown in the format-picker card. */

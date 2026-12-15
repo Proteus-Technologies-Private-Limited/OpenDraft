@@ -241,3 +241,11 @@ export function shownSceneNumber(attrs: Record<string, unknown> | undefined, ind
   const own = attrs?.sceneNumber;
   return own != null && String(own).trim() ? String(own) : String(index + 1);
 }
+
+/** Where the document's top-level node at `index` starts, or null past the end. */
+export function topLevelPos(doc: PMNode, index: number): number | null {
+  if (index < 0 || index >= doc.childCount) return null;
+  let pos = 0;
+  for (let i = 0; i < index; i++) pos += doc.child(i).nodeSize;
+  return pos;
+}

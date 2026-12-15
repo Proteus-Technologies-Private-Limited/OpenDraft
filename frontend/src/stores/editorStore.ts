@@ -9,6 +9,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
+import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
@@ -66,6 +67,7 @@ interface ViewState extends PosturePreferences {
   notesVisible?: boolean;
   tagsVisible?: boolean;
   authorsVisible?: boolean;
+  structureBandsVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -991,6 +993,9 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** Mind maps and mood boards (utils/visualBoards). */
+  visualBoards: VisualBoard[];
+  setVisualBoards: (boards: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1137,6 +1142,9 @@ interface EditorState {
   /** View → Highlights → Who Wrote What (editor/authorship). */
   authorsVisible: boolean;
   setAuthorsVisible: (v: boolean) => void;
+  /** View → Highlights → Act and Sequence Colours (utils/structureBands). */
+  structureBandsVisible: boolean;
+  setStructureBandsVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1719,6 +1727,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  visualBoards: [],
+  setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,
@@ -1996,6 +2006,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setAuthorsVisible: (v) => {
     saveViewState({ authorsVisible: v });
     set({ authorsVisible: v });
+  },
+  structureBandsVisible: _vs.structureBandsVisible ?? false,
+  setStructureBandsVisible: (v) => {
+    saveViewState({ structureBandsVisible: v });
+    set({ structureBandsVisible: v });
   },
   tagsPanelOpen: _vs.tagsPanelOpen ?? false,
   toggleTagsPanel: () => set((s) => {
