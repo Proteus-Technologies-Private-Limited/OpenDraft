@@ -271,6 +271,7 @@ import MoresContdsDialog from './MoresContdsDialog';
 import FontsDialog from './FontsDialog';
 import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
+import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
@@ -2778,6 +2779,7 @@ const ScreenplayEditor: React.FC = () => {
       color: node.attrs.sceneColor || '',
       synopsis: node.attrs.synopsis || '',
       plotlineIds: plotlineIdsOf(node.attrs),
+      ...sceneStatusFields(node.attrs),
     }));
     const attrUpdates = headings
       .map((h, i) => ({ pos: h.pos, number: numbers[i], was: h.node.attrs.sceneNumber }))
@@ -3323,6 +3325,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setShootingSchedule([]);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
+    store.setSceneFieldSetup(null);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -3895,6 +3898,7 @@ const ScreenplayEditor: React.FC = () => {
         state.shootingSchedule === prev.shootingSchedule &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
+        state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4415,6 +4419,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule([]);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
+          store.setSceneFieldSetup(null);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -4454,6 +4459,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
+            store.setSceneFieldSetup(c._sceneFields ?? null);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5104,6 +5110,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setShootingSchedule([]);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
+        store.setSceneFieldSetup(null);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));
@@ -5146,6 +5153,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
+          store.setSceneFieldSetup(c._sceneFields ?? null);
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
           useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });

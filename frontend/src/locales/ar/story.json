@@ -461,6 +461,7 @@
     "timeFilter": "وقت اليوم...",
     "allColors": "كل الألوان",
     "synopsisFilter": "الملخص يحتوي...",
+    "statusFilter": "الحالة…",
     "clearAll": "مسح الكل",
     "searchPlaceholder": "ابحث في العناوين والملخصات...",
     "noMatch": "لا مشاهد تطابق المرشحات الحالية.",
@@ -1132,6 +1133,49 @@
       }
     },
     "added": "تمت إضافة {{name}} إلى اللوحة."
+  },
+  "sceneStatus": {
+    "status": "الحالة",
+    "edit": "تعديل الحالات والحقول",
+    "none": "لا شيء",
+    "noneSet": "بلا حالة",
+    "unnamed": "بلا عنوان",
+    "statusIs": "الحالة: {{status}}",
+    "statusFor": "حالة {{heading}}",
+    "dialogTitle": "حالات المشاهد وحقولها",
+    "intro": "تبيّن الحالات المرحلة التي بلغها كل مشهد. وتحفظ الحقول أي معلومات أخرى عن كل مشهد، مثل وجهة النظر التي يُروى منها. ويُحفظ كلاهما مع هذا النص.",
+    "statuses": "الحالات",
+    "fields": "حقول المشهد",
+    "noStatuses": "لا توجد حالات. أضف حالة لمتابعة مرحلة كل مشهد.",
+    "noFields": "لا توجد حقول للمشهد.",
+    "statusName": "اسم الحالة",
+    "fieldName": "اسم الحقل",
+    "fieldType": "نوع قيمة {{name}}",
+    "colorOf": "لون {{name}}",
+    "moveUp": "نقل {{name}} لأعلى",
+    "moveDown": "نقل {{name}} لأسفل",
+    "remove": "إزالة {{name}}",
+    "addStatus": "إضافة حالة",
+    "addField": "إضافة حقل",
+    "newStatus": "حالة جديدة",
+    "newField": "حقل جديد",
+    "optionsPlaceholder": "خيار واحد في كل سطر",
+    "optionsOf": "خيارات {{name}}",
+    "restoreDefaults": "استعادة الإعدادات الافتراضية",
+    "type": {
+      "text": "نص",
+      "choice": "اختيار من قائمة",
+      "character": "شخصية"
+    },
+    "defaults": {
+      "outline": "مخطط",
+      "firstDraft": "المسودة الأولى",
+      "revised": "منقّح",
+      "locked": "مُقفل",
+      "pov": "وجهة النظر"
+    },
+    "restored": "عادت الحالات والحقول إلى الإعدادات الافتراضية.",
+    "undo": "تراجع"
   },
   "characterArcs": {
     "title": "أقواس الشخصيات",

@@ -311,6 +311,15 @@
         "notes": "Notas"
       }
     },
+    "sceneStatus": {
+      "label": "Estado de las escenas",
+      "description": "Cada escena con su estado y sus campos, y cuántas escenas hay en cada estado",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "Sin estado: {{count}}",
+      "columns": {
+        "status": "Estado"
+      }
+    },
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",

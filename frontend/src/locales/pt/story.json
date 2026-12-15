@@ -434,6 +434,7 @@
     "timeFilter": "Hora do dia...",
     "allColors": "Todas as cores",
     "synopsisFilter": "Sinopse contém...",
+    "statusFilter": "Status…",
     "clearAll": "Limpar tudo",
     "searchPlaceholder": "Pesquisar cabeçalhos e sinopses...",
     "noMatch": "Nenhuma cena corresponde aos filtros atuais.",
@@ -1078,6 +1079,49 @@
       }
     },
     "added": "{{name}} foi adicionado ao quadro."
+  },
+  "sceneStatus": {
+    "status": "Status",
+    "edit": "Editar status e campos",
+    "none": "Nenhum",
+    "noneSet": "Sem status",
+    "unnamed": "Sem título",
+    "statusIs": "Status: {{status}}",
+    "statusFor": "Status de {{heading}}",
+    "dialogTitle": "Status e campos das cenas",
+    "intro": "Os status mostram em que ponto está cada cena. Os campos guardam qualquer outra informação por cena, como de qual ponto de vista ela é contada. Ambos são salvos com este roteiro.",
+    "statuses": "Status",
+    "fields": "Campos da cena",
+    "noStatuses": "Nenhum status. Adicione um para acompanhar em que ponto está cada cena.",
+    "noFields": "Nenhum campo de cena.",
+    "statusName": "Nome do status",
+    "fieldName": "Nome do campo",
+    "fieldType": "Tipo de valor de {{name}}",
+    "colorOf": "Cor de {{name}}",
+    "moveUp": "Mover {{name}} para cima",
+    "moveDown": "Mover {{name}} para baixo",
+    "remove": "Remover {{name}}",
+    "addStatus": "Adicionar status",
+    "addField": "Adicionar campo",
+    "newStatus": "Novo status",
+    "newField": "Novo campo",
+    "optionsPlaceholder": "Uma opção por linha",
+    "optionsOf": "Opções de {{name}}",
+    "restoreDefaults": "Restaurar padrões",
+    "type": {
+      "text": "Texto",
+      "choice": "Opção de uma lista",
+      "character": "Personagem"
+    },
+    "defaults": {
+      "outline": "Esboço",
+      "firstDraft": "Primeiro rascunho",
+      "revised": "Revisada",
+      "locked": "Fechada",
+      "pov": "Ponto de vista"
+    },
+    "restored": "Os estados e campos voltaram ao padrão.",
+    "undo": "Desfazer"
   },
   "characterArcs": {
     "title": "Arcos dos personagens",

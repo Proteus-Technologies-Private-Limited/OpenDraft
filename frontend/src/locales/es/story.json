@@ -434,6 +434,7 @@
     "timeFilter": "Momento del día...",
     "allColors": "Todos los colores",
     "synopsisFilter": "La sinopsis contiene...",
+    "statusFilter": "Estado…",
     "clearAll": "Borrar todo",
     "searchPlaceholder": "Buscar encabezados y sinopsis...",
     "noMatch": "Ninguna escena coincide con los filtros actuales.",
@@ -1078,6 +1079,49 @@
       }
     },
     "added": "Se añadió {{name}} al tablero."
+  },
+  "sceneStatus": {
+    "status": "Estado",
+    "edit": "Editar estados y campos",
+    "none": "Ninguno",
+    "noneSet": "Sin estado",
+    "unnamed": "Sin título",
+    "statusIs": "Estado: {{status}}",
+    "statusFor": "Estado de {{heading}}",
+    "dialogTitle": "Estados y campos de escena",
+    "intro": "Los estados muestran en qué punto está cada escena. Los campos guardan cualquier otro dato por escena, como desde qué punto de vista se cuenta. Ambos se guardan con este guion.",
+    "statuses": "Estados",
+    "fields": "Campos de escena",
+    "noStatuses": "No hay estados. Añade uno para seguir en qué punto está cada escena.",
+    "noFields": "No hay campos de escena.",
+    "statusName": "Nombre del estado",
+    "fieldName": "Nombre del campo",
+    "fieldType": "Tipo de valor de {{name}}",
+    "colorOf": "Color de {{name}}",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Bajar {{name}}",
+    "remove": "Quitar {{name}}",
+    "addStatus": "Añadir estado",
+    "addField": "Añadir campo",
+    "newStatus": "Nuevo estado",
+    "newField": "Nuevo campo",
+    "optionsPlaceholder": "Una opción por línea",
+    "optionsOf": "Opciones de {{name}}",
+    "restoreDefaults": "Restaurar valores predeterminados",
+    "type": {
+      "text": "Texto",
+      "choice": "Opción de una lista",
+      "character": "Personaje"
+    },
+    "defaults": {
+      "outline": "Esquema",
+      "firstDraft": "Primer borrador",
+      "revised": "Revisada",
+      "locked": "Cerrada",
+      "pov": "Punto de vista"
+    },
+    "restored": "Los estados y campos han vuelto a los valores predeterminados.",
+    "undo": "Deshacer"
   },
   "characterArcs": {
     "title": "Arcos de personajes",

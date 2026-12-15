@@ -7,6 +7,7 @@ import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
+import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -560,6 +561,9 @@ export interface SceneInfo {
   synopsis: string;
   /** The plotlines the scene carries (utils/plotlines). */
   plotlineIds?: string[];
+  /** The scene's status id and field values (utils/sceneStatus). */
+  status?: string;
+  fields?: Record<string, string>;
 }
 
 /** Lists the editor rebuilds from the document on every edit, which mostly leaves them as they were. */
@@ -570,7 +574,9 @@ function sameItems<T>(a: T[], b: T[], eq: (x: T, y: T) => boolean = Object.is): 
 const sameScene = (x: SceneInfo, y: SceneInfo) =>
   x.id === y.id && x.heading === y.heading && x.sceneNumber === y.sceneNumber
   && x.color === y.color && x.synopsis === y.synopsis
-  && sameItems(x.plotlineIds ?? [], y.plotlineIds ?? []);
+  && sameItems(x.plotlineIds ?? [], y.plotlineIds ?? [])
+  && (x.status ?? '') === (y.status ?? '')
+  && JSON.stringify(x.fields ?? {}) === JSON.stringify(y.fields ?? {});
 
 export const NOTE_COLORS = [
   { name: 'Yellow', hex: '#f4d35e' },
@@ -993,6 +999,9 @@ interface EditorState {
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
+  /** The script's scene statuses and fields (utils/sceneStatus); null for the defaults. */
+  sceneFieldSetup: SceneFieldSetup | null;
+  setSceneFieldSetup: (setup: unknown) => void;
   addPlotline: () => string;
   updatePlotline: (id: string, updates: Partial<Omit<Plotline, 'id'>>) => void;
   /** Removes the plotline and takes it off every beat. Scenes are the
@@ -1722,6 +1731,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
+  sceneFieldSetup: null,
+  setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   addPlotline: () => {
     const p = newPlotline(get().plotlines);
     set((s) => ({ plotlines: [...s.plotlines, p] }));

@@ -425,6 +425,7 @@
     "timeFilter": "Time of Day...",
     "allColors": "All colors",
     "synopsisFilter": "Synopsis contains...",
+    "statusFilter": "Status...",
     "clearAll": "Clear All",
     "searchPlaceholder": "Search headings & synopses...",
     "noMatch": "No scenes match the current filters.",
@@ -1060,6 +1061,49 @@
       }
     },
     "added": "Added {{name}} to the board."
+  },
+  "sceneStatus": {
+    "status": "Status",
+    "edit": "Edit statuses and fields",
+    "none": "None",
+    "noneSet": "No status",
+    "unnamed": "Untitled",
+    "statusIs": "Status: {{status}}",
+    "statusFor": "Status of {{heading}}",
+    "dialogTitle": "Scene Statuses and Fields",
+    "intro": "Statuses show where each scene stands. Fields keep anything else per scene, such as whose point of view it is. Both are saved with this script.",
+    "statuses": "Statuses",
+    "fields": "Scene fields",
+    "noStatuses": "No statuses. Add one to track where each scene stands.",
+    "noFields": "No scene fields.",
+    "statusName": "Status name",
+    "fieldName": "Field name",
+    "fieldType": "Kind of value for {{name}}",
+    "colorOf": "Color of {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "addStatus": "Add status",
+    "addField": "Add field",
+    "newStatus": "New status",
+    "newField": "New field",
+    "optionsPlaceholder": "One choice per line",
+    "optionsOf": "Choices for {{name}}",
+    "restoreDefaults": "Restore defaults",
+    "type": {
+      "text": "Text",
+      "choice": "Choice from a list",
+      "character": "Character"
+    },
+    "defaults": {
+      "outline": "Outline",
+      "firstDraft": "First Draft",
+      "revised": "Revised",
+      "locked": "Locked",
+      "pov": "POV"
+    },
+    "restored": "Statuses and fields are back to the defaults.",
+    "undo": "Undo"
   },
   "characterArcs": {
     "title": "Character Arcs",

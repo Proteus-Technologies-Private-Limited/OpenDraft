@@ -6,6 +6,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { characterKey } from '../utils/nodeText';
 import { applyCharacterRename, findCharacterRenameMatches } from '../editor/characterRename';
 import { renameCharacterInScript } from '../utils/sceneDetails';
+import { characterFieldIds } from '../utils/sceneStatus';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -94,7 +95,7 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
     const tr = editor.state.tr;
     const changed = applyCharacterRename(tr, [...matches.cues, ...chosenMentions]);
     // Costumes noted per scene and per shot follow the character to the new name.
-    const detailsChanged = targetKey !== name ? renameCharacterInScript(tr, name, targetKey) : 0;
+    const detailsChanged = targetKey !== name ? renameCharacterInScript(tr, name, targetKey, characterFieldIds(useEditorStore.getState().sceneFieldSetup)) : 0;
     if (changed > 0 || detailsChanged > 0) editor.view.dispatch(tr);
     // Back to the script, so the very next Undo reverts the rename.
     editor.commands.focus();

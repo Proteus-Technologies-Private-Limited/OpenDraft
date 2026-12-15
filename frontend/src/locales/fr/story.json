@@ -434,6 +434,7 @@
     "timeFilter": "Moment de la journée…",
     "allColors": "Toutes les couleurs",
     "synopsisFilter": "Le synopsis contient…",
+    "statusFilter": "Statut…",
     "clearAll": "Tout effacer",
     "searchPlaceholder": "Rechercher dans les intitulés et synopsis…",
     "noMatch": "Aucune scène ne correspond aux filtres actuels.",
@@ -1078,6 +1079,49 @@
       }
     },
     "added": "{{name}} a été ajouté au tableau."
+  },
+  "sceneStatus": {
+    "status": "Statut",
+    "edit": "Modifier les statuts et les champs",
+    "none": "Aucun",
+    "noneSet": "Aucun statut",
+    "unnamed": "Sans titre",
+    "statusIs": "Statut : {{status}}",
+    "statusFor": "Statut de {{heading}}",
+    "dialogTitle": "Statuts et champs des scènes",
+    "intro": "Les statuts indiquent où en est chaque scène. Les champs conservent toute autre information par scène, comme le point de vue adopté. Les deux sont enregistrés avec ce script.",
+    "statuses": "Statuts",
+    "fields": "Champs de scène",
+    "noStatuses": "Aucun statut. Ajoutez-en un pour suivre l’avancement de chaque scène.",
+    "noFields": "Aucun champ de scène.",
+    "statusName": "Nom du statut",
+    "fieldName": "Nom du champ",
+    "fieldType": "Type de valeur de {{name}}",
+    "colorOf": "Couleur de {{name}}",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "remove": "Supprimer {{name}}",
+    "addStatus": "Ajouter un statut",
+    "addField": "Ajouter un champ",
+    "newStatus": "Nouveau statut",
+    "newField": "Nouveau champ",
+    "optionsPlaceholder": "Un choix par ligne",
+    "optionsOf": "Choix pour {{name}}",
+    "restoreDefaults": "Rétablir les valeurs par défaut",
+    "type": {
+      "text": "Texte",
+      "choice": "Choix dans une liste",
+      "character": "Personnage"
+    },
+    "defaults": {
+      "outline": "Séquencier",
+      "firstDraft": "Premier jet",
+      "revised": "Révisée",
+      "locked": "Verrouillée",
+      "pov": "Point de vue"
+    },
+    "restored": "Les statuts et les champs sont revenus aux valeurs par défaut.",
+    "undo": "Annuler"
   },
   "characterArcs": {
     "title": "Arcs des personnages",

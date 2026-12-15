@@ -296,6 +296,15 @@
         "notes": "Notlar"
       }
     },
+    "sceneStatus": {
+      "label": "Sahne durumu",
+      "description": "Her sahne, durumu ve alanlarıyla; her durumda kaç sahne olduğu",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "Durum yok: {{count}}",
+      "columns": {
+        "status": "Durum"
+      }
+    },
     "storyDays": {
       "label": "Hikâye Günleri",
       "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",

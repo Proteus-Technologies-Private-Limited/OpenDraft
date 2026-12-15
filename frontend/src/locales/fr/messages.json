@@ -311,6 +311,15 @@
         "notes": "Notes"
       }
     },
+    "sceneStatus": {
+      "label": "Statut des scènes",
+      "description": "Chaque scène avec son statut et ses champs, et le nombre de scènes par statut",
+      "count": "{{status}} : {{count}}",
+      "noStatusCount": "Aucun statut : {{count}}",
+      "columns": {
+        "status": "Statut"
+      }
+    },
     "storyDays": {
       "label": "Jours du récit",
       "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",

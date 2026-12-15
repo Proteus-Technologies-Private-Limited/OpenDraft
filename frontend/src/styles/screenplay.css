@@ -1624,6 +1624,33 @@ body {
 .synopsis-color-custom.active span { color: #fff; mix-blend-mode: difference; }
 .scene-plotline-dots { display: inline-flex; gap: 2px; flex-shrink: 0; }
 .scene-plotline-dot { width: 7px; height: 7px; border-radius: 50%; }
+/* A scene's status (utils/sceneStatus), in the Navigator and on Index Cards. */
+.scene-status-chip {
+  flex-shrink: 0; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 600; line-height: 16px;
+  color: var(--fd-text);
+  background: color-mix(in srgb, var(--status-color) 22%, transparent);
+  border: 1px solid var(--status-color);
+}
+.scene-status-select { margin: 4px 0; max-width: 100%; }
+.scene-filter-fields { flex-wrap: wrap; }
+.index-card-fields { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--fd-text-muted); margin: 2px 0 4px; }
+.ic-field-name { font-weight: 600; }
+.sp-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sp-status-row { display: flex; align-items: center; gap: 6px; }
+.sp-status-row .sp-select { flex: 1; min-width: 0; }
+.sp-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px dashed var(--fd-border); }
+.sp-status-dot[style] { border-style: solid; border-color: transparent; }
+.scene-fields-dialog { width: min(520px, 94vw); }
+.scene-fields-dialog .dialog-body { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; }
+.scene-fields-intro, .scene-fields-empty { margin: 0; font-size: 12px; color: var(--fd-text-muted); }
+.scene-fields-sec { margin: 8px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--fd-text-muted); }
+.scene-fields-row { display: flex; align-items: center; gap: 6px; }
+.scene-fields-name { flex: 1; min-width: 0; }
+.scene-fields-color { width: 28px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; flex-shrink: 0; }
+.scene-fields-field { display: flex; flex-direction: column; gap: 4px; }
+.scene-fields-options { width: 100%; resize: vertical; font-family: inherit; }
+.scene-fields-dialog > .dialog-body > .sp-btn { align-self: flex-start; }
 .scene-number-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;

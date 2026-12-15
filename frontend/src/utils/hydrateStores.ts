@@ -70,6 +70,7 @@ export function hydrateEditorStoresFromContent(
   store.setShootingSchedule(parseAttr(c._shootingSchedule, []));
   store.setVisualBoards(parseAttr(c._visualBoards, []));
   store.setProductionContacts(parseAttr(c._productionContacts, []));
+  store.setSceneFieldSetup(c._sceneFields ?? null);
   if (c._beatArrangeMode !== undefined) {
     store.setBeatArrangeMode(parseAttr<'auto' | 'custom'>(c._beatArrangeMode, 'auto'));
   }
