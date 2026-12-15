@@ -277,5 +277,19 @@
     "scope": "Applies to this script only and travels with it. The blank lines between elements and the running-time estimate stay as they are.",
     "reset": "Reset to Standard",
     "failed": "The line spacing could not be applied. The script keeps its current spacing."
+  },
+  "draftStyle": {
+    "title": "Draft Style",
+    "help": "Sets bold scene headings, CONT'D after action, (MORE) and (CONT'D) at page breaks, and scene numbers together for this script.",
+    "spec": {
+      "label": "Spec draft",
+      "sets": "Bold scene headings. No scene numbers, no CONT'D after action, no (MORE) or (CONT'D) at page breaks."
+    },
+    "production": {
+      "label": "Production draft",
+      "sets": "Plain scene headings, scene numbers shown, CONT'D after action, and (MORE) and (CONT'D) at page breaks."
+    },
+    "mixed": "This script's current settings match neither style.",
+    "failed": "Could not apply the draft style."
   }
 }

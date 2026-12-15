@@ -142,6 +142,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.pageLayout) out.pageLayout = source.pageLayout;
   if (source.starterDocument?.length) out.starterDocument = source.starterDocument;
   if (source.pageTimeSeconds !== undefined) out.pageTimeSeconds = source.pageTimeSeconds;
+  if (source.lengthTarget) out.lengthTarget = source.lengthTarget;
   if (source.titlePageFields?.length) out.titlePageFields = source.titlePageFields;
   if (source.titlePageLayout) out.titlePageLayout = source.titlePageLayout;
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
@@ -366,6 +367,7 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
         // back would otherwise keep the old value there. Stored as absent.
         await (api as any).updateFormattingTemplate(id, {
           ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
+          lengthTarget: updated.lengthTarget ?? {},
         });
       } catch (err) {
         // The edit stays in memory for this session; say why it may not last.

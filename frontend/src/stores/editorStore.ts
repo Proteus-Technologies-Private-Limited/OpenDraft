@@ -893,6 +893,9 @@ interface EditorState {
   setDocumentTitle: (title: string) => void;
   pageCount: number;
   setPageCount: (count: number) => void;
+  /** Pages of the script itself, without the endnote sheets at the end (the length check). */
+  scriptPageCount: number;
+  setScriptPageCount: (count: number) => void;
   currentPage: number;
   setCurrentPage: (page: number) => void;
 
@@ -1479,6 +1482,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   pageCount: 1,
   setPageCount: (count) => set({ pageCount: count }),
+  scriptPageCount: 1,
+  setScriptPageCount: (count) => set({ scriptPageCount: count }),
   currentPage: 1,
   setCurrentPage: (page) => set({ currentPage: page }),
 

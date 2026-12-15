@@ -675,6 +675,10 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
 }
 
 /** Pure table projection shared by the navigation dialog and production reports. */
+export function healthFindingMessage(finding: HealthFinding): string {
+  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length });
+}
+
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
   return {
     title: t('tools:scriptHealth.title'),
@@ -682,7 +686,7 @@ export function scriptHealthReport(findings: readonly HealthFinding[], dialogueC
       t('tools:scriptHealth.summary', { count: findings.length }), t('tools:scriptHealth.excerpts')].join(' '),
     columns: [t('tools:scriptHealth.scene'), t('messages:reports.scenes.columns.heading'), t('tools:scriptHealth.finding'), t('tools:scriptHealth.excerpt')],
     rows: findings.map(finding => [finding.sceneNumber ?? '', finding.scene ?? t('tools:scriptHealth.noScene'),
-      t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference }), finding.excerpt]),
+      healthFindingMessage(finding), finding.excerpt]),
   };
 }
 

@@ -123,6 +123,13 @@ export interface ElementNumbering {
   countWith?: string;
 }
 
+export interface PageRange {
+  minPages: number;
+  maxPages: number;
+  /** Whether Script Health checks it (utils/lengthTarget). Off unless the writer turns it on. */
+  enabled?: boolean;
+}
+
 /**
  * How a title page arranges its fields. 'standard' is the screenplay cover:
  * the title a third down, everything else in a block at the foot. 'shortStory'
@@ -164,6 +171,9 @@ export interface FormattingTemplate {
   starterDocument?: StarterNode[];
   /** Pages-per-runtime metric for stats (60 = 1 min/page screenplay; 30 = 30 sec/page sitcom). */
   pageTimeSeconds?: number;
+  /** The page range readers and contests expect for this format. Script Health checks it
+   *  only once the writer switches it on (`enabled`); a built-in format's range is a starting value. */
+  lengthTarget?: PageRange;
   /** Subset of title-page fields to display, in order. If unset, shows all default fields. */
   titlePageFields?: string[];
   /** Element ids that must start on a new page (e.g. sitcom: every sceneHeading). */

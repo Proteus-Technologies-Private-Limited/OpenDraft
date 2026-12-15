@@ -282,5 +282,19 @@
     "scope": "Se aplica solo a este guion y viaja con él. Las líneas en blanco entre elementos y la estimación de duración no cambian.",
     "reset": "Restablecer a estándar",
     "failed": "No se pudo aplicar el interlineado. El guion conserva el actual."
+  },
+  "draftStyle": {
+    "title": "Estilo de borrador",
+    "help": "Ajusta a la vez los encabezados de escena en negrita, CONT'D tras la acción, (MORE) y (CONT'D) en los saltos de página y los números de escena de este guion.",
+    "spec": {
+      "label": "Borrador spec",
+      "sets": "Encabezados de escena en negrita. Sin números de escena, sin CONT'D tras la acción y sin (MORE) ni (CONT'D) en los saltos de página."
+    },
+    "production": {
+      "label": "Borrador de producción",
+      "sets": "Encabezados de escena sin negrita, números de escena visibles, CONT'D tras la acción y (MORE) y (CONT'D) en los saltos de página."
+    },
+    "mixed": "La configuración actual de este guion no coincide con ningún estilo.",
+    "failed": "No se pudo aplicar el estilo de borrador."
   }
 }

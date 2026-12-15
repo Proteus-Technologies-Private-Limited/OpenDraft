@@ -473,6 +473,11 @@
         "hint": "যেমন V.O. বা THROUGH PHONE। বন্ধনী নিজে যোগ হয়।",
         "restore": "চরিত্রের এক্সটেনশনের ডিফল্ট ফিরিয়ে আনুন"
       },
+      "shots": {
+        "label": "শট",
+        "hint": "যেমন ON SCREEN বা BACK TO SCENE।",
+        "restore": "ডিফল্ট শট ফিরিয়ে আনুন"
+      },
       "transitions": {
         "label": "ট্রানজিশন",
         "hint": "যেমন CUT TO: বা FADE TO WHITE:। যে যতিচিহ্ন বসাতে চান তা সহ লিখুন।",

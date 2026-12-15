@@ -83,6 +83,8 @@ import { trackChangesPluginKey } from '../editor/trackChanges';
 import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
+import DraftStyleDialog from './DraftStyleDialog';
+import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
@@ -1206,6 +1208,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
+  const [draftStyleOpen, setDraftStyleOpen] = useState(false);
   const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
@@ -4001,6 +4004,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaStream />, label: t('menu:format.genrePacing'), title: t('menu:format.genresForThisScriptAndThe'), action: () => useEditorStore.getState().setScriptProfileOpen(true) },
         { icon: <FaFileAlt />, label: t('menu:format.formattingTemplate', { name: activeTemplate.name }), action: () => setTemplateSelectOpen(true), disabled: !canEditDocumentFormat },
         { icon: <FaTextHeight />, label: t('menu:format.lineSpacing'), title: t('menu:format.lineSpacingTip'), action: () => setLineSpacingOpen(true), disabled: !canEditDocumentFormat },
+        ...(draftStyleApplies(activeTemplate) ? [{ icon: <FaFileAlt />, label: t('menu:format.draftStyle'), title: t('menu:format.draftStyleTip'), action: () => setDraftStyleOpen(true), disabled: !canEditDocumentFormat }] : []),
         { icon: <FaFileAlt />, label: t('menu:format.scriptFormatPreferences'), action: () => setFormatPrefsOpen({ firstRun: false, afterSave: null }) },
       ],
     },
@@ -5148,6 +5152,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {lineSpacingOpen && canEditDocumentFormat && (
       <LineSpacingDialog editor={editor} onClose={() => setLineSpacingOpen(false)} />
+    )}
+    {draftStyleOpen && canEditDocumentFormat && (
+      <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
     )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog

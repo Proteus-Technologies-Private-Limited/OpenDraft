@@ -326,7 +326,9 @@
     "avRowHint": "Placez d’abord le curseur dans une cellule Image ou Son d’un scénario AV",
     "formattingTemplate": "Modèle de mise en forme ({{name}})…",
     "lineSpacing": "Interlignage…",
-    "lineSpacingTip": "Aérer l'espace entre les lignes et voir le nombre de pages avant d'appliquer"
+    "lineSpacingTip": "Aérer l'espace entre les lignes et voir le nombre de pages avant d'appliquer",
+    "draftStyle": "Style de version…",
+    "draftStyleTip": "Passer d’une version spec à une version de production en une seule étape"
   },
   "view": {
     "view": "Affichage",

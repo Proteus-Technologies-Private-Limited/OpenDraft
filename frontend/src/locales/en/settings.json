@@ -473,6 +473,11 @@
         "hint": "For example V.O. or THROUGH PHONE. Parentheses are added automatically.",
         "restore": "Restore default character extensions"
       },
+      "shots": {
+        "label": "Shots",
+        "hint": "For example ON SCREEN or BACK TO SCENE.",
+        "restore": "Restore default shots"
+      },
       "transitions": {
         "label": "Transitions",
         "hint": "For example CUT TO: or FADE TO WHITE:. Include the punctuation you want inserted.",

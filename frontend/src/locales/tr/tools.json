@@ -16,6 +16,8 @@
     "orphanDialogue": "Bu diyaloğun kendi bloğunda öncesinde bir karakter işareti yok.",
     "orphanParenthetical": "Bu parantez içi açıklamanın kendi bloğunda öncesinde bir karakter işareti yok.",
     "openNote": "Çözümlenmemiş senaryo notu.",
+    "tooShort": "{{pages}} sayfa bu format için kısa; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
+    "tooLong": "{{pages}} sayfa bu format için uzun; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
     "jump": "Bulguya git",
     "openNotes": "Notları aç",
     "noScene": "Adlandırılmış sahne yok",

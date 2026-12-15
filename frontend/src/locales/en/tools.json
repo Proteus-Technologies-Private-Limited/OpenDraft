@@ -16,6 +16,8 @@
     "orphanDialogue": "This dialogue has no preceding character cue in its block.",
     "orphanParenthetical": "This parenthetical has no preceding character cue in its block.",
     "openNote": "Unresolved script note.",
+    "tooShort": "{{pages}} pages is short for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
+    "tooLong": "{{pages}} pages is long for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
     "jump": "Go to finding",
     "openNotes": "Open notes",
     "noScene": "No named scene",

@@ -326,7 +326,9 @@
     "avRowHint": "Coloque primeiro o cursor em uma célula de Vídeo ou Áudio de um roteiro AV",
     "formattingTemplate": "Modelo de formatação ({{name}})...",
     "lineSpacing": "Espaçamento entre linhas…",
-    "lineSpacingTip": "Abra o espaço entre as linhas e veja a contagem de páginas antes de aplicar"
+    "lineSpacingTip": "Abra o espaço entre as linhas e veja a contagem de páginas antes de aplicar",
+    "draftStyle": "Estilo do rascunho…",
+    "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo"
   },
   "view": {
     "view": "Exibir",
