@@ -307,6 +307,21 @@ export function movePanelToNewGroup(layout: WorkspaceLayout, panel: string, dock
   return next;
 }
 
+/**
+ * The layout as drawn: a panel left out of the layout but opened anyway (its
+ * toolbar button, the View menu) gets a group at the end of the right dock
+ * rather than showing nowhere. Not the Navigator's tabs: they share one open
+ * switch, so "open" only means the Navigator is showing, and a tab the writer
+ * took out of the layout would come back on the right every time it did.
+ */
+export function layoutWithStrayPanels(layout: WorkspaceLayout, isOpen: (panel: string) => boolean): WorkspaceLayout {
+  let out = layout;
+  for (const panel of layout.hidden) {
+    if (!isNavigatorPanel(panel) && isOpen(panel)) out = movePanelToNewGroup(out, panel, 'end');
+  }
+  return out;
+}
+
 /** Leave a panel out of the layout. */
 export function hidePanel(layout: WorkspaceLayout, panel: string): WorkspaceLayout {
   const next = clone(layout);
