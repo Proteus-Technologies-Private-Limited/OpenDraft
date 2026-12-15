@@ -230,7 +230,10 @@
     "untitledPreview": "ਬਿਨਾਂ ਸਿਰਲੇਖ",
     "includeInOutput": "PDF ਜਾਂ Word ਵਿੱਚ ਪ੍ਰਿੰਟ ਜਾਂ ਐਕਸਪੋਰਟ ਕਰਦੇ ਸਮੇਂ ਟਾਈਟਲ ਪੰਨਾ ਸ਼ਾਮਲ ਕਰੋ",
     "includeInOutputHelp": "ਤੁਰੰਤ ਲਾਗੂ ਹੁੰਦਾ ਹੈ ਅਤੇ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਯਾਦ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। Final Draft, Fountain ਅਤੇ Fade In ਫਾਈਲਾਂ ਵਿੱਚ ਟਾਈਟਲ ਪੰਨਾ ਹਮੇਸ਼ਾ ਹੁੰਦਾ ਹੈ।",
-    "delete": "ਟਾਈਟਲ ਪੰਨਾ ਮਿਟਾਓ"
+    "delete": "ਟਾਈਟਲ ਪੰਨਾ ਮਿਟਾਓ",
+    "wordCount": "ਸ਼ਬਦ ਗਿਣਤੀ",
+    "wordCountValue": "ਲਗਭਗ {{words}} ਸ਼ਬਦ",
+    "wordCountHint": "ਲਿਖਦੇ ਸਮੇਂ ਅੱਪਡੇਟ ਰਹਿੰਦੀ ਹੈ: ਸਿਰਫ਼ ਗਿਣਤੀ ਬਦਲਦੀ ਹੈ, ਇਸ ਲਈ ਲਾਈਨ ਜਿਵੇਂ ਚਾਹੋ ਲਿਖੋ।"
   },
   "formatPanel": {
     "image": "ਚਿੱਤਰ",

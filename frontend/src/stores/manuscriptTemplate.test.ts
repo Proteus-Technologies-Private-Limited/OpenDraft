@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { SYSTEM_TEMPLATES, SYSTEM_TEMPLATE_LIST, findTemplate } from './formattingTemplateStore';
-import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID, MANUSCRIPT_SCENE_BREAK } from './templates/manuscriptTemplate';
+import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID, MANUSCRIPT_SCENE_BREAK, SHORT_STORY_TEMPLATE, SHORT_STORY_ID } from './templates/manuscriptTemplate';
 import { AV_BLOCK_RULE_ID } from './formattingTypes';
 import { DEFAULT_PAGE_LAYOUT } from './editorStore';
 import { computeBreaks, buildTemplateHints } from '../editor/pagination';
@@ -20,6 +20,21 @@ describe('Manuscript format', () => {
     expect(SYSTEM_TEMPLATES[MANUSCRIPT_ID]).toBe(MANUSCRIPT_TEMPLATE);
     expect(SYSTEM_TEMPLATE_LIST).toContain(MANUSCRIPT_TEMPLATE);
     expect(findTemplate(MANUSCRIPT_ID)).toBe(MANUSCRIPT_TEMPLATE);
+  });
+
+  it('asks for a word count on the title page and sets every element in Times New Roman', () => {
+    expect(MANUSCRIPT_TEMPLATE.titlePageFields).toContain('tpWordCount');
+    for (const r of Object.values(MANUSCRIPT_TEMPLATE.rules)) {
+      if (r.enabled && r.id !== AV_BLOCK_RULE_ID) expect(r.fontFamily, r.id).toBe('Times New Roman');
+    }
+  });
+
+  it('has a short story variant: the same page, a Shunn title page and a surname / title / page head', () => {
+    expect(SYSTEM_TEMPLATES[SHORT_STORY_ID]).toBe(SHORT_STORY_TEMPLATE);
+    expect(SYSTEM_TEMPLATE_LIST).toContain(SHORT_STORY_TEMPLATE);
+    expect(SHORT_STORY_TEMPLATE.rules).toBe(MANUSCRIPT_TEMPLATE.rules);
+    expect(SHORT_STORY_TEMPLATE.titlePageLayout).toBe('shortStory');
+    expect(SHORT_STORY_TEMPLATE.pageLayout?.headerContent?.right).toBe('Surname / {title} / {page}');
   });
 
   it('writes chapter → paragraphs, and every Enter and Tab lands on an element it offers', () => {

@@ -26,6 +26,16 @@ interface TableReadState {
   voices: VoiceInfo[];
   /** Voice id reading each character, and the narrator's under ''. */
   casting: Record<string, string | null>;
+  /** Run Lines: the character being rehearsed, whose lines the read skips and waits for. */
+  rehearsing: string | null;
+  /** The rehearsed character's speech the read is waiting on, as [start, end] indexes into `lines`. */
+  yourTurn: { start: number; end: number } | null;
+  /** The writer asked to see the line they are on, whatever the mask. */
+  revealed: boolean;
+  /** The microphone is listening for the line. */
+  listening: boolean;
+  /** Tools → Run Lines asked the panel to bring its character picker into focus. */
+  rehearsePrompt: number;
 
   setOpen: (open: boolean) => void;
   /** Open the panel with the script on screen: the Outline would cover it. */
@@ -46,6 +56,11 @@ export const useTableReadStore = create<TableReadState>((set) => ({
   engineLabel: '',
   voices: [],
   casting: {},
+  rehearsing: null,
+  yourTurn: null,
+  revealed: false,
+  listening: false,
+  rehearsePrompt: 0,
 
   setOpen: (open) => set({ open }),
   openTableRead: () => {

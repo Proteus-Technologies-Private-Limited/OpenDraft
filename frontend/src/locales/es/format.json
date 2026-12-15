@@ -235,7 +235,10 @@
     "untitledPreview": "SIN TÍTULO",
     "includeInOutput": "Incluir la portada al imprimir o exportar a PDF o Word",
     "includeInOutputHelp": "Surte efecto de inmediato y se recuerda en este dispositivo. Los archivos de Final Draft, Fountain y Fade In siempre incluyen la portada.",
-    "delete": "Eliminar portada"
+    "delete": "Eliminar portada",
+    "wordCount": "Recuento de palabras",
+    "wordCountValue": "unas {{words}} palabras",
+    "wordCountHint": "Se mantiene al día mientras escribes: solo cambia el número, así que puedes redactar la línea como quieras."
   },
   "formatPanel": {
     "image": "Imagen",

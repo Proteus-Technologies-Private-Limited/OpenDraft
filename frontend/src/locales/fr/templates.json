@@ -43,6 +43,11 @@
       "name": "Manuscrit",
       "description": "Un roman ou un autre livre au format manuscrit standard : chapitres commençant sur une nouvelle page, paragraphes en double interligne avec un alinéa en première ligne, et séparateurs de scène.",
       "tagline": "Roman / manuscrit en prose, double interligne, chapitre par chapitre"
+    },
+    "shortStory": {
+      "name": "Nouvelle",
+      "description": "Une nouvelle au format manuscrit standard : coordonnées et nombre de mots en haut de la page de titre, paragraphes en double interligne, # entre les scènes et un en-tête nom / titre / page.",
+      "tagline": "Manuscrit de nouvelle (Shunn), double interligne, nombre de mots en haut"
     }
   },
   "group": {

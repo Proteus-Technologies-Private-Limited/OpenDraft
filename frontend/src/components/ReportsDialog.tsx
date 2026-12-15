@@ -48,6 +48,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
           healthFindings: healthOptions && editorDoc ? analyzeScriptHealth(editorDoc, healthOptions) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
+          sceneFieldSetup: s.sceneFieldSetup,
         });
       },
     }));

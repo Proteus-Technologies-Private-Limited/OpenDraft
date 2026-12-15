@@ -20,7 +20,7 @@ import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplat
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
 import { AV_SCRIPT_TEMPLATE, AV_SCRIPT_ID } from './templates/avScriptTemplate';
-import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID } from './templates/manuscriptTemplate';
+import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID, SHORT_STORY_TEMPLATE, SHORT_STORY_ID } from './templates/manuscriptTemplate';
 import { api } from '../services/api';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
@@ -36,6 +36,7 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [COMIC_ID]: COMIC_TEMPLATE,
   [AV_SCRIPT_ID]: AV_SCRIPT_TEMPLATE,
   [MANUSCRIPT_ID]: MANUSCRIPT_TEMPLATE,
+  [SHORT_STORY_ID]: SHORT_STORY_TEMPLATE,
 };
 
 /** Works in older WebViews as well as current browsers. */
@@ -54,6 +55,7 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   COMIC_TEMPLATE,
   AV_SCRIPT_TEMPLATE,
   MANUSCRIPT_TEMPLATE,
+  SHORT_STORY_TEMPLATE,
 ];
 
 interface FormattingTemplateState {
@@ -142,6 +144,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.pageTimeSeconds !== undefined) out.pageTimeSeconds = source.pageTimeSeconds;
   if (source.lengthTarget) out.lengthTarget = source.lengthTarget;
   if (source.titlePageFields?.length) out.titlePageFields = source.titlePageFields;
+  if (source.titlePageLayout) out.titlePageLayout = source.titlePageLayout;
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
   if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;
   if (source.lineSpacing !== undefined) out.lineSpacing = source.lineSpacing;

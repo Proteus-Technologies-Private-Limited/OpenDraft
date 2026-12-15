@@ -51,7 +51,9 @@ const SYNC_KEYS = [
   'beatColumns',
   'plotlines',
   'shootingSchedule',
+  'visualBoards',
   'productionContacts',
+  'sceneFieldSetup',
   'beatArrangeMode',
   // Revision Mode is per script, so every collaborator marks edits the same
   // way — one writer in Revision Mode and another not would leave the draft
@@ -145,7 +147,9 @@ export function startCollabSync(
       metaMap!.set('beatColumns', JSON.stringify(store.beatColumns));
       metaMap!.set('plotlines', JSON.stringify(store.plotlines));
       metaMap!.set('shootingSchedule', JSON.stringify(store.shootingSchedule));
+      metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
+      metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
       metaMap!.set('revisionColor', JSON.stringify(store.revisionColor));
@@ -263,7 +267,9 @@ function takeSnapshot(): Record<SyncKey, string> {
     beatColumns: JSON.stringify(s.beatColumns),
     plotlines: JSON.stringify(s.plotlines),
     shootingSchedule: JSON.stringify(s.shootingSchedule),
+    visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
+    sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
     revisionColor: JSON.stringify(s.revisionColor),
@@ -523,9 +529,19 @@ function applyYjsToStore() {
       try { store.setShootingSchedule(JSON.parse(sch)); } catch { /* ignore */ }
     }
 
+    const vb = metaMap.get('visualBoards');
+    if (vb) {
+      try { store.setVisualBoards(JSON.parse(vb)); } catch { /* ignore */ }
+    }
+
     const contacts = metaMap.get('productionContacts');
     if (contacts) {
       try { store.setProductionContacts(JSON.parse(contacts)); } catch { /* ignore */ }
+    }
+
+    const fieldSetup = metaMap.get('sceneFieldSetup');
+    if (fieldSetup) {
+      try { store.setSceneFieldSetup(JSON.parse(fieldSetup)); } catch { /* ignore */ }
     }
 
     const rm = metaMap.get('revisionMode');

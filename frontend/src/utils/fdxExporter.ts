@@ -462,6 +462,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   let tpCopyright = '';
   let tpWgaRegistration = '';
   let tpNotes = '';
+  let tpWordCount = '';
   const customTitle = readCustomTitleFields(doc.content ?? []);
   const attrs = customTitle ?? doc.content?.find(node =>
     node.type === 'titlePage' && titlePageAttrsCarryData(node.attrs),
@@ -476,6 +477,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     tpCopyright = attrs.tpCopyright || '';
     tpWgaRegistration = attrs.tpWgaRegistration || '';
     tpNotes = attrs.tpNotes || '';
+    tpWordCount = attrs.tpWordCount || '';
   }
   if (tpTitle) {
     lines.push(`      <Paragraph Type="General" Alignment="Center" SpaceBefore="288"><Text>${esc(tpTitle)}</Text></Paragraph>`);
@@ -496,6 +498,9 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     for (const line of tpContact.split('\n')) {
       lines.push(`      <Paragraph Type="General" Alignment="Right"><Text>${esc(line)}</Text></Paragraph>`);
     }
+  }
+  if (tpWordCount) {
+    lines.push(`      <Paragraph Type="General" Alignment="Right"><Text>${esc(tpWordCount)}</Text></Paragraph>`);
   }
   if (tpCopyright) {
     lines.push(`      <Paragraph Type="General"><Text>${esc(tpCopyright)}</Text></Paragraph>`);

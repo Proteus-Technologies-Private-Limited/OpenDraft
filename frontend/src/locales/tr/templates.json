@@ -43,6 +43,11 @@
       "name": "Müsvedde",
       "description": "Standart müsvedde biçiminde bir roman ya da başka bir kitap: yeni sayfada başlayan bölümler, ilk satırı girintili çift aralıklı paragraflar ve sahne ayraçları.",
       "tagline": "Roman / düzyazı müsveddesi, çift aralıklı, bölüm bölüm"
+    },
+    "shortStory": {
+      "name": "Öykü",
+      "description": "Standart taslak biçiminde bir öykü: başlık sayfasının üstünde iletişim bilgileri ve sözcük sayısı, çift aralıklı paragraflar, sahneler arasında # ve soyadı / başlık / sayfa üst bilgisi.",
+      "tagline": "Öykü taslağı (Shunn), çift aralıklı, sözcük sayısı üstte"
     }
   },
   "group": {

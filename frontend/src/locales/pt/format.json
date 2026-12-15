@@ -235,7 +235,10 @@
     "untitledPreview": "SEM TÍTULO",
     "includeInOutput": "Incluir a página de rosto ao imprimir ou exportar para PDF ou Word",
     "includeInOutputHelp": "Entra em vigor imediatamente e fica gravado neste dispositivo. Arquivos do Final Draft, Fountain e Fade In sempre levam a página de rosto.",
-    "delete": "Excluir página de rosto"
+    "delete": "Excluir página de rosto",
+    "wordCount": "Contagem de palavras",
+    "wordCountValue": "cerca de {{words}} palavras",
+    "wordCountHint": "Mantida em dia enquanto escreve: só o número muda, por isso pode redigir a linha como quiser."
   },
   "formatPanel": {
     "image": "Imagem",
