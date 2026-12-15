@@ -49,6 +49,8 @@ export const INDUSTRY_STANDARD_TEMPLATE: FormattingTemplate = {
   category: 'system',
   createdAt: '',
   updatedAt: '',
+  // Readers expect 90 to 110 pages and hold anything past 120 against it.
+  lengthTarget: { minPages: 90, maxPages: 120 },
   rules: {
     sceneHeading: rule('sceneHeading', 'Scene Heading', {
       bold: true,

@@ -109,12 +109,11 @@ async function loadPdfjs(): Promise<PdfjsModule> {
 }
 
 /**
- * The text of every page, gathered into lines and segments.
- *
- * Throws with a message for the writer when the file is protected by a
- * password or holds no text at all (a scan).
+ * Open a PDF with pdf.js. Throws with a message for the writer when the file
+ * is protected by a password or is not a PDF it can read. The caller destroys
+ * the document when done with it.
  */
-export async function extractPdfPages(data: ArrayBuffer): Promise<PdfPageText[]> {
+export async function openPdfDocument(data: ArrayBuffer) {
   const pdfjs = await loadPdfjs();
   // pdf.js takes ownership of the buffer it is given, so it gets a copy: the
   // caller's bytes stay readable.
@@ -125,9 +124,8 @@ export async function extractPdfPages(data: ArrayBuffer): Promise<PdfPageText[]>
     useSystemFonts: false,
     verbosity: 0,
   });
-  let pdf;
   try {
-    pdf = await task.promise;
+    return await task.promise;
   } catch (err) {
     const name = (err as { name?: string } | null)?.name;
     if (name === 'PasswordException') {
@@ -138,6 +136,17 @@ export async function extractPdfPages(data: ArrayBuffer): Promise<PdfPageText[]>
     }
     throw err;
   }
+}
+
+/**
+ * The text of every page, gathered into lines and segments.
+ *
+ * Throws with a message for the writer when the file is protected by a
+ * password or holds no text at all (a scan).
+ */
+export async function extractPdfPages(data: ArrayBuffer): Promise<PdfPageText[]> {
+  const pdfjs = await loadPdfjs();
+  const pdf = await openPdfDocument(data);
 
   try {
     const pages: PdfPageText[] = [];

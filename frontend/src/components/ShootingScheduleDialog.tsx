@@ -135,7 +135,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
       const s = useEditorStore.getState();
       const table = report.build({
         doc: docJSON(doc), characterProfiles: s.characterProfiles, tags: s.tags, tagCategories: s.tagCategories,
-        timing: activeTimingOptions(s.pageLayout), shootingSchedule: s.shootingSchedule,
+        timing: activeTimingOptions(s.pageLayout), shootingSchedule: s.shootingSchedule, sceneFieldSetup: s.sceneFieldSetup,
       });
       if (await saveReport(table, kind, documentTitle)) showToast(t('reports.exported', { title: table.title }), 'success');
     } catch (err) {

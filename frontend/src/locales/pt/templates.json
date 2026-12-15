@@ -43,6 +43,11 @@
       "name": "Manuscrito",
       "description": "Um romance ou outro livro no formato de manuscrito padrão: capítulos que começam em nova página, parágrafos em espaço duplo com recuo na primeira linha e quebras de cena.",
       "tagline": "Romance / manuscrito em prosa, espaço duplo, capítulo a capítulo"
+    },
+    "shortStory": {
+      "name": "Conto",
+      "description": "Um conto em formato de manuscrito padrão: contactos e contagem de palavras no topo da folha de rosto, parágrafos em espaço duplo, # entre cenas e um cabeçalho com apelido / título / página.",
+      "tagline": "Manuscrito de conto (Shunn), espaço duplo, contagem de palavras no topo"
     }
   },
   "group": {
@@ -175,7 +180,11 @@
     "sampleText": "Texto de exemplo...",
     "selectElement": "Selecione um elemento na lista para editar sua formatação.",
     "lineSpacing": "Espaçamento entre linhas",
-    "lineSpacingHint": "Abre as linhas de todos os elementos. Um elemento que o formato já espaça, como o diálogo em espaço duplo, abre na mesma proporção. A contagem de páginas é do roteiro aberto."
+    "lineSpacingHint": "Abre as linhas de todos os elementos. Um elemento que o formato já espaça, como o diálogo em espaço duplo, abre na mesma proporção. A contagem de páginas é do roteiro aberto.",
+    "lengthCheck": "Verificar a extensão do roteiro",
+    "lengthCheckHint": "A Verificação do roteiro avisa quando um roteiro neste formato tem menos ou mais páginas do que este intervalo.",
+    "lengthMin": "Páginas mínimas",
+    "lengthMax": "Páginas máximas"
   },
   "select": {
     "title": "Formato de roteiro / Modelo",

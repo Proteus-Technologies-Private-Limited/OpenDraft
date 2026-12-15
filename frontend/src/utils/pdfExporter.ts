@@ -12,7 +12,7 @@ import {
 
 export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import type { FormattingTemplate } from '../stores/formattingTypes';
+import { titlePageRuleId, type FormattingTemplate } from '../stores/formattingTypes';
 import { highlightCharacterLines } from './characterHighlight';
 import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
@@ -29,7 +29,7 @@ import type { WrapRun } from './wrapText';
 import { visualRuns, wrapForDrawing } from './bidi';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { titlePageAlignment, titlePageTextLines, titlePageTextSize } from './customTitlePage';
+import { titlePageAlignment, titlePageStyleField, titlePageTextLines, titlePageTextSize } from './customTitlePage';
 import { IMAGE_LINE_HEIGHT_PX, imageHeightLines, PT_PER_PX } from './imageLines';
 import { extractAvBodies } from './avDocument';
 import { drawAvBody, avRowNodes, avFrameKey } from './avPdfTable';
@@ -69,6 +69,9 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
+import {
+  ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
+} from './structureBands';
 
 // --- Constants matching pagination.ts ---
 
@@ -183,16 +186,17 @@ export function extractRuns(node: JSONContent): TextRun[] {
   return runs;
 }
 
-/** Apply the element's own bold, italic and underline (utils/printStyle) to runs */
+/** Apply the element's own face, bold, italic and underline (utils/printStyle) to runs */
 function applyTypeStyles(runs: TextRun[], style: PrintStyle): TextRun[] {
-  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, lowercase } = style;
-  if (!forceBold && !forceItalic && !forceUnderline && !lowercase) return runs;
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, lowercase, fontFamily } = style;
+  if (!forceBold && !forceItalic && !forceUnderline && !lowercase && !fontFamily) return runs;
   return runs.map(r => ({
     ...r,
     text: lowercase ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
+    fontFamily: r.fontFamily || fontFamily || undefined,
   }));
 }
 
@@ -717,6 +721,12 @@ export interface PDFExportOptions {
    */
   pageSelection?: PdfPageSelection | null;
   /**
+   * Only the first this many script pages: the excerpt a contest or the Black
+   * List asks for. The title page goes with them when it is printed. Absent or
+   * 0: every page.
+   */
+  firstPages?: number | null;
+  /**
    * Draw the numbers the header/footer template puts on the page. Absent or
    * true prints them; false leaves the rest of the furniture (title, revision,
    * date) in place and drops only `{page}` and `{pages}`.
@@ -734,6 +744,11 @@ export interface PDFExportOptions {
    * when `textColors` is false, which then drops only the writer's own colours.
    */
   highlightCharacters?: readonly string[];
+  /**
+   * Draw the act and sequence colour bands in the left margin
+   * (utils/structureBands). Absent or false draws none.
+   */
+  structureBands?: boolean;
 }
 
 export interface PdfPageSelection {
@@ -959,11 +974,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         titleItems.push({ kind: 'image', attrs: (node.attrs || {}) as Record<string, unknown> });
       } else {
         const titleRuns = extractRuns(node);
+        // A node absorbed into the region that is not a title-page node is a
+        // stray blank line; render it as a spacer, never as the title.
+        const field = typeName === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank';
         titleItems.push({
           kind: 'text',
-          // A node absorbed into the region that is not a title-page node is a
-          // stray blank line; render it as a spacer, never as the title.
-          field: typeName === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank',
+          field,
           text: getPlainText(titleRuns),
           titleSize: Number(node.attrs?.tpTitleFontSize) || 12,
           attrs: node.attrs,
@@ -971,7 +987,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
           // is drawn in the font its text carries rather than the document's.
           // One font per line: the page is flattened to plain text here, as it
           // has been since it was laid out free-flow.
-          font: titleRuns.find((r) => r.text.trim() && r.fontFamily)?.fontFamily,
+          font: titleRuns.find((r) => r.text.trim() && r.fontFamily)?.fontFamily
+            ?? printStyle(titlePageRuleId(titlePageStyleField(field))).fontFamily ?? undefined,
         });
       }
       return;
@@ -1150,7 +1167,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -1215,7 +1232,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       } else {
         const isTitle = it.field === 'title';
         const custom = it.attrs?.tpCustom === true;
-        const align = titlePageAlignment(it.field ?? 'blank', custom ? it.attrs?.tpAlign : undefined);
+        const align = titlePageAlignment(it.field ?? 'blank', it.attrs?.tpAlign);
         const customSize = titlePageTextSize(it.field ?? 'blank', it.titleSize);
         const lineH = custom || isTitle ? customSize : LINE_HEIGHT_PT;
         pdf.setFontSize(custom || isTitle ? customSize : FONT_PT);
@@ -2124,6 +2141,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       throw new Error('This script has no revised pages. Revision marks are added while Revision Mode is on.');
     }
   }
+  const firstPages = Math.floor(options?.firstPages ?? 0);
+  if (firstPages > 0 && totalSheets > titleSheets + firstPages) {
+    const first = new Set(Array.from({ length: titleSheets + firstPages }, (_, i) => i + 1));
+    keep = keep ? new Set([...keep].filter((sheet) => first.has(sheet))) : first;
+  }
   const selection = options?.pageSelection;
   if (selection && placements) {
     const selected = selectedSheets(placements, selection.keep, titleSheets);
@@ -2139,6 +2161,17 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         for (const band of crossOutBands(placements, selection.keep, sheet)) {
           drawCrossOut(pdf, leftPt, rightPt, band.top, band.bottom);
         }
+      }
+    }
+  }
+
+  if (options?.structureBands && placements) {
+    const bands = structureBands(doc.content ?? []);
+    if (hasStructureBands(bands)) {
+      for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
+        if (keep && !keep.has(sheet)) continue;
+        pdf.setPage(sheet);
+        drawStructureBands(pdf, placements, bands, sheet);
       }
     }
   }
@@ -2431,6 +2464,46 @@ function drawCrossOut(pdf: jsPDF, leftPt: number, rightPt: number, top: number, 
   pdf.line(leftPt, y0, rightPt, y1);
   pdf.line(leftPt, y1, rightPt, y0);
   pdf.setDrawColor(0, 0, 0);
+}
+
+/**
+ * The runs of one colour band on a sheet: each unbroken stretch of elements
+ * sharing a colour, from the top of the first to the foot of the last.
+ */
+export function bandRuns(
+  placements: Placement[], bands: readonly StructureBand[], sheet: number, key: keyof StructureBand,
+): Array<{ top: number; bottom: number; color: string }> {
+  const onSheet = placements.filter((p) => p.sheet === sheet).sort((a, b) => a.top - b.top);
+  const runs: Array<{ top: number; bottom: number; color: string }> = [];
+  let open: { top: number; bottom: number; color: string } | null = null;
+  for (const p of onSheet) {
+    const color = bands[p.srcIndex]?.[key] ?? null;
+    if (open && color === open.color) {
+      open.bottom = Math.max(open.bottom, p.bottom);
+      continue;
+    }
+    if (open) runs.push(open);
+    open = color ? { top: p.top, bottom: p.bottom, color } : null;
+  }
+  if (open) runs.push(open);
+  return runs;
+}
+
+function drawStructureBands(pdf: jsPDF, placements: Placement[], bands: readonly StructureBand[], sheet: number): void {
+  const lanes: Array<[keyof StructureBand, number]> = [['act', ACT_BAND_X_IN], ['sequence', SEQUENCE_BAND_X_IN]];
+  const previousFill = pdf.getFillColor();
+  for (const [key, xIn] of lanes) {
+    for (const run of bandRuns(placements, bands, sheet, key)) {
+      // The same vertical extent drawCrossOut gives the text of a run.
+      const y0 = run.top + 2;
+      const y1 = run.bottom + 4;
+      if (y1 <= y0) continue;
+      // jsPDF reads six-digit hex only; a stored colour may be #rgb.
+      pdf.setFillColor(run.color.length === 4 ? run.color.replace(/[0-9a-f]/gi, (d) => d + d) : run.color);
+      pdf.rect(xIn * PTS_PER_INCH, y0, BAND_WIDTH_IN * PTS_PER_INCH, y1 - y0, 'F');
+    }
+  }
+  pdf.setFillColor(previousFill);
 }
 
 // --- Security and watermark ---

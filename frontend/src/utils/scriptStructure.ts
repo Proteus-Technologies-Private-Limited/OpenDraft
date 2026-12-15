@@ -31,6 +31,10 @@ export interface StructureAct {
   actNumber: number;           // 1-based
   actName: string;             // e.g. "ACT TWO"
   customName: string;          // optional override shown in place of actName
+  /** The act's colour band (utils/structureBands), or null. */
+  actColor: string | null;
+  /** Index of the newAct node among the document's top-level nodes; -1 for the implicit Prologue. */
+  nodeIndex: number;
   docPos: number;              // position of the newAct node, or 0 for scenes before any act
   sequences: StructureSequence[];
   /** Scenes not assigned to any sequence, in document order. */
@@ -104,6 +108,8 @@ export function computeScriptStructure(doc: JSONContent): ScriptStructure {
       actNumber: 0,
       actName: 'PROLOGUE',
       customName: '',
+      actColor: null,
+      nodeIndex: -1,
       docPos: 0,
       sequences: [],
       orphanScenes: [],
@@ -127,7 +133,7 @@ export function computeScriptStructure(doc: JSONContent): ScriptStructure {
   // keep a running counter that approximates block order, which is enough for
   // "first scene in Act 2" navigation when combined with sceneIndex.
   const children = doc.content || [];
-  for (const node of children) {
+  for (const [nodeIndex, node] of children.entries()) {
     blockPos += 1;
 
     if (node.type === 'newAct') {
@@ -138,6 +144,8 @@ export function computeScriptStructure(doc: JSONContent): ScriptStructure {
         actNumber,
         actName,
         customName,
+        actColor: safeSequenceColor(node.attrs?.actColor) || null,
+        nodeIndex,
         docPos: blockPos,
         sequences: [],
         orphanScenes: [],
