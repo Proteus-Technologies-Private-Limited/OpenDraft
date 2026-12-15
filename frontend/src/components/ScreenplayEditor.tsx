@@ -27,6 +27,7 @@ import { InkAwareColor } from '../editor/extensions/InkAwareColor';
 import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMark';
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
+import StructureBandsOverlay from './StructureBandsOverlay';
 import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
@@ -579,6 +580,7 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
   const paragraphHistoryOpen = useProjectStore((s) => s.paragraphHistoryOpen);
@@ -6475,6 +6477,9 @@ const ScreenplayEditor: React.FC = () => {
                       </span>
                     </div>
                   ))}
+
+                  {/* Act and sequence colours in the left margin, under the page separators. */}
+                  {structureBandsVisible && !phoneView && editor && <StructureBandsOverlay editor={editor} />}
 
                   {/* Page break separators — absolutely positioned, full page width */}
                   {!phoneView && !speedView && overlays.map((ov) => {

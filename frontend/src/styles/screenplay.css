@@ -2036,6 +2036,27 @@ body {
   cursor: pointer;
 }
 .structure-sequence-header:hover { background: var(--fd-overlay-subtle); }
+/* Act and sequence colours: the swatch button in a Structure header, its
+   strip of colours, and the two bands beside a scene in the Scenes tab. */
+.structure-color-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--fd-border);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.structure-color-dot--none { background: transparent; border-style: dashed; }
+.structure-color-strip { padding: 6px 12px; }
+.scene-structure-bands {
+  display: flex;
+  gap: 2px;
+  align-self: stretch;
+  margin: -6px 8px -6px -8px;
+}
+.scene-structure-bands > span { width: 3px; border-radius: 2px; }
+
 .structure-sequence-dot {
   width: 8px;
   height: 8px;
@@ -3027,6 +3048,21 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
    ==================================================================== */
 
 /* Overlay wrapper — absolutely positioned inside .page, full width */
+/* Act and sequence colour bands in the left margin (StructureBandsOverlay). */
+.structure-bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.structure-band {
+  position: absolute;
+  border-radius: 2px;
+}
+@media print {
+  .structure-bands { display: none; }
+}
+
 .page-sep {
   position: absolute;
   left: 0;

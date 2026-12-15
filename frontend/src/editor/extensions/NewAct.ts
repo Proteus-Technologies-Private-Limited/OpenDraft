@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { safeSequenceColor } from '../../utils/formatAnnotations';
 
 /**
  * `newAct` — act-break marker. Auto-numbered (1-based) unless overridden.
@@ -16,6 +17,7 @@ export const NewAct = Node.create({
       actNumber: { default: null },   // 1-based; null = auto-assign on render
       actName: { default: '' },       // e.g. "ACT TWO" — set by auto-numbering
       customName: { default: '' },    // optional subtitle ("CONFRONTATION")
+      actColor: { default: null },    // the act's colour band (utils/structureBands)
     };
   },
 
@@ -29,6 +31,7 @@ export const NewAct = Node.create({
           actNumber: actNumberAttr ? parseInt(actNumberAttr, 10) : null,
           actName: dom.getAttribute('data-act-name') || '',
           customName: dom.getAttribute('data-custom-name') || '',
+          actColor: safeSequenceColor(dom.getAttribute('data-act-color')) || null,
         };
       },
     }];
@@ -47,6 +50,10 @@ export const NewAct = Node.create({
     }
     if (node.attrs.customName) {
       attrs['data-custom-name'] = node.attrs.customName;
+    }
+    const actColor = safeSequenceColor(node.attrs.actColor);
+    if (actColor) {
+      attrs['data-act-color'] = actColor;
     }
     return [
       'div',

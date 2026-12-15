@@ -16,6 +16,8 @@ import { getSpaceBefore } from '../utils/elementSpacing';
 import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
 import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import { computeScriptStructure, sceneActLabel, type ScriptStructure, type StructureSection } from '../utils/scriptStructure';
+import { safeSequenceColor } from '../utils/formatAnnotations';
+import type { StructureBand } from '../utils/structureBands';
 import SynopsisModal from './SynopsisModal';
 import SceneColorSwatches from './SceneColorSwatches';
 import { headingCaseClass } from '../utils/navigatorHeadingCase';
@@ -30,7 +32,8 @@ import Select from './Select';
 import { listBookmarks } from '../utils/bookmarks';
 import { goToBookmark, removeBookmark } from './bookmarkActions';
 import { elementLabel } from '../editor/elementLabels';
-import { docJSON, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { docJSON, useEditorSelector, useSettledEditorDoc } from '../hooks/useEditorTransactions';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 
 type NavTab = 'scenes' | 'pages' | 'locations' | 'structure' | 'bookmarks';
 const ALL_TABS: NavTab[] = ['scenes', 'pages', 'locations', 'structure', 'bookmarks'];
@@ -348,6 +351,11 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const pageLayout = useEditorStore((s) => s.pageLayout);
   const pageCount = useEditorStore((s) => s.pageCount);
   const plotlines = useEditorStore((s) => s.plotlines);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
+  // Colours are part of the script: a read-only copy, a viewer or a suggester only sees them.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canColor = editable && !suggesting;
   const fontFamily = useEditorStore((s) => s.fontFamily);
   const fontSize = useEditorStore((s) => s.fontSize);
   const visibleTabs = tabs && tabs.length > 0 ? tabs : ALL_TABS;
@@ -602,6 +610,41 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     // so these stand in for "the breaks changed", which nothing else signals.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, doc, pageLayout, pageCount]);
+
+  /** Each scene's act and sequence colour, for its bands in the Scenes tab. */
+  const sceneBands = useMemo(() => {
+    const bands: StructureBand[] = [];
+    for (const act of structure.acts) {
+      for (const scene of act.scenes) {
+        bands[scene.sceneIndex] = { act: act.actColor, sequence: scene.sequenceId ? scene.sequenceColor : null };
+      }
+    }
+    return bands;
+  }, [structure]);
+
+  // ── Act and sequence colours (Structure tab) ──
+  const [colorTarget, setColorTarget] = useState<{ act: number } | { sequence: string } | null>(null);
+
+  const setActColor = useCallback((nodeIndex: number, color: string) => {
+    if (!editor) return;
+    let pos: number | null = null;
+    editor.state.doc.forEach((child, offset, index) => {
+      if (index === nodeIndex && child.type.name === 'newAct') pos = offset;
+    });
+    if (pos === null) return;
+    editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'actColor', safeSequenceColor(color) || null));
+  }, [editor]);
+
+  const setSequenceColor = useCallback((id: string, color: string) => {
+    if (!editor) return;
+    const tr = editor.state.tr;
+    editor.state.doc.forEach((child, offset) => {
+      if (child.type.name === 'sceneHeading' && child.attrs.sequenceId === id) {
+        tr.setNodeAttribute(offset, 'sequenceColor', safeSequenceColor(color) || null);
+      }
+    });
+    if (tr.docChanged) editor.view.dispatch(tr);
+  }, [editor]);
 
   // ── Collapsed acts / sequences (Structure tab state) ──
   const [collapsedActs, setCollapsedActs] = useState<Set<number>>(new Set());
@@ -1142,6 +1185,12 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                       setColorStripId(isColorOpen ? null : scene.id);
                     }}
                   >
+                    {structureBandsVisible && (sceneBands[sceneIdx]?.act || sceneBands[sceneIdx]?.sequence) && (
+                      <span className="scene-structure-bands" aria-hidden="true">
+                        <span style={{ background: sceneBands[sceneIdx].act ?? 'transparent' }} />
+                        <span style={{ background: sceneBands[sceneIdx].sequence ?? 'transparent' }} />
+                      </span>
+                    )}
                     <div className="scene-info" onClick={() => goToScene(sceneIdx)}>
                       <div className="scene-heading-row">
                         <button
@@ -1385,6 +1434,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
             ) : (
               structure.acts.map((act) => {
                 const isCollapsed = collapsedActs.has(act.actNumber);
+                const actColorOpen = !!colorTarget && 'act' in colorTarget && colorTarget.act === act.nodeIndex;
                 const displayName = act.customName
                   ? `${act.actName}: ${act.customName}`
                   : act.actName;
@@ -1395,13 +1445,40 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                       onClick={() => toggleAct(act.actNumber)}
                     >
                       <span className={`structure-chevron${isCollapsed ? '' : ' expanded'}`}>&#9662;</span>
+                      {act.nodeIndex >= 0 && (canColor || act.actColor) && (
+                        <button
+                          type="button"
+                          className={`structure-color-dot${act.actColor ? '' : ' structure-color-dot--none'}`}
+                          style={act.actColor ? { background: act.actColor } : undefined}
+                          aria-expanded={actColorOpen}
+                          aria-label={t('navigator.colorFor', { name: displayName })}
+                          title={t('navigator.actColor')}
+                          disabled={!canColor}
+                          onClick={(e) => { e.stopPropagation(); setColorTarget(actColorOpen ? null : { act: act.nodeIndex }); }}
+                        />
+                      )}
                       <span className="structure-act-name">{displayName}</span>
                       <span className="structure-act-count">{act.scenes.length}</span>
                     </div>
+                    {actColorOpen && canColor && (
+                      <div className="structure-color-strip">
+                        <SceneColorSwatches
+                          compact
+                          autoFocus
+                          value={act.actColor ?? ''}
+                          onChange={(color, source) => {
+                            setActColor(act.nodeIndex, color);
+                            if (source === 'preset') setColorTarget(null);
+                          }}
+                          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
+                        />
+                      </div>
+                    )}
                     {!isCollapsed && (
                       <div className="structure-act-body">
                         {act.sequences.map((seq) => {
                           const seqCollapsed = collapsedSequences.has(seq.id);
+                          const seqColorOpen = !!colorTarget && 'sequence' in colorTarget && colorTarget.sequence === seq.id;
                           return (
                             <div key={seq.id} className="structure-sequence">
                               <div
@@ -1409,10 +1486,33 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                                 onClick={() => toggleSequence(seq.id)}
                               >
                                 <span className={`structure-chevron${seqCollapsed ? '' : ' expanded'}`}>&#9662;</span>
-                                <span className="structure-sequence-dot" style={{ background: seq.color }} />
+                                <button
+                                  type="button"
+                                  className="structure-color-dot"
+                                  style={{ background: seq.color }}
+                                  aria-expanded={seqColorOpen}
+                                  aria-label={t('navigator.colorFor', { name: seq.name })}
+                                  title={t('navigator.sequenceColor')}
+                                  disabled={!canColor}
+                                  onClick={(e) => { e.stopPropagation(); setColorTarget(seqColorOpen ? null : { sequence: seq.id }); }}
+                                />
                                 <span className="structure-sequence-name">{seq.name}</span>
                                 <span className="structure-sequence-count">{seq.scenes.length}</span>
                               </div>
+                              {seqColorOpen && canColor && (
+                                <div className="structure-color-strip">
+                                  <SceneColorSwatches
+                                    compact
+                                    autoFocus
+                                    value={seq.color}
+                                    onChange={(color, source) => {
+                                      setSequenceColor(seq.id, color);
+                                      if (source === 'preset') setColorTarget(null);
+                                    }}
+                                    onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColorTarget(null); } }}
+                                  />
+                                </div>
+                              )}
                               {!seqCollapsed && (
                                 <div className="structure-scene-list">
                                   {seq.scenes.map((s) => (

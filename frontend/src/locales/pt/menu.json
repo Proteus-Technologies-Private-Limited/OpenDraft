@@ -387,6 +387,8 @@
     "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro",
     "whoWroteWhat": "Quem escreveu o quê",
     "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor",
+    "structureColors": "Cores de atos e sequências",
+    "structureColorsTip": "Faixas coloridas na margem mostram o ato e a sequência de cada cena",
     "collapseScenes": "Recolher cenas",
     "toggleSceneFold": "Recolher ou expandir esta cena",
     "collapseAllScenes": "Recolher todas as cenas",

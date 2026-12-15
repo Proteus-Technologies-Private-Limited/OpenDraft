@@ -30,6 +30,8 @@ export interface PdfExportChoice {
   watermarkText: string;
   /** Print text colours and highlights (#226). */
   textColors: boolean;
+  /** Act and sequence colour bands in the margin (utils/structureBands). */
+  structureBands: boolean;
   /** Only the first this many pages (an excerpt); null for every page. */
   firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
@@ -56,6 +58,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const { t } = useTranslation(['tools', 'common']);
   const includeTitlePageInOutput = useEditorStore((s) => s.includeTitlePageInOutput);
   const sceneNumbersVisible = useEditorStore((s) => s.sceneNumbersVisible);
+  const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const lastIndex = Math.max(0, scenes.length - 1);
   const [mode, setMode] = useState<'range' | 'pick'>('range');
@@ -68,6 +71,9 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const [pageNumbers, setPageNumbers] = useState(true);
   const [sceneNumbers, setSceneNumbers] = useState(sceneNumbersVisible);
   const [oneScenePerPage, setOneScenePerPage] = useState(false);
+  const rememberedBands = useSettingsStore((s) => s.pdfStructureBands);
+  const setPdfStructureBands = useSettingsStore((s) => s.setPdfStructureBands);
+  const [structureBands, setStructureBands] = useState(rememberedBands ?? structureBandsVisible);
   const [watermark, setWatermark] = useState(false);
   // i18n-ignore: watermark text is written into the PDF, so it stays as it always was
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
@@ -141,6 +147,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
 
   const exportNow = () => {
     if (textColors !== rememberedTextColors) setPdfTextColors(textColors);
+    if (structureBands !== rememberedBands) setPdfStructureBands(structureBands);
     onExport({
       mode,
       fromIndex,
@@ -153,6 +160,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       watermark,
       watermarkText,
       textColors,
+      structureBands,
       firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
     });
@@ -265,6 +273,10 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
             <label className="pdf-export-check">
               <input type="checkbox" checked={textColors} onChange={(e) => setTextColors(e.target.checked)} />
               <span>{t('pdfExport.textColors')}</span>
+            </label>
+            <label className="pdf-export-check">
+              <input type="checkbox" checked={structureBands} onChange={(e) => setStructureBands(e.target.checked)} />
+              <span>{t('pdfExport.structureColors')}</span>
             </label>
             <label className="pdf-export-check">
               <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} />

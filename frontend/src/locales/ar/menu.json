@@ -402,6 +402,8 @@
     "researchTip": "ملف PDF أو صورة أو صفحة ويب محفوظة من المشروع، بجانب النص",
     "whoWroteWhat": "من كتب ماذا",
     "whoWroteWhatTip": "تظليل نص كل متعاون بلونه الخاص",
+    "structureColors": "ألوان الفصول والتتابعات",
+    "structureColorsTip": "أشرطة ملونة في الهامش تُظهر فصل كل مشهد وتتابعه",
     "collapseScenes": "طي المشاهد",
     "toggleSceneFold": "طي هذا المشهد أو توسيعه",
     "collapseAllScenes": "طي كل المشاهد",

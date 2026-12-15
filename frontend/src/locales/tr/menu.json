@@ -382,6 +382,8 @@
     "researchTip": "Projeden bir PDF, görsel veya kaydedilmiş web sayfası, senaryonun yanında",
     "whoWroteWhat": "Kim ne yazdı",
     "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster",
+    "structureColors": "Perde ve Sekans Renkleri",
+    "structureColorsTip": "Kenar boşluğundaki renkli şeritler her sahnenin perdesini ve sekansını gösterir",
     "collapseScenes": "Sahneleri Daralt",
     "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
     "collapseAllScenes": "Tüm Sahneleri Daralt",

@@ -382,6 +382,8 @@
     "researchTip": "پروجیکٹ سے PDF، تصویر یا محفوظ ویب صفحہ، اسکرپٹ کے ساتھ",
     "whoWroteWhat": "کس نے کیا لکھا",
     "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں",
+    "structureColors": "ایکٹ اور سیکوئنس کے رنگ",
+    "structureColorsTip": "حاشیے میں رنگین پٹیاں ہر منظر کا ایکٹ اور سیکوئنس دکھاتی ہیں",
     "collapseScenes": "مناظر سمیٹیں",
     "toggleSceneFold": "یہ منظر سمیٹیں یا پھیلائیں",
     "collapseAllScenes": "تمام مناظر سمیٹیں",
