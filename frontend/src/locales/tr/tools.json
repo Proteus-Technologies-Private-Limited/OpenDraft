@@ -188,7 +188,10 @@
     "watermark": "Filigran",
     "watermarkText": "Filigran metni",
     "hint": "Bir aralık o sahneleri dışa aktarır; Sahne seç ise istediğiniz birleşimi. Her iki durumda da sayfalar yeniden 1'den başlar ve Sayfa başına bir sahne her sahneyi yeni bir sayfada başlatır.",
-    "export": "PDF olarak dışa aktar"
+    "export": "PDF olarak dışa aktar",
+    "firstPages": "Yalnızca ilk sayfalar",
+    "firstPagesCount": "Sayfa sayısı",
+    "firstPagesHint": "Black List'in istediği ilk 90-100 sayfa gibi bir alıntı."
   },
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",
@@ -807,11 +810,11 @@
     "openEditor": "Düzenleyiciyi Aç",
     "privacyBadge": "Tarayıcınızda yerel olarak çalışır — senaryonuz asla yüklenmez.",
     "convertHeading": "Ücretsiz Senaryo Dönüştürücü",
-    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx veya Word senaryolarını saniyeler içinde dönüştürün.",
+    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener veya Word senaryolarını saniyeler içinde dönüştürün.",
     "timerHeading": "Ücretsiz Senaryo Süre Ölçer ve Döküm",
     "timerSubheading": "Süreyi, sayfa sayısını, diyalog dağılımını, sahne dökümünü ölçün ve sesli okuma önizlemesini dinleyin.",
     "dropTitle": "Bir senaryo dosyasını buraya bırakın veya seçin",
-    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf ve .txt desteklenir",
+    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf ve .txt desteklenir",
     "chooseFile": "Dosya Seç",
     "pasteToggle": "Veya Fountain / senaryo metni yapıştırın",
     "pastePlaceholder": "İÇ. KAFE - GÜN\n\nSARAH\nÇoğu insan takip edilmiyor.",
@@ -862,5 +865,19 @@
     "draftBLabel": "Taslak B (Yeni)",
     "pickDraftFile": "Taslak Dosyası Seç",
     "noDraftYet": "Henüz taslak yüklenmedi"
+  },
+  "teleprompter": {
+    "title": "Prompter",
+    "play": "Oynat",
+    "pause": "Duraklat",
+    "restart": "Başa dön",
+    "speed": "Hız",
+    "size": "Yazı boyutu",
+    "mirror": "Ayna",
+    "spokenOnly": "Yalnızca söylenen satırlar",
+    "speaker": "Satırları",
+    "everyone": "Herkes",
+    "keys": "Boşluk: oynat ya da duraklat · ↑ ↓: hız · + −: boyut",
+    "empty": "Burada okunacak bir şey yok."
   }
 }

@@ -188,7 +188,10 @@
     "watermark": "Watermark",
     "watermarkText": "Watermark text",
     "hint": "A range exports those scenes; Pick scenes exports any combination. Either way the pages start again at 1, and One scene per page starts every scene on a fresh sheet.",
-    "export": "Export PDF"
+    "export": "Export PDF",
+    "firstPages": "Only the first pages",
+    "firstPagesCount": "Number of pages",
+    "firstPagesHint": "An excerpt, such as the first 90 to 100 pages the Black List asks for."
   },
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",
@@ -807,11 +810,11 @@
     "openEditor": "Open Editor",
     "privacyBadge": "Runs locally in your browser — your script is never uploaded.",
     "convertHeading": "Free Screenplay Converter",
-    "convertSubheading": "Convert Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, or Word scripts in seconds.",
+    "convertSubheading": "Convert Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener, or Word scripts in seconds.",
     "timerHeading": "Free Screenplay Timer & Script Breakdown",
     "timerSubheading": "Measure runtime, page count, character dialogue share, scene breakdown, and listen to a Table Read preview.",
     "dropTitle": "Drop a screenplay file here or choose a file",
-    "dropFormats": "Supports .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf, and .txt",
+    "dropFormats": "Supports .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf, and .txt",
     "chooseFile": "Choose File",
     "pasteToggle": "Or paste Fountain / script text",
     "pastePlaceholder": "INT. COFFEE SHOP - DAY\n\nSARAH\nMost people are not being followed.",
@@ -862,5 +865,19 @@
     "draftBLabel": "Draft B (Revised)",
     "pickDraftFile": "Choose Draft File",
     "noDraftYet": "No draft loaded yet"
+  },
+  "teleprompter": {
+    "title": "Teleprompter",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Back to the start",
+    "speed": "Speed",
+    "size": "Text size",
+    "mirror": "Mirror",
+    "spokenOnly": "Spoken lines only",
+    "speaker": "Lines for",
+    "everyone": "Everyone",
+    "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
+    "empty": "Nothing to read here."
   }
 }

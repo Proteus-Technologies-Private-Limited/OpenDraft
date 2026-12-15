@@ -151,8 +151,9 @@
     "newScript": "New Script",
     "newWindow": "New Window",
     "import": "Import",
-    "scriptFile": "Script File (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "Script File (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV Document (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Notes from a Marked-up PDF (.pdf / .fdf / .xfdf)…",
     "openScript": "Open Script…",
     "openFileFromDisk": "Open File from Disk…",
     "openFromFiles": "Open from Files…",
@@ -331,6 +332,8 @@
     "outline": "Outline",
     "storyTimeline": "Story Timeline…",
     "plotlinesAcrossTheScenesByScreen": "Plotlines across the scenes, by screen time",
+    "visualBoards": "Visual Boards…",
+    "visualBoardsTip": "Mind maps and mood boards, saved with the script",
     "notesPanel": "Notes Panel",
     "characters": "Character Profiles",
     "tags": "Tags",
@@ -378,7 +381,11 @@
     "research": "Research",
     "researchTip": "A PDF, image or saved web page from the project, beside the script",
     "whoWroteWhat": "Who Wrote What",
-    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour"
+    "whoWroteWhatTip": "Shade each collaborator’s text in their own colour",
+    "collapseScenes": "Collapse Scenes",
+    "toggleSceneFold": "Collapse or Expand This Scene",
+    "collapseAllScenes": "Collapse All Scenes",
+    "expandAllScenes": "Expand All Scenes"
   },
   "tools": {
     "tools": "Tools",
@@ -395,6 +402,8 @@
     "tableReadTip": "Hear the script read aloud, with a voice for each character",
     "runLines": "Run Lines",
     "runLinesTip": "Rehearse one part while Table Read reads the others",
+    "teleprompter": "Teleprompter",
+    "teleprompterTip": "Read the script full screen as it scrolls, to camera or into a microphone",
     "writingGoalsSprints": "Writing Goals & Sprints…",
     "analytics": "Analytics",
     "scriptStatistics": "Script Statistics",
@@ -437,6 +446,10 @@
     "removeElementsTip": "Take every element of a type out of the script, or make a copy without them",
     "shortenScript": "Shorten Script…",
     "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
+    "characterArcs": "Character Arcs…",
+    "characterArcsTip": "Where each character stands in each scene, as a grid",
+    "storyBible": "Story Bible…",
+    "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…"
   },
   "help": {

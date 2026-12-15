@@ -199,7 +199,10 @@
     "watermark": "Marca d'água",
     "watermarkText": "Texto da marca d'água",
     "hint": "Um intervalo exporta essas cenas; Escolher cenas exporta qualquer combinação. De qualquer forma, as páginas recomeçam em 1, e Uma cena por página inicia cada cena em uma folha nova.",
-    "export": "Exportar PDF"
+    "export": "Exportar PDF",
+    "firstPages": "Só as primeiras páginas",
+    "firstPagesCount": "Número de páginas",
+    "firstPagesHint": "Um excerto, como as primeiras 90 a 100 páginas que a Black List pede."
   },
   "pdfImport": {
     "importFailed": "Falha na importação: {{message}}",
@@ -847,11 +850,11 @@
     "openEditor": "Abrir editor",
     "privacyBadge": "Funciona localmente no navegador — seu roteiro nunca é enviado.",
     "convertHeading": "Conversor de roteiro gratuito",
-    "convertSubheading": "Converta roteiros Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx ou Word em segundos.",
+    "convertSubheading": "Converta roteiros Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener ou Word em segundos.",
     "timerHeading": "Cronômetro e análise de roteiro gratuitos",
     "timerSubheading": "Estime a duração, páginas, participação de diálogos, cenas e ouça uma prévia da leitura de mesa.",
     "dropTitle": "Solte um arquivo de roteiro aqui ou escolha um arquivo",
-    "dropFormats": "Compatível com .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf e .txt",
+    "dropFormats": "Compatível com .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf e .txt",
     "chooseFile": "Escolher arquivo",
     "pasteToggle": "Ou cole texto Fountain ou de roteiro",
     "pastePlaceholder": "INT. CAFETERIA - DIA\n\nSARAH\nA maioria das pessoas não está sendo seguida.",
@@ -902,5 +905,19 @@
     "draftBLabel": "Rascunho B (Revisado)",
     "pickDraftFile": "Escolher arquivo",
     "noDraftYet": "Nenhum rascunho carregado"
+  },
+  "teleprompter": {
+    "title": "Teleponto",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "restart": "Voltar ao início",
+    "speed": "Velocidade",
+    "size": "Tamanho do texto",
+    "mirror": "Espelhar",
+    "spokenOnly": "Só as falas",
+    "speaker": "Falas de",
+    "everyone": "Todos",
+    "keys": "Espaço: reproduzir ou pausar · ↑ ↓: velocidade · + −: tamanho",
+    "empty": "Nada para ler aqui."
   }
 }

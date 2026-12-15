@@ -109,6 +109,12 @@ def project_dir(project_id: str) -> Path:
 # Demo mode — when True, the server shows a warning banner to users
 DEMO_MODE = os.environ.get("DEMO_MODE", "").lower() in ("1", "true", "yes")
 
+# The web app's public address (https://open-draft.com for the hosted app), the
+# same variable the collab server builds emailed links from. The pages the
+# server answers name their canonical address on it (app/canonical.py); unset,
+# they name none.
+APP_URL = (os.environ.get("APP_URL") or "").strip().rstrip("/")
+
 # ── Auth / collab integration ──
 # Collab server is the identity provider. Backend validates collab-issued JWTs
 # locally using the shared HS256 secret, and (when co-located) reads the user

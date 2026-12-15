@@ -156,8 +156,9 @@
     "newScript": "Nuevo guion",
     "newWindow": "Nueva ventana",
     "import": "Importar",
-    "scriptFile": "Archivo de guion (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "Archivo de guion (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "Documento AV (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Notas de un PDF anotado (.pdf / .fdf / .xfdf)…",
     "openScript": "Abrir guion…",
     "openFileFromDisk": "Abrir archivo del disco…",
     "openFromFiles": "Abrir desde Archivos…",
@@ -336,6 +337,8 @@
     "outline": "Esquema",
     "storyTimeline": "Línea de tiempo de la historia…",
     "plotlinesAcrossTheScenesByScreen": "Líneas argumentales a lo largo de las escenas, según el tiempo en pantalla",
+    "visualBoards": "Tableros visuales…",
+    "visualBoardsTip": "Mapas mentales y tableros de inspiración, guardados con el guion",
     "notesPanel": "Panel de notas",
     "characters": "Fichas de personajes",
     "tags": "Etiquetas",
@@ -383,7 +386,11 @@
     "research": "Documentación",
     "researchTip": "Un PDF, una imagen o una página web guardada del proyecto, junto al guion",
     "whoWroteWhat": "Quién escribió qué",
-    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color"
+    "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color",
+    "collapseScenes": "Contraer escenas",
+    "toggleSceneFold": "Contraer o expandir esta escena",
+    "collapseAllScenes": "Contraer todas las escenas",
+    "expandAllScenes": "Expandir todas las escenas"
   },
   "tools": {
     "tools": "Herramientas",
@@ -400,6 +407,8 @@
     "tableReadTip": "Escucha el guion leído en voz alta, con una voz para cada personaje",
     "runLines": "Ensayar diálogos",
     "runLinesTip": "Ensaya un papel mientras la lectura en voz alta lee los demás",
+    "teleprompter": "Teleprónter",
+    "teleprompterTip": "Lee el guion a pantalla completa mientras se desplaza, a cámara o al micrófono",
     "writingGoalsSprints": "Metas y sprints de escritura…",
     "analytics": "Análisis",
     "scriptStatistics": "Estadísticas del guion",
@@ -442,6 +451,10 @@
     "removeElementsTip": "Quitar del guion todos los elementos de un tipo, o hacer una copia sin ellos",
     "shortenScript": "Acortar guion…",
     "shortenScriptTip": "Encontrar líneas que el guion puede perder: espacios de más y párrafos que terminan en una o dos palabras",
+    "characterArcs": "Arcos de personajes…",
+    "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
+    "storyBible": "Biblia de la historia…",
+    "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
     "thesaurus": "Diccionario de sinónimos…"
   },
   "help": {

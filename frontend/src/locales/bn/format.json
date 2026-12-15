@@ -230,7 +230,10 @@
     "untitledPreview": "শিরোনামহীন",
     "includeInOutput": "PDF বা Word-এ প্রিন্ট বা এক্সপোর্টের সময় টাইটেল পেজ রাখুন",
     "includeInOutputHelp": "সঙ্গে সঙ্গে কার্যকর হয় এবং এই ডিভাইসে মনে রাখা হয়। Final Draft, Fountain ও Fade In ফাইলে টাইটেল পেজ সবসময় থাকে।",
-    "delete": "টাইটেল পেজ মুছুন"
+    "delete": "টাইটেল পেজ মুছুন",
+    "wordCount": "শব্দসংখ্যা",
+    "wordCountValue": "প্রায় {{words}} শব্দ",
+    "wordCountHint": "লেখার সময় হালনাগাদ থাকে: শুধু সংখ্যাটি বদলায়, তাই লাইনটি যেমন খুশি লিখুন।"
   },
   "formatPanel": {
     "image": "ছবি",

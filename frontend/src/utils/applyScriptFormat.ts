@@ -11,6 +11,7 @@
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
+import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
 
 const DEFAULT_DOC = {
   type: 'doc',
@@ -31,6 +32,9 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   // Industry Standard is the implicit default — store represents it as null.
   const idForStore = tpl && templateId !== INDUSTRY_STANDARD_ID ? templateId : null;
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
+  // A format's own page layout (the Short Story's running head) is where its
+  // new script starts; the script keeps it as its own from here on.
+  if (tpl?.pageLayout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...tpl.pageLayout });
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast

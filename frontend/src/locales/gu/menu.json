@@ -151,8 +151,9 @@
     "newScript": "નવી સ્ક્રિપ્ટ",
     "newWindow": "નવી વિન્ડો",
     "import": "ઇમ્પોર્ટ",
-    "scriptFile": "સ્ક્રિપ્ટ ફાઇલ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "સ્ક્રિપ્ટ ફાઇલ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ડૉક્યુમેન્ટ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ચિહ્નિત PDFમાંથી નોંધો (.pdf / .fdf / .xfdf)…",
     "openScript": "સ્ક્રિપ્ટ ખોલો…",
     "openFileFromDisk": "ડિસ્કમાંથી ફાઇલ ખોલો…",
     "openFromFiles": "ફાઇલ્સમાંથી ખોલો…",
@@ -331,6 +332,8 @@
     "outline": "આઉટલાઇન",
     "storyTimeline": "સ્ટોરી ટાઇમલાઇન…",
     "plotlinesAcrossTheScenesByScreen": "સીનમાં પ્લૉટલાઇન, સ્ક્રીન સમય મુજબ",
+    "visualBoards": "વિઝ્યુઅલ બોર્ડ…",
+    "visualBoardsTip": "માઇન્ડ મેપ અને મૂડ બોર્ડ, સ્ક્રિપ્ટ સાથે સાચવેલાં",
     "notesPanel": "નોંધ પૅનલ",
     "characters": "કેરેક્ટર પ્રોફાઇલ",
     "tags": "ટૅગ",
@@ -378,7 +381,11 @@
     "research": "સંશોધન",
     "researchTip": "પ્રોજેક્ટમાંથી PDF, છબી અથવા સાચવેલું વેબ પેજ, સ્ક્રિપ્ટની બાજુમાં",
     "whoWroteWhat": "કોણે શું લખ્યું",
-    "whoWroteWhatTip": "દરેક સહયોગીનું લખાણ તેમના પોતાના રંગમાં બતાવો"
+    "whoWroteWhatTip": "દરેક સહયોગીનું લખાણ તેમના પોતાના રંગમાં બતાવો",
+    "collapseScenes": "દૃશ્યો સંકેલો",
+    "toggleSceneFold": "આ દૃશ્ય સંકેલો અથવા વિસ્તારો",
+    "collapseAllScenes": "બધા દૃશ્યો સંકેલો",
+    "expandAllScenes": "બધા દૃશ્યો વિસ્તારો"
   },
   "tools": {
     "tools": "ટૂલ્સ",
@@ -395,6 +402,8 @@
     "tableReadTip": "દરેક પાત્ર માટે અલગ અવાજ સાથે સ્ક્રિપ્ટ મોટેથી સાંભળો",
     "runLines": "સંવાદ અભ્યાસ",
     "runLinesTip": "ટેબલ રીડ બાકીનાં પાત્રો વાંચે ત્યારે એક પાત્રનો અભ્યાસ કરો",
+    "teleprompter": "ટેલિપ્રોમ્પ્ટર",
+    "teleprompterTip": "કૅમેરા કે માઇક્રોફોન સામે સ્ક્રોલ થતી સ્ક્રિપ્ટ આખી સ્ક્રીન પર વાંચો",
     "writingGoalsSprints": "લેખન લક્ષ્યો અને સ્પ્રિન્ટ…",
     "analytics": "એનાલિટિક્સ",
     "scriptStatistics": "સ્ક્રિપ્ટ આંકડા",
@@ -437,6 +446,10 @@
     "removeElementsTip": "એક પ્રકારના બધા એલિમેન્ટ સ્ક્રિપ્ટમાંથી કાઢો, અથવા તેના વિના એક કૉપી બનાવો",
     "shortenScript": "સ્ક્રિપ્ટ ટૂંકી કરો…",
     "shortenScriptTip": "સ્ક્રિપ્ટ ઘટાડી શકે તેવી લીટીઓ શોધો: વધારાની ખાલી જગ્યા અને એક-બે શબ્દે પૂરા થતા ફકરા",
+    "characterArcs": "પાત્રોના આર્ક…",
+    "characterArcsTip": "દરેક પાત્ર દરેક દૃશ્યમાં ક્યાં છે, એક ગ્રિડમાં",
+    "storyBible": "વાર્તાનું બાઇબલ…",
+    "storyBibleTip": "વસ્તુઓ, સ્થળો, નિયમો અને વાર્તાની દુનિયા, એકબીજા સાથે અને પાત્રો સાથે જોડાયેલાં",
     "thesaurus": "સમાનાર્થી કોશ…"
   },
   "help": {

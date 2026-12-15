@@ -151,8 +151,9 @@
     "newScript": "نیا اسکرپٹ",
     "newWindow": "نئی ونڈو",
     "import": "امپورٹ",
-    "scriptFile": "اسکرپٹ فائل (Final Draft، Fountain، Fade In، PDF، Highland، WriterDuet، Celtx، OpenDraft)…",
+    "scriptFile": "اسکرپٹ فائل (Final Draft، Fountain، Fade In، PDF، Highland، WriterDuet، Celtx، Scrivener، OpenDraft)…",
     "avDocument": "AV دستاویز (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "نشان زدہ PDF سے نوٹس (.pdf / .fdf / .xfdf)…",
     "openScript": "اسکرپٹ کھولیں…",
     "openFileFromDisk": "ڈسک سے فائل کھولیں…",
     "openFromFiles": "فائلز سے کھولیں…",
@@ -331,6 +332,8 @@
     "outline": "خاکہ",
     "storyTimeline": "اسٹوری ٹائم لائن…",
     "plotlinesAcrossTheScenesByScreen": "اسکرین ٹائم کے لحاظ سے سینز میں پلاٹ لائنز",
+    "visualBoards": "بصری بورڈز…",
+    "visualBoardsTip": "مائنڈ میپ اور موڈ بورڈ، اسکرپٹ کے ساتھ محفوظ",
     "notesPanel": "نوٹس پینل",
     "characters": "کرداروں کے پروفائلز",
     "tags": "ٹیگز",
@@ -378,7 +381,11 @@
     "research": "تحقیق",
     "researchTip": "پروجیکٹ سے PDF، تصویر یا محفوظ ویب صفحہ، اسکرپٹ کے ساتھ",
     "whoWroteWhat": "کس نے کیا لکھا",
-    "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں"
+    "whoWroteWhatTip": "ہر شریک کار کی تحریر اس کے اپنے رنگ میں دکھائیں",
+    "collapseScenes": "مناظر سمیٹیں",
+    "toggleSceneFold": "یہ منظر سمیٹیں یا پھیلائیں",
+    "collapseAllScenes": "تمام مناظر سمیٹیں",
+    "expandAllScenes": "تمام مناظر پھیلائیں"
   },
   "tools": {
     "tools": "ٹولز",
@@ -395,6 +402,8 @@
     "tableReadTip": "اسکرپٹ ہر کردار کی الگ آواز میں بلند آواز سے سنیں",
     "runLines": "مکالمے کی مشق",
     "runLinesTip": "ایک کردار کی مشق کریں جبکہ ٹیبل ریڈ باقی کردار پڑھے",
+    "teleprompter": "ٹیلی پرامپٹر",
+    "teleprompterTip": "کیمرے یا مائیکروفون کے سامنے اسکرول ہوتی اسکرپٹ پوری اسکرین پر پڑھیں",
     "writingGoalsSprints": "تحریری اہداف اور اسپرنٹس…",
     "analytics": "تجزیات",
     "scriptStatistics": "اسکرپٹ کے اعداد و شمار",
@@ -437,6 +446,10 @@
     "removeElementsTip": "کسی ایک قسم کے سب عناصر اسکرپٹ سے نکالیں، یا ان کے بغیر ایک کاپی بنائیں",
     "shortenScript": "اسکرپٹ مختصر کریں…",
     "shortenScriptTip": "وہ سطریں تلاش کریں جو اسکرپٹ کم کر سکتا ہے: اضافی خالی جگہیں اور ایک دو الفاظ پر ختم ہونے والے پیراگراف",
+    "characterArcs": "کرداروں کے آرک…",
+    "characterArcsTip": "ہر کردار ہر منظر میں کہاں کھڑا ہے، ایک جدول میں",
+    "storyBible": "کہانی کی بائبل…",
+    "storyBibleTip": "اشیا، جگہیں، اصول اور پس منظر، آپس میں اور کرداروں سے جڑے",
     "thesaurus": "مترادفات کی لغت…"
   },
   "help": {

@@ -210,7 +210,10 @@
     "watermark": "Водяной знак",
     "watermarkText": "Текст водяного знака",
     "hint": "Диапазон экспортирует эти сцены подряд; «Выбрать сцены» — любое сочетание. В обоих случаях нумерация страниц начинается с 1, а «По одной сцене на страницу» начинает каждую сцену с нового листа.",
-    "export": "Экспорт в PDF"
+    "export": "Экспорт в PDF",
+    "firstPages": "Только первые страницы",
+    "firstPagesCount": "Число страниц",
+    "firstPagesHint": "Отрывок — например, первые 90–100 страниц, которые просит Black List."
   },
   "pdfImport": {
     "importFailed": "Не удалось импортировать: {{message}}",
@@ -887,11 +890,11 @@
     "openEditor": "Открыть редактор",
     "privacyBadge": "Работает локально в браузере — сценарий никуда не отправляется.",
     "convertHeading": "Бесплатный конвертер сценариев",
-    "convertSubheading": "Конвертируйте сценарии Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx и Word за секунды.",
+    "convertSubheading": "Конвертируйте сценарии Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener и Word за секунды.",
     "timerHeading": "Бесплатный хронометраж и разбор сценария",
     "timerSubheading": "Оцените длительность, число страниц, долю реплик, состав сцен и прослушайте читку.",
     "dropTitle": "Перетащите файл сценария сюда или выберите файл",
-    "dropFormats": "Поддерживаются .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf и .txt",
+    "dropFormats": "Поддерживаются .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf и .txt",
     "chooseFile": "Выбрать файл",
     "pasteToggle": "Или вставьте текст Fountain или сценария",
     "pastePlaceholder": "ИНТ. КОФЕЙНЯ - ДЕНЬ\n\nСАРА\nЗа большинством людей никто не следит.",
@@ -942,5 +945,19 @@
     "draftBLabel": "Драфт B (Новый)",
     "pickDraftFile": "Выбрать файл драфта",
     "noDraftYet": "Драфт ещё не загружен"
+  },
+  "teleprompter": {
+    "title": "Телесуфлёр",
+    "play": "Пуск",
+    "pause": "Пауза",
+    "restart": "В начало",
+    "speed": "Скорость",
+    "size": "Размер текста",
+    "mirror": "Зеркально",
+    "spokenOnly": "Только произносимые реплики",
+    "speaker": "Реплики",
+    "everyone": "Все",
+    "keys": "Пробел: пуск или пауза · ↑ ↓: скорость · + −: размер",
+    "empty": "Здесь нечего читать."
   }
 }

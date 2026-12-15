@@ -156,8 +156,9 @@
     "newScript": "Novo roteiro",
     "newWindow": "Nova janela",
     "import": "Importar",
-    "scriptFile": "Arquivo de roteiro (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "Arquivo de roteiro (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "Documento AV (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "Notas de um PDF anotado (.pdf / .fdf / .xfdf)…",
     "openScript": "Abrir roteiro…",
     "openFileFromDisk": "Abrir arquivo do disco…",
     "openFromFiles": "Abrir de Arquivos…",
@@ -336,6 +337,8 @@
     "outline": "Escaleta",
     "storyTimeline": "Linha do tempo da história…",
     "plotlinesAcrossTheScenesByScreen": "Tramas ao longo das cenas, por tempo de tela",
+    "visualBoards": "Quadros visuais…",
+    "visualBoardsTip": "Mapas mentais e painéis de referências, salvos com o roteiro",
     "notesPanel": "Painel de notas",
     "characters": "Fichas de personagens",
     "tags": "Tags",
@@ -383,7 +386,11 @@
     "research": "Pesquisa",
     "researchTip": "Um PDF, imagem ou página web salva do projeto, ao lado do roteiro",
     "whoWroteWhat": "Quem escreveu o quê",
-    "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor"
+    "whoWroteWhatTip": "Sombrear o texto de cada colaborador com a sua própria cor",
+    "collapseScenes": "Recolher cenas",
+    "toggleSceneFold": "Recolher ou expandir esta cena",
+    "collapseAllScenes": "Recolher todas as cenas",
+    "expandAllScenes": "Expandir todas as cenas"
   },
   "tools": {
     "tools": "Ferramentas",
@@ -400,6 +407,8 @@
     "tableReadTip": "Ouça o roteiro lido em voz alta, com uma voz para cada personagem",
     "runLines": "Ensaiar falas",
     "runLinesTip": "Ensaie um papel enquanto a leitura em voz alta lê os outros",
+    "teleprompter": "Teleponto",
+    "teleprompterTip": "Leia o roteiro em tela cheia enquanto rola, para a câmera ou o microfone",
     "writingGoalsSprints": "Metas e sprints de escrita…",
     "analytics": "Análises",
     "scriptStatistics": "Estatísticas do roteiro",
@@ -442,6 +451,10 @@
     "removeElementsTip": "Tirar do roteiro todos os elementos de um tipo, ou fazer uma cópia sem eles",
     "shortenScript": "Encurtar roteiro…",
     "shortenScriptTip": "Encontrar linhas que o roteiro pode perder: espaços extras e parágrafos que terminam em uma ou duas palavras",
+    "characterArcs": "Arcos dos personagens…",
+    "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
+    "storyBible": "Bíblia da história…",
+    "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…"
   },
   "help": {

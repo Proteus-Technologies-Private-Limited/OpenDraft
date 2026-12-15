@@ -188,7 +188,10 @@
     "watermark": "ਵਾਟਰਮਾਰਕ",
     "watermarkText": "ਵਾਟਰਮਾਰਕ ਦਾ ਟੈਕਸਟ",
     "hint": "ਦਾਇਰਾ ਉਹ ਸੀਨ ਐਕਸਪੋਰਟ ਕਰਦਾ ਹੈ; ਸੀਨ ਚੁਣੋ ਕਿਸੇ ਵੀ ਮੇਲ ਨੂੰ ਐਕਸਪੋਰਟ ਕਰਦਾ ਹੈ। ਦੋਵੇਂ ਹਾਲਤਾਂ ਵਿੱਚ ਪੰਨੇ ਫਿਰ 1 ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ, ਅਤੇ ਹਰ ਪੰਨੇ 'ਤੇ ਇੱਕ ਸੀਨ ਹਰ ਸੀਨ ਨੂੰ ਨਵੀਂ ਸ਼ੀਟ 'ਤੇ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।",
-    "export": "PDF ਐਕਸਪੋਰਟ ਕਰੋ"
+    "export": "PDF ਐਕਸਪੋਰਟ ਕਰੋ",
+    "firstPages": "ਸਿਰਫ਼ ਸ਼ੁਰੂਆਤੀ ਸਫ਼ੇ",
+    "firstPagesCount": "ਸਫ਼ਿਆਂ ਦੀ ਗਿਣਤੀ",
+    "firstPagesHint": "ਇੱਕ ਅੰਸ਼, ਜਿਵੇਂ Black List ਵੱਲੋਂ ਮੰਗੇ ਸ਼ੁਰੂਆਤੀ 90 ਤੋਂ 100 ਸਫ਼ੇ।"
   },
   "pdfImport": {
     "importFailed": "ਇੰਪੋਰਟ ਅਸਫਲ ਰਿਹਾ: {{message}}",
@@ -807,11 +810,11 @@
     "openEditor": "ਸੰਪਾਦਕ ਖੋਲ੍ਹੋ",
     "privacyBadge": "ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਚੱਲਦਾ ਹੈ — ਤੁਹਾਡੀ ਸਕ੍ਰਿਪਟ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀ।",
     "convertHeading": "ਮੁਫ਼ਤ ਪਟਕਥਾ ਕਨਵਰਟਰ",
-    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx ਜਾਂ Word ਸਕ੍ਰਿਪਟਾਂ ਨੂੰ ਸਕਿੰਟਾਂ ਵਿੱਚ ਬਦਲੋ।",
+    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener ਜਾਂ Word ਸਕ੍ਰਿਪਟਾਂ ਨੂੰ ਸਕਿੰਟਾਂ ਵਿੱਚ ਬਦਲੋ।",
     "timerHeading": "ਮੁਫ਼ਤ ਸਕ੍ਰਿਪਟ ਟਾਈਮਰ ਅਤੇ ਵੇਰਵਾ",
     "timerSubheading": "ਸਮਾਂ, ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ, ਸੰਵਾਦ ਹਿੱਸੇਦਾਰੀ, ਦ੍ਰਿਸ਼ ਵੇਰਵਾ ਮਾਪੋ ਅਤੇ ਟੇਬਲ ਰੀਡ ਸੁਣੋ।",
     "dropTitle": "ਇੱਥੇ ਸਕ੍ਰਿਪਟ ਫ਼ਾਈਲ ਛੱਡੋ ਜਾਂ ਫ਼ਾਈਲ ਚੁਣੋ",
-    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf ਅਤੇ .txt ਸਹਾਇਕ ਹਨ",
+    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf ਅਤੇ .txt ਸਹਾਇਕ ਹਨ",
     "chooseFile": "ਫ਼ਾਈਲ ਚੁਣੋ",
     "pasteToggle": "ਜਾਂ Fountain / ਸਕ੍ਰਿਪਟ ਟੈਕਸਟ ਪੇਸਟ ਕਰੋ",
     "pastePlaceholder": "ਅੰਦਰ. ਕਾਫੀ ਸ਼ਾਪ - ਦਿਨ\n\nਸਾਰਾ\nਜ਼ਿਆਦਾਤਰ ਲੋਕਾਂ ਦਾ ਪਿੱਛਾ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।",
@@ -862,5 +865,19 @@
     "draftBLabel": "ਡਰਾਫਟ B (ਸੋਧਿਆ)",
     "pickDraftFile": "ਡਰਾਫਟ ਫ਼ਾਈਲ ਚੁਣੋ",
     "noDraftYet": "ਹਾਲੇ ਕੋਈ ਡਰਾਫਟ ਲੋਡ ਨਹੀਂ ਹੋਇਆ"
+  },
+  "teleprompter": {
+    "title": "ਟੈਲੀਪ੍ਰੌਂਪਟਰ",
+    "play": "ਚਲਾਓ",
+    "pause": "ਰੋਕੋ",
+    "restart": "ਸ਼ੁਰੂ 'ਤੇ ਵਾਪਸ",
+    "speed": "ਰਫ਼ਤਾਰ",
+    "size": "ਲਿਖਤ ਦਾ ਆਕਾਰ",
+    "mirror": "ਸ਼ੀਸ਼ਾ",
+    "spokenOnly": "ਸਿਰਫ਼ ਬੋਲੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਲਾਈਨਾਂ",
+    "speaker": "ਕਿਸ ਦੀਆਂ ਲਾਈਨਾਂ",
+    "everyone": "ਸਾਰੇ",
+    "keys": "ਸਪੇਸ: ਚਲਾਓ ਜਾਂ ਰੋਕੋ · ↑ ↓: ਰਫ਼ਤਾਰ · + −: ਆਕਾਰ",
+    "empty": "ਇੱਥੇ ਪੜ੍ਹਨ ਲਈ ਕੁਝ ਨਹੀਂ।"
   }
 }

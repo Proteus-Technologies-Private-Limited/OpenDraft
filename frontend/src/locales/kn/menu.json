@@ -151,8 +151,9 @@
     "newScript": "ಹೊಸ ಸ್ಕ್ರಿಪ್ಟ್",
     "newWindow": "ಹೊಸ ವಿಂಡೋ",
     "import": "ಇಂಪೋರ್ಟ್",
-    "scriptFile": "ಸ್ಕ್ರಿಪ್ಟ್ ಫೈಲ್ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "ಸ್ಕ್ರಿಪ್ಟ್ ಫೈಲ್ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ಡಾಕ್ಯುಮೆಂಟ್ (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ಗುರುತು ಹಾಕಿದ PDF ನಿಂದ ಟಿಪ್ಪಣಿಗಳು (.pdf / .fdf / .xfdf)…",
     "openScript": "ಸ್ಕ್ರಿಪ್ಟ್ ತೆರೆಯಿರಿ…",
     "openFileFromDisk": "ಡಿಸ್ಕ್‌ನಿಂದ ಫೈಲ್ ತೆರೆಯಿರಿ…",
     "openFromFiles": "Files ನಿಂದ ತೆರೆಯಿರಿ…",
@@ -331,6 +332,8 @@
     "outline": "ಔಟ್‌ಲೈನ್",
     "storyTimeline": "ಕಥೆಯ ಟೈಮ್‌ಲೈನ್…",
     "plotlinesAcrossTheScenesByScreen": "ಸೀನ್‌ಗಳಾದ್ಯಂತ ಕಥಾಎಳೆಗಳು, ಪರದೆ ಸಮಯದ ಪ್ರಕಾರ",
+    "visualBoards": "ದೃಶ್ಯ ಬೋರ್ಡ್‌ಗಳು…",
+    "visualBoardsTip": "ಸ್ಕ್ರಿಪ್ಟ್‌ನೊಂದಿಗೆ ಉಳಿಸುವ ಮೈಂಡ್ ಮ್ಯಾಪ್‌ಗಳು ಮತ್ತು ಮೂಡ್ ಬೋರ್ಡ್‌ಗಳು",
     "notesPanel": "ಟಿಪ್ಪಣಿ ಪ್ಯಾನೆಲ್",
     "characters": "ಪಾತ್ರ ಪ್ರೊಫೈಲ್‌ಗಳು",
     "tags": "ಟ್ಯಾಗ್‌ಗಳು",
@@ -378,7 +381,11 @@
     "research": "ಸಂಶೋಧನೆ",
     "researchTip": "ಪ್ರಾಜೆಕ್ಟ್‌ನಿಂದ ಒಂದು PDF, ಚಿತ್ರ ಅಥವಾ ಉಳಿಸಿದ ವೆಬ್ ಪುಟ, ಸ್ಕ್ರಿಪ್ಟ್ ಪಕ್ಕದಲ್ಲಿ",
     "whoWroteWhat": "ಯಾರು ಏನು ಬರೆದರು",
-    "whoWroteWhatTip": "ಪ್ರತಿ ಸಹಯೋಗಿಯ ಬರಹವನ್ನು ಅವರದೇ ಬಣ್ಣದಲ್ಲಿ ತೋರಿಸಿ"
+    "whoWroteWhatTip": "ಪ್ರತಿ ಸಹಯೋಗಿಯ ಬರಹವನ್ನು ಅವರದೇ ಬಣ್ಣದಲ್ಲಿ ತೋರಿಸಿ",
+    "collapseScenes": "ದೃಶ್ಯಗಳನ್ನು ಮಡಚಿ",
+    "toggleSceneFold": "ಈ ದೃಶ್ಯವನ್ನು ಮಡಚಿ ಅಥವಾ ವಿಸ್ತರಿಸಿ",
+    "collapseAllScenes": "ಎಲ್ಲಾ ದೃಶ್ಯಗಳನ್ನು ಮಡಚಿ",
+    "expandAllScenes": "ಎಲ್ಲಾ ದೃಶ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಿ"
   },
   "tools": {
     "tools": "ಟೂಲ್ಸ್",
@@ -395,6 +402,8 @@
     "tableReadTip": "ಪ್ರತಿ ಪಾತ್ರಕ್ಕೆ ಒಂದು ಧ್ವನಿಯೊಂದಿಗೆ ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಗಟ್ಟಿಯಾಗಿ ಕೇಳಿ",
     "runLines": "ಸಂಭಾಷಣೆ ಅಭ್ಯಾಸ",
     "runLinesTip": "ಟೇಬಲ್ ರೀಡ್ ಉಳಿದ ಪಾತ್ರಗಳನ್ನು ಓದುವಾಗ ಒಂದು ಪಾತ್ರವನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ",
+    "teleprompter": "ಟೆಲಿಪ್ರಾಂಪ್ಟರ್",
+    "teleprompterTip": "ಕ್ಯಾಮೆರಾ ಅಥವಾ ಮೈಕ್ರೋಫೋನ್ ಮುಂದೆ ಸ್ಕ್ರಾಲ್ ಆಗುವ ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಪೂರ್ಣ ಪರದೆಯಲ್ಲಿ ಓದಿ",
     "writingGoalsSprints": "ಬರವಣಿಗೆ ಗುರಿಗಳು ಮತ್ತು ಸ್ಪ್ರಿಂಟ್‌ಗಳು…",
     "analytics": "ವಿಶ್ಲೇಷಣೆ",
     "scriptStatistics": "ಸ್ಕ್ರಿಪ್ಟ್ ಅಂಕಿಅಂಶಗಳು",
@@ -437,6 +446,10 @@
     "removeElementsTip": "ಒಂದು ಬಗೆಯ ಎಲ್ಲ ಅಂಶಗಳನ್ನು ಸ್ಕ್ರಿಪ್ಟ್‌ನಿಂದ ತೆಗೆಯಿರಿ, ಅಥವಾ ಅವಿಲ್ಲದ ಪ್ರತಿ ಮಾಡಿ",
     "shortenScript": "ಸ್ಕ್ರಿಪ್ಟ್ ಚಿಕ್ಕದಾಗಿಸಿ…",
     "shortenScriptTip": "ಸ್ಕ್ರಿಪ್ಟ್ ಕಳೆದುಕೊಳ್ಳಬಹುದಾದ ಸಾಲುಗಳನ್ನು ಹುಡುಕಿ: ಹೆಚ್ಚುವರಿ ಖಾಲಿ ಜಾಗಗಳು ಮತ್ತು ಒಂದೆರಡು ಪದಗಳಲ್ಲಿ ಮುಗಿಯುವ ಪ್ಯಾರಾಗಳು",
+    "characterArcs": "ಪಾತ್ರಗಳ ಆರ್ಕ್‌ಗಳು…",
+    "characterArcsTip": "ಪ್ರತಿ ದೃಶ್ಯದಲ್ಲಿ ಪ್ರತಿ ಪಾತ್ರ ಎಲ್ಲಿದೆ, ಒಂದು ಗ್ರಿಡ್‌ನಲ್ಲಿ",
+    "storyBible": "ಕಥೆಯ ಬೈಬಲ್…",
+    "storyBibleTip": "ವಸ್ತುಗಳು, ಸ್ಥಳಗಳು, ನಿಯಮಗಳು ಮತ್ತು ಕಥಾಲೋಕ; ಪರಸ್ಪರ ಮತ್ತು ಪಾತ್ರಗಳೊಂದಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ",
     "thesaurus": "ಸಮಾನಾರ್ಥಕ ಕೋಶ…"
   },
   "help": {
