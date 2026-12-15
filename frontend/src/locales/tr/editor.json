@@ -275,6 +275,7 @@
     "describeAction": "Aksiyonu anlatın...",
     "actionDescription": "Aksiyon açıklaması...",
     "bodyText": "Gövde metni...",
+    "prose": "Düzyazı...",
     "preRoll": "Giriş metni...",
     "panelDescription": "Sanatçının bu karede çizdiği..."
   },
@@ -326,5 +327,9 @@
     "title": "Kim ne yazdı:",
     "none": "Henüz bir ortak çalışma oturumundan metin yok",
     "hide": "Kim ne yazdı gizle"
+  },
+  "sceneFolding": {
+    "collapse": "Sahneyi daralt",
+    "expand": "Sahneyi genişlet"
   }
 }

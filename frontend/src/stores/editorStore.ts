@@ -8,6 +8,7 @@ import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/ch
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
+import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
@@ -22,6 +23,7 @@ import {
   type FootnoteMarkerStyle,
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
+import type { StoryRole } from '../utils/setupPayoff';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -580,6 +582,10 @@ export const NOTE_COLORS = [
 
 export type NoteColor = typeof NOTE_COLORS[number]['name'];
 
+export function noteColorHex(name: NoteColor): string {
+  return (NOTE_COLORS.find((color) => color.name === name) ?? NOTE_COLORS[0]).hex;
+}
+
 export interface NoteInfo extends NoteThread {
   id: string;
   content: string;
@@ -605,6 +611,10 @@ export interface NoteInfo extends NoteThread {
   /** Height in 12pt lines of this note's images, measured once after they load
    *  and then persisted, so the space reserved on the page stops guessing. */
   printImageLines?: number;
+  /** Marks the text as a setup, or as the payoff of the setup note `setupId`
+   *  (utils/setupPayoff). Optional, so older documents read back as neither. */
+  storyRole?: StoryRole;
+  setupId?: string;
 }
 
 /** Where a printing note goes. */
@@ -976,6 +986,9 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** Mind maps and mood boards (utils/visualBoards). */
+  visualBoards: VisualBoard[];
+  setVisualBoards: (boards: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1701,6 +1714,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  visualBoards: [],
+  setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   addPlotline: () => {

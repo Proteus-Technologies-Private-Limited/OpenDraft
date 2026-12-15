@@ -275,6 +275,7 @@
     "describeAction": "Describe the action...",
     "actionDescription": "Action description...",
     "bodyText": "Body text...",
+    "prose": "Prose...",
     "preRoll": "Pre-roll text...",
     "panelDescription": "What the artist draws in this panel..."
   },
@@ -326,5 +327,9 @@
     "title": "Who wrote what:",
     "none": "No text from a collaboration session yet",
     "hide": "Hide who wrote what"
+  },
+  "sceneFolding": {
+    "collapse": "Collapse scene",
+    "expand": "Expand scene"
   }
 }

@@ -38,6 +38,16 @@
       "name": "Guion AV (dos columnas)",
       "description": "Guion de audio | video a dos columnas: comerciales, video corporativo, documental. Cada fila une un plano de video con su audio.",
       "tagline": "Guion de comercial / corporativo / documental a dos columnas"
+    },
+    "manuscript": {
+      "name": "Manuscrito",
+      "description": "Una novela u otro libro en formato de manuscrito estándar: capítulos que empiezan en página nueva, párrafos a doble espacio con sangría en la primera línea y separadores de escena.",
+      "tagline": "Novela / manuscrito en prosa, a doble espacio, capítulo a capítulo"
+    },
+    "shortStory": {
+      "name": "Relato corto",
+      "description": "Un relato corto en formato de manuscrito estándar: datos de contacto y recuento de palabras en la parte superior de la portada, párrafos a doble espacio, # entre escenas y un encabezado con apellido / título / página.",
+      "tagline": "Manuscrito de relato corto (Shunn), a doble espacio, recuento de palabras arriba"
     }
   },
   "group": {
@@ -45,7 +55,8 @@
     "stage": "Teatro",
     "audio": "Audio",
     "comics": "Cómics",
-    "av": "AV"
+    "av": "AV",
+    "prose": "Prosa"
   },
   "picker": {
     "title": "Elegir formato de guion",
@@ -131,6 +142,7 @@
     "spaceBefore": "Espacio previo (líneas)",
     "leftIndent": "Sangría izquierda (pulg.)",
     "rightIndent": "Sangría derecha (pulg.)",
+    "firstLineIndent": "Sangría de primera línea (pulg.)",
     "nextOnEnter": "Siguiente con Intro",
     "nextOnTab": "Siguiente con Tab",
     "placeholderText": "Texto de ejemplo",
@@ -215,6 +227,7 @@
     "field": {
       "leftIndent": "Sangría izquierda {{from}} → {{to}}",
       "rightIndent": "Sangría derecha {{from}} → {{to}}",
+      "firstLineIndent": "Sangría de primera línea {{from}} → {{to}}",
       "textAlign": "Alineación {{from}} → {{to}}",
       "marginTop": "Líneas en blanco antes {{from}} → {{to}}",
       "lineHeight": "Interlineado {{from}} → {{to}}",

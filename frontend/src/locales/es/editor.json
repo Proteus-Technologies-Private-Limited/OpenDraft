@@ -277,6 +277,7 @@
     "describeAction": "Describe la acción...",
     "actionDescription": "Descripción de la acción...",
     "bodyText": "Texto principal...",
+    "prose": "Prosa...",
     "preRoll": "Texto de apertura...",
     "panelDescription": "Lo que el artista dibuja en esta viñeta..."
   },
@@ -329,5 +330,9 @@
     "title": "Quién escribió qué:",
     "none": "Aún no hay texto de una sesión de colaboración",
     "hide": "Ocultar quién escribió qué"
+  },
+  "sceneFolding": {
+    "collapse": "Contraer escena",
+    "expand": "Expandir escena"
   }
 }

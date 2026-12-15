@@ -18,6 +18,8 @@ class TemplateCreate(BaseModel):
     forceBreakBefore: list[str] | None = None
     # Script-wide line spacing (1 = standard). See frontend utils/lineSpacing.ts.
     lineSpacing: float | None = None
+    # First-line indent in inches per element id. See frontend utils/firstLineIndent.ts.
+    firstLineIndent: dict | None = None
     createdAt: str | None = None
     updatedAt: str | None = None
 
@@ -29,6 +31,7 @@ class TemplateUpdate(BaseModel):
     rules: dict | None = None
     forceBreakBefore: list[str] | None = None
     lineSpacing: float | None = None
+    firstLineIndent: dict | None = None
 
 
 @router.get("/")

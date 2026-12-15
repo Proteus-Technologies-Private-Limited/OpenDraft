@@ -560,7 +560,10 @@
     "docxNoBody": "वैध .docx फाइल नाही: <w:body> गहाळ आहे",
     "highlandNoFountain": "Highland पटकथा नाही: फाइलमध्ये text.fountain{{contents}} मजकूर नाही.",
     "highlandNotFountain": "हा Highland दस्तऐवज Fountain ऐवजी {{name}} म्हणून साठवलेला आहे, म्हणून तो Fountain मजकूर म्हणून वाचला; इम्पोर्टनंतर घटक प्रकार तपासा.",
-    "highlandImages": "Highland फाइलमध्ये साठवलेली चित्रे इम्पोर्ट झाली नाहीत."
+    "highlandImages": "Highland फाइलमध्ये साठवलेली चित्रे इम्पोर्ट झाली नाहीत.",
+    "scrivenerNoProject": "या संग्रहात कोणताही Scrivener प्रकल्प नाही. संपूर्ण .scriv फोल्डर zip करा आणि ते zip आयात करा.",
+    "scrivenerEmpty": "या Scrivener प्रकल्पाच्या Draft फोल्डरमध्ये आयात करण्यासाठी कोणताही मजकूर नाही.",
+    "scrivenerZip": ".scrivx फाइल येथे एकटी वाचता येत नाही. ती ज्या .scriv फोल्डरमध्ये आहे ते संपूर्ण zip करा आणि ते zip आयात करा."
   },
   "export": {
     "twoUpPageSize": "पृष्ठ आकार वैध नाही, म्हणून पृष्ठे एका शीटवर दोन अशी ठेवता येत नाहीत.",
@@ -568,6 +571,7 @@
     "twoUpStructure": "पृष्ठे एका शीटवर दोन अशी ठेवता आली नाहीत: PDF ची रचना अनपेक्षित होती.",
     "twoUpPageStructure": "पृष्ठे एका शीटवर दोन अशी ठेवता आली नाहीत: पृष्ठ {{page}} ची रचना अनपेक्षित होती.",
     "avEmpty": "या दस्तऐवजात एक्स्पोर्ट करण्यासाठी AV मजकूर नाही.",
+    "subtitlesEmpty": "सबटायटल करण्यासाठी कोणताही संवाद नाही.",
     "cannotWrite": "OpenDraft .{{format}} फाइल्स लिहू शकत नाही."
   },
   "file": {

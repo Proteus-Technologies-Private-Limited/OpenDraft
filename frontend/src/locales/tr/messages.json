@@ -560,7 +560,10 @@
     "docxNoBody": "Geçerli bir .docx dosyası değil: <w:body> eksik",
     "highlandNoFountain": "Bir Highland senaryosu değil: dosyada text.fountain{{contents}} yok.",
     "highlandNotFountain": "Bu Highland belgesi Fountain yerine {{name}} olarak saklanmış; bu yüzden Fountain metni olarak okundu. İçe aktardıktan sonra öğe türlerini kontrol edin.",
-    "highlandImages": "Highland dosyasında saklanan resimler içe aktarılmadı."
+    "highlandImages": "Highland dosyasında saklanan resimler içe aktarılmadı.",
+    "scrivenerNoProject": "Bu arşivde Scrivener projesi yok. .scriv klasörünün tamamını zip'leyip o zip'i içe aktarın.",
+    "scrivenerEmpty": "Bu Scrivener projesinin Draft klasöründe içe aktarılacak metin yok.",
+    "scrivenerZip": "Bir .scrivx dosyası burada tek başına okunamaz. Onu içeren .scriv klasörünün tamamını zip'leyip o zip'i içe aktarın."
   },
   "export": {
     "twoUpPageSize": "Sayfa boyutu geçerli değil; bu yüzden sayfalar kâğıt başına ikiye yerleştirilemiyor.",
@@ -568,6 +571,7 @@
     "twoUpStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: PDF beklenmedik bir yapıya sahipti.",
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
+    "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {

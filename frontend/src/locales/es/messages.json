@@ -583,7 +583,10 @@
     "docxNoBody": "No es un archivo .docx válido: falta <w:body>",
     "highlandNoFountain": "No es un guion de Highland: el archivo no tiene text.fountain{{contents}}.",
     "highlandNotFountain": "Este documento de Highland se guarda como {{name}} y no como Fountain, así que se leyó como texto Fountain; revisa los tipos de elemento después de importar.",
-    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron."
+    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron.",
+    "scrivenerNoProject": "Este archivo no contiene ningún proyecto de Scrivener. Comprime toda la carpeta .scriv en un zip e importa el zip.",
+    "scrivenerEmpty": "La carpeta Draft de este proyecto de Scrivener no tiene texto para importar.",
+    "scrivenerZip": "Un archivo .scrivx no se puede leer solo aquí. Comprime en un zip toda la carpeta .scriv que lo contiene e importa el zip."
   },
   "export": {
     "twoUpPageSize": "El tamaño de página no es válido, así que no se pueden poner las páginas de dos en dos por hoja.",
@@ -591,6 +594,7 @@
     "twoUpStructure": "No se pudieron poner las páginas de dos en dos por hoja: el PDF tenía una estructura inesperada.",
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
+    "subtitlesEmpty": "No hay diálogo que subtitular.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {
