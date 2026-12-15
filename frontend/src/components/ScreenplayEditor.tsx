@@ -59,6 +59,8 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
+import { AutoParentheses } from '../editor/extensions/AutoParentheses';
+import { PARENTHETICAL, wrapEmptyParenthetical } from '../editor/autoParentheses';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
@@ -2305,7 +2307,11 @@ const ScreenplayEditor: React.FC = () => {
             const isBuiltIn = ALL_ELEMENT_TYPES.includes(nextId as ElementType);
 
             if (isBuiltIn) {
-              return editor.chain().splitBlock().setNode(nextId).run();
+              // A new, empty direction line starts as "()" with the cursor
+              // between (#438; editor/autoParentheses).
+              return editor.chain().splitBlock().setNode(nextId)
+                .command(({ tr }) => { if (nextId === PARENTHETICAL) wrapEmptyParenthetical(tr); return true; })
+                .run();
             } else {
               // Custom element
               const nextRule = activeTemplate.rules[nextId];
@@ -2408,7 +2414,7 @@ const ScreenplayEditor: React.FC = () => {
       }),
       SceneHeading, Action, Character, Dialogue, Parenthetical,
       Transition, General, Shot, NewAct, EndOfAct, Lyrics,
-      Section, Note, SmartPunctuation,
+      Section, Note, SmartPunctuation, AutoParentheses,
       ShowEpisode, CastList, DualDialogue, DualDialogueColumn, TitlePage,
       AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
       ElementNumbers.configure({
