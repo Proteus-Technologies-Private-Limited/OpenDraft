@@ -45,12 +45,15 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, elementIdOf } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
+import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
+import { activeTemplate, printStyleResolver } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { titlePageAlignment } from './customTitlePage';
+import { titlePageAlignment, titlePageStyleField } from './customTitlePage';
+import { titlePageRuleId } from '../stores/formattingTypes';
 import { extractAvBodies } from './avDocument';
 import { buildAvTable, buildAvTotalParagraph, type AvDocxImage } from './avDocxTable';
 import { avRowNodes, avFrameKey } from './avPdfTable';
@@ -104,14 +107,11 @@ const STYLE_NAMES: Record<string, string> = {
   lyrics: 'Lyrics', showEpisode: 'Show/Episode', castList: 'Cast List',
 };
 
-const UPPERCASE_TYPES = new Set([
-  'sceneHeading', 'character', 'transition', 'shot', 'newAct', 'endOfAct', 'castList',
-]);
-const CENTERED_TYPES = new Set(['newAct', 'endOfAct', 'showEpisode']);
-const RIGHT_ALIGNED_TYPES = new Set(['transition']);
-const BOLD_TYPES = new Set(['sceneHeading', 'newAct', 'endOfAct', 'showEpisode']);
-const ITALIC_TYPES = new Set(['lyrics', 'parenthetical']);
-const UNDERLINE_TYPES = new Set(['newAct']);
+// Each element's case, weight and alignment, from the template the script is
+// exported with (utils/printStyle). Set at the start of every export and read
+// only while the document is built, which runs without an await, so two
+// exports cannot interleave here (the PDF renderer, which awaits, keeps its own).
+let printStyle = printStyleResolver(null);
 
 // --- Run extraction ---
 
@@ -122,18 +122,16 @@ function extractRuns(node: JSONContent): RunStyle[] {
   return jsonBlockRuns(node);
 }
 
-function applyTypeStyles(runs: RunStyle[], typeName: string): RunStyle[] {
-  const forceBold = BOLD_TYPES.has(typeName);
-  const forceItalic = ITALIC_TYPES.has(typeName);
-  const forceUnderline = UNDERLINE_TYPES.has(typeName);
-  const forceUpper = UPPERCASE_TYPES.has(typeName);
-  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper) return runs;
+function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower, fontFamily } = printStyle(elementId);
+  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower && !fontFamily) return runs;
   return runs.map((r) => ({
     ...r,
-    text: forceUpper ? r.text.toUpperCase() : r.text,
+    text: forceUpper ? r.text.toUpperCase() : forceLower ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
+    fontFamily: r.fontFamily || fontFamily || undefined,
   }));
 }
 
@@ -208,9 +206,11 @@ function indentForType(typeName: string, layout: PageLayout): IndentTwips {
   };
 }
 
-function alignmentForType(typeName: string): (typeof AlignmentType)[keyof typeof AlignmentType] {
-  if (CENTERED_TYPES.has(typeName)) return AlignmentType.CENTER;
-  if (RIGHT_ALIGNED_TYPES.has(typeName)) return AlignmentType.RIGHT;
+function alignmentForType(elementId: string): (typeof AlignmentType)[keyof typeof AlignmentType] {
+  const { align } = printStyle(elementId);
+  if (align === 'center') return AlignmentType.CENTER;
+  if (align === 'right') return AlignmentType.RIGHT;
+  if (align === 'justify') return AlignmentType.JUSTIFIED;
   return AlignmentType.LEFT;
 }
 
@@ -358,16 +358,17 @@ function buildTitlePageFlow(
     // the title — which is bold, uppercased and possibly 72pt.
     const field = node.type === 'titlePage' ? ((node.attrs?.field as string) || 'title') : 'blank';
     const isTitle = field === 'title';
-    const alignment = titlePageAlignment(field, node.attrs?.tpCustom ? node.attrs.tpAlign : undefined);
+    const alignment = titlePageAlignment(field, node.attrs?.tpAlign);
     const align = alignment === 'left' ? AlignmentType.LEFT
       : alignment === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER;
     const size = isTitle ? (Number(node.attrs?.tpTitleFontSize) || 12) * 2 : FONT_SIZE_HALFPT;
     const lines = nodeText(node).split('\n');
+    const font = printStyle(titlePageRuleId(titlePageStyleField(field))).fontFamily || docFont;
     const children = lines.map((line, idx) => {
       const txt = isTitle ? line.toUpperCase() : line;
       return new TextRun({
         text: txt,
-        font: runFont(txt, docFont),
+        font: runFont(txt, font),
         size,
         bold: isTitle || undefined,
         break: idx > 0 ? 1 : undefined,
@@ -400,14 +401,17 @@ function buildElementParagraph(
   highlightOpts: DocxHighlightOptions = {},
   /** The paragraph's line pitch (utils/lineSpacing); 12pt at standard spacing. */
   lineHeightPt: number = LINE_HEIGHT_PT,
+  /** The template's first-line indents (utils/firstLineIndent). */
+  firstLineIndents: FirstLineIndentSource | null = null,
 ): Paragraph {
   const typeName = node.type || 'general';
   const padding = DUAL_PADDING[typeName] ?? [0.3, 0.1];
   const scale = dualColumn ? Math.min(1, dualColumn.width / (3 * TWIPS_PER_INCH)) : 1;
   const indent = dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout);
-  let alignment = alignmentForType(typeName);
+  const elementId = elementIdOf(node);
+  let alignment = alignmentForType(elementId);
   const sb = dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[typeName] ?? 0) * LINE_HEIGHT_PT;
-  const styledRuns = applyTypeStyles(extractRuns(node), typeName);
+  const styledRuns = applyTypeStyles(extractRuns(node), elementId);
   let children: (TextRun | FootnoteReferenceRun | EndnoteReferenceRun)[] = buildTextRuns(styledRuns, docFont, refs, isEndnote, highlightOpts);
 
   // A revised paragraph's mark, in the right margin where the PDF prints it.
@@ -454,7 +458,7 @@ function buildElementParagraph(
       text: number, font: runFont(number, docFont), size: FONT_SIZE_HALFPT,
       bold: false, italics: false, allCaps: false,
     });
-    if (alignmentForType(typeName) === AlignmentType.LEFT && alignment === AlignmentType.LEFT) {
+    if (alignmentForType(elementId) === AlignmentType.LEFT && alignment === AlignmentType.LEFT) {
       hanging = dualColumn ? Math.min(TWIPS_PER_INCH / 4, indent.left) : TWIPS_PER_INCH;
       tabStops = [
         { type: TabStopType.RIGHT, position: dualColumn ? Math.max(0, indent.left - Math.round(0.15 * TWIPS_PER_INCH)) : indent.left - Math.round(0.15 * TWIPS_PER_INCH) },
@@ -468,6 +472,8 @@ function buildElementParagraph(
     }
   }
 
+  const firstLine = dualColumn ? 0 : Math.round(firstLineIndentIn(firstLineIndents, elementId) * TWIPS_PER_INCH);
+
   return new Paragraph({
     alignment,
     ...(tabStops ? { tabStops } : {}),
@@ -475,7 +481,7 @@ function buildElementParagraph(
     indent: {
       left: indent.left,
       right: indent.right,
-      ...(hanging !== undefined ? { hanging } : {}),
+      ...(hanging !== undefined ? { hanging } : firstLine ? { firstLine } : {}),
     },
     pageBreakBefore: pageBreakBefore || undefined,
     ...(dualColumn ? { keepNext: ['character', 'parenthetical'].includes(typeName) } : {}),
@@ -793,6 +799,9 @@ export async function exportDocx(
   // How far apart each element's lines are drawn — the template's line
   // spacing, which the editor's pagination reads too.
   const lineSpacing = getLineSpacing();
+  const template = activeTemplate();
+  const firstLineIndents = template;
+  printStyle = printStyleResolver(template);
 
   // Tables live alongside paragraphs: an AV body is written as a real Word
   // table so Word repeats its header row and keeps each shot whole.
@@ -879,6 +888,7 @@ export async function exportDocx(
         undefined,
         highlightOpts,
         LINE_HEIGHT_PT * lineSpacing.multiplierOf(bodyNodes[i] as { type?: string; attrs?: Record<string, unknown> }),
+        firstLineIndents,
       ),
     );
   }

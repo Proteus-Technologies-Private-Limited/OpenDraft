@@ -230,7 +230,10 @@
     "untitledPreview": "ADSIZ",
     "includeInOutput": "Yazdırırken veya PDF ya da Word olarak dışa aktarırken kapak sayfasını dahil et",
     "includeInOutputHelp": "Hemen geçerli olur ve bu cihazda hatırlanır. Final Draft, Fountain ve Fade In dosyaları kapak sayfasını her zaman taşır.",
-    "delete": "Kapak sayfasını sil"
+    "delete": "Kapak sayfasını sil",
+    "wordCount": "Sözcük sayısı",
+    "wordCountValue": "yaklaşık {{words}} sözcük",
+    "wordCountHint": "Siz yazdıkça güncel tutulur: yalnızca sayı değişir, satırı istediğiniz gibi yazabilirsiniz."
   },
   "formatPanel": {
     "image": "Resim",

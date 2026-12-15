@@ -1,4 +1,6 @@
 // Final Draft XML (.fdx) exporter — full formatting & layout support
+import { firstLineIndentIn } from './firstLineIndent';
+import { activeTemplate } from './printStyle';
 import { pluginDataFdxLines } from './pluginData';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
@@ -175,6 +177,8 @@ function buildElementSettings(
   size: string,
   /** Each element's line spacing, as Final Draft's `Spacing` (1 = single). */
   spacing: (elementId: string) => string = () => '1',
+  /** Each element's first-line indent, as Final Draft's `FirstIndent` (inches). */
+  firstIndent: (elementId: string) => number = () => 0,
 ): string {
   // lm = left margin (Action LeftIndent), ri = Action RightIndent
   const f = (n: number) => n.toFixed(2);
@@ -192,7 +196,7 @@ function buildElementSettings(
   </ElementSettings>
   <ElementSettings Type="Action">
     <FontSpec AdornmentStyle="0" Background="#FFFFFFFFFFFF" Color="#000000000000" Font="${esc(font)}" RevisionID="0" Size="${esc(size)}" Style=""/>
-    <ParagraphSpec Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="${f(lm)}" RightIndent="${f(ri)}" SpaceBefore="12" Spacing="${spacing('action')}" StartsNewPage="No"/>
+    <ParagraphSpec Alignment="Left" FirstIndent="${f(firstIndent('action'))}" Leading="Regular" LeftIndent="${f(lm)}" RightIndent="${f(ri)}" SpaceBefore="12" Spacing="${spacing('action')}" StartsNewPage="No"/>
     <Behavior PaginateAs="Action" ReturnKey="Action" Shortcut="2"/>
   </ElementSettings>
   <ElementSettings Type="Character">
@@ -222,7 +226,7 @@ function buildElementSettings(
   </ElementSettings>
   <ElementSettings Type="General">
     <FontSpec AdornmentStyle="0" Background="#FFFFFFFFFFFF" Color="#000000000000" Font="${esc(font)}" RevisionID="0" Size="${esc(size)}" Style=""/>
-    <ParagraphSpec Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="${f(lm)}" RightIndent="${f(ri)}" SpaceBefore="0" Spacing="${spacing('general')}" StartsNewPage="No"/>
+    <ParagraphSpec Alignment="Left" FirstIndent="${f(firstIndent('general'))}" Leading="Regular" LeftIndent="${f(lm)}" RightIndent="${f(ri)}" SpaceBefore="0" Spacing="${spacing('general')}" StartsNewPage="No"/>
     <Behavior PaginateAs="General" ReturnKey="General" Shortcut="0"/>
   </ElementSettings>
   <ElementSettings Type="Cast List">
@@ -421,7 +425,8 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   // script opened up here opens up there — and comes back the same way.
   const lineSpacing = options.template ? lineSpacingResolver(options.template) : getLineSpacing();
   lines.push(buildElementSettings(leftIndent, rightIndent, docFont, docFontSize,
-    (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId }))));
+    (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId })),
+    (elementId) => firstLineIndentIn(options.template ?? activeTemplate(), elementId)));
   lines.push('');
 
   // Header and footer — the document's own settings, not a fixed page number.
@@ -457,6 +462,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   let tpCopyright = '';
   let tpWgaRegistration = '';
   let tpNotes = '';
+  let tpWordCount = '';
   const customTitle = readCustomTitleFields(doc.content ?? []);
   const attrs = customTitle ?? doc.content?.find(node =>
     node.type === 'titlePage' && titlePageAttrsCarryData(node.attrs),
@@ -471,6 +477,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     tpCopyright = attrs.tpCopyright || '';
     tpWgaRegistration = attrs.tpWgaRegistration || '';
     tpNotes = attrs.tpNotes || '';
+    tpWordCount = attrs.tpWordCount || '';
   }
   if (tpTitle) {
     lines.push(`      <Paragraph Type="General" Alignment="Center" SpaceBefore="288"><Text>${esc(tpTitle)}</Text></Paragraph>`);
@@ -491,6 +498,9 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     for (const line of tpContact.split('\n')) {
       lines.push(`      <Paragraph Type="General" Alignment="Right"><Text>${esc(line)}</Text></Paragraph>`);
     }
+  }
+  if (tpWordCount) {
+    lines.push(`      <Paragraph Type="General" Alignment="Right"><Text>${esc(tpWordCount)}</Text></Paragraph>`);
   }
   if (tpCopyright) {
     lines.push(`      <Paragraph Type="General"><Text>${esc(tpCopyright)}</Text></Paragraph>`);

@@ -400,6 +400,16 @@
     "titlePlaceholder": "Not başlığı...",
     "generalPlaceholder": "Notunuzu yazın...",
     "generalPrintTitle": "Genel not yalnızca senaryonun sonunda yazdırılabilir",
-    "deleteGeneralConfirm": "Bu genel not silinsin mi?"
+    "deleteGeneralConfirm": "Bu genel not silinsin mi?",
+    "setupBadge": "Hazırlık",
+    "unpaidSetupBadge": "Hazırlık · karşılıksız",
+    "payoffBadge": "Karşılık",
+    "payoffNoSetupBadge": "Karşılık · hazırlıksız",
+    "storyLinkTitle": "Hazırlık veya karşılık",
+    "storyLinkNone": "Hazırlık ya da karşılık değil",
+    "storyLinkSetup": "Hazırlık",
+    "storyLinkPayoff": "Karşılık, bağlı hazırlık yok",
+    "storyLinkPaysOff": "Karşılığı: {{setup}}",
+    "storyLinkUntitled": "Adsız hazırlık"
   }
 }

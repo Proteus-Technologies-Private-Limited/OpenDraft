@@ -400,6 +400,23 @@
       "label": "Character Arcs",
       "description": "Where each character stands in each scene, from Tools → Character Arcs",
       "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
+    },
+    "bechdel": {
+      "label": "Bechdel Test",
+      "description": "Scenes where two named women talk to each other about something other than a man, using the gender in character profiles",
+      "femaleWords": "female, woman, women, girl, f, she, her, feminine",
+      "maleWords": "male, man, men, boy, m, he, him, masculine",
+      "manWords": "he, him, his, himself, man, men, boy, boys, guy, guys, husband, boyfriend, father, dad, son, brother, uncle, grandfather, mister, sir, mr",
+      "fewWomen": "Fails: fewer than two named women. Set a gender in their character profiles.",
+      "noConversation": "Fails: no two named women talk to each other",
+      "passes": "Passes · scenes: {{scenes}}",
+      "onlyMen": "Fails: every conversation between women mentions a man",
+      "columns": {
+        "women": "Women",
+        "conversations": "Conversations",
+        "passes": "Passes",
+        "line": "Opening Line"
+      }
     }
   },
   "backup": {
@@ -548,7 +565,10 @@
     "docxNoBody": "Not a valid .docx file: missing <w:body>",
     "highlandNoFountain": "Not a Highland screenplay: the file has no text.fountain{{contents}}.",
     "highlandNotFountain": "This Highland document is stored as {{name}} rather than Fountain, so it was read as Fountain text; check the element types after import.",
-    "highlandImages": "Images stored in the Highland file were not imported."
+    "highlandImages": "Images stored in the Highland file were not imported.",
+    "scrivenerNoProject": "This archive holds no Scrivener project. Zip the whole .scriv folder and import the zip.",
+    "scrivenerEmpty": "This Scrivener project's Draft folder has no text to import.",
+    "scrivenerZip": "A .scrivx file cannot be read on its own here. Zip the whole .scriv folder that holds it and import the zip."
   },
   "export": {
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",
@@ -556,6 +576,7 @@
     "twoUpStructure": "Could not put the pages two to a sheet: the PDF had an unexpected structure.",
     "twoUpPageStructure": "Could not put the pages two to a sheet: page {{page}} had an unexpected structure.",
     "avEmpty": "This document has no AV content to export.",
+    "subtitlesEmpty": "There is no dialogue to subtitle.",
     "cannotWrite": "OpenDraft cannot write .{{format}} files."
   },
   "file": {

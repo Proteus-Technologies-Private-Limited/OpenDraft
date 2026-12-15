@@ -77,8 +77,6 @@
 <w:r>
 <w:rPr>
 <w:rFonts w:ascii="Courier Prime" w:cs="Courier Prime" w:eastAsia="Courier Prime" w:hAnsi="Courier Prime"/>
-<w:i/>
-<w:iCs/>
 <w:sz w:val="24"/>
 <w:szCs w:val="24"/>
 </w:rPr>
@@ -209,8 +207,6 @@
 <w:r>
 <w:rPr>
 <w:rFonts w:ascii="Courier Prime" w:cs="Courier Prime" w:eastAsia="Courier Prime" w:hAnsi="Courier Prime"/>
-<w:i/>
-<w:iCs/>
 <w:sz w:val="24"/>
 <w:szCs w:val="24"/>
 </w:rPr>
@@ -341,8 +337,6 @@
 <w:r>
 <w:rPr>
 <w:rFonts w:ascii="Courier Prime" w:cs="Courier Prime" w:eastAsia="Courier Prime" w:hAnsi="Courier Prime"/>
-<w:i/>
-<w:iCs/>
 <w:sz w:val="24"/>
 <w:szCs w:val="24"/>
 </w:rPr>
@@ -473,8 +467,6 @@
 <w:r>
 <w:rPr>
 <w:rFonts w:ascii="Courier Prime" w:cs="Courier Prime" w:eastAsia="Courier Prime" w:hAnsi="Courier Prime"/>
-<w:i/>
-<w:iCs/>
 <w:sz w:val="24"/>
 <w:szCs w:val="24"/>
 </w:rPr>

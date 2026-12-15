@@ -2460,6 +2460,43 @@ body {
   text-align: left;
 }
 
+/* Collapsible scenes (editor/extensions/SceneFolding): a toggle in the left
+   margin of every heading; a folded scene shows only its heading. */
+.sp-fold-toggle {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.15in);
+  width: 1.4em;
+  height: 1.2em;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: normal;
+  line-height: 1.2em;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  transition: opacity .12s;
+}
+.sp-fold-toggle::before { content: '\25BE'; }
+.sp-fold-toggle.is-folded::before { content: '\25B8'; }
+/* Folded points the way the text reads. */
+.sp-fold-toggle.is-folded:dir(rtl)::before,
+.scene-heading[dir="rtl"] > .sp-fold-toggle.is-folded::before { content: '\25C2'; }
+.show-scene-numbers .sp-fold-toggle { right: calc(100% + 0.75in); }
+.scene-heading:hover > .sp-fold-toggle,
+.sp-fold-toggle:focus-visible,
+.sp-fold-toggle.is-folded { opacity: .55; }
+.sp-fold-toggle:hover { opacity: 1; background: var(--fd-overlay-subtle); }
+@media (hover: none) { .sp-fold-toggle { opacity: .4; } }
+.sp-scene-folded { text-decoration: underline dotted; text-underline-offset: 4px; }
+@media screen { .sp-folded-away { display: none !important; } }
+@media print { .sp-fold-toggle { display: none; } .sp-scene-folded { text-decoration: none; } }
+
 /* Element numbers (utils/elementNumbers) — beside every element a format
    numbers, in the left margin, while .show-element-numbers is on the page.
    The attribute is a decoration (editor/extensions/ElementNumbers), never in
@@ -15775,6 +15812,23 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 @media print {
   .app-container.focus-dim .ProseMirror * { opacity: 1 !important; }
 }
+
+/* The strip: words, goal and page, quiet along the bottom. */
+.focus-strip {
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  padding: 4px 16px; min-height: 28px; flex-shrink: 0;
+  font-size: 12px; color: var(--fd-text-muted); background: var(--fd-bg);
+  opacity: 0.55; transition: opacity 0.2s ease;
+}
+.focus-strip:hover, .focus-strip:focus-within { opacity: 1; }
+.focus-strip:empty { display: none; }
+
+/* Text only: one sheet the colour of the page, with no edges or page gaps. */
+.app-container.focus-plain :is(.editor-main, .focus-strip) { background: var(--page-paper); }
+.app-container.focus-plain .page { outline: none; box-shadow: none; }
+@media print {
+  .focus-strip { display: none !important; }
+}
 /* ============ DIALOGUE TUNER (View → Panels → Dialogue Tuner) ============ */
 /* The panel shell comes from .tags-panel (layout, phone and tablet overlay). */
 .tags-panel.dialogue-tuner { width: 380px; }
@@ -16327,6 +16381,62 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   font-size: 9px;
   color: var(--fd-text-muted);
 }
+/* Setups and payoffs: a dot per note, an arc from each setup to its payoffs.
+   The dots sit at the bottom so the arcs can rise above them. */
+.story-timeline-links-label {
+  height: 34px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.story-timeline-links {
+  position: relative;
+  height: 34px;
+  align-items: flex-end;
+}
+.story-timeline-link-cell {
+  height: 14px;
+  padding: 0 2px 3px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.story-timeline-link-cell:hover .story-timeline-setup,
+.story-timeline-link-cell:hover .story-timeline-payoff { outline: 1px solid var(--fd-accent); outline-offset: 1px; }
+.story-timeline-setup,
+.story-timeline-payoff {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--link-colour);
+  border: 1px solid var(--link-colour);
+}
+.story-timeline-setup { border-radius: 50%; }
+.story-timeline-payoff { transform: rotate(45deg) scale(0.85); }
+.story-timeline-setup.unlinked,
+.story-timeline-payoff.unlinked {
+  background: transparent;
+  border-style: dashed;
+}
+.story-timeline-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.story-timeline-arcs path {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+.story-timeline-arcs path.backwards { stroke-dasharray: 3 3; }
 
 /* Document-carried formats stay usable on narrow screens. */
 .document-template-card .template-select-item-info { flex-wrap: wrap; }
@@ -16644,6 +16754,24 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
+/* Outline: page targets per scene, totalled for acts and Sections. */
+.outline-act-row { display: flex; align-items: center; justify-content: space-between; }
+.outline-section-title { flex: 1; min-width: 0; }
+.outline-target-input {
+  width: 52px; flex-shrink: 0; padding: 2px 4px; font-size: 11px;
+  border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fd-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.outline-target-input:hover, .outline-target-input:focus { border-color: var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text); }
+.outline-target-input::placeholder { color: var(--fd-text-muted); opacity: 0.6; }
+.outline-target-progress {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--fd-text-muted); font-variant-numeric: tabular-nums;
+}
+.outline-target-bar { width: 48px; height: 4px; border-radius: 2px; background: var(--fd-border); overflow: hidden; }
+.outline-target-bar > span { display: block; height: 100%; background: var(--fd-accent); }
+.outline-target-progress.over .outline-target-bar > span { background: #d97706; }
 .outline-dot {
   width: 8px;
   height: 8px;
@@ -17366,3 +17494,27 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-context del { color: var(--fd-text-muted); }
 .project-rename-context ins { text-decoration: none; font-weight: 700; margin-inline-start: 4px; color: var(--fd-accent); }
 .project-rename-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
+.teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
+.teleprompter-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
+  background: #161616; font-size: 13px; opacity: 0.85;
+}
+.teleprompter-controls:hover, .teleprompter-controls:focus-within { opacity: 1; }
+.teleprompter-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.teleprompter-btn { background: transparent; border: 1px solid #555; color: inherit; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+.teleprompter-btn:hover { background: #2a2a2a; }
+.teleprompter-keys { color: #999; }
+.teleprompter-close { margin-inline-start: auto; }
+.teleprompter-box { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.teleprompter-scroll { flex: 1; overflow-y: auto; outline: none; cursor: pointer; }
+.teleprompter-text { max-width: 30em; margin: 0 auto; padding: 35vh 5vw 70vh; line-height: 1.35; }
+.teleprompter-text.mirrored { transform: scaleX(-1); }
+.teleprompter-line { margin: 0 0 0.6em; white-space: pre-wrap; }
+.teleprompter-line.heading { font-weight: 700; text-transform: uppercase; color: #ffd166; }
+.teleprompter-line.character { font-weight: 700; text-transform: uppercase; margin-bottom: 0.1em; color: #8ecae6; }
+.teleprompter-line.parenthetical, .teleprompter-line.direction { font-style: italic; color: #aaa; }
+.teleprompter-line.action, .teleprompter-line.transition { color: #ccc; }
+.teleprompter-guide { position: absolute; left: 0; right: 0; top: 35%; border-top: 2px solid rgba(255, 80, 80, 0.6); pointer-events: none; }
+@media (max-width: 600px) { .teleprompter-keys { display: none; } }

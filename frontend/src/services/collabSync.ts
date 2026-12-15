@@ -51,6 +51,7 @@ const SYNC_KEYS = [
   'beatColumns',
   'plotlines',
   'shootingSchedule',
+  'visualBoards',
   'productionContacts',
   'beatArrangeMode',
   // Revision Mode is per script, so every collaborator marks edits the same
@@ -145,6 +146,7 @@ export function startCollabSync(
       metaMap!.set('beatColumns', JSON.stringify(store.beatColumns));
       metaMap!.set('plotlines', JSON.stringify(store.plotlines));
       metaMap!.set('shootingSchedule', JSON.stringify(store.shootingSchedule));
+      metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
@@ -263,6 +265,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     beatColumns: JSON.stringify(s.beatColumns),
     plotlines: JSON.stringify(s.plotlines),
     shootingSchedule: JSON.stringify(s.shootingSchedule),
+    visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
@@ -521,6 +524,11 @@ function applyYjsToStore() {
     const sch = metaMap.get('shootingSchedule');
     if (sch) {
       try { store.setShootingSchedule(JSON.parse(sch)); } catch { /* ignore */ }
+    }
+
+    const vb = metaMap.get('visualBoards');
+    if (vb) {
+      try { store.setVisualBoards(JSON.parse(vb)); } catch { /* ignore */ }
     }
 
     const contacts = metaMap.get('productionContacts');

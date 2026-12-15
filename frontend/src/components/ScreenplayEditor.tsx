@@ -46,6 +46,7 @@ import {
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
@@ -58,7 +59,7 @@ import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
-import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, injectTemplateCss } from '../utils/templateCss';
+import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { fontScaleOf } from '../utils/fontScale';
@@ -128,6 +129,8 @@ import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
 import FormatPanel from './FormatPanel';
 import StatusBar from './StatusBar';
+import { StatusItem } from './StatusItems';
+import { useTypingSound } from '../hooks/useTypingSound';
 import SearchReplace, { createSearchPlugin } from './SearchReplace';
 import GoToPage from './GoToPage';
 import ElementPicker from './ElementPicker';
@@ -152,11 +155,13 @@ import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
 const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smarttype-popup, '
-  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel';
+  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel, .teleprompter';
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
 const NO_ENDNOTE_PAGES: EndnotePage[] = [];
+/** What Focus Mode's strip shows along the bottom (View → Focus Mode → Word count strip). */
+const FOCUS_STRIP_ITEMS = ['status-words', 'status-progress', 'status-page'];
 import { HANDWRITING_EVENT } from '../utils/handwriting';
 import { ELEMENT_MENU_EVENT } from '../utils/elementMenu';
 import { insertMacro, macroForEvent } from './macroActions';
@@ -1115,8 +1120,14 @@ const ScreenplayEditor: React.FC = () => {
   pageLayoutRef.current = pageLayout;
   // Phone view: the same pages, reflowed to the screen (see ViewLayout).
   const phoneView = viewLayout === 'phone' || (foldState.foldable && foldState.fold === 'book');
+  // Folded scenes (editor/extensions/SceneFolding) hide whole runs of the
+  // script, so the page breaks would land in the wrong places: while any scene
+  // is folded the sheet is drawn as in speed view.
+  const [scenesFolded, setScenesFolded] = useState(false);
   // Speed view: the page's sheet with the page breaks taken out, for drafting.
-  const speedView = viewLayout === 'speed';
+  // Focus Mode's text-only option writes on the same sheet.
+  const focusPlainActive = useEditorStore((s) => s.focusMode && s.focusPlain) && !isHistoryMode;
+  const speedView = viewLayout === 'speed' || focusPlainActive || scenesFolded;
   const phoneViewRef = useRef(phoneView);
   phoneViewRef.current = phoneView;
   // Speed view draws no gap between pages, so the overlay must not subtract
@@ -1866,7 +1877,13 @@ const ScreenplayEditor: React.FC = () => {
     const showContd = resolveMoresContds(pageLayoutRef.current).dialogueBreakContd;
     const newOverlays: OverlayInfo[] = [];
     for (const brk of breaks) {
-      const el = children[brk.nodeIndex];
+      let el = children[brk.nodeIndex] as HTMLElement | undefined;
+      if (!el) continue;
+      // A page that starts inside a folded scene has no height on screen: its
+      // marker goes on the folded heading above it, so the status bar and Go
+      // to Page land there instead of on whatever follows the fold.
+      let anchorIndex = brk.nodeIndex;
+      while (el && anchorIndex > 0 && el.classList.contains('sp-folded-away')) el = children[--anchorIndex] as HTMLElement | undefined;
       if (!el) continue;
       const dualGap = brk.dualRow === undefined ? null
         : el.querySelector<HTMLElement>(`[data-dual-row="${brk.dualRow}"]`);
@@ -2409,6 +2426,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
+      SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {
           const st = useEditorStore.getState();
@@ -2554,11 +2572,11 @@ const ScreenplayEditor: React.FC = () => {
       const titlePageCss = generateTemplateCss(template, pageLayout, { titlePageOnly: true });
       // Line spacing is emitted here too: the static stylesheet has none, and
       // pagination counts it whichever template is in use.
-      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), overrideCss].filter(Boolean).join('\n');
+      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
       injectTemplateCss(combined || null);
       return () => { injectTemplateCss(null); };
     }
-    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template)].filter(Boolean).join('\n');
+    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout)].filter(Boolean).join('\n');
     injectTemplateCss(overrideCss ? `${css}\n${overrideCss}` : css);
 
     return () => { injectTemplateCss(null); };
@@ -2580,6 +2598,8 @@ const ScreenplayEditor: React.FC = () => {
   const focusMode = useEditorStore((s) => s.focusMode);
   const focusTypewriter = useEditorStore((s) => s.focusTypewriter);
   const focusDim = useEditorStore((s) => s.focusDim);
+  const focusStrip = useEditorStore((s) => s.focusStrip);
+  const focusSound = useEditorStore((s) => s.focusSound);
   const setFocusMode = useEditorStore((s) => s.setFocusMode);
   const focusActive = focusMode && !isHistoryMode;
   const scribbleDocked = !isHistoryMode && !focusActive && padPosture && padCanDock;
@@ -2600,6 +2620,8 @@ const ScreenplayEditor: React.FC = () => {
       void setAppFullscreen(false);
     };
   }, [focusActive, setFocusMode]);
+
+  useTypingSound(editor && !editor.isDestroyed ? editor.view.dom : null, focusActive && focusSound);
 
   // Leaving the editor (back to projects, a version preview) leaves Focus Mode too.
   useEffect(() => () => useEditorStore.getState().setFocusMode(false), []);
@@ -3108,7 +3130,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     const raf = requestAnimationFrame(() => requestAnimationFrame(measureOverlays));
     return () => cancelAnimationFrame(raf);
-  }, [viewLayout, measureOverlays]);
+  }, [viewLayout, speedView, measureOverlays]);
 
   // So does anything that reflows the phone view: zoom (which sets its line
   // length), turning the phone, a web font arriving. The page view's sheet is
@@ -3297,6 +3319,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
@@ -3868,6 +3891,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4387,6 +4411,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
@@ -4425,6 +4450,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
@@ -5074,6 +5100,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5115,6 +5142,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
@@ -6135,7 +6163,7 @@ const ScreenplayEditor: React.FC = () => {
   };
 
   return (
-    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}` : ''}`}>
+    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
       {panelWindows}
       {isHistoryMode && (
         <div className="history-banner">
@@ -6662,6 +6690,11 @@ const ScreenplayEditor: React.FC = () => {
         <div className="status-bar-row" style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatusBar editor={editor} editorMain={editorMainEl} />
           <PluginStatusBarItems editor={editor} />
+        </div>
+      )}
+      {focusActive && focusStrip && (
+        <div className="focus-strip">
+          {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}
         </div>
       )}
       {!isHistoryMode && <SearchReplace editor={editor} />}

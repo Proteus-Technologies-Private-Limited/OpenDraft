@@ -5,7 +5,7 @@
     "excerpts": "Les extraits sont limités à 180 caractères ; les exports incluent tous les résultats.",
     "dialogueSkipped": "Les vérifications des dialogues sont ignorées. Le format doit activer Personnage et Dialogue, avec Entrée après Personnage réglée sur Dialogue.",
     "title": "État du scénario",
-    "intro": "Vérifications locales des références, dialogues et notes ouvertes. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
+    "intro": "Vérifications locales des références, dialogues, notes ouvertes, préparations et paiements. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
     "summary": "Points à examiner : {{count}}",
     "clean": "Aucun point relevé par ces vérifications.",
     "emptyScript": "Le scénario ne contient aucun texte imprimable.",
@@ -22,7 +22,10 @@
     "scene": "Scène",
     "finding": "Point relevé",
     "excerpt": "Extrait",
-    "changed": "Le scénario a changé. Réessayez avec le rapport actualisé."
+    "changed": "Le scénario a changé. Réessayez avec le rapport actualisé.",
+    "unpaidSetup": "Cette préparation n’est jamais payée.",
+    "payoffWithoutSetup": "Ce paiement n’a pas de préparation.",
+    "payoffBeforeSetup": "Ce paiement arrive avant sa préparation, « {{reference}} »."
   },
   "statistics": {
     "title": "Statistiques du scénario",
@@ -196,7 +199,10 @@
     "watermark": "Filigrane",
     "watermarkText": "Texte du filigrane",
     "hint": "Une plage exporte ces scènes ; Choisir des scènes exporte n’importe quelle combinaison. Dans les deux cas, les pages repartent de 1, et Une scène par page commence chaque scène sur une nouvelle feuille.",
-    "export": "Exporter en PDF"
+    "export": "Exporter en PDF",
+    "firstPages": "Seulement les premières pages",
+    "firstPagesCount": "Nombre de pages",
+    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List."
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",
@@ -823,11 +829,11 @@
     "openEditor": "Ouvrir l’éditeur",
     "privacyBadge": "Fonctionne localement dans votre navigateur — votre scénario n’est jamais envoyé.",
     "convertHeading": "Convertisseur de scénario gratuit",
-    "convertSubheading": "Convertissez des scripts Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx ou Word en quelques secondes.",
+    "convertSubheading": "Convertissez des scripts Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener ou Word en quelques secondes.",
     "timerHeading": "Minuterie et analyse de scénario gratuites",
     "timerSubheading": "Estimez la durée, le nombre de pages, la part de dialogue, les scènes et écoutez une lecture à table.",
     "dropTitle": "Déposez un fichier de scénario ici ou choisissez un fichier",
-    "dropFormats": "Prend en charge .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf et .txt",
+    "dropFormats": "Prend en charge .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf et .txt",
     "chooseFile": "Choisir un fichier",
     "pasteToggle": "Ou collez du texte Fountain ou de scénario",
     "pastePlaceholder": "INT. CAFÉ - JOUR\n\nSARAH\nLa plupart des gens ne sont pas suivis.",
@@ -878,5 +884,19 @@
     "draftBLabel": "Version B (Révisée)",
     "pickDraftFile": "Choisir un fichier",
     "noDraftYet": "Aucune version chargée"
+  },
+  "teleprompter": {
+    "title": "Prompteur",
+    "play": "Lecture",
+    "pause": "Mettre en pause",
+    "restart": "Revenir au début",
+    "speed": "Vitesse",
+    "size": "Taille du texte",
+    "mirror": "Miroir",
+    "spokenOnly": "Seulement ce qui est dit",
+    "speaker": "Répliques de",
+    "everyone": "Tout le monde",
+    "keys": "Espace : lecture ou pause · ↑ ↓ : vitesse · + − : taille",
+    "empty": "Rien à lire ici."
   }
 }
