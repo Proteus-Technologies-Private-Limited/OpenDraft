@@ -772,9 +772,10 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                       // would be gone when the script is reopened.
                       if (value && !Object.keys(traits).some((n) => n.toLocaleLowerCase() === field.toLocaleLowerCase())) {
                         showToast(t('characters.traitLimit', { count: MAX_TRAIT_FIELDS }), 'error');
-                        return;
+                        return false;
                       }
                       upsertCharacterProfile(name, { traits });
+                      return true;
                     }}
                   />
                 </div>
