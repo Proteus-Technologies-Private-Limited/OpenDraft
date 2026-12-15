@@ -233,7 +233,10 @@
     "watermark": "علامة مائية",
     "watermarkText": "نص العلامة المائية",
     "hint": "النطاق يصدّر تلك المشاهد؛ و«اختيار مشاهد» يصدّر أي مجموعة منها. وفي الحالتين تبدأ الصفحات من 1 من جديد، و«مشهد واحد في كل صفحة» يبدأ كل مشهد على ورقة جديدة.",
-    "export": "تصدير PDF"
+    "export": "تصدير PDF",
+    "firstPages": "الصفحات الأولى فقط",
+    "firstPagesCount": "عدد الصفحات",
+    "firstPagesHint": "مقتطف، مثل أول 90 إلى 100 صفحة التي تطلبها Black List."
   },
   "pdfImport": {
     "importFailed": "فشل الاستيراد: {{message}}",
@@ -526,7 +529,28 @@
     "fromCursorTitle": "القراءة من موضع المؤشر في السيناريو",
     "fromCursor": "من المؤشر",
     "speed": "السرعة {{value}}×",
-    "readingSpeed": "سرعة القراءة"
+    "readingSpeed": "سرعة القراءة",
+    "rehearse": {
+      "title": "تمرين الحوار",
+      "as": "التمرين على دور",
+      "asTitle": "اختر دورك. تقرأ القراءة الجماعية الأدوار الأخرى وتنتظر حتى تقول دورك.",
+      "nobody": "لا أحد",
+      "yourLine": "دورك يا {{name}}",
+      "listening": "جارٍ الاستماع…",
+      "reveal": "إظهار الجملة",
+      "next": "التالي",
+      "nextTitle": "انتهيت من جملتك: متابعة القراءة (مسافة)",
+      "showLines": "إظهار جملك",
+      "mask": {
+        "show": "كاملة",
+        "initials": "الأحرف الأولى",
+        "hidden": "مخفية"
+      },
+      "listen": "المتابعة بعد أن أقول جملتي",
+      "listenHint": "يُقاس مستوى صوت الميكروفون فقط. لا يُسجَّل أي شيء ولا يُرسَل.",
+      "hint": "اضغط التالي أو مفتاح المسافة بعد كل جملة من جملك.",
+      "micFailed": "تعذّر فتح الميكروفون. اضغط التالي بعد كل جملة من جملك."
+    }
   },
   "goals": {
     "title": "أهداف الكتابة والسباقات",
@@ -947,11 +971,11 @@
     "openEditor": "فتح المحرر",
     "privacyBadge": "يعمل محليا في متصفحك — لا يتم رفع نصك أبدا.",
     "convertHeading": "محول سيناريو مجاني",
-    "convertSubheading": "حوّل ملفات Final Draft (.fdx) و PDF و Fountain و Fade In و WriterDuet و Celtx أو Word خلال ثوان.",
+    "convertSubheading": "حوّل ملفات Final Draft (.fdx) و PDF و Fountain و Fade In و WriterDuet و Celtx و Scrivener أو Word خلال ثوان.",
     "timerHeading": "مؤقت وتفريغ مجاني للسيناريو",
     "timerSubheading": "احسب مدة العرض وعدد الصفحات ونسبة الحوار وتفريغ المشاهد واستمع إلى معاينة القراءة.",
     "dropTitle": "أسقط ملف سيناريو هنا أو اختر ملفا",
-    "dropFormats": "يدعم .fdx و .pdf و .fountain و .fadein و .celtx و .wdz و .highland و .docx و .rtf و .txt",
+    "dropFormats": "يدعم .fdx و .pdf و .fountain و .fadein و .celtx و .scriv و .wdz و .highland و .docx و .rtf و .txt",
     "chooseFile": "اختيار ملف",
     "pasteToggle": "أو الصق نص Fountain أو السيناريو",
     "pastePlaceholder": "داخلي. مقهى - نهار\n\nسارة\nمعظم الناس لا يتعرضون للمراقبة.",
@@ -1002,5 +1026,19 @@
     "draftBLabel": "المسودة ب (المعدلة)",
     "pickDraftFile": "اختر ملف المسودة",
     "noDraftYet": "لم يتم تحميل مسودة بعد"
+  },
+  "teleprompter": {
+    "title": "الملقّن",
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "restart": "العودة إلى البداية",
+    "speed": "السرعة",
+    "size": "حجم النص",
+    "mirror": "عكس",
+    "spokenOnly": "الأسطر المنطوقة فقط",
+    "speaker": "أسطر",
+    "everyone": "الجميع",
+    "keys": "المسافة: تشغيل أو إيقاف · ↑ ↓: السرعة · + −: الحجم",
+    "empty": "لا شيء للقراءة هنا."
   }
 }

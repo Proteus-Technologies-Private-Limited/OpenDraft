@@ -411,6 +411,11 @@
       "name": "Nom",
       "email": "E-mail"
     },
+    "characterArcs": {
+      "label": "Arcs des personnages",
+      "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
+      "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
+    },
     "bechdel": {
       "label": "Test de Bechdel",
       "description": "Scènes où deux femmes nommées se parlent d’autre chose que d’un homme, d’après le genre des fiches personnage",
@@ -583,7 +588,10 @@
     "docxNoBody": "Fichier .docx invalide : <w:body> manquant",
     "highlandNoFountain": "Ce n’est pas un scénario Highland : le fichier ne contient pas de text.fountain{{contents}}.",
     "highlandNotFountain": "Ce document Highland est stocké sous {{name}} plutôt qu’en Fountain ; il a donc été lu comme du texte Fountain. Vérifiez les types d’éléments après l’importation.",
-    "highlandImages": "Les images stockées dans le fichier Highland n’ont pas été importées."
+    "highlandImages": "Les images stockées dans le fichier Highland n’ont pas été importées.",
+    "scrivenerNoProject": "Cette archive ne contient aucun projet Scrivener. Compressez tout le dossier .scriv en zip et importez ce zip.",
+    "scrivenerEmpty": "Le dossier Draft de ce projet Scrivener ne contient aucun texte à importer.",
+    "scrivenerZip": "Un fichier .scrivx ne peut pas être lu seul ici. Compressez en zip tout le dossier .scriv qui le contient et importez ce zip."
   },
   "export": {
     "twoUpPageSize": "La taille de page n’est pas valide ; les pages ne peuvent donc pas être placées deux par feuille.",

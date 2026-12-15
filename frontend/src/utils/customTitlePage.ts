@@ -18,6 +18,7 @@ export const CUSTOM_TITLE_FIELDS = {
   copyright: 'tpCopyright',
   wga: 'tpWgaRegistration',
   date: 'tpNotes',
+  wordCount: 'tpWordCount',
   blank: 'tpNotes',
 } as const;
 
@@ -31,6 +32,7 @@ export function titlePageStyleField(field: string): string {
     case 'basedOn': return 'author';
     case 'draftDate': return 'draft';
     case 'wga': return 'copyright';
+    case 'wordCount': return 'contact';
     default: return field;
   }
 }

@@ -19,6 +19,8 @@ import { buildReadLines, lineIndexAt, spokenRangeToDoc, spokenRangeToText, type 
 import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
 import type { TtsEngine, VoiceInfo } from './types';
+import { listenForLine, listeningSupported, lineOwner, ownedRanges, turnEnd } from './rehearsal';
+import { t } from '../../i18n';
 import { AndroidBackgroundRead, backgroundReadError, hasAndroidBackgroundRead, releaseAndroidBackgroundRead, type BackgroundState } from './androidBackground';
 
 /** Silence after a line, by what kind of line it was. */
@@ -50,6 +52,8 @@ let nativeRead: AndroidBackgroundRead | null = null;
  * it across pause/disposal so an explicit jump can resolve its own target. */
 let lineMapping = new Mapping();
 let nativePreparation: Promise<unknown> = Promise.resolve();
+/** Run Lines: ends the wait on the rehearsed character's speech. */
+let turnDone: (() => void) | null = null;
 
 const store = () => useTableReadStore.getState();
 
@@ -207,12 +211,105 @@ function refreshLines(): ReadLine[] {
   const lines = buildReadLines(ed.state.doc, readOptions());
   lineMapping = new Mapping();
   stale = false;
+  // A new, imported or sample script that doesn't have the rehearsed
+  // character ends the rehearsal rather than hiding a stranger's lines.
+  const who = store().rehearsing;
+  if (who && !lines.some((l) => l.speaker === who)) {
+    store().patch({ rehearsing: null, yourTurn: null, revealed: false, listening: false });
+  }
   store().patch({ lines });
+  applyHidden();
   return lines;
+}
+
+/**
+ * Run Lines: hide the rehearsed character's speeches in the script, unless
+ * they are shown in full, or the writer revealed the one they are on.
+ */
+function applyHidden() {
+  const s = store();
+  const mask = useVoiceSettingsStore.getState().options.rehearsalMask;
+  if (!s.rehearsing || mask === 'show') { highlight({ hidden: null }); return; }
+  let ranges = ownedRanges(s.lines, s.rehearsing);
+  if (s.yourTurn && s.revealed) {
+    const from = s.lines[s.yourTurn.start]?.from ?? -1;
+    const to = s.lines[s.yourTurn.end]?.to ?? -1;
+    ranges = ranges.filter((r) => r.from < from || r.to > to);
+  }
+  // The lines are from before any edit since they were built; follow those
+  // edits so the blur lands on the same speeches.
+  if (stale) {
+    ranges = ranges
+      .map((r) => ({ from: lineMapping.map(r.from, 1), to: lineMapping.map(r.to, -1) }))
+      .filter((r) => r.to > r.from);
+  }
+  highlight({ hidden: ranges });
+}
+
+/**
+ * Run Lines: wait while the writer says their speech, lines `start`–`end`.
+ * Next ends the wait; with listening on, so does the microphone hearing the
+ * line said and then quiet. Aborting the read ends it too.
+ */
+async function awaitTurn(signal: AbortSignal, start: number, end: number): Promise<void> {
+  store().patch({ yourTurn: { start, end }, revealed: false, word: null });
+  applyHidden();
+  const listening = new AbortController();
+  const listen = useVoiceSettingsStore.getState().options.rehearsalListen && listeningSupported();
+  try {
+    await new Promise<void>((resolve) => {
+      turnDone = resolve;
+      if (signal.aborted) { resolve(); return; }
+      signal.addEventListener('abort', () => resolve(), { once: true });
+      if (!listen) return;
+      store().patch({ listening: true });
+      listenForLine(listening.signal).then(resolve, (err) => {
+        // No microphone: the read still waits, for Next. A failure that
+        // arrives after the turn is over says nothing about this one.
+        console.warn('[tableRead] could not listen for the line:', err);
+        if (listening.signal.aborted) return;
+        store().patch({ listening: false, error: t('tools:tableRead.rehearse.micFailed') });
+      });
+    });
+  } finally {
+    listening.abort();
+    turnDone = null;
+    store().patch({ yourTurn: null, revealed: false, listening: false });
+    applyHidden();
+  }
+}
+
+/** Run Lines: the writer has said their line; carry on. */
+export function continueTurn() {
+  turnDone?.();
+}
+
+/** Run Lines: show the line the writer is on, whatever the mask. */
+export function revealTurn() {
+  if (!store().yourTurn) return;
+  store().patch({ revealed: true });
+  applyHidden();
+}
+
+/** Run Lines: rehearse `who` (a character key), or stop rehearsing with null. */
+export function setRehearsing(who: string | null) {
+  const s = store();
+  if (s.rehearsing === who) return;
+  const playing = s.status === 'playing' || s.status === 'loading';
+  if (playing) abortCurrent();
+  store().patch({ rehearsing: who, yourTurn: null, revealed: false, listening: false, error: null });
+  applyHidden();
+  if (playing && editorRef) void run(store().current, 0);
+}
+
+/** Run Lines: re-apply the mask after it changes. */
+export function refreshRehearsal() {
+  applyHidden();
 }
 
 function abortCurrent() {
   runId++;
+  turnDone?.();
   controller?.abort();
   controller = null;
   nativeRead?.dispose();
@@ -278,7 +375,8 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
   try {
     const eng = await ensureEngine();
     if (!alive()) return;
-    if (hasAndroidBackgroundRead() && eng.id === 'native') {
+    // Run Lines waits between lines, which the background read can't do.
+    if (hasAndroidBackgroundRead() && eng.id === 'native' && !store().rehearsing) {
       await nativePreparation;
       if (!alive()) return;
       if (stale) {
@@ -310,6 +408,30 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       }
       if (i >= lines.length) break;
       const line = lines[i];
+      const who = store().rehearsing;
+      if (who && lineOwner(line) === who) {
+        // Run Lines: the writer's own speech. Wait for them instead of reading it.
+        const end = turnEnd(lines, i, who);
+        anchor = line.from;
+        reached = 0;
+        store().patch({ current: i });
+        highlight({ block: { from: line.from, to: line.to }, word: null });
+        follow(line);
+        await awaitTurn(ac.signal, i, end);
+        if (!alive()) return;
+        if (stale) {
+          // Edited while waiting: find the end of this speech in the new lines.
+          const at = lineMapping.map(lines[end].from);
+          lines = refreshLines();
+          const idx = lineIndexAt(lines, at);
+          i = lines[idx] && lineOwner(lines[idx]) === who ? turnEnd(lines, idx, who) + 1 : idx + 1;
+          anchor = lines[i]?.from ?? null;
+        } else {
+          i = end + 1;
+        }
+        offset = 0;
+        continue;
+      }
       const casting = cast(lines);
       const voiceId = voiceFor(line, casting);
       const rate = useVoiceSettingsStore.getState().options.rate;
@@ -440,6 +562,7 @@ export function resume() {
 
 export function stop() {
   abortCurrent();
+  turnDone?.();
   engine?.dispose?.();
   reached = 0;
   anchor = null;
@@ -542,6 +665,10 @@ export async function previewVoice(kind: 'system' | 'ai', voiceId: string | null
 
 /** Called when the editor goes away or the panel closes. */
 export function teardown() {
+  // The blur belongs to an open Table Read: closing it (or the editor going
+  // away) shows the script in full again, with no control left to undo it.
+  store().patch({ rehearsing: null, yourTurn: null, revealed: false, listening: false });
+  highlight({ hidden: null });
   stop();
   detachEditor?.();
   editorRef = null;

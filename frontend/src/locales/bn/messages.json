@@ -396,6 +396,11 @@
       "name": "নাম",
       "email": "ইমেল"
     },
+    "characterArcs": {
+      "label": "চরিত্রের আর্ক",
+      "description": "প্রতিটি দৃশ্যে প্রতিটি চরিত্র কোথায় দাঁড়িয়ে, টুলস → চরিত্রের আর্ক থেকে",
+      "summary": "চরিত্র: {{characters}} · দৃশ্য: {{scenes}}"
+    },
     "bechdel": {
       "label": "বেকডেল টেস্ট",
       "description": "যে দৃশ্যে নামধারী দুই নারী একে অপরের সঙ্গে কোনো পুরুষ ছাড়া অন্য বিষয়ে কথা বলেন, চরিত্রের প্রোফাইলের লিঙ্গ অনুযায়ী",
@@ -560,7 +565,10 @@
     "docxNoBody": "বৈধ .docx ফাইল নয়: <w:body> নেই",
     "highlandNoFountain": "Highland স্ক্রিনপ্লে নয়: ফাইলে text.fountain{{contents}} নেই।",
     "highlandNotFountain": "এই Highland ডকুমেন্ট Fountain নয়, {{name}} হিসেবে রাখা, তাই এটি Fountain লেখা হিসেবে পড়া হয়েছে; ইম্পোর্টের পর এলিমেন্টের ধরন দেখে নিন।",
-    "highlandImages": "Highland ফাইলে রাখা ছবি ইম্পোর্ট করা হয়নি।"
+    "highlandImages": "Highland ফাইলে রাখা ছবি ইম্পোর্ট করা হয়নি।",
+    "scrivenerNoProject": "এই আর্কাইভে কোনো Scrivener প্রকল্প নেই। পুরো .scriv ফোল্ডারটি zip করে সেই zip ইমপোর্ট করুন।",
+    "scrivenerEmpty": "এই Scrivener প্রকল্পের Draft ফোল্ডারে ইমপোর্ট করার মতো কোনো লেখা নেই।",
+    "scrivenerZip": ".scrivx ফাইল এখানে একা পড়া যায় না। যে .scriv ফোল্ডারে এটি আছে সেটি পুরো zip করে সেই zip ইমপোর্ট করুন।"
   },
   "export": {
     "twoUpPageSize": "পৃষ্ঠার আকার বৈধ নয়, তাই পৃষ্ঠাগুলো এক শিটে দুটি করে বসানো যায় না।",

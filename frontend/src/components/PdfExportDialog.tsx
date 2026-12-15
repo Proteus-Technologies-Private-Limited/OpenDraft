@@ -32,9 +32,14 @@ export interface PdfExportChoice {
   textColors: boolean;
   /** Act and sequence colour bands in the margin (utils/structureBands). */
   structureBands: boolean;
+  /** Only the first this many pages (an excerpt); null for every page. */
+  firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
   highlightCharacters: string[];
 }
+
+/** What a Black List excerpt runs to, and the number the field opens on. */
+const DEFAULT_FIRST_PAGES = 100;
 
 interface Props {
   /**
@@ -77,6 +82,10 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const rememberedTextColors = useSettingsStore((s) => s.pdfTextColors);
   const setPdfTextColors = useSettingsStore((s) => s.setPdfTextColors);
   const [textColors, setTextColors] = useState(rememberedTextColors);
+  const [firstPagesOnly, setFirstPagesOnly] = useState(false);
+  const [firstPages, setFirstPages] = useState(String(DEFAULT_FIRST_PAGES));
+  const firstPageCount = Math.floor(Number(firstPages));
+  const firstPagesInvalid = firstPagesOnly && !(firstPageCount >= 1);
   const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
@@ -152,6 +161,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       watermarkText,
       textColors,
       structureBands,
+      firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
     });
   };
@@ -272,8 +282,26 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
               <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} />
               <span>{t('pdfExport.watermark')}</span>
             </label>
+            <label className="pdf-export-check">
+              <input type="checkbox" checked={firstPagesOnly} onChange={(e) => setFirstPagesOnly(e.target.checked)} />
+              <span>{t('pdfExport.firstPages')}</span>
+            </label>
           </div>
 
+          {firstPagesOnly && (
+            <div className="pdf-export-field">
+              <span>{t('pdfExport.firstPagesCount')}</span>
+              <input
+                aria-label={t('pdfExport.firstPagesCount')}
+                type="number"
+                min={1}
+                step={1}
+                value={firstPages}
+                onChange={(e) => setFirstPages(e.target.value)}
+                title={t('pdfExport.firstPagesHint')}
+              />
+            </div>
+          )}
           <CharacterHighlightPicker characters={characters} value={highlightCharacters} onChange={setHighlightCharacters} />
 
           {watermark && (
@@ -296,7 +324,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim())}>
+          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim()) || firstPagesInvalid}>
             {t('pdfExport.export')}
           </button>
         </div>
