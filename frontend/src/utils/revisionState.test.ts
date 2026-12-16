@@ -25,15 +25,22 @@ describe('revision state in a saved script', () => {
       revisionMode: true,
       revisionColor: 'Pink',
       revisionHistory: [{ color: 'Blue', date: '2026-09-01' }, { color: 'Pink', date: '2026-10-01' }],
-      revisionSettings: DEFAULT_REVISION_SETTINGS,
+      // Already being revised before the order could be chosen: it keeps the classic one.
+      revisionSettings: { ...DEFAULT_REVISION_SETTINGS, sequence: 'classic' },
     });
+  });
+
+  it('keeps the order a script saved, and starts a new script on the standard one', () => {
+    expect(readRevisionState({ _revisionColor: 'Cherry', _revisionSettings: { sequence: 'standard' } }).revisionSettings.sequence).toBe('standard');
+    expect(readRevisionState({ _revisionColor: '2nd Blue' }).revisionColor).toBe('2nd Blue');
+    expect(readRevisionState({}).revisionSettings.sequence).toBe('standard');
   });
 
   it('reads the marks and coloured-page setting, dropping what cannot be a mark', () => {
     const s = readRevisionState({
       _revisionSettings: { markChar: '+', marks: { blue: '#', pink: '', Green: 7 }, colorPages: true },
     });
-    expect(s.revisionSettings).toEqual({ markChar: '+', marks: { Blue: '#' }, colorPages: true });
+    expect(s.revisionSettings).toEqual({ markChar: '+', marks: { Blue: '#' }, colorPages: true, sequence: 'standard' });
     expect(readRevisionState({ _revisionSettings: 'not json' }).revisionSettings).toEqual(DEFAULT_REVISION_SETTINGS);
   });
 

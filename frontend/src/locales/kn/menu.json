@@ -426,6 +426,8 @@
     "clearRevisionMarks": "ರಿವಿಷನ್ ಗುರುತುಗಳನ್ನು ಅಳಿಸಿ…",
     "revisionSettings": "ರಿವಿಷನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು…",
     "revisionSettingsTip": "ರಿವಿಷನ್ ಗುರುತು, ಪ್ರತಿ ರಿವಿಷನ್‌ಗೆ ಒಂದು ಗುರುತು, ಮತ್ತು ಬಣ್ಣದ ಪುಟಗಳು",
+    "revisionCoverSheet": "ಪರಿಷ್ಕರಣೆ ಕವರ್ ಶೀಟ್…",
+    "revisionCoverSheetTip": "ಪ್ರತಿ ಪರಿಷ್ಕರಣೆ ಬಣ್ಣಕ್ಕೆ ಒಂದು ಮೆಮೊ: ಬದಲಾದ ಪುಟಗಳು, ಹೊಸ ಮತ್ತು ಕೈಬಿಟ್ಟ ದೃಶ್ಯಗಳು, PDF ಆಗಿ",
     "showSceneNumbers": "ಸೀನ್ ಸಂಖ್ಯೆಗಳನ್ನು ತೋರಿಸಿ",
     "lockSceneNumbers": "ಸೀನ್ ಸಂಖ್ಯೆಗಳನ್ನು ಲಾಕ್ ಮಾಡಿ",
     "omitScene": "ಸೀನ್ ಕೈಬಿಡಿ",

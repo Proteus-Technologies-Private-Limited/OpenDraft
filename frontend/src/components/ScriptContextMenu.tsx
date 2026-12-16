@@ -47,7 +47,7 @@ import { pendingTagForRange } from '../utils/annotationSelection';
 import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
-import { REVISION_COLORS } from '../editor/revisionColors';
+import { pickerColors } from '../editor/revisionColors';
 import { bookmarkTargetAt } from '../utils/bookmarks';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
@@ -239,6 +239,8 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const [addDictSubOpen, setAddDictSubOpen] = useState(false);
   const appendWordToGlobalDictionary = useEditorStore((s) => s.appendWordToGlobalDictionary);
   const setRenamingCharacter = useEditorStore((s) => s.setRenamingCharacter);
+  const revisionSequence = useEditorStore((s) => s.revisionSettings.sequence);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
 
   const {
     revisionMode, setRevisionMode, revisionColor, setRevisionColor,
@@ -1095,7 +1097,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         </div>
         {openSub === 'revision' && (
           <CtxSubmenu anchorRef={revisionSubAnchor} className="ctx-submenu-colors">
-            {REVISION_COLORS.map(({ name, slug }) => (
+            {pickerColors(revisionSequence ?? 'standard', [revisionColor, ...revisionHistory.map((h) => h.color)]).map(({ name, slug }) => (
               <div
                 key={name}
                 className={`ctx-item${revisionColor === name ? ' ctx-active' : ''}`}

@@ -426,6 +426,8 @@
     "clearRevisionMarks": "రివిజన్ గుర్తులను క్లియర్ చేయి…",
     "revisionSettings": "రివిజన్ సెట్టింగ్స్…",
     "revisionSettingsTip": "రివిజన్ గుర్తు, ప్రతి రివిజన్‌కు ఒక గుర్తు, రంగు పేజీలు",
+    "revisionCoverSheet": "సవరణ కవర్ షీట్…",
+    "revisionCoverSheetTip": "ప్రతి సవరణ రంగుకు ఒక మెమో: మారిన పేజీలు, కొత్త మరియు తొలగించిన సన్నివేశాలు, PDFగా",
     "showSceneNumbers": "సీన్ నంబర్లను చూపు",
     "lockSceneNumbers": "సీన్ నంబర్లను లాక్ చేయి",
     "omitScene": "సీన్ ఓమిట్ చేయి",

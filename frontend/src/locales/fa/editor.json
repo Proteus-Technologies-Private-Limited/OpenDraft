@@ -181,10 +181,13 @@
     "buff": "کرم",
     "salmon": "سالمونی",
     "cherry": "گیلاسی",
+    "tan": "قهوه‌ای روشن",
     "secondBlue": "آبی دوم",
     "secondPink": "صورتی دوم",
     "secondYellow": "زرد دوم",
-    "secondGreen": "سبز دوم"
+    "secondGreen": "سبز دوم",
+    "double": "{{color}} دوم",
+    "triple": "{{color}} سوم"
   },
   "blocked": {
     "formatCompatibility": "پیشنهاد قالب‌بندی به سرور و کلاینت‌های همکاری سازگار نیاز دارد. پیشنهادهای متنی همچنان در دسترس‌اند.",

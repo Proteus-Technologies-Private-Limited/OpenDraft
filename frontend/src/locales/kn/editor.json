@@ -181,10 +181,13 @@
     "buff": "ಬಫ್",
     "salmon": "ಸಾಲ್ಮನ್",
     "cherry": "ಚೆರ್ರಿ",
+    "tan": "ಟ್ಯಾನ್",
     "secondBlue": "2ನೇ ನೀಲಿ",
     "secondPink": "2ನೇ ಗುಲಾಬಿ",
     "secondYellow": "2ನೇ ಹಳದಿ",
-    "secondGreen": "2ನೇ ಹಸಿರು"
+    "secondGreen": "2ನೇ ಹಸಿರು",
+    "double": "2ನೇ {{color}}",
+    "triple": "3ನೇ {{color}}"
   },
   "blocked": {
     "formatCompatibility": "ಫಾರ್ಮ್ಯಾಟಿಂಗ್ ಸಲಹೆಗಳಿಗೆ ಹೊಂದಾಣಿಕೆಯ ಸಹಯೋಗ ಸರ್ವರ್ ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗಳು ಬೇಕು. ಪಠ್ಯ ಸಲಹೆಗಳು ಈಗಲೂ ಲಭ್ಯ.",

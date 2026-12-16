@@ -23,7 +23,7 @@ import { parseCssColor } from './inkColor';
 import { lineRevision, revisionMarkXPt } from './revisionPdf';
 import { blockRevision } from './revisionExport';
 import {
-  REVISION_COLORS, latestRevision, revisionMarkFor, revisionPaper, type RevisionSettings,
+  REVISION_COLORS, findRevisionColor, latestRevision, revisionMarkFor, revisionPaper, type RevisionSettings,
 } from '../editor/revisionColors';
 import type { WrapRun } from './wrapText';
 import { visualRuns, wrapForDrawing } from './bidi';
@@ -790,6 +790,18 @@ export interface RenderedPDF {
    * overflowing lines and images are left out.
    */
   warning?: string;
+  /**
+   * The script pages that carry revision marks, in page order, each with its
+   * printed number ("12", "12A") and every revision on it. Empty when nothing
+   * is revised or marks were not drawn.
+   */
+  revisedPages?: RevisedPage[];
+}
+
+/** A revised page: its printed number and the revision colours on it. */
+export interface RevisedPage {
+  label: string;
+  colors: string[];
 }
 
 /**
@@ -876,12 +888,19 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Which revision each sheet carries, for coloured paper and revised-only
   // output: every mark drawn records the latest round on its sheet.
   const sheetRevisions = new Map<number, string>();
+  // Every round on each sheet, for the revision cover sheet's page lists.
+  const sheetColors = new Map<number, Set<string>>();
   const revisionMarkX: RevisionMarker | null = options?.showRevisionMarks === false ? null : {
     x: revisionMarkXPt(pageWidthPt),
     settings: options?.revisionSettings ?? null,
     onMark: (color) => {
       const latest = latestRevision([sheetRevisions.get(pageNumber), color]);
       sheetRevisions.set(pageNumber, latest ?? sheetRevisions.get(pageNumber) ?? '');
+      if (color) {
+        const set = sheetColors.get(pageNumber) ?? new Set<string>();
+        set.add(findRevisionColor(color)?.name ?? color);
+        sheetColors.set(pageNumber, set);
+      }
     },
   };
   const pageHeightPt = layout.pageHeight * PTS_PER_INCH;
@@ -2104,6 +2123,13 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const labels = options?.pageLabels !== undefined
     ? options.pageLabels
     : lockedLabelsFromSheets(doc.content ?? [], firstSheet, titleSheets, scriptPages);
+  const revisedPages: RevisedPage[] = [...sheetColors.entries()]
+    .filter(([sheet]) => sheet > titleSheets)
+    .sort((a, b) => a[0] - b[0])
+    .map(([sheet, colors]) => ({
+      label: labels?.[sheet - titleSheets - 1] || String(printedPageNumber(sheet - titleSheets, hf.startingPageNumber)),
+      colors: [...colors],
+    }));
   for (let sheet = 1; sheet <= totalSheets; sheet++) {
     if (sheet <= titleSheets) continue; // the title page is never numbered
     const p = printedPageNumber(sheet - titleSheets, hf.startingPageNumber);
@@ -2215,6 +2241,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     bytes: new Uint8Array(pdf.output('arraybuffer')),
     filename,
     warning: [fallbackWarning(fonts.fallbacks), titlePageWarning].filter(Boolean).join(' ') || undefined,
+    revisedPages,
   };
 }
 

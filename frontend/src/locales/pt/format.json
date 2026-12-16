@@ -99,8 +99,32 @@
     "perRevision": "Marca de cada revisão",
     "perRevisionHelp": "Deixe uma revisão em branco para usar a marca acima. Uma linha com mais de uma revisão mostra a marca da mais recente.",
     "markFor": "Marca da revisão {{color}}",
+    "sequence": "Ordem das cores",
+    "sequenceStandard": "Padrão: … Cereja, Castanho-claro, Branca dupla, Azul dupla …",
+    "sequenceClassic": "Clássica: … Cereja, 2ª azul, 2ª rosa, 2ª amarela, 2ª verde",
+    "sequenceHelp": "A ordem seguida por Próxima cor de revisão. Roteiros que já estavam em revisão mantêm a ordem clássica; as cores já usadas mantêm o nome em ambos os casos.",
     "colorPages": "Imprimir páginas revisadas em papel colorido",
-    "colorPagesHelp": "O PDF e a impressão tingem cada página revisada com a cor da revisão mais recente, para distingui-las sem papel colorido."
+    "colorPagesHelp": "O PDF e a impressão tingem cada página revisada com a cor da revisão mais recente, para distingui-las sem papel colorido.",
+    "cover": {
+      "title": "Folha de rosto da revisão",
+      "help": "Lista as páginas, cenas novas e cenas omitidas de cada revisão, para enviar por cima das páginas revisadas.",
+      "loading": "Paginando…",
+      "empty": "Este roteiro ainda não tem marcas de revisão. Elas são adicionadas enquanto o Modo de Revisão está ativado.",
+      "revision": "Revisão",
+      "all": "Todas as revisões",
+      "heading": "Revisão {{color}}",
+      "date": "Data",
+      "datePrinted": "Data: {{date}}",
+      "pages": "Páginas revisadas",
+      "newScenes": "Cenas novas",
+      "omittedScenes": "Cenas omitidas",
+      "none": "Nenhuma",
+      "notes": "Nota a incluir (opcional)",
+      "notesHeading": "Notas",
+      "export": "Exportar PDF",
+      "failed": "Não foi possível criar a folha de rosto: {{message}}",
+      "untitled": "Sem título"
+    }
   },
   "moresContds": {
     "title": "MORE e CONT'D",
