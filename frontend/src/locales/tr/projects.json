@@ -532,7 +532,8 @@
       "refused": "Bulut bunu kabul etmedi",
       "network": "Buluta ulaşılamadı",
       "local": "Bu cihazda okunamadı ya da yazılamadı",
-      "live": "Buluttaki kopyası canlı bir oturumda düzenleniyor, bu yüzden bu cihazdaki değişiklikler gönderilemez"
+      "live": "Buluttaki kopyası canlı bir oturumda düzenleniyor, bu yüzden bu cihazdaki değişiklikler gönderilemez",
+      "drops": "Yükleme her seferinde yarıda kesiliyor. Dosya bu bağlantı için fazla büyük olabilir"
     },
     "editorNotice": "Bu senaryo eşitlenmedi ve bir karar bekliyor.",
     "gone": "Bu öğe zaten eşitlendi ya da artık projede değil.",

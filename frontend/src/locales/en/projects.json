@@ -532,7 +532,8 @@
       "refused": "The cloud did not accept it",
       "network": "Could not reach the cloud",
       "local": "Could not read or write it on this device",
-      "live": "Its cloud copy is edited in a live session, so changes from this device cannot be sent"
+      "live": "Its cloud copy is edited in a live session, so changes from this device cannot be sent",
+      "drops": "The upload keeps stopping partway. The file may be too large for this connection"
     },
     "editorNotice": "This screenplay is not synced and needs a decision.",
     "gone": "This item has already synced or is no longer in the project.",

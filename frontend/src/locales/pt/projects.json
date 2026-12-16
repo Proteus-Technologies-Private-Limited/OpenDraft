@@ -554,7 +554,8 @@
       "refused": "A nuvem não aceitou",
       "network": "Não foi possível acessar a nuvem",
       "local": "Não foi possível ler ou gravar neste dispositivo",
-      "live": "A cópia na nuvem é editada em uma sessão ao vivo, então as alterações deste dispositivo não podem ser enviadas"
+      "live": "A cópia na nuvem é editada em uma sessão ao vivo, então as alterações deste dispositivo não podem ser enviadas",
+      "drops": "O envio para no meio do caminho repetidamente. O arquivo pode ser grande demais para esta conexão"
     },
     "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão.",
     "gone": "Este item já foi sincronizado ou não está mais no projeto.",

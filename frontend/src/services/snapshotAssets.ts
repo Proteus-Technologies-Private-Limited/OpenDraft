@@ -37,7 +37,8 @@ function addRef(out: Map<string, AssetRef>, id: unknown, filename: unknown): voi
 
 /**
  * Every asset the payload references: inline screenplay images, title-page
- * images, storyboard frames, character-profile images, and the images on visual boards.
+ * images, storyboard frames, character-profile images, the images on visual boards,
+ * and Beat Board photos.
  */
 export function collectAssetRefs(content: Record<string, unknown> | null | undefined): AssetRef[] {
   const out = new Map<string, AssetRef>();
@@ -71,6 +72,15 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
   }
 
   for (const ref of boardAssetIds(content._visualBoards)) addRef(out, ref.id, ref.filename);
+
+  // Beat Board photos stored as project files (utils/beatPictures).
+  const beats = content._beats;
+  if (Array.isArray(beats)) {
+    for (const beat of beats) {
+      const rec = beat as Record<string, unknown> | null;
+      if (rec && typeof rec === 'object') addRef(out, rec.imageAssetId, rec.imageFilename);
+    }
+  }
 
   return Array.from(out.values());
 }

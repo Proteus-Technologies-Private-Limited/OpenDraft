@@ -8,6 +8,7 @@ import { getDeviceInfo, getDeviceId } from './deviceId';
 import { markSignedUp } from './accountMarker';
 import { clearSignedOutAccount } from './signedOutAccount';
 import { t } from '../i18n';
+import { looksLikeEmail } from '../utils/emailAddress';
 
 // ── URL helpers ──
 
@@ -38,11 +39,22 @@ export class AuthHttpError extends Error {
   }
 }
 
+/** The server refuses a malformed request with a bare "Invalid input", and
+ *  sometimes the fields it objected to. Say which one to fix instead. */
+function invalidInputMessage(details: unknown): string {
+  const fields = details && typeof details === 'object' ? Object.keys(details) : [];
+  if (fields.includes('email')) return t('collab:login.toast.invalidEmail');
+  return t('collab:login.toast.invalidDetails');
+}
+
 async function parseError(res: Response, fallbackLabel: string): Promise<AuthHttpError> {
   try {
     const body = await res.json();
     const msg = body?.error || body?.detail?.error || body?.detail?.message
       || body?.detail || body?.message;
+    if (msg === 'Invalid input' && res.status === 400) {
+      return new AuthHttpError(invalidInputMessage(body?.details ?? body?.detail?.details), res.status);
+    }
     if (typeof msg === 'string') return new AuthHttpError(msg, res.status);
     return new AuthHttpError(`${fallbackLabel} error ${res.status}`, res.status);
   } catch {
@@ -227,17 +239,25 @@ function isDeviceRecord(value: unknown): value is DeviceRecord {
 
 // ── API methods ──
 
+/** The address as it will be sent, refused here when it plainly is not one,
+ *  so the writer hears which field to fix rather than the server's "Invalid input". */
+function checkedEmail(raw: string): string {
+  const email = raw.trim();
+  if (!looksLikeEmail(email)) throw new Error(t('collab:login.toast.invalidEmail'));
+  return email;
+}
+
 export const collabAuthApi = {
-  register: (email: string, password: string, displayName: string) =>
+  register: async (email: string, password: string, displayName: string) =>
     backendAuthRequest<AuthResponse>('/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, displayName, device: getDeviceInfo() }),
+      body: JSON.stringify({ email: checkedEmail(email), password, displayName, device: getDeviceInfo() }),
     }),
 
-  login: (email: string, password: string) =>
+  login: async (email: string, password: string) =>
     backendAuthRequest<LoginResponse>('/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password, device: getDeviceInfo() }),
+      body: JSON.stringify({ email: checkedEmail(email), password, device: getDeviceInfo() }),
     }),
 
   /** Confirm a new-device 2FA challenge with the emailed 6-digit code. */
@@ -304,10 +324,10 @@ export const collabAuthApi = {
   /** Request a password-reset email. The server replies with a generic
    *  "if an account exists, an email was sent" message regardless of whether
    *  the address is registered — do not surface differently in the UI. */
-  forgotPassword: (email: string) =>
+  forgotPassword: async (email: string) =>
     backendAuthRequest<{ message: string }>('/forgot-password', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email: checkedEmail(email) }),
     }),
 
   /** Consume a reset token from the emailed link and set a new password.
