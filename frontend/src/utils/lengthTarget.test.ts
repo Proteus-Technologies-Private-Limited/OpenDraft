@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanLengthTarget, lengthCheckOn } from './lengthTarget';
+import { LENGTH_PRESETS, cleanLengthTarget, lengthCheckOn, lengthLevel } from './lengthTarget';
 
 describe('cleanLengthTarget', () => {
   it('reads a stored range, as an object or as JSON', () => {
@@ -19,5 +19,27 @@ describe('cleanLengthTarget', () => {
     expect(lengthCheckOn({ minPages: 1, maxPages: 2 })).toBe(false);
     expect(lengthCheckOn(cleanLengthTarget({ minPages: 1, maxPages: 2, enabled: 'yes' }))).toBe(false);
     expect(lengthCheckOn({ minPages: 1, maxPages: 2, enabled: true })).toBe(true);
+  });
+});
+
+describe('the loose range contests accept', () => {
+  const multiCam = { minPages: 45, maxPages: 55, looseMinPages: 35, looseMaxPages: 65 };
+
+  it('is kept when it holds the target and dropped, keeping the target, when it does not', () => {
+    expect(cleanLengthTarget(multiCam)).toEqual(multiCam);
+    expect(cleanLengthTarget({ ...multiCam, looseMinPages: 50 })).toEqual({ minPages: 45, maxPages: 55 });
+    expect(cleanLengthTarget({ ...multiCam, looseMaxPages: undefined })).toEqual({ minPages: 45, maxPages: 55 });
+  });
+
+  it('places a page count inside the target, inside the loose range or beyond both', () => {
+    expect(lengthLevel(multiCam, 50)).toBe('ok');
+    expect(lengthLevel(multiCam, 40)).toBe('loose');
+    expect(lengthLevel(multiCam, 65)).toBe('loose');
+    expect(lengthLevel(multiCam, 70)).toBe('beyond');
+    expect(lengthLevel({ minPages: 45, maxPages: 55 }, 40)).toBe('beyond');
+  });
+
+  it('offers presets that all read back unchanged', () => {
+    for (const { range } of LENGTH_PRESETS) expect(cleanLengthTarget(range)).toEqual(range);
   });
 });

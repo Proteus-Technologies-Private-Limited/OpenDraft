@@ -14,6 +14,11 @@
       "description": "Guion televisivo multicámara (comedias con público en vivo): diálogo a doble espacio, acotaciones en mayúsculas y subrayadas, lista de personajes por escena, una escena por página.",
       "tagline": "Comedia con público en vivo (The Big Bang Theory, Mom)"
     },
+    "animation": {
+      "name": "Animación",
+      "description": "Guion de serie animada: el formato de guion con acción visual más detallada, efectos de SONIDO y MÚSICA en líneas propias y cada acto en una página nueva. Unas 1,5 páginas por minuto.",
+      "tagline": "Serie animada, episodios de 11 o 22 minutos"
+    },
     "stagePlay": {
       "name": "Obra de teatro",
       "description": "Guion teatral: nombres de personajes centrados, acotaciones escénicas en cursiva, estructura de ACTO/ESCENA.",
@@ -184,7 +189,18 @@
     "lengthCheck": "Comprobar la extensión del guion",
     "lengthCheckHint": "Estado del guion avisa cuando un guion con este formato tiene menos o más páginas que este rango.",
     "lengthMin": "Páginas mínimas",
-    "lengthMax": "Páginas máximas"
+    "lengthMax": "Páginas máximas",
+    "lengthPreset": "Extensiones habituales",
+    "lengthPresets": {
+      "halfHourSingleCam": "Media hora, una cámara: {{minPages}}–{{maxPages}}",
+      "multiCam": "Multicámara: {{minPages}}–{{maxPages}}",
+      "oneHourNetwork": "Una hora, cadena: {{minPages}}–{{maxPages}}",
+      "oneHourCable": "Una hora, cable: {{minPages}}–{{maxPages}}",
+      "oneHourStreaming": "Una hora, streaming: {{minPages}}–{{maxPages}}",
+      "animation11": "Animación, 11 minutos: {{minPages}}–{{maxPages}}",
+      "animation22": "Animación, 22 minutos: {{minPages}}–{{maxPages}}"
+    },
+    "lengthLoose": "Los concursos aceptan de {{looseMinPages}} a {{looseMaxPages}} páginas; entre ambos rangos el aviso es más leve."
   },
   "select": {
     "title": "Formato de guion / plantilla",

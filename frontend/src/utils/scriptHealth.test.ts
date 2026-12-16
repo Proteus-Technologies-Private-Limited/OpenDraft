@@ -6,6 +6,9 @@ import { ElementNumbers } from '../editor/extensions/ElementNumbers';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthOptions } from './scriptHealth';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
+import { MULTICAM_SITCOM_TEMPLATE } from '../stores/templates/multicamSitcomTemplate';
+import { healthFindingMessage } from './scriptReports';
+import { t } from '../i18n';
 
 const schema = getSchema([...testExtensions, ElementNumbers]);
 const document = (...nodes: JSONContent[]) => schema.nodeFromJSON(jsonDoc(...nodes));
@@ -39,6 +42,15 @@ describe('script length per format', () => {
   it('carries the pages and range for the message', () => {
     expect(checks(scene, { length: scriptLengthFor(switchedOn, 60) })[0].length)
       .toEqual({ pages: 60, minPages: 90, maxPages: 120 });
+  });
+
+  it('gives the lighter warning inside the range contests accept', () => {
+    const multiCam = { lengthTarget: { ...MULTICAM_SITCOM_TEMPLATE.lengthTarget!, enabled: true } };
+    const message = (pages: number) => checks(scene, { length: scriptLengthFor(multiCam, pages) }).map(healthFindingMessage);
+    expect(message(50)).toEqual([]);
+    expect(message(40)).toEqual([t('tools:scriptHealth.tooShortLoose', { pages: 40, minPages: 45, maxPages: 55, looseMinPages: 35, looseMaxPages: 65 })]);
+    expect(message(70)).toEqual([t('tools:scriptHealth.tooLongBeyond', { pages: 70, minPages: 45, maxPages: 55, looseMinPages: 35, looseMaxPages: 65 })]);
+    expect(message(70)[0]).toContain('65');
   });
 
   it('skips formats without a range and empty scripts', () => {

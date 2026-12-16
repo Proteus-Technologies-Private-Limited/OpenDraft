@@ -128,6 +128,10 @@ export interface PageRange {
   maxPages: number;
   /** Whether Script Health checks it (utils/lengthTarget). Off unless the writer turns it on. */
   enabled?: boolean;
+  /** The wider range contests and fellowships still accept, around the target. A script
+   *  outside the target but inside this range gets the lighter warning. Both or neither. */
+  looseMinPages?: number;
+  looseMaxPages?: number;
 }
 
 /**

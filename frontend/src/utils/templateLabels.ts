@@ -35,6 +35,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.multicamSitcom.description'),
     tagline: () => t('templates:system.multicamSitcom.tagline'),
   },
+  __animation__: {
+    name: () => t('templates:system.animation.name'),
+    description: () => t('templates:system.animation.description'),
+    tagline: () => t('templates:system.animation.tagline'),
+  },
   __stage_play__: {
     name: () => t('templates:system.stagePlay.name'),
     description: () => t('templates:system.stagePlay.description'),

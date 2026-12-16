@@ -29,9 +29,16 @@ The first version covers:
 - Page count outside the format's `lengthTarget`, only once the writer
   switches the check on for that format in Edit Document Format
   (`lengthTarget.enabled`, `utils/lengthTarget.ts`). It is off for every
-  built-in format; their ranges (Film Screenplay 90–120, 1-Hour TV Drama 45–75,
-  Multi-Cam Sitcom 35–65) are the starting values, and a format without one
-  starts at 90–120. Formats imported from another app carry no range. The
+  built-in format; their ranges (Film Screenplay 90–120, 1-Hour TV Drama 52–60,
+  Multi-Cam Sitcom 45–55, Animation 30–36) are the starting values, and a format
+  without one starts at 90–120. A range may also carry the wider one contests
+  accept (`looseMinPages`/`looseMaxPages`: the Black List takes half-hour 20–45,
+  multi-cam 35–65, one-hour 45–75). Outside the target but inside that is the
+  lighter warning; outside both says so. Edit Document Format offers typical
+  lengths (`LENGTH_PRESETS`): half-hour single-cam 28–34, multi-cam 45–55,
+  one-hour network 52–60, cable 55–65, streaming 48–58, and animation at about
+  1.5 pages a minute, 15–18 for 11 minutes and 30–36 for 22. Formats imported
+  from another app carry no range. The
   switch and range are saved with the format in the template library (backend
   `formatting_template_service.py`, desktop `formatting_templates.length_target`).
 - All unresolved script notes, including empty roots with replies. Resolved
