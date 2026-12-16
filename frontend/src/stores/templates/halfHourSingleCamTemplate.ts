@@ -40,8 +40,8 @@ export const HALF_HOUR_SINGLE_CAM_TEMPLATE: FormattingTemplate = {
   scriptTypeGroup: 'TV',
   scriptTypeTagline: 'Half-hour single-camera comedy (Abbott Elementary, The Bear)',
   pageTimeSeconds: 60,
-  // A single-camera half hour runs 25 to 35 pages; contests take up to 40.
-  lengthTarget: { minPages: 25, maxPages: 40 },
+  // A single-camera half hour runs 28 to 34 pages.
+  lengthTarget: { minPages: 28, maxPages: 34 },
   forceBreakBefore: ['newAct'],
   starterDocument: STARTER,
   rules: singleCameraRules(),
