@@ -226,6 +226,7 @@
   "templates:editor.transparent",
   "templates:group.audio",
   "templates:group.prose",
+  "templates:system.animation.name",
   "templates:system.podcast.name",
   "toolbar:layout.items.statusPage.label",
   "toolbar:layout.items.zoom.label",

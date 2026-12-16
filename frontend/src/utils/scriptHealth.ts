@@ -57,7 +57,9 @@ export function healthOptionsForFormat(
 
 export function scriptLengthFor(template: Pick<FormattingTemplate, 'lengthTarget'>, pages: number): ScriptLength | undefined {
   const range = template.lengthTarget;
-  return lengthCheckOn(range) ? { minPages: range.minPages, maxPages: range.maxPages, pages } : undefined;
+  if (!lengthCheckOn(range)) return undefined;
+  const { minPages, maxPages, looseMinPages, looseMaxPages } = range;
+  return { minPages, maxPages, ...(looseMaxPages !== undefined ? { looseMinPages, looseMaxPages } : {}), pages };
 }
 
 const excerpt = (text: string) => {

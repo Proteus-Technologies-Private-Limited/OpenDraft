@@ -253,7 +253,9 @@ export function parseTemplateSnapshot(
       const range = value.lengthTarget;
       if (!record(range) || !finite(range.minPages) || !finite(range.maxPages)
         || range.minPages < 0 || range.maxPages < range.minPages
-        || (range.enabled !== undefined && typeof range.enabled !== 'boolean')) return null;
+        || (range.enabled !== undefined && typeof range.enabled !== 'boolean')
+        || (range.looseMinPages !== undefined && !finite(range.looseMinPages))
+        || (range.looseMaxPages !== undefined && !finite(range.looseMaxPages))) return null;
     }
     // Clone at the document boundary: edits or a subsequent save must not mutate
     // the caller's payload, another script's snapshot or a library template.

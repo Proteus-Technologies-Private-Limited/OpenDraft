@@ -14,6 +14,11 @@
       "description": "Roteiro multicâmera (sitcoms com plateia): diálogo em espaço duplo, rubricas em maiúsculas e sublinhadas, lista de personagens da cena, uma cena por página.",
       "tagline": "Sitcom com plateia (Big Bang Theory, Mom)"
     },
+    "animation": {
+      "name": "Animação",
+      "description": "Roteiro de série animada: o formato de roteiro com ação visual mais detalhada, efeitos de SOM e MÚSICA em linhas próprias e cada ato numa página nova. Cerca de 1,5 página por minuto.",
+      "tagline": "Série animada, episódios de 11 ou 22 minutos"
+    },
     "stagePlay": {
       "name": "Peça de teatro",
       "description": "Texto teatral: nomes de personagem centralizados, rubricas em itálico, estrutura de ATO/CENA.",
@@ -184,7 +189,18 @@
     "lengthCheck": "Verificar a extensão do roteiro",
     "lengthCheckHint": "A Verificação do roteiro avisa quando um roteiro neste formato tem menos ou mais páginas do que este intervalo.",
     "lengthMin": "Páginas mínimas",
-    "lengthMax": "Páginas máximas"
+    "lengthMax": "Páginas máximas",
+    "lengthPreset": "Extensões habituais",
+    "lengthPresets": {
+      "halfHourSingleCam": "Meia hora, câmera única: {{minPages}}–{{maxPages}}",
+      "multiCam": "Multicâmera: {{minPages}}–{{maxPages}}",
+      "oneHourNetwork": "Uma hora, TV aberta: {{minPages}}–{{maxPages}}",
+      "oneHourCable": "Uma hora, TV a cabo: {{minPages}}–{{maxPages}}",
+      "oneHourStreaming": "Uma hora, streaming: {{minPages}}–{{maxPages}}",
+      "animation11": "Animação, 11 minutos: {{minPages}}–{{maxPages}}",
+      "animation22": "Animação, 22 minutos: {{minPages}}–{{maxPages}}"
+    },
+    "lengthLoose": "Muitos concursos aceitam de {{looseMinPages}} a {{looseMaxPages}} páginas; entre as duas faixas o aviso é mais leve."
   },
   "select": {
     "title": "Formato de roteiro / Modelo",
