@@ -431,6 +431,8 @@
     "clearRevisionMarks": "Effacer les marques de révision…",
     "revisionSettings": "Réglages de révision…",
     "revisionSettingsTip": "La marque de révision, une marque par révision et les pages colorées",
+    "revisionCoverSheet": "Page de garde de révision…",
+    "revisionCoverSheetTip": "Une note pour chaque couleur de révision : pages modifiées, nouvelles scènes et scènes supprimées, en PDF",
     "showSceneNumbers": "Afficher les numéros de scène",
     "lockSceneNumbers": "Verrouiller les numéros de scène",
     "omitScene": "Omettre la scène",

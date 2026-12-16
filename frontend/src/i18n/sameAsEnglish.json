@@ -91,6 +91,8 @@
   "format:headerFooter.pageN",
   "format:pageSetup.orientation",
   "format:pageSetup.portrait",
+  "format:revisions.cover.date",
+  "format:revisions.cover.notesHeading",
   "format:titlePage.contact",
   "format:titlePage.copyright",
   "format:titlePage.notes",

@@ -111,6 +111,14 @@ describe('revised pages', () => {
     expect(tints[3]).toMatch(/^q 0\.973 0\.863 0\.906 rg/);
   });
 
+  it('reports every revision on each revised page, for the cover sheet', async () => {
+    const { revisedPages } = await renderPDF(doc, 't', DEFAULT_PAGE_LAYOUT, { pageLabels: ['1', '2', '2A'] });
+    expect(revisedPages).toEqual([
+      { label: '2', colors: ['Blue'] },
+      { label: '2A', colors: ['Blue', 'Pink'] },
+    ]);
+  });
+
   it('leaves every page white unless asked', async () => {
     await renderPDF(doc, 't', DEFAULT_PAGE_LAYOUT);
     expect(pages.flat().some((op) => / re f Q$/.test(op))).toBe(false);

@@ -46,7 +46,9 @@ describe('Final Draft revisions read back', () => {
   it('maps Final Draft names and page colours onto the sequence', () => {
     expect(colorFromRevisionName('Blue Rev.')).toBe('Blue');
     expect(colorFromRevisionName('Pink Revision')).toBe('Pink');
-    expect(colorFromRevisionName('Second Blue')).toBe('2nd Blue');
+    expect(colorFromRevisionName('Second Blue')).toBe('Double Blue');
+    expect(colorFromRevisionName('2nd Blue Rev.')).toBe('Double Blue');
+    expect(colorFromRevisionName('Double Tan Revision')).toBe('Double Tan');
     expect(colorFromRevisionName('Revision 3')).toBeNull();
     expect(colorFromPageColor('#E0E06C6C9F9F')).toBe('Pink');
     expect(colorFromPageColor('#123456')).toBeNull();
@@ -141,7 +143,8 @@ describe('Fountain', () => {
     expect(parseFountainRevisionNote('+ Blue')).toBeNull();
     expect(parseFountainRevisionNote('* blue revision')).toBeNull();
     expect(parseFountainRevisionNote('* Blue revision')).toBe('Blue');
-    expect(parseFountainRevisionNote('* 2nd Pink revision')).toBe('2nd Pink');
+    expect(parseFountainRevisionNote('* 2nd Pink revision')).toBe('Double Pink');
+    expect(parseFountainRevisionNote('* Double Pink revision')).toBe('Double Pink');
   });
 
   it('keeps a writer\'s own colour note as a note', () => {

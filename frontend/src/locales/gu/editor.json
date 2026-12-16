@@ -181,10 +181,9 @@
     "buff": "બફ",
     "salmon": "સૅલ્મન",
     "cherry": "ચેરી",
-    "secondBlue": "બીજો વાદળી",
-    "secondPink": "બીજો ગુલાબી",
-    "secondYellow": "બીજો પીળો",
-    "secondGreen": "બીજો લીલો"
+    "tan": "ટૅન",
+    "double": "બીજો {{color}}",
+    "triple": "ત્રીજો {{color}}"
   },
   "blocked": {
     "formatCompatibility": "ફૉર્મેટિંગ સૂચનો માટે સુસંગત કોલાબોરેશન સર્વર અને ક્લાયન્ટ જોઈએ. ટેક્સ્ટ સૂચનો હજી ઉપલબ્ધ છે.",

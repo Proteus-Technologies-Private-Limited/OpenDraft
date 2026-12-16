@@ -5,6 +5,7 @@
  * language change — i.e. be inside a component that uses useTranslation().
  */
 import { t } from '../i18n';
+import { findRevisionColor } from './revisionColors';
 import { ELEMENT_LABELS } from '../stores/editorStore';
 import { ELEMENT_DESCRIPTIONS } from '../stores/formattingTypes';
 
@@ -61,28 +62,36 @@ export function elementDescription(id: string): string | undefined {
   }
 }
 
-/** Translated display name of a revision colour (the stored name, e.g. "2nd Blue", never changes). */
+/** Translated display name of a revision colour. The stored name never
+ *  changes; an older name such as "2nd Blue" shows as the colour it now is. */
 export function revisionColorLabel(name: string): string {
+  const color = findRevisionColor(name);
+  if (!color) return name;
   try {
-    switch (name) {
-      case 'White': return t('editor:revisionColors.white');
-      case 'Blue': return t('editor:revisionColors.blue');
-      case 'Pink': return t('editor:revisionColors.pink');
-      case 'Yellow': return t('editor:revisionColors.yellow');
-      case 'Green': return t('editor:revisionColors.green');
-      case 'Goldenrod': return t('editor:revisionColors.goldenrod');
-      case 'Buff': return t('editor:revisionColors.buff');
-      case 'Salmon': return t('editor:revisionColors.salmon');
-      case 'Cherry': return t('editor:revisionColors.cherry');
-      case '2nd Blue': return t('editor:revisionColors.secondBlue');
-      case '2nd Pink': return t('editor:revisionColors.secondPink');
-      case '2nd Yellow': return t('editor:revisionColors.secondYellow');
-      case '2nd Green': return t('editor:revisionColors.secondGreen');
-      default: return name;
-    }
+    const base = baseColorLabel(color.base);
+    if (!base) return color.name;
+    if (color.round === 2) return t('editor:revisionColors.double', { color: base });
+    if (color.round === 3) return t('editor:revisionColors.triple', { color: base });
+    return base;
   } catch (err) {
     console.warn('[i18n] revision colour lookup failed', name, err);
-    return name;
+    return color.name;
+  }
+}
+
+function baseColorLabel(slug: string): string | null {
+  switch (slug) {
+    case 'white': return t('editor:revisionColors.white');
+    case 'blue': return t('editor:revisionColors.blue');
+    case 'pink': return t('editor:revisionColors.pink');
+    case 'yellow': return t('editor:revisionColors.yellow');
+    case 'green': return t('editor:revisionColors.green');
+    case 'goldenrod': return t('editor:revisionColors.goldenrod');
+    case 'buff': return t('editor:revisionColors.buff');
+    case 'salmon': return t('editor:revisionColors.salmon');
+    case 'cherry': return t('editor:revisionColors.cherry');
+    case 'tan': return t('editor:revisionColors.tan');
+    default: return null;
   }
 }
 

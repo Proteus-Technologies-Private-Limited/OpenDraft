@@ -181,10 +181,9 @@
     "buff": "ਬਫ਼",
     "salmon": "ਸੈਲਮਨ",
     "cherry": "ਚੈਰੀ",
-    "secondBlue": "ਦੂਜਾ ਨੀਲਾ",
-    "secondPink": "ਦੂਜਾ ਗੁਲਾਬੀ",
-    "secondYellow": "ਦੂਜਾ ਪੀਲਾ",
-    "secondGreen": "ਦੂਜਾ ਹਰਾ"
+    "tan": "ਟੈਨ",
+    "double": "ਦੂਜਾ {{color}}",
+    "triple": "ਤੀਜਾ {{color}}"
   },
   "blocked": {
     "formatCompatibility": "ਫਾਰਮੈਟਿੰਗ ਸੁਝਾਵਾਂ ਲਈ ਅਨੁਕੂਲ ਸਹਿਯੋਗ ਸਰਵਰ ਅਤੇ ਕਲਾਇੰਟ ਚਾਹੀਦੇ ਹਨ। ਟੈਕਸਟ ਸੁਝਾਅ ਅਜੇ ਵੀ ਉਪਲਬਧ ਹਨ।",

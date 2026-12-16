@@ -426,6 +426,8 @@
     "clearRevisionMarks": "پاک کردن نشانه‌های بازنگری…",
     "revisionSettings": "تنظیمات بازنگری…",
     "revisionSettingsTip": "نشانهٔ بازنگری، نشانه برای هر بازنگری، و صفحه‌های رنگی",
+    "revisionCoverSheet": "برگه روی بازنگری…",
+    "revisionCoverSheetTip": "یادداشتی برای هر رنگ بازنگری: صفحه‌های تغییرکرده، صحنه‌های تازه و حذف‌شده، به‌صورت PDF",
     "showSceneNumbers": "نمایش شمارهٔ سکانس‌ها",
     "lockSceneNumbers": "قفل کردن شمارهٔ سکانس‌ها",
     "omitScene": "حذف سکانس (OMITTED)",

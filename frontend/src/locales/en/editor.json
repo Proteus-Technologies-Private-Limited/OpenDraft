@@ -181,10 +181,9 @@
     "buff": "Buff",
     "salmon": "Salmon",
     "cherry": "Cherry",
-    "secondBlue": "2nd Blue",
-    "secondPink": "2nd Pink",
-    "secondYellow": "2nd Yellow",
-    "secondGreen": "2nd Green"
+    "tan": "Tan",
+    "double": "Double {{color}}",
+    "triple": "Triple {{color}}"
   },
   "blocked": {
     "formatCompatibility": "Formatting suggestions need a compatible collaboration server and clients. Text suggestions are still available.",

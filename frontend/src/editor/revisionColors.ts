@@ -1,9 +1,13 @@
 /**
  * The production revision colour sequence — the order a script's revised pages
- * go out in once it is locked for production (Final Draft's default list).
+ * go out in once it is locked for production: White, Blue, Pink, Yellow,
+ * Green, Goldenrod, Buff, Salmon, Cherry, Tan, then the same ten again as
+ * Double White, Double Blue … Double Tan, and a third time as Triple.
  *
  * `slug` is what the DOM and CSS use (`data-rev`, `data-color`); `fdx` is the
  * colour Final Draft writes for that revision in an FDX `<Revisions>` block.
+ * A Double or Triple round prints on the same paper as the first: the name on
+ * the page, not the paper, tells Blue from Double Blue.
  */
 export interface RevisionColor {
   name: string;
@@ -12,9 +16,15 @@ export interface RevisionColor {
   /** The tint a revised page prints on (File → Print / PDF with coloured
    *  pages): light enough that black text stays crisp on a home printer. */
   paper: string;
+  /** The first-round colour this one repeats ('blue' for Double Blue). */
+  base: string;
+  /** 1 for the first time through the cycle, 2 for Double, 3 for Triple. */
+  round: number;
 }
 
-export const REVISION_COLORS: readonly RevisionColor[] = [
+interface BaseColor { name: string; slug: string; fdx: string; paper: string }
+
+const BASE_COLORS: readonly BaseColor[] = [
   { name: 'White', slug: 'white', fdx: '#FFFFFFFFFFFF', paper: '#FFFFFF' },
   { name: 'Blue', slug: 'blue', fdx: '#6F6FA8A8DCDC', paper: '#DCE8F6' },
   { name: 'Pink', slug: 'pink', fdx: '#E0E06C6C9F9F', paper: '#F8DCE7' },
@@ -24,18 +34,63 @@ export const REVISION_COLORS: readonly RevisionColor[] = [
   { name: 'Buff', slug: 'buff', fdx: '#D2D2B4B48C8C', paper: '#EFE3CB' },
   { name: 'Salmon', slug: 'salmon', fdx: '#FAFA80807272', paper: '#F9D5CB' },
   { name: 'Cherry', slug: 'cherry', fdx: '#CCCC33333333', paper: '#F1C0C4' },
-  { name: '2nd Blue', slug: '2nd-blue', fdx: '#46468282B4B4', paper: '#CCDDF0' },
-  { name: '2nd Pink', slug: '2nd-pink', fdx: '#C7C761619393', paper: '#F2CDDD' },
-  { name: '2nd Yellow', slug: '2nd-yellow', fdx: '#E0E0C8C84E4E', paper: '#F6EBB2' },
-  { name: '2nd Green', slug: '2nd-green', fdx: '#4E4EA6A64E4E', paper: '#CDE8C6' },
+  { name: 'Tan', slug: 'tan', fdx: '#BCBC9A9A6A6A', paper: '#E7D5BC' },
 ];
+
+/** The words a round is named by, and the other spellings read back as it
+ *  ("2nd Blue" is what OpenDraft called Double Blue before Tan was added). */
+const ROUNDS: ReadonlyArray<{ prefix: string; aliases: RegExp }> = [
+  { prefix: '', aliases: /^$/ },
+  { prefix: 'Double', aliases: /^(double|2nd|second|dbl\.?)$/i },
+  { prefix: 'Triple', aliases: /^(triple|3rd|third)$/i },
+];
+
+/**
+ * The page colour Final Draft is given for a later round: a shade darker per
+ * round, so each revision in a file has a colour of its own. Double Blue,
+ * Pink, Yellow and Green keep the colours their "2nd" names were written
+ * with, so FDX files saved before keep matching.
+ */
+const FDX_OVERRIDES: Record<string, string> = {
+  'double-blue': '#46468282B4B4',
+  'double-pink': '#C7C761619393',
+  'double-yellow': '#E0E0C8C84E4E',
+  'double-green': '#4E4EA6A64E4E',
+};
+
+function darkenFdx(fdx: string, factor: number): string {
+  const h = fdx.replace('#', '');
+  return '#' + [0, 4, 8]
+    .map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * factor).toString(16).toUpperCase().padStart(2, '0').repeat(2))
+    .join('');
+}
+
+export const REVISION_COLORS: readonly RevisionColor[] = ROUNDS.flatMap(({ prefix }, r) =>
+  BASE_COLORS.map((b): RevisionColor => {
+    const slug = prefix ? `${prefix.toLowerCase()}-${b.slug}` : b.slug;
+    return {
+      name: prefix ? `${prefix} ${b.name}` : b.name,
+      slug,
+      fdx: FDX_OVERRIDES[slug] ?? (r === 0 ? b.fdx : darkenFdx(b.fdx, 1 - 0.15 * r)),
+      paper: b.paper,
+      base: b.slug,
+      round: r + 1,
+    };
+  }));
 
 export const DEFAULT_REVISION_COLOR = REVISION_COLORS[0].name;
 
 export function findRevisionColor(name: string | null | undefined): RevisionColor | undefined {
   if (!name) return undefined;
-  const lower = name.toLowerCase();
-  return REVISION_COLORS.find((c) => c.name.toLowerCase() === lower || c.slug === lower);
+  const lower = name.trim().toLowerCase();
+  const exact = REVISION_COLORS.find((c) => c.name.toLowerCase() === lower || c.slug === lower);
+  if (exact) return exact;
+  // "2nd Blue", "Second-Pink", "3rd Tan": an older or another app's name for a round.
+  const m = /^(\S+?)[\s-]+(.+)$/.exec(lower);
+  if (!m) return undefined;
+  const round = ROUNDS.findIndex((r, i) => i > 0 && r.aliases.test(m[1]));
+  const base = BASE_COLORS.find((b) => b.slug === m[2] || b.name.toLowerCase() === m[2]);
+  return round > 0 && base ? REVISION_COLORS[round * BASE_COLORS.length + BASE_COLORS.indexOf(base)] : undefined;
 }
 
 /** The DOM/CSS slug for a colour name; unknown names still get a stable slug. */
@@ -45,7 +100,7 @@ export function revisionSlug(name: string): string {
 
 /**
  * The colour after `current` in the sequence. After the last it stays on the
- * last — a production that runs past 2nd Green names its own colours.
+ * last — a production that runs past Triple Tan names its own colours.
  */
 export function nextRevisionColor(current: string | null | undefined): string {
   const i = REVISION_COLORS.findIndex((c) => c.name === findRevisionColor(current)?.name);
@@ -71,10 +126,10 @@ export function latestRevision(colors: Iterable<string | null | undefined>): str
   return best;
 }
 
-/** The paper tint for a revision colour, or null for White / an unknown one. */
+/** The paper tint for a revision colour, or null for a White round / an unknown one. */
 export function revisionPaper(name: string | null | undefined): string | null {
   const c = findRevisionColor(name);
-  return c && c.slug !== 'white' ? c.paper : null;
+  return c && c.base !== 'white' ? c.paper : null;
 }
 
 // ── The mark printed beside a revised line ──────────────────────────────

@@ -25,19 +25,15 @@ export interface FDXRevisionImport {
   colors: string[];
 }
 
-/** "Blue Rev.", "Blue Revision", "2nd Blue", "BLUE" → "Blue" / "2nd Blue". */
+/** "Blue Rev.", "Blue Revision", "2nd Blue", "BLUE" → "Blue" / "Double Blue". */
 export function colorFromRevisionName(name: string): string | null {
   const cleaned = name
     .replace(/\b(rev(ision)?s?)\.?/gi, '')
     .replace(/\bpages?\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const direct = findRevisionColor(cleaned);
-  if (direct) return direct.name;
-  // "Second Blue", "Double Pink" — the 2nd round under another name.
-  const second = /^(second|2nd|double)\s+(.+)$/i.exec(cleaned);
-  if (second) return findRevisionColor(`2nd ${second[2]}`)?.name ?? null;
-  return null;
+  // findRevisionColor reads "Second Blue", "2nd Blue" and "Double Blue" alike.
+  return findRevisionColor(cleaned)?.name ?? null;
 }
 
 function rgbOf(hex: string): [number, number, number] | null {

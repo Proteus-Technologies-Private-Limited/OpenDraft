@@ -2650,49 +2650,61 @@ body {
   .av-cell .rev-mark::before { left: calc(100% + 2px); }
   /* A mark of its own for each revision (Revision Settings), handed over as
      custom properties by RevisionGutter. */
-  .rev-mark[data-rev="blue"]::before       { content: var(--rev-mark-blue, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="pink"]::before       { content: var(--rev-mark-pink, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="yellow"]::before     { content: var(--rev-mark-yellow, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="green"]::before      { content: var(--rev-mark-green, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="goldenrod"]::before  { content: var(--rev-mark-goldenrod, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="buff"]::before       { content: var(--rev-mark-buff, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="salmon"]::before     { content: var(--rev-mark-salmon, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="cherry"]::before     { content: var(--rev-mark-cherry, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-blue"]::before   { content: var(--rev-mark-2nd-blue, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-pink"]::before   { content: var(--rev-mark-2nd-pink, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-yellow"]::before { content: var(--rev-mark-2nd-yellow, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-green"]::before  { content: var(--rev-mark-2nd-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="blue"]::before             { content: var(--rev-mark-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="pink"]::before             { content: var(--rev-mark-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="yellow"]::before           { content: var(--rev-mark-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="green"]::before            { content: var(--rev-mark-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="goldenrod"]::before        { content: var(--rev-mark-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="buff"]::before             { content: var(--rev-mark-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="salmon"]::before           { content: var(--rev-mark-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="cherry"]::before           { content: var(--rev-mark-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="tan"]::before              { content: var(--rev-mark-tan, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-white"]::before     { content: var(--rev-mark-double-white, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-blue"]::before      { content: var(--rev-mark-double-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-pink"]::before      { content: var(--rev-mark-double-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-yellow"]::before    { content: var(--rev-mark-double-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-green"]::before     { content: var(--rev-mark-double-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-goldenrod"]::before { content: var(--rev-mark-double-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-buff"]::before      { content: var(--rev-mark-double-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-salmon"]::before    { content: var(--rev-mark-double-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-cherry"]::before    { content: var(--rev-mark-double-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-tan"]::before       { content: var(--rev-mark-double-tan, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-white"]::before     { content: var(--rev-mark-triple-white, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-blue"]::before      { content: var(--rev-mark-triple-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-pink"]::before      { content: var(--rev-mark-triple-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-yellow"]::before    { content: var(--rev-mark-triple-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-green"]::before     { content: var(--rev-mark-triple-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-goldenrod"]::before { content: var(--rev-mark-triple-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-buff"]::before      { content: var(--rev-mark-triple-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-salmon"]::before    { content: var(--rev-mark-triple-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-cherry"]::before    { content: var(--rev-mark-triple-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-tan"]::before       { content: var(--rev-mark-triple-tan, var(--rev-mark, '*')); }
 }
 
-/* View the colours: revised text in its revision's colour. Screen only. */
-.rev-mark[data-rev="blue"]       { --rev-ink: #2f5f9e; }
-.rev-mark[data-rev="pink"]       { --rev-ink: #b03a72; }
-.rev-mark[data-rev="yellow"]     { --rev-ink: #8a7400; }
-.rev-mark[data-rev="green"]      { --rev-ink: #2e7d32; }
-.rev-mark[data-rev="goldenrod"]  { --rev-ink: #8b6508; }
-.rev-mark[data-rev="buff"]       { --rev-ink: #7a5c33; }
-.rev-mark[data-rev="salmon"]     { --rev-ink: #c0503f; }
-.rev-mark[data-rev="cherry"]     { --rev-ink: #b02525; }
-.rev-mark[data-rev="2nd-blue"]   { --rev-ink: #1f4e79; }
-.rev-mark[data-rev="2nd-pink"]   { --rev-ink: #8e3563; }
-.rev-mark[data-rev="2nd-yellow"] { --rev-ink: #6f5f00; }
-.rev-mark[data-rev="2nd-green"]  { --rev-ink: #256b25; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="blue"]       { --rev-ink: #6fa8dc; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="pink"]       { --rev-ink: #e06c9f; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="yellow"]     { --rev-ink: #f4d35e; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="green"]      { --rev-ink: #6abf69; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="goldenrod"]  { --rev-ink: #daa520; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="buff"]       { --rev-ink: #d2b48c; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="salmon"]     { --rev-ink: #fa8072; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="cherry"]     { --rev-ink: #e05555; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-blue"]   { --rev-ink: #7aaee0; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-pink"]   { --rev-ink: #d77fae; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-yellow"] { --rev-ink: #e0c84e; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-green"]  { --rev-ink: #6cc46c; }
+/* View the colours: revised text in its revision's colour. Screen only.
+   `$=` takes in the Double and Triple rounds ("double-blue") with their first. */
+.rev-mark[data-rev$="blue"]     { --rev-ink: #2f5f9e; }
+.rev-mark[data-rev$="pink"]     { --rev-ink: #b03a72; }
+.rev-mark[data-rev$="yellow"]   { --rev-ink: #8a7400; }
+.rev-mark[data-rev$="green"]    { --rev-ink: #2e7d32; }
+.rev-mark[data-rev$="goldenrod"]{ --rev-ink: #8b6508; }
+.rev-mark[data-rev$="buff"]     { --rev-ink: #7a5c33; }
+.rev-mark[data-rev$="salmon"]   { --rev-ink: #c0503f; }
+.rev-mark[data-rev$="cherry"]   { --rev-ink: #b02525; }
+.rev-mark[data-rev$="tan"]      { --rev-ink: #6b4a2b; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="blue"]    { --rev-ink: #6fa8dc; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="pink"]    { --rev-ink: #e06c9f; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="yellow"]  { --rev-ink: #f4d35e; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="green"]   { --rev-ink: #6abf69; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="goldenrod"]{ --rev-ink: #daa520; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="buff"]    { --rev-ink: #d2b48c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="salmon"]  { --rev-ink: #fa8072; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="cherry"]  { --rev-ink: #e05555; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="tan"]     { --rev-ink: #c8a27a; }
 /* !important: revised text may also carry its own inline colour, and showing
    which round it belongs to is the whole point of this view. White has none. */
 @media screen {
-  .show-revision-colors .rev-mark[data-rev]:not([data-rev="white"]) { color: var(--rev-ink) !important; }
+  .show-revision-colors .rev-mark[data-rev]:not([data-rev$="white"]) { color: var(--rev-ink) !important; }
 }
 
 /* Action */
@@ -3580,6 +3592,19 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .revision-settings-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 14px; color: var(--fd-text); cursor: pointer; }
 .revision-settings-check input { margin-top: 3px; }
 .revision-settings-error { margin: 12px 0 0; font-size: 13px; color: #dc2626; }
+
+/* Tools → Production → Revision Cover Sheet */
+.revision-cover-dialog { max-width: 560px; width: 100%; }
+.revision-cover-dialog .dialog-body { max-height: 70vh; overflow-y: auto; }
+.revision-cover-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--fd-text); }
+.revision-cover-row input { flex: 1; }
+.revision-cover-entry { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--fd-border); font-size: 13px; color: var(--fd-text); }
+.revision-cover-entry h3 { display: flex; align-items: center; margin: 0; font-size: 15px; }
+.revision-cover-entry p { margin: 4px 0 0; }
+.revision-cover-subhead { margin-top: 12px; font-weight: 600; }
+.revision-cover-scenes { margin: 4px 0 0; padding-left: 18px; }
+.revision-cover-none { color: var(--fd-text-muted); }
+.revision-cover-notes { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; font-size: 14px; color: var(--fd-text); }
 
 /* ============ RENAME CHARACTER DIALOG ============ */
 .rename-char-dialog { max-width: 560px; width: 100%; }
@@ -11894,19 +11919,19 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   border: 1px solid rgba(255,255,255,.15);
   flex-shrink: 0;
 }
-.ctx-color-swatch[data-color="white"]     { background: #ffffff; }
-.ctx-color-swatch[data-color="blue"]      { background: #6fa8dc; }
-.ctx-color-swatch[data-color="pink"]      { background: #e06c9f; }
-.ctx-color-swatch[data-color="yellow"]    { background: #f4d35e; }
-.ctx-color-swatch[data-color="green"]     { background: #6abf69; }
-.ctx-color-swatch[data-color="goldenrod"] { background: #daa520; }
-.ctx-color-swatch[data-color="buff"]      { background: #d2b48c; }
-.ctx-color-swatch[data-color="salmon"]    { background: #fa8072; }
-.ctx-color-swatch[data-color="cherry"]    { background: #cc3333; }
-.ctx-color-swatch[data-color="2nd-blue"]  { background: #4682b4; }
-.ctx-color-swatch[data-color="2nd-pink"]  { background: #c76193; }
-.ctx-color-swatch[data-color="2nd-yellow"]{ background: #e0c84e; }
-.ctx-color-swatch[data-color="2nd-green"] { background: #4ea64e; }
+.ctx-color-swatch[data-color$="white"]  { background: #ffffff; }
+.ctx-color-swatch[data-color$="blue"]   { background: #6fa8dc; }
+.ctx-color-swatch[data-color$="pink"]   { background: #e06c9f; }
+.ctx-color-swatch[data-color$="yellow"] { background: #f4d35e; }
+.ctx-color-swatch[data-color$="green"]  { background: #6abf69; }
+.ctx-color-swatch[data-color$="goldenrod"]{ background: #daa520; }
+.ctx-color-swatch[data-color$="buff"]   { background: #d2b48c; }
+.ctx-color-swatch[data-color$="salmon"] { background: #fa8072; }
+.ctx-color-swatch[data-color$="cherry"] { background: #cc3333; }
+.ctx-color-swatch[data-color$="tan"]    { background: #bc9a6a; }
+/* A later round of the same colour: one inner ring for Double, two for Triple. */
+.ctx-color-swatch[data-color^="double-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); }
+.ctx-color-swatch[data-color^="triple-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(0, 0, 0, 0.45); }
 /* Scrollbar for submenu */
 .ctx-submenu::-webkit-scrollbar { width: 6px; }
 .ctx-submenu::-webkit-scrollbar-track { background: transparent; }

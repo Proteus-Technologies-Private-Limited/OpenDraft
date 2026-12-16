@@ -185,10 +185,9 @@
     "buff": "بيج",
     "salmon": "سلموني",
     "cherry": "كرزي",
-    "secondBlue": "أزرق ثانٍ",
-    "secondPink": "وردي ثانٍ",
-    "secondYellow": "أصفر ثانٍ",
-    "secondGreen": "أخضر ثانٍ"
+    "tan": "أسمر",
+    "double": "{{color}} ثانٍ",
+    "triple": "{{color}} ثالث"
   },
   "blocked": {
     "formatCompatibility": "تتطلب اقتراحات التنسيق خادم تعاون وعملاء متوافقين. اقتراحات النص لا تزال متاحة.",

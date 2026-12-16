@@ -431,6 +431,8 @@
     "clearRevisionMarks": "Borrar marcas de revisión…",
     "revisionSettings": "Configuración de revisiones…",
     "revisionSettingsTip": "La marca de revisión, una marca para cada revisión y las páginas de color",
+    "revisionCoverSheet": "Hoja de portada de revisión…",
+    "revisionCoverSheetTip": "Una nota para cada color de revisión: sus páginas cambiadas, escenas nuevas y escenas omitidas, en PDF",
     "showSceneNumbers": "Mostrar números de escena",
     "lockSceneNumbers": "Bloquear números de escena",
     "omitScene": "Omitir escena",

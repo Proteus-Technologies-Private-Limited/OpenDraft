@@ -182,10 +182,9 @@
     "buff": "Beige",
     "salmon": "Saumon",
     "cherry": "Cerise",
-    "secondBlue": "2e bleu",
-    "secondPink": "2e rose",
-    "secondYellow": "2e jaune",
-    "secondGreen": "2e vert"
+    "tan": "Fauve",
+    "double": "{{color}} double",
+    "triple": "{{color}} triple"
   },
   "blocked": {
     "formatCompatibility": "Les suggestions de mise en forme nécessitent un serveur et des clients de collaboration compatibles. Les suggestions de texte restent disponibles.",

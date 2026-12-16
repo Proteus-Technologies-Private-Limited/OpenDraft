@@ -426,6 +426,8 @@
     "clearRevisionMarks": "रिव्हिजन चिन्हे साफ करा…",
     "revisionSettings": "रिव्हिजन सेटिंग्ज…",
     "revisionSettingsTip": "रिव्हिजन चिन्ह, प्रत्येक रिव्हिजनसाठी चिन्ह आणि रंगीत पृष्ठे",
+    "revisionCoverSheet": "सुधारणा कव्हर शीट…",
+    "revisionCoverSheetTip": "प्रत्येक सुधारणा रंगासाठी एक मेमो: बदललेली पाने, नवी आणि वगळलेली दृश्ये, PDF मध्ये",
     "showSceneNumbers": "सीन क्रमांक दाखवा",
     "lockSceneNumbers": "सीन क्रमांक लॉक करा",
     "omitScene": "सीन वगळा",

@@ -426,6 +426,8 @@
     "clearRevisionMarks": "રિવિઝન ચિહ્નો સાફ કરો…",
     "revisionSettings": "રિવિઝન સેટિંગ્સ…",
     "revisionSettingsTip": "રિવિઝન ચિહ્ન, દરેક રિવિઝન માટે ચિહ્ન, અને રંગીન પેજ",
+    "revisionCoverSheet": "સુધારા કવર શીટ…",
+    "revisionCoverSheetTip": "દરેક સુધારા રંગ માટે એક મેમો: બદલાયેલાં પાનાં, નવાં અને કાઢી નાખેલાં દૃશ્યો, PDF તરીકે",
     "showSceneNumbers": "સીન નંબર બતાવો",
     "lockSceneNumbers": "સીન નંબર લૉક કરો",
     "omitScene": "સીન બાકાત કરો",

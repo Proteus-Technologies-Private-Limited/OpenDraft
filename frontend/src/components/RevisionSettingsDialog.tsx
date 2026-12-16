@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
+import { revisionColorLabel } from '../editor/elementLabels';
 import {
   REVISION_COLORS, DEFAULT_REVISION_MARK, cleanMark, type RevisionSettings,
 } from '../editor/revisionColors';
@@ -86,13 +87,13 @@ const RevisionSettingsDialog: React.FC<Props> = ({ onClose }) => {
             {REVISION_COLORS.filter((c) => c.slug !== 'white').map((c) => (
               <label key={c.slug} className={`revision-settings-color${used.has(c.name) ? ' used' : ''}`}>
                 <span className="revision-settings-swatch" style={{ background: c.paper }} aria-hidden="true" />
-                <span className="revision-settings-name">{c.name}</span>
+                <span className="revision-settings-name">{revisionColorLabel(c.name)}</span>
                 <input
                   type="text"
                   value={marks[c.name] ?? ''}
                   placeholder={cleanMark(markChar) ?? DEFAULT_REVISION_MARK}
                   maxLength={4}
-                  aria-label={t('revisions.markFor', { color: c.name })}
+                  aria-label={t('revisions.markFor', { color: revisionColorLabel(c.name) })}
                   onChange={(e) => setMarks((m) => ({ ...m, [c.name]: e.target.value }))}
                 />
               </label>

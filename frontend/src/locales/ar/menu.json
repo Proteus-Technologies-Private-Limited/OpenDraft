@@ -446,6 +446,8 @@
     "clearRevisionMarks": "مسح علامات المراجعة…",
     "revisionSettings": "إعدادات المراجعة…",
     "revisionSettingsTip": "علامة المراجعة، وعلامة لكل مراجعة، والصفحات الملوّنة",
+    "revisionCoverSheet": "صفحة غلاف المراجعة…",
+    "revisionCoverSheetTip": "مذكرة لكل لون مراجعة: صفحاته المعدّلة ومشاهده الجديدة والمحذوفة، بصيغة PDF",
     "showSceneNumbers": "إظهار أرقام المشاهد",
     "lockSceneNumbers": "قفل أرقام المشاهد",
     "omitScene": "حذف المشهد (OMITTED)",

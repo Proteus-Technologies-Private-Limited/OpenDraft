@@ -26,7 +26,7 @@ function parseHistory(value: unknown): RevisionHistoryEntry[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter((h): h is { color: string; date?: unknown } => !!h && typeof h === 'object' && typeof (h as { color?: unknown }).color === 'string')
-    .map((h) => ({ color: h.color, date: typeof h.date === 'string' ? h.date : '' }));
+    .map((h) => ({ color: findRevisionColor(h.color)?.name ?? h.color, date: typeof h.date === 'string' ? h.date : '' }));
 }
 
 export function readRevisionState(content: Record<string, unknown> | null | undefined): RevisionState {
