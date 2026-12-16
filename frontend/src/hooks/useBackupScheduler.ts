@@ -114,7 +114,7 @@ export function useBackupScheduler(opts: BackupSchedulerOptions): void {
         // First failure gets one toast; the next are console-only; the last
         // says we've stopped. At most two toasts per broken session.
         if (failures === 1) {
-          showToast(t('messages:backup.failed', { reason }), 'error');
+          showToast(`${t('messages:backup.failed', { reason })} ${t('a11y:errors.backupNext')}`, 'error');
         } else if (failures >= BACKUP_FAILURE_LIMIT) {
           showToast(t('messages:backup.paused', { reason }), 'error');
         } else {

@@ -5,6 +5,8 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { EditorView } from '@tiptap/pm/view';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { spellChecker } from '../spellchecker';
+import { LANG_ATTR } from './Language';
+import { baseLanguage } from '../../utils/languageNames';
 import { useEditorStore } from '../../stores/editorStore';
 
 export const spellCheckPluginKey = new PluginKey('spellCheck');
@@ -83,6 +85,22 @@ function scanTextNode(
   }
 }
 
+/**
+ * Text marked as a language no enabled dictionary covers (Format › Language
+ * of Text, or a dialogue line's language) is not this script's to check:
+ * every word of it would otherwise be flagged.
+ */
+function uncheckedLanguage(node: ProseMirrorNode, parent: ProseMirrorNode | null): boolean {
+  let lang: unknown = null;
+  for (const mark of node.marks) {
+    if (mark.type.name === 'textStyle' && mark.attrs?.[LANG_ATTR]) { lang = mark.attrs[LANG_ATTR]; break; }
+  }
+  if (!lang) lang = parent?.attrs?.lang;
+  if (typeof lang !== 'string' || !lang) return false;
+  const base = baseLanguage(lang);
+  return !spellChecker.getEnabledLanguages().some((code) => baseLanguage(code) === base);
+}
+
 /** Scan an entire doc — used on initial enable. */
 function buildSpellDecorationsFull(
   doc: ProseMirrorNode,
@@ -90,8 +108,8 @@ function buildSpellDecorationsFull(
   activeTo?: number,
 ): Decoration[] {
   const decos: Decoration[] = [];
-  doc.descendants((node, pos) => {
-    if (node.isText && node.text) {
+  doc.descendants((node, pos, parent) => {
+    if (node.isText && node.text && !uncheckedLanguage(node, parent)) {
       scanTextNode(node.text, pos, decos, activeFrom, activeTo);
     }
   });
@@ -105,8 +123,8 @@ function buildSpellDecorationsRange(
   to: number,
 ): Decoration[] {
   const decos: Decoration[] = [];
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (node.isText && node.text) {
+  doc.nodesBetween(from, to, (node, pos, parent) => {
+    if (node.isText && node.text && !uncheckedLanguage(node, parent)) {
       scanTextNode(node.text, pos, decos);
     }
   });

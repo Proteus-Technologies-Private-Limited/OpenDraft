@@ -47,6 +47,8 @@
      never defined, so hovers fell back to near-black under dark text. */
   --fd-toolbar-hover: #4a4a4a;
   --fd-accent: #4a9eff;
+  /* Text on an accent fill. White on the dark theme's light blue is 2.8:1. */
+  --fd-on-accent: #0b1a2c;
   --fd-action-bg: #1565c0;
   --fd-error-text: #ff938b;
   --fd-grammar-badge: #60d6b4;
@@ -120,6 +122,7 @@
   --fd-menu-hover: #e0e0e0;
   --fd-toolbar-hover: #e0e0e0;
   --fd-accent: #145da9;
+  --fd-on-accent: #fff;
   --fd-border: #d8d8d8;
   --fd-chrome-separator: rgba(0,0,0,0.04);
   --fd-chrome-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -922,7 +925,7 @@ body {
   flex: 1; font-size: 11px; color: var(--fd-text-muted);
 }
 .version-compare-btn {
-  background: var(--fd-accent); color: white;
+  background: var(--fd-accent); color: var(--fd-on-accent);
   border: none; padding: 5px 12px;
   border-radius: 4px; cursor: pointer;
   font-size: 11px; font-weight: 600;
@@ -981,7 +984,7 @@ body {
   background: var(--fd-overlay-light); color: var(--fd-text);
 }
 .script-diff-mode-btn.active {
-  background: var(--fd-accent); color: white; border-color: var(--fd-accent);
+  background: var(--fd-accent); color: var(--fd-on-accent); border-color: var(--fd-accent);
 }
 .script-diff-close {
   background: none; border: none; color: var(--fd-text-muted);
@@ -1203,7 +1206,7 @@ body {
   font-size: 11px; color: var(--fd-text-muted);
 }
 .treatment-save-btn {
-  background: var(--fd-accent); color: white;
+  background: var(--fd-accent); color: var(--fd-on-accent);
   border: none; padding: 6px 12px;
   border-radius: 4px; cursor: pointer;
   display: flex; align-items: center; gap: 6px;
@@ -1231,7 +1234,7 @@ body {
   transition: all 0.1s;
 }
 .treatment-tool-btn:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
-.treatment-tool-btn.active { background: var(--fd-accent); color: white; }
+.treatment-tool-btn.active { background: var(--fd-accent); color: var(--fd-on-accent); }
 .treatment-tool-btn:disabled { opacity: 0.5; cursor: default; background: none; color: var(--fd-text-muted); }
 .treatment-tool-sep {
   width: 1px; height: 20px; background: var(--fd-border); margin: 0 6px;
@@ -3708,7 +3711,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fd-border); background: transparent;
   color: var(--fd-text-muted); font-size: 12px; cursor: pointer;
 }
-.character-arcs-chip.on { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.character-arcs-chip.on { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
 .character-arcs-wrap { overflow: auto; min-height: 0; border: 1px solid var(--fd-border); border-radius: 6px; }
 .character-arcs-table { border-collapse: separate; border-spacing: 0; font-size: 12px; color: var(--fd-text); }
 .character-arcs-table th, .character-arcs-table td { border-bottom: 1px solid var(--fd-border); border-right: 1px solid var(--fd-border); }
@@ -3892,7 +3895,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .thesaurus-label { color: var(--fd-text-muted); font-size: 12px; margin-right: 2px; }
 .thesaurus-word { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--fd-border); background: transparent; color: var(--fd-text); cursor: pointer; }
 .thesaurus-word:hover { border-color: var(--fd-accent); }
-.thesaurus-word.is-chosen { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.thesaurus-word.is-chosen { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
 
 /* File → Export → Outline / Beat Board / Index Cards: the parts to include
    beside the Markdown they export, and the cards' paper. */
@@ -4050,7 +4053,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   background: var(--fd-input-bg); color: var(--fd-text); border: 1px solid var(--fd-border);
 }
 .script-profile-chip:hover { border-color: var(--fd-accent); }
-.script-profile-chip.selected { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.script-profile-chip.selected { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
 .script-profile-chip:focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 2px; }
 .script-profile-add { display: flex; gap: 8px; margin-top: 10px; }
 .script-profile-add input {
@@ -4406,7 +4409,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .manual-update-badge {
   padding: 1px 7px; border-radius: 10px; font-size: 11px;
-  background: var(--fd-accent); color: #fff;
+  background: var(--fd-accent); color: var(--fd-on-accent);
 }
 
 /* Narrow windows and phones: the contents list collapses into a toggle so the
@@ -5480,7 +5483,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   cursor: pointer;
 }
 .ic-action-btn:hover { border-color: #555; color: var(--fd-text); }
-.ic-action-btn.active { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.ic-action-btn.active { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
 .ic-action-btn:disabled { opacity: 0.4; cursor: default; }
 .ic-action-btn:disabled:hover { border-color: var(--fd-border); color: var(--fd-text-muted); }
 .ic-apply-btn.active { background: #2d8a4e; border-color: #2d8a4e; }
@@ -6756,7 +6759,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   text-overflow: ellipsis;
 }
 .sn-chip:hover { border-color: #555; color: var(--fd-text); }
-.sn-chip.active { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.sn-chip.active { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
 .sn-chip-ctx.active { background: #e89b4f; border-color: #e89b4f; color: #fff; }
 .sn-filter-colors {
   gap: 4px;
@@ -10876,7 +10879,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   padding: 8px 12px; cursor: pointer; border-radius: 4px;
   color: var(--fd-text); margin-bottom: 1px;
 }
-.open-project-item:hover { background: var(--fd-accent); color: #fff; }
+.open-project-item:hover { background: var(--fd-accent); color: var(--fd-on-accent); }
 .open-project-item:hover .open-project-date { color: rgba(255,255,255,.6); }
 .open-project-name { font-size: 13px; }
 .open-project-date { font-size: 11px; color: var(--fd-text-muted); }
@@ -11627,7 +11630,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .scribble-toggle:hover { color: var(--fd-text); }
 .scribble-toggle.is-on {
-  color: #fff; background: var(--fd-accent); border-color: var(--fd-accent);
+  color: var(--fd-on-accent); background: var(--fd-accent); border-color: var(--fd-accent);
 }
 
 /* Where the text is going: the script either side of the insertion point,
@@ -11668,7 +11671,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .scribble-element {
   margin-left: 10px;
   padding: 2px 8px; border-radius: 999px;
-  background: var(--fd-accent); color: #fff;
+  background: var(--fd-accent); color: var(--fd-on-accent);
   font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
   vertical-align: middle;
 }
@@ -11679,7 +11682,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   background: var(--fd-accent);
 }
 .scribble-ctx-replace {
-  background: var(--fd-accent); color: #fff;
+  background: var(--fd-accent); color: var(--fd-on-accent);
   border-radius: 3px; padding: 0 3px;
   text-decoration: line-through;
 }
@@ -11775,7 +11778,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
-.touch-ctx-btn:active { background: var(--fd-accent); color: #fff; }
+.touch-ctx-btn:active { background: var(--fd-accent); color: var(--fd-on-accent); }
 [data-theme="light"] .touch-ctx-btn {
   background: #fff;
   color: #333;
@@ -14661,7 +14664,7 @@ del.suggestion-delete {
   font-size: 13px;
 }
 .template-style-btn:hover { background: var(--fd-toolbar-hover); }
-.template-style-btn.active { background: var(--fd-accent); color: #fff; border-color: var(--fd-accent); }
+.template-style-btn.active { background: var(--fd-accent); color: var(--fd-on-accent); border-color: var(--fd-accent); }
 
 .template-editor-field-row { display: flex; gap: 12px; }
 .template-editor-field-row .template-editor-field { flex: 1; }
@@ -16149,7 +16152,7 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
   white-space: nowrap;
   cursor: pointer;
 }
-.story-timeline-ruler-cell:hover { background: var(--fd-accent); color: #fff; }
+.story-timeline-ruler-cell:hover { background: var(--fd-accent); color: var(--fd-on-accent); }
 .story-timeline-cell {
   height: 26px;
   padding: 0;
@@ -16861,7 +16864,7 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   cursor: pointer;
 }
 .outline-mode:hover { color: var(--fd-text); }
-.outline-mode.active { background: var(--fd-accent); color: #fff; }
+.outline-mode.active { background: var(--fd-accent); color: var(--fd-on-accent); }
 .outline-action:disabled { opacity: 0.5; cursor: default; }
 .outline-seq-select {
   max-width: 110px;
@@ -17581,3 +17584,172 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .teleprompter-line.action, .teleprompter-line.transition { color: #ccc; }
 .teleprompter-guide { position: absolute; left: 0; right: 0; top: 35%; border-top: 2px solid rgba(255, 80, 80, 0.6); pointer-events: none; }
 @media (max-width: 600px) { .teleprompter-keys { display: none; } }
+
+/* ============================================================
+   Accessibility preferences (stores/accessibilityStore.ts)
+   ============================================================ */
+
+/* ── Increase contrast (View → Theme → Increase Contrast, or the system's
+   "increase contrast" while Settings › Accessibility follows the system).
+   Pure black and white with full-strength borders and accent, so text,
+   control edges and focus rings clear WCAG 1.4.6 / 1.4.11 with room to spare.
+   Only the tokens change; every rule that reads them follows. ── */
+:root[data-contrast="more"] {
+  --fd-bg: #000000;
+  --fd-toolbar-bg: #000000;
+  --fd-menu-bg: #000000;
+  --fd-menu-hover: #333333;
+  --fd-toolbar-hover: #333333;
+  --fd-accent: #7cc0ff;
+  --fd-on-accent: #000;
+  --fd-action-bg: #0a4a9c;
+  --fd-error-text: #ffc2bd;
+  --fd-grammar-badge: #7fffd4;
+  --fd-style-badge: #a8ccff;
+  --fd-border: #ffffff;
+  --fd-chrome-separator: #ffffff;
+  --fd-chrome-shadow: none;
+  --fd-text: #ffffff;
+  --fd-text-muted: #e6e6e6;
+  --fd-navigator-bg: #000000;
+  --fd-status-bg: #000000;
+  --fd-dropdown-bg: #000000;
+  --fd-overlay-subtle: #1a1a1a;
+  --fd-overlay-light: #262626;
+  --fd-overlay-medium: #404040;
+  --fd-shadow: #000000;
+  --fd-dialog-bg: #000000;
+  --fd-input-bg: #000000;
+  --page-ink-muted: #3d3d3d;
+  --page-ink-faint: #4d4d4d;
+  --page-ink-placeholder: #595959;
+  --page-grammar-style: #0040a0;
+}
+:root[data-contrast="more"][data-theme="light"] {
+  --fd-bg: #ffffff;
+  --fd-toolbar-bg: #ffffff;
+  --fd-menu-bg: #ffffff;
+  --fd-menu-hover: #d9d9d9;
+  --fd-toolbar-hover: #d9d9d9;
+  --fd-accent: #003c8f;
+  --fd-on-accent: #fff;
+  --fd-action-bg: #003c8f;
+  --fd-error-text: #7a0f08;
+  --fd-grammar-badge: #004d3a;
+  --fd-style-badge: #0a3d7a;
+  --fd-border: #000000;
+  --fd-chrome-separator: #000000;
+  --fd-text: #000000;
+  --fd-text-muted: #1f1f1f;
+  --fd-navigator-bg: #ffffff;
+  --fd-status-bg: #ffffff;
+  --fd-dropdown-bg: #ffffff;
+  --fd-overlay-subtle: #f0f0f0;
+  --fd-overlay-light: #e3e3e3;
+  --fd-overlay-medium: #cccccc;
+  --fd-shadow: #000000;
+  --fd-dialog-bg: #ffffff;
+  --fd-input-bg: #ffffff;
+}
+:root[data-contrast="more"][data-dark-pages="on"]:not([data-theme="light"]) {
+  --page-paper: #000000;
+  --page-ink: #ffffff;
+  --page-ink-muted: #d6d6d6;
+  --page-ink-faint: #c2c2c2;
+  --page-ink-placeholder: #adadad;
+  --page-grammar-style: #8cc4ff;
+}
+/* Control boundaries that were drawn by a slight background change alone. */
+:root[data-contrast="more"] :where(button, input, select, textarea, .od-select, [role="tab"], .dialog-box, .menu-dropdown, .toast-message) {
+  border-color: var(--fd-border);
+}
+:root[data-contrast="more"] :where(input, select, textarea, .od-select) {
+  border-style: solid; border-width: 1px;
+}
+:root[data-contrast="more"] :where(button, a[href], input, select, textarea, [tabindex]:not([contenteditable="true"])):focus-visible {
+  outline-width: 3px !important;
+  outline-color: var(--fd-accent) !important;
+}
+:root[data-contrast="more"] .page { outline: 1px solid var(--fd-border); }
+:root[data-contrast="more"] .toast-message--error { background: #7a0f08; }
+:root[data-contrast="more"] .toast-message--success { background: #0b3d22; }
+:root[data-contrast="more"] .toast-message--info { background: #000000; outline: 1px solid #ffffff; }
+
+/* ── Text spacing (Settings › Accessibility): WCAG 1.4.12's line, paragraph,
+   letter and word spacing across the interface. The script page keeps its
+   format's spacing, which is what prints and what a page count measures. ── */
+:root[data-text-spacing="on"] :where(body *):not(.ProseMirror, .ProseMirror *, .page, .page *, svg, svg *) {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+:root[data-text-spacing="on"] :where(p, li, dd):not(.ProseMirror *, .page *) {
+  margin-block-end: 2em !important;
+}
+
+/* ── Target size (WCAG 2.5.8): every small icon button gets at least a
+   24 × 24 px target, even where it draws a smaller glyph. ── */
+:where(.beat-toolbar-btn, .beat-card-delete, .beat-color-swatch, .beat-column-delete, .beat-column-maximize,
+  .beat-scene-chip-remove, .ic-synopsis-expand, .table-read-icon-btn, .teleprompter-btn, .toast-message button,
+  .author-legend-close, .panel-close-btn, .move-menu-trigger, .schedule-scene-tools button, .schedule-day-tools button,
+  .vb-swatch, .outline-row button) {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* ── Focus not obscured (WCAG 2.4.11): the caret's line and a focused control
+   scrolled into view stop short of the sticky bars that cover the edges. ── */
+.editor-main { scroll-padding-block: 64px 48px; }
+:where(.dialog-body, .settings-content, .sp-panel, .index-cards-grid, .beat-board-columns) {
+  scroll-padding-block: 48px;
+}
+
+/* ── Move without dragging (components/MoveMenu.tsx) ── */
+.move-menu-trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--fd-text-muted); cursor: pointer; font-size: 12px;
+}
+.move-menu-trigger:hover, .move-menu-trigger[aria-expanded="true"] { color: var(--fd-text); background: var(--fd-overlay-light); }
+.move-menu-list {
+  min-width: 200px; max-width: 280px; overflow-y: auto; padding: 4px;
+  display: flex; flex-direction: column;
+  background: var(--fd-dropdown-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 6px; box-shadow: 0 6px 18px var(--fd-shadow);
+}
+.move-menu-item {
+  text-align: start; padding: 6px 10px; min-height: 28px; border: none; border-radius: 4px;
+  background: transparent; color: inherit; font-size: 13px; cursor: pointer;
+}
+.move-menu-item:hover:not(:disabled), .move-menu-item:focus-visible { background: var(--fd-menu-hover); }
+.move-menu-item:disabled { color: var(--fd-text-muted); cursor: default; }
+.move-menu-separator { height: 1px; margin: 4px 2px; background: var(--fd-border); }
+.ic-move { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 2; background: var(--fd-dialog-bg); }
+.outline-move { flex-shrink: 0; }
+
+/* ── Who Wrote What without colour: each writer's text is also underlined in
+   their own style (editor/authorship.ts authorLine). ── */
+.page.show-authors [data-author] {
+  text-decoration-line: underline;
+  text-decoration-style: var(--author-line, solid);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.author-legend-line { text-decoration: underline 1px; text-underline-offset: 3px; color: var(--fd-text-muted); }
+@media print {
+  .page.show-authors [data-author] { text-decoration-line: none; }
+}
+
+/* ── Production tags: a dotted underline as well as the category colour. ── */
+.production-tag-highlight { text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+.tags-hidden .production-tag-highlight { text-decoration: none; }
+
+/* ── Language of Text dialog and other small dialog parts ── */
+.dialog-hint { margin: 0 0 10px; color: var(--fd-text-muted); font-size: 12px; }
+.dialog-error { margin: 4px 0 8px; color: var(--fd-error-text); font-size: 12px; }
+.dialog-fieldset { border: 1px solid var(--fd-border); border-radius: 4px; padding: 6px 10px 8px; margin: 8px 0 0; }
+.dialog-fieldset legend { padding: 0 4px; font-size: 12px; color: var(--fd-text-muted); }
+.dialog-fieldset label { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+
+/* ── Settings: help in the same place as on every other screen ── */
+.settings-help-btn { margin-inline-start: auto; }

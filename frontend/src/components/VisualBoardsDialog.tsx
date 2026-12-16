@@ -8,6 +8,8 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import MoveMenu from './MoveMenu';
+import { t as translate } from '../i18n';
 import { FaImage, FaImages, FaLink, FaPlus, FaProjectDiagram, FaStickyNote, FaTrash } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { AssetImagePicker } from './ReferenceImages';
@@ -386,6 +388,16 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             onClick={() => save(updateItem(board, selectedItem.id, { color: c }))} />
                         ))}
                       </span>
+                    )}
+                    {selectedItem && (
+                      <MoveMenu
+                        className="dialog-btn"
+                        itemLabel={label(selectedItem)}
+                        options={([['up', 0, -50], ['down', 0, 50], ['left', -50, 0], ['right', 50, 0]] as const).map(([dir, dx, dy]) => ({
+                          label: translate(`a11y:move.${dir}`),
+                          run: () => save(updateItem(board, selectedItem.id, { x: selectedItem.x + dx, y: selectedItem.y + dy })),
+                        }))}
+                      />
                     )}
                     <button type="button" className="dialog-btn" disabled={!selection} onClick={removeSelection}
                       aria-label={t('boards.deleteSelected')} title={t('boards.deleteSelected')}>

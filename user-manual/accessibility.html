@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accessibility - OpenDraft User Manual</title>
+  <meta name="description" content="Accessibility in OpenDraft, the free screenwriting app: screen readers, keyboard-only use, contrast, zoom, timing and languages.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/accessibility.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link active">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Accessibility
+    </div>
+
+    <h1>Accessibility</h1>
+    <p class="page-subtitle">Write with a screen reader, the keyboard alone, more contrast, larger text or more time.</p>
+
+    <p>The settings on this page are in <strong>System Settings &gt; Accessibility</strong> (open it from <strong>View &gt; Accessibility &gt; Accessibility Settings&hellip;</strong>). <strong>Help &gt; Accessibility</strong> opens this page, and every Settings page has a <strong>Help</strong> button in the same place, at the top.</p>
+
+    <h2 id="screen-readers">Screen Readers</h2>
+    <p>The script is a labelled text box, and every element is ordinary text, so a screen reader reads it line by line. OpenDraft adds what the page only shows by its layout or colour:</p>
+    <ul>
+      <li><strong>Element and scene changes are announced.</strong> When the cursor moves into a different element (Tab or Enter changing Action to Character, say) or into another scene, your screen reader hears &ldquo;Character, scene 4, page 2&rdquo;. Typing inside one element says nothing. Turn this off with <strong>View &gt; Accessibility &gt; Announce Element and Scene Changes</strong>.</li>
+      <li><strong>Where Am I?</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>, or <kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>L</kbd> on a Mac, also in <strong>View &gt; Accessibility</strong>) says everything about the cursor&rsquo;s place: the element, who is speaking, the scene number and heading, the page, the act and its colour, the sequence, and any revision colour, author, tag or language on the text there.</li>
+      <li>Moving a card, beat or scene announces where it went, such as &ldquo;Moved to position 3 of 12&rdquo;.</li>
+      <li>Messages that need no action are polite announcements; failures are alerts, and every error says what to do next.</li>
+    </ul>
+
+    <h2 id="keyboard">Working Without a Mouse</h2>
+    <p>Every menu, dialog, panel and toolbar works from the keyboard. Anything you can drag also has a keyboard and one-click way:</p>
+    <ul>
+      <li><strong>Index Cards, Outline and the Beat Board:</strong> each card, row and beat has a <strong>Move</strong> button. Click it for a menu (earlier, later, to the start, to the end, or to another column), or focus it and press <kbd>Alt</kbd> with the arrow keys, <kbd>Home</kbd> or <kbd>End</kbd>. In a right-to-left language the left and right arrows swap.</li>
+      <li><strong>Beat Board in free layout and Visual Boards:</strong> the Move menu nudges the selected item up, down, left or right.</li>
+      <li><strong>Shooting schedule:</strong> each strip has move up and move down buttons and a <strong>Move to day</strong> list.</li>
+      <li><strong>Storyboard:</strong> each frame has Earlier and Later buttons.</li>
+      <li><strong>AV script columns:</strong> set the widths in <strong>Format &gt; AV Script &gt; Column Width</strong> instead of dragging the divider.</li>
+      <li><strong>Sidebars:</strong> focus a divider and use the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd>.</li>
+    </ul>
+
+    <h3 id="single-key-shortcuts">Single-Key Shortcuts</h3>
+    <p>In the Teleprompter and Table Read, <kbd>Space</kbd>, <kbd>+</kbd> and <kbd>&minus;</kbd> act as commands. If you use speech input, or tend to press keys by accident, turn off <strong>View &gt; Accessibility &gt; Single-Key Shortcuts</strong>. Every one of those commands also has a button. Shortcuts with <kbd>Ctrl</kbd>, <kbd>&#8984;</kbd> or <kbd>Alt</kbd> are not affected.</p>
+
+    <h2 id="seeing">Contrast, Colour and Text</h2>
+    <ul>
+      <li><strong>Increase Contrast</strong> (<strong>View &gt; Theme</strong>, or the Contrast setting) uses black and white, full-strength borders and a thicker focus outline, in the Light, Dark and Dark Pages themes. Leave the setting on <strong>Follow the system</strong> and it turns on whenever your device&rsquo;s own &ldquo;increase contrast&rdquo; setting is on.</li>
+      <li><strong>Nothing is shown by colour alone.</strong> Revision colours are named when you ask Where Am I? and in tooltips; Who Wrote What gives each writer an underline style (solid, dashed, dotted, double, wavy) as well as a colour; tagged text has a dotted underline; scene status and plotlines show their names; colour swatches say their colour name.</li>
+      <li><strong>Wider Text Spacing</strong> (View &gt; Accessibility) adds space between lines, letters and words in menus, panels and dialogs. The script page keeps its format&rsquo;s spacing, because that is what prints.</li>
+      <li><strong>Zoom:</strong> use the zoom control in the status bar, <kbd>Ctrl</kbd>+<kbd>+</kbd> and <kbd>Ctrl</kbd>+<kbd>&minus;</kbd>, or pinch to zoom on phones and tablets. The interface reflows at 400% zoom in a browser, down to a 320-pixel-wide window.</li>
+      <li>Reduced motion and your system&rsquo;s forced-colour (high contrast) mode are followed automatically.</li>
+    </ul>
+
+    <h2 id="timing">More Time</h2>
+    <ul>
+      <li><strong>Teleprompter:</strong> pause and resume at any time, and use the Slower and Faster buttons (or the arrow keys) to change the speed while it scrolls.</li>
+      <li><strong>Table Read:</strong> pause and resume at any time. <strong>Pause between lines</strong> adds up to five seconds of silence after every line, for more time to follow along.</li>
+      <li><strong>Run Lines</strong> never times out: it waits for your line for as long as you need.</li>
+      <li><strong>Writing sprints:</strong> pause and resume a sprint, or add five minutes. A minute before the end your screen reader hears &ldquo;One minute left&rdquo;.</li>
+      <li>Messages that offer an action stay ten seconds, and every message stays while you point at it or focus it. Errors stay until you dismiss them.</li>
+    </ul>
+
+    <h2 id="languages">Text in Another Language</h2>
+    <p>Choose <strong>Format &gt; Language of Text&hellip;</strong> to mark the selected text, the current element, or every line a character speaks as another language. Marked text is:</p>
+    <ul>
+      <li>read in that language by screen readers and by Table Read (which picks a voice for that language when it has one),</li>
+      <li>left to that language&rsquo;s dictionary by spell check, or not checked if you have no dictionary for it,</li>
+      <li>tagged with its language in EPUB export.</li>
+    </ul>
+    <p>Exported PDF and EPUB files also declare the script&rsquo;s main language; PDF works it out from the script&rsquo;s text. PDF export cannot yet tag single passages with their own language.</p>
+
+    <h2 id="known-limits">Known Limits</h2>
+    <ul>
+      <li>Exported PDFs are not tagged PDFs, so a screen reader reads them as plain text in page order. Use EPUB, DOCX or Fountain export when someone needs an accessible copy.</li>
+      <li>Graphical boards (Beat Board free layout, Visual Boards, the Story Timeline) are drawn as positioned items; their keyboard moves are nudges rather than snapping to a grid.</li>
+      <li>Shortcuts cannot be remapped yet, apart from turning single-key shortcuts off.</li>
+    </ul>
+    <p>Found a barrier? Please <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/issues" target="_blank">open an issue</a> and say what you were trying to do and which assistive technology you use. The <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/docs/accessibility-statement.md" target="_blank">accessibility statement</a> and <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/docs/accessibility-conformance-report.md" target="_blank">EN 301 549 conformance report</a> list what has been checked.</p>
+
+    <div class="page-nav">
+      <a href="keyboard-shortcuts.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Keyboard Shortcuts</span>
+      </a>
+      <a href="plugin-development.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Plugin &amp; Add-on Development</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.19.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

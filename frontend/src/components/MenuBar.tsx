@@ -147,6 +147,9 @@ import { useBackupStatusStore, describeBackupError } from '../stores/backupStatu
 import RecoverBackupDialog from './RecoverBackupDialog';
 import BackupFolderPrompt from './BackupFolderPrompt';
 import UserManualDialog from './UserManualDialog';
+import TextLanguageDialog from './TextLanguageDialog';
+import { contrastIsMore, useAccessibilityStore } from '../stores/accessibilityStore';
+import { WHERE_AM_I_EVENT, WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 import {
   openBinaryFile,
   openTextOrBinaryFile,
@@ -291,6 +294,9 @@ import {
   FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
+  FaUniversalAccess,
+  FaLanguage,
+  FaMapMarkerAlt,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -887,6 +893,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     () => { void leaveEditor(() => navigate('/settings#saving')); },
     [leaveEditor, navigate],
   );
+  const goToAccessibilitySettings = useCallback(
+    () => { void leaveEditor(() => navigate('/settings#accessibility')); },
+    [leaveEditor, navigate],
+  );
+  const { contrast, announceNavigation, singleKeyShortcuts, textSpacing, setPrefs: setA11yPrefs } = useAccessibilityStore();
   const goToMacroSettings = useCallback(
     () => { void leaveEditor(() => navigate('/settings#macros')); },
     [leaveEditor, navigate],
@@ -1450,7 +1461,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   // ── Diagnostics (Help menu) ──
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState<false | string>(false);
+  const [textLanguageOpen, setTextLanguageOpen] = useState(false);
   // Compatibility detail in About starts collapsed (issue #94).
   const [compatOpen, setCompatOpen] = useState(false);
   const [diagnosticsReport, setDiagnosticsReport] = useState<import('../services/diagnostics').DiagnosticsReport | null>(null);
@@ -1472,7 +1484,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       setDiagnosticsCopied(true);
       setTimeout(() => setDiagnosticsCopied(false), 2000);
     } catch (err) {
-      showToast(t('menu:toasts.copyFailed'), 'error');
+      showToast(`${t('menu:toasts.copyFailed')}. ${t('a11y:errors.copyNext')}`, 'error');
     }
   }, [diagnosticsReport]);
 
@@ -3863,6 +3875,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { separator: true, label: '' },
         {
+          icon: <FaLanguage />, label: t('a11y:menu.textLanguage'), title: t('a11y:menu.textLanguageTip'),
+          action: () => setTextLanguageOpen(true), disabled: !editor || !editor.isEditable,
+        },
+        {
           icon: <FaBold />, label: t('menu:format.style'),
           children: [
             { icon: <FaBold />, label: t('menu:format.bold'), shortcut: `${mod}B`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run(), disabled: locked.bold },
@@ -4140,6 +4156,28 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaSun />, ...check(appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
             { icon: <FaMoon />, ...check(appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
             { icon: <FaRegFileAlt />, ...check(appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { separator: true, label: '' },
+            {
+              icon: <FaAdjust />, ...check(contrastIsMore(contrast), t('a11y:menu.increaseContrast')),
+              title: t('a11y:menu.increaseContrastTip'),
+              action: () => setA11yPrefs({ contrast: contrastIsMore(contrast) ? 'standard' : 'more' }),
+            },
+          ],
+        },
+        {
+          icon: <FaUniversalAccess />, label: t('a11y:menu.accessibility'),
+          children: [
+            {
+              icon: <FaMapMarkerAlt />, label: t('a11y:menu.whereAmI'), shortcut: formatShortcut(WHERE_AM_I_SHORTCUT),
+              title: t('a11y:menu.whereAmITip'),
+              action: () => { editor?.commands.focus(); window.dispatchEvent(new Event(WHERE_AM_I_EVENT)); },
+              disabled: !editor,
+            },
+            { ...check(announceNavigation, t('a11y:menu.announceNavigation')), title: t('a11y:menu.announceNavigationTip'), action: () => setA11yPrefs({ announceNavigation: !announceNavigation }) },
+            { ...check(singleKeyShortcuts, t('a11y:menu.singleKeyShortcuts')), title: t('a11y:menu.singleKeyShortcutsTip'), action: () => setA11yPrefs({ singleKeyShortcuts: !singleKeyShortcuts }) },
+            { ...check(textSpacing, t('a11y:menu.textSpacing')), title: t('a11y:menu.textSpacingTip'), action: () => setA11yPrefs({ textSpacing: !textSpacing }) },
+            { separator: true, label: '' },
+            { icon: <FaUniversalAccess />, label: t('a11y:menu.settings'), action: goToAccessibilitySettings },
           ],
         },
         { separator: true, label: '' },
@@ -4478,7 +4516,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       {
         icon: <FaBook />,
         label: t('menu:help.userManual'),
-        action: () => setManualOpen(true),
+        action: () => setManualOpen('index.html'),
+      },
+      {
+        icon: <FaUniversalAccess />,
+        label: t('a11y:menu.accessibilityHelp'),
+        action: () => setManualOpen('accessibility.html'),
       },
       // The website shares open-draft.com with the web app, which keeps the
       // root, so this is how someone who arrived at the editor finds it.
@@ -5867,7 +5910,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
-    {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
+    {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
+    {manualOpen && <UserManualDialog initialSlug={manualOpen} onClose={() => setManualOpen(false)} />}
     {diagnosticsOpen && (
       <ModalOverlay className="dialog-overlay" onClick={() => setDiagnosticsOpen(false)}>
         <div className="dialog-box about-dialog" onClick={(e) => e.stopPropagation()}>

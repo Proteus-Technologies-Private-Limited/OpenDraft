@@ -28,7 +28,10 @@ import { reorderScene } from '../editor/sceneReorder';
 import { scenePageTargets, targetProgress, type TargetProgress } from '../utils/sceneTargets';
 import { withPageTarget } from '../utils/sceneDetails';
 import { writeSceneDetails } from '../utils/storyPanels';
-import { showToast } from './Toast';
+import { announce, showToast } from './Toast';
+import MoveMenu, { stepOptions } from './MoveMenu';
+import { targetIndex, type MoveStep } from '../utils/listMoves';
+import { t as translate } from '../i18n';
 
 interface Props {
   editor: Editor | null;
@@ -251,6 +254,15 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     setEditingSequence(null);
   }, [editingSequence, updateSequence]);
 
+  const sceneTotal = editor ? topLevelSceneHeadingPositions(editor.state.doc).length : 0;
+  /** Move a scene without dragging it (MoveMenu). */
+  const moveScene = (from: number, step: MoveStep) => {
+    if (!editor) return;
+    const to = targetIndex(step, from, sceneTotal);
+    if (to === from || !reorderScene(editor, from, to)) return;
+    announce(translate('a11y:move.movedTo', { position: to + 1, total: sceneTotal }));
+  };
+
   const sceneRow = (scene: StructureScene) => {
     const info = scenes[ordinals[scene.sceneIndex]];
     const pageLength = lengths[scene.sceneIndex] ?? 0;
@@ -272,8 +284,17 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
         onClick={() => goToScene(scene.sceneIndex)}
       >
         <span className="outline-grip" aria-hidden="true">⠿</span>
+        {editor && editor.isEditable && (
+          <MoveMenu
+            className="outline-move"
+            itemLabel={translate('a11y:move.sceneLabel', { number: info?.sceneNumber ?? scene.sceneIndex + 1, heading: info?.heading ?? scene.heading })}
+            options={stepOptions(scene.sceneIndex, sceneTotal, (step) => moveScene(scene.sceneIndex, step))}
+            onStep={(step) => moveScene(scene.sceneIndex, step)}
+          />
+        )}
         <span className="outline-num">{info?.sceneNumber ?? scene.sceneIndex + 1}</span>
-        <div className="outline-scene-text">
+        <div className="outline-scene-text" role="button" tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToScene(scene.sceneIndex); } }}>
           <div className="outline-heading">{info?.heading ?? scene.heading}</div>
           {info?.synopsis ? <div className="outline-synopsis">{info.synopsis}</div> : null}
         </div>

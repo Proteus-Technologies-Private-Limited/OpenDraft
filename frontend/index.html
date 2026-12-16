@@ -11,8 +11,11 @@
          values.  Without it iOS/iPadOS resolve every inset to 0 and the app
          chrome renders underneath the notch and the iPadOS window controls.
          It is inert where there are no insets, so desktop and web are
-         unaffected. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+         unaffected.
+         No maximum-scale or user-scalable=no: a phone user must be able to
+         pinch-zoom the interface (WCAG 1.4.4). The script page keeps its own
+         pinch, which sets the editor's zoom (hooks/useTouch.ts). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Open Draft - Screenwriting</title>
     <!-- open-draft.com serves this page at its root and at every route of the
          web app, and the website lives beside it under /about/, /blog/ and

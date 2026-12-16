@@ -1,4 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import MoveMenu, { stepOptions, type MoveOption } from './MoveMenu';
+import { beatPlace, moveBeatInColumn, moveBeatToColumn } from '../utils/beatMoves';
+import type { MoveStep } from '../utils/listMoves';
+import { colorName } from '../utils/colorNames';
+import { t as translate } from '../i18n';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
@@ -37,7 +42,7 @@ import {
   toggleBeatScene,
   type LinkableScene,
 } from '../utils/beatScenes';
-import { showToast } from './Toast';
+import { announce, showToast } from './Toast';
 import { BeatTemplateDialog } from './BeatTemplateDialog';
 
 /* ─── Linked scenes (utils/beatScenes) ─── */
@@ -50,6 +55,13 @@ interface BeatScenesApi {
   removeLink: (beatId: string, sceneId: string) => void;
   goToScene: (sceneId: string) => void;
 }
+
+/** How a card moves without dragging (MoveMenu): set by the board, read by each card. */
+interface BeatMoveApi {
+  options: (beat: BeatInfo) => MoveOption[];
+  step?: (beat: BeatInfo, step: MoveStep) => void;
+}
+const BeatMoveContext = createContext<BeatMoveApi | null>(null);
 
 const BeatScenesContext = createContext<BeatScenesApi>({
   scenes: [],
@@ -282,6 +294,7 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
     onUpdate(beat.id, { plotlineIds: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] });
   };
   const sceneLinks = useContext(BeatScenesContext);
+  const moves = useContext(BeatMoveContext);
   const [showScenes, setShowScenes] = useState(false);
   const [sceneFilter, setSceneFilter] = useState('');
   /**
@@ -593,11 +606,21 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
       )}
 
       <div className="beat-card-toolbar" style={{ marginTop: 'auto' }}>
+        {moves && (
+          <MoveMenu
+            className="beat-toolbar-btn beat-move"
+            itemLabel={beat.title || t('beatBoard.beatTitle')}
+            options={moves.options(beat)}
+            onStep={moves.step ? (step) => moves.step!(beat, step) : undefined}
+          />
+        )}
         <div className="beat-color-picker-wrap">
           <button
             className="beat-toolbar-btn"
             onClick={() => setShowColorPicker(!showColorPicker)}
-            title={t('beatBoard.color')}
+            title={beat.color ? `${t('beatBoard.color')}: ${colorName(beat.color) ?? beat.color}` : t('beatBoard.color')}
+            aria-label={beat.color ? `${t('beatBoard.color')}: ${colorName(beat.color) ?? beat.color}` : t('beatBoard.color')}
+            aria-expanded={showColorPicker}
             style={beat.color ? { color: beat.color } : undefined}
           >&#9679;</button>
           {showColorPicker && (
@@ -608,7 +631,9 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
                   className={`beat-color-swatch${beat.color === c ? ' active' : ''}`}
                   style={c ? { background: c } : undefined}
                   onClick={() => { onUpdate(beat.id, { color: c }); setShowColorPicker(false); }}
-                  title={c || t('beatBoard.noColor')}
+                  title={c ? (colorName(c) ?? c) : t('beatBoard.noColor')}
+                  aria-label={c ? (colorName(c) ?? c) : t('beatBoard.noColor')}
+                  aria-pressed={beat.color === c}
                 >{!c && <span className="beat-color-none">&times;</span>}</button>
               ))}
             </div>
@@ -1070,6 +1095,49 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
 
   const activeBeat = activeDragId ? beats.find((b) => b.id === activeDragId) : null;
 
+  // Moving a beat without dragging it: within its column or to another, or
+  // nudged about the free-form canvas.
+  const moveApi = useMemo<BeatMoveApi>(() => {
+    const said = (beatsAfter: BeatInfo[], id: string) => {
+      const beat = beatsAfter.find((b) => b.id === id);
+      const place = beatPlace(beatsAfter, id);
+      const column = sortedColumns.find((c) => c.id === beat?.columnId);
+      if (place) announce(translate('a11y:move.movedToColumn', { position: place[0] + 1, total: place[1], column: column?.title || '' }));
+    };
+    if (beatArrangeMode === 'custom') {
+      const nudge = (beat: BeatInfo, dx: number, dy: number) => {
+        updateBeat(beat.id, { x: Math.max(0, (beat.x || 0) + dx), y: Math.max(0, (beat.y || 0) + dy) });
+      };
+      return {
+        options: (beat) => [
+          { label: translate('a11y:move.up'), run: () => nudge(beat, 0, -40), disabled: (beat.y || 0) <= 0 },
+          { label: translate('a11y:move.down'), run: () => nudge(beat, 0, 40) },
+          { label: translate('a11y:move.left'), run: () => nudge(beat, -40, 0), disabled: (beat.x || 0) <= 0 },
+          { label: translate('a11y:move.right'), run: () => nudge(beat, 40, 0) },
+        ],
+      };
+    }
+    const step = (beat: BeatInfo, s: MoveStep) => {
+      const next = moveBeatInColumn(useEditorStore.getState().beats, beat.id, s);
+      if (next) { setBeats(next); said(next, beat.id); }
+    };
+    return {
+      step,
+      options: (beat) => {
+        const [index, length] = beatPlace(beats, beat.id) ?? [0, 1];
+        const columns = sortedColumns.filter((c) => c.id !== beat.columnId).map((c, i) => ({
+          label: translate('a11y:move.toColumn', { column: c.title || translate('a11y:move.untitledColumn') }),
+          separatorBefore: i === 0,
+          run: () => {
+            const next = moveBeatToColumn(useEditorStore.getState().beats, beat.id, c.id);
+            if (next) { setBeats(next); said(next, beat.id); }
+          },
+        }));
+        return [...stepOptions(index, length, (s) => step(beat, s)), ...columns];
+      },
+    };
+  }, [beatArrangeMode, beats, sortedColumns, setBeats, updateBeat]);
+
   // Ensure at least one column exists for adding beats in custom mode
   const defaultColumnId = sortedColumns.length > 0 ? sortedColumns[0].id : '';
 
@@ -1091,6 +1159,7 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
 
   return (
     <BeatScenesContext.Provider value={sceneLinks}>
+    <BeatMoveContext.Provider value={moveApi}>
     <div className="beat-board" ref={boardRef}>
       <div className="beat-board-header">
         <span className="beat-board-title">{t('beatBoard.title')}</span>
@@ -1176,6 +1245,7 @@ const BeatBoard: React.FC<BeatBoardProps> = ({ editor = null, embedded = false, 
       )}
       {templatesOpen && <BeatTemplateDialog onClose={() => setTemplatesOpen(false)} />}
     </div>
+    </BeatMoveContext.Provider>
     </BeatScenesContext.Provider>
   );
 };

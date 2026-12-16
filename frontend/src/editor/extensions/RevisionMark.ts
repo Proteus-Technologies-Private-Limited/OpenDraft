@@ -26,7 +26,7 @@ export const REVISABLE_BLOCK_TYPES = [
  */
 export const RevisionTextStyle = TextStyle.extend({
   parseHTML() {
-    return [...(this.parent?.() ?? []), { tag: 'span[data-rev-color]' }, { tag: 'span[data-author]' }];
+    return [...(this.parent?.() ?? []), { tag: 'span[data-rev-color]' }, { tag: 'span[data-author]' }, { tag: 'span[lang]' }];
   },
 });
 

@@ -29,6 +29,19 @@ export function showToast(text: string, type: ToastMessage['type'] = 'info', act
   listeners.forEach(fn => fn(msg));
 }
 
+const announcers = new Set<(msg: ToastMessage) => void>();
+
+/**
+ * Say something to a screen reader without showing a toast: where the caret
+ * is, that a card moved. Polite, so it never interrupts speech in progress.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- Lives beside showToast, which owns the live region.
+export function announce(text: string) {
+  if (!text) return;
+  const msg: ToastMessage = { id: ++nextId, text, type: 'info' };
+  announcers.forEach(fn => fn(msg));
+}
+
 /** Routine feedback expires after four seconds of unpaused viewing; one offering an action, after ten. */
 const ToastItem: React.FC<{ message: ToastMessage; dismiss: (id: number) => void }> = ({ message, dismiss }) => {
   const { t } = useTranslation('common');
@@ -78,6 +91,8 @@ const Toast: React.FC = () => {
       setAnnouncement(previous => ({ ...previous, [message.type === 'error' ? 'assertive' : 'polite']: message }));
     };
     listeners.add(add);
+    const say = (message: ToastMessage) => setAnnouncement(previous => ({ ...previous, polite: message }));
+    announcers.add(say);
     // Errors stay until dismissed, but one raised for the previous account or
     // connection (a failed sign-in, a document that account owned) no longer
     // applies once a different account is signed in, or none is.
@@ -85,7 +100,7 @@ const Toast: React.FC = () => {
       if (state.collabAuth.user?.id === previous.collabAuth.user?.id) return;
       setMessages(current => withoutErrors(current));
     });
-    return () => { listeners.delete(add); unsubscribe(); };
+    return () => { listeners.delete(add); announcers.delete(say); unsubscribe(); };
   }, []);
 
   const dismiss = useCallback((id: number) => {

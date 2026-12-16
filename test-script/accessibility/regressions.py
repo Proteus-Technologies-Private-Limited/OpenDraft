@@ -57,15 +57,7 @@ class Accessibility(unittest.TestCase):
                 incomplete:result.incomplete.map(v=>v.id), passed:result.passes.map(v=>v.id)};
         }""")
         report["browser"] = os.environ.get("OPENDRAFT_BROWSER", "chromium")
-        # Keep reporting the existing viewport restriction while its change is
-        # deferred for physical WebView validation. No axe rule is disabled.
-        deferred = [v for v in report["violations"] if v["id"] == "meta-viewport"]
-        self.assertEqual(len(deferred), 1)
-        self.assertEqual(
-            [n["target"] for n in deferred[0]["nodes"]], [['meta[name="viewport"]']]
-        )
-        report["deferred"] = deferred
-        unexpected = [v for v in report["violations"] if v["id"] != "meta-viewport"]
+        unexpected = report["violations"]
         self._audit_index = getattr(self, "_audit_index", 0) + 1
         output = Path(
             os.environ.get(
@@ -1295,6 +1287,156 @@ class Accessibility(unittest.TestCase):
         self.press("Escape")
         expect(dialog).to_have_count(0)
 
+    # --- WCAG 2.2 AA additions: spoken place, contrast, spacing, zoom, moves ---
+
+    def set_a11y(self, prefs):
+        """Change Settings › Accessibility through the app's own store."""
+        self.page.evaluate("""async prefs => {
+            const url=path=>performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname===path).name;
+            const store=(await import(url('/src/stores/accessibilityStore.ts'))).useAccessibilityStore;
+            store.getState().setPrefs(prefs);
+        }""", prefs)
+
+    def t(self, key, options=None):
+        return self.page.evaluate("([k,o])=>testI18n.t(k,o)", [key, options or {}])
+
+    def choose(self, trigger, option):
+        trigger.focus()
+        self.press("Enter")
+        listbox = self.page.get_by_role("listbox")
+        expect(listbox).to_be_visible()
+        listbox.get_by_role("option", name=option, exact=True).click()
+        expect(listbox).to_have_count(0)
+
+    def settings_pane(self, key):
+        self.open("Tools")
+        self.row(self.t("menu:tools.systemSettings")).focus()
+        self.press("Enter")
+        expect(self.page.locator(".settings-page")).to_be_visible()
+        nav = self.page.locator(".settings-nav").get_by_role("button", name=self.t(key), exact=True)
+        nav.focus()
+        self.press("Enter")
+        expect(nav).to_have_attribute("aria-current", "page")
+        return nav
+
+    def test_viewport_allows_pinch_zoom(self):
+        content = self.page.locator('meta[name="viewport"]').get_attribute("content")
+        self.assertNotIn("user-scalable=no", content.replace(" ", ""))
+        self.assertNotIn("maximum-scale", content)
+
+    def test_accessibility_settings_contrast_and_text_spacing(self):
+        self.settings_pane("a11y:settings.title")
+        self.audit()
+        contrast = self.page.locator("#a11y-contrast")
+        html = self.page.locator("html")
+        self.choose(contrast, self.t("a11y:settings.contrastMore"))
+        expect(html).to_have_attribute("data-contrast", "more")
+        spacing = self.page.locator("#a11y-text-spacing")
+        spacing.focus()
+        self.press("Space")
+        expect(html).to_have_attribute("data-text-spacing", "on")
+        for theme in ["dark", "light"]:
+            self.page.evaluate("theme=>document.documentElement.dataset.theme=theme", theme)
+            self.audit()
+        # The choice is kept for the next start.
+        saved = self.page.evaluate("JSON.parse(localStorage.getItem('opendraft:accessibility'))")
+        self.assertEqual(saved["contrast"], "more")
+        self.assertTrue(saved["textSpacing"])
+        # Following the system tracks prefers-contrast as it changes.
+        self.choose(contrast, self.t("a11y:settings.contrastSystem"))
+        self.page.emulate_media(contrast="more")
+        expect(html).to_have_attribute("data-contrast", "more")
+        self.page.emulate_media(contrast="no-preference")
+        expect(html).to_have_attribute("data-contrast", "standard")
+
+    def test_high_contrast_editor_axe_and_focus_ring(self):
+        self.set_a11y({"contrast": "more"})
+        expect(self.page.locator("html")).to_have_attribute("data-contrast", "more")
+        for theme in ["dark", "light"]:
+            self.page.evaluate("theme=>document.documentElement.dataset.theme=theme", theme)
+            self.audit()
+        bold = self.page.locator('.toolbar button[title^="Bold"]')
+        self.press("Tab")
+        bold.focus()
+        width = bold.evaluate("el=>parseFloat(getComputedStyle(el).outlineWidth)")
+        self.assertGreaterEqual(width, 3)
+
+    def test_where_am_i_and_element_change_are_announced(self):
+        self.page.evaluate("""() => {
+            testEditor.commands.setContent({type:'doc',content:[
+                {type:'sceneHeading',content:[{type:'text',text:'INT. KITCHEN - DAY'}]},
+                {type:'action',content:[{type:'text',text:'Steam rises.'}]}]}, true);
+            testEditor.commands.focus('end');
+        }""")
+        status = self.page.locator('.a11y-only[role="status"]')
+        self.press("ControlOrMeta+Shift+L")
+        expect(status).to_contain_text("KITCHEN")
+        expect(status).to_contain_text(self.t("a11y:where.pageOf", {"page": 1, "total": 1}).split(" ")[0])
+        # Moving into a different element says it once; typing says nothing new.
+        self.press("ArrowUp")
+        expect(status).to_have_text(re.compile(r"scene 1", re.I))
+        self.set_a11y({"announceNavigation": False})
+        self.press("ArrowDown")
+        self.page.wait_for_timeout(500)
+        expect(status).to_have_text(re.compile(r"scene 1", re.I))
+
+    def test_single_key_shortcuts_can_be_turned_off(self):
+        self.set_a11y({"singleKeyShortcuts": False})
+        self.open("View")
+        item = self.row(self.t("a11y:menu.accessibility"))
+        item.focus()
+        self.press("ArrowRight")
+        single = self.row(self.t("a11y:menu.singleKeyShortcuts"), role="menuitemcheckbox")
+        expect(single).to_have_attribute("aria-checked", "false")
+        single.focus()
+        self.press("Enter")
+        saved = self.page.evaluate("JSON.parse(localStorage.getItem('opendraft:accessibility'))")
+        self.assertTrue(saved["singleKeyShortcuts"])
+
+    def test_text_language_dialog_marks_selection(self):
+        self.page.evaluate("""() => {
+            testEditor.commands.setContent({type:'doc',content:[
+                {type:'action',content:[{type:'text',text:'Bonjour tout le monde'}]}]}, true);
+            testEditor.commands.selectAll();
+        }""")
+        dialog = self.dialog("Format", self.t("a11y:menu.textLanguage"))
+        self.audit()
+        self.choose(dialog.locator("#text-language-select"), "French")
+        dialog.locator(".dialog-primary").click()
+        expect(dialog).to_have_count(0)
+        expect(self.page.locator('.ProseMirror span[lang="fr"]')).to_contain_text("Bonjour")
+
+    def test_index_cards_move_without_dragging(self):
+        self.page.evaluate("""() => testEditor.commands.setContent({type:'doc',content:[
+            {type:'sceneHeading',content:[{type:'text',text:'INT. ONE - DAY'}]},
+            {type:'action',content:[{type:'text',text:'First.'}]},
+            {type:'sceneHeading',content:[{type:'text',text:'INT. TWO - DAY'}]},
+            {type:'action',content:[{type:'text',text:'Second.'}]},
+            {type:'sceneHeading',content:[{type:'text',text:'INT. THREE - DAY'}]},
+            {type:'action',content:[{type:'text',text:'Third.'}]}]}, true)""")
+        self.page.evaluate("testStore.getState().toggleIndexCards()")
+        expect(self.page.locator(".index-cards-header")).to_be_visible()
+        reorder = self.page.get_by_role("button", name=self.t("story:indexCards.reorder"), exact=True)
+        reorder.focus()
+        self.press("Enter")
+        trigger = self.page.locator(".ic-move").first
+        expect(trigger).to_be_visible()
+        self.audit()
+        trigger.focus()
+        self.press("Alt+ArrowDown")
+        expect(self.page.locator('.a11y-only[role="status"]')).to_have_text(
+            self.t("a11y:move.movedTo", {"position": 2, "total": 3})
+        )
+        expect(self.page.locator(".index-card-heading").first).to_contain_text("TWO")
+        # The menu offers the same moves by pointer or keyboard, one click each.
+        trigger = self.page.locator(".ic-move").first
+        trigger.focus()
+        self.press("Enter")
+        menu = self.page.get_by_role("menu")
+        expect(menu).to_be_visible()
+        expect(menu.locator("[role=menuitem]:not(:disabled)").first).to_be_focused()
+        self.press("Escape")
+        expect(menu).to_have_count(0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

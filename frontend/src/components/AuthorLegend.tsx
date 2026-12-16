@@ -6,7 +6,7 @@
 import type { Editor } from '@tiptap/react';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authorColor, authorsIn } from '../editor/authorship';
+import { authorColor, authorLine, authorsIn } from '../editor/authorship';
 import { useSettledEditorDoc } from '../hooks/useEditorTransactions';
 import { useEditorStore } from '../stores/editorStore';
 
@@ -23,6 +23,7 @@ const AuthorLegend: React.FC<{ editor: Editor | null }> = ({ editor }) => {
         : authors.map(({ name }) => (
           <span key={name} className="author-legend-item">
             <span className="author-legend-swatch" style={{ background: authorColor(name) }} aria-hidden="true" />
+              <span className="author-legend-line" style={{ textDecorationStyle: authorLine(name) }} aria-hidden="true">{"\u00a0".repeat(6)}</span>
             {name}
           </span>
         ))}

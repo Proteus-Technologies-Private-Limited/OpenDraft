@@ -2,8 +2,10 @@
 
 OpenDraft's interface supports keyboard operation without a foldable, Apple
 device, microphone, or another person. This document describes the implemented
-behavior and the automated checks; it is not a claim of complete WCAG or
-screen-reader conformance.
+behavior and the automated checks. What it adds up to against WCAG 2.2 AA is in
+the [accessibility statement](accessibility-statement.md) and the
+[EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md);
+the user-facing guide is `user-manual/accessibility.html`.
 
 ## Using the interface
 
@@ -46,8 +48,9 @@ screen-reader conformance.
   editor's per-keystroke word counts and autosave cycles are not live regions.
 - Focus rings remain visible, forced colors retain control boundaries and
   selected states, and reduced motion suppresses interface animation. Writing
-  areas retain their caret without a permanent focus outline. Mobile viewport
-  zoom changes are deferred for separate phone/WebView validation. Contrast
+  areas retain their caret without a permanent focus outline. The viewport no
+  longer blocks pinch zoom (`index.html`); `main.tsx` measures the keyboard from
+  the scaled visual viewport so zooming is not mistaken for it. Contrast
   corrections cover the audited editor, dialog buttons, selected options and grammar severity badges.
 
 The workspace Layout dialog exposes a labelled panel for every tab, including
@@ -71,6 +74,45 @@ panels contain controls and do not add a separate Tab stop.
 [Group focus without activation](screenshots/accessibility/workspace-manual-group.png)
 and [bar placement focus without activation](screenshots/accessibility/workspace-manual-place.png)
 show how the selected choice stays in place as focus moves.
+
+## WCAG 2.2 AA additions
+
+- **Spoken place (1.3.1, 2.4.8).** `hooks/useCaretAnnouncements.ts` announces
+  the element, scene and page when the caret enters a different element or
+  scene (debounced, never per keystroke; Settings › Accessibility turns it off).
+  Where Am I? (`Mod-Shift-L`, View › Accessibility) reads `utils/whereAmI.ts`:
+  speaker, scene heading, page, act and act colour, sequence, revision colour,
+  author, tags and language. Announcements go through `announce()` in
+  `Toast.tsx`, the same polite live region, without a visual toast.
+- **Dragging alternatives (2.5.7, 2.1.1).** `MoveMenu` gives Index Cards,
+  Outline rows and Beat Board beats a Move button with a one-click menu and
+  Alt+arrows/Home/End (mirrored in RTL, `utils/listMoves.ts`); Beat Board
+  columns via `utils/beatMoves.ts`; free-layout beats and Visual Boards items
+  nudge. Each move is announced. The shooting schedule, storyboard and AV
+  columns already had buttons, a Move to day list and Column Width.
+- **Colour (1.4.1).** `utils/colorNames.ts` names any colour for swatches and
+  Where Am I?; Who Wrote What adds a per-writer underline style
+  (`editor/authorship.ts`); production tags get a dotted underline.
+- **Contrast and spacing (1.4.3, 1.4.11, 1.4.12).** `stores/accessibilityStore.ts`
+  sets `data-contrast` (`system` follows `prefers-contrast`) and
+  `data-text-spacing` on `<html>`; tokens and rules are at the end of
+  `styles/screenplay.css`. `--fd-on-accent` replaces white text on accent fills,
+  which was 2.8:1 in the dark theme.
+- **Targets and focus (2.5.8, 2.4.11).** Small toolbar, panel and dialog
+  controls have a 24 px minimum; the editor and scrolling panels have scroll
+  padding so the caret and focused rows are not hidden under sticky bars.
+- **Single-key shortcuts (2.1.4).** Teleprompter and Table Read check
+  `singleKeyShortcutsOn()`; every such command also has a button.
+- **Timing (2.2.1, 2.2.2).** Teleprompter Slower/Faster, Table Read
+  "Pause between lines" (`TableReadOptions.lineGap`), sprint pause/resume/+5
+  minutes with a one-minute warning (`stores/writingGoalsStore.ts`).
+- **Language of parts (3.1.2).** `editor/extensions/Language.ts` keeps a `lang`
+  attribute on `textStyle` (older versions drop it harmlessly) or on a block for
+  a character's lines. It renders `lang`/`dir`, and is read by Table Read voice
+  choice (`services/tts`), spell check (skips text with no matching dictionary)
+  and EPUB export (`xml:lang` spans). PDF export cannot tag spans (untagged jsPDF).
+- **Help and errors (3.2.6, 3.3.3).** Help › Accessibility and a Help button in
+  the Settings header; copy, backup, font and voice failures now say what to do.
 
 ## Automated verification
 
@@ -97,10 +139,9 @@ suite uses system Chromium when available, then Playwright's bundled Chromium.
 foldable emulation and the native AX shortcut-property assertion run only in
 Chromium; shortcut attributes, roles and radio behavior run in both engines. All script text and notifications are synthetic. `OPENDRAFT_A11Y_OUTPUT` selects
 the directory for axe JSON evidence; the default is a temporary directory.
-Reports retain the existing `meta-viewport` violation, explicitly recorded as
-`deferred` while viewport changes await phone/WebView validation. No rule is
-disabled; the regression assertion rejects every other violation and checks
-that the deferred finding targets only the viewport metadata.
+No rule is disabled and no violation is tolerated: the `meta-viewport`
+finding that was once recorded as deferred is fixed, and the suite asserts the
+viewport allows zoom.
 
 The suite uses real Chromium and WebKit keyboard events and pinned axe-core 4.14.0 with
 WCAG 2 A/AA, 2.1 AA and 2.2 AA tags. It audits defined editor/dialog/popup states,
@@ -117,7 +158,7 @@ zoom or physical-device validation. Existing menu and foldable browser suites
 provide the integration coverage for their own interactions.
 
 The accessibility workflow has independent Chromium/WebKit jobs and uploads
-engine-labelled axe evidence. Each runs 30 accessibility cases, 16 menu cases,
+engine-labelled axe evidence. Each runs 44 accessibility cases, 16 menu cases,
 and four long-script scenarios; Chromium also runs two foldable plugin cases.
 See [the long-script checks](../test-script/long-script/README.md) for the
 Navigator/spellcheck combinations. This adds Linux WebKit coverage, not native
