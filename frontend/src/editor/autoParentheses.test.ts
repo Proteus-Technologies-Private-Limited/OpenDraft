@@ -7,7 +7,7 @@ import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { JSONContent } from '@tiptap/react';
 import { testSchema, doc, block } from '../test/screenplaySchema';
 import {
-  backspaceInPair, clearUntouchedPair, isUntouchedPair, parenthesisInput, wrapEmptyParenthetical,
+  backspaceInPair, clearUntouchedPair, isUntouchedPair, parenthesisInput, stepPastClosing, wrapEmptyParenthetical,
 } from './autoParentheses';
 
 /** A state with the cursor `offset` characters into the top-level block at `index`. */
@@ -102,5 +102,19 @@ describe('parentheses for a direction line', () => {
     expect(line(cleared).textContent).toBe('');
     const typed = stateAt(doc(block('parenthetical', '(a)')), 0, 1);
     expect(run(typed, backspaceInPair)).toBeNull();
+  });
+
+  it('keeps the closing ")" on its line when Tab or Enter leaves right after typing', () => {
+    const typed = typeAll(tabFromCue(cue()), 'on his phone');
+    expect(caret(typed)).toBe('(on his phone'.length);
+    const stepped = run(typed, stepPastClosing)!;
+    expect(caret(stepped)).toBe('(on his phone)'.length);
+    // Splitting there, as Tab and Enter do, leaves the line whole and the next one empty.
+    const split = stepped.apply(stepped.tr.split(stepped.selection.from));
+    expect(split.doc.child(1).textContent).toBe('(on his phone)');
+    expect(split.doc.child(2).textContent).toBe('');
+    // Anything but the closing ")" after the cursor is the writer's to carry, as before.
+    expect(run(stateAt(doc(block('parenthetical', '(a b)')), 0, 2), stepPastClosing)).toBeNull();
+    expect(run(stateAt(doc(block('dialogue', 'Hi)')), 0, 2), stepPastClosing)).toBeNull();
   });
 });

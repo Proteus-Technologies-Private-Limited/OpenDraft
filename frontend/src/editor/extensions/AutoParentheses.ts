@@ -1,6 +1,6 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { backspaceInPair, clearUntouchedPair, parenthesisInput } from '../autoParentheses';
+import { backspaceInPair, clearUntouchedPair, parenthesisInput, stepPastClosing } from '../autoParentheses';
 
 /**
  * The typing side of the parentheses Tab writes into a direction line
@@ -16,10 +16,11 @@ export const AutoParentheses = Extension.create({
   priority: 1001,
 
   addKeyboardShortcuts() {
-    // Empty the untouched pair, then let Tab or Enter do what it does on a blank line.
+    // Empty the untouched pair, or step past the closing ")", then let Tab or
+    // Enter do what it does: both split the line at the cursor.
     const leave = () => {
       const { view, state } = this.editor;
-      clearUntouchedPair(state, view.dispatch);
+      if (!clearUntouchedPair(state, view.dispatch)) stepPastClosing(state, view.dispatch);
       return false;
     };
     return {

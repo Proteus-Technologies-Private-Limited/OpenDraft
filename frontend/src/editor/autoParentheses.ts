@@ -9,7 +9,10 @@
  * - typing ")" just before the closing one steps over it, instead of adding a second;
  * - Backspace in the untouched "()" removes both;
  * - leaving the untouched "()" with Tab or Enter empties it first, so the line
- *   is as blank as it was before this existed.
+ *   is as blank as it was before this existed;
+ * - leaving it with Tab or Enter with the cursor still before the closing ")"
+ *   (the place typing leaves it) steps past it first: Tab and Enter split the
+ *   line at the cursor, and would carry the ")" down onto the next one.
  *
  * Only a Parenthetical the writer has not typed in yet gets them: Tab from the
  * middle of a cue, which carries the rest of the cue onto the new line, adds nothing.
@@ -50,6 +53,20 @@ export function clearUntouchedPair(state: EditorState, dispatch?: (tr: Transacti
     const tr = state.tr.delete(start, start + PAIR.length);
     dispatch(tr.setSelection(TextSelection.create(tr.doc, start)));
   }
+  return true;
+}
+
+/**
+ * Before Tab or Enter leaves a Parenthetical whose rest is only its closing ")":
+ * the cursor goes past it, so the line is split after it, not before.
+ */
+export function stepPastClosing(state: EditorState, dispatch?: (tr: Transaction) => void): boolean {
+  const { $from, empty } = state.selection;
+  const parent = $from.parent;
+  if (!empty || !isParenthetical(parent)) return false;
+  const rest = parent.textBetween($from.parentOffset, parent.content.size);
+  if (!/^\)+$/.test(rest)) return false;
+  if (dispatch) dispatch(state.tr.setSelection(TextSelection.create(state.doc, $from.end())));
   return true;
 }
 
