@@ -277,6 +277,7 @@ import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
 import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
+import { STORY_TIMELINE_PANEL } from './panelPlace';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
 import ShareDialog from './ShareDialog';
@@ -6095,6 +6096,7 @@ const ScreenplayEditor: React.FC = () => {
     navigatorOpen, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
     dialogueTunerOpen, suggestions: suggestionsPanelOpen, tableRead: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked),
   };
+  const closeStoryTimeline = () => useEditorStore.getState().setStoryTimelineOpen(false);
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
@@ -6112,6 +6114,12 @@ const ScreenplayEditor: React.FC = () => {
         onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} />,
     };
     dockPanels['table-read'].render = () => (editor ? <TableReadPanel editor={editor} /> : null);
+    // Not a dock panel: a dialog that can pop out into a window of its own.
+    // It is in no layout, so it is only ever drawn in a dock as nothing.
+    dockPanels[STORY_TIMELINE_PANEL] = {
+      open: storyTimelineOpen && !!editor,
+      render: () => (editor ? <StoryTimeline editor={editor} windowed onClose={closeStoryTimeline} /> : null),
+    };
   }
   const renderDockNavigator = ({ tabs, activeTab, onTabChange, bare, width }: NavigatorRender) => (
     <SceneNavigator editor={editor} scrollContainer={editorMainEl} tabs={tabs} activeTab={activeTab}
@@ -6640,8 +6648,8 @@ const ScreenplayEditor: React.FC = () => {
             <StoryMap editor={editor} onRequestClose={toggleStoryMap} scrollContainer={editorMainRef.current} />
           )}
           {/* Table Read docks over the bottom of the script it is reading. */}
-          {storyTimelineOpen && editor && (
-            <StoryTimeline editor={editor} docked={foldDock} onClose={() => useEditorStore.getState().setStoryTimelineOpen(false)} />
+          {storyTimelineOpen && editor && !(dockLayout && poppedOut[STORY_TIMELINE_PANEL]) && (
+            <StoryTimeline editor={editor} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
           )}
           <div className="fold-panel-home" ref={tableReadHome} />
           {dockLayout && bottomDockVisible && (

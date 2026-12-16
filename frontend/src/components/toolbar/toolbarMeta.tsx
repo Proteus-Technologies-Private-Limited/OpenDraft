@@ -10,6 +10,7 @@ import {
   FaList, FaRegFileAlt, FaMapMarkerAlt, FaSitemap, FaBookmark, FaUsers, FaTags, FaMapMarkedAlt, FaClipboardList,
   FaComments, FaUserEdit, FaPuzzlePiece, FaPlay,
   FaHeading, FaSave, FaClock, FaSpellCheck, FaHistory, FaBullseye, FaHashtag,
+  FaProjectDiagram,
 } from 'react-icons/fa';
 import { pluginRegistry, resolvePluginText } from '../../plugins/registry';
 import { TOOLBAR_PANEL_PREFIX, TOOLBAR_PLUGIN_PREFIX } from '../../utils/toolbarLayout';
@@ -78,6 +79,7 @@ const PANEL_ICONS: Record<string, React.ReactNode> = {
   suggestions: <FaUserEdit />,
   'add-ons': <FaPuzzlePiece />,
   'table-read': <FaPlay />,
+  'story-timeline': <FaProjectDiagram />,
 };
 
 /** The name of a panel, as the View menu and the docks show it. */
@@ -95,6 +97,7 @@ export function usePanelLabel(): (panel: string) => string {
       case 'suggestions': return t('menu:view.suggestions');
       case 'add-ons': return t('menu:pluginPanels.tabs');
       case 'table-read': return t('menu:tools.tableRead');
+      case 'story-timeline': return t('menu:view.storyTimeline');
       default: break;
     }
     if (panel.startsWith('plugin:')) {
