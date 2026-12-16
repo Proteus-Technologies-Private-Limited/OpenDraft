@@ -103,7 +103,9 @@
       "resetSent": "If an account exists, a reset link was sent.",
       "resetFailed": "Could not send reset email",
       "googleSignedIn": "Signed in with Google",
-      "googleFailed": "Google sign-in failed"
+      "googleFailed": "Google sign-in failed",
+      "invalidEmail": "That email address doesn't look right. Check it for typos, such as a comma in place of a dot.",
+      "invalidDetails": "Check the email address and password, then try again."
     },
     "google": {
       "loadFailed": "Failed to load Google Sign-In",

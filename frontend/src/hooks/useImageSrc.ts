@@ -14,10 +14,12 @@
  *      synchronously through `convertFileSrc`, which is what keeps a document
  *      full of images from flashing empty on open. On the web it needs an
  *      object URL, so it falls through to the async path.
- *   3. `assetId` + `projectId` on Tauri — synchronous `asset://` URL.
- *   4. `assetId` + `projectId` on the web — the asset endpoint requires a bearer
- *      token that a bare `<img src>` cannot send, so the bytes are fetched with
- *      auth and handed over as a blob URL.
+ *   3. `assetId` + `projectId` on Tauri — synchronous `asset://` URL, for a
+ *      project kept on this device.
+ *   4. `assetId` + `projectId` on the web, or on Tauri for a project opened from
+ *      OpenDraft Cloud — the asset endpoint requires a bearer token that a bare
+ *      `<img src>` cannot send, so the bytes are fetched with auth and handed
+ *      over as a blob URL.
  *
  * `missing` is deliberately part of the result. A scratch blob can be legitimately
  * unreachable — a `.odraft` opened on another machine, or a blob swept after its
@@ -27,7 +29,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api';
 import { isTauri } from '../services/platform';
-import { fetchPictureObjectUrl } from '../utils/imageAsset';
+import { useProjectStore } from '../stores/projectStore';
+import { assetPictureUrl, fetchPictureObjectUrl } from '../utils/imageAsset';
 import { getScratchObjectUrl, getScratchUrlSync } from '../services/scratchAssets';
 
 export interface ImageSrcAttrs {
@@ -51,6 +54,8 @@ export function useImageSrc(attrs: ImageSrcAttrs): ImageSrcResult {
   const assetId = attrs.assetId ?? null;
   const projectId = attrs.projectId ?? null;
   const filename = attrs.filename ?? null;
+  // A project opened from the cloud keeps its files there, not on this device.
+  const inCloud = useProjectStore(s => Boolean(projectId && s.cloudProjects[projectId]));
 
   // Everything resolvable without awaiting. Computed first so the common cases
   // paint on the first render.
@@ -60,7 +65,7 @@ export function useImageSrc(attrs: ImageSrcAttrs): ImageSrcResult {
       const url = getScratchUrlSync(scratchId);
       if (url) return url;
     }
-    if (assetId && projectId && isTauri()) {
+    if (assetId && projectId && isTauri() && !inCloud) {
       try {
         return api.getAssetUrl(projectId, assetId, filename || undefined);
       } catch {
@@ -68,13 +73,13 @@ export function useImageSrc(attrs: ImageSrcAttrs): ImageSrcResult {
       }
     }
     return '';
-  }, [src, scratchId, assetId, projectId, filename]);
+  }, [src, scratchId, assetId, projectId, filename, inCloud]);
 
   // Which image the async result belongs to. Stored alongside the result rather
   // than cleared at the top of the effect: resetting state synchronously there
   // costs a cascading render on every attr change, and a stale result is already
   // detectable by comparing keys.
-  const key = `${scratchId ?? ''}|${assetId ?? ''}|${projectId ?? ''}|${filename ?? ''}`;
+  const key = `${scratchId ?? ''}|${assetId ?? ''}|${projectId ?? ''}|${filename ?? ''}|${inCloud ? 'cloud' : ''}`;
   const [resolved, setResolved] = useState<{ key: string; url: string; failed: boolean } | null>(null);
   const current = resolved && resolved.key === key ? resolved : null;
 
@@ -103,7 +108,7 @@ export function useImageSrc(attrs: ImageSrcAttrs): ImageSrcResult {
         if (assetId && projectId) {
           // The shared picture route: it asks for the long transfer budget on
           // the desktop and mobile apps, and logs why a picture failed.
-          const got = await fetchPictureObjectUrl(api.getAssetUrl(projectId, assetId, filename || undefined), 'image');
+          const got = await fetchPictureObjectUrl(assetPictureUrl(projectId, assetId, filename || undefined), 'image');
           if (!got) { if (!cancelled) setFailed(true); return; }
           revoke = got.revoke;
           if (cancelled) { got.revoke(); return; }

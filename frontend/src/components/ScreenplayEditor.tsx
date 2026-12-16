@@ -8,6 +8,8 @@ import { panelResize } from '../utils/panelResize';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation, Trans } from 'react-i18next';
 import { t as tg } from '../i18n';
+import { offerBeatPictures } from '../services/beatPictureUpload';
+import { pendingBeatPictures } from '../utils/beatPictures';
 import { templatePlaceholder } from '../editor/elementLabels';
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
@@ -59,6 +61,8 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
+import { AutoParentheses } from '../editor/extensions/AutoParentheses';
+import { PARENTHETICAL, wrapEmptyParenthetical } from '../editor/autoParentheses';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
@@ -2311,7 +2315,11 @@ const ScreenplayEditor: React.FC = () => {
             const isBuiltIn = ALL_ELEMENT_TYPES.includes(nextId as ElementType);
 
             if (isBuiltIn) {
-              return editor.chain().splitBlock().setNode(nextId).run();
+              // A new, empty direction line starts as "()" with the cursor
+              // between (#438; editor/autoParentheses).
+              return editor.chain().splitBlock().setNode(nextId)
+                .command(({ tr }) => { if (nextId === PARENTHETICAL) wrapEmptyParenthetical(tr); return true; })
+                .run();
             } else {
               // Custom element
               const nextRule = activeTemplate.rules[nextId];
@@ -2414,7 +2422,7 @@ const ScreenplayEditor: React.FC = () => {
       }),
       SceneHeading, Action, Character, Dialogue, Parenthetical,
       Transition, General, Shot, NewAct, EndOfAct, Lyrics,
-      Section, Note, SmartPunctuation,
+      Section, Note, SmartPunctuation, AutoParentheses,
       ShowEpisode, CastList, DualDialogue, DualDialogueColumn, TitlePage,
       AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
       ElementNumbers.configure({
@@ -3707,6 +3715,11 @@ const ScreenplayEditor: React.FC = () => {
 
     const timer = setTimeout(() => {
       if (scriptSwitchingRef.current || editor.isDestroyed) return;
+      // Beat Board photos still inside the script become project files too,
+      // each uploaded on its own (#406; services/beatPictureUpload).
+      const pictures = pendingBeatPictures(useEditorStore.getState().beats,
+        (n) => tg('story:beatBoard.pictures.untitled', { n }));
+      if (pictures.length) offerBeatPictures(currentProject.id, currentScriptId, pictures);
       const content = editor.getJSON();
       if (!docHasInlineImageBytes(content) && !docHasScratchImages(content)) {
         migratedImagesForRef.current = key;

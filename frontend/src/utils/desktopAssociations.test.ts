@@ -124,4 +124,20 @@ describe('Linux file types', () => {
     expect(rpm.desktopTemplate).toBe('linux/opendraft.desktop');
     expect(read('linux/opendraft.desktop')).toMatch(/^Exec=\{\{exec\}\} %F$/m);
   });
+  it('renders the template to the entry the Linux README gives packagers', () => {
+    // Tauri's values for this app, and its two Handlebars forms: {{#if x}}...{{/if}} and {{x}}.
+    const values: Record<string, string> = {
+      categories: 'Office;', comment: 'OpenDraft - Professional Screenwriting Application',
+      exec: 'opendraft', icon: 'opendraft', name: 'OpenDraft',
+      mime_type: (linux.bundle.fileAssociations as Array<{ mimeType: string }>).map((a) => a.mimeType).join(';'),
+    };
+    const rendered = read('linux/opendraft.desktop')
+      .replace(/\{\{#if (\w+)\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/g, (_m, key: string, body: string) => (values[key] ? body : ''))
+      .replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key])
+      .split('\n').filter((line) => !line.startsWith('#')).join('\n').trim();
+    const readme = /```ini\n([\s\S]*?)```/.exec(read('linux/README.md'))![1].trim();
+    expect(rendered).toBe(readme);
+    // The note at the top is comments only, ahead of the group header.
+    expect(read('linux/opendraft.desktop').split('\n').find((line) => !line.startsWith('#'))).toBe('[Desktop Entry]');
+  });
 });

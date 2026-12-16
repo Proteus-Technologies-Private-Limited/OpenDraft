@@ -224,7 +224,7 @@ async function syncAssets(binding: DeviceBinding, scope: CloudRequestScope, remo
       if (unsupported(error)) routeMissing = true;
       else {
         console.warn('[cloud] could not upload asset', asset.id, error);
-        await attempts.fail(item, 'upload', name, error);
+        await attempts.fail(item, 'upload', name, error, asset.size_bytes ?? 0);
         if (attempts.retrying(item)) complete = false;
       }
     }

@@ -554,7 +554,8 @@
       "refused": "Le cloud ne l’a pas accepté",
       "network": "Impossible de joindre le cloud",
       "local": "Impossible de le lire ou de l’écrire sur cet appareil",
-      "live": "Sa copie dans le cloud est modifiée dans une session en direct : les modifications de cet appareil ne peuvent pas être envoyées"
+      "live": "Sa copie dans le cloud est modifiée dans une session en direct : les modifications de cet appareil ne peuvent pas être envoyées",
+      "drops": "L’envoi s’interrompt à chaque fois en cours de route. Le fichier est peut-être trop volumineux pour cette connexion"
     },
     "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision.",
     "gone": "Cet élément est déjà synchronisé ou ne fait plus partie du projet.",

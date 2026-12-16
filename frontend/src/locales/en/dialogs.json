@@ -140,6 +140,22 @@
     "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note.",
     "writtenIn": "Written in <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Pitch Document",
+    "intro": "The project on a few landscape pages, to send ahead of a meeting or show on screen: a cover with the logline, the story, the script at a glance, its characters and you. A page with nothing to say is left out.",
+    "story": "The Story",
+    "glance": "At a Glance",
+    "length": "Length",
+    "lengthValue": "{{pages}} · about {{runtime}}",
+    "characters": "Characters",
+    "charactersHint": "Four characters fit on a page. Their pictures come from their profiles.",
+    "noCharacters": "No characters yet.",
+    "page": "{{number}} of {{total}}",
+    "fileSuffix": "Pitch",
+    "saved": "Saved {{name}}",
+    "failed": "Could not make the pitch document: {{message}}",
+    "save": "Save PDF…"
+  },
   "submission": {
     "title": "Submission Package",
     "intro": "What a query usually needs: the script as a PDF, a one-page summary and a query letter, saved together in one ZIP file.",
