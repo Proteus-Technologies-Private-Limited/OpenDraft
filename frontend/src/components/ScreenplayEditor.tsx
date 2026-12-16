@@ -110,7 +110,7 @@ const addOnPanelCount = () => {
 };
 import LayoutDialog from './LayoutDialog';
 import { panelOpenIn } from '../utils/panelActions';
-import { BUILT_IN_PANELS, isNavigatorPanel, movePanelToNewGroup, visibleGroups } from '../utils/workspaceLayout';
+import { BUILT_IN_PANELS, isNavigatorPanel, layoutWithStrayPanels, visibleGroups } from '../utils/workspaceLayout';
 import { useFoldState } from '../hooks/useFoldState';
 import { useFoldWritingPadDock } from '../hooks/useFoldWritingPadDock';
 import { FOLD_CHANGE_EVENT, FOLD_WILL_CHANGE_EVENT, isFoldableDevice } from '../utils/foldPosture';
@@ -1847,6 +1847,12 @@ const ScreenplayEditor: React.FC = () => {
     const pageEl = pageRef.current;
     const root = pageEl.querySelector('.tiptap');
     if (!root) return;
+    // While a full-screen view (Beat Board, Index Cards, Outline, Statistics)
+    // hides the script, every box reads as zero; measuring then would stack the
+    // sheets at the top and leave the page gaps as blank space inside them
+    // (discussion #419). Keep the last good overlays; showing the script again
+    // measures afresh.
+    if (pageEl.getClientRects().length === 0) return;
 
     const pageRect = pageEl.getBoundingClientRect();
     const m = getPageMetrics(pageLayoutRef.current);
@@ -3140,11 +3146,15 @@ const ScreenplayEditor: React.FC = () => {
     return () => { editor.off('update', run); timers.forEach(clearTimeout); };
   }, [editor, scheduleMeasureOverlays]);
 
-  // Switching layout moves every page break without an editor update.
+  // Switching layout moves every page break without an editor update, and so
+  // does showing the script again after a full-screen view hid it, when edits
+  // made meanwhile could not be measured.
+  const scriptHidden = companionMain || statisticsMain;
   useEffect(() => {
+    if (scriptHidden) return;
     const raf = requestAnimationFrame(() => requestAnimationFrame(measureOverlays));
     return () => cancelAnimationFrame(raf);
-  }, [viewLayout, speedView, measureOverlays]);
+  }, [viewLayout, speedView, scriptHidden, measureOverlays]);
 
   // So does anything that reflows the phone view: zoom (which sets its line
   // length), turning the phone, a web font arriving. The page view's sheet is
@@ -6139,14 +6149,11 @@ const ScreenplayEditor: React.FC = () => {
   for (const [panel, def] of Object.entries(dockPanels)) {
     dockedPanels[panel] = poppedOut[panel] ? { ...def, open: false } : def;
   }
-  // A panel left out of the layout but opened anyway (its toolbar button, the
-  // View menu) shows at the end of the right dock rather than nowhere.
-  let renderLayout = workspaceLayout;
-  if (dockLayout) {
-    for (const panel of workspaceLayout.hidden) {
-      if (dockedPanels[panel]?.open) renderLayout = movePanelToNewGroup(renderLayout, panel, 'end');
-    }
-  }
+  // A panel left out of the layout but opened anyway shows at the end of the
+  // right dock; a Navigator tab left out stays out (layoutWithStrayPanels).
+  const renderLayout = dockLayout
+    ? layoutWithStrayPanels(workspaceLayout, (panel) => !!dockedPanels[panel]?.open)
+    : workspaceLayout;
   // The add-on strip shows whenever an add-on has a panel, so it alone does
   // not count as an open dock (it brings its own resize handle).
   const dockHasContent = (dock: 'start' | 'end' | 'bottom') =>
