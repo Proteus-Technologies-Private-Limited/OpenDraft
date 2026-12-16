@@ -103,7 +103,9 @@
       "resetSent": "Hesap varsa bir sıfırlama bağlantısı gönderildi.",
       "resetFailed": "Sıfırlama e-postası gönderilemedi",
       "googleSignedIn": "Google ile oturum açıldı",
-      "googleFailed": "Google ile oturum açma başarısız"
+      "googleFailed": "Google ile oturum açma başarısız",
+      "invalidEmail": "Bu e-posta adresi doğru görünmüyor. Nokta yerine virgül gibi yazım hatalarını kontrol edin.",
+      "invalidDetails": "E-posta adresini ve parolayı kontrol edip tekrar deneyin."
     },
     "google": {
       "loadFailed": "Google ile oturum açma yüklenemedi",

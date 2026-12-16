@@ -73,9 +73,10 @@ function holdsSpeaker(node: JSONContent, name: string): boolean {
  * Everything a character says: each of their cues and the speech under it —
  * the pages Final Draft prints for "pages with this character".
  */
-export function keepCharacter(doc: JSONContent, character: string): (i: number) => boolean {
+export function keepCharacter(doc: JSONContent, character: string): (i: number, row?: number) => boolean {
   const name = cueName(character);
   const keep = new Set<number>();
+  const avRows = new Map<number, Set<number>>();
   let speaking = false;
   (doc.content ?? []).forEach((node, i) => {
     const type = node.type || '';
@@ -87,9 +88,13 @@ export function keepCharacter(doc: JSONContent, character: string): (i: number) 
     } else {
       speaking = false;
       if (holdsSpeaker(node, name)) keep.add(i);
+      if (type === 'avBlock') {
+        const rows = (node.content ?? []).filter((c) => c.type === 'avRow');
+        avRows.set(i, new Set(rows.flatMap((r, row) => (holdsSpeaker(r, name) ? [row] : []))));
+      }
     }
   });
-  return (i) => keep.has(i);
+  return (i, row) => (row === undefined ? keep.has(i) : avRows.get(i)?.has(row) ?? keep.has(i));
 }
 
 /** Whether a node or anything inside it is marked with one of the tags. */

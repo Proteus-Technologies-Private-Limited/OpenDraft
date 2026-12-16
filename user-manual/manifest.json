@@ -1,5 +1,5 @@
 {
-  "version": "e357e682f9964311",
+  "version": "dd40bddb6b76a3e1",
   "pages": [
     {
       "slug": "index.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "ecc16508f0157592"
+      "hash": "27456b73309ba664"
     },
     {
       "slug": "formatting.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "57b505b137045eeb"
+      "hash": "5f7a9c389512ac72"
     },
     {
       "slug": "outline.html",

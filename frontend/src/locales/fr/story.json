@@ -535,6 +535,36 @@
       "suggesting": "Cette scène ne peut pas être liée pendant les suggestions. Demandez à l’auteur de la lier.",
       "linkFailed": "Impossible de lier le beat à cette scène.",
       "sceneGone": "Cette scène n’est plus dans le scénario."
+    },
+    "pictures": {
+      "askTitle": "Images volumineuses dans le tableau de beats",
+      "askBody": "Certaines images du tableau de beats sont volumineuses ({{size}} au total). Chacune est envoyée dans le projet comme un fichier distinct. Les compresser d’abord rend le script plus rapide à enregistrer, synchroniser et ouvrir.",
+      "askHint": "La compression ramène chaque image à {{pixels}} pixels au plus sur son grand côté. La copie compressée remplace l’originale dans le tableau de beats.",
+      "compress": "Compresser et envoyer",
+      "keepOriginals": "Garder les originaux",
+      "notNow": "Pas maintenant",
+      "panelTitle": "Images du tableau de beats",
+      "progress": "{{done}} sur {{total}} envoyées",
+      "chip": "Images {{done}}/{{total}}",
+      "hide": "Masquer",
+      "keepsGoing": "L’envoi continue pendant que vous travaillez. Chaque image reste dans le script jusqu’à ce que son envoi réussisse.",
+      "retry": "Réessayer",
+      "compressRetry": "Compresser et réessayer",
+      "retryFailed": "Réessayer les envois échoués",
+      "untitled": "Beat {{n}}",
+      "readFailed": "Impossible de lire l’image",
+      "status": {
+        "waiting": "En attente",
+        "compressing": "Compression…",
+        "uploading": "Envoi…",
+        "done": "Envoyée · {{size}}"
+      },
+      "problem": {
+        "tooLarge": "Trop volumineuse pour être envoyée",
+        "quota": "Votre espace de stockage est plein",
+        "network": "Impossible de joindre le serveur",
+        "other": "Échec de l’envoi"
+      }
     }
   },
   "characters": {
