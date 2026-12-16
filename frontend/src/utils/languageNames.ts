@@ -17,3 +17,10 @@ export function languageName(tag: string, uiLanguage: string = i18next.language 
 export function baseLanguage(tag: string | null | undefined): string {
   return String(tag ?? '').split(/[-_]/)[0].toLowerCase();
 }
+
+/** A plausible BCP 47 tag, or null: "fr", "pt-BR", "zh-Hant". */
+export function cleanLanguageTag(tag: unknown): string | null {
+  if (typeof tag !== 'string') return null;
+  const trimmed = tag.trim().replace(/_/g, '-');
+  return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(trimmed) ? trimmed : null;
+}

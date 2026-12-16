@@ -21,6 +21,7 @@
 import { Extension } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Transaction } from '@tiptap/pm/state';
+import { cleanLanguageTag } from '../../utils/languageNames';
 
 export const LANG_ATTR = 'lang';
 
@@ -31,12 +32,8 @@ export function languageDir(tag: string | null | undefined): 'ltr' | 'rtl' {
   return RTL.has(String(tag ?? '').split(/[-_]/)[0].toLowerCase()) ? 'rtl' : 'ltr';
 }
 
-/** A plausible BCP 47 tag, or null: "fr", "pt-BR", "zh-Hant". */
-export function cleanLanguageTag(tag: unknown): string | null {
-  if (typeof tag !== 'string') return null;
-  const trimmed = tag.trim().replace(/_/g, '-');
-  return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(trimmed) ? trimmed : null;
-}
+// The tag check lives with the other language helpers (utils/languageNames).
+export { cleanLanguageTag };
 
 /** Elements a character's language goes on. */
 const SPOKEN = new Set(['dialogue', 'parenthetical', 'lyrics', 'character']);
