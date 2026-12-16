@@ -23,6 +23,11 @@ import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSch
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+import { characterArcsReport } from './characterArcs';
+import { bechdelReport } from './bechdelReport';
+import { firstAppearancesReport, representationReport } from './representationReports';
+import { sceneStatusReport } from './sceneStatusReport';
+import type { SceneFieldSetup } from './sceneStatus';
 
 export { cueName };
 
@@ -42,6 +47,8 @@ export interface ReportInput {
   healthDialogueChecks?: boolean;
   /** The shoot days, for the shooting schedule. Absent reads as none. */
   shootingSchedule?: ShootDay[];
+  /** The script's scene statuses and fields; absent or null reads as the defaults. */
+  sceneFieldSetup?: SceneFieldSetup | null;
 }
 
 /**
@@ -283,7 +290,7 @@ function characterReport(input: ReportInput): ReportTable {
     }
   }
   const totalWords = [...byName.values()].reduce((n, e) => n + e.words, 0);
-  const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
+  const profiles = new Map(input.characterProfiles.map((p) => [cueName(p.name), p]));
   const rows = [...byName.entries()]
     .sort((a, b) => b[1].words - a[1].words || a[0].localeCompare(b[0]))
     .map(([name, e]) => {
@@ -333,7 +340,7 @@ function locationReport(input: ReportInput): ReportTable {
 }
 
 /** Strip the HTML a profile's rich-text fields are stored in. */
-function plainText(html: string): string {
+export function plainText(html: string): string {
   return (html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/p>/gi, ' ').replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -420,10 +427,10 @@ export function silentAppearances(scenes: ReportScene[], names: Iterable<string>
 }
 
 /** Every character the script knows: a profile, a line, or a Cast tag. */
-function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
+export function knownCharacters(input: ReportInput, scenes: ReportScene[]): Set<string> {
   const tagged = input.tags.filter((tag) => tag.categoryId === 'cast').map((tag) => cueName(tag.name || tag.text || ''));
   return new Set<string>([
-    ...input.characterProfiles.map((p) => p.name.toUpperCase()), ...scenes.flatMap((s) => [...s.speakers, ...s.present]),
+    ...input.characterProfiles.map((p) => cueName(p.name)), ...scenes.flatMap((s) => [...s.speakers, ...s.present]),
     ...tagged.filter(Boolean),
   ]);
 }
@@ -434,7 +441,7 @@ function castReport(input: ReportInput): ReportTable {
   for (const s of scenes) for (const name of s.speakers) speaking.set(name, (speaking.get(name) ?? 0) + 1);
   const names = knownCharacters(input, scenes);
   const silent = silentAppearances(scenes, names, input.tags);
-  const profiles = new Map(input.characterProfiles.map((p) => [p.name.toUpperCase(), p]));
+  const profiles = new Map(input.characterProfiles.map((p) => [cueName(p.name), p]));
   const rows = [...names]
     .sort((a, b) => (speaking.get(b) ?? 0) - (speaking.get(a) ?? 0)
       || (silent.get(b)?.length ?? 0) - (silent.get(a)?.length ?? 0) || a.localeCompare(b))
@@ -668,6 +675,10 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
 }
 
 /** Pure table projection shared by the navigation dialog and production reports. */
+export function healthFindingMessage(finding: HealthFinding): string {
+  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length });
+}
+
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
   return {
     title: t('tools:scriptHealth.title'),
@@ -675,7 +686,7 @@ export function scriptHealthReport(findings: readonly HealthFinding[], dialogueC
       t('tools:scriptHealth.summary', { count: findings.length }), t('tools:scriptHealth.excerpts')].join(' '),
     columns: [t('tools:scriptHealth.scene'), t('messages:reports.scenes.columns.heading'), t('tools:scriptHealth.finding'), t('tools:scriptHealth.excerpt')],
     rows: findings.map(finding => [finding.sceneNumber ?? '', finding.scene ?? t('tools:scriptHealth.noScene'),
-      t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference }), finding.excerpt]),
+      healthFindingMessage(finding), finding.excerpt]),
   };
 }
 
@@ -687,20 +698,61 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   } },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
+  { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
+  { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
+  { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
+  { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];
 
 // ── Output ──────────────────────────────────────────────────────────────────
+
+/** A report picture's box in the PDF, in points: 16:9, the shape of most frames. */
+const REPORT_IMAGE_W = 88;
+const REPORT_IMAGE_H = 49.5;
+
+type ReportPicture = { dataUrl: string; width: number; height: number };
+
+/** Every picture the tables name, loaded once; one that will not load is left out. */
+async function loadReportImages(tables: ReportTable[]): Promise<Map<string, ReportPicture | null>> {
+  const urls = new Set(tables.flatMap((table) => (table.rowImages ?? []).filter((u): u is string => !!u)));
+  const out = new Map<string, ReportPicture | null>();
+  if (urls.size === 0) return out;
+  const { loadImageData } = await import('./imageAsset');
+  await Promise.all([...urls].map(async (url) => {
+    try {
+      out.set(url, await loadImageData(url));
+    } catch (err) {
+      console.warn('[reports] could not load a picture for the PDF', err);
+      out.set(url, null);
+    }
+  }));
+  return out;
+}
+
+/** A picture fitted inside the report's picture box, centred. */
+function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | null, x: number, y: number): void {
+  if (!picture || picture.width <= 0 || picture.height <= 0) return;
+  const scale = Math.min(REPORT_IMAGE_W / picture.width, REPORT_IMAGE_H / picture.height);
+  const w = picture.width * scale;
+  const h = picture.height * scale;
+  try {
+    pdf.addImage(picture.dataUrl, 'PNG', x + (REPORT_IMAGE_W - w) / 2, y + (REPORT_IMAGE_H - h) / 2, w, h);
+  } catch (err) {
+    console.warn('[reports] could not draw a picture in the PDF', err);
+  }
+}
 
 /**
  * A report as CSV: RFC 4180 quoting, CRLF line ends, and a byte-order mark so
@@ -739,8 +791,15 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
   const lineH = fontSize * 1.25;
   const pad = 3;
 
+  const list = Array.isArray(tables) ? tables : [tables];
+  const pictures = await loadReportImages(list);
+
   let y = margin;
-  (Array.isArray(tables) ? tables : [tables]).forEach((table, index) => {
+  list.forEach((table, index) => {
+    // Pictures sit in their own column before the first, the same on every section.
+    const imgW = table.rowImages ? REPORT_IMAGE_W + pad * 2 : 0;
+    const imgLines = table.rowImages ? Math.ceil((REPORT_IMAGE_H + pad * 2) / lineH) : 0;
+    const textUsable = usable - imgW;
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(fontSize);
     // Columns share the width by how much they hold, within limits, so a
@@ -753,15 +812,15 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     const natural = table.columns.map((col, c) => {
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
       const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
-      return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), usable * 0.4);
+      return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
     const all = table.columns.map((_, c) => c);
     const lead = all.slice(0, repeat);
-    const split = lead.length > 0 && sum(all) > usable;
+    const split = lead.length > 0 && sum(all) > textUsable;
     if (split) {
       // Repeated columns take at most a third of the page, so each section has room for the rest.
-      const leadScale = Math.min(1, usable / 3 / sum(lead));
+      const leadScale = Math.min(1, textUsable / 3 / sum(lead));
       lead.forEach((c) => { natural[c] *= leadScale; });
     }
     const sections: number[][] = [];
@@ -770,7 +829,7 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     } else {
       let part: number[] = [];
       for (const c of all.slice(lead.length)) {
-        if (part.length && sum([...lead, ...part, c]) > usable) {
+        if (part.length && sum([...lead, ...part, c]) > textUsable) {
           sections.push([...lead, ...part]);
           part = [];
         }
@@ -784,9 +843,9 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
 
     sections.forEach((cols, section) => {
       // One section fills the width, as a table always has; sections of a split table keep their natural widths.
-      const scale = sections.length === 1 ? usable / sum(cols) : Math.min(1, usable / sum(cols));
+      const scale = sections.length === 1 ? textUsable / sum(cols) : Math.min(1, textUsable / sum(cols));
       const widths = cols.map((c) => natural[c] * scale);
-      const tableW = widths.reduce((a, b) => a + b, 0);
+      const tableW = imgW + widths.reduce((a, b) => a + b, 0);
       const header = () => {
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(13);
@@ -802,7 +861,7 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         const h = Math.max(...cells.map((l) => l.length)) * lineH + pad * 2;
         pdf.setFillColor(235, 235, 235);
         pdf.rect(margin, y, tableW, h, 'F');
-        let x = margin;
+        let x = margin + imgW;
         cells.forEach((lines, i) => {
           lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
           x += widths[i];
@@ -831,15 +890,18 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         // A row taller than a page (a long call-sheet note) carries on over the next;
         // one that would fit on a fresh page starts there instead of splitting.
         let started = false;
+        const picture = table.rowImages?.[r] ? pictures.get(table.rowImages[r]!) ?? null : null;
         while (cells.length) {
-          const tallest = Math.max(1, ...cells.map((l) => l.length));
+          // The picture's row is never split: its first part is tall enough to hold it.
+          const tallest = Math.max(1, started || !picture ? 0 : imgLines, ...cells.map((l) => l.length));
           const fit = Math.floor((pageH - margin - y - pad * 2) / lineH);
-          if (fit < 1 || (fit < tallest && !started && tallest <= freshRoom())) {
+          if (fit < 1 || (!started && ((fit < tallest && tallest <= freshRoom()) || (picture !== null && fit < imgLines && imgLines <= freshRoom())))) {
             pdf.addPage();
             y = margin;
             header();
             continue;
           }
+          const first = !started;
           started = true;
           const lines = Math.min(tallest, fit);
           const h = lines * lineH + pad * 2;
@@ -847,13 +909,14 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
             pdf.setFillColor(248, 248, 248);
             pdf.rect(margin, y, tableW, h, 'F');
           }
-          let x = margin;
+          if (first && picture) drawReportImage(pdf, picture, margin + pad, y + pad);
+          let x = margin + imgW;
           cells.forEach((cell, i) => {
             cell.slice(0, lines).forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
             x += widths[i];
           });
           y += h;
-          cells = tallest > lines ? cells.map((cell) => cell.slice(lines)) : [];
+          cells = cells.some((cell) => cell.length > lines) ? cells.map((cell) => cell.slice(lines)) : [];
         }
       });
     });

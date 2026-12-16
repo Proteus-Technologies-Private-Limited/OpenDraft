@@ -5,7 +5,7 @@
     "excerpts": "Excerpts are shortened to 180 characters; exports include every finding.",
     "dialogueSkipped": "Dialogue checks are skipped. This format must enable Character and Dialogue, with Character → Enter set to Dialogue.",
     "title": "Script Health",
-    "intro": "Local checks for references, dialogue and open notes. This report does not grade story quality or certify submission readiness.",
+    "intro": "Local checks for references, dialogue, open notes, and setups and payoffs. This report does not grade story quality or certify submission readiness.",
     "summary": "Findings to review: {{count}}",
     "clean": "No findings in these checks.",
     "emptyScript": "The script has no printable text.",
@@ -16,13 +16,18 @@
     "orphanDialogue": "This dialogue has no preceding character cue in its block.",
     "orphanParenthetical": "This parenthetical has no preceding character cue in its block.",
     "openNote": "Unresolved script note.",
+    "tooShort": "{{pages}} pages is short for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
+    "tooLong": "{{pages}} pages is long for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
     "jump": "Go to finding",
     "openNotes": "Open notes",
     "noScene": "No named scene",
     "scene": "Scene",
     "finding": "Finding",
     "excerpt": "Excerpt",
-    "changed": "The script changed. Try again with the updated report."
+    "changed": "The script changed. Try again with the updated report.",
+    "unpaidSetup": "This setup never pays off.",
+    "payoffWithoutSetup": "This payoff has no setup.",
+    "payoffBeforeSetup": "This payoff comes before its setup, “{{reference}}”."
   },
   "statistics": {
     "title": "Script Statistics",
@@ -157,7 +162,8 @@
     "empty": "Nothing to report yet.",
     "previewLimit": "Showing {{shown}} of {{total}} rows — the export includes them all.",
     "exportCsv": "Export CSV…",
-    "exportPdf": "Export PDF…"
+    "exportPdf": "Export PDF…",
+    "picture": "Picture"
   },
   "pdfExport": {
     "untitledScene": "Untitled scene",
@@ -181,10 +187,14 @@
     "sceneNumbers": "Scene numbers",
     "oneScenePerPage": "One scene per page",
     "textColors": "Text colors and highlights",
+    "structureColors": "Act and sequence colors",
     "watermark": "Watermark",
     "watermarkText": "Watermark text",
     "hint": "A range exports those scenes; Pick scenes exports any combination. Either way the pages start again at 1, and One scene per page starts every scene on a fresh sheet.",
-    "export": "Export PDF"
+    "export": "Export PDF",
+    "firstPages": "Only the first pages",
+    "firstPagesCount": "Number of pages",
+    "firstPagesHint": "An excerpt, such as the first 90 to 100 pages the Black List asks for."
   },
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",
@@ -445,7 +455,28 @@
     "fromCursorTitle": "Read from where the cursor is in the script",
     "fromCursor": "From cursor",
     "speed": "Speed {{value}}×",
-    "readingSpeed": "Reading speed"
+    "readingSpeed": "Reading speed",
+    "rehearse": {
+      "title": "Run Lines",
+      "as": "Run lines as",
+      "asTitle": "Pick your part. Table Read reads the other parts and waits for you to say yours.",
+      "nobody": "Nobody",
+      "yourLine": "Your line, {{name}}",
+      "listening": "Listening…",
+      "reveal": "Show line",
+      "next": "Next",
+      "nextTitle": "Done with your line: carry on reading (Space)",
+      "showLines": "Show your lines",
+      "mask": {
+        "show": "In full",
+        "initials": "First letters",
+        "hidden": "Hidden"
+      },
+      "listen": "Move on when I've said my line",
+      "listenHint": "Listening only checks how loud the microphone is. Nothing is recorded or sent.",
+      "hint": "Press Next or Space after each of your lines.",
+      "micFailed": "The microphone couldn't be opened. Press Next after each of your lines."
+    }
   },
   "goals": {
     "title": "Writing Goals & Sprints",
@@ -475,7 +506,23 @@
       "start": "Start Sprint",
       "noBackspace": "No backspace — keep going forward; Backspace and Delete do nothing until the sprint ends"
     },
-    "note": "Words written are counted from your scripts a few seconds after you stop typing, and kept only on this device. Opening a script, imports and large pastes are not counted."
+    "note": "Words written are counted from your scripts a few seconds after you stop typing, and kept only on this device. Opening a script, imports and large pastes are not counted.",
+    "draft": {
+      "label": "Draft target",
+      "unit": "Draft target unit",
+      "by": "by",
+      "deadline": "Deadline",
+      "progress": "{{done}} of {{target}}",
+      "perDay": "{{amount}} a day, {{days}} left",
+      "reached": "target reached",
+      "passed": "deadline passed",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
   },
   "renameCharacter": {
     "enterName": "Enter a name.",
@@ -528,7 +575,8 @@
     "clickToEditTags": "Click to edit tags",
     "noTags": "no tags",
     "download": "Download",
-    "title": "Asset Manager"
+    "title": "Asset Manager",
+    "openBeside": "Open beside the script"
   },
   "assetViewer": {
     "noAudio": "Your browser does not support the audio element.",
@@ -536,7 +584,8 @@
     "download": "Download File",
     "close": "Close asset viewer",
     "loading": "Loading...",
-    "loadFailed": "Failed to load text content"
+    "loadFailed": "Failed to load text content",
+    "fileFailed": "Could not load this file."
   },
   "sceneSpacing": {
     "title": "Use standard scene heading spacing?",
@@ -731,6 +780,9 @@
     "spaceMark": "Extra space",
     "previewLimit": "Showing the first {{shown}} of {{total}} paragraphs in each list."
   },
+  "characterHighlight": {
+    "label": "Highlight lines of"
+  },
   "thesaurus": {
     "title": "Thesaurus",
     "word": "Word",
@@ -761,11 +813,11 @@
     "openEditor": "Open Editor",
     "privacyBadge": "Runs locally in your browser — your script is never uploaded.",
     "convertHeading": "Free Screenplay Converter",
-    "convertSubheading": "Convert Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, or Word scripts in seconds.",
+    "convertSubheading": "Convert Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener, or Word scripts in seconds.",
     "timerHeading": "Free Screenplay Timer & Script Breakdown",
     "timerSubheading": "Measure runtime, page count, character dialogue share, scene breakdown, and listen to a Table Read preview.",
     "dropTitle": "Drop a screenplay file here or choose a file",
-    "dropFormats": "Supports .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf, and .txt",
+    "dropFormats": "Supports .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf, and .txt",
     "chooseFile": "Choose File",
     "pasteToggle": "Or paste Fountain / script text",
     "pastePlaceholder": "INT. COFFEE SHOP - DAY\n\nSARAH\nMost people are not being followed.",
@@ -854,5 +906,19 @@
     "failed": "Book export failed: {{message}}",
     "contentsHeading": "Contents",
     "aboutAuthorHeading": "About the Author"
+  },
+  "teleprompter": {
+    "title": "Teleprompter",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Back to the start",
+    "speed": "Speed",
+    "size": "Text size",
+    "mirror": "Mirror",
+    "spokenOnly": "Spoken lines only",
+    "speaker": "Lines for",
+    "everyone": "Everyone",
+    "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
+    "empty": "Nothing to read here."
   }
 }

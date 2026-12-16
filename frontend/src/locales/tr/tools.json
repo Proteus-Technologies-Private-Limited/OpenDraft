@@ -5,7 +5,7 @@
     "excerpts": "Alıntılar 180 karakterle sınırlıdır; dışa aktarımlar tüm bulguları içerir.",
     "dialogueSkipped": "Diyalog kontrolleri atlandı. Biçimde Karakter ve Diyalog etkin olmalı ve Karakter sonrasında Enter tuşu Diyalog öğesine geçmelidir.",
     "title": "Senaryo denetimi",
-    "intro": "Referanslar, diyaloglar ve açık notlar için yerel denetimler. Bu rapor öykü kalitesini puanlamaz veya senaryonun sunuma hazır olduğunu belgelemez.",
+    "intro": "Referanslar, diyaloglar, açık notlar, hazırlıklar ve karşılıklar için yerel denetimler. Bu rapor öykü kalitesini puanlamaz veya senaryonun sunuma hazır olduğunu belgelemez.",
     "summary": "İncelenecek bulgular: {{count}}",
     "clean": "Bu denetimlerde bulgu yok.",
     "emptyScript": "Senaryoda yazdırılabilir metin yok.",
@@ -16,13 +16,18 @@
     "orphanDialogue": "Bu diyaloğun kendi bloğunda öncesinde bir karakter işareti yok.",
     "orphanParenthetical": "Bu parantez içi açıklamanın kendi bloğunda öncesinde bir karakter işareti yok.",
     "openNote": "Çözümlenmemiş senaryo notu.",
+    "tooShort": "{{pages}} sayfa bu format için kısa; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
+    "tooLong": "{{pages}} sayfa bu format için uzun; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
     "jump": "Bulguya git",
     "openNotes": "Notları aç",
     "noScene": "Adlandırılmış sahne yok",
     "scene": "Sahne",
     "finding": "Bulgu",
     "excerpt": "Alıntı",
-    "changed": "Senaryo değişti. Güncellenmiş raporla yeniden deneyin."
+    "changed": "Senaryo değişti. Güncellenmiş raporla yeniden deneyin.",
+    "unpaidSetup": "Bu hazırlığın hiç karşılığı yok.",
+    "payoffWithoutSetup": "Bu karşılığın hazırlığı yok.",
+    "payoffBeforeSetup": "Bu karşılık, hazırlığından önce geliyor: “{{reference}}”."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",
@@ -157,7 +162,8 @@
     "empty": "Henüz raporlanacak bir şey yok.",
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
-    "exportPdf": "PDF olarak dışa aktar…"
+    "exportPdf": "PDF olarak dışa aktar…",
+    "picture": "Resim"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
@@ -181,10 +187,14 @@
     "sceneNumbers": "Sahne numaraları",
     "oneScenePerPage": "Sayfa başına bir sahne",
     "textColors": "Yazı renkleri ve vurgular",
+    "structureColors": "Perde ve sekans renkleri",
     "watermark": "Filigran",
     "watermarkText": "Filigran metni",
     "hint": "Bir aralık o sahneleri dışa aktarır; Sahne seç ise istediğiniz birleşimi. Her iki durumda da sayfalar yeniden 1'den başlar ve Sayfa başına bir sahne her sahneyi yeni bir sayfada başlatır.",
-    "export": "PDF olarak dışa aktar"
+    "export": "PDF olarak dışa aktar",
+    "firstPages": "Yalnızca ilk sayfalar",
+    "firstPagesCount": "Sayfa sayısı",
+    "firstPagesHint": "Black List'in istediği ilk 90-100 sayfa gibi bir alıntı."
   },
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",
@@ -445,7 +455,28 @@
     "fromCursorTitle": "Senaryoda imlecin bulunduğu yerden oku",
     "fromCursor": "İmleçten",
     "speed": "Hız {{value}}×",
-    "readingSpeed": "Okuma hızı"
+    "readingSpeed": "Okuma hızı",
+    "rehearse": {
+      "title": "Replik Çalış",
+      "as": "Şu rolü çalış",
+      "asTitle": "Rolünüzü seçin. Sesli okuma diğer rolleri okur ve sizin repliğinizi söylemenizi bekler.",
+      "nobody": "Kimse",
+      "yourLine": "Sıra sizde, {{name}}",
+      "listening": "Dinleniyor…",
+      "reveal": "Repliği göster",
+      "next": "Sonraki",
+      "nextTitle": "Repliğinizi söylediniz: okumaya devam et (Boşluk)",
+      "showLines": "Repliklerinizi göster",
+      "mask": {
+        "show": "Tamamen",
+        "initials": "İlk harfler",
+        "hidden": "Gizli"
+      },
+      "listen": "Repliğimi söyleyince devam et",
+      "listenHint": "Yalnızca mikrofonun ses düzeyi ölçülür. Hiçbir şey kaydedilmez veya gönderilmez.",
+      "hint": "Her repliğinizden sonra Sonraki'ye veya Boşluk tuşuna basın.",
+      "micFailed": "Mikrofon açılamadı. Her repliğinizden sonra Sonraki'ye basın."
+    }
   },
   "goals": {
     "title": "Yazma hedefleri ve sprintler",
@@ -475,7 +506,23 @@
       "start": "Sprinti başlat",
       "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz"
     },
-    "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz."
+    "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz.",
+    "draft": {
+      "label": "Taslak hedefi",
+      "unit": "Taslak hedefi birimi",
+      "by": "son tarih",
+      "deadline": "Son tarih",
+      "progress": "{{done}} / {{target}}",
+      "perDay": "günde {{amount}}, {{days}} kaldı",
+      "reached": "hedefe ulaşıldı",
+      "passed": "son tarih geçti",
+      "pages_one": "{{count}} sayfa",
+      "pages_other": "{{count}} sayfa",
+      "words_one": "{{count}} sözcük",
+      "words_other": "{{count}} sözcük",
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün"
+    }
   },
   "renameCharacter": {
     "enterName": "Bir ad girin.",
@@ -528,7 +575,8 @@
     "clickToEditTags": "Etiketleri düzenlemek için tıklayın",
     "noTags": "etiket yok",
     "download": "İndir",
-    "title": "Varlık yöneticisi"
+    "title": "Varlık yöneticisi",
+    "openBeside": "Senaryonun yanında aç"
   },
   "assetViewer": {
     "noAudio": "Tarayıcınız ses öğesini desteklemiyor.",
@@ -536,7 +584,8 @@
     "download": "Dosyayı indir",
     "close": "Varlık görüntüleyiciyi kapat",
     "loading": "Yükleniyor...",
-    "loadFailed": "Metin içeriği yüklenemedi"
+    "loadFailed": "Metin içeriği yüklenemedi",
+    "fileFailed": "Bu dosya yüklenemedi."
   },
   "sceneSpacing": {
     "title": "Standart sahne başlığı aralığı kullanılsın mı?",
@@ -731,6 +780,9 @@
     "spaceMark": "Fazla boşluk",
     "previewLimit": "Her listede {{total}} paragraftan ilk {{shown}} tanesi gösteriliyor."
   },
+  "characterHighlight": {
+    "label": "Repliklerini vurgula"
+  },
   "thesaurus": {
     "title": "Eş Anlamlılar Sözlüğü",
     "word": "Sözcük",
@@ -761,11 +813,11 @@
     "openEditor": "Düzenleyiciyi Aç",
     "privacyBadge": "Tarayıcınızda yerel olarak çalışır — senaryonuz asla yüklenmez.",
     "convertHeading": "Ücretsiz Senaryo Dönüştürücü",
-    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx veya Word senaryolarını saniyeler içinde dönüştürün.",
+    "convertSubheading": "Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener veya Word senaryolarını saniyeler içinde dönüştürün.",
     "timerHeading": "Ücretsiz Senaryo Süre Ölçer ve Döküm",
     "timerSubheading": "Süreyi, sayfa sayısını, diyalog dağılımını, sahne dökümünü ölçün ve sesli okuma önizlemesini dinleyin.",
     "dropTitle": "Bir senaryo dosyasını buraya bırakın veya seçin",
-    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf ve .txt desteklenir",
+    "dropFormats": ".fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf ve .txt desteklenir",
     "chooseFile": "Dosya Seç",
     "pasteToggle": "Veya Fountain / senaryo metni yapıştırın",
     "pastePlaceholder": "İÇ. KAFE - GÜN\n\nSARAH\nÇoğu insan takip edilmiyor.",
@@ -854,5 +906,19 @@
     "failed": "Kitap dışa aktarılamadı: {{message}}",
     "contentsHeading": "İçindekiler",
     "aboutAuthorHeading": "Yazar Hakkında"
+  },
+  "teleprompter": {
+    "title": "Prompter",
+    "play": "Oynat",
+    "pause": "Duraklat",
+    "restart": "Başa dön",
+    "speed": "Hız",
+    "size": "Yazı boyutu",
+    "mirror": "Ayna",
+    "spokenOnly": "Yalnızca söylenen satırlar",
+    "speaker": "Satırları",
+    "everyone": "Herkes",
+    "keys": "Boşluk: oynat ya da duraklat · ↑ ↓: hız · + −: boyut",
+    "empty": "Burada okunacak bir şey yok."
   }
 }

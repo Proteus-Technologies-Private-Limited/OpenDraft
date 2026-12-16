@@ -23,6 +23,7 @@ import { avPlacementOf } from '../utils/avCellElements';
 import { AV_BASE_CELL_ELEMENT_IDS, AV_SCREENPLAY_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import Select from './Select';
 import type { Editor } from '@tiptap/react';
+import { DEFAULT_LENGTH_RANGE, MAX_LENGTH_PAGES, cleanLengthTarget, lengthCheckOn } from '../utils/lengthTarget';
 import LineSpacingControl from './LineSpacingControl';
 import { normalizeLineSpacing, STANDARD_LINE_SPACING } from '../utils/lineSpacing';
 
@@ -127,6 +128,12 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
     () => ({ ...(initial.firstLineIndent ?? {}) }),
   );
 
+  /** The length check (utils/lengthTarget): off unless switched on; the format's range is the starting value. */
+  const [lengthOn, setLengthOn] = useState(() => lengthCheckOn(initial.lengthTarget));
+  const [lengthMin, setLengthMin] = useState(() => String((initial.lengthTarget ?? DEFAULT_LENGTH_RANGE).minPages));
+  const [lengthMax, setLengthMax] = useState(() => String((initial.lengthTarget ?? DEFAULT_LENGTH_RANGE).maxPages));
+  const lengthRange = cleanLengthTarget({ minPages: Number(lengthMin), maxPages: Number(lengthMax) });
+
   const selectedRule = selectedId ? rules[selectedId] : null;
 
   const updateRule = useCallback(
@@ -185,6 +192,10 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
           .filter(([id]) => rules[id])
           .map(([id, inches]) => [id, Math.min(inches, maxFirstLineIndent(rules[id]))])),
       ),
+      // A range the writer left unreadable falls back to the one the format had.
+      lengthTarget: lengthRange
+        ? { ...lengthRange, ...(lengthOn ? { enabled: true } : {}) }
+        : initial.lengthTarget && { ...initial.lengthTarget, enabled: undefined },
       updatedAt: new Date().toISOString(),
     });
   };
@@ -271,6 +282,22 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
               />
             </div>
             <span className="template-editor-hint">{t('editor.lineSpacingHint')}</span>
+          </div>
+          <div className="template-editor-field template-editor-length">
+            <label className="template-length-toggle">
+              <input type="checkbox" checked={lengthOn} onChange={(e) => setLengthOn(e.target.checked)} />
+              {t('editor.lengthCheck')}
+            </label>
+            <div className="template-editor-length-range">
+              <input type="number" min={0} max={MAX_LENGTH_PAGES} inputMode="numeric" className="dialog-input template-length-input"
+                value={lengthMin} disabled={!lengthOn} aria-label={t('editor.lengthMin')} title={t('editor.lengthMin')}
+                aria-invalid={lengthOn && !lengthRange} onChange={(e) => setLengthMin(e.target.value)} />
+              <span aria-hidden="true">&ndash;</span>
+              <input type="number" min={0} max={MAX_LENGTH_PAGES} inputMode="numeric" className="dialog-input template-length-input"
+                value={lengthMax} disabled={!lengthOn} aria-label={t('editor.lengthMax')} title={t('editor.lengthMax')}
+                aria-invalid={lengthOn && !lengthRange} onChange={(e) => setLengthMax(e.target.value)} />
+            </div>
+            <span className="template-editor-hint">{t('editor.lengthCheckHint')}</span>
           </div>
         </div>
 

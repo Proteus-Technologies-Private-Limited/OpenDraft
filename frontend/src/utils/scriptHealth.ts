@@ -1,16 +1,19 @@
 /** Local, deterministic checks. No model, network access, grading or edits. */
+import { lengthCheckOn } from './lengthTarget';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { collectNumberedElements } from '../editor/extensions/ElementNumbers';
-import type { FormattingTemplate } from '../stores/formattingTypes';
+import type { FormattingTemplate, PageRange } from '../stores/formattingTypes';
 import { noteAnchors } from './noteAnchors';
 import { assignElementNumbers, numberingRulesOf, type NumberingRules } from './elementNumbers';
 import { numberingGroups } from './lockedElementNumbers';
 import { isNonPrintingType } from './nonPrinting';
 import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
+import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
-  | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote';
+  | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong';
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -21,11 +24,15 @@ export interface HealthFinding {
   excerpt: string;
   reference?: string;
   noteId?: string;
+  /** For tooShort/tooLong: the script's pages and the format's expected range. */
+  length?: ScriptLength;
 }
 
-export interface HealthNote {
-  id: string;
-  content: string;
+export interface ScriptLength extends PageRange {
+  pages: number;
+}
+
+export interface HealthNote extends StoryLinkNote {
   resolved?: boolean;
   replies?: readonly { content?: string }[];
 }
@@ -36,11 +43,21 @@ export interface HealthOptions {
   /** Only enable cue/dialogue checks when the format uses that Enter flow. */
   dialogueChecks: boolean;
   notes: readonly HealthNote[];
+  /** Checked only when the format names a page range. */
+  length?: ScriptLength;
 }
 
-export function healthOptionsForFormat(rules: FormattingTemplate['rules'], sceneNumbersVisible: boolean, notes: readonly HealthNote[]): HealthOptions {
-  return { numbering: numberingRulesOf(rules), sceneNumbersVisible, notes,
+export function healthOptionsForFormat(
+  rules: FormattingTemplate['rules'], sceneNumbersVisible: boolean, notes: readonly HealthNote[],
+  length?: ScriptLength,
+): HealthOptions {
+  return { numbering: numberingRulesOf(rules), sceneNumbersVisible, notes, length,
     dialogueChecks: !!rules.character?.enabled && !!rules.dialogue?.enabled && rules.character.nextOnEnter === 'dialogue' };
+}
+
+export function scriptLengthFor(template: Pick<FormattingTemplate, 'lengthTarget'>, pages: number): ScriptLength | undefined {
+  const range = template.lengthTarget;
+  return lengthCheckOn(range) ? { minPages: range.minPages, maxPages: range.maxPages, pages } : undefined;
 }
 
 const excerpt = (text: string) => {
@@ -135,6 +152,10 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     return true;
   });
   if (!printable) findings.push({ check: 'emptyScript', position: null, scene: null, excerpt: '' });
+  const { length } = options;
+  if (printable && length && (length.pages < length.minPages || length.pages > length.maxPages)) {
+    findings.push({ check: length.pages < length.minPages ? 'tooShort' : 'tooLong', position: null, scene: null, excerpt: '', length });
+  }
 
   // Each column is its own speech flow. Never carry a speaker across a scene,
   // act, action, AV body or the opposite column of a dual-dialogue container.
@@ -186,12 +207,30 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     };
     scan(doc, 0, null);
   }
+  const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;
+  const addNote = (note: HealthNote, check: HealthCheck, text: string, reference?: string) => {
+    const position = positionOf(note);
+    findings.push({ check, noteId: note.id, position, reference, scene: scenes.get(indexAt(position)) ?? null, excerpt: excerpt(text) });
+  };
+  // Setups and payoffs are story structure, not to-dos: they are checked by
+  // their links whether resolved or not, and never reported as open notes.
   for (const note of options.notes) {
-    if (note.resolved) continue;
-    const position = anchors.get(note.id)?.position ?? null;
-    const index = indexAt(position);
-    findings.push({ check: 'openNote', noteId: note.id, position, scene: scenes.get(index) ?? null, excerpt: excerpt(note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' ')) });
+    if (note.resolved || note.storyRole) continue;
+    addNote(note, 'openNote', note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' '));
   }
+  const links = storyLinks(options.notes);
+  for (const setup of links.setups) {
+    const payoffs = links.payoffsOf.get(setup.id) ?? [];
+    if (!payoffs.length) addNote(setup, 'unpaidSetup', storyLinkLabel(setup));
+    const setupAt = positionOf(setup);
+    for (const payoff of payoffs) {
+      const payoffAt = positionOf(payoff);
+      if (setupAt !== null && payoffAt !== null && payoffAt < setupAt) {
+        addNote(payoff, 'payoffBeforeSetup', storyLinkLabel(payoff), takeCharacters(storyLinkLabel(setup), 60));
+      }
+    }
+  }
+  for (const payoff of links.orphanPayoffs) addNote(payoff, 'payoffWithoutSetup', storyLinkLabel(payoff));
   for (const finding of findings) {
     finding.sceneNumber = sceneNumbers.get(indexAt(finding.position)) ?? null;
   }

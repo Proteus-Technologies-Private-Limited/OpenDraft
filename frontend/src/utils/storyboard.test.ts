@@ -130,6 +130,40 @@ describe('storyboard', () => {
     expect(frameOwner(doc, 'nope')).toBeNull();
   });
 
+  it('takes a scene written where another was deleted for a different scene', () => {
+    const heading = (text: string, sceneUid: string) => ({ ...block('sceneHeading', text), attrs: { sceneUid } });
+    const before = testSchema.nodeFromJSON(doc(block('action', 'Start.'), heading('INT. A', 'a'), block('action', 'End.')));
+    const after = testSchema.nodeFromJSON(doc(block('action', 'Start.'), heading('INT. B', 'b'), block('action', 'End.')));
+    expect(throughWholeReplace(before, after, before.child(0).nodeSize)).toBeNull();
+    const edited = testSchema.nodeFromJSON(doc(block('action', 'Start.'), heading('INT. A, EDITED', 'a'), block('action', 'End.')));
+    expect(throughWholeReplace(before, edited, before.child(0).nodeSize)).toBe(edited.child(0).nodeSize);
+  });
+
+  it('finds frames on a scene heading in an AV cell, and follows it through a whole-document replace', () => {
+    const cell = (...content: JSONContent[]) => ({ type: 'avCell', content });
+    const av = (text: string) => ({ type: 'avBlock', content: [{ type: 'avRow', content: [
+      cell(block('avPara', text)),
+      cell({ ...block('sceneHeading', 'INT. STUDIO'), attrs: { sceneUid: 's1', storyboard: [frame('av1')] } }),
+    ] }] });
+    let state = EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(block('action', 'Open.'), av('Music up.'))) });
+    const at = frameOwner(state.doc, 'av1')!;
+    expect(state.doc.nodeAt(at)!.textContent).toBe('INT. STUDIO');
+
+    const handlers: Array<(e: { transaction: Transaction }) => void> = [];
+    const editor = { on: (_: string, h: (e: { transaction: Transaction }) => void) => handlers.push(h), off: () => {} } as unknown as Editor;
+    const followed = followPosition(editor, at);
+    const remote = (blocks: JSONContent[]) => {
+      const tr = state.tr.replaceWith(0, state.doc.content.size, testSchema.nodeFromJSON(doc(...blocks)).content);
+      state = state.apply(tr);
+      handlers.forEach((h) => h({ transaction: tr }));
+    };
+    remote([block('action', 'A new opening.'), block('action', 'Open.'), av('Music up.')]);
+    expect(state.doc.nodeAt(followed.current()!)!.textContent).toBe('INT. STUDIO');
+    // The other cell of its row edited: found again by its scene id.
+    remote([block('action', 'A new opening.'), block('action', 'Open.'), av('Music up, louder.')]);
+    expect(state.doc.nodeAt(followed.current()!)!.textContent).toBe('INT. STUDIO');
+  });
+
   it('points an imported frame at the name its picture is stored under', () => {
     const moved = remapAssets(script, new Map([['a-f1', 'n1']]), 'p2', new Map([['n1', 'n1.png']]));
     expect((moved.content![1].attrs!.storyboard as StoryboardFrame[])[0]).toMatchObject({ assetId: 'n1', projectId: 'p2', filename: 'n1.png' });

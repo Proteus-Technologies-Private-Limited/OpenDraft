@@ -123,7 +123,7 @@
 
     <p>One character is shown on five tabs:</p>
     <ul>
-      <li><strong>Profile</strong> &mdash; images, description, role, gender and age, <a href="#costumes">costumes</a>, and the highlight colour.</li>
+      <li><strong>Profile</strong> &mdash; images, description, role, gender and age, <a href="#your-fields">your own fields</a>, <a href="#costumes">costumes</a>, and the highlight colour.</li>
       <li><strong>Story</strong> &mdash; backstory and arc.</li>
       <li><strong>Voice</strong> &mdash; the Table Read voice and the voice profile.</li>
       <li><strong>Relationships</strong> &mdash; who this character is connected to.</li>
@@ -260,6 +260,16 @@
         <p><strong>FDX compatibility:</strong> When you export to Final Draft (.fdx), the Description field is automatically converted to plain text (HTML formatting is stripped). The Backstory, Role, and other extended fields are preserved in OpenDraft's native format but are not included in FDX exports, since Final Draft's format does not support them.</p>
       </div>
     </div>
+
+    <h2 id="your-fields">Your Own Fields</h2>
+
+    <p>Track what your script needs to know about its people beyond role, gender and age &mdash; ethnicity, disability, age range, home town, or anything else. Under <strong>Your fields</strong> on the <strong>Profile</strong> tab, type a name and press <strong>Add field</strong>. The field then appears on every character, so you can fill it in for each of them.</p>
+    <ul>
+      <li>Leave a field empty for a character it does not apply to; the reports count them as <em>Not set</em>.</li>
+      <li>The <strong>&times;</strong> beside a field removes it, and what it says, from every character, after asking.</li>
+      <li>Fields are saved with the script and kept when two characters are merged by a <a href="#rename-character">rename</a>. Like the other extended fields, they are not included in Final Draft or Fountain exports.</li>
+    </ul>
+    <p>The <a href="script-statistics.html#reports">Representation report</a> shows how the dialogue and screen time divide by gender and by each of your fields, and the First Appearances report shows the scene each character first appears in.</p>
 
     <h2 id="costumes">Costumes</h2>
 
@@ -431,6 +441,28 @@
       <li><strong>Edit a line</strong> by clicking it and typing. <kbd>Enter</kbd> or clicking away saves it into the script; <kbd>Shift</kbd><kbd>Enter</kbd> starts a new line within it; <kbd>Esc</kbd> throws the change away. Only the part you changed is touched, so formatting, notes, tags and revision marks on the rest of the line stay put, and revision mode marks your change as usual. <kbd>&#8984;</kbd><kbd>Z</kbd> in the script undoes it.</li>
       <li>Click the character name on a speech to jump to it in the script, or <strong>&#9654;</strong> to hear it read in Table Read from that point.</li>
       <li>If a line changes in the script while you are editing it in the tuner (for example, by a collaborator), your edit is not applied and you are told, so nothing is overwritten.</li>
+    </ul>
+
+    <h2 id="character-arcs">Character Arcs</h2>
+
+    <p><strong>Tools &gt; Character Arcs&hellip;</strong> lays the script out as a grid: a row for each scene, a column for each character. In each cell, note where that character stands in that scene &mdash; what they want, feel or know &mdash; and watch the arc move down the column.</p>
+    <ul>
+      <li>The grid starts with the six characters in the most scenes. Click a name above the grid to add or remove its column.</li>
+      <li>A shaded cell is a scene the character speaks in or is listed in (<a href="scene-details.html">Scene Details</a>). You can write in any cell, so a note about a character off screen has a place too.</li>
+      <li>A note is saved when you leave the cell. Clear a cell to remove its note.</li>
+      <li>Point at a column&rsquo;s name to see the <strong>Character Arc</strong> written in that character&rsquo;s profile.</li>
+      <li>Notes are kept with the scene, so they move with it, are shared with collaborators and never print. Renaming a character carries the notes to the new name.</li>
+      <li>The <strong>Character Arcs</strong> report (<strong>Tools &gt; Analytics &gt; Reports</strong>) lists every scene with a note, a column per character, to export as CSV or PDF.</li>
+    </ul>
+
+    <h2 id="story-bible">Story Bible</h2>
+
+    <p><strong>Tools &gt; Story Bible&hellip;</strong> keeps the rest of the story&rsquo;s world beside the character profiles: the props and items that matter, places, the rules of the world, groups, and lore.</p>
+    <ul>
+      <li>Choose <strong>+ Entry</strong>, give it a name and a kind, and describe it. The list on the left is grouped by kind; the search box looks in names and descriptions.</li>
+      <li><strong>Linked to</strong> joins an entry to other entries and to characters. A link shows on both entries; click a linked entry to open it, or <strong>&times;</strong> to unlink it. Renaming a character carries its links to the new name.</li>
+      <li><strong>Named in scenes</strong> lists every scene whose heading or lines use the entry&rsquo;s name, in any case. Click one to go there.</li>
+      <li>The Story Bible is saved with the script, goes with it into .odraft files, backups, Final Draft and Fountain exports, and is shared with collaborators.</li>
     </ul>
 
     <h2 id="search-characters">Searching Characters</h2>

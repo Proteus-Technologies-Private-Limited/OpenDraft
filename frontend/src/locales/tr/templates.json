@@ -43,6 +43,11 @@
       "name": "Müsvedde",
       "description": "Standart müsvedde biçiminde bir roman ya da başka bir kitap: yeni sayfada başlayan bölümler, ilk satırı girintili çift aralıklı paragraflar ve sahne ayraçları.",
       "tagline": "Roman / düzyazı müsveddesi, çift aralıklı, bölüm bölüm"
+    },
+    "shortStory": {
+      "name": "Öykü",
+      "description": "Standart taslak biçiminde bir öykü: başlık sayfasının üstünde iletişim bilgileri ve sözcük sayısı, çift aralıklı paragraflar, sahneler arasında # ve soyadı / başlık / sayfa üst bilgisi.",
+      "tagline": "Öykü taslağı (Shunn), çift aralıklı, sözcük sayısı üstte"
     }
   },
   "group": {
@@ -173,7 +178,11 @@
     "sampleText": "Örnek metin...",
     "selectElement": "Biçimlendirmesini düzenlemek için listeden bir öğe seçin.",
     "lineSpacing": "Satır aralığı",
-    "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir."
+    "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir.",
+    "lengthCheck": "Senaryonun uzunluğunu denetle",
+    "lengthCheckHint": "Bu biçimdeki bir senaryo bu sayfa aralığından kısa veya uzun olduğunda Senaryo denetimi uyarır.",
+    "lengthMin": "En az sayfa",
+    "lengthMax": "En çok sayfa"
   },
   "select": {
     "title": "Senaryo biçimi / şablon",

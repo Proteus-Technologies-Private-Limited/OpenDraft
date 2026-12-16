@@ -8,17 +8,18 @@ from fastapi import Depends, FastAPI, Request
 from filelock import Timeout as FileLockTimeout
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 import logging
 
 from app.api import account, scripts, auth, export, projects, versions, assets, collab, link_preview, link_import, formatting_templates, locations, admin, reader_copies
-from app.config import COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
+from app.config import APP_URL, COLLAB_JWT_SECRET, PROJECTS_DIR_BASE, BASE_DIR, DEMO_MODE
 from app.dependencies import require_verified_user
 from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.user_context import UserContextMiddleware
 from app.plugins import get_plugin_routers, run_hooks
 from app import frontend_plugins
+from app.canonical import canonical_url, with_canonical
 from app.services.user_migration import migrate_legacy_projects
 from app.services import activity_service, shared_projects, trash_service
 
@@ -209,6 +210,11 @@ if STATIC_DIR.is_dir():
             return FileResponse(static_file)
         index = STATIC_DIR / "index.html"
         if index.exists():
+            # Every route answers with this page, so the public ones name their
+            # one address for search engines (app/canonical.py).
+            canonical = canonical_url(APP_URL, full_path, request.url.query)
+            if canonical:
+                return HTMLResponse(with_canonical(index.read_text(encoding="utf-8"), canonical))
             return FileResponse(index)
         return {"app": "OpenDraft", "version": "0.5.0"}
 else:

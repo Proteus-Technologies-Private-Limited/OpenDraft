@@ -400,6 +400,16 @@
     "titlePlaceholder": "નોંધનું શીર્ષક...",
     "generalPlaceholder": "આપની નોંધ લખો...",
     "generalPrintTitle": "સામાન્ય નોંધ ફક્ત સ્ક્રિપ્ટના અંતે છપાઈ શકે",
-    "deleteGeneralConfirm": "આ સામાન્ય નોંધ કાઢી નાખવી છે?"
+    "deleteGeneralConfirm": "આ સામાન્ય નોંધ કાઢી નાખવી છે?",
+    "setupBadge": "સેટઅપ",
+    "unpaidSetupBadge": "સેટઅપ · પેઑફ નથી",
+    "payoffBadge": "પેઑફ",
+    "payoffNoSetupBadge": "પેઑફ · સેટઅપ નથી",
+    "storyLinkTitle": "સેટઅપ અથવા પેઑફ",
+    "storyLinkNone": "ન સેટઅપ, ન પેઑફ",
+    "storyLinkSetup": "સેટઅપ",
+    "storyLinkPayoff": "પેઑફ, કોઈ સેટઅપ જોડાયેલું નથી",
+    "storyLinkPaysOff": "આનું પેઑફ: {{setup}}",
+    "storyLinkUntitled": "શીર્ષક વિનાનું સેટઅપ"
   }
 }

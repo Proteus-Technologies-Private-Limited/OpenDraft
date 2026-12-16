@@ -4,14 +4,12 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { DEFAULT_SMARTTYPE_LISTS, normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
 import './SmartTypeSettingsSection.css';
 
-const FIELD_KEYS = ['scenePrefixes', 'times', 'characterExtensions', 'transitions'] as const;
+const FIELD_KEYS = ['scenePrefixes', 'times', 'characterExtensions', 'shots', 'transitions'] as const;
 
 type Draft = Record<keyof SmartTypeLists, string>;
 const lines = (values: readonly string[]) => values.map((value) => value.trimEnd()).join('\n');
-const toDraft = (lists: SmartTypeLists): Draft => ({
-  scenePrefixes: lines(lists.scenePrefixes), times: lines(lists.times),
-  characterExtensions: lines(lists.characterExtensions), transitions: lines(lists.transitions),
-});
+const toDraft = (lists: SmartTypeLists): Draft =>
+  Object.fromEntries(FIELD_KEYS.map((key) => [key, lines(lists[key])])) as Draft;
 
 export default function SmartTypeSettingsSection() {
   const { t } = useTranslation('settings');
@@ -36,10 +34,7 @@ export default function SmartTypeSettingsSection() {
   };
   const save = (event: FormEvent) => {
     event.preventDefault();
-    const clean = normalizeSmartTypeLists({
-      scenePrefixes: draft.scenePrefixes.split('\n'), times: draft.times.split('\n'),
-      characterExtensions: draft.characterExtensions.split('\n'), transitions: draft.transitions.split('\n'),
-    });
+    const clean = normalizeSmartTypeLists(Object.fromEntries(FIELD_KEYS.map((key) => [key, draft[key].split('\n')])));
     try {
       saveLists(clean);
       setDraft(toDraft(clean));

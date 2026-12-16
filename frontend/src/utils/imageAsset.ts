@@ -49,7 +49,7 @@ export function resolveImageUrl(attrs: ImageNodeAttrs): string | null {
 /** Fetch a (possibly auth-protected) asset URL as a blob object URL. data:/blob:
  *  URLs are returned as-is. The asset endpoint requires a token, which authedFetch
  *  supplies; an <img src> alone would 401. */
-async function toLoadableUrl(url: string): Promise<{ url: string; revoke: () => void } | null> {
+export async function toLoadableUrl(url: string): Promise<{ url: string; revoke: () => void } | null> {
   if (url.startsWith('data:') || url.startsWith('blob:')) return { url, revoke: () => {} };
   if (url.startsWith(SCRATCH_PREFIX)) {
     return getScratchObjectUrl(url.slice(SCRATCH_PREFIX.length));

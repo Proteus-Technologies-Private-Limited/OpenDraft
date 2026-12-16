@@ -230,6 +230,29 @@
         "description": "Description"
       }
     },
+    "representation": {
+      "label": "Representation",
+      "description": "Dialogue and screen time by gender and by each of your own character fields",
+      "notSet": "Not set",
+      "columns": {
+        "field": "Field",
+        "value": "Value",
+        "characters": "Characters",
+        "screenTime": "Screen Time",
+        "screenTimeShare": "Screen Time Share",
+        "names": "Who"
+      }
+    },
+    "firstAppearances": {
+      "label": "First Appearances",
+      "description": "The scene each character first appears in, and where they first speak",
+      "speaks": "Speaks",
+      "silent": "Silent",
+      "columns": {
+        "there": "In That Scene",
+        "firstLine": "First Line In"
+      }
+    },
     "schedule": {
       "label": "Shooting Schedule",
       "description": "Scenes by shoot day in shooting order, with page eighths and cast, and the scenes not scheduled yet",
@@ -273,6 +296,15 @@
         "notes": "Notes"
       }
     },
+    "sceneStatus": {
+      "label": "Scene Status",
+      "description": "Every scene with its status and scene fields, and how many scenes stand at each status",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "No status: {{count}}",
+      "columns": {
+        "status": "Status"
+      }
+    },
     "storyDays": {
       "label": "Story Days",
       "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",
@@ -287,15 +319,21 @@
     },
     "shotList": {
       "label": "Shot List",
-      "description": "Every shot, scene by scene, with the characters it shows, what they wear and what is tagged in it",
+      "description": "Every shot, scene by scene: its size, angle, movement, lens and setup time, the characters it shows, what they wear, what is tagged in it, and its storyboard frame",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Scene",
         "shot": "Shot",
         "description": "Description",
         "characters": "Characters",
-        "tagged": "Tagged"
-      }
+        "tagged": "Tagged",
+        "size": "Size",
+        "angle": "Angle",
+        "movement": "Movement",
+        "lens": "Lens",
+        "setup": "Setup"
+      },
+      "setupTotal": "{{time}} setup"
     },
     "wordUsage": {
       "label": "Word Usage",
@@ -366,6 +404,28 @@
       "role": "Job",
       "name": "Name",
       "email": "Email"
+    },
+    "characterArcs": {
+      "label": "Character Arcs",
+      "description": "Where each character stands in each scene, from Tools → Character Arcs",
+      "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
+    },
+    "bechdel": {
+      "label": "Bechdel Test",
+      "description": "Scenes where two named women talk to each other about something other than a man, using the gender in character profiles",
+      "femaleWords": "female, woman, women, girl, f, she, her, feminine",
+      "maleWords": "male, man, men, boy, m, he, him, masculine",
+      "manWords": "he, him, his, himself, man, men, boy, boys, guy, guys, husband, boyfriend, father, dad, son, brother, uncle, grandfather, mister, sir, mr",
+      "fewWomen": "Fails: fewer than two named women. Set a gender in their character profiles.",
+      "noConversation": "Fails: no two named women talk to each other",
+      "passes": "Passes · scenes: {{scenes}}",
+      "onlyMen": "Fails: every conversation between women mentions a man",
+      "columns": {
+        "women": "Women",
+        "conversations": "Conversations",
+        "passes": "Passes",
+        "line": "Opening Line"
+      }
     }
   },
   "backup": {
@@ -514,7 +574,10 @@
     "docxNoBody": "Not a valid .docx file: missing <w:body>",
     "highlandNoFountain": "Not a Highland screenplay: the file has no text.fountain{{contents}}.",
     "highlandNotFountain": "This Highland document is stored as {{name}} rather than Fountain, so it was read as Fountain text; check the element types after import.",
-    "highlandImages": "Images stored in the Highland file were not imported."
+    "highlandImages": "Images stored in the Highland file were not imported.",
+    "scrivenerNoProject": "This archive holds no Scrivener project. Zip the whole .scriv folder and import the zip.",
+    "scrivenerEmpty": "This Scrivener project's Draft folder has no text to import.",
+    "scrivenerZip": "A .scrivx file cannot be read on its own here. Zip the whole .scriv folder that holds it and import the zip."
   },
   "export": {
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",
@@ -522,6 +585,7 @@
     "twoUpStructure": "Could not put the pages two to a sheet: the PDF had an unexpected structure.",
     "twoUpPageStructure": "Could not put the pages two to a sheet: page {{page}} had an unexpected structure.",
     "avEmpty": "This document has no AV content to export.",
+    "subtitlesEmpty": "There is no dialogue to subtitle.",
     "cannotWrite": "OpenDraft cannot write .{{format}} files."
   },
   "file": {
@@ -590,5 +654,45 @@
     "nothingTagged": "Nothing tagged in this scene yet.",
     "noScenes": "The script has no scenes to break down yet.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Extreme close-up",
+      "CU": "CU – Close-up",
+      "MCU": "MCU – Medium close-up",
+      "MS": "MS – Medium shot",
+      "MLS": "MLS – Medium long shot",
+      "LS": "LS – Long / wide shot",
+      "ELS": "ELS – Extreme long shot",
+      "OTS": "OTS – Over the shoulder",
+      "POV": "POV – Point of view",
+      "INSERT": "Insert",
+      "TWO": "Two-shot"
+    },
+    "angle": {
+      "eye": "Eye level",
+      "high": "High angle",
+      "low": "Low angle",
+      "overhead": "Overhead",
+      "dutch": "Dutch angle",
+      "ground": "Ground level"
+    },
+    "movement": {
+      "static": "Static",
+      "pan": "Pan",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "track": "Tracking",
+      "crane": "Crane / jib",
+      "handheld": "Handheld",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Drone"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

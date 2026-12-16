@@ -21,6 +21,7 @@ import type { PdfPageSelection } from '../utils/pdfExporter';
 import {
   sceneRanges, scenesWithCharacter, speakingCharacters, buildPageSelection, type PageChoice,
 } from '../utils/pageSelection';
+import CharacterHighlightPicker from './CharacterHighlightPicker';
 
 /** What the dialog was opened for: its main button. */
 export type SidesIntent = 'export' | 'print';
@@ -29,10 +30,10 @@ interface Props {
   doc: JSONContent;
   /** Which of Export and Print is the main button. Absent: export. */
   intent?: SidesIntent;
-  /** Render and save the PDF; resolves once it is saved, rejects with the reason. */
-  onExport: (selection: PdfPageSelection, fileSuffix: string) => Promise<void>;
+  /** Render and save the PDF, highlighting `highlight`'s lines; resolves once it is saved, rejects with the reason. */
+  onExport: (selection: PdfPageSelection, fileSuffix: string, highlight: string[]) => Promise<void>;
   /** Render the PDF and send it to the printer; resolves once it is handed over. */
-  onPrint: (selection: PdfPageSelection, fileSuffix: string) => Promise<void>;
+  onPrint: (selection: PdfPageSelection, fileSuffix: string, highlight: string[]) => Promise<void>;
   onClose: () => void;
 }
 
@@ -67,6 +68,7 @@ const SidesDialog: React.FC<Props> = ({ doc, intent = 'export', onExport, onPrin
   const [location, setLocation] = useState(locations[0] ?? '');
   const [tagKey, setTagKey] = useState(tagChoices[0]?.label ?? '');
   const [twoUp, setTwoUp] = useState(false);
+  const [highlight, setHighlight] = useState<string[]>([]);
   const [busy, setBusy] = useState<SidesIntent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -107,7 +109,7 @@ const SidesDialog: React.FC<Props> = ({ doc, intent = 'export', onExport, onPrin
     setBusy(action);
     setError(null);
     try {
-      await (action === 'print' ? onPrint : onExport)(built.selection, built.suffix);
+      await (action === 'print' ? onPrint : onExport)(built.selection, built.suffix, highlight);
       onClose();
     } catch (err) {
       console.error(`[sides] ${action} failed:`, err);
@@ -230,6 +232,8 @@ const SidesDialog: React.FC<Props> = ({ doc, intent = 'export', onExport, onPrin
               </select>
             </label>
           )}
+
+          <CharacterHighlightPicker characters={characters} value={highlight} onChange={setHighlight} />
 
           <label className="sides-check">
             <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} />

@@ -5,7 +5,7 @@
     "excerpts": "Os trechos são limitados a 180 caracteres; as exportações incluem todos os resultados.",
     "dialogueSkipped": "As verificações de diálogo foram ignoradas. O formato deve ativar Personagem e Diálogo e definir Diálogo como a ação de Enter após Personagem.",
     "title": "Verificação do roteiro",
-    "intro": "Verificações locais de referências, diálogos e notas abertas. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
+    "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e pagamentos. Este relatório não avalia a qualidade da história nem certifica que o roteiro está pronto para envio.",
     "summary": "Itens para revisar: {{count}}",
     "clean": "Nenhum item encontrado nestas verificações.",
     "emptyScript": "O roteiro não tem texto imprimível.",
@@ -16,13 +16,18 @@
     "orphanDialogue": "Este diálogo não tem uma indicação de personagem anterior em seu bloco.",
     "orphanParenthetical": "Esta rubrica não tem uma indicação de personagem anterior em seu bloco.",
     "openNote": "Nota do roteiro não resolvida.",
+    "tooShort": "{{pages}} páginas é pouco para este formato, que costuma ter de {{minPages}} a {{maxPages}} páginas.",
+    "tooLong": "{{pages}} páginas é muito para este formato, que costuma ter de {{minPages}} a {{maxPages}} páginas.",
     "jump": "Ir para o item",
     "openNotes": "Abrir notas",
     "noScene": "Sem cena nomeada",
     "scene": "Cena",
     "finding": "Item",
     "excerpt": "Trecho",
-    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado."
+    "changed": "O roteiro mudou. Tente novamente com o relatório atualizado.",
+    "unpaidSetup": "Esta preparação nunca é paga.",
+    "payoffWithoutSetup": "Este pagamento não tem preparação.",
+    "payoffBeforeSetup": "Este pagamento vem antes da sua preparação, “{{reference}}”."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",
@@ -168,7 +173,8 @@
     "empty": "Ainda não há nada para relatar.",
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
-    "exportPdf": "Exportar PDF…"
+    "exportPdf": "Exportar PDF…",
+    "picture": "Imagem"
   },
   "pdfExport": {
     "untitledScene": "Cena sem título",
@@ -192,10 +198,14 @@
     "sceneNumbers": "Números de cena",
     "oneScenePerPage": "Uma cena por página",
     "textColors": "Cores do texto e destaques",
+    "structureColors": "Cores de atos e sequências",
     "watermark": "Marca d'água",
     "watermarkText": "Texto da marca d'água",
     "hint": "Um intervalo exporta essas cenas; Escolher cenas exporta qualquer combinação. De qualquer forma, as páginas recomeçam em 1, e Uma cena por página inicia cada cena em uma folha nova.",
-    "export": "Exportar PDF"
+    "export": "Exportar PDF",
+    "firstPages": "Só as primeiras páginas",
+    "firstPagesCount": "Número de páginas",
+    "firstPagesHint": "Um excerto, como as primeiras 90 a 100 páginas que a Black List pede."
   },
   "pdfImport": {
     "importFailed": "Falha na importação: {{message}}",
@@ -464,7 +474,28 @@
     "fromCursorTitle": "Ler a partir de onde o cursor está no roteiro",
     "fromCursor": "Do cursor",
     "speed": "Velocidade {{value}}×",
-    "readingSpeed": "Velocidade de leitura"
+    "readingSpeed": "Velocidade de leitura",
+    "rehearse": {
+      "title": "Ensaiar falas",
+      "as": "Ensaiar como",
+      "asTitle": "Escolha o seu papel. A leitura em voz alta lê os outros papéis e espera que você diga o seu.",
+      "nobody": "Ninguém",
+      "yourLine": "Sua fala, {{name}}",
+      "listening": "Ouvindo…",
+      "reveal": "Mostrar fala",
+      "next": "Próxima",
+      "nextTitle": "Terminou sua fala: continuar a leitura (Espaço)",
+      "showLines": "Mostrar suas falas",
+      "mask": {
+        "show": "Completas",
+        "initials": "Primeiras letras",
+        "hidden": "Ocultas"
+      },
+      "listen": "Continuar quando eu disser minha fala",
+      "listenHint": "Só é medido o volume do microfone. Nada é gravado nem enviado.",
+      "hint": "Pressione Próxima ou Espaço depois de cada uma das suas falas.",
+      "micFailed": "Não foi possível abrir o microfone. Pressione Próxima depois de cada uma das suas falas."
+    }
   },
   "goals": {
     "title": "Metas e sprints de escrita",
@@ -500,7 +531,26 @@
       "start": "Iniciar sprint",
       "noBackspace": "Sem apagar — continue avançando; Backspace e Delete não fazem nada até o sprint terminar"
     },
-    "note": "As palavras escritas são contadas a partir dos seus roteiros alguns segundos depois de você parar de digitar, e ficam apenas neste dispositivo. Abrir um roteiro, importações e colagens grandes não são contados."
+    "note": "As palavras escritas são contadas a partir dos seus roteiros alguns segundos depois de você parar de digitar, e ficam apenas neste dispositivo. Abrir um roteiro, importações e colagens grandes não são contados.",
+    "draft": {
+      "label": "Meta do rascunho",
+      "unit": "Unidade da meta do rascunho",
+      "by": "até",
+      "deadline": "Prazo",
+      "progress": "{{done}} de {{target}}",
+      "perDay": "{{amount}} por dia, faltam {{days}}",
+      "reached": "meta alcançada",
+      "passed": "prazo encerrado",
+      "pages_one": "{{count}} página",
+      "pages_many": "{{count}} de páginas",
+      "pages_other": "{{count}} páginas",
+      "words_one": "{{count}} palavra",
+      "words_many": "{{count}} de palavras",
+      "words_other": "{{count}} palavras",
+      "days_one": "{{count}} dia",
+      "days_many": "{{count}} de dias",
+      "days_other": "{{count}} dias"
+    }
   },
   "renameCharacter": {
     "enterName": "Digite um nome.",
@@ -559,7 +609,8 @@
     "clickToEditTags": "Clique para editar as tags",
     "noTags": "sem tags",
     "download": "Baixar",
-    "title": "Gerenciador de recursos"
+    "title": "Gerenciador de recursos",
+    "openBeside": "Abrir ao lado do roteiro"
   },
   "assetViewer": {
     "noAudio": "Seu navegador não é compatível com o elemento de áudio.",
@@ -567,7 +618,8 @@
     "download": "Baixar arquivo",
     "close": "Fechar visualizador de recursos",
     "loading": "Carregando...",
-    "loadFailed": "Falha ao carregar o conteúdo de texto"
+    "loadFailed": "Falha ao carregar o conteúdo de texto",
+    "fileFailed": "Não foi possível carregar este arquivo."
   },
   "sceneSpacing": {
     "title": "Usar o espaçamento padrão dos cabeçalhos de cena?",
@@ -768,6 +820,9 @@
     "spaceMark": "Espaço a mais",
     "previewLimit": "Mostrando os primeiros {{shown}} de {{total}} parágrafos em cada lista."
   },
+  "characterHighlight": {
+    "label": "Destacar as falas de"
+  },
   "thesaurus": {
     "title": "Dicionário de sinônimos",
     "word": "Palavra",
@@ -798,11 +853,11 @@
     "openEditor": "Abrir editor",
     "privacyBadge": "Funciona localmente no navegador — seu roteiro nunca é enviado.",
     "convertHeading": "Conversor de roteiro gratuito",
-    "convertSubheading": "Converta roteiros Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx ou Word em segundos.",
+    "convertSubheading": "Converta roteiros Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener ou Word em segundos.",
     "timerHeading": "Cronômetro e análise de roteiro gratuitos",
     "timerSubheading": "Estime a duração, páginas, participação de diálogos, cenas e ouça uma prévia da leitura de mesa.",
     "dropTitle": "Solte um arquivo de roteiro aqui ou escolha um arquivo",
-    "dropFormats": "Compatível com .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf e .txt",
+    "dropFormats": "Compatível com .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf e .txt",
     "chooseFile": "Escolher arquivo",
     "pasteToggle": "Ou cole texto Fountain ou de roteiro",
     "pastePlaceholder": "INT. CAFETERIA - DIA\n\nSARAH\nA maioria das pessoas não está sendo seguida.",
@@ -891,5 +946,19 @@
     "failed": "Falha ao exportar o livro: {{message}}",
     "contentsHeading": "Sumário",
     "aboutAuthorHeading": "Sobre o autor"
+  },
+  "teleprompter": {
+    "title": "Teleponto",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "restart": "Voltar ao início",
+    "speed": "Velocidade",
+    "size": "Tamanho do texto",
+    "mirror": "Espelhar",
+    "spokenOnly": "Só as falas",
+    "speaker": "Falas de",
+    "everyone": "Todos",
+    "keys": "Espaço: reproduzir ou pausar · ↑ ↓: velocidade · + −: tamanho",
+    "empty": "Nada para ler aqui."
   }
 }

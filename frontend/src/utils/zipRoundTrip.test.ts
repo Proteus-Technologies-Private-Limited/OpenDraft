@@ -449,6 +449,30 @@ describe('a complete project archive', () => {
     expect(elsewhere.historyFailed).toBe(2);
   });
 
+  it('counts check-ins from 1, and says when a check-in could not be read in full', async () => {
+    const { source, pid } = await withHistory();
+    // Asked script by script: a 404 is a script added later, anything else loses text.
+    const client = { ...source, getVersionScripts: undefined, getScriptAtVersion: async (p: string, hash: string, scriptId: string) => {
+      const found = (await source.getVersionScripts(p, hash)).find((s) => s.script_id === scriptId);
+      if (!found) throw Object.assign(new Error('not found'), { status: 404 });
+      if (hash === 'h1') throw Object.assign(new Error('server error'), { status: 500 });
+      return { meta: { id: scriptId, title: found.title }, content: found.content } as never;
+    } } as ExportClient;
+    const scan = await scanProject(pid, client);
+    expect(scan.historyUnread).toBe(false);
+    const progress: number[] = [];
+    const { leftOut } = await writeArchive(scan, { history: true, onHistory: (done) => progress.push(done) }, client);
+    expect(progress).toEqual([1, 2]);
+    expect(leftOut).toEqual([{ kind: 'history', name: 'First draft' }]);
+  });
+
+  it('tells a storage without history apart from a project with none', async () => {
+    const { source, pid } = await withHistory();
+    const scan = await scanProject(pid, { ...source, getVersions: undefined } as ExportClient);
+    expect(scan.versions).toEqual([]);
+    expect(scan.historyUnread).toBe(true);
+  });
+
   it('shows what an archive holds before anything is created', async () => {
     const { source, pid } = await withHistory();
     source.locations.set(pid, [location('HARBOUR', [])]);

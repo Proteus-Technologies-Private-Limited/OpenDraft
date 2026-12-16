@@ -245,6 +245,29 @@
         "description": "Descripción"
       }
     },
+    "representation": {
+      "label": "Representación",
+      "description": "Diálogo y tiempo en pantalla por género y por cada uno de tus campos de personaje",
+      "notSet": "Sin definir",
+      "columns": {
+        "field": "Campo",
+        "value": "Valor",
+        "characters": "Personajes",
+        "screenTime": "Tiempo en pantalla",
+        "screenTimeShare": "Parte del tiempo en pantalla",
+        "names": "Quiénes"
+      }
+    },
+    "firstAppearances": {
+      "label": "Primeras apariciones",
+      "description": "La escena en la que aparece primero cada personaje, y dónde habla por primera vez",
+      "speaks": "Habla",
+      "silent": "En silencio",
+      "columns": {
+        "there": "En esa escena",
+        "firstLine": "Primera línea en"
+      }
+    },
     "schedule": {
       "label": "Plan de rodaje",
       "description": "Escenas por día de rodaje en orden de rodaje, con octavos de página y reparto, y las que aún no tienen día",
@@ -288,6 +311,15 @@
         "notes": "Notas"
       }
     },
+    "sceneStatus": {
+      "label": "Estado de las escenas",
+      "description": "Cada escena con su estado y sus campos, y cuántas escenas hay en cada estado",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "Sin estado: {{count}}",
+      "columns": {
+        "status": "Estado"
+      }
+    },
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",
@@ -302,15 +334,21 @@
     },
     "shotList": {
       "label": "Lista de planos",
-      "description": "Cada plano, escena por escena, con los personajes que muestra, lo que llevan y lo etiquetado en él",
+      "description": "Cada plano, escena por escena: su tamaño, ángulo, movimiento, lente y tiempo de preparación, los personajes que muestra, lo que llevan puesto, lo que está etiquetado y su viñeta de storyboard",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "Escena",
         "shot": "Plano",
         "description": "Descripción",
         "characters": "Personajes",
-        "tagged": "Etiquetado"
-      }
+        "tagged": "Etiquetado",
+        "size": "Tamaño",
+        "angle": "Ángulo",
+        "movement": "Movimiento",
+        "lens": "Lente",
+        "setup": "Preparación"
+      },
+      "setupTotal": "{{time}} de preparación"
     },
     "wordUsage": {
       "label": "Uso de palabras",
@@ -381,6 +419,28 @@
       "role": "Cargo",
       "name": "Nombre",
       "email": "Correo"
+    },
+    "characterArcs": {
+      "label": "Arcos de personajes",
+      "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
+      "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
+    },
+    "bechdel": {
+      "label": "Test de Bechdel",
+      "description": "Escenas en las que dos mujeres con nombre hablan entre sí de algo que no sea un hombre, según el género de los perfiles de personaje",
+      "femaleWords": "femenino, femenina, mujer, mujeres, chica, niña, f, ella",
+      "maleWords": "masculino, hombre, hombres, chico, niño, m, él",
+      "manWords": "él, lo, le, su, hombre, hombres, chico, chicos, tipo, marido, esposo, novio, padre, papá, hijo, hermano, tío, abuelo, señor, sr",
+      "fewWomen": "No lo pasa: hay menos de dos mujeres con nombre. Indica el género en sus perfiles de personaje.",
+      "noConversation": "No lo pasa: ninguna pareja de mujeres con nombre habla entre sí",
+      "passes": "Lo pasa · escenas: {{scenes}}",
+      "onlyMen": "No lo pasa: todas las conversaciones entre mujeres mencionan a un hombre",
+      "columns": {
+        "women": "Mujeres",
+        "conversations": "Conversaciones",
+        "passes": "Lo pasa",
+        "line": "Primera frase"
+      }
     }
   },
   "backup": {
@@ -537,7 +597,10 @@
     "docxNoBody": "No es un archivo .docx válido: falta <w:body>",
     "highlandNoFountain": "No es un guion de Highland: el archivo no tiene text.fountain{{contents}}.",
     "highlandNotFountain": "Este documento de Highland se guarda como {{name}} y no como Fountain, así que se leyó como texto Fountain; revisa los tipos de elemento después de importar.",
-    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron."
+    "highlandImages": "Las imágenes almacenadas en el archivo de Highland no se importaron.",
+    "scrivenerNoProject": "Este archivo no contiene ningún proyecto de Scrivener. Comprime toda la carpeta .scriv en un zip e importa el zip.",
+    "scrivenerEmpty": "La carpeta Draft de este proyecto de Scrivener no tiene texto para importar.",
+    "scrivenerZip": "Un archivo .scrivx no se puede leer solo aquí. Comprime en un zip toda la carpeta .scriv que lo contiene e importa el zip."
   },
   "export": {
     "twoUpPageSize": "El tamaño de página no es válido, así que no se pueden poner las páginas de dos en dos por hoja.",
@@ -545,6 +608,7 @@
     "twoUpStructure": "No se pudieron poner las páginas de dos en dos por hoja: el PDF tenía una estructura inesperada.",
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
+    "subtitlesEmpty": "No hay diálogo que subtitular.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {
@@ -613,5 +677,47 @@
     "nothingTagged": "Aún no hay nada etiquetado en esta escena.",
     "noScenes": "El guion aún no tiene escenas que desglosar.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – Primerísimo primer plano",
+      "CU": "CU – Primer plano",
+      "MCU": "MCU – Primer plano medio",
+      "MS": "MS – Plano medio",
+      "MLS": "MLS – Plano americano",
+      "LS": "LS – Plano general",
+      "ELS": "ELS – Gran plano general",
+      "OTS": "OTS – Sobre el hombro",
+      "POV": "POV – Punto de vista",
+      "INSERT": "Inserto",
+      "TWO": "Plano a dos"
+    },
+    "angle": {
+      "eye": "A la altura de los ojos",
+      "high": "Picado",
+      "low": "Contrapicado",
+      "overhead": "Cenital",
+      "dutch": "Plano holandés",
+      "ground": "A ras de suelo"
+    },
+    "movement": {
+      "static": "Fijo",
+      "pan": "Panorámica",
+      "tilt": "Inclinación (tilt)",
+      "dolly": "Dolly",
+      "track": "Travelling",
+      "crane": "Grúa",
+      "handheld": "Cámara en mano",
+      "steadicam": "Steadicam",
+      "zoom": "Zoom",
+      "drone": "Dron"
+    },
+    "minutes_many": "{{count}} min",
+    "hours_many": "{{count}} h",
+    "minutes_one": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "minutes_other": "{{count}} min",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

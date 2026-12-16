@@ -400,6 +400,16 @@
     "titlePlaceholder": "ಟಿಪ್ಪಣಿ ಶೀರ್ಷಿಕೆ...",
     "generalPlaceholder": "ನಿಮ್ಮ ಟಿಪ್ಪಣಿ ಬರೆಯಿರಿ...",
     "generalPrintTitle": "ಸಾಮಾನ್ಯ ಟಿಪ್ಪಣಿ ಸ್ಕ್ರಿಪ್ಟ್‌ನ ಕೊನೆಯಲ್ಲಿ ಮಾತ್ರ ಮುದ್ರಣವಾಗಬಹುದು",
-    "deleteGeneralConfirm": "ಈ ಸಾಮಾನ್ಯ ಟಿಪ್ಪಣಿಯನ್ನು ಅಳಿಸಬೇಕೆ?"
+    "deleteGeneralConfirm": "ಈ ಸಾಮಾನ್ಯ ಟಿಪ್ಪಣಿಯನ್ನು ಅಳಿಸಬೇಕೆ?",
+    "setupBadge": "ಸೆಟಪ್",
+    "unpaidSetupBadge": "ಸೆಟಪ್ · ಪೇಆಫ್ ಇಲ್ಲ",
+    "payoffBadge": "ಪೇಆಫ್",
+    "payoffNoSetupBadge": "ಪೇಆಫ್ · ಸೆಟಪ್ ಇಲ್ಲ",
+    "storyLinkTitle": "ಸೆಟಪ್ ಅಥವಾ ಪೇಆಫ್",
+    "storyLinkNone": "ಸೆಟಪ್ ಅಥವಾ ಪೇಆಫ್ ಅಲ್ಲ",
+    "storyLinkSetup": "ಸೆಟಪ್",
+    "storyLinkPayoff": "ಪೇಆಫ್, ಯಾವುದೇ ಸೆಟಪ್ ಜೋಡಿಸಿಲ್ಲ",
+    "storyLinkPaysOff": "ಇದರ ಪೇಆಫ್: {{setup}}",
+    "storyLinkUntitled": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಸೆಟಪ್"
   }
 }

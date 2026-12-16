@@ -26,6 +26,8 @@ import type { Transaction } from '@tiptap/pm/state';
 import { characterKey, singleLine } from './nodeText';
 import { parseHeadingLocation, type LocationType } from './locationData';
 import { sceneUidOf } from './beatScenes';
+import { SHOT_DETAILS_ATTR, readShotDetails, type ShotDetails } from './shotDetails';
+import { storyboardFramesIn, type StoryboardFrame } from './storyboard';
 
 export const SCENE_DETAILS_ATTR = 'sceneDetails';
 export const SHOT_COSTUMES_ATTR = 'shotCostumes';
@@ -53,6 +55,14 @@ export interface SceneDetails {
    * story days existed read exactly as they did.
    */
   storyDay?: string;
+  /** Id of the scene's status (utils/sceneStatus). Absent for none. */
+  status?: string;
+  /** The scene's field values, by field id (utils/sceneStatus). Absent when none is filled in. */
+  fields?: Record<string, string>;
+  /** Where each character stands in this scene — their state or goal (Character Arcs), by character key. */
+  arcs?: Record<string, string>;
+  /** How long the writer means the scene to run, in pages (Outline). Absent when none is set. */
+  pageTarget?: number;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -66,7 +76,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'status', 'fields', 'arcs', 'pageTarget']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -113,14 +123,120 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
-  const details: SceneDetails = { ...unknownKeys(r), costumes, present, lookId, setting, ...(storyDay ? { storyDay } : {}) };
+  const arcs: Record<string, string> = {};
+  if (r.arcs && typeof r.arcs === 'object' && !Array.isArray(r.arcs)) {
+    for (const [name, note] of Object.entries(r.arcs as Record<string, unknown>)) {
+      const key = characterKey(name);
+      if (key && !UNSAFE_KEYS.has(key) && typeof note === 'string' && note.trim()) arcs[key] = note;
+    }
+  }
+  const status = text(r.status);
+  const fields = readFieldValues(r.fields);
+  const pageTarget = cleanPageTarget(r.pageTarget);
+  const details: SceneDetails = {
+    ...unknownKeys(r), costumes, present, lookId, setting,
+    ...(storyDay ? { storyDay } : {}),
+    ...(status ? { status } : {}),
+    ...(fields ? { fields } : {}),
+    ...(pageTarget ? { pageTarget } : {}),
+    ...(Object.keys(arcs).length ? { arcs } : {}),
+  };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.pageTarget
+    && !d.status && !Object.keys(d.fields ?? {}).length
+    && !Object.keys(d.arcs ?? {}).length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
+}
+
+// ── Status and fields ───────────────────────────────────────────────────────
+
+/** Field values as kept: text values on one line, empty ones dropped; null when none is left. */
+function readFieldValues(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Record<string, string> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (UNSAFE_KEYS.has(id)) continue;
+    const v = typeof value === 'string' ? singleLine(value).trim() : '';
+    if (id && v) out[id] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** A heading's status and field values, as the scene list keeps them; absent when unset. */
+export function sceneStatusFields(attrs: Record<string, unknown> | null | undefined): { status?: string; fields?: Record<string, string> } {
+  const d = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
+  return { ...(d.status ? { status: d.status } : {}), ...(d.fields ? { fields: d.fields } : {}) };
+}
+
+/** The scene with its status set; an empty id clears it. */
+export function withSceneStatus(d: SceneDetails, statusId: string): SceneDetails {
+  if (statusId === (d.status ?? '')) return d;
+  const next: SceneDetails = { ...d };
+  if (statusId) next.status = statusId;
+  else delete next.status;
+  return next;
+}
+
+/** A field's value on a scene, or '' — never a value inherited from Object.prototype. */
+export function sceneFieldValue(fields: Record<string, string> | null | undefined, id: string): string {
+  const value = fields && Object.hasOwn(fields, id) ? fields[id] : '';
+  return typeof value === 'string' ? value : '';
+}
+
+/** The scene with one field's value set; an empty value clears it. */
+export function withSceneField(d: SceneDetails, fieldId: string, value: string): SceneDetails {
+  const v = singleLine(value).trim();
+  if (!fieldId || UNSAFE_KEYS.has(fieldId) || v === sceneFieldValue(d.fields, fieldId)) return d;
+  const fields = { ...d.fields };
+  if (v) fields[fieldId] = v;
+  else delete fields[fieldId];
+  const next: SceneDetails = { ...d };
+  if (Object.keys(fields).length) next.fields = fields;
+  else delete next.fields;
+  return next;
+}
+
+// ── Character arcs ──────────────────────────────────────────────────────────
+
+/** A character's arc note in the scene, or empty. */
+export function arcIn(d: SceneDetails, character: string): string {
+  return d.arcs?.[characterKey(character)] ?? '';
+}
+
+/** The scene with a character's arc note set; a blank note clears it. */
+export function withArc(d: SceneDetails, character: string, note: string): SceneDetails {
+  const key = characterKey(character);
+  const value = note.trim() ? note : '';
+  if (!key || UNSAFE_KEYS.has(key) || value === arcIn(d, key)) return d;
+  const arcs = { ...d.arcs };
+  if (value) arcs[key] = value;
+  else delete arcs[key];
+  const next: SceneDetails = { ...d, arcs };
+  if (!Object.keys(arcs).length) delete next.arcs;
+  return next;
+}
+
+// ── Page targets ────────────────────────────────────────────────────────────
+
+/** A page target as it is kept: a positive number of pages to the nearest eighth, or 0 for none. */
+export function cleanPageTarget(value: unknown): number {
+  const n = typeof value === 'string' ? Number(value.trim().replace(',', '.')) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(999, Math.max(1, Math.round(n * 8)) / 8);
+}
+
+/** The scene with its page target set; 0 or nothing clears it. */
+export function withPageTarget(d: SceneDetails, value: unknown): SceneDetails {
+  const pageTarget = cleanPageTarget(value);
+  if (pageTarget === (d.pageTarget ?? 0)) return d;
+  const next: SceneDetails = { ...d };
+  if (pageTarget) next.pageTarget = pageTarget;
+  else delete next.pageTarget;
+  return next;
 }
 
 // ── Story days ──────────────────────────────────────────────────────────────
@@ -240,19 +356,35 @@ export function removePresentCharacter(d: SceneDetails, character: string): Scen
   return { ...next, present: next.present.filter((x) => x !== key) };
 }
 
+const NO_FIELDS: ReadonlySet<string> = new Set();
+
 /**
- * The details after a character is renamed. The new name keeps the old one's
- * costumes after any it already had; a rename onto a character who speaks in
+ * The details after a character is renamed. The new name keeps the old one's arc note
+ * (after its own) and costumes after any it already had; a rename onto a character who speaks in
  * the scene drops the old name from those present without speaking.
  */
-export function renameCharacterInDetails(d: SceneDetails, from: string, to: string): SceneDetails {
+export function renameCharacterInDetails(
+  d: SceneDetails, from: string, to: string, characterFields: ReadonlySet<string> = NO_FIELDS,
+): SceneDetails {
   const a = characterKey(from);
   const b = characterKey(to);
   if (!a || !b || a === b) return d;
+  // Character-type scene fields (the POV field, say) name the character too.
+  let fields = d.fields;
+  for (const [id, value] of Object.entries(d.fields ?? {})) {
+    if (characterFields.has(id) && characterKey(value) === a) fields = { ...fields, [id]: b };
+  }
   const moved = d.costumes[a];
   const wasPresent = d.present.includes(a);
-  if (!moved && !wasPresent) return d;
-  let next: SceneDetails = { ...d, costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
+  const arc = d.arcs?.[a];
+  if (!moved && !wasPresent && !arc) return fields === d.fields ? d : { ...d, fields };
+  let next: SceneDetails = { ...d, ...(fields ? { fields } : {}), costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
+  if (arc) {
+    const arcs = { ...d.arcs };
+    delete arcs[a];
+    arcs[b] = arcs[b] ? `${arcs[b]}\n${arc}` : arc;
+    next.arcs = arcs;
+  }
   delete next.costumes[a];
   if (moved) {
     const have = next.costumes[b] ?? [];
@@ -267,10 +399,12 @@ export function renameCharacterInDetails(d: SceneDetails, from: string, to: stri
  * after `a` is renamed `b` (canonical names), or null when it names neither.
  * Shared by the editor's rename and a project's rename of saved scripts.
  */
-export function renamedCharacterAttr(type: string, attrs: Record<string, unknown> | undefined, a: string, b: string): { attr: string; value: unknown } | null {
+export function renamedCharacterAttr(
+  type: string, attrs: Record<string, unknown> | undefined, a: string, b: string, characterFields: ReadonlySet<string> = NO_FIELDS,
+): { attr: string; value: unknown } | null {
   if (type === 'sceneHeading') {
     const before = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
-    const after = renameCharacterInDetails(before, a, b);
+    const after = renameCharacterInDetails(before, a, b, characterFields);
     return after !== before ? { attr: SCENE_DETAILS_ATTR, value: sceneDetailsAttr(after) } : null;
   }
   if (type === 'shot') {
@@ -289,14 +423,14 @@ export function renamedCharacterAttr(type: string, attrs: Record<string, unknown
  * choice, on the document as `tr` has it now (after the cues were rewritten).
  * Returns how many nodes changed.
  */
-export function renameCharacterInScript(tr: Transaction, from: string, to: string): number {
+export function renameCharacterInScript(tr: Transaction, from: string, to: string, characterFields: ReadonlySet<string> = NO_FIELDS): number {
   const a = characterKey(from);
   const b = characterKey(to);
   if (!a || !b || a === b) return 0;
   const updates: { pos: number; attr: string; value: unknown }[] = [];
   tr.doc.descendants((node, pos) => {
     if (node.type.name === 'sceneHeading' || node.type.name === 'shot') {
-      const update = renamedCharacterAttr(node.type.name, node.attrs, a, b);
+      const update = renamedCharacterAttr(node.type.name, node.attrs, a, b, characterFields);
       if (update) updates.push({ pos, ...update });
       return false;
     }
@@ -371,6 +505,9 @@ export interface SceneShot {
   pos: number;
   text: string;
   costumes: Record<string, string>;
+  details: ShotDetails;
+  /** Its storyboard frames (utils/storyboard). */
+  frames: StoryboardFrame[];
 }
 
 export interface SceneCastMember {
@@ -474,7 +611,7 @@ export function collectSceneBriefs(doc: PmNode): SceneBrief[] {
       return false;
     }
     if (type === 'shot') {
-      current.shots.push({ pos, text: singleLine(node.textContent), costumes: readShotCostumes(node.attrs[SHOT_COSTUMES_ATTR]) });
+      current.shots.push({ pos, text: singleLine(node.textContent), costumes: readShotCostumes(node.attrs[SHOT_COSTUMES_ATTR]), details: readShotDetails(node.attrs[SHOT_DETAILS_ATTR]), frames: storyboardFramesIn(node.attrs) });
       return false;
     }
     if (node.isTextblock) {

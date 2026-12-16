@@ -12,17 +12,14 @@ import { useImageSrc } from '../hooks/useImageSrc';
 import { useProjectStore } from '../stores/projectStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { hasAvContent } from '../utils/avDocument';
-import { pickImageFile } from '../utils/avFrame';
-import { buildImageAttrs } from '../utils/insertImage';
-import { api } from '../services/api';
 import { goToPosition } from '../utils/storyPanels';
-import { uuid } from '../utils/uuid';
 import { showToast } from './Toast';
+import { addStoryboardFrame, canEditScript } from '../utils/storyboardUpload';
 import { useEditorStore } from '../stores/editorStore';
 import { savePdf } from '../utils/reportExport';
 import { storyboardToPdf } from '../utils/storyboardPdf';
 import {
-  changeFrame, collectStoryboard, followPosition, frameCount, moveFrame, writeStoryboard, type StoryboardFrame,
+  changeFrame, collectStoryboard, frameCount, moveFrame, type StoryboardFrame,
 } from '../utils/storyboard';
 
 interface FrameProps {
@@ -104,7 +101,7 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   }, []);
 
   // Read at the moment of the change: the script may have become read-only, or Suggest Changes come on.
-  const canEdit = () => !!editor && !editor.isDestroyed && editor.isEditable && !useSuggestModeStore.getState().suggesting;
+  const canEdit = () => canEditScript(editor);
 
   const change = (frameId: string, edit: (frames: StoryboardFrame[], index: number) => StoryboardFrame[], history = true) => {
     if (!editor || !canEdit()) return;
@@ -117,38 +114,14 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
   };
 
   const addFrame = async (pos: number) => {
-    if (!editor || !canEdit()) return;
+    if (!canEditScript(editor)) return;
     setBusy(true);
-    // The writer can keep editing while the picture is picked and stored; the frame follows its scene or shot.
-    const target = followPosition(editor, pos);
-    // A picture stored but not yet in a frame: closed, made read-only or its scene deleted during the upload.
-    let unused: { projectId: string; assetId: string } | null = null;
     try {
-      const file = await pickImageFile();
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        showToast(t('messages:avFrame.notImage'), 'error');
-        return;
-      }
-      // Checked again before anything is stored: a picture with nowhere to go would only take up room.
-      const stillWanted = () => mounted.current && canEdit();
-      if (!stillWanted()) return;
-      if (target.current() === null) throw new Error(t('storyboard.targetGone'));
-      const image = await buildImageAttrs(file, ['storyboard']);
-      if (!image.assetId || !image.projectId) throw new Error(t('storyboard.notStored'));
-      unused = { projectId: image.projectId, assetId: image.assetId };
-      const at = target.current();
-      if (!stillWanted()) return;
-      if (at === null) throw new Error(t('storyboard.targetGone'));
-      const frame: StoryboardFrame = { id: uuid(), assetId: image.assetId, projectId: image.projectId, filename: image.filename, caption: '' };
-      writeStoryboard(editor, at, (frames) => [...frames, frame]);
-      unused = null;
+      await addStoryboardFrame(editor, pos, () => mounted.current);
     } catch (err) {
       console.error('[storyboard] could not add the frame', err);
       showToast(t('storyboard.addFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
-      target.stop();
-      if (unused) api.deleteAsset(unused.projectId, unused.assetId).catch((err) => console.warn('[storyboard] could not remove the unused picture', err));
       if (mounted.current) setBusy(false);
     }
   };

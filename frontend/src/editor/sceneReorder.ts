@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { KEEP_AUTHOR_META } from './revisionMarks';
 
 /**
  * Reorder scenes in the ProseMirror document.
@@ -85,7 +86,7 @@ export function reorderSceneTransaction(
     tr.insert(tr.mapping.map(targetStart), slice.content);
   }
 
-  return tr;
+  return tr.setMeta(KEEP_AUTHOR_META, true);
 }
 
 /**

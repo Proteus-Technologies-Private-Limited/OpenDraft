@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — hiçbir olay örgüsünde değil",
     "addHint": "Bir olay örgüsü ekleyin — A hikâyesi, B hikâyesi, bir karakterin yayı — sonra onu taşıyan sahnelere tıklayın.",
     "deleteHeader": "Olay örgüsünü sil",
-    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar."
+    "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar.",
+    "setupsPayoffs": "Hazırlıklar ve karşılıklar",
+    "setupsSummary": "Hazırlık: {{setups}} · Karşılıksız: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nSahneye gitmek için tıklayın",
+    "linksAtScene": "Sahne {{number}} içindeki hazırlıklar ve karşılıklar — sahneye git",
+    "setupLine": "Hazırlık: {{label}}",
+    "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
+    "payoffLine": "Karşılık: {{label}}",
+    "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
+    "untitledNote": "Adsız not"
   },
   "indexCards": {
     "title": "Fişler",
@@ -191,7 +200,12 @@
     "sequenceName": "Sekans adı",
     "renameSequence": "Sekansı yeniden adlandır",
     "deleteSequence": "Sekansı sil (geri alınabilir)",
-    "untitledSection": "Adsız bölüm"
+    "untitledSection": "Adsız bölüm",
+    "target": "Hedef",
+    "targetTitle": "Bu sahne için sayfa hedefi",
+    "targetForScene": "{{number}}. sahne için sayfa hedefi",
+    "targetProgress": "Yazılan sayfa / hedef",
+    "targetFailed": "Sayfa hedefi ayarlanamadı."
   },
   "relMap": {
     "characterA": "Karakter A",
@@ -411,6 +425,7 @@
     "timeFilter": "Günün saati...",
     "allColors": "Tüm renkler",
     "synopsisFilter": "Sinopsis içeriyor...",
+    "statusFilter": "Durum…",
     "clearAll": "Tümünü temizle",
     "searchPlaceholder": "Başlıklarda ve sinopsislerde ara...",
     "noMatch": "Geçerli süzgeçlerle eşleşen sahne yok.",
@@ -446,6 +461,9 @@
     "collapseScene": "Sinopsisi gizle",
     "changeColor": "Sahne rengi",
     "changeColorFor": "Sahne {{number}} rengi",
+    "actColor": "Perde rengi",
+    "sequenceColor": "Sekans rengi",
+    "colorFor": "{{name}} rengi",
     "headingFontScript": "Başlıkları senaryo yazı tipiyle göster",
     "headingFontInterface": "Başlıkları arayüz yazı tipiyle göster",
     "startsOnPage": "Başladığı sayfa: {{label}}",
@@ -621,7 +639,16 @@
       "costumes": "Kostümler, sırayla",
       "with": "Kiminle",
       "lines": "Satır"
-    }
+    },
+    "traits": "Kendi alanlarınız",
+    "traitsHelp": "etnik köken, engellilik, yaş aralığı… her karakterde",
+    "traitValue": "{{name}} için {{field}}",
+    "addTrait": "Alan ekle",
+    "newTraitPlaceholder": "Yeni alan, ör. Etnik köken",
+    "traitLimit": "En fazla {{count}} alan",
+    "removeTrait": "{{field}} alanını tüm karakterlerden kaldır",
+    "removeTraitTitle": "Alanı kaldır",
+    "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?"
   },
   "storyMap": {
     "title": "Hikâye haritası",
@@ -640,7 +667,15 @@
     "pageView": "Sayfa görünümü",
     "closePageView": "Sayfa görünümünü kapat",
     "noPages": "Henüz sayfa yok. Yazmaya başlayın, sayfalar burada görünsün.",
-    "close": "Bölünmüş ekranı kapat"
+    "close": "Bölünmüş ekranı kapat",
+    "research": "Araştırma",
+    "closeResearch": "Araştırmayı kapat",
+    "researchFile": "Gösterilecek dosya",
+    "researchChoose": "Bir dosya seçin…",
+    "researchPick": "Senaryonun yanında okumak için yukarıdan bir dosya seçin.",
+    "researchNoProject": "Araştırma projenin dosyalarını gösterir. Kullanmak için bu senaryoyu bir projeye kaydedin.",
+    "researchNoFiles": "Bu projede henüz dosya yok. Varlık yöneticisi içinden PDF, görsel veya kaydedilmiş web sayfaları ekleyin.",
+    "researchLoadFailed": "Projenin dosyaları yüklenemedi."
   },
   "storyPanels": {
     "wideView": "Geniş görünüm",
@@ -702,7 +737,23 @@
     "noShots": "Bu sahnede çekim satırı yok. Senaryoda yazılan çekimler burada görünür.",
     "emptyShot": "(boş çekim)",
     "shotCostume": "{{name}}, {{n}}. çekimde hangi kostümü giyiyor",
-    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin."
+    "saveFailed": "Sahne kaydedilemedi. Tekrar deneyin.",
+    "addFrame": "{{n}}. çekime storyboard karesi ekle",
+    "frameFailed": "Kare eklenemedi: {{message}}",
+    "shotField": {
+      "size": "{{n}}. çekimin boyutu",
+      "angle": "{{n}}. çekimin açısı",
+      "movement": "{{n}}. çekimin kamera hareketi",
+      "lens": "{{n}}. çekimin lensi",
+      "setup": "{{n}}. çekimin hazırlık süresi, dakika"
+    },
+    "shotFieldEmpty": {
+      "size": "Boyut",
+      "angle": "Açı",
+      "movement": "Hareket"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "dk hazırlık"
   },
   "popout": {
     "movePanel": "{{panel}} panelini yeni pencereye taşı",
@@ -1010,5 +1061,139 @@
       }
     },
     "added": "{{name}} panoya eklendi."
+  },
+  "sceneStatus": {
+    "status": "Durum",
+    "edit": "Durumları ve alanları düzenle",
+    "none": "Yok",
+    "noneSet": "Durum yok",
+    "unnamed": "Adsız",
+    "statusIs": "Durum: {{status}}",
+    "statusFor": "{{heading}} durumu",
+    "dialogTitle": "Sahne durumları ve alanları",
+    "intro": "Durumlar her sahnenin hangi aşamada olduğunu gösterir. Alanlar, sahnenin kimin bakış açısından anlatıldığı gibi sahneye ait diğer bilgileri tutar. İkisi de bu senaryoyla birlikte kaydedilir.",
+    "statuses": "Durumlar",
+    "fields": "Sahne alanları",
+    "noStatuses": "Durum yok. Her sahnenin aşamasını izlemek için bir durum ekleyin.",
+    "noFields": "Sahne alanı yok.",
+    "statusName": "Durum adı",
+    "fieldName": "Alan adı",
+    "fieldType": "{{name}} için değer türü",
+    "colorOf": "{{name}} rengi",
+    "moveUp": "{{name}} yukarı taşı",
+    "moveDown": "{{name}} aşağı taşı",
+    "remove": "{{name}} kaldır",
+    "addStatus": "Durum ekle",
+    "addField": "Alan ekle",
+    "newStatus": "Yeni durum",
+    "newField": "Yeni alan",
+    "optionsPlaceholder": "Her satıra bir seçenek",
+    "optionsOf": "{{name}} seçenekleri",
+    "restoreDefaults": "Varsayılanları geri yükle",
+    "type": {
+      "text": "Metin",
+      "choice": "Listeden seçim",
+      "character": "Karakter"
+    },
+    "defaults": {
+      "outline": "Taslak plan",
+      "firstDraft": "İlk taslak",
+      "revised": "Gözden geçirildi",
+      "locked": "Kilitli",
+      "pov": "Bakış açısı"
+    },
+    "restored": "Durumlar ve alanlar varsayılana döndü.",
+    "undo": "Geri al"
+  },
+  "characterArcs": {
+    "title": "Karakter yayları",
+    "intro": "Her karakterin her sahnede nerede durduğunu not edin: ne istediğini, hissettiğini ya da bildiğini. Gölgeli hücreler, karakterin konuştuğu ya da listelendiği sahnelerdir.",
+    "characters": "Karakterler",
+    "scene": "Sahne",
+    "cell": "{{scene}}. sahnede {{character}}",
+    "noScenes": "Önce bir sahne başlığı yazın.",
+    "noCharacters": "Yukarıdan gösterilecek karakterleri seçin.",
+    "saveFailed": "Not kaydedilemedi."
+  },
+  "storyBible": {
+    "title": "Hikâye kılavuzu",
+    "search": "Kayıtlarda ara",
+    "add": "Kayıt",
+    "empty": "Henüz kayıt yok. Hikâyenin dayandığı eşyaları, mekânları, kuralları ve evren bilgisini ekleyin.",
+    "untitled": "Adsız",
+    "name": "Ad",
+    "kind": "Tür",
+    "delete": "Kaydı sil",
+    "description": "Açıklama, kurallar, geçmiş…",
+    "links": "Bağlantılı",
+    "linkTo": "Bağla…",
+    "unlink": "{{name}} bağlantısını kaldır",
+    "entries": "Kayıtlar",
+    "characters": "Karakterler",
+    "appearsIn": "Geçtiği sahneler",
+    "notNamed": "Henüz hiçbir sahnede geçmiyor.",
+    "saveFailed": "Hikâye kılavuzu kaydedilemedi.",
+    "kinds": {
+      "item": "Eşyalar",
+      "place": "Mekânlar",
+      "rule": "Kurallar",
+      "group": "Gruplar",
+      "lore": "Evren bilgisi",
+      "other": "Diğer"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Bu senaryo burada salt okunur: bu notlar okunabilir ama değiştirilemez.",
+    "suggesting": "Değişiklik Öner açık. Bu notlar öneri olarak izlenmez; değiştirmek için kapatın."
+  },
+  "boards": {
+    "title": "Görsel panolar",
+    "newMindMap": "Yeni zihin haritası",
+    "newMoodBoard": "Yeni ilham panosu",
+    "listLabel": "Panolar",
+    "mindMapN": "Zihin haritası {{number}}",
+    "moodBoardN": "İlham panosu {{number}}",
+    "untitled": "Adsız pano",
+    "empty": "Zihin haritaları ve ilham panoları senaryoyla birlikte kaydedilir. Bir zihin haritasına tek bir merkezi fikirle başlayın ya da bir ilham panosunda görselleri, renkleri ve dokuları toplayın.",
+    "emptyMind": "Fikir eklemek için çift tıklayın.",
+    "emptyMood": "Projenizden görsel ekleyin ya da not için çift tıklayın.",
+    "toolbar": "Pano araçları",
+    "name": "Pano adı",
+    "addNote": "Not",
+    "addImage": "Görsel",
+    "uploading": "Yükleniyor…",
+    "fromAssets": "Varlıklardan",
+    "needsProject": "Görsel eklemek için senaryoyu bir projeye kaydedin",
+    "addIdea": "Bağlı fikir",
+    "addIdeaTip": "Seçili karta bağlı bir fikir ekle (Ctrl/⌘+Enter)",
+    "connect": "Bağla",
+    "connectHint": "Çizgi çekmek için başka bir karta tıklayın. Durdurmak için Esc.",
+    "colour": "Renk",
+    "colours": {
+      "none": "Renksiz",
+      "yellow": "Sarı",
+      "pink": "Pembe",
+      "blue": "Mavi",
+      "green": "Yeşil",
+      "purple": "Mor",
+      "grey": "Gri"
+    },
+    "deleteSelected": "Seçileni sil",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "fit": "Sığdır",
+    "canvas": "{{name}} tuvali",
+    "linkBetween": "{{from}} ile {{to}} arasındaki çizgi",
+    "image": "Görsel",
+    "emptyNote": "Boş not",
+    "caption": "Açıklama",
+    "notePlaceholder": "Bir fikir yazın…",
+    "noteText": "Not metni",
+    "deleteBoard": "Panoyu sil",
+    "deleteConfirm": "{{name}} ve üzerindeki her şey silinsin mi?",
+    "help": "Taşımak için sürükleyin · düzenlemek için çift tıklayın · Ctrl/⌘+Enter bağlı fikir ekler · Delete siler",
+    "pickImages": "{{name}} panosuna görsel ekle",
+    "noImages": "Bu projede henüz görsel yok. Yüklemek için Görsel’i kullanın.",
+    "uploadFailed": "Görsel yüklenemedi: {{message}}"
   }
 }

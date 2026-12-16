@@ -678,7 +678,7 @@ const SettingsPage: React.FC = () => {
     ],
     writing: [
       t('smartType.title'), t('smartType.fields.scenePrefixes.label'), t('smartType.fields.times.label'),
-      t('smartType.fields.characterExtensions.label'), t('smartType.fields.transitions.label'),
+      t('smartType.fields.characterExtensions.label'), t('smartType.fields.shots.label'), t('smartType.fields.transitions.label'),
       t('macros.title'), t('tableRead.title'), t('voice.provider'),
     ],
     export: [

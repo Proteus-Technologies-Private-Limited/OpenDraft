@@ -140,6 +140,22 @@
     "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note.",
     "writtenIn": "Written in <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Pitch Document",
+    "intro": "The project on a few landscape pages, to send ahead of a meeting or show on screen: a cover with the logline, the story, the script at a glance, its characters and you. A page with nothing to say is left out.",
+    "story": "The Story",
+    "glance": "At a Glance",
+    "length": "Length",
+    "lengthValue": "{{pages}} · about {{runtime}}",
+    "characters": "Characters",
+    "charactersHint": "Four characters fit on a page. Their pictures come from their profiles.",
+    "noCharacters": "No characters yet.",
+    "page": "{{number}} of {{total}}",
+    "fileSuffix": "Pitch",
+    "saved": "Saved {{name}}",
+    "failed": "Could not make the pitch document: {{message}}",
+    "save": "Save PDF…"
+  },
   "submission": {
     "title": "Submission Package",
     "intro": "What a query usually needs: the script as a PDF, a one-page summary and a query letter, saved together in one ZIP file.",
@@ -207,6 +223,32 @@
       "type": "Query package",
       "status": "Prepared",
       "notes": "Files: {{files}}"
+    }
+  },
+  "pdfNotes": {
+    "title": "Import Notes from a Marked-up PDF",
+    "help": "Highlights, underlines, strike-outs and comments on a PDF of this script become Script Notes on the same words. Choose a PDF, or an FDF or XFDF file exported from one, then pick the notes to add.",
+    "choose": "Choose File…",
+    "choosePdf": "Choose the PDF…",
+    "needsPdf": "This file records where each note sits on the page, not the words it marks. Choose the PDF it was made on to anchor the notes; without it they are added as general notes.",
+    "reading": "Reading…",
+    "none": "This file has no highlights or comments.",
+    "page": "Page {{page}}",
+    "on": "On: “{{text}}”",
+    "notFound": "Not found in the script: added as a general note",
+    "selectAll": "Select all",
+    "add": "Add Notes ({{count}})",
+    "replies": "Replies: {{count}}",
+    "emptyBody": "{{kind}} on the marked-up PDF",
+    "generalTitle": "PDF note, page {{page}}",
+    "added": "Notes added: {{anchored}} on the script, {{general}} general",
+    "unreadable": "This file could not be read as a PDF, FDF or XFDF file.",
+    "kind": {
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeout": "Strike-out",
+      "comment": "Comment",
+      "other": "Annotation"
     }
   }
 }

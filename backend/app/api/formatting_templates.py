@@ -20,6 +20,8 @@ class TemplateCreate(BaseModel):
     lineSpacing: float | None = None
     # First-line indent in inches per element id. See frontend utils/firstLineIndent.ts.
     firstLineIndent: dict | None = None
+    # Length check {minPages, maxPages, enabled}. See frontend utils/lengthTarget.ts.
+    lengthTarget: dict | None = None
     createdAt: str | None = None
     updatedAt: str | None = None
 
@@ -32,6 +34,7 @@ class TemplateUpdate(BaseModel):
     forceBreakBefore: list[str] | None = None
     lineSpacing: float | None = None
     firstLineIndent: dict | None = None
+    lengthTarget: dict | None = None
 
 
 @router.get("/")

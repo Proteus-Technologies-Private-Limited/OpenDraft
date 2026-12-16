@@ -9,6 +9,9 @@ import SynopsisModal from './SynopsisModal';
 import StoryExportDialog from './StoryExportDialog';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import StoryMap from './StoryMap';
+import { KEEP_AUTHOR_META } from '../editor/revisionMarks';
+import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
+import { sceneFieldValue } from '../utils/sceneDetails';
 
 interface IndexCardsProps {
   editor: Editor | null;
@@ -22,6 +25,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
   const { t } = useTranslation(['story', 'common']);
   const { scenes, indexCardsOpen, updateSceneSynopsis, updateSceneColor, toggleIndexCards, pageLayout } = useEditorFields('scenes', 'indexCardsOpen', 'updateSceneSynopsis', 'updateSceneColor', 'toggleIndexCards', 'pageLayout');
   const doc = useEditorDoc(editor, indexCardsOpen || variant === 'split');
+  const fieldSetup = activeSceneFieldSetup(useEditorStore((s) => s.sceneFieldSetup));
 
   const [fullscreen, setFullscreen] = useState(false);
   /** The scene timeline under the cards, open until the writer collapses it. */
@@ -343,7 +347,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
 
     // Replace the scene portion of the document
     tr.replaceWith(sceneStart, sceneEnd, nodes);
-    editor.view.dispatch(tr);
+    editor.view.dispatch(tr.setMeta(KEEP_AUTHOR_META, true));
 
     // Clean up
     setPendingScenes(null);
@@ -748,6 +752,15 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                       >
                         {scene.heading}
                       </div>
+                      {(() => {
+                        const status = statusById(fieldSetup, scene.status);
+                        if (!status) return null;
+                        const name = sceneStatusName(status) || t('sceneStatus.unnamed');
+                        return (
+                          <span className="scene-status-chip" style={{ '--status-color': status.color } as React.CSSProperties}
+                            title={t('sceneStatus.statusIs', { status: name })}>{name}</span>
+                        );
+                      })()}
                       {(sceneLengths[sourceIndex] > 0 || seconds > 0) && (
                         <div className="index-card-meta">
                           {sceneLengths[sourceIndex] > 0 && (
@@ -761,6 +774,15 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                         </div>
                       )}
                     </div>
+                    {fieldSetup.fields.some((f) => sceneFieldValue(scene.fields, f.id)) && (
+                      <div className="index-card-fields">
+                        {fieldSetup.fields.filter((f) => sceneFieldValue(scene.fields, f.id)).map((f) => (
+                          <span key={f.id} className="ic-field">
+                            <span className="ic-field-name">{sceneFieldName(f) || t('sceneStatus.unnamed')}</span> {sceneFieldValue(scene.fields, f.id)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <div className="index-card-synopsis-wrap">
                       <textarea
                         className="index-card-synopsis"

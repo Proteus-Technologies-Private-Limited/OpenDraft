@@ -151,7 +151,16 @@
     "inNoPlotline": "{{scene}} – dans aucune intrigue",
     "addHint": "Ajoutez une intrigue (l’histoire A, l’histoire B, l’arc d’un personnage), puis cliquez sur les scènes qui la portent.",
     "deleteHeader": "Supprimer l’intrigue",
-    "deleteConfirm": "Supprimer « {{name}} » ? Ses scènes et ses beats restent dans le scénario ; ils quittent simplement cette intrigue."
+    "deleteConfirm": "Supprimer « {{name}} » ? Ses scènes et ses beats restent dans le scénario ; ils quittent simplement cette intrigue.",
+    "setupsPayoffs": "Préparations et paiements",
+    "setupsSummary": "Préparations : {{setups}} · Non payées : {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nCliquez pour aller à la scène",
+    "linksAtScene": "Préparations et paiements à la scène {{number}} – aller à la scène",
+    "setupLine": "Préparation : {{label}}",
+    "unpaidSetupLine": "Préparation sans paiement : {{label}}",
+    "payoffLine": "Paiement : {{label}}",
+    "orphanPayoffLine": "Paiement sans préparation : {{label}}",
+    "untitledNote": "Note sans titre"
   },
   "indexCards": {
     "title": "Fiches",
@@ -195,7 +204,12 @@
     "sequenceName": "Nom de la séquence",
     "renameSequence": "Renommer la séquence",
     "deleteSequence": "Supprimer la séquence (annulable)",
-    "untitledSection": "Section sans titre"
+    "untitledSection": "Section sans titre",
+    "target": "Objectif",
+    "targetTitle": "Objectif de pages pour cette scène",
+    "targetForScene": "Objectif de pages de la scène {{number}}",
+    "targetProgress": "Pages écrites / objectif",
+    "targetFailed": "Impossible de définir l’objectif de pages."
   },
   "relMap": {
     "characterA": "Personnage A",
@@ -420,6 +434,7 @@
     "timeFilter": "Moment de la journée…",
     "allColors": "Toutes les couleurs",
     "synopsisFilter": "Le synopsis contient…",
+    "statusFilter": "Statut…",
     "clearAll": "Tout effacer",
     "searchPlaceholder": "Rechercher dans les intitulés et synopsis…",
     "noMatch": "Aucune scène ne correspond aux filtres actuels.",
@@ -458,6 +473,9 @@
     "collapseScene": "Masquer le synopsis",
     "changeColor": "Couleur de la scène",
     "changeColorFor": "Couleur de la scène {{number}}",
+    "actColor": "Couleur de l’acte",
+    "sequenceColor": "Couleur de la séquence",
+    "colorFor": "Couleur de {{name}}",
     "headingFontScript": "Afficher les intitulés dans la police du scénario",
     "headingFontInterface": "Afficher les intitulés dans la police de l’interface",
     "startsOnPage": "Commence à la page {{label}}",
@@ -637,7 +655,16 @@
       "costumes": "Costumes, dans l’ordre",
       "with": "Avec",
       "lines": "Lignes"
-    }
+    },
+    "traits": "Vos champs",
+    "traitsHelp": "origine, handicap, tranche d’âge… sur chaque personnage",
+    "traitValue": "{{field}} de {{name}}",
+    "addTrait": "Ajouter un champ",
+    "newTraitPlaceholder": "Nouveau champ, p. ex. Origine",
+    "traitLimit": "Jusqu’à {{count}} champs",
+    "removeTrait": "Retirer le champ {{field}} de tous les personnages",
+    "removeTraitTitle": "Retirer le champ",
+    "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?"
   },
   "storyMap": {
     "title": "Carte de l’histoire",
@@ -656,7 +683,15 @@
     "pageView": "Vue Page",
     "closePageView": "Fermer la vue Page",
     "noPages": "Aucune page pour l’instant. Commencez à écrire et les pages apparaîtront ici.",
-    "close": "Fermer l’écran partagé"
+    "close": "Fermer l’écran partagé",
+    "research": "Documentation",
+    "closeResearch": "Fermer la documentation",
+    "researchFile": "Fichier à afficher",
+    "researchChoose": "Choisir un fichier…",
+    "researchPick": "Choisissez un fichier ci-dessus pour le lire à côté du script.",
+    "researchNoProject": "La documentation montre les fichiers du projet. Enregistrez ce script dans un projet pour l’utiliser.",
+    "researchNoFiles": "Ce projet n’a pas encore de fichiers. Ajoutez des PDF, des images ou des pages web enregistrées dans le Gestionnaire de ressources.",
+    "researchLoadFailed": "Impossible de charger les fichiers du projet."
   },
   "storyPanels": {
     "wideView": "Vue large",
@@ -719,7 +754,23 @@
     "noShots": "Aucune ligne de plan dans cette scène. Les plans écrits dans le scénario apparaissent ici.",
     "emptyShot": "(plan vide)",
     "shotCostume": "Costume que porte {{name}} dans le plan {{n}}",
-    "saveFailed": "Impossible d’enregistrer la scène. Réessayez."
+    "saveFailed": "Impossible d’enregistrer la scène. Réessayez.",
+    "addFrame": "Ajouter une vignette de storyboard au plan {{n}}",
+    "frameFailed": "Impossible d’ajouter la vignette : {{message}}",
+    "shotField": {
+      "size": "Valeur du plan {{n}}",
+      "angle": "Angle du plan {{n}}",
+      "movement": "Mouvement de caméra du plan {{n}}",
+      "lens": "Objectif du plan {{n}}",
+      "setup": "Temps d’installation du plan {{n}}, en minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Valeur",
+      "angle": "Angle",
+      "movement": "Mouvement"
+    },
+    "lensPlaceholder": "Objectif",
+    "setupMinutes": "min d’installation"
   },
   "popout": {
     "movePanel": "Déplacer {{panel}} dans une nouvelle fenêtre",
@@ -1028,5 +1079,139 @@
       }
     },
     "added": "{{name}} a été ajouté au tableau."
+  },
+  "sceneStatus": {
+    "status": "Statut",
+    "edit": "Modifier les statuts et les champs",
+    "none": "Aucun",
+    "noneSet": "Aucun statut",
+    "unnamed": "Sans titre",
+    "statusIs": "Statut : {{status}}",
+    "statusFor": "Statut de {{heading}}",
+    "dialogTitle": "Statuts et champs des scènes",
+    "intro": "Les statuts indiquent où en est chaque scène. Les champs conservent toute autre information par scène, comme le point de vue adopté. Les deux sont enregistrés avec ce script.",
+    "statuses": "Statuts",
+    "fields": "Champs de scène",
+    "noStatuses": "Aucun statut. Ajoutez-en un pour suivre l’avancement de chaque scène.",
+    "noFields": "Aucun champ de scène.",
+    "statusName": "Nom du statut",
+    "fieldName": "Nom du champ",
+    "fieldType": "Type de valeur de {{name}}",
+    "colorOf": "Couleur de {{name}}",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "remove": "Supprimer {{name}}",
+    "addStatus": "Ajouter un statut",
+    "addField": "Ajouter un champ",
+    "newStatus": "Nouveau statut",
+    "newField": "Nouveau champ",
+    "optionsPlaceholder": "Un choix par ligne",
+    "optionsOf": "Choix pour {{name}}",
+    "restoreDefaults": "Rétablir les valeurs par défaut",
+    "type": {
+      "text": "Texte",
+      "choice": "Choix dans une liste",
+      "character": "Personnage"
+    },
+    "defaults": {
+      "outline": "Séquencier",
+      "firstDraft": "Premier jet",
+      "revised": "Révisée",
+      "locked": "Verrouillée",
+      "pov": "Point de vue"
+    },
+    "restored": "Les statuts et les champs sont revenus aux valeurs par défaut.",
+    "undo": "Annuler"
+  },
+  "characterArcs": {
+    "title": "Arcs des personnages",
+    "intro": "Notez où en est chaque personnage dans chaque scène : ce qu’il veut, ressent ou sait. Les cases grisées sont les scènes où le personnage parle ou figure.",
+    "characters": "Personnages",
+    "scene": "Scène",
+    "cell": "{{character}} dans la scène {{scene}}",
+    "noScenes": "Écrivez d’abord un en-tête de scène.",
+    "noCharacters": "Choisissez ci-dessus les personnages à afficher.",
+    "saveFailed": "Impossible d’enregistrer la note."
+  },
+  "storyBible": {
+    "title": "Bible de l’histoire",
+    "search": "Rechercher des fiches",
+    "add": "Fiche",
+    "empty": "Aucune fiche pour l’instant. Ajoutez les accessoires, lieux, règles et l’univers dont l’histoire dépend.",
+    "untitled": "Sans titre",
+    "name": "Nom",
+    "kind": "Type",
+    "delete": "Supprimer la fiche",
+    "description": "Description, règles, histoire…",
+    "links": "Liée à",
+    "linkTo": "Lier à…",
+    "unlink": "Délier {{name}}",
+    "entries": "Fiches",
+    "characters": "Personnages",
+    "appearsIn": "Nommée dans les scènes",
+    "notNamed": "Nommée dans aucune scène pour l’instant.",
+    "saveFailed": "Impossible d’enregistrer la bible de l’histoire.",
+    "kinds": {
+      "item": "Accessoires et objets",
+      "place": "Lieux",
+      "rule": "Règles",
+      "group": "Groupes",
+      "lore": "Univers",
+      "other": "Autres"
+    }
+  },
+  "storyTools": {
+    "readOnly": "Ce scénario est en lecture seule ici : ces notes se consultent mais ne peuvent pas être modifiées.",
+    "suggesting": "Le mode Suggérer des modifications est activé. Ces notes ne sont pas suivies comme suggestions ; désactivez-le pour les modifier."
+  },
+  "boards": {
+    "title": "Tableaux visuels",
+    "newMindMap": "Nouvelle carte mentale",
+    "newMoodBoard": "Nouveau tableau d’ambiance",
+    "listLabel": "Tableaux",
+    "mindMapN": "Carte mentale {{number}}",
+    "moodBoardN": "Tableau d’ambiance {{number}}",
+    "untitled": "Tableau sans titre",
+    "empty": "Les cartes mentales et les tableaux d’ambiance sont enregistrés avec le script. Partez d’une idée centrale pour une carte mentale, ou rassemblez images, couleurs et textures sur un tableau d’ambiance.",
+    "emptyMind": "Double-cliquez pour ajouter une idée.",
+    "emptyMood": "Ajoutez des images de votre projet, ou double-cliquez pour une note.",
+    "toolbar": "Outils du tableau",
+    "name": "Nom du tableau",
+    "addNote": "Note",
+    "addImage": "Image",
+    "uploading": "Envoi…",
+    "fromAssets": "Depuis les ressources",
+    "needsProject": "Enregistrez le script dans un projet pour ajouter des images",
+    "addIdea": "Idée liée",
+    "addIdeaTip": "Ajouter une idée liée à la carte sélectionnée (Ctrl/⌘+Enter)",
+    "connect": "Relier",
+    "connectHint": "Cliquez sur une autre carte pour tracer un trait jusqu’à elle. Échap pour arrêter.",
+    "colour": "Couleur",
+    "colours": {
+      "none": "Sans couleur",
+      "yellow": "Jaune",
+      "pink": "Rose",
+      "blue": "Bleu",
+      "green": "Vert",
+      "purple": "Violet",
+      "grey": "Gris"
+    },
+    "deleteSelected": "Supprimer la sélection",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster",
+    "canvas": "Toile de {{name}}",
+    "linkBetween": "Trait de {{from}} à {{to}}",
+    "image": "Image",
+    "emptyNote": "Note vide",
+    "caption": "Légende",
+    "notePlaceholder": "Écrivez une idée…",
+    "noteText": "Texte de la note",
+    "deleteBoard": "Supprimer le tableau",
+    "deleteConfirm": "Supprimer {{name}} et tout ce qu’il contient ?",
+    "help": "Glisser pour déplacer · double-clic pour modifier · Ctrl/⌘+Enter ajoute une idée liée · Suppr retire",
+    "pickImages": "Ajouter des images à {{name}}",
+    "noImages": "Ce projet n’a pas encore d’images. Utilisez Image pour en envoyer une.",
+    "uploadFailed": "Impossible d’envoyer l’image : {{message}}"
   }
 }

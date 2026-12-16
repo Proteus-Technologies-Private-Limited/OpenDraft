@@ -290,6 +290,29 @@
         "description": "الوصف"
       }
     },
+    "representation": {
+      "label": "التمثيل",
+      "description": "الحوار ومدة الظهور على الشاشة حسب الجنس وحسب كل حقل من حقول شخصياتك",
+      "notSet": "غير محدد",
+      "columns": {
+        "field": "الحقل",
+        "value": "القيمة",
+        "characters": "الشخصيات",
+        "screenTime": "مدة الظهور",
+        "screenTimeShare": "حصة مدة الظهور",
+        "names": "مَن"
+      }
+    },
+    "firstAppearances": {
+      "label": "الظهور الأول",
+      "description": "المشهد الذي تظهر فيه كل شخصية أول مرة، وأين تتكلم أول مرة",
+      "speaks": "تتكلم",
+      "silent": "صامتة",
+      "columns": {
+        "there": "في ذلك المشهد",
+        "firstLine": "أول جملة في"
+      }
+    },
     "schedule": {
       "label": "جدول التصوير",
       "description": "المشاهد حسب يوم التصوير وبترتيب التصوير، مع أثمان الصفحات والممثلين، والمشاهد التي لم تُجدول بعد",
@@ -333,6 +356,15 @@
         "notes": "ملاحظات"
       }
     },
+    "sceneStatus": {
+      "label": "حالة المشاهد",
+      "description": "كل مشهد بحالته وحقوله، وعدد المشاهد في كل حالة",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "بلا حالة: {{count}}",
+      "columns": {
+        "status": "الحالة"
+      }
+    },
     "storyDays": {
       "label": "أيام القصة",
       "description": "المشاهد يومًا بيوم في القصة، ومن فيها وما يرتدون، وتغييرات الأزياء التي تستحق المراجعة",
@@ -347,15 +379,21 @@
     },
     "shotList": {
       "label": "قائمة اللقطات",
-      "description": "كل لقطة، مشهدًا بمشهد، مع الشخصيات التي تظهرها وما ترتديه وما وُسم فيها",
+      "description": "كل لقطة، مشهدًا مشهدًا: حجمها وزاويتها وحركتها وعدستها ووقت تجهيزها، والشخصيات التي تظهرها وما ترتديه، وما وُسم فيها، وإطار لوحة القصة",
       "summary": "{{shots}} · {{scenes}}",
       "columns": {
         "scene": "المشهد",
         "shot": "اللقطة",
         "description": "الوصف",
         "characters": "الشخصيات",
-        "tagged": "الموسوم"
-      }
+        "tagged": "الموسوم",
+        "size": "الحجم",
+        "angle": "الزاوية",
+        "movement": "الحركة",
+        "lens": "العدسة",
+        "setup": "التجهيز"
+      },
+      "setupTotal": "{{time}} تجهيز"
     },
     "wordUsage": {
       "label": "استخدام الكلمات",
@@ -426,6 +464,28 @@
       "role": "الوظيفة",
       "name": "الاسم",
       "email": "البريد الإلكتروني"
+    },
+    "characterArcs": {
+      "label": "أقواس الشخصيات",
+      "description": "موقع كل شخصية في كل مشهد، من الأدوات ← أقواس الشخصيات",
+      "summary": "الشخصيات: {{characters}} · المشاهد: {{scenes}}"
+    },
+    "bechdel": {
+      "label": "اختبار بيكدل",
+      "description": "مشاهد تتحدث فيها امرأتان مسمّاتان معًا عن شيء غير رجل، وفق الجنس المحدد في ملفات الشخصيات",
+      "femaleWords": "أنثى, امرأة, نساء, فتاة, بنت, هي",
+      "maleWords": "ذكر, رجل, رجال, ولد, صبي, هو",
+      "manWords": "هو, رجل, رجال, ولد, شاب, زوج, زوجي, زوجها, حبيب, أب, أبي, ابن, أخ, عم, خال, جد, سيد",
+      "fewWomen": "لم ينجح: أقل من امرأتين مسمّاتين. حدّد الجنس في ملفات الشخصيات.",
+      "noConversation": "لم ينجح: لا تتحدث أي امرأتين مسمّاتين معًا",
+      "passes": "نجح · المشاهد: {{scenes}}",
+      "onlyMen": "لم ينجح: كل حوار بين النساء يذكر رجلًا",
+      "columns": {
+        "women": "النساء",
+        "conversations": "المحادثات",
+        "passes": "نجح",
+        "line": "السطر الأول"
+      }
     }
   },
   "backup": {
@@ -606,7 +666,10 @@
     "docxNoBody": "ليس ملف .docx صالحًا: <w:body> مفقود",
     "highlandNoFountain": "ليس سيناريو Highland: لا يحتوي الملف على text.fountain{{contents}}.",
     "highlandNotFountain": "هذا المستند من Highland مخزّن بصيغة {{name}} وليس Fountain، لذا قُرئ كنص Fountain؛ تحقق من أنواع العناصر بعد الاستيراد.",
-    "highlandImages": "لم تُستورد الصور المخزّنة في ملف Highland."
+    "highlandImages": "لم تُستورد الصور المخزّنة في ملف Highland.",
+    "scrivenerNoProject": "لا يحتوي هذا الأرشيف على مشروع Scrivener. اضغط مجلد ‎.scriv‎ كاملًا في ملف zip واستورده.",
+    "scrivenerEmpty": "لا يحتوي مجلد المسودة في مشروع Scrivener هذا على نص للاستيراد.",
+    "scrivenerZip": "لا يمكن قراءة ملف ‎.scrivx‎ وحده هنا. اضغط مجلد ‎.scriv‎ الذي يحتويه كاملًا في ملف zip واستورده."
   },
   "export": {
     "twoUpPageSize": "حجم الصفحة غير صالح، لذا لا يمكن وضع صفحتين في الورقة.",
@@ -614,6 +677,7 @@
     "twoUpStructure": "تعذّر وضع صفحتين في الورقة: بنية PDF غير متوقعة.",
     "twoUpPageStructure": "تعذّر وضع صفحتين في الورقة: بنية الصفحة {{page}} غير متوقعة.",
     "avEmpty": "لا يحتوي هذا المستند على محتوى AV للتصدير.",
+    "subtitlesEmpty": "لا يوجد حوار لترجمته.",
     "cannotWrite": "لا يستطيع OpenDraft كتابة ملفات .{{format}}."
   },
   "file": {
@@ -682,5 +746,53 @@
     "nothingTagged": "لا شيء موسوم في هذا المشهد بعد.",
     "noScenes": "لا يحتوي النص على مشاهد لتفصيلها بعد.",
     "changeWhen": "{{costume}} ({{when}})"
+  },
+  "shotDetails": {
+    "size": {
+      "ECU": "ECU – لقطة قريبة جدًا",
+      "CU": "CU – لقطة قريبة",
+      "MCU": "MCU – لقطة متوسطة قريبة",
+      "MS": "MS – لقطة متوسطة",
+      "MLS": "MLS – لقطة متوسطة بعيدة",
+      "LS": "LS – لقطة بعيدة / واسعة",
+      "ELS": "ELS – لقطة بعيدة جدًا",
+      "OTS": "OTS – من فوق الكتف",
+      "POV": "POV – وجهة نظر",
+      "INSERT": "لقطة إدراج",
+      "TWO": "لقطة ثنائية"
+    },
+    "angle": {
+      "eye": "بمستوى العين",
+      "high": "زاوية عالية",
+      "low": "زاوية منخفضة",
+      "overhead": "من الأعلى",
+      "dutch": "زاوية مائلة",
+      "ground": "بمستوى الأرض"
+    },
+    "movement": {
+      "static": "ثابتة",
+      "pan": "بانورامية",
+      "tilt": "إمالة",
+      "dolly": "دوللي",
+      "track": "تتبع",
+      "crane": "رافعة",
+      "handheld": "محمولة باليد",
+      "steadicam": "ستيديكام",
+      "zoom": "تقريب",
+      "drone": "طائرة مسيّرة"
+    },
+    "minutes_few": "{{count}} د",
+    "hours_few": "{{count}} س",
+    "minutes_many": "{{count}} د",
+    "hours_many": "{{count}} س",
+    "minutes_one": "{{count}} د",
+    "hours_one": "{{count}} س",
+    "minutes_two": "{{count}} د",
+    "hours_two": "{{count}} س",
+    "minutes_zero": "{{count}} د",
+    "hours_zero": "{{count}} س",
+    "minutes_other": "{{count}} د",
+    "hours_other": "{{count}} س",
+    "hoursMinutes": "{{hours}} س {{minutes}} د"
   }
 }

@@ -102,3 +102,12 @@
   letter-spacing: normal;
 }
 .template-editor-line-spacing .line-spacing-control { gap: 8px; }
+
+/* The Template Editor's length check: a row of its own, a switch and a page range. */
+.template-editor-field.template-editor-length { flex-basis: 100%; }
+.template-editor-length .template-length-toggle {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--fd-text); text-transform: none; letter-spacing: normal;
+}
+.template-editor-length-range { display: flex; align-items: center; gap: 6px; }
+.template-editor-length .template-length-input { width: 6em; }

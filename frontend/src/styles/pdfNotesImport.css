@@ -1,0 +1,72 @@
+/* File › Import › Notes from a Marked-up PDF (components/PdfNotesImportDialog.tsx). */
+
+.pdf-notes-dialog {
+  width: 100%;
+  max-width: 640px;
+}
+
+.pdf-notes-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.pdf-notes-help {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-text-muted, #888);
+}
+
+.pdf-notes-needs-pdf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+}
+.pdf-notes-needs-pdf p { margin: 0; flex: 1; }
+
+.pdf-notes-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pdf-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+}
+.pdf-notes-list li + li { border-top: 1px solid var(--fd-border); }
+.pdf-notes-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.pdf-notes-list input { margin-top: 3px; }
+
+.pdf-notes-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.pdf-notes-meta { font-size: 11px; color: var(--fd-text-muted, #888); }
+.pdf-notes-comment { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pdf-notes-anchor {
+  font-size: 12px;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  color: var(--fd-text-muted, #888);
+  overflow-wrap: anywhere;
+}
+.pdf-notes-list li.unmatched .pdf-notes-anchor { font-family: inherit; font-style: italic; }

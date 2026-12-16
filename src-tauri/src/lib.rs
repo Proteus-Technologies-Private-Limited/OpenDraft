@@ -2123,6 +2123,59 @@ struct DirEntryInfo {
     modified_ms: u64,
 }
 
+/// Read a file inside `folder`, given its path relative to it.
+///
+/// For importers that follow paths written inside a file the writer picked,
+/// such as a Scrivener binder naming its documents. Those paths are not
+/// trusted: `..`, an absolute path, or a symlink that leads out of the folder
+/// is refused, so a crafted project can't read files elsewhere on disk.
+#[tauri::command]
+fn read_file_in_folder(folder: String, relative: String) -> Result<tauri::ipc::Response, String> {
+    let root = std::fs::canonicalize(&folder).map_err(|e| format!("Failed to read {}: {}", folder, e))?;
+    let target = resolve_inside(&root, &relative)?;
+    std::fs::read(&target)
+        .map(tauri::ipc::Response::new)
+        .map_err(|e| format!("Failed to read {}: {}", relative, e))
+}
+
+fn resolve_inside(root: &std::path::Path, relative: &str) -> Result<std::path::PathBuf, String> {
+    use std::path::Component;
+    let rel = std::path::Path::new(relative);
+    if relative.is_empty() || rel.components().any(|c| !matches!(c, Component::Normal(_))) {
+        return Err(format!("Refused path outside the folder: {}", relative));
+    }
+    let target = std::fs::canonicalize(root.join(rel)).map_err(|e| format!("Failed to read {}: {}", relative, e))?;
+    if !target.starts_with(root) {
+        return Err(format!("Refused path outside the folder: {}", relative));
+    }
+    Ok(target)
+}
+
+#[cfg(test)]
+mod read_file_in_folder_tests {
+    use super::resolve_inside;
+
+    #[test]
+    fn refuses_paths_that_leave_the_folder() {
+        let dir = std::env::temp_dir().join(format!("od-rfif-{}", std::process::id()));
+        let inner = dir.join("project");
+        std::fs::create_dir_all(inner.join("Files")).unwrap();
+        std::fs::write(inner.join("Files/a.rtf"), b"ok").unwrap();
+        std::fs::write(dir.join("secret.rtf"), b"no").unwrap();
+        let root = std::fs::canonicalize(&inner).unwrap();
+        assert!(resolve_inside(&root, "Files/a.rtf").is_ok());
+        assert!(resolve_inside(&root, "../secret.rtf").is_err());
+        assert!(resolve_inside(&root, "Files/../../secret.rtf").is_err());
+        assert!(resolve_inside(&root, dir.join("secret.rtf").to_str().unwrap()).is_err());
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(dir.join("secret.rtf"), inner.join("Files/link.rtf")).unwrap();
+            assert!(resolve_inside(&root, "Files/link.rtf").is_err());
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
 /// List a directory, without recursing.
 ///
 /// Entries whose metadata can't be read (a broken symlink, a file that vanished
@@ -2687,6 +2740,8 @@ fn guess_mime(path: &std::path::Path) -> &'static str {
         Some("ogg") => "audio/ogg",
         Some("json") => "application/json",
         Some("txt") => "text/plain",
+        // Saved web pages, shown in the Research pane's sandboxed frame.
+        Some("html") | Some("htm") => "text/html; charset=utf-8",
         _ => "application/octet-stream",
     }
 }
@@ -3412,6 +3467,7 @@ pub fn run() {
             save_binary_to_path,
             read_text_file,
             read_binary_file,
+            read_file_in_folder,
             list_dir_entries,
             ensure_dir,
             delete_file,
@@ -3851,6 +3907,19 @@ mod webkit_env_tests {
         let vars = webkit_env_for_drivers(&drivers(&["i915", "nouveau"]));
         assert!(vars.contains(&("WEBKIT_DISABLE_COMPOSITING_MODE", "1")));
         assert!(vars.contains(&("WEBKIT_DISABLE_DMABUF_RENDERER", "1")));
+    }
+}
+
+#[cfg(test)]
+mod guess_mime_tests {
+    use super::guess_mime;
+    use std::path::Path;
+
+    #[test]
+    fn a_saved_web_page_is_served_as_html() {
+        assert_eq!(guess_mime(Path::new("page.html")), "text/html; charset=utf-8");
+        assert_eq!(guess_mime(Path::new("PAGE.HTM")), "text/html; charset=utf-8");
+        assert_eq!(guess_mime(Path::new("file.bin")), "application/octet-stream");
     }
 }
 

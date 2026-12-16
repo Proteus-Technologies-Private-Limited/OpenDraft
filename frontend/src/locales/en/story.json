@@ -148,7 +148,16 @@
     "inNoPlotline": "{{scene}} — in no plotline",
     "addHint": "Add a plotline — the A story, the B story, a character’s arc — then click the scenes that carry it.",
     "deleteHeader": "Delete Plotline",
-    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline."
+    "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline.",
+    "setupsPayoffs": "Setups & payoffs",
+    "setupsSummary": "Setups: {{setups}} · Unpaid: {{unpaid}}",
+    "linksTitle": "{{scene}}\n{{items}}\nClick to go to the scene",
+    "linksAtScene": "Setups and payoffs in scene {{number}} — go to the scene",
+    "setupLine": "Setup: {{label}}",
+    "unpaidSetupLine": "Setup, no payoff: {{label}}",
+    "payoffLine": "Payoff: {{label}}",
+    "orphanPayoffLine": "Payoff, no setup: {{label}}",
+    "untitledNote": "Untitled note"
   },
   "indexCards": {
     "title": "Index Cards",
@@ -191,7 +200,12 @@
     "sequenceName": "Sequence name",
     "renameSequence": "Rename sequence",
     "deleteSequence": "Delete sequence (undoable)",
-    "untitledSection": "Untitled section"
+    "untitledSection": "Untitled section",
+    "target": "Target",
+    "targetTitle": "Page target for this scene",
+    "targetForScene": "Page target for scene {{number}}",
+    "targetProgress": "Pages written / page target",
+    "targetFailed": "Could not set the page target."
   },
   "relMap": {
     "characterA": "Character A",
@@ -411,6 +425,7 @@
     "timeFilter": "Time of Day...",
     "allColors": "All colors",
     "synopsisFilter": "Synopsis contains...",
+    "statusFilter": "Status...",
     "clearAll": "Clear All",
     "searchPlaceholder": "Search headings & synopses...",
     "noMatch": "No scenes match the current filters.",
@@ -446,6 +461,9 @@
     "collapseScene": "Hide synopsis",
     "changeColor": "Scene color",
     "changeColorFor": "Scene {{number}} color",
+    "actColor": "Act color",
+    "sequenceColor": "Sequence color",
+    "colorFor": "{{name}} color",
     "headingFontScript": "Show headings in the script font",
     "headingFontInterface": "Show headings in the interface font",
     "startsOnPage": "Starts on page {{label}}",
@@ -621,7 +639,16 @@
       "costumes": "Costumes, in order",
       "with": "With",
       "lines": "Lines"
-    }
+    },
+    "traits": "Your fields",
+    "traitsHelp": "ethnicity, disability, age range… on every character",
+    "traitValue": "{{field}} of {{name}}",
+    "addTrait": "Add field",
+    "newTraitPlaceholder": "New field, e.g. Ethnicity",
+    "traitLimit": "Up to {{count}} fields",
+    "removeTrait": "Remove the {{field}} field from every character",
+    "removeTraitTitle": "Remove field",
+    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?"
   },
   "storyMap": {
     "title": "Story Map",
@@ -640,7 +667,15 @@
     "pageView": "Page View",
     "closePageView": "Close Page View",
     "noPages": "No pages yet. Start writing and the pages appear here.",
-    "close": "Close split screen"
+    "close": "Close split screen",
+    "research": "Research",
+    "closeResearch": "Close Research",
+    "researchFile": "File to show",
+    "researchChoose": "Choose a file…",
+    "researchPick": "Choose a file above to read it beside the script.",
+    "researchNoProject": "Research shows the project's files. Save this script in a project to use it.",
+    "researchNoFiles": "This project has no files yet. Add PDFs, images or saved web pages in the Asset Manager.",
+    "researchLoadFailed": "Could not load the project's files."
   },
   "storyPanels": {
     "wideView": "Wide view",
@@ -702,7 +737,23 @@
     "noShots": "No shot lines in this scene. Shots written in the script appear here.",
     "emptyShot": "(empty shot)",
     "shotCostume": "Which costume {{name}} wears in shot {{n}}",
-    "saveFailed": "Could not save the scene. Try again."
+    "saveFailed": "Could not save the scene. Try again.",
+    "addFrame": "Add a storyboard frame to shot {{n}}",
+    "frameFailed": "Could not add the frame: {{message}}",
+    "shotField": {
+      "size": "Size of shot {{n}}",
+      "angle": "Angle of shot {{n}}",
+      "movement": "Camera movement of shot {{n}}",
+      "lens": "Lens of shot {{n}}",
+      "setup": "Setup time of shot {{n}}, in minutes"
+    },
+    "shotFieldEmpty": {
+      "size": "Size",
+      "angle": "Angle",
+      "movement": "Movement"
+    },
+    "lensPlaceholder": "Lens",
+    "setupMinutes": "min setup"
   },
   "popout": {
     "movePanel": "Move {{panel}} to a new window",
@@ -1010,5 +1061,139 @@
       }
     },
     "added": "Added {{name}} to the board."
+  },
+  "sceneStatus": {
+    "status": "Status",
+    "edit": "Edit statuses and fields",
+    "none": "None",
+    "noneSet": "No status",
+    "unnamed": "Untitled",
+    "statusIs": "Status: {{status}}",
+    "statusFor": "Status of {{heading}}",
+    "dialogTitle": "Scene Statuses and Fields",
+    "intro": "Statuses show where each scene stands. Fields keep anything else per scene, such as whose point of view it is. Both are saved with this script.",
+    "statuses": "Statuses",
+    "fields": "Scene fields",
+    "noStatuses": "No statuses. Add one to track where each scene stands.",
+    "noFields": "No scene fields.",
+    "statusName": "Status name",
+    "fieldName": "Field name",
+    "fieldType": "Kind of value for {{name}}",
+    "colorOf": "Color of {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "addStatus": "Add status",
+    "addField": "Add field",
+    "newStatus": "New status",
+    "newField": "New field",
+    "optionsPlaceholder": "One choice per line",
+    "optionsOf": "Choices for {{name}}",
+    "restoreDefaults": "Restore defaults",
+    "type": {
+      "text": "Text",
+      "choice": "Choice from a list",
+      "character": "Character"
+    },
+    "defaults": {
+      "outline": "Outline",
+      "firstDraft": "First Draft",
+      "revised": "Revised",
+      "locked": "Locked",
+      "pov": "POV"
+    },
+    "restored": "Statuses and fields are back to the defaults.",
+    "undo": "Undo"
+  },
+  "characterArcs": {
+    "title": "Character Arcs",
+    "intro": "Note where each character stands in each scene: what they want, feel or know. Shaded cells are scenes the character speaks or is listed in.",
+    "characters": "Characters",
+    "scene": "Scene",
+    "cell": "{{character}} in scene {{scene}}",
+    "noScenes": "Write a scene heading first.",
+    "noCharacters": "Choose the characters to show above.",
+    "saveFailed": "Could not save the note."
+  },
+  "storyBible": {
+    "title": "Story Bible",
+    "search": "Search entries",
+    "add": "Entry",
+    "empty": "No entries yet. Add the props, places, rules and lore the story depends on.",
+    "untitled": "Untitled",
+    "name": "Name",
+    "kind": "Kind",
+    "delete": "Delete entry",
+    "description": "Description, rules, history…",
+    "links": "Linked to",
+    "linkTo": "Link to…",
+    "unlink": "Unlink {{name}}",
+    "entries": "Entries",
+    "characters": "Characters",
+    "appearsIn": "Named in scenes",
+    "notNamed": "Not named in any scene yet.",
+    "saveFailed": "Could not save the Story Bible.",
+    "kinds": {
+      "item": "Props & Items",
+      "place": "Places",
+      "rule": "Rules",
+      "group": "Groups",
+      "lore": "Lore",
+      "other": "Other"
+    }
+  },
+  "storyTools": {
+    "readOnly": "This script is read-only here, so these notes can be read but not changed.",
+    "suggesting": "Suggest Changes is on. These notes are not tracked as suggestions, so turn it off to change them."
+  },
+  "boards": {
+    "title": "Visual Boards",
+    "newMindMap": "New mind map",
+    "newMoodBoard": "New mood board",
+    "listLabel": "Boards",
+    "mindMapN": "Mind map {{number}}",
+    "moodBoardN": "Mood board {{number}}",
+    "untitled": "Untitled board",
+    "empty": "Mind maps and mood boards are saved with the script. Start a mind map from one central idea, or gather pictures, colour and texture on a mood board.",
+    "emptyMind": "Double-click to add an idea.",
+    "emptyMood": "Add images from your project, or double-click for a note.",
+    "toolbar": "Board tools",
+    "name": "Board name",
+    "addNote": "Note",
+    "addImage": "Image",
+    "uploading": "Uploading…",
+    "fromAssets": "From assets",
+    "needsProject": "Save the script in a project to add images",
+    "addIdea": "Connected idea",
+    "addIdeaTip": "Add an idea connected to the selected card (Ctrl/⌘+Enter)",
+    "connect": "Connect",
+    "connectHint": "Click another card to draw a line to it. Esc to stop.",
+    "colour": "Colour",
+    "colours": {
+      "none": "No colour",
+      "yellow": "Yellow",
+      "pink": "Pink",
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "grey": "Grey"
+    },
+    "deleteSelected": "Delete selected",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "canvas": "{{name}} canvas",
+    "linkBetween": "Line from {{from}} to {{to}}",
+    "image": "Image",
+    "emptyNote": "Empty note",
+    "caption": "Caption",
+    "notePlaceholder": "Write an idea…",
+    "noteText": "Note text",
+    "deleteBoard": "Delete board",
+    "deleteConfirm": "Delete {{name}} and everything on it?",
+    "help": "Drag to move · double-click to edit · Ctrl/⌘+Enter adds a connected idea · Delete removes",
+    "pickImages": "Add images to {{name}}",
+    "noImages": "This project has no images yet. Use Image to upload one.",
+    "uploadFailed": "Could not upload the image: {{message}}"
   }
 }

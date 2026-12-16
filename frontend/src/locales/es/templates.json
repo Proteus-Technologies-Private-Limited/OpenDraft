@@ -43,6 +43,11 @@
       "name": "Manuscrito",
       "description": "Una novela u otro libro en formato de manuscrito estándar: capítulos que empiezan en página nueva, párrafos a doble espacio con sangría en la primera línea y separadores de escena.",
       "tagline": "Novela / manuscrito en prosa, a doble espacio, capítulo a capítulo"
+    },
+    "shortStory": {
+      "name": "Relato corto",
+      "description": "Un relato corto en formato de manuscrito estándar: datos de contacto y recuento de palabras en la parte superior de la portada, párrafos a doble espacio, # entre escenas y un encabezado con apellido / título / página.",
+      "tagline": "Manuscrito de relato corto (Shunn), a doble espacio, recuento de palabras arriba"
     }
   },
   "group": {
@@ -175,7 +180,11 @@
     "sampleText": "Texto de ejemplo...",
     "selectElement": "Selecciona un elemento de la lista para editar su formato.",
     "lineSpacing": "Interlineado",
-    "lineSpacingHint": "Amplía las líneas de todos los elementos. Un elemento que el formato ya espacia, como el diálogo a doble espacio, se amplía en la misma proporción. El número de páginas corresponde al guion abierto."
+    "lineSpacingHint": "Amplía las líneas de todos los elementos. Un elemento que el formato ya espacia, como el diálogo a doble espacio, se amplía en la misma proporción. El número de páginas corresponde al guion abierto.",
+    "lengthCheck": "Comprobar la extensión del guion",
+    "lengthCheckHint": "Estado del guion avisa cuando un guion con este formato tiene menos o más páginas que este rango.",
+    "lengthMin": "Páginas mínimas",
+    "lengthMax": "Páginas máximas"
   },
   "select": {
     "title": "Formato de guion / plantilla",

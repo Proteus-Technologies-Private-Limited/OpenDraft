@@ -3,6 +3,7 @@ export interface SmartTypeLists {
   scenePrefixes: readonly string[];
   times: readonly string[];
   characterExtensions: readonly string[];
+  shots: readonly string[];
   transitions: readonly string[];
 }
 
@@ -12,7 +13,8 @@ export const DEFAULT_SMARTTYPE_LISTS: SmartTypeLists = {
     'DAY', 'NIGHT', 'MORNING', 'AFTERNOON', 'EVENING',
     'DAWN', 'DUSK', 'CONTINUOUS', 'LATER', 'MOMENTS LATER', 'SAME TIME',
   ],
-  characterExtensions: ['(V.O.)', '(O.S.)', '(O.C.)', "(CONT'D)"],
+  characterExtensions: ['(V.O.)', '(O.S.)', '(O.C.)', "(CONT'D)", '(PRE-LAP)'],
+  shots: ['ON SCREEN', 'ON THE PHONE', 'BACK TO SCENE'],
   transitions: [
     'CUT TO:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'JUMP CUT TO:',
     'FADE TO:', 'FADE OUT.', 'FADE TO BLACK.', 'INTERCUT WITH:',
@@ -39,7 +41,7 @@ export function normalizeSmartTypeLists(raw: unknown): SmartTypeLists {
   };
   return {
     scenePrefixes: clean('scenePrefixes'), times: clean('times'),
-    characterExtensions: clean('characterExtensions'), transitions: clean('transitions'),
+    characterExtensions: clean('characterExtensions'), shots: clean('shots'), transitions: clean('transitions'),
   };
 }
 

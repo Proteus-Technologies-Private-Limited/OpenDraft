@@ -16,13 +16,18 @@ export interface TableReadRange { from: number; to: number }
 interface HighlightState {
   block: TableReadRange | null;
   word: TableReadRange | null;
+  /** Run Lines: the rehearsed character's lines, hidden so they can be learnt. */
+  hidden: TableReadRange[];
   decorations: DecorationSet;
 }
 
 export interface TableReadMeta {
   block?: TableReadRange | null;
   word?: TableReadRange | null;
+  hidden?: TableReadRange[] | null;
 }
+
+const EMPTY: HighlightState = { block: null, word: null, hidden: [], decorations: DecorationSet.empty };
 
 export const tableReadPluginKey = new PluginKey<HighlightState>('tableReadHighlight');
 
@@ -33,18 +38,33 @@ function clamp(range: TableReadRange | null, size: number): TableReadRange | nul
   return to > from ? { from, to } : null;
 }
 
-function build(state: EditorState, block: TableReadRange | null, word: TableReadRange | null): DecorationSet {
+/** The decoration that covers the whole block starting at `from`. */
+function blockDecoration(state: EditorState, from: number, attrs: { class: string }): Decoration | null {
+  const $pos = state.doc.resolve(from);
+  if ($pos.depth === 0) return null;
+  const start = $pos.before($pos.depth);
+  const node = state.doc.nodeAt(start);
+  return node ? Decoration.node(start, start + node.nodeSize, attrs) : null;
+}
+
+function build(
+  state: EditorState,
+  block: TableReadRange | null,
+  word: TableReadRange | null,
+  hidden: TableReadRange[],
+): DecorationSet {
   const size = state.doc.content.size;
   const decos: Decoration[] = [];
+  for (const range of hidden) {
+    const h = clamp(range, size);
+    const deco = h && blockDecoration(state, h.from, { class: 'tr-rehearse-hidden' });
+    if (deco) decos.push(deco);
+  }
   const b = clamp(block, size);
   if (b) {
     // The block's own node, so the whole element is tinted, not just its text.
-    const $pos = state.doc.resolve(b.from);
-    if ($pos.depth > 0) {
-      const start = $pos.before($pos.depth);
-      const node = state.doc.nodeAt(start);
-      if (node) decos.push(Decoration.node(start, start + node.nodeSize, { class: 'tr-reading-line' }));
-    }
+    const deco = blockDecoration(state, b.from, { class: 'tr-reading-line' });
+    if (deco) decos.push(deco);
   }
   const w = clamp(word, size);
   if (w) decos.push(Decoration.inline(w.from, w.to, { class: 'tr-reading-word' }));
@@ -59,7 +79,7 @@ export const TableReadHighlight = Extension.create({
       new Plugin<HighlightState>({
         key: tableReadPluginKey,
         state: {
-          init: () => ({ block: null, word: null, decorations: DecorationSet.empty }),
+          init: () => EMPTY,
           apply(tr: Transaction, prev: HighlightState, _old: EditorState, state: EditorState): HighlightState {
             const meta = tr.getMeta(tableReadPluginKey) as TableReadMeta | undefined;
             if (!meta && !tr.docChanged) return prev;
@@ -67,8 +87,11 @@ export const TableReadHighlight = Extension.create({
               r && tr.docChanged ? { from: tr.mapping.map(r.from), to: tr.mapping.map(r.to, -1) } : r;
             const block = meta && 'block' in meta ? meta.block ?? null : map(prev.block);
             const word = meta && 'word' in meta ? meta.word ?? null : map(prev.word);
-            if (!block && !word) return { block: null, word: null, decorations: DecorationSet.empty };
-            return { block, word, decorations: build(state, block, word) };
+            const hidden = meta && 'hidden' in meta
+              ? meta.hidden ?? []
+              : tr.docChanged ? prev.hidden.map((r) => map(r)!) : prev.hidden;
+            if (!block && !word && !hidden.length) return EMPTY;
+            return { block, word, hidden, decorations: build(state, block, word, hidden) };
           },
         },
         props: {

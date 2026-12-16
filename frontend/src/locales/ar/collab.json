@@ -436,6 +436,16 @@
     "titlePlaceholder": "عنوان الملاحظة...",
     "generalPlaceholder": "اكتب ملاحظتك...",
     "generalPrintTitle": "لا يمكن طباعة الملاحظة العامة إلا في نهاية السيناريو",
-    "deleteGeneralConfirm": "حذف هذه الملاحظة العامة؟"
+    "deleteGeneralConfirm": "حذف هذه الملاحظة العامة؟",
+    "setupBadge": "تمهيد",
+    "unpaidSetupBadge": "تمهيد · بلا ثمرة",
+    "payoffBadge": "ثمرة",
+    "payoffNoSetupBadge": "ثمرة · بلا تمهيد",
+    "storyLinkTitle": "تمهيد أو ثمرة",
+    "storyLinkNone": "ليست تمهيدًا ولا ثمرة",
+    "storyLinkSetup": "تمهيد",
+    "storyLinkPayoff": "ثمرة، بلا تمهيد مرتبط",
+    "storyLinkPaysOff": "ثمرة لـ: {{setup}}",
+    "storyLinkUntitled": "تمهيد بلا عنوان"
   }
 }

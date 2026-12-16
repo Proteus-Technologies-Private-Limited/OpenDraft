@@ -3,8 +3,9 @@ import { getSchema, type JSONContent } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
 import { testExtensions, block, doc as jsonDoc } from '../test/screenplaySchema';
 import { ElementNumbers } from '../editor/extensions/ElementNumbers';
-import { analyzeScriptHealth, healthOptionsForFormat, type HealthOptions } from './scriptHealth';
+import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthOptions } from './scriptHealth';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
+import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
 
 const schema = getSchema([...testExtensions, ElementNumbers]);
 const document = (...nodes: JSONContent[]) => schema.nodeFromJSON(jsonDoc(...nodes));
@@ -16,6 +17,35 @@ const numbered = (type: string, text: string, number: string, extra = {}) =>
   ({ ...block(type, text), attrs: { elementNumber: number, elementNumberLocked: true, ...extra } });
 const speech = (name = 'SARAH') => [block('character', name), block('dialogue', 'Hello.')];
 const column = (...content: JSONContent[]) => ({ type: 'dualDialogueColumn', content });
+
+describe('script length per format', () => {
+  const scene = [heading('INT. ROOM - DAY'), block('action', 'A door opens.')];
+  // The writer has switched the check on for this format.
+  const switchedOn = { lengthTarget: { ...INDUSTRY_STANDARD_TEMPLATE.lengthTarget!, enabled: true } };
+  const lengthChecks = (pages: number) =>
+    checks(scene, { length: scriptLengthFor(switchedOn, pages) }).map(finding => finding.check);
+
+  it('is off by default for every built-in format', () => {
+    expect(scriptLengthFor(INDUSTRY_STANDARD_TEMPLATE, 20)).toBeUndefined();
+  });
+
+  it('flags a feature outside 90 to 120 pages and passes one inside it', () => {
+    expect(lengthChecks(60)).toEqual(['tooShort']);
+    expect(lengthChecks(90)).toEqual([]);
+    expect(lengthChecks(120)).toEqual([]);
+    expect(lengthChecks(131)).toEqual(['tooLong']);
+  });
+
+  it('carries the pages and range for the message', () => {
+    expect(checks(scene, { length: scriptLengthFor(switchedOn, 60) })[0].length)
+      .toEqual({ pages: 60, minPages: 90, maxPages: 120 });
+  });
+
+  it('skips formats without a range and empty scripts', () => {
+    expect(scriptLengthFor(STAGE_PLAY_TEMPLATE, 3)).toBeUndefined();
+    expect(checks([], { length: scriptLengthFor(switchedOn, 1) }).map(finding => finding.check)).toEqual(['emptyScript']);
+  });
+});
 
 describe('local script health', () => {
   it.each(['😀', '👩🏽', '👨‍👩‍👧‍👦', '🇮🇳', 'कि', 'क्ष', 'e\u0301'])('keeps the final %s grapheme intact in excerpts and scene context', cluster => {
@@ -175,4 +205,40 @@ describe('local script health', () => {
     expect(findings.map(finding => finding.sceneNumber)).toEqual(['12A', '2']);
   });
 
+  describe('setups and payoffs', () => {
+    const anchored = (id: string, text: string) =>
+      ({ type: 'action', content: [{ type: 'text', text, marks: [{ type: 'scriptNote', attrs: { noteId: id } }] }] });
+    const doc = document(heading('INT. KITCHEN - DAY', '1'), anchored('gun', 'A gun in the drawer.'),
+      heading('EXT. YARD - NIGHT', '2'), anchored('shot', 'She fires the gun.'));
+
+    it('accepts a setup that pays off later and never reports either as an open note', () => {
+      expect(analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'gun', content: '', storyRole: 'setup' },
+        { id: 'shot', content: 'Pays off the gun.', storyRole: 'payoff', setupId: 'gun' },
+      ] })).toEqual([]);
+    });
+    it('flags a setup with no payoff and a payoff with no setup, resolved or not', () => {
+      const findings = analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'gun', content: '', anchorText: 'A gun in the drawer.', storyRole: 'setup', resolved: true },
+        { id: 'shot', content: 'She fires the gun.', storyRole: 'payoff', setupId: 'deleted' },
+      ] });
+      expect(findings.map(f => [f.check, f.scene, f.excerpt, f.sceneNumber])).toEqual([
+        ['unpaidSetup', 'INT. KITCHEN - DAY', 'A gun in the drawer.', '1'],
+        ['payoffWithoutSetup', 'EXT. YARD - NIGHT', 'She fires the gun.', '2'],
+      ]);
+    });
+    it('treats a payoff of a note that is no longer a setup as having no setup', () => {
+      expect(checks([block('action', 'A door.')], { notes: [
+        { id: 'gun', content: 'Plain note.', resolved: true },
+        { id: 'shot', content: 'Fires.', storyRole: 'payoff', setupId: 'gun' },
+      ] })).toMatchObject([{ check: 'payoffWithoutSetup', noteId: 'shot', position: null, excerpt: 'Fires.' }]);
+    });
+    it('flags a payoff placed before its setup', () => {
+      const findings = analyzeScriptHealth(doc, { ...defaults, notes: [
+        { id: 'shot', content: '', anchorText: 'She fires the gun.', storyRole: 'setup' },
+        { id: 'gun', content: '', anchorText: 'A gun in the drawer.', storyRole: 'payoff', setupId: 'shot' },
+      ] });
+      expect(findings).toMatchObject([{ check: 'payoffBeforeSetup', noteId: 'gun', reference: 'She fires the gun.' }]);
+    });
+  });
 });

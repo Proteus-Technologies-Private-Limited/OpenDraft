@@ -127,9 +127,19 @@
 
     <p><strong>View &rarr; Split Screen</strong> puts a second pane beside the script
        (Side by Side) or below it (Stacked). The second pane can show Page View, Index Cards,
-       the Outline or the Beat Board; choose it from the same menu. <strong>One Pane</strong>
+       the Outline, the Beat Board or Research; choose it from the same menu. <strong>One Pane</strong>
        returns to the script alone. Reports is not offered because it is a dialog that needs
        the whole window.</p>
+
+    <h3 id="research-pane">Research</h3>
+
+    <p><strong>Research</strong> keeps one of the project&rsquo;s files open beside the script while
+       you write: a PDF, an image, a saved web page, a text file, or audio and video. Pick the file
+       from the list at the top of the pane, or click the columns button beside a file in the
+       <strong>Asset Manager</strong> to open it there. The folder button in the pane opens the
+       Asset Manager, where you add files. To keep a web page, save it from your browser as a web
+       page (HTML) and add the file; it is shown as saved, with its scripts switched off.
+       Research needs a project, because it shows that project&rsquo;s files.</p>
 
     <p>On a confirmed foldable, planning views open in the companion area while
        the script stays visible. The fold determines the pane orientation; manual orientation
@@ -315,20 +325,22 @@
 
     <h2 id="smarttype">SmartType: Characters, Locations and Transitions</h2>
 
-    <p>As you type a <strong>Character</strong>, <strong>Scene Heading</strong> or <strong>Transition</strong>,
+    <p>As you type a <strong>Character</strong>, <strong>Scene Heading</strong>, <strong>Shot</strong> or <strong>Transition</strong>,
        OpenDraft completes the parts a script repeats:</p>
     <ul>
       <li><strong>Scene headings</strong> &mdash; the INT./EXT./EST. prefix, locations already used in the script,
           and times of day after the dash.</li>
       <li><strong>Character cues</strong> &mdash; names already used, and extensions such as (V.O.), (O.S.),
-          (O.C.) and (CONT'D) after an opening parenthesis.</li>
+          (O.C.), (CONT'D) and (PRE-LAP) after an opening parenthesis.</li>
+      <li><strong>Shots</strong> &mdash; ON SCREEN and ON THE PHONE for what a character watches or hears,
+          then BACK TO SCENE to return.</li>
       <li><strong>Transitions</strong> &mdash; CUT TO:, DISSOLVE TO:, FADE OUT. and the other standard
           transitions, plus any already used in the script.</li>
     </ul>
 
     <p>Use the arrow keys to move through the list and <kbd>Esc</kbd> to dismiss it. In a character
-       cue, <kbd>Tab</kbd> or <kbd>Enter</kbd> accepts the highlighted suggestion; in a scene heading
-       or transition they accept it only after you have moved into the list &mdash; until then
+       cue, <kbd>Tab</kbd> or <kbd>Enter</kbd> accepts the highlighted suggestion; in a scene heading,
+       shot or transition they accept it only after you have moved into the list &mdash; until then
        <kbd>Tab</kbd> moves to the next element and <kbd>Enter</kbd> starts a new line. SmartType only
        completes the end of the line you are typing, offers at most twelve items in saved-list order followed by values
        collected from the script, and dismissing it hides it until you type the next character.
@@ -336,7 +348,7 @@
 
     <h3 id="smarttype-lists">Your SmartType Lists</h3>
     <p>Open <strong>Tools &gt; System Settings &gt; Writing Tools &gt; SmartType lists</strong> to add, edit, remove
-       or reorder scene prefixes/intros, scene times, character extensions and transitions.
+       or reorder scene prefixes/intros, scene times, character extensions, shots and transitions.
        Enter one suggestion per line, then choose <strong>Save lists</strong>. Entries are made
        uppercase and duplicates are removed. Prefixes get a trailing space, and character
        extensions get parentheses automatically. Include any punctuation you want in transitions.</p>
@@ -596,7 +608,10 @@
       <li>The side panels and the status bar step aside, and the menus shrink to the &#9776; button, as in Hidden mode. Everything comes back as it was when you leave.</li>
       <li><strong>Typewriter Scrolling</strong> (on by default) keeps the line you are writing at the same height on screen, so the page moves instead of your eyes.</li>
       <li><strong>Dimming</strong> fades everything but the current element or the current scene. Choose it under <strong>View &gt; Focus Mode</strong>; it is off by default. Dimming is only on screen &mdash; nothing changes in print or export.</li>
-      <li>Press <kbd>Esc</kbd> or the same shortcut to leave. Typewriter and dimming choices are remembered for next time.</li>
+      <li><strong>Word Count Strip</strong> (off until you turn it on) runs quietly along the bottom with the script&rsquo;s word count, your <a href="script-statistics.html#writing-goals">writing goal or sprint</a> and the page you are on. It brightens when you point at it.</li>
+      <li><strong>Text Only (No Page Edges)</strong> puts the script on one plain sheet the colour of the page, with no page edges or gaps between pages, as in Speed view. The pages come back when you leave Focus Mode.</li>
+      <li><strong>Typing Sounds</strong> plays a soft key click for each key you type, a heavier one for <kbd>Enter</kbd>. It is off by default, and shortcuts and held keys stay quiet.</li>
+      <li>Press <kbd>Esc</kbd> or the same shortcut to leave. Your Focus Mode choices are remembered for next time.</li>
     </ul>
 
     <h2 id="shorten-script">Shorten Script</h2>
