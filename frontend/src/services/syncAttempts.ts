@@ -29,7 +29,17 @@ export type SyncProblem = 'quota' | 'fileLimit' | 'tooLarge' | 'fileType' | 'mis
   /** Reading or writing it on this device failed: a missing file, a full disk, unreadable stored content. */
   | 'local'
   /** The cloud copy is shared and edited in a live session, so this device's text cannot be sent to it. */
-  | 'live';
+  | 'live'
+  /** A large upload that never got an answer: it keeps stopping partway, which a short outage does not explain. */
+  | 'drops';
+
+/**
+ * An upload this large that never gets an answer counts to the limit, as
+ * 'drops', instead of being retried quietly for ever as a network failure: a
+ * connection that cannot carry it fails it every time (#406), and the writer
+ * needs to know.
+ */
+export const LARGE_UPLOAD_BYTES = 8 * 1024 * 1024;
 
 /** The cloud's 409 for a save to a script that is edited in a live session. */
 export function isLiveRefusal(error: unknown): boolean {
@@ -141,8 +151,10 @@ export class SyncAttempts {
     return !!record && !record.kept && record.attempts < MAX_SYNC_ATTEMPTS;
   }
 
-  async fail(item: string, kind: SyncItemKind, label: string, error: unknown | SyncProblem) {
-    const problem = typeof error === 'string' ? error as SyncProblem : problemOf(error, kind);
+  /** `bytes`: the size of what was being sent, when it is known (LARGE_UPLOAD_BYTES). */
+  async fail(item: string, kind: SyncItemKind, label: string, error: unknown | SyncProblem, bytes = 0) {
+    let problem = typeof error === 'string' ? error as SyncProblem : problemOf(error, kind);
+    if (problem === 'network' && error instanceof CloudUnreachable && bytes > LARGE_UPLOAD_BYTES) problem = 'drops';
     const record = recordFailure(this.records.get(item), item, kind, label, problem, this.now());
     this.records.set(item, record);
     await this.save(record);

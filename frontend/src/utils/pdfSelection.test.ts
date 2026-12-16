@@ -72,6 +72,28 @@ describe('choosing what to keep', () => {
     expect([keep(0), keep(1)]).toEqual([false, true]);
   });
 
+  it('keeps only the AV rows a character speaks in', async () => {
+    const cell = (side: string, ...content: JSONContent[]): JSONContent => ({ type: 'avCell', attrs: { side }, content });
+    const row = (n: number, speaker?: string): JSONContent => ({ type: 'avRow', attrs: { shot: String(n) }, content: [
+      cell('video', el('action', `Shot ${n} picture.`)),
+      cell('audio', ...(speaker ? [el('character', speaker), el('dialogue', `Line ${n}.`)] : [el('action', `Shot ${n} sound.`)])),
+    ] });
+    const rows = Array.from({ length: 60 }, (_, i) => row(i + 1, i === 55 ? 'NARRATOR' : undefined));
+    const av: JSONContent = { type: 'doc', content: [{ type: 'avBlock', content: rows }] };
+    const keep = keepCharacter(av, 'narrator');
+    expect([keep(0), keep(0, 55), keep(0, 0)]).toEqual([true, true, false]);
+
+    const render = async (selection?: { keep: typeof keep }) => extractPdfPages(
+      (await renderPDF(av, 'T', DEFAULT_PAGE_LAYOUT, selection ? { pageSelection: selection } : {})).bytes.slice().buffer as ArrayBuffer);
+    const all = await render();
+    const sides = await render({ keep });
+    expect(all.length).toBeGreaterThan(1);
+    expect(sides.length).toBeLessThan(all.length);
+    const text = sides.map(textOfPage).join('\n');
+    expect(text).toContain('Line 56.');
+    expect(text).not.toContain('Shot 1 picture.');
+  });
+
   it('keeps a character\'s cues and speeches, and nothing else', () => {
     const keep = keepCharacter(script, 'MAYA');
     const kept = (script.content ?? []).map((_, i) => i).filter(keep);

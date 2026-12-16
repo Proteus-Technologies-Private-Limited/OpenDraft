@@ -90,7 +90,12 @@ export function StoryPanelTabs<T extends string>({ value, onChange, tabs, label 
 
 interface DraftTextProps {
   value: string;
-  onCommit: (value: string) => void;
+  /**
+   * Saves the typed text. Return false when it was refused (and the writer told
+   * why): the field then shows the saved text again, so it never looks filled
+   * with something that isn't kept.
+   */
+  onCommit: (value: string) => void | boolean;
   placeholder?: string;
   multiline?: boolean;
   rows?: number;
@@ -127,7 +132,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
   const commit = () => {
     setEditing(false);
     if (cancelled.current) { cancelled.current = false; return; }
-    if (draft !== value) onCommit(draft);
+    if (draft !== value && onCommit(draft) === false) setDraft(value);
   };
   const common = {
     id,
