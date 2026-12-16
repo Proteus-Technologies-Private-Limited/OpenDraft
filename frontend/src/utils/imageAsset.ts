@@ -1,6 +1,8 @@
 import { api } from '../services/api';
 import { authedFetch } from '../services/authedFetch';
-import { PICTURE_ACCEPT } from '../services/platform';
+import { cloudApi } from '../services/cloudApi';
+import { PICTURE_ACCEPT, isTauri } from '../services/platform';
+import { useProjectStore } from '../stores/projectStore';
 import { getScratchObjectUrl } from '../services/scratchAssets';
 
 interface ImageNodeAttrs {
@@ -40,10 +42,31 @@ const SCRATCH_PREFIX = 'scratch:';
  */
 export function resolveImageUrl(attrs: ImageNodeAttrs): string | null {
   if (attrs.assetId && attrs.projectId) {
-    try { return api.getAssetUrl(attrs.projectId, attrs.assetId, attrs.filename ?? undefined); } catch { /* fall through */ }
+    try { return assetPictureUrl(attrs.projectId, attrs.assetId, attrs.filename ?? undefined); } catch { /* fall through */ }
   }
   if (attrs.scratchId) return `${SCRATCH_PREFIX}${attrs.scratchId}`;
   return attrs.src ?? null;
+}
+
+/**
+ * Is this project's file kept in the cloud rather than on this device?
+ *
+ * On the web every project's files are behind the one backend `api` talks to.
+ * The desktop and mobile apps keep a device project's files on disk, where `api`
+ * points, but a project opened from OpenDraft Cloud keeps them on the server:
+ * `api.getAssetUrl` would name a file this device never had, and its picture
+ * came out empty (a Beat Board photo or script image, seen from a second device).
+ */
+export function assetInCloud(projectId: string): boolean {
+  return isTauri() && useProjectStore.getState().isCloudProject(projectId);
+}
+
+/** Where a project file's bytes are: on this device, or behind the cloud's
+ *  authenticated asset route (fetch that one through `fetchPictureObjectUrl`). */
+export function assetPictureUrl(projectId: string, assetId: string, filename?: string): string {
+  return assetInCloud(projectId)
+    ? cloudApi.getAssetUrl(projectId, assetId, filename)
+    : api.getAssetUrl(projectId, assetId, filename);
 }
 
 /** Fetch a (possibly auth-protected) asset URL as a blob object URL. data:/blob:

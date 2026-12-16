@@ -877,7 +877,12 @@ export interface BeatInfo {
   columnId: string;
   position: number;
   color: string;
+  /** A photo still inside the script, as a data: URL ('' for none). In a project it
+   *  becomes one of the project's files (imageAssetId) once uploaded (utils/beatPictures). */
   imageUrl: string;
+  /** The photo as a project file. Absent for none, or while it is still in imageUrl. */
+  imageAssetId?: string;
+  imageFilename?: string;
   cardWidth: number;   // pixels, 0 = fill column
   cardHeight: number;  // pixels, 0 = auto
   x: number;           // custom-arrange: absolute X position on canvas
@@ -1036,7 +1041,7 @@ interface EditorState {
   /** Replace columns and beats together, as one undoable step. */
   setBeatBoard: (board: { beatColumns: BeatColumn[]; beats: BeatInfo[] }) => void;
   addBeat: (title: string, columnId: string) => void;
-  updateBeat: (id: string, updates: Partial<{ title: string; description: string; columnId: string; position: number; color: string; imageUrl: string; cardWidth: number; cardHeight: number; x: number; y: number; imageHeight: number; plotlineIds: string[]; sceneIds: string[] }>) => void;
+  updateBeat: (id: string, updates: Partial<{ title: string; description: string; columnId: string; position: number; color: string; imageUrl: string; imageAssetId: string; imageFilename: string; cardWidth: number; cardHeight: number; x: number; y: number; imageHeight: number; plotlineIds: string[]; sceneIds: string[] }>) => void;
   deleteBeat: (id: string) => void;
   // Beat undo/redo
   beatUndo: () => void;

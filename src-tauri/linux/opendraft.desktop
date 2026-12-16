@@ -1,3 +1,8 @@
+# Template, not a finished desktop entry: Tauri fills in the placeholders when
+# it builds the .deb and .rpm (bundle.linux.deb/rpm.desktopTemplate in
+# tauri.linux.conf.json), and the AppImage is made from the .deb's files.
+# Packaging OpenDraft yourself? The entry the packages install is written out
+# in README.md beside this file.
 [Desktop Entry]
 Categories={{categories}}
 {{#if comment}}
