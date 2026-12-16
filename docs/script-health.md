@@ -31,8 +31,8 @@ The first version covers:
   (`lengthTarget.enabled`, `utils/lengthTarget.ts`). It is off for every
   built-in format; their ranges (Film Screenplay 90–120, 1-Hour TV Drama 52–60,
   Multi-Cam Sitcom 45–55, Animation 30–36) are the starting values, and a format
-  without one starts at 90–120. A range may also carry the wider one contests
-  accept (`looseMinPages`/`looseMaxPages`: the Black List takes half-hour 20–45,
+  without one starts at 90–120. A range may also carry the wider one many contests
+  accept (`looseMinPages`/`looseMaxPages`, from one source: the Black List takes half-hour 20–45,
   multi-cam 35–65, one-hour 45–75). Outside the target but inside that is the
   lighter warning; outside both says so. Edit Document Format offers typical
   lengths (`LENGTH_PRESETS`): half-hour single-cam 28–34, multi-cam 45–55,

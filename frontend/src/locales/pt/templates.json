@@ -200,7 +200,7 @@
       "animation11": "Animação, 11 minutos: {{minPages}}–{{maxPages}}",
       "animation22": "Animação, 22 minutos: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Os concursos aceitam de {{looseMinPages}} a {{looseMaxPages}} páginas; entre as duas faixas o aviso é mais leve."
+    "lengthLoose": "Muitos concursos aceitam de {{looseMinPages}} a {{looseMaxPages}} páginas; entre as duas faixas o aviso é mais leve."
   },
   "select": {
     "title": "Formato de roteiro / Modelo",

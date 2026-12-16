@@ -198,7 +198,7 @@
       "animation11": "انیمیشن، ۱۱ دقیقه: {{minPages}}–{{maxPages}}",
       "animation22": "انیمیشن، ۲۲ دقیقه: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "مسابقه‌ها {{looseMinPages}} تا {{looseMaxPages}} صفحه را می‌پذیرند؛ میان این دو، هشدار ملایم‌تر است."
+    "lengthLoose": "بسیاری از مسابقه‌ها {{looseMinPages}} تا {{looseMaxPages}} صفحه را می‌پذیرند؛ میان این دو، هشدار ملایم‌تر است."
   },
   "select": {
     "title": "قالب / الگوی فیلمنامه",

@@ -198,7 +198,7 @@
       "animation11": "অ্যানিমেশন, ১১ মিনিট: {{minPages}}–{{maxPages}}",
       "animation22": "অ্যানিমেশন, ২২ মিনিট: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "প্রতিযোগিতাগুলো {{looseMinPages}} থেকে {{looseMaxPages}} পৃষ্ঠা গ্রহণ করে; দুটির মাঝে সতর্কতা হালকা।"
+    "lengthLoose": "অনেক প্রতিযোগিতা {{looseMinPages}} থেকে {{looseMaxPages}} পৃষ্ঠা গ্রহণ করে; দুটির মাঝে সতর্কতা হালকা।"
   },
   "select": {
     "title": "স্ক্রিপ্ট ফরম্যাট / টেমপ্লেট",

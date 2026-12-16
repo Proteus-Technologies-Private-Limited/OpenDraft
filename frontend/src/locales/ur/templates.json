@@ -198,7 +198,7 @@
       "animation11": "اینیمیشن، 11 منٹ: {{minPages}}–{{maxPages}}",
       "animation22": "اینیمیشن، 22 منٹ: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "مقابلے {{looseMinPages}} سے {{looseMaxPages}} صفحات قبول کرتے ہیں؛ دونوں کے درمیان انتباہ ہلکا ہوتا ہے۔"
+    "lengthLoose": "بہت سے مقابلے {{looseMinPages}} سے {{looseMaxPages}} صفحات قبول کرتے ہیں؛ دونوں کے درمیان انتباہ ہلکا ہوتا ہے۔"
   },
   "select": {
     "title": "اسکرپٹ فارمیٹ / ٹیمپلیٹ",

@@ -198,7 +198,7 @@
       "animation11": "ਐਨੀਮੇਸ਼ਨ, 11 ਮਿੰਟ: {{minPages}}–{{maxPages}}",
       "animation22": "ਐਨੀਮੇਸ਼ਨ, 22 ਮਿੰਟ: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "ਮੁਕਾਬਲੇ {{looseMinPages}} ਤੋਂ {{looseMaxPages}} ਪੰਨੇ ਸਵੀਕਾਰ ਕਰਦੇ ਹਨ; ਦੋਹਾਂ ਵਿਚਕਾਰ ਚੇਤਾਵਨੀ ਹਲਕੀ ਹੁੰਦੀ ਹੈ।"
+    "lengthLoose": "ਕਈ ਮੁਕਾਬਲੇ {{looseMinPages}} ਤੋਂ {{looseMaxPages}} ਪੰਨੇ ਸਵੀਕਾਰ ਕਰਦੇ ਹਨ; ਦੋਹਾਂ ਵਿਚਕਾਰ ਚੇਤਾਵਨੀ ਹਲਕੀ ਹੁੰਦੀ ਹੈ।"
   },
   "select": {
     "title": "ਸਕ੍ਰਿਪਟ ਫਾਰਮੈਟ / ਟੈਂਪਲੇਟ",

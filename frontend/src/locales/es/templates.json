@@ -200,7 +200,7 @@
       "animation11": "Animación, 11 minutos: {{minPages}}–{{maxPages}}",
       "animation22": "Animación, 22 minutos: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Los concursos aceptan de {{looseMinPages}} a {{looseMaxPages}} páginas; entre ambos rangos el aviso es más leve."
+    "lengthLoose": "Muchos concursos aceptan de {{looseMinPages}} a {{looseMaxPages}} páginas; entre ambos rangos el aviso es más leve."
   },
   "select": {
     "title": "Formato de guion / plantilla",

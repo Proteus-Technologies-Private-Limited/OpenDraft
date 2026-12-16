@@ -198,7 +198,7 @@
       "animation11": "Animation, 11 minutes: {{minPages}}–{{maxPages}}",
       "animation22": "Animation, 22 minutes: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter."
+    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter."
   },
   "select": {
     "title": "Script Format / Template",

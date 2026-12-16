@@ -202,7 +202,7 @@
       "animation11": "Анимация, 11 минут: {{minPages}}–{{maxPages}}",
       "animation22": "Анимация, 22 минуты: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Конкурсы принимают от {{looseMinPages}} до {{looseMaxPages}} стр.; между этими границами предупреждение мягче."
+    "lengthLoose": "Многие конкурсы принимают от {{looseMinPages}} до {{looseMaxPages}} стр.; между этими границами предупреждение мягче."
   },
   "select": {
     "title": "Формат сценария / шаблон",

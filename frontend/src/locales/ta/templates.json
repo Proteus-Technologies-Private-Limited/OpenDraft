@@ -198,7 +198,7 @@
       "animation11": "அனிமேஷன், 11 நிமிடம்: {{minPages}}–{{maxPages}}",
       "animation22": "அனிமேஷன், 22 நிமிடம்: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "போட்டிகள் {{looseMinPages}} முதல் {{looseMaxPages}} பக்கங்களை ஏற்கின்றன; இரண்டுக்கும் இடையில் எச்சரிக்கை மென்மையானது."
+    "lengthLoose": "பல போட்டிகள் {{looseMinPages}} முதல் {{looseMaxPages}} பக்கங்களை ஏற்கின்றன; இரண்டுக்கும் இடையில் எச்சரிக்கை மென்மையானது."
   },
   "select": {
     "title": "ஸ்கிரிப்ட் வடிவம் / டெம்ப்ளேட்",

@@ -198,7 +198,7 @@
       "animation11": "ആനിമേഷൻ, 11 മിനിറ്റ്: {{minPages}}–{{maxPages}}",
       "animation22": "ആനിമേഷൻ, 22 മിനിറ്റ്: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "മത്സരങ്ങൾ {{looseMinPages}} മുതൽ {{looseMaxPages}} പേജുകൾ സ്വീകരിക്കുന്നു; രണ്ടിനും ഇടയിൽ മുന്നറിയിപ്പ് ലഘുവാണ്."
+    "lengthLoose": "പല മത്സരങ്ങളും {{looseMinPages}} മുതൽ {{looseMaxPages}} പേജുകൾ സ്വീകരിക്കുന്നു; രണ്ടിനും ഇടയിൽ മുന്നറിയിപ്പ് ലഘുവാണ്."
   },
   "select": {
     "title": "സ്ക്രിപ്റ്റ് ഫോർമാറ്റ് / ടെംപ്ലേറ്റ്",

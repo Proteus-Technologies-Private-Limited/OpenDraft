@@ -200,7 +200,7 @@
       "animation11": "Animation, 11 minutes : {{minPages}}–{{maxPages}}",
       "animation22": "Animation, 22 minutes : {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Les concours acceptent de {{looseMinPages}} à {{looseMaxPages}} pages ; entre les deux, l’avertissement est plus léger."
+    "lengthLoose": "Beaucoup de concours acceptent de {{looseMinPages}} à {{looseMaxPages}} pages ; entre les deux, l’avertissement est plus léger."
   },
   "select": {
     "title": "Format de scénario / modèle",

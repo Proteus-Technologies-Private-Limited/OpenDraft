@@ -198,7 +198,7 @@
       "animation11": "ଆନିମେସନ୍, 11 ମିନିଟ୍: {{minPages}}–{{maxPages}}",
       "animation22": "ଆନିମେସନ୍, 22 ମିନିଟ୍: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "ପ୍ରତିଯୋଗିତାଗୁଡ଼ିକ {{looseMinPages}} ରୁ {{looseMaxPages}} ପୃଷ୍ଠା ଗ୍ରହଣ କରନ୍ତି; ଦୁଇଟି ମଧ୍ୟରେ ଚେତାବନୀ ହାଲୁକା।"
+    "lengthLoose": "ଅନେକ ପ୍ରତିଯୋଗିତା {{looseMinPages}} ରୁ {{looseMaxPages}} ପୃଷ୍ଠା ଗ୍ରହଣ କରନ୍ତି; ଦୁଇଟି ମଧ୍ୟରେ ଚେତାବନୀ ହାଲୁକା।"
   },
   "select": {
     "title": "ସ୍କ୍ରିପ୍ଟ ଫର୍ମାଟ୍ / ଟେମ୍ପଲେଟ୍",

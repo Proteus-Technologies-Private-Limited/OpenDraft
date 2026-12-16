@@ -198,7 +198,7 @@
       "animation11": "એનિમેશન, 11 મિનિટ: {{minPages}}–{{maxPages}}",
       "animation22": "એનિમેશન, 22 મિનિટ: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "સ્પર્ધાઓ {{looseMinPages}} થી {{looseMaxPages}} પાનાં સ્વીકારે છે; બંનેની વચ્ચે ચેતવણી હળવી હોય છે."
+    "lengthLoose": "ઘણી સ્પર્ધાઓ {{looseMinPages}} થી {{looseMaxPages}} પાનાં સ્વીકારે છે; બંનેની વચ્ચે ચેતવણી હળવી હોય છે."
   },
   "select": {
     "title": "સ્ક્રિપ્ટ ફૉર્મેટ / ટેમ્પલેટ",

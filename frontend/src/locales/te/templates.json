@@ -198,7 +198,7 @@
       "animation11": "యానిమేషన్, 11 నిమిషాలు: {{minPages}}–{{maxPages}}",
       "animation22": "యానిమేషన్, 22 నిమిషాలు: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "పోటీలు {{looseMinPages}} నుండి {{looseMaxPages}} పేజీలను అంగీకరిస్తాయి; రెండింటి మధ్య హెచ్చరిక తేలికగా ఉంటుంది."
+    "lengthLoose": "చాలా పోటీలు {{looseMinPages}} నుండి {{looseMaxPages}} పేజీలను అంగీకరిస్తాయి; రెండింటి మధ్య హెచ్చరిక తేలికగా ఉంటుంది."
   },
   "select": {
     "title": "స్క్రిప్ట్ ఫార్మాట్ / టెంప్లేట్",

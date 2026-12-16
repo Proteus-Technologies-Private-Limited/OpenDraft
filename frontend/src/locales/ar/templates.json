@@ -206,7 +206,7 @@
       "animation11": "رسوم متحركة، 11 دقيقة: {{minPages}}–{{maxPages}}",
       "animation22": "رسوم متحركة، 22 دقيقة: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "تقبل المسابقات من {{looseMinPages}} إلى {{looseMaxPages}} صفحة، وبين النطاقين يكون التحذير أخف."
+    "lengthLoose": "تقبل مسابقات كثيرة من {{looseMinPages}} إلى {{looseMaxPages}} صفحة، وبين النطاقين يكون التحذير أخف."
   },
   "select": {
     "title": "تنسيق السيناريو / القالب",

@@ -198,7 +198,7 @@
       "animation11": "ॲनिमेशन, 11 मिनिटे: {{minPages}}–{{maxPages}}",
       "animation22": "ॲनिमेशन, 22 मिनिटे: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "स्पर्धा {{looseMinPages}} ते {{looseMaxPages}} पाने स्वीकारतात; दोन्हींच्या मध्ये इशारा सौम्य असतो."
+    "lengthLoose": "अनेक स्पर्धा {{looseMinPages}} ते {{looseMaxPages}} पाने स्वीकारतात; दोन्हींच्या मध्ये इशारा सौम्य असतो."
   },
   "select": {
     "title": "स्क्रिप्ट फॉरमॅट / टेम्पलेट",

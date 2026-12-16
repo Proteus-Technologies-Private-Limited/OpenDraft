@@ -198,7 +198,7 @@
       "animation11": "Animasyon, 11 dakika: {{minPages}}–{{maxPages}}",
       "animation22": "Animasyon, 22 dakika: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Yarışmalar {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder; ikisi arasında uyarı daha hafiftir."
+    "lengthLoose": "Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder; ikisi arasında uyarı daha hafiftir."
   },
   "select": {
     "title": "Senaryo biçimi / şablon",
