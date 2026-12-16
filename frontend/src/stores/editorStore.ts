@@ -1,3 +1,4 @@
+import { cleanAltMap, type AltTextMap } from '../utils/altText';
 import { create } from 'zustand';
 import type { AppCommand } from '../utils/appCommands';
 import { useShallow } from 'zustand/react/shallow';
@@ -763,6 +764,8 @@ export interface CharacterProfile {
   sampleDialogue: string;
   /** Asset IDs of images associated with this character */
   images: string[];
+  /** Alt text of those images, by asset id (utils/altText). Absent = none described. */
+  imageAlts?: AltTextMap;
   /**
    * The named costumes the character wears (OpenDraft-only); scenes pick from
    * them. Optional, and absent on every profile written before costumes existed.
@@ -825,6 +828,8 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   };
   const traits = cleanTraits(prof.traits);
   if (Object.keys(traits).length) fields.traits = traits;
+  const imageAlts = cleanAltMap(prof.imageAlts);
+  if (Object.keys(imageAlts).length) fields.imageAlts = imageAlts;
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
@@ -873,6 +878,10 @@ export interface BeatInfo {
   x: number;           // custom-arrange: absolute X position on canvas
   y: number;           // custom-arrange: absolute Y position on canvas
   imageHeight: number; // pixels, 0 = default (140px)
+  /** The image's alt text (utils/altText). Absent = not described. */
+  imageAlt?: string;
+  /** The image is marked decorative: no description needed. */
+  imageDecorative?: boolean;
   linkPreviews?: BeatLinkPreview[]; // cached link preview metadata
   /** The plotlines this beat belongs to (utils/plotlines). Absent = none. */
   plotlineIds?: string[];
@@ -1026,7 +1035,7 @@ interface EditorState {
   /** Replace columns and beats together, as one undoable step. */
   setBeatBoard: (board: { beatColumns: BeatColumn[]; beats: BeatInfo[] }) => void;
   addBeat: (title: string, columnId: string) => void;
-  updateBeat: (id: string, updates: Partial<{ title: string; description: string; columnId: string; position: number; color: string; imageUrl: string; cardWidth: number; cardHeight: number; x: number; y: number; imageHeight: number; plotlineIds: string[]; sceneIds: string[] }>) => void;
+  updateBeat: (id: string, updates: Partial<{ title: string; description: string; columnId: string; position: number; color: string; imageUrl: string; imageAlt: string; imageDecorative: boolean; cardWidth: number; cardHeight: number; x: number; y: number; imageHeight: number; plotlineIds: string[]; sceneIds: string[] }>) => void;
   deleteBeat: (id: string) => void;
   // Beat undo/redo
   beatUndo: () => void;
@@ -1442,10 +1451,11 @@ export function renameCharacterData(data: CharacterData, from: string, to: strin
   if (source && target) {
     const merged: CharacterProfile = { ...target };
     for (const [k, v] of Object.entries(source) as [keyof CharacterProfile, unknown][]) {
-      if (k === 'name' || k === 'images' || k === 'voice' || k === 'costumes' || k === 'traits') continue;
+      if (k === 'name' || k === 'images' || k === 'imageAlts' || k === 'voice' || k === 'costumes' || k === 'traits') continue;
       if (typeof v === 'string' && v && !merged[k]) (merged as unknown as Record<string, unknown>)[k] = v;
     }
     merged.images = [...target.images, ...source.images.filter((i) => !target.images.includes(i))];
+    if (target.imageAlts || source.imageAlts) merged.imageAlts = { ...source.imageAlts, ...target.imageAlts };
     if (!target.voice && source.voice) merged.voice = source.voice;
     merged.costumes = mergeCostumes(target.costumes ?? [], source.costumes ?? []);
     const traits = mergeTraits(target.traits, source.traits);

@@ -1,5 +1,6 @@
 // Fountain format exporter
 import { pluginDataFountainBlock } from './pluginData';
+import { writerLanguage } from './documentLanguage';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
 import { jsonBlockRuns, mergeRuns, singleLine } from './nodeText';
@@ -373,7 +374,9 @@ export function exportFountain(doc: JSONContent, options: FountainExportOptions 
 
   if (!doc.content) return '';
 
-  const titlePageMeta = titlePageEntries(doc.content);
+  // The script's language rides on the title page (utils/documentInfoFormats).
+  const language = writerLanguage(doc);
+  const titlePageMeta = { ...titlePageEntries(doc.content), ...(language ? { Language: language } : {}) };
   const customTitle = readCustomTitleFields(doc.content);
   if (Object.keys(titlePageMeta).length > 0) {
     for (const [key, value] of Object.entries(titlePageMeta)) {

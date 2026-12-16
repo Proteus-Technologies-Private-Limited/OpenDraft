@@ -6,12 +6,19 @@
  * bundled faces the script export uses (utils/pdfUnicodeFont), and through the
  * same line drawing as the script (freeFlowText), so right-to-left lines are
  * reordered and Indic scripts shaped.
+ *
+ * The file is tagged (utils/pdfTags): headings, each frame as a figure with
+ * its alt text (utils/altText) and its caption, so a screen reader reads the
+ * storyboard in order; page numbers and frame borders are artifacts.
  */
 import type { jsPDF } from 'jspdf';
 import { embedUnicodeFonts, requiredUnicodeFaces, styleKey, type StyledText } from './pdfUnicodeFont';
 import { pdfTextKit } from './pdfTextKit';
 import { loadImageData, resolveImageUrl } from './imageAsset';
 import type { StoryboardFrame, StoryboardScene } from './storyboard';
+import { tagPdf } from './pdfTags';
+import { setDocumentInfo } from './pdfDocumentInfo';
+import { exportAlt, readAltText } from './altText';
 
 export interface StoryboardPdfText {
   title: string;
@@ -45,12 +52,14 @@ export async function storyboardToPdf(
   scenes: StoryboardScene[],
   scriptTitle: string,
   text: StoryboardPdfText,
-  options: { perRow?: number; load?: PictureLoader } = {},
+  options: { perRow?: number; load?: PictureLoader; language?: string | null } = {},
 ): Promise<Uint8Array> {
   const perRow = Math.max(1, Math.min(4, options.perRow ?? 3));
   const load = options.load ?? loadFrame;
   const { default: JsPDF } = await import('jspdf');
   const pdf: jsPDF = new JsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
+  const tags = tagPdf(pdf);
+  setDocumentInfo(pdf, { title: [text.title, scriptTitle].filter(Boolean).join(' — '), author: '', language: options.language ?? null, encrypted: false });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
   const usable = pageW - MARGIN * 2;
@@ -91,10 +100,10 @@ export async function storyboardToPdf(
 
   let y = MARGIN;
   pdf.setFontSize(14);
-  write(text.title, MARGIN, y + 10, 'bold');
+  tags.tag('H1', () => write(text.title, MARGIN, y + 10, 'bold'));
   if (scriptTitle) {
     pdf.setFontSize(10);
-    write(scriptTitle, pageW - MARGIN, y + 10, 'normal', { align: 'right' });
+    tags.tag('P', () => write(scriptTitle, pageW - MARGIN, y + 10, 'normal', { align: 'right' }));
   }
   y += 30;
 
@@ -104,13 +113,13 @@ export async function storyboardToPdf(
     y = MARGIN;
   };
 
-  const heading = (label: string, size: number, bold: boolean) => {
+  const heading = (label: string, size: number, bold: boolean, role: 'H2' | 'H3') => {
     const style = styleKey(bold, !bold);
     pdf.setFontSize(size);
     const lines = wrap(label, usable, style);
     // A heading never ends a page: it keeps at least one row of frames with it.
     ensure(lines.length * size * 1.25 + 6 + pictureH + captionLineH * 2);
-    lines.forEach((line, i) => write(line, MARGIN, y + size + i * size * 1.25, style));
+    tags.tag(role, () => lines.forEach((line, i) => write(line, MARGIN, y + size + i * size * 1.25, style)));
     y += lines.length * size * 1.25 + 6;
   };
 
@@ -131,19 +140,26 @@ export async function storyboardToPdf(
       ensure(rowH);
       row.forEach((frame, i) => {
         const x = MARGIN + i * (cellW + GAP);
-        pdf.setDrawColor(160);
-        pdf.setLineWidth(0.5);
-        pdf.rect(x, y, cellW, pictureH);
+        tags.artifact(() => {
+          pdf.setDrawColor(160);
+          pdf.setLineWidth(0.5);
+          pdf.rect(x, y, cellW, pictureH);
+        });
         const picture = pictures.get(pictureKey(frame));
         if (picture) {
           const box = fitPicture(picture.width, picture.height, cellW, pictureH);
-          pdf.addImage(picture.dataUrl, 'PNG', x + box.x, y + box.y, box.w, box.h);
+          const draw = () => pdf.addImage(picture.dataUrl, 'PNG', x + box.x, y + box.y, box.w, box.h);
+          // A decorative frame is decoration; any other is a figure, described by its alt
+          // text, or else by its caption, which a reader then hears with it.
+          const alt = readAltText(frame);
+          if (alt.decorative) tags.artifact(draw);
+          else tags.tag('Figure', draw, exportAlt(alt) || frame.caption.trim() || text.frame(start + i + 1));
         } else {
           pdf.setTextColor(140);
-          write(text.missing, x + cellW / 2, y + pictureH / 2, 'normal', { align: 'center', middle: true });
+          tags.tag('P', () => write(text.missing, x + cellW / 2, y + pictureH / 2, 'normal', { align: 'center', middle: true }));
           pdf.setTextColor(0);
         }
-        captions[i].forEach((line, n) => write(line, x, y + pictureH + 4 + captionSize + n * captionLineH, 'normal'));
+        tags.tag('Caption', () => captions[i].forEach((line, n) => write(line, x, y + pictureH + 4 + captionSize + n * captionLineH, 'normal')));
       });
       y += rowH + GAP;
     }
@@ -151,10 +167,10 @@ export async function storyboardToPdf(
 
   for (const scene of shown) {
     const shots = scene.shots.filter((s) => s.frames.length);
-    heading([scene.number, scene.heading].filter(Boolean).join('  '), 11, true);
+    heading([scene.number, scene.heading].filter(Boolean).join('  '), 11, true, 'H2');
     frames(scene.frames);
     for (const shot of shots) {
-      heading(shot.text, 9.5, false);
+      heading(shot.text, 9.5, false, 'H3');
       frames(shot.frames);
     }
     y += 6;
@@ -165,7 +181,7 @@ export async function storyboardToPdf(
     pdf.setPage(page);
     pdf.setFontSize(8);
     pdf.setTextColor(120);
-    write(text.page(page, total), pageW / 2, pageH - MARGIN / 2, 'normal', { align: 'center' });
+    tags.artifact(() => write(text.page(page, total), pageW / 2, pageH - MARGIN / 2, 'normal', { align: 'center' }));
   }
   return new Uint8Array(pdf.output('arraybuffer'));
 }

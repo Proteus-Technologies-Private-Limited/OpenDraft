@@ -47,5 +47,13 @@
   "accessibility": {
     "formattingControls": "أدوات التنسيق",
     "screenplayEditor": "محرر السيناريو"
+  },
+  "altText": {
+    "label": "نص بديل",
+    "help": "صِف ما تُظهره الصورة، للقرّاء الذين لا يستطيعون رؤيتها.",
+    "decorative": "زخرفية: لا شيء يفوت القارئ",
+    "for": "نص بديل لـ {{name}}",
+    "menu": "نص بديل…",
+    "short": "نص بديل"
   }
 }

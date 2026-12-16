@@ -25,6 +25,8 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { useEditorStore, type BeatInfo, type BeatLinkPreview } from '../stores/editorStore';
 import { api } from '../services/api';
 import {
@@ -402,6 +404,26 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
     [beat.id, onUpdate],
   );
 
+  // The image's alt text, opened from the image's own buttons.
+  const [altOpen, setAltOpen] = useState(false);
+  const altKeys = { alt: 'imageAlt', decorative: 'imageDecorative' };
+  const altButton = (
+    <button
+      className="beat-card-image-action-btn"
+      onClick={() => setAltOpen((open) => !open)}
+      aria-expanded={altOpen}
+      aria-label={t('common:altText.label')}
+      title={t('common:altText.label')}
+    >{t('common:altText.short')}</button>
+  );
+  const altEditor = altOpen && (
+    <AltTextField
+      className="beat-card-image-alt"
+      value={editableAltText(beat, altKeys)}
+      onChange={(next) => onUpdate(beat.id, { imageAlt: next.alt, imageDecorative: next.decorative })}
+    />
+  );
+
   const imgStyle: React.CSSProperties = isImgFull
     ? { flex: 1, maxHeight: 'none' }
     : imgH > 0
@@ -423,10 +445,11 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
       {beat.imageUrl && (
         <>
           <div className="beat-card-image" style={imgStyle}>
-            <img src={beat.imageUrl} alt="" style={imgElStyle} />
+            <img src={beat.imageUrl} alt={exportAlt(readAltText(beat, altKeys))} style={imgElStyle} />
             {!isImgFull && (
               <>
                 <div className="beat-card-image-actions">
+                  {altButton}
                   <button
                     className="beat-card-image-action-btn"
                     onClick={() => onUpdate(beat.id, { imageHeight: -1 })}
@@ -441,7 +464,7 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
                   )}
                   <button
                     className="beat-card-image-remove"
-                    onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0 })}
+                    onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
                     title={t('beatBoard.removeImage')}
                   >&times;</button>
                 </div>
@@ -455,6 +478,7 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
           </div>
           {isImgFull && (
             <div className="beat-card-image-actions-floating">
+              {altButton}
               <button
                 className="beat-card-image-action-btn"
                 onClick={() => onUpdate(beat.id, { imageHeight: 0 })}
@@ -462,11 +486,12 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
               >&#x229F;</button>
               <button
                 className="beat-card-image-remove"
-                onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0 })}
+                onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
                 title={t('beatBoard.removeImage')}
               >&times;</button>
             </div>
           )}
+          {altEditor}
         </>
       )}
 

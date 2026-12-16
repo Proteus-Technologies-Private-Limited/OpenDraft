@@ -32,6 +32,7 @@ interface TipTapNode {
  * page reopened with two stray lines of Action at the top and no title page —
  * on every save of a `.fountain` opened in place.
  */
+const LANGUAGE_KEY = '__language';
 const TITLE_PAGE_KEYS: Record<string, string> = {
   // i18n-ignore import-format data key, not UI text
   title: 'tpTitle',
@@ -55,6 +56,8 @@ const TITLE_PAGE_KEYS: Record<string, string> = {
   // Not a key in the spec's list, but the format is open key/value and this is
   // what `exportFountain` writes, so OpenDraft can read its own file back.
   'wga registration': 'tpWgaRegistration',
+  // The script's language (utils/documentInfoFormats): read on import, not a title-page field.
+  language: LANGUAGE_KEY,
 };
 
 /**
@@ -71,6 +74,7 @@ function parseTitlePage(lines: string[]): { next: number; nodes: TipTapNode[] } 
 
   const attrs: Record<string, unknown> = { field: 'title' };
   let found = false;
+  let sawLanguage = false;
   let i = 0;
   let currentKey: string | null = null;
 
@@ -81,6 +85,11 @@ function parseTitlePage(lines: string[]): { next: number; nodes: TipTapNode[] } 
     const m = /^([A-Za-z][A-Za-z ]*):\s*(.*)$/.exec(line);
     if (m) {
       currentKey = TITLE_PAGE_KEYS[m[1].trim().toLowerCase()] ?? null;
+      if (currentKey === LANGUAGE_KEY) {
+        sawLanguage = true;
+        currentKey = null;
+        continue;
+      }
       if (currentKey && m[2].trim() !== '') {
         attrs[currentKey] = m[2].trim();
         found = true;
@@ -99,11 +108,12 @@ function parseTitlePage(lines: string[]): { next: number; nodes: TipTapNode[] } 
     return { next: 0, nodes: [] };
   }
 
-  if (!found) return { next: 0, nodes: [] };
+  // A title page holding only the script's language is still read, so its line is not taken for action.
+  if (!found) return { next: sawLanguage ? i : 0, nodes: [] };
   // Expanded into the laid-out run the paginator and exporters measure, rather
   // than the single attrs-only node this used to return — see titlePageBlocks.
   const blocks = buildTitlePageBlocks(attrs as TitlePageFields) as TipTapNode[];
-  if (blocks.length === 0) return { next: 0, nodes: [] };
+  if (blocks.length === 0) return { next: sawLanguage ? i : 0, nodes: [] };
   return { next: i, nodes: blocks };
 }
 
@@ -308,10 +318,8 @@ export function parseFountain(text: string): TipTapNode {
   let i = 0;
 
   const titlePage = parseTitlePage(lines);
-  if (titlePage.nodes.length > 0) {
-    nodes.push(...titlePage.nodes);
-    i = titlePage.next;
-  }
+  nodes.push(...titlePage.nodes);
+  i = titlePage.next;
   // A `===` page break applies to whatever element comes next.
   let pendingPageBreak = false;
 

@@ -81,7 +81,10 @@
       "thriller": "Thriller",
       "war": "Guerra",
       "western": "Faroeste"
-    }
+    },
+    "language": "Idioma",
+    "languageHelp": "O idioma em que o roteiro está escrito. Os arquivos exportados o declaram, para que leitores de tela os leiam com a voz certa.",
+    "languageFromText": "Deduzir pelo texto"
   },
   "treatment": {
     "placeholder": "Comece a escrever seu tratamento…",

@@ -16,6 +16,7 @@
  */
 
 import { t } from '../i18n';
+import { languageTag } from './altText';
 
 export type Pacing = 'brisk' | 'standard' | 'measured';
 
@@ -66,6 +67,13 @@ export const MAX_GENRES = 20;
 export interface ScriptProfile {
   pacing: Pacing;
   genres: string[];
+  /**
+   * The language the script is written in, as a BCP 47 tag, when the writer
+   * has said. Exports declare it so screen readers speak the file in the right
+   * voice; absent, they fall back to what the text makes clear
+   * (utils/documentLanguage).
+   */
+  language?: string;
 }
 
 export const DEFAULT_SCRIPT_PROFILE: ScriptProfile = { pacing: DEFAULT_PACING, genres: [] };
@@ -121,5 +129,6 @@ export function normalizeScriptProfile(raw: unknown): ScriptProfile {
   if (!value || typeof value !== 'object') return DEFAULT_SCRIPT_PROFILE;
   const v = value as Record<string, unknown>;
   const pacing = PACING_OPTIONS.some((o) => o.id === v.pacing) ? (v.pacing as Pacing) : DEFAULT_PACING;
-  return { pacing, genres: normalizeGenres(v.genres) };
+  const language = languageTag(v.language);
+  return { pacing, genres: normalizeGenres(v.genres), ...(language ? { language } : {}) };
 }

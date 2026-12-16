@@ -23,6 +23,10 @@ export interface StoryboardFrame {
   projectId: string;
   filename: string | null;
   caption: string;
+  /** What the frame shows, for readers who cannot see it (utils/altText). Absent = not described. */
+  alt?: string;
+  /** Marked as adding nothing a reader would miss. */
+  decorative?: boolean;
 }
 
 /** The frames in an attribute value, dropping anything that is not one. */
@@ -38,6 +42,8 @@ export function readStoryboard(value: unknown): StoryboardFrame[] {
       projectId: f.projectId,
       filename: typeof f.filename === 'string' ? f.filename : null,
       caption: typeof f.caption === 'string' ? f.caption : '',
+      ...(typeof f.alt === 'string' && f.alt ? { alt: f.alt } : {}),
+      ...(f.decorative === true ? { decorative: true } : {}),
     }];
   });
 }

@@ -14,6 +14,7 @@
  * the DOCX carries Word's own pagination, not ours, so a reader who changes the
  * margins or the font still gets a correct document.
  */
+import { docxAltText, exportAlt, readAltText } from './altText';
 import {
   Paragraph,
   TextRun,
@@ -179,13 +180,16 @@ export function buildAvTable(
           const { w, h } = frameSize(widthPt, row.image?.aspect);
           try {
             children = [new Paragraph({
-              children: [new ImageRun({ type: loaded.type, data: loaded.data, transformation: { width: w, height: h } })],
+              children: [new ImageRun({
+                type: loaded.type, data: loaded.data, transformation: { width: w, height: h },
+                altText: docxAltText(readAltText(row.image), 'Storyboard frame'), // i18n-ignore: the picture's internal name in the file
+              })],
             })];
           } catch {
             children = [new Paragraph({ children: [new TextRun({ text: '', font: opts.font, size: opts.sizeHalfPt })] })];
           }
         } else {
-          const label = row.image ? (row.image.alt || '') : '';
+          const label = row.image ? exportAlt(readAltText(row.image)) : '';
           children = [new Paragraph({
             children: [new TextRun({ text: label, font: runFont(label, opts.font), size: opts.sizeHalfPt, italics: true })],
           })];

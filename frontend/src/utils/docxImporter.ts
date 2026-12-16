@@ -14,9 +14,12 @@
 // Returned alongside the document is a list of warnings and a count of
 // paragraphs that fell back to 'action' so the caller can show a summary.
 
+import { languageTag } from './altText';
+import { scriptLanguage } from './pdfDocumentInfo';
+import type { JSONContent } from '@tiptap/react';
 import JSZip from 'jszip';
 import { DOCX_DUAL_SEPARATOR_STYLE } from './dualDialogue';
-import { singleLine } from './nodeText';
+import { jsonBlockText, singleLine } from './nodeText';
 import { docxHexToCss, wordHighlightToCss } from './docxColors';
 import { buildTitlePageBlocks, type TitlePageFields } from './titlePageBlocks';
 import { t } from '../i18n';
@@ -39,6 +42,8 @@ export interface DocxParseResult {
   scriptTitle: string;
   warnings: string[];
   ambiguousCount: number;
+  /** The document's language (its default `w:lang`), or null when it names none. */
+  language: string | null;
 }
 
 // --- Constants ---
@@ -902,5 +907,22 @@ export async function parseDocx(buf: ArrayBuffer): Promise<DocxParseResult> {
     scriptTitle,
     warnings,
     ambiguousCount,
+    language: docxLanguage(stylesXml, content),
   };
+}
+
+/**
+ * The language a Word file declares for its text: the default run language in
+ * its styles. Word keeps one for Latin text (`w:val`), one for East Asian
+ * (`w:eastAsia`) and one for complex scripts (`w:bidi`) — Hindi or Arabic text
+ * in a file whose Latin default is still en-US is the common case — so the
+ * one that matches the text wins, and the Latin one otherwise.
+ */
+export function docxLanguage(stylesXml: Document | null, content: readonly TipTapNode[]): string | null {
+  const lang = stylesXml?.getElementsByTagName('w:docDefaults')[0]?.getElementsByTagName('w:lang')[0];
+  if (!lang) return null;
+  const tags = ['w:val', 'w:bidi', 'w:eastAsia'].map((name) => languageTag(lang.getAttribute(name)));
+  const text = content.map((node) => jsonBlockText(node as JSONContent)).join('\n');
+  const detected = scriptLanguage(text);
+  return tags.find((tag) => tag && detected && tag.split('-')[0].toLowerCase() === detected) ?? tags[0] ?? null;
 }
