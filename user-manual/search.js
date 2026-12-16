@@ -79,6 +79,9 @@
 
     // Formatting
     { page: 'Formatting', title: 'Formatting', section: '', text: 'Bold italic underline fonts text styling. Screenplay formatting conventions.', url: 'formatting.html' },
+    { page: 'Formatting', title: 'Stage Plays and Musicals', section: 'Page Breaks', text: 'Stage play UK run-in character name beside speech. Musical song titles lyrics dual dialogue. Cast list setting At Rise. Every act and scene on a new page. Cont. Play title page genre line. Act scene page numbers.', url: 'formatting.html#stage-formats' },
+    { page: 'Page Setup', title: 'Act-Scene-Page Numbers', section: 'Header and Footer', text: 'act-scene-page header field II-1-51 stage play page numbering act scene page.', url: 'page-setup.html#act-scene-page' },
+    { page: 'Script Statistics', title: 'Musical Numbers Report', section: 'Reports', text: 'Musical numbers songs list act scene title singers report CSV PDF.', url: 'script-statistics.html#musical-numbers' },
     { page: 'Formatting', title: 'Text Styling', section: 'Text Style', text: 'Bold Cmd B. Italic Cmd I. Underline Cmd U. Toggle style. Toolbar buttons. Select text apply style.', url: 'formatting.html#text-style' },
     { page: 'Formatting', title: 'Fonts', section: 'Fonts', text: 'Courier font 12pt size. Courier Prime default modern readable. Courier New classic. Courier Final Draft. Font picker search preview toolbar. Page-level character-level. Serif sans-serif monospace typewriter display decorative handwriting title page fonts. Not installed greyed out.', url: 'formatting.html#fonts' },
     { page: 'Formatting', title: 'Adding Your Own Fonts', section: 'Fonts', text: 'Custom fonts install TTF OTF WOFF font files. Format Fonts dialog. Drag and drop font. Use fonts installed on this device. Embedded in exported PDF.', url: 'formatting.html#custom-fonts' },

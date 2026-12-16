@@ -34,6 +34,8 @@ export const MUSICAL_TEMPLATE: FormattingTemplate = {
   starterDocument: STARTER,
   rules: {
     ...STAGE_PLAY_TEMPLATE.rules,
+    // A new format: a scene opens with its Setting, as the play guides set out.
+    sceneHeading: { ...STAGE_PLAY_TEMPLATE.rules.sceneHeading, nextOnEnter: 'setting' },
     lyrics: rule('lyrics', 'Lyrics', true, {
       textTransform: 'uppercase',
       leftIndent: 2.00,

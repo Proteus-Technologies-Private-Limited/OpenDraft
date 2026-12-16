@@ -11,7 +11,7 @@
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_ID, type FormattingTemplate } from '../stores/formattingTypes';
-import { useEditorStore } from '../stores/editorStore';
+import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
 
 const DEFAULT_DOC = {
   type: 'doc',
@@ -32,7 +32,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   // Industry Standard is the implicit default — store represents it as null.
   const idForStore = tpl && templateId !== INDUSTRY_STANDARD_ID ? templateId : null;
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
-  if (tpl) adoptTemplatePageLayout(tpl);
+  adoptTemplatePageLayout(tpl);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast
@@ -57,8 +57,17 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
  * empty script: the page settings are the document's, and a format applied to
  * a script with content restyles it without touching them.
  */
-export function adoptTemplatePageLayout(tpl: FormattingTemplate): void {
-  if (!tpl.pageLayout) return;
+export function adoptTemplatePageLayout(tpl: Pick<FormattingTemplate, 'pageLayout'> | null | undefined): void {
   const store = useEditorStore.getState();
-  store.setPageLayout({ ...store.pageLayout, ...tpl.pageLayout });
+  const current = store.pageLayout;
+  // The page itself (paper and margins) is the writer's; everything else starts
+  // from the defaults, so the last format's (Cont.), act-scene-page header and
+  // scene breaks never carry over into a script in another format.
+  const page: Partial<PageLayout> = {
+    pageWidth: current.pageWidth, pageHeight: current.pageHeight,
+    topMargin: current.topMargin, bottomMargin: current.bottomMargin,
+    leftMargin: current.leftMargin, rightMargin: current.rightMargin,
+    headerMargin: current.headerMargin, footerMargin: current.footerMargin,
+  };
+  store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...page, ...(tpl?.pageLayout ?? {}) });
 }

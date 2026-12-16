@@ -45,7 +45,7 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
@@ -791,7 +791,7 @@ export async function exportDocx(
   }
 
   // Element ids the active template requires to start a new page (e.g. TV newAct).
-  const forceBreakIds = getForceBreakIds();
+  const forceBreakIds = withLayoutBreaks(getForceBreakIds(), layout);
   // Blank lines before each element, from the same template the editor
   // paginates with — resolved once so the whole document uses one answer.
   const spaceBeforeLines = getSpaceBefore();

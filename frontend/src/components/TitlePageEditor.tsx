@@ -316,8 +316,10 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
     showToast(t('titlePage.synced'), 'success');
   }, [t]);
 
+  // Genre is a play's field; any script that already has one (an imported
+  // Fountain Genre:, say) shows it too, so the writer can see and clear it.
   const showField = (id: string): boolean =>
-    id === 'tpGenre' ? !!activeTpFields?.includes(id) : !activeTpFields || activeTpFields.includes(id);
+    id === 'tpGenre' ? !!activeTpFields?.includes(id) || !!initial.data.tpGenre : !activeTpFields || activeTpFields.includes(id);
 
   // Preview = the classic layout from the LIVE fields + the current images
   // (classified above/below the title), so it matches what Apply produces.

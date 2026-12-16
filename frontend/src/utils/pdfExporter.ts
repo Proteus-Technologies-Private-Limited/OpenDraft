@@ -14,7 +14,7 @@ export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { highlightCharacterLines } from './characterHighlight';
-import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './pageBreaks';
+import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { resolveImageUrl, loadImageData } from './imageAsset';
@@ -1410,7 +1410,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   }
 
   // Element ids the active template requires to start a new page (e.g. TV newAct).
-  const forceBreakIds = options?.template ? new Set(options.template.forceBreakBefore ?? []) : getForceBreakIds();
+  const forceBreakIds = withLayoutBreaks(options?.template ? new Set(options.template.forceBreakBefore ?? []) : getForceBreakIds(), layout);
   // Blank lines before each element, from the same template the editor
   // paginates with — resolved once so the whole document uses one answer.
   const spaceBeforeLines = options?.template

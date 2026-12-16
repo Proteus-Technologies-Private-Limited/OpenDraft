@@ -45,6 +45,13 @@ export function getForceBreakIds(): Set<string> {
   }
 }
 
+/** The format's forced breaks with the script's own (PageLayout.pageBreaksBefore) added. */
+export function withLayoutBreaks(ids: Set<string>, layout: { pageBreaksBefore?: unknown } | null | undefined): Set<string> {
+  const extra = Array.isArray(layout?.pageBreaksBefore) ? layout.pageBreaksBefore.filter((id): id is string => typeof id === 'string') : [];
+  if (!extra.length || extra.every((id) => ids.has(id))) return ids;
+  return new Set([...ids, ...extra]);
+}
+
 /**
  * True when this node must open its own page.
  *
@@ -61,7 +68,7 @@ export function startsOwnPage(
   if (node.attrs?.startsNewPage === true) return true;
   if (opts.lockedPages && startsLockedPage(node.attrs)) return true;
   const id = elementIdOf(node);
-  return forceBreakIds.has(id) && templateBreakApplies(id, opts.after);
+  return forceBreakIds.has(id) && templateBreakApplies(id, opts.after, forceBreakIds);
 }
 
 /**
@@ -71,10 +78,13 @@ export function startsOwnPage(
  * A New Act heads the page its first scene starts on. A format that starts
  * every scene on a new page (a stage play, a multi-cam sitcom) otherwise left
  * the act's heading alone on a page of its own. Two acts in a row still break:
- * each is a page of its own.
+ * each is a page of its own. Only when the act heading opened the page itself,
+ * as it does when acts break too: a format that breaks before scenes but not
+ * acts still starts a scene after a mid-page act heading on a new page.
  */
-export function templateBreakApplies(id: string, after: string | null | undefined): boolean {
-  return after !== 'newAct' || id === 'newAct';
+export function templateBreakApplies(id: string, after: string | null | undefined, forceBreakIds?: ReadonlySet<string>): boolean {
+  if (after !== 'newAct' || id === 'newAct') return true;
+  return !!forceBreakIds && !forceBreakIds.has('newAct');
 }
 
 /** The element id of the last printing node in `nodes` before index `index`, or null. */

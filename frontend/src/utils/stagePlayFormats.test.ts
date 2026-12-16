@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { computeBreaks, buildTemplateHints } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT, resolveHFFields, type PageLayout } from '../stores/editorStore';
 import { block, doc, pmDoc } from '../test/screenplaySchema';
-import { templateBreakApplies, startsOwnPage } from './pageBreaks';
+import { templateBreakApplies, startsOwnPage, withLayoutBreaks } from './pageBreaks';
 import { actScenesByPage, formatActScenePage, pageOfFromBreaks, usesActScenePage } from './actScenePages';
 import { collectMusicalNumbers } from './musicalNumbers';
 import { buildTitlePageBlocks, titlePageLines } from './titlePageBlocks';
@@ -52,6 +52,33 @@ describe('an act heads the page its first scene starts on', () => {
     expect(templateBreakApplies('sceneHeading', 'action')).toBe(true);
     const ids = new Set(['sceneHeading']);
     expect(startsOwnPage({ type: 'sceneHeading', attrs: { startsNewPage: true } }, ids, { after: 'newAct' })).toBe(true);
+  });
+
+  it('breaks before a scene after an act heading that did not open the page', () => {
+    // A format that breaks before scenes but not acts: the act heading sits mid-page.
+    const scenesOnly = new Set(['sceneHeading']);
+    expect(templateBreakApplies('sceneHeading', 'newAct', scenesOnly)).toBe(true);
+    expect(startsOwnPage({ type: 'sceneHeading' }, scenesOnly, { after: 'newAct' })).toBe(true);
+    // Acts break too: the act opened the page, and its first scene shares it.
+    expect(templateBreakApplies('sceneHeading', 'newAct', new Set(['newAct', 'sceneHeading']))).toBe(false);
+  });
+});
+
+describe('the script\'s own page breaks', () => {
+  it('adds them to the format\'s, and leaves a script without them as it was', () => {
+    const format = new Set(['newAct']);
+    expect([...withLayoutBreaks(format, { pageBreaksBefore: ['sceneHeading'] })]).toEqual(['newAct', 'sceneHeading']);
+    expect(withLayoutBreaks(format, {})).toBe(format);
+    expect(withLayoutBreaks(format, null)).toBe(format);
+  });
+
+  it('starts a new stage play on scene breaks, and leaves an existing one alone', () => {
+    const scenes = doc(block('newAct', 'ACT I'), block('sceneHeading', 'SCENE 1'), block('action', 'x'), block('sceneHeading', 'SCENE 2'));
+    const hints = buildTemplateHints(STAGE_PLAY_TEMPLATE);
+    const existing = computeBreaks(pmDoc(scenes), DEFAULT_PAGE_LAYOUT, hints);
+    const fresh = computeBreaks(pmDoc(scenes), { ...DEFAULT_PAGE_LAYOUT, ...STAGE_PLAY_TEMPLATE.pageLayout }, hints);
+    expect(existing.breaks.map((b) => b.nodeIndex)).toEqual([]);
+    expect(fresh.breaks.map((b) => b.nodeIndex)).toEqual([3]);
   });
 });
 
@@ -104,11 +131,13 @@ describe('act-scene-page numbers', () => {
 });
 
 describe('the stage play format', () => {
-  it('starts every act and scene on a new page, with the cast list on and (Cont.)', () => {
-    expect(STAGE_PLAY_TEMPLATE.forceBreakBefore).toEqual(['newAct', 'sceneHeading']);
+  it('starts every act on a new page, and a new play every scene too, with the cast list on and (Cont.)', () => {
+    expect(STAGE_PLAY_TEMPLATE.forceBreakBefore).toEqual(['newAct']);
+    expect(STAGE_PLAY_TEMPLATE.pageLayout?.pageBreaksBefore).toEqual(['sceneHeading']);
     expect(STAGE_PLAY_TEMPLATE.rules.castList.enabled).toBe(true);
     expect(STAGE_PLAY_TEMPLATE.pageLayout?.moresContds?.contdText).toBe('(Cont.)');
-    expect(STAGE_PLAY_TEMPLATE.rules.sceneHeading.nextOnEnter).toBe('setting');
+    // Enter after a scene heading stays as it was for existing plays; the new formats open on Setting.
+    expect(STAGE_PLAY_TEMPLATE.rules.sceneHeading.nextOnEnter).toBe('stageDirection');
     expect(STAGE_PLAY_TEMPLATE.rules.setting.nextOnEnter).toBe('atRise');
   });
 

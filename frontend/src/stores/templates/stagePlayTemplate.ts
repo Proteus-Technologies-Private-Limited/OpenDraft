@@ -49,6 +49,7 @@ const STARTER: StarterNode[] = [...STAGE_FRONT_MATTER, ...STAGE_OPENING];
 export const STAGE_PAGE_LAYOUT: Partial<PageLayout> = {
   headerContent: { left: '', center: '', right: '{act-scene-page}' },
   moresContds: { characterContd: true, dialogueBreakContd: true, contdText: '(Cont.)', moreText: '(MORE)' },
+  pageBreaksBefore: ['sceneHeading'],
 };
 
 export const STAGE_PLAY_TEMPLATE: FormattingTemplate = {
@@ -62,9 +63,12 @@ export const STAGE_PLAY_TEMPLATE: FormattingTemplate = {
   scriptTypeGroup: 'Stage',
   scriptTypeTagline: 'Theater script (acts, scenes, centered characters)',
   pageTimeSeconds: 60,
-  // Stage convention: each act and each scene starts on its own page. An act's
-  // first scene shares the act's page (utils/pageBreaks templateBreakApplies).
-  forceBreakBefore: ['newAct', 'sceneHeading'],
+  // Stage convention: each act and each scene starts on its own page. The
+  // scene breaks come with the page settings a new play starts on
+  // (STAGE_PAGE_LAYOUT.pageBreaksBefore), so a play already in this format
+  // keeps its pages. An act's first scene shares the act's page
+  // (utils/pageBreaks templateBreakApplies).
+  forceBreakBefore: ['newAct'],
   starterDocument: STARTER,
   pageLayout: STAGE_PAGE_LAYOUT,
   titlePageFields: ['tpTitle', 'tpGenre', 'tpCredit', 'tpWrittenBy', 'tpDraft', 'tpDraftDate', 'tpContact', 'tpCopyright', 'tpNotes'],
@@ -76,7 +80,8 @@ export const STAGE_PLAY_TEMPLATE: FormattingTemplate = {
       textTransform: 'uppercase',
       textAlign: 'center',
       marginTop: 18,
-      nextOnEnter: 'setting',
+      // Enter stays where it always went; Setting: is in the element menu.
+      nextOnEnter: 'stageDirection',
       nextOnTab: 'character',
       placeholder: 'SCENE 1',
     }),

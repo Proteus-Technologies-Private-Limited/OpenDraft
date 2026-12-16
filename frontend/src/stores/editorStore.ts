@@ -460,6 +460,11 @@ export interface PageLayout {
   /** Dialogue continuation ("Mores & Continueds") config. Optional for back-compat
    *  with documents saved before this existed — read via resolveMoresContds(). */
   moresContds?: MoresContds;
+  /** Elements this script starts on a new page on top of its format's own breaks
+   *  (utils/pageBreaks withLayoutBreaks). Given to a script that starts on a format
+   *  asking for them — a new stage play breaks before every scene — so a script
+   *  already in that format keeps the pages it has. */
+  pageBreaksBefore?: string[];
   /** Footnote/endnote config. Optional for back-compat with documents saved
    *  before this existed — read via resolveFootnotes(). */
   footnotes?: FootnoteSettings;

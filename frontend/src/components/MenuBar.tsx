@@ -2448,6 +2448,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       await downloadTextExport(kind, exportJSON(editor), documentTitle, {
         template: useFormattingTemplateStore.getState().getActiveTemplate(),
         leftMargin: s.pageLayout.leftMargin,
+        pageBreaksBefore: s.pageLayout.pageBreaksBefore,
         sceneNumbersVisible: s.sceneNumbersVisible,
         sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
       });

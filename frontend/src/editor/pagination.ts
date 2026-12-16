@@ -18,7 +18,7 @@ import { findTitlePageRegion, titlePageNodeInfo } from '../utils/titlePageRegion
 import { customTitleBlockLines } from '../utils/customTitlePage';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { isNonPrintingType } from '../utils/nonPrinting';
-import { laysItselfOut, templateBreakApplies } from '../utils/pageBreaks';
+import { laysItselfOut, templateBreakApplies, withLayoutBreaks } from '../utils/pageBreaks';
 import { actScenesByPage, pageOfFromBreaks, usesActScenePage, type ActScene } from '../utils/actScenePages';
 import { lockedPageLabels, lockedPageOf, startPages, startsLockedPage, type PageAnchor } from '../utils/lockedPages';
 import {
@@ -77,6 +77,20 @@ export interface HintSource extends SpaceBeforeSource {
 // computeBreaks runs on every doc change, so cache the derived Set per template
 // object rather than rebuilding it on each keystroke.
 const hintCache = new WeakMap<object, TemplateHints>();
+
+const layoutHintCache = new WeakMap<TemplateHints, { key: string; hints: TemplateHints }>();
+
+/** The hints with the script's own page breaks (PageLayout.pageBreaksBefore) added. */
+function hintsWithLayoutBreaks(hints: TemplateHints, layout: PageLayout): TemplateHints {
+  const merged = withLayoutBreaks(hints.forceBreakBefore, layout);
+  if (merged === hints.forceBreakBefore) return hints;
+  const key = [...merged].join('\u0000');
+  const cached = layoutHintCache.get(hints);
+  if (cached?.key === key) return cached.hints;
+  const next = { ...hints, forceBreakBefore: merged };
+  layoutHintCache.set(hints, { key, hints: next });
+  return next;
+}
 
 /** Derive pagination hints from a formatting template (memoized per template object). */
 export function buildTemplateHints(tpl: HintSource | null | undefined): TemplateHints {
@@ -517,7 +531,7 @@ export function computeBreaks(
   // null not one line below behaves differently from before footnotes existed.
   plan: FootnotePlan | null = null,
 ): PaginationState {
-  let result = computeBreaksUnlabelled(doc, layout, hints, plan);
+  let result = computeBreaksUnlabelled(doc, layout, hintsWithLayoutBreaks(hints, layout), plan);
   const labels = lockedLabelsFor(doc, result);
   if (labels) result = { ...result, pageLabels: labels };
   if (usesActScenePage(layout)) {
@@ -854,7 +868,7 @@ function computeBreaksUnlabelled(
     while (before >= 0 && isNonPrintingType(nodes[before].typeName)) before--;
     const forceBreak = lineCount > 0
       && !node.continuation && (node.startsNewPage || (hints.forceBreakBefore.has(node.elementId)
-        && templateBreakApplies(node.elementId, nodes[before]?.elementId)));
+        && templateBreakApplies(node.elementId, nodes[before]?.elementId, hints.forceBreakBefore)));
 
     // Lines this page still has for script, once room is held back for the
     // footnotes it would then be carrying.

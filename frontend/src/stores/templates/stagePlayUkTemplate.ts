@@ -23,6 +23,7 @@ export const STAGE_PLAY_UK_TEMPLATE: FormattingTemplate = {
   scriptTypeTagline: 'Theater script, UK layout (names beside the speech)',
   rules: {
     ...base,
+    sceneHeading: { ...base.sceneHeading, nextOnEnter: 'setting' },
     character: rule('character', 'Character', true, {
       bold: true,
       textTransform: 'uppercase',

@@ -26,6 +26,7 @@ import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
+import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 
 export { cueName };
 
@@ -73,6 +74,8 @@ export interface BuiltInReport {
   label: string;
   description: string;
   build: (input: ReportInput) => ReportTable;
+  /** Whether the report fits this script; left out, it always does. */
+  appliesTo?: (doc: JSONContent, templateId: string) => boolean;
 }
 
 
@@ -714,7 +717,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
-  { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport },
+  { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport,
+    appliesTo: (doc, templateId) => templateId === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];

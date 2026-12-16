@@ -269,6 +269,37 @@ export function lineSpacingFromElementSettings(settings: readonly FDXElementSpac
   return importedLineSpacing(spacings);
 }
 
+/**
+ * The title-page fields read off an .fdx title page's lines, top to bottom.
+ * Final Draft keeps no field names there, so this goes by what each line looks like.
+ */
+export function titlePageFieldsFromLines(tpTexts: readonly string[]): Record<string, string> {
+  // Heuristic: first line is title, look for "Written by" / "by" pattern for author
+  const tpAttrs: Record<string, string> = { field: 'title', tpTitle: '', tpGenre: '', tpWrittenBy: '', tpBasedOn: '', tpDraft: '', tpDraftDate: '', tpContact: '', tpCopyright: '', tpWgaRegistration: '', tpNotes: '' };
+  if (tpTexts.length > 0) tpAttrs.tpTitle = tpTexts[0];
+  for (let i = 1; i < tpTexts.length; i++) {
+    const t = tpTexts[i];
+    const credit = (line: string | undefined) => !!line && /^(written\s+by|by)$/i.test(line);
+    if (i === 1 && !credit(t) && credit(tpTexts[i + 1]) && !/^(based\s+on|from)|copyright|\u00a9|draft/i.test(t)) {
+      // A line between the title and the credit is the play's genre ("A Comedy
+      // in Two Acts"), as the FDX export writes it.
+      tpAttrs.tpGenre = t;
+    } else if (/^(written\s+by|by)$/i.test(t) && i + 1 < tpTexts.length) {
+      tpAttrs.tpWrittenBy = tpTexts[i + 1];
+      i++; // skip next
+    } else if (/^(based\s+on|from)/i.test(t)) {
+      tpAttrs.tpBasedOn = t;
+    } else if (/copyright|\u00a9/i.test(t)) {
+      tpAttrs.tpCopyright = t;
+    } else if (/draft/i.test(t)) {
+      tpAttrs.tpDraft = t;
+    } else if (/@|\.com|phone|\d{3}[-.)\s]\d{3}/i.test(t)) {
+      tpAttrs.tpContact = tpAttrs.tpContact ? `${tpAttrs.tpContact}\n${t}` : t;
+    }
+  }
+  return tpAttrs;
+}
+
 export function parseFDX(xmlString: string): TipTapNode {
   return parseFDXFull(xmlString).doc;
 }
@@ -377,24 +408,7 @@ export function parseFDXFull(xmlString: string): FDXParseResult {
       const text = p.querySelector('Text')?.textContent?.trim();
       if (text) tpTexts.push(text);
     }
-    // Heuristic: first line is title, look for "Written by" / "by" pattern for author
-    const tpAttrs: Record<string, string> = { field: 'title', tpTitle: '', tpWrittenBy: '', tpBasedOn: '', tpDraft: '', tpDraftDate: '', tpContact: '', tpCopyright: '', tpWgaRegistration: '', tpNotes: '' };
-    if (tpTexts.length > 0) tpAttrs.tpTitle = tpTexts[0];
-    for (let i = 1; i < tpTexts.length; i++) {
-      const t = tpTexts[i];
-      if (/^(written\s+by|by)$/i.test(t) && i + 1 < tpTexts.length) {
-        tpAttrs.tpWrittenBy = tpTexts[i + 1];
-        i++; // skip next
-      } else if (/^(based\s+on|from)/i.test(t)) {
-        tpAttrs.tpBasedOn = t;
-      } else if (/copyright|\u00a9/i.test(t)) {
-        tpAttrs.tpCopyright = t;
-      } else if (/draft/i.test(t)) {
-        tpAttrs.tpDraft = t;
-      } else if (/@|\.com|phone|\d{3}[-.)\s]\d{3}/i.test(t)) {
-        tpAttrs.tpContact = tpAttrs.tpContact ? `${tpAttrs.tpContact}\n${t}` : t;
-      }
-    }
+    const tpAttrs = titlePageFieldsFromLines(tpTexts);
     // Expanded into the laid-out run the paginator and exporters measure,
     // rather than the single attrs-only node this used to push (issue #52).
     // The file's own page height decides the spacer counts, so a Letter-sized
