@@ -11,8 +11,7 @@
 // Header/footer field placeholders ({page}, {pages}, {title}, {date},
 // {revision}) are translated to Word PAGE / NUMPAGES fields where applicable
 // and resolved to static text otherwise.
-import { documentLanguage } from './documentLanguage';
-import { titlePageAuthor } from './pdfDocumentInfo';
+import { writerLanguage } from './documentLanguage';
 import { docxAltText, readAltText, type AltText } from './altText';
 import {
   Document,
@@ -598,7 +597,7 @@ export interface DocxExportOptions {
  * (Arabic, the Indic scripts, Thai…) each have their own slot, and Word reads
  * the language of such text from that slot, not from the Latin one.
  */
-export function docxLanguage(tag: string): { value: string; eastAsia?: string; bidirectional?: string } {
+export function docxRunLanguage(tag: string): { value: string; eastAsia?: string; bidirectional?: string } {
   const base = tag.split('-')[0].toLowerCase();
   if (['zh', 'ja', 'ko'].includes(base)) return { value: tag, eastAsia: tag };
   if (['ar', 'fa', 'ur', 'he', 'yi', 'hi', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa', 'mr', 'or', 'th', 'si', 'ne'].includes(base)) {
@@ -616,7 +615,8 @@ export async function exportDocx(
   const { saveFile } = await import('./fileOps');
   const filename = `${sanitizeExportFilename(title)}.docx`;
   // Read before the copy below, which keeps only the document.
-  const language = documentLanguage(doc);
+  // Only a language the writer set: Word marks every run with it, and a guess would be wrong in spell-check too.
+  const language = writerLanguage(doc);
   // Labels for numbered elements, on a copy; the same document when none are.
   doc = withElementNumbers(doc, {
     visible: options?.elementNumbersVisible !== false,
@@ -1039,10 +1039,8 @@ export async function exportDocx(
     });
   }
 
-  // The writer is the file's author when the title page that names them is in it, as in the PDF.
-  const author = excludeTitlePage ? '' : titlePageAuthor(titleRegionNodes);
   const document = new Document({
-    creator: author || 'OpenDraft',
+    creator: 'OpenDraft',
     title: docTitle,
     ...(Object.keys(footnotesMap).length > 0 ? { footnotes: footnotesMap } : {}),
     ...(Object.keys(endnotesMap).length > 0 ? { endnotes: endnotesMap } : {}),
@@ -1050,7 +1048,7 @@ export async function exportDocx(
       default: {
         document: {
           // The script's language, so Word checks its spelling and screen readers speak it in that voice.
-          run: { font: docFont, size: FONT_SIZE_HALFPT, ...(language ? { language: docxLanguage(language) } : {}) },
+          run: { font: docFont, size: FONT_SIZE_HALFPT, ...(language ? { language: docxRunLanguage(language) } : {}) },
           paragraph: {
             spacing: { line: LINE_HEIGHT_PT * TWIPS_PER_POINT, lineRule: LineRuleType.EXACT },
           },

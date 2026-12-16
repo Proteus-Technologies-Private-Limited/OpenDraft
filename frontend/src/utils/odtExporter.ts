@@ -15,7 +15,7 @@ import { jsonBlockRuns, jsonBlockText, type Run } from './nodeText';
 import { FD_INDENTS, STYLE_NAMES, applyPrintStyle, headerFooterParts } from './docxExporter';
 import { activeTemplate, printStyleResolver, type PrintStyleOf } from './printStyle';
 import { runFont } from './docxScriptFonts';
-import { scriptLanguage, titlePageAuthor } from './pdfDocumentInfo';
+import { scriptLanguage } from './pdfDocumentInfo';
 import { writerLanguage } from './documentLanguage';
 import { exportAlt, readAltText } from './altText';
 import { hasRtl } from './bidi';
@@ -295,7 +295,8 @@ export async function odtBytes(
 
   // The language the writer set, or the one the script's text makes clear
   // (as the PDF export declares it); otherwise none, rather than a wrong one.
-  const language = writerLanguage(doc) ?? scriptLanguage(bodyNodes.map((n) => jsonBlockText(n)).join('\n'));
+  const chosenLanguage = writerLanguage(doc);
+  const language = chosenLanguage ?? scriptLanguage(bodyNodes.map((n) => jsonBlockText(n)).join('\n'));
 
   const hf = resolveHeaderFooter(layout);
   const firstPrinted = hf.startingPageNumber;
@@ -529,12 +530,10 @@ export async function odtBytes(
     + '<style:master-page style:name="Title_20_Page" style:display-name="Title Page" style:page-layout-name="pmTitle" style:next-style-name="Standard"/>'
     + '</office:master-styles></office:document-styles>';
 
-  // Credited only when the title page that names them is in the file, as the PDF does.
-  const author = titleNodes.length ? titlePageAuthor(titleNodes) : '';
   const meta = `${XML_HEAD}<office:document-meta ${NAMESPACES} office:version="1.3"><office:meta>`
     + `<meta:generator>OpenDraft</meta:generator><dc:title>${escapeXml(docTitle)}</dc:title>`
-    + (author ? `<meta:initial-creator>${escapeXml(author)}</meta:initial-creator>` : '')
-    + (language ? `<dc:language>${escapeXml(language)}</dc:language>` : '')
+    // Declared in the file's properties only when the writer set it.
+    + (chosenLanguage ? `<dc:language>${escapeXml(chosenLanguage)}</dc:language>` : '')
     + '</office:meta></office:document-meta>';
 
   const manifest = `${XML_HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">`

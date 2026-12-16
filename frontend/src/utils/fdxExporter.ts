@@ -297,6 +297,9 @@ function collectRevisionColors(node: JSONContent, out: Set<string> = new Set()):
 
 /** Revision Mode's state at export, for the `<Revisions>` block. */
 export interface FDXExportOptions {
+  /** The language the writer set for this script; absent reads it from the
+   *  document or, for the open script, the editor (utils/documentLanguage). */
+  language?: string | null;
   /** False leaves scene numbers out, as hiding them did before they could be
    *  locked. Absent writes whatever numbers the scenes carry. */
   sceneNumbersVisible?: boolean;
@@ -807,7 +810,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   lines.push(...buildRevisions(doc, revisions));
 
   lines.push(...pluginDataFdxLines(options.pluginData));
-  lines.push(...documentInfoFdxLines(writerLanguage(sourceDoc)));
+  lines.push(...documentInfoFdxLines(options.language !== undefined ? options.language : writerLanguage(sourceDoc)));
 
   lines.push('</FinalDraft>');
 

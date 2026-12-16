@@ -64,13 +64,6 @@ export function altFields(text: Partial<AltText>): Partial<AltText> {
   return { ...(alt ? { alt } : {}), ...(text.decorative ? { decorative: true } : {}) };
 }
 
-/** A plausible BCP 47 language tag ("fr", "pt-BR", "zh-Hant"), or null. */
-export function languageTag(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const tag = raw.trim().replace(/_/g, '-');
-  return /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(tag) ? tag : null;
-}
-
 /** The fields as the writer typed them, for a text box: reading through `cleanAlt` would eat a space as it is typed. */
 export function editableAltText(raw: unknown, keys: { alt?: string; decorative?: string } = {}): AltText {
   if (!raw || typeof raw !== 'object') return { alt: '', decorative: false };

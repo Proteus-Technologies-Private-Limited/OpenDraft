@@ -15,32 +15,22 @@ import { SAVE_METADATA_KEYS } from './saveContent';
 import { normalizeScriptProfile } from './scriptProfile';
 import { scriptLanguage } from './pdfDocumentInfo';
 import { jsonBlockText } from './nodeText';
-import { languageTag } from './altText';
+import { cleanLanguageTag } from './languageNames';
 
-/** Languages offered in the picker; any other tag a file brings is kept and shown too. */
-export const DOCUMENT_LANGUAGES = [
-  'en', 'ar', 'bn', 'zh', 'nl', 'fa', 'fr', 'de', 'gu', 'he', 'hi', 'it', 'ja', 'kn', 'ko', 'ml', 'mr',
-  'or', 'pl', 'pt', 'pa', 'ru', 'es', 'sv', 'ta', 'te', 'th', 'tr', 'ur',
-] as const;
 
 /** The language the writer set for this document, or null. */
 export function writerLanguage(doc: JSONContent | null | undefined): string | null {
   const saved = doc as Record<string, unknown> | null | undefined;
   const fromFile = saved && SAVE_METADATA_KEYS.some((key) => key in saved);
-  const profile = fromFile ? normalizeScriptProfile(saved._scriptProfile) : useEditorStore.getState().scriptProfile;
-  return languageTag(profile?.language);
+  return fromFile ? savedLanguage(saved) : cleanLanguageTag(useEditorStore.getState().scriptProfile.language);
+}
+
+/** The language set in a saved script's own settings (`_scriptProfile`), or null: never the open script's. */
+export function savedLanguage(metadata: Record<string, unknown>): string | null {
+  return cleanLanguageTag(normalizeScriptProfile(metadata._scriptProfile)?.language);
 }
 
 /** The language to declare for `doc`: the writer's, else the text's, else null. */
 export function documentLanguage(doc: JSONContent | null | undefined): string | null {
   return writerLanguage(doc) ?? scriptLanguage((doc?.content ?? []).map((n) => jsonBlockText(n)).join('\n'));
-}
-
-/** A language's name in the interface language ("French", "Französisch"); the tag itself when there is none. */
-export function languageName(tag: string, uiLanguage: string): string {
-  try {
-    return new Intl.DisplayNames([uiLanguage, 'en'], { type: 'language' }).of(tag) ?? tag;
-  } catch {
-    return tag;
-  }
 }

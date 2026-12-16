@@ -159,7 +159,8 @@ export async function storyboardToPdf(
           tags.tag('P', () => write(text.missing, x + cellW / 2, y + pictureH / 2, 'normal', { align: 'center', middle: true }));
           pdf.setTextColor(0);
         }
-        tags.tag('Caption', () => captions[i].forEach((line, n) => write(line, x, y + pictureH + 4 + captionSize + n * captionLineH, 'normal')));
+        // Only a frame the writer captioned has a Caption; the bare "Frame 3" label is a paragraph.
+        tags.tag(frame.caption.trim() ? 'Caption' : 'P', () => captions[i].forEach((line, n) => write(line, x, y + pictureH + 4 + captionSize + n * captionLineH, 'normal')));
       });
       y += rowH + GAP;
     }

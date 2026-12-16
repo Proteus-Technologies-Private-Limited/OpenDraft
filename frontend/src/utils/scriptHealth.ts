@@ -27,8 +27,6 @@ export interface HealthFinding {
   noteId?: string;
   /** For tooShort/tooLong: the script's pages and the format's expected range. */
   length?: ScriptLength;
-  /** For headingSkipsLevel: the section's level and the one before it. */
-  levels?: { level: number; previous: number };
 }
 
 export interface ScriptLength extends PageRange {

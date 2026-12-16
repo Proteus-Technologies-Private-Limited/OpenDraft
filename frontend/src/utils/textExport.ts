@@ -7,10 +7,10 @@
  * the inch, the pitch of Courier at 12 points, so it lines up in any
  * monospaced font. The web page is a single file with its styles inside.
  *
- * Notes and anything that is not a line of the script are left out. Plain
- * text leaves pictures out too; the web page shows each with its alt text
- * (utils/altText), declares the script's language, and marks acts and scenes
- * as headings, so a screen reader can move through it by them.
+ * Pictures, notes and anything that is not a line of the script are left
+ * out. The web page declares the language the writer set, and marks the
+ * title, acts and scenes as headings (styled as the lines they were), so a
+ * screen reader can move through it by them.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { FormattingElementRule, FormattingTemplate } from '../stores/formattingTypes';
@@ -20,9 +20,7 @@ import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
 import { elementIdOf, startsOwnPage } from './pageBreaks';
 import { isNonPrintingType } from './nonPrinting';
 import { sanitizeExportFilename } from './exportFilename';
-import { exportAlt, readAltText } from './altText';
-import { documentLanguage } from './documentLanguage';
-import { loadImageData, resolveImageUrl } from './imageAsset';
+import { writerLanguage } from './documentLanguage';
 
 export interface TextExportOptions {
   template: FormattingTemplate;
@@ -30,17 +28,8 @@ export interface TextExportOptions {
   leftMargin: number;
   sceneNumbersVisible: boolean;
   sceneHeadingSpaceBefore?: number | null;
-  /** The web page's pictures, as data URLs, keyed by their node. Missing = left out, as in plain text. */
-  images?: ReadonlyMap<JSONContent, string>;
   /** The language the page declares (utils/documentLanguage); none when it is not clear. */
   language?: string | null;
-}
-
-interface Picture {
-  src: string;
-  alt: string;
-  align: string;
-  titlePage: boolean;
 }
 
 interface Block {
@@ -50,8 +39,6 @@ interface Block {
   number: string | null;
   linesBefore: number;
   newPage: boolean;
-  /** A picture, on the web page only. */
-  picture?: Picture;
 }
 
 /** Never printed, so never exported either: the title page is written separately, and sections and notes are not on the page (utils/nonPrinting). */
@@ -68,18 +55,6 @@ function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
   const forceBreakIds = new Set(options.template.forceBreakBefore ?? []);
   const blocks: Block[] = [];
   const visit = (node: JSONContent) => {
-    const src = node.type === 'screenplayImage' ? options.images?.get(node) : undefined;
-    if (src) {
-      blocks.push({
-        id: 'picture', rule: undefined, runs: [], number: null, linesBefore: 1, newPage: false,
-        picture: {
-          src, alt: exportAlt(readAltText(node.attrs)), align: String(node.attrs?.align ?? 'center'),
-          // A picture before the script's first line belongs to the title page (utils/titlePageRegion).
-          titlePage: !blocks.some((b) => !b.picture),
-        },
-      });
-      return;
-    }
     if (!node.type || SKIPPED.has(node.type) || isNonPrintingType(node.type)) return;
     if (!isLeaf(node)) {
       node.content?.forEach(visit);
@@ -163,7 +138,6 @@ export function exportPlainText(doc: JSONContent, options: TextExportOptions): s
     lines.push('', '\f');
   }
   for (const block of collectBlocks(doc, options)) {
-    if (block.picture) continue;
     // A page is already started after the title page: a second form feed would leave it empty.
     if (block.newPage && lines.length) { if (lines[lines.length - 1] !== '\f') lines.push('\f'); }
     else if (lines.length) for (let i = 0; i < block.linesBefore; i++) lines.push('');
@@ -216,27 +190,21 @@ function ruleCss(id: string, rule: FormattingElementRule, leftMargin: number): s
 
 export function exportHtml(doc: JSONContent, title: string, options: TextExportOptions): string {
   const blocks = collectBlocks(doc, options);
-  const ids = [...new Set(blocks.filter((b) => !b.picture).map((b) => b.id))];
+  const ids = [...new Set(blocks.map((b) => b.id))];
   const rules = ids.map((id) => [id, options.template.rules[id] ?? options.template.rules.action] as const);
   const styles = rules.map(([id, rule]) => (rule ? ruleCss(id, rule, options.leftMargin) : '')).join('\n');
   // As wide as the widest element reaches, so none runs past the page.
   const bodyWidth = Math.max(6, ...rules.map(([, rule]) => (rule ? rule.rightIndent - options.leftMargin : 0)));
-  const pictureHtml = (picture: Picture) => {
-    const margin = picture.align === 'left' ? '0 auto 0 0' : picture.align === 'right' ? '0 0 0 auto' : '0 auto';
-    return `<p class="picture"><img src="${escapeHtml(picture.src)}" alt="${escapeHtml(picture.alt)}" style="margin:${margin}"></p>`;
-  };
-  const titlePictures = blocks.flatMap((b) => (b.picture?.titlePage ? [pictureHtml(b.picture)] : []));
   const { centred, corner, hasTitle } = titleLines(doc.content ?? []);
-  const titlePage = centred.length || corner.length || titlePictures.length
-    ? `<header class="title-page">\n${titlePictures.map((p) => `${p}\n`).join('')}${centred.map((v, i) => {
+  const titlePage = centred.length || corner.length
+    ? `<header class="title-page">\n${centred.map((v, i) => {
       // The title is the page's one top-level heading.
       const tag = i === 0 && hasTitle ? 'h1' : 'p';
       return `<${tag} class="title-centred" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</${tag}>`;
     }).join('\n')}\n${
       corner.map((v) => `<p class="title-corner" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n</header>\n`
     : '';
-  const body = blocks.filter((b) => !b.picture?.titlePage).map((b, i) => {
-    if (b.picture) return pictureHtml(b.picture);
+  const body = blocks.map((b, i) => {
     const classes = [`el-${b.id.replace(/[^\w-]/g, '_')}`, b.newPage && i > 0 ? 'new-page' : ''].filter(Boolean).join(' ');
     const space = i > 0 && !b.newPage && b.linesBefore ? ` style="margin-top:${b.linesBefore}em"` : '';
     const number = b.number ? `<span class="scene-number">${escapeHtml(b.number)}</span>` : '';
@@ -255,7 +223,6 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
 body{margin:0;background:#fff;color:#000}
 main{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:${inches(bodyWidth)};margin:1in auto;padding:0 0.5in 0 0.75in}
 p,h1,h2,h3{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:break-word;max-width:100%}
-.picture img{display:block;max-width:100%;height:auto}
 .scene-number{display:inline-block;margin-inline-start:-0.75in;width:0.75in}
 .title-page{min-height:9in;display:flex;flex-direction:column;justify-content:center;gap:1em;text-align:center;break-after:page}
 .title-corner{text-align:start}
@@ -272,27 +239,12 @@ ${titlePage}${body}
 `;
 }
 
-/** Every picture in the script that can be loaded, as a data URL the single-file page can hold. */
-async function pageImages(doc: JSONContent): Promise<Map<JSONContent, string>> {
-  const out = new Map<JSONContent, string>();
-  const visit = async (node: JSONContent) => {
-    if (node.type === 'screenplayImage') {
-      const url = resolveImageUrl((node.attrs ?? {}) as Record<string, unknown>);
-      const data = url ? await loadImageData(url).catch(() => null) : null;
-      if (data) out.set(node, data.dataUrl);
-      return;
-    }
-    for (const child of node.content ?? []) await visit(child);
-  };
-  await visit(doc);
-  return out;
-}
 
 /** Ask where to save the script as plain text or a web page, and write it. */
 export async function downloadTextExport(kind: 'txt' | 'html', doc: JSONContent, title: string, options: TextExportOptions): Promise<void> {
   const name = title || 'Untitled';
   const content = kind === 'txt' ? exportPlainText(doc, options)
-    : exportHtml(doc, name, { ...options, images: await pageImages(doc), language: options.language ?? documentLanguage(doc) });
+    : exportHtml(doc, name, { ...options, language: options.language ?? writerLanguage(doc) });
   const { saveFile } = await import('./fileOps');
   await saveFile(content, `${sanitizeExportFilename(name)}.${kind}`, [
     kind === 'txt' ? { name: 'Text', extensions: ['txt'] } : { name: 'HTML', extensions: ['html'] },

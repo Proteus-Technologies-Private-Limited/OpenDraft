@@ -20,7 +20,8 @@ import {
   GENRE_PRESETS, MAX_GENRES, PACING_OPTIONS, cleanGenre, normalizeGenres, type Pacing,
 } from '../utils/scriptProfile';
 import { pacingPreviewSeconds, formatRuntime } from '../utils/scriptTiming';
-import { DOCUMENT_LANGUAGES, languageName } from '../utils/documentLanguage';
+import { languageName } from '../utils/languageNames';
+import { SCRIPT_LANGUAGES } from '../utils/scriptLanguages';
 import Select from './Select';
 
 interface Props {
@@ -34,7 +35,7 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
   const current = useEditorStore((s) => s.scriptProfile);
   const [language, setLanguage] = useState(current.language ?? '');
   const languages = useMemo(() => {
-    const codes: string[] = [...DOCUMENT_LANGUAGES];
+    const codes = SCRIPT_LANGUAGES.flatMap((l) => (l.code ? [l.code] : []));
     if (current.language && !codes.includes(current.language)) codes.push(current.language);
     return codes.map((code) => ({ code, name: languageName(code, i18n.language) }))
       .sort((a, b) => a.name.localeCompare(b.name, i18n.language));
@@ -129,7 +130,7 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
       // A half-typed genre the writer did not press Add for is still meant.
       const pending = custom.split(',').map(cleanGenre).filter(Boolean);
       useEditorStore.getState().setScriptProfile({
-        pacing, genres: normalizeGenres([...genres, ...pending]), ...(language ? { language } : {}),
+        pacing, genres: normalizeGenres([...genres, ...pending]), language: language || undefined,
       });
       onClose();
     } catch (err) {

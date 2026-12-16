@@ -12,7 +12,7 @@
  * The title travels on the title page in both, and alt text on pictures,
  * which neither format can hold.
  */
-import { languageTag } from './altText';
+import { cleanLanguageTag as languageTag } from './languageNames';
 
 const FDX_ELEMENT = 'OpenDraftDocumentInfo';
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -30,14 +30,21 @@ export function readFdxLanguage(xmlDoc: Document): string | null {
   return languageTag(holder?.getAttribute('Language'));
 }
 
+/** A Fountain title-page `Language:` value, when it is one language tag and nothing else ("Language: none of it" is not). */
+export function fountainLanguageValue(value: string): string | null {
+  const v = value.trim();
+  return /\s/.test(v) ? null : languageTag(v);
+}
+
 /** The `Language:` a Fountain title page gives, or null. */
 export function fountainLanguage(text: string): string | null {
-  const lines = text.replace(/^﻿/, '').split(/\r\n?|\n/);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
   if (!/^[A-Za-z][A-Za-z ]*:/.test(lines[0] ?? '')) return null;
   for (const line of lines) {
     if (!line.trim()) break;
-    const m = /^language:\s*(\S+)\s*$/i.exec(line);
-    if (m) return languageTag(m[1]);
+    const m = /^language:(.*)$/i.exec(line);
+    const tag = m ? fountainLanguageValue(m[1]) : null;
+    if (tag) return tag;
   }
   return null;
 }

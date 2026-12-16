@@ -54,6 +54,8 @@ export function tagPdf(pdf: jsPDF): PdfTagger {
   const elements: Element[] = [];
   const nextMcid = new Map<number, number>();
   const pageOf = () => internal.getCurrentPageInfo().pageNumber;
+  // Marked content and MarkInfo are PDF 1.4; jsPDF's header says 1.3.
+  (pdf as unknown as { __private__?: { setPdfVersion?(v: string): void } }).__private__?.setPdfVersion?.('1.4');
 
   internal.events.subscribe('putPage', ({ pageNumber }) => {
     // Its key into the ParentTree, and tab order by structure.

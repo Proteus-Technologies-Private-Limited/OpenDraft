@@ -239,8 +239,8 @@ export function resetStoresForImport(): void {
 }
 
 /**
- * The language a file declared for the script (utils/documentInfoFormats,
- * docxImporter), kept as the script's own (Format › Genre & Pacing), so the
+ * The language a file declared for the script (utils/documentInfoFormats),
+ * kept as the script's own (Format › Genre & Pacing), so the
  * files exported from it declare it too.
  */
 function withLanguage(result: ImportedScreenplay, language: string | null, hydrateStores: boolean): ImportedScreenplay {
@@ -492,7 +492,7 @@ async function parseScreenplayImportInternal(
   if (ext === 'docx') {
     const parsed = await parseDocx(data as ArrayBuffer);
     if (hydrateStores) resetStoresForImport();
-    return withLanguage({ doc: parsed.doc as JSONContent, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings }, parsed.language, hydrateStores);
+    return { doc: parsed.doc as JSONContent, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings };
   }
 
   // A WriterDuet template: a new script that starts as the template does, in its formatting.

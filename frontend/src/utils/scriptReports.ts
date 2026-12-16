@@ -676,7 +676,7 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
 
 /** Pure table projection shared by the navigation dialog and production reports. */
 export function healthFindingMessage(finding: HealthFinding): string {
-  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length, ...finding.levels });
+  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {

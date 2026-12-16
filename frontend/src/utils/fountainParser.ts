@@ -1,5 +1,6 @@
 // Fountain markup format parser
 // Spec: https://fountain.io/syntax
+import { fountainLanguageValue } from './documentInfoFormats';
 import { buildTitlePageBlocks, type TitlePageFields } from './titlePageBlocks';
 import { clampSectionLevel } from '../editor/extensions/Section';
 import { isNonPrintingType } from './nonPrinting';
@@ -85,6 +86,8 @@ function parseTitlePage(lines: string[]): { next: number; nodes: TipTapNode[] } 
     const m = /^([A-Za-z][A-Za-z ]*):\s*(.*)$/.exec(line);
     if (m) {
       currentKey = TITLE_PAGE_KEYS[m[1].trim().toLowerCase()] ?? null;
+      // Only a real language tag: "Language: none of it is spoken here." stays a line of the script.
+      if (currentKey === LANGUAGE_KEY && !fountainLanguageValue(m[2])) currentKey = null;
       if (currentKey === LANGUAGE_KEY) {
         sawLanguage = true;
         currentKey = null;

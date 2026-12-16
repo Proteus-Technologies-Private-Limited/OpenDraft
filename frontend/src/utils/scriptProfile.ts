@@ -16,7 +16,7 @@
  */
 
 import { t } from '../i18n';
-import { languageTag } from './altText';
+import { cleanLanguageTag as languageTag } from './languageNames';
 
 export type Pacing = 'brisk' | 'standard' | 'measured';
 
