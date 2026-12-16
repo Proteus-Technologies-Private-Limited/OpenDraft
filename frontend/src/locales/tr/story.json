@@ -522,6 +522,36 @@
       "suggesting": "Öneri modundayken bu sahne bağlanamaz. Yazardan bağlamasını isteyin.",
       "linkFailed": "Beat bu sahneye bağlanamadı.",
       "sceneGone": "Bu sahne artık senaryoda yok."
+    },
+    "pictures": {
+      "askTitle": "Beat panosunda büyük resimler",
+      "askBody": "Beat panosundaki bazı resimler büyük (toplam {{size}}). Her biri projeye ayrı bir dosya olarak yüklenir. Önce sıkıştırmak senaryonun daha hızlı kaydedilmesini, eşitlenmesini ve açılmasını sağlar.",
+      "askHint": "Sıkıştırma her resmi uzun kenarında en fazla {{pixels}} piksele sığdırır. Sıkıştırılmış kopya beat panosunda özgün resmin yerini alır.",
+      "compress": "Sıkıştır ve yükle",
+      "keepOriginals": "Özgün resimleri koru",
+      "notNow": "Şimdi değil",
+      "panelTitle": "Beat panosu resimleri",
+      "progress": "{{total}} resimden {{done}} tanesi yüklendi",
+      "chip": "Resimler {{done}}/{{total}}",
+      "hide": "Gizle",
+      "keepsGoing": "Siz çalışırken yükleme sürer. Her resim, yüklemesi başarılı olana kadar senaryoda kalır.",
+      "retry": "Yeniden dene",
+      "compressRetry": "Sıkıştır ve yeniden dene",
+      "retryFailed": "Başarısız yüklemeleri yeniden dene",
+      "untitled": "Beat {{n}}",
+      "readFailed": "Resim okunamadı",
+      "status": {
+        "waiting": "Bekliyor",
+        "compressing": "Sıkıştırılıyor…",
+        "uploading": "Yükleniyor…",
+        "done": "Yüklendi · {{size}}"
+      },
+      "problem": {
+        "tooLarge": "Yüklemek için çok büyük",
+        "quota": "Depolama alanınız dolu",
+        "network": "Sunucuya ulaşılamadı",
+        "other": "Yükleme başarısız"
+      }
     }
   },
   "characters": {
