@@ -12,6 +12,7 @@
  * between entry points.
  */
 import { extractFountainPluginData, hasPluginData } from './pluginData';
+import { fountainLanguage } from './documentInfoFormats';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { spellChecker } from '../editor/spellchecker';
 import type { JSONContent } from '@tiptap/react';
@@ -235,6 +236,19 @@ export function resetStoresForImport(): void {
   // Genre & pacing belong to the script being replaced, not the import.
   store.setScriptProfile(DEFAULT_SCRIPT_PROFILE);
   usePluginDataStore.getState().setAll({});
+}
+
+/**
+ * The language a file declared for the script (utils/documentInfoFormats),
+ * kept as the script's own (Format › Genre & Pacing), so the
+ * files exported from it declare it too.
+ */
+function withLanguage(result: ImportedScreenplay, language: string | null, hydrateStores: boolean): ImportedScreenplay {
+  if (!language) return result;
+  const profile = { ...DEFAULT_SCRIPT_PROFILE, language };
+  if (hydrateStores) useEditorStore.getState().setScriptProfile(profile);
+  // Any app setting marks a payload as OpenDraft's; say it is a new script, as fdxMetadata does.
+  return { ...result, metadata: { _sceneHeadingSpaceBefore: null, ...result.metadata, _scriptProfile: profile } };
 }
 
 /**
@@ -545,7 +559,7 @@ async function parseScreenplayImportInternal(
         console.warn('[import] the .fdx line spacing could not be applied; the script opens single-spaced');
       }
     }
-    return { doc: parsed.doc, title: '', formatLabel, warnings: [], metadata };
+    return withLanguage({ doc: parsed.doc, title: '', formatLabel, warnings: [], metadata }, parsed.language, hydrateStores);
   }
 
   if (ext === 'odraft') {
@@ -589,12 +603,12 @@ async function parseScreenplayImportInternal(
     resetStoresForImport();
     usePluginDataStore.getState().setAll(pluginData);
   }
-  return {
+  return withLanguage({
     doc, title: '', formatLabel, warnings: [],
     // With metadata the payload reads as OpenDraft's, so it says it is a new
     // script, as fdxMetadata does, or it would be taken for a pre-2-line one.
     ...(hasPluginData(pluginData) ? { metadata: { _pluginData: pluginData, _sceneHeadingSpaceBefore: null } } : {}),
-  };
+  }, fountainLanguage(fountainText), hydrateStores);
 }
 
 /** A successful conversion is not a promise that an external format is lossless. */

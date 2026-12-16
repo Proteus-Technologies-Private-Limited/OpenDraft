@@ -47,5 +47,13 @@
   "accessibility": {
     "formattingControls": "Biçimlendirme denetimleri",
     "screenplayEditor": "Senaryo düzenleyicisi"
+  },
+  "altText": {
+    "label": "Alternatif metin",
+    "help": "Resmin ne gösterdiğini, onu göremeyen okurlar için anlatın.",
+    "decorative": "Süs: okurun kaçıracağı bir şey yok",
+    "for": "{{name}} için alternatif metin",
+    "menu": "Alternatif Metin…",
+    "short": "ALT"
   }
 }

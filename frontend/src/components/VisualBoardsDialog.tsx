@@ -10,6 +10,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useTranslation } from 'react-i18next';
 import { FaImage, FaImages, FaLink, FaPlus, FaProjectDiagram, FaStickyNote, FaTrash } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { AssetImagePicker } from './ReferenceImages';
 import { showToast } from './Toast';
 import { api } from '../services/api';
@@ -45,6 +47,8 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const board = boards.find((b) => b.id === activeId) ?? boards[0] ?? null;
   const [selection, setSelection] = useState<Selection>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The selected image's alt text box, opened from the toolbar.
+  const [altOpen, setAltOpen] = useState(false);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -322,7 +326,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const isSelected = (id: string) => !!selection && 'item' in selection && selection.item === id;
   // One card in the tab order: the selected one, or else the first.
   const focusTarget = selection && 'item' in selection ? selection.item : items[0]?.id;
-  const label = (i: BoardItem) => i.text || (i.type === 'image' ? t('boards.image') : t('boards.emptyNote'));
+  const label = (i: BoardItem) => i.text || (i.type === 'image' ? exportAlt(readAltText(i)) || t('boards.image') : t('boards.emptyNote'));
 
   return (
     <>
@@ -377,6 +381,12 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       onClick={() => setConnectFrom(connectFrom ? null : selectedItem?.id ?? null)}>
                       <FaLink aria-hidden /> {t('boards.connect')}
                     </button>
+                    {selectedItem?.type === 'image' && (
+                      <button type="button" className={`dialog-btn${altOpen ? ' is-on' : ''}`} aria-expanded={altOpen}
+                        onClick={() => setAltOpen((open) => !open)}>
+                        {t('common:altText.menu')}
+                      </button>
+                    )}
                     {selectedItem && (
                       <span className="vb-colors" role="group" aria-label={t('boards.colour')}>
                         {['', ...BOARD_COLORS].map((c) => (
@@ -399,6 +409,13 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       <button type="button" className="dialog-btn" onClick={() => fit(board)}>{t('boards.fit')}</button>
                     </span>
                   </div>
+                  {altOpen && selectedItem?.type === 'image' && (
+                    <AltTextField className="vb-alt-text" value={editableAltText(selectedItem)}
+                      onChange={(next) => {
+                        const current = useEditorStore.getState().visualBoards.find((b) => b.id === board.id);
+                        if (current) save(updateItem(current, selectedItem.id, { alt: next.alt, decorative: next.decorative }));
+                      }} />
+                  )}
                   {connectFrom && <p className="vb-hint" role="status">{t('boards.connectHint')}</p>}
                   <div ref={canvasRef} className={`vb-canvas vb-kind-${board.kind}${connectFrom ? ' is-connecting' : ''}`} tabIndex={0}
                     aria-label={t('boards.canvas', { name: board.name || t('boards.untitled') })}
@@ -516,7 +533,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 /** An image card's picture, fetched with the signed-in user's credentials where the server needs them. */
 const BoardImage: React.FC<{ projectId: string; item: BoardItem }> = ({ projectId, item }) => {
   const { url } = useImageSrc({ assetId: item.assetId, projectId, filename: item.filename });
-  return url ? <img src={url} alt={item.text} draggable={false} /> : <span className="vb-image-missing" />;
+  return url ? <img src={url} alt={item.decorative ? '' : exportAlt(readAltText(item)) || item.text} draggable={false} /> : <span className="vb-image-missing" />;
 };
 
 function colourName(t: (key: 'boards.colours.none' | 'boards.colours.yellow' | 'boards.colours.pink' | 'boards.colours.blue' | 'boards.colours.green' | 'boards.colours.purple' | 'boards.colours.grey') => string, c: string): string {

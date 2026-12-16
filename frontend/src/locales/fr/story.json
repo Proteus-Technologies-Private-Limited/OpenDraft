@@ -81,7 +81,10 @@
       "thriller": "Thriller",
       "war": "Guerre",
       "western": "Western"
-    }
+    },
+    "language": "Langue",
+    "languageHelp": "La langue dans laquelle le script est écrit. Les fichiers exportés la déclarent, pour que les lecteurs d’écran les lisent avec la bonne voix.",
+    "languageFromText": "La déduire du texte"
   },
   "treatment": {
     "placeholder": "Commencez à écrire votre traitement…",

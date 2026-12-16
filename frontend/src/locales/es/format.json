@@ -238,7 +238,8 @@
     "delete": "Eliminar portada",
     "wordCount": "Recuento de palabras",
     "wordCountValue": "unas {{words}} palabras",
-    "wordCountHint": "Se mantiene al día mientras escribes: solo cambia el número, así que puedes redactar la línea como quieras."
+    "wordCountHint": "Se mantiene al día mientras escribes: solo cambia el número, así que puedes redactar la línea como quieras.",
+    "imageNumber": "imagen {{number}}"
   },
   "formatPanel": {
     "image": "Imagen",

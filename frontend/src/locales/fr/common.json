@@ -47,5 +47,13 @@
   "accessibility": {
     "formattingControls": "Commandes de mise en forme",
     "screenplayEditor": "Éditeur de scénario"
+  },
+  "altText": {
+    "label": "Texte alternatif",
+    "help": "Décrivez ce que montre l’image, pour les lecteurs qui ne peuvent pas la voir.",
+    "decorative": "Décorative : rien qu’un lecteur manquerait",
+    "for": "Texte alternatif pour {{name}}",
+    "menu": "Texte alternatif…",
+    "short": "ALT"
   }
 }

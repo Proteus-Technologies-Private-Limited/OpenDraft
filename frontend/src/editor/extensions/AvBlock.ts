@@ -42,6 +42,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import { TextSelection, Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { computeRowTimings, nextTimingOffset, type AvTimingOffset } from '../avTiming';
+import { exportAlt, readAltText } from '../../utils/altText';
 
 /** Where `insertAvRow` puts the new row, relative to the one holding the cursor. */
 export type AvRowPlacement = 'above' | 'below';
@@ -278,6 +279,12 @@ export const AvImage = Node.create({
     return {
       src: { default: null },
       alt: { default: null },
+      /** Marked as adding nothing a reader would miss (utils/altText). */
+      decorative: {
+        default: false,
+        parseHTML: (el: HTMLElement) => el.querySelector('img')?.getAttribute('data-decorative') === 'true',
+        renderHTML: () => ({}),
+      },
       /** Asset id, when the frame came from the project's asset store. */
       assetId: { default: null },
       /**
@@ -305,7 +312,7 @@ export const AvImage = Node.create({
     return ReactNodeViewRenderer(AvImageView);
   },
   parseHTML() { return [{ tag: 'div[data-type="av-image"]' }]; },
-  renderHTML({ HTMLAttributes }) {
+  renderHTML({ node, HTMLAttributes }) {
     const a = HTMLAttributes as { src?: string; alt?: string; aspect?: string };
     const ratio = aspectRatioCss(a.aspect);
     const frameAttrs: Record<string, string> = {
@@ -317,7 +324,11 @@ export const AvImage = Node.create({
     // An empty frame still renders the box — a blank storyboard cell is
     // meaningful in an AV document, it is where a frame is yet to be drawn.
     if (!a.src) return ['div', mergeAttributes(frameAttrs, { 'data-empty': 'true' })];
-    return ['div', frameAttrs, ['img', { src: a.src, alt: a.alt || '', class: 'av-image-img' }]];
+    const decorative = (node.attrs as { decorative?: boolean }).decorative === true;
+    return ['div', frameAttrs, ['img', {
+      src: a.src, alt: exportAlt(readAltText({ alt: a.alt, decorative })), class: 'av-image-img',
+      ...(decorative ? { 'data-decorative': 'true' } : {}),
+    }]];
   },
 });
 

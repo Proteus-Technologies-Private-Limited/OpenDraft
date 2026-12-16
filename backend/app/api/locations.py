@@ -30,6 +30,8 @@ class LocationCreate(BaseModel):
     availability: str = ""
     tags: list[str] = []
     imageAssetIds: list[str] = []
+    # Alt text of those pictures, by asset id: {"alt": str, "decorative": bool}.
+    imageAlts: dict[str, dict] = {}
     aliases: list[str] = []
     looks: list[LocationLook] = []
 
@@ -45,6 +47,7 @@ class LocationUpdate(BaseModel):
     availability: str | None = None
     tags: list[str] | None = None
     imageAssetIds: list[str] | None = None
+    imageAlts: dict[str, dict] | None = None
     aliases: list[str] | None = None
     looks: list[LocationLook] | None = None
 
