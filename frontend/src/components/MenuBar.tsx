@@ -3616,7 +3616,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
             icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
             action: () => { if (editor) setBookDoc(exportJSON(editor)); },
-            disabled: !editor,
+            disabled: !editor || isCollabGuest,
           }] : []),
           { separator: true, label: '' },
           {

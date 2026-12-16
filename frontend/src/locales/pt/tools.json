@@ -940,10 +940,11 @@
     "dedicationPlaceholder": "Para…",
     "aboutAuthor": "Sobre o autor",
     "aboutAuthorPlaceholder": "Algumas linhas sobre você, impressas no fim do livro.",
-    "pdfHint": "Composto em Times, justificado, com margens espelhadas, cabeçalhos correntes e números de página. Partes, capítulos, quebras de cena e Fim vêm dos elementos do Manuscrito.",
+    "pdfHint": "Composto em Liberation Serif, justificado, com margens espelhadas, cabeçalhos correntes e números de página. Partes, capítulos, quebras de cena e Fim vêm dos elementos do Manuscrito.",
     "epubHint": "Um EPUB 3 refluível com um sumário que todo leitor mostra. Partes, capítulos, quebras de cena e Fim vêm dos elementos do Manuscrito.",
     "export": "Exportar",
     "failed": "Falha ao exportar o livro: {{message}}",
+    "fontMissing": "Não foi possível carregar a fonte do livro, então nenhum PDF para impressão foi criado. Reinicie o OpenDraft e tente novamente.",
     "contentsHeading": "Sumário",
     "aboutAuthorHeading": "Sobre o autor"
   },

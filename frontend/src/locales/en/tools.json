@@ -900,10 +900,11 @@
     "dedicationPlaceholder": "For…",
     "aboutAuthor": "About the author",
     "aboutAuthorPlaceholder": "A few lines about you, printed at the back of the book.",
-    "pdfHint": "Set in Times, justified, with mirrored margins, running heads and page numbers. Parts, chapters, scene breaks and The End come from the Manuscript elements.",
+    "pdfHint": "Set in Liberation Serif, justified, with mirrored margins, running heads and page numbers. Parts, chapters, scene breaks and The End come from the Manuscript elements.",
     "epubHint": "A reflowable EPUB 3 with a table of contents every e-reader shows. Parts, chapters, scene breaks and The End come from the Manuscript elements.",
     "export": "Export",
     "failed": "Book export failed: {{message}}",
+    "fontMissing": "The book typeface could not be loaded, so no print-ready PDF was made. Restart OpenDraft and try again.",
     "contentsHeading": "Contents",
     "aboutAuthorHeading": "About the Author"
   },

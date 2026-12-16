@@ -940,10 +940,11 @@
     "dedicationPlaceholder": "Para…",
     "aboutAuthor": "Sobre el autor",
     "aboutAuthorPlaceholder": "Unas líneas sobre ti, impresas al final del libro.",
-    "pdfHint": "Compuesto en Times, justificado, con márgenes simétricos, encabezados y números de página. Las partes, los capítulos, los cambios de escena y el Fin salen de los elementos de Manuscrito.",
+    "pdfHint": "Compuesto en Liberation Serif, justificado, con márgenes simétricos, encabezados y números de página. Las partes, los capítulos, los cambios de escena y el Fin salen de los elementos de Manuscrito.",
     "epubHint": "Un EPUB 3 adaptable con un índice que muestran todos los lectores. Las partes, los capítulos, los cambios de escena y el Fin salen de los elementos de Manuscrito.",
     "export": "Exportar",
     "failed": "Error al exportar el libro: {{message}}",
+    "fontMissing": "No se pudo cargar la tipografía del libro, así que no se creó el PDF para imprenta. Reinicia OpenDraft e inténtalo de nuevo.",
     "contentsHeading": "Índice",
     "aboutAuthorHeading": "Sobre el autor"
   },

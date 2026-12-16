@@ -5,7 +5,7 @@
  */
 import { buildEpub, escapeXml as esc, type EpubDocument } from './epubExporter';
 import {
-  ORNAMENT_TEXT, opensSection, type Book, type BookBlock, type BookLabels, type BookLayout, type BookMatter,
+  ORNAMENT_TEXT, bookDirection, opensSection, type Book, type BookBlock, type BookLabels, type BookLayout, type BookMatter,
 } from './bookModel';
 import type { Run } from './nodeText';
 
@@ -18,7 +18,7 @@ export interface BookEpubOptions {
   modified?: Date;
 }
 
-const MARK_TAGS: Array<[keyof Run, string]> = [['bold', 'strong'], ['italic', 'em'], ['underline', 'u']];
+const MARK_TAGS: Array<[keyof Run, string]> = [['bold', 'strong'], ['italic', 'em'], ['underline', 'u'], ['strike', 's']];
 
 function runsHtml(runs: Run[]): string {
   return runs.map((run) => {
@@ -53,6 +53,7 @@ function css(layout: BookLayout): string {
     : 'h1 { text-align: center; font-weight: normal; font-size: 1.5em; letter-spacing: 0.08em; margin: 3em 0 2em; }';
   return `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
 ${heading}
+[dir="rtl"] h1 { text-align: right; }
 p { margin: 0; text-indent: 1.5em; text-align: justify; }
 p.first { text-indent: 0; }
 p.dropcap::first-letter { float: left; font-size: 3.4em; line-height: 0.8; margin: 0.06em 0.08em 0 0; }
@@ -68,6 +69,8 @@ p.copyright { text-indent: 0; text-align: left; font-size: 0.85em; margin-bottom
 p.dedication { text-indent: 0; text-align: center; font-style: italic; }
 .dedication { margin-top: 30%; }
 p.about { text-indent: 0; margin-bottom: 0.8em; text-align: left; }
+[dir="rtl"] p.copyright, [dir="rtl"] p.about { text-align: right; }
+[dir="rtl"] p.dropcap::first-letter { float: right; margin: 0.06em 0 0 0.08em; }
 `;
 }
 
@@ -85,7 +88,9 @@ export async function bookToEpub(book: Book, options: BookEpubOptions): Promise<
   if (matter.dedication.trim()) {
     documents.push({ title: book.title, contents: false, body: `<section epub:type="dedication" class="dedication">${lines(matter.dedication, 'dedication')}</section>` });
   }
-  const contentsAt = layout.contents ? documents.length : undefined;
+  // A book without titled chapters has nothing for a contents page to list; the reader's own navigation still opens it.
+  const contentsAt = layout.contents && book.sections.some((s) => s.title) ? documents.length : undefined;
+  const direction = bookDirection(book);
   for (const section of book.sections) {
     const heading = section.title ? `<h1>${esc(section.title)}</h1>` : '';
     documents.push({
@@ -111,5 +116,6 @@ export async function bookToEpub(book: Book, options: BookEpubOptions): Promise<
     css: css(layout),
     documents,
     contentsAt,
+    direction,
   });
 }

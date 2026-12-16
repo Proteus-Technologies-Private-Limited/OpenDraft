@@ -16,6 +16,8 @@ import { titlePageEntries } from './fountainExporter';
 import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
 import { elementIdOf } from './pageBreaks';
 import { isNonPrintingType } from './nonPrinting';
+import { hasRtl } from './bidi';
+import { scriptLanguage } from './pdfDocumentInfo';
 
 export type BookBlock =
   | { kind: 'paragraph'; runs: Run[] }
@@ -122,3 +124,28 @@ export const ORNAMENT_TEXT: Record<SceneOrnament, string> = {
   rule: '',
   blank: '',
 };
+
+/** The book's prose, up to `limit` characters: enough to tell its language and direction. */
+function sample(book: Book, limit = 20000): string {
+  let out = '';
+  for (const s of book.sections) {
+    out += `${s.title}\n`;
+    for (const b of s.blocks) {
+      if (b.kind === 'paragraph') out += `${runsText(b.runs)}\n`;
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+/** The language the book is written in, or null when the text does not say. */
+export const bookLanguage = (book: Book): string | null => scriptLanguage(sample(book));
+
+/** Right to left when the book's first strong letter is Hebrew or Arabic script. */
+export function bookDirection(book: Book): 'rtl' | 'ltr' {
+  for (const ch of sample(book, 2000)) {
+    if (hasRtl(ch)) return 'rtl';
+    if (/\p{L}/u.test(ch)) return 'ltr';
+  }
+  return 'ltr';
+}

@@ -15,7 +15,7 @@ import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { showToast } from './Toast';
 import {
-  CHAPTER_STYLES, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
+  CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
 } from '../utils/bookModel';
 import { TRIM_SIZES } from '../utils/bookPdf';
 import { pluginRegistry } from '../plugins/registry';
@@ -94,21 +94,22 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       const name = sanitizeExportFilename(book.title || documentTitle);
       if (opts.format === 'epub') {
         const { bookToEpub } = await import('../utils/bookEpub');
-        const bytes = await bookToEpub(book, { language: i18n.language, layout, matter, labels });
+        const bytes = await bookToEpub(book, { language: bookLanguage(book) ?? i18n.language, layout, matter, labels });
         await saveFile(bytes, `${name}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
       } else {
-        const [{ bookToPdf }, { scriptLanguage }] = await Promise.all([import('../utils/bookPdf'), import('../utils/pdfDocumentInfo')]);
+        const { bookToPdf } = await import('../utils/bookPdf');
         const trim = TRIM_SIZES.find((s) => s.id === opts.trim) ?? TRIM_SIZES[0];
-        const text = book.sections.map((s) => s.title).join(' ');
         const bytes = await bookToPdf(book, {
-          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language: scriptLanguage(text) ?? i18n.language,
+          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language: bookLanguage(book) ?? i18n.language,
         });
         await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
       }
       onClose();
     } catch (err) {
       console.error('[book export] failed:', err);
-      showToast(t('bookExport.failed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+      showToast(err instanceof Error && err.name === 'BookFontError'
+        ? t('bookExport.fontMissing')
+        : t('bookExport.failed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
       setBusy(false);
     }

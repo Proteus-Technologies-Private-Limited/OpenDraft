@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/core';
-import { scriptToBook, type BookLayout, type BookMatter } from './bookModel';
+import { bookLanguage, scriptToBook, type BookLayout, type BookMatter } from './bookModel';
 import { bookToEpub } from './bookEpub';
 import { layoutBook, pageFurniture, TRIM_SIZES, type BookPdfOptions, type Measure } from './bookPdf';
 
@@ -157,5 +157,55 @@ describe('layoutBook', () => {
     const chapterTwo = result.sectionPages.find((s) => s.title === 'Chapter Two')!;
     const chapterOne = result.sectionPages.find((s) => s.title === 'Chapter One')!;
     expect(chapterTwo.page).toBe(chapterOne.page + 1);
+  });
+});
+
+describe('review fixes', () => {
+  const opening = (text: string) => scriptToBook({ type: 'doc', content: [el('sceneHeading', 'One'), el('action', text)] }, 'x');
+
+  it('gives a one-letter first word a drop cap, and goes on from the next word', () => {
+    const result = layoutBook(opening('I was born in a lighthouse.'), { ...pdfOptions, layout: { ...layout, contents: false } }, measure);
+    const page = result.pages[result.sectionPages[0].page];
+    const texts = page.ops.filter((op) => op.t === 'text') as Array<{ text: string; size: number }>;
+    expect(texts.some((op) => op.text === 'I' && op.size > 20)).toBe(true);
+    expect(texts.find((op) => op.size < 20 && op.text !== 'One')?.text).toBe('was');
+  });
+
+  it('never leaves one line of a paragraph alone at the top of the next page', () => {
+    // Push a closing three-line paragraph across every possible page position.
+    for (let filler = 1; filler < 60; filler++) {
+      const book = scriptToBook({ type: 'doc', content: [
+        el('sceneHeading', 'One'), el('action', 'word '.repeat(filler * 9)), el('action', 'word '.repeat(27)),
+      ] }, 'x');
+      const result = layoutBook(book, {
+        ...pdfOptions, matter: { copyright: '', dedication: '', aboutAuthor: '' }, layout: { ...layout, contents: false, dropCaps: false },
+      }, measure);
+      const withText = result.pages.filter((p, i) => i >= result.bodyStart && p.ops.length);
+      const last = withText[withText.length - 1];
+      expect(new Set(last.ops.filter((op) => op.t === 'text').map((op) => (op as { y: number }).y)).size).not.toBe(1);
+    }
+  });
+
+  it('leaves out the contents page when the book has no titled chapters', async () => {
+    const book = scriptToBook({ type: 'doc', content: [el('action', 'Just prose.')] }, 'Untitled Book');
+    const result = layoutBook(book, pdfOptions, measure);
+    const front = result.pages.slice(0, result.bodyStart).flatMap((p) => p.ops).map((op) => (op as { text?: string }).text);
+    expect(front).not.toContain('Contents');
+    const zip = await JSZip.loadAsync(await bookToEpub(book, { language: 'en', layout, matter, labels }));
+    expect(await zip.file('OEBPS/content.opf')!.async('string')).not.toContain('idref="nav"');
+  });
+
+  it('keeps strikethrough, and sets an Arabic book right to left', async () => {
+    const struck: JSONContent = { type: 'doc', content: [el('sceneHeading', 'One'), { type: 'action', content: [{ type: 'text', text: 'gone', marks: [{ type: 'strike' }] }] }] };
+    let zip = await JSZip.loadAsync(await bookToEpub(scriptToBook(struck, 'x'), { language: 'en', layout, matter, labels }));
+    expect(await zip.file('OEBPS/chapter-4.xhtml')!.async('string')).toContain('<s>gone</s>');
+    expect(await zip.file('OEBPS/content.opf')!.async('string')).toContain('page-progression-direction="ltr"');
+
+    const arabic = scriptToBook({ type: 'doc', content: [el('sceneHeading', 'الفصل الأول'), el('action', 'كان المنار مضاءً منذ عشرين عامًا، ولا أحد في القرية يذكر أن الضوء انطفأ على هذا الساحل.')] }, 'x');
+    zip = await JSZip.loadAsync(await bookToEpub(arabic, { language: 'ar', layout, matter, labels }));
+    expect(await zip.file('OEBPS/content.opf')!.async('string')).toContain('page-progression-direction="rtl"');
+    expect(await zip.file('OEBPS/chapter-4.xhtml')!.async('string')).toContain('dir="rtl"');
+    expect(await zip.file('OEBPS/nav.xhtml')!.async('string')).toContain('dir="rtl"');
+    expect(bookLanguage(arabic)).toBe('ar');
   });
 });

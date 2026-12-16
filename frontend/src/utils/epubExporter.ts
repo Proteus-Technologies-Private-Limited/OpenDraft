@@ -80,10 +80,10 @@ export function epubChapters(doc: JSONContent, bookTitle: string): Chapter[] {
   return chapters.length ? chapters : [{ title: bookTitle, blocks: [] }];
 }
 
-const xhtml = (title: string, lang: string, body: string, extraNs = '') =>
+const xhtml = (title: string, lang: string, body: string, extraNs = '', dir?: 'rtl' | 'ltr') =>
   `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"${extraNs} xml:lang="${esc(lang)}" lang="${esc(lang)}">
+<html xmlns="http://www.w3.org/1999/xhtml"${extraNs} xml:lang="${esc(lang)}" lang="${esc(lang)}"${dir ? ` dir="${dir}"` : ''}>
 <head><meta charset="UTF-8"/><title>${esc(title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
 <body>${body}</body>
 </html>
@@ -130,6 +130,8 @@ export interface EpubPackage extends EpubOptions {
    * into `documents`. Left out, it is the reader's navigation only.
    */
   contentsAt?: number;
+  /** Reading direction: sets every document's `dir` and the spine's page progression. Left out, neither is written. */
+  direction?: 'rtl' | 'ltr';
 }
 
 /** Any list of XHTML documents as an EPUB 3 file, with an EPUB 2 toc.ncx beside the navigation document. */
@@ -155,12 +157,12 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
 `);
   zip.file('OEBPS/style.css', pkg.css);
   docs.forEach((d, i) => {
-    zip.file(`OEBPS/${file(i)}`, xhtml(d.title || title, lang, d.body, EPUB_NS));
+    zip.file(`OEBPS/${file(i)}`, xhtml(d.title || title, lang, d.body, EPUB_NS, pkg.direction));
   });
 
   const navItems = listed.map((d) => `<li><a href="${file(d.i)}">${esc(d.title)}</a></li>`).join('');
   zip.file('OEBPS/nav.xhtml', xhtml(pkg.contentsLabel, lang,
-    `<nav epub:type="toc" id="toc"><h1>${esc(pkg.contentsLabel)}</h1><ol>${navItems}</ol></nav>`, EPUB_NS));
+    `<nav epub:type="toc" id="toc"><h1>${esc(pkg.contentsLabel)}</h1><ol>${navItems}</ol></nav>`, EPUB_NS, pkg.direction));
 
   const navPoints = listed.map((d, n) =>
     `<navPoint id="np${n + 1}" playOrder="${n + 1}"><navLabel><text>${esc(d.title)}</text></navLabel><content src="${file(d.i)}"/></navPoint>`).join('\n    ');
@@ -192,7 +194,7 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
     <item id="css" href="style.css" media-type="text/css"/>
     ${manifest}
   </manifest>
-  <spine toc="ncx">${order.join('')}</spine>
+  <spine toc="ncx"${pkg.direction ? ` page-progression-direction="${pkg.direction}"` : ''}>${order.join('')}</spine>
 </package>
 `);
 

@@ -19,7 +19,7 @@ import {
 } from './bookModel';
 import type { Run } from './nodeText';
 import { hasRtl } from './bidi';
-import { embedBookSerif, embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
+import { bookSerifCovers, embedBookSerif, embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
 import { addBookmarks, setDocumentInfo, type PdfBookmark } from './pdfDocumentInfo';
 
 export interface TrimSize { id: string; width: number; height: number }
@@ -229,11 +229,13 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
       const seg = firstWord?.[0];
       // An opening quotation mark goes down with the letter it opens.
       const match = seg?.text.match(/^[\p{Pi}\p{Ps}"'“‘]*[\p{L}\p{N}]/u);
-      if (seg && match && match[0].length < seg.text.length + (firstWord!.length > 1 ? 1 : 0)) {
+      // A one-letter first word ("I", "A") is all cap, and the line goes on from the next word.
+      if (firstWord && seg && match) {
         const capSize = (2 * leading + 0.66 * size) / 0.66;
         cap = { text: match[0], size: capSize, width: measure(match[0], capSize, false, false) + size * 0.3 };
         seg.text = seg.text.slice(match[0].length);
-        if (!seg.text) firstWord!.shift();
+        if (!seg.text) firstWord.shift();
+        if (!firstWord.length) items.splice(items.indexOf(firstWord), 1);
       }
     }
     const capLines = cap ? 3 : 0;
@@ -245,7 +247,7 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
       let take = Math.min(fit, remaining);
       // Neither a paragraph's first line alone at the foot of a page nor its last alone at the top of the next.
       if (remaining >= 2 && take === 1 && y > top) take = 0;
-      else if (take < remaining && remaining - take === 1 && take > 2) take -= 1;
+      else if (take < remaining && remaining - take === 1) take = take > 2 || y <= top ? take - 1 : 0;
       if (cap && i === 0 && take < Math.min(3, remaining) && y > top) take = 0;
       if (take <= 0) { newPage(); continue; }
       for (let n = 0; n < take; n++, i++) {
@@ -342,7 +344,8 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
     }
     : null;
   const sections = about ? [...book.sections, about] : book.sections;
-  const listed = sections.filter((s) => s.title);
+  // A book with no titled chapters has nothing for a contents page to list.
+  const listed = book.sections.some((s) => s.title) ? sections.filter((s) => s.title) : [];
 
   // The contents' length is known before the body is laid out, so the body's page numbers are too.
   let contentsStart = -1;
@@ -445,12 +448,24 @@ function drawnText(book: Book, matter: BookMatter, labels: BookLabels): StyledTe
   return out;
 }
 
+/** The book face could not be loaded. */
+export class BookFontError extends Error {
+  constructor() { super('book font unavailable'); this.name = 'BookFontError'; }
+}
+
 export async function bookToPdf(book: Book, opts: BookPdfOptions): Promise<Uint8Array> {
   const { default: JsPDF } = await import('jspdf');
   const pdf: jsPDF = new JsPDF({ unit: 'pt', format: [opts.trim.width * PT, opts.trim.height * PT], orientation: 'portrait', putOnlyUsedFonts: true });
-  const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawnText(book, opts.matter, opts.labels)), 0);
+  // Print-on-demand refuses unembedded fonts, so without the book face there is no print-ready PDF to give.
+  const serif = await embedBookSerif(pdf);
+  if (!serif) throw new BookFontError();
+  // Only what the book serif cannot write needs a fallback face: Polish or Turkish stays in the serif.
+  const drawn = drawnText(book, opts.matter, opts.labels).map((item) => ({
+    ...item, text: [...item.text].filter((ch) => !bookSerifCovers(ch.codePointAt(0)!)).join(''),
+  }));
+  const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawn), 0);
   const { freeFlowText } = await import('./pdfExporter');
-  const out = freeFlowText(pdf, fonts, FAMILY, (await embedBookSerif(pdf)) ?? undefined);
+  const out = freeFlowText(pdf, fonts, FAMILY, { id: serif, covers: bookSerifCovers });
   const measure: Measure = (text, size, bold, italic) => {
     pdf.setFontSize(size);
     return out.measure(text, bold, italic);

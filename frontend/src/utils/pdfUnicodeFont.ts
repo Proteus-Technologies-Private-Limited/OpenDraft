@@ -877,6 +877,12 @@ async function readWithProgress(
  * book embeds Liberation Serif, metric-compatible with Times New Roman.
  */
 export const BOOK_SERIF_FONT_ID = 'LiberationSerif';
+/** What the bundled subset carries (public/fonts/README.md): Latin, Latin Extended and Vietnamese, the asterism. */
+const BOOK_SERIF_COVERAGE: Array<[number, number]> = [[0x0020, 0x007e], [0x00a0, 0x024f], [0x0300, 0x0304], [0x0306, 0x030c],
+  [0x0323, 0x0323], [0x0326, 0x0328], [0x1e00, 0x1eff], [0x2013, 0x2014], [0x2018, 0x201e], [0x2020, 0x2022],
+  [0x2026, 0x2026], [0x2030, 0x2030], [0x2039, 0x203a], [0x2042, 0x2042], [0x20ab, 0x20ac], [0x2122, 0x2122]];
+/** Whether the book serif can write this character itself, so no fallback face is needed for it. */
+export const bookSerifCovers = (codePoint: number): boolean => inRanges(codePoint, BOOK_SERIF_COVERAGE);
 const BOOK_SERIF_FILES: Record<FontStyle, string> = {
   normal: '/fonts/LiberationSerif-Regular.ttf',
   bold: '/fonts/LiberationSerif-Bold.ttf',

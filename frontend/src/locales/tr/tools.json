@@ -900,10 +900,11 @@
     "dedicationPlaceholder": "… için",
     "aboutAuthor": "Yazar hakkında",
     "aboutAuthorPlaceholder": "Kitabın sonunda basılacak, sizinle ilgili birkaç satır.",
-    "pdfHint": "Times ile iki yana yaslı dizilir; aynalı kenar boşlukları, sayfa başlıkları ve sayfa numaraları vardır. Kısımlar, bölümler, sahne geçişleri ve Son, Manuskript öğelerinden gelir.",
+    "pdfHint": "Liberation Serif ile iki yana yaslı dizilir; aynalı kenar boşlukları, sayfa başlıkları ve sayfa numaraları vardır. Kısımlar, bölümler, sahne geçişleri ve Son, Manuskript öğelerinden gelir.",
     "epubHint": "Her e-okuyucunun gösterdiği içindekiler tablosuyla akışkan bir EPUB 3. Kısımlar, bölümler, sahne geçişleri ve Son, Manuskript öğelerinden gelir.",
     "export": "Dışa aktar",
     "failed": "Kitap dışa aktarılamadı: {{message}}",
+    "fontMissing": "Kitap yazı tipi yüklenemedi, bu yüzden baskıya hazır PDF oluşturulmadı. OpenDraft'ı yeniden başlatıp tekrar deneyin.",
     "contentsHeading": "İçindekiler",
     "aboutAuthorHeading": "Yazar Hakkında"
   },

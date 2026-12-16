@@ -273,6 +273,8 @@ interface FontContext {
   textColors: boolean;
   /** An embedded face that stands in for the built-in one (a book's serif), still with the Unicode fallbacks. */
   face?: string;
+  /** The characters `face` writes itself; the rest go to the Unicode fallbacks. */
+  faceCovers?: (codePoint: number) => boolean;
 }
 
 /**
@@ -342,8 +344,10 @@ function drawnPieces(
     fdCell: base === 'courier',
   });
 
+  const covers = fonts.face ? fonts.faceCovers : undefined;
   const pieces = isOwnFont(family, fonts)
     ? [asBase(text)]
+    : covers ? coveredPieces(text, covers, asBase, (chunk) => drawnPieces(chunk, family, { ...fonts, face: undefined, faceCovers: undefined }))
     : segmentByFace(text, fonts.fallbacks, { latinBase: standard === 'courier', sansBase: standard === 'helvetica' }).map((segment): DrawnPiece => (segment.fallback
       ? {
         text: segment.fallback.shaped ? segment.text : segment.fallback.shape(segment.text),
@@ -359,6 +363,29 @@ function drawnPieces(
   // and nothing is measured by character count.
   if (opts.freeFlow) return pieces.map((piece) => ({ ...piece, charSpace: 0, fdCell: false }));
   return pieces;
+}
+
+/** Split `text` into what an embedded face writes itself and what goes to the fallbacks, in order. */
+function coveredPieces(
+  text: string,
+  covers: (codePoint: number) => boolean,
+  own: (s: string) => DrawnPiece,
+  rest: (s: string) => DrawnPiece[],
+): DrawnPiece[] {
+  const out: DrawnPiece[] = [];
+  let chunk = '';
+  let inFace: boolean | null = null;
+  const flush = () => {
+    if (chunk) out.push(...(inFace ? [own(chunk)] : rest(chunk)));
+    chunk = '';
+  };
+  for (const char of text) {
+    const mine = covers(char.codePointAt(0)!);
+    if (mine !== inFace) { flush(); inFace = mine; }
+    chunk += char;
+  }
+  flush();
+  return out;
 }
 
 /**
@@ -515,8 +542,14 @@ export interface FreeFlowText {
   draw(line: string, x: number, y: number, bold?: boolean, italic?: boolean): void;
 }
 
-export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks, family = 'Helvetica', face?: string): FreeFlowText {
-  const fonts: FontContext = { courierSpace: 0, fallbacks, embedded: new Map(), textColors: false, ...(face ? { face } : {}) };
+export function freeFlowText(
+  pdf: jsPDF, fallbacks: UnicodeFallbacks, family = 'Helvetica',
+  face?: { id: string; covers: (codePoint: number) => boolean },
+): FreeFlowText {
+  const fonts: FontContext = {
+    courierSpace: 0, fallbacks, embedded: new Map(), textColors: false,
+    ...(face ? { face: face.id, faceCovers: face.covers } : {}),
+  };
   const pieces = (line: string, bold: boolean, italic: boolean) => {
     const visual = visualRuns([{ text: line, bold, italic, underline: false }]).map((run) => run.text).join('');
     return drawnPieces(visual, family, fonts, { freeFlow: true });

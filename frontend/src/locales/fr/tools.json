@@ -940,10 +940,11 @@
     "dedicationPlaceholder": "Pour…",
     "aboutAuthor": "À propos de l'auteur",
     "aboutAuthorPlaceholder": "Quelques lignes sur vous, imprimées à la fin du livre.",
-    "pdfHint": "Composé en Times, justifié, avec marges en miroir, titres courants et numéros de page. Parties, chapitres, changements de scène et Fin viennent des éléments du Manuscrit.",
+    "pdfHint": "Composé en Liberation Serif, justifié, avec marges en miroir, titres courants et numéros de page. Parties, chapitres, changements de scène et Fin viennent des éléments du Manuscrit.",
     "epubHint": "Un EPUB 3 recomposable avec une table des matières affichée par toutes les liseuses. Parties, chapitres, changements de scène et Fin viennent des éléments du Manuscrit.",
     "export": "Exporter",
     "failed": "Échec de l'export du livre : {{message}}",
+    "fontMissing": "La police du livre n'a pas pu être chargée : aucun PDF prêt à imprimer n'a été créé. Redémarrez OpenDraft et réessayez.",
     "contentsHeading": "Table des matières",
     "aboutAuthorHeading": "À propos de l'auteur"
   },
