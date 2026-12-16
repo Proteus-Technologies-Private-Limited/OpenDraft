@@ -66,7 +66,8 @@
     "untitledColumn": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਕਾਲਮ",
     "sceneLabel": "ਦ੍ਰਿਸ਼ {{number}}, {{heading}}",
     "movedTo": "{{total}} ਵਿੱਚੋਂ ਥਾਂ {{position}} ਉੱਤੇ ਲਿਜਾਇਆ ਗਿਆ",
-    "movedToColumn": "{{column}} ਵਿੱਚ {{total}} ਵਿੱਚੋਂ ਥਾਂ {{position}} ਉੱਤੇ ਲਿਜਾਇਆ ਗਿਆ"
+    "movedToColumn": "{{column}} ਵਿੱਚ {{total}} ਵਿੱਚੋਂ ਥਾਂ {{position}} ਉੱਤੇ ਲਿਜਾਇਆ ਗਿਆ",
+    "movedToPoint": "{{x}}, {{y}} ’ਤੇ ਲਿਜਾਇਆ ਗਿਆ"
   },
   "language": {
     "title": "ਲਿਖਤ ਦੀ ਭਾਸ਼ਾ",

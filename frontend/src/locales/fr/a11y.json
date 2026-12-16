@@ -66,7 +66,8 @@
     "untitledColumn": "colonne sans titre",
     "sceneLabel": "scène {{number}}, {{heading}}",
     "movedTo": "Déplacé en position {{position}} sur {{total}}",
-    "movedToColumn": "Déplacé en position {{position}} sur {{total}} dans {{column}}"
+    "movedToColumn": "Déplacé en position {{position}} sur {{total}} dans {{column}}",
+    "movedToPoint": "Déplacé en {{x}}, {{y}}"
   },
   "language": {
     "title": "Langue du texte",

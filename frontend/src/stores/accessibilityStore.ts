@@ -31,7 +31,9 @@ export interface AccessibilityPrefs {
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
 
 export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
-  contrast: 'system',
+  // Standard until the writer chooses otherwise: an update never changes the
+  // theme for someone whose system asks for more contrast.
+  contrast: 'standard',
   textSpacing: false,
   announceNavigation: true,
   singleKeyShortcuts: true,

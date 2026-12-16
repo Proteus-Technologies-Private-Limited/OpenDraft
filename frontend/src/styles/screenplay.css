@@ -47,8 +47,11 @@
      never defined, so hovers fell back to near-black under dark text. */
   --fd-toolbar-hover: #4a4a4a;
   --fd-accent: #4a9eff;
-  /* Text on an accent fill. White on the dark theme's light blue is 2.8:1. */
-  --fd-on-accent: #0b1a2c;
+  /* Text on an accent fill: white, as it always was, on a slightly deeper
+     blue so it reads 4.8:1 (white on the light accent is 2.8:1). Increase
+     Contrast (data-contrast="more") uses its lighter blue with black text. */
+  --fd-on-accent: #fff;
+  --fd-accent-fill: #2672cc;
   --fd-action-bg: #1565c0;
   --fd-error-text: #ff938b;
   --fd-grammar-badge: #60d6b4;
@@ -122,6 +125,7 @@
   --fd-menu-hover: #e0e0e0;
   --fd-toolbar-hover: #e0e0e0;
   --fd-accent: #145da9;
+  --fd-accent-fill: var(--fd-accent);
   --fd-on-accent: #fff;
   --fd-border: #d8d8d8;
   --fd-chrome-separator: rgba(0,0,0,0.04);
@@ -925,7 +929,7 @@ body {
   flex: 1; font-size: 11px; color: var(--fd-text-muted);
 }
 .version-compare-btn {
-  background: var(--fd-accent); color: var(--fd-on-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
   border: none; padding: 5px 12px;
   border-radius: 4px; cursor: pointer;
   font-size: 11px; font-weight: 600;
@@ -984,7 +988,7 @@ body {
   background: var(--fd-overlay-light); color: var(--fd-text);
 }
 .script-diff-mode-btn.active {
-  background: var(--fd-accent); color: var(--fd-on-accent); border-color: var(--fd-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent); border-color: var(--fd-accent-fill);
 }
 .script-diff-close {
   background: none; border: none; color: var(--fd-text-muted);
@@ -1206,7 +1210,7 @@ body {
   font-size: 11px; color: var(--fd-text-muted);
 }
 .treatment-save-btn {
-  background: var(--fd-accent); color: var(--fd-on-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
   border: none; padding: 6px 12px;
   border-radius: 4px; cursor: pointer;
   display: flex; align-items: center; gap: 6px;
@@ -1234,7 +1238,7 @@ body {
   transition: all 0.1s;
 }
 .treatment-tool-btn:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
-.treatment-tool-btn.active { background: var(--fd-accent); color: var(--fd-on-accent); }
+.treatment-tool-btn.active { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .treatment-tool-btn:disabled { opacity: 0.5; cursor: default; background: none; color: var(--fd-text-muted); }
 .treatment-tool-sep {
   width: 1px; height: 20px; background: var(--fd-border); margin: 0 6px;
@@ -3711,7 +3715,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fd-border); background: transparent;
   color: var(--fd-text-muted); font-size: 12px; cursor: pointer;
 }
-.character-arcs-chip.on { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
+.character-arcs-chip.on { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .character-arcs-wrap { overflow: auto; min-height: 0; border: 1px solid var(--fd-border); border-radius: 6px; }
 .character-arcs-table { border-collapse: separate; border-spacing: 0; font-size: 12px; color: var(--fd-text); }
 .character-arcs-table th, .character-arcs-table td { border-bottom: 1px solid var(--fd-border); border-right: 1px solid var(--fd-border); }
@@ -3895,7 +3899,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .thesaurus-label { color: var(--fd-text-muted); font-size: 12px; margin-right: 2px; }
 .thesaurus-word { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--fd-border); background: transparent; color: var(--fd-text); cursor: pointer; }
 .thesaurus-word:hover { border-color: var(--fd-accent); }
-.thesaurus-word.is-chosen { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
+.thesaurus-word.is-chosen { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill); color: var(--fd-on-accent); }
 
 /* File → Export → Outline / Beat Board / Index Cards: the parts to include
    beside the Markdown they export, and the cards' paper. */
@@ -4053,7 +4057,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   background: var(--fd-input-bg); color: var(--fd-text); border: 1px solid var(--fd-border);
 }
 .script-profile-chip:hover { border-color: var(--fd-accent); }
-.script-profile-chip.selected { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
+.script-profile-chip.selected { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .script-profile-chip:focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 2px; }
 .script-profile-add { display: flex; gap: 8px; margin-top: 10px; }
 .script-profile-add input {
@@ -4409,7 +4413,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .manual-update-badge {
   padding: 1px 7px; border-radius: 10px; font-size: 11px;
-  background: var(--fd-accent); color: var(--fd-on-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
 }
 
 /* Narrow windows and phones: the contents list collapses into a toggle so the
@@ -5483,7 +5487,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   cursor: pointer;
 }
 .ic-action-btn:hover { border-color: #555; color: var(--fd-text); }
-.ic-action-btn.active { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
+.ic-action-btn.active { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .ic-action-btn:disabled { opacity: 0.4; cursor: default; }
 .ic-action-btn:disabled:hover { border-color: var(--fd-border); color: var(--fd-text-muted); }
 .ic-apply-btn.active { background: #2d8a4e; border-color: #2d8a4e; }
@@ -6759,7 +6763,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   text-overflow: ellipsis;
 }
 .sn-chip:hover { border-color: #555; color: var(--fd-text); }
-.sn-chip.active { background: var(--fd-accent); border-color: var(--fd-accent); color: var(--fd-on-accent); }
+.sn-chip.active { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .sn-chip-ctx.active { background: #e89b4f; border-color: #e89b4f; color: #fff; }
 .sn-filter-colors {
   gap: 4px;
@@ -10879,8 +10883,8 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   padding: 8px 12px; cursor: pointer; border-radius: 4px;
   color: var(--fd-text); margin-bottom: 1px;
 }
-.open-project-item:hover { background: var(--fd-accent); color: var(--fd-on-accent); }
-.open-project-item:hover .open-project-date { color: rgba(255,255,255,.6); }
+.open-project-item:hover { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
+.open-project-item:hover .open-project-date { color: var(--fd-on-accent); opacity: 0.75; }
 .open-project-name { font-size: 13px; }
 .open-project-date { font-size: 11px; color: var(--fd-text-muted); }
 
@@ -11630,7 +11634,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .scribble-toggle:hover { color: var(--fd-text); }
 .scribble-toggle.is-on {
-  color: var(--fd-on-accent); background: var(--fd-accent); border-color: var(--fd-accent);
+  color: var(--fd-on-accent); background: var(--fd-accent-fill); border-color: var(--fd-accent-fill);
 }
 
 /* Where the text is going: the script either side of the insertion point,
@@ -11671,7 +11675,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .scribble-element {
   margin-left: 10px;
   padding: 2px 8px; border-radius: 999px;
-  background: var(--fd-accent); color: var(--fd-on-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
   font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
   vertical-align: middle;
 }
@@ -11682,7 +11686,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   background: var(--fd-accent);
 }
 .scribble-ctx-replace {
-  background: var(--fd-accent); color: var(--fd-on-accent);
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
   border-radius: 3px; padding: 0 3px;
   text-decoration: line-through;
 }
@@ -11778,7 +11782,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
-.touch-ctx-btn:active { background: var(--fd-accent); color: var(--fd-on-accent); }
+.touch-ctx-btn:active { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
 [data-theme="light"] .touch-ctx-btn {
   background: #fff;
   color: #333;
@@ -14664,7 +14668,7 @@ del.suggestion-delete {
   font-size: 13px;
 }
 .template-style-btn:hover { background: var(--fd-toolbar-hover); }
-.template-style-btn.active { background: var(--fd-accent); color: var(--fd-on-accent); border-color: var(--fd-accent); }
+.template-style-btn.active { background: var(--fd-accent-fill); color: var(--fd-on-accent); border-color: var(--fd-accent-fill); }
 
 .template-editor-field-row { display: flex; gap: 12px; }
 .template-editor-field-row .template-editor-field { flex: 1; }
@@ -16152,7 +16156,7 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
   white-space: nowrap;
   cursor: pointer;
 }
-.story-timeline-ruler-cell:hover { background: var(--fd-accent); color: var(--fd-on-accent); }
+.story-timeline-ruler-cell:hover { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .story-timeline-cell {
   height: 26px;
   padding: 0;
@@ -16864,7 +16868,7 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   cursor: pointer;
 }
 .outline-mode:hover { color: var(--fd-text); }
-.outline-mode.active { background: var(--fd-accent); color: var(--fd-on-accent); }
+.outline-mode.active { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .outline-action:disabled { opacity: 0.5; cursor: default; }
 .outline-seq-select {
   max-width: 110px;
@@ -17601,6 +17605,7 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
   --fd-menu-hover: #333333;
   --fd-toolbar-hover: #333333;
   --fd-accent: #7cc0ff;
+  --fd-accent-fill: var(--fd-accent);
   --fd-on-accent: #000;
   --fd-action-bg: #0a4a9c;
   --fd-error-text: #ffc2bd;
@@ -17632,6 +17637,7 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
   --fd-menu-hover: #d9d9d9;
   --fd-toolbar-hover: #d9d9d9;
   --fd-accent: #003c8f;
+  --fd-accent-fill: var(--fd-accent);
   --fd-on-accent: #fff;
   --fd-action-bg: #003c8f;
   --fd-error-text: #7a0f08;
@@ -17688,11 +17694,14 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 }
 
 /* ── Target size (WCAG 2.5.8): every small icon button gets at least a
-   24 × 24 px target, even where it draws a smaller glyph. ── */
-:where(.beat-toolbar-btn, .beat-card-delete, .beat-color-swatch, .beat-column-delete, .beat-column-maximize,
+   24 × 24 px target, even where it draws a smaller glyph. Colour swatches keep
+   their size and meet it by spacing instead: 22px Beat Board swatches 4px
+   apart, 20px Visual Boards swatches 4px apart, so no two 24px circles
+   around their centres overlap. ── */
+:where(.beat-toolbar-btn, .beat-card-delete, .beat-column-delete, .beat-column-maximize,
   .beat-scene-chip-remove, .ic-synopsis-expand, .table-read-icon-btn, .teleprompter-btn, .toast-message button,
   .author-legend-close, .panel-close-btn, .move-menu-trigger, .schedule-scene-tools button, .schedule-day-tools button,
-  .vb-swatch, .outline-row button) {
+  .outline-row button) {
   min-width: 24px;
   min-height: 24px;
 }
@@ -17752,4 +17761,13 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .dialog-fieldset label { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
 
 /* ── Settings: help in the same place as on every other screen ── */
-.settings-help-btn { margin-inline-start: auto; }
+
+/* Pinch zoom is allowed (WCAG 1.4.4), so iOS must have no reason to zoom by
+   itself: it zooms into any focused field under 16px and stays zoomed. On
+   touch screens every text field is at least 16px, on phones and tablets. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea, select, .od-select, .dialog-input {
+    font-size: max(16px, 1em);
+  }
+}

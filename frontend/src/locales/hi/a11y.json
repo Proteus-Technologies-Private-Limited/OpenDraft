@@ -66,7 +66,8 @@
     "untitledColumn": "बिना शीर्षक कॉलम",
     "sceneLabel": "सीन {{number}}, {{heading}}",
     "movedTo": "{{total}} में से स्थान {{position}} पर ले जाया गया",
-    "movedToColumn": "{{column}} में {{total}} में से स्थान {{position}} पर ले जाया गया"
+    "movedToColumn": "{{column}} में {{total}} में से स्थान {{position}} पर ले जाया गया",
+    "movedToPoint": "{{x}}, {{y}} पर ले जाया गया"
   },
   "language": {
     "title": "टेक्स्ट की भाषा",

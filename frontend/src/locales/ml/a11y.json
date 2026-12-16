@@ -66,7 +66,8 @@
     "untitledColumn": "തലക്കെട്ടില്ലാത്ത നിര",
     "sceneLabel": "രംഗം {{number}}, {{heading}}",
     "movedTo": "{{total}} ൽ {{position}}-ാം സ്ഥാനത്തേക്ക് നീക്കി",
-    "movedToColumn": "{{column}} ൽ {{total}} ൽ {{position}}-ാം സ്ഥാനത്തേക്ക് നീക്കി"
+    "movedToColumn": "{{column}} ൽ {{total}} ൽ {{position}}-ാം സ്ഥാനത്തേക്ക് നീക്കി",
+    "movedToPoint": "{{x}}, {{y}}-ലേക്ക് നീക്കി"
   },
   "language": {
     "title": "ടെക്സ്റ്റിന്റെ ഭാഷ",

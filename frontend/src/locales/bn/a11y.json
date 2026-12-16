@@ -66,7 +66,8 @@
     "untitledColumn": "শিরোনামহীন কলাম",
     "sceneLabel": "দৃশ্য {{number}}, {{heading}}",
     "movedTo": "{{total}}-এর মধ্যে {{position}} নম্বর অবস্থানে সরানো হয়েছে",
-    "movedToColumn": "{{column}}-এ {{total}}-এর মধ্যে {{position}} নম্বর অবস্থানে সরানো হয়েছে"
+    "movedToColumn": "{{column}}-এ {{total}}-এর মধ্যে {{position}} নম্বর অবস্থানে সরানো হয়েছে",
+    "movedToPoint": "{{x}}, {{y}}-এ সরানো হয়েছে"
   },
   "language": {
     "title": "লেখার ভাষা",

@@ -66,7 +66,8 @@
     "untitledColumn": "शीर्षक नसलेला स्तंभ",
     "sceneLabel": "दृश्य {{number}}, {{heading}}",
     "movedTo": "{{total}} पैकी स्थान {{position}} वर हलवले",
-    "movedToColumn": "{{column}} मध्ये {{total}} पैकी स्थान {{position}} वर हलवले"
+    "movedToColumn": "{{column}} मध्ये {{total}} पैकी स्थान {{position}} वर हलवले",
+    "movedToPoint": "{{x}}, {{y}} येथे हलवले"
   },
   "language": {
     "title": "मजकुराची भाषा",

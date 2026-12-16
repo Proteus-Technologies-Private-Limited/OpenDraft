@@ -1,5 +1,5 @@
 {
-  "version": "dd40bddb6b76a3e1",
+  "version": "9ab3f3d5a048c031",
   "pages": [
     {
       "slug": "index.html",
@@ -185,13 +185,13 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "582cde15e5ead39a"
+      "hash": "42608eb1929718c8"
     },
     {
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "aed809edb8815fb0"
+      "hash": "012ebad21ba919ec"
     },
     {
       "slug": "plugin-development.html",

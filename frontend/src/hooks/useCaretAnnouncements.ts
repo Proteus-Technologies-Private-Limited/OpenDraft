@@ -6,7 +6,7 @@
  *    Tab or Enter changing the element, arrowing into the next scene — a
  *    polite announcement names the element, scene and page. Typing inside one
  *    element says nothing. Off under Settings › Accessibility.
- *  - Where Am I (Mod-Shift-L, or View › Where Am I?) says everything about
+ *  - Where Am I (Mod-Alt-P, or View › Where Am I?) says everything about
  *    the caret's place, including what the page shows only in colour.
  */
 import { useEffect } from 'react';
@@ -19,7 +19,11 @@ import { topLevelSceneHeadingPositions } from '../utils/sceneHeadingPositions';
 import { matchesShortcut } from '../utils/shortcuts';
 import { caretPlace, placeDetails, placeElementName, placeSummary } from '../utils/whereAmI';
 
-export const WHERE_AM_I_SHORTCUT = 'Mod-Shift-l';
+/**
+ * Free in the editor and the browser: Mod-Shift-L is TipTap's Align Left, and
+ * the editor would act on it as well. Caught before the editor sees the key.
+ */
+export const WHERE_AM_I_SHORTCUT = 'Mod-Alt-p';
 /** Dispatched on window by the menu item. */
 export const WHERE_AM_I_EVENT = 'opendraft:where-am-i';
 
@@ -84,7 +88,9 @@ export function useCaretAnnouncements(editor: Editor | null, active: boolean): v
     };
     const onKey = (e: KeyboardEvent) => {
       if (!matchesShortcut(e, WHERE_AM_I_SHORTCUT) || !editor.view.hasFocus()) return;
+      // The editor must not see the key, so Where Am I never edits the script.
       e.preventDefault();
+      e.stopPropagation();
       whereAmI();
     };
     editor.on('selectionUpdate', schedule);

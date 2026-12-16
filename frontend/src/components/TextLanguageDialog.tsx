@@ -10,7 +10,7 @@ import type { Editor } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { SCRIPT_LANGUAGES } from '../utils/scriptLanguages';
-import { cleanLanguageTag, cueName, LANG_ATTR } from '../editor/extensions/Language';
+import { cleanLanguageTag, cueName, LANG_ATTR, languageDir } from '../editor/extensions/Language';
 import { caretPlace } from '../utils/whereAmI';
 import { languageName } from '../utils/languageNames';
 
@@ -45,12 +45,35 @@ const TextLanguageDialog: React.FC<Props> = ({ editor, onClose }) => {
     const chain = editor.chain().focus();
     if (scope === 'character' && speaker) {
       chain.setCharacterLanguage(speaker, value).run();
-    } else {
-      // With nothing selected, the whole element the caret is in.
-      if (editor.state.selection.empty) {
-        const $from = editor.state.selection.$from;
-        chain.setTextSelection({ from: $from.start(), to: $from.end() });
+    } else if (editor.state.selection.empty) {
+      // With nothing selected, the whole element the caret is in: its own
+      // language (the toolbar's picker) and any marked words in it, so Remove
+      // really leaves it unmarked. The caret stays where it was.
+      const { state } = editor;
+      const $from = state.selection.$from;
+      const tr = state.tr;
+      const block = $from.parent;
+      if ('lang' in (block.attrs ?? {})) {
+        tr.setNodeMarkup($from.before(), undefined, {
+          ...block.attrs, lang: value, ...('dir' in block.attrs ? { dir: value ? languageDir(value) : null } : {}),
+        });
       }
+      const textStyle = state.schema.marks.textStyle;
+      // A line that cannot carry a language of its own gets it on its text.
+      const runLang = 'lang' in (block.attrs ?? {}) ? null : value;
+      if (textStyle) {
+        state.doc.nodesBetween($from.start(), $from.end(), (node, pos) => {
+          if (!node.isText) return;
+          const mark = node.marks.find((m) => m.type === textStyle);
+          if ((mark?.attrs[LANG_ATTR] ?? null) === runLang) return;
+          const attrs = { ...(mark?.attrs ?? {}), [LANG_ATTR]: runLang };
+          if (mark) tr.removeMark(pos, pos + node.nodeSize, mark);
+          if (Object.values(attrs).some((v) => v != null)) tr.addMark(pos, pos + node.nodeSize, textStyle.create(attrs));
+        });
+      }
+      if (tr.docChanged) editor.view.dispatch(tr);
+      editor.commands.focus();
+    } else {
       chain.setTextLanguage(value).run();
     }
     onClose();

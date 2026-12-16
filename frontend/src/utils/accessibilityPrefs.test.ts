@@ -24,9 +24,10 @@ describe('accessibility preferences', () => {
   it('puts the visual preferences on the root element', () => {
     const attrs: Record<string, string> = {};
     const root = { setAttribute: (k: string, v: string) => { attrs[k] = v; } };
-    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, textSpacing: true }, root, true);
+    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, contrast: 'system', textSpacing: true }, root, true);
     expect(attrs).toEqual({ 'data-contrast': 'more', 'data-text-spacing': 'on' });
-    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, contrast: 'standard' }, root, true);
+    // The default is standard, even when the system asks for more contrast.
+    applyAccessibility(DEFAULT_ACCESSIBILITY, root, true);
     expect(attrs).toEqual({ 'data-contrast': 'standard', 'data-text-spacing': 'off' });
   });
 });

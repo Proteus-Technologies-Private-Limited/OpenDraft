@@ -66,7 +66,8 @@
     "untitledColumn": "столбец без названия",
     "sceneLabel": "сцена {{number}}, {{heading}}",
     "movedTo": "Перемещено на позицию {{position}} из {{total}}",
-    "movedToColumn": "Перемещено на позицию {{position}} из {{total}} в {{column}}"
+    "movedToColumn": "Перемещено на позицию {{position}} из {{total}} в {{column}}",
+    "movedToPoint": "Перемещено в {{x}}, {{y}}"
   },
   "language": {
     "title": "Язык текста",

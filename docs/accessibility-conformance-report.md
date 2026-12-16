@@ -56,7 +56,7 @@ or functions fail; **Does not support**; **Not applicable**.
 | 3.2.2 On Input | A | Supports | |
 | 3.2.3 Consistent Navigation | AA | Supports | |
 | 3.2.4 Consistent Identification | AA | Supports | |
-| 3.2.6 Consistent Help | A | Supports | Help menu and a Help button at the top of every Settings page. |
+| 3.2.6 Consistent Help | A | Supports | Help menu in the same place on every editor screen; Settings › Accessibility links its manual page. |
 | 3.3.1 Error Identification | A | Supports | |
 | 3.3.2 Labels or Instructions | A | Supports | |
 | 3.3.3 Error Suggestion | AA | Supports | Errors say what to do next. |

@@ -17,14 +17,14 @@ the [EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md).
 
 - **Screen readers.** The script is a labelled multiline text box. Moving into
   a different element or scene announces the element, scene and page; Where Am
-  I? (Ctrl+Shift+L, ⌘⇧L on a Mac) says the speaker, scene heading, page, act,
+  I? (Ctrl+Alt+P, ⌥⌘P on a Mac) says the speaker, scene heading, page, act,
   sequence, revision colour, author, tags and language at the cursor. Dialogs,
   menus, tabs, listboxes and splitters follow the WAI-ARIA Authoring Practices.
 - **Keyboard only.** Every command is reachable from the keyboard, and every
   drag (Index Cards, Outline, Beat Board, Visual Boards, shooting schedule,
   storyboard, AV columns, sidebars) has a keyboard and single-click
   alternative. Single-key shortcuts can be turned off (WCAG 2.1.4).
-- **Seeing the interface.** An Increase Contrast mode, also following the
+- **Seeing the interface.** An Increase Contrast mode, which can also follow the
   system's `prefers-contrast`, in all three themes; forced colours and reduced
   motion are honoured; information shown in colour (revision colours, act
   bands, Who Wrote What, tags, scene status, plotlines) also has a name or a

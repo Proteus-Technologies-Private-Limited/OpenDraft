@@ -66,7 +66,8 @@
     "untitledColumn": "ستون بی‌عنوان",
     "sceneLabel": "صحنهٔ {{number}}، {{heading}}",
     "movedTo": "به جایگاه {{position}} از {{total}} منتقل شد",
-    "movedToColumn": "به جایگاه {{position}} از {{total}} در {{column}} منتقل شد"
+    "movedToColumn": "به جایگاه {{position}} از {{total}} در {{column}} منتقل شد",
+    "movedToPoint": "به {{x}}، {{y}} منتقل شد"
   },
   "language": {
     "title": "زبان متن",

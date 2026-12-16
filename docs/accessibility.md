@@ -80,7 +80,7 @@ show how the selected choice stays in place as focus moves.
 - **Spoken place (1.3.1, 2.4.8).** `hooks/useCaretAnnouncements.ts` announces
   the element, scene and page when the caret enters a different element or
   scene (debounced, never per keystroke; Settings › Accessibility turns it off).
-  Where Am I? (`Mod-Shift-L`, View › Accessibility) reads `utils/whereAmI.ts`:
+  Where Am I? (`Mod-Alt-P`, View › Where Am I?) reads `utils/whereAmI.ts`:
   speaker, scene heading, page, act and act colour, sequence, revision colour,
   author, tags and language. Announcements go through `announce()` in
   `Toast.tsx`, the same polite live region, without a visual toast.
@@ -94,7 +94,7 @@ show how the selected choice stays in place as focus moves.
   Where Am I?; Who Wrote What adds a per-writer underline style
   (`editor/authorship.ts`); production tags get a dotted underline.
 - **Contrast and spacing (1.4.3, 1.4.11, 1.4.12).** `stores/accessibilityStore.ts`
-  sets `data-contrast` (`system` follows `prefers-contrast`) and
+  sets `data-contrast` (default `standard`; `system` follows `prefers-contrast`) and
   `data-text-spacing` on `<html>`; tokens and rules are at the end of
   `styles/screenplay.css`. `--fd-on-accent` replaces white text on accent fills,
   which was 2.8:1 in the dark theme.
@@ -111,8 +111,8 @@ show how the selected choice stays in place as focus moves.
   a character's lines. It renders `lang`/`dir`, and is read by Table Read voice
   choice (`services/tts`), spell check (skips text with no matching dictionary)
   and EPUB export (`xml:lang` spans). PDF export cannot tag spans (untagged jsPDF).
-- **Help and errors (3.2.6, 3.3.3).** Help › Accessibility and a Help button in
-  the Settings header; copy, backup, font and voice failures now say what to do.
+- **Help and errors (3.2.6, 3.3.3).** Help › User Manual on every editor screen,
+  and Settings › Accessibility links its manual page; copy, backup, font and voice failures now say what to do.
 
 ## Automated verification
 

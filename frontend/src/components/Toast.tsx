@@ -74,7 +74,7 @@ const ToastItem: React.FC<{ message: ToastMessage; dismiss: (id: number) => void
 
 const Toast: React.FC = () => {
   const [messages, setMessages] = useState<ToastMessage[]>([]);
-  const [announcement, setAnnouncement] = useState<{ polite: ToastMessage | null; assertive: ToastMessage | null }>({ polite: null, assertive: null });
+  const [announcement, setAnnouncement] = useState<{ polite: ToastMessage | null; assertive: ToastMessage | null; spoken: ToastMessage | null }>({ polite: null, assertive: null, spoken: null });
   const [host] = useState(() => typeof document === 'undefined' ? null : document.createElement('div'));
   const returnFocus = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -91,7 +91,9 @@ const Toast: React.FC = () => {
       setAnnouncement(previous => ({ ...previous, [message.type === 'error' ? 'assertive' : 'polite']: message }));
     };
     listeners.add(add);
-    const say = (message: ToastMessage) => setAnnouncement(previous => ({ ...previous, polite: message }));
+    // A region of its own, so a caret announcement right after a toast does not
+    // replace the toast's text before the screen reader has read it.
+    const say = (message: ToastMessage) => setAnnouncement(previous => ({ ...previous, spoken: message }));
     announcers.add(say);
     // Errors stay until dismissed, but one raised for the previous account or
     // connection (a failed sign-in, a document that account owned) no longer
@@ -122,6 +124,7 @@ const Toast: React.FC = () => {
   // Arrival and automatic dismissal never move focus.
   const content = <>
     <div className="a11y-only" role="status" aria-atomic="true"><span key={announcement.polite?.id}>{announcement.polite?.text}</span></div>
+    <div className="a11y-only" role="status" aria-atomic="true" data-announcements=""><span key={announcement.spoken?.id}>{announcement.spoken?.text}</span></div>
     <div className="a11y-only" role="alert" aria-atomic="true"><span key={announcement.assertive?.id}>{announcement.assertive?.text}</span></div>
     <div className="toast-stack" onFocusCapture={event => {
       if (event.relatedTarget instanceof HTMLElement && !event.currentTarget.contains(event.relatedTarget)) returnFocus.current = event.relatedTarget;

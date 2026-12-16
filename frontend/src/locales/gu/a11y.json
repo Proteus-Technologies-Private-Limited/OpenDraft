@@ -66,7 +66,8 @@
     "untitledColumn": "શીર્ષક વગરની કૉલમ",
     "sceneLabel": "દૃશ્ય {{number}}, {{heading}}",
     "movedTo": "{{total}} માંથી સ્થાન {{position}} પર ખસેડ્યું",
-    "movedToColumn": "{{column}} માં {{total}} માંથી સ્થાન {{position}} પર ખસેડ્યું"
+    "movedToColumn": "{{column}} માં {{total}} માંથી સ્થાન {{position}} પર ખસેડ્યું",
+    "movedToPoint": "{{x}}, {{y}} પર ખસેડ્યું"
   },
   "language": {
     "title": "લખાણની ભાષા",

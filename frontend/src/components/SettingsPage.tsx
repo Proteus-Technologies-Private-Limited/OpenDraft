@@ -728,10 +728,6 @@ const SettingsPage: React.FC = () => {
           &larr;
         </button>
         <h1>{t('page.title')}</h1>
-        {/* Help sits at the end of the bar here as it does on every screen (WCAG 3.2.6). */}
-        <button type="button" className="dialog-btn settings-help-btn" onClick={() => setManualPage('index.html')}>
-          {t('menu:help.userManual')}
-        </button>
       </div>
       {manualPage && <UserManualDialog initialSlug={manualPage} onClose={() => setManualPage(null)} />}
 

@@ -66,7 +66,8 @@
     "untitledColumn": "தலைப்பில்லா நெடுவரிசை",
     "sceneLabel": "காட்சி {{number}}, {{heading}}",
     "movedTo": "{{total}} இல் {{position}} ஆம் இடத்துக்கு நகர்த்தப்பட்டது",
-    "movedToColumn": "{{column}} இல் {{total}} இல் {{position}} ஆம் இடத்துக்கு நகர்த்தப்பட்டது"
+    "movedToColumn": "{{column}} இல் {{total}} இல் {{position}} ஆம் இடத்துக்கு நகர்த்தப்பட்டது",
+    "movedToPoint": "{{x}}, {{y}} க்கு நகர்த்தப்பட்டது"
   },
   "language": {
     "title": "உரையின் மொழி",

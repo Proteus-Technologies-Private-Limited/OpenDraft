@@ -879,7 +879,7 @@ class Accessibility(unittest.TestCase):
         expect(focused).to_have_count(0)
         expect(editor).to_be_focused()
         # The live-region host survives visual expiry and repeats still announce.
-        expect(self.page.get_by_role("status")).to_have_text("Routine focused message")
+        expect(self.page.locator(".a11y-only[role=status]:not([data-announcements])")).to_have_text("Routine focused message")
         error.locator("span").click()
         expect(error).to_have_count(0)
         self.page.evaluate("testToast('Body click message')")
@@ -1041,7 +1041,7 @@ class Accessibility(unittest.TestCase):
             (await import(url)).showToast('Synthetic native notification');
         }""")
         expect(
-            native.get_by_role("status").filter(
+            native.locator(".a11y-only[role=status]:not([data-announcements])").filter(
                 has_text="Synthetic native notification"
             )
         ).to_have_text("Synthetic native notification")
@@ -1151,7 +1151,7 @@ class Accessibility(unittest.TestCase):
             testToast('Synthetic export complete','success');
             testToast('Synthetic download failed','error');
         }""")
-        expect(self.page.get_by_role("status")).to_have_text(
+        expect(self.page.locator(".a11y-only[role=status]:not([data-announcements])")).to_have_text(
             "Synthetic export complete"
         )
         expect(self.page.get_by_role("alert")).to_have_text("Synthetic download failed")
@@ -1159,7 +1159,7 @@ class Accessibility(unittest.TestCase):
             self.page.get_by_role("textbox", name="Screenplay editor")
         ).to_be_focused()
         self.page.evaluate("testEditor.commands.insertContent('More synthetic text')")
-        expect(self.page.get_by_role("status")).to_have_text(
+        expect(self.page.locator(".a11y-only[role=status]:not([data-announcements])")).to_have_text(
             "Synthetic export complete"
         )
         self.audit()
@@ -1174,7 +1174,7 @@ class Accessibility(unittest.TestCase):
         ).to_be_focused()
         self.dialog()
         self.page.evaluate("testToast('Synthetic modal notification','info')")
-        expect(self.page.get_by_role("dialog").get_by_role("status")).to_have_text(
+        expect(self.page.get_by_role("dialog").locator(".a11y-only[role=status]:not([data-announcements])")).to_have_text(
             "Synthetic modal notification"
         )
 
@@ -1368,9 +1368,12 @@ class Accessibility(unittest.TestCase):
                 {type:'action',content:[{type:'text',text:'Steam rises.'}]}]}, true);
             testEditor.commands.focus('end');
         }""")
-        status = self.page.locator('.a11y-only[role="status"]')
-        self.press("ControlOrMeta+Shift+L")
+        status = self.page.locator('[data-announcements]')
+        before = self.page.evaluate("JSON.stringify(testEditor.getJSON())")
+        self.press("ControlOrMeta+Alt+P")
         expect(status).to_contain_text("KITCHEN")
+        # Where Am I only speaks: the script is unchanged (no Align Left).
+        self.assertEqual(self.page.evaluate("JSON.stringify(testEditor.getJSON())"), before)
         expect(status).to_contain_text(self.t("a11y:where.pageOf", {"page": 1, "total": 1}).split(" ")[0])
         # Moving into a different element says it once; typing says nothing new.
         self.press("ArrowUp")
@@ -1382,14 +1385,15 @@ class Accessibility(unittest.TestCase):
 
     def test_single_key_shortcuts_can_be_turned_off(self):
         self.set_a11y({"singleKeyShortcuts": False})
+        # The setting lives in Settings › Accessibility, not in the menus.
         self.open("View")
-        item = self.row(self.t("a11y:menu.accessibility"))
-        item.focus()
-        self.press("ArrowRight")
-        single = self.row(self.t("a11y:menu.singleKeyShortcuts"), role="menuitemcheckbox")
-        expect(single).to_have_attribute("aria-checked", "false")
+        self.assertEqual(self.page.get_by_role("menuitem", name=self.t("a11y:menu.accessibility"), exact=True).count(), 0)
+        self.press("Escape")
+        self.settings_pane("a11y:settings.title")
+        single = self.page.locator("#a11y-single-keys")
+        expect(single).not_to_be_checked()
         single.focus()
-        self.press("Enter")
+        self.press("Space")
         saved = self.page.evaluate("JSON.parse(localStorage.getItem('opendraft:accessibility'))")
         self.assertTrue(saved["singleKeyShortcuts"])
 
@@ -1424,7 +1428,7 @@ class Accessibility(unittest.TestCase):
         self.audit()
         trigger.focus()
         self.press("Alt+ArrowDown")
-        expect(self.page.locator('.a11y-only[role="status"]')).to_have_text(
+        expect(self.page.locator('[data-announcements]')).to_have_text(
             self.t("a11y:move.movedTo", {"position": 2, "total": 3})
         )
         expect(self.page.locator(".index-card-heading").first).to_contain_text("TWO")
