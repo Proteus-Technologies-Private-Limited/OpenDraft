@@ -151,6 +151,8 @@ export interface AvPdfContext {
   newPage: () => void;
   /** Preloaded storyboard frames, keyed by the image node's resolved URL. */
   images?: Map<string, { dataUrl: string; width: number; height: number }>;
+  /** Told where each row was drawn on the current page, by its index in the block. */
+  rowPlaced?: (row: number, top: number, bottom: number) => void;
 }
 
 /** The raw cell nodes for one row, matched to the resolved export row. */
@@ -318,6 +320,7 @@ export function drawAvBody(
       }
     }
 
+    ctx.rowPlaced?.(index, rowTop, rowTop + rowHeight);
     ctx.setY(rowTop + rowHeight);
   });
 
