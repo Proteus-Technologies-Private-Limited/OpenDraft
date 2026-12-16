@@ -79,6 +79,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.manuscript.description'),
     tagline: () => t('templates:system.manuscript.tagline'),
   },
+  __short_story__: {
+    name: () => t('templates:system.shortStory.name'),
+    description: () => t('templates:system.shortStory.description'),
+    tagline: () => t('templates:system.shortStory.tagline'),
+  },
 };
 
 /** The stored (English) label of each element a built-in format renames, as its rules have it. */

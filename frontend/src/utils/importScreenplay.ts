@@ -53,13 +53,16 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
   'wdz',
   'wdt',
   'celtx',
+  'scriv',
+  'scrivx',
+  'zip',
 ] as const;
 
 /**
  * Built-in extensions whose files are archives or binary rather than text, so
  * they have to be read as bytes.  Reading one as UTF-8 corrupts it.
  */
-export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx', 'docx'];
+export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wdz', 'wdt', 'celtx', 'docx', 'scriv', 'zip'];
 
 /**
  * A Word document is read by best guess, so the editor's File > Import keeps
@@ -67,6 +70,12 @@ export const BINARY_IMPORT_EXTENSIONS = ['fadein', 'pdf', 'rtf', 'highland', 'wd
  * files are read at once and each is listed with its notes, takes it as well.
  */
 const PROJECT_ONLY_EXTENSIONS = ['docx'];
+
+/**
+ * Built-in extensions a plugin may also read. A .zip is Scrivener's only when
+ * it holds a .scrivx; any other zip goes to a plugin that takes .zip.
+ */
+const SHARED_EXTENSIONS = ['zip'];
 
 /**
  * The app each archive format comes from, so the "cannot be opened on this
@@ -78,6 +87,8 @@ const ARCHIVE_SOURCE_APPS: Record<string, string> = {
   wdz: 'WriterDuet',
   wdt: 'WriterDuet',
   celtx: 'Celtx',
+  scriv: 'Scrivener',
+  zip: 'Scrivener',
 };
 
 export function extensionOf(filename: string): string {
@@ -94,7 +105,7 @@ function isBuiltInExtension(ext: string): boolean {
  * plugin, so a plugin cannot quietly change how an .fdx opens.
  */
 function pluginImporterFor(ext: string): PluginImporter | null {
-  if (!ext || isBuiltInExtension(ext) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
+  if (!ext || (isBuiltInExtension(ext) && !SHARED_EXTENSIONS.includes(ext)) || PROJECT_ONLY_EXTENSIONS.includes(ext)) return null;
   return pluginRegistry.getImporterFor(ext);
 }
 
@@ -161,6 +172,10 @@ const FORMAT_LABELS: Record<string, string> = {
   wdt: 'WriterDuet template (.wdt)',
   celtx: 'Celtx (.celtx)',
   docx: 'Microsoft Word (.docx)',
+  scriv: 'Scrivener (.scriv)',
+  scrivx: 'Scrivener (.scrivx)',
+  // A .scriv is a folder, so it usually travels zipped.
+  zip: 'Scrivener (.scriv, zipped)',
 };
 
 /** Human-readable name for the format an extension denotes. */
@@ -208,6 +223,8 @@ export function resetStoresForImport(): void {
   store.setPlotlines([]);
   store.setShootingSchedule([]);
   store.setProductionContacts([]);
+  store.setSceneFieldSetup(null);
+  store.setVisualBoards([]);
   store.setBeatArrangeMode('auto');
   store.setNotes([]);
   store.setGeneralNotes([]);
@@ -391,6 +408,10 @@ async function parseScreenplayImportInternal(
   const ext = extensionOf(filename);
   const formatLabel = importFormatLabel(ext);
 
+  // The binder alone, without the folder of documents around it. The desktop
+  // app reads that folder when a .scrivx is picked (utils/fileOps), so this is
+  // only reached where a picked file is all there is.
+  if (ext === 'scrivx') throw new Error(t('messages:import.scrivenerZip'));
   if (isBinaryImportExtension(ext) && typeof data === 'string') {
     throw new Error(
       t('messages:import.archiveNotOpenable', { format: formatLabel, app: ARCHIVE_SOURCE_APPS[ext] ?? 'Fade In' }),
@@ -404,7 +425,8 @@ async function parseScreenplayImportInternal(
   // file that failed to parse had already wiped the open script's beats, notes,
   // tags, cast and scene list, while its text stayed on screen — and saving it
   // then saved it without them.
-  const plugin = pluginImporterFor(ext);
+  const scrivenerZip = ext === 'zip' && await (await import('./scrivenerImport')).isScrivenerZip(data as ArrayBuffer);
+  const plugin = scrivenerZip ? null : pluginImporterFor(ext);
   if (plugin) {
     const parsed = await plugin.parse(filename, data);
     if (hydrateStores) resetStoresForImport();
@@ -412,12 +434,15 @@ async function parseScreenplayImportInternal(
   }
 
   // A PDF and an RTF keep no element types, only where each line sits; both
-  // are read by layout and go through the same preview.
-  if (ext === 'pdf' || ext === 'rtf') {
+  // are read by layout and go through the same preview. So is a Scrivener
+  // project, whose documents are RTF files.
+  if (ext === 'pdf' || ext === 'rtf' || ext === 'scriv' || ext === 'zip') {
     // Loaded on demand: the PDF reader is large, and only these imports need it.
     const parsed = ext === 'pdf'
       ? await (await import('./pdfImport')).parsePdfScreenplay(data as ArrayBuffer)
-      : (await import('./rtfImport')).parseRtfScreenplay(data as ArrayBuffer | string);
+      : ext === 'rtf'
+        ? (await import('./rtfImport')).parseRtfScreenplay(data as ArrayBuffer | string)
+        : await (await import('./scrivenerImport')).parseScrivener(data as ArrayBuffer);
     // The preview comes before anything touches the stores: Cancel must leave
     // the open script exactly as it was.
     if (review) parsed.doc = await reviewPdfImport(filename, parsed, reviewPurpose);

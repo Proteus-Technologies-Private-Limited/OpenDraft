@@ -233,6 +233,8 @@ async function migrate(db: Database): Promise<void> {
       first_line_indent TEXT DEFAULT NULL,
       -- 1 when scenes are lettered A, B, C (FormattingTemplate.sceneLetters; NULL = numbered)
       scene_letters INTEGER DEFAULT NULL,
+      -- JSON object: the length check {minPages, maxPages, enabled} (NULL = none)
+      length_target TEXT DEFAULT NULL,
       created_at    TEXT NOT NULL,
       updated_at    TEXT NOT NULL
     );
@@ -478,6 +480,10 @@ async function migrateFromOldSchema(db: Database): Promise<void> {
   // ...and lettered scenes (FormattingTemplate.sceneLetters). NULL is numbered.
   if (!tplColNames.has('scene_letters')) {
     await db.execute(`ALTER TABLE formatting_templates ADD COLUMN scene_letters INTEGER DEFAULT NULL`);
+  }
+  // ...and the length check (utils/lengthTarget), as JSON. NULL is none.
+  if (!tplColNames.has('length_target')) {
+    await db.execute(`ALTER TABLE formatting_templates ADD COLUMN length_target TEXT DEFAULT NULL`);
   }
 }
 

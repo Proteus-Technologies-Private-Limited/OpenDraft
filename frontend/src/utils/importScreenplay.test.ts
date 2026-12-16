@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { DOMParser as XmlDOMParser } from '@xmldom/xmldom';
+import { newBoard } from './visualBoards';
 import JSZip from 'jszip';
 import {
   extensionOf,
@@ -12,6 +13,7 @@ import {
   SCREENPLAY_IMPORT_EXTENSIONS,
 } from './importScreenplay';
 import { useEditorStore } from '../stores/editorStore';
+import { pluginRegistry } from '../plugins/registry';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { STAGE_PLAY_ID } from '../stores/templates/stagePlayTemplate';
@@ -168,6 +170,25 @@ describe('parseScreenplayImport', () => {
       expect(importFormatLabel('celtx')).toBe('Celtx (.celtx)');
     });
 
+    it('gives a plugin every .zip that is not a Scrivener project', async () => {
+      const doc = { type: 'doc', content: [{ type: 'action', content: [{ type: 'text', text: 'From plugin.' }] }] };
+      pluginRegistry.register({ id: 'zip-claim', name: 'Zip claim', version: '1', importers: [
+        { id: 'z', label: 'Plugin zip', extensions: ['zip'], binary: true, parse: async () => ({ doc, title: 'P' }) },
+      ] });
+      try {
+        const other = new JSZip();
+        other.file('pages.txt', 'x');
+        const result = await parseScreenplayImport('bundle.zip', await other.generateAsync({ type: 'arraybuffer' }), { review: false });
+        expect(result.title).toBe('P');
+        const scriv = new JSZip();
+        scriv.file('S.scriv/S.scrivx', '<ScrivenerProject><Binder></Binder></ScrivenerProject>');
+        await expect(parseScreenplayImport('S.zip', await scriv.generateAsync({ type: 'arraybuffer' }), { review: false }))
+          .rejects.toThrow(/scrivenerEmpty|Draft/);
+      } finally {
+        pluginRegistry.unregister('zip-claim');
+      }
+    });
+
     it('dispatches .highland to the Fountain inside it', async () => {
       const zip = new JSZip();
       zip.file('text.fountain', 'Title: Night Swim\n\nINT. POOL - NIGHT\n\nWater.\n');
@@ -257,12 +278,14 @@ describe('parseScreenplayImport', () => {
     );
   });
 
-  it('leaves the replaced script\'s plotlines, shooting schedule and cast & crew behind', () => {
+  it('leaves the replaced script\'s plotlines, shooting schedule, cast & crew and visual boards behind', () => {
     const store = useEditorStore.getState();
     store.setPlotlines([{ id: 'p1', name: 'A story', color: '#f00' }] as never);
     store.setShootingSchedule([{ id: 'd1', label: 'Day 1', date: '', sceneIds: ['s1'] }]);
     store.setProductionContacts([{ id: 'c1', department: 'cast', name: 'Ana', role: 'Mara', phone: '555 0100', email: 'ana@example.com' }]);
+    store.setVisualBoards([newBoard('mind', 'Ideas', 'The heist')]);
     resetStoresForImport();
+    expect(useEditorStore.getState().visualBoards).toEqual([]);
     expect(useEditorStore.getState().plotlines).toEqual([]);
     expect(useEditorStore.getState().shootingSchedule).toEqual([]);
     expect(useEditorStore.getState().productionContacts).toEqual([]);

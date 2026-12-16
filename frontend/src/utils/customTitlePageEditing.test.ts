@@ -44,7 +44,7 @@ const LINES = 54;
 const EMPTY: TpData = {
   tpTitle: '', tpCredit: '', tpWrittenBy: '', tpBasedOn: '', tpDraft: '',
   tpDraftDate: '', tpContact: '', tpCopyright: '', tpWgaRegistration: '',
-  tpNotes: '', tpTitleFontSize: 12,
+  tpNotes: '', tpWordCount: '', tpTitleFontSize: 12,
 };
 
 const spacer = () => schema.nodes.titlePage.create({ field: 'blank', tpCustom: true });

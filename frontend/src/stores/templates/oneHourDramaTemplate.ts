@@ -36,6 +36,8 @@ export const ONE_HOUR_DRAMA_TEMPLATE: FormattingTemplate = {
   scriptTypeGroup: 'TV',
   scriptTypeTagline: '1-hour single-camera drama (Breaking Bad, Stranger Things)',
   pageTimeSeconds: 60,
+  // Network 44 to 45 pages, streaming 55 to 65; the Black List accepts 45 to 75.
+  lengthTarget: { minPages: 45, maxPages: 75 },
   // TV convention: every act opens on a fresh page.
   forceBreakBefore: ['newAct'],
   starterDocument: STARTER,

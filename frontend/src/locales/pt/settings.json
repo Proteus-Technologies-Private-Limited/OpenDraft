@@ -484,6 +484,11 @@
         "hint": "Por exemplo V.O. ou AO TELEFONE. Os parênteses são adicionados automaticamente.",
         "restore": "Restaurar extensões padrão"
       },
+      "shots": {
+        "label": "Planos",
+        "hint": "Por exemplo ON SCREEN ou BACK TO SCENE.",
+        "restore": "Restaurar planos padrão"
+      },
       "transitions": {
         "label": "Transições",
         "hint": "Por exemplo CORTA PARA: ou FUSÃO PARA BRANCO:. Inclua a pontuação que deseja inserir.",

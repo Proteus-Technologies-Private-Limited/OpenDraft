@@ -144,6 +144,22 @@
     "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota.",
     "writtenIn": "Escrito no <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Documento de pitch",
+    "intro": "O projeto em poucas páginas na horizontal, para enviar antes de uma reunião ou mostrar na tela: uma capa com a logline, a história, o roteiro num relance, seus personagens e você. Uma página sem conteúdo é omitida.",
+    "story": "A história",
+    "glance": "Num relance",
+    "length": "Extensão",
+    "lengthValue": "{{pages}} · cerca de {{runtime}}",
+    "characters": "Personagens",
+    "charactersHint": "Cabem quatro personagens por página. As fotos vêm dos perfis.",
+    "noCharacters": "Ainda não há personagens.",
+    "page": "{{number}} de {{total}}",
+    "fileSuffix": "Pitch",
+    "saved": "{{name}} salvo",
+    "failed": "Não foi possível criar o documento de pitch: {{message}}",
+    "save": "Salvar PDF…"
+  },
   "submission": {
     "title": "Pacote de envio",
     "intro": "O que uma consulta costuma pedir: o roteiro em PDF, um resumo de uma página e uma carta de apresentação, salvos juntos num arquivo ZIP.",
@@ -212,6 +228,32 @@
       "type": "Pacote de consulta",
       "status": "Preparado",
       "notes": "Arquivos: {{files}}"
+    }
+  },
+  "pdfNotes": {
+    "title": "Importar notas de um PDF anotado",
+    "help": "Destaques, sublinhados, riscados e comentários em um PDF deste roteiro viram notas do roteiro nas mesmas palavras. Escolha um PDF, ou um arquivo FDF ou XFDF exportado dele, e depois as notas a adicionar.",
+    "choose": "Escolher arquivo…",
+    "choosePdf": "Escolher o PDF…",
+    "needsPdf": "Este arquivo registra onde cada nota fica na página, não as palavras que ela marca. Escolha o PDF em que ele foi feito para ancorar as notas; sem ele, elas são adicionadas como notas gerais.",
+    "reading": "Lendo…",
+    "none": "Este arquivo não tem destaques nem comentários.",
+    "page": "Página {{page}}",
+    "on": "Em: “{{text}}”",
+    "notFound": "Não encontrado no roteiro: adicionada como nota geral",
+    "selectAll": "Selecionar tudo",
+    "add": "Adicionar notas ({{count}})",
+    "replies": "Respostas: {{count}}",
+    "emptyBody": "{{kind}} no PDF anotado",
+    "generalTitle": "Nota do PDF, página {{page}}",
+    "added": "Notas adicionadas: {{anchored}} no roteiro, {{general}} gerais",
+    "unreadable": "Não foi possível ler este arquivo como PDF, FDF ou XFDF.",
+    "kind": {
+      "highlight": "Destaque",
+      "underline": "Sublinhado",
+      "strikeout": "Riscado",
+      "comment": "Comentário",
+      "other": "Anotação"
     }
   }
 }

@@ -171,8 +171,9 @@
     "newScript": "سيناريو جديد",
     "newWindow": "نافذة جديدة",
     "import": "استيراد",
-    "scriptFile": "ملف سيناريو (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "ملف سيناريو (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "مستند AV (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "ملاحظات من ملف PDF عليه تعليقات (.pdf / .fdf / .xfdf)…",
     "openScript": "فتح سيناريو…",
     "openFileFromDisk": "فتح ملف من القرص…",
     "openFromFiles": "فتح من «الملفات»…",
@@ -207,6 +208,8 @@
     "exportBreakdownSheetsTip": "كل مشهد في صفحة خاصة: الممثلون والأزياء وكل ما وُسم فيه، بصيغة PDF",
     "exportSubmission": "حزمة التقديم…",
     "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
+    "exportPitch": "وثيقة العرض…",
+    "exportPitchTip": "المشروع في صفحات أفقية قليلة لإرسالها أو عرضها: الفكرة الرئيسية والقصة والشخصيات بصورها والكاتب",
     "subtitlesSrt": "ترجمة مصاحبة (.srt)",
     "subtitlesVtt": "ترجمة مصاحبة (.vtt)",
     "subtitlesTip": "كل سطر منطوق كترجمة موقوتة: من مدد الصفوف في نص AV، ومن تقدير مدة العرض في السيناريو",
@@ -340,7 +343,9 @@
     "avRowHint": "ضع المؤشر في خلية الفيديو أو الصوت في سيناريو AV أولًا",
     "formattingTemplate": "قالب التنسيق ({{name}})...",
     "lineSpacing": "تباعد الأسطر…",
-    "lineSpacingTip": "وسّع المسافة بين الأسطر واطّلع على عدد الصفحات قبل التطبيق"
+    "lineSpacingTip": "وسّع المسافة بين الأسطر واطّلع على عدد الصفحات قبل التطبيق",
+    "draftStyle": "نمط المسودة…",
+    "draftStyleTip": "بدّل بين مسودة spec ومسودة إنتاج بخطوة واحدة"
   },
   "view": {
     "view": "عرض",
@@ -351,6 +356,8 @@
     "outline": "المخطط",
     "storyTimeline": "الخط الزمني للقصة…",
     "plotlinesAcrossTheScenesByScreen": "الخطوط الدرامية عبر المشاهد، حسب زمن الشاشة",
+    "visualBoards": "اللوحات المرئية…",
+    "visualBoardsTip": "خرائط ذهنية ولوحات إلهام تُحفظ مع السيناريو",
     "notesPanel": "لوحة الملاحظات",
     "characters": "ملفات الشخصيات",
     "tags": "الوسوم",
@@ -398,7 +405,13 @@
     "research": "المراجع",
     "researchTip": "ملف PDF أو صورة أو صفحة ويب محفوظة من المشروع، بجانب النص",
     "whoWroteWhat": "من كتب ماذا",
-    "whoWroteWhatTip": "تظليل نص كل متعاون بلونه الخاص"
+    "whoWroteWhatTip": "تظليل نص كل متعاون بلونه الخاص",
+    "structureColors": "ألوان الفصول والتتابعات",
+    "structureColorsTip": "أشرطة ملونة في الهامش تُظهر فصل كل مشهد وتتابعه",
+    "collapseScenes": "طي المشاهد",
+    "toggleSceneFold": "طي هذا المشهد أو توسيعه",
+    "collapseAllScenes": "طي كل المشاهد",
+    "expandAllScenes": "توسيع كل المشاهد"
   },
   "tools": {
     "tools": "أدوات",
@@ -413,6 +426,10 @@
     "assetManager": "مدير الأصول",
     "tableRead": "قراءة جماعية",
     "tableReadTip": "استمع إلى قراءة السيناريو بصوت مسموع، بصوت لكل شخصية",
+    "runLines": "تمرين الحوار",
+    "runLinesTip": "تمرّن على دور بينما تقرأ القراءة الجماعية الأدوار الأخرى",
+    "teleprompter": "الملقّن",
+    "teleprompterTip": "اقرأ النص بملء الشاشة وهو يتمرر، أمام الكاميرا أو في الميكروفون",
     "writingGoalsSprints": "أهداف الكتابة والسباقات…",
     "analytics": "التحليلات",
     "scriptStatistics": "إحصاءات السيناريو",
@@ -455,6 +472,10 @@
     "removeElementsTip": "إخراج كل عناصر نوع ما من النص، أو إنشاء نسخة بدونها",
     "shortenScript": "تقصير السيناريو…",
     "shortenScriptTip": "العثور على الأسطر التي يمكن للسيناريو الاستغناء عنها: المسافات الزائدة والفقرات التي تنتهي بكلمة أو كلمتين",
+    "characterArcs": "أقواس الشخصيات…",
+    "characterArcsTip": "موقع كل شخصية في كل مشهد، في جدول",
+    "storyBible": "دليل القصة…",
+    "storyBibleTip": "الأغراض والأماكن والقواعد وخلفية العالم، مرتبطة ببعضها وبالشخصيات",
     "thesaurus": "قاموس المرادفات…"
   },
   "help": {

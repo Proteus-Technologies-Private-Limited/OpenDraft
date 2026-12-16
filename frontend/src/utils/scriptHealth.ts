@@ -1,8 +1,9 @@
 /** Local, deterministic checks. No model, network access, grading or edits. */
 import { scenePlaceNumber } from './scenePlace';
+import { lengthCheckOn } from './lengthTarget';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { collectNumberedElements } from '../editor/extensions/ElementNumbers';
-import type { FormattingTemplate } from '../stores/formattingTypes';
+import type { FormattingTemplate, PageRange } from '../stores/formattingTypes';
 import { noteAnchors } from './noteAnchors';
 import { assignElementNumbers, numberingRulesOf, type NumberingRules } from './elementNumbers';
 import { numberingGroups } from './lockedElementNumbers';
@@ -13,7 +14,7 @@ import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup';
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong';
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -24,6 +25,12 @@ export interface HealthFinding {
   excerpt: string;
   reference?: string;
   noteId?: string;
+  /** For tooShort/tooLong: the script's pages and the format's expected range. */
+  length?: ScriptLength;
+}
+
+export interface ScriptLength extends PageRange {
+  pages: number;
 }
 
 export interface HealthNote extends StoryLinkNote {
@@ -37,11 +44,21 @@ export interface HealthOptions {
   /** Only enable cue/dialogue checks when the format uses that Enter flow. */
   dialogueChecks: boolean;
   notes: readonly HealthNote[];
+  /** Checked only when the format names a page range. */
+  length?: ScriptLength;
 }
 
-export function healthOptionsForFormat(rules: FormattingTemplate['rules'], sceneNumbersVisible: boolean, notes: readonly HealthNote[]): HealthOptions {
-  return { numbering: numberingRulesOf(rules), sceneNumbersVisible, notes,
+export function healthOptionsForFormat(
+  rules: FormattingTemplate['rules'], sceneNumbersVisible: boolean, notes: readonly HealthNote[],
+  length?: ScriptLength,
+): HealthOptions {
+  return { numbering: numberingRulesOf(rules), sceneNumbersVisible, notes, length,
     dialogueChecks: !!rules.character?.enabled && !!rules.dialogue?.enabled && rules.character.nextOnEnter === 'dialogue' };
+}
+
+export function scriptLengthFor(template: Pick<FormattingTemplate, 'lengthTarget'>, pages: number): ScriptLength | undefined {
+  const range = template.lengthTarget;
+  return lengthCheckOn(range) ? { minPages: range.minPages, maxPages: range.maxPages, pages } : undefined;
 }
 
 const excerpt = (text: string) => {
@@ -136,6 +153,10 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     return true;
   });
   if (!printable) findings.push({ check: 'emptyScript', position: null, scene: null, excerpt: '' });
+  const { length } = options;
+  if (printable && length && (length.pages < length.minPages || length.pages > length.maxPages)) {
+    findings.push({ check: length.pages < length.minPages ? 'tooShort' : 'tooLong', position: null, scene: null, excerpt: '', length });
+  }
 
   // Each column is its own speech flow. Never carry a speaker across a scene,
   // act, action, AV body or the opposite column of a dual-dialogue container.

@@ -43,6 +43,8 @@ export const MULTICAM_SITCOM_TEMPLATE: FormattingTemplate = {
   scriptTypeGroup: 'TV',
   scriptTypeTagline: 'Live-audience sitcom (Big Bang Theory, Mom)',
   pageTimeSeconds: 30,
+  // Usually 40 to 45 pages; the Black List accepts 35 to 65.
+  lengthTarget: { minPages: 35, maxPages: 65 },
   forceBreakBefore: ['newAct', 'sceneHeading'],
   sceneLetters: true,
   lineHeightMultiplier: { dialogue: 2.0 },
