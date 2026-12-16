@@ -330,5 +330,9 @@
     "title": "Kim ne yazdı:",
     "none": "Henüz bir ortak çalışma oturumundan metin yok",
     "hide": "Kim ne yazdı gizle"
+  },
+  "sceneFolding": {
+    "collapse": "Sahneyi daralt",
+    "expand": "Sahneyi genişlet"
   }
 }

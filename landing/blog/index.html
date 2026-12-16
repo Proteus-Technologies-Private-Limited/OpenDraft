@@ -10,349 +10,338 @@
   <meta property="og:description" content="How-tos, guides and news from OpenDraft, the free open-source screenwriting software.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png">
-  <style>
-    :root {
-      --color-bg: #0e0e12;
-      --color-surface: #16161d;
-      --color-border: #2a2a35;
-      --color-text: #ececf0;
-      --color-text-secondary: #8a8a9a;
-      --color-accent: #c455ce;
-      --color-accent-hover: #d470dd;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --max-width: 1100px;
-      --radius: 10px;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--color-bg);
-      color: var(--color-text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      z-index: 100;
-      background: rgba(14,14,18,0.92);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--color-border);
-    }
-    .nav-inner {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: var(--color-text);
-      font-weight: 600;
-      font-size: 17px;
-    }
-    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
-    .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a {
-      color: var(--color-text-secondary);
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 500;
-      transition: color 0.15s;
-    }
-    .nav-links a:hover { color: var(--color-text); }
-    .nav-cta {
-      background: var(--color-accent) !important;
-      color: #fff !important;
-      padding: 6px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      transition: background 0.15s;
-    }
-    .nav-cta:hover { background: var(--color-accent-hover) !important; }
-    .nav-menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--color-text);
-      font-size: 24px;
-      cursor: pointer;
-    }
-
-    /* ── HERO ── */
-    .blog-hero {
-      padding: 120px 24px 40px;
-      text-align: center;
-    }
-    .blog-hero .section-label {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--color-accent);
-      margin-bottom: 12px;
-    }
-    .blog-hero h1 {
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-    .blog-hero p {
-      font-size: 17px;
-      color: var(--color-text-secondary);
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* ── POSTS ── */
-    .posts {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 24px 80px;
-      display: grid;
-      gap: 20px;
-    }
-    .post-card {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 24px;
-      align-items: center;
-      padding: 16px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .post-card:hover { border-color: #3a3a48; transform: translateY(-1px); }
-    .post-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--color-border);
-    }
-    .post-tag {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--color-accent);
-      margin-bottom: 6px;
-    }
-    .post-card h2 {
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      line-height: 1.3;
-      margin-bottom: 8px;
-    }
-    .post-card:hover h2 { color: var(--color-accent-hover); }
-    .post-card p { font-size: 15px; color: var(--color-text-secondary); margin-bottom: 10px; }
-    .post-date { font-size: 13px; color: var(--color-text-secondary); }
-
-    /* ── FOOTER ── */
-    footer {
-      padding: 40px 24px;
-      border-top: 1px solid var(--color-border);
-      text-align: center;
-    }
-    footer p { font-size: 14px; color: var(--color-text-secondary); }
-    footer a { color: var(--color-text-secondary); text-decoration: none; }
-    footer a:hover { color: var(--color-text); }
-
-    /* ── MOBILE ── */
-    @media (max-width: 640px) {
-      .nav-links { display: none; }
-      .nav-links.open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 56px;
-        left: 0;
-        right: 0;
-        background: var(--color-surface);
-        border-bottom: 1px solid var(--color-border);
-        padding: 20px;
-        gap: 14px;
-      }
-      .nav-menu-btn { display: block; }
-      .blog-hero { padding: 96px 16px 28px; }
-      .posts { padding: 0 16px 64px; }
-      .post-card { grid-template-columns: 1fr; gap: 14px; }
-      .post-card h2 { font-size: 19px; }
-    }
-  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #0e0e12; color: #ececf0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: #e0a3e6; } a:hover { color: #f2c9f5; }
+    :focus-visible { outline: 2px solid #e0a3e6; outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+    .tag { font-family: 'Courier Prime', monospace; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #d98ee0; }
+
+    /* Header and menu, as on the About page */
+    .site-header { position: sticky; top: 0; z-index: 100; background: rgba(14,14,18,.94); backdrop-filter: blur(16px); border-bottom: 1px solid #2a2a35; }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 20px; position: relative; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #ececf0; text-decoration: none; font-weight: 600; font-size: 17px; margin-right: auto; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
+    .nav-links > a:not(.nav-cta), .help-btn { color: #c4c4d0; text-decoration: none; font-size: 15px; padding: 10px 2px; }
+    .nav-links > a:not(.nav-cta):hover, .help-btn:hover { color: #ececf0; }
+    .nav-links > a.current { color: #ececf0; font-weight: 600; border-bottom: 2px solid #c455ce; }
+    .nav-cta { background: #a63ab0; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 8px; }
+    .nav-cta:hover { color: #fff; background: #b54abf; }
+    .help { position: relative; }
+    .help-btn { background: none; border: 0; font: inherit; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .help-menu { position: absolute; right: 0; top: 46px; width: 230px; max-width: calc(100vw - 32px); z-index: 20; background: #1b1b24; border: 1px solid #2a2a35; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+    .help-menu[hidden] { display: none; }
+    .help-menu a { color: #ececf0; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 15px; }
+    .help-menu a:hover { background: #26263a; }
+    .menu-btn { display: none; background: none; border: 1px solid #3a3a48; color: #ececf0; font-size: 20px; border-radius: 8px; width: 44px; height: 44px; cursor: pointer; }
+
+    /* Hero and filters */
+    .hero { padding-top: 64px; padding-bottom: 28px; }
+    .hero .tag { margin: 0 0 10px; }
+    .hero h1 { margin: 0 0 12px; font-size: 48px; line-height: 1.08; letter-spacing: -0.03em; }
+    .lede { margin: 0 0 28px; color: #a3a3b2; font-size: 18px; max-width: 620px; }
+    .filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    #blog-search { flex: 1 1 260px; max-width: 360px; min-height: 44px; background: #16161d; border: 1px solid #3a3a48; border-radius: 10px; color: #ececf0; font: inherit; font-size: 15px; padding: 10px 14px; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: transparent; color: #c4c4d0; border: 1px solid #3a3a48; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+    .pill:hover { border-color: #8f8f9e; color: #ececf0; }
+    .pill[aria-pressed="true"] { background: #ececf0; color: #0e0e12; border-color: #ececf0; font-weight: 600; }
+
+    /* Posts */
+    .posts { padding-top: 8px; padding-bottom: 56px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .card { display: flex; flex-direction: column; background: #16161d; border: 1px solid #2a2a35; border-radius: 14px; overflow: hidden; text-decoration: none; color: #ececf0; transition: border-color .15s; }
+    .card:hover { border-color: #c455ce; color: #ececf0; }
+    .card[hidden] { display: none; }
+    .card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .card-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card h2 { margin: 0; font-size: 18px; line-height: 1.35; }
+    .card p { margin: 0; color: #a3a3b2; font-size: 14px; line-height: 1.55; flex: 1; }
+    .date { color: #8f8f9e; font-size: 13px; }
+    .read, .latest { display: none; }
+    .card.featured { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+    .card.featured img { flex: 1 1 480px; width: auto; min-width: 0; aspect-ratio: 16 / 10; }
+    .card.featured .card-body { flex: 1 1 360px; min-width: 0; padding: 32px; gap: 12px; justify-content: center; }
+    .card.featured h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
+    .card.featured p { flex: 0 0 auto; font-size: 16px; }
+    .card.featured .date { font-size: 14px; }
+    .card.featured .read { display: inline; color: #e0a3e6; font-size: 15px; font-weight: 600; }
+    .card.featured .latest { display: inline; }
+    .empty { margin: 24px 0; color: #a3a3b2; font-size: 16px; }
+    .empty[hidden] { display: none; }
+    .empty button { background: none; border: 0; color: #e0a3e6; font: inherit; cursor: pointer; padding: 10px 4px; }
+
+    /* Call to action and footer */
+    .cta { border: 1px solid #3a2a40; background: #1a1220; border-radius: 16px; padding: 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-bottom: 64px; }
+    .cta-text { flex: 1 1 360px; }
+    .cta h2 { margin: 0 0 6px; font-size: 24px; }
+    .cta p { margin: 0; color: #c4c4d0; font-size: 15px; }
+    .btn { text-decoration: none; padding: 12px 22px; border-radius: 10px; font-weight: 600; }
+    .btn-primary { background: #a63ab0; color: #fff; } .btn-primary:hover { color: #fff; background: #b54abf; }
+    .btn-secondary { border: 1px solid #3a3a48; color: #ececf0; font-weight: 500; } .btn-secondary:hover { color: #fff; border-color: #8f8f9e; }
+    footer { border-top: 1px solid #2a2a35; padding: 28px 24px; text-align: center; font-size: 14px; color: #a3a3b2; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: block; }
+      .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 24px 20px; background: #16161d; border-bottom: 1px solid #2a2a35; }
+      .nav-links.open { display: flex; }
+      .nav-links > a, .help-btn { padding: 12px 4px; }
+      .nav-links > a.current { border-bottom: 0; }
+      .nav-cta { text-align: center; margin-top: 8px; }
+      .help-menu { position: static; width: auto; box-shadow: none; margin: 4px 0 8px; }
+      .hero h1 { font-size: 36px; }
+      .card.featured h2 { font-size: 24px; }
+      .card.featured .card-body { padding: 20px; }
+    }
+  </style>
 </head>
 <body>
+<header class="site-header">
+<nav class="nav">
+<a href="../about/" class="brand"><img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="">OpenDraft</a>
+<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">&#9776;</button>
+<div class="nav-links" id="nav-links">
+<a href="../about/">Home</a>
+<a href="../about/#features">Features</a>
+<a href="../about/#download">Download</a>
+<a href="./" aria-current="page" class="current">Blog</a>
+<div class="help" id="help">
+<button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-menu">Help &amp; more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+<div class="help-menu" id="help-menu" hidden>
+<a href="../user-manual/">User Manual</a>
+<a href="../faq.html">FAQ</a>
+<a href="../report-issue.html">Report Issue</a>
+<a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/discussions" target="_blank" rel="noopener">Community</a>
+</div>
+</div>
+<a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+</div>
+</nav>
+</header>
 
-  <nav>
-    <div class="nav-inner">
-      <a href="../about/" class="nav-brand">
-        <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="OpenDraft">
-        OpenDraft
-      </a>
-      <button class="nav-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
-      <div class="nav-links">
-        <a href="../about/">Home</a>
-        <a href="../about/#features">Features</a>
-        <a href="../about/#download">Download</a>
-        <a href="../user-manual/">User Manual</a>
-        <a href="../faq.html">FAQ</a>
-        <a href="./" style="color:var(--color-text)">Blog</a>
-        <a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
-      </div>
-    </div>
-  </nav>
+<section class="wrap hero">
+<p class="tag">Blog</p>
+<h1>From the OpenDraft desk</h1>
+<p class="lede">How-tos, workflows and news for writers using OpenDraft.</p>
+<div class="filters">
+<label for="blog-search" class="sr-only">Search posts</label>
+<input id="blog-search" type="search" placeholder="Search posts" autocomplete="off">
+<div class="pills" aria-label="Topics"><button type="button" class="pill" data-topic="All" aria-pressed="true">All</button><button type="button" class="pill" data-topic="Tools" aria-pressed="false">Tools</button><button type="button" class="pill" data-topic="Guides" aria-pressed="false">Guides</button><button type="button" class="pill" data-topic="How-to" aria-pressed="false">How-to</button><button type="button" class="pill" data-topic="File formats" aria-pressed="false">File formats</button><button type="button" class="pill" data-topic="Production" aria-pressed="false">Production</button><button type="button" class="pill" data-topic="Formatting" aria-pressed="false">Formatting</button><button type="button" class="pill" data-topic="Table Read" aria-pressed="false">Table Read</button><button type="button" class="pill" data-topic="Workflows" aria-pressed="false">Workflows</button></div>
+</div>
+</section>
 
-  <section class="blog-hero">
-    <div class="section-label">Blog</div>
-    <h1>From the OpenDraft desk</h1>
-    <p>How-tos, workflows and news for writers using OpenDraft.</p>
-  </section>
+<main class="wrap posts">
+<div class="grid" id="posts">
+<a class="card featured" href="screenplay-runtime-calculator-and-script-timer.html" data-topics="Tools">
+<img loading="eager" src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft screenplay timing and scene details">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Tools</span>
+<h2>Free screenplay runtime calculator and script timer</h2>
+<p>Measure scene-by-scene runtime, brisk vs. measured pacing, dialogue share, and listen to a Table Read preview locally in your browser.</p>
+<span class="date"><time datetime="2026-12-09">9 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="compare-two-screenplay-drafts-free.html" data-topics="Tools">
+<img loading="lazy" src="../images/version_history_compare.png" width="1512" height="900" alt="OpenDraft side-by-side screenplay comparison view">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Tools</span>
+<h2>How to compare two screenplay drafts for free (even PDF vs. .fdx)</h2>
+<p>Compare any two drafts side by side with word-level screenplay diffs, moved-line detection, and dialogue changes without uploading either file.</p>
+<span class="date"><time datetime="2026-12-09">9 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="watermark-and-password-protect-screenplay-pdf.html" data-topics="Tools">
+<img loading="lazy" src="../images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Tools</span>
+<h2>How to watermark and password-protect a screenplay PDF for free</h2>
+<p>Stamp CONFIDENTIAL or one unique watermarked copy per recipient in a .zip, plus optional password and print restrictions in your browser.</p>
+<span class="date"><time datetime="2026-12-09">9 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="create-actor-sides-from-screenplay-pdf-or-fdx.html" data-topics="Production">
+<img loading="lazy" src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft actor sides and scene breakdown">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Production</span>
+<h2>How to create actor sides from a screenplay for free</h2>
+<p>Extract chosen scenes or character pages with original page numbers, crossed-out surrounding text, and optional 2-up landscape layout.</p>
+<span class="date"><time datetime="2026-12-09">9 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="screenplay-character-name-generator-and-reports.html" data-topics="Tools">
+<img loading="lazy" src="../images/macos/character_profile.png" width="1512" height="900" alt="OpenDraft character profiles">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Tools</span>
+<h2>Character name generator (134 countries) &amp; instant script reports</h2>
+<p>Browse 5,000 first names and matched surnames from 134 countries, and export Scene, Character, Location, Cast, and Word Usage reports to CSV or PDF.</p>
+<span class="date"><time datetime="2026-12-09">9 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="free-writerduet-celtx-alternative.html" data-topics="Guides">
+<img loading="lazy" src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Guides</span>
+<h2>A free WriterDuet and Celtx alternative: unlimited scripts, real-time co-writing, works offline</h2>
+<p>Hit a free-plan project limit, or need to write without a connection? How OpenDraft compares to WriterDuet and Celtx, and how to bring your scripts across.</p>
+<span class="date"><time datetime="2026-12-08">8 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="free-final-draft-alternative.html" data-topics="Guides">
+<img loading="lazy" src="images/convert-final-draft/2-final-draft-script-opened-in-browser.jpg" width="1512" height="759" alt="A Final Draft script opened in OpenDraft in the browser">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Guides</span>
+<h2>A free Final Draft alternative: what carries over from your .fdx, and how to switch</h2>
+<p>Open your Final Draft scripts with revision colours, bookmarks and locked scene numbers intact, keep the same Tab and Enter flow, and send .fdx back to anyone still on Final Draft.</p>
+<span class="date"><time datetime="2026-12-08">8 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="five-useful-opendraft-features.html" data-topics="Workflows">
+<img loading="lazy" src="../images/macos/scene_details.png" width="2752" height="2000" alt="The OpenDraft screenplay editor with Scene Details open">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Workflows</span>
+<h2>Five easy-to-miss OpenDraft features for your next draft</h2>
+<p>Try whole-scene alternates, pop-out panels, continuity notes, table reads and self-hosted co-writing in OpenDraft.</p>
+<span class="date"><time datetime="2026-12-06">6 December 2026</time></span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="best-free-screenwriting-software.html" data-topics="Guides">
+<img loading="lazy" src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Guides</span>
+<h2>The best free screenwriting software in 2026: an honest comparison</h2>
+<p>Which screenwriting apps are really free? Twelve compared on what their free versions actually allow, checked against each vendor&rsquo;s own pages.</p>
+<span class="date">2 November 2026</span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="stage-play-format.html" data-topics="Formatting">
+<img loading="lazy" src="images/stage-play-format/3-stage-play-scene-example.jpg" width="1512" height="739" alt="A stage play page with act and scene headings, centred character names and italic stage directions">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>Formatting</span>
+<h2>Stage play format: how to format a play script, with examples and a free template</h2>
+<p>Act and scene headings, centred character names, full-width dialogue and italic stage directions, with an example and a free template.</p>
+<span class="date">2 November 2026</span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="convert-pdf-screenplay-to-final-draft.html" data-topics="How-to|File formats">
+<img loading="lazy" src="images/pdf-to-final-draft/1-pdf-import-preview.jpg" width="1512" height="739" alt="OpenDraft&rsquo;s Import Preview listing each line of a screenplay PDF with its element">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>How-to &middot; File formats</span>
+<h2>How to convert a PDF screenplay to Final Draft (.fdx) for free</h2>
+<p>Turn a screenplay PDF into an editable Final Draft file in your browser. Check every line before importing; nothing is uploaded.</p>
+<span class="date">2 November 2026</span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="convert-final-draft-to-pdf-or-word.html" data-topics="How-to|File formats">
+<img loading="lazy" src="images/convert-final-draft/3-export-to-pdf-or-word.jpg" width="1512" height="759" alt="A Final Draft script opened in OpenDraft in the browser, with the Export menu showing PDF and Microsoft Word">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>How-to &middot; File formats</span>
+<h2>How to convert Final Draft (.fdx) and other screenplay formats to PDF or Word for free, without Final Draft</h2>
+<p>No Final Draft licence, no install, no sign-up. Open the .fdx at open-draft.com and export a PDF or Word file. The script is converted in your browser and never uploaded.</p>
+<span class="date">2 November 2026</span>
+<span class="read">Read the post</span>
+</div>
+</a>
+<a class="card" href="table-read-in-your-own-voice-with-voicestudio.html" data-topics="How-to|Table Read">
+<img loading="lazy" src="images/voicestudio/8-table-read-in-my-voice.jpg" width="1600" height="1000" alt="OpenDraft's Table Read reading a character's line in the writer's cloned voice">
+<div class="card-body">
+<span class="tag"><span class="latest">Latest · </span>How-to &middot; Table Read</span>
+<h2>Hear your script in your own voice for free</h2>
+<p>Clone your voice from about fifteen seconds of speech, entirely on your own computer, and give it to any character in OpenDraft&rsquo;s Table Read.</p>
+<span class="date">2 November 2026</span>
+<span class="read">Read the post</span>
+</div>
+</a>
+</div>
+<p class="empty" id="no-results" hidden>No posts match. <button type="button" id="show-all">Show all posts</button></p>
+</main>
 
-  <main class="posts">
-    <a class="post-card" href="screenplay-runtime-calculator-and-script-timer.html">
-      <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft screenplay timing and scene details">
-      <div>
-        <div class="post-tag">Tools</div>
-        <h2>Free screenplay runtime calculator and script timer</h2>
-        <p>Measure scene-by-scene runtime, brisk vs. measured pacing, dialogue share, and listen to a Table Read preview locally in your browser.</p>
-        <div class="post-date"><time datetime="2026-12-09">9 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="compare-two-screenplay-drafts-free.html">
-      <img src="../images/version_history_compare.png" width="1512" height="900" alt="OpenDraft side-by-side screenplay comparison view">
-      <div>
-        <div class="post-tag">Tools</div>
-        <h2>How to compare two screenplay drafts for free (even PDF vs. .fdx)</h2>
-        <p>Compare any two drafts side by side with word-level screenplay diffs, moved-line detection, and dialogue changes without uploading either file.</p>
-        <div class="post-date"><time datetime="2026-12-09">9 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="watermark-and-password-protect-screenplay-pdf.html">
-      <img src="../images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
-      <div>
-        <div class="post-tag">Tools</div>
-        <h2>How to watermark and password-protect a screenplay PDF for free</h2>
-        <p>Stamp CONFIDENTIAL or one unique watermarked copy per recipient in a .zip, plus optional password and print restrictions in your browser.</p>
-        <div class="post-date"><time datetime="2026-12-09">9 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="create-actor-sides-from-screenplay-pdf-or-fdx.html">
-      <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="OpenDraft actor sides and scene breakdown">
-      <div>
-        <div class="post-tag">Production</div>
-        <h2>How to create actor sides from a screenplay for free</h2>
-        <p>Extract chosen scenes or character pages with original page numbers, crossed-out surrounding text, and optional 2-up landscape layout.</p>
-        <div class="post-date"><time datetime="2026-12-09">9 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="screenplay-character-name-generator-and-reports.html">
-      <img src="../images/macos/character_profile.png" width="1512" height="900" alt="OpenDraft character profiles">
-      <div>
-        <div class="post-tag">Tools</div>
-        <h2>Character name generator (134 countries) &amp; instant script reports</h2>
-        <p>Browse 5,000 first names and matched surnames from 134 countries, and export Scene, Character, Location, Cast, and Word Usage reports to CSV or PDF.</p>
-        <div class="post-date"><time datetime="2026-12-09">9 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="free-writerduet-celtx-alternative.html">
-      <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
-      <div>
-        <div class="post-tag">Guides</div>
-        <h2>A free WriterDuet and Celtx alternative: unlimited scripts, real-time co-writing, works offline</h2>
-        <p>Hit a free-plan project limit, or need to write without a connection? How OpenDraft compares to WriterDuet and Celtx, and how to bring your scripts across.</p>
-        <div class="post-date"><time datetime="2026-12-08">8 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="free-final-draft-alternative.html">
-      <img src="images/convert-final-draft/2-final-draft-script-opened-in-browser.jpg" width="1512" height="759" alt="A Final Draft script opened in OpenDraft in the browser">
-      <div>
-        <div class="post-tag">Guides</div>
-        <h2>A free Final Draft alternative: what carries over from your .fdx, and how to switch</h2>
-        <p>Open your Final Draft scripts with revision colours, bookmarks and locked scene numbers intact, keep the same Tab and Enter flow, and send .fdx back to anyone still on Final Draft.</p>
-        <div class="post-date"><time datetime="2026-12-08">8 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="five-useful-opendraft-features.html">
-      <img src="../images/macos/scene_details.png" width="2752" height="2000" alt="The OpenDraft screenplay editor with Scene Details open">
-      <div>
-        <div class="post-tag">Workflows</div>
-        <h2>Five easy-to-miss OpenDraft features for your next draft</h2>
-        <p>Try whole-scene alternates, pop-out panels, continuity notes, table reads and self-hosted co-writing in OpenDraft.</p>
-        <div class="post-date"><time datetime="2026-12-06">6 December 2026</time></div>
-      </div>
-    </a>
-    <a class="post-card" href="best-free-screenwriting-software.html">
-      <img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png" width="1512" height="739" alt="The OpenDraft screenplay editor">
-      <div>
-        <div class="post-tag">Guides</div>
-        <h2>The best free screenwriting software in 2026: an honest comparison</h2>
-        <p>Which screenwriting apps are really free? Twelve compared on what their free versions actually allow, checked against each vendor&rsquo;s own pages.</p>
-        <div class="post-date">2 November 2026</div>
-      </div>
-    </a>
-    <a class="post-card" href="stage-play-format.html">
-      <img src="images/stage-play-format/3-stage-play-scene-example.jpg" width="1512" height="739" alt="A stage play page with act and scene headings, centred character names and italic stage directions">
-      <div>
-        <div class="post-tag">Formatting</div>
-        <h2>Stage play format: how to format a play script, with examples and a free template</h2>
-        <p>Act and scene headings, centred character names, full-width dialogue and italic stage directions, with an example and a free template.</p>
-        <div class="post-date">2 November 2026</div>
-      </div>
-    </a>
-    <a class="post-card" href="convert-pdf-screenplay-to-final-draft.html">
-      <img src="images/pdf-to-final-draft/1-pdf-import-preview.jpg" width="1512" height="739" alt="OpenDraft&rsquo;s Import Preview listing each line of a screenplay PDF with its element">
-      <div>
-        <div class="post-tag">How-to &middot; File formats</div>
-        <h2>How to convert a PDF screenplay to Final Draft (.fdx) for free</h2>
-        <p>Turn a screenplay PDF into an editable Final Draft file in your browser. Check every line before importing; nothing is uploaded.</p>
-        <div class="post-date">2 November 2026</div>
-      </div>
-    </a>
-    <a class="post-card" href="convert-final-draft-to-pdf-or-word.html">
-      <img src="images/convert-final-draft/3-export-to-pdf-or-word.jpg" width="1512" height="759" alt="A Final Draft script opened in OpenDraft in the browser, with the Export menu showing PDF and Microsoft Word">
-      <div>
-        <div class="post-tag">How-to &middot; File formats</div>
-        <h2>How to convert Final Draft (.fdx) and other screenplay formats to PDF or Word for free, without Final Draft</h2>
-        <p>No Final Draft licence, no install, no sign-up. Open the .fdx at open-draft.com and export a PDF or Word file. The script is converted in your browser and never uploaded.</p>
-        <div class="post-date">2 November 2026</div>
-      </div>
-    </a>
-    <a class="post-card" href="table-read-in-your-own-voice-with-voicestudio.html">
-      <img src="images/voicestudio/8-table-read-in-my-voice.jpg" width="1600" height="1000" alt="OpenDraft's Table Read reading a character's line in the writer's cloned voice">
-      <div>
-        <div class="post-tag">How-to &middot; Table Read</div>
-        <h2>Hear your script in your own voice for free</h2>
-        <p>Clone your voice from about fifteen seconds of speech, entirely on your own computer, and give it to any character in OpenDraft&rsquo;s Table Read.</p>
-        <div class="post-date">2 November 2026</div>
-      </div>
-    </a>
-  </main>
+<section class="wrap">
+<div class="cta">
+<div class="cta-text">
+<h2>Try what you just read about</h2>
+<p>OpenDraft is free, opens in your browser, and needs no account.</p>
+</div>
+<a href="https://open-draft.com" target="_blank" rel="noopener" class="btn btn-primary">Try OpenDraft Now</a>
+<a href="../about/#download" class="btn btn-secondary">Download Free</a>
+</div>
+</section>
 
-  <footer>
-    <p>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></p>
-  </footer>
+<footer>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></footer>
 
+<script>
+  (function () {
+    // Mobile menu
+    var menuBtn = document.getElementById('menu-btn');
+    var links = document.getElementById('nav-links');
+    menuBtn.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // Help & more dropdown: closes on a click outside, on Escape, or when a link is chosen
+    var help = document.getElementById('help');
+    var helpBtn = document.getElementById('help-btn');
+    var helpMenu = document.getElementById('help-menu');
+    function setHelp(open) { helpMenu.hidden = !open; helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    helpBtn.addEventListener('click', function () { setHelp(helpMenu.hidden); });
+    document.addEventListener('pointerdown', function (e) { if (!helpMenu.hidden && !help.contains(e.target)) setHelp(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !helpMenu.hidden) { setHelp(false); helpBtn.focus(); } });
+    links.addEventListener('click', function (e) {
+      if (e.target.closest('a')) { setHelp(false); links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    // Search and topic filter. The newest matching post is shown large.
+    var search = document.getElementById('blog-search');
+    var pills = document.querySelectorAll('[data-topic]');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#posts .card'));
+    var empty = document.getElementById('no-results');
+    var topic = 'All';
+    function apply() {
+      var q = search.value.trim().toLowerCase();
+      var first = true;
+      cards.forEach(function (c) {
+        var topics = c.getAttribute('data-topics').split('|');
+        var ok = (topic === 'All' || topics.indexOf(topic) !== -1) && (!q || c.textContent.toLowerCase().indexOf(q) !== -1);
+        c.hidden = !ok;
+        c.classList.toggle('featured', ok && first);
+        if (ok) first = false;
+      });
+      empty.hidden = !first;
+    }
+    pills.forEach(function (b) {
+      b.addEventListener('click', function () {
+        topic = b.getAttribute('data-topic');
+        pills.forEach(function (p) { p.setAttribute('aria-pressed', p === b ? 'true' : 'false'); });
+        apply();
+      });
+    });
+    search.addEventListener('input', apply);
+    document.getElementById('show-all').addEventListener('click', function () {
+      search.value = '';
+      topic = 'All';
+      pills.forEach(function (p) { p.setAttribute('aria-pressed', p.getAttribute('data-topic') === 'All' ? 'true' : 'false'); });
+      apply();
+      search.focus();
+    });
+  })();
+</script>
 </body>
 </html>

@@ -27,6 +27,7 @@
  */
 import { DEFAULT_PAGE_LAYOUT, type PageLayout } from '../stores/editorStore';
 import { getPageMetrics } from '../editor/pagination';
+import type { TitlePageLayout } from '../stores/formattingTypes';
 
 /** Structurally the `TipTapNode` each parser declares for itself. */
 export interface TitlePageBlock {
@@ -48,7 +49,45 @@ export interface TitlePageFields {
   tpCopyright?: string;
   tpWgaRegistration?: string;
   tpNotes?: string;
+  tpWordCount?: string;
   [key: string]: unknown;
+}
+
+/** A line of the page outside the title and credit: its field, text, and any alignment of its own. */
+export interface TitlePageRow {
+  field: string;
+  text: string;
+  align?: 'left' | 'right';
+}
+
+/**
+ * The rows above the title (`head`) and in the block at the foot (`foot`), in
+ * page order. Shared by both title-page builders so they place them alike.
+ */
+export function titlePageRows(data: TitlePageFields, layout: TitlePageLayout = 'standard'): { head: TitlePageRow[]; foot: TitlePageRow[] } {
+  const { draftLine, copyrightLine } = deriveTitlePageLines(data);
+  const row = (field: string, text: string, align?: TitlePageRow['align']): TitlePageRow[] =>
+    (text ? [{ field, text, ...(align ? { align } : {}) }] : []);
+  const contact = str(data.tpContact);
+  const wordCount = str(data.tpWordCount);
+  const notes = str(data.tpNotes);
+  if (layout === 'shortStory') {
+    return {
+      head: [...row('wordCount', wordCount, 'right'), ...row('contact', contact, 'left')],
+      foot: [...row('draft', draftLine), ...row('copyright', copyrightLine), ...row('date', notes)],
+    };
+  }
+  return {
+    head: [],
+    // A play's copyright sits at the bottom left.
+    foot: [...row('draft', draftLine), ...row('contact', contact), ...row('wordCount', wordCount),
+      ...row('copyright', copyrightLine, layout === 'play' ? 'left' : undefined), ...row('date', notes)],
+  };
+}
+
+/** Lines a run of rows takes on the page. */
+export function titlePageRowLines(rows: readonly TitlePageRow[]): number {
+  return rows.reduce((sum, row) => sum + row.text.split('\n').length, 0);
 }
 
 /**
@@ -95,16 +134,9 @@ export function deriveTitlePageLines(data: TitlePageFields): {
 export function hasTitlePageContent(data: TitlePageFields): boolean {
   const { byLine, draftLine, copyrightLine } = deriveTitlePageLines(data);
   return Boolean(
-    str(data.tpTitle) || byLine || draftLine || copyrightLine || str(data.tpContact) || str(data.tpNotes),
+    str(data.tpTitle) || byLine || draftLine || copyrightLine || str(data.tpContact) || str(data.tpNotes) || str(data.tpWordCount),
   );
 }
-
-/**
- * How a format lays its title page out. 'screenplay' puts the title about a
- * third of the way down; 'play' centres the title, genre and byline halfway
- * down and puts the copyright at the bottom left, as play publishers ask.
- */
-export type TitlePageStyle = 'screenplay' | 'play';
 
 /** A play's genre line heads the credit block, under the title and above "by". */
 export function withGenre(genre: string, byLine: string): string {
@@ -116,8 +148,8 @@ export function withGenre(genre: string, byLine: string): string {
  * `byLineLines` is the height of the credit block under it, which a play's
  * layout centres along with the title.
  */
-export function titleLineFor(linesPerPage: number, style: TitlePageStyle = 'screenplay', byLineLines = 0): number {
-  if (style === 'play') {
+export function titleLineFor(linesPerPage: number, arrangement: TitlePageLayout = 'standard', byLineLines = 0): number {
+  if (arrangement === 'play') {
     const block = 1 + (byLineLines ? 2 + byLineLines : 0);
     return Math.max(3, Math.round(linesPerPage / 2 - block / 2));
   }
@@ -127,17 +159,12 @@ export function titleLineFor(linesPerPage: number, style: TitlePageStyle = 'scre
 /** Where the title sits (~⅓ down) and the line the bottom block ends on. */
 export function titlePageLines(
   layout: PageLayout = DEFAULT_PAGE_LAYOUT,
-  style: TitlePageStyle = 'screenplay',
+  arrangement: TitlePageLayout = 'standard',
   byLineLines = 0,
 ): { titleLine: number; pageLines: number } {
   const { linesPerPage } = getPageMetrics(layout);
-  const titleLine = titleLineFor(linesPerPage, style, byLineLines);
+  const titleLine = titleLineFor(linesPerPage, arrangement, byLineLines);
   return { titleLine, pageLines: Math.max(titleLine + 4, linesPerPage - 4) };
-}
-
-/** Attributes of a bottom block: a play's copyright sits at the bottom left. */
-export function bottomBlockAttrs(field: string, style: TitlePageStyle = 'screenplay'): Record<string, unknown> {
-  return style === 'play' && field === 'copyright' ? { field, tpAlign: 'left' } : { field };
 }
 
 /**
@@ -158,13 +185,14 @@ export function bottomBlockAttrs(field: string, style: TitlePageStyle = 'screenp
 export function buildTitlePageBlocks(
   data: TitlePageFields,
   layout: PageLayout = DEFAULT_PAGE_LAYOUT,
-  style: TitlePageStyle = 'screenplay',
+  arrangement: TitlePageLayout = 'standard',
 ): TitlePageBlock[] {
   if (!hasTitlePageContent(data)) return [];
 
-  const { byLine, draftLine, copyrightLine } = deriveTitlePageLines(data);
+  const { byLine } = deriveTitlePageLines(data);
+  const { head, foot } = titlePageRows(data, arrangement);
   const byLineLines = byLine ? byLine.split('\n').length : 0;
-  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout, style, byLineLines);
+  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout, arrangement, byLineLines);
 
   const blocks: TitlePageBlock[] = [];
 
@@ -172,10 +200,12 @@ export function buildTitlePageBlocks(
   // reads them back from and what `titlePageAttrsCarryData` keys off.
   const titleAttrs: Record<string, unknown> = { ...data, field: 'title' };
 
-  const topSpacers = Math.max(2, TITLE_LINE - 1);
+  for (const r of head) blocks.push(rowNode(r));
+  const headLines = titlePageRowLines(head);
+  const topSpacers = Math.max(2, TITLE_LINE - 1 - headLines);
   for (let i = 0; i < topSpacers; i++) blocks.push(blank());
   blocks.push(node(titleAttrs, str(data.tpTitle)));
-  let used = topSpacers + 1;
+  let used = headLines + topSpacers + 1;
 
   if (byLine) {
     blocks.push(blank(), blank(), node({ field: 'author' }, byLine));
@@ -185,17 +215,10 @@ export function buildTitlePageBlocks(
     used += 2 + byLine.split('\n').length;
   }
 
-  const bottom: [string, string][] = [];
-  if (draftLine) bottom.push(['draft', draftLine]);
-  if (str(data.tpContact)) bottom.push(['contact', str(data.tpContact)]);
-  if (copyrightLine) bottom.push(['copyright', copyrightLine]);
-  if (str(data.tpNotes)) bottom.push(['date', str(data.tpNotes)]);
-
-  if (bottom.length) {
-    const bottomLines = bottom.reduce((sum, [, text]) => sum + text.split('\n').length, 0);
-    const gap = Math.max(2, PAGE_LINES - used - bottomLines);
+  if (foot.length) {
+    const gap = Math.max(2, PAGE_LINES - used - titlePageRowLines(foot));
     for (let i = 0; i < gap; i++) blocks.push(blank());
-    for (const [field, text] of bottom) blocks.push(node(bottomBlockAttrs(field, style), text));
+    for (const r of foot) blocks.push(rowNode(r));
   }
 
   return blocks;
@@ -207,6 +230,10 @@ function str(value: unknown): string {
 
 function blank(): TitlePageBlock {
   return { type: 'titlePage', attrs: { field: 'blank' }, content: [] };
+}
+
+function rowNode(row: TitlePageRow): TitlePageBlock {
+  return node(row.align ? { field: row.field, tpAlign: row.align } : { field: row.field }, row.text);
 }
 
 function node(attrs: Record<string, unknown>, text: string): TitlePageBlock {

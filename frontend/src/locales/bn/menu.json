@@ -151,8 +151,9 @@
     "newScript": "নতুন স্ক্রিপ্ট",
     "newWindow": "নতুন উইন্ডো",
     "import": "ইম্পোর্ট",
-    "scriptFile": "স্ক্রিপ্ট ফাইল (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, OpenDraft)…",
+    "scriptFile": "স্ক্রিপ্ট ফাইল (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV ডকুমেন্ট (.yaml / .xlsx / .csv)…",
+    "notesFromPdf": "চিহ্নিত PDF থেকে নোট (.pdf / .fdf / .xfdf)…",
     "openScript": "স্ক্রিপ্ট খুলুন…",
     "openFileFromDisk": "ডিস্ক থেকে ফাইল খুলুন…",
     "openFromFiles": "Files থেকে খুলুন…",
@@ -187,6 +188,8 @@
     "exportBreakdownSheetsTip": "প্রতিটি দৃশ্য নিজের পৃষ্ঠায়: কাস্ট, পোশাক আর এতে ট্যাগ করা সবকিছু, PDF হিসেবে",
     "exportSubmission": "সাবমিশন প্যাকেজ…",
     "exportSubmissionTip": "পড়ার কপি হিসেবে স্ক্রিপ্ট, এক পাতার সারসংক্ষেপ ও কোয়েরি চিঠি, একটি ZIP-এ",
+    "exportPitch": "পিচ ডকুমেন্ট…",
+    "exportPitchTip": "পাঠানো বা দেখানোর জন্য কয়েকটি আড়াআড়ি পাতায় প্রকল্প: লগলাইন, গল্প, ছবিসহ চরিত্র, আর লেখক",
     "subtitlesSrt": "সাবটাইটেল (.srt)",
     "subtitlesVtt": "সাবটাইটেল (.vtt)",
     "subtitlesTip": "প্রতিটি সংলাপ সময়সহ ক্যাপশন হিসেবে: AV স্ক্রিপ্টে সারির সময়কাল থেকে, চিত্রনাট্যে আনুমানিক দৈর্ঘ্য থেকে",
@@ -320,7 +323,9 @@
     "avRowHint": "আগে AV স্ক্রিপ্টের ভিডিও বা অডিও ঘরে কার্সর রাখুন",
     "formattingTemplate": "ফরম্যাটিং টেমপ্লেট ({{name}})...",
     "lineSpacing": "লাইনের ব্যবধান…",
-    "lineSpacingTip": "লাইনের মধ্যের জায়গা বাড়ান এবং প্রয়োগের আগে পাতার সংখ্যা দেখুন"
+    "lineSpacingTip": "লাইনের মধ্যের জায়গা বাড়ান এবং প্রয়োগের আগে পাতার সংখ্যা দেখুন",
+    "draftStyle": "খসড়ার ধরন…",
+    "draftStyleTip": "এক ধাপে spec খসড়া ও প্রোডাকশন খসড়ার মধ্যে বদলান"
   },
   "view": {
     "view": "দেখা",
@@ -331,6 +336,8 @@
     "outline": "আউটলাইন",
     "storyTimeline": "গল্পের টাইমলাইন…",
     "plotlinesAcrossTheScenesByScreen": "সিনগুলো জুড়ে প্লটলাইন, পর্দার সময় অনুযায়ী",
+    "visualBoards": "ভিজ্যুয়াল বোর্ড…",
+    "visualBoardsTip": "মাইন্ড ম্যাপ ও মুড বোর্ড, স্ক্রিপ্টের সঙ্গে সংরক্ষিত",
     "notesPanel": "নোট প্যানেল",
     "characters": "চরিত্রের প্রোফাইল",
     "tags": "ট্যাগ",
@@ -378,7 +385,13 @@
     "research": "গবেষণা",
     "researchTip": "প্রকল্পের একটি PDF, ছবি বা সংরক্ষিত ওয়েব পেজ, স্ক্রিপ্টের পাশে",
     "whoWroteWhat": "কে কী লিখেছেন",
-    "whoWroteWhatTip": "প্রত্যেক সহযোগীর লেখা তাঁর নিজের রঙে দেখান"
+    "whoWroteWhatTip": "প্রত্যেক সহযোগীর লেখা তাঁর নিজের রঙে দেখান",
+    "structureColors": "অঙ্ক ও সিকোয়েন্সের রং",
+    "structureColorsTip": "মার্জিনে রঙিন ফিতে প্রতিটি দৃশ্যের অঙ্ক ও সিকোয়েন্স দেখায়",
+    "collapseScenes": "দৃশ্য ভাঁজ করুন",
+    "toggleSceneFold": "এই দৃশ্য ভাঁজ বা প্রসারিত করুন",
+    "collapseAllScenes": "সব দৃশ্য ভাঁজ করুন",
+    "expandAllScenes": "সব দৃশ্য প্রসারিত করুন"
   },
   "tools": {
     "tools": "টুলস",
@@ -393,6 +406,10 @@
     "assetManager": "অ্যাসেট ম্যানেজার",
     "tableRead": "টেবিল রিড",
     "tableReadTip": "প্রতিটি চরিত্রের আলাদা কণ্ঠে স্ক্রিপ্ট জোরে পড়া শুনুন",
+    "runLines": "সংলাপ অনুশীলন",
+    "runLinesTip": "টেবিল রিড বাকি চরিত্রগুলো পড়ার সময় একটি চরিত্রের অনুশীলন করুন",
+    "teleprompter": "টেলিপ্রম্পটার",
+    "teleprompterTip": "ক্যামেরা বা মাইক্রোফোনের সামনে স্ক্রল হতে থাকা চিত্রনাট্য পুরো পর্দায় পড়ুন",
     "writingGoalsSprints": "লেখার লক্ষ্য ও স্প্রিন্ট…",
     "analytics": "বিশ্লেষণ",
     "scriptStatistics": "স্ক্রিপ্টের পরিসংখ্যান",
@@ -435,6 +452,10 @@
     "removeElementsTip": "এক ধরনের সব উপাদান চিত্রনাট্য থেকে সরান, অথবা সেগুলো ছাড়া একটি কপি বানান",
     "shortenScript": "স্ক্রিপ্ট ছোট করুন…",
     "shortenScriptTip": "যে লাইনগুলো স্ক্রিপ্ট বাদ দিতে পারে সেগুলো খুঁজুন: অতিরিক্ত ফাঁকা স্থান আর এক-দুই শব্দে শেষ হওয়া অনুচ্ছেদ",
+    "characterArcs": "চরিত্রের আর্ক…",
+    "characterArcsTip": "প্রতিটি দৃশ্যে প্রতিটি চরিত্র কোথায় দাঁড়িয়ে, একটি গ্রিডে",
+    "storyBible": "গল্পের বাইবেল…",
+    "storyBibleTip": "প্রপস, স্থান, নিয়ম ও গল্পের জগৎ, একে অপরের সঙ্গে ও চরিত্রদের সঙ্গে যুক্ত",
     "thesaurus": "সমার্থক শব্দকোষ…"
   },
   "help": {

@@ -14,8 +14,9 @@
 import type { Node as PMNode, Mark, Schema } from '@tiptap/pm/model';
 import type { TitlePageAttrs } from '../editor/extensions/TitlePage';
 import {
-  DEFAULT_TITLE_PAGE_CREDIT, bottomBlockAttrs, hasTitlePageContent, titleLineFor, withGenre, type TitlePageStyle,
+  DEFAULT_TITLE_PAGE_CREDIT, hasTitlePageContent, titleLineFor, titlePageRowLines, titlePageRows, withGenre, type TitlePageRow,
 } from './titlePageBlocks';
+import type { TitlePageLayout } from '../stores/formattingTypes';
 import { CUSTOM_TITLE_FIELDS, customTitleBlockLines, replaceBlockText } from './customTitlePage';
 
 export type TpData = Omit<TitlePageAttrs, 'field'>;
@@ -59,7 +60,7 @@ export function buildTitlePageBlocks(
   imagesAbove: Record<string, unknown>[],
   imagesBelow: Record<string, unknown>[],
   linesPerPage: number,
-  style: TitlePageStyle = 'screenplay',
+  arrangement: TitlePageLayout = 'standard',
 ): PMNode[] {
   // Nothing to lay out: no fields, no images. Returning an empty run rather
   // than the usual spacers is what makes "clear every field, Apply" actually
@@ -74,7 +75,8 @@ export function buildTitlePageBlocks(
   const schema = editor.state.schema;
   const titlePageType = schema.nodes.titlePage;
   const imageType = schema.nodes.screenplayImage;
-  const { byLine, draftLine, copyrightLine } = deriveFields(data);
+  const { byLine } = deriveFields(data);
+  const { head, foot } = titlePageRows(data, arrangement);
   const blank = () => titlePageType.create({ field: 'blank' });
 
   // Whatever the writer set on each field by hand, so applying the dialog does
@@ -94,9 +96,9 @@ export function buildTitlePageBlocks(
     if (first?.isText && first.marks.length > 0) keptMarks.set(field, first.marks);
   });
 
-  const text = (field: string, t: string): PMNode =>
+  const text = (field: string, t: string, align?: TitlePageRow['align']): PMNode =>
     titlePageType.create(
-      field === 'title' ? { field: 'title', ...data } : bottomBlockAttrs(field, style),
+      field === 'title' ? { field: 'title', ...data } : { field, ...(align ? { tpAlign: align } : {}) },
       t ? schema.text(t, keptMarks.get(field) as Mark[] | undefined) : undefined,
     );
   const imgLines = (a: Record<string, unknown>) => Math.max(1, Number(a.heightLines) || 8);
@@ -105,7 +107,7 @@ export function buildTitlePageBlocks(
   // the default — holds 58 lines, so the old constants left the bottom block
   // four lines short of the foot of the page on every A4 script, and would have
   // overflowed a shorter page outright.
-  const TITLE_LINE = titleLineFor(linesPerPage, style, byLine ? byLine.split('\n').length : 0);
+  const TITLE_LINE = titleLineFor(linesPerPage, arrangement, byLine ? byLine.split('\n').length : 0);
   const PAGE_LINES = Math.max(TITLE_LINE + 4, linesPerPage - 4);  // bottom content ends here
   const aboveLines = imagesAbove.reduce((s, a) => s + imgLines(a), 0);
   const belowLines = imagesBelow.reduce((s, a) => s + imgLines(a), 0);
@@ -114,23 +116,20 @@ export function buildTitlePageBlocks(
   // Top images fill the space ABOVE the title; they only push the title down when
   // they're taller than that space (then the title shifts by just the overflow).
   for (const a of imagesAbove) blocks.push(imageType.create(a));
-  const topSpacers = Math.max(2, TITLE_LINE - 1 - aboveLines);
+  for (const r of head) blocks.push(text(r.field, r.text, r.align));
+  const headLines = titlePageRowLines(head);
+  const topSpacers = Math.max(2, TITLE_LINE - 1 - aboveLines - headLines);
   for (let i = 0; i < topSpacers; i++) blocks.push(blank());
   blocks.push(text('title', data.tpTitle || ''));
-  let used = aboveLines + topSpacers + 1;
+  let used = aboveLines + headLines + topSpacers + 1;
   if (byLine) { blocks.push(blank(), blank(), text('author', byLine)); used += 3; }
 
-  const bottom: [string, string][] = [];
-  if (draftLine) bottom.push(['draft', draftLine]);
-  if (data.tpContact) bottom.push(['contact', data.tpContact]);
-  if (copyrightLine) bottom.push(['copyright', copyrightLine]);
-  if (data.tpNotes) bottom.push(['date', data.tpNotes]);
-  const bottomLines = bottom.reduce((s, [, t]) => s + t.split('\n').length, 0);
-  if (bottom.length || imagesBelow.length) {
+  const bottomLines = titlePageRowLines(foot);
+  if (foot.length || imagesBelow.length) {
     // Gap pushes the bottom block + bottom images to the bottom of the page.
     const gap = Math.max(2, PAGE_LINES - used - bottomLines - belowLines);
     for (let i = 0; i < gap; i++) blocks.push(blank());
-    for (const [f, t] of bottom) blocks.push(text(f, t));
+    for (const r of foot) blocks.push(text(r.field, r.text, r.align));
     for (const a of imagesBelow) blocks.push(imageType.create(a));
   }
   return blocks;
@@ -182,7 +181,7 @@ export function customizeTitlePageBlocks(
       continue;
     }
     custom.push(titlePage.create(
-      { field, tpCustom: true, tpTitleFontSize: node.attrs.tpTitleFontSize ?? 12 },
+      { field, tpCustom: true, tpTitleFontSize: node.attrs.tpTitleFontSize ?? 12, tpAlign: node.attrs.tpAlign ?? null },
       node.content,
     ));
   }

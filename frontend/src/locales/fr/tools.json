@@ -16,6 +16,8 @@
     "orphanDialogue": "Ce dialogue n’est précédé d’aucun nom de personnage dans son bloc.",
     "orphanParenthetical": "Cette indication entre parenthèses n’est précédée d’aucun nom de personnage dans son bloc.",
     "openNote": "Note du scénario non résolue.",
+    "tooShort": "{{pages}} pages, c’est court pour ce format, qui compte d’habitude de {{minPages}} à {{maxPages}} pages.",
+    "tooLong": "{{pages}} pages, c’est long pour ce format, qui compte d’habitude de {{minPages}} à {{maxPages}} pages.",
     "jump": "Aller au point relevé",
     "openNotes": "Ouvrir les notes",
     "noScene": "Aucune scène nommée",
@@ -196,10 +198,14 @@
     "sceneNumbers": "Numéros de scène",
     "oneScenePerPage": "Une scène par page",
     "textColors": "Couleurs du texte et surlignages",
+    "structureColors": "Couleurs des actes et des séquences",
     "watermark": "Filigrane",
     "watermarkText": "Texte du filigrane",
     "hint": "Une plage exporte ces scènes ; Choisir des scènes exporte n’importe quelle combinaison. Dans les deux cas, les pages repartent de 1, et Une scène par page commence chaque scène sur une nouvelle feuille.",
-    "export": "Exporter en PDF"
+    "export": "Exporter en PDF",
+    "firstPages": "Seulement les premières pages",
+    "firstPagesCount": "Nombre de pages",
+    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List."
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",
@@ -468,7 +474,28 @@
     "fromCursorTitle": "Lire à partir de l’endroit où se trouve le curseur dans le scénario",
     "fromCursor": "Depuis le curseur",
     "speed": "Vitesse {{value}}×",
-    "readingSpeed": "Vitesse de lecture"
+    "readingSpeed": "Vitesse de lecture",
+    "rehearse": {
+      "title": "Répéter son texte",
+      "as": "Répéter le rôle de",
+      "asTitle": "Choisissez votre rôle. La lecture à voix haute lit les autres rôles et attend que vous disiez le vôtre.",
+      "nobody": "Personne",
+      "yourLine": "À vous, {{name}}",
+      "listening": "À l’écoute…",
+      "reveal": "Afficher la réplique",
+      "next": "Suivant",
+      "nextTitle": "Réplique dite : continuer la lecture (Espace)",
+      "showLines": "Afficher vos répliques",
+      "mask": {
+        "show": "En entier",
+        "initials": "Premières lettres",
+        "hidden": "Masquées"
+      },
+      "listen": "Continuer quand j’ai dit ma réplique",
+      "listenHint": "Seul le volume du micro est mesuré. Rien n’est enregistré ni envoyé.",
+      "hint": "Appuyez sur Suivant ou Espace après chacune de vos répliques.",
+      "micFailed": "Impossible d’ouvrir le micro. Appuyez sur Suivant après chacune de vos répliques."
+    }
   },
   "goals": {
     "title": "Objectifs et sprints d’écriture",
@@ -826,11 +853,11 @@
     "openEditor": "Ouvrir l’éditeur",
     "privacyBadge": "Fonctionne localement dans votre navigateur — votre scénario n’est jamais envoyé.",
     "convertHeading": "Convertisseur de scénario gratuit",
-    "convertSubheading": "Convertissez des scripts Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx ou Word en quelques secondes.",
+    "convertSubheading": "Convertissez des scripts Final Draft (.fdx), PDF, Fountain, Fade In, WriterDuet, Celtx, Scrivener ou Word en quelques secondes.",
     "timerHeading": "Minuterie et analyse de scénario gratuites",
     "timerSubheading": "Estimez la durée, le nombre de pages, la part de dialogue, les scènes et écoutez une lecture à table.",
     "dropTitle": "Déposez un fichier de scénario ici ou choisissez un fichier",
-    "dropFormats": "Prend en charge .fdx, .pdf, .fountain, .fadein, .celtx, .wdz, .highland, .docx, .rtf et .txt",
+    "dropFormats": "Prend en charge .fdx, .pdf, .fountain, .fadein, .celtx, .scriv, .wdz, .highland, .docx, .rtf et .txt",
     "chooseFile": "Choisir un fichier",
     "pasteToggle": "Ou collez du texte Fountain ou de scénario",
     "pastePlaceholder": "INT. CAFÉ - JOUR\n\nSARAH\nLa plupart des gens ne sont pas suivis.",
@@ -881,5 +908,19 @@
     "draftBLabel": "Version B (Révisée)",
     "pickDraftFile": "Choisir un fichier",
     "noDraftYet": "Aucune version chargée"
+  },
+  "teleprompter": {
+    "title": "Prompteur",
+    "play": "Lecture",
+    "pause": "Mettre en pause",
+    "restart": "Revenir au début",
+    "speed": "Vitesse",
+    "size": "Taille du texte",
+    "mirror": "Miroir",
+    "spokenOnly": "Seulement ce qui est dit",
+    "speaker": "Répliques de",
+    "everyone": "Tout le monde",
+    "keys": "Espace : lecture ou pause · ↑ ↓ : vitesse · + − : taille",
+    "empty": "Rien à lire ici."
   }
 }

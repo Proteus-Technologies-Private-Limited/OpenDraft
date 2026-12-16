@@ -296,6 +296,15 @@
         "notes": "Notes"
       }
     },
+    "sceneStatus": {
+      "label": "Scene Status",
+      "description": "Every scene with its status and scene fields, and how many scenes stand at each status",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "No status: {{count}}",
+      "columns": {
+        "status": "Status"
+      }
+    },
     "storyDays": {
       "label": "Story Days",
       "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",
@@ -405,6 +414,11 @@
         "song": "Song",
         "singers": "Sung by"
       }
+    },
+    "characterArcs": {
+      "label": "Character Arcs",
+      "description": "Where each character stands in each scene, from Tools → Character Arcs",
+      "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
     },
     "bechdel": {
       "label": "Bechdel Test",
@@ -570,7 +584,10 @@
     "docxNoBody": "Not a valid .docx file: missing <w:body>",
     "highlandNoFountain": "Not a Highland screenplay: the file has no text.fountain{{contents}}.",
     "highlandNotFountain": "This Highland document is stored as {{name}} rather than Fountain, so it was read as Fountain text; check the element types after import.",
-    "highlandImages": "Images stored in the Highland file were not imported."
+    "highlandImages": "Images stored in the Highland file were not imported.",
+    "scrivenerNoProject": "This archive holds no Scrivener project. Zip the whole .scriv folder and import the zip.",
+    "scrivenerEmpty": "This Scrivener project's Draft folder has no text to import.",
+    "scrivenerZip": "A .scrivx file cannot be read on its own here. Zip the whole .scriv folder that holds it and import the zip."
   },
   "export": {
     "twoUpPageSize": "The page size is not valid, so the pages cannot be put two to a sheet.",

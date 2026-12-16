@@ -49,10 +49,11 @@ import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf, wit
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
-import { activeTemplate, printStyleResolver } from './printStyle';
+import { activeTemplate, printStyleResolver, type PrintStyle } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { titlePageAlignment } from './customTitlePage';
+import { titlePageAlignment, titlePageStyleField } from './customTitlePage';
+import { titlePageRuleId } from '../stores/formattingTypes';
 import { extractAvBodies } from './avDocument';
 import { buildAvTable, buildAvTotalParagraph, type AvDocxImage } from './avDocxTable';
 import { avRowNodes, avFrameKey } from './avPdfTable';
@@ -76,7 +77,7 @@ const LINE_HEIGHT_PT = 12;
 const FONT_FAMILY = 'Courier Prime';
 const FONT_SIZE_HALFPT = 24; // 12pt
 
-const FD_INDENTS: Record<string, [number, number]> = {
+export const FD_INDENTS: Record<string, [number, number]> = {
   sceneHeading: [1.50, 7.50], action: [1.50, 7.50], character: [3.50, 7.50],
   dialogue: [2.50, 6.00], parenthetical: [3.00, 5.50], transition: [5.50, 7.50],
   general: [1.50, 7.50], shot: [1.50, 7.50], newAct: [1.50, 7.50],
@@ -99,7 +100,7 @@ const FD_INDENTS: Record<string, [number, number]> = {
  * the vocabulary Final Draft and Fade In use, so their files gain the same
  * fidelity in the other direction.
  */
-const STYLE_NAMES: Record<string, string> = {
+export const STYLE_NAMES: Record<string, string> = {
   sceneHeading: 'Scene Heading', action: 'Action', character: 'Character',
   dialogue: 'Dialogue', parenthetical: 'Parenthetical', transition: 'Transition',
   general: 'General', shot: 'Shot', newAct: 'New Act', endOfAct: 'End of Act',
@@ -122,14 +123,20 @@ function extractRuns(node: JSONContent): RunStyle[] {
 }
 
 function applyTypeStyles(runs: RunStyle[], elementId: string): RunStyle[] {
-  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower } = printStyle(elementId);
-  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower) return runs;
+  return applyPrintStyle(runs, printStyle(elementId));
+}
+
+/** Runs with an element's print style laid over them: its case, weight, slant, underline and font. */
+export function applyPrintStyle<R extends RunStyle>(runs: R[], style: PrintStyle): R[] {
+  const { bold: forceBold, italic: forceItalic, underline: forceUnderline, uppercase: forceUpper, lowercase: forceLower, fontFamily } = style;
+  if (!forceBold && !forceItalic && !forceUnderline && !forceUpper && !forceLower && !fontFamily) return runs;
   return runs.map((r) => ({
     ...r,
     text: forceUpper ? r.text.toUpperCase() : forceLower ? r.text.toLowerCase() : r.text,
     bold: r.bold || forceBold,
     italic: r.italic || forceItalic,
     underline: r.underline || forceUnderline,
+    fontFamily: r.fontFamily || fontFamily || undefined,
   }));
 }
 
@@ -232,56 +239,47 @@ function templateToChildren(
   docFont: string = FONT_FAMILY,
   totalPages?: number,
 ): TextRun[] {
+  return headerFooterParts(template, title, revisionColor, totalPages).map((part) => (
+    typeof part === 'string'
+      ? new TextRun({ text: part, font: runFont(part, docFont), size: FONT_SIZE_HALFPT })
+      : new TextRun({
+        children: [part.field === 'page' ? PageNumber.CURRENT : PageNumber.TOTAL_PAGES],
+        font: docFont,
+        size: FONT_SIZE_HALFPT,
+      })
+  ));
+}
+
+/** A header/footer template as text, and the page fields the file's own app fills in. */
+export type HeaderFooterPart = string | { field: 'page' | 'pages' };
+
+export function headerFooterParts(
+  template: string,
+  title: string,
+  revisionColor: string,
+  totalPages?: number,
+): HeaderFooterPart[] {
   if (!template) return [];
   const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\}|\{act-scene-page\})/gi;
-  const out: TextRun[] = [];
+  const out: HeaderFooterPart[] = [];
   let lastIndex = 0;
   let m: RegExpExecArray | null;
-
-  const pushText = (txt: string) => {
-    if (txt.length === 0) return;
-    out.push(new TextRun({ text: txt, font: runFont(txt, docFont), size: FONT_SIZE_HALFPT }));
-  };
-
+  const pushText = (txt: string) => { if (txt) out.push(txt); };
   while ((m = tokenRe.exec(template)) !== null) {
-    if (m.index > lastIndex) {
-      pushText(template.slice(lastIndex, m.index));
-    }
+    pushText(template.slice(lastIndex, m.index));
     const token = m[0].toLowerCase();
     // Word has one header per section, not per page, so it cannot print each
     // page's act and scene: {act-scene-page} keeps the part it can, the number.
-    if (token === '{page}' || token === '{act-scene-page}') {
-      out.push(
-        new TextRun({
-          children: [PageNumber.CURRENT],
-          font: docFont,
-          size: FONT_SIZE_HALFPT,
-        }),
-      );
-    } else if (token === '{pages}') {
-      if (typeof totalPages === 'number') {
-        pushText(String(totalPages));
-      } else {
-        out.push(
-          new TextRun({
-            children: [PageNumber.TOTAL_PAGES],
-            font: docFont,
-            size: FONT_SIZE_HALFPT,
-          }),
-        );
-      }
-    } else if (token === '{title}') {
-      pushText(title);
-    } else if (token === '{date}') {
-      pushText(new Date().toLocaleDateString());
-    } else if (token === '{revision}') {
-      pushText(revisionColor);
-    }
+    if (token === '{page}' || token === '{act-scene-page}') out.push({ field: 'page' });
+    else if (token === '{pages}') {
+      if (typeof totalPages === 'number') pushText(String(totalPages));
+      else out.push({ field: 'pages' });
+    } else if (token === '{title}') pushText(title);
+    else if (token === '{date}') pushText(new Date().toLocaleDateString());
+    else if (token === '{revision}') pushText(revisionColor);
     lastIndex = tokenRe.lastIndex;
   }
-  if (lastIndex < template.length) {
-    pushText(template.slice(lastIndex));
-  }
+  pushText(template.slice(lastIndex));
   return out;
 }
 
@@ -363,11 +361,12 @@ function buildTitlePageFlow(
       : alignment === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER;
     const size = isTitle ? (Number(node.attrs?.tpTitleFontSize) || 12) * 2 : FONT_SIZE_HALFPT;
     const lines = nodeText(node).split('\n');
+    const font = printStyle(titlePageRuleId(titlePageStyleField(field))).fontFamily || docFont;
     const children = lines.map((line, idx) => {
       const txt = isTitle ? line.toUpperCase() : line;
       return new TextRun({
         text: txt,
-        font: runFont(txt, docFont),
+        font: runFont(txt, font),
         size,
         bold: isTitle || undefined,
         break: idx > 0 ? 1 : undefined,

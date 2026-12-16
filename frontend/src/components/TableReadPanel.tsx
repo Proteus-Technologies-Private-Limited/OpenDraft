@@ -12,7 +12,7 @@ import type { TFunction } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   FaPlay, FaPause, FaStop, FaStepBackward, FaStepForward, FaFastBackward, FaFastForward,
-  FaCog, FaTimes, FaMicrophoneAlt,
+  FaCog, FaTimes, FaMicrophoneAlt, FaEye, FaCheck,
 } from 'react-icons/fa';
 import { useTableReadStore, NARRATOR_KEY } from '../stores/tableReadStore';
 import { useEditorStore } from '../stores/editorStore';
@@ -24,7 +24,10 @@ import * as player from '../services/tts/player';
 import { tableReadMediaSession } from '../services/tts/mediaSession';
 import { hasAndroidBackgroundRead } from '../services/tts/androidBackground';
 import type { ReadLine } from '../services/tts/script';
+import { lineOwner, listeningSupported, maskLine, rehearsalCharacters } from '../services/tts/rehearsal';
+import { REHEARSAL_MASKS, type RehearsalMask } from '../stores/voiceSettingsStore';
 import VoicePicker from './VoicePicker';
+import Select from './Select';
 import { PanelPopoutButton } from './PanelPopout';
 
 /** The label shown for a kind of line. Looked up by kind, at render time. */
@@ -73,6 +76,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
   const { t } = useTranslation('tools');
   const {
     lines, current, word, status, error, engineLabel, voices, casting,
+    rehearsing, yourTurn, revealed, listening, rehearsePrompt,
   } = useTableReadStore();
   const profiles = useEditorStore((s) => s.characterProfiles);
   const upsertCharacterProfile = useEditorStore((s) => s.upsertCharacterProfile);
@@ -151,6 +155,24 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
     return seen;
   }, [lines]);
 
+  const rehearsable = useMemo(() => rehearsalCharacters(lines), [lines]);
+  const canListen = useMemo(() => listeningSupported(), []);
+  const rehearseRef = useRef<HTMLLabelElement>(null);
+
+  // Tools → Run Lines: bring the character picker into focus.
+  useEffect(() => {
+    if (!rehearsePrompt) return;
+    rehearseRef.current?.querySelector<HTMLElement>('button')?.focus();
+    useTableReadStore.getState().patch({ rehearsePrompt: 0 });
+  }, [rehearsePrompt]);
+
+  /** A line as the panel shows it: the rehearsed part masked, unless revealed. */
+  const shownText = (l: ReadLine) => {
+    if (!rehearsing || (l.kind !== 'dialogue' && l.kind !== 'lyrics') || lineOwner(l) !== rehearsing) return l.text;
+    if (revealed && yourTurn && l.index >= yourTurn.start && l.index <= yourTurn.end) return l.text;
+    return maskLine(l.text, options.rehearsalMask);
+  };
+
   const sceneTotal = useMemo(() => lines.reduce((m, l) => Math.max(m, l.sceneIndex), -1) + 1, [lines]);
 
   const togglePlay = useCallback(() => {
@@ -178,6 +200,14 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
     if (kind === 'ai' && !isAiProviderConfigured(vs)) useTableReadStore.getState().setNeedsProvider(true);
   }, []);
 
+  // Next and Show line go away when the turn ends; keep focus in the panel so
+  // Space still works for the next turn.
+  const keepFocus = () => setTimeout(() => {
+    if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
+  });
+  const endTurn = () => { player.continueTurn(); keepFocus(); };
+  const reveal = () => { player.revealTurn(); keepFocus(); };
+
   const close = useCallback(() => {
     useTableReadStore.getState().setOpen(false);
   }, []);
@@ -187,7 +217,10 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
   const onKeyDown = (e: React.KeyboardEvent) => {
     const target = e.target as HTMLElement;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
-    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    // A focused button keeps Space: Show line reveals, it doesn't skip.
+    if (e.key === ' ' && target.closest('button')) return;
+    if (e.key === ' ' && useTableReadStore.getState().yourTurn) { e.preventDefault(); endTurn(); }
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); player.step(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); player.step(-1); }
@@ -201,7 +234,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
 
   const renderCurrent = (l: ReadLine) => {
     const w = word && word.end <= l.text.length ? word : null;
-    if (!w) return <span>{l.text}</span>;
+    if (!w) return <span>{shownText(l)}</span>;
     return (
       <>
         <span className="table-read-spoken">{l.text.slice(0, w.start)}</span>
@@ -301,10 +334,31 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
               {before.map((l) => (
                 <button key={l.index} className="table-read-line table-read-line-dim" onClick={() => player.jumpTo(l.index)}>
                   <span className="table-read-who">{speakerLabel(l)}</span>
-                  <span className="table-read-text">{l.text}</span>
+                  <span className="table-read-text">{shownText(l)}</span>
                 </button>
               ))}
-              {line && (
+              {line && yourTurn && (
+                <div className="table-read-line table-read-line-current table-read-your-turn" role="status">
+                  <div className="table-read-who">
+                    <span>{t('tableRead.rehearse.yourLine', { name: titleCase(rehearsing ?? '') })}</span>
+                    {listening && <span className="table-read-listening">{t('tableRead.rehearse.listening')}</span>}
+                  </div>
+                  {lines.slice(yourTurn.start, yourTurn.end + 1)
+                    .filter((l) => l.kind === 'dialogue' || l.kind === 'lyrics' || l.kind === 'parenthetical')
+                    .map((l) => (
+                      <div key={l.index} className={`table-read-text kind-${l.kind}`}>{shownText(l)}</div>
+                    ))}
+                  <div className="table-read-turn-actions">
+                    {!revealed && options.rehearsalMask !== 'show' && (
+                      <button onClick={reveal}><FaEye aria-hidden="true" /> {t('tableRead.rehearse.reveal')}</button>
+                    )}
+                    <button className="table-read-turn-next" onClick={endTurn} title={t('tableRead.rehearse.nextTitle')}>
+                      <FaCheck aria-hidden="true" /> {t('tableRead.rehearse.next')}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {line && !yourTurn && (
                 <div
                   className={`table-read-line table-read-line-current kind-${line.kind}`}
                   style={colorOf(line.speaker) ? { borderLeftColor: colorOf(line.speaker) } : undefined}
@@ -319,7 +373,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
               {after.map((l) => (
                 <button key={l.index} className="table-read-line table-read-line-dim" onClick={() => player.jumpTo(l.index)}>
                   <span className="table-read-who">{speakerLabel(l)}</span>
-                  <span className="table-read-text">{l.text}</span>
+                  <span className="table-read-text">{shownText(l)}</span>
                 </button>
               ))}
             </>
@@ -356,6 +410,34 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
               <button className="table-read-link" onClick={() => useTableReadStore.getState().setNeedsProvider(true)}>
                 {t('tableRead.voiceSourceLink')}
               </button>
+            </div>
+
+            <div className="table-read-settings-group">
+              <div className="table-read-settings-title">{t('tableRead.rehearse.title')}</div>
+              <label className="table-read-field">
+                <span>{t('tableRead.rehearse.showLines')}</span>
+                <Select
+                  value={options.rehearsalMask}
+                  onChange={(e) => { setOptions({ rehearsalMask: e.target.value as RehearsalMask }); player.refreshRehearsal(); }}
+                >
+                  {REHEARSAL_MASKS.map((m) => (
+                    <option key={m} value={m}>{t(`tableRead.rehearse.mask.${m}`)}</option>
+                  ))}
+                </Select>
+              </label>
+              {canListen && (
+                <label className="table-read-check">
+                  <input
+                    type="checkbox"
+                    checked={options.rehearsalListen}
+                    onChange={(e) => setOptions({ rehearsalListen: e.target.checked })}
+                  />
+                  {t('tableRead.rehearse.listen')}
+                </label>
+              )}
+              <div className="table-read-hint">
+                {canListen ? t('tableRead.rehearse.listenHint') : t('tableRead.rehearse.hint')}
+              </div>
             </div>
 
             <div className="table-read-settings-group table-read-cast">
@@ -425,6 +507,18 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
         >
           {t('tableRead.fromCursor')}
         </button>
+        <label className="table-read-rehearse" title={t('tableRead.rehearse.asTitle')} ref={rehearseRef}>
+          <span>{t('tableRead.rehearse.as')}</span>
+          <Select
+            value={rehearsing ?? ''}
+            onChange={(e) => player.setRehearsing(e.target.value || null)}
+            disabled={!rehearsable.length}
+            aria-label={t('tableRead.rehearse.as')}
+          >
+            <option value="">{t('tableRead.rehearse.nobody')}</option>
+            {rehearsable.map((name) => <option key={name} value={name}>{titleCase(name)}</option>)}
+          </Select>
+        </label>
         <label className="table-read-speed">
           <span>{t('tableRead.speed', { value: options.rate.toFixed(2).replace(/0$/, '') })}</span>
           <input

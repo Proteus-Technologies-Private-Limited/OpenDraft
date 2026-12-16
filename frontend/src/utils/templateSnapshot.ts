@@ -211,8 +211,6 @@ export function parseTemplateSnapshot(
       return null;
     if (value.titlePageFields !== undefined && !strings(value.titlePageFields))
       return null;
-    if (value.titlePageStyle !== undefined && !['screenplay', 'play'].includes(String(value.titlePageStyle)))
-      return null;
     const starterTypes = new Set([
       ...Object.keys(rules), 'text', 'hardBreak', 'customElement', 'dualDialogue',
       'dualDialogueColumn', 'titlePage', 'screenplayImage', 'avBlock', 'avRow',
@@ -252,6 +250,12 @@ export function parseTemplateSnapshot(
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)
     )
       return null;
+    if (value.lengthTarget !== undefined) {
+      const range = value.lengthTarget;
+      if (!record(range) || !finite(range.minPages) || !finite(range.maxPages)
+        || range.minPages < 0 || range.maxPages < range.minPages
+        || (range.enabled !== undefined && typeof range.enabled !== 'boolean')) return null;
+    }
     // Clone at the document boundary: edits or a subsequent save must not mutate
     // the caller's payload, another script's snapshot or a library template.
     return JSON.parse(

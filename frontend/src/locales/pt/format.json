@@ -241,7 +241,10 @@
     "includeInOutputHelp": "Entra em vigor imediatamente e fica gravado neste dispositivo. Arquivos do Final Draft, Fountain e Fade In sempre levam a página de rosto.",
     "delete": "Excluir página de rosto",
     "genre": "Gênero",
-    "genrePlaceholder": "Uma comédia em dois atos"
+    "genrePlaceholder": "Uma comédia em dois atos",
+    "wordCount": "Contagem de palavras",
+    "wordCountValue": "cerca de {{words}} palavras",
+    "wordCountHint": "Mantida em dia enquanto escreve: só o número muda, por isso pode redigir a linha como quiser."
   },
   "formatPanel": {
     "image": "Imagem",
@@ -285,5 +288,19 @@
     "scope": "Vale só para este roteiro e vai junto com ele. As linhas em branco entre elementos e a estimativa de duração não mudam.",
     "reset": "Voltar ao padrão",
     "failed": "Não foi possível aplicar o espaçamento entre linhas. O roteiro mantém o espaçamento atual."
+  },
+  "draftStyle": {
+    "title": "Estilo do rascunho",
+    "help": "Define de uma vez cabeçalhos de cena em negrito, CONT'D após a ação, (MORE) e (CONT'D) nas quebras de página e números de cena deste roteiro.",
+    "spec": {
+      "label": "Rascunho spec",
+      "sets": "Cabeçalhos de cena em negrito. Sem números de cena, sem CONT'D após a ação e sem (MORE) ou (CONT'D) nas quebras de página."
+    },
+    "production": {
+      "label": "Rascunho de produção",
+      "sets": "Cabeçalhos de cena sem negrito, números de cena visíveis, CONT'D após a ação e (MORE) e (CONT'D) nas quebras de página."
+    },
+    "mixed": "As configurações atuais deste roteiro não correspondem a nenhum estilo.",
+    "failed": "Não foi possível aplicar o estilo do rascunho."
   }
 }

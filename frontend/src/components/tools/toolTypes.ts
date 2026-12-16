@@ -1,4 +1,5 @@
 import type { JSONContent } from '@tiptap/react';
+import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../../utils/sceneStatus';
 import {
   DEFAULT_PAGE_LAYOUT,
   DEFAULT_TAG_CATEGORIES,
@@ -44,6 +45,7 @@ export interface LoadedScript {
   tags: TagItem[];
   tagCategories: TagCategory[];
   shootingSchedule: ShootDay[];
+  sceneFieldSetup: SceneFieldSetup | null;
   templateId: string | null;
   template: FormattingTemplate | null;
   pageLayout: PageLayout;
@@ -108,6 +110,7 @@ function buildLoadedScriptFromImport(
     tags: parseArray<TagItem>(payload._tags, []),
     tagCategories: parseArray<TagCategory>(payload._tagCategories, [...DEFAULT_TAG_CATEGORIES]),
     shootingSchedule: parseArray<ShootDay>(payload._shootingSchedule, []),
+    sceneFieldSetup: normalizeSceneFieldSetup(payload._sceneFields),
     templateId,
     template,
     pageLayout: parseLayout(payload._pageLayout, template),
@@ -157,6 +160,7 @@ export async function loadScriptFromFile(file: File, options: LoadScriptOptions 
         tags: [],
         tagCategories: [...DEFAULT_TAG_CATEGORIES],
         shootingSchedule: [],
+        sceneFieldSetup: null,
         templateId: null,
         template: null,
         pageLayout: DEFAULT_PAGE_LAYOUT,
@@ -200,6 +204,7 @@ export function sampleToLoadedScript(
     tags: [],
     tagCategories: [...DEFAULT_TAG_CATEGORIES],
     shootingSchedule: [],
+    sceneFieldSetup: null,
     templateId: sample.templateId,
     template,
     pageLayout: template?.pageLayout ? { ...DEFAULT_PAGE_LAYOUT, ...template.pageLayout } : DEFAULT_PAGE_LAYOUT,

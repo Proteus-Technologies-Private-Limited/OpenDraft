@@ -11,7 +11,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry } from '../plugins/registry';
 import { BUILT_IN_REPORTS } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { analyzeScriptHealth, healthOptionsForFormat } from '../utils/scriptHealth';
+import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
@@ -35,8 +35,9 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
       description: r.description,
       build: () => {
         const s = useEditorStore.getState();
+        const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
-          ? healthOptionsForFormat(useFormattingTemplateStore.getState().getActiveTemplate().rules, s.sceneNumbersVisible, s.notes) : undefined;
+          ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         return r.build({
           doc,
           characterProfiles: s.characterProfiles,
@@ -48,6 +49,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
           healthFindings: healthOptions && editorDoc ? analyzeScriptHealth(editorDoc, healthOptions) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
+          sceneFieldSetup: s.sceneFieldSetup,
         });
       },
     }));

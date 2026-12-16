@@ -72,7 +72,7 @@ export const STAGE_PLAY_TEMPLATE: FormattingTemplate = {
   starterDocument: STARTER,
   pageLayout: STAGE_PAGE_LAYOUT,
   titlePageFields: ['tpTitle', 'tpGenre', 'tpCredit', 'tpWrittenBy', 'tpDraft', 'tpDraftDate', 'tpContact', 'tpCopyright', 'tpNotes'],
-  titlePageStyle: 'play',
+  titlePageLayout: 'play',
   rules: {
     sceneHeading: rule('sceneHeading', 'Scene Heading', true, {
       bold: true,

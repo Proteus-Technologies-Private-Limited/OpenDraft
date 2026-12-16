@@ -296,6 +296,15 @@
         "notes": "टिपा"
       }
     },
+    "sceneStatus": {
+      "label": "दृश्यांची स्थिती",
+      "description": "प्रत्येक दृश्य त्याच्या स्थिती आणि फील्डसह, आणि प्रत्येक स्थितीत किती दृश्ये आहेत",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "स्थिती नाही: {{count}}",
+      "columns": {
+        "status": "स्थिती"
+      }
+    },
     "storyDays": {
       "label": "कथेचे दिवस",
       "description": "कथेच्या दिवसानुसार दृश्ये, त्यात कोण आहे आणि काय परिधान केले आहे, आणि तपासण्याजोगे पोशाख बदल",
@@ -405,6 +414,11 @@
         "song": "गाणे",
         "singers": "गायक"
       }
+    },
+    "characterArcs": {
+      "label": "पात्रांचे आर्क",
+      "description": "प्रत्येक पात्र प्रत्येक दृश्यात कुठे आहे, साधने → पात्रांचे आर्क मधून",
+      "summary": "पात्रे: {{characters}} · दृश्ये: {{scenes}}"
     },
     "bechdel": {
       "label": "बेकडेल चाचणी",
@@ -570,7 +584,10 @@
     "docxNoBody": "वैध .docx फाइल नाही: <w:body> गहाळ आहे",
     "highlandNoFountain": "Highland पटकथा नाही: फाइलमध्ये text.fountain{{contents}} मजकूर नाही.",
     "highlandNotFountain": "हा Highland दस्तऐवज Fountain ऐवजी {{name}} म्हणून साठवलेला आहे, म्हणून तो Fountain मजकूर म्हणून वाचला; इम्पोर्टनंतर घटक प्रकार तपासा.",
-    "highlandImages": "Highland फाइलमध्ये साठवलेली चित्रे इम्पोर्ट झाली नाहीत."
+    "highlandImages": "Highland फाइलमध्ये साठवलेली चित्रे इम्पोर्ट झाली नाहीत.",
+    "scrivenerNoProject": "या संग्रहात कोणताही Scrivener प्रकल्प नाही. संपूर्ण .scriv फोल्डर zip करा आणि ते zip आयात करा.",
+    "scrivenerEmpty": "या Scrivener प्रकल्पाच्या Draft फोल्डरमध्ये आयात करण्यासाठी कोणताही मजकूर नाही.",
+    "scrivenerZip": ".scrivx फाइल येथे एकटी वाचता येत नाही. ती ज्या .scriv फोल्डरमध्ये आहे ते संपूर्ण zip करा आणि ते zip आयात करा."
   },
   "export": {
     "twoUpPageSize": "पृष्ठ आकार वैध नाही, म्हणून पृष्ठे एका शीटवर दोन अशी ठेवता येत नाहीत.",

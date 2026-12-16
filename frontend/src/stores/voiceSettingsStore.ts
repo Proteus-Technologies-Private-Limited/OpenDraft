@@ -64,6 +64,10 @@ export const GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts
 /** Which engine family reads the script on a platform that offers both. */
 export type EnginePreference = 'system' | 'ai';
 
+/** Run Lines: how the rehearsed character's lines are shown while rehearsing. */
+export type RehearsalMask = 'show' | 'initials' | 'hidden';
+export const REHEARSAL_MASKS: readonly RehearsalMask[] = ['show', 'initials', 'hidden'];
+
 export interface TableReadOptions {
   readSceneHeadings: boolean;
   readAction: boolean;
@@ -75,6 +79,10 @@ export interface TableReadOptions {
   followScript: boolean;
   /** 0.5–2; 1 is each engine's normal speed. */
   rate: number;
+  /** Run Lines: how the rehearsed character's lines are shown. */
+  rehearsalMask: RehearsalMask;
+  /** Run Lines: move on by itself once the line has been said, by listening to the microphone. */
+  rehearsalListen: boolean;
 }
 
 export interface VoiceSettingsState {
@@ -125,6 +133,8 @@ export const DEFAULT_TABLE_READ_OPTIONS: TableReadOptions = {
   announceCharacters: false,
   followScript: true,
   rate: 1,
+  rehearsalMask: 'initials',
+  rehearsalListen: false,
 };
 
 type Persisted = Omit<VoiceSettingsState,
@@ -184,10 +194,11 @@ export function loadVoiceSettings(raw: string | null): Persisted {
   if (parsed.options && typeof parsed.options === 'object') {
     const o = parsed.options as Record<string, unknown>;
     for (const k of Object.keys(DEFAULT_TABLE_READ_OPTIONS) as (keyof TableReadOptions)[]) {
-      if (k === 'rate') continue;
+      if (k === 'rate' || k === 'rehearsalMask') continue;
       if (typeof o[k] === 'boolean') (opts as Record<string, unknown>)[k] = o[k];
     }
     opts.rate = clampRate(o.rate);
+    if (REHEARSAL_MASKS.includes(o.rehearsalMask as RehearsalMask)) opts.rehearsalMask = o.rehearsalMask as RehearsalMask;
   }
   return {
     enginePreference: parsed.enginePreference === 'ai' ? 'ai' : 'system',

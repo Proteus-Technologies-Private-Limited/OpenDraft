@@ -59,6 +59,7 @@ const TITLE_ATTR_KEYS = [
   'tpCopyright',
   'tpWgaRegistration',
   'tpNotes',
+  'tpWordCount',
 ] as const;
 
 export interface TitleNodeInfo {

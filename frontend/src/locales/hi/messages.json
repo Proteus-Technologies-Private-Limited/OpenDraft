@@ -296,6 +296,15 @@
         "notes": "नोट्स"
       }
     },
+    "sceneStatus": {
+      "label": "दृश्यों की स्थिति",
+      "description": "हर दृश्य अपनी स्थिति और फ़ील्ड के साथ, और हर स्थिति में कितने दृश्य हैं",
+      "count": "{{status}}: {{count}}",
+      "noStatusCount": "कोई स्थिति नहीं: {{count}}",
+      "columns": {
+        "status": "स्थिति"
+      }
+    },
     "storyDays": {
       "label": "कहानी के दिन",
       "description": "कहानी के दिन-ब-दिन सीन, उनमें कौन है और क्या पहने है, और जाँचने लायक पोशाक बदलाव",
@@ -405,6 +414,11 @@
         "song": "गीत",
         "singers": "गायक"
       }
+    },
+    "characterArcs": {
+      "label": "कैरेक्टर आर्क",
+      "description": "हर पात्र हर दृश्य में कहाँ खड़ा है, टूल्स → कैरेक्टर आर्क से",
+      "summary": "पात्र: {{characters}} · दृश्य: {{scenes}}"
     },
     "bechdel": {
       "label": "बेकडेल टेस्ट",
@@ -570,7 +584,10 @@
     "docxNoBody": "मान्य .docx फ़ाइल नहीं है: <w:body> गायब है",
     "highlandNoFountain": "Highland स्क्रीनप्ले नहीं है: फ़ाइल में text.fountain{{contents}} नहीं है।",
     "highlandNotFountain": "यह Highland दस्तावेज़ Fountain के बजाय {{name}} के रूप में रखा है, इसलिए इसे Fountain टेक्स्ट की तरह पढ़ा गया; इम्पोर्ट के बाद एलिमेंट के प्रकार जाँच लें।",
-    "highlandImages": "Highland फ़ाइल में रखी इमेज इम्पोर्ट नहीं हुईं।"
+    "highlandImages": "Highland फ़ाइल में रखी इमेज इम्पोर्ट नहीं हुईं।",
+    "scrivenerNoProject": "इस आर्काइव में कोई Scrivener प्रोजेक्ट नहीं है। पूरे .scriv फ़ोल्डर को zip करें और वह zip आयात करें।",
+    "scrivenerEmpty": "इस Scrivener प्रोजेक्ट के Draft फ़ोल्डर में आयात करने के लिए कोई टेक्स्ट नहीं है।",
+    "scrivenerZip": ".scrivx फ़ाइल यहाँ अकेले नहीं पढ़ी जा सकती। जिस .scriv फ़ोल्डर में यह है, उसे पूरा zip करें और वह zip आयात करें।"
   },
   "export": {
     "twoUpPageSize": "पेज का आकार मान्य नहीं है, इसलिए पेजों को दो-दो करके एक शीट पर नहीं रखा जा सकता।",

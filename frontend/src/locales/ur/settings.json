@@ -473,6 +473,11 @@
         "hint": "مثلاً V.O. یا THROUGH PHONE۔ قوسین خود بخود لگ جاتے ہیں۔",
         "restore": "کردار کی توسیعات کے ڈیفالٹ بحال کریں"
       },
+      "shots": {
+        "label": "شاٹس",
+        "hint": "مثلاً ON SCREEN یا BACK TO SCENE۔",
+        "restore": "پہلے سے طے شدہ شاٹس بحال کریں"
+      },
       "transitions": {
         "label": "ٹرانزیشنز",
         "hint": "مثلاً CUT TO: یا FADE TO WHITE:۔ جو رموزِ اوقاف داخل کروانا چاہیں وہ شامل کریں۔",

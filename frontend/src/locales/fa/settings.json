@@ -473,6 +473,11 @@
         "hint": "مثلاً V.O. یا THROUGH PHONE. پرانتزها خودکار اضافه می‌شوند.",
         "restore": "بازگرداندن پسوندهای پیش‌فرض"
       },
+      "shots": {
+        "label": "نماها",
+        "hint": "مثلاً ON SCREEN یا BACK TO SCENE.",
+        "restore": "بازگرداندن نماهای پیش‌فرض"
+      },
       "transitions": {
         "label": "گذارها",
         "hint": "مثلاً CUT TO: یا FADE TO WHITE:. علائم نگارشی مورد نظر برای درج را هم بنویسید.",

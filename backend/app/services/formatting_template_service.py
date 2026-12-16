@@ -63,6 +63,33 @@ def _first_line_indent(value: object) -> dict | None:
     return out or None
 
 
+_MAX_LENGTH_PAGES = 2000
+
+
+def _length_target(value: object) -> dict | None:
+    """A template's length check as stored: whole minimum and maximum pages,
+    0 <= min <= max <= 2000, and "enabled" only when true; None when it is
+    missing or malformed, as frontend utils/lengthTarget.ts reads it."""
+    if not isinstance(value, dict):
+        return None
+
+    def pages(n: object) -> int | None:
+        if isinstance(n, bool) or not isinstance(n, (int, float)):
+            return None
+        if n != n or n in (float("inf"), float("-inf")):
+            return None
+        return int(round(n))
+
+    low = pages(value.get("minPages"))
+    high = pages(value.get("maxPages"))
+    if low is None or high is None or low < 0 or high < low or high > _MAX_LENGTH_PAGES:
+        return None
+    out: dict = {"minPages": low, "maxPages": high}
+    if value.get("enabled") is True:
+        out["enabled"] = True
+    return out
+
+
 def get_template(template_id: str) -> dict:
     """Get a single formatting template by ID."""
     path = _templates_dir() / f"{template_id}.json"
@@ -91,6 +118,9 @@ def create_template(data: dict) -> dict:
     indents = _first_line_indent(data.get("firstLineIndent"))
     if indents is not None:
         template["firstLineIndent"] = indents
+    length = _length_target(data.get("lengthTarget"))
+    if length is not None:
+        template["lengthTarget"] = length
     path = _templates_dir() / f"{template_id}.json"
     path.write_text(json.dumps(template, indent=2), encoding="utf-8")
     return template
@@ -121,6 +151,13 @@ def update_template(template_id: str, data: dict) -> dict:
             existing.pop("firstLineIndent", None)
         else:
             existing["firstLineIndent"] = indents
+    # Length check: {} (or nothing usable) clears it.
+    if "lengthTarget" in data:
+        length = _length_target(data.get("lengthTarget"))
+        if length is None:
+            existing.pop("lengthTarget", None)
+        else:
+            existing["lengthTarget"] = length
     existing["updatedAt"] = now
     path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     return existing

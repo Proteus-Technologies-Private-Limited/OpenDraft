@@ -22,11 +22,14 @@ import type { JSONContent } from '@tiptap/react';
 import { characterNameInBlock, isAllLower, wholeWordMatches } from '../editor/characterRename';
 import { renameCharacterData, type CharacterData } from '../stores/editorStore';
 import { renamedCharacterAttr } from './sceneDetails';
+import { characterFieldIds, normalizeSceneFieldSetup } from './sceneStatus';
 import { locationNamed, normalizeLocationName, parseLocationFromHeading } from './locationData';
 import type { LocationEntry } from '../services/api';
 import { characterKey } from './nodeText';
 import { readRevisionState } from './revisionState';
 import { REVISION_ATTR, REVISION_CARRIER } from '../editor/revisionMarks';
+import { normalizePluginData } from './pluginData';
+import { STORY_BIBLE_KEY, readStoryBible, renameBibleCharacter, storyBibleValue } from './storyBible';
 
 export type RenameKind = 'character' | 'location';
 
@@ -214,8 +217,9 @@ export function renamesCharacterData(changes: readonly RenameChange[], chosen: R
 function renameCharacterDetails(content: Record<string, unknown>, next: Record<string, unknown>, from: string, to: string): number {
   const root = next as JSONContent;
   let changed = 0;
+  const characterFields = characterFieldIds(normalizeSceneFieldSetup(content._sceneFields));
   const walk = (node: JSONContent, path: number[]) => {
-    const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to);
+    const update = renamedCharacterAttr(node.type ?? '', node.attrs, from, to, characterFields);
     if (update) {
       const copy = cloneTo(root, path);
       copy.attrs = { ...copy.attrs, [update.attr]: update.value };
@@ -234,6 +238,16 @@ function renameCharacterDetails(content: Record<string, unknown>, next: Record<s
   for (const [field, saved] of Object.entries(keys) as Array<[keyof CharacterData, string]>) {
     if (JSON.stringify(renamed[field]) !== JSON.stringify(data[field])) {
       next[saved] = renamed[field];
+      changed++;
+    }
+  }
+  // The Story Bible's links to the character follow it, as a rename in the open script does.
+  const plugins = normalizePluginData(content._pluginData);
+  if (plugins[STORY_BIBLE_KEY] !== undefined) {
+    const before = readStoryBible(plugins[STORY_BIBLE_KEY]);
+    const after = renameBibleCharacter(before, from, to);
+    if (after !== before) {
+      next._pluginData = { ...plugins, [STORY_BIBLE_KEY]: storyBibleValue(after) };
       changed++;
     }
   }
