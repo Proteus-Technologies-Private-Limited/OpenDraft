@@ -116,6 +116,8 @@ A complete list of features in OpenDraft.
 - **Two Pages per Sheet** -- Sides and selected pages side by side on landscape paper, each page keeping its own numbers
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
 - **Password-Protected PDF** -- A password to open the file, and printing or copying switched off
+- **Revision Colors** -- The standard production cycle: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, Tan, then Double White, Double Blue and on to Triple Tan
+- **Revision Cover Sheet** -- A memo for each revision color listing its changed pages (A-pages included), new scenes such as 42A and OMITTED scenes, exported as PDF (Tools → Production → Revision Cover Sheet)
 
 ## Windows & Files
 
