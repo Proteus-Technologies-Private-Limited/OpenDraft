@@ -38,7 +38,7 @@ export function mergeTraits(target: Record<string, string> | undefined, source: 
   if (!target && !source) return undefined;
   const out = { ...(source ?? {}) };
   for (const [name, value] of Object.entries(target ?? {})) {
-    if (value || !(name in out)) out[name] = value;
+    if (value || !Object.hasOwn(out, name)) out[name] = value;
   }
   return out;
 }
@@ -64,8 +64,15 @@ export function traitValue(profile: Pick<CharacterProfile, 'traits'> | undefined
   return match ? profile.traits[match] : '';
 }
 
-/** A profile's fields with one value set; the field is added if it is new and there is room. */
-export function withTrait(traits: Record<string, string> | undefined, name: string, value: string): Record<string, string> {
+/**
+ * A profile's fields with one value set. A field new to the profile is added
+ * only when there is room, the same limit loading applies (`cleanTraits`), so
+ * a value that is accepted here is still there when the script is reopened.
+ * When there is no room the same object comes back, and the caller says so.
+ */
+export function withTrait(
+  traits: Record<string, string> | undefined, name: string, value: string,
+): Record<string, string> {
   const current = traits ?? {};
   const clean = cleanTraitName(name);
   const key = clean.toLocaleLowerCase();

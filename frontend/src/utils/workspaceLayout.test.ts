@@ -7,6 +7,7 @@ import {
   groupOfPanel,
   hidePanel,
   layoutPanels,
+  layoutWithStrayPanels,
   mergeGroups,
   moveGroup,
   movePanelToGroup,
@@ -138,5 +139,20 @@ describe('workspace layout', () => {
     ]);
     expect(saved.map((s) => [s.id, s.label])).toEqual([['mine', 'Rewrite']]);
     expect(sameWorkspaceLayout(saved[0].layout, workspacePreset('split'))).toBe(true);
+  });
+
+  it('puts an opened panel that is left out at the end of the right dock, but never a Navigator tab', () => {
+    // Pages and Locations taken out; the Navigator (and with it every one of its tabs) is open, and so are Notes.
+    let layout = hidePanel(hidePanel(workspacePreset('classic'), 'pages'), 'locations');
+    layout = hidePanel(layout, 'notes');
+    const open = new Set<string>([...NAVIGATOR_PANELS, 'notes']);
+    const drawn = layoutWithStrayPanels(layout, (panel) => open.has(panel));
+    expect(placeOfPanel(drawn, 'pages')).toBe('hidden');
+    expect(placeOfPanel(drawn, 'locations')).toBe('hidden');
+    expect(placeOfPanel(drawn, 'notes')).toBe('end');
+    // Closed, a left-out panel stays out; nothing left out, nothing changes.
+    expect(placeOfPanel(layoutWithStrayPanels(layout, () => false), 'notes')).toBe('hidden');
+    const classic = workspacePreset('classic');
+    expect(layoutWithStrayPanels(classic, () => true)).toBe(classic);
   });
 });

@@ -40,6 +40,10 @@ import {
   type LinkableScene,
 } from '../utils/beatScenes';
 import { showToast } from './Toast';
+import { useImageSrc } from '../hooks/useImageSrc';
+import { useProjectStore } from '../stores/projectStore';
+import { offerBeatPictures } from '../services/beatPictureUpload';
+import { beatPictureSource, dataUrlBytes, hasBeatPicture } from '../utils/beatPictures';
 import { BeatTemplateDialog } from './BeatTemplateDialog';
 
 /* ─── Linked scenes (utils/beatScenes) ─── */
@@ -371,12 +375,34 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
       const file = e.target.files?.[0];
       if (!file || !file.type.startsWith('image/')) return;
       const reader = new FileReader();
-      reader.onload = () => onUpdate(beat.id, { imageUrl: reader.result as string });
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+        // Shown at once from inside the script, then moved into the project's
+        // files (#406): asked first when it is large, and kept inside the script
+        // until the upload succeeds.
+        onUpdate(beat.id, { imageUrl: dataUrl, imageAssetId: '', imageFilename: '' });
+        const { currentProject, currentScriptId } = useProjectStore.getState();
+        if (currentProject) {
+          offerBeatPictures(currentProject.id, currentScriptId, [{
+            beatId: beat.id,
+            label: beat.title.trim() || file.name,
+            dataUrl,
+            bytes: dataUrlBytes(dataUrl),
+          }]);
+        }
+      };
+      reader.onerror = () => {
+        console.warn('[beat board] could not read the picture', reader.error);
+        showToast(t('beatBoard.pictures.readFailed'), 'error');
+      };
       reader.readAsDataURL(file);
       e.target.value = '';
     },
-    [beat.id, onUpdate],
+    [beat.id, beat.title, onUpdate, t],
   );
+  const projectId = useProjectStore((s) => s.currentProject?.id ?? null);
+  const picture = useImageSrc(beatPictureSource(beat, projectId));
+  const hasPicture = hasBeatPicture(beat);
 
   /* Image resize via bottom-edge drag */
   const imgResizeRef = useRef<{ startY: number; startH: number } | null>(null);
@@ -439,13 +465,15 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
   return (
     <div className={`beat-card${isImgFull ? ' beat-card-img-full' : ''}`} style={cardStyle}>
       {/* Floating drag handle over image */}
-      {beat.imageUrl && (
+      {hasPicture && (
         <span className="beat-drag-icon beat-drag-icon-floating" {...(dragHandleProps || {})} style={{ touchAction: 'none' }}>&#x2630;</span>
       )}
-      {beat.imageUrl && (
+      {hasPicture && (
         <>
           <div className="beat-card-image" style={imgStyle}>
-            <img src={beat.imageUrl} alt={exportAlt(readAltText(beat, altKeys))} style={imgElStyle} />
+            {picture.url
+              ? <img src={picture.url} alt={exportAlt(readAltText(beat, altKeys))} style={imgElStyle} />
+              : <div className={`beat-card-image-placeholder${picture.missing ? ' missing' : ''}`} style={imgElStyle} />}
             {!isImgFull && (
               <>
                 <div className="beat-card-image-actions">
@@ -464,7 +492,7 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
                   )}
                   <button
                     className="beat-card-image-remove"
-                    onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
+                    onClick={() => onUpdate(beat.id, { imageUrl: '', imageAssetId: '', imageFilename: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
                     title={t('beatBoard.removeImage')}
                   >&times;</button>
                 </div>
@@ -486,7 +514,7 @@ const BeatCardContent: React.FC<BeatCardContentProps> = ({
               >&#x229F;</button>
               <button
                 className="beat-card-image-remove"
-                onClick={() => onUpdate(beat.id, { imageUrl: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
+                onClick={() => onUpdate(beat.id, { imageUrl: '', imageAssetId: '', imageFilename: '', imageHeight: 0, imageAlt: '', imageDecorative: false })}
                 title={t('beatBoard.removeImage')}
               >&times;</button>
             </div>

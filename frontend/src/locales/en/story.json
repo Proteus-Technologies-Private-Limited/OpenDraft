@@ -525,6 +525,36 @@
       "suggesting": "That scene can’t be linked while you are suggesting. Ask the writer to link it.",
       "linkFailed": "Could not link the beat to that scene.",
       "sceneGone": "That scene is no longer in the script."
+    },
+    "pictures": {
+      "askTitle": "Large pictures on the Beat Board",
+      "askBody": "Some Beat Board pictures are large ({{size}} in all). Each one is uploaded to the project as its own file. Compressing them first makes the script quicker to save, sync and open.",
+      "askHint": "Compressing fits each picture within {{pixels}} pixels on its longer side. The compressed copy replaces the original on the Beat Board.",
+      "compress": "Compress and upload",
+      "keepOriginals": "Keep originals",
+      "notNow": "Not now",
+      "panelTitle": "Beat Board pictures",
+      "progress": "{{done}} of {{total}} uploaded",
+      "chip": "Pictures {{done}}/{{total}}",
+      "hide": "Hide",
+      "keepsGoing": "Uploads go on while you work. Each picture stays in the script until its upload succeeds.",
+      "retry": "Retry",
+      "compressRetry": "Compress and retry",
+      "retryFailed": "Retry failed uploads",
+      "untitled": "Beat {{n}}",
+      "readFailed": "The picture could not be read",
+      "status": {
+        "waiting": "Waiting",
+        "compressing": "Compressing…",
+        "uploading": "Uploading…",
+        "done": "Uploaded · {{size}}"
+      },
+      "problem": {
+        "tooLarge": "Too large to upload",
+        "quota": "Your storage is full",
+        "network": "Could not reach the server",
+        "other": "Upload failed"
+      }
     }
   },
   "characters": {

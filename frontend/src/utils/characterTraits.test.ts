@@ -122,3 +122,21 @@ describe('First Appearances report', () => {
     ]);
   });
 });
+
+describe('a field the script already lists', () => {
+  it('is refused on a profile that is already full, so nothing accepted is lost on reload', () => {
+    const full = Object.fromEntries(Array.from({ length: MAX_TRAIT_FIELDS }, (_, i) => [`Field ${i}`, 'x']));
+    expect(withTrait(full, 'Accent', 'Irish')).toBe(full);
+    // Save and reload: what withTrait accepts, cleanTraits keeps.
+    const roomy = Object.fromEntries(Array.from({ length: MAX_TRAIT_FIELDS - 1 }, (_, i) => [`Field ${i}`, 'x']));
+    const saved = JSON.parse(JSON.stringify(withTrait(roomy, 'Accent', 'Irish')));
+    expect(cleanTraits(saved)).toMatchObject({ Accent: 'Irish' });
+    expect(Object.keys(cleanTraits(saved))).toHaveLength(MAX_TRAIT_FIELDS);
+  });
+
+  it('merges a field named like an inherited property', () => {
+    expect(mergeTraits({ toString: 'kept' }, {})).toEqual({ toString: 'kept' });
+    expect(mergeTraits({ constructor: '' }, {})).toEqual({ constructor: '' });
+  });
+});
+

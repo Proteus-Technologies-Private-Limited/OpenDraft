@@ -281,6 +281,10 @@ export function remapAssets<T>(
       out[k] = walk(v);
     }
     if (typeof out.imageAssetId === 'string' && idMap.has(out.imageAssetId)) out.imageAssetId = idMap.get(out.imageAssetId);
+    // A Beat Board photo also keeps the name its file is stored under (utils/beatPictures).
+    if (typeof out.imageFilename === 'string' && typeof out.imageAssetId === 'string' && filenames.has(out.imageAssetId)) {
+      out.imageFilename = filenames.get(out.imageAssetId);
+    }
     const attrs = out.attrs as Record<string, unknown> | undefined;
     if (attrs && typeof attrs === 'object' && typeof attrs.assetId === 'string' && idMap.has(attrs.assetId)) {
       const newId = idMap.get(attrs.assetId)!;
