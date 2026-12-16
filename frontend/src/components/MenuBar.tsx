@@ -574,6 +574,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSceneNumbersVisible,
     sceneNumbersLocked,
     setSceneNumbersLocked,
+    sceneLetters,
+    setSceneLetters,
     elementNumbersVisible,
     setElementNumbersVisible,
     pageLabels,
@@ -665,6 +667,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSceneNumbersVisible',
     'sceneNumbersLocked',
     'setSceneNumbersLocked',
+    'sceneLetters',
+    'setSceneLetters',
     'elementNumbersVisible',
     'setElementNumbersVisible',
     'pageLabels',
@@ -4332,6 +4336,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               action: () => setSceneNumbersLocked(!sceneNumbersLocked),
               // Unlocking is always allowed; locking needs numbers to lock.
               disabled: !sceneNumbersVisible && !sceneNumbersLocked,
+            },
+            {
+              icon: <FaListUl />,
+              ...check(sceneLetters, t('menu:tools.letterScenes')),
+              title: t('menu:tools.letterScenesTip'),
+              action: () => setSceneLetters(!sceneLetters),
             },
             {
               icon: <FaBan />, label: t('menu:tools.omitScene'),

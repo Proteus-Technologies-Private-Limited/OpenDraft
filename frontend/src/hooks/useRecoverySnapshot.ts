@@ -109,6 +109,7 @@ function metadataUnchanged(a: StoreState, b: StoreState): boolean {
     a.grammarCheckEnabled === b.grammarCheckEnabled &&
     a.sceneNumbersVisible === b.sceneNumbersVisible &&
     a.sceneNumbersLocked === b.sceneNumbersLocked &&
+    a.sceneLetters === b.sceneLetters &&
     a.elementNumbersVisible === b.elementNumbersVisible &&
     a.sceneHeadingSpaceBefore === b.sceneHeadingSpaceBefore &&
     a.pageLayout === b.pageLayout &&

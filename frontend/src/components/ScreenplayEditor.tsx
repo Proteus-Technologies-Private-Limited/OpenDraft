@@ -29,7 +29,7 @@ import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import StructureBandsOverlay from './StructureBandsOverlay';
 import { LockedPages } from '../editor/extensions/LockedPages';
-import { assignSceneNumbers, lettersFor, plainSceneNumber } from '../utils/sceneNumbers';
+import { assignSceneNumbers, plainSceneNumber } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
 import * as Y from 'yjs';
@@ -2758,7 +2758,7 @@ const ScreenplayEditor: React.FC = () => {
   // --- Scene navigator + scene number assignment ---
   // The numbering rules — locked numbers kept, A-numbers for inserted scenes,
   // numbers that survive being hidden — live in utils/sceneNumbers.
-  const sceneLetters = useFormattingTemplateStore((s) => s.getActiveTemplate().sceneLetters === true);
+  const sceneLetters = useEditorStore((s) => s.sceneLetters);
   const updateScenes = useCallback(() => {
     if (!editor) return;
     const { sceneNumbersLocked: locked, sceneNumbersVisible: visible } = useEditorStore.getState();
@@ -2769,8 +2769,8 @@ const ScreenplayEditor: React.FC = () => {
       return !node.isTextblock;
     });
     const current = headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber)));
-    // A script whose scenes already carry numbers keeps them: only a new one is lettered.
-    const letters = lettersFor(useFormattingTemplateStore.getState().getActiveTemplate().sceneLetters === true, current);
+    // The script's own setting: a pasted 1, 2, 3 heading never turns it back to numbers.
+    const letters = useEditorStore.getState().sceneLetters;
     const numbers = assignSceneNumbers(current, { visible, locked, letters });
     const list: SceneInfo[] = headings.map(({ node }, i) => ({
       id: `scene-${i + 1}`,
@@ -4473,6 +4473,7 @@ const ScreenplayEditor: React.FC = () => {
               store.setSceneNumbersLocked(c._sceneNumbersLocked);
             }
             store.setElementNumbersVisible(c._elementNumbersVisible !== false);
+            store.setSceneLetters(c._sceneLetters === true);
             // Restore per-document formatting template
             useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
             useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });

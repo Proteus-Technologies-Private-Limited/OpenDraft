@@ -428,6 +428,8 @@
     "revisionSettingsTip": "نشانهٔ بازنگری، نشانه برای هر بازنگری، و صفحه‌های رنگی",
     "showSceneNumbers": "نمایش شمارهٔ سکانس‌ها",
     "lockSceneNumbers": "قفل کردن شمارهٔ سکانس‌ها",
+    "letterScenes": "نام‌گذاری صحنه‌ها با حروف (A، B، C)",
+    "letterScenesTip": "صحنه‌ها را مانند فیلمنامه‌های چنددوربینی A، B، C بنامید. شماره‌های قفل‌شده تغییر نمی‌کنند.",
     "omitScene": "حذف سکانس (OMITTED)",
     "showElementNumbers": "نمایش شمارهٔ عناصر",
     "lockElementNumbers": "قفل کردن شمارهٔ عناصر",

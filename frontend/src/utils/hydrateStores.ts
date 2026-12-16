@@ -80,6 +80,8 @@ export function hydrateEditorStoresFromContent(
   if (c._sceneNumbersLocked !== undefined) {
     store.setSceneNumbersLocked(c._sceneNumbersLocked === true);
   }
+  // Always set: absent is numbered, and a script must not inherit lettering.
+  store.setSceneLetters(c._sceneLetters === true);
   // Always set: absent is "shown", and a script must not inherit the previous
   // one's hidden numbers.
   store.setElementNumbersVisible(c._elementNumbersVisible !== false);

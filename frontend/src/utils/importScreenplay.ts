@@ -224,6 +224,7 @@ export function resetStoresForImport(): void {
   store.setShootingSchedule([]);
   store.setProductionContacts([]);
   store.setSceneFieldSetup(null);
+  store.setSceneLetters(false);
   store.setVisualBoards([]);
   store.setBeatArrangeMode('auto');
   store.setNotes([]);
@@ -248,6 +249,15 @@ export function resetStoresForImport(): void {
  * numbering leaves the script's settings as they were, exactly as before:
  * it is what renumbering would produce anyway. Null means "leave them alone".
  */
+/** Whether a script arrived lettered A, B, C… (a multi-camera script), so it stays lettered. */
+export function importedSceneLetters(doc: { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> }): boolean {
+  const numbered = (doc.content ?? [])
+    .filter((n) => n.type === 'sceneHeading')
+    .map((n) => (n.attrs?.sceneNumber == null ? '' : String(n.attrs.sceneNumber).trim()))
+    .filter(Boolean);
+  return numbered.length > 0 && /^[A-Z]/i.test(numbered[0]) && numbered.every((n) => /^[A-Z]+(\d+[A-Z]*)*$/i.test(n));
+}
+
 export function importedSceneNumbering(doc: { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> }): { visible: boolean; locked: boolean } | null {
   const numbered = (doc.content ?? [])
     .filter((n) => n.type === 'sceneHeading')
@@ -280,6 +290,7 @@ export function fdxMetadata(parsed: ReturnType<typeof parseFDXFull>): Record<str
     meta._sceneNumbersVisible = numbering.visible;
     meta._sceneNumbersLocked = numbering.locked;
   }
+  if (importedSceneLetters(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> })) meta._sceneLetters = true;
   // Any app setting in a saved payload marks it as written by OpenDraft, and
   // one with no spacing key is then taken for a script from before the
   // two-line scene-heading standard (utils/elementSpacing). An import is new,
@@ -326,6 +337,7 @@ function applyFdxSideEffects(parsed: ReturnType<typeof parseFDXFull>): void {
   if (meta._revisionHistory) restoreRevisionState(meta);
   if (typeof meta._sceneNumbersVisible === 'boolean') store.setSceneNumbersVisible(meta._sceneNumbersVisible);
   if (typeof meta._sceneNumbersLocked === 'boolean') store.setSceneNumbersLocked(meta._sceneNumbersLocked);
+  store.setSceneLetters(meta._sceneLetters === true);
 
   applyImportedLayout(parsed.pageLayout ?? undefined);
 
@@ -451,6 +463,12 @@ async function parseScreenplayImportInternal(
     const numbering = importedSceneNumbering(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
     const metadata: Record<string, unknown> = {};
     if (hydrateStores) resetStoresForImport();
+    const lettered = importedSceneLetters(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
+    if (lettered) {
+      metadata._sceneLetters = true;
+      metadata._sceneHeadingSpaceBefore = null;
+      if (hydrateStores) useEditorStore.getState().setSceneLetters(true);
+    }
     if (numbering) {
       metadata._sceneNumbersVisible = numbering.visible;
       metadata._sceneNumbersLocked = numbering.locked;
@@ -466,7 +484,7 @@ async function parseScreenplayImportInternal(
       title: parsed.title,
       formatLabel,
       warnings: parsed.warnings,
-      ...(numbering ? { metadata } : {}),
+      ...(numbering || lettered ? { metadata } : {}),
     };
   }
 

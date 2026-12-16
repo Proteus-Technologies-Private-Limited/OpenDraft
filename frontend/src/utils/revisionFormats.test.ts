@@ -13,7 +13,7 @@ import { parseFountain } from './fountainParser';
 import { exportOSF } from './osfExporter';
 import { parseOSF } from './osfParser';
 import { blockRevision, parseFountainRevisionNote } from './revisionExport';
-import { importedSceneNumbering } from './importScreenplay';
+import { importedSceneLetters, importedSceneNumbering } from './importScreenplay';
 import { exportDocx } from './docxExporter';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 
@@ -96,6 +96,13 @@ describe('Final Draft revisions read back', () => {
 
 describe('imported scene numbers', () => {
   const heading = (n?: string): JSONContent => ({ type: 'sceneHeading', attrs: n ? { sceneNumber: n } : {}, content: [txt('INT. X')] });
+  it('keeps a lettered script lettered, and a numbered one numbered', () => {
+    expect(importedSceneLetters(doc(heading('A'), heading('B'), heading('C')))).toBe(true);
+    expect(importedSceneLetters(doc(heading('A0'), heading('A'), heading('C01')))).toBe(true);
+    expect(importedSceneLetters(doc(heading('1'), heading('2')))).toBe(false);
+    expect(importedSceneLetters(doc(heading('A1'), heading('1')))).toBe(false);
+    expect(importedSceneLetters(doc(heading(), heading()))).toBe(false);
+  });
   it('shows and locks production numbering, and leaves plain 1, 2, 3 alone', () => {
     expect(importedSceneNumbering(doc(heading('1'), heading('2')))).toBeNull();
     expect(importedSceneNumbering(doc(heading('1'), heading('1A'), heading('2')))).toEqual({ visible: true, locked: true });

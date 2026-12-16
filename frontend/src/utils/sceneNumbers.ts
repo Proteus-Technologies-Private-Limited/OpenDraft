@@ -20,8 +20,9 @@
  *
  * A format that letters its scenes (multi-camera: A, B, C…) is numbered the
  * same way with letters. Locked, a scene added after C is C1, then C2, and
- * one between C1 and C2 is C1A; one between C and a C1 already there is C0.
- * Scenes added before A count down from it: A0, then A00 before that.
+ * one between C1 and C2 is C1A. A zero in front always means "just before":
+ * scenes added before A are A0, then A00; one between C and a C1 already
+ * there is C01 (compareLettered).
  */
 
 /** The letters after a scene number's digits: "12A" → ["12", "A"]. */
@@ -60,14 +61,57 @@ export function plainSceneNumber(index: number, letters = false): string {
   return letters ? sceneLetter(index + 1) : String(index + 1);
 }
 
-/** A lettered scene number's parts: "C12B" → C, 12, B. Null for a number of another kind. */
-function letteredParts(num: string): { base: string; digits: string; suffix: string } | null {
-  const m = /^([A-Z]+)(\d*)([A-Z]*)$/i.exec(num);
-  if (!m || (!m[2] && m[3])) return null;
-  return { base: m[1].toUpperCase(), digits: m[2], suffix: m[3].toUpperCase() };
+/** A lettered number's runs, letters and digits by turns: "C12B" → C, 12, B. Null for a number of another kind. */
+function letteredRuns(num: string): string[] | null {
+  const upper = num.trim().toUpperCase();
+  if (!/^[A-Z]+(?:\d+[A-Z]*)*$/.test(upper)) return null;
+  return upper.match(/[A-Z]+|\d+/g);
 }
 
-/** `num` with letters after it, the first not taken: C1 → C1A, then C1B. */
+/** Rank of a run of letters as a spreadsheet column: A, B … Z, AA, AB. Absent is 0, first of all. */
+function letterRank(letters: string | undefined): number {
+  let rank = 0;
+  for (const ch of letters ?? '') rank = rank * 26 + (ch.charCodeAt(0) - 64);
+  return rank;
+}
+
+/** A run of digits: by its number, and a zero in front puts it just before. Absent is plain 0. */
+function digitKey(digits: string | undefined): [number, number] {
+  if (digits === undefined) return [0, 0];
+  return [Number(digits), -/^0*/.exec(digits)![0].length];
+}
+
+/**
+ * How two lettered numbers sort: run by run, letters then digits. A zero in
+ * front always means "just before": C0 comes before C and C00 before C0, C01
+ * before C1 (and after C), C1A0 before C1A. So between any two names there is
+ * always another, and every name a locked script hands out sits between its
+ * neighbours. Negative when `a` comes first; NaN when either is not lettered.
+ */
+export function compareLettered(a: string, b: string): number {
+  const ra = letteredRuns(a);
+  const rb = letteredRuns(b);
+  if (!ra || !rb) return NaN;
+  for (let i = 0; i < Math.max(ra.length, rb.length); i++) {
+    if (i % 2 === 0) {
+      const d = letterRank(ra[i]) - letterRank(rb[i]);
+      if (d) return d;
+    } else {
+      const [ka, kb] = [digitKey(ra[i]), digitKey(rb[i])];
+      if (ka[0] !== kb[0]) return ka[0] - kb[0];
+      if (ka[1] !== kb[1]) return ka[1] - kb[1];
+    }
+  }
+  return 0;
+}
+
+/** Whether `num` sorts strictly between `low` and `high` (either may be absent). */
+function between(num: string, low: string | null, high: string | null): boolean {
+  if (!letteredRuns(num)) return false;
+  return (!low || compareLettered(low, num) < 0) && (!high || compareLettered(num, high) < 0);
+}
+
+/** `num` with letters after it, the first not taken: 12 → 12A, then 12B. */
 function withSuffix(num: string, used: Set<string>): string {
   let candidate = `${num}A`;
   for (let guard = 0; guard < 2000 && used.has(candidate); guard++) {
@@ -79,38 +123,76 @@ function withSuffix(num: string, used: Set<string>): string {
 
 /**
  * A scene added after `prev` in a locked lettered script, sorting before
- * `next` (the next numbered scene, if any): C1, C2 after C; C0 between C
- * and a C1 already there; C1A between C1 and C2.
+ * `next` (the next numbered scene, if any). The usual names first: C1, C2
+ * after C; C1A, C1B between C1 and C2. When those don't fit, a zero puts the
+ * name just before its neighbour: C01 between C and a C1 already there.
  */
 function afterLettered(prev: string, next: string | null, used: Set<string>): string {
-  const p = letteredParts(prev);
-  if (!p) return withSuffix(prev, used);
-  const n = next ? letteredParts(next) : null;
-  // The digits the next scene has under the same letter, which a new one must stay below.
-  const ceiling = n && n.base === p.base && n.digits ? Number(n.digits) : Infinity;
-  // A0, A00 sort before A: what follows them stays there, with letters after.
-  if (!p.suffix && !/^0+$/.test(p.digits)) {
-    const from = p.digits ? Number(p.digits) + 1 : 1;
-    for (let k = from; k < ceiling && k < 2000; k++) {
-      if (!used.has(`${p.base}${k}`)) return `${p.base}${k}`;
+  const runs = letteredRuns(prev);
+  if (!runs) return withSuffix(prev, used);
+  const free = (num: string) => !used.has(num) && between(num, prev, next);
+  const last = runs[runs.length - 1];
+  const head = runs.slice(0, -1).join('');
+  const candidates: string[] = [];
+  const endsInDigits = runs.length % 2 === 0;
+  if (endsInDigits) {
+    // C1 → C2 (a run of zeros is "before", so it is not counted on from).
+    if (!/^0+$/.test(last)) {
+      const zeros = /^0*/.exec(last)![0];
+      for (let n = Number(last) + 1; n < Number(last) + 2000; n++) {
+        candidates.push(`${head}${zeros}${n}`);
+        if (!used.has(`${head}${zeros}${n}`)) break;
+      }
     }
-    if (!p.digits) {
-      // C and C1 side by side: C0 sorts between them.
-      let zeros = `${p.base}0`;
-      for (let guard = 0; guard < 20 && used.has(zeros); guard++) zeros += '0';
-      return zeros;
+    candidates.push(...suffixes(prev, used));
+  } else {
+    // C1A → C1B; but a scene's own letter (C, the first run) is not moved on to D.
+    if (runs.length > 1) {
+      let letters = nextLetters(last);
+      for (let guard = 0; guard < 2000 && used.has(head + letters); guard++) letters = nextLetters(letters);
+      candidates.push(head + letters);
     }
+    for (let n = 1; n < 2000; n++) {
+      candidates.push(`${prev}${n}`);
+      if (!used.has(`${prev}${n}`)) break;
+    }
+    for (let zeros = '0'; zeros.length <= 20; zeros += '0') candidates.push(`${prev}${zeros}1`);
   }
-  return withSuffix(prev, used);
+  const found = candidates.find(free);
+  if (found) return found;
+  // Nothing after `prev` fits below `next`: just before `next` instead.
+  return justBefore(next ?? prev, prev, used);
+}
+
+/** prev + A, B…: the letters after a name that ends in digits. */
+function suffixes(prev: string, used: Set<string>): string[] {
+  const out: string[] = [];
+  let letters = 'A';
+  for (let guard = 0; guard < 2000; guard++, letters = nextLetters(letters)) {
+    out.push(prev + letters);
+    if (!used.has(prev + letters)) break;
+  }
+  return out;
+}
+
+/** A name just before `next` and after `low`: next + 0 (or 00…), or next0 + A when that is taken. */
+function justBefore(next: string, low: string | null, used: Set<string>): string {
+  const runs = letteredRuns(next) ?? [next];
+  const endsInDigits = runs.length % 2 === 0;
+  const stem = endsInDigits ? runs.slice(0, -1).join('') : next;
+  const tail = endsInDigits ? runs[runs.length - 1] : '';
+  for (let zeros = '0'; zeros.length <= 40; zeros += '0') {
+    const candidate = `${stem}${zeros}${tail}`;
+    if (!used.has(candidate) && between(candidate, low, next)) return candidate;
+    for (const s of suffixes(candidate, used)) if (!used.has(s) && between(s, low, next)) return s;
+  }
+  return withSuffix(next, used);
 }
 
 /** A scene added before `next` at the very top of a locked lettered script: A0, then A00 before that. */
 function beforeLettered(next: string, used: Set<string>): string {
-  const n = letteredParts(next);
-  if (!n) return withDigits(next, 0, used);
-  let candidate = /^0+$/.test(n.digits) && !n.suffix ? `${next}0` : `${n.base}0`;
-  for (let guard = 0; guard < 20 && used.has(candidate); guard++) candidate += '0';
-  return candidate;
+  if (!letteredRuns(next)) return withDigits(next, 0, used);
+  return justBefore(next, null, used);
 }
 
 /** The first free `base` + digits, counting up from `from`. */
@@ -137,16 +219,6 @@ function before(next: string, used: Set<string>): string {
   let prefix = 'A';
   for (let guard = 0; guard < 2000 && used.has(prefix + next); guard++) prefix = nextLetters(prefix);
   return prefix + next;
-}
-
-/**
- * Whether a script in a lettering format is lettered: only when none of its
- * scenes already carries a number. A script numbered 1, 2, 3 before the
- * format lettered its scenes keeps its numbers, so its exports don't change
- * under it and a collaborator on an earlier version sees what it always saw.
- */
-export function lettersFor(formatLetters: boolean, current: ReadonlyArray<string | null | undefined>): boolean {
-  return formatLetters && !current.some((n) => n != null && /^\d/.test(String(n).trim()));
 }
 
 export interface SceneNumberOptions {

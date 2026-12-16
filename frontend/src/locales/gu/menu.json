@@ -428,6 +428,8 @@
     "revisionSettingsTip": "રિવિઝન ચિહ્ન, દરેક રિવિઝન માટે ચિહ્ન, અને રંગીન પેજ",
     "showSceneNumbers": "સીન નંબર બતાવો",
     "lockSceneNumbers": "સીન નંબર લૉક કરો",
+    "letterScenes": "દૃશ્યોને અક્ષરો આપો (A, B, C)",
+    "letterScenesTip": "મલ્ટિ-કેમેરા સ્ક્રિપ્ટની જેમ દૃશ્યોને A, B, C નામ આપો. લૉક કરેલા નંબર બદલાતા નથી.",
     "omitScene": "સીન બાકાત કરો",
     "showElementNumbers": "એલિમેન્ટ નંબર બતાવો",
     "lockElementNumbers": "એલિમેન્ટ નંબર લૉક કરો",
