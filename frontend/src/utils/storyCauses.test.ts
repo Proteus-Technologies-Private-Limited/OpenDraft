@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { block, doc, pmDoc } from '../test/screenplaySchema';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
+import { dropTakenSceneUids, SCENE_UID_ATTR } from './beatScenes';
 import {
-  causeLinks, causeLinkTransaction, causeScenes, storyOrder, storyPlaceTransaction, STORY_START, withLeadsTo,
+  causeLinks, causeLinkTransaction, causeScenes, storyOrder, storyPlaceChoices, storyPlaceTransaction, STORY_START, withLeadsTo,
   type CauseScene,
 } from './storyCauses';
 
@@ -86,5 +87,35 @@ describe('transactions', () => {
     expect(storyOrder(causeScenes(s.doc))).toEqual([0, 1]);
     s = s.apply(storyPlaceTransaction(s, b.pos, STORY_START)!);
     expect(storyOrder(causeScenes(s.doc))).toEqual([1, 0]);
+  });
+
+  it('never makes a story-order loop, and does not offer one', () => {
+    let s = state();
+    const [a, b] = causeScenes(s.doc);
+    s = s.apply(storyPlaceTransaction(s, a.pos, b.pos)!);
+    expect(storyPlaceTransaction(s, b.pos, a.pos)).toBeNull();
+    expect([...storyPlaceChoices(causeScenes(s.doc), 1)]).toEqual([]);
+    expect([...storyPlaceChoices(causeScenes(s.doc), 0)]).toEqual([1]);
+  });
+
+  it('gives a copy, or the second half of a split heading, none of the original links', () => {
+    let s = state();
+    const [a, b] = causeScenes(s.doc);
+    s = s.apply(causeLinkTransaction(s, a.pos, b.pos, true)!);
+    s = s.apply(storyPlaceTransaction(s, a.pos, b.pos)!);
+    const original = s.doc.nodeAt(a.pos)!;
+    // Pasted: the paste plugin drops the id and the links.
+    const pasted = dropTakenSceneUids(s.doc.type.schema.nodes.doc.create(null, [original]).content,
+      new Set([original.attrs[SCENE_UID_ATTR]])).firstChild!;
+    expect(pasted.attrs[SCENE_UID_ATTR]).toBeNull();
+    expect(readSceneDetails(pasted.attrs[SCENE_DETAILS_ATTR]).leadsTo).toBeUndefined();
+    expect(readSceneDetails(pasted.attrs[SCENE_DETAILS_ATTR]).storyAfter).toBeUndefined();
+    // A duplicate (a split heading) keeps the attrs but counts for nothing.
+    s = s.apply(s.tr.insert(s.doc.content.size, original));
+    const scenes = causeScenes(s.doc);
+    expect(scenes).toHaveLength(3);
+    expect(scenes[2].leadsTo).toEqual([]);
+    expect(causeLinks(scenes)).toHaveLength(1);
+    expect(storyOrder(scenes)).toEqual([1, 0, 2]);
   });
 });

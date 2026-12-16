@@ -167,7 +167,6 @@
     "causesSummary": "Vínculos: {{links}}",
     "causesOutOfOrder": "Vínculos: {{links}} · Efecto antes: {{wrong}}",
     "causesAtScene": "Causa y efecto en la escena {{number}}",
-    "pickScene": "{{scene}} — ver sus vínculos",
     "effectFirst": "Ocurre en la historia antes que la escena que lo causa",
     "sceneHeader": "Escena {{number}}: {{heading}}",
     "goTo": "Ir a la escena",
@@ -190,9 +189,12 @@
       "plotlines": "Tramas: añade una (la historia A, la historia B, el arco de un personaje) y haz clic en las escenas que la llevan.",
       "beats": "Beats: vincula beats a escenas en el tablero de beats y aparecen aquí en una fila.",
       "links": "Preparaciones y pagos: marca una nota del guion como preparación o pago, y un arco los une aquí.",
-      "causes": "Causa y efecto: elige un número de escena y luego las escenas a las que lleva. Las flechas las unen.",
+      "causes": "Causa y efecto: haz clic en + Causa y efecto, elige una escena en esa fila y luego las escenas a las que lleva. Las flechas las unen.",
       "order": "Orden de la historia: indica dónde ocurre un flashback en la historia y cambia a Orden de la historia para leer los hechos como suceden."
-    }
+    },
+    "goToScene": "{{scene}}: ir a la escena",
+    "showCauses": "+ Causa y efecto",
+    "hideCauses": "Ocultar causa y efecto"
   },
   "indexCards": {
     "title": "Fichas",

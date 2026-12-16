@@ -164,7 +164,6 @@
     "causesSummary": "Bağlantı: {{links}}",
     "causesOutOfOrder": "Bağlantı: {{links}} · Önce gelen sonuç: {{wrong}}",
     "causesAtScene": "{{number}}. sahnede neden ve sonuç",
-    "pickScene": "{{scene}} — bağlantılarını göster",
     "effectFirst": "Hikâyede, buna neden olan sahneden önce gerçekleşir",
     "sceneHeader": "Sahne {{number}}: {{heading}}",
     "goTo": "Sahneye git",
@@ -187,9 +186,12 @@
       "plotlines": "Olay örgüleri: bir tane ekleyin (A hikâyesi, B hikâyesi, bir karakterin gelişimi), sonra onu taşıyan sahnelere tıklayın.",
       "beats": "Vuruşlar: vuruşları Vuruş Panosu'nda sahnelere bağlayın, burada bir satırda görünürler.",
       "links": "Hazırlıklar ve karşılıklar: bir senaryo notunu hazırlık ya da karşılık olarak işaretleyin, burada bir yay onları birleştirir.",
-      "causes": "Neden ve sonuç: bir sahne numarası seçin, sonra yol açtığı sahneleri seçin. Oklar onları birleştirir.",
+      "causes": "Neden ve sonuç: + Neden ve sonuç düğmesine tıklayın, o satırda bir sahne seçin, sonra yol açtığı sahneleri seçin. Oklar onları birleştirir.",
       "order": "Hikâye sırası: bir geri dönüşün hikâyede nerede gerçekleştiğini belirtin, sonra olayları gerçekleştikleri sırayla okumak için Hikâye sırasına geçin."
-    }
+    },
+    "goToScene": "{{scene}} — sahneye git",
+    "showCauses": "+ Neden ve sonuç",
+    "hideCauses": "Neden ve sonucu gizle"
   },
   "indexCards": {
     "title": "Fişler",

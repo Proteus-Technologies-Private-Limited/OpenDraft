@@ -39,7 +39,7 @@ import {
 import { storyLinkLabel } from '../utils/setupPayoff';
 import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
 import { beatsByScene } from '../utils/beatScenes';
-import { causeLinks, causeLinkTransaction, causeScenes, storyOrder, storyPlaceTransaction, STORY_START } from '../utils/storyCauses';
+import { causeLinks, causeLinkTransaction, causeScenes, storyOrder, storyPlaceChoices, storyPlaceTransaction, STORY_START } from '../utils/storyCauses';
 import { PanelPopoutButton } from './PanelPopout';
 import { PanelPlaceContext, STORY_TIMELINE_PANEL } from './panelPlace';
 
@@ -55,6 +55,7 @@ interface Props {
 
 const ORDER_KEY = 'opendraft:storyTimelineOrder';
 const TIPS_KEY = 'opendraft:storyTimelineTipsHidden';
+const CAUSES_KEY = 'opendraft:storyTimelineCauses';
 function readFlag(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -91,8 +92,11 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
   const [pendingDelete, setPendingDelete] = useState<Plotline | null>(null);
   const [view, setView] = useState<'script' | 'story'>(() => (readFlag(ORDER_KEY) === 'story' ? 'story' : 'script'));
   const [tipsHidden, setTipsHidden] = useState(() => readFlag(TIPS_KEY) === '1');
-  // The scene picked in the ruler, by index, whose links show below the rows.
-  const [selected, setSelected] = useState<number | null>(null);
+  // The scene picked in the Cause and effect row, whose links show below the
+  // rows: by its id, or its place for a scene with none, so an edit elsewhere
+  // in the script (or a collaborator's) never moves the pick to another scene.
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [causesOn, setCausesOn] = useState(() => readFlag(CAUSES_KEY) === '1');
   const inline = docked || windowed;
   // For the pop-out button: in its window it goes back to the dialog; the
   // dialog pops out as a docked panel would.
@@ -135,7 +139,19 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
     return at;
   }, [shown]);
   const linkedScenes = useMemo(() => new Set(links.flatMap((l) => [l.from, l.to])), [links]);
+  const keyOf = (i: number) => causes[i]?.uid ?? `@${scenes[i]?.pos}`;
+  const selected = useMemo(() => {
+    if (selectedKey === null) return null;
+    const i = selectedKey.startsWith('@')
+      ? scenes.findIndex((s) => `@${s.pos}` === selectedKey)
+      : causes.findIndex((c) => c.uid === selectedKey);
+    return i >= 0 ? i : null;
+  }, [selectedKey, scenes, causes]);
+  const setSelected = (i: number | null) => setSelectedKey(i === null ? null : keyOf(i));
   const pick = selected !== null && selected < scenes.length ? scenes[selected] : null;
+  // The row is shown once the script uses it, or the writer asks for it.
+  const showCauses = links.length > 0 || movedInStory || causesOn;
+  const placeChoices = useMemo(() => (selected === null ? new Set<number>() : storyPlaceChoices(causes, selected)), [causes, selected]);
   const linkedBeats = useMemo(() => beatsByScene(beats), [beats]);
   const beatsAt = (s: TimelineScene) => {
     const uid = sceneUids[s.index];
@@ -167,7 +183,8 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
   const [sceneCentres, setSceneCentres] = useState<number[]>([]);
   useLayoutEffect(() => {
     const ruler = rulerRef.current;
-    if (!ruler) return;
+    // Only the arcs and arrows need the cells' places.
+    if (!ruler || (!markersByScene.size && !(showCauses && links.length))) return;
     const measure = () => {
       const left = ruler.getBoundingClientRect().left;
       setSceneCentres(Array.from(ruler.children, (cell) => {
@@ -179,7 +196,7 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
     const observer = new ResizeObserver(measure);
     observer.observe(ruler);
     return () => observer.disconnect();
-  }, [shown, markersByScene]);
+  }, [shown, markersByScene, showCauses, links.length]);
   const centreOf = (index: number) => sceneCentres[shownAt[index]];
   const totalSeconds = scenes.reduce((n, s) => n + s.seconds, 0);
   const unassigned = scenes.filter((s) => !s.plotlineIds.some((id) => plotlines.some((p) => p.id === id)));
@@ -199,6 +216,7 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
     win.addEventListener('keydown', onKey);
     return () => win.removeEventListener('keydown', onKey);
   }, [docked, windowed, onClose, pendingDelete, selected]);
+
 
   // A version from history is read-only, and so is its timeline.
   useModalAccessibility(rootRef, !inline);
@@ -301,7 +319,7 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
           <span className="story-timeline-meta">
             {t('timeline.meta', { scenes: t('timeline.sceneCount', { count: scenes.length }), duration: formatSceneDuration(totalSeconds) })}
           </span>
-          {scenes.length > 0 && (
+          {scenes.length > 0 && movedInStory && (
             <div className="story-timeline-order" role="group" aria-label={t('timeline.order')}>
               {(['script', 'story'] as const).map((v) => (
                 <button key={v} type="button" aria-pressed={view === v} className={view === v ? 'active' : undefined}
@@ -340,14 +358,16 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
                     </span>
                   </div>
                 )}
+                {showCauses && (
                 <div className="story-timeline-label story-timeline-causes-label">
-                  <span>{t('timeline.causes')}</span>
-                  <span className={`story-timeline-sum${outOfOrder ? ' warn' : ''}`}>
-                    {outOfOrder
-                      ? t('timeline.causesOutOfOrder', { links: links.length, wrong: outOfOrder })
-                      : t('timeline.causesSummary', { links: links.length })}
-                  </span>
-                </div>
+                    <span>{t('timeline.causes')}</span>
+                    <span className={`story-timeline-sum${outOfOrder ? ' warn' : ''}`}>
+                      {outOfOrder
+                        ? t('timeline.causesOutOfOrder', { links: links.length, wrong: outOfOrder })
+                        : t('timeline.causesSummary', { links: links.length })}
+                    </span>
+                  </div>
+                )}
                 {plotlines.map((p) => {
                   const sum = plotlineSummary(scenes, p.id);
                   const beatCount = beats.filter((b) => b.plotlineIds?.includes(p.id)).length;
@@ -409,6 +429,12 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
                   </div>
                 )}
                 <button className="story-timeline-add" onClick={() => addPlotline()}>{t('timeline.addPlotline')}</button>
+                {!links.length && !movedInStory && (
+                  <button className="story-timeline-add" aria-pressed={causesOn}
+                    onClick={() => { const on = !causesOn; setCausesOn(on); writeFlag(CAUSES_KEY, on ? '1' : ''); if (!on) setSelected(null); }}>
+                    {t(causesOn ? 'timeline.hideCauses' : 'timeline.showCauses')}
+                  </button>
+                )}
               </div>
 
               {/* Right: the scenes, by screen time */}
@@ -419,9 +445,8 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
                       key={s.pos}
                       className={`story-timeline-ruler-cell${selected === s.index ? ' selected' : ''}${causes[s.index]?.storyAfter ? ' moved' : ''}`}
                       style={cellStyle(s)}
-                      onClick={() => setSelected(selected === s.index ? null : s.index)}
-                      aria-pressed={selected === s.index}
-                      title={t('timeline.pickScene', { scene: sceneTitle(s) })}
+                      onClick={() => goTo(s)}
+                      title={t('timeline.goToScene', { scene: sceneTitle(s) })}
                     >
                       {s.number}
                     </button>
@@ -497,44 +522,46 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
                   </div>
                 )}
  
+                {showCauses && (
                 <div className="story-timeline-track story-timeline-causes" style={trackStyle} role="group" aria-label={t('timeline.causes')}>
-                  {shown.map((s) => (
-                    <button
-                      key={s.pos}
-                      className={`story-timeline-cause-cell${linkedScenes.has(s.index) ? ' linked' : ''}${selected === s.index ? ' selected' : ''}`}
-                      style={cellStyle(s)}
-                      onClick={() => setSelected(selected === s.index ? null : s.index)}
-                      aria-pressed={selected === s.index}
-                      aria-label={t('timeline.causesAtScene', { number: s.number })}
-                      title={causeTitle(s)}
-                    >
-                      <span className="story-timeline-cause-dot" />
-                    </button>
-                  ))}
-                  {sceneCentres.length === shown.length && links.length > 0 && (
-                    <svg className="story-timeline-arcs story-timeline-cause-arrows" aria-hidden="true">
-                      <defs>
-                        <marker id="story-cause-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                          <path d="M 0 0 L 8 4 L 0 8 z" />
-                        </marker>
-                      </defs>
-                      {links.map((l) => {
-                        const from = centreOf(l.from);
-                        const to = centreOf(l.to);
-                        const rise = Math.min(CAUSE_ARC_MAX, 6 + Math.abs(to - from) / 8);
-                        const on = selected === l.from || selected === l.to;
-                        return (
-                          <path
-                            key={`${l.from}:${l.to}`}
-                            className={`${l.effectFirst ? 'backwards' : ''}${on ? ' on' : ''}`}
-                            d={`M ${from} ${CAUSE_DOT_Y} C ${from} ${CAUSE_DOT_Y - rise}, ${to} ${CAUSE_DOT_Y - rise}, ${to} ${CAUSE_DOT_Y - 3}`}
-                            markerEnd="url(#story-cause-head)"
-                          />
-                        );
-                      })}
-                    </svg>
-                  )}
-                </div>
+                    {shown.map((s) => (
+                      <button
+                        key={s.pos}
+                        className={`story-timeline-cause-cell${linkedScenes.has(s.index) ? ' linked' : ''}${selected === s.index ? ' selected' : ''}`}
+                        style={cellStyle(s)}
+                        onClick={() => setSelected(selected === s.index ? null : s.index)}
+                        aria-pressed={selected === s.index}
+                        aria-label={t('timeline.causesAtScene', { number: s.number })}
+                        title={causeTitle(s)}
+                      >
+                        <span className="story-timeline-cause-dot" />
+                      </button>
+                    ))}
+                    {sceneCentres.length === shown.length && links.length > 0 && (
+                      <svg className="story-timeline-arcs story-timeline-cause-arrows" aria-hidden="true">
+                        <defs>
+                          <marker id="story-cause-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M 0 0 L 8 4 L 0 8 z" />
+                          </marker>
+                        </defs>
+                        {links.map((l) => {
+                          const from = centreOf(l.from);
+                          const to = centreOf(l.to);
+                          const rise = Math.min(CAUSE_ARC_MAX, 6 + Math.abs(to - from) / 8);
+                          const on = selected === l.from || selected === l.to;
+                          return (
+                            <path
+                              key={`${l.from}:${l.to}`}
+                              className={`${l.effectFirst ? 'backwards' : ''}${on ? ' on' : ''}`}
+                              d={`M ${from} ${CAUSE_DOT_Y} C ${from} ${CAUSE_DOT_Y - rise}, ${to} ${CAUSE_DOT_Y - rise}, ${to} ${CAUSE_DOT_Y - 3}`}
+                              markerEnd="url(#story-cause-head)"
+                            />
+                          );
+                        })}
+                      </svg>
+                    )}
+                  </div>
+                )}
                 {plotlines.map((p) => (
                   <div key={p.id} className="story-timeline-track" style={trackStyle} role="group" aria-label={p.name || t('timeline.plotlineCap')}>
                     {shown.map((s) => {
@@ -614,14 +641,14 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
                 <select value={placeValue(pick)} disabled={!editable} onChange={(e) => placeInStory(pick, e.target.value)}>
                   <option value="">{t('timeline.asInScript')}</option>
                   <option value={STORY_START}>{t('timeline.atStart')}</option>
-                  {scenes.filter((o) => o.index !== pick.index).map((o) => (
+                  {scenes.filter((o) => o.index !== pick.index && (placeChoices.has(o.index) || placeValue(pick) === String(o.pos))).map((o) => (
                     <option key={o.pos} value={o.pos}>{t('timeline.afterScene', { scene: t('timeline.sceneOption', { number: o.number, heading: o.heading }) })}</option>
                   ))}
                 </select>
               </label>
             </section>
           )}
-          {scenes.length > 0 && !tipsHidden && tips.length > 0 && (
+          {scenes.length > 0 && plotlines.length === 0 && !tipsHidden && (
             <section className="story-timeline-guide" aria-labelledby="story-timeline-guide-title">
               <div className="story-timeline-guide-head">
                 <strong id="story-timeline-guide-title">{t('timeline.guide.title')}</strong>

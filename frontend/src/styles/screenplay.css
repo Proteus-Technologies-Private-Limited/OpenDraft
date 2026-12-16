@@ -16527,7 +16527,8 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   cursor: pointer;
 }
 .story-timeline-popout:hover { color: var(--fd-text); }
-.story-timeline-ruler-cell.selected { background: var(--fd-accent); color: #fff; }
+/* The picked scene: a ring, so it never looks like the hover. */
+.story-timeline-ruler-cell.selected { box-shadow: inset 0 0 0 2px var(--fd-accent); color: var(--fd-text); }
 /* A scene placed elsewhere in the story than in the script. */
 .story-timeline-ruler-cell.moved { box-shadow: inset 0 -2px 0 var(--fd-accent); }
 /* Cause and effect: a dot per linked scene, an arrow from each cause to its effects. */
@@ -16558,8 +16559,8 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   background: transparent;
   cursor: pointer;
 }
-.story-timeline-cause-cell:hover,
-.story-timeline-cause-cell.selected { background: var(--fd-overlay-subtle); }
+.story-timeline-cause-cell:hover { background: var(--fd-overlay-subtle); }
+.story-timeline-cause-cell.selected { background: transparent; box-shadow: inset 0 0 0 2px var(--fd-accent); }
 .story-timeline-cause-dot {
   width: 7px;
   height: 7px;

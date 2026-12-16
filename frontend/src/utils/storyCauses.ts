@@ -32,19 +32,26 @@ export interface CauseScene {
   storyAfter: string;
 }
 
-/** The script's scenes (as linkableScenes counts them) with their links. */
+/**
+ * The script's scenes (as linkableScenes counts them) with their links. Only
+ * a scene with an id of its own has links or a story place: a heading split
+ * in two, or a copy, shares the original's details but not its id.
+ */
 export function causeScenes(doc: PmNode): Array<LinkableScene & CauseScene> {
   return linkableScenes(doc).map((scene) => {
+    if (!scene.uid) return { ...scene, leadsTo: [], storyAfter: '' };
     const d = readSceneDetails(doc.nodeAt(scene.pos)?.attrs[SCENE_DETAILS_ATTR]);
     return { ...scene, leadsTo: d.leadsTo ?? [], storyAfter: d.storyAfter ?? '' };
   });
 }
 
 /** The scene with a link to the scene `uid` made, or taken away. */
-export function withLeadsTo(d: SceneDetails, uid: string, on: boolean): SceneDetails {
+export function withLeadsTo(d: SceneDetails, uid: string, on: boolean, all = false): SceneDetails {
   const list = d.leadsTo ?? [];
-  if (!uid || list.includes(uid) === on) return d;
-  const leadsTo = on ? [...list, uid] : list.filter((id) => id !== uid);
+  if (all) {
+    if (!list.length) return d;
+  } else if (!uid || list.includes(uid) === on) return d;
+  const leadsTo = all ? [] : on ? [...list, uid] : list.filter((id) => id !== uid);
   const next: SceneDetails = { ...d };
   if (leadsTo.length) next.leadsTo = leadsTo;
   else delete next.leadsTo;
@@ -128,13 +135,18 @@ export function causeLinks(scenes: readonly CauseScene[], order: readonly number
   return links;
 }
 
-/** The id of the scene heading at `pos`, given one in `tr` when it has none (or shares a copy's). */
+/**
+ * The id of the scene heading at `pos`, given one in `tr` when it has none (or
+ * shares a copy's). A scene given a new id drops any links it carried as a
+ * copy, so they never come back as its own.
+ */
 function uidIn(tr: Transaction, scenes: readonly LinkableScene[], pos: number): string | null {
   const scene = scenes.find((s) => s.pos === pos);
   if (!scene) return null;
   if (scene.uid) return scene.uid;
   const uid = uuid();
   tr.setNodeAttribute(pos, SCENE_UID_ATTR, uid);
+  changeDetails(tr, pos, (d) => withStoryAfter(withLeadsTo(d, '', false, true), ''));
   return uid;
 }
 
@@ -160,10 +172,48 @@ export function causeLinkTransaction(state: EditorState, causePos: number, effec
     if (effect) changeDetails(tr, causePos, (d) => withLeadsTo(d, effect, false));
   } else {
     const effect = uidIn(tr, scenes, effectPos);
-    if (!effect || !scenes.some((s) => s.pos === causePos)) return null;
+    if (!effect || !uidIn(tr, scenes, causePos)) return null;
     changeDetails(tr, causePos, (d) => withLeadsTo(d, effect, true));
   }
   return tr.docChanged ? tr.setMeta('addToHistory', false) : null;
+}
+
+/** Whether placing the scene at `pos` after the scene `after` makes a chain that comes back to it. */
+function wouldLoop(doc: PmNode, pos: number, after: string): boolean {
+  const scenes = causeScenes(doc);
+  const own = scenes.find((s) => s.pos === pos)?.uid;
+  if (!own) return false;
+  const byUid = new Map(scenes.filter((s) => s.uid).map((s) => [s.uid!, s]));
+  const seen = new Set<string>();
+  let at: string | undefined = after;
+  while (at && at !== STORY_START && !seen.has(at)) {
+    if (at === own) return true;
+    seen.add(at);
+    at = byUid.get(at)?.storyAfter || undefined;
+  }
+  return false;
+}
+
+/** Scenes the scene at `pos` can be placed after without a loop, by index. */
+export function storyPlaceChoices(scenes: readonly CauseScene[], index: number): Set<number> {
+  const own = scenes[index]?.uid;
+  const byUid = new Map(scenes.map((s, i) => [s.uid, i] as const).filter(([u]) => !!u));
+  const ok = new Set<number>();
+  scenes.forEach((s, i) => {
+    if (i === index) return;
+    if (!own) { ok.add(i); return; }
+    const seen = new Set<string>();
+    let at: string | undefined = s.uid ?? undefined;
+    let loops = false;
+    while (at && at !== STORY_START && !seen.has(at)) {
+      if (at === own) { loops = true; break; }
+      seen.add(at);
+      const j = byUid.get(at);
+      at = j === undefined ? undefined : scenes[j].storyAfter || undefined;
+    }
+    if (!loops) ok.add(i);
+  });
+  return ok;
 }
 
 /**
@@ -177,6 +227,9 @@ export function storyPlaceTransaction(state: EditorState, pos: number, after: nu
   const tr = state.tr;
   const value = after === null ? '' : after === STORY_START ? STORY_START : uidIn(tr, scenes, after);
   if (value === null) return null;
+  if (value) uidIn(tr, scenes, pos);
+  // Never a loop: a scene placed after one that already follows it in the story moves nothing.
+  if (value && value !== STORY_START && wouldLoop(tr.doc, pos, value)) return null;
   changeDetails(tr, pos, (d) => withStoryAfter(d, value));
   return tr.docChanged ? tr.setMeta('addToHistory', false) : null;
 }

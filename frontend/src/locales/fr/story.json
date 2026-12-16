@@ -167,7 +167,6 @@
     "causesSummary": "Liens : {{links}}",
     "causesOutOfOrder": "Liens : {{links}} · Effet avant la cause : {{wrong}}",
     "causesAtScene": "Cause et effet à la scène {{number}}",
-    "pickScene": "{{scene}} – voir ses liens",
     "effectFirst": "Se produit dans l’histoire avant la scène qui en est la cause",
     "sceneHeader": "Scène {{number}} : {{heading}}",
     "goTo": "Aller à la scène",
@@ -190,9 +189,12 @@
       "plotlines": "Intrigues : ajoutez-en une (l’histoire A, l’histoire B, l’arc d’un personnage), puis cliquez sur les scènes qui la portent.",
       "beats": "Beats : liez des beats à des scènes dans le tableau des beats et ils apparaissent ici sur une ligne.",
       "links": "Préparations et payoffs : marquez une note du scénario comme préparation ou payoff, et un arc les relie ici.",
-      "causes": "Cause et effet : choisissez un numéro de scène, puis les scènes auxquelles elle mène. Des flèches les relient.",
+      "causes": "Cause et effet : cliquez sur + Cause et effet, choisissez une scène sur cette ligne, puis les scènes auxquelles elle mène. Des flèches les relient.",
       "order": "Ordre de l’histoire : indiquez où un flashback se situe dans l’histoire, puis passez à l’ordre de l’histoire pour lire les événements dans l’ordre où ils se produisent."
-    }
+    },
+    "goToScene": "{{scene}} – aller à la scène",
+    "showCauses": "+ Cause et effet",
+    "hideCauses": "Masquer cause et effet"
   },
   "indexCards": {
     "title": "Fiches",

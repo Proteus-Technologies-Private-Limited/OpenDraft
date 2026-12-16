@@ -1,5 +1,5 @@
 {
-  "version": "0796e60358636d11",
+  "version": "adddd30e756b19fc",
   "pages": [
     {
       "slug": "index.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "39971f8368c319b0"
+      "hash": "97ecd52fcce19517"
     },
     {
       "slug": "outline.html",

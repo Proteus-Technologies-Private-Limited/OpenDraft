@@ -97,7 +97,7 @@ export function usePanelLabel(): (panel: string) => string {
       case 'suggestions': return t('menu:view.suggestions');
       case 'add-ons': return t('menu:pluginPanels.tabs');
       case 'table-read': return t('menu:tools.tableRead');
-      case 'story-timeline': return t('menu:view.storyTimeline');
+      case 'story-timeline': return t('story:timeline.title');
       default: break;
     }
     if (panel.startsWith('plugin:')) {

@@ -167,7 +167,6 @@
     "causesSummary": "Ligações: {{links}}",
     "causesOutOfOrder": "Ligações: {{links}} · Efeito antes: {{wrong}}",
     "causesAtScene": "Causa e efeito na cena {{number}}",
-    "pickScene": "{{scene}} — ver as ligações",
     "effectFirst": "Acontece na história antes da cena que o causa",
     "sceneHeader": "Cena {{number}}: {{heading}}",
     "goTo": "Ir para a cena",
@@ -190,9 +189,12 @@
       "plotlines": "Tramas: adicione uma (a história A, a história B, o arco de um personagem) e clique nas cenas que a carregam.",
       "beats": "Beats: ligue beats a cenas no quadro de beats e eles aparecem aqui numa linha.",
       "links": "Preparações e recompensas: marque uma nota do roteiro como preparação ou recompensa, e um arco as liga aqui.",
-      "causes": "Causa e efeito: escolha um número de cena e depois as cenas a que ela leva. Setas as ligam.",
+      "causes": "Causa e efeito: clique em + Causa e efeito, escolha uma cena nessa linha e depois as cenas a que ela leva. Setas as ligam.",
       "order": "Ordem da história: indique onde um flashback acontece na história e mude para Ordem da história para ler os acontecimentos como ocorrem."
-    }
+    },
+    "goToScene": "{{scene}} — ir para a cena",
+    "showCauses": "+ Causa e efeito",
+    "hideCauses": "Ocultar causa e efeito"
   },
   "indexCards": {
     "title": "Fichas",
