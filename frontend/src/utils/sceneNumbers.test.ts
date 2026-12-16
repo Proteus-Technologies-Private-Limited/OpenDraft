@@ -63,6 +63,12 @@ describe('assignSceneNumbers', () => {
     expect(assignSceneNumbers(['C', null, null, 'C3'], lettered)).toEqual(['C', 'C1', 'C2', 'C3']);
   });
 
+  it('numbers a scene above a scene locked as 1 before lettering A1, not 10', () => {
+    const lettered = { ...locked, letters: true };
+    expect(assignSceneNumbers([null, '1', '2'], lettered)).toEqual(['A1', '1', '2']);
+    expect(assignSceneNumbers([null, null, '1'], lettered)).toEqual(['A01', 'A1', '1']);
+  });
+
   it('always hands out a name between its neighbours, whatever is inserted where', () => {
     const lettered = { ...locked, letters: true };
     let rng = 7;

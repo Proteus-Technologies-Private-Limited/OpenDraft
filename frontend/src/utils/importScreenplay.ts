@@ -239,6 +239,17 @@ export function resetStoresForImport(): void {
   usePluginDataStore.getState().setAll({});
 }
 
+type ImportedDoc = { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> };
+
+/** Whether a script arrived lettered A, B, C… (a multi-camera script), so it stays lettered. */
+export function importedSceneLetters(doc: ImportedDoc): boolean {
+  const numbered = (doc.content ?? [])
+    .filter((n) => n.type === 'sceneHeading')
+    .map((n) => (n.attrs?.sceneNumber == null ? '' : String(n.attrs.sceneNumber).trim()))
+    .filter(Boolean);
+  return numbered.length > 0 && /^[A-Z]/i.test(numbered[0]) && numbered.every((n) => /^[A-Z]+(\d+[A-Z]*)*$/i.test(n));
+}
+
 /**
  * Scene numbers a production script arrived with.
  *
@@ -249,16 +260,7 @@ export function resetStoresForImport(): void {
  * numbering leaves the script's settings as they were, exactly as before:
  * it is what renumbering would produce anyway. Null means "leave them alone".
  */
-/** Whether a script arrived lettered A, B, C… (a multi-camera script), so it stays lettered. */
-export function importedSceneLetters(doc: { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> }): boolean {
-  const numbered = (doc.content ?? [])
-    .filter((n) => n.type === 'sceneHeading')
-    .map((n) => (n.attrs?.sceneNumber == null ? '' : String(n.attrs.sceneNumber).trim()))
-    .filter(Boolean);
-  return numbered.length > 0 && /^[A-Z]/i.test(numbered[0]) && numbered.every((n) => /^[A-Z]+(\d+[A-Z]*)*$/i.test(n));
-}
-
-export function importedSceneNumbering(doc: { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> }): { visible: boolean; locked: boolean } | null {
+export function importedSceneNumbering(doc: ImportedDoc): { visible: boolean; locked: boolean } | null {
   const numbered = (doc.content ?? [])
     .filter((n) => n.type === 'sceneHeading')
     .map((n) => (n.attrs?.sceneNumber == null ? '' : String(n.attrs.sceneNumber).trim()))
@@ -268,6 +270,35 @@ export function importedSceneNumbering(doc: { content?: Array<{ type?: string; a
   // running order; anything else is a production's numbering, kept locked.
   const plain = (letters: boolean) => numbered.every((n, i) => n.toUpperCase() === plainSceneNumber(i, letters));
   return plain(false) || plain(true) ? null : { visible: true, locked: true };
+}
+
+/**
+ * The scene-numbering settings an imported script arrives with (production
+ * numbering, A/B/C lettering), as saved-script keys, and put into the stores
+ * when the import hydrates them. Call after resetStoresForImport. Empty when
+ * the script carries nothing to keep.
+ */
+function importedNumberingMetadata(doc: ImportedDoc, hydrateStores: boolean): Record<string, unknown> {
+  const meta: Record<string, unknown> = {};
+  const numbering = importedSceneNumbering(doc);
+  if (numbering) {
+    meta._sceneNumbersVisible = numbering.visible;
+    meta._sceneNumbersLocked = numbering.locked;
+  }
+  if (importedSceneLetters(doc)) meta._sceneLetters = true;
+  if (!Object.keys(meta).length) return meta;
+  // With metadata the payload reads as OpenDraft's, so it says it is a new
+  // script, as fdxMetadata does, or it would be taken for a pre-2-line one.
+  meta._sceneHeadingSpaceBefore = null;
+  if (hydrateStores) {
+    const store = useEditorStore.getState();
+    if (numbering) {
+      store.setSceneNumbersVisible(numbering.visible);
+      store.setSceneNumbersLocked(numbering.locked);
+    }
+    store.setSceneLetters(meta._sceneLetters === true);
+  }
+  return meta;
 }
 
 /**
@@ -285,12 +316,7 @@ export function fdxMetadata(parsed: ReturnType<typeof parseFDXFull>): Record<str
     meta._revisionHistory = r.colors.map((color) => ({ color, date: '' }));
     meta._revisionSettings = r.settings;
   }
-  const numbering = importedSceneNumbering(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
-  if (numbering) {
-    meta._sceneNumbersVisible = numbering.visible;
-    meta._sceneNumbersLocked = numbering.locked;
-  }
-  if (importedSceneLetters(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> })) meta._sceneLetters = true;
+  Object.assign(meta, importedNumberingMetadata(parsed.doc as ImportedDoc, false));
   // Any app setting in a saved payload marks it as written by OpenDraft, and
   // one with no spacing key is then taken for a script from before the
   // two-line scene-heading standard (utils/elementSpacing). An import is new,
@@ -460,31 +486,14 @@ async function parseScreenplayImportInternal(
     if (review) parsed.doc = await reviewPdfImport(filename, parsed, reviewPurpose);
     // A shooting script's scene numbers come across as printed. Production
     // numbering (12A, gaps) is shown and locked exactly as an .fdx's would be.
-    const numbering = importedSceneNumbering(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
-    const metadata: Record<string, unknown> = {};
     if (hydrateStores) resetStoresForImport();
-    const lettered = importedSceneLetters(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
-    if (lettered) {
-      metadata._sceneLetters = true;
-      metadata._sceneHeadingSpaceBefore = null;
-      if (hydrateStores) useEditorStore.getState().setSceneLetters(true);
-    }
-    if (numbering) {
-      metadata._sceneNumbersVisible = numbering.visible;
-      metadata._sceneNumbersLocked = numbering.locked;
-      metadata._sceneHeadingSpaceBefore = null;
-      if (hydrateStores) {
-        const store = useEditorStore.getState();
-        store.setSceneNumbersVisible(numbering.visible);
-        store.setSceneNumbersLocked(numbering.locked);
-      }
-    }
+    const metadata = importedNumberingMetadata(parsed.doc as ImportedDoc, hydrateStores);
     return {
       doc: parsed.doc,
       title: parsed.title,
       formatLabel,
       warnings: parsed.warnings,
-      ...(numbering || lettered ? { metadata } : {}),
+      ...(Object.keys(metadata).length ? { metadata } : {}),
     };
   }
 
@@ -498,7 +507,11 @@ async function parseScreenplayImportInternal(
   if (ext === 'docx') {
     const parsed = await parseDocx(data as ArrayBuffer);
     if (hydrateStores) resetStoresForImport();
-    return { doc: parsed.doc as JSONContent, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings };
+    const metadata = importedNumberingMetadata(parsed.doc as ImportedDoc, hydrateStores);
+    return {
+      doc: parsed.doc as JSONContent, title: parsed.scriptTitle, formatLabel, warnings: parsed.warnings,
+      ...(Object.keys(metadata).length ? { metadata } : {}),
+    };
   }
 
   // A WriterDuet template: a new script that starts as the template does, in its formatting.
@@ -519,23 +532,15 @@ async function parseScreenplayImportInternal(
     const parse = ext === 'highland' ? parseHighland : ext === 'wdz' ? parseWriterDuet : parseCeltx;
     const parsed = await parse(data as ArrayBuffer);
     // Celtx and Highland carry scene numbers; production numbering is shown
-    // and locked exactly as an .fdx's would be.
-    const numbering = importedSceneNumbering(parsed.doc as { content?: Array<{ type?: string; attrs?: Record<string, unknown> }> });
-    if (hydrateStores) {
-      resetStoresForImport();
-      if (numbering) {
-        useEditorStore.getState().setSceneNumbersVisible(numbering.visible);
-        useEditorStore.getState().setSceneNumbersLocked(numbering.locked);
-      }
-    }
+    // and locked exactly as an .fdx's would be, and lettering is kept.
+    if (hydrateStores) resetStoresForImport();
+    const metadata = importedNumberingMetadata(parsed.doc as ImportedDoc, hydrateStores);
     return {
       doc: parsed.doc as JSONContent,
       title: parsed.title,
       formatLabel,
       warnings: parsed.warnings,
-      ...(numbering
-        ? { metadata: { _sceneNumbersVisible: numbering.visible, _sceneNumbersLocked: numbering.locked, _sceneHeadingSpaceBefore: null } }
-        : {}),
+      ...(Object.keys(metadata).length ? { metadata } : {}),
     };
   }
 
@@ -609,12 +614,13 @@ async function parseScreenplayImportInternal(
     resetStoresForImport();
     usePluginDataStore.getState().setAll(pluginData);
   }
-  return {
-    doc, title: '', formatLabel, warnings: [],
-    // With metadata the payload reads as OpenDraft's, so it says it is a new
-    // script, as fdxMetadata does, or it would be taken for a pre-2-line one.
-    ...(hasPluginData(pluginData) ? { metadata: { _pluginData: pluginData, _sceneHeadingSpaceBefore: null } } : {}),
-  };
+  // Fountain keeps scene numbers (#12A#), so production numbering and
+  // lettering come across as from any other import.
+  const metadata = importedNumberingMetadata(doc as ImportedDoc, hydrateStores);
+  // With metadata the payload reads as OpenDraft's, so it says it is a new
+  // script, as fdxMetadata does, or it would be taken for a pre-2-line one.
+  if (hasPluginData(pluginData)) Object.assign(metadata, { _pluginData: pluginData, _sceneHeadingSpaceBefore: null });
+  return { doc, title: '', formatLabel, warnings: [], ...(Object.keys(metadata).length ? { metadata } : {}) };
 }
 
 /** A successful conversion is not a promise that an external format is lossless. */

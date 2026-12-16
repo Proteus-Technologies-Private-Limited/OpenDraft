@@ -191,15 +191,10 @@ function justBefore(next: string, low: string | null, used: Set<string>): string
 
 /** A scene added before `next` at the very top of a locked lettered script: A0, then A00 before that. */
 function beforeLettered(next: string, used: Set<string>): string {
-  if (!letteredRuns(next)) return withDigits(next, 0, used);
+  // A number locked before the script was lettered (1, 12A) keeps the
+  // numbered rule: A1 goes before 1, never "10", which sorts after it.
+  if (!letteredRuns(next)) return before(next, used);
   return justBefore(next, null, used);
-}
-
-/** The first free `base` + digits, counting up from `from`. */
-function withDigits(base: string, from: number, used: Set<string>): string {
-  let n = from;
-  while (n < 2000 && used.has(`${base}${n}`)) n++;
-  return `${base}${n}`;
 }
 
 /** The first number of the form `stem + letters` not already taken. */
