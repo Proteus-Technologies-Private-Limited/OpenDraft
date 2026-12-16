@@ -34,7 +34,8 @@ vi.mock('../utils/compressPicture', () => ({
 
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number, body?: unknown) => Error };
 const {
-  chooseCompression, offerBeatPictures, pictureProgress, putOffChoice, resetPictureUploads, retryPicture, usePictureUploadStore,
+  chooseCompression, offerBeatPictures, pictureProgress, putOffChoice, resetPictureUploads, retryPicture, setPicturePanelOpen,
+  usePictureUploadStore,
 } = await import('./beatPictureUpload');
 const { useEditorStore } = await import('../stores/editorStore');
 const { useProjectStore } = await import('../stores/projectStore');
@@ -79,7 +80,21 @@ describe('Beat Board photos as project files', () => {
     expect(first).toMatchObject({ imageUrl: '', imageAssetId: 'asset-1', imageFilename: 'Opening.png' });
     expect(empty.imageAssetId).toBeUndefined();
     expect(third).toMatchObject({ imageUrl: '', imageAssetId: 'asset-2', imageFilename: 'Beat 3.png' });
-    expect(pictureProgress(jobs())).toMatchObject({ done: 2, failed: 0, total: 2, fraction: 1 });
+    // Nothing was asked, so nothing is left in the corner once they are done.
+    expect(jobs()).toHaveLength(0);
+  });
+
+  it('counts only the new batch when photos are added after earlier ones finished', async () => {
+    setBeats(picture(SUGGEST_COMPRESS_BYTES + 1000));
+    offer();
+    chooseCompression(true);
+    await settled();
+    expect(pictureProgress(jobs())).toMatchObject({ done: 1, total: 1 });
+    setBeats(picture(SUGGEST_COMPRESS_BYTES + 2000, 'B'), picture(SUGGEST_COMPRESS_BYTES + 3000, 'C'));
+    offer();
+    chooseCompression(false);
+    await settled();
+    expect(pictureProgress(jobs())).toMatchObject({ done: 2, total: 2, fraction: 1 });
   });
 
   it('asks first when a photo is large, and compresses it when the writer chooses to', async () => {
@@ -111,6 +126,8 @@ describe('Beat Board photos as project files', () => {
     await settled();
     expect(jobs()[0]).toMatchObject({ status: 'failed', problem: 'tooLarge' });
     expect(useEditorStore.getState().beats[0].imageUrl).toMatch(/^data:image\/png/);
+    // The failure stays (as the chip) until the writer opens the panel and retries.
+    setPicturePanelOpen(true);
     retryPicture(jobs()[0], true);
     await settled();
     expect(jobs()[0].status).toBe('done');

@@ -109,7 +109,8 @@ export function putOffChoice(): void {
 
 function enqueue(projectId: string, scriptId: string | null, pictures: PendingBeatPicture[], compress: boolean) {
   const keys = new Set(pictures.map(keyOf));
-  const kept = get().jobs.filter(job => !keys.has(keyOf(job)));
+  // Photos already uploaded drop off, so the count is of this batch and what still waits or failed.
+  const kept = get().jobs.filter(job => !keys.has(keyOf(job)) && job.status !== 'done');
   set({
     jobs: [...kept, ...pictures.map(p => ({ ...p, projectId, scriptId, compress, status: 'waiting' as const }))],
   });
@@ -178,7 +179,11 @@ async function run(): Promise<void> {
     }
     // Photos of a script no longer open wait inside it for its next open.
     const here = current();
-    set({ jobs: get().jobs.filter(j => j.status !== 'waiting' || (j.projectId === here.projectId && j.scriptId === here.scriptId)) });
+    const jobs = get().jobs.filter(j => j.status !== 'waiting' || (j.projectId === here.projectId && j.scriptId === here.scriptId));
+    // Small photos uploaded without a question leave nothing behind once done;
+    // a failure, or the panel the writer opened, stays.
+    const allDone = jobs.every(j => j.status === 'done');
+    set({ jobs: allDone && !get().panelOpen ? [] : jobs });
   } finally {
     set({ running: false });
   }
