@@ -103,7 +103,9 @@
       "resetSent": "ଏକ ଆକାଉଣ୍ଟ ଥିଲେ, ଏକ ରିସେଟ୍ ଲିଙ୍କ୍ ପଠାଗଲା।",
       "resetFailed": "ରିସେଟ୍ ଇମେଲ୍ ପଠାଇହେଲା ନାହିଁ",
       "googleSignedIn": "Google ସହ ସାଇନ୍ ଇନ୍ ହେଲା",
-      "googleFailed": "Google ସାଇନ୍ ଇନ୍ ବିଫଳ ହେଲା"
+      "googleFailed": "Google ସାଇନ୍ ଇନ୍ ବିଫଳ ହେଲା",
+      "invalidEmail": "ଏହି ଇମେଲ ଠିକଣା ଠିକ୍ ଲାଗୁନାହିଁ। ବିନ୍ଦୁ ବଦଳରେ କମା ପରି ଟାଇପ୍ ଭୁଲ ଯାଞ୍ଚ କରନ୍ତୁ।",
+      "invalidDetails": "ଇମେଲ ଠିକଣା ଓ ପାସୱାର୍ଡ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
     },
     "google": {
       "loadFailed": "Google Sign-In ଲୋଡ୍ କରିବା ବିଫଳ ହେଲା",

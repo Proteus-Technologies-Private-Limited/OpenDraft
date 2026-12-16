@@ -144,6 +144,22 @@
     "changed": "El guionista guardó una versión nueva mientras leías y ese párrafo cambió. Esta es la versión más reciente: vuelve a buscar la línea para enviar tu nota.",
     "writtenIn": "Escrito en <brand>OpenDraft</brand>"
   },
+  "pitch": {
+    "title": "Documento de pitch",
+    "intro": "El proyecto en unas pocas páginas apaisadas, para enviar antes de una reunión o mostrar en pantalla: una portada con la logline, la historia, el guion de un vistazo, sus personajes y tú. Se omite cualquier página sin contenido.",
+    "story": "La historia",
+    "glance": "De un vistazo",
+    "length": "Extensión",
+    "lengthValue": "{{pages}} · unos {{runtime}}",
+    "characters": "Personajes",
+    "charactersHint": "Caben cuatro personajes por página. Sus fotos vienen de sus perfiles.",
+    "noCharacters": "Aún no hay personajes.",
+    "page": "{{number}} de {{total}}",
+    "fileSuffix": "Pitch",
+    "saved": "Guardado {{name}}",
+    "failed": "No se pudo crear el documento de pitch: {{message}}",
+    "save": "Guardar PDF…"
+  },
   "submission": {
     "title": "Paquete de envío",
     "intro": "Lo que suele pedir una consulta: el guion en PDF, un resumen de una página y una carta de presentación, guardados juntos en un archivo ZIP.",

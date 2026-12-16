@@ -140,6 +140,22 @@
     "changed": "Siz okurken yazar yeni bir sürüm kaydetti ve o paragraf değişti. En son sürüm bu: notunuzu göndermek için satırı yeniden bulun.",
     "writtenIn": "<brand>OpenDraft</brand> ile yazıldı"
   },
+  "pitch": {
+    "title": "Sunum Dosyası",
+    "intro": "Proje, toplantıdan önce göndermek ya da ekranda göstermek için birkaç yatay sayfada: logline içeren bir kapak, hikâye, bir bakışta senaryo, karakterleri ve siz. Boş kalan sayfa eklenmez.",
+    "story": "Hikâye",
+    "glance": "Bir Bakışta",
+    "length": "Uzunluk",
+    "lengthValue": "{{pages}} · yaklaşık {{runtime}}",
+    "characters": "Karakterler",
+    "charactersHint": "Bir sayfaya dört karakter sığar. Fotoğrafları profillerinden gelir.",
+    "noCharacters": "Henüz karakter yok.",
+    "page": "{{number}} / {{total}}",
+    "fileSuffix": "Sunum",
+    "saved": "{{name}} kaydedildi",
+    "failed": "Sunum dosyası oluşturulamadı: {{message}}",
+    "save": "PDF olarak kaydet…"
+  },
   "submission": {
     "title": "Gönderim paketi",
     "intro": "Bir başvurunun genelde istediği: PDF olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP dosyasında.",

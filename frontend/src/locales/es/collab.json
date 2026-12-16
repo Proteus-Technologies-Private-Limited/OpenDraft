@@ -103,7 +103,9 @@
       "resetSent": "Si existe una cuenta, se envió un enlace de restablecimiento.",
       "resetFailed": "No se pudo enviar el correo de restablecimiento",
       "googleSignedIn": "Sesión iniciada con Google",
-      "googleFailed": "Error al iniciar sesión con Google"
+      "googleFailed": "Error al iniciar sesión con Google",
+      "invalidEmail": "Esa dirección de correo no parece correcta. Revisa si hay errores, como una coma en lugar de un punto.",
+      "invalidDetails": "Revisa el correo electrónico y la contraseña e inténtalo de nuevo."
     },
     "google": {
       "loadFailed": "No se pudo cargar el inicio de sesión de Google",

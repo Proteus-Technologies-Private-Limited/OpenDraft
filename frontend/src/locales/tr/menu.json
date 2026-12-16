@@ -188,6 +188,8 @@
     "exportBreakdownSheetsTip": "Her sahne kendi sayfasında: oyuncular, kostümler ve sahnede etiketlenen her şey, PDF olarak",
     "exportSubmission": "Gönderim paketi…",
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
+    "exportPitch": "Sunum Dosyası…",
+    "exportPitchTip": "Proje, göndermek ya da sunmak için birkaç yatay sayfada: logline, hikâye, fotoğraflarıyla karakterler ve yazar",
     "subtitlesSrt": "Altyazı (.srt)",
     "subtitlesVtt": "Altyazı (.vtt)",
     "subtitlesTip": "Her konuşma satırı zamanlı altyazı olarak: AV metninde satır sürelerinden, senaryoda süre tahmininden",

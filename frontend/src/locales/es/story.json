@@ -535,6 +535,36 @@
       "suggesting": "Esa escena no se puede vincular mientras sugieres. Pide al autor que la vincule.",
       "linkFailed": "No se pudo vincular el beat a esa escena.",
       "sceneGone": "Esa escena ya no está en el guion."
+    },
+    "pictures": {
+      "askTitle": "Imágenes grandes en el tablero de beats",
+      "askBody": "Algunas imágenes del tablero de beats son grandes ({{size}} en total). Cada una se sube al proyecto como un archivo propio. Comprimirlas antes hace que el guion se guarde, sincronice y abra más rápido.",
+      "askHint": "Al comprimir, cada imagen cabe en {{pixels}} píxeles por su lado más largo. La copia comprimida sustituye a la original en el tablero de beats.",
+      "compress": "Comprimir y subir",
+      "keepOriginals": "Conservar originales",
+      "notNow": "Ahora no",
+      "panelTitle": "Imágenes del tablero de beats",
+      "progress": "{{done}} de {{total}} subidas",
+      "chip": "Imágenes {{done}}/{{total}}",
+      "hide": "Ocultar",
+      "keepsGoing": "La subida continúa mientras trabajas. Cada imagen permanece en el guion hasta que se sube correctamente.",
+      "retry": "Reintentar",
+      "compressRetry": "Comprimir y reintentar",
+      "retryFailed": "Reintentar las fallidas",
+      "untitled": "Beat {{n}}",
+      "readFailed": "No se pudo leer la imagen",
+      "status": {
+        "waiting": "En espera",
+        "compressing": "Comprimiendo…",
+        "uploading": "Subiendo…",
+        "done": "Subida · {{size}}"
+      },
+      "problem": {
+        "tooLarge": "Demasiado grande para subir",
+        "quota": "Tu almacenamiento está lleno",
+        "network": "No se pudo conectar con el servidor",
+        "other": "Error al subir"
+      }
     }
   },
   "characters": {
