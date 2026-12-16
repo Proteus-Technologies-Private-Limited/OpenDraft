@@ -172,7 +172,11 @@
     "headerFooter": "ہیڈر اور فوٹر",
     "headerFooterHint": "صفحہ نمبر، ہیڈر اور فوٹر کا متن، اور نمبرنگ کہاں سے شروع ہو۔",
     "headerFooterSettings": "ہیڈر اور فوٹر کی ترتیبات…",
-    "resetDefault": "ڈیفالٹ پر واپس لائیں"
+    "resetDefault": "ڈیفالٹ پر واپس لائیں",
+    "pages": "صفحات",
+    "sceneNewPage": "ہر سین نئے صفحے پر شروع کریں",
+    "sceneNewPageHint": "صفحے کے اوپر ایکٹ کی سرخی اپنے پہلے سین کے ساتھ رہتی ہے۔",
+    "sceneNewPageFormat": "یہ فارمیٹ پہلے ہی ہر سین نئے صفحے پر شروع کرتا ہے۔"
   },
   "titlePage": {
     "standardLayout": "معیاری",

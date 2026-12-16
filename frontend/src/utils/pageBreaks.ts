@@ -45,11 +45,16 @@ export function getForceBreakIds(): Set<string> {
   }
 }
 
+/** Breaks a merged set took from the script's page layout and not from its format. */
+const layoutOnlyBreaks = new WeakMap<ReadonlySet<string>, ReadonlySet<string>>();
+
 /** The format's forced breaks with the script's own (PageLayout.pageBreaksBefore) added. */
 export function withLayoutBreaks(ids: Set<string>, layout: { pageBreaksBefore?: unknown } | null | undefined): Set<string> {
-  const extra = Array.isArray(layout?.pageBreaksBefore) ? layout.pageBreaksBefore.filter((id): id is string => typeof id === 'string') : [];
-  if (!extra.length || extra.every((id) => ids.has(id))) return ids;
-  return new Set([...ids, ...extra]);
+  const extra = Array.isArray(layout?.pageBreaksBefore) ? layout.pageBreaksBefore.filter((id): id is string => typeof id === 'string' && !ids.has(id)) : [];
+  if (!extra.length) return ids;
+  const merged = new Set([...ids, ...extra]);
+  layoutOnlyBreaks.set(merged, new Set(extra));
+  return merged;
 }
 
 /**
@@ -72,19 +77,18 @@ export function startsOwnPage(
 }
 
 /**
- * Whether the template's forced break before element `id` still applies when
- * `after` — the element id printed just before it — precedes it.
+ * Whether the forced break before element `id` still applies when `after` —
+ * the element id printed just before it — precedes it.
  *
- * A New Act heads the page its first scene starts on. A format that starts
- * every scene on a new page (a stage play, a multi-cam sitcom) otherwise left
- * the act's heading alone on a page of its own. Two acts in a row still break:
- * each is a page of its own. Only when the act heading opened the page itself,
- * as it does when acts break too: a format that breaks before scenes but not
- * acts still starts a scene after a mid-page act heading on a new page.
+ * Only a break the script's page layout adds (a stage play's "each scene on a
+ * new page") gives way to an act heading that opened the page itself, so the
+ * act heads the page its first scene starts on instead of standing alone. A
+ * format's own breaks always apply: a manuscript's Part and Chapter each take a
+ * page, and a scene after an act heading in the middle of a page still breaks.
  */
 export function templateBreakApplies(id: string, after: string | null | undefined, forceBreakIds?: ReadonlySet<string>): boolean {
-  if (after !== 'newAct' || id === 'newAct') return true;
-  return !!forceBreakIds && !forceBreakIds.has('newAct');
+  if (after !== 'newAct' || id === 'newAct' || !forceBreakIds) return true;
+  return !(layoutOnlyBreaks.get(forceBreakIds)?.has(id) && forceBreakIds.has('newAct'));
 }
 
 /** The element id of the last printing node in `nodes` before index `index`, or null. */

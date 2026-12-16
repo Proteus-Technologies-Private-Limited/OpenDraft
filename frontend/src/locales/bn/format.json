@@ -172,7 +172,11 @@
     "headerFooter": "হেডার ও ফুটার",
     "headerFooterHint": "পৃষ্ঠা নম্বর, হেডার ও ফুটারের লেখা, এবং নম্বরিং কোথা থেকে শুরু।",
     "headerFooterSettings": "হেডার ও ফুটার সেটিংস…",
-    "resetDefault": "ডিফল্টে ফিরুন"
+    "resetDefault": "ডিফল্টে ফিরুন",
+    "pages": "পৃষ্ঠা",
+    "sceneNewPage": "প্রতিটি দৃশ্য নতুন পৃষ্ঠায় শুরু করুন",
+    "sceneNewPageHint": "পৃষ্ঠার শুরুতে অঙ্কের শিরোনাম তার প্রথম দৃশ্যের সঙ্গে থাকে।",
+    "sceneNewPageFormat": "এই ফরম্যাট আগে থেকেই প্রতিটি দৃশ্য নতুন পৃষ্ঠায় শুরু করে।"
   },
   "titlePage": {
     "standardLayout": "প্রমিত",

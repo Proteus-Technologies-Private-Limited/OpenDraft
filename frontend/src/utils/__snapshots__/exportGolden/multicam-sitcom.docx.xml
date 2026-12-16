@@ -23,6 +23,7 @@
 <w:p>
 <w:pPr>
 <w:pStyle w:val="sceneHeading"/>
+<w:pageBreakBefore/>
 <w:spacing w:before="480" w:line="240" w:lineRule="exact"/>
 <w:ind w:left="0" w:right="0"/>
 <w:jc w:val="left"/>

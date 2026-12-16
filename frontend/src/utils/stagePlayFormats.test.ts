@@ -4,7 +4,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { computeBreaks, buildTemplateHints } from '../editor/pagination';
-import { DEFAULT_PAGE_LAYOUT, resolveHFFields, type PageLayout } from '../stores/editorStore';
+import { DEFAULT_PAGE_LAYOUT, resolveHFFields, useEditorStore, type PageLayout } from '../stores/editorStore';
+import { adoptTemplatePageLayout } from './applyScriptFormat';
+import { ONE_HOUR_DRAMA_TEMPLATE } from '../stores/templates/oneHourDramaTemplate';
 import { block, doc, pmDoc } from '../test/screenplaySchema';
 import { templateBreakApplies, startsOwnPage, withLayoutBreaks } from './pageBreaks';
 import { actScenesByPage, formatActScenePage, pageOfFromBreaks, usesActScenePage } from './actScenePages';
@@ -15,6 +17,7 @@ import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
 import { STAGE_PLAY_UK_TEMPLATE } from '../stores/templates/stagePlayUkTemplate';
 import { MUSICAL_TEMPLATE, SONG_TITLE_ID } from '../stores/templates/musicalTemplate';
 import { MULTICAM_SITCOM_TEMPLATE } from '../stores/templates/multicamSitcomTemplate';
+import { MANUSCRIPT_TEMPLATE } from '../stores/templates/manuscriptTemplate';
 
 const stageLayout: PageLayout = { ...DEFAULT_PAGE_LAYOUT, ...STAGE_PLAY_TEMPLATE.pageLayout };
 const breaksFor = (json: ReturnType<typeof doc>, tpl = STAGE_PLAY_TEMPLATE) =>
@@ -35,32 +38,38 @@ describe('an act heads the page its first scene starts on', () => {
     expect(result.breaks.map((b) => b.nodeIndex)).toEqual([3, 5]);
   });
 
-  it('keeps a multi-cam act with its first scene too', () => {
-    const result = breaksFor(doc(
+  it('leaves a format\'s own breaks as they were: multi-cam acts and manuscript parts keep their own page', () => {
+    const sitcom = breaksFor(doc(
       block('newAct', 'COLD OPEN'),
       block('sceneHeading', 'INT. LIVING ROOM - DAY'),
       block('action', 'A BEAT.'),
       block('newAct', 'ACT ONE'),
       block('sceneHeading', 'INT. KITCHEN - DAY'),
     ), MULTICAM_SITCOM_TEMPLATE);
-    expect(result.breaks.map((b) => b.nodeIndex)).toEqual([3]);
+    expect(sitcom.breaks.map((b) => b.nodeIndex)).toEqual([1, 3, 4]);
+    const book = computeBreaks(pmDoc(doc(
+      block('newAct', 'PART ONE'), block('sceneHeading', 'Chapter One'), block('action', 'x'),
+      block('sceneHeading', 'Chapter Two'), block('action', 'y'),
+      block('newAct', 'PART TWO'), block('sceneHeading', 'Chapter Three'), block('action', 'z'),
+    )), DEFAULT_PAGE_LAYOUT, buildTemplateHints(MANUSCRIPT_TEMPLATE));
+    expect(book.breaks.map((b) => b.nodeIndex)).toEqual([1, 3, 5, 6]);
   });
 
   it('still breaks between two acts and for a manual break', () => {
-    expect(templateBreakApplies('newAct', 'newAct')).toBe(true);
-    expect(templateBreakApplies('sceneHeading', 'newAct')).toBe(false);
-    expect(templateBreakApplies('sceneHeading', 'action')).toBe(true);
-    const ids = new Set(['sceneHeading']);
-    expect(startsOwnPage({ type: 'sceneHeading', attrs: { startsNewPage: true } }, ids, { after: 'newAct' })).toBe(true);
+    const stage = withLayoutBreaks(new Set(['newAct']), { pageBreaksBefore: ['sceneHeading'] });
+    expect(templateBreakApplies('newAct', 'newAct', stage)).toBe(true);
+    expect(templateBreakApplies('sceneHeading', 'newAct', stage)).toBe(false);
+    expect(templateBreakApplies('sceneHeading', 'action', stage)).toBe(true);
+    expect(startsOwnPage({ type: 'sceneHeading', attrs: { startsNewPage: true } }, stage, { after: 'newAct' })).toBe(true);
   });
 
   it('breaks before a scene after an act heading that did not open the page', () => {
-    // A format that breaks before scenes but not acts: the act heading sits mid-page.
-    const scenesOnly = new Set(['sceneHeading']);
+    // Scene breaks from the page layout, no act breaks: the act heading sits mid-page.
+    const scenesOnly = withLayoutBreaks(new Set<string>(), { pageBreaksBefore: ['sceneHeading'] });
     expect(templateBreakApplies('sceneHeading', 'newAct', scenesOnly)).toBe(true);
     expect(startsOwnPage({ type: 'sceneHeading' }, scenesOnly, { after: 'newAct' })).toBe(true);
-    // Acts break too: the act opened the page, and its first scene shares it.
-    expect(templateBreakApplies('sceneHeading', 'newAct', new Set(['newAct', 'sceneHeading']))).toBe(false);
+    // A format's own scene breaks always apply.
+    expect(templateBreakApplies('sceneHeading', 'newAct', new Set(['newAct', 'sceneHeading']))).toBe(true);
   });
 });
 
@@ -209,5 +218,25 @@ describe('the UK stage play layout', () => {
     expect(css).toContain('.page .screenplay-element.character { float: left;');
     expect(css).toContain('.page .screenplay-element.character + .screenplay-element { clear: none;');
     expect(generateTemplateCss(STAGE_PLAY_TEMPLATE, stageLayout)).not.toContain('float: left; box-sizing');
+  });
+});
+
+describe('a format\'s page settings on an empty script', () => {
+  it('drops what the last format brought, and keeps what the writer set', () => {
+    const store = useEditorStore.getState();
+    store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT, fontSize: 13, headerContent: { left: 'MY SHOW', center: '', right: '' } });
+    adoptTemplatePageLayout(ONE_HOUR_DRAMA_TEMPLATE, null);
+    expect(useEditorStore.getState().pageLayout.fontSize).toBe(13);
+    expect(useEditorStore.getState().pageLayout.headerContent?.left).toBe('MY SHOW');
+
+    adoptTemplatePageLayout(STAGE_PLAY_TEMPLATE, ONE_HOUR_DRAMA_TEMPLATE);
+    expect(useEditorStore.getState().pageLayout.pageBreaksBefore).toEqual(['sceneHeading']);
+    expect(useEditorStore.getState().pageLayout.fontSize).toBe(13);
+    adoptTemplatePageLayout(ONE_HOUR_DRAMA_TEMPLATE, STAGE_PLAY_TEMPLATE);
+    const after = useEditorStore.getState().pageLayout;
+    expect(after.pageBreaksBefore).toBeUndefined();
+    expect(after.moresContds).toEqual(DEFAULT_PAGE_LAYOUT.moresContds);
+    expect(after.headerContent).toEqual(DEFAULT_PAGE_LAYOUT.headerContent);
+    expect(after.fontSize).toBe(13);
   });
 });

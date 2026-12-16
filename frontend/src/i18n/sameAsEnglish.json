@@ -255,7 +255,8 @@
   "tools:tableRead.kinds.transition",
   "tools:tableRead.pause",
   "tools:tableRead.toggles.action",
-  "tools:tableRead.toggles.transitions"
+  "tools:tableRead.toggles.transitions",
+  "format:pageSetup.pages"
  ],
  "pt": [
   "addons:assistant.settings.addressExamples",

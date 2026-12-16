@@ -273,6 +273,8 @@ export function lineSpacingFromElementSettings(settings: readonly FDXElementSpac
  * The title-page fields read off an .fdx title page's lines, top to bottom.
  * Final Draft keeps no field names there, so this goes by what each line looks like.
  */
+const GENRE_LINE = /\b(play|comedy|drama|tragedy|tragicomedy|musical|farce|melodrama|opera|operetta|revue|monologue|thriller|satire|romance|fantasy|mystery|pantomime|in\s+(one|two|three|four|five|\d+)\s+acts?)\b/i;
+
 export function titlePageFieldsFromLines(tpTexts: readonly string[]): Record<string, string> {
   // Heuristic: first line is title, look for "Written by" / "by" pattern for author
   const tpAttrs: Record<string, string> = { field: 'title', tpTitle: '', tpGenre: '', tpWrittenBy: '', tpBasedOn: '', tpDraft: '', tpDraftDate: '', tpContact: '', tpCopyright: '', tpWgaRegistration: '', tpNotes: '' };
@@ -280,9 +282,10 @@ export function titlePageFieldsFromLines(tpTexts: readonly string[]): Record<str
   for (let i = 1; i < tpTexts.length; i++) {
     const t = tpTexts[i];
     const credit = (line: string | undefined) => !!line && /^(written\s+by|by)$/i.test(line);
-    if (i === 1 && !credit(t) && credit(tpTexts[i + 1]) && !/^(based\s+on|from)|copyright|\u00a9|draft/i.test(t)) {
-      // A line between the title and the credit is the play's genre ("A Comedy
-      // in Two Acts"), as the FDX export writes it.
+    if (i === 1 && credit(tpTexts[i + 1]) && GENRE_LINE.test(t)) {
+      // A line between the title and the credit naming a kind of play ("A Comedy
+      // in Two Acts") is the genre, as the FDX export writes it. Any other line
+      // there, such as a TV episode title, is not.
       tpAttrs.tpGenre = t;
     } else if (/^(written\s+by|by)$/i.test(t) && i + 1 < tpTexts.length) {
       tpAttrs.tpWrittenBy = tpTexts[i + 1];

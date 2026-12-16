@@ -172,7 +172,11 @@
     "headerFooter": "سرصفحه و پاصفحه",
     "headerFooterHint": "شمارهٔ صفحه، متن سرصفحه و پاصفحه، و محل شروع شماره‌گذاری.",
     "headerFooterSettings": "تنظیمات سرصفحه و پاصفحه…",
-    "resetDefault": "بازنشانی به پیش‌فرض"
+    "resetDefault": "بازنشانی به پیش‌فرض",
+    "pages": "صفحه‌ها",
+    "sceneNewPage": "هر صحنه را در صفحه‌ای تازه شروع کن",
+    "sceneNewPageHint": "عنوان پرده در بالای صفحه کنار نخستین صحنه‌اش می‌ماند.",
+    "sceneNewPageFormat": "این قالب از پیش هر صحنه را در صفحه‌ای تازه شروع می‌کند."
   },
   "titlePage": {
     "standardLayout": "استاندارد",

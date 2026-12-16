@@ -177,7 +177,11 @@
     "headerFooter": "Encabezado y pie de página",
     "headerFooterHint": "Números de página, texto del encabezado y del pie, y dónde empieza la numeración.",
     "headerFooterSettings": "Configuración de encabezado y pie de página…",
-    "resetDefault": "Restablecer"
+    "resetDefault": "Restablecer",
+    "pages": "Páginas",
+    "sceneNewPage": "Empezar cada escena en una página nueva",
+    "sceneNewPageHint": "El encabezado de un acto al principio de una página se queda con su primera escena.",
+    "sceneNewPageFormat": "Este formato ya empieza cada escena en una página nueva."
   },
   "titlePage": {
     "standardLayout": "Estándar",

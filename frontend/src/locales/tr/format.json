@@ -172,7 +172,11 @@
     "headerFooter": "Üst bilgi ve alt bilgi",
     "headerFooterHint": "Sayfa numaraları, üst bilgi ve alt bilgi metni ve numaralandırmanın başladığı yer.",
     "headerFooterSettings": "Üst bilgi ve alt bilgi ayarları…",
-    "resetDefault": "Varsayılana sıfırla"
+    "resetDefault": "Varsayılana sıfırla",
+    "pages": "Sayfalar",
+    "sceneNewPage": "Her sahneyi yeni bir sayfada başlat",
+    "sceneNewPageHint": "Sayfanın başındaki perde başlığı ilk sahnesiyle birlikte kalır.",
+    "sceneNewPageFormat": "Bu biçim her sahneyi zaten yeni bir sayfada başlatır."
   },
   "titlePage": {
     "standardLayout": "Standart",

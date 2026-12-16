@@ -177,7 +177,11 @@
     "headerFooter": "En-tête et pied de page",
     "headerFooterHint": "Numéros de page, texte de l’en-tête et du pied de page, et point de départ de la numérotation.",
     "headerFooterSettings": "Réglages d’en-tête et de pied de page…",
-    "resetDefault": "Rétablir les valeurs par défaut"
+    "resetDefault": "Rétablir les valeurs par défaut",
+    "pages": "Pages",
+    "sceneNewPage": "Commencer chaque scène sur une nouvelle page",
+    "sceneNewPageHint": "Un titre d’acte en haut de page reste avec sa première scène.",
+    "sceneNewPageFormat": "Ce format commence déjà chaque scène sur une nouvelle page."
   },
   "titlePage": {
     "standardLayout": "Mise en page standard",

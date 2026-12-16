@@ -177,7 +177,11 @@
     "headerFooter": "Cabeçalho e rodapé",
     "headerFooterHint": "Números de página, texto de cabeçalho e rodapé, e onde a numeração começa.",
     "headerFooterSettings": "Configurações de cabeçalho e rodapé…",
-    "resetDefault": "Restaurar padrão"
+    "resetDefault": "Restaurar padrão",
+    "pages": "Páginas",
+    "sceneNewPage": "Começar cada cena numa página nova",
+    "sceneNewPageHint": "O título de um ato no topo de uma página fica com a sua primeira cena.",
+    "sceneNewPageFormat": "Este formato já começa cada cena numa página nova."
   },
   "titlePage": {
     "standardLayout": "Padrão",

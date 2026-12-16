@@ -196,7 +196,8 @@
     "lengthCheck": "Vérifier la longueur du script",
     "lengthCheckHint": "État du scénario avertit quand un script dans ce format est plus court ou plus long que ce nombre de pages.",
     "lengthMin": "Pages minimum",
-    "lengthMax": "Pages maximum"
+    "lengthMax": "Pages maximum",
+    "newPageFromLayout": "Ce script commence aussi chaque « {{label}} » sur une nouvelle page, réglé dans Format › Mise en page."
   },
   "select": {
     "title": "Format de scénario / modèle",

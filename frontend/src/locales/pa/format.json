@@ -172,7 +172,11 @@
     "headerFooter": "ਹੈਡਰ ਅਤੇ ਫੁੱਟਰ",
     "headerFooterHint": "ਪੰਨਾ ਨੰਬਰ, ਹੈਡਰ ਅਤੇ ਫੁੱਟਰ ਦਾ ਟੈਕਸਟ, ਅਤੇ ਨੰਬਰਿੰਗ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ।",
     "headerFooterSettings": "ਹੈਡਰ ਅਤੇ ਫੁੱਟਰ ਸੈਟਿੰਗਾਂ…",
-    "resetDefault": "ਮੂਲ ਮੁੜ ਸੈੱਟ ਕਰੋ"
+    "resetDefault": "ਮੂਲ ਮੁੜ ਸੈੱਟ ਕਰੋ",
+    "pages": "ਪੰਨੇ",
+    "sceneNewPage": "ਹਰ ਦ੍ਰਿਸ਼ ਨਵੇਂ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ",
+    "sceneNewPageHint": "ਪੰਨੇ ਦੇ ਸਿਖਰ ’ਤੇ ਅੰਕ ਦਾ ਸਿਰਲੇਖ ਆਪਣੇ ਪਹਿਲੇ ਦ੍ਰਿਸ਼ ਨਾਲ ਰਹਿੰਦਾ ਹੈ।",
+    "sceneNewPageFormat": "ਇਹ ਫਾਰਮੈਟ ਪਹਿਲਾਂ ਹੀ ਹਰ ਦ੍ਰਿਸ਼ ਨਵੇਂ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।"
   },
   "titlePage": {
     "standardLayout": "ਮਿਆਰੀ",

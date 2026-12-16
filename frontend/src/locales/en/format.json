@@ -172,7 +172,11 @@
     "headerFooter": "Header & Footer",
     "headerFooterHint": "Page numbers, header and footer text, and where numbering starts.",
     "headerFooterSettings": "Header & Footer Settings…",
-    "resetDefault": "Reset Default"
+    "resetDefault": "Reset Default",
+    "pages": "Pages",
+    "sceneNewPage": "Start each scene on a new page",
+    "sceneNewPageHint": "An act heading at the top of a page stays with its first scene.",
+    "sceneNewPageFormat": "This format already starts every scene on a new page."
   },
   "titlePage": {
     "standardLayout": "Standard",

@@ -21,7 +21,7 @@ import { extractAvBodies, avParaStyle, type AvExportBody } from './avDocument';
 import { readColumnConfig } from '../editor/extensions/AvBlock';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { sanitizeExportFilename } from './exportFilename';
@@ -320,7 +320,8 @@ export async function odtBytes(
 
   /** Right-to-left text reads from the right edge, as it does on screen. */
   const rtlOf = (node: JSONContent) => (hasRtl(jsonBlockText(node)) ? 'style:writing-mode="rl-tb"' : '');
-  const forceBreakIds = getForceBreakIds();
+  const forceBreakIds = withLayoutBreaks(getForceBreakIds(), layout);
+  const breaksAt = (index: number) => jsonStartsOwnPage(bodyNodes[index], forceBreakIds, printingIdBefore(bodyNodes, index));
   const spaceBefore = getSpaceBefore();
   const lineSpacing = getLineSpacing();
   const firstBody = `style:master-page-name="First_20_Script_20_Page" style:page-number="${firstPrinted}"`;
@@ -330,7 +331,7 @@ export async function odtBytes(
     const type = STYLE_NAMES[node.type || 'general'] ? node.type || 'general' : 'general';
     const before = index === 0 ? 0 : (spaceBefore[type] ?? 0) * LINE_PT;
     const lineHeight = LINE_PT * lineSpacing.multiplierOf(node as { type?: string; attrs?: Record<string, unknown> });
-    const pageBreak = index > 0 && jsonStartsOwnPage(node, forceBreakIds) ? 'fo:break-before="page"' : '';
+    const pageBreak = index > 0 && breaksAt(index) ? 'fo:break-before="page"' : '';
     return styles.paragraph(styleId(STYLE_NAMES[type]),
       `fo:margin-top="${points(before)}" fo:line-height="${points(lineHeight)}" ${pageBreak} ${rtlOf(node)} ${index === 0 ? firstBody : ''}`.replace(/\s+/g, ' ').trim());
   };
@@ -419,7 +420,7 @@ export async function odtBytes(
       // Side by side in a borderless table, each column padded as the page pads it.
       const half = contentWidthIn / 2;
       const scale = Math.min(1, half / 3);
-      const lead = i === 0 || jsonStartsOwnPage(node, forceBreakIds)
+      const lead = i === 0 || breaksAt(i)
         ? `<text:p text:style-name="${plainParagraph(i, i > 0 ? 'fo:break-before="page"' : '')}"/>` : '';
       const cells = [0, 1].map((col) => (node.content?.[col]?.content ?? []).map((child, idx) => {
         const type = child.type || 'dialogue';
@@ -434,7 +435,7 @@ export async function odtBytes(
     if (node.type === 'avBlock') {
       const av = extractAvBodies({ type: 'doc', content: [node] })[0];
       if (!av) continue;
-      const lead = i === 0 || jsonStartsOwnPage(node, forceBreakIds)
+      const lead = i === 0 || breaksAt(i)
         ? `<text:p text:style-name="${plainParagraph(i, i > 0 ? 'fo:break-before="page"' : '')}"/>` : '';
       body.push(lead + await avTableXml(av, node, `AV${++tables}`));
       if (av.totalFormatted) {

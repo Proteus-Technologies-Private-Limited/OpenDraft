@@ -194,7 +194,8 @@
     "lengthCheck": "Check the script's length",
     "lengthCheckHint": "Script Health warns when a script in this format runs shorter or longer than this many pages.",
     "lengthMin": "Minimum pages",
-    "lengthMax": "Maximum pages"
+    "lengthMax": "Maximum pages",
+    "newPageFromLayout": "This script also starts every “{{label}}” on a new page, set in Format › Page Setup."
   },
   "select": {
     "title": "Script Format / Template",

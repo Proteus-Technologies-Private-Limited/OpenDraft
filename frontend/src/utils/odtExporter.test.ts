@@ -80,6 +80,17 @@ describe('ODT export', () => {
     expect(untitled).not.toContain('Title_20_Page');
   });
 
+  it('starts each scene on a new page when the script\'s page settings ask for it', async () => {
+    const scenes = doc(block('action', 'Before.'), block('sceneHeading', 'SCENE 1'), block('action', 'x'), block('sceneHeading', 'SCENE 2'), block('action', 'y'));
+    const breaks = async (layout: typeof DEFAULT_PAGE_LAYOUT) => {
+      const content = (await (await open(await odtBytes(scenes, 'T', layout))).xml('content.xml')).text;
+      const names = [...content.matchAll(/style:name="([^"]+)"[^>]*>\s*<style:paragraph-properties[^>]*fo:break-before="page"/g)].map((m) => m[1]);
+      return names.reduce((n, name) => n + content.split(`<text:p text:style-name="${name}">`).length - 1, 0);
+    };
+    expect(await breaks(DEFAULT_PAGE_LAYOUT)).toBe(0);
+    expect(await breaks({ ...DEFAULT_PAGE_LAYOUT, pageBreaksBefore: ['sceneHeading'] })).toBe(2);
+  });
+
   it('writes spaces and tabs as ODF keeps them', () => {
     expect(odfText(' a\tb   c')).toBe('<text:s/>a<text:tab/>b <text:s text:c="2"/>c');
   });

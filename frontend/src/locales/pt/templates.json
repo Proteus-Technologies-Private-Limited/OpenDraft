@@ -196,7 +196,8 @@
     "lengthCheck": "Verificar a extensão do roteiro",
     "lengthCheckHint": "A Verificação do roteiro avisa quando um roteiro neste formato tem menos ou mais páginas do que este intervalo.",
     "lengthMin": "Páginas mínimas",
-    "lengthMax": "Páginas máximas"
+    "lengthMax": "Páginas máximas",
+    "newPageFromLayout": "Este guião também começa cada «{{label}}» numa página nova, definido em Formatar › Configurar página."
   },
   "select": {
     "title": "Formato de roteiro / Modelo",

@@ -172,7 +172,11 @@
     "headerFooter": "हेडर और फ़ुटर",
     "headerFooterHint": "पेज नंबर, हेडर और फ़ुटर का टेक्स्ट, और नंबरिंग कहाँ से शुरू हो।",
     "headerFooterSettings": "हेडर और फ़ुटर सेटिंग्स…",
-    "resetDefault": "डिफ़ॉल्ट पर रीसेट करें"
+    "resetDefault": "डिफ़ॉल्ट पर रीसेट करें",
+    "pages": "पृष्ठ",
+    "sceneNewPage": "हर दृश्य नए पृष्ठ पर शुरू करें",
+    "sceneNewPageHint": "पृष्ठ के ऊपर अंक का शीर्षक अपने पहले दृश्य के साथ रहता है।",
+    "sceneNewPageFormat": "यह फ़ॉर्मैट पहले से हर दृश्य नए पृष्ठ पर शुरू करता है।"
   },
   "titlePage": {
     "standardLayout": "मानक",

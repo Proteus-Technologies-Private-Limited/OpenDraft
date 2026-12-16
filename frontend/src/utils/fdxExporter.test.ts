@@ -190,5 +190,7 @@ describe('FDX title page — a play\'s genre', () => {
     expect(fields.tpWrittenBy).toBe('A. Writer');
     // A screenplay's title page has no genre line.
     expect(titlePageFieldsFromLines(['TITLE', 'Written by', 'NAME']).tpGenre).toBe('');
+    // Nor is a TV episode title in the same place a genre.
+    expect(titlePageFieldsFromLines(['THE SHOW', 'Pilot', 'Written by', 'NAME']).tpGenre).toBe('');
   });
 });

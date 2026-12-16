@@ -172,7 +172,11 @@
     "headerFooter": "હેડર અને ફૂટર",
     "headerFooterHint": "પેજ નંબર, હેડર અને ફૂટરનો ટેક્સ્ટ, અને નંબરિંગ ક્યાંથી શરૂ થાય.",
     "headerFooterSettings": "હેડર અને ફૂટર સેટિંગ્સ…",
-    "resetDefault": "ડિફૉલ્ટ પર રીસેટ કરો"
+    "resetDefault": "ડિફૉલ્ટ પર રીસેટ કરો",
+    "pages": "પાનાં",
+    "sceneNewPage": "દરેક દૃશ્ય નવા પાના પર શરૂ કરો",
+    "sceneNewPageHint": "પાનાની ટોચે અંકનું શીર્ષક તેના પહેલા દૃશ્ય સાથે રહે છે.",
+    "sceneNewPageFormat": "આ ફોર્મેટ પહેલેથી જ દરેક દૃશ્ય નવા પાના પર શરૂ કરે છે."
   },
   "titlePage": {
     "standardLayout": "પ્રમાણભૂત",

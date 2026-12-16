@@ -375,6 +375,7 @@
     // Page Setup
     { page: 'Page Setup', title: 'Page Setup', section: '', text: 'Configure page dimensions margins layout. File page setup dialog.', url: 'page-setup.html' },
     { page: 'Page Setup', title: 'Settings', section: 'Settings', text: 'Page width 8.5 inches height 11 inches. US Letter. Top bottom left right margins. Header footer margins. Left margin 1.5 inches hole punches. Standard screenplay.', url: 'page-setup.html#settings' },
+    { page: 'Page Setup', title: 'Start Each Scene on a New Page', section: 'Starting each scene on a new page', text: 'scene page break new page each scene stage play act heading pages.', url: 'page-setup.html#scene-breaks' },
     { page: 'Page Setup', title: 'Headers & Footers', section: 'Headers & Footers', text: 'Format header footer dialog. Left center right zones. Dynamic fields page pages title date revision. Insert field buttons. Preview. Custom header custom footer.', url: 'page-setup.html#headers-footers' },
     { page: 'Page Setup', title: 'First Page Number', section: 'Headers & Footers', text: 'Show on first page checkbox. Page number missing on page 1 first page. Start showing on page. Screenplay first page not numbered industry standard. Title page never numbered.', url: 'page-setup.html#first-page' },
     { page: 'Page Setup', title: 'Starting Page Number', section: 'Headers & Footers', text: 'Start numbering at. Offset page numbers. Synopsis front matter on first page so script starts at page 2. Renumber.', url: 'page-setup.html#starting-number' },

@@ -192,7 +192,11 @@
     "headerFooter": "الرأس والتذييل",
     "headerFooterHint": "أرقام الصفحات ونص الرأس والتذييل وموضع بدء الترقيم.",
     "headerFooterSettings": "إعدادات الرأس والتذييل…",
-    "resetDefault": "إعادة التعيين إلى الافتراضي"
+    "resetDefault": "إعادة التعيين إلى الافتراضي",
+    "pages": "الصفحات",
+    "sceneNewPage": "ابدأ كل مشهد في صفحة جديدة",
+    "sceneNewPageHint": "يبقى عنوان الفصل في أعلى الصفحة مع أول مشهد فيه.",
+    "sceneNewPageFormat": "هذا التنسيق يبدأ كل مشهد في صفحة جديدة أصلًا."
   },
   "titlePage": {
     "standardLayout": "قياسي",
