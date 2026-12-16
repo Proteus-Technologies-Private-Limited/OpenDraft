@@ -103,7 +103,9 @@
       "resetSent": "Si un compte existe, un lien de réinitialisation a été envoyé.",
       "resetFailed": "Impossible d’envoyer le courriel de réinitialisation",
       "googleSignedIn": "Connecté avec Google",
-      "googleFailed": "Échec de la connexion avec Google"
+      "googleFailed": "Échec de la connexion avec Google",
+      "invalidEmail": "Cette adresse e-mail ne semble pas correcte. Vérifiez les fautes de frappe, comme une virgule à la place d'un point.",
+      "invalidDetails": "Vérifiez l'adresse e-mail et le mot de passe, puis réessayez."
     },
     "google": {
       "loadFailed": "Échec du chargement de Google Sign-In",

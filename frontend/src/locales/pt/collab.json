@@ -103,7 +103,9 @@
       "resetSent": "Se existir uma conta, um link de redefinição foi enviado.",
       "resetFailed": "Não foi possível enviar o e-mail de redefinição",
       "googleSignedIn": "Login com o Google realizado",
-      "googleFailed": "Falha no login com o Google"
+      "googleFailed": "Falha no login com o Google",
+      "invalidEmail": "Esse endereço de e-mail não parece correto. Verifique se há erros de digitação, como uma vírgula no lugar de um ponto.",
+      "invalidDetails": "Verifique o e-mail e a senha e tente novamente."
     },
     "google": {
       "loadFailed": "Falha ao carregar o Login do Google",
