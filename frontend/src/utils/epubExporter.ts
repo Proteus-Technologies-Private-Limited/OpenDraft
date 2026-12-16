@@ -140,7 +140,10 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
   const modified = (pkg.modified ?? new Date()).toISOString().replace(/\.\d+Z$/, 'Z');
   const docs = pkg.documents.length ? pkg.documents : [{ title, body: '', contents: true }];
   const file = (i: number) => `chapter-${i + 1}.xhtml`;
-  const listed = docs.map((d, i) => ({ ...d, i })).filter((d) => d.contents && d.title.trim());
+  const titled = docs.map((d, i) => ({ ...d, i })).filter((d) => d.contents && d.title.trim());
+  // EPUB needs at least one entry in the navigation list and the NCX: a book
+  // with no titled section lists its first page under the book's title.
+  const listed = titled.length ? titled : [{ ...docs[0], title, i: 0 }];
 
   const zip = new JSZip();
   // The mimetype entry must come first and be stored uncompressed.

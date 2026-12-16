@@ -271,6 +271,8 @@ interface FontContext {
   embedded: Map<string, EmbeddedFace>;
   /** Draw runs' text colours and highlights — PDFExportOptions.textColors. */
   textColors: boolean;
+  /** An embedded face that stands in for the built-in one (a book's serif), still with the Unicode fallbacks. */
+  face?: string;
 }
 
 /**
@@ -331,7 +333,8 @@ function drawnPieces(
   fonts: FontContext,
   opts: { freeFlow?: boolean } = {},
 ): DrawnPiece[] {
-  const base = baseFaceFor(family, fonts);
+  const standard = baseFaceFor(family, fonts);
+  const base = fonts.face ?? standard;
   const asBase = (s: string): DrawnPiece => ({
     text: s,
     face: base,
@@ -341,7 +344,7 @@ function drawnPieces(
 
   const pieces = isOwnFont(family, fonts)
     ? [asBase(text)]
-    : segmentByFace(text, fonts.fallbacks, { latinBase: base === 'courier', sansBase: base === 'helvetica' }).map((segment): DrawnPiece => (segment.fallback
+    : segmentByFace(text, fonts.fallbacks, { latinBase: standard === 'courier', sansBase: standard === 'helvetica' }).map((segment): DrawnPiece => (segment.fallback
       ? {
         text: segment.fallback.shaped ? segment.text : segment.fallback.shape(segment.text),
         face: segment.fallback.id,
@@ -512,8 +515,8 @@ export interface FreeFlowText {
   draw(line: string, x: number, y: number, bold?: boolean, italic?: boolean): void;
 }
 
-export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks, family = 'Helvetica'): FreeFlowText {
-  const fonts: FontContext = { courierSpace: 0, fallbacks, embedded: new Map(), textColors: false };
+export function freeFlowText(pdf: jsPDF, fallbacks: UnicodeFallbacks, family = 'Helvetica', face?: string): FreeFlowText {
+  const fonts: FontContext = { courierSpace: 0, fallbacks, embedded: new Map(), textColors: false, ...(face ? { face } : {}) };
   const pieces = (line: string, bold: boolean, italic: boolean) => {
     const visual = visualRuns([{ text: line, bold, italic, underline: false }]).map((run) => run.text).join('');
     return drawnPieces(visual, family, fonts, { freeFlow: true });

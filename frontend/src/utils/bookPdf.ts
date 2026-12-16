@@ -18,7 +18,8 @@ import {
   type Book, type BookBlock, type BookLabels, type BookLayout, type BookMatter, type BookSection,
 } from './bookModel';
 import type { Run } from './nodeText';
-import { embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
+import { hasRtl } from './bidi';
+import { embedBookSerif, embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
 import { addBookmarks, setDocumentInfo, type PdfBookmark } from './pdfDocumentInfo';
 
 export interface TrimSize { id: string; width: number; height: number }
@@ -87,6 +88,17 @@ function words(runs: Run[]): Array<Word | 'break'> {
   }
   flush();
   return out;
+}
+
+/** Whether a paragraph reads right to left: its first strong letter is Hebrew or Arabic. */
+export function isRtlParagraph(runs: Run[]): boolean {
+  for (const run of runs) {
+    for (const ch of run.text) {
+      if (hasRtl(ch)) return true;
+      if (/\p{L}/u.test(ch)) return false;
+    }
+  }
+  return false;
 }
 
 export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): BookPdfLayout {
@@ -181,10 +193,22 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
     return lines;
   };
 
-  const drawLine = (line: Line, x: number, at: number, width: number) => {
+  /** A right-to-left line is set from the right edge, its words (and a word's styled pieces) leftwards. */
+  const drawLine = (line: Line, x: number, at: number, width: number, rtl = false) => {
     const natural = line.words.reduce((n, w) => n + wordW(w), 0);
     const gaps = line.words.length - 1;
     const gap = !line.hard && gaps > 0 ? (width - natural) / gaps : spaceW;
+    if (rtl) {
+      let cx = x + width;
+      for (const w of line.words) {
+        for (const s of w) {
+          cx -= measure(s.text, size, s.bold, s.italic);
+          text(cx, at, s.text, size, s.bold, s.italic, s.underline);
+        }
+        cx -= gap;
+      }
+      return;
+    }
     let cx = x;
     for (const w of line.words) {
       for (const s of w) {
@@ -197,8 +221,10 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
 
   const paragraph = (runs: Run[], first: boolean, dropCap: boolean) => {
     const items = words(runs);
+    const rtl = isRtlParagraph(runs);
     let cap: { text: string; size: number; width: number } | null = null;
-    if (dropCap) {
+    // A drop cap is a left-to-right convention; a right-to-left paragraph opens without one.
+    if (dropCap && !rtl) {
       const firstWord = items.find((i): i is Word => i !== 'break');
       const seg = firstWord?.[0];
       // An opening quotation mark goes down with the letter it opens.
@@ -225,7 +251,7 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
       for (let n = 0; n < take; n++, i++) {
         const at = y + size;
         const shift = i < capLines ? cap!.width : i === 0 && !first ? indent : 0;
-        drawLine(lines[i], left() + shift, at, textW - shift);
+        drawLine(lines[i], left() + (rtl ? 0 : shift), at, textW - shift, rtl);
         if (i === 0 && cap) text(left(), y + size + 2 * leading, cap.text, cap.size);
         y += leading;
       }
@@ -421,10 +447,10 @@ function drawnText(book: Book, matter: BookMatter, labels: BookLabels): StyledTe
 
 export async function bookToPdf(book: Book, opts: BookPdfOptions): Promise<Uint8Array> {
   const { default: JsPDF } = await import('jspdf');
-  const pdf: jsPDF = new JsPDF({ unit: 'pt', format: [opts.trim.width * PT, opts.trim.height * PT], orientation: 'portrait' });
+  const pdf: jsPDF = new JsPDF({ unit: 'pt', format: [opts.trim.width * PT, opts.trim.height * PT], orientation: 'portrait', putOnlyUsedFonts: true });
   const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawnText(book, opts.matter, opts.labels)), 0);
   const { freeFlowText } = await import('./pdfExporter');
-  const out = freeFlowText(pdf, fonts, FAMILY);
+  const out = freeFlowText(pdf, fonts, FAMILY, (await embedBookSerif(pdf)) ?? undefined);
   const measure: Measure = (text, size, bold, italic) => {
     pdf.setFontSize(size);
     return out.measure(text, bold, italic);

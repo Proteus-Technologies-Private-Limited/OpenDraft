@@ -3,8 +3,10 @@
  * print-ready PDF at a trade trim size (utils/bookModel, bookEpub, bookPdf).
  *
  * The title and author come from the title page. The layout choices are
- * remembered for every book; the copyright page, dedication and About the
- * Author are remembered per script, since they belong to one book.
+ * remembered on this device for every book; the copyright page, dedication and
+ * About the Author belong to one book, so they are kept in the script itself
+ * (its document data, under `book`) and travel with it to other devices and
+ * collaborators. Whatever was typed is kept however the dialog is closed.
  */
 import React, { useMemo, useState } from 'react';
 import type { JSONContent } from '@tiptap/core';
@@ -16,6 +18,7 @@ import {
   CHAPTER_STYLES, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
 } from '../utils/bookModel';
 import { TRIM_SIZES } from '../utils/bookPdf';
+import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
 
 type Format = 'epub' | 'pdf';
@@ -23,7 +26,8 @@ type Format = 'epub' | 'pdf';
 interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean }
 
 const LAYOUT_KEY = 'opendraft-book-export';
-const matterKey = (script: string) => `opendraft-book-matter:${script}`;
+/** The script's document-data key for its front and back matter. */
+export const BOOK_MATTER_KEY = 'book';
 const DEFAULTS: Remembered = {
   format: 'pdf', trim: '5.5x8.5', rectoChapters: true,
   chapterStyle: 'classic', ornament: 'asterisks', dropCaps: true, contents: true,
@@ -41,27 +45,49 @@ function read<T extends object>(key: string, fallback: T): T {
 interface Props {
   doc: JSONContent;
   documentTitle: string;
-  /** Names the script the front and back matter are remembered for. */
-  scriptKey: string;
   onClose: () => void;
 }
 
-const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, scriptKey, onClose }) => {
+function savedMatter(): Partial<BookMatter> {
+  const saved = pluginRegistry.getDocumentData<Partial<BookMatter>>(BOOK_MATTER_KEY);
+  if (!saved || typeof saved !== 'object') return {};
+  const out: Partial<BookMatter> = {};
+  for (const key of ['copyright', 'dedication', 'aboutAuthor'] as const) {
+    if (typeof saved[key] === 'string') out[key] = saved[key];
+  }
+  return out;
+}
+
+const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
   const { t, i18n } = useTranslation(['tools', 'common']);
   const book = useMemo(() => scriptToBook(doc, documentTitle), [doc, documentTitle]);
   const [opts, setOpts] = useState<Remembered>(() => read(LAYOUT_KEY, DEFAULTS));
-  const [matter, setMatter] = useState<BookMatter>(() => read(matterKey(scriptKey), {
-    copyright: titlePageEntries(doc.content ?? []).Copyright ?? '', dedication: '', aboutAuthor: '',
+  const [initialMatter] = useState<BookMatter>(() => ({
+    copyright: titlePageEntries(doc.content ?? []).Copyright ?? '', dedication: '', aboutAuthor: '', ...savedMatter(),
   }));
+  const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof Remembered>(key: K, value: Remembered[K]) => setOpts((o) => ({ ...o, [key]: value }));
   const chapters = book.sections.filter((s) => s.kind === 'chapter' && s.title).length;
 
+  /** Remember the layout here and the matter in the script; the script is only touched when the matter changed. */
+  const keep = () => {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(opts)); } catch { /* a full quota keeps the defaults */ }
+    const changed = (['copyright', 'dedication', 'aboutAuthor'] as const).some((k) => matter[k] !== initialMatter[k]);
+    if (changed) {
+      try { pluginRegistry.setDocumentData(BOOK_MATTER_KEY, matter); } catch (err) { console.warn('[book export] matter not kept:', err); }
+    }
+  };
+  const close = () => {
+    if (busy) return;
+    keep();
+    onClose();
+  };
+
   const exportNow = async () => {
     setBusy(true);
     try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify(opts));
-      localStorage.setItem(matterKey(scriptKey), JSON.stringify(matter));
+      keep();
       const layout: BookLayout = { chapterStyle: opts.chapterStyle, ornament: opts.ornament, dropCaps: opts.dropCaps, contents: opts.contents };
       const labels = { contents: t('bookExport.contentsHeading'), aboutAuthor: t('bookExport.aboutAuthorHeading') };
       const [{ saveFile }, { sanitizeExportFilename }] = await Promise.all([import('../utils/fileOps'), import('../utils/exportFilename')]);
@@ -101,7 +127,7 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, scriptKey, onC
   );
 
   return (
-    <ModalOverlay className="dialog-overlay" onClick={onClose}>
+    <ModalOverlay className="dialog-overlay" onClick={close}>
       <div
         className="dialog-box pdf-export-dialog book-export-dialog"
         onClick={(e) => e.stopPropagation()}
@@ -171,7 +197,7 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, scriptKey, onC
           <p className="pdf-export-hint">{t(opts.format === 'pdf' ? 'bookExport.pdfHint' : 'bookExport.epubHint')}</p>
         </div>
         <div className="dialog-actions">
-          <button onClick={onClose}>{t('common:cancel')}</button>
+          <button onClick={close}>{t('common:cancel')}</button>
           <button className="dialog-primary" onClick={() => { void exportNow(); }} disabled={busy}>
             {t('bookExport.export')}
           </button>

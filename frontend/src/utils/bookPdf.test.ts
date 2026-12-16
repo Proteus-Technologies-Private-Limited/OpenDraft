@@ -55,4 +55,30 @@ describe('bookToPdf', () => {
       expect(all).toContain(s);
     }
   });
+
+  it('embeds its serif, so print-on-demand services accept the file', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string) => {
+      const name = String(url).replace(/^\/fonts\//, '');
+      return new Response(readFileSync(join(__dirname, '../../public/fonts', name)));
+    }) as typeof fetch;
+    try {
+      const bytes = await bookToPdf(scriptToBook(doc, 'x'), {
+        trim: TRIM_SIZES[3],
+        layout: { chapterStyle: 'classic', ornament: 'asterisks', dropCaps: false, contents: false },
+        matter: { copyright: '', dedication: '', aboutAuthor: '' },
+        labels: { contents: 'Contents', aboutAuthor: 'About the Author' },
+        rectoChapters: false,
+        language: 'en',
+      });
+      const raw = new TextDecoder('latin1').decode(bytes);
+      expect(raw).toMatch(/\/BaseFont \/LiberationSerif/);
+      expect(raw).toMatch(/\/FontFile2/);
+      expect(raw).not.toMatch(/\/BaseFont \/Times-/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
 });

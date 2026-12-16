@@ -871,6 +871,36 @@ async function readWithProgress(
   return bytes;
 }
 
+/**
+ * The serif a book is printed in (utils/bookPdf). Print-on-demand services
+ * refuse a PDF whose fonts are not embedded, and jsPDF's Times never is, so the
+ * book embeds Liberation Serif, metric-compatible with Times New Roman.
+ */
+export const BOOK_SERIF_FONT_ID = 'LiberationSerif';
+const BOOK_SERIF_FILES: Record<FontStyle, string> = {
+  normal: '/fonts/LiberationSerif-Regular.ttf',
+  bold: '/fonts/LiberationSerif-Bold.ttf',
+  italic: '/fonts/LiberationSerif-Italic.ttf',
+  bolditalic: '/fonts/LiberationSerif-BoldItalic.ttf',
+};
+
+/**
+ * Embed the book serif in `pdf`. Returns its font id, or null when the files
+ * cannot be read, and the book is then set in the built-in Times. A style that
+ * fails to load is drawn from the regular face.
+ */
+export async function embedBookSerif(pdf: jsPDF): Promise<string | null> {
+  const regular = await fetchFont(BOOK_SERIF_FILES.normal, 'Liberation Serif');
+  if (!regular) return null;
+  for (const style of ['normal', 'bold', 'italic', 'bolditalic'] as const) {
+    const data = style === 'normal' ? regular : (await fetchFont(BOOK_SERIF_FILES[style], 'Liberation Serif')) ?? regular;
+    const vfsName = `${BOOK_SERIF_FONT_ID}-${style}.ttf`;
+    pdf.addFileToVFS(vfsName, data);
+    pdf.addFont(vfsName, BOOK_SERIF_FONT_ID, style);
+  }
+  return BOOK_SERIF_FONT_ID;
+}
+
 async function fetchFont(
   url: string,
   label: string,

@@ -84,6 +84,28 @@ describe('bookToEpub', () => {
   });
 });
 
+describe('bookToEpub with no titled sections', () => {
+  it('still lists one entry, so the navigation and NCX are valid', async () => {
+    const zip = await JSZip.loadAsync(await bookToEpub(scriptToBook({ type: 'doc', content: [el('action', 'Only prose.')] }, 'Draft'), {
+      language: 'en', layout: { ...layout, contents: false }, matter: { copyright: '', dedication: '', aboutAuthor: '' }, labels,
+    }));
+    expect(await zip.file('OEBPS/nav.xhtml')!.async('string')).toMatch(/<ol><li><a href="chapter-1\.xhtml">[^<]+<\/a><\/li><\/ol>/);
+    expect(await zip.file('OEBPS/toc.ncx')!.async('string')).toContain('<navPoint id="np1"');
+  });
+});
+
+describe('right-to-left paragraphs', () => {
+  it('sets the words from the right edge leftwards, with no drop cap', () => {
+    const rtlBook = scriptToBook({ type: 'doc', content: [el('sceneHeading', 'One'), el('action', 'שלום עולם יפה')] }, 'x');
+    const result = layoutBook(rtlBook, pdfOptions, measure);
+    const words = result.pages.flatMap((p) => p.ops).filter((op) => op.t === 'text' && ['שלום', 'עולם', 'יפה'].includes(op.text));
+    expect(words.map((op) => (op.t === 'text' ? op.text : ''))).toEqual(['שלום', 'עולם', 'יפה']);
+    const xs = words.map((op) => (op.t === 'text' ? op.x : 0));
+    expect(xs[0]).toBeGreaterThan(xs[1]);
+    expect(xs[1]).toBeGreaterThan(xs[2]);
+  });
+});
+
 describe('layoutBook', () => {
   const book = scriptToBook(script(), 'x');
 

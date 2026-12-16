@@ -6003,7 +6003,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <PublishBookDialog
         doc={bookDoc}
         documentTitle={documentTitle}
-        scriptKey={currentScriptId ?? documentTitle}
         onClose={() => setBookDoc(null)}
       />
     )}
