@@ -33,6 +33,7 @@ import './styles/screenplay.css';
 import './styles/avScript.css';
 import './styles/tableRead.css';
 import { SyncIssuesPanel } from './components/SyncIssues';
+import BeatPictureUploads from './components/BeatPictureUploads';
 
 function App() {
   useSyncExternalStore(pluginRegistry.subscribe, pluginRegistry.getRevision, pluginRegistry.getRevision);
@@ -102,6 +103,7 @@ function App() {
       <LinkedFileSync />
       <PdfImportPreviewHost />
       <SyncIssuesPanel />
+      <BeatPictureUploads />
     </>
   );
 }

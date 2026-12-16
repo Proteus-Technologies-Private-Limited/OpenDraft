@@ -8,6 +8,8 @@ import { panelResize } from '../utils/panelResize';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation, Trans } from 'react-i18next';
 import { t as tg } from '../i18n';
+import { offerBeatPictures } from '../services/beatPictureUpload';
+import { pendingBeatPictures } from '../utils/beatPictures';
 import { templatePlaceholder } from '../editor/elementLabels';
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
@@ -3703,6 +3705,11 @@ const ScreenplayEditor: React.FC = () => {
 
     const timer = setTimeout(() => {
       if (scriptSwitchingRef.current || editor.isDestroyed) return;
+      // Beat Board photos still inside the script become project files too,
+      // each uploaded on its own (#406; services/beatPictureUpload).
+      const pictures = pendingBeatPictures(useEditorStore.getState().beats,
+        (n) => tg('story:beatBoard.pictures.untitled', { n }));
+      if (pictures.length) offerBeatPictures(currentProject.id, currentScriptId, pictures);
       const content = editor.getJSON();
       if (!docHasInlineImageBytes(content) && !docHasScratchImages(content)) {
         migratedImagesForRef.current = key;

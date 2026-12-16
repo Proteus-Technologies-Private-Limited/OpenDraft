@@ -554,7 +554,8 @@
       "refused": "La nube no lo aceptó",
       "network": "No se pudo conectar con la nube",
       "local": "No se pudo leer ni escribir en este dispositivo",
-      "live": "Su copia en la nube se edita en una sesión en directo, así que no se pueden enviar los cambios de este dispositivo"
+      "live": "Su copia en la nube se edita en una sesión en directo, así que no se pueden enviar los cambios de este dispositivo",
+      "drops": "La subida se interrumpe una y otra vez. Puede que el archivo sea demasiado grande para esta conexión"
     },
     "editorNotice": "Este guion no está sincronizado y requiere una decisión.",
     "gone": "Este elemento ya se sincronizó o ya no está en el proyecto.",

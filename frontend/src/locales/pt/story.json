@@ -535,6 +535,36 @@
       "suggesting": "Essa cena não pode ser vinculada enquanto você está sugerindo. Peça ao roteirista que a vincule.",
       "linkFailed": "Não foi possível vincular o beat a essa cena.",
       "sceneGone": "Essa cena não está mais no roteiro."
+    },
+    "pictures": {
+      "askTitle": "Imagens grandes no quadro de beats",
+      "askBody": "Algumas imagens do quadro de beats são grandes ({{size}} no total). Cada uma é enviada ao projeto como um arquivo próprio. Comprimi-las antes torna o roteiro mais rápido de salvar, sincronizar e abrir.",
+      "askHint": "A compressão faz cada imagem caber em {{pixels}} pixels no lado maior. A cópia comprimida substitui a original no quadro de beats.",
+      "compress": "Comprimir e enviar",
+      "keepOriginals": "Manter originais",
+      "notNow": "Agora não",
+      "panelTitle": "Imagens do quadro de beats",
+      "progress": "{{done}} de {{total}} enviadas",
+      "chip": "Imagens {{done}}/{{total}}",
+      "hide": "Ocultar",
+      "keepsGoing": "Os envios continuam enquanto você trabalha. Cada imagem fica no roteiro até ser enviada com sucesso.",
+      "retry": "Tentar novamente",
+      "compressRetry": "Comprimir e tentar novamente",
+      "retryFailed": "Tentar de novo os envios com falha",
+      "untitled": "Beat {{n}}",
+      "readFailed": "Não foi possível ler a imagem",
+      "status": {
+        "waiting": "Aguardando",
+        "compressing": "Comprimindo…",
+        "uploading": "Enviando…",
+        "done": "Enviada · {{size}}"
+      },
+      "problem": {
+        "tooLarge": "Grande demais para enviar",
+        "quota": "Seu armazenamento está cheio",
+        "network": "Não foi possível acessar o servidor",
+        "other": "Falha no envio"
+      }
     }
   },
   "characters": {

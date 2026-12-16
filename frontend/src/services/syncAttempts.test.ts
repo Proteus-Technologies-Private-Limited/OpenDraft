@@ -14,6 +14,7 @@ const { ApiError } = await import('./api') as unknown as { ApiError: new (status
 const { CloudUnreachable } = await import('./cloudApi');
 const {
   MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, isLiveRefusal, needsDecision, problemOf, recordFailure, retryIsPointless,
+  LARGE_UPLOAD_BYTES, SyncAttempts,
 } = await import('./syncAttempts');
 
 describe('sync attempts', () => {
@@ -88,5 +89,24 @@ describe('sync attempts', () => {
     expect(isDue(record, Number.MAX_SAFE_INTEGER)).toBe(false);
     expect(needsDecision(record)).toBe(false);
     expect(recordFailure(record, 'upload:a', 'upload', 'a.mov', 'quota', 5).kept).toBe(1);
+  });
+
+  it('counts a large upload that never gets an answer to the limit, instead of retrying it quietly for ever (#406)', async () => {
+    const attempts = new SyncAttempts([], async () => {}, async () => {});
+    for (let i = 0; i < MAX_SYNC_ATTEMPTS; i++) {
+      await attempts.fail('upload:big', 'upload', 'Beat 1.jpg', new CloudUnreachable('dropped'), LARGE_UPLOAD_BYTES + 1);
+    }
+    expect(attempts.get('upload:big')!.problem).toBe('drops');
+    expect(needsDecision(attempts.get('upload:big'))).toBe(true);
+
+    // A small file, or a server error on a large one, is still an outage: retried at the longest wait.
+    for (let i = 0; i < MAX_SYNC_ATTEMPTS + 2; i++) {
+      await attempts.fail('upload:small', 'upload', 'a.jpg', new CloudUnreachable('dropped'), 1024);
+      await attempts.fail('upload:busy', 'upload', 'b.jpg', new ApiError(503), LARGE_UPLOAD_BYTES + 1);
+    }
+    expect(attempts.get('upload:small')!.problem).toBe('network');
+    expect(needsDecision(attempts.get('upload:small'))).toBe(false);
+    expect(attempts.get('upload:busy')!.problem).toBe('network');
+    expect(needsDecision(attempts.get('upload:busy'))).toBe(false);
   });
 });
