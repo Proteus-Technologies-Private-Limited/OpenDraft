@@ -62,12 +62,17 @@ export function elementDescription(id: string): string | undefined {
   }
 }
 
-/** Translated display name of a revision colour. The stored name never
- *  changes; an older name such as "2nd Blue" shows as the colour it now is. */
+/** Translated display name of a revision colour (the stored name, e.g. "2nd Blue", never changes). */
 export function revisionColorLabel(name: string): string {
   const color = findRevisionColor(name);
   if (!color) return name;
   try {
+    switch (color.slug) {
+      case '2nd-blue': return t('editor:revisionColors.secondBlue');
+      case '2nd-pink': return t('editor:revisionColors.secondPink');
+      case '2nd-yellow': return t('editor:revisionColors.secondYellow');
+      case '2nd-green': return t('editor:revisionColors.secondGreen');
+    }
     const base = baseColorLabel(color.base);
     if (!base) return color.name;
     if (color.round === 2) return t('editor:revisionColors.double', { color: base });

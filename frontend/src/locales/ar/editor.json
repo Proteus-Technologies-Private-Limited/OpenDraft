@@ -186,6 +186,10 @@
     "salmon": "سلموني",
     "cherry": "كرزي",
     "tan": "أسمر",
+    "secondBlue": "أزرق ثانٍ",
+    "secondPink": "وردي ثانٍ",
+    "secondYellow": "أصفر ثانٍ",
+    "secondGreen": "أخضر ثانٍ",
     "double": "{{color}} ثانٍ",
     "triple": "{{color}} ثالث"
   },

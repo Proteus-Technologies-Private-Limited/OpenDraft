@@ -1860,7 +1860,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     revisionHistory: st.revisionMode ? withRevisionColor(st.revisionHistory, color) : st.revisionHistory,
   })),
   advanceRevisionColor: () => set((st) => {
-    const color = nextRevisionColor(st.revisionColor);
+    const color = nextRevisionColor(st.revisionColor, st.revisionSettings.sequence);
     return { revisionMode: true, revisionColor: color, revisionHistory: withRevisionColor(st.revisionHistory, color) };
   }),
   setRevisionHistory: (h) => set({ revisionHistory: h }),

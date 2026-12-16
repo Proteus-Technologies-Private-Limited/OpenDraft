@@ -57,9 +57,8 @@ export function fountainRevisionNote(color: string, settings?: RevisionSettings 
 export function parseFountainRevisionNote(note: string): string | null {
   const m = /^(\S{1,2}) (.+) revision$/u.exec(note.trim());
   if (!m || /[\p{L}\p{N}]/u.test(m[1])) return null;
-  // "2nd Blue" is how OpenDraft wrote Double Blue before Tan joined the sequence.
-  const color = findRevisionColor(m[2]);
-  return color && (color.name === m[2] || /^2nd [A-Z]/.test(m[2])) ? color.name : null;
+  const color = REVISION_COLORS.find((c) => c.name === m[2]);
+  return color ? color.name : null;
 }
 
 // ── Fade In / OSF ────────────────────────────────────────────────────────

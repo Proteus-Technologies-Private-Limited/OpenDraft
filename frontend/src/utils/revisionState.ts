@@ -8,7 +8,7 @@
  */
 import { useEditorStore, type RevisionHistoryEntry } from '../stores/editorStore';
 import {
-  findRevisionColor, normalizeRevisionSettings, DEFAULT_REVISION_COLOR, type RevisionSettings,
+  findRevisionColor, inferRevisionSequence, normalizeRevisionSettings, DEFAULT_REVISION_COLOR, type RevisionSettings,
 } from '../editor/revisionColors';
 
 export interface RevisionState {
@@ -34,11 +34,18 @@ export function readRevisionState(content: Record<string, unknown> | null | unde
   const color = typeof c._revisionColor === 'string' && c._revisionColor.trim()
     ? (findRevisionColor(c._revisionColor)?.name ?? c._revisionColor)
     : DEFAULT_REVISION_COLOR;
+  const revisionHistory = parseHistory(c._revisionHistory);
+  const settings = normalizeRevisionSettings(c._revisionSettings);
   return {
     revisionMode: c._revisionMode === true,
     revisionColor: color,
-    revisionHistory: parseHistory(c._revisionHistory),
-    revisionSettings: normalizeRevisionSettings(c._revisionSettings),
+    revisionHistory,
+    // A script saved before there was a choice keeps the order it was being
+    // revised in: switching it would change what Next Revision Color gives.
+    revisionSettings: {
+      ...settings,
+      sequence: settings.sequence ?? inferRevisionSequence([color, ...revisionHistory.map((h) => h.color)]),
+    },
   };
 }
 

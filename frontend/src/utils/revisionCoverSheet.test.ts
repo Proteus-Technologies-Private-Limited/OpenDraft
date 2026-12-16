@@ -30,7 +30,7 @@ describe('coverSheetEntries', () => {
       block('action', 'A dog waits.'),
       block('sceneHeading', 'INT. ATTIC - NIGHT', 'Pink', { sceneNumber: '43' }),
       block('action', 'Dust everywhere.', 'Pink'),
-      block('sceneHeading', 'OMITTED', '2nd Blue', { sceneNumber: '44', omitted: true }),
+      block('sceneHeading', 'OMITTED', 'Double Blue', { sceneNumber: '44', omitted: true }),
       block('sceneHeading', 'INT. HALL - DAY', 'Blue', { sceneNumber: '45' }),
       block('action', 'Half new.', 'Blue'),
       block('action', 'Half old.'),
@@ -40,7 +40,7 @@ describe('coverSheetEntries', () => {
     { label: '2', colors: ['Blue'] },
     { label: '3', colors: ['Blue', 'Pink'] },
     { label: '3A', colors: ['Pink'] },
-    { label: '5', colors: ['2nd Blue'] },
+    { label: '5', colors: ['Double Blue'] },
   ];
 
   it('lists each revision once, in sequence order, with its pages and scenes', () => {
@@ -57,6 +57,29 @@ describe('coverSheetEntries', () => {
     ]);
     expect(double.pages).toEqual(['5']);
     expect(double.omittedScenes).toEqual([{ number: '44', heading: 'OMITTED' }]);
+  });
+
+  it('does not count a scene that was only edited as new', () => {
+    const edited: JSONContent = {
+      type: 'doc',
+      content: [
+        { type: 'sceneHeading', attrs: { sceneNumber: '7' }, content: [text('INT. SHED - '), text('NIGHT', 'Pink')] },
+        { type: 'action', content: [text('She '), text('runs', 'Pink'), text(' out.')] },
+      ],
+    };
+    expect(coverSheetEntries(edited, [], { sceneNumbersVisible: true })).toEqual([]);
+  });
+
+  it('counts an inserted scene in the round that inserted it, not a later edit', () => {
+    const inserted: JSONContent = {
+      type: 'doc',
+      content: [
+        { type: 'sceneHeading', attrs: { sceneNumber: '42A' }, content: [text('EXT. DOCK - ', 'Blue'), text('NIGHT', 'Pink')] },
+        block('action', 'Gulls.', 'Blue'),
+      ],
+    };
+    const entries = coverSheetEntries(inserted, [], { sceneNumbersVisible: true });
+    expect(entries.map((e) => [e.color, e.newScenes.length])).toEqual([['Blue', 1]]);
   });
 
   it('leaves numbers off while scene numbers are hidden', () => {

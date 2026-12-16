@@ -182,6 +182,10 @@
     "salmon": "Somon",
     "cherry": "Vişne",
     "tan": "Ten rengi",
+    "secondBlue": "2. mavi",
+    "secondPink": "2. pembe",
+    "secondYellow": "2. sarı",
+    "secondGreen": "2. yeşil",
     "double": "{{color}} (2. tur)",
     "triple": "{{color}} (3. tur)"
   },

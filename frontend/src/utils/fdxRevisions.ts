@@ -25,14 +25,14 @@ export interface FDXRevisionImport {
   colors: string[];
 }
 
-/** "Blue Rev.", "Blue Revision", "2nd Blue", "BLUE" → "Blue" / "Double Blue". */
+/** "Blue Rev.", "Blue Revision", "Second Blue", "BLUE" → "Blue" / "2nd Blue". */
 export function colorFromRevisionName(name: string): string | null {
   const cleaned = name
     .replace(/\b(rev(ision)?s?)\.?/gi, '')
     .replace(/\bpages?\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  // findRevisionColor reads "Second Blue", "2nd Blue" and "Double Blue" alike.
+  // findRevisionColor also reads "Second Blue" as 2nd Blue and "Dbl. Tan" as Double Tan.
   return findRevisionColor(cleaned)?.name ?? null;
 }
 
@@ -120,6 +120,8 @@ export function parseFDXRevisions(xmlDoc: Pick<Document, 'getElementsByTagName'>
       markChar,
       marks: perRevision,
       colorPages: block.getAttribute('ShowPageColor') === 'Yes',
+      // A file revised in the classic 2nd colours carries on in them.
+      sequence: [...colorById.values()].some((c) => findRevisionColor(c)?.classic) ? 'classic' : 'standard',
     },
     colors: [...colorById.values()],
   };

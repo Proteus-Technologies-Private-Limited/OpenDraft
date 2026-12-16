@@ -292,7 +292,7 @@ import {
   FaPaperclip,
   FaClosedCaptioning,
 } from 'react-icons/fa';
-import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
+import { nextRevisionColor, pickerColors } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
@@ -1481,6 +1481,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
+  const revisionSequence = useEditorStore((s) => s.revisionSettings.sequence);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
   const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -4309,14 +4311,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
               icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
-              children: REVISION_COLORS.map((c) => ({
+              children: pickerColors(revisionSequence ?? 'standard', [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
                 ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),
             },
             {
               icon: <FaStepForward />, label: t('menu:tools.nextRevisionColor'),
-              title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor)) }),
+              title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor, revisionSequence)) }),
               action: () => {
                 advanceRevisionColor();
                 showToast(t('menu:toasts.revisingIn', { color: revisionColorLabel(useEditorStore.getState().revisionColor) }), 'info');

@@ -98,6 +98,10 @@
     "perRevision": "Mark for each revision",
     "perRevisionHelp": "Leave a revision blank to use the mark above. A line carrying more than one revision shows the latest one’s mark.",
     "markFor": "Mark for the {{color}} revision",
+    "sequence": "Color order",
+    "sequenceStandard": "Standard: … Cherry, Tan, Double White, Double Blue …",
+    "sequenceClassic": "Classic: … Cherry, 2nd Blue, 2nd Pink, 2nd Yellow, 2nd Green",
+    "sequenceHelp": "The order Next Revision Color goes in. Scripts that were already being revised keep the classic order; colors already used keep their names either way.",
     "colorPages": "Print revised pages on colored paper",
     "colorPagesHelp": "PDF and Print tint each revised page in its latest revision’s color, so it can be told apart without colored stock.",
     "cover": {

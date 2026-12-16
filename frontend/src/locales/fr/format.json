@@ -99,6 +99,10 @@
     "perRevision": "Marque pour chaque révision",
     "perRevisionHelp": "Laissez une révision vide pour utiliser la marque ci-dessus. Une ligne portant plusieurs révisions affiche la marque de la plus récente.",
     "markFor": "Marque de la révision {{color}}",
+    "sequence": "Ordre des couleurs",
+    "sequenceStandard": "Standard : … Cerise, Fauve, Blanc double, Bleu double …",
+    "sequenceClassic": "Classique : … Cerise, 2e bleu, 2e rose, 2e jaune, 2e vert",
+    "sequenceHelp": "L’ordre que suit Couleur de révision suivante. Les scripts déjà en révision gardent l’ordre classique ; les couleurs déjà utilisées gardent leur nom dans les deux cas.",
     "colorPages": "Imprimer les pages révisées sur du papier de couleur",
     "colorPagesHelp": "Le PDF et l’impression teintent chaque page révisée de la couleur de sa dernière révision, pour les distinguer sans papier de couleur.",
     "cover": {

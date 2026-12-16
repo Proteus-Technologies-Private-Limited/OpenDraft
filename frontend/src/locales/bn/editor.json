@@ -182,6 +182,10 @@
     "salmon": "স্যামন",
     "cherry": "চেরি",
     "tan": "ট্যান",
+    "secondBlue": "২য় নীল",
+    "secondPink": "২য় গোলাপি",
+    "secondYellow": "২য় হলুদ",
+    "secondGreen": "২য় সবুজ",
     "double": "২য় {{color}}",
     "triple": "৩য় {{color}}"
   },

@@ -182,6 +182,10 @@
     "salmon": "Salmon",
     "cherry": "Cherry",
     "tan": "Tan",
+    "secondBlue": "2nd Blue",
+    "secondPink": "2nd Pink",
+    "secondYellow": "2nd Yellow",
+    "secondGreen": "2nd Green",
     "double": "Double {{color}}",
     "triple": "Triple {{color}}"
   },

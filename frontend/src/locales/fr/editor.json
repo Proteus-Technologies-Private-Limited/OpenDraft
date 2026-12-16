@@ -183,6 +183,10 @@
     "salmon": "Saumon",
     "cherry": "Cerise",
     "tan": "Fauve",
+    "secondBlue": "2e bleu",
+    "secondPink": "2e rose",
+    "secondYellow": "2e jaune",
+    "secondGreen": "2e vert",
     "double": "{{color}} double",
     "triple": "{{color}} triple"
   },

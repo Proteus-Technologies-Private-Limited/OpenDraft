@@ -184,6 +184,10 @@
     "salmon": "Лососевая",
     "cherry": "Вишнёвая",
     "tan": "Рыжевато-коричневая",
+    "secondBlue": "2-я синяя",
+    "secondPink": "2-я розовая",
+    "secondYellow": "2-я жёлтая",
+    "secondGreen": "2-я зелёная",
     "double": "{{color}} (2-й круг)",
     "triple": "{{color}} (3-й круг)"
   },

@@ -182,6 +182,10 @@
     "salmon": "సాల్మన్",
     "cherry": "చెర్రీ",
     "tan": "టాన్",
+    "secondBlue": "2వ నీలం",
+    "secondPink": "2వ గులాబీ",
+    "secondYellow": "2వ పసుపు",
+    "secondGreen": "2వ ఆకుపచ్చ",
     "double": "2వ {{color}}",
     "triple": "3వ {{color}}"
   },

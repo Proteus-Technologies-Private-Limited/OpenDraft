@@ -98,6 +98,10 @@
     "perRevision": "Her revizyon için işaret",
     "perRevisionHelp": "Yukarıdaki işareti kullanmak için bir revizyonu boş bırakın. Birden fazla revizyon taşıyan satırda en son revizyonun işareti görünür.",
     "markFor": "{{color}} revizyonu için işaret",
+    "sequence": "Renk sırası",
+    "sequenceStandard": "Standart: … Vişne, Ten rengi, Beyaz (2. tur), Mavi (2. tur) …",
+    "sequenceClassic": "Klasik: … Vişne, 2. mavi, 2. pembe, 2. sarı, 2. yeşil",
+    "sequenceHelp": "Sonraki Revizyon Rengi'nin izlediği sıra. Zaten revize edilen senaryolar klasik sırayı korur; kullanılmış renkler her iki durumda da adlarını korur.",
     "colorPages": "Revize sayfaları renkli kâğıda yazdır",
     "colorPagesHelp": "PDF ve Yazdır, her revize sayfayı en son revizyonunun renginde boyar; böylece renkli kâğıt olmadan da ayırt edilebilir.",
     "cover": {

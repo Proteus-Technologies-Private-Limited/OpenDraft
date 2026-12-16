@@ -10,6 +10,7 @@
 import type { JSONContent } from '@tiptap/react';
 import { findRevisionColor, revisionRank } from '../editor/revisionColors';
 import { blockRevision } from './revisionExport';
+import { REVISION_ATTR } from '../editor/revisionMarks';
 import { jsonBlockText, shownSceneNumber } from './nodeText';
 import type { RevisedPage } from './pdfExporter';
 
@@ -68,29 +69,56 @@ export function coverSheetEntries(
   content.forEach((node, i) => {
     if (node.type !== 'sceneHeading') return;
     sceneIndex++;
-    const headingRevision = blockRevision(node);
-    if (!headingRevision) return;
-    const color = canonical(headingRevision);
-    const rawNumber = node.attrs?.sceneNumber != null ? String(node.attrs.sceneNumber).trim() : '';
     const scene: CoverSheetScene = {
       number: opts.sceneNumbersVisible ? shownSceneNumber(node.attrs, sceneIndex) : '',
       heading: jsonBlockText(node).trim(),
     };
     if (node.attrs?.omitted === true) {
-      entry(color).omittedScenes.push(scene);
+      // Omitting rewrites the heading in the colour it is omitted in.
+      const color = blockRevision(node);
+      if (color) entry(color).omittedScenes.push(scene);
       return;
     }
-    // New in this revision: an inserted A-number, or a scene written wholly
-    // in this colour. A heading merely retyped in it is a changed scene.
-    let whole = true;
-    for (let j = i + 1; j < content.length && !SCENE_BOUNDARIES.has(content[j].type ?? ''); j++) {
-      const rev = blockRevision(content[j]);
-      if (!rev || canonical(rev) !== color) { whole = false; break; }
-    }
-    if (INSERTED_NUMBER.test(rawNumber) || whole) entry(color).newScenes.push(scene);
+    const rawNumber = node.attrs?.sceneNumber != null ? String(node.attrs.sceneNumber).trim() : '';
+    const color = INSERTED_NUMBER.test(rawNumber)
+      // An inserted number (42A) belongs to the round that inserted the
+      // heading: the oldest one on it, whatever was retyped since.
+      ? earliestRevision(runColors(node))
+      : wholeSceneColor(content, i);
+    if (color) entry(color).newScenes.push(scene);
   });
 
   return [...entries.values()].sort((a, b) => revisionRank(a.color) - revisionRank(b.color));
+}
+
+/** The revision of every text run in `node` (null for an unrevised run). */
+function runColors(node: JSONContent, out: Array<string | null> = []): Array<string | null> {
+  if (node.type === 'text') {
+    if (node.text) {
+      const mark = node.marks?.find((m) => m.type === 'textStyle' && m.attrs?.[REVISION_ATTR]);
+      out.push(mark ? canonical(String(mark.attrs![REVISION_ATTR])) : null);
+    }
+    return out;
+  }
+  for (const child of node.content ?? []) runColors(child, out);
+  return out;
+}
+
+function earliestRevision(colors: Array<string | null>): string | null {
+  let best: string | null = null;
+  for (const c of colors) if (c && (best === null || revisionRank(c) < revisionRank(best))) best = c;
+  return best;
+}
+
+/** The colour a scene was written in when every text run of it, heading
+ *  included, carries that one revision; null otherwise. */
+function wholeSceneColor(content: JSONContent[], headingIndex: number): string | null {
+  const colors = runColors(content[headingIndex]);
+  for (let j = headingIndex + 1; j < content.length && !SCENE_BOUNDARIES.has(content[j].type ?? ''); j++) {
+    runColors(content[j], colors);
+  }
+  const first = colors[0];
+  return first && colors.every((c) => c === first) ? first : null;
 }
 
 /**

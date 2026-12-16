@@ -182,6 +182,10 @@
     "salmon": "سالمونی",
     "cherry": "گیلاسی",
     "tan": "قهوه‌ای روشن",
+    "secondBlue": "آبی دوم",
+    "secondPink": "صورتی دوم",
+    "secondYellow": "زرد دوم",
+    "secondGreen": "سبز دوم",
     "double": "{{color}} دوم",
     "triple": "{{color}} سوم"
   },

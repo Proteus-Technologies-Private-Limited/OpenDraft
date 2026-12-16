@@ -2659,6 +2659,10 @@ body {
   .rev-mark[data-rev="salmon"]::before           { content: var(--rev-mark-salmon, var(--rev-mark, '*')); }
   .rev-mark[data-rev="cherry"]::before           { content: var(--rev-mark-cherry, var(--rev-mark, '*')); }
   .rev-mark[data-rev="tan"]::before              { content: var(--rev-mark-tan, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-blue"]::before         { content: var(--rev-mark-2nd-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-pink"]::before         { content: var(--rev-mark-2nd-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-yellow"]::before       { content: var(--rev-mark-2nd-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-green"]::before        { content: var(--rev-mark-2nd-green, var(--rev-mark, '*')); }
   .rev-mark[data-rev="double-white"]::before     { content: var(--rev-mark-double-white, var(--rev-mark, '*')); }
   .rev-mark[data-rev="double-blue"]::before      { content: var(--rev-mark-double-blue, var(--rev-mark, '*')); }
   .rev-mark[data-rev="double-pink"]::before      { content: var(--rev-mark-double-pink, var(--rev-mark, '*')); }
@@ -2682,25 +2686,70 @@ body {
 }
 
 /* View the colours: revised text in its revision's colour. Screen only.
-   `$=` takes in the Double and Triple rounds ("double-blue") with their first. */
-.rev-mark[data-rev$="blue"]     { --rev-ink: #2f5f9e; }
-.rev-mark[data-rev$="pink"]     { --rev-ink: #b03a72; }
-.rev-mark[data-rev$="yellow"]   { --rev-ink: #8a7400; }
-.rev-mark[data-rev$="green"]    { --rev-ink: #2e7d32; }
-.rev-mark[data-rev$="goldenrod"]{ --rev-ink: #8b6508; }
-.rev-mark[data-rev$="buff"]     { --rev-ink: #7a5c33; }
-.rev-mark[data-rev$="salmon"]   { --rev-ink: #c0503f; }
-.rev-mark[data-rev$="cherry"]   { --rev-ink: #b02525; }
-.rev-mark[data-rev$="tan"]      { --rev-ink: #6b4a2b; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="blue"]    { --rev-ink: #6fa8dc; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="pink"]    { --rev-ink: #e06c9f; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="yellow"]  { --rev-ink: #f4d35e; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="green"]   { --rev-ink: #6abf69; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="goldenrod"]{ --rev-ink: #daa520; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="buff"]    { --rev-ink: #d2b48c; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="salmon"]  { --rev-ink: #fa8072; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="cherry"]  { --rev-ink: #e05555; }
-:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev$="tan"]     { --rev-ink: #c8a27a; }
+   A later round has a deeper ink than its first, so the two can be told apart;
+   the classic 2nd colours keep the inks they always had. */
+.rev-mark[data-rev="blue"]        { --rev-ink: #2f5f9e; }
+.rev-mark[data-rev="pink"]        { --rev-ink: #b03a72; }
+.rev-mark[data-rev="yellow"]      { --rev-ink: #8a7400; }
+.rev-mark[data-rev="green"]       { --rev-ink: #2e7d32; }
+.rev-mark[data-rev="goldenrod"]   { --rev-ink: #8b6508; }
+.rev-mark[data-rev="buff"]        { --rev-ink: #7a5c33; }
+.rev-mark[data-rev="salmon"]      { --rev-ink: #c0503f; }
+.rev-mark[data-rev="cherry"]      { --rev-ink: #b02525; }
+.rev-mark[data-rev="tan"]         { --rev-ink: #6b4a2b; }
+.rev-mark[data-rev="2nd-blue"]    { --rev-ink: #1f4e79; }
+.rev-mark[data-rev="2nd-pink"]    { --rev-ink: #8e3563; }
+.rev-mark[data-rev="2nd-yellow"]  { --rev-ink: #6f5f00; }
+.rev-mark[data-rev="2nd-green"]   { --rev-ink: #256b25; }
+.rev-mark[data-rev="double-blue"] { --rev-ink: #1f4e79; }
+.rev-mark[data-rev="double-pink"] { --rev-ink: #8e3563; }
+.rev-mark[data-rev="double-yellow"]{ --rev-ink: #6f5f00; }
+.rev-mark[data-rev="double-green"]{ --rev-ink: #256b25; }
+.rev-mark[data-rev="double-goldenrod"]{ --rev-ink: #6e5006; }
+.rev-mark[data-rev="double-buff"] { --rev-ink: #5e4626; }
+.rev-mark[data-rev="double-salmon"]{ --rev-ink: #9c3a2c; }
+.rev-mark[data-rev="double-cherry"]{ --rev-ink: #8a1c1c; }
+.rev-mark[data-rev="double-tan"]  { --rev-ink: #54391f; }
+.rev-mark[data-rev="triple-blue"] { --rev-ink: #173a5c; }
+.rev-mark[data-rev="triple-pink"] { --rev-ink: #6c2849; }
+.rev-mark[data-rev="triple-yellow"]{ --rev-ink: #574a00; }
+.rev-mark[data-rev="triple-green"]{ --rev-ink: #1b521b; }
+.rev-mark[data-rev="triple-goldenrod"]{ --rev-ink: #543d04; }
+.rev-mark[data-rev="triple-buff"] { --rev-ink: #47351c; }
+.rev-mark[data-rev="triple-salmon"]{ --rev-ink: #7a2c21; }
+.rev-mark[data-rev="triple-cherry"]{ --rev-ink: #6b1515; }
+.rev-mark[data-rev="triple-tan"]  { --rev-ink: #3f2b17; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="blue"]       { --rev-ink: #6fa8dc; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="pink"]       { --rev-ink: #e06c9f; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="yellow"]     { --rev-ink: #f4d35e; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="green"]      { --rev-ink: #6abf69; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="goldenrod"]  { --rev-ink: #daa520; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="buff"]       { --rev-ink: #d2b48c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="salmon"]     { --rev-ink: #fa8072; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="cherry"]     { --rev-ink: #e05555; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="tan"]        { --rev-ink: #c8a27a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-blue"]   { --rev-ink: #7aaee0; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-pink"]   { --rev-ink: #d77fae; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-yellow"] { --rev-ink: #e0c84e; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-green"]  { --rev-ink: #6cc46c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-blue"]{ --rev-ink: #7aaee0; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-pink"]{ --rev-ink: #d77fae; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-yellow"]{ --rev-ink: #e0c84e; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-green"]{ --rev-ink: #6cc46c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-goldenrod"]{ --rev-ink: #e8b84a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-buff"]{ --rev-ink: #e0c8a4; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-salmon"]{ --rev-ink: #ff9a8c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-cherry"]{ --rev-ink: #f07a7a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-tan"] { --rev-ink: #dcbc98; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-blue"]{ --rev-ink: #9cc4ec; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-pink"]{ --rev-ink: #e8a2c6; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-yellow"]{ --rev-ink: #ecd97a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-green"]{ --rev-ink: #90d690; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-goldenrod"]{ --rev-ink: #f0cb74; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-buff"]{ --rev-ink: #eadabe; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-salmon"]{ --rev-ink: #ffb6ac; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-cherry"]{ --rev-ink: #f59c9c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-tan"] { --rev-ink: #e8d0b4; }
 /* !important: revised text may also carry its own inline colour, and showing
    which round it belongs to is the whole point of this view. White has none. */
 @media screen {
@@ -3589,6 +3638,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .revision-settings-color.used { color: var(--fd-text); font-weight: 600; }
 .revision-settings-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--fd-border); flex-shrink: 0; }
 .revision-settings-name { flex: 1; }
+.revision-settings-sequence { margin-top: 16px; }
+.revision-settings-sequence .od-select { flex: 1; min-width: 0; }
 .revision-settings-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 14px; color: var(--fd-text); cursor: pointer; }
 .revision-settings-check input { margin-top: 3px; }
 .revision-settings-error { margin: 12px 0 0; font-size: 13px; color: #dc2626; }
@@ -11932,6 +11983,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 /* A later round of the same colour: one inner ring for Double, two for Triple. */
 .ctx-color-swatch[data-color^="double-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); }
 .ctx-color-swatch[data-color^="triple-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(0, 0, 0, 0.45); }
+/* The classic 2nd colours keep the swatches they always had. */
+.ctx-color-swatch[data-color="2nd-blue"]   { background: #4682b4; }
+.ctx-color-swatch[data-color="2nd-pink"]   { background: #c76193; }
+.ctx-color-swatch[data-color="2nd-yellow"] { background: #e0c84e; }
+.ctx-color-swatch[data-color="2nd-green"]  { background: #4ea64e; }
 /* Scrollbar for submenu */
 .ctx-submenu::-webkit-scrollbar { width: 6px; }
 .ctx-submenu::-webkit-scrollbar-track { background: transparent; }
