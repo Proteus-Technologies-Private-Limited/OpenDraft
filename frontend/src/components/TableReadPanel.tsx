@@ -10,6 +10,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react';
 import type { TFunction } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
+import { singleKeyShortcutsOn } from '../stores/accessibilityStore';
+import { LINE_GAPS } from '../stores/voiceSettingsStore';
 import {
   FaPlay, FaPause, FaStop, FaStepBackward, FaStepForward, FaFastBackward, FaFastForward,
   FaCog, FaTimes, FaMicrophoneAlt, FaEye, FaCheck,
@@ -73,7 +75,7 @@ function startReading(editor: Editor) {
 }
 
 const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
-  const { t } = useTranslation('tools');
+  const { t } = useTranslation(['tools', 'a11y']);
   const {
     lines, current, word, status, error, engineLabel, voices, casting,
     rehearsing, yourTurn, revealed, listening, rehearsePrompt,
@@ -219,6 +221,8 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
     // A focused button keeps Space: Show line reveals, it doesn't skip.
     if (e.key === ' ' && target.closest('button')) return;
+    // Space as a bare-key command can be turned off (Settings › Accessibility, WCAG 2.1.4).
+    if (e.key === ' ' && !singleKeyShortcutsOn()) return;
     if (e.key === ' ' && useTableReadStore.getState().yourTurn) { e.preventDefault(); endTurn(); }
     else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -532,6 +536,19 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
             onKeyUp={() => player.restartCurrentLine()}
             aria-label={t('tableRead.readingSpeed')}
           />
+        </label>
+        <label className="table-read-speed">
+          <span>{t('a11y:timing.lineGap')}</span>
+          <Select
+            value={String(options.lineGap)}
+            onChange={(e) => setOptions({ lineGap: Number(e.target.value) })}
+            aria-label={t('a11y:timing.lineGap')}
+            title={t('a11y:timing.lineGapTip')}
+          >
+            {LINE_GAPS.map((s) => (
+              <option key={s} value={String(s)}>{s === 0 ? t('a11y:timing.lineGapNone') : t('a11y:timing.seconds', { count: s })}</option>
+            ))}
+          </Select>
         </label>
       </div>
     </div>

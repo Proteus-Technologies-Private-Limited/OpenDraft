@@ -8,6 +8,7 @@
 import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/core';
 import { uuid } from './uuid';
+import { cleanLanguageTag } from '../editor/extensions/Language';
 
 export interface EpubOptions {
   /** Also names an opening section that comes before the first chapter. */
@@ -37,6 +38,9 @@ function inline(nodes: JSONContent[] = []): string {
     for (const mark of n.marks ?? []) {
       const tag = MARK_TAGS[mark.type];
       if (tag) html = `<${tag}>${html}</${tag}>`;
+      // A passage in another language (Format › Language of Text).
+      const lang = mark.type === 'textStyle' ? cleanLanguageTag(mark.attrs?.lang) : null;
+      if (lang) html = `<span xml:lang="${esc(lang)}" lang="${esc(lang)}">${html}</span>`;
     }
     return html;
   }).join('');

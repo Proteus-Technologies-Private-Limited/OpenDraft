@@ -83,7 +83,15 @@ export interface TableReadOptions {
   rehearsalMask: RehearsalMask;
   /** Run Lines: move on by itself once the line has been said, by listening to the microphone. */
   rehearsalListen: boolean;
+  /**
+   * Extra seconds of silence after each line, for a listener who needs more
+   * time between lines (WCAG 2.2.1). 0 keeps the natural pauses.
+   */
+  lineGap: number;
 }
+
+/** The pauses offered between lines, in seconds. */
+export const LINE_GAPS = [0, 1, 2, 3, 5] as const;
 
 export interface VoiceSettingsState {
   enginePreference: EnginePreference;
@@ -135,6 +143,7 @@ export const DEFAULT_TABLE_READ_OPTIONS: TableReadOptions = {
   rate: 1,
   rehearsalMask: 'initials',
   rehearsalListen: false,
+  lineGap: 0,
 };
 
 type Persisted = Omit<VoiceSettingsState,
@@ -157,6 +166,11 @@ const DEFAULTS: Persisted = {
   narratorVoice: {},
   options: DEFAULT_TABLE_READ_OPTIONS,
 };
+
+function clampGap(gap: unknown): number {
+  const n = typeof gap === 'number' && Number.isFinite(gap) ? gap : 0;
+  return Math.min(10, Math.max(0, n));
+}
 
 function clampRate(rate: unknown): number {
   const n = typeof rate === 'number' && Number.isFinite(rate) ? rate : 1;
@@ -194,10 +208,11 @@ export function loadVoiceSettings(raw: string | null): Persisted {
   if (parsed.options && typeof parsed.options === 'object') {
     const o = parsed.options as Record<string, unknown>;
     for (const k of Object.keys(DEFAULT_TABLE_READ_OPTIONS) as (keyof TableReadOptions)[]) {
-      if (k === 'rate' || k === 'rehearsalMask') continue;
+      if (k === 'rate' || k === 'rehearsalMask' || k === 'lineGap') continue;
       if (typeof o[k] === 'boolean') (opts as Record<string, unknown>)[k] = o[k];
     }
     opts.rate = clampRate(o.rate);
+    opts.lineGap = clampGap(o.lineGap);
     if (REHEARSAL_MASKS.includes(o.rehearsalMask as RehearsalMask)) opts.rehearsalMask = o.rehearsalMask as RehearsalMask;
   }
   return {

@@ -386,6 +386,14 @@
     { page: 'Keyboard Shortcuts', title: 'Formatting Shortcuts', section: 'Formatting', text: 'Cmd B bold. Cmd I italic. Cmd U underline.', url: 'keyboard-shortcuts.html#formatting-shortcuts' },
     { page: 'Keyboard Shortcuts', title: 'Element Shortcuts', section: 'Elements', text: 'Cmd 1 scene heading. Cmd 2 action. Cmd 3 character. Cmd 4 dialogue. Cmd 5 parenthetical. Cmd 6 transition. Cmd 7 general. Cmd 8 shot.', url: 'keyboard-shortcuts.html#elements' },
 
+    // Accessibility
+    { page: 'Accessibility', title: 'Accessibility', section: '', text: 'Accessibility screen reader keyboard only contrast zoom timing language. System Settings Accessibility. Help button.', url: 'accessibility.html' },
+    { page: 'Accessibility', title: 'Screen Readers', section: 'Screen Readers', text: 'Screen reader announces element scene page. Where Am I Ctrl Shift L Cmd Shift L. Speaker revision colour author tag language. NVDA JAWS Narrator Orca.', url: 'accessibility.html#screen-readers' },
+    { page: 'Accessibility', title: 'Working Without a Mouse', section: 'Keyboard', text: 'Move button instead of dragging. Alt arrow keys Home End. Index cards outline beat board visual boards shooting schedule storyboard AV columns. Single-key shortcuts off speech input.', url: 'accessibility.html#keyboard' },
+    { page: 'Accessibility', title: 'Contrast, Colour and Text', section: 'Seeing', text: 'Increase contrast high contrast black white. Follow system prefers contrast. Not by colour alone underline styles colour names. Wider text spacing. Zoom pinch reflow. Forced colours reduced motion.', url: 'accessibility.html#seeing' },
+    { page: 'Accessibility', title: 'More Time', section: 'Timing', text: 'Pause teleprompter slower faster. Table Read pause between lines. Run Lines no time limit. Sprint pause resume add five minutes one minute warning.', url: 'accessibility.html#timing' },
+    { page: 'Accessibility', title: 'Text in Another Language', section: 'Languages', text: 'Format Language of Text. Mark passage character lines another language. Screen reader Table Read voice spell check dictionary EPUB lang.', url: 'accessibility.html#languages' },
+
     // Plugin & Add-on Development
     { page: 'Plugin & Add-on Development', title: 'Plugin & Add-on Development', section: '', text: 'Plugins add-ons extend OpenDraft developer guide. Turn add-ons on off System Settings Add-ons. Optional features AI assistant privacy what leaves your device delete saved settings API key.', url: 'plugin-development.html' },
     { page: 'Plugin & Add-on Development', title: 'The Plugin Object', section: 'Plugin Object', text: 'pluginRegistry register id name version optIn description privacy settings onActivate onDeactivate forgetSettings menuItems panels right-sidebar status-bar routes editorExtensions importers exporters reports grammarProviders.', url: 'plugin-development.html#plugin-object' },

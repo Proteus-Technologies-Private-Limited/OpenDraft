@@ -59,6 +59,14 @@
   "tools:statistics.timing.total"
  ],
  "fr": [
+  "a11y:colors.indigo",
+  "a11y:colors.orange",
+  "a11y:colors.violet",
+  "a11y:settings.contrastStandard",
+  "a11y:timing.addFive",
+  "a11y:timing.pause",
+  "a11y:where.page",
+  "a11y:where.summaryNoScene",
   "addons:assistant.assistant",
   "addons:assistant.plugin.panel",
   "backup:backupSettings.intervalMinutes_other",
