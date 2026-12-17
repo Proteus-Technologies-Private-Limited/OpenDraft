@@ -15980,6 +15980,11 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 .writing-heatmap-legend { display: flex; align-items: center; gap: 3px; margin-top: 6px; font-size: 11px; color: var(--fd-text-muted); flex-wrap: wrap; }
 .writing-heatmap-legend .writing-heatmap-cell { width: 10px; height: 10px; }
 .writing-heatmap-private { margin-left: auto; font-style: italic; }
+.writing-heatmap.has-range .writing-heatmap-cell:not(.in-range):not(.is-future) { opacity: 0.4; }
+.writing-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.writing-range input[type="date"] { font: inherit; padding: 2px 4px; }
+.writing-range-totals { flex-basis: 100%; margin: 0; color: var(--fd-text-muted); }
+.writing-authorship { margin: 10px 0 0; font-size: 13px; color: var(--fd-text-muted); }
 /* ============ STORY TIMELINE (View → Story Timeline) ============
    Plotlines as rows across the scenes, each scene as wide as its screen
    time. The label column and the tracks share one row height, so a

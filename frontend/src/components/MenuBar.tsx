@@ -200,6 +200,7 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
+  FaFingerprint,
   FaUserTag,
   FaImages,
   FaFilter,
@@ -4252,6 +4253,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaBullseye />, label: t('menu:tools.writingGoalsSprints'),
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
+        },
+        {
+          icon: <FaFingerprint />, label: t('menu:tools.authorshipRecord'), title: t('menu:tools.authorshipRecordTip'),
+          action: () => { if (editor) void import('../utils/authorshipRecordExport').then((m) => m.saveAuthorshipRecord(editor)); },
+          disabled: !editor,
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },

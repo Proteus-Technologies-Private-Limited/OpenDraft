@@ -142,7 +142,19 @@
     "cellTitle_other": "{{date}} : {{count}} mots",
     "less": "Moins",
     "more": "Plus",
-    "private": "Compté uniquement sur cet appareil."
+    "private": "Compté uniquement sur cet appareil.",
+    "range": {
+      "label": "Période",
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "last30": "30 derniers jours",
+      "year": "Cette année",
+      "custom": "Période personnalisée",
+      "from": "Du",
+      "to": "Au",
+      "totals": "Mots : {{words}} · Pages : {{pages}} · Jours : {{days}} · Jours d’écriture : {{writingDays}}",
+      "best": "Meilleur jour : {{date}} ({{words}} mots)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint : {{count}} mot jusqu’ici",
@@ -922,5 +934,57 @@
     "everyone": "Tout le monde",
     "keys": "Espace : lecture ou pause · ↑ ↓ : vitesse · + − : taille",
     "empty": "Rien à lire ici."
+  },
+  "authorship": {
+    "button": "Relevé d’auteur…",
+    "buttonHint": "Un PDF daté des sessions d’écriture, des archivages et des empreintes de version de ce script.",
+    "saved": "Relevé d’auteur enregistré.",
+    "title": "Relevé d’auteur",
+    "generated": "Établi le {{date}}",
+    "untitled": "Sans titre",
+    "none": "Aucun",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "col": {
+      "item": "Élément",
+      "value": "Détails",
+      "date": "Date",
+      "start": "Début",
+      "end": "Fin",
+      "duration": "Durée",
+      "words": "Mots",
+      "pages": "Pages",
+      "sessions": "Sessions",
+      "version": "Version (empreinte)",
+      "message": "Note d’archivage",
+      "by": "Par",
+      "name": "Nom",
+      "characters": "Caractères",
+      "share": "Part"
+    },
+    "row": {
+      "script": "Script",
+      "length": "Longueur actuelle",
+      "lengthValue": "{{words}} mots, {{pages}} pages",
+      "fingerprint": "Empreinte du texte actuel (SHA-256)",
+      "firstSession": "Première session relevée",
+      "lastSession": "Dernière session relevée",
+      "sessions": "Sessions d’écriture relevées",
+      "days": "Jours d’écriture",
+      "time": "Temps passé à écrire",
+      "wordsWritten": "Mots écrits pendant les sessions",
+      "checkIns": "Archivages",
+      "firstCheckIn": "Premier archivage",
+      "authors": "Qui a écrit quoi",
+      "method": "Méthode"
+    },
+    "method": "Établi sur cet appareil par OpenDraft à partir de son propre journal d’écriture, de l’historique des versions et de Qui a écrit quoi. Rien n’a été envoyé nulle part et aucune IA n’a été utilisée. Les sessions sont relevées depuis la première fois que cet appareil a compté l’écriture de ce script.",
+    "sessionsTitle": "Sessions d’écriture",
+    "sessionsSummary": "Une pause de plus de 30 minutes ouvre une nouvelle session. Les importations et les grands collages ne sont pas comptés.",
+    "daysTitle": "Mots par jour",
+    "checkInsTitle": "Archivages",
+    "checkInsSummary": "Chaque empreinte de version identifie le projet tel qu’il a été archivé.",
+    "authorsTitle": "Qui a écrit quoi",
+    "authorsSummary": "Relevé pour le texte saisi pendant une collaboration en direct."
   }
 }

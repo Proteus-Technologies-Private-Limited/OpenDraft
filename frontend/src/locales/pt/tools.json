@@ -142,7 +142,19 @@
     "cellTitle_other": "{{date}}: {{count}} palavras",
     "less": "Menos",
     "more": "Mais",
-    "private": "Contadas apenas neste dispositivo."
+    "private": "Contadas apenas neste dispositivo.",
+    "range": {
+      "label": "Período",
+      "week": "Esta semana",
+      "month": "Este mês",
+      "last30": "Últimos 30 dias",
+      "year": "Este ano",
+      "custom": "Intervalo personalizado",
+      "from": "De",
+      "to": "Até",
+      "totals": "Palavras: {{words}} · Páginas: {{pages}} · Dias: {{days}} · Dias com escrita: {{writingDays}}",
+      "best": "Melhor dia: {{date}} ({{words}} palavras)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint: {{count}} palavra até agora",
@@ -922,5 +934,57 @@
     "everyone": "Todos",
     "keys": "Espaço: reproduzir ou pausar · ↑ ↓: velocidade · + −: tamanho",
     "empty": "Nada para ler aqui."
+  },
+  "authorship": {
+    "button": "Registro de autoria…",
+    "buttonHint": "Um PDF datado das sessões de escrita, check-ins e impressões digitais de versão deste roteiro.",
+    "saved": "Registro de autoria salvo.",
+    "title": "Registro de autoria",
+    "generated": "Gerado em {{date}}",
+    "untitled": "Sem título",
+    "none": "Nenhum registrado",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "col": {
+      "item": "Item",
+      "value": "Detalhes",
+      "date": "Data",
+      "start": "Início",
+      "end": "Fim",
+      "duration": "Tempo",
+      "words": "Palavras",
+      "pages": "Páginas",
+      "sessions": "Sessões",
+      "version": "Versão (hash)",
+      "message": "Nota do check-in",
+      "by": "Por",
+      "name": "Nome",
+      "characters": "Caracteres",
+      "share": "Parcela"
+    },
+    "row": {
+      "script": "Roteiro",
+      "length": "Tamanho atual",
+      "lengthValue": "{{words}} palavras, {{pages}} páginas",
+      "fingerprint": "Impressão digital do texto atual (SHA-256)",
+      "firstSession": "Primeira sessão registrada",
+      "lastSession": "Última sessão registrada",
+      "sessions": "Sessões de escrita registradas",
+      "days": "Dias com escrita",
+      "time": "Tempo escrevendo",
+      "wordsWritten": "Palavras escritas nas sessões",
+      "checkIns": "Check-ins",
+      "firstCheckIn": "Primeiro check-in",
+      "authors": "Quem escreveu o quê",
+      "method": "Como foi feito"
+    },
+    "method": "Feito neste dispositivo pelo OpenDraft a partir do seu próprio registro de escrita, histórico de versões e Quem escreveu o quê. Nada foi enviado a lugar nenhum e nenhuma IA foi usada. As sessões são registradas desde a primeira vez que este dispositivo contou escrita neste roteiro.",
+    "sessionsTitle": "Sessões de escrita",
+    "sessionsSummary": "Uma pausa de mais de 30 minutos inicia uma nova sessão. Importações e colagens grandes não contam.",
+    "daysTitle": "Palavras por dia",
+    "checkInsTitle": "Check-ins",
+    "checkInsSummary": "Cada hash de versão é uma impressão digital do projeto como estava no check-in.",
+    "authorsTitle": "Quem escreveu o quê",
+    "authorsSummary": "Registrado para texto digitado durante a colaboração ao vivo."
   }
 }

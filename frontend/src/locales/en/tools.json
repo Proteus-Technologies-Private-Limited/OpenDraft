@@ -136,7 +136,19 @@
     "cellTitle_other": "{{date}}: {{count}} words",
     "less": "Less",
     "more": "More",
-    "private": "Counted on this device only."
+    "private": "Counted on this device only.",
+    "range": {
+      "label": "Period",
+      "week": "This week",
+      "month": "This month",
+      "last30": "Last 30 days",
+      "year": "This year",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To",
+      "totals": "Words: {{words}} · Pages: {{pages}} · Days: {{days}} · Days with writing: {{writingDays}}",
+      "best": "Best day: {{date}} ({{words}} words)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint: {{count}} words so far",
@@ -882,5 +894,57 @@
     "everyone": "Everyone",
     "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
     "empty": "Nothing to read here."
+  },
+  "authorship": {
+    "button": "Authorship record…",
+    "buttonHint": "A dated PDF of this script's writing sessions, check-ins and version fingerprints.",
+    "saved": "Authorship record saved.",
+    "title": "Authorship Record",
+    "generated": "Made on {{date}}",
+    "untitled": "Untitled",
+    "none": "None recorded",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "col": {
+      "item": "Item",
+      "value": "Details",
+      "date": "Date",
+      "start": "Start",
+      "end": "End",
+      "duration": "Time",
+      "words": "Words",
+      "pages": "Pages",
+      "sessions": "Sessions",
+      "version": "Version (hash)",
+      "message": "Check-in note",
+      "by": "By",
+      "name": "Name",
+      "characters": "Characters",
+      "share": "Share"
+    },
+    "row": {
+      "script": "Script",
+      "length": "Length now",
+      "lengthValue": "{{words}} words, {{pages}} pages",
+      "fingerprint": "Fingerprint of the text now (SHA-256)",
+      "firstSession": "First logged session",
+      "lastSession": "Last logged session",
+      "sessions": "Writing sessions logged",
+      "days": "Days with writing",
+      "time": "Time spent writing",
+      "wordsWritten": "Words written in sessions",
+      "checkIns": "Check-ins",
+      "firstCheckIn": "First check-in",
+      "authors": "Who Wrote What",
+      "method": "How this was made"
+    },
+    "method": "Made on this device by OpenDraft from its own writing log, version history and Who Wrote What. Nothing was sent anywhere and no AI was used. Sessions are logged from the first time this device counted writing in this script.",
+    "sessionsTitle": "Writing Sessions",
+    "sessionsSummary": "A pause of more than 30 minutes starts a new session. Imports and large pastes are not counted.",
+    "daysTitle": "Words per Day",
+    "checkInsTitle": "Check-ins",
+    "checkInsSummary": "Each version hash is a fingerprint of the project as it was checked in.",
+    "authorsTitle": "Who Wrote What",
+    "authorsSummary": "Recorded for text typed during live collaboration."
   }
 }

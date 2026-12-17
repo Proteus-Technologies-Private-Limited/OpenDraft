@@ -247,3 +247,93 @@ export function lastSevenDays(history: WritingHistory, today: Date): number {
   }
   return total;
 }
+
+/** Words and pages written between two days, both included. */
+export interface RangeTotals {
+  words: number;
+  pages: number;
+  /** Calendar days in the range. */
+  days: number;
+  /** Days in the range with anything written. */
+  writingDays: number;
+  /** The day with the most words, or null when nothing was written. */
+  best: { key: string; words: number } | null;
+}
+
+/** Totals for `from`–`to` (`YYYY-MM-DD`, local time, in either order). */
+export function rangeTotals(history: WritingHistory, from: string, to: string): RangeTotals {
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  const [y, m, d] = a.split('-').map(Number);
+  const out: RangeTotals = { words: 0, pages: 0, days: 0, writingDays: 0, best: null };
+  for (let date = new Date(y, m - 1, d), key = dayKey(date); key <= b; date.setDate(date.getDate() + 1), key = dayKey(date)) {
+    out.days++;
+    const day = history[key];
+    if (!day || (!day.words && !day.pages)) continue;
+    out.words += day.words;
+    out.pages += day.pages;
+    out.writingDays++;
+    if (day.words > (out.best?.words ?? 0)) out.best = { key, words: day.words };
+  }
+  return out;
+}
+
+export type RangePreset = 'week' | 'month' | 'last30' | 'year' | 'custom';
+
+/** The first and last day of a preset range that ends on `today`; null for 'custom'. */
+export function presetRange(preset: RangePreset, today: Date): { from: string; to: string } | null {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const d = today.getDate();
+  const to = dayKey(today);
+  switch (preset) {
+    case 'week': return { from: dayKey(new Date(y, m, d - today.getDay())), to };
+    case 'month': return { from: dayKey(new Date(y, m, 1)), to };
+    case 'last30': return { from: dayKey(new Date(y, m, d - 29)), to };
+    case 'year': return { from: dayKey(new Date(y, 0, 1)), to };
+    default: return null;
+  }
+}
+
+/** One stretch of writing in one script: counts that kept coming with no long pause. */
+export interface WritingSession {
+  script: string;
+  /** Epoch ms of the first and the last count that added words or pages. */
+  start: number;
+  end: number;
+  words: number;
+  pages: number;
+}
+
+/** A pause longer than this starts a new session. */
+export const SESSION_GAP_MS = 30 * 60_000;
+/** The log keeps the most recent sessions, across every script on the device. */
+export const MAX_SESSIONS = 5000;
+
+/** The log after `words` / `pages` were written in `script` at `now`. */
+export function logSession(log: WritingSession[], script: string, words: number, pages: number, now: number): WritingSession[] {
+  if (!words && !pages) return log;
+  for (let i = log.length - 1; i >= 0; i--) {
+    const s = log[i];
+    if (s.script !== script) continue;
+    if (now - s.end > SESSION_GAP_MS) break;
+    const next = log.slice();
+    next[i] = { ...s, end: Math.max(s.end, now), words: s.words + words, pages: s.pages + pages };
+    return next;
+  }
+  const next = [...log, { script, start: now, end: now, words, pages }];
+  return next.length > MAX_SESSIONS ? next.slice(next.length - MAX_SESSIONS) : next;
+}
+
+/** Normalizes a stored session log, dropping anything malformed. */
+export function normalizeSessions(raw: unknown): WritingSession[] {
+  if (!Array.isArray(raw)) return [];
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  return raw.flatMap((r): WritingSession[] => {
+    if (!r || typeof r !== 'object') return [];
+    const o = r as Record<string, unknown>;
+    const start = n(o.start);
+    const end = n(o.end);
+    if (typeof o.script !== 'string' || !o.script || !start || end < start) return [];
+    return [{ script: o.script, start, end, words: n(o.words), pages: n(o.pages) }];
+  }).slice(-MAX_SESSIONS);
+}
