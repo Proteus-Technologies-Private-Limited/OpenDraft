@@ -145,7 +145,8 @@
     "betaUpdatesOff": "Solo te avisaremos de las versiones estables.",
     "revisionMarksCleared": "Marcas de revisión borradas",
     "clearRevisionMarksFailed": "No se pudieron borrar las marcas de revisión: {{message}}",
-    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}"
+    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}",
+    "noFormattingToRemove": "No hay formato que quitar aquí"
   },
   "dialogs": {
     "saveToFileTitle": "Guardar en archivo",
@@ -263,7 +264,9 @@
     "spellCheck": "Revisar ortografía…",
     "autoWritingSuggestions": "Sugerencias de redacción automáticas",
     "writingSuggestions": "Sugerencias de redacción…",
-    "grammarSpellingSettings": "Ajustes de gramática y ortografía…"
+    "grammarSpellingSettings": "Ajustes de gramática y ortografía…",
+    "sceneVersions": "Versiones de escena…",
+    "sceneVersionsTip": "Lista las escenas que tienen otras versiones, cambia entre ellas y copia la lista"
   },
   "format": {
     "format": "Formato",
@@ -330,7 +333,9 @@
     "lineSpacing": "Interlineado…",
     "lineSpacingTip": "Amplía el espacio entre líneas y muestra el número de páginas antes de aplicarlo",
     "draftStyle": "Estilo de borrador…",
-    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso"
+    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso",
+    "removeFormatting": "Quitar formato",
+    "removeFormattingTip": "Quita negrita, cursiva, subrayado, resaltado, color, tamaño y fuente de la selección, o de toda la línea si no hay nada seleccionado. Las notas, etiquetas y marcas de revisión se mantienen."
   },
   "view": {
     "view": "Ver",
@@ -461,7 +466,9 @@
     "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
     "storyBible": "Biblia de la historia…",
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
-    "thesaurus": "Diccionario de sinónimos…"
+    "thesaurus": "Diccionario de sinónimos…",
+    "omittedScenes": "Escenas omitidas…",
+    "omittedScenesTip": "Lista las escenas omitidas por número y copia la lista"
   },
   "help": {
     "help": "Ayuda",

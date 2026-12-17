@@ -441,6 +441,25 @@
         "passes": "Réussi",
         "line": "Première réplique"
       }
+    },
+    "elements": {
+      "label": "Rapport des éléments",
+      "description": "Chaque élément dans l’ordre, avec sa scène, son type et son numéro d’élément quand le format les numérote",
+      "columns": {
+        "order": "Ordre",
+        "number": "N° d’élément",
+        "scene": "Scène",
+        "element": "Élément",
+        "text": "Texte"
+      }
+    },
+    "text": {
+      "label": "Rapport de texte",
+      "description": "Le texte de chaque scène dans l’ordre de lecture, pour la traduction ou le sous-titrage",
+      "columns": {
+        "heading": "En-tête de scène",
+        "words": "Mots"
+      }
     }
   },
   "backup": {

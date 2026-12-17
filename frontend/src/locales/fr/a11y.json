@@ -32,7 +32,12 @@
     "singleKeysHint": "Espace, + et − agissent comme commandes dans le Prompteur et la Lecture à la table. Désactivez cette option si vous utilisez la saisie vocale ou appuyez sur des touches par erreur ; chaque commande a aussi un bouton.",
     "moveHint": "Les fiches, les beats et les lignes du plan se déplacent sans glisser : utilisez le bouton de déplacement à côté de chacun, ou placez-y le focus et appuyez sur Alt avec les flèches, Début ou Fin.",
     "more": "Plus d’aide",
-    "moreDesc": "Comment OpenDraft fonctionne avec les lecteurs d’écran, le clavier et le zoom, et ce qui reste à faire."
+    "moreDesc": "Comment OpenDraft fonctionne avec les lecteurs d’écran, le clavier et le zoom, et ce qui reste à faire.",
+    "largeToolbarIcons": "Grandes icônes de barre d’outils",
+    "largeToolbarIconsHint": "Boutons et icônes plus grands dans la barre d’outils, plus faciles à voir et à cliquer.",
+    "caretColor": "Couleur du curseur de texte",
+    "caretColorAuto": "Utiliser la couleur du texte",
+    "caretColorHint": "Choisissez une couleur pour faire ressortir le curseur sur la page du script, ou laissez-le suivre la couleur du texte."
   },
   "where": {
     "summary": "{{element}}, scène {{scene}}, page {{page}}",

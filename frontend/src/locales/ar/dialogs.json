@@ -270,5 +270,23 @@
       "comment": "تعليق",
       "other": "علامة"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "نسخ المشاهد",
+    "versionsIntro": "مشاهد لها أكثر من نسخة. النسخة الظاهرة هي الموجودة في النص.",
+    "versionsEmpty": "لا يوجد مشهد له نسخة أخرى بعد. أضف واحدة من {{path}}.",
+    "omittedTitle": "المشاهد المحذوفة",
+    "omittedIntro": "مشاهد حُذفت بأمر «{{command}}»، وتحتفظ بأرقامها.",
+    "omittedEmpty": "لم يُحذف أي مشهد.",
+    "number": "المشهد",
+    "heading": "العنوان",
+    "version": "النسخة",
+    "versionOf": "{{version}} من {{count}}",
+    "previous": "النسخة السابقة من {{heading}}",
+    "next": "النسخة التالية من {{heading}}",
+    "goTo": "انتقل إلى المشهد {{number}}",
+    "copy": "نسخ إلى الحافظة",
+    "copied": "تم نسخ القائمة",
+    "copyFailed": "تعذّر نسخ القائمة"
   }
 }

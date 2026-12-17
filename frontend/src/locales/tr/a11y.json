@@ -32,7 +32,12 @@
     "singleKeysHint": "Boşluk, + ve − Prompter ve Masa okumasında komut olarak çalışır. Sesle giriş kullanıyorsanız ya da tuşlara yanlışlıkla basıyorsanız kapatın; her komutun bir düğmesi de vardır.",
     "moveHint": "Kartlar, vuruşlar ve taslak satırları sürüklemeden taşınabilir: her birinin yanındaki taşıma düğmesini kullanın ya da odağı üzerine getirip Alt ile ok tuşlarına, Home veya End tuşuna basın.",
     "more": "Daha fazla yardım",
-    "moreDesc": "OpenDraft ekran okuyucular, klavye ve yakınlaştırmayla nasıl çalışır ve üzerinde hâlâ çalışılan şeyler."
+    "moreDesc": "OpenDraft ekran okuyucular, klavye ve yakınlaştırmayla nasıl çalışır ve üzerinde hâlâ çalışılan şeyler.",
+    "largeToolbarIcons": "Büyük araç çubuğu simgeleri",
+    "largeToolbarIconsHint": "Araç çubuğunda daha büyük düğmeler ve simgeler; görmesi ve tıklaması daha kolay.",
+    "caretColor": "Metin imleci rengi",
+    "caretColorAuto": "Metin rengini kullan",
+    "caretColorHint": "İmlecin senaryo sayfasında öne çıkması için bir renk seçin ya da metin rengini izlemesine izin verin."
   },
   "where": {
     "summary": "{{element}}, sahne {{scene}}, sayfa {{page}}",

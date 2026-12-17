@@ -12,7 +12,7 @@ import { WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 
 const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({ onOpenManual }) => {
   const { t } = useTranslation('a11y');
-  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, setPrefs } = useAccessibilityStore();
+  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, largeToolbarIcons, caretColor, setPrefs } = useAccessibilityStore();
 
   const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
     <div className="settings-row settings-row-check">
@@ -41,6 +41,21 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
         </div>
         {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
           (v) => setPrefs({ textSpacing: v }))}
+        {check('a11y-large-icons', largeToolbarIcons, t('settings.largeToolbarIcons'), t('settings.largeToolbarIconsHint'),
+          (v) => setPrefs({ largeToolbarIcons: v }))}
+        <div className="settings-row">
+          <label htmlFor="a11y-caret-color">{t('settings.caretColor')}</label>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input id="a11y-caret-color" type="color" value={caretColor || '#000000'} aria-describedby="a11y-caret-color-hint"
+              onChange={(e) => setPrefs({ caretColor: e.target.value })} />
+            <button type="button" className="dialog-btn" disabled={!caretColor} onClick={() => setPrefs({ caretColor: '' })}>
+              {t('settings.caretColorAuto')}
+            </button>
+          </div>
+          <div className="settings-hint" id="a11y-caret-color-hint">
+            {t('settings.caretColorHint')}
+          </div>
+        </div>
       </section>
 
       <section className="settings-section">

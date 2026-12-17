@@ -250,5 +250,23 @@
       "comment": "Yorum",
       "other": "İşaret"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Sahne sürümleri",
+    "versionsIntro": "Birden fazla sürümü olan sahneler. Görünen sürüm senaryodaki sürümdür.",
+    "versionsEmpty": "Henüz başka sürümü olan sahne yok. {{path}} ile ekleyin.",
+    "omittedTitle": "Çıkarılan sahneler",
+    "omittedIntro": "{{command}} ile kesilen sahneler. Numaralarını korurlar.",
+    "omittedEmpty": "Çıkarılan sahne yok.",
+    "number": "Sahne",
+    "heading": "Başlık",
+    "version": "Sürüm",
+    "versionOf": "{{version}} / {{count}}",
+    "previous": "{{heading}} için önceki sürüm",
+    "next": "{{heading}} için sonraki sürüm",
+    "goTo": "{{number}}. sahneye git",
+    "copy": "Panoya kopyala",
+    "copied": "Liste kopyalandı",
+    "copyFailed": "Liste kopyalanamadı"
   }
 }

@@ -441,6 +441,25 @@
         "passes": "Passa",
         "line": "Primeira fala"
       }
+    },
+    "elements": {
+      "label": "Relatório de elementos",
+      "description": "Todos os elementos em ordem, com a cena, o tipo e o número do elemento quando o formato os numera",
+      "columns": {
+        "order": "Ordem",
+        "number": "Nº do elemento",
+        "scene": "Cena",
+        "element": "Elemento",
+        "text": "Texto"
+      }
+    },
+    "text": {
+      "label": "Relatório de texto",
+      "description": "O texto de cada cena na ordem de leitura, para tradução ou legendagem",
+      "columns": {
+        "heading": "Cabeçalho de cena",
+        "words": "Palavras"
+      }
     }
   },
   "backup": {

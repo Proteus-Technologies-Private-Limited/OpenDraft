@@ -140,7 +140,8 @@
     "betaUpdatesOff": "Artık yalnızca kararlı sürümler bildirilecek.",
     "revisionMarksCleared": "Revizyon işaretleri temizlendi",
     "clearRevisionMarksFailed": "Revizyon işaretleri temizlenemedi: {{message}}",
-    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}"
+    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}",
+    "noFormattingToRemove": "Burada kaldırılacak biçimlendirme yok"
   },
   "dialogs": {
     "saveToFileTitle": "Dosyaya kaydet",
@@ -258,7 +259,9 @@
     "spellCheck": "Yazım denetimi…",
     "autoWritingSuggestions": "Otomatik yazım önerileri",
     "writingSuggestions": "Yazım önerileri…",
-    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…"
+    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
+    "sceneVersions": "Sahne sürümleri…",
+    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar"
   },
   "format": {
     "format": "Biçim",
@@ -325,7 +328,9 @@
     "lineSpacing": "Satır Aralığı…",
     "lineSpacingTip": "Satırlar arasındaki boşluğu açın ve uygulamadan önce sayfa sayısını görün",
     "draftStyle": "Taslak Stili…",
-    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın"
+    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın",
+    "removeFormatting": "Biçimlendirmeyi kaldır",
+    "removeFormattingTip": "Seçimden ya da hiçbir şey seçili değilse tüm satırdan kalın, italik, altı çizili, vurgu, renk, boyut ve yazı tipini kaldırır. Notlar, etiketler ve revizyon işaretleri kalır."
   },
   "view": {
     "view": "Görünüm",
@@ -456,7 +461,9 @@
     "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
     "storyBible": "Hikâye kılavuzu…",
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…"
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "omittedScenes": "Çıkarılan sahneler…",
+    "omittedScenesTip": "Çıkarılan sahneleri numarayla listeler ve listeyi kopyalar"
   },
   "help": {
     "help": "Yardım",

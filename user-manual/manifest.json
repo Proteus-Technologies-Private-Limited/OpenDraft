@@ -1,5 +1,5 @@
 {
-  "version": "9ab3f3d5a048c031",
+  "version": "30b73223711d815c",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "27456b73309ba664"
+      "hash": "ffeec70e90cb0173"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "6c43e70652f5dc4d"
+      "hash": "96d9e5f64d7f958b"
     },
     {
       "slug": "title-page.html",
@@ -65,7 +65,7 @@
       "slug": "index-cards.html",
       "title": "Index Cards",
       "section": "Story Planning",
-      "hash": "f60ad65e2ce7e676"
+      "hash": "a0eba74e151744f6"
     },
     {
       "slug": "beat-board.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "96665cdc6cab2921"
+      "hash": "959a19b117448005"
     },
     {
       "slug": "table-read.html",
@@ -131,7 +131,7 @@
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "467942db68e0d223"
+      "hash": "73b7b2ee954e6a2f"
     },
     {
       "slug": "projects.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "012ebad21ba919ec"
+      "hash": "1c58a3374ed444f6"
     },
     {
       "slug": "plugin-development.html",

@@ -145,7 +145,8 @@
     "betaUpdatesOff": "Você só será avisado das versões estáveis.",
     "revisionMarksCleared": "Marcas de revisão removidas",
     "clearRevisionMarksFailed": "Não foi possível remover as marcas de revisão: {{message}}",
-    "switchWindowFailed": "Não foi possível trocar de janela: {{message}}"
+    "switchWindowFailed": "Não foi possível trocar de janela: {{message}}",
+    "noFormattingToRemove": "Não há formatação para remover aqui"
   },
   "dialogs": {
     "saveToFileTitle": "Salvar em arquivo",
@@ -263,7 +264,9 @@
     "spellCheck": "Verificar ortografia…",
     "autoWritingSuggestions": "Sugestões de escrita automáticas",
     "writingSuggestions": "Sugestões de escrita…",
-    "grammarSpellingSettings": "Configurações de gramática e ortografia…"
+    "grammarSpellingSettings": "Configurações de gramática e ortografia…",
+    "sceneVersions": "Versões de cena…",
+    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista"
   },
   "format": {
     "format": "Formatar",
@@ -330,7 +333,9 @@
     "lineSpacing": "Espaçamento entre linhas…",
     "lineSpacingTip": "Abra o espaço entre as linhas e veja a contagem de páginas antes de aplicar",
     "draftStyle": "Estilo do rascunho…",
-    "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo"
+    "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo",
+    "removeFormatting": "Remover formatação",
+    "removeFormattingTip": "Remove negrito, itálico, sublinhado, realce, cor, tamanho e fonte da seleção, ou da linha inteira quando nada está selecionado. Notas, etiquetas e marcas de revisão ficam."
   },
   "view": {
     "view": "Exibir",
@@ -461,7 +466,9 @@
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "omittedScenes": "Cenas omitidas…",
+    "omittedScenesTip": "Lista as cenas omitidas por número e copia a lista"
   },
   "help": {
     "help": "Ajuda",

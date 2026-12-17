@@ -140,7 +140,8 @@
     "betaUpdatesOff": "اب صرف مستحکم ریلیزز کی اطلاع ملے گی۔",
     "revisionMarksCleared": "ریوژن کے نشان صاف ہو گئے",
     "clearRevisionMarksFailed": "ریوژن کے نشان صاف نہیں ہو سکے: {{message}}",
-    "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{message}}"
+    "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{message}}",
+    "noFormattingToRemove": "یہاں ہٹانے کو کوئی فارمیٹنگ نہیں"
   },
   "dialogs": {
     "saveToFileTitle": "فائل میں محفوظ کریں",
@@ -258,7 +259,9 @@
     "spellCheck": "املا کی جانچ…",
     "autoWritingSuggestions": "خودکار تحریری تجاویز",
     "writingSuggestions": "تحریری تجاویز…",
-    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…"
+    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…",
+    "sceneVersions": "منظر کے ورژن…",
+    "sceneVersionsTip": "وہ مناظر دکھائیں جن کے دوسرے ورژن ہیں، ان میں بدلیں اور فہرست کاپی کریں"
   },
   "format": {
     "format": "فارمیٹ",
@@ -325,7 +328,9 @@
     "lineSpacing": "سطروں کا فاصلہ…",
     "lineSpacingTip": "سطروں کے درمیان جگہ کھولیں اور لاگو کرنے سے پہلے صفحات کی تعداد دیکھیں",
     "draftStyle": "ڈرافٹ اسٹائل…",
-    "draftStyleTip": "ایک ہی قدم میں spec ڈرافٹ اور پروڈکشن ڈرافٹ کے درمیان بدلیں"
+    "draftStyleTip": "ایک ہی قدم میں spec ڈرافٹ اور پروڈکشن ڈرافٹ کے درمیان بدلیں",
+    "removeFormatting": "فارمیٹنگ ہٹائیں",
+    "removeFormattingTip": "انتخاب سے، یا کچھ منتخب نہ ہو تو پوری لائن سے، بولڈ، ترچھا، انڈرلائن، ہائی لائٹ، رنگ، سائز اور فونٹ ہٹاتا ہے۔ نوٹس، ٹیگز اور نظرثانی کے نشان رہتے ہیں۔"
   },
   "view": {
     "view": "دیکھیں",
@@ -456,7 +461,9 @@
     "characterArcsTip": "ہر کردار ہر منظر میں کہاں کھڑا ہے، ایک جدول میں",
     "storyBible": "کہانی کی بائبل…",
     "storyBibleTip": "اشیا، جگہیں، اصول اور پس منظر، آپس میں اور کرداروں سے جڑے",
-    "thesaurus": "مترادفات کی لغت…"
+    "thesaurus": "مترادفات کی لغت…",
+    "omittedScenes": "حذف شدہ مناظر…",
+    "omittedScenesTip": "حذف شدہ مناظر نمبر کے ساتھ دکھائیں اور فہرست کاپی کریں"
   },
   "help": {
     "help": "مدد",

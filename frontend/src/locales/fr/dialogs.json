@@ -255,5 +255,23 @@
       "comment": "Commentaire",
       "other": "Annotation"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Versions de scène",
+    "versionsIntro": "Scènes ayant plus d’une version. La version affichée est celle du script.",
+    "versionsEmpty": "Aucune scène n’a encore d’autre version. Ajoutez-en une avec {{path}}.",
+    "omittedTitle": "Scènes omises",
+    "omittedIntro": "Scènes coupées avec {{command}}. Elles gardent leur numéro.",
+    "omittedEmpty": "Aucune scène n’a été omise.",
+    "number": "Scène",
+    "heading": "En-tête",
+    "version": "Version",
+    "versionOf": "{{version}} sur {{count}}",
+    "previous": "Version précédente de {{heading}}",
+    "next": "Version suivante de {{heading}}",
+    "goTo": "Aller à la scène {{number}}",
+    "copy": "Copier dans le presse-papiers",
+    "copied": "Liste copiée",
+    "copyFailed": "Impossible de copier la liste"
   }
 }

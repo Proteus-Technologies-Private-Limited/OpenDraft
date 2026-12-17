@@ -140,7 +140,8 @@
     "betaUpdatesOff": "હવેથી ફક્ત સ્થિર રિલીઝ વિશે જ જાણ કરવામાં આવશે.",
     "revisionMarksCleared": "રિવિઝન ચિહ્નો સાફ થયાં",
     "clearRevisionMarksFailed": "રિવિઝન ચિહ્નો સાફ થઈ શક્યાં નથી: {{message}}",
-    "switchWindowFailed": "વિન્ડો બદલી શકાઈ નથી: {{message}}"
+    "switchWindowFailed": "વિન્ડો બદલી શકાઈ નથી: {{message}}",
+    "noFormattingToRemove": "અહીં દૂર કરવા જેવું ફોર્મેટિંગ નથી"
   },
   "dialogs": {
     "saveToFileTitle": "ફાઇલમાં સાચવો",
@@ -258,7 +259,9 @@
     "spellCheck": "જોડણી તપાસો…",
     "autoWritingSuggestions": "ઑટો લેખન સૂચનો",
     "writingSuggestions": "લેખન સૂચનો…",
-    "grammarSpellingSettings": "વ્યાકરણ અને જોડણી સેટિંગ્સ…"
+    "grammarSpellingSettings": "વ્યાકરણ અને જોડણી સેટિંગ્સ…",
+    "sceneVersions": "દૃશ્ય સંસ્કરણો…",
+    "sceneVersionsTip": "જે દૃશ્યોનાં બીજાં સંસ્કરણ છે તેની યાદી, તેમની વચ્ચે બદલો અને યાદી કૉપી કરો"
   },
   "format": {
     "format": "ફૉર્મેટ",
@@ -325,7 +328,9 @@
     "lineSpacing": "લીટીઓ વચ્ચેનું અંતર…",
     "lineSpacingTip": "લીટીઓ વચ્ચેની જગ્યા વધારો અને લાગુ કરતાં પહેલાં પાનાંની સંખ્યા જુઓ",
     "draftStyle": "ડ્રાફ્ટ શૈલી…",
-    "draftStyleTip": "એક જ પગલામાં spec ડ્રાફ્ટ અને પ્રોડક્શન ડ્રાફ્ટ વચ્ચે બદલો"
+    "draftStyleTip": "એક જ પગલામાં spec ડ્રાફ્ટ અને પ્રોડક્શન ડ્રાફ્ટ વચ્ચે બદલો",
+    "removeFormatting": "ફોર્મેટિંગ દૂર કરો",
+    "removeFormattingTip": "પસંદ કરેલા ભાગમાંથી, અથવા કંઈ પસંદ ન હોય તો આખી લાઇનમાંથી, બોલ્ડ, ઇટાલિક, અન્ડરલાઇન, હાઇલાઇટ, રંગ, કદ અને ફોન્ટ દૂર કરે છે. નોંધો, ટૅગ અને સુધારાનાં ચિહ્નો રહે છે."
   },
   "view": {
     "view": "વ્યૂ",
@@ -456,7 +461,9 @@
     "characterArcsTip": "દરેક પાત્ર દરેક દૃશ્યમાં ક્યાં છે, એક ગ્રિડમાં",
     "storyBible": "વાર્તાનું બાઇબલ…",
     "storyBibleTip": "વસ્તુઓ, સ્થળો, નિયમો અને વાર્તાની દુનિયા, એકબીજા સાથે અને પાત્રો સાથે જોડાયેલાં",
-    "thesaurus": "સમાનાર્થી કોશ…"
+    "thesaurus": "સમાનાર્થી કોશ…",
+    "omittedScenes": "બાદ કરેલાં દૃશ્યો…",
+    "omittedScenesTip": "બાદ કરેલાં દૃશ્યોની ક્રમાંક પ્રમાણે યાદી અને તેની કૉપી"
   },
   "help": {
     "help": "મદદ",

@@ -140,7 +140,8 @@
     "betaUpdatesOff": "अब केवल स्थिर रिलीज़ की सूचना मिलेगी।",
     "revisionMarksCleared": "रिविज़न मार्क हटा दिए गए",
     "clearRevisionMarksFailed": "रिविज़न मार्क हटाए नहीं जा सके: {{message}}",
-    "switchWindowFailed": "विंडो बदली नहीं जा सकी: {{message}}"
+    "switchWindowFailed": "विंडो बदली नहीं जा सकी: {{message}}",
+    "noFormattingToRemove": "यहाँ हटाने को कोई फ़ॉर्मैटिंग नहीं"
   },
   "dialogs": {
     "saveToFileTitle": "फ़ाइल में सेव करें",
@@ -258,7 +259,9 @@
     "spellCheck": "वर्तनी जाँच…",
     "autoWritingSuggestions": "ऑटो लेखन सुझाव",
     "writingSuggestions": "लेखन सुझाव…",
-    "grammarSpellingSettings": "व्याकरण और वर्तनी सेटिंग्स…"
+    "grammarSpellingSettings": "व्याकरण और वर्तनी सेटिंग्स…",
+    "sceneVersions": "सीन संस्करण…",
+    "sceneVersionsTip": "जिन सीन के दूसरे संस्करण हैं उनकी सूची, उनके बीच बदलें और सूची कॉपी करें"
   },
   "format": {
     "format": "फ़ॉर्मैट",
@@ -325,7 +328,9 @@
     "lineSpacing": "पंक्ति अंतराल…",
     "lineSpacingTip": "पंक्तियों के बीच की जगह बढ़ाएँ और लागू करने से पहले पेज संख्या देखें",
     "draftStyle": "ड्राफ़्ट शैली…",
-    "draftStyleTip": "एक ही चरण में spec ड्राफ़्ट और प्रोडक्शन ड्राफ़्ट के बीच बदलें"
+    "draftStyleTip": "एक ही चरण में spec ड्राफ़्ट और प्रोडक्शन ड्राफ़्ट के बीच बदलें",
+    "removeFormatting": "फ़ॉर्मैटिंग हटाएँ",
+    "removeFormattingTip": "चुने हुए हिस्से से, या कुछ न चुना हो तो पूरी लाइन से, बोल्ड, इटैलिक, अंडरलाइन, हाइलाइट, रंग, साइज़ और फ़ॉन्ट हटाता है। नोट्स, टैग और संशोधन चिह्न बने रहते हैं।"
   },
   "view": {
     "view": "दृश्य",
@@ -456,7 +461,9 @@
     "characterArcsTip": "हर पात्र हर दृश्य में कहाँ खड़ा है, एक ग्रिड में",
     "storyBible": "कहानी की बाइबल…",
     "storyBibleTip": "प्रॉप्स, जगहें, नियम और कहानी की दुनिया, आपस में और पात्रों से जुड़े",
-    "thesaurus": "पर्यायवाची कोश…"
+    "thesaurus": "पर्यायवाची कोश…",
+    "omittedScenes": "हटाए गए सीन…",
+    "omittedScenesTip": "हटाए गए सीन की नंबर-वार सूची और उसकी कॉपी"
   },
   "help": {
     "help": "मदद",

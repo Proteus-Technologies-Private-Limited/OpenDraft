@@ -140,7 +140,8 @@
     "betaUpdatesOff": "ਹੁਣ ਸਿਰਫ਼ ਸਥਿਰ ਰਿਲੀਜ਼ਾਂ ਬਾਰੇ ਦੱਸਿਆ ਜਾਵੇਗਾ।",
     "revisionMarksCleared": "ਰਿਵੀਜ਼ਨ ਨਿਸ਼ਾਨ ਸਾਫ਼ ਹੋ ਗਏ",
     "clearRevisionMarksFailed": "ਰਿਵੀਜ਼ਨ ਨਿਸ਼ਾਨ ਸਾਫ਼ ਨਹੀਂ ਹੋ ਸਕੇ: {{message}}",
-    "switchWindowFailed": "ਵਿੰਡੋ ਬਦਲੀ ਨਹੀਂ ਜਾ ਸਕੀ: {{message}}"
+    "switchWindowFailed": "ਵਿੰਡੋ ਬਦਲੀ ਨਹੀਂ ਜਾ ਸਕੀ: {{message}}",
+    "noFormattingToRemove": "ਇੱਥੇ ਹਟਾਉਣ ਲਈ ਕੋਈ ਫਾਰਮੈਟਿੰਗ ਨਹੀਂ"
   },
   "dialogs": {
     "saveToFileTitle": "ਫਾਈਲ ਵਿੱਚ ਸੰਭਾਲੋ",
@@ -258,7 +259,9 @@
     "spellCheck": "ਸਪੈਲ ਚੈੱਕ…",
     "autoWritingSuggestions": "ਆਟੋ ਲਿਖਣ ਦੇ ਸੁਝਾਅ",
     "writingSuggestions": "ਲਿਖਣ ਦੇ ਸੁਝਾਅ…",
-    "grammarSpellingSettings": "ਵਿਆਕਰਨ ਅਤੇ ਸਪੈਲਿੰਗ ਸੈਟਿੰਗਾਂ…"
+    "grammarSpellingSettings": "ਵਿਆਕਰਨ ਅਤੇ ਸਪੈਲਿੰਗ ਸੈਟਿੰਗਾਂ…",
+    "sceneVersions": "ਦ੍ਰਿਸ਼ ਸੰਸਕਰਣ…",
+    "sceneVersionsTip": "ਜਿਨ੍ਹਾਂ ਦ੍ਰਿਸ਼ਾਂ ਦੇ ਹੋਰ ਸੰਸਕਰਣ ਹਨ ਉਹਨਾਂ ਦੀ ਸੂਚੀ, ਉਹਨਾਂ ਵਿਚਕਾਰ ਬਦਲੋ ਅਤੇ ਸੂਚੀ ਕਾਪੀ ਕਰੋ"
   },
   "format": {
     "format": "ਫਾਰਮੈਟ",
@@ -325,7 +328,9 @@
     "lineSpacing": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਫ਼ਾਸਲਾ…",
     "lineSpacingTip": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਥਾਂ ਵਧਾਓ ਅਤੇ ਲਾਗੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੰਨਿਆਂ ਦੀ ਗਿਣਤੀ ਵੇਖੋ",
     "draftStyle": "ਡਰਾਫ਼ਟ ਸ਼ੈਲੀ…",
-    "draftStyleTip": "ਇੱਕੋ ਕਦਮ ਵਿੱਚ spec ਡਰਾਫ਼ਟ ਅਤੇ ਪ੍ਰੋਡਕਸ਼ਨ ਡਰਾਫ਼ਟ ਵਿਚਕਾਰ ਬਦਲੋ"
+    "draftStyleTip": "ਇੱਕੋ ਕਦਮ ਵਿੱਚ spec ਡਰਾਫ਼ਟ ਅਤੇ ਪ੍ਰੋਡਕਸ਼ਨ ਡਰਾਫ਼ਟ ਵਿਚਕਾਰ ਬਦਲੋ",
+    "removeFormatting": "ਫਾਰਮੈਟਿੰਗ ਹਟਾਓ",
+    "removeFormattingTip": "ਚੁਣੇ ਹਿੱਸੇ ਤੋਂ, ਜਾਂ ਕੁਝ ਨਾ ਚੁਣਿਆ ਹੋਵੇ ਤਾਂ ਪੂਰੀ ਲਾਈਨ ਤੋਂ, ਬੋਲਡ, ਇਟੈਲਿਕ, ਅੰਡਰਲਾਈਨ, ਹਾਈਲਾਈਟ, ਰੰਗ, ਆਕਾਰ ਅਤੇ ਫੌਂਟ ਹਟਾਉਂਦਾ ਹੈ। ਨੋਟ, ਟੈਗ ਅਤੇ ਸੋਧ ਨਿਸ਼ਾਨ ਰਹਿੰਦੇ ਹਨ।"
   },
   "view": {
     "view": "ਵੇਖੋ",
@@ -456,7 +461,9 @@
     "characterArcsTip": "ਹਰ ਪਾਤਰ ਹਰ ਦ੍ਰਿਸ਼ ਵਿੱਚ ਕਿੱਥੇ ਖੜ੍ਹਾ ਹੈ, ਇੱਕ ਗਰਿੱਡ ਵਿੱਚ",
     "storyBible": "ਕਹਾਣੀ ਦੀ ਬਾਈਬਲ…",
     "storyBibleTip": "ਵਸਤਾਂ, ਥਾਵਾਂ, ਨਿਯਮ ਅਤੇ ਕਹਾਣੀ ਦੀ ਦੁਨੀਆ, ਆਪਸ ਵਿੱਚ ਅਤੇ ਪਾਤਰਾਂ ਨਾਲ ਜੁੜੇ",
-    "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…"
+    "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…",
+    "omittedScenes": "ਹਟਾਏ ਦ੍ਰਿਸ਼…",
+    "omittedScenesTip": "ਹਟਾਏ ਦ੍ਰਿਸ਼ਾਂ ਦੀ ਨੰਬਰ ਅਨੁਸਾਰ ਸੂਚੀ ਅਤੇ ਉਸਦੀ ਕਾਪੀ"
   },
   "help": {
     "help": "ਮਦਦ",

@@ -181,7 +181,12 @@
     "timeline": "टाइमलाइन",
     "showTimeline": "दृश्य टाइमलाइन दाखवा",
     "hideTimeline": "दृश्य टाइमलाइन लपवा",
-    "print": "प्रिंट…"
+    "print": "प्रिंट…",
+    "select": "निवडा",
+    "selectTip": "एक रंग देण्यासाठी कार्ड निवडा",
+    "selectedCount": "निवडलेली: {{count}}",
+    "selectCard": "दृश्य {{number}} निवडा: {{heading}}",
+    "coloredCards": "रंगवलेली कार्डे: {{count}}"
   },
   "outline": {
     "title": "रूपरेषा",

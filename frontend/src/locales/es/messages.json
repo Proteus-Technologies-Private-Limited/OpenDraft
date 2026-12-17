@@ -441,6 +441,25 @@
         "passes": "Lo pasa",
         "line": "Primera frase"
       }
+    },
+    "elements": {
+      "label": "Informe de elementos",
+      "description": "Todos los elementos en orden, con su escena, su tipo y su número de elemento cuando el formato los numera",
+      "columns": {
+        "order": "Orden",
+        "number": "N.º de elemento",
+        "scene": "Escena",
+        "element": "Elemento",
+        "text": "Texto"
+      }
+    },
+    "text": {
+      "label": "Informe de texto",
+      "description": "El texto de cada escena en orden de lectura, para traducir o subtitular",
+      "columns": {
+        "heading": "Encabezado de escena",
+        "words": "Palabras"
+      }
     }
   },
   "backup": {

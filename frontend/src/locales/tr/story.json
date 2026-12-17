@@ -181,7 +181,12 @@
     "timeline": "Zaman çizelgesi",
     "showTimeline": "Sahne zaman çizelgesini göster",
     "hideTimeline": "Sahne zaman çizelgesini gizle",
-    "print": "Yazdır…"
+    "print": "Yazdır…",
+    "select": "Seç",
+    "selectTip": "Aynı rengi vermek için kartları seçin",
+    "selectedCount": "Seçilen: {{count}}",
+    "selectCard": "Sahne {{number}} seç: {{heading}}",
+    "coloredCards": "Renklendirilen kart: {{count}}"
   },
   "outline": {
     "title": "Ana hat",

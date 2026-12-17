@@ -185,7 +185,12 @@
     "timeline": "Chronologie",
     "showTimeline": "Afficher la chronologie des scènes",
     "hideTimeline": "Masquer la chronologie des scènes",
-    "print": "Imprimer…"
+    "print": "Imprimer…",
+    "select": "Sélectionner",
+    "selectTip": "Choisissez des fiches pour leur donner une même couleur",
+    "selectedCount": "Sélectionnées : {{count}}",
+    "selectCard": "Sélectionner la scène {{number}} : {{heading}}",
+    "coloredCards": "Fiches colorées : {{count}}"
   },
   "outline": {
     "title": "Séquencier",

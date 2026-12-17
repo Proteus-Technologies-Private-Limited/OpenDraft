@@ -32,7 +32,12 @@
     "singleKeysHint": "Espacio, + y − funcionan como comandos en el Teleprónter y la Lectura de mesa. Desactívelo si usa entrada por voz o pulsa teclas sin querer; cada comando también tiene un botón.",
     "moveHint": "Las tarjetas, los beats y las filas del esquema se pueden mover sin arrastrar: use el botón de mover junto a cada uno, o enfóquelo y pulse Alt con las flechas, Inicio o Fin.",
     "more": "Más ayuda",
-    "moreDesc": "Cómo funciona OpenDraft con lectores de pantalla, el teclado y el zoom, y qué falta por hacer."
+    "moreDesc": "Cómo funciona OpenDraft con lectores de pantalla, el teclado y el zoom, y qué falta por hacer.",
+    "largeToolbarIcons": "Iconos grandes en la barra de herramientas",
+    "largeToolbarIconsHint": "Botones e iconos más grandes en la barra de herramientas, más fáciles de ver y de pulsar.",
+    "caretColor": "Color del cursor de texto",
+    "caretColorAuto": "Usar el color del texto",
+    "caretColorHint": "Elige un color para que el cursor destaque en la página del guion, o deja que siga el color del texto."
   },
   "where": {
     "summary": "{{element}}, escena {{scene}}, página {{page}}",

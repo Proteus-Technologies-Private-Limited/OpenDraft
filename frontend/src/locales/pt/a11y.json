@@ -32,7 +32,12 @@
     "singleKeysHint": "Espaço, + e − funcionam como comandos no Teleponto e na Leitura de mesa. Desative se você usa entrada por voz ou pressiona teclas sem querer; todo comando também tem um botão.",
     "moveHint": "Cartões, beats e linhas do esboço podem ser movidos sem arrastar: use o botão de mover ao lado de cada um, ou coloque o foco nele e pressione Alt com as setas, Home ou End.",
     "more": "Mais ajuda",
-    "moreDesc": "Como o OpenDraft funciona com leitores de tela, o teclado e o zoom, e o que ainda está em andamento."
+    "moreDesc": "Como o OpenDraft funciona com leitores de tela, o teclado e o zoom, e o que ainda está em andamento.",
+    "largeToolbarIcons": "Ícones grandes na barra de ferramentas",
+    "largeToolbarIconsHint": "Botões e ícones maiores na barra de ferramentas, mais fáceis de ver e de clicar.",
+    "caretColor": "Cor do cursor de texto",
+    "caretColorAuto": "Usar a cor do texto",
+    "caretColorHint": "Escolha uma cor para destacar o cursor na página do roteiro, ou deixe-o seguir a cor do texto."
   },
   "where": {
     "summary": "{{element}}, cena {{scene}}, página {{page}}",

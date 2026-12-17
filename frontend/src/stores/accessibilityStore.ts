@@ -3,13 +3,16 @@
  * script: contrast, interface text spacing, spoken caret announcements and
  * single-key shortcuts. Kept in localStorage, like the appearance.
  *
- * Two attributes on <html> carry the visual ones, and `applyAccessibility` is
+ * Attributes on <html> carry the visual ones, and `applyAccessibility` is
  * their only writer:
  *  - `data-contrast="more"` switches the colour tokens in screenplay.css to the
  *    high-contrast set. "Follow the system" sets it while the operating system
  *    asks for more contrast (`prefers-contrast: more`).
  *  - `data-text-spacing="on"` applies WCAG 1.4.12 spacing to the interface.
  *    The script page keeps its format's spacing, which is what prints.
+ *  - `data-large-icons="on"` draws the toolbar's buttons and icons larger.
+ *  - `--od-caret-color` colours the text cursor on the script page; unset, it
+ *    is the text's own colour.
  */
 import { create } from 'zustand';
 
@@ -26,6 +29,9 @@ export interface AccessibilityPrefs {
    * alone; every command still has a button. WCAG 2.1.4.
    */
   singleKeyShortcuts: boolean;
+  largeToolbarIcons: boolean;
+  /** The text cursor's colour as #rrggbb; empty follows the text colour. */
+  caretColor: string;
 }
 
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
@@ -37,6 +43,8 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   textSpacing: false,
   announceNavigation: true,
   singleKeyShortcuts: true,
+  largeToolbarIcons: false,
+  caretColor: '',
 };
 
 const CONTRASTS: readonly ContrastPreference[] = ['system', 'more', 'standard'];
@@ -54,9 +62,10 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
     return prefs;
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
-  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts'] as const) {
+  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts', 'largeToolbarIcons'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
+  if (typeof parsed.caretColor === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.caretColor)) prefs.caretColor = parsed.caretColor;
   return prefs;
 }
 
@@ -85,11 +94,14 @@ export function contrastIsMore(pref: ContrastPreference, systemMore = systemWant
 /** Put the visual preferences on <html>. */
 export function applyAccessibility(
   prefs: AccessibilityPrefs,
-  root: Pick<Element, 'setAttribute'> = document.documentElement,
+  root: Pick<HTMLElement, 'setAttribute'> & { style: Pick<CSSStyleDeclaration, 'setProperty' | 'removeProperty'> } = document.documentElement,
   systemMore = systemWantsMoreContrast(),
 ): void {
   root.setAttribute('data-contrast', contrastIsMore(prefs.contrast, systemMore) ? 'more' : 'standard');
   root.setAttribute('data-text-spacing', prefs.textSpacing ? 'on' : 'off');
+  root.setAttribute('data-large-icons', prefs.largeToolbarIcons ? 'on' : 'off');
+  if (prefs.caretColor) root.style.setProperty('--od-caret-color', prefs.caretColor);
+  else root.style.removeProperty('--od-caret-color');
 }
 
 interface AccessibilityState extends AccessibilityPrefs {

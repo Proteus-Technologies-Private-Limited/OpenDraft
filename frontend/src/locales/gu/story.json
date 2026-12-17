@@ -181,7 +181,12 @@
     "timeline": "ટાઇમલાઇન",
     "showTimeline": "દ્રશ્યોની ટાઇમલાઇન બતાવો",
     "hideTimeline": "દ્રશ્યોની ટાઇમલાઇન છુપાવો",
-    "print": "છાપો…"
+    "print": "છાપો…",
+    "select": "પસંદ કરો",
+    "selectTip": "એક જ રંગ આપવા કાર્ડ પસંદ કરો",
+    "selectedCount": "પસંદ કરેલાં: {{count}}",
+    "selectCard": "દૃશ્ય {{number}} પસંદ કરો: {{heading}}",
+    "coloredCards": "રંગેલાં કાર્ડ: {{count}}"
   },
   "outline": {
     "title": "આઉટલાઇન",
