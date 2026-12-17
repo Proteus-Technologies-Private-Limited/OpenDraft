@@ -29,6 +29,16 @@ export function authorColor(name: string): string {
   return AUTHOR_COLORS[Math.abs(hash) % AUTHOR_COLORS.length];
 }
 
+/** Underline styles, so writers stay apart without colour (WCAG 1.4.1). */
+export const AUTHOR_LINES = ['solid', 'dashed', 'dotted', 'double', 'wavy'] as const;
+
+/** The underline style that marks `name`'s text while Who Wrote What is on. */
+export function authorLine(name: string): (typeof AUTHOR_LINES)[number] {
+  let hash = 7;
+  for (const char of name) hash = (Math.imul(hash, 17) + char.codePointAt(0)!) | 0;
+  return AUTHOR_LINES[Math.abs(hash) % AUTHOR_LINES.length];
+}
+
 /** The name a text node carries, or null. */
 export function authorOf(node: PMNode): string | null {
   for (const mark of node.marks) {

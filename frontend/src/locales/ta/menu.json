@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP இலிருந்து திட்டம்…",
     "scriptFromLink": "இணைப்பிலிருந்து ஸ்கிரிப்ட்…",
     "exportPlainText": "எளிய உரை (.txt)",
-    "exportWebPage": "இணையப் பக்கம் (.html)"
+    "exportWebPage": "இணையப் பக்கம் (.html)",
+    "exportBook": "புத்தகம் (EPUB அல்லது அச்சுக்கான PDF)…",
+    "exportBookTip": "இந்தக் கையெழுத்துப்படியை மின்னூலாக அல்லது அச்சுக்குத் தயாரான PDF ஆக வெளியிடு"
   },
   "edit": {
     "edit": "திருத்து",

@@ -243,7 +243,9 @@
     "projectFromZip": "مشروع من ملف ZIP…",
     "scriptFromLink": "سيناريو من رابط…",
     "exportPlainText": "نص عادي (.txt)",
-    "exportWebPage": "صفحة ويب (.html)"
+    "exportWebPage": "صفحة ويب (.html)",
+    "exportBook": "كتاب (EPUB أو PDF للطباعة)…",
+    "exportBookTip": "انشر هذه المخطوطة ككتاب إلكتروني أو كملف PDF جاهز للطباعة"
   },
   "edit": {
     "edit": "تحرير",

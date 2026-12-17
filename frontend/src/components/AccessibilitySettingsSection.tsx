@@ -1,0 +1,71 @@
+/**
+ * Settings › Accessibility: contrast, interface text spacing, spoken caret
+ * announcements and single-key shortcuts (stores/accessibilityStore.ts), with
+ * links to the accessibility statement and the manual page.
+ */
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import Select from './Select';
+import { useAccessibilityStore, type ContrastPreference } from '../stores/accessibilityStore';
+import { formatShortcut } from '../utils/shortcuts';
+import { WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
+
+const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({ onOpenManual }) => {
+  const { t } = useTranslation('a11y');
+  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, setPrefs } = useAccessibilityStore();
+
+  const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
+    <div className="settings-row settings-row-check">
+      <label htmlFor={id}>
+        <input id={id} type="checkbox" checked={checked} aria-describedby={`${id}-hint`}
+          onChange={(e) => onChange(e.target.checked)} />
+        {label}
+      </label>
+      <div className="settings-hint" id={`${id}-hint`}>{hint}</div>
+    </div>
+  );
+
+  return (
+    <>
+      <section className="settings-section">
+        <h3 className="settings-section-title">{t('settings.seeing')}</h3>
+        <div className="settings-row">
+          <label htmlFor="a11y-contrast">{t('settings.contrast')}</label>
+          <Select id="a11y-contrast" value={contrast} aria-describedby="a11y-contrast-hint"
+            onChange={(e) => setPrefs({ contrast: e.target.value as ContrastPreference })}>
+            <option value="system">{t('settings.contrastSystem')}</option>
+            <option value="more">{t('settings.contrastMore')}</option>
+            <option value="standard">{t('settings.contrastStandard')}</option>
+          </Select>
+          <div className="settings-hint" id="a11y-contrast-hint">{t('settings.contrastHint')}</div>
+        </div>
+        {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
+          (v) => setPrefs({ textSpacing: v }))}
+      </section>
+
+      <section className="settings-section">
+        <h3 className="settings-section-title">{t('settings.screenReaders')}</h3>
+        {check('a11y-announce', announceNavigation, t('menu.announceNavigation'),
+          t('settings.announceHint', { shortcut: formatShortcut(WHERE_AM_I_SHORTCUT) }),
+          (v) => setPrefs({ announceNavigation: v }))}
+      </section>
+
+      <section className="settings-section">
+        <h3 className="settings-section-title">{t('settings.keyboard')}</h3>
+        {check('a11y-single-keys', singleKeyShortcuts, t('menu.singleKeyShortcuts'), t('settings.singleKeysHint'),
+          (v) => setPrefs({ singleKeyShortcuts: v }))}
+        <p className="settings-section-desc">{t('settings.moveHint')}</p>
+      </section>
+
+      {onOpenManual && (
+        <section className="settings-section">
+          <h3 className="settings-section-title">{t('settings.more')}</h3>
+          <p className="settings-section-desc">{t('settings.moreDesc')}</p>
+          <button type="button" className="dialog-btn" onClick={onOpenManual}>{t('menu.accessibilityHelp')}</button>
+        </section>
+      )}
+    </>
+  );
+};
+
+export default AccessibilitySettingsSection;
