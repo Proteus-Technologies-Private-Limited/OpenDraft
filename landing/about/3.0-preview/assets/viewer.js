@@ -41,8 +41,11 @@
     var aw = vw - pad * 2;
     var ah = vh - pad * 2;
     if (fit === 'phone') return sizePhone(vw, aw, ah, pad);
+    // Real size where the window is wide enough. The page scrolls rather
+    // than shrinking the mockup to the window's height, and on a small
+    // screen it stops shrinking at half size and scrolls sideways instead.
     var s = Math.min(1, aw / W);
-    if (fit === 'both') s = Math.min(s, ah / H);
+    if (fit === 'both') s = Math.max(s, 0.5);
     s = Math.max(s, 0.2);
     stage.classList.remove('mk-stack');
     board.style.transform = 'scale(' + s + ')';
@@ -55,9 +58,9 @@
   // The phone prototype: side by side when it fits well enough, otherwise the
   // phone on top, sized to the screen, and the notes and device list under it.
   function sizePhone(vw, aw, ah, pad) {
-    var s = Math.min(1, aw / W, ah / H);
+    var s = Math.min(1, aw / W);
     if (s >= 0.8) {
-      stage.classList.remove('mk-stack');
+      stage.classList.remove('mk-stack', 'mk-full');
       board.style.transform = 'scale(' + s + ')';
       board.style.width = W + 'px';
       board.style.height = H + 'px';
@@ -75,9 +78,11 @@
     var dev = area && area.firstElementChild;
     if (!dev) return;
     var fw = dev.offsetWidth + 24;   // the frame's ring sits outside it
-    var fh = dev.offsetHeight + 24;
-    // Leave room for the padding around the frame above and below it.
-    var ds = Math.min(1, (aw - 8) / fw, (ah - 56) / fh);
+    // On a phone the mockup's screen fills the width, at about real size, and
+    // the page scrolls for the rest. Elsewhere the frame fits the width.
+    var full = vw < 480 && dev.offsetWidth <= 440;
+    stage.classList.toggle('mk-full', full);
+    var ds = full ? Math.min(1, vw / dev.offsetWidth) : Math.min(1, (aw - 8) / fw);
     ds = Math.max(ds, 0.3);
     stage.style.setProperty('--ds', ds.toFixed(4));
     stage.style.setProperty('--fw', dev.offsetWidth);

@@ -18,6 +18,7 @@ a { color: #7cb8ff; }
 .mk-check input { width: 18px; height: 18px; accent-color: #4a9eff; }
 
 #stage { padding: 16px; box-sizing: border-box; }
+#stage { overflow-x: auto; }
 #stage .mk-box { width: var(--bw); height: var(--bh); margin: 0 auto; overflow: hidden; }
 #board { transform-origin: top left; }
 @media (max-width: 599px) { #stage { padding: 8px; } }
@@ -27,6 +28,9 @@ a { color: #7cb8ff; }
 #stage.mk-stack #board > div { width: auto !important; height: auto !important; padding: 12px 0 !important; gap: 20px !important; flex-direction: column !important; }
 #stage.mk-stack #board > div > div:nth-child(1) { width: auto !important; order: 2; padding: 0 8px; }
 #stage.mk-stack #board > div > div:nth-child(2) { order: 1; flex: none !important; height: auto !important; padding: 12px 0; overflow: hidden; }
+/* On a phone: no padding, so the mockup's screen spans the width */
+#stage.mk-full { padding: 0; }
+#stage.mk-full #board > div > div:nth-child(2) { padding: 0 !important; }
 #stage.mk-stack #board > div > div:nth-child(2) > *:first-child {
   transform: scale(var(--ds, 1)); transform-origin: top center;
   margin: 12px calc((var(--ds, 1) - 1) * var(--fw, 0) * 0.5px) calc(12px + (var(--ds, 1) - 1) * var(--fh, 0) * 1px) !important;
