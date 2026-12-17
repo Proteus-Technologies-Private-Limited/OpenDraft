@@ -31,6 +31,8 @@ import { openExternal } from '../services/platform';
 
 interface UserManualDialogProps {
   onClose: () => void;
+  /** The page to open on, such as `accessibility.html`; the contents page by default. */
+  initialSlug?: string;
 }
 
 /** Remembers the full-screen toggle between openings. */
@@ -97,12 +99,12 @@ function appIsDark(): boolean {
  * stylesheet, so callouts, numbered steps and tables look the way they do
  * online while those styles stay sealed off from the rest of the app.
  */
-const UserManualDialog: React.FC<UserManualDialogProps> = ({ onClose }) => {
+const UserManualDialog: React.FC<UserManualDialogProps> = ({ onClose, initialSlug = 'index.html' }) => {
   // Subscribes to language changes; the strings themselves come from the module-level t.
   useTranslation('menu');
   const [status, setStatus] = useState<ManualStatus | null>(null);
   const [pages, setPages] = useState<ManualPage[]>([]);
-  const [slug, setSlug] = useState<string>('index.html');
+  const [slug, setSlug] = useState<string>(initialSlug);
   const [html, setHtml] = useState<string>('');
   const [css, setCss] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -279,14 +281,14 @@ const UserManualDialog: React.FC<UserManualDialogProps> = ({ onClose }) => {
       setPages(await getCachedPages());
       setCss(await getManualStylesheet());
       setUpdateReady(false);
-      setSlug('index.html');
+      setSlug(initialSlug);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('menu:manual.errors.download'));
     } finally {
       setBusy(false);
       setProgress(null);
     }
-  }, []);
+  }, [initialSlug]);
 
   const runRemove = useCallback(async () => {
     setBusy(true);

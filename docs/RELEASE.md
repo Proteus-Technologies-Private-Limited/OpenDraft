@@ -266,6 +266,52 @@ App Store review or Play production by mistake.
 
 ---
 
+## Android: the Play bundle and the GitHub APKs
+
+`build-android` builds the app twice from one Gradle project, and the two
+builds are not the same (issue #459):
+
+| | Play bundle (`.aab`) | GitHub APKs (`_android.apk`, `_android_arm64-v8a.apk`) |
+|---|---|---|
+| Who gets it | Google Play | Sideloading, and F-Droid-style repositories such as IzzyOnDroid |
+| Play in-app review sheet | Yes (`android-src/play/PlayReview.kt` + `com.google.android.play:review`) | No: no proprietary library at all |
+| Native debug symbols | Kept, for Play Console's crash reports | Stripped (2.19.0's APK was 337 MB with them) |
+| Dependency-info block | Kept (`includeInBundle`) | Off (`includeInApk = false`): it is encrypted with a Google key, and IzzyOnDroid flags it |
+
+`OPENDRAFT_PLAY_BUILD=1` on the "Build Android AAB" step is the switch; the
+"Configure Android dependencies" step appends the Gradle code that reads it,
+and `test-script/android_fold_build.py` does the same for local builds (a local
+build is the APK flavour unless you set the variable). Without the Play class,
+`MainActivity.requestReview` answers `"unavailable"` and the app counts the
+request as made, so it never retries for a sheet that cannot appear.
+
+Two checks fail the release if this regresses:
+`.github/scripts/verify-android-distribution.py apk` (no Play, Play services or
+Firebase classes, no dependency-info block, stripped libraries) on both APKs,
+and `… play` (PlayReview is in the bundle) on the `.aab`. Run them by hand on
+any APK or bundle the same way.
+
+The arm64-only APK exists because IzzyOnDroid caps an APK at about 30 MB,
+which a four-architecture APK cannot meet. Its version code is the same as the
+universal APK's; nothing installs both.
+
+### What IzzyOnDroid reads from the repository
+
+IzzyOnDroid takes the APK from each GitHub release and the listing from
+`fastlane/metadata/android/en-US/`: `title.txt`, `short_description.txt` (80
+characters at most), `full_description.txt` (simple HTML),
+`images/phoneScreenshots/`, and `changelogs/<versionCode>.txt`. The changelog
+for a release is the English Play note; name it after the plan job's build
+number (2.19.0 is `201900099.txt`). The Play uploads pass
+`--skip_upload_metadata`, so none of this text reaches the Play listing. Keep
+it that way: the Play listing's title is not the same.
+
+The APK must keep being signed with the same release keystore
+(`ANDROID_KEYSTORE_BASE64`). A temporary keystore, which the workflow falls
+back to when the secret is missing, would make IzzyOnDroid refuse the update.
+
+---
+
 ## The update manifest (`landing/updates.json`)
 
 Nothing about this file is maintained by hand, and it is split in two because

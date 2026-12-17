@@ -33,6 +33,11 @@ const PAUSE_AFTER: Partial<Record<ReadLine['kind'], number>> = {
   parenthetical: 120,
 };
 const DEFAULT_PAUSE = 200;
+
+/** The silence after a line: its natural pause, plus the writer's own gap (Table Read options). */
+function pauseAfter(line: ReadLine): number {
+  return (PAUSE_AFTER[line.kind] ?? DEFAULT_PAUSE) + (useVoiceSettingsStore.getState().options.lineGap || 0) * 1000;
+}
 /** How many lines ahead to fetch for engines that synthesise remotely. */
 const PREFETCH_AHEAD = 2;
 
@@ -393,7 +398,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       nativeRead = background;
       try {
         await background.start(lines.map(line => ({ text: line.spoken, voice: voiceFor(line, casting), rate, pitch: 1,
-          gap: PAUSE_AFTER[line.kind] ?? DEFAULT_PAUSE })), i, offset);
+          gap: pauseAfter(line) })), i, offset);
       } catch { throw new Error(backgroundReadError()); }
       return;
     }
@@ -451,6 +456,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
         rate,
         pitch: 1,
         style: styleFor(line),
+        lang: line.lang ?? null,
         signal: ac.signal,
         onWord: (s, e) => {
           if (!alive()) return;
@@ -469,7 +475,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       if (!alive()) return;
       offset = 0;
       i++;
-      await new Promise((r) => setTimeout(r, PAUSE_AFTER[line.kind] ?? DEFAULT_PAUSE));
+      await new Promise((r) => setTimeout(r, pauseAfter(line)));
     }
     if (alive()) {
       // Reached the end of the script.
