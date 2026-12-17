@@ -147,6 +147,8 @@ import { useBackupStatusStore, describeBackupError } from '../stores/backupStatu
 import RecoverBackupDialog from './RecoverBackupDialog';
 import BackupFolderPrompt from './BackupFolderPrompt';
 import UserManualDialog from './UserManualDialog';
+import TextLanguageDialog from './TextLanguageDialog';
+import { WHERE_AM_I_EVENT, WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 import {
   openBinaryFile,
   openTextOrBinaryFile,
@@ -291,6 +293,8 @@ import {
   FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
+  FaLanguage,
+  FaMapMarkerAlt,
 } from 'react-icons/fa';
 import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
@@ -1451,6 +1455,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // ── Diagnostics (Help menu) ──
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [textLanguageOpen, setTextLanguageOpen] = useState(false);
   // Compatibility detail in About starts collapsed (issue #94).
   const [compatOpen, setCompatOpen] = useState(false);
   const [diagnosticsReport, setDiagnosticsReport] = useState<import('../services/diagnostics').DiagnosticsReport | null>(null);
@@ -1472,7 +1477,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       setDiagnosticsCopied(true);
       setTimeout(() => setDiagnosticsCopied(false), 2000);
     } catch (err) {
-      showToast(t('menu:toasts.copyFailed'), 'error');
+      showToast(`${t('menu:toasts.copyFailed')}. ${t('a11y:errors.copyNext')}`, 'error');
     }
   }, [diagnosticsReport]);
 
@@ -3863,6 +3868,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { separator: true, label: '' },
         {
+          icon: <FaLanguage />, label: t('a11y:menu.textLanguage'), title: t('a11y:menu.textLanguageTip'),
+          action: () => setTextLanguageOpen(true), disabled: !editor || !editor.isEditable,
+        },
+        {
           icon: <FaBold />, label: t('menu:format.style'),
           children: [
             { icon: <FaBold />, label: t('menu:format.bold'), shortcut: `${mod}B`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run(), disabled: locked.bold },
@@ -4141,6 +4150,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaMoon />, ...check(appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
             { icon: <FaRegFileAlt />, ...check(appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
           ],
+        },
+        // The settings themselves are in Settings › Accessibility.
+        {
+          icon: <FaMapMarkerAlt />, label: t('a11y:menu.whereAmI'), shortcut: formatShortcut(WHERE_AM_I_SHORTCUT),
+          title: t('a11y:menu.whereAmITip'),
+          action: () => { editor?.commands.focus(); window.dispatchEvent(new Event(WHERE_AM_I_EVENT)); },
+          disabled: !editor,
         },
         { separator: true, label: '' },
         {
@@ -5867,6 +5883,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
     {diagnosticsOpen && (
       <ModalOverlay className="dialog-overlay" onClick={() => setDiagnosticsOpen(false)}>

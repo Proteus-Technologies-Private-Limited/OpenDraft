@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
-import { dayKey, goalFraction } from '../utils/writingGoals';
+import { dayKey, goalFraction, sprintLeft } from '../utils/writingGoals';
 
 const R = 6;
 const CIRCUMFERENCE = 2 * Math.PI * R;
@@ -39,9 +39,9 @@ const WritingProgress: React.FC = () => {
   let title: string;
   if (sprint) {
     // `now` ticks once a second and may still be from before the sprint began.
-    const left = Math.min(sprint.durationMs, Math.max(0, sprint.endsAt - now));
+    const left = sprintLeft(sprint, now);
     fraction = goalFraction(sprint.durationMs - left, sprint.durationMs);
-    label = `${clock(left)} · ${sprint.words}w`;
+    label = `${clock(left)}${sprint.pausedAt !== undefined ? ' ⏸' : ''} · ${sprint.words}w`;
     title = sprint.noBackspace
       ? t('progress.sprintNoBackspace', { count: sprint.words })
       : t('progress.sprint', { count: sprint.words });
