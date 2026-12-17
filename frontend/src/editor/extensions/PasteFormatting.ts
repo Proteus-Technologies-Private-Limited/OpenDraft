@@ -17,6 +17,12 @@
  * the alias; one that names nothing else loses the declaration entirely and the
  * text inherits the destination element's font, as it did before.
  *
+ * Languages go too. Word and many web pages put `lang` on every run, so a
+ * paste would otherwise mark ordinary text as "EN-US": spell check would skip
+ * it, Table Read would read it in another voice, and Where Am I would name the
+ * language. A language is the writer's to set (Format › Text Language, or the
+ * toolbar's picker for a line).
+ *
  * Emphasis was never in question: bold, italic, underline, colour and highlight
  * are the writer's meaning and always survive.
  *
@@ -88,27 +94,32 @@ function withoutFont(marks: readonly Mark[]): Mark[] {
     if (mark.type.name !== 'textStyle') return [mark];
 
     const family = mark.attrs.fontFamily;
-    if (typeof family !== 'string' || family === '') return [mark];
+    const resolved = typeof family === 'string' && family !== '' ? withoutSystemAliases(family) : family;
+    const lang = mark.attrs.lang;
+    if (resolved === family && lang == null) return [mark];
 
-    const resolved = withoutSystemAliases(family);
-    if (resolved === family) return [mark];
-
-    const attrs = { ...mark.attrs, fontFamily: resolved };
+    const attrs = { ...mark.attrs, fontFamily: resolved, ...('lang' in mark.attrs ? { lang: null } : {}) };
     // A textStyle left carrying nothing has no reason to survive.
     const carriesSomethingElse = Object.values(attrs).some((value) => value != null);
     return carriesSomethingElse ? [mark.type.create(attrs)] : [];
   });
 }
 
+/** A block's own language, as the toolbar's picker sets it, taken off. */
+function withoutLanguage(node: ProseMirrorNode): ProseMirrorNode {
+  if (node.attrs?.lang == null) return node;
+  return node.type.create({ ...node.attrs, lang: null, ...('dir' in node.attrs ? { dir: null } : {}) }, node.content, node.marks);
+}
+
 function stripFonts(fragment: Fragment): Fragment {
   const nodes: ProseMirrorNode[] = [];
   fragment.forEach((node) => {
-    nodes.push(node.copy(stripFonts(node.content)).mark(withoutFont(node.marks)));
+    nodes.push(withoutLanguage(node.copy(stripFonts(node.content)).mark(withoutFont(node.marks))));
   });
   return Fragment.fromArray(nodes);
 }
 
-/** Remove every pasted font, at every depth of the slice. */
+/** Remove every pasted system-font alias and language, at every depth of the slice. */
 export function stripPastedFonts(slice: Slice): Slice {
   return new Slice(stripFonts(slice.content), slice.openStart, slice.openEnd);
 }

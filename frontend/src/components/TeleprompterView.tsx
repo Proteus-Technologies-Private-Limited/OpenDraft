@@ -6,11 +6,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
-import { FaPause, FaPlay, FaTimes, FaUndo } from 'react-icons/fa';
+import { FaMinus, FaPause, FaPlay, FaPlus, FaTimes, FaUndo } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { prompterLines, prompterSpeakers } from '../utils/prompterScript';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
+import { singleKeyShortcutsOn, useAccessibilityStore } from '../stores/accessibilityStore';
 
 interface Props {
   editor: Editor | null;
@@ -46,10 +47,11 @@ function loadSettings(): PrompterSettings {
 }
 
 const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'a11y']);
   const [settings, setSettings] = useState(loadSettings);
   const [speaker, setSpeaker] = useState('');
   const [playing, setPlaying] = useState(false);
+  const singleKeys = useAccessibilityStore((s) => s.singleKeyShortcuts);
   const scroller = useRef<HTMLDivElement>(null);
 
   // What the script reads with pending suggestions left out, as the exports do.
@@ -97,6 +99,8 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
     if (target.closest('input, select, textarea, [role="listbox"], [role="combobox"]')) return;
     if (target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
     const page = (scroller.current?.clientHeight ?? 0) * 0.8;
+    // Space, + and − are bare keys: Settings › Accessibility can turn them off (WCAG 2.1.4).
+    if ((e.key === ' ' || e.key === '+' || e.key === '=' || e.key === '-') && !singleKeyShortcutsOn()) return;
     if (e.key === ' ') setPlaying((p) => !p);
     else if (e.key === 'ArrowUp') change({ speed: clamp(settings.speed + SPEED.step, SPEED) });
     else if (e.key === 'ArrowDown') change({ speed: clamp(settings.speed - SPEED.step, SPEED) });
@@ -122,7 +126,8 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
         <button type="button" className="teleprompter-btn" onClick={restart} aria-label={t('teleprompter.restart')} title={t('teleprompter.restart')}><FaUndo /></button>
         <label>
           {t('teleprompter.speed')}
-          <input type="range" min={SPEED.min} max={SPEED.max} step={SPEED.step} value={settings.speed} onChange={(e) => change({ speed: Number(e.target.value) })} />
+          <input type="range" min={SPEED.min} max={SPEED.max} step={SPEED.step} value={settings.speed}
+            aria-valuetext={t('a11y:timing.speedValue', { speed: settings.speed })} onChange={(e) => change({ speed: Number(e.target.value) })} />
         </label>
         <label>
           {t('teleprompter.size')}
@@ -142,7 +147,11 @@ const TeleprompterView: React.FC<Props> = ({ editor, onClose }) => {
             {speakers.map((name) => <option key={name} value={name}>{name}</option>)}
           </Select>
         )}
-        <span className="teleprompter-keys">{t('teleprompter.keys')}</span>
+        <button type="button" className="teleprompter-btn" onClick={() => change({ speed: clamp(settings.speed - SPEED.step, SPEED) })}
+          disabled={settings.speed <= SPEED.min} aria-label={t('a11y:timing.slower')} title={t('a11y:timing.slower')}><FaMinus /></button>
+        <button type="button" className="teleprompter-btn" onClick={() => change({ speed: clamp(settings.speed + SPEED.step, SPEED) })}
+          disabled={settings.speed >= SPEED.max} aria-label={t('a11y:timing.faster')} title={t('a11y:timing.faster')}><FaPlus /></button>
+        <span className="teleprompter-keys">{singleKeys ? t('teleprompter.keys') : t('a11y:timing.prompterKeysNoSingle')}</span>
         <button type="button" className="teleprompter-btn teleprompter-close" onClick={onClose} aria-label={t('common:close')} title={t('common:close')}><FaTimes /></button>
       </div>
       <div className="teleprompter-guide" aria-hidden="true" />
