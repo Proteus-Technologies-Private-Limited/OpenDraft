@@ -115,9 +115,22 @@ class MainActivity : TauriActivity() {
          * the Play review library fails — a missed request is not worth a crash.
          * Must run on the main thread, so it hops there itself: Rust calls
          * this from a worker.
+         *
+         * The sheet itself lives in PlayReview.kt, which only the Play bundle
+         * compiles (see that file). The APK on GitHub Releases has neither it
+         * nor Google's library, so this answers "unavailable": nothing will
+         * ever show there, and a non-null reply is counted as asked, which
+         * keeps the app from retrying for a sheet that cannot appear.
          */
         @JvmStatic
         fun requestReview(context: Context): String? {
+            val launch = try {
+                Class.forName("com.proteus.opendraft.PlayReview")
+                    .getMethod("launch", android.app.Activity::class.java)
+            } catch (e: ReflectiveOperationException) {
+                android.util.Log.i("OpenDraft", "review request skipped: this build has no Play review library")
+                return "unavailable"
+            }
             val activity = context as? android.app.Activity ?: return null
             if (activity.isFinishing) return null
             // The share chooser from an export, or any other app, still in
@@ -130,14 +143,7 @@ class MainActivity : TauriActivity() {
             return try {
                 activity.runOnUiThread {
                     try {
-                        val manager = com.google.android.play.core.review.ReviewManagerFactory.create(activity)
-                        manager.requestReviewFlow().addOnCompleteListener { request ->
-                            if (request.isSuccessful && !activity.isFinishing) {
-                                manager.launchReviewFlow(activity, request.result)
-                            } else {
-                                android.util.Log.w("OpenDraft", "review flow unavailable", request.exception)
-                            }
-                        }
+                        launch.invoke(null, activity)
                     } catch (e: Exception) {
                         android.util.Log.w("OpenDraft", "review request failed", e)
                     }

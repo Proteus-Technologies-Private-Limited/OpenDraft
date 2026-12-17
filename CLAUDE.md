@@ -125,7 +125,18 @@ The Android `.apk` and `.aab` are built via **GitHub Actions** (in `.github/work
 2. Patches `tauri.conf.json` to remove `externalBin` (no Python sidecar on Android — the app uses local SQLite)
 3. If signing secrets are configured, patches `build.gradle.kts` with release signing config
 4. Builds both `.apk` (sideloadable) and `.aab` (Play Store)
-5. Uploads renamed artifacts (`OpenDraft_X.Y.Z_android.apk/aab`) to the GitHub Release
+5. Uploads renamed artifacts (`OpenDraft_X.Y.Z_android.apk/aab`, plus `OpenDraft_X.Y.Z_android_arm64-v8a.apk`) to the GitHub Release
+
+### The APKs carry no proprietary code
+
+The `.aab` (Play) and the `.apk`s (GitHub, sideloading, IzzyOnDroid) differ:
+only the bundle, built with `OPENDRAFT_PLAY_BUILD=1`, links Google's Play review
+library (`android-src/play/PlayReview.kt`) and keeps native debug symbols. The
+APKs are stripped and have no dependency-info block.
+`.github/scripts/verify-android-distribution.py` fails the release if either
+side regresses. Never add a Google or other proprietary library to the APK; put
+Play-only code under `android-src/play/`. See `docs/RELEASE.md`, "Android: the
+Play bundle and the GitHub APKs".
 
 ### 16 KB memory page support (required by Google Play)
 
