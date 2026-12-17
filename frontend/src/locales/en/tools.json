@@ -869,6 +869,45 @@
     "pickDraftFile": "Choose Draft File",
     "noDraftYet": "No draft loaded yet"
   },
+  "bookExport": {
+    "title": "Publish as a Book",
+    "summary": "Title: {{title}} · Chapters: {{count}}",
+    "noAuthor": "Add the author's name on the title page to print it on the book.",
+    "format": "Format",
+    "printPdf": "Print PDF",
+    "epub": "EPUB e-book",
+    "trimSize": "Trim size",
+    "trimInches": "{{width}} × {{height}} in",
+    "chapterStyle": "Chapter style",
+    "chapterStyles": {
+      "classic": "Classic (centred)",
+      "modern": "Modern (left, with a rule)"
+    },
+    "sceneBreak": "Scene break",
+    "ornaments": {
+      "asterisks": "Asterisks  * * *",
+      "asterism": "Asterism  ⁂",
+      "dots": "Dots  • • •",
+      "rule": "Short rule",
+      "blank": "Blank line"
+    },
+    "dropCaps": "Drop cap at each chapter",
+    "tableOfContents": "Table of contents",
+    "rectoChapters": "Chapters start on a right-hand page",
+    "copyright": "Copyright page",
+    "copyrightPlaceholder": "Copyright © 2026 Your Name. All rights reserved.",
+    "dedication": "Dedication",
+    "dedicationPlaceholder": "For…",
+    "aboutAuthor": "About the author",
+    "aboutAuthorPlaceholder": "A few lines about you, printed at the back of the book.",
+    "pdfHint": "Set in Liberation Serif, justified, with mirrored margins, running heads and page numbers. Parts, chapters, scene breaks and The End come from the Manuscript elements.",
+    "epubHint": "A reflowable EPUB 3 with a table of contents every e-reader shows. Parts, chapters, scene breaks and The End come from the Manuscript elements.",
+    "export": "Export",
+    "failed": "Book export failed: {{message}}",
+    "fontMissing": "The book typeface could not be loaded, so no print-ready PDF was made. Restart OpenDraft and try again.",
+    "contentsHeading": "Contents",
+    "aboutAuthorHeading": "About the Author"
+  },
   "teleprompter": {
     "title": "Teleprompter",
     "play": "Play",

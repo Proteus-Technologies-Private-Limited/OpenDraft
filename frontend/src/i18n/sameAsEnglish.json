@@ -243,6 +243,7 @@
   "toolbar:toolbar.zoom",
   "tools:assets.columns.actions",
   "tools:assets.columns.type",
+  "tools:bookExport.format",
   "tools:goals.draft.pages_other",
   "tools:goals.pages",
   "tools:goals.sprint.minutes_other",

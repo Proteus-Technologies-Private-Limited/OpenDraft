@@ -869,6 +869,45 @@
     "pickDraftFile": "Taslak Dosyası Seç",
     "noDraftYet": "Henüz taslak yüklenmedi"
   },
+  "bookExport": {
+    "title": "Kitap olarak yayımla",
+    "summary": "Başlık: {{title}} · Bölüm: {{count}}",
+    "noAuthor": "Kitapta basılması için yazarın adını başlık sayfasına ekleyin.",
+    "format": "Biçim",
+    "printPdf": "Baskı PDF'i",
+    "epub": "EPUB e-kitap",
+    "trimSize": "Kesim boyutu",
+    "trimInches": "{{width}} × {{height}} inç",
+    "chapterStyle": "Bölüm stili",
+    "chapterStyles": {
+      "classic": "Klasik (ortalı)",
+      "modern": "Modern (solda, çizgili)"
+    },
+    "sceneBreak": "Sahne geçişi",
+    "ornaments": {
+      "asterisks": "Yıldızlar  * * *",
+      "asterism": "Asterizm  ⁂",
+      "dots": "Noktalar  • • •",
+      "rule": "Kısa çizgi",
+      "blank": "Boş satır"
+    },
+    "dropCaps": "Her bölümde büyük ilk harf",
+    "tableOfContents": "İçindekiler",
+    "rectoChapters": "Bölümler sağ sayfada başlar",
+    "copyright": "Telif hakkı sayfası",
+    "copyrightPlaceholder": "Telif hakkı © 2026 Adınız. Tüm hakları saklıdır.",
+    "dedication": "İthaf",
+    "dedicationPlaceholder": "… için",
+    "aboutAuthor": "Yazar hakkında",
+    "aboutAuthorPlaceholder": "Kitabın sonunda basılacak, sizinle ilgili birkaç satır.",
+    "pdfHint": "Liberation Serif ile iki yana yaslı dizilir; aynalı kenar boşlukları, sayfa başlıkları ve sayfa numaraları vardır. Kısımlar, bölümler, sahne geçişleri ve Son, Manuskript öğelerinden gelir.",
+    "epubHint": "Her e-okuyucunun gösterdiği içindekiler tablosuyla akışkan bir EPUB 3. Kısımlar, bölümler, sahne geçişleri ve Son, Manuskript öğelerinden gelir.",
+    "export": "Dışa aktar",
+    "failed": "Kitap dışa aktarılamadı: {{message}}",
+    "fontMissing": "Kitap yazı tipi yüklenemedi, bu yüzden baskıya hazır PDF oluşturulmadı. OpenDraft'ı yeniden başlatıp tekrar deneyin.",
+    "contentsHeading": "İçindekiler",
+    "aboutAuthorHeading": "Yazar Hakkında"
+  },
   "teleprompter": {
     "title": "Prompter",
     "play": "Oynat",
