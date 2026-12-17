@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { block, doc, pmDoc, BR } from '../../test/screenplaySchema';
 import {
-  buildReadLines, lineIndexAt, speakable, spokenRangeToDoc, spokenRangeToText, wordRanges,
+  buildReadLines, lineIndexAt, pronunciationPattern, speakable, spokenRangeToDoc, spokenRangeToText, wordRanges,
   type BuildOptions,
 } from './script';
 
@@ -57,6 +57,43 @@ describe('speakable', () => {
     const k = spoken.indexOf('Kitchen');
     expect(text.slice(map[k], map[k + 'Kitchen'.length])).toBe('KITCHEN');
     for (let i = 1; i < map.length; i++) expect(map[i]).toBeGreaterThanOrEqual(map[i - 1]);
+  });
+});
+
+describe('pronunciations', () => {
+  const say = pronunciationPattern([
+    { name: 'SIOBHAN', say: 'shiv-AWN' },
+    { name: 'Llanfair', say: 'THLAN-vire' },
+    { name: 'MARY ANNE', say: 'Mary-Anne' },
+    { name: 'MARY', say: 'MAIR-ee' },
+    { name: 'BLANK', say: '  ' },
+  ]);
+
+  it('says a name the way the writer wrote down, in any case, and only as a whole word', () => {
+    expect(speakable('SIOBHAN waves at Siobhan.', 'action', say).spoken).toBe('shiv-AWN waves at shiv-AWN.');
+    expect(speakable('Siobhanna laughs.', 'action', say).spoken).toBe('Siobhanna laughs.');
+    expect(speakable('EXT. LLANFAIR - DAY', 'sceneHeading', say).spoken).toBe('Exterior. THLAN-vire. Day');
+    // The longer name wins, and other capitals are still read as words.
+    expect(speakable('MARY ANNE and MARY meet JOHN.', 'action', say).spoken).toBe('Mary-Anne and MAIR-ee meet John.');
+  });
+
+  it('keeps the map back to the written text whole', () => {
+    const text = 'Hi SIOBHAN.';
+    const { spoken, map } = speakable(text, 'dialogue', say);
+    expect(map).toHaveLength(spoken.length + 1);
+    expect(map[spoken.indexOf('shiv')]).toBe(text.indexOf('SIOBHAN'));
+    expect(map.at(-1)).toBe(text.length);
+  });
+
+  it('is nothing to do when no name has one', () => {
+    expect(pronunciationPattern([{ name: 'X', say: '' }])).toBeNull();
+    expect(pronunciationPattern(undefined)).toBeNull();
+  });
+
+  it('announces a character by their pronunciation', () => {
+    const d = pmDoc(doc(block('character', 'SIOBHAN (V.O.)'), block('dialogue', 'Hello.')));
+    const lines = buildReadLines(d, { ...ALL, announceCharacters: true, pronunciations: [{ name: 'SIOBHAN', say: 'shiv-AWN' }] });
+    expect(lines[0].spoken).toBe('shiv-AWN.');
   });
 });
 

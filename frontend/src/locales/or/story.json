@@ -114,7 +114,8 @@
     },
     "exportEpub": "EPUB ଇ-ବୁକ୍ ଭାବେ ରପ୍ତାନି କରନ୍ତୁ",
     "exportEpubFailed": "EPUB ରପ୍ତାନି କରାଯାଇପାରିଲା ନାହିଁ",
-    "contents": "ସୂଚୀପତ୍ର"
+    "contents": "ସୂଚୀପତ୍ର",
+    "epubAccessibilitySummary": "ଶୀର୍ଷକ ସହ ଲେଖା, ପଢ଼ିବା କ୍ରମରେ, ସୂଚୀପତ୍ର ସହ। କିଛି ଝଲସେ ନାହିଁ, ହଲେ ନାହିଁ କି ଶବ୍ଦ ବଜାଏ ନାହିଁ।"
   },
   "timeline": {
     "title": "କାହାଣୀ ଟାଇମଲାଇନ୍",
@@ -337,7 +338,10 @@
     "whoShort": "କିଏ",
     "whoIsHere": "ଏଠାରେ କିଏ ଅଛି, ଓ କ'ଣ ପିନ୍ଧିଛି",
     "thenJoin": ", ତା'ପରେ ",
-    "noCostumeSet": "କୌଣସି ପୋଷାକ ସ୍ଥିର ହୋଇନାହିଁ"
+    "noCostumeSet": "କୌଣସି ପୋଷାକ ସ୍ଥିର ହୋଇନାହିଁ",
+    "pronunciation": "ଉଚ୍ଚାରଣ",
+    "pronunciationPlaceholder": "ନାମଟି କିପରି କହିବେ, ଯେପରି THLAN-vire",
+    "pronunciationHint": "ଟେବୁଲ ରିଡ୍ ଏହି ନାମ ଯେଉଁଠି ଆସେ ସେଠି ଏହିପରି କହେ।"
   },
   "tags": {
     "title": "ପ୍ରୋଡକ୍ସନ୍ ଟ୍ୟାଗ୍",
@@ -574,7 +578,8 @@
       "voiceProfile": "ସ୍ୱର ପ୍ରୋଫାଇଲ୍",
       "sampleDialogue": "ନମୁନା ଡାଇଲଗ୍",
       "color": "ରଙ୍ଗ",
-      "highlight": "ହାଇଲାଇଟ୍"
+      "highlight": "ହାଇଲାଇଟ୍",
+      "pronunciation": "ଉଚ୍ଚାରଣ"
     },
     "placeholder": {
       "description": "ପଚାଶ ବର୍ଷର ଜଣେ କ୍ଳାନ୍ତ ଡିଟେକ୍ଟିଭ୍, ଏକ ପୁରୁଣା ମାମଲାରେ ଅସ୍ଥିର...",
@@ -588,7 +593,8 @@
       "sampleDialogueShort": "3-5 ପ୍ରତିନିଧିତ୍ୱକାରୀ ଧାଡ଼ି...",
       "relationship": "ସମ୍ପର୍କ ବର୍ଣ୍ଣନା କରନ୍ତୁ...",
       "search": "ଚରିତ୍ର ଖୋଜନ୍ତୁ...",
-      "filterImages": "ନାମ ଅନୁସାରେ ଫିଲ୍ଟର୍ କରନ୍ତୁ..."
+      "filterImages": "ନାମ ଅନୁସାରେ ଫିଲ୍ଟର୍ କରନ୍ତୁ...",
+      "pronunciation": "ନାମଟି କିପରି କହିବେ, ଯେପରି shiv-AWN"
     },
     "selectCharacter": "ଚରିତ୍ର ବାଛନ୍ତୁ...",
     "imageUploaded": "ଛବି ଅପଲୋଡ୍ ହେଲା",
@@ -681,7 +687,8 @@
     "traitLimit": "ସର୍ବାଧିକ {{count}}ଟି କ୍ଷେତ୍ର",
     "removeTrait": "ପ୍ରତ୍ୟେକ ଚରିତ୍ରରୁ {{field}} ଫିଲ୍ଡ ହଟାନ୍ତୁ",
     "removeTraitTitle": "ଫିଲ୍ଡ ହଟାନ୍ତୁ",
-    "removeTraitConfirm": "{{field}} ଫିଲ୍ଡ ଓ ସେଥିରେ ଥିବା ସବୁ ପ୍ରତ୍ୟେକ ଚରିତ୍ରରୁ ହଟାଇବେ?"
+    "removeTraitConfirm": "{{field}} ଫିଲ୍ଡ ଓ ସେଥିରେ ଥିବା ସବୁ ପ୍ରତ୍ୟେକ ଚରିତ୍ରରୁ ହଟାଇବେ?",
+    "pronunciationHint": "ଟେବୁଲ ରିଡ୍ ଏହି ନାମ ଯେଉଁଠି ଆସେ ସେଠି ଏହିପରି କହେ।"
   },
   "storyMap": {
     "title": "କାହାଣୀ ମାନଚିତ୍ର",

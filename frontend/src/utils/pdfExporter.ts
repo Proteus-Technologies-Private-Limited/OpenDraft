@@ -69,6 +69,7 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { documentLanguage } from './documentLanguage';
 import { tagPdf, type PdfRole, type TagOptions } from './pdfTags';
+import { cleanLanguageTag } from './languageNames';
 import { exportAlt, readAltText } from './altText';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
@@ -1474,11 +1475,19 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   /** What an element is to a screen reader: acts and scenes are headings, under the title; the rest paragraphs. */
   const roleOf = (n: NodeInfo): PdfRole =>
     n.typeName === 'newAct' ? 'H2' : n.typeName === 'sceneHeading' ? (hasActs ? 'H3' : 'H2') : 'P';
-  /** A numbered scene heading is read with its number, which is drawn in the margins. */
-  const headingText = (n: NodeInfo): TagOptions | undefined =>
-    n.typeName === 'sceneHeading' && options?.sceneNumbersVisible && n.attrs?.sceneNumber
-      ? { actualText: `${String(n.attrs.sceneNumber)} ${n.plainText.trim()}` }
-      : undefined;
+  /**
+   * How an element is read: a numbered scene heading with its number, which
+   * is drawn in the margins, and a line marked as another language in it.
+   */
+  const tagOptions = (n: NodeInfo): TagOptions => {
+    const lang = cleanLanguageTag(n.attrs?.lang);
+    return {
+      ...(n.typeName === 'sceneHeading' && options?.sceneNumbersVisible && n.attrs?.sceneNumber
+        ? { actualText: `${String(n.attrs.sceneNumber)} ${n.plainText.trim()}` }
+        : {}),
+      ...(lang ? { lang } : {}),
+    };
+  };
 
   /** A scene heading's number, either side of it, when numbers are shown. */
   function drawSceneNumbers(node: NodeInfo, topY: number): void {
@@ -1902,7 +1911,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       tag(roleOf(dNode), () => renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
         currentY, printStyle(elementKey(dNode)).align, fonts, revisionMarkX, part.lineHeightPt,
-      ), headingText(dNode));
+      ), tagOptions(dNode));
       const partLead = (part.lineHeightPt - LINE_HEIGHT_PT) / 2;
       const partNumber = elementNumberOf(dNode);
       if (partNumber) drawElementNumber(pdf, partNumber, dIndents[0] * PTS_PER_INCH, currentY + partLead, fonts);
@@ -2060,7 +2069,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
 
     // Render the element
-    tag(roleOf(node), () => renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt), headingText(node));
+    tag(roleOf(node), () => renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt), tagOptions(node));
     const number = elementNumberOf(node);
     if (number) drawElementNumber(pdf, number, leftPt, currentY + leadPt, fonts);
 

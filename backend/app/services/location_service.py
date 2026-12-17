@@ -211,6 +211,7 @@ def create_location(project_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         "tags": list(payload.get("tags", [])),
         "imageAssetIds": list(payload.get("imageAssetIds", [])),
         "imageAlts": _clean_image_alts(payload.get("imageAlts")),
+        "pronunciation": str(payload.get("pronunciation") or "").strip(),
         "aliases": [_normalize_name(a) for a in payload.get("aliases", [])],
         "looks": _clean_looks(payload.get("looks", [])),
         "created_at": now,
@@ -234,6 +235,8 @@ def update_location(project_id: str, loc_id: str, payload: dict[str, Any]) -> di
                 loc["looks"] = _clean_looks(payload["looks"])
             if "imageAlts" in payload:
                 loc["imageAlts"] = _clean_image_alts(payload["imageAlts"])
+            if "pronunciation" in payload:
+                loc["pronunciation"] = str(payload["pronunciation"] or "").strip()
             if "name" in payload and payload["name"]:
                 loc["name"] = _normalize_name(payload["name"])
             if "aliases" in payload:

@@ -110,6 +110,12 @@ show how the selected choice stays in place as focus moves.
   Fills with no text (progress bars, resize handles, dots) keep `--fd-accent`.
   Hover and press highlights take the fill but no edge. Use these tokens for any
   new filled control rather than `var(--fd-accent)` with white text.
+- **Reading fonts.** `readingFont` in the same store sets `data-reading-font`;
+  `screenplay.css` then draws `.screenplay-content` in Atkinson Hyperlegible
+  Mono or OpenDyslexic Mono (`public/fonts`, see its README), each scaled with
+  `size-adjust` to Courier's 0.6em cell. Pagination counts characters, so a face
+  of any other width would let the page on screen drift from the file. Exports
+  never read it.
 - **Targets and focus (2.5.8, 2.4.11).** Small toolbar, panel and dialog
   controls have a 24 px minimum; the editor and scrolling panels have scroll
   padding so the caret and focused rows are not hidden under sticky bars.
@@ -122,7 +128,34 @@ show how the selected choice stays in place as focus moves.
   attribute on `textStyle` (older versions drop it harmlessly) or on a block for
   a character's lines. It renders `lang`/`dir`, and is read by Table Read voice
   choice (`services/tts`), spell check (skips text with no matching dictionary)
-  and EPUB export (`xml:lang` spans). PDF export cannot tag spans (untagged jsPDF).
+  and EPUB export (`xml:lang` spans). Tagged PDF puts a block's `lang` on its structure element (`utils/pdfTags.ts`); spans inside a block are not tagged.
+- **Pronunciation.** `CharacterProfile.pronunciation` and
+  `LocationEntry.pronunciation` (aliases share the location's) reach Table Read
+  through `BuildOptions.pronunciations`; `services/tts/script.ts` swaps whole
+  names, in any case, and keeps the map back to the written text.
+
+## Accessible files
+
+- **Tagged PDF.** `utils/pdfTags.ts` adds the structure tree to jsPDF output:
+  `tag` / `element` + `mark` for content, `open` / `close` for groups such as
+  tables, `deletePage` for pages a selection drops. Whatever is drawn outside a
+  tag is wrapped as an Artifact when the page is written, so headers, page
+  numbers, revision marks, bands and watermarks need no code of their own.
+  Headings are levelled so none is skipped (sides that open mid-act). The
+  script (`pdfExporter.ts`): title H1, acts H2, scenes H2/H3 with the scene
+  number as ActualText, other elements P, notes Note, pictures Figure with alt
+  text, a dual-dialogue speech one P across rows, a block's `lang`. Reports
+  (`scriptReports.ts` `reportToPdf`): H1, then Table / TR / TH (Scope Column) /
+  TD, a cell running over pages being one TD; repeated headers are artifacts.
+  Two-up and grid sheets are not tagged (their pages become form XObjects).
+  veraPDF 1.30 (`verapdf -f ua1`) passes everything but 7.21.4.1 (the standard
+  14 fonts are not embedded) and 5 (no PDF/UA identifier is claimed for that
+  reason). An encrypted file encrypts the tree's strings and keeps `/Lang` on
+  the Document element.
+- **EPUB.** `epubAccessibilityMetadata()` in `utils/epubExporter.ts` writes the
+  EPUB Accessibility 1.1 package metadata; an exporter with pictures, a page
+  list or narration passes those features. EPUBCheck 5.2 reports no errors.
+
 - **Help and errors (3.2.6, 3.3.3).** Help › User Manual on every editor screen,
   and Settings › Accessibility links its manual page; copy, backup, font and voice failures now say what to do.
 

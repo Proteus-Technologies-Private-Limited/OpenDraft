@@ -114,7 +114,8 @@
     },
     "exportEpub": "خروجی به‌صورت کتاب الکترونیکی EPUB",
     "exportEpubFailed": "خروجی EPUB ساخته نشد",
-    "contents": "فهرست"
+    "contents": "فهرست",
+    "epubAccessibilitySummary": "متن با سرفصل، به ترتیب خواندن، با فهرست مطالب. هیچ چیز چشمک نمی‌زند، حرکت نمی‌کند یا صدا پخش نمی‌کند."
   },
   "timeline": {
     "title": "خط زمانی داستان",
@@ -337,7 +338,10 @@
     "whoShort": "چه کسی",
     "whoIsHere": "چه کسی اینجاست و با چه لباسی",
     "thenJoin": "، سپس ",
-    "noCostumeSet": "لباسی تعیین نشده"
+    "noCostumeSet": "لباسی تعیین نشده",
+    "pronunciation": "تلفظ",
+    "pronunciationPlaceholder": "نام چطور گفته می‌شود، مثلاً THLAN-vire",
+    "pronunciationHint": "خوانش گروهی نام را هر جا بیاید این‌گونه می‌گوید."
   },
   "tags": {
     "title": "برچسب‌های تولید",
@@ -574,7 +578,8 @@
       "voiceProfile": "مشخصات صدا",
       "sampleDialogue": "دیالوگ نمونه",
       "color": "رنگ",
-      "highlight": "هایلایت"
+      "highlight": "هایلایت",
+      "pronunciation": "تلفظ"
     },
     "placeholder": {
       "description": "کارآگاهی خسته در دههٔ پنجاه زندگی، که یک پرونده‌ٔ مختومه رهایش نمی‌کند...",
@@ -588,7 +593,8 @@
       "sampleDialogueShort": "3 تا 5 خط شاخص...",
       "relationship": "رابطه را توصیف کنید...",
       "search": "جست‌وجوی شخصیت‌ها...",
-      "filterImages": "پالایش بر اساس نام..."
+      "filterImages": "پالایش بر اساس نام...",
+      "pronunciation": "نام چطور گفته می‌شود، مثلاً shiv-AWN"
     },
     "selectCharacter": "انتخاب شخصیت...",
     "imageUploaded": "تصویر بارگذاری شد",
@@ -681,7 +687,8 @@
     "traitLimit": "حداکثر {{count}} فیلد",
     "removeTrait": "حذف فیلد {{field}} از همهٔ شخصیت‌ها",
     "removeTraitTitle": "حذف فیلد",
-    "removeTraitConfirm": "فیلد {{field}} و محتوای آن از همهٔ شخصیت‌ها حذف شود؟"
+    "removeTraitConfirm": "فیلد {{field}} و محتوای آن از همهٔ شخصیت‌ها حذف شود؟",
+    "pronunciationHint": "خوانش گروهی نام را هر جا بیاید این‌گونه می‌گوید."
   },
   "storyMap": {
     "title": "نقشه داستان",

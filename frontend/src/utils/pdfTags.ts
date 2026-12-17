@@ -26,6 +26,8 @@ export interface TagOptions {
   alt?: string;
   /** What a reader says in place of the drawn text, such as a scene heading with its number. */
   actualText?: string;
+  /** The element's language, when it differs from the document's (BCP 47). */
+  lang?: string;
   /** A header cell's scope. */
   scope?: 'Column' | 'Row';
 }
@@ -156,9 +158,28 @@ export interface TagPdfOptions {
   title?: string;
 }
 
-/** Start tagging `pdf`. Call before anything is drawn. */
+/** A tagger that only draws: for a jsPDF without the hooks tagging needs, such as a test's stand-in. */
+function untagged(pdf: jsPDF): PdfTagger {
+  const element = (role: PdfRole): PdfElement => ({ role });
+  return {
+    tag: (_role, draw) => draw(),
+    artifact: (draw) => draw(),
+    element,
+    mark: (_element, draw) => draw(),
+    open: () => {},
+    close: () => {},
+    deletePage: (page) => pdf.deletePage(page),
+  };
+}
+
+/**
+ * Start tagging `pdf`. Call before anything is drawn. This reaches into
+ * jsPDF beyond its public API, so where those hooks are missing the file is
+ * drawn untagged rather than not at all.
+ */
 export function tagPdf(pdf: jsPDF, options: TagPdfOptions = {}): PdfTagger {
-  const internal = pdf.internal as unknown as Internal;
+  const internal = pdf.internal as unknown as Internal | undefined;
+  if (!internal?.events?.subscribe || !internal.newObjectDeferred || !internal.getCurrentPageInfo) return untagged(pdf);
   const document: Node = { role: 'Sect', options: {}, kids: [] };
   const stack: Node[] = [document];
   const nextMcid = new Map<number, number>();
@@ -222,6 +243,7 @@ export function tagPdf(pdf: jsPDF, options: TagPdfOptions = {}): PdfTagger {
       entries.push(`/K [${kids.join(' ')}]`);
       if (node.role === 'Figure') entries.push(`/Alt ${string(id, node.options.alt ?? '')}`);
       if (node.options.actualText) entries.push(`/ActualText ${string(id, node.options.actualText)}`);
+      if (node.options.lang) entries.push(`/Lang ${string(id, node.options.lang)}`);
       if (node.options.scope) entries.push(`/A << /O /Table /Scope /${node.options.scope} >>`);
       if (isDocument && options.language) entries.push(`/Lang ${string(id, options.language)}`);
       internal.newObjectDeferredBegin(id, true);

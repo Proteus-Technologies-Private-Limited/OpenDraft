@@ -114,7 +114,8 @@
     },
     "exportEpub": "Exportar como libro electrónico EPUB",
     "exportEpubFailed": "No se pudo exportar el EPUB",
-    "contents": "Contenido"
+    "contents": "Contenido",
+    "epubAccessibilitySummary": "Texto con encabezados, en orden de lectura, con índice. Nada parpadea, se mueve ni reproduce sonido."
   },
   "timeline": {
     "title": "Línea de tiempo de la historia",
@@ -344,7 +345,10 @@
     "whoShort": "Quién",
     "whoIsHere": "Quién está aquí y con qué vestuario",
     "thenJoin": ", luego ",
-    "noCostumeSet": "sin vestuario asignado"
+    "noCostumeSet": "sin vestuario asignado",
+    "pronunciation": "Pronunciación",
+    "pronunciationPlaceholder": "Cómo se dice el nombre, p. ej. THLAN-vire",
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
   },
   "tags": {
     "title": "Etiquetas de producción",
@@ -587,7 +591,8 @@
       "voiceProfile": "Perfil de voz",
       "sampleDialogue": "Diálogo de ejemplo",
       "color": "Color",
-      "highlight": "Resaltado"
+      "highlight": "Resaltado",
+      "pronunciation": "Pronunciación"
     },
     "placeholder": {
       "description": "Un detective cansado de unos 50 años, obsesionado con un caso sin resolver...",
@@ -601,7 +606,8 @@
       "sampleDialogueShort": "De 3 a 5 líneas representativas...",
       "relationship": "Describe la relación...",
       "search": "Buscar personajes...",
-      "filterImages": "Filtrar por nombre..."
+      "filterImages": "Filtrar por nombre...",
+      "pronunciation": "Cómo se dice el nombre, p. ej. shiv-AWN"
     },
     "selectCharacter": "Seleccionar personaje...",
     "imageUploaded": "Imagen subida",
@@ -697,7 +703,8 @@
     "traitLimit": "Hasta {{count}} campos",
     "removeTrait": "Quitar el campo {{field}} de todos los personajes",
     "removeTraitTitle": "Quitar campo",
-    "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?"
+    "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?",
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
   },
   "storyMap": {
     "title": "Mapa de la historia",

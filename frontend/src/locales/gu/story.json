@@ -114,7 +114,8 @@
     },
     "exportEpub": "EPUB ઇ-બુક તરીકે નિકાસ કરો",
     "exportEpubFailed": "EPUB નિકાસ થઈ શક્યું નહીં",
-    "contents": "અનુક્રમણિકા"
+    "contents": "અનુક્રમણિકા",
+    "epubAccessibilitySummary": "શીર્ષકો સાથેનું લખાણ, વાંચનના ક્રમમાં, અનુક્રમણિકા સાથે. કંઈ ઝબકતું, હલતું કે અવાજ વગાડતું નથી."
   },
   "timeline": {
     "title": "સ્ટોરી ટાઇમલાઇન",
@@ -337,7 +338,10 @@
     "whoShort": "કોણ",
     "whoIsHere": "અહીં કોણ છે, અને શું પહેર્યું છે",
     "thenJoin": ", પછી ",
-    "noCostumeSet": "કોઈ કૉસ્ચ્યુમ નક્કી નથી"
+    "noCostumeSet": "કોઈ કૉસ્ચ્યુમ નક્કી નથી",
+    "pronunciation": "ઉચ્ચાર",
+    "pronunciationPlaceholder": "નામ કેવી રીતે બોલવું, દા.ત. THLAN-vire",
+    "pronunciationHint": "ટેબલ રીડ આ નામ જ્યાં પણ આવે ત્યાં આ રીતે બોલે છે."
   },
   "tags": {
     "title": "પ્રોડક્શન ટૅગ",
@@ -574,7 +578,8 @@
       "voiceProfile": "વૉઇસ પ્રોફાઇલ",
       "sampleDialogue": "નમૂનાનો ડાયલોગ",
       "color": "રંગ",
-      "highlight": "હાઇલાઇટ"
+      "highlight": "હાઇલાઇટ",
+      "pronunciation": "ઉચ્ચાર"
     },
     "placeholder": {
       "description": "50 વર્ષની વયનો થાકેલો ડિટેક્ટિવ, જૂના કેસથી પીડાતો...",
@@ -588,7 +593,8 @@
       "sampleDialogueShort": "3-5 પ્રતિનિધિ લાઇન...",
       "relationship": "સંબંધ વર્ણવો...",
       "search": "કેરેક્ટર શોધો...",
-      "filterImages": "નામથી ફિલ્ટર કરો..."
+      "filterImages": "નામથી ફિલ્ટર કરો...",
+      "pronunciation": "નામ કેવી રીતે બોલવું, દા.ત. shiv-AWN"
     },
     "selectCharacter": "કેરેક્ટર પસંદ કરો...",
     "imageUploaded": "ઇમેજ અપલોડ થઈ",
@@ -681,7 +687,8 @@
     "traitLimit": "વધુમાં વધુ {{count}} ફીલ્ડ",
     "removeTrait": "{{field}} ફીલ્ડ દરેક પાત્રમાંથી દૂર કરો",
     "removeTraitTitle": "ફીલ્ડ દૂર કરો",
-    "removeTraitConfirm": "{{field}} ફીલ્ડ અને તેમાં લખેલું બધું દરેક પાત્રમાંથી દૂર કરીએ?"
+    "removeTraitConfirm": "{{field}} ફીલ્ડ અને તેમાં લખેલું બધું દરેક પાત્રમાંથી દૂર કરીએ?",
+    "pronunciationHint": "ટેબલ રીડ આ નામ જ્યાં પણ આવે ત્યાં આ રીતે બોલે છે."
   },
   "storyMap": {
     "title": "સ્ટોરી મેપ",

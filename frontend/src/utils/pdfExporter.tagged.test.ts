@@ -19,7 +19,7 @@ const { markUntagged } = await import('./pdfTags');
 const { DEFAULT_PAGE_LAYOUT } = await import('../stores/editorStore');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 
-interface StructNode { role?: string; alt?: string; type?: string; children?: StructNode[] }
+interface StructNode { role?: string; alt?: string; lang?: string; type?: string; children?: StructNode[] }
 const flatten = (node: StructNode | null): StructNode[] =>
   node ? [node, ...(node.children ?? []).flatMap((c) => flatten(c))] : [];
 
@@ -36,6 +36,7 @@ const script: JSONContent = {
     T('action', 'Fog over the water.'),
     T('character', 'MAYA'),
     T('dialogue', 'Is that the last boat?'),
+    T('dialogue', '¿Es el último barco?', { lang: 'es' }),
     // Enough to fill the page, so the next scene starts the one after.
     ...Array.from({ length: 30 }, (_, i) => T('action', `Line ${i + 1}.`)),
     T('sceneHeading', 'EXT. QUAY - NIGHT', { sceneNumber: '2' }),
@@ -81,7 +82,10 @@ describe('tagged script PDF', () => {
     expect((await doc.getMarkInfo())?.Marked).toBe(true);
     expect(await roles(doc, 1)).toEqual(['Document', 'H1', 'P']);
     const page2 = await roles(doc, 2);
-    expect(page2.slice(0, 6)).toEqual(['Document', 'H2', 'H3', 'P', 'P', 'P']);
+    expect(page2.slice(0, 7)).toEqual(['Document', 'H2', 'H3', 'P', 'P', 'P', 'P']);
+    // A line marked as another language says so.
+    const tree = flatten(await (await doc.getPage(2)).getStructTree() as StructNode);
+    expect(tree.filter((n) => n.lang && n.role !== 'Document').map((n) => [n.role, n.lang])).toEqual([['P', 'es']]);
     expect(page2).not.toContain('H1');
     expect(await roles(doc, 3)).toEqual(expect.arrayContaining(['H3']));
     const two = await contentOf(doc, 2);

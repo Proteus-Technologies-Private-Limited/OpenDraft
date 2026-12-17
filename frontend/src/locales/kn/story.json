@@ -114,7 +114,8 @@
     },
     "exportEpub": "EPUB ಇ-ಪುಸ್ತಕವಾಗಿ ರಫ್ತು ಮಾಡಿ",
     "exportEpubFailed": "EPUB ರಫ್ತು ಮಾಡಲಾಗಲಿಲ್ಲ",
-    "contents": "ಪರಿವಿಡಿ"
+    "contents": "ಪರಿವಿಡಿ",
+    "epubAccessibilitySummary": "ಶೀರ್ಷಿಕೆಗಳೊಂದಿಗೆ ಪಠ್ಯ, ಓದುವ ಕ್ರಮದಲ್ಲಿ, ವಿಷಯ ಸೂಚಿಯೊಂದಿಗೆ. ಏನೂ ಮಿನುಗುವುದಿಲ್ಲ, ಚಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಶಬ್ದ ಮಾಡುವುದಿಲ್ಲ."
   },
   "timeline": {
     "title": "ಕಥೆಯ ಟೈಮ್‌ಲೈನ್",
@@ -337,7 +338,10 @@
     "whoShort": "ಯಾರು",
     "whoIsHere": "ಇಲ್ಲಿ ಯಾರಿದ್ದಾರೆ, ಯಾವ ವೇಷಭೂಷಣದಲ್ಲಿ",
     "thenJoin": ", ನಂತರ ",
-    "noCostumeSet": "ವೇಷಭೂಷಣ ಹೊಂದಿಸಿಲ್ಲ"
+    "noCostumeSet": "ವೇಷಭೂಷಣ ಹೊಂದಿಸಿಲ್ಲ",
+    "pronunciation": "ಉಚ್ಚಾರಣೆ",
+    "pronunciationPlaceholder": "ಹೆಸರನ್ನು ಹೇಗೆ ಹೇಳಬೇಕು, ಉದಾ. THLAN-vire",
+    "pronunciationHint": "ಟೇಬಲ್ ರೀಡ್ ಈ ಹೆಸರು ಎಲ್ಲಿ ಬಂದರೂ ಹೀಗೆಯೇ ಹೇಳುತ್ತದೆ."
   },
   "tags": {
     "title": "ಪ್ರೊಡಕ್ಷನ್ ಟ್ಯಾಗ್‌ಗಳು",
@@ -574,7 +578,8 @@
       "voiceProfile": "ಧ್ವನಿ ಪ್ರೊಫೈಲ್",
       "sampleDialogue": "ಮಾದರಿ ಡೈಲಾಗ್",
       "color": "ಬಣ್ಣ",
-      "highlight": "ಹೈಲೈಟ್"
+      "highlight": "ಹೈಲೈಟ್",
+      "pronunciation": "ಉಚ್ಚಾರಣೆ"
     },
     "placeholder": {
       "description": "ಹಳೆಯ ಕೇಸ್ ಒಂದರಿಂದ ಕಾಡಲ್ಪಡುವ, 50ರ ಹರೆಯದ ದಣಿದ ಪತ್ತೇದಾರ...",
@@ -588,7 +593,8 @@
       "sampleDialogueShort": "3-5 ಪ್ರಾತಿನಿಧಿಕ ಸಾಲುಗಳು...",
       "relationship": "ಸಂಬಂಧವನ್ನು ವಿವರಿಸಿ...",
       "search": "ಪಾತ್ರಗಳನ್ನು ಹುಡುಕಿ...",
-      "filterImages": "ಹೆಸರಿನಿಂದ ಫಿಲ್ಟರ್ ಮಾಡಿ..."
+      "filterImages": "ಹೆಸರಿನಿಂದ ಫಿಲ್ಟರ್ ಮಾಡಿ...",
+      "pronunciation": "ಹೆಸರನ್ನು ಹೇಗೆ ಹೇಳಬೇಕು, ಉದಾ. shiv-AWN"
     },
     "selectCharacter": "ಪಾತ್ರ ಆರಿಸಿ...",
     "imageUploaded": "ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಆಯಿತು",
@@ -681,7 +687,8 @@
     "traitLimit": "ಗರಿಷ್ಠ {{count}} ಕ್ಷೇತ್ರಗಳು",
     "removeTrait": "{{field}} ಫೀಲ್ಡ್ ಅನ್ನು ಪ್ರತಿಯೊಂದು ಪಾತ್ರದಿಂದ ತೆಗೆದುಹಾಕಿ",
     "removeTraitTitle": "ಫೀಲ್ಡ್ ತೆಗೆದುಹಾಕಿ",
-    "removeTraitConfirm": "{{field}} ಫೀಲ್ಡ್ ಮತ್ತು ಅದರಲ್ಲಿರುವುದನ್ನು ಪ್ರತಿಯೊಂದು ಪಾತ್ರದಿಂದ ತೆಗೆದುಹಾಕಬೇಕೇ?"
+    "removeTraitConfirm": "{{field}} ಫೀಲ್ಡ್ ಮತ್ತು ಅದರಲ್ಲಿರುವುದನ್ನು ಪ್ರತಿಯೊಂದು ಪಾತ್ರದಿಂದ ತೆಗೆದುಹಾಕಬೇಕೇ?",
+    "pronunciationHint": "ಟೇಬಲ್ ರೀಡ್ ಈ ಹೆಸರು ಎಲ್ಲಿ ಬಂದರೂ ಹೀಗೆಯೇ ಹೇಳುತ್ತದೆ."
   },
   "storyMap": {
     "title": "ಕಥೆಯ ನಕ್ಷೆ",

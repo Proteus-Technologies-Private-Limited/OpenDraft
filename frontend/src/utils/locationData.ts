@@ -11,6 +11,10 @@ import { cleanAltMap } from './altText';
 import type { LocationEntry, LocationLook } from '../services/api';
 
 /** A location's alt text map, left off when it describes nothing, so older files read the same. */
+/** How to say the name, kept only when there is one. */
+const pronunciationOf = (raw: unknown): { pronunciation?: string } =>
+  typeof raw === 'string' && raw.trim() ? { pronunciation: raw.trim() } : {};
+
 const altsOf = (raw: unknown): { imageAlts?: ReturnType<typeof cleanAltMap> } => {
   const map = cleanAltMap(raw);
   return Object.keys(map).length ? { imageAlts: map } : {};
@@ -170,6 +174,7 @@ export function buildLocation(
     tags: textList(payload.tags),
     imageAssetIds: textList(payload.imageAssetIds),
     ...altsOf(payload.imageAlts),
+    ...pronunciationOf(payload.pronunciation),
     aliases: nameList(payload.aliases),
     looks: cleanLooks(payload.looks),
     created_at: now,
@@ -200,6 +205,10 @@ export function applyLocationUpdate(
   if (payload.imageAlts !== undefined) {
     delete next.imageAlts;
     Object.assign(next, altsOf(payload.imageAlts));
+  }
+  if (typeof payload.pronunciation === 'string') {
+    delete next.pronunciation;
+    Object.assign(next, pronunciationOf(payload.pronunciation));
   }
   if (payload.aliases !== undefined) next.aliases = nameList(payload.aliases);
   if (payload.looks !== undefined) next.looks = cleanLooks(payload.looks);
@@ -246,6 +255,7 @@ export function sanitizeLocations(raw: unknown): LocationEntry[] {
       tags: textList(r.tags),
       imageAssetIds: textList(r.imageAssetIds),
       ...altsOf(r.imageAlts),
+      ...pronunciationOf(r.pronunciation),
       aliases: nameList(r.aliases),
       looks: cleanLooks(r.looks),
       created_at: text(r.created_at),
