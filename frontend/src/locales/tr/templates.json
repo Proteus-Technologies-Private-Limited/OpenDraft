@@ -39,6 +39,16 @@
       "description": "İki sütunlu Ses | Görüntü senaryosu — reklam, kurumsal video, belgesel. Her satır bir görüntü çekimini sesiyle eşleştirir.",
       "tagline": "İki sütunlu reklam / kurumsal / belgesel senaryosu"
     },
+    "stagePlayUk": {
+      "name": "Tiyatro Oyunu (BK)",
+      "description": "İngiliz düzeninde tiyatro metni: karakter adları sol kenarda, replik yanlarında.",
+      "tagline": "Tiyatro metni, İngiliz düzeni (adlar repliğin yanında)"
+    },
+    "musical": {
+      "name": "Müzikal",
+      "description": "Sahne müzikali: tiyatro sayfası, büyük harfli şarkı sözleri, perde ve sahneye göre numaralı şarkılar ve yan yana düetler.",
+      "tagline": "Sahne müzikali (şarkılar, sözler, düetler)"
+    },
     "manuscript": {
       "name": "Müsvedde",
       "description": "Standart müsvedde biçiminde bir roman ya da başka bir kitap: yeni sayfada başlayan bölümler, ilk satırı girintili çift aralıklı paragraflar ve sahne ayraçları.",
@@ -179,10 +189,13 @@
     "selectElement": "Biçimlendirmesini düzenlemek için listeden bir öğe seçin.",
     "lineSpacing": "Satır aralığı",
     "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir.",
+    "runIn": "Replik adın yanında",
+    "runInHint": "Ad sol kenarda durur, replik aynı satırda yanında başlar; İngiliz tiyatro metinlerindeki gibi.",
     "lengthCheck": "Senaryonun uzunluğunu denetle",
     "lengthCheckHint": "Bu biçimdeki bir senaryo bu sayfa aralığından kısa veya uzun olduğunda Senaryo denetimi uyarır.",
     "lengthMin": "En az sayfa",
-    "lengthMax": "En çok sayfa"
+    "lengthMax": "En çok sayfa",
+    "newPageFromLayout": "Bu senaryo her “{{label}}” ögesini de yeni bir sayfada başlatır; Biçim › Sayfa Yapısı’nda ayarlanır."
   },
   "select": {
     "title": "Senaryo biçimi / şablon",

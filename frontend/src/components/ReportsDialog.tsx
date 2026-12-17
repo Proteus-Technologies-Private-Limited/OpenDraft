@@ -28,7 +28,8 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
   const choices = useMemo<ReportChoice[]>(() => {
     const editorDoc = editor?.state.doc;
     const doc = editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] };
-    const builtIn = BUILT_IN_REPORTS.map((r): ReportChoice => ({
+    const templateId = useFormattingTemplateStore.getState().getActiveTemplate().id;
+    const builtIn = BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId)).map((r): ReportChoice => ({
       key: `builtin:${r.id}`,
       label: r.label,
       description: r.description,

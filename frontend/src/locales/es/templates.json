@@ -39,6 +39,16 @@
       "description": "Guion de audio | video a dos columnas: comerciales, video corporativo, documental. Cada fila une un plano de video con su audio.",
       "tagline": "Guion de comercial / corporativo / documental a dos columnas"
     },
+    "stagePlayUk": {
+      "name": "Obra de teatro (Reino Unido)",
+      "description": "Guion teatral con la maquetación británica: los nombres de los personajes en el margen izquierdo y el parlamento a su lado.",
+      "tagline": "Guion teatral, maquetación británica (nombres junto al parlamento)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Musical teatral: la página de una obra de teatro con las letras en mayúsculas, las canciones numeradas por acto y escena, y los dúos uno al lado del otro.",
+      "tagline": "Musical teatral (canciones, letras, dúos)"
+    },
     "manuscript": {
       "name": "Manuscrito",
       "description": "Una novela u otro libro en formato de manuscrito estándar: capítulos que empiezan en página nueva, párrafos a doble espacio con sangría en la primera línea y separadores de escena.",
@@ -181,10 +191,13 @@
     "selectElement": "Selecciona un elemento de la lista para editar su formato.",
     "lineSpacing": "Interlineado",
     "lineSpacingHint": "Amplía las líneas de todos los elementos. Un elemento que el formato ya espacia, como el diálogo a doble espacio, se amplía en la misma proporción. El número de páginas corresponde al guion abierto.",
+    "runIn": "Parlamento junto al nombre",
+    "runInHint": "El nombre queda en el margen izquierdo y el parlamento empieza a su lado en la misma línea, como en las obras de teatro británicas.",
     "lengthCheck": "Comprobar la extensión del guion",
     "lengthCheckHint": "Estado del guion avisa cuando un guion con este formato tiene menos o más páginas que este rango.",
     "lengthMin": "Páginas mínimas",
-    "lengthMax": "Páginas máximas"
+    "lengthMax": "Páginas máximas",
+    "newPageFromLayout": "Este guion también empieza cada «{{label}}» en una página nueva, ajustado en Formato › Configurar página."
   },
   "select": {
     "title": "Formato de guion / plantilla",

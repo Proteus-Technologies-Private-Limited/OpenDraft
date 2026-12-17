@@ -279,7 +279,10 @@
     "bodyText": "Texto principal...",
     "prose": "Prosa...",
     "preRoll": "Texto de abertura...",
-    "panelDescription": "O que o artista desenha neste quadro..."
+    "panelDescription": "O que o artista desenha neste quadro...",
+    "castEntry": "NOME, idade. Descrição.",
+    "setting": "Cenário: onde a cena acontece",
+    "atRise": "Ao abrir o pano: quem está em cena, fazendo o quê"
   },
   "collab": {
     "joining": "Entrando na sessão de colaboração...",

@@ -39,6 +39,16 @@
       "description": "Two-column Audio | Video script — commercials, corporate video, documentary. Each row pairs a video shot with its audio.",
       "tagline": "Two-column commercial / corporate / documentary script"
     },
+    "stagePlayUk": {
+      "name": "Stage Play (UK)",
+      "description": "Theater script in the UK layout: character names at the left margin with the speech hanging beside them.",
+      "tagline": "Theater script, UK layout (names beside the speech)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Stage musical: the stage play page with lyrics in capitals, numbered songs listed by act and scene, and duets side by side.",
+      "tagline": "Stage musical (songs, lyrics, duets)"
+    },
     "manuscript": {
       "name": "Manuscript",
       "description": "A novel or other book in standard manuscript format: chapters that start a new page, double-spaced paragraphs with an indented first line, and scene breaks.",
@@ -179,10 +189,13 @@
     "selectElement": "Select an element from the list to edit its formatting.",
     "lineSpacing": "Line spacing",
     "lineSpacingHint": "Opens up the lines of every element. An element the format already spaces out, such as double-spaced dialogue, opens up by the same amount. The page count is for the script that is open.",
+    "runIn": "Speech beside the name",
+    "runInHint": "The name sits at the left margin and the speech starts beside it on the same line, as UK stage plays are laid out.",
     "lengthCheck": "Check the script's length",
     "lengthCheckHint": "Script Health warns when a script in this format runs shorter or longer than this many pages.",
     "lengthMin": "Minimum pages",
-    "lengthMax": "Maximum pages"
+    "lengthMax": "Maximum pages",
+    "newPageFromLayout": "This script also starts every “{{label}}” on a new page, set in Format › Page Setup."
   },
   "select": {
     "title": "Script Format / Template",

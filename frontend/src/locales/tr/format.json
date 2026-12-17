@@ -64,6 +64,10 @@
       "revision": {
         "label": "Revizyon",
         "hint": "Geçerli revizyon rengi"
+      },
+      "actScenePage": {
+        "label": "Perde-sahne-sayfa",
+        "hint": "Perde, sahne ve sayfa; oyunlarda sayfalar böyle numaralanır (II-1-51)"
       }
     },
     "position": {
@@ -168,7 +172,11 @@
     "headerFooter": "Üst bilgi ve alt bilgi",
     "headerFooterHint": "Sayfa numaraları, üst bilgi ve alt bilgi metni ve numaralandırmanın başladığı yer.",
     "headerFooterSettings": "Üst bilgi ve alt bilgi ayarları…",
-    "resetDefault": "Varsayılana sıfırla"
+    "resetDefault": "Varsayılana sıfırla",
+    "pages": "Sayfalar",
+    "sceneNewPage": "Her sahneyi yeni bir sayfada başlat",
+    "sceneNewPageHint": "Sayfanın başındaki perde başlığı ilk sahnesiyle birlikte kalır.",
+    "sceneNewPageFormat": "Bu biçim her sahneyi zaten yeni bir sayfada başlatır."
   },
   "titlePage": {
     "standardLayout": "Standart",
@@ -231,6 +239,8 @@
     "includeInOutput": "Yazdırırken veya PDF ya da Word olarak dışa aktarırken kapak sayfasını dahil et",
     "includeInOutputHelp": "Hemen geçerli olur ve bu cihazda hatırlanır. Final Draft, Fountain ve Fade In dosyaları kapak sayfasını her zaman taşır.",
     "delete": "Kapak sayfasını sil",
+    "genre": "Tür",
+    "genrePlaceholder": "İki perdelik bir komedi",
     "wordCount": "Sözcük sayısı",
     "wordCountValue": "yaklaşık {{words}} sözcük",
     "wordCountHint": "Siz yazdıkça güncel tutulur: yalnızca sayı değişir, satırı istediğiniz gibi yazabilirsiniz."

@@ -65,6 +65,10 @@
       "revision": {
         "label": "Revisão",
         "hint": "A cor da revisão atual"
+      },
+      "actScenePage": {
+        "label": "Ato-cena-página",
+        "hint": "Ato, cena e página, como as peças numeram as páginas (II-1-51)"
       }
     },
     "position": {
@@ -173,7 +177,11 @@
     "headerFooter": "Cabeçalho e rodapé",
     "headerFooterHint": "Números de página, texto de cabeçalho e rodapé, e onde a numeração começa.",
     "headerFooterSettings": "Configurações de cabeçalho e rodapé…",
-    "resetDefault": "Restaurar padrão"
+    "resetDefault": "Restaurar padrão",
+    "pages": "Páginas",
+    "sceneNewPage": "Começar cada cena numa página nova",
+    "sceneNewPageHint": "O título de um ato no topo de uma página fica com a sua primeira cena.",
+    "sceneNewPageFormat": "Este formato já começa cada cena numa página nova."
   },
   "titlePage": {
     "standardLayout": "Padrão",
@@ -236,6 +244,8 @@
     "includeInOutput": "Incluir a página de rosto ao imprimir ou exportar para PDF ou Word",
     "includeInOutputHelp": "Entra em vigor imediatamente e fica gravado neste dispositivo. Arquivos do Final Draft, Fountain e Fade In sempre levam a página de rosto.",
     "delete": "Excluir página de rosto",
+    "genre": "Gênero",
+    "genrePlaceholder": "Uma comédia em dois atos",
     "wordCount": "Contagem de palavras",
     "wordCountValue": "cerca de {{words}} palavras",
     "wordCountHint": "Mantida em dia enquanto escreve: só o número muda, por isso pode redigir a linha como quiser."

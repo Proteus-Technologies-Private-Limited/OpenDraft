@@ -152,6 +152,10 @@
       </tbody>
     </table>
 
+    <h2 id="scene-breaks">Starting each scene on a new page</h2>
+
+    <p>Tick <strong>Start each scene on a new page</strong> under <strong>Pages</strong> to begin every scene at the top of a page, as plays are printed. An act heading at the top of a page stays with its first scene. A new stage play or musical starts with this on; untick it to let scenes run on, or tick it for a play started before it was the default. Formats that always start scenes on a new page, such as Multi-Cam Sitcom, show it ticked and greyed out. The setting belongs to the script and is used on screen and in PDF, Word, ODT and text exports.</p>
+
     <p>The header and footer margins moved to <strong>Format &gt; Header &amp; Footer</strong>, alongside the content they position.</p>
 
     <div class="callout callout-warning">
@@ -174,6 +178,7 @@
       <tbody>
         <tr><td><code>{page}</code></td><td>The number printed on this page</td></tr>
         <tr><td><code>{pages}</code></td><td>The number printed on the last page</td></tr>
+        <tr id="act-scene-page"><td><code>{act-scene-page}</code></td><td>Act, scene and page, as plays number their pages: <code>II-1-51</code> is page 51, in the first scene of Act II. Scenes start again at each act. A part the script does not have is left out, so a page before any act reads <code>51</code></td></tr>
         <tr><td><code>{title}</code></td><td>The screenplay title</td></tr>
         <tr><td><code>{date}</code></td><td>Current date</td></tr>
         <tr><td><code>{revision}</code></td><td>Current revision label</td></tr>

@@ -41,6 +41,7 @@ const TITLE_PAGE_KEYS: Record<string, string> = {
   // `Author: Alex Example` came out as "Written by Alex Example / Written by"
   // (issue #87). `Source:` is the field that means "based on".
   credit: 'tpCredit',
+  genre: 'tpGenre',
   author: 'tpWrittenBy',
   authors: 'tpWrittenBy',
   'written by': 'tpWrittenBy',
@@ -820,7 +821,7 @@ function isFollowedByDialogue(lines: string[], index: number, singleSpaced: bool
   return !singleSpaced || !opensHardElement((lines[index + 1] ?? '').trim());
 }
 
-const DIALOGUE_TYPES = new Set(['character', 'dialogue', 'parenthetical']);
+const DIALOGUE_TYPES = new Set(['character', 'dialogue', 'parenthetical', 'lyrics']);
 
 /**
  * Post-process: find character nodes marked with dualDialogue=true and merge

@@ -65,6 +65,10 @@
       "revision": {
         "label": "Révision",
         "hint": "La couleur de la révision en cours"
+      },
+      "actScenePage": {
+        "label": "Acte-scène-page",
+        "hint": "Acte, scène et page, comme on numérote les pages d’une pièce (II-1-51)"
       }
     },
     "position": {
@@ -173,7 +177,11 @@
     "headerFooter": "En-tête et pied de page",
     "headerFooterHint": "Numéros de page, texte de l’en-tête et du pied de page, et point de départ de la numérotation.",
     "headerFooterSettings": "Réglages d’en-tête et de pied de page…",
-    "resetDefault": "Rétablir les valeurs par défaut"
+    "resetDefault": "Rétablir les valeurs par défaut",
+    "pages": "Pages",
+    "sceneNewPage": "Commencer chaque scène sur une nouvelle page",
+    "sceneNewPageHint": "Un titre d’acte en haut de page reste avec sa première scène.",
+    "sceneNewPageFormat": "Ce format commence déjà chaque scène sur une nouvelle page."
   },
   "titlePage": {
     "standardLayout": "Mise en page standard",
@@ -236,6 +244,8 @@
     "includeInOutput": "Inclure la page de titre à l’impression ou à l’exportation en PDF ou Word",
     "includeInOutputHelp": "Prend effet immédiatement et est mémorisé sur cet appareil. Les fichiers Final Draft, Fountain et Fade In contiennent toujours la page de titre.",
     "delete": "Supprimer la page de titre",
+    "genre": "Genre",
+    "genrePlaceholder": "Une comédie en deux actes",
     "wordCount": "Nombre de mots",
     "wordCountValue": "environ {{words}} mots",
     "wordCountHint": "Tenu à jour pendant que vous écrivez : seul le nombre change, formulez donc la ligne comme vous voulez."

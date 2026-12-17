@@ -38,6 +38,7 @@ interface Props {
 
 const EMPTY_ATTRS: Omit<TitlePageAttrs, 'field'> = {
   tpTitle: '',
+  tpGenre: '',
   tpCredit: '',
   tpWrittenBy: '',
   tpBasedOn: '',
@@ -78,6 +79,7 @@ function readTitlePageData(editor: Editor, nodes: PMNode[]): Omit<TitlePageAttrs
     // Structured data exists — use it
     result.tpTitle = titleNode.attrs.tpTitle || '';
     result.tpTitleFontSize = Number(titleNode.attrs.tpTitleFontSize) || 12;
+    result.tpGenre = titleNode.attrs.tpGenre || '';
     result.tpCredit = titleNode.attrs.tpCredit || '';
     result.tpWrittenBy = titleNode.attrs.tpWrittenBy || '';
     result.tpBasedOn = titleNode.attrs.tpBasedOn || '';
@@ -187,9 +189,10 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
   // (e.g. stage plays don't have WGA Registration). Unset = show all default fields.
   const [format] = useState(activeFormat);
   const activeTpFields = format?.titlePageFields;
-  // The word count is only for formats that ask for it (Manuscript, Short Story):
-  // a format with no list of its own shows every other field, but not this one.
-  const asksFor = (id: string): boolean => (id === 'tpWordCount' ? !!activeTpFields?.includes(id) : !activeTpFields || activeTpFields.includes(id));
+  // The word count and genre are only for formats that ask for them (Manuscript,
+  // Short Story; plays): a format with no list of its own shows every other field.
+  const asksFor = (id: string): boolean => (id === 'tpWordCount' || id === 'tpGenre'
+    ? !!activeTpFields?.includes(id) : !activeTpFields || activeTpFields.includes(id));
   const arrangement = format?.titlePageLayout ?? 'standard';
   const [initial] = useState(() => {
     const nodes = titlePageNodes(editor);
@@ -211,7 +214,9 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
   });
   const [data, setData] = useState(initial.data);
   // A word count already on the page stays editable whatever the format.
-  const showField = (id: string): boolean => asksFor(id) || (id === 'tpWordCount' && !!initial.data.tpWordCount);
+  // So does a genre line (an imported Fountain Genre:), so the writer can see and clear it.
+  const showField = (id: string): boolean => asksFor(id)
+    || (id === 'tpWordCount' && !!initial.data.tpWordCount) || (id === 'tpGenre' && !!initial.data.tpGenre);
   const [images, setImages] = useState(initial.images);
   const [custom, setCustom] = useState(initial.custom);
   const [customDraft, setCustomDraft] = useState<PMNode[] | null>(initial.custom ? initial.nodes : null);
@@ -342,7 +347,10 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
   const { imagesAbove, imagesBelow } = images;
   const titlePx = `${Math.max(8, Math.round(data.tpTitleFontSize * 0.85))}px`;
   const shortStory = arrangement === 'shortStory';
-  const bottomRight = (shortStory ? [copyrightLine] : [data.tpContact, data.tpWordCount, copyrightLine]).filter(Boolean).join('\n');
+  // A play puts its copyright at the bottom left, under the draft.
+  const playLayout = arrangement === 'play';
+  const bottomLeft = [draftLine, playLayout ? copyrightLine : ''].filter(Boolean).join('\n');
+  const bottomRight = (shortStory ? [copyrightLine] : [data.tpContact, data.tpWordCount, playLayout ? '' : copyrightLine]).filter(Boolean).join('\n');
 
   const editImages = (mutate: (above: Record<string, unknown>[], below: Record<string, unknown>[]) => void) => {
     setImages(prev => {
@@ -408,6 +416,17 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
               >
                 {TITLE_FONT_SIZES.map((s) => <option key={s} value={s}>{t('titlePage.points', { size: s })}</option>)}
               </Select>
+            </div>
+            )}
+            {showField('tpGenre') && (
+            <div className="props-field">
+              <label className="props-label">{t('titlePage.genre')}</label>
+              <input
+                className="props-input"
+                value={data.tpGenre ?? ''}
+                onChange={(e) => setField('tpGenre', e.target.value)}
+                placeholder={t('titlePage.genrePlaceholder')}
+              />
             </div>
             )}
             {showField('tpCredit') && (
@@ -609,12 +628,12 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
               {shortStory && titlePageRows(data, 'shortStory').head.map((row) => (
                 <div key={row.field} style={{ fontSize: 9, textAlign: row.align ?? 'left', whiteSpace: 'pre-wrap' }}>{row.text}</div>
               ))}
-              <div style={{ marginTop: '20%', textAlign: 'center' }}>
+              <div style={{ marginTop: playLayout ? '40%' : '20%', textAlign: 'center' }}>
                 <div style={{ fontWeight: 700, textTransform: 'uppercase', fontSize: titlePx }}>{data.tpTitle || t('titlePage.untitledPreview')}</div>
                 {byLine && <div style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{byLine}</div>}
               </div>
               <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 9, gap: 8 }}>
-                <div style={{ textAlign: 'left', whiteSpace: 'pre-wrap' }}>{draftLine}</div>
+                <div style={{ textAlign: 'left', whiteSpace: 'pre-wrap' }}>{bottomLeft}</div>
                 <div style={{ textAlign: 'right', whiteSpace: 'pre-wrap' }}>{bottomRight}</div>
               </div>
               {imagesBelow.map((a, i) => <TpImageThumb key={`b${i}`} attrs={a} align />)}

@@ -39,6 +39,16 @@
       "description": "Roteiro de Áudio | Vídeo em duas colunas — comerciais, vídeos corporativos, documentários. Cada linha une um plano de vídeo ao seu áudio.",
       "tagline": "Roteiro de duas colunas para comercial / corporativo / documentário"
     },
+    "stagePlayUk": {
+      "name": "Peça de teatro (Reino Unido)",
+      "description": "Texto teatral no formato britânico: nomes das personagens na margem esquerda e a fala ao lado.",
+      "tagline": "Texto teatral, formato britânico (nomes ao lado da fala)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Musical de palco: a página de uma peça com as letras em maiúsculas, canções numeradas por ato e cena e duetos lado a lado.",
+      "tagline": "Musical de palco (canções, letras, duetos)"
+    },
     "manuscript": {
       "name": "Manuscrito",
       "description": "Um romance ou outro livro no formato de manuscrito padrão: capítulos que começam em nova página, parágrafos em espaço duplo com recuo na primeira linha e quebras de cena.",
@@ -181,10 +191,13 @@
     "selectElement": "Selecione um elemento na lista para editar sua formatação.",
     "lineSpacing": "Espaçamento entre linhas",
     "lineSpacingHint": "Abre as linhas de todos os elementos. Um elemento que o formato já espaça, como o diálogo em espaço duplo, abre na mesma proporção. A contagem de páginas é do roteiro aberto.",
+    "runIn": "Fala ao lado do nome",
+    "runInHint": "O nome fica na margem esquerda e a fala começa ao lado, na mesma linha, como nas peças britânicas.",
     "lengthCheck": "Verificar a extensão do roteiro",
     "lengthCheckHint": "A Verificação do roteiro avisa quando um roteiro neste formato tem menos ou mais páginas do que este intervalo.",
     "lengthMin": "Páginas mínimas",
-    "lengthMax": "Páginas máximas"
+    "lengthMax": "Páginas máximas",
+    "newPageFromLayout": "Este guião também começa cada «{{label}}» numa página nova, definido em Formatar › Configurar página."
   },
   "select": {
     "title": "Formato de roteiro / Modelo",

@@ -64,6 +64,10 @@
       "revision": {
         "label": "Revision",
         "hint": "The current revision colour"
+      },
+      "actScenePage": {
+        "label": "Act-Scene-Page",
+        "hint": "Act, scene and page, as plays number their pages (II-1-51)"
       }
     },
     "position": {
@@ -168,7 +172,11 @@
     "headerFooter": "Header & Footer",
     "headerFooterHint": "Page numbers, header and footer text, and where numbering starts.",
     "headerFooterSettings": "Header & Footer Settings…",
-    "resetDefault": "Reset Default"
+    "resetDefault": "Reset Default",
+    "pages": "Pages",
+    "sceneNewPage": "Start each scene on a new page",
+    "sceneNewPageHint": "An act heading at the top of a page stays with its first scene.",
+    "sceneNewPageFormat": "This format already starts every scene on a new page."
   },
   "titlePage": {
     "standardLayout": "Standard",
@@ -231,6 +239,8 @@
     "includeInOutput": "Include title page when printing or exporting to PDF or Word",
     "includeInOutputHelp": "Takes effect straight away and is remembered on this device. Final Draft, Fountain and Fade In files always carry the title page.",
     "delete": "Delete Title Page",
+    "genre": "Genre",
+    "genrePlaceholder": "A Comedy in Two Acts",
     "wordCount": "Word count",
     "wordCountValue": "about {{words}} words",
     "wordCountHint": "Kept up to date as you write: only the number changes, so word the line however you like."

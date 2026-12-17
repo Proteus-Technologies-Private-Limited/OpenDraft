@@ -279,7 +279,10 @@
     "bodyText": "Corps du texte...",
     "prose": "Texte en prose...",
     "preRoll": "Texte d’introduction...",
-    "panelDescription": "Ce que l’artiste dessine dans cette case..."
+    "panelDescription": "Ce que l’artiste dessine dans cette case...",
+    "castEntry": "NOM, âge. Description.",
+    "setting": "Décor : le lieu de la scène",
+    "atRise": "Au lever du rideau : qui est en scène, et ce qu’il fait"
   },
   "collab": {
     "joining": "Connexion à la session de collaboration…",
