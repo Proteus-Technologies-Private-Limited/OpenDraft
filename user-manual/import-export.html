@@ -416,12 +416,29 @@
     <p><strong>Export &gt; Outline&hellip;</strong> and <strong>Export &gt; Beat Board&hellip;</strong> save the story&rsquo;s structure on its own, to discuss before sharing a draft: as <strong>Markdown</strong>, to paste into a shared document or review in Git, or as a <strong>PDF</strong> to hand round. The dialog shows the Markdown it will save, and lets you choose which acts, sections or columns to include. See <a href="outline.html#export">Exporting the Outline</a> and <a href="beat-board.html#export">Exporting the Beat Board</a>.</p>
 
     <h3 id="export-subtitles">Subtitles (.srt and .vtt)</h3>
-    <p><strong>Export &gt; Subtitles (.srt)</strong> and <strong>Export &gt; Subtitles (.vtt)</strong> save every spoken line as a timed caption, for a subtitle editor, a video editor&rsquo;s timeline or a captioning service. Long speeches are split into captions of up to two lines of 42 characters.</p>
+    <p><strong>Export &gt; Subtitles and Captions &gt; Subtitles (.srt)</strong> and <strong>Subtitles (.vtt)</strong> save every spoken line as a timed caption, for a subtitle editor, a video editor&rsquo;s timeline or a captioning service. Long speeches are split into captions of up to two lines of 42 characters.</p>
     <ul>
       <li>In an <strong>AV script</strong>, each line is timed by the duration of the row it is in. Rows without a duration are left out, and only the audio column is used: narration, dialogue and lyrics, not directions or supers.</li>
       <li>In a <strong>screenplay</strong>, the times come from the runtime estimate (see <a href="script-statistics.html">Script Statistics</a>), including any scene you gave its own time. They are a first draft to sync to the cut.</li>
     </ul>
     <p>WebVTT files also name the speaker of each caption.</p>
+
+    <h3 id="export-sdh">Captions for deaf and hard-of-hearing viewers</h3>
+    <p><strong>Export &gt; Subtitles and Captions &gt; Captions for Deaf and Hard of Hearing</strong> saves the same captions with what a viewer who cannot hear also needs, as the Ofcom subtitling guidance describes. The file name ends in <em>SDH</em>.</p>
+    <ul>
+      <li><strong>Speaker names</strong>: a caption starts with the speaker&rsquo;s name, as in <em>MAYA: Not now.</em>, whenever the speaker changes.</li>
+      <li><strong>Sung lines</strong>: lyrics are marked with &#9834; at each end.</li>
+      <li><strong>Sounds</strong>, in capitals and square brackets on a caption of their own, such as <em>[PHONE RINGS]</em>. They come from the sound effect and music cues of a radio play or podcast, from the directions in an AV script&rsquo;s audio column, and in a screenplay from words written in capitals in action, the usual way to write a sound. A run of capitals that is only a character&rsquo;s name, a camera direction such as CLOSE ON, a short abbreviation or a character&rsquo;s introduction (<em>MAYA PATEL (30s)</em>) is left out. Writers also put props in capitals, so read the sounds through before the file goes out.</li>
+    </ul>
+
+    <h3 id="export-audio-description">Audio Description Script (.ttml)</h3>
+    <p><strong>Export &gt; Subtitles and Captions &gt; Audio Description Script (.ttml)</strong> saves a first draft of the script an audio describer records for blind and partially sighted viewers: what is seen, placed in the gaps between the lines of dialogue so that it never talks over them.</p>
+    <ul>
+      <li>Each run of scene headings and action between two speeches becomes one description, timed over the gap it leaves on the runtime estimate. Scene headings are read the way a describer says them, so <em>INT. KITCHEN - NIGHT</em> becomes <em>Kitchen. Night.</em> Transitions and act breaks are left out.</li>
+      <li>A describer speaks about 160 words a minute. A description that takes longer than its gap is kept whole and marked in the file with how long it takes and how long the gap is, so it can be shortened; OpenDraft tells you how many there are when it saves.</li>
+      <li>The file is a W3C DAPT document (Dubbing and Audio description Profiles of TTML2), a pre-recording script that audio description and dubbing tools can read.</li>
+    </ul>
+    <p>The audio description script is made from a screenplay. An AV script has no such export, as its video column already describes what is seen.</p>
 
     <h3 id="export-submission">Submission Package</h3>
     <p><strong>Export &gt; Submission Package&hellip;</strong> saves what a query to an agent, a manager or a contest usually needs, together in one ZIP file:</p>

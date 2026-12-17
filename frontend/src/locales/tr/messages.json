@@ -586,6 +586,9 @@
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
     "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
+    "audioDescriptionEmpty": "Betimlenecek aksiyon yok.",
+    "audioDescriptionAv": "Sesli betimleme metinleri senaryodan oluşturulur. AV metninde video sütunu görüneni zaten betimler.",
+    "audioDescriptionOverrun": "Söylemesi yaklaşık {{needed}} sn sürer; boşluk {{gap}} sn.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {

@@ -609,6 +609,9 @@
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
     "subtitlesEmpty": "No hay diálogo que subtitular.",
+    "audioDescriptionEmpty": "No hay acción que describir.",
+    "audioDescriptionAv": "Los guiones de audiodescripción se hacen a partir de un guion. En un guion AV, la columna de vídeo ya describe lo que se ve.",
+    "audioDescriptionOverrun": "Se tarda unos {{needed}} s en decirlo; el hueco es de {{gap}} s.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {

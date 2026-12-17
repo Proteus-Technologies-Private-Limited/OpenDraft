@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { formatSubtitles, subtitleCues, wrapSubtitleText } from './subtitles';
+import { formatSubtitles, soundLine, soundsInAction, subtitleCues, wrapSubtitleText } from './subtitles';
 import { DEFAULT_TIMING_OPTIONS, computeSceneTiming } from './scriptTiming';
 
 const el = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({
@@ -63,5 +63,67 @@ describe('subtitles', () => {
     const cues = [{ start: 0, end: 2.5, speaker: 'MAYA', lines: ['Fish & chips', '<now>'] }, { start: 3661.001, end: 3662, speaker: '', lines: ['Hi.'] }];
     expect(formatSubtitles(cues, 'srt')).toBe('1\n00:00:00,000 --> 00:00:02,500\nFish & chips\n<now>\n\n2\n01:01:01,001 --> 01:01:02,000\nHi.\n');
     expect(formatSubtitles(cues, 'vtt')).toBe('WEBVTT\n\n00:00:00.000 --> 00:00:02.500\n<v MAYA>Fish &amp; chips\n&lt;now&gt;\n\n01:01:01.001 --> 01:01:02.000\nHi.\n');
+  });
+
+  describe('captions for deaf and hard-of-hearing viewers', () => {
+    const sdhScript: JSONContent = { type: 'doc', content: [
+      el('sceneHeading', 'INT. KITCHEN - NIGHT'),
+      el('action', 'MAYA PATEL (30s) stirs a pot. The PHONE RINGS.'),
+      el('character', 'MAYA'),
+      el('dialogue', 'Not now.'),
+      el('action', 'A DOOR SLAMS. INT shot, CLOSE ON the pot.'),
+      el('character', 'MAYA (CONT\'D)'),
+      el('lyrics', 'Soup for one again'),
+      el('character', 'DEV (O.S.)'),
+      el('dialogue', 'Hello?'),
+    ] };
+
+    it('names a speaker when the speaker changes, marks sung lines and adds sounds from action', () => {
+      const text = subtitleCues(sdhScript, opts, { sdh: true }).map((c) => c.lines.join(' '));
+      expect(text).toEqual([
+        '[PHONE RINGS]',
+        'MAYA: Not now.',
+        '[DOOR SLAMS]',
+        '\u266A Soup for one again \u266A',
+        'DEV: Hello?',
+      ]);
+    });
+
+    it('keeps captions in time order with sounds on no speaker', () => {
+      const cues = subtitleCues(sdhScript, opts, { sdh: true });
+      for (let i = 1; i < cues.length; i++) expect(cues[i].start).toBeGreaterThanOrEqual(cues[i - 1].start);
+      expect(cues.filter((c) => c.lines[0].startsWith('[')).every((c) => c.speaker === '' && c.end - c.start <= 3 + 1e-9)).toBe(true);
+    });
+
+    it('leaves plain subtitles as they were', () => {
+      expect(subtitleCues(sdhScript, opts).map((c) => c.lines.join(' '))).toEqual(['Not now.', 'Soup for one again', 'Hello?']);
+    });
+
+    it('takes sound and music cues from radio and podcast scripts', () => {
+      const radio: JSONContent = { type: 'doc', content: [
+        { type: 'customElement', attrs: { customTypeId: 'soundEffect' }, content: [{ type: 'text', text: 'SFX: Waves crashing.' }] },
+        { type: 'customElement', attrs: { customTypeId: 'musicCue' }, content: [{ type: 'text', text: 'MUSIC: slow strings' }] },
+        el('character', 'ANNA'),
+        el('dialogue', 'Listen.'),
+      ] };
+      expect(subtitleCues(radio, opts, { sdh: true }).map((c) => c.lines.join(' '))).toEqual(['[WAVES CRASHING]', '[MUSIC: SLOW STRINGS]', 'ANNA: Listen.']);
+    });
+
+    it('takes an AV script\'s audio directions as sounds', () => {
+      const cell = (side: string, ...content: JSONContent[]): JSONContent => ({ type: 'avCell', attrs: { side }, content });
+      const av: JSONContent = { type: 'doc', content: [{ type: 'avBlock', content: [
+        { type: 'avRow', attrs: { duration: '0:04' }, content: [cell('video', el('avPara', 'Harbour.')), cell('audio', el('avDirection', 'Gulls.'), el('character', 'NARRATOR'), el('dialogue', 'Dawn.'))] },
+      ] }] };
+      expect(subtitleCues(av, opts, { sdh: true }).map((c) => c.lines.join(' '))).toEqual(['[GULLS]', 'NARRATOR: Dawn.']);
+    });
+
+    it('finds sounds in capitals but not names, directions or introductions', () => {
+      const names = new Set(['MAYA']);
+      expect(soundsInAction('Maya hears a KNOCK. MAYA turns. A car HONKS twice.', names)).toEqual(['[KNOCK]', '[HONKS]']);
+      expect(soundsInAction('JOHN SMITH (40s) enters. CLOSE ON the TV.')).toEqual([]);
+      expect(soundsInAction('BANG! BANG!')).toEqual(['[BANG!]', '[BANG!]']);
+      expect(soundsInAction('A BARISTA calls out orders. A FIGURE emerges. Then: FOOTSTEPS. The door SWINGS open.')).toEqual(['[FOOTSTEPS]', '[SWINGS]']);
+      expect(soundLine('SFX: thunder rolls.')).toBe('[THUNDER ROLLS]');
+    });
   });
 });
