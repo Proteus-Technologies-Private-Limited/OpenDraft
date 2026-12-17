@@ -228,7 +228,9 @@
     "projectFromZip": "Projeto de ZIP…",
     "scriptFromLink": "Roteiro de um link…",
     "exportPlainText": "Texto simples (.txt)",
-    "exportWebPage": "Página da web (.html)"
+    "exportWebPage": "Página da web (.html)",
+    "exportTableReadAudio": "Áudio da leitura…",
+    "exportTableReadAudioTip": "O roteiro gravado com as vozes da leitura, em MP3 ou como livro falado (EPUB) cujo texto é destacado durante a leitura"
   },
   "edit": {
     "edit": "Editar",

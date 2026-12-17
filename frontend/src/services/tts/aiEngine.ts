@@ -581,6 +581,18 @@ export class AiEngine implements TtsEngine {
     run().catch((err) => console.info('[tableRead] prefetch failed; will retry when the line comes up:', err));
   }
 
+  async render(text: string, opts: { voiceId: string | null; style?: string; signal?: AbortSignal }): Promise<ArrayBuffer> {
+    const voice = opts.voiceId ?? await this.defaultVoice();
+    // Straight from the provider, not through the playback cache: an export
+    // walks the whole script and would only push out the lines a read needs.
+    const clip = await this.synthesise(text, voice, opts.style, opts.signal);
+    try {
+      return await (await fetch(clip.url)).arrayBuffer();
+    } finally {
+      URL.revokeObjectURL(clip.url);
+    }
+  }
+
   async speak(text: string, opts: SpeakOptions): Promise<void> {
     if (opts.signal.aborted) return;
     const voice = opts.voiceId ?? await this.defaultVoice();

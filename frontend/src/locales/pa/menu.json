@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP ਤੋਂ ਪ੍ਰੋਜੈਕਟ…",
     "scriptFromLink": "ਲਿੰਕ ਤੋਂ ਸਕ੍ਰਿਪਟ…",
     "exportPlainText": "ਸਾਦਾ ਟੈਕਸਟ (.txt)",
-    "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)"
+    "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)",
+    "exportTableReadAudio": "ਟੇਬਲ ਰੀਡ ਆਡੀਓ…",
+    "exportTableReadAudioTip": "ਟੇਬਲ ਰੀਡ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਵਿੱਚ ਰਿਕਾਰਡ ਕੀਤੀ ਸਕ੍ਰਿਪਟ, MP3 ਵਜੋਂ ਜਾਂ ਬੋਲਦੀ ਕਿਤਾਬ (EPUB) ਵਜੋਂ ਜਿਸਦਾ ਟੈਕਸਟ ਪੜ੍ਹਦੇ ਸਮੇਂ ਹਾਈਲਾਈਟ ਹੁੰਦਾ ਹੈ"
   },
   "edit": {
     "edit": "ਸੋਧੋ",

@@ -223,7 +223,9 @@
     "projectFromZip": "Project from ZIP…",
     "scriptFromLink": "Script from Link…",
     "exportPlainText": "Plain Text (.txt)",
-    "exportWebPage": "Web Page (.html)"
+    "exportWebPage": "Web Page (.html)",
+    "exportTableReadAudio": "Table Read Audio…",
+    "exportTableReadAudioTip": "The script recorded in its Table Read voices, as an MP3 or as a talking book (EPUB) whose text highlights as it is read"
   },
   "edit": {
     "edit": "Edit",

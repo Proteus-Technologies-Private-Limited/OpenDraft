@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP ରୁ ପ୍ରୋଜେକ୍ଟ…",
     "scriptFromLink": "ଲିଙ୍କରୁ ସ୍କ୍ରିପ୍ଟ…",
     "exportPlainText": "ସାଧା ଲେଖା (.txt)",
-    "exportWebPage": "ୱେବ୍ ପୃଷ୍ଠା (.html)"
+    "exportWebPage": "ୱେବ୍ ପୃଷ୍ଠା (.html)",
+    "exportTableReadAudio": "ଟେବୁଲ ରିଡ୍ ଅଡିଓ…",
+    "exportTableReadAudioTip": "ଟେବୁଲ ରିଡ୍ ସ୍ୱରରେ ରେକର୍ଡ ହୋଇଥିବା ସ୍କ୍ରିପ୍ଟ, MP3 ଭାବେ କିମ୍ବା ପଢ଼ିବା ବେଳେ ଲେଖା ହାଇଲାଇଟ୍ ହେଉଥିବା କଥା କହୁଥିବା ବହି (EPUB) ଭାବେ"
   },
   "edit": {
     "edit": "ସମ୍ପାଦନା",

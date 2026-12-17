@@ -85,6 +85,7 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
+import TableReadExportDialog from './TableReadExportDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
@@ -1485,6 +1486,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
+  const [tableReadExportOpen, setTableReadExportOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -3664,6 +3666,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
             title: t('menu:file.subtitlesTip'),
             action: () => { void handleExportSubtitles('vtt'); },
+            disabled: !editor,
+          },
+          {
+            icon: <FaMicrophoneAlt />, label: t('menu:file.exportTableReadAudio'),
+            title: t('menu:file.exportTableReadAudioTip'),
+            action: () => setTableReadExportOpen(true),
             disabled: !editor,
           },
           // AV formats are offered only for documents that have an AV body —
@@ -5955,6 +5963,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+    )}
+    {tableReadExportOpen && editor && (
+      <TableReadExportDialog editor={editor} onClose={() => setTableReadExportOpen(false)} />
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />

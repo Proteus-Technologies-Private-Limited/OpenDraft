@@ -1,11 +1,11 @@
 {
-  "version": "1dab00983c0d696d",
+  "version": "f6152c9ceee0290c",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "55434fdfe23e6783"
+      "hash": "29173abc2b8a399b"
     },
     {
       "slug": "getting-started.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "e8726988cead3b97"
+      "hash": "dbdcb912bed27361"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "08dc996e78ec1b3f"
+      "hash": "c0383ef69a9e098b"
     },
     {
       "slug": "title-page.html",
@@ -59,7 +59,7 @@
       "slug": "scene-navigator.html",
       "title": "Scene Navigator",
       "section": "Story Planning",
-      "hash": "56e68d2303526b6e"
+      "hash": "4afe2c029206644d"
     },
     {
       "slug": "index-cards.html",
@@ -71,25 +71,25 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "c859d77fe044f8a2"
+      "hash": "578969403f3aa9b8"
     },
     {
       "slug": "outline.html",
       "title": "Outline",
       "section": "Story Planning",
-      "hash": "a994cc26d01b2287"
+      "hash": "f09980091766b3fa"
     },
     {
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "069387b3ace02f36"
+      "hash": "422c73b4898367aa"
     },
     {
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "c00c85d82a59462e"
+      "hash": "92bed0e16e5e9597"
     },
     {
       "slug": "sidekick.html",
@@ -101,13 +101,13 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "54e81c78a14318c0"
+      "hash": "c9738cdaae8ccfb8"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "d1ae6321bad43ead"
+      "hash": "e249de034853fab6"
     },
     {
       "slug": "tags.html",
@@ -125,7 +125,7 @@
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "b2128f736e13b296"
+      "hash": "c2c4571ed3e3a289"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "0e2e5e98808e2384"
+      "hash": "872f773cbc0e0f40"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "85cde5890ebe1cdf"
+      "hash": "253a565bba5242c5"
     },
     {
       "slug": "format-compatibility.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "36c355b8a666036b"
+      "hash": "9003ed564f826e26"
     },
     {
       "slug": "themes.html",

@@ -243,7 +243,9 @@
     "projectFromZip": "مشروع من ملف ZIP…",
     "scriptFromLink": "سيناريو من رابط…",
     "exportPlainText": "نص عادي (.txt)",
-    "exportWebPage": "صفحة ويب (.html)"
+    "exportWebPage": "صفحة ويب (.html)",
+    "exportTableReadAudio": "صوت القراءة الجماعية…",
+    "exportTableReadAudioTip": "السيناريو مسجّلًا بأصوات القراءة الجماعية، بصيغة MP3 أو ككتاب ناطق (EPUB) يُبرَز نصه أثناء القراءة"
   },
   "edit": {
     "edit": "تحرير",

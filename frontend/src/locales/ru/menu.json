@@ -233,7 +233,9 @@
     "projectFromZip": "Проект из ZIP…",
     "scriptFromLink": "Сценарий по ссылке…",
     "exportPlainText": "Обычный текст (.txt)",
-    "exportWebPage": "Веб-страница (.html)"
+    "exportWebPage": "Веб-страница (.html)",
+    "exportTableReadAudio": "Аудио читки…",
+    "exportTableReadAudioTip": "Сценарий, записанный голосами читки, в MP3 или как говорящая книга (EPUB) с подсветкой текста во время чтения"
   },
   "edit": {
     "edit": "Правка",

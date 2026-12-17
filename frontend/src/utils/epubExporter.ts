@@ -27,6 +27,8 @@ interface Chapter { title: string; blocks: JSONContent[] }
 const XML_ILLEGAL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 const esc = (s: string) => s.replace(XML_ILLEGAL, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+export const escapeXml = esc;
+
 const MARK_TAGS: Record<string, string> = { bold: 'strong', italic: 'em', underline: 'u' };
 
 function inline(nodes: JSONContent[] = []): string {

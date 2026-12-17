@@ -228,7 +228,9 @@
     "projectFromZip": "Proyecto desde ZIP…",
     "scriptFromLink": "Guion desde un enlace…",
     "exportPlainText": "Texto sin formato (.txt)",
-    "exportWebPage": "Página web (.html)"
+    "exportWebPage": "Página web (.html)",
+    "exportTableReadAudio": "Audio de la lectura…",
+    "exportTableReadAudioTip": "El guion grabado con las voces de la lectura, como MP3 o como audiolibro (EPUB) cuyo texto se resalta mientras se lee"
   },
   "edit": {
     "edit": "Editar",

@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP இலிருந்து திட்டம்…",
     "scriptFromLink": "இணைப்பிலிருந்து ஸ்கிரிப்ட்…",
     "exportPlainText": "எளிய உரை (.txt)",
-    "exportWebPage": "இணையப் பக்கம் (.html)"
+    "exportWebPage": "இணையப் பக்கம் (.html)",
+    "exportTableReadAudio": "டேபிள் ரீட் ஆடியோ…",
+    "exportTableReadAudioTip": "டேபிள் ரீட் குரல்களில் பதிவுசெய்த ஸ்கிரிப்ட், MP3 ஆக அல்லது படிக்கும்போது உரை முன்னிலைப்படும் பேசும் புத்தகமாக (EPUB)"
   },
   "edit": {
     "edit": "திருத்து",

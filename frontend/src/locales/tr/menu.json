@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP'ten proje…",
     "scriptFromLink": "Bağlantıdan senaryo…",
     "exportPlainText": "Düz metin (.txt)",
-    "exportWebPage": "Web sayfası (.html)"
+    "exportWebPage": "Web sayfası (.html)",
+    "exportTableReadAudio": "Masa okuması sesi…",
+    "exportTableReadAudioTip": "Masa okuması sesleriyle kaydedilmiş senaryo; MP3 ya da metni okunurken vurgulanan sesli kitap (EPUB) olarak"
   },
   "edit": {
     "edit": "Düzen",

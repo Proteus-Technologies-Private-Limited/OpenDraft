@@ -349,6 +349,25 @@ async function ensureEngine(): Promise<TtsEngine> {
   return engine;
 }
 
+/** What an export needs to record the script as a read would sound. */
+export interface ReadVoicing {
+  engine: TtsEngine;
+  lines: ReadLine[];
+  voiceFor: (line: ReadLine) => string | null;
+  styleFor: (line: ReadLine) => string | undefined;
+}
+
+/**
+ * The lines a read would speak, with the voice and delivery note for each,
+ * cast exactly as the Table Read panel casts them.
+ */
+export async function readVoicing(editor: Editor): Promise<ReadVoicing> {
+  const eng = await ensureEngine();
+  const lines = buildReadLines(editor.state.doc, readOptions());
+  const casting = cast(lines);
+  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor };
+}
+
 /** Forget the engine, so the next read picks up changed settings. */
 export function resetEngine() {
   engine?.dispose?.();

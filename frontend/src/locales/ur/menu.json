@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP سے پروجیکٹ…",
     "scriptFromLink": "لنک سے اسکرپٹ…",
     "exportPlainText": "سادہ متن (.txt)",
-    "exportWebPage": "ویب صفحہ (.html)"
+    "exportWebPage": "ویب صفحہ (.html)",
+    "exportTableReadAudio": "ٹیبل ریڈ آڈیو…",
+    "exportTableReadAudioTip": "ٹیبل ریڈ کی آوازوں میں ریکارڈ شدہ اسکرپٹ، MP3 کے طور پر یا بولتی کتاب (EPUB) کے طور پر جس کا متن پڑھتے وقت نمایاں ہوتا ہے"
   },
   "edit": {
     "edit": "ترمیم",

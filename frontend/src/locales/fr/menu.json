@@ -228,7 +228,9 @@
     "projectFromZip": "Projet depuis un ZIP…",
     "scriptFromLink": "Scénario depuis un lien…",
     "exportPlainText": "Texte brut (.txt)",
-    "exportWebPage": "Page web (.html)"
+    "exportWebPage": "Page web (.html)",
+    "exportTableReadAudio": "Audio de la lecture…",
+    "exportTableReadAudioTip": "Le scénario enregistré avec les voix de la lecture, en MP3 ou en livre audio (EPUB) dont le texte se surligne pendant la lecture"
   },
   "edit": {
     "edit": "Édition",

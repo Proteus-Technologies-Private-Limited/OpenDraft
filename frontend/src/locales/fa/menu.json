@@ -223,7 +223,9 @@
     "projectFromZip": "پروژه از ZIP…",
     "scriptFromLink": "فیلمنامه از پیوند…",
     "exportPlainText": "متن ساده (.txt)",
-    "exportWebPage": "صفحهٔ وب (.html)"
+    "exportWebPage": "صفحهٔ وب (.html)",
+    "exportTableReadAudio": "صدای روخوانی…",
+    "exportTableReadAudioTip": "فیلم‌نامه ضبط‌شده با صداهای روخوانی، به‌صورت MP3 یا کتاب گویا (EPUB) که متنش هنگام خواندن برجسته می‌شود"
   },
   "edit": {
     "edit": "ویرایش",
