@@ -118,6 +118,9 @@ def create_template(data: dict) -> dict:
     indents = _first_line_indent(data.get("firstLineIndent"))
     if indents is not None:
         template["firstLineIndent"] = indents
+    # Lettered scenes (A, B, C): stored only when true.
+    if data.get("sceneLetters") is True:
+        template["sceneLetters"] = True
     length = _length_target(data.get("lengthTarget"))
     if length is not None:
         template["lengthTarget"] = length
@@ -151,6 +154,11 @@ def update_template(template_id: str, data: dict) -> dict:
             existing.pop("firstLineIndent", None)
         else:
             existing["firstLineIndent"] = indents
+    if "sceneLetters" in data:
+        if data.get("sceneLetters") is True:
+            existing["sceneLetters"] = True
+        else:
+            existing.pop("sceneLetters", None)
     # Length check: {} (or nothing usable) clears it.
     if "lengthTarget" in data:
         length = _length_target(data.get("lengthTarget"))

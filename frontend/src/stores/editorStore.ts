@@ -1049,6 +1049,14 @@ interface EditorState {
   sceneNumbersLocked: boolean;
   setSceneNumbersLocked: (v: boolean) => void;
   /**
+   * Letter this script's scenes A, B, C instead of 1, 2, 3 (utils/sceneNumbers).
+   * The script's own setting, saved with it as `_sceneLetters`: a new script
+   * takes it from a format that letters scenes (Multi-Cam Sitcom), and an
+   * existing one only changes when the writer turns it on.
+   */
+  sceneLetters: boolean;
+  setSceneLetters: (v: boolean) => void;
+  /**
    * Show the numbers a format puts on elements other than scene headings
    * (utils/elementNumbers). Which elements are numbered is the format's;
    * this only hides them, for a reading draft. Inert when the format numbers
@@ -1841,6 +1849,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneNumbersVisible: (v) => set({ sceneNumbersVisible: v }),
   sceneNumbersLocked: false,
   setSceneNumbersLocked: (v) => set({ sceneNumbersLocked: v }),
+  sceneLetters: false,
+  setSceneLetters: (v) => set({ sceneLetters: v }),
   elementNumbersVisible: true,
   setElementNumbersVisible: (v) => set({ elementNumbersVisible: v }),
 

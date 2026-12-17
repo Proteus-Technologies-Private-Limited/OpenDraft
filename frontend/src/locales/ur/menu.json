@@ -428,6 +428,8 @@
     "revisionSettingsTip": "ریوژن کا نشان، ہر ریوژن کا ایک نشان، اور رنگین صفحات",
     "showSceneNumbers": "سین نمبر دکھائیں",
     "lockSceneNumbers": "سین نمبر مقفل کریں",
+    "letterScenes": "مناظر کو حروف دیں (A، B، C)",
+    "letterScenesTip": "ملٹی کیمرا اسکرپٹس کی طرح مناظر کو A، B، C نام دیں۔ لاک کیے گئے نمبر نہیں بدلتے۔",
     "omitScene": "سین چھوڑ دیں",
     "showElementNumbers": "عناصر کے نمبر دکھائیں",
     "lockElementNumbers": "عناصر کے نمبر مقفل کریں",

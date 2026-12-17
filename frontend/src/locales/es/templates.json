@@ -9,10 +9,21 @@
       "description": "Guion televisivo de cámara única para dramas de una hora. Mismo aspecto que un guion de largometraje, con estructura de actos de TV (Teaser, actos I–V).",
       "tagline": "Drama de cámara única de 1 hora (Breaking Bad, Stranger Things)"
     },
+    "halfHourSingleCam": {
+      "name": "Comedia de media hora (cámara única)",
+      "description": "Guion televisivo de cámara única para comedias de media hora. Mismo aspecto que un guion de largometraje, con cold open, dos o tres actos y un tag corto opcional.",
+      "tagline": "Comedia de cámara única de media hora (Abbott Elementary, The Bear)"
+    },
     "multicamSitcom": {
       "name": "Comedia multicámara",
       "description": "Guion televisivo multicámara (comedias con público en vivo): diálogo a doble espacio, acotaciones en mayúsculas y subrayadas, lista de personajes por escena, una escena por página.",
       "tagline": "Comedia con público en vivo (The Big Bang Theory, Mom)"
+    },
+    "verticalSeries": {
+      "name": "Serie vertical",
+      "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
+      "tagline": "Microdrama, episodios de 1 a 3 minutos",
+      "episode": "Episodio"
     },
     "stagePlay": {
       "name": "Obra de teatro",

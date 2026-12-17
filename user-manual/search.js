@@ -80,6 +80,7 @@
 
     // Formatting
     { page: 'Formatting', title: 'Formatting', section: '', text: 'Bold italic underline fonts text styling. Screenplay formatting conventions.', url: 'formatting.html' },
+    { page: 'Formatting', title: 'Television Formats', section: 'Formats', text: 'TV formats 1-Hour TV Drama teaser acts tag. Half-Hour Single-Cam cold open tag. Multi-Cam Sitcom lettered scenes A B C, inserted scenes C1 C1A A0 C01. Letter Scenes A B C option for any script. Vertical Series micro drama Episode heading phone episodes.', url: 'formatting.html#tv-formats' },
     { page: 'Formatting', title: 'Text Styling', section: 'Text Style', text: 'Bold Cmd B. Italic Cmd I. Underline Cmd U. Toggle style. Toolbar buttons. Select text apply style.', url: 'formatting.html#text-style' },
     { page: 'Formatting', title: 'Fonts', section: 'Fonts', text: 'Courier font 12pt size. Courier Prime default modern readable. Courier New classic. Courier Final Draft. Font picker search preview toolbar. Page-level character-level. Serif sans-serif monospace typewriter display decorative handwriting title page fonts. Not installed greyed out.', url: 'formatting.html#fonts' },
     { page: 'Formatting', title: 'Adding Your Own Fonts', section: 'Fonts', text: 'Custom fonts install TTF OTF WOFF font files. Format Fonts dialog. Drag and drop font. Use fonts installed on this device. Embedded in exported PDF.', url: 'formatting.html#custom-fonts' },

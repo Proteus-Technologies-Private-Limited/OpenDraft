@@ -108,7 +108,10 @@ export function actOutline(template: FormattingTemplate): ActOutline | null {
     style = /^1$/.test(m[2]) ? 'digits' : /^I$/i.test(m[2]) ? 'roman' : 'words';
   }
   const opener = numberedAt > 0 ? acts[0] : null;
-  const closer = numberedAt >= 0 && acts.length - 1 > numberedAt ? acts[acts.length - 1] : null;
+  // A closer is an act of its own (TAG), not the outline's last numbered act (EPISODE 2).
+  const last = acts[acts.length - 1];
+  const closer = numberedAt >= 0 && acts.length - 1 > numberedAt
+    && !(prefix && last.toUpperCase().startsWith(prefix.toUpperCase())) ? last : null;
 
   // "END OF TEASER" closes TEASER: whatever precedes an act's name is the prefix.
   let endPrefix: string | null = null;

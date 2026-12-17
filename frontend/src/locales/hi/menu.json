@@ -428,6 +428,8 @@
     "revisionSettingsTip": "रिविज़न मार्क, हर रिविज़न का मार्क और रंगीन पेज",
     "showSceneNumbers": "सीन नंबर दिखाएँ",
     "lockSceneNumbers": "सीन नंबर लॉक करें",
+    "letterScenes": "दृश्यों को अक्षर दें (A, B, C)",
+    "letterScenesTip": "मल्टी-कैमरा स्क्रिप्ट की तरह दृश्यों को A, B, C नाम दें। लॉक किए गए नंबर वैसे ही रहते हैं।",
     "omitScene": "सीन OMIT करें",
     "showElementNumbers": "एलिमेंट नंबर दिखाएँ",
     "lockElementNumbers": "एलिमेंट नंबर लॉक करें",

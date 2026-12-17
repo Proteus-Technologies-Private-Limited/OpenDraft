@@ -9,10 +9,21 @@
       "description": "Scénario de télévision en caméra unique pour séries dramatiques d’une heure. Même aspect qu’un scénario de long métrage, avec la structure en actes de la télévision (teaser, actes I–V).",
       "tagline": "Drame d’une heure en caméra unique (Breaking Bad, Stranger Things)"
     },
+    "halfHourSingleCam": {
+      "name": "Comédie d’une demi-heure en caméra unique",
+      "description": "Scénario de télévision en caméra unique pour comédies d’une demi-heure. Même aspect qu’un scénario de long métrage, avec un cold open, deux ou trois actes et un tag court facultatif.",
+      "tagline": "Comédie d’une demi-heure en caméra unique (Abbott Elementary, The Bear)"
+    },
     "multicamSitcom": {
       "name": "Sitcom multicaméra",
       "description": "Scénario de télévision multicaméra (sitcoms avec public en direct) : dialogues en double interligne, indications scéniques en majuscules soulignées, liste des personnages de la scène, une scène par page.",
       "tagline": "Sitcom avec public en direct (Big Bang Theory, Mom)"
+    },
+    "verticalSeries": {
+      "name": "Série verticale",
+      "description": "Micro-série pour écrans de téléphone : de nombreux épisodes d’une à trois minutes dans un seul scénario, chacun sous un titre ÉPISODE centré, avec les éléments de scénario en dessous.",
+      "tagline": "Micro-série, épisodes de 1 à 3 minutes",
+      "episode": "Épisode"
     },
     "stagePlay": {
       "name": "Pièce de théâtre",

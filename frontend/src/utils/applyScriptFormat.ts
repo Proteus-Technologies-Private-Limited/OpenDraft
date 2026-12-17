@@ -35,6 +35,9 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   // A format's own page layout (the Short Story's running head) is where its
   // new script starts; the script keeps it as its own from here on.
   if (tpl?.pageLayout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...tpl.pageLayout });
+  // A new script in a format that letters its scenes starts lettered; the
+  // setting is the script's from here on, so a format change never renumbers it.
+  useEditorStore.getState().setSceneLetters(tpl?.sceneLetters === true);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast

@@ -433,6 +433,8 @@
     "revisionSettingsTip": "La marca de revisión, una marca para cada revisión y las páginas de color",
     "showSceneNumbers": "Mostrar números de escena",
     "lockSceneNumbers": "Bloquear números de escena",
+    "letterScenes": "Escenas con letras (A, B, C)",
+    "letterScenesTip": "Nombra las escenas A, B, C, como en los guiones multicámara. Los números bloqueados no cambian.",
     "omitScene": "Omitir escena",
     "showElementNumbers": "Mostrar números de elemento",
     "lockElementNumbers": "Bloquear números de elemento",

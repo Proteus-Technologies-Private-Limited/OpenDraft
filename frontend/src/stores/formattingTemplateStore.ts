@@ -15,6 +15,8 @@ import { INDUSTRY_STANDARD_TEMPLATE } from './industryStandardTemplate';
 import { titlePageRules, avBlockRule } from './templates/_helpers';
 import { MULTICAM_SITCOM_TEMPLATE, MULTICAM_SITCOM_ID } from './templates/multicamSitcomTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_ID } from './templates/oneHourDramaTemplate';
+import { HALF_HOUR_SINGLE_CAM_TEMPLATE, HALF_HOUR_SINGLE_CAM_ID } from './templates/halfHourSingleCamTemplate';
+import { VERTICAL_SERIES_TEMPLATE, VERTICAL_SERIES_ID } from './templates/verticalSeriesTemplate';
 import { STAGE_PLAY_TEMPLATE, STAGE_PLAY_ID } from './templates/stagePlayTemplate';
 import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplate';
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
@@ -30,6 +32,8 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [INDUSTRY_STANDARD_ID]: INDUSTRY_STANDARD_TEMPLATE,
   [MULTICAM_SITCOM_ID]: MULTICAM_SITCOM_TEMPLATE,
   [ONE_HOUR_DRAMA_ID]: ONE_HOUR_DRAMA_TEMPLATE,
+  [HALF_HOUR_SINGLE_CAM_ID]: HALF_HOUR_SINGLE_CAM_TEMPLATE,
+  [VERTICAL_SERIES_ID]: VERTICAL_SERIES_TEMPLATE,
   [STAGE_PLAY_ID]: STAGE_PLAY_TEMPLATE,
   [RADIO_PLAY_ID]: RADIO_PLAY_TEMPLATE,
   [PODCAST_ID]: PODCAST_TEMPLATE,
@@ -48,7 +52,9 @@ export function isSystemTemplateId(id: string): boolean {
 export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   INDUSTRY_STANDARD_TEMPLATE,
   ONE_HOUR_DRAMA_TEMPLATE,
+  HALF_HOUR_SINGLE_CAM_TEMPLATE,
   MULTICAM_SITCOM_TEMPLATE,
+  VERTICAL_SERIES_TEMPLATE,
   STAGE_PLAY_TEMPLATE,
   RADIO_PLAY_TEMPLATE,
   PODCAST_TEMPLATE,
@@ -148,6 +154,7 @@ function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<Form
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
   if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;
   if (source.lineSpacing !== undefined) out.lineSpacing = source.lineSpacing;
+  if (source.sceneLetters) out.sceneLetters = true;
   if (source.firstLineIndent) out.firstLineIndent = source.firstLineIndent;
   if (source.scriptTypeGroup) out.scriptTypeGroup = source.scriptTypeGroup;
   if (source.scriptTypeTagline) out.scriptTypeTagline = source.scriptTypeTagline;
@@ -367,6 +374,7 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
         // back would otherwise keep the old value there. Stored as absent.
         await (api as any).updateFormattingTemplate(id, {
           ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
+          sceneLetters: updated.sceneLetters === true,
           lengthTarget: updated.lengthTarget ?? {},
         });
       } catch (err) {

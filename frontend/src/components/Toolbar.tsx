@@ -68,7 +68,8 @@ import { PHONE_DEVICE_CHANGE_EVENT } from '../utils/phoneDevice';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { formatShortcut } from '../utils/shortcuts';
 import { elementShortcutSpec } from '../utils/elementShortcuts';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementDescription } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { pluginRegistry } from '../plugins/registry';
 import { requestAppCommand } from '../utils/appCommands';
 import {
@@ -867,7 +868,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           : scriptBodyElementRules(activeTemplate, isTitlePageRuleId)
         ).map((r) => (
           <option key={r.id} value={r.id} title={elementDescription(r.id)} data-shortcut={shortcutFor(r.id)}>
-            {elementLabel(r.id, r.label)}
+            {templateElementLabel(activeTemplate, r.id)}
           </option>
         ))}
       </Select>

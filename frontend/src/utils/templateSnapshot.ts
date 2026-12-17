@@ -244,6 +244,7 @@ export function parseTemplateSnapshot(
       (!finite(value.lineSpacing) || value.lineSpacing <= 0 || value.lineSpacing > 4)
     )
       return null;
+    if (value.sceneLetters !== undefined && typeof value.sceneLetters !== 'boolean') return null;
     if (
       value.pageTimeSeconds !== undefined &&
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)

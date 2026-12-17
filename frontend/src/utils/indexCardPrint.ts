@@ -10,6 +10,7 @@
  * or four 3 × 5 cards to a sheet of plain paper, outlined to cut along
  * (pdfTwoUp, composeGrid).
  */
+import { scenePlaceNumber } from './scenePlace';
 import type { JSONContent } from '@tiptap/react';
 import type { PageLayout } from '../stores/editorStore';
 import type { PDFExportOptions } from './pdfExporter';
@@ -74,7 +75,7 @@ export function indexCards(doc: JSONContent, timing: TimingOptions): PrintCard[]
     const locked = attrs.sceneNumber != null && String(attrs.sceneNumber).trim() ? String(attrs.sceneNumber) : '';
     return {
       sceneIndex,
-      number: locked || String(sceneIndex + 1),
+      number: locked || scenePlaceNumber(sceneIndex),
       heading: scene.heading,
       synopsis: typeof attrs.synopsis === 'string' ? attrs.synopsis.trim() : '',
       color: typeof attrs.sceneColor === 'string' ? attrs.sceneColor : '',

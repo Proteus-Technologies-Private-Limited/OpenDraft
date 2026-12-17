@@ -187,6 +187,8 @@ export interface FormattingTemplate {
    * means Standard. See utils/lineSpacing.ts for why the steps are eighths.
    */
   lineSpacing?: number;
+  /** Scenes are lettered A, B, C… instead of numbered, as multi-camera scripts are. */
+  sceneLetters?: boolean;
   /** Per-element first-line indent in inches (prose paragraphs). Keyed by element id.
    *  Measured, drawn and exported as the first line's indent — see utils/firstLineIndent.ts. */
   firstLineIndent?: Record<string, number>;
