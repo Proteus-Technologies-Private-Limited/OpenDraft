@@ -8,7 +8,7 @@ import type { Transaction } from '@tiptap/pm/state';
 import { useEditorStore } from '../stores/editorStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { countWords } from '../utils/writingGoals';
-import { showToast } from '../components/Toast';
+import { announce, showToast } from '../components/Toast';
 import { t as translate } from '../i18n';
 
 /** How long after the last edit the script is counted. */
@@ -71,11 +71,18 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
       const done = useWritingGoalsStore.getState().endSprint();
       if (done) showToast(translate('messages:sprint.finished', { count: done.words }), 'success');
     };
-    const t = setTimeout(finish, Math.max(0, sprint.endsAt - Date.now()));
-    return () => clearTimeout(t);
-    // Re-armed only when a new sprint starts, not as its word count grows.
+    // A paused sprint keeps its time; Resume re-arms the clock.
+    if (sprint.pausedAt !== undefined) return;
+    const left = sprint.endsAt - Date.now();
+    const t = setTimeout(finish, Math.max(0, left));
+    // A minute's warning, said to a screen reader too, so there is time to extend it.
+    const warn = left > 90_000
+      ? setTimeout(() => announce(translate('a11y:timing.sprintMinuteLeft')), left - 60_000)
+      : undefined;
+    return () => { clearTimeout(t); if (warn) clearTimeout(warn); };
+    // Re-armed only when a sprint starts, pauses, resumes or is extended, not as its word count grows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sprint?.endsAt, editor, scriptKey]);
+  }, [sprint?.endsAt, sprint?.pausedAt, editor, scriptKey]);
 
   // No-backspace sprints: deleting does nothing until the sprint ends.
   const noBackspace = !!sprint?.noBackspace;

@@ -12,6 +12,10 @@ import StoryMap from './StoryMap';
 import { KEEP_AUTHOR_META } from '../editor/revisionMarks';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
 import { sceneFieldValue } from '../utils/sceneDetails';
+import MoveMenu, { stepOptions } from './MoveMenu';
+import { announce } from './Toast';
+import { moveItem, targetIndex, type MoveStep } from '../utils/listMoves';
+import { t as translate } from '../i18n';
 
 interface IndexCardsProps {
   editor: Editor | null;
@@ -540,6 +544,18 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
     [],
   );
 
+  // ── Moving a card without dragging it (MoveMenu) ──
+  const moveCard = useCallback((index: number, step: MoveStep) => {
+    const list = pendingScenesRef.current;
+    if (!list) return;
+    const to = targetIndex(step, index, list.length);
+    if (to === index) return;
+    const updated = moveItem(list, index, to);
+    setPendingScenes(updated);
+    pushHistoryRef.current(updated);
+    announce(translate('a11y:move.movedTo', { position: to + 1, total: updated.length }));
+  }, []);
+
   // ── Compute indicator position ──
 
   const getIndicatorStyle = useCallback((): React.CSSProperties | null => {
@@ -728,9 +744,18 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                       className="ic-drag-handle"
                       title={t('indexCards.dragToReorder')}
                       onPointerDown={(e) => handleDragHandleDown(e, index)}
+                      aria-hidden="true"
                     >
                       &#8942;&#8942;
                     </div>
+                  )}
+                  {dragMode && (
+                    <MoveMenu
+                      className="ic-move"
+                      itemLabel={translate('a11y:move.sceneLabel', { number: newNum, heading: scene.heading })}
+                      options={stepOptions(index, displayScenes.length, (step) => moveCard(index, step))}
+                      onStep={(step) => moveCard(index, step)}
+                    />
                   )}
                   <div
                     className="index-card-color-strip"
@@ -748,6 +773,13 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                       <div
                         className="index-card-heading"
                         onClick={() => !dragMode && goToScene(index)}
+                        onKeyDown={(e) => {
+                          if (dragMode || (e.key !== 'Enter' && e.key !== ' ')) return;
+                          e.preventDefault();
+                          goToScene(index);
+                        }}
+                        role={dragMode ? undefined : 'button'}
+                        tabIndex={dragMode ? undefined : 0}
                         title={dragMode ? undefined : t('indexCards.goToScene')}
                       >
                         {scene.heading}

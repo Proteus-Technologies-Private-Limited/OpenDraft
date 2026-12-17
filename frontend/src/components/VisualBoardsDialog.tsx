@@ -8,12 +8,14 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import MoveMenu from './MoveMenu';
+import { t as translate } from '../i18n';
 import { FaImage, FaImages, FaLink, FaPlus, FaProjectDiagram, FaStickyNote, FaTrash } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import AltTextField from './AltTextField';
 import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { AssetImagePicker } from './ReferenceImages';
-import { showToast } from './Toast';
+import { announce, showToast } from './Toast';
 import { api } from '../services/api';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { useEditorStore } from '../stores/editorStore';
@@ -184,6 +186,17 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }
   };
 
+  // Moving a card from the keyboard or the Move menu: never past the top or
+  // left edge (as on the Beat Board), and said aloud, since nothing else is.
+  const nudgeItem = (item: BoardItem, dx: number, dy: number) => {
+    if (!board) return;
+    const x = Math.max(0, item.x + dx);
+    const y = Math.max(0, item.y + dy);
+    if (x === item.x && y === item.y) return;
+    save(updateItem(board, item.id, { x, y }));
+    announce(translate('a11y:move.movedToPoint', { x: Math.round(x), y: Math.round(y) }));
+  };
+
   const removeSelection = () => {
     if (!board || !selection) return;
     if ('item' in selection) save(removeItem(board, selection.item));
@@ -307,7 +320,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         const step = e.shiftKey ? 50 : 10;
         const dx = direction === 'left' ? -step : direction === 'right' ? step : 0;
         const dy = direction === 'up' ? -step : direction === 'down' ? step : 0;
-        save(updateItem(board, selectedItem.id, { x: selectedItem.x + dx, y: selectedItem.y + dy }));
+        nudgeItem(selectedItem, dx, dy);
         return;
       }
       // Arrows go from card to card; from the canvas, to the first card.
@@ -396,6 +409,17 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             onClick={() => save(updateItem(board, selectedItem.id, { color: c }))} />
                         ))}
                       </span>
+                    )}
+                    {selectedItem && (
+                      <MoveMenu
+                        className="dialog-btn"
+                        itemLabel={label(selectedItem)}
+                        options={([['up', 0, -50], ['down', 0, 50], ['left', -50, 0], ['right', 50, 0]] as const).map(([dir, dx, dy]) => ({
+                          label: translate(`a11y:move.${dir}`),
+                          run: () => nudgeItem(selectedItem, dx, dy),
+                          disabled: (dx < 0 && selectedItem.x <= 0) || (dy < 0 && selectedItem.y <= 0),
+                        }))}
+                      />
                     )}
                     <button type="button" className="dialog-btn" disabled={!selection} onClick={removeSelection}
                       aria-label={t('boards.deleteSelected')} title={t('boards.deleteSelected')}>

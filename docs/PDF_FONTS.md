@@ -31,6 +31,14 @@ other character is routed, per character, to a font that is embedded in the PDF.
   of an Arial script. The exporter marks each run `sans` when its base face is
   Helvetica (`StyledText.sans`); only then is Liberation Sans embedded, so a
   Courier script still carries Courier Prime alone.
+- A book (File > Export > Book, `utils/bookPdf.ts`) is set throughout in
+  **Liberation Serif** (metric-compatible with Times New Roman), embedded
+  because print-on-demand services refuse unembedded fonts. Every character its
+  subset covers (Latin, Latin Extended, Vietnamese, the asterism) stays in it, so
+  Polish or Turkish lines never turn to Courier Prime; only scripts it lacks
+  (Cyrillic, Greek, Indic, Arabic, CJK) go to the faces above. If the serif
+  cannot be loaded, the book export stops with a message rather than writing an
+  unembedded Times.
 - Faces that are not on the Final Draft cell (all Noto) are measured; faces that
   are (Courier Prime, Cousine, DejaVu) are stretched to it, so line breaks do
   not move.
