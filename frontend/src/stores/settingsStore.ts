@@ -3,6 +3,7 @@ import { clearSignedOutAccount, recordSignedOutAccount } from '../services/signe
 import { parseShortcut } from '../utils/shortcuts';
 import { DEFAULT_ELEMENT_MENU_SHORTCUT } from '../utils/elementMenu';
 import { normalizeMacros, type Macro } from '../utils/macros';
+import { normalizeShortcutOverrides, shortcutForCommand, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { normalizeExportPresets, type ExportPreset } from '../utils/exportPresets';
 import { DEFAULT_FOLLOW_UP_WEEKS, MAX_FOLLOW_UP_WEEKS, clampFollowUpWeeks } from '../utils/submissionTracker';
 import { normalizeSmartTypeLists, type SmartTypeLists } from '../utils/smartTypeLists';
@@ -161,6 +162,13 @@ interface SettingsState {
    */
   elementMenuShortcut: string;
   setElementMenuShortcut: (spec: string) => void;
+  /**
+   * Remapped app shortcuts (utils/keyboardShortcuts): only the ones that
+   * differ from the default; '' turns one off. Per device, like macros.
+   */
+  shortcutOverrides: Partial<Record<ShortcutCommandId, string>>;
+  setCommandShortcut: (id: ShortcutCommandId, spec: string) => void;
+  resetShortcuts: () => void;
   /** The writer's macros (utils/macros), in menu order. Per device, not per script. */
   macros: Macro[];
   setMacros: (macros: Macro[]) => void;
@@ -242,6 +250,7 @@ const STORAGE_KEY_PDF_STRUCTURE_BANDS = 'opendraft:pdfStructureBands';
 const STORAGE_KEY_DOCX_EXACT_HIGHLIGHTS = 'opendraft:docxExactHighlights';
 const STORAGE_KEY_ELEMENT_MENU_SHORTCUT = 'opendraft:elementMenuShortcut';
 const STORAGE_KEY_MACROS = 'opendraft:macros';
+const STORAGE_KEY_SHORTCUTS = 'opendraft:shortcuts';
 const STORAGE_KEY_EXPORT_PRESETS = 'opendraft:exportPresets';
 const STORAGE_KEY_SMARTTYPE = 'opendraft:smartTypeLists';
 
@@ -304,6 +313,19 @@ function loadSmartTypeLists(): SmartTypeLists {
   } catch {
     return normalizeSmartTypeLists(null);
   }
+}
+
+function loadShortcutOverrides(): Partial<Record<ShortcutCommandId, string>> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SHORTCUTS);
+    return raw ? normalizeShortcutOverrides(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveShortcutOverrides(overrides: Partial<Record<ShortcutCommandId, string>>): void {
+  try { localStorage.setItem(STORAGE_KEY_SHORTCUTS, JSON.stringify(overrides)); } catch { /* ignore */ }
 }
 
 function loadMacros(): Macro[] {
@@ -599,6 +621,16 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ smartTypeLists: clean });
   },
 
+  shortcutOverrides: loadShortcutOverrides(),
+  setCommandShortcut: (id, spec) => {
+    const clean = normalizeShortcutOverrides({ ...get().shortcutOverrides, [id]: spec });
+    saveShortcutOverrides(clean);
+    set({ shortcutOverrides: clean });
+  },
+  resetShortcuts: () => {
+    saveShortcutOverrides({});
+    set({ shortcutOverrides: {} });
+  },
   macros: loadMacros(),
   setMacros: (macros) => {
     const clean = normalizeMacros(macros);
@@ -636,4 +668,14 @@ if (typeof window !== 'undefined') {
       console.error('[settings] could not sync the session from another tab:', err);
     }
   });
+}
+
+/** The spec bound to an app command now; '' when the writer turned it off. */
+export function commandShortcut(id: ShortcutCommandId): string {
+  return shortcutForCommand(id, useSettingsStore.getState().shortcutOverrides);
+}
+
+/** commandShortcut, re-rendering when the writer remaps it. */
+export function useCommandShortcut(id: ShortcutCommandId): string {
+  return useSettingsStore((s) => shortcutForCommand(id, s.shortcutOverrides));
 }

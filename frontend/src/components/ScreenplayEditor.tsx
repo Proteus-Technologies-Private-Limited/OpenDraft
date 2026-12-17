@@ -34,6 +34,7 @@ import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
+import { Plugin } from '@tiptap/pm/state';
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
 
@@ -48,7 +49,7 @@ import {
   StartsNewPage, Bookmark, Alternates, Suggestions,
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
-import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
 import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
@@ -164,13 +165,16 @@ const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smart
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
+const EDITOR_SHORTCUT_COMMANDS: ShortcutCommandId[] = [
+  ...ELEMENT_SHORTCUT_TYPES.map((type) => `element-${type}` as const), 'paste-fountain', 'dual-dialogue',
+];
 const NO_ENDNOTE_PAGES: EndnotePage[] = [];
 /** What Focus Mode's strip shows along the bottom (View → Focus Mode → Word count strip). */
 const FOCUS_STRIP_ITEMS = ['status-words', 'status-progress', 'status-page'];
 import { HANDWRITING_EVENT } from '../utils/handwriting';
 import { ELEMENT_MENU_EVENT } from '../utils/elementMenu';
 import { insertMacro, macroForEvent } from './macroActions';
-import { formatShortcut, matchesShortcut } from '../utils/shortcuts';
+import { formatShortcut, matchesShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { SpellCheck, spellCheckPluginKey } from '../editor/extensions/SpellCheck';
 import { Grammar, grammarPluginKey } from '../editor/extensions/Grammar';
 import { spellChecker, BUILTIN_LANGUAGE } from '../editor/spellchecker';
@@ -183,6 +187,7 @@ import { restoreRevisionState } from '../utils/revisionState';
 import { characterKey } from '../utils/nodeText';
 import { buildScriptIndex, collectScriptBlocks, emptyScriptIndex, suggestSmartType, isLocalSmartTypeUpdate, isNonLatinComposition, type ScriptIndex, type SmartTypeTransactionLike } from '../editor/smartType';
 import { ELEMENT_SHORTCUT_TYPES } from '../utils/elementShortcuts';
+import { commandForSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { computeContdChanges, type ContdBlock } from '../editor/contdAuto';
 import { useBackupScheduler } from '../hooks/useBackupScheduler';
 import { useRecoverySnapshot } from '../hooks/useRecoverySnapshot';
@@ -289,7 +294,7 @@ import ZoomPanel from './ZoomPanel';
 import { captureZoomAnchor, isMultiTouch, restoreZoomAnchor, type ZoomAnchor } from '../utils/zoomAnchor';
 import { isNoteResolved } from '../utils/noteThreads';
 import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch';
-import { useSettingsStore } from '../stores/settingsStore';
+import { commandShortcut, useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
 import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
@@ -2246,43 +2251,38 @@ const ScreenplayEditor: React.FC = () => {
     })
   );
 
-  // Element shortcuts: Mod-1 through Mod-8 to set element type
-  const [ElementShortcutExtension] = React.useState(() =>
+  // The editor's remappable shortcuts (Settings → Writing Tools → Keyboard
+  // Shortcuts): the eight element shortcuts, Paste as Fountain and Dual
+  // Dialogue. Read from the settings store on each key, so a remap applies at
+  // once without rebuilding the editor.
+  const [CommandShortcutExtension] = React.useState(() =>
     Extension.create({
-      name: 'elementShortcuts',
+      name: 'commandShortcuts',
       priority: 999,
-      addKeyboardShortcuts() {
-        const types = ELEMENT_SHORTCUT_TYPES;
-        const shortcuts: Record<string, any> = {};
-        types.forEach((type, i) => {
-          shortcuts[`Mod-${i + 1}`] = ({ editor }: { editor: any }) => {
-            if (!editor.schema.nodes[type]) return false;
-            editor.chain().focus().setNode(type).run();
-            return true;
-          };
-        });
-        return shortcuts;
-      },
-    })
-  );
-
-  // Paste as Fountain: Mod-Shift-V runs the clipboard through the Fountain
-  // parser so a pasted script arrives as real elements, not one block of text.
-  const [PasteFountainExtension] = React.useState(() =>
-    Extension.create({
-      name: 'pasteFountain',
-      priority: 999,
-      addKeyboardShortcuts() {
-        return {
-          'Mod-Shift-v': ({ editor }) => {
-            // Clipboard reads are async; the handler still claims the key so
-            // the browser's own paste-as-plain-text doesn't also fire.
-            pasteAsFountain(editor).then((result) => {
-              if (!result.ok && result.error) showToast(result.error, 'error');
-            });
-            return true;
+      addProseMirrorPlugins() {
+        const editor = this.editor;
+        return [new Plugin({
+          props: {
+            handleKeyDown: (_view, event) => {
+              const command = commandForSpec(shortcutFromEvent(event), EDITOR_SHORTCUT_COMMANDS,
+                useSettingsStore.getState().shortcutOverrides);
+              if (!command) return false;
+              if (command === 'paste-fountain') {
+                // Clipboard reads are async; the handler still claims the key so
+                // the browser's own paste-as-plain-text doesn't also fire.
+                pasteAsFountain(editor).then((result) => {
+                  if (!result.ok && result.error) showToast(result.error, 'error');
+                });
+                return true;
+              }
+              if (command === 'dual-dialogue') return editor.commands.toggleDualDialogue();
+              const type = command.slice('element-'.length);
+              if (!editor.schema.nodes[type]) return false;
+              editor.chain().focus().setNode(type).run();
+              return true;
+            },
           },
-        };
+        })];
       },
     })
   );
@@ -2470,7 +2470,7 @@ const ScreenplayEditor: React.FC = () => {
       ContdCaseExtension,
       SearchExtension,
       TrackChangesExtension,
-      ...(isHistoryMode ? [] : [EnforceGuardExtension, EnterHandlerExtension, TabHandlerExtension, ElementShortcutExtension, PasteFountainExtension]),
+      ...(isHistoryMode ? [] : [EnforceGuardExtension, EnterHandlerExtension, TabHandlerExtension, CommandShortcutExtension]),
       SpellCheck,
       Grammar,
       ...pluginRegistry.getEditorExtensions(),
@@ -2631,7 +2631,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (!focusActive) return;
     void setAppFullscreen(true);
-    showToast(tg('editor:toast.focusMode', { shortcut: formatShortcut(FOCUS_MODE_SHORTCUT) }), 'info');
+    showToast(tg('editor:toast.focusMode', { shortcut: formatShortcut(commandShortcut('focus-mode')) }), 'info');
     const stopListening = onBrowserFullscreenExit(() => setFocusMode(false));
     return () => {
       stopListening();
@@ -2647,7 +2647,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (isHistoryMode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (matchesShortcut(e, FOCUS_MODE_SHORTCUT)) {
+      if (matchesShortcut(e, commandShortcut('focus-mode'))) {
         e.preventDefault();
         const st = useEditorStore.getState();
         st.setFocusMode(!st.focusMode);
@@ -3923,6 +3923,7 @@ const ScreenplayEditor: React.FC = () => {
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
+        state.savedSceneFilters === prev.savedSceneFilters &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4484,6 +4485,8 @@ const ScreenplayEditor: React.FC = () => {
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
+          store.setSavedSceneFilters(c._sceneFilters);
+            store.setSavedSceneFilters(c._sceneFilters);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }

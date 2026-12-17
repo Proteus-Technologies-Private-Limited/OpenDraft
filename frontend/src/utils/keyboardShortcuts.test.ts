@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest';
+import { ELEMENT_SHORTCUT_TYPES } from './elementShortcuts';
+import {
+  SHORTCUT_COMMANDS, commandClashes, commandForSpec, elementShortcutSpec, normalizeShortcutOverrides,
+  resolvedShortcuts, shortcutForCommand,
+} from './keyboardShortcuts';
+import { formatShortcut, parseShortcut, shortcutFromEvent } from './shortcuts';
+
+const key = (code: string, mods: { meta?: boolean; ctrl?: boolean; alt?: boolean; shift?: boolean } = {}) => ({
+  code, metaKey: !!mods.meta, ctrlKey: !!mods.ctrl, altKey: !!mods.alt, shiftKey: !!mods.shift,
+});
+
+describe('keyboardShortcuts', () => {
+  it('maps the eight elements to Mod-1 … Mod-8 by default', () => {
+    expect(ELEMENT_SHORTCUT_TYPES.map((id) => elementShortcutSpec(id))).toEqual(
+      ['Mod-1', 'Mod-2', 'Mod-3', 'Mod-4', 'Mod-5', 'Mod-6', 'Mod-7', 'Mod-8']);
+    expect(elementShortcutSpec('lyrics')).toBeNull();
+    expect(elementShortcutSpec('notAnElement')).toBeNull();
+  });
+
+  it('every default parses, and no two commands share one', () => {
+    const defaults = SHORTCUT_COMMANDS.map((c) => c.defaultSpec);
+    defaults.forEach((spec) => expect(parseShortcut(spec), spec).not.toBeNull());
+    expect(commandClashes(resolvedShortcuts({})).size).toBe(0);
+  });
+
+  it('reads the Minus key out of Mod--', () => {
+    expect(parseShortcut('Mod--')).toMatchObject({ mod: true, key: '-' });
+    expect(formatShortcut('Mod--', false)).toBe('Ctrl+-');
+    expect(shortcutFromEvent(key('Minus', { ctrl: true }), false)).toBe('Mod--');
+  });
+
+  it('keeps only real overrides, and treats an empty one as off', () => {
+    const o = normalizeShortcutOverrides({ save: 'Mod-Shift-K', print: '', 'zoom-in': 'Mod-=', bogus: 'Mod-j', find: 'k' });
+    expect(o).toEqual({ save: 'Mod-Shift-k', print: '' });
+    expect(shortcutForCommand('save', o)).toBe('Mod-Shift-k');
+    expect(shortcutForCommand('print', o)).toBe('');
+    expect(shortcutForCommand('find', o)).toBe('Mod-f');
+    expect(elementShortcutSpec('action', normalizeShortcutOverrides({ 'element-action': '' }))).toBeNull();
+  });
+
+  it('runs the command a key event is bound to', () => {
+    const o = normalizeShortcutOverrides({ 'element-action': 'Alt-a' });
+    const ids = ['element-action', 'element-character'] as const;
+    expect(commandForSpec(shortcutFromEvent(key('KeyA', { alt: true }), false), ids, o)).toBe('element-action');
+    expect(commandForSpec(shortcutFromEvent(key('Digit2', { ctrl: true }), false), ids, o)).toBeNull();
+    expect(commandForSpec(shortcutFromEvent(key('Digit3', { meta: true }), true), ids, o)).toBe('element-character');
+  });
+
+  it('flags a remap that collides with another command, a fixed shortcut, or a macro', () => {
+    const bindings = resolvedShortcuts(normalizeShortcutOverrides({ print: 'Mod-s', find: 'Mod-b', 'go-to-page': 'Alt-m' }));
+    const clashes = commandClashes(bindings, [{ spec: 'Alt-m', label: 'My macro' }]);
+    expect(clashes.get('print')).toEqual({ kind: 'command', id: 'save' });
+    expect(clashes.get('save')).toEqual({ kind: 'command', id: 'print' });
+    expect(clashes.get('find')).toEqual({ kind: 'reserved', labelKey: 'menu:format.bold' });
+    expect(clashes.get('go-to-page')).toEqual({ kind: 'other', label: 'My macro' });
+  });
+});

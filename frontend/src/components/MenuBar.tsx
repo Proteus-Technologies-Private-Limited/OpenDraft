@@ -27,11 +27,11 @@ import { requestElementMenu } from '../utils/elementMenu';
 import { isInAvRow, isInAvCell, avCellSideAt, avRowContext, readColumnConfig, avColumnDataCount, avBlockAtSelection, AV_DEFAULT_COLUMNS, AV_ASPECT_RATIOS, AV_BLANK_FRAME } from '../editor/extensions/AvBlock';
 import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellElements';
 import { chooseAvFrameImage } from '../utils/avFrame';
-import { formatShortcut } from '../utils/shortcuts';
+import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
+import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { macroLabel } from '../utils/macros';
 import { insertMacro } from './macroActions';
 import { addScriptNoteAtSelection } from '../utils/addScriptNote';
-import { FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
 import { showToast } from './Toast';
 import { APP_COMMAND_EVENT, type AppCommand } from '../utils/appCommands';
 import { WORKSPACE_PRESET_IDS } from '../utils/workspaceLayout';
@@ -453,6 +453,11 @@ function docHasAvBody(doc: PMNode): boolean {
   return found;
 }
 
+/** The app shortcuts the menu bar runs itself (utils/keyboardShortcuts). */
+const MENU_SHORTCUT_COMMANDS = [
+  'new-script', 'add-note', 'save', 'save-as', 'print', 'find', 'go-to-page', 'zoom-in', 'zoom-out',
+] as const satisfies readonly ShortcutCommandId[];
+
 const MenuBar: React.FC<MenuBarProps> = ({
   editor,
   onCollaborate,
@@ -484,6 +489,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const elementMenuShortcut = useSettingsStore((s) => s.elementMenuShortcut);
   const printViaPdf = useSettingsStore((s) => s.printViaPdf);
   const macros = useSettingsStore((s) => s.macros);
+  const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
+  const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
+  const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const {
     navigatorOpen,
@@ -2933,49 +2941,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
         else setSpellModalOpen(true);
         return;
       }
-      const m = e.metaKey || e.ctrlKey;
-      if (!m) return;
-      // On a Mac, Cmd+Shift+<letter> still arrives as the lowercase letter, so
-      // shifted combinations are told apart here rather than by e.key.
-      switch (e.key) {
-        case 'n':
-        case 'N':
-          e.preventDefault();
-          if (e.shiftKey) {
-            if (editor) addScriptNoteAtSelection(editor);
-          } else if (!isCollabGuest) {
-            handleNewScreenplay();
-          }
-          break;
-        case 's':
-        case 'S':
-          e.preventDefault();
-          if (!isCollabGuest) (e.shiftKey ? handleSaveAs() : handleSave());
-          break;
-        case 'p':
-          e.preventDefault();
-          void handlePrint();
-          break;
-        case 'f':
-          // Cmd+Shift+F is Focus Mode (editor/extensions/FocusMode).
-          if (e.shiftKey) break;
-          e.preventDefault();
-          setSearchOpen(true);
-          break;
-        case 'g':
-          if (e.shiftKey) break;
-          e.preventDefault();
-          setGoToPageOpen(true);
-          break;
-        case '=': // Cmd+= is Cmd++ on most keyboards
-        case '+':
-          e.preventDefault();
-          setZoomLevel(Math.min(300, useEditorStore.getState().zoomLevel + 10));
-          break;
-        case '-':
-          e.preventDefault();
-          setZoomLevel(Math.max(50, useEditorStore.getState().zoomLevel - 10));
-          break;
+      const overrides = useSettingsStore.getState().shortcutOverrides;
+      const command = commandForSpec(shortcutFromEvent(e), MENU_SHORTCUT_COMMANDS, overrides)
+        // Cmd/Ctrl with the + key itself (Shift+= or the keypad) has always zoomed in too.
+        ?? (e.key === '+' && (e.metaKey || e.ctrlKey) && !overrides['zoom-in'] ? 'zoom-in' : null);
+      if (!command) return;
+      e.preventDefault();
+      switch (command) {
+        case 'new-script': if (!isCollabGuest) handleNewScreenplay(); break;
+        case 'add-note': if (editor) addScriptNoteAtSelection(editor); break;
+        case 'save': if (!isCollabGuest) handleSave(); break;
+        case 'save-as': if (!isCollabGuest) handleSaveAs(); break;
+        case 'print': void handlePrint(); break;
+        case 'find': setSearchOpen(true); break;
+        case 'go-to-page': setGoToPageOpen(true); break;
+        case 'zoom-in': setZoomLevel(Math.min(300, useEditorStore.getState().zoomLevel + 10)); break;
+        case 'zoom-out': setZoomLevel(Math.max(50, useEditorStore.getState().zoomLevel - 10)); break;
       }
     };
     window.addEventListener('keydown', handler);
@@ -3458,7 +3439,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // the app's word for the general thing — Script Notes, Script
       // Statistics, Script Format Preferences.
       label: t('menu:file.newScript'),
-      shortcut: inEditor ? `${mod}N` : undefined,
+      shortcut: inEditor ? keyFor('new-script') : undefined,
       disabled: isCollabGuest,
       action: fileCommand('new-script'),
     },
@@ -3549,14 +3530,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
       {
         icon: <FaSave />,
         label: hasFileOrigin ? t('menu:file.saveToFile') : t('menu:file.saveScript'),
-        shortcut: `${mod}S`,
+        shortcut: keyFor('save'),
         action: handleSave,
         disabled: isCollabGuest,
       },
       {
         icon: <FaSave />,
         label: hasFileOrigin ? t('menu:file.saveToLibraryAs') : t('menu:file.saveScriptAs'),
-        shortcut: `⇧${mod}S`,
+        shortcut: keyFor('save-as'),
         action: handleSaveAs,
         disabled: isCollabGuest,
       },
@@ -3740,7 +3721,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // dialog (Format ▸ Title Page): a bare entry in a long File menu is not
       // where anyone looks for it — the writer who wants the title page kept
       // out of a PDF is the writer already looking at their title page.
-      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: `${mod}P`, action: () => { void handlePrint(); } },
+      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: keyFor('print'), action: () => { void handlePrint(); } },
       {
         icon: <FaPrint />, label: t('menu:file.printSelectedPages'),
         title: t('menu:file.printSelectedPagesTip'),
@@ -3765,7 +3746,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaCut />, label: t('menu:edit.cut'), shortcut: `${mod}X`, action: handleCut, disabled: !editor },
         { icon: <FaCopy />, label: t('menu:edit.copy'), shortcut: `${mod}C`, action: handleCopy, disabled: !editor },
         { icon: <FaPaste />, label: t('menu:edit.paste'), shortcut: `${mod}V`, action: handlePaste, disabled: !editor },
-        { icon: <FaPaste />, label: t('menu:edit.pasteAsFountain'), shortcut: `⇧${mod}V`, action: handlePasteAsFountain, disabled: !editor },
+        { icon: <FaPaste />, label: t('menu:edit.pasteAsFountain'), shortcut: keyFor('paste-fountain'), action: handlePasteAsFountain, disabled: !editor },
         { icon: <FaMousePointer />, label: t('menu:edit.selectAll'), shortcut: `${mod}A`, action: () => editor?.chain().focus().selectAll().run() },
         { separator: true, label: '' },
         ...(supportsApplePencil()
@@ -3776,8 +3757,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           }]
           : []),
-        { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: `${mod}F`, action: () => setSearchOpen(true) },
-        { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: `${mod}G`, action: () => setGoToPageOpen(true) },
+        { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
+        { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         {
           icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
@@ -3848,13 +3829,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             // targets — "make this line of action a copyright notice" is not a
             // thing. They are reached through the Title Page editor.
             ...elementMenuRules.map((r) => {
-              const shortcuts: Record<string, string> = {
-                sceneHeading: `${mod}1`, action: `${mod}2`, character: `${mod}3`, dialogue: `${mod}4`,
-                parenthetical: `${mod}5`, transition: `${mod}6`, general: `${mod}7`, shot: `${mod}8`,
-              };
+              const spec = elementShortcutSpec(r.id, shortcutOverrides);
               return {
                 label: elementLabel(r.id, r.label),
-                shortcut: shortcuts[r.id],
+                shortcut: spec ? formatShortcut(spec) : undefined,
                 title: elementDescription(r.id),
                 action: () => setElement(r.id as any),
               };
@@ -3890,7 +3868,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         { separator: true, label: '' },
-        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: `${mod}D`, action: () => editor?.commands.toggleDualDialogue() },
+        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: keyFor('dual-dialogue'), action: () => editor?.commands.toggleDualDialogue() },
         {
           // Every AV control under one roof. Three sibling entries (Row,
           // Columns, Storyboard) pushed the Format menu past the bottom of the
@@ -4146,7 +4124,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaBullseye />, label: t('menu:view.focusMode'),
           children: [
-            { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: formatShortcut(FOCUS_MODE_SHORTCUT), action: () => setFocusMode(!focusMode) },
+            { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: keyFor('focus-mode'), action: () => setFocusMode(!focusMode) },
             { separator: true, label: '' },
             { ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
             { ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
@@ -4176,8 +4154,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaSearchPlus />, label: t('menu:view.zoom', { level: zoomLevel }),
           children: [
-            { icon: <FaSearchPlus />, label: t('menu:view.zoomIn'), shortcut: `${mod}+`, action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
-            { icon: <FaSearchMinus />, label: t('menu:view.zoomOut'), shortcut: `${mod}−`, action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
+            { icon: <FaSearchPlus />, label: t('menu:view.zoomIn'), shortcut: keyFor('zoom-in'), action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
+            { icon: <FaSearchMinus />, label: t('menu:view.zoomOut'), shortcut: keyFor('zoom-out'), action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
             { separator: true, label: '' },
             { ...check(zoomLevel === 50, '50%', true), action: () => setZoomLevel(50) },
             { ...check(zoomLevel === 75, '75%', true), action: () => setZoomLevel(75) },
