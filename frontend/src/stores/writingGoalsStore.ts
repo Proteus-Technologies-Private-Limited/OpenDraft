@@ -41,6 +41,12 @@ interface WritingGoalsState {
   startSprint: (minutes: number, noBackspace: boolean, now?: number) => void;
   /** Ends the sprint and returns it, or null when none was running. */
   endSprint: () => Sprint | null;
+  /** Stop the sprint clock without ending the sprint. */
+  pauseSprint: (now?: number) => void;
+  /** Start the clock again, with the time that was left when it was paused. */
+  resumeSprint: (now?: number) => void;
+  /** Give the sprint more minutes. */
+  extendSprint: (minutes: number) => void;
   dialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
 }
@@ -83,6 +89,22 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
     const sprint = get().sprint;
     set({ sprint: null });
     return sprint;
+  },
+  pauseSprint: (now = Date.now()) => {
+    const sprint = get().sprint;
+    if (sprint && sprint.pausedAt === undefined) set({ sprint: { ...sprint, pausedAt: now } });
+  },
+  resumeSprint: (now = Date.now()) => {
+    const sprint = get().sprint;
+    if (!sprint || sprint.pausedAt === undefined) return;
+    const { pausedAt, ...running } = sprint;
+    set({ sprint: { ...running, endsAt: sprint.endsAt + Math.max(0, now - pausedAt) } });
+  },
+  extendSprint: (minutes) => {
+    const sprint = get().sprint;
+    if (!sprint) return;
+    const ms = Math.max(1, Math.round(minutes)) * 60_000;
+    set({ sprint: { ...sprint, endsAt: sprint.endsAt + ms, durationMs: sprint.durationMs + ms } });
   },
 
   dialogOpen: false,

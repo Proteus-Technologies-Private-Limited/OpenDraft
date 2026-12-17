@@ -335,7 +335,7 @@ export async function installFontFiles(sources: FontSource[]): Promise<InstallRe
     } catch (err) {
       const message = err instanceof FontFileError
         ? err.message
-        : t('messages:fonts.installFailed', { message: (err as Error)?.message || String(err) });
+        : `${t('messages:fonts.installFailed', { message: (err as Error)?.message || String(err) })} ${t('a11y:errors.fontNext')}`;
       result.errors.push({ fileName: file.name, message });
       console.warn(`[customFonts] ${file.name}:`, err);
     }

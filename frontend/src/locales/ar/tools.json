@@ -1041,6 +1041,45 @@
     "pickDraftFile": "اختر ملف المسودة",
     "noDraftYet": "لم يتم تحميل مسودة بعد"
   },
+  "bookExport": {
+    "title": "النشر ككتاب",
+    "summary": "العنوان: {{title}} · الفصول: {{count}}",
+    "noAuthor": "أضف اسم المؤلف في صفحة العنوان ليُطبع في الكتاب.",
+    "format": "الصيغة",
+    "printPdf": "PDF للطباعة",
+    "epub": "كتاب إلكتروني EPUB",
+    "trimSize": "مقاس القص",
+    "trimInches": "{{width}} × {{height}} بوصة",
+    "chapterStyle": "نمط الفصل",
+    "chapterStyles": {
+      "classic": "كلاسيكي (في الوسط)",
+      "modern": "حديث (يسار مع خط)"
+    },
+    "sceneBreak": "فاصل المشهد",
+    "ornaments": {
+      "asterisks": "نجوم  * * *",
+      "asterism": "نجيمات  ⁂",
+      "dots": "نقاط  • • •",
+      "rule": "خط قصير",
+      "blank": "سطر فارغ"
+    },
+    "dropCaps": "حرف استهلالي كبير في كل فصل",
+    "tableOfContents": "جدول المحتويات",
+    "rectoChapters": "تبدأ الفصول في الصفحة اليمنى",
+    "copyright": "صفحة حقوق النشر",
+    "copyrightPlaceholder": "حقوق النشر © 2026 اسمك. جميع الحقوق محفوظة.",
+    "dedication": "الإهداء",
+    "dedicationPlaceholder": "إلى…",
+    "aboutAuthor": "عن المؤلف",
+    "aboutAuthorPlaceholder": "بضعة أسطر عنك تُطبع في آخر الكتاب.",
+    "pdfHint": "مجموع بخط Liberation Serif ومضبوط، بهوامش متقابلة وعناوين جارية وأرقام صفحات. تأتي الأجزاء والفصول وفواصل المشاهد والنهاية من عناصر المخطوطة.",
+    "epubHint": "ملف EPUB 3 مرن مع جدول محتويات تعرضه كل أجهزة القراءة. تأتي الأجزاء والفصول وفواصل المشاهد والنهاية من عناصر المخطوطة.",
+    "export": "تصدير",
+    "failed": "تعذّر تصدير الكتاب: {{message}}",
+    "fontMissing": "تعذّر تحميل خط الكتاب، لذا لم يُنشأ ملف PDF جاهز للطباعة. أعد تشغيل OpenDraft وحاول مرة أخرى.",
+    "contentsHeading": "المحتويات",
+    "aboutAuthorHeading": "عن المؤلف"
+  },
   "teleprompter": {
     "title": "الملقّن",
     "play": "تشغيل",

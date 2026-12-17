@@ -49,6 +49,14 @@ export interface Sprint {
   words: number;
   /** Backspace and Delete do nothing until the sprint ends. */
   noBackspace: boolean;
+  /** Epoch ms the sprint was paused at; absent while it runs (WCAG 2.2.1). */
+  pausedAt?: number;
+}
+
+/** Milliseconds a sprint has left at `now`, holding still while it is paused. */
+export function sprintLeft(sprint: Sprint, now: number): number {
+  const at = sprint.pausedAt ?? now;
+  return Math.min(sprint.durationMs, Math.max(0, sprint.endsAt - at));
 }
 
 /** What the tracker last saw, so the next count can be compared with it. */

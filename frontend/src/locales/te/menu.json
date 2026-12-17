@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP నుండి ప్రాజెక్ట్…",
     "scriptFromLink": "లింక్ నుండి స్క్రిప్ట్…",
     "exportPlainText": "సాదా టెక్స్ట్ (.txt)",
-    "exportWebPage": "వెబ్ పేజీ (.html)"
+    "exportWebPage": "వెబ్ పేజీ (.html)",
+    "exportBook": "పుస్తకం (EPUB లేదా ముద్రణ PDF)…",
+    "exportBookTip": "ఈ రాతప్రతిని ఈ-బుక్‌గా లేదా ముద్రణకు సిద్ధమైన PDFగా ప్రచురించండి"
   },
   "edit": {
     "edit": "సవరించు",
