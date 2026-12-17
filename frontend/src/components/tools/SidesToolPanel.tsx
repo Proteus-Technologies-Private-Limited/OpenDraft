@@ -9,6 +9,7 @@ import {
   type PageChoice,
 } from '../../utils/pageSelection';
 import { exportPDF } from '../../utils/pdfExporter';
+import { withLargePrint } from '../../utils/largePrint';
 import type { LoadedScript } from './toolTypes';
 import CharacterHighlightPicker from '../CharacterHighlightPicker';
 
@@ -34,6 +35,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
   const [character, setCharacter] = useState(characters[0] ?? '');
   const [location, setLocation] = useState(locations[0] ?? '');
   const [twoUp, setTwoUp] = useState(false);
+  const [largePrint, setLargePrint] = useState(false);
   const [highlight, setHighlight] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -72,21 +74,21 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     onError(null);
     setBusy(true);
     try {
-      await exportPDF(loaded.doc, `${loaded.title} - ${built.suffix}`, loaded.pageLayout, {
+      await exportPDF(loaded.doc, `${loaded.title} - ${built.suffix}`, ...withLargePrint(largePrint, loaded.pageLayout, {
         template: loaded.template,
         sceneNumbersVisible: loaded.sceneNumbersVisible,
         documentTitle: loaded.title,
         includeTitlePage: false,
         pageSelection: built.selection,
         highlightCharacters: highlight,
-      });
+      }));
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       onError(t('tools:webTools.exportFailed', { error: msg }));
     } finally {
       setBusy(false);
     }
-  }, [built, highlight, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
+  }, [built, highlight, largePrint, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
 
   return (
     <section className="od-tools-panel">
@@ -173,9 +175,14 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
 
       <div style={{ marginTop: 12 }}>
         <label className="od-tools-check">
-          <input type="checkbox" checked={twoUp} onChange={(e) => setTwoUp(e.target.checked)} />
+          <input type="checkbox" checked={twoUp && !largePrint} disabled={largePrint} onChange={(e) => setTwoUp(e.target.checked)} />
           <span>{t('tools:sides.twoUp')}</span>
         </label>
+        <label className="od-tools-check">
+          <input type="checkbox" checked={largePrint} onChange={(e) => setLargePrint(e.target.checked)} aria-describedby="web-sides-large-print-help" />
+          <span>{t('tools:largePrint.option')}</span>
+        </label>
+        {largePrint && <p className="od-tools-muted" id="web-sides-large-print-help">{t('tools:largePrint.help')}</p>}
       </div>
 
       <div style={{ marginTop: 12 }}>

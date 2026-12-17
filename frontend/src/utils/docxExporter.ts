@@ -12,6 +12,7 @@
 // {revision}) are translated to Word PAGE / NUMPAGES fields where applicable
 // and resolved to static text otherwise.
 import { writerLanguage } from './documentLanguage';
+import { exportHeadingLevels } from './exportHeadings';
 import { docxAltText, readAltText, type AltText } from './altText';
 import {
   Document,
@@ -108,6 +109,9 @@ export const STYLE_NAMES: Record<string, string> = {
   general: 'General', shot: 'Shot', newAct: 'New Act', endOfAct: 'End of Act',
   lyrics: 'Lyrics', showEpisode: 'Show/Episode', castList: 'Cast List',
 };
+
+/** The style the title page's title is written in: Word's own Title (styles.default.title). */
+export const DOCX_TITLE_STYLE = 'Title';
 
 // Each element's case, weight and alignment, from the template the script is
 // exported with (utils/printStyle). Set at the start of every export and read
@@ -374,6 +378,8 @@ function buildTitlePageFlow(
     });
     paras.push(new Paragraph({
       alignment: align,
+      // Word's Title style, a heading at the top of the outline (exportHeadingLevels).
+      ...(isTitle && nodeText(node).trim() ? { style: DOCX_TITLE_STYLE } : {}),
       spacing: { line: size * 10, lineRule: LineRuleType.EXACT },
       children: children.length ? children : [new TextRun({ text: '', font: docFont, size: FONT_SIZE_HALFPT })],
     }));
@@ -1039,6 +1045,9 @@ export async function exportDocx(
     });
   }
 
+  const hasTitle = titleRegionNodes.some((node) => node.type === 'titlePage'
+    && ((node.attrs?.field as string) || 'title') === 'title' && nodeText(node).trim() !== '');
+  const headingLevels = exportHeadingLevels(bodyNodes, hasTitle);
   const document = new Document({
     creator: 'OpenDraft',
     title: docTitle,
@@ -1053,16 +1062,21 @@ export async function exportDocx(
             spacing: { line: LINE_HEIGHT_PT * TWIPS_PER_POINT, lineRule: LineRuleType.EXACT },
           },
         },
+        // The title page's title, at the top of the outline.
+        ...(headingLevels.title ? { title: { paragraph: { outlineLevel: headingLevels.title - 1 } } } : {}),
       },
       // Named styles carry the element type through the file. The per-paragraph
       // indent/spacing/run properties are still written directly, so a reader
       // that ignores styles sees exactly what it saw before.
+      // Acts and scenes also carry an outline level, so Word's Navigation pane
+      // and screen readers move through the script by them as headings.
       paragraphStyles: [...Object.entries(STYLE_NAMES).map(([id, name]) => ({
         id,
         name,
         basedOn: 'Normal',
         next: 'Normal',
         quickFormat: true,
+        ...(headingLevels.elements[id] ? { paragraph: { outlineLevel: headingLevels.elements[id] - 1 } } : {}),
       })), ...(bodyNodes.some(node => node.type === 'dualDialogue') ? [{ id: DOCX_DUAL_SEPARATOR_STYLE, name: 'Dual Dialogue Separator', basedOn: 'Normal', next: 'Normal' }] : [])],
     },
     sections,

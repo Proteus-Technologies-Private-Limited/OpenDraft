@@ -892,5 +892,12 @@
     "everyone": "Herkes",
     "keys": "Boşluk: oynat ya da duraklat · ↑ ↓: hız · + −: boyut",
     "empty": "Burada okunacak bir şey yok."
+  },
+  "largePrint": {
+    "option": "Büyük punto (18 pt)",
+    "help": "Az gören okurlar için aynı sayfa boyutunda, beyaz üzerine siyah, daha büyük tırnaksız yazı. Senaryo daha fazla sayfaya yayılır ve sayfalar yeniden numaralanır."
+  },
+  "htmlExport": {
+    "skipToScript": "Senaryoya geç"
   }
 }

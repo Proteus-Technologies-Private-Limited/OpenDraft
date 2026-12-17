@@ -932,5 +932,12 @@
     "everyone": "Todos",
     "keys": "Espacio: reproducir o pausar · ↑ ↓: velocidad · + −: tamaño",
     "empty": "No hay nada que leer."
+  },
+  "largePrint": {
+    "option": "Letra grande (18 pt)",
+    "help": "Letra sin serifa más grande, en negro sobre blanco y con el mismo tamaño de página, para lectores con baja visión. El guion ocupa más páginas, numeradas de nuevo."
+  },
+  "htmlExport": {
+    "skipToScript": "Saltar al guion"
   }
 }

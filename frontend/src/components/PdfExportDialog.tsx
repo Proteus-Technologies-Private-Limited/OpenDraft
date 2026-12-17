@@ -36,6 +36,8 @@ export interface PdfExportChoice {
   firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
   highlightCharacters: string[];
+  /** Large print, after RNIB's clear print guidance (utils/largePrint). */
+  largePrint: boolean;
 }
 
 /** What a Black List excerpt runs to, and the number the field opens on. */
@@ -82,6 +84,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const rememberedTextColors = useSettingsStore((s) => s.pdfTextColors);
   const setPdfTextColors = useSettingsStore((s) => s.setPdfTextColors);
   const [textColors, setTextColors] = useState(rememberedTextColors);
+  const [largePrint, setLargePrint] = useState(false);
   const [firstPagesOnly, setFirstPagesOnly] = useState(false);
   const [firstPages, setFirstPages] = useState(String(DEFAULT_FIRST_PAGES));
   const firstPageCount = Math.floor(Number(firstPages));
@@ -163,6 +166,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       structureBands,
       firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
+      largePrint,
     });
   };
 
@@ -277,6 +281,10 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
             <label className="pdf-export-check">
               <input type="checkbox" checked={structureBands} onChange={(e) => setStructureBands(e.target.checked)} />
               <span>{t('pdfExport.structureColors')}</span>
+            </label>
+            <label className="pdf-export-check" title={t('largePrint.help')}>
+              <input type="checkbox" checked={largePrint} onChange={(e) => setLargePrint(e.target.checked)} />
+              <span>{t('largePrint.option')}</span>
             </label>
             <label className="pdf-export-check">
               <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} />
