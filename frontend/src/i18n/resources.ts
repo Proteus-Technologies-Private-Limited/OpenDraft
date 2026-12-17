@@ -24,6 +24,7 @@ import dialogs from '../locales/en/dialogs.json';
 import tools from '../locales/en/tools.json';
 import messages from '../locales/en/messages.json';
 import addons from '../locales/en/addons.json';
+import a11y from '../locales/en/a11y.json';
 
 export const resources = {
   common,
@@ -41,6 +42,7 @@ export const resources = {
   tools,
   messages,
   addons,
+  a11y,
 } as const;
 
 export type Namespace = keyof typeof resources;

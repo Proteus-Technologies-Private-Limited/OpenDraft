@@ -698,6 +698,13 @@ jobs:
           cp src-tauri/android-src/TableReadService.kt "$JAVA_DIR/TableReadService.kt"
           cp src-tauri/android-src/TableReadPlayback.kt "$JAVA_DIR/TableReadPlayback.kt"
 
+          # Play's review sheet goes in a source folder of its own, which only
+          # the Play bundle compiles (OPENDRAFT_PLAY_BUILD, set on "Build Android
+          # AAB"; issue #459). The APK stays free of Google's library.
+          PLAY_DIR="src-tauri/gen/android/app/src/play/java/com/proteus/opendraft"
+          mkdir -p "$PLAY_DIR"
+          cp src-tauri/android-src/play/PlayReview.kt "$PLAY_DIR/PlayReview.kt"
+
           # Create file_paths.xml for FileProvider (needed for export share intent)
           XML_DIR="src-tauri/gen/android/app/src/main/res/xml"
           mkdir -p "$XML_DIR"
@@ -949,10 +956,32 @@ jobs:
           if dependency not in content:
               content += '\n// Native fold posture (#231).\ndependencies {\n    ' + dependency + '\n}\n'
 
-          # Google Play's in-app review sheet (MainActivity.requestReview).
-          review = 'implementation("com.google.android.play:review:2.0.2")'
-          if review not in content:
-              content += '\n// Play in-app review.\ndependencies {\n    ' + review + '\n}\n'
+          # Two builds come out of this project (issue #459). The APK on GitHub
+          # Releases is what F-Droid-style repositories such as IzzyOnDroid
+          # serve: no proprietary library, no Google-encrypted dependency
+          # block, and native libraries stripped. Tauri's template keeps
+          # debug symbols for every build type (its keepDebugSymbols lines sit
+          # in the debug block, but packaging is project-wide), which left
+          # 2.19.0's APK at 337 MB. The Play bundle, built with
+          # OPENDRAFT_PLAY_BUILD=1, is unchanged: Play's in-app review sheet
+          # (android-src/play/PlayReview.kt), the dependency block Play reads
+          # (includeInBundle stays on), and the symbols Play Console uses to
+          # symbolicate native crashes. Keep in step with
+          # test-script/android_fold_build.py.
+          if 'OPENDRAFT_PLAY_BUILD' not in content:
+              content += '''
+          // Play bundle or GitHub APK (issue #459); see release.yml.
+          val playBuild = System.getenv("OPENDRAFT_PLAY_BUILD") == "1"
+          if (playBuild) {
+              android.sourceSets.getByName("main").java.srcDir("src/play/java")
+              dependencies {
+                  implementation("com.google.android.play:review:2.0.2")
+              }
+          } else {
+              android.packaging.jniLibs.keepDebugSymbols.clear()
+          }
+          android.dependenciesInfo.includeInApk = false
+          '''
 
           signing = '''    signingConfigs {
               create("release") {
@@ -972,7 +1001,7 @@ jobs:
 
           with open(path, 'w') as f:
               f.write(content)
-          print("Gradle WindowManager dependency and release signing config applied")
+          print("Gradle WindowManager dependency, Play/APK split and release signing config applied")
           PYEOF
 
       - name: Build Android APK
@@ -1119,27 +1148,70 @@ jobs:
                 "16 KB boundary" % os.path.basename(apk))
           PYEOF
 
+      # A second APK for 64-bit ARM only, the architecture of nearly every
+      # phone and tablet in use. F-Droid-style repositories (IzzyOnDroid,
+      # issue #459) cap an APK at about 30 MB, which the four-architecture
+      # APK cannot meet. The Rust library is already built, so this is
+      # Gradle packaging only.
+      - name: Build Android APK for arm64
+        env:
+          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+        run: npx --prefix frontend tauri android build --apk --target aarch64 --split-per-abi
+
+      # What F-Droid-style repositories check before they take an APK: no
+      # proprietary Google libraries, no Google-encrypted dependency block,
+      # and a size within reach (stripped native libraries).
+      - name: Verify the APKs carry no proprietary libraries
+        run: |
+          set -euo pipefail
+          APKS=$(find src-tauri/gen/android -name "*.apk" -path "*/release/*" ! -name "*unsigned*" | sort)
+          if [ -z "$APKS" ]; then
+            echo "::error::No release APK found to verify"
+            exit 1
+          fi
+          # shellcheck disable=SC2086
+          python3 -I .github/scripts/verify-android-distribution.py apk $APKS
+
+      # OPENDRAFT_PLAY_BUILD adds what only Google Play should get: Play's
+      # in-app review sheet, and native libraries with their debug symbols
+      # for Play Console's crash reports (see "Configure Android dependencies").
       - name: Build Android AAB
         env:
           KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+          OPENDRAFT_PLAY_BUILD: "1"
         run: npx --prefix frontend tauri android build --aab
+
+      - name: Verify the Play bundle keeps the review sheet
+        run: |
+          set -euo pipefail
+          AAB=$(find src-tauri/gen/android -name "*.aab" -path "*/outputs/bundle/*" | head -1)
+          if [ -z "$AAB" ]; then
+            echo "::error::No release AAB found to verify"
+            exit 1
+          fi
+          python3 -I .github/scripts/verify-android-distribution.py play "$AAB"
 
       - name: Prepare artifacts
         run: |
           VERSION="${RELEASE_TAG#v}"
           mkdir -p android-artifacts
 
-          # Find and rename APK
-          APK=$(find src-tauri/gen/android -name "*.apk" -path "*/release/*" ! -name "*unsigned*" | head -1)
-          if [ -z "$APK" ]; then
-            APK=$(find src-tauri/gen/android -name "*.apk" -path "*/release/*" | head -1)
-          fi
+          # Find and rename the APKs: every architecture, and arm64 only.
+          APK=$(find src-tauri/gen/android -name "*.apk" -path "*/apk/universal/release/*" ! -name "*unsigned*" | head -1)
           if [ -n "$APK" ]; then
             cp "$APK" "android-artifacts/OpenDraft_${VERSION}_android.apk"
             echo "APK: $APK -> OpenDraft_${VERSION}_android.apk"
+          fi
+          APK_ARM64=$(find src-tauri/gen/android -name "*.apk" -path "*/apk/arm64/release/*" ! -name "*unsigned*" | head -1)
+          if [ -n "$APK_ARM64" ]; then
+            cp "$APK_ARM64" "android-artifacts/OpenDraft_${VERSION}_android_arm64-v8a.apk"
+            echo "APK: $APK_ARM64 -> OpenDraft_${VERSION}_android_arm64-v8a.apk"
           fi
 
           # Find and rename AAB (must be from outputs/bundle, not intermediates)
@@ -2557,7 +2629,7 @@ jobs:
             [ "$PRERELEASE" = "true" ] || EXPECTED_ASSETS+=("OpenDraft_${VERSION}_amd64.deb")
           fi
           if [ "${{ needs.plan.outputs.android }}" = "true" ]; then
-            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_android.apk")
+            EXPECTED_ASSETS+=("OpenDraft_${VERSION}_android.apk" "OpenDraft_${VERSION}_android_arm64-v8a.apk")
           fi
           if [ "${{ needs.plan.outputs.ios }}" = "true" ]; then
             EXPECTED_ASSETS+=("OpenDraft_${VERSION}_ios.ipa")

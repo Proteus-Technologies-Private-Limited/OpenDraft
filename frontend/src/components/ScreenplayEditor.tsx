@@ -27,6 +27,8 @@ import TextAlign from '@tiptap/extension-text-align';
 import Placeholder from '@tiptap/extension-placeholder';
 import { InkAwareColor } from '../editor/extensions/InkAwareColor';
 import { RevisionMark, RevisionTextStyle } from '../editor/extensions/RevisionMark';
+import { Language } from '../editor/extensions/Language';
+import { useCaretAnnouncements } from '../hooks/useCaretAnnouncements';
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import StructureBandsOverlay from './StructureBandsOverlay';
@@ -2393,7 +2395,7 @@ const ScreenplayEditor: React.FC = () => {
       Bold, Italic, Underline, Strike, Dropcursor, Gapcursor,
       Subscript, Superscript,
       PastedHighlight.configure({ multicolor: true }),
-      RevisionTextStyle, InkAwareColor, FontFamily, FontSize, PasteFormatting,
+      RevisionTextStyle, Language, InkAwareColor, FontFamily, FontSize, PasteFormatting,
       FormatOverride, CustomElement, ScreenplayImage,
       // Use History in normal mode, Collaboration in collab mode
       ...(collabMode ? collabExtensions : [History.configure({ newGroupDelay: 150 })]),
@@ -2675,6 +2677,8 @@ const ScreenplayEditor: React.FC = () => {
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [isHistoryMode]);
+  // Screen readers: say the element, scene and page as the caret moves between them.
+  useCaretAnnouncements(editor, !isHistoryMode);
   // Writing goals: count words written, run sprints (Tools → Writing Goals & Sprints).
   useWritingTracker(editor, currentScriptId || 'unsaved', !isHistoryMode);
   const writingGoalsOpen = useWritingGoalsStore((s) => s.dialogOpen);
