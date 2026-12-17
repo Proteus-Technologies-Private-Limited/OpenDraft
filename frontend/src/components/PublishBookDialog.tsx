@@ -26,8 +26,11 @@ type Format = 'epub' | 'pdf';
 interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean }
 
 const LAYOUT_KEY = 'opendraft-book-export';
-/** The script's document-data key for its front and back matter. */
-export const BOOK_MATTER_KEY = 'book';
+/**
+ * The script's document-data key for its front and back matter. Namespaced
+ * like core's other keys, so a plugin with the id `book` can't collide with it.
+ */
+export const BOOK_MATTER_KEY = 'opendraft.book';
 const DEFAULTS: Remembered = {
   format: 'pdf', trim: '5.5x8.5', rectoChapters: true,
   chapterStyle: 'classic', ornament: 'asterisks', dropCaps: true, contents: true,
