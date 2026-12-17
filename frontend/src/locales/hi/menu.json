@@ -391,7 +391,12 @@
     "collapseScenes": "दृश्य समेटें",
     "toggleSceneFold": "यह दृश्य समेटें या फैलाएँ",
     "collapseAllScenes": "सभी दृश्य समेटें",
-    "expandAllScenes": "सभी दृश्य फैलाएँ"
+    "expandAllScenes": "सभी दृश्य फैलाएँ",
+    "midnight": "आधी रात",
+    "midnightTip": "कम रोशनी वाले कमरे के लिए हल्के स्लेटी रंग में गहरे पन्ने",
+    "typewriterMarkOff": "लिखी जा रही पंक्ति पर कोई निशान नहीं",
+    "typewriterMarkUnderline": "लिखी जा रही पंक्ति को रेखांकित करें",
+    "typewriterMarkFrame": "लिखी जा रही पंक्ति के चारों ओर फ़्रेम"
   },
   "tools": {
     "tools": "टूल्स",

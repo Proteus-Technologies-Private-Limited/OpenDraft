@@ -884,6 +884,14 @@
       "fiveAct": {
         "name": "Estructura en cinco actos",
         "hint": "La pirámide de Freytag, como en el drama clásico y en muchas series de una hora."
+      },
+      "fourActs": {
+        "name": "Actos y secuencias (cuatro actos)",
+        "hint": "El segundo acto, partido en el punto medio, con dos secuencias en cada acto."
+      },
+      "ideaToDraft": {
+        "name": "De la idea al borrador",
+        "hint": "Preguntas que convierten una idea en una historia y una tarjeta por acto para esbozarla."
       }
     },
     "column": {
@@ -897,7 +905,10 @@
       "return": "Regreso",
       "order": "Orden",
       "chaos": "Caos",
-      "orderAgain": "Orden restablecido"
+      "orderAgain": "Orden restablecido",
+      "actTwoA": "Segundo acto (A)",
+      "actTwoB": "Segundo acto (B)",
+      "idea": "La idea"
     },
     "beat": {
       "setup": {
@@ -1106,6 +1117,38 @@
       "denouement": {
         "title": "Desenlace",
         "text": "Se atan los cabos sueltos; un nuevo equilibrio."
+      },
+      "ideaPremise": {
+        "title": "Premisa",
+        "text": "¿Y si…? Cuenta la historia en una frase."
+      },
+      "ideaHero": {
+        "title": "Protagonista",
+        "text": "¿De quién trata la historia y qué lo frena?"
+      },
+      "ideaGoal": {
+        "title": "Objetivo",
+        "text": "¿Qué quiere y qué necesita?"
+      },
+      "ideaConflict": {
+        "title": "Conflicto",
+        "text": "¿Quién o qué se interpone?"
+      },
+      "ideaStakes": {
+        "title": "Lo que está en juego",
+        "text": "¿Qué pierde si fracasa?"
+      },
+      "ideaBeginning": {
+        "title": "Principio",
+        "text": "Su mundo y luego el suceso que pone la historia en marcha."
+      },
+      "ideaMiddle": {
+        "title": "Nudo",
+        "text": "Persigue el objetivo. Se complica hasta que todo parece perdido."
+      },
+      "ideaEnd": {
+        "title": "Desenlace",
+        "text": "El enfrentamiento final y quién es después."
       }
     },
     "added": "Se añadió {{name}} al tablero."

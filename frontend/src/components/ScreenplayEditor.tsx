@@ -2451,7 +2451,7 @@ const ScreenplayEditor: React.FC = () => {
         getConfig: () => {
           const st = useEditorStore.getState();
           return st.focusMode && !isHistoryModeRef.current
-            ? { typewriter: st.focusTypewriter, dim: st.focusDim }
+            ? { typewriter: st.focusTypewriter, dim: st.focusDim, mark: st.focusTypewriterMark }
             : null;
         },
       }),
@@ -2617,6 +2617,7 @@ const ScreenplayEditor: React.FC = () => {
   // ── Focus Mode (View → Focus Mode) ──
   const focusMode = useEditorStore((s) => s.focusMode);
   const focusTypewriter = useEditorStore((s) => s.focusTypewriter);
+  const focusTypewriterMark = useEditorStore((s) => s.focusTypewriterMark);
   const focusDim = useEditorStore((s) => s.focusDim);
   const focusStrip = useEditorStore((s) => s.focusStrip);
   const focusSound = useEditorStore((s) => s.focusSound);
@@ -2628,7 +2629,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.view.dispatch(editor.state.tr.setMeta(FOCUS_MODE_REFRESH, true).setMeta('addToHistory', false));
-  }, [editor, focusActive, focusTypewriter, focusDim]);
+  }, [editor, focusActive, focusTypewriter, focusTypewriterMark, focusDim]);
 
   useEffect(() => {
     if (!focusActive) return;

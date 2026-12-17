@@ -391,7 +391,12 @@
     "collapseScenes": "مناظر سمیٹیں",
     "toggleSceneFold": "یہ منظر سمیٹیں یا پھیلائیں",
     "collapseAllScenes": "تمام مناظر سمیٹیں",
-    "expandAllScenes": "تمام مناظر پھیلائیں"
+    "expandAllScenes": "تمام مناظر پھیلائیں",
+    "midnight": "آدھی رات",
+    "midnightTip": "مدھم کمرے کے لیے نرم سرمئی رنگ میں گہرے صفحات",
+    "typewriterMarkOff": "لکھی جانے والی لائن پر کوئی نشان نہیں",
+    "typewriterMarkUnderline": "لکھی جانے والی لائن کے نیچے لکیر",
+    "typewriterMarkFrame": "لکھی جانے والی لائن کے گرد فریم"
   },
   "tools": {
     "tools": "ٹولز",

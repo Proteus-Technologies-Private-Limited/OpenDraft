@@ -1,5 +1,5 @@
 {
-  "version": "9ab3f3d5a048c031",
+  "version": "0075e05564a64914",
   "pages": [
     {
       "slug": "index.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "27456b73309ba664"
+      "hash": "2f8c5bbcfbc4d10d"
     },
     {
       "slug": "formatting.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "5f7a9c389512ac72"
+      "hash": "c95015c07fbfaf96"
     },
     {
       "slug": "outline.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "eff43af8e42d12db"
+      "hash": "45eed4ee5122d26e"
     },
     {
       "slug": "format-compatibility.html",
@@ -173,7 +173,7 @@
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "60911eec753ff2c1"
+      "hash": "cdd5ed15a56b2923"
     },
     {
       "slug": "page-setup.html",

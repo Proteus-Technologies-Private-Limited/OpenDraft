@@ -194,7 +194,12 @@
     "export": "PDF olarak dışa aktar",
     "firstPages": "Yalnızca ilk sayfalar",
     "firstPagesCount": "Sayfa sayısı",
-    "firstPagesHint": "Black List'in istediği ilk 90-100 sayfa gibi bir alıntı."
+    "firstPagesHint": "Black List'in istediği ilk 90-100 sayfa gibi bir alıntı.",
+    "pageColors": "Sayfa renkleri",
+    "pageColorsPaper": "Beyaz kâğıt",
+    "pageColorsHint": "Ekranda okumak için. Matbaalar beyaz kâğıt bekler.",
+    "pageColorsDark": "Koyu sayfalar",
+    "pageColorsMidnight": "Gece Yarısı"
   },
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",

@@ -194,7 +194,12 @@
     "export": "PDF ஏற்றுமதி",
     "firstPages": "முதல் பக்கங்கள் மட்டும்",
     "firstPagesCount": "பக்கங்களின் எண்ணிக்கை",
-    "firstPagesHint": "ஒரு பகுதி, Black List கேட்கும் முதல் 90 முதல் 100 பக்கங்கள் போன்றவை."
+    "firstPagesHint": "ஒரு பகுதி, Black List கேட்கும் முதல் 90 முதல் 100 பக்கங்கள் போன்றவை.",
+    "pageColors": "பக்க நிறங்கள்",
+    "pageColorsPaper": "வெள்ளைக் காகிதம்",
+    "pageColorsHint": "திரையில் படிக்க. அச்சுக்கு வெள்ளைக் காகிதமே வேண்டும்.",
+    "pageColorsDark": "இருள் பக்கங்கள்",
+    "pageColorsMidnight": "நள்ளிரவு"
   },
   "pdfImport": {
     "importFailed": "இறக்குமதி தோல்வியடைந்தது: {{message}}",

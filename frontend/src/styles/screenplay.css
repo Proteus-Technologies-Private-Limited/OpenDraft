@@ -116,6 +116,17 @@
 :root[data-dark-pages="on"]:not([data-theme="light"]) .page [data-ink="dark"] {
   color: var(--page-ink) !important;
 }
+/* ── Midnight (View → Theme → Midnight) ──
+   Dark Pages in a softer dark grey, for long sessions in a dim room. Every
+   Dark Pages rule still applies; only the page tokens change. */
+:root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) {
+  --page-paper: #2b2d31;
+  --page-ink: #e3e3e3;
+  --page-ink-muted: #a0a0a0;
+  --page-ink-faint: #82848a;
+  --page-ink-placeholder: #6c6e74;
+  --page-grammar-style: #7ab4f7;
+}
 
 /* ── Light theme ── */
 [data-theme="light"] {
@@ -4030,7 +4041,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .pdf-export-check input { width: 15px; height: 15px; accent-color: var(--fd-accent); }
 .pdf-export-field { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.pdf-export-field > span { min-width: 8.5em; color: var(--fd-text-muted); }
+.pdf-export-field > span, .pdf-export-field > label { min-width: 8.5em; color: var(--fd-text-muted); }
 .pdf-export-field input {
   flex: 1; height: 32px; padding: 0 8px;
   background: var(--fd-input-bg); color: var(--fd-text);
@@ -13101,7 +13112,8 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   /* Dark Pages is a screen preference. Paper is white: the same selector as
      the screen rule, later in the file, so it wins. Without this a dark page
      printed as near-white text on white, since browsers drop backgrounds. */
-  :root[data-dark-pages="on"]:not([data-theme="light"]) {
+  :root[data-dark-pages="on"]:not([data-theme="light"]),
+  :root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) {
     --page-paper: #ffffff;
     --page-ink: #000000;
     --page-ink-muted: #8a8a8a;
@@ -15902,6 +15914,18 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
   transition: opacity 0.2s ease;
 }
 .app-container.focus-dim .ProseMirror .focus-current { opacity: 1; transition: opacity 0.2s ease; }
+/* Typewriter scrolling's writing-line mark (View › Focus Mode). Screen only:
+   decorations never reach print or export. */
+.ProseMirror .typewriter-mark-underline { box-shadow: inset 0 -2px 0 var(--fd-accent, #4a90d9); }
+.ProseMirror .typewriter-mark-frame {
+  outline: 1.5px solid var(--fd-accent, #4a90d9);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media print {
+  .ProseMirror .typewriter-mark-underline { box-shadow: none; }
+  .ProseMirror .typewriter-mark-frame { outline: none; }
+}
 @media print {
   .app-container.focus-dim .ProseMirror * { opacity: 1 !important; }
 }

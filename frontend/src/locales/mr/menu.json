@@ -391,7 +391,12 @@
     "collapseScenes": "दृश्ये संकुचित करा",
     "toggleSceneFold": "हे दृश्य संकुचित किंवा विस्तारित करा",
     "collapseAllScenes": "सर्व दृश्ये संकुचित करा",
-    "expandAllScenes": "सर्व दृश्ये विस्तारित करा"
+    "expandAllScenes": "सर्व दृश्ये विस्तारित करा",
+    "midnight": "मध्यरात्र",
+    "midnightTip": "मंद प्रकाशाच्या खोलीसाठी मऊ राखाडी रंगातील गडद पाने",
+    "typewriterMarkOff": "लिहिल्या जाणाऱ्या ओळीवर खूण नाही",
+    "typewriterMarkUnderline": "लिहिल्या जाणाऱ्या ओळीला अधोरेखित करा",
+    "typewriterMarkFrame": "लिहिल्या जाणाऱ्या ओळीभोवती चौकट"
   },
   "tools": {
     "tools": "साधने",

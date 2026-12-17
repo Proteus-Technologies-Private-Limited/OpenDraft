@@ -194,7 +194,12 @@
     "export": "PDF എക്സ്പോർട്ട് ചെയ്യുക",
     "firstPages": "ആദ്യ പേജുകൾ മാത്രം",
     "firstPagesCount": "പേജുകളുടെ എണ്ണം",
-    "firstPagesHint": "ഒരു ഭാഗം, Black List ആവശ്യപ്പെടുന്ന ആദ്യ 90 മുതൽ 100 വരെ പേജുകൾ പോലെ."
+    "firstPagesHint": "ഒരു ഭാഗം, Black List ആവശ്യപ്പെടുന്ന ആദ്യ 90 മുതൽ 100 വരെ പേജുകൾ പോലെ.",
+    "pageColors": "പേജിന്റെ നിറങ്ങൾ",
+    "pageColorsPaper": "വെള്ളക്കടലാസ്",
+    "pageColorsHint": "സ്ക്രീനിൽ വായിക്കാൻ. അച്ചടിക്ക് വെള്ളക്കടലാസ് തന്നെ വേണം.",
+    "pageColorsDark": "ഡാർക്ക് പേജുകൾ",
+    "pageColorsMidnight": "അർധരാത്രി"
   },
   "pdfImport": {
     "importFailed": "ഇമ്പോർട്ട് പരാജയപ്പെട്ടു: {{message}}",

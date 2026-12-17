@@ -71,6 +71,24 @@ export const STRUCTURE_TEMPLATES: StructureTemplate[] = [
     ],
   },
   {
+    id: 'fourActs',
+    columns: [
+      { key: 'actOne', beats: sequences(1, 2) },
+      { key: 'actTwoA', beats: sequences(3, 4) },
+      { key: 'actTwoB', beats: sequences(5, 6) },
+      { key: 'actThree', beats: sequences(7, 8) },
+    ],
+  },
+  {
+    id: 'ideaToDraft',
+    columns: [
+      { key: 'idea', beats: beats('ideaPremise', 'ideaHero', 'ideaGoal', 'ideaConflict', 'ideaStakes') },
+      { key: 'actOne', beats: beats('ideaBeginning') },
+      { key: 'actTwo', beats: beats('ideaMiddle') },
+      { key: 'actThree', beats: beats('ideaEnd') },
+    ],
+  },
+  {
     id: 'fiveAct',
     columns: [
       { key: 'actOne', beats: beats('exposition') },

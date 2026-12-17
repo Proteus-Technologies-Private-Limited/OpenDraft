@@ -401,7 +401,12 @@
     "collapseScenes": "Свернуть сцены",
     "toggleSceneFold": "Свернуть или развернуть эту сцену",
     "collapseAllScenes": "Свернуть все сцены",
-    "expandAllScenes": "Развернуть все сцены"
+    "expandAllScenes": "Развернуть все сцены",
+    "midnight": "Полночь",
+    "midnightTip": "Тёмные страницы в мягком сером цвете, для полутёмной комнаты",
+    "typewriterMarkOff": "Без отметки строки ввода",
+    "typewriterMarkUnderline": "Подчёркивать строку ввода",
+    "typewriterMarkFrame": "Обводить строку ввода рамкой"
   },
   "tools": {
     "tools": "Инструменты",

@@ -1,23 +1,26 @@
 /**
- * The app's appearance: Light, Dark, or Dark Pages (dark interface AND dark
- * script pages).
+ * The app's appearance: Light, Dark, Dark Pages (dark interface AND dark
+ * script pages), or Midnight (Dark Pages in a softer dark grey).
  *
  * Two attributes on <html> carry it, and this module is the only writer:
  *  - `data-theme` is `light` or `dark` — every existing `[data-theme=…]` rule
  *    keys off it, so Dark Pages deliberately reports `dark` here;
  *  - `data-dark-pages` is `on` only for Dark Pages, and switches the page
- *    tokens (`--page-paper`, `--page-ink`, …) in screenplay.css.
+ *    tokens (`--page-paper`, `--page-ink`, …) in screenplay.css; Midnight is
+ *    Dark Pages too, so every Dark Pages rule still applies to it;
+ *  - `data-page-tone` is `midnight` only for Midnight, and lifts the page
+ *    tokens from near-black to dark grey.
  *
  * The choice is remembered in localStorage under the same key the light/dark
  * toggle always used, so a saved `light` or `dark` from an older version loads
  * unchanged.
  */
 
-export type Appearance = 'light' | 'dark' | 'dark-pages';
+export type Appearance = 'light' | 'dark' | 'dark-pages' | 'midnight';
 
 export const APPEARANCE_STORAGE_KEY = 'opendraft:theme';
 
-const VALID: readonly Appearance[] = ['light', 'dark', 'dark-pages'];
+const VALID: readonly Appearance[] = ['light', 'dark', 'dark-pages', 'midnight'];
 
 export function isAppearance(v: unknown): v is Appearance {
   return typeof v === 'string' && (VALID as readonly string[]).includes(v);
@@ -51,7 +54,13 @@ export function saveAppearance(a: Appearance): void {
 /** Put the appearance on <html>. */
 export function applyAppearance(a: Appearance, root: Pick<Element, 'setAttribute'> = document.documentElement): void {
   root.setAttribute('data-theme', themeOf(a));
-  root.setAttribute('data-dark-pages', a === 'dark-pages' ? 'on' : 'off');
+  root.setAttribute('data-dark-pages', hasDarkPages(a) ? 'on' : 'off');
+  root.setAttribute('data-page-tone', a === 'midnight' ? 'midnight' : 'default');
+}
+
+/** Whether the script pages are dark on screen. */
+export function hasDarkPages(a: Appearance): boolean {
+  return a === 'dark-pages' || a === 'midnight';
 }
 
 /**

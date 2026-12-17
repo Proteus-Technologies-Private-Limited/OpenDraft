@@ -238,7 +238,12 @@
     "export": "تصدير PDF",
     "firstPages": "الصفحات الأولى فقط",
     "firstPagesCount": "عدد الصفحات",
-    "firstPagesHint": "مقتطف، مثل أول 90 إلى 100 صفحة التي تطلبها Black List."
+    "firstPagesHint": "مقتطف، مثل أول 90 إلى 100 صفحة التي تطلبها Black List.",
+    "pageColors": "ألوان الصفحة",
+    "pageColorsPaper": "ورق أبيض",
+    "pageColorsHint": "للقراءة على الشاشة. الطابعات تتوقع ورقًا أبيض.",
+    "pageColorsDark": "صفحات داكنة",
+    "pageColorsMidnight": "منتصف الليل"
   },
   "pdfImport": {
     "importFailed": "فشل الاستيراد: {{message}}",

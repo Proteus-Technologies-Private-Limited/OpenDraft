@@ -391,7 +391,12 @@
     "collapseScenes": "جمع کردن صحنه‌ها",
     "toggleSceneFold": "جمع یا باز کردن این صحنه",
     "collapseAllScenes": "جمع کردن همه صحنه‌ها",
-    "expandAllScenes": "باز کردن همه صحنه‌ها"
+    "expandAllScenes": "باز کردن همه صحنه‌ها",
+    "midnight": "نیمه‌شب",
+    "midnightTip": "صفحه‌های تیره با خاکستری ملایم‌تر، برای اتاق کم‌نور",
+    "typewriterMarkOff": "بدون نشانهٔ خط نوشتن",
+    "typewriterMarkUnderline": "زیرخط برای خط نوشتن",
+    "typewriterMarkFrame": "کادر دور خط نوشتن"
   },
   "tools": {
     "tools": "ابزارها",

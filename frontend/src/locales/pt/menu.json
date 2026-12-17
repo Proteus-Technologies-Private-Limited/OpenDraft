@@ -396,7 +396,12 @@
     "collapseScenes": "Recolher cenas",
     "toggleSceneFold": "Recolher ou expandir esta cena",
     "collapseAllScenes": "Recolher todas as cenas",
-    "expandAllScenes": "Expandir todas as cenas"
+    "expandAllScenes": "Expandir todas as cenas",
+    "midnight": "Meia-noite",
+    "midnightTip": "Páginas escuras num cinzento mais suave, para uma sala com pouca luz",
+    "typewriterMarkOff": "Sem marca na linha de escrita",
+    "typewriterMarkUnderline": "Sublinhar a linha de escrita",
+    "typewriterMarkFrame": "Enquadrar a linha de escrita"
   },
   "tools": {
     "tools": "Ferramentas",

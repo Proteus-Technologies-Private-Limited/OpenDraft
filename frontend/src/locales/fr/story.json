@@ -884,6 +884,14 @@
       "fiveAct": {
         "name": "Structure en cinq actes",
         "hint": "La pyramide de Freytag, comme dans le théâtre classique et bien des épisodes de télévision."
+      },
+      "fourActs": {
+        "name": "Actes et séquences (quatre actes)",
+        "hint": "Le deuxième acte coupé au point médian, avec deux séquences par acte."
+      },
+      "ideaToDraft": {
+        "name": "De l’idée au brouillon",
+        "hint": "Des questions qui font d’une idée une histoire, puis une carte par acte pour l’esquisser."
       }
     },
     "column": {
@@ -897,7 +905,10 @@
       "return": "Retour",
       "order": "Ordre",
       "chaos": "Le chaos",
-      "orderAgain": "Ordre rétabli"
+      "orderAgain": "Ordre rétabli",
+      "actTwoA": "Acte II (A)",
+      "actTwoB": "Acte II (B)",
+      "idea": "L’idée"
     },
     "beat": {
       "setup": {
@@ -1106,6 +1117,38 @@
       "denouement": {
         "title": "Dénouement",
         "text": "Les fils se nouent ; un nouvel équilibre."
+      },
+      "ideaPremise": {
+        "title": "Prémisse",
+        "text": "Et si… ? Racontez l’histoire en une phrase."
+      },
+      "ideaHero": {
+        "title": "Personnage principal",
+        "text": "De qui parle l’histoire, et qu’est-ce qui le retient ?"
+      },
+      "ideaGoal": {
+        "title": "Objectif",
+        "text": "Que veut-il, et de quoi a-t-il besoin ?"
+      },
+      "ideaConflict": {
+        "title": "Conflit",
+        "text": "Qui ou quoi se met en travers de sa route ?"
+      },
+      "ideaStakes": {
+        "title": "Enjeux",
+        "text": "Que perd-il s’il échoue ?"
+      },
+      "ideaBeginning": {
+        "title": "Début",
+        "text": "Son monde, puis l’événement qui lance l’histoire."
+      },
+      "ideaMiddle": {
+        "title": "Milieu",
+        "text": "Il poursuit son objectif. Tout se complique jusqu’à ce que tout semble perdu."
+      },
+      "ideaEnd": {
+        "title": "Fin",
+        "text": "L’affrontement final, et qui il est devenu ensuite."
       }
     },
     "added": "{{name}} a été ajouté au tableau."
