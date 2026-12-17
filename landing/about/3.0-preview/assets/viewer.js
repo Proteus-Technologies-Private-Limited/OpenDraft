@@ -76,7 +76,8 @@
     if (!dev) return;
     var fw = dev.offsetWidth + 24;   // the frame's ring sits outside it
     var fh = dev.offsetHeight + 24;
-    var ds = Math.min(1, (aw - 8) / fw, (ah - 8) / fh);
+    // Leave room for the padding around the frame above and below it.
+    var ds = Math.min(1, (aw - 8) / fw, (ah - 56) / fh);
     ds = Math.max(ds, 0.3);
     stage.style.setProperty('--ds', ds.toFixed(4));
     stage.style.setProperty('--fw', dev.offsetWidth);
