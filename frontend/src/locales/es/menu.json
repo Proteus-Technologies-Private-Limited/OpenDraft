@@ -461,7 +461,9 @@
     "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
     "storyBible": "Biblia de la historia…",
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
-    "thesaurus": "Diccionario de sinónimos…"
+    "thesaurus": "Diccionario de sinónimos…",
+    "authorshipRecord": "Registro de autoría…",
+    "authorshipRecordTip": "Guarda un PDF fechado que muestra cómo se escribió este guion"
   },
   "help": {
     "help": "Ayuda",

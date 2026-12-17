@@ -456,7 +456,9 @@
     "characterArcsTip": "Where each character stands in each scene, as a grid",
     "storyBible": "Story Bible…",
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "authorshipRecord": "Authorship Record…",
+    "authorshipRecordTip": "Save a dated PDF that shows how this script was written"
   },
   "help": {
     "help": "Help",

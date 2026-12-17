@@ -1,16 +1,17 @@
 /**
  * Writing goals, the words-written history and the running sprint
- * (utils/writingGoals). Goals and history are kept in this device's
+ * (utils/writingGoals). Goals, history and the session log are kept in this device's
  * localStorage only; the session and the sprint last until the app closes.
  */
 import { create } from 'zustand';
 import {
-  applyCount, dayKey, normalizeGoals, normalizeHistory, DEFAULT_GOALS,
-  type Baseline, type DayProgress, type Sprint, type WritingGoals, type WritingHistory,
+  applyCount, dayKey, logSession, normalizeGoals, normalizeHistory, normalizeSessions, DEFAULT_GOALS,
+  type Baseline, type DayProgress, type Sprint, type WritingGoals, type WritingHistory, type WritingSession,
 } from '../utils/writingGoals';
 
 const STORAGE_KEY_GOALS = 'opendraft:writingGoals';
 const STORAGE_KEY_HISTORY = 'opendraft:writingHistory';
+const STORAGE_KEY_SESSIONS = 'opendraft:writingSessions';
 
 function load<T>(key: string, normalize: (raw: unknown) => T, fallback: T): T {
   try {
@@ -29,6 +30,8 @@ interface WritingGoalsState {
   goals: WritingGoals;
   setGoals: (goals: Partial<WritingGoals>) => void;
   history: WritingHistory;
+  /** Each stretch of writing, per script, for the authorship record (utils/authorshipRecord). */
+  sessions: WritingSession[];
   /** Written since the app was opened. */
   session: DayProgress;
   sprint: Sprint | null;
@@ -50,6 +53,7 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
     set({ goals });
   },
   history: load(STORAGE_KEY_HISTORY, normalizeHistory, {}),
+  sessions: load(STORAGE_KEY_SESSIONS, normalizeSessions, []),
   session: { words: 0, pages: 0 },
   sprint: null,
   baseline: null,
@@ -59,8 +63,16 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
     const prev = { history: s.history, session: s.session, sprint: s.sprint, baseline: s.baseline };
     const next = applyCount(prev, scriptKey, words, pages, dayKey(now));
     if (next === prev) return;
-    if (next.history !== prev.history) save(STORAGE_KEY_HISTORY, next.history);
-    set(next);
+    if (next.history === prev.history) {
+      set(next);
+      return;
+    }
+    save(STORAGE_KEY_HISTORY, next.history);
+    const sessions = logSession(
+      s.sessions, scriptKey, next.session.words - prev.session.words, next.session.pages - prev.session.pages, now.getTime(),
+    );
+    save(STORAGE_KEY_SESSIONS, sessions);
+    set({ ...next, sessions });
   },
 
   startSprint: (minutes, noBackspace, now = Date.now()) => {

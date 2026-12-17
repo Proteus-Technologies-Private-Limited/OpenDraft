@@ -461,7 +461,9 @@
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "authorshipRecord": "Registro de autoria…",
+    "authorshipRecordTip": "Salva um PDF datado que mostra como este roteiro foi escrito"
   },
   "help": {
     "help": "Ajuda",
