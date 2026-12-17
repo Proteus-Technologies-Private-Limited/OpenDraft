@@ -28,8 +28,8 @@ the [EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md).
   system's `prefers-contrast`, in all three themes; forced colours and reduced
   motion are honoured; information shown in colour (revision colours, act
   bands, Who Wrote What, tags, scene status, plotlines) also has a name or a
-  pattern. Optional WCAG text spacing. Pinch zoom on phones and tablets, and
-  reflow at 400% in browsers.
+  pattern. Optional WCAG text spacing. Pinch to zoom the script on phones and
+  tablets, and reflow at 400% in browsers.
 - **Time.** The Teleprompter, Table Read and writing sprints can be paused,
   slowed or extended; Run Lines has no time limit.
 - **Languages.** Passages and a character's lines can be marked as another

@@ -169,7 +169,12 @@ async function init() {
   const root = document.documentElement;
   const isIosPhone = () => root.classList.contains('ios') && root.classList.contains('phone');
   const isAndroid = () => root.classList.contains('android');
+  // The apps lock page zoom (index.html), but a mobile browser may zoom the
+  // page anyway (iOS Safari ignores user-scalable=no). A reader who has done
+  // so is panning on purpose: undoing that pan would snap the view back.
+  const isPinchZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
   const pinDocument = () => {
+    if (isPinchZoomed()) return;
     if (isIosPhone()) {
       if (window.scrollY !== 0 || (window.visualViewport?.offsetTop ?? 0) !== 0) window.scrollTo(0, 0);
     } else if (isAndroid() && (window.visualViewport?.offsetTop ?? 0) > 0) {
@@ -231,7 +236,10 @@ async function init() {
     if (isIosPhone()) {
       // The keyboard covers the home indicator, so its inset is not owed.
       // 120px: more than any browser toolbar collapsing, less than a keyboard.
-      const open = !!vv && window.innerHeight - h > 120;
+      // Zoomed, iOS reports innerHeight in visual pixels, so measure against
+      // the layout viewport, which neither the zoom nor the keyboard changes.
+      const full = isPinchZoomed() ? root.clientHeight : window.innerHeight;
+      const open = !!vv && full - h > 120;
       root.classList.toggle('keyboard-open', open);
       pinDocument();
       // The keyboard animates in over several resizes; check once it settles.

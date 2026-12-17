@@ -48,9 +48,14 @@ the user-facing guide is `user-manual/accessibility.html`.
   editor's per-keystroke word counts and autosave cycles are not live regions.
 - Focus rings remain visible, forced colors retain control boundaries and
   selected states, and reduced motion suppresses interface animation. Writing
-  areas retain their caret without a permanent focus outline. The viewport no
-  longer blocks pinch zoom (`index.html`); `main.tsx` measures the keyboard from
-  the scaled visual viewport so zooming is not mistaken for it. Contrast
+  areas retain their caret without a permanent focus outline. Page zoom stays
+  locked in the apps (`index.html`), the same on iOS as on Android, whose
+  WebView has no page zoom: pinching the script sets the editor's zoom, which
+  re-lays the page instead of magnifying the screen. Android's Font size
+  setting enlarges the interface text; the iOS app does not yet follow iOS Text
+  Size. A mobile browser may zoom the page anyway (iOS Safari ignores the
+  lock), so `main.tsx` measures the keyboard from the scaled visual viewport and
+  does not undo a deliberate pan while zoomed. Contrast
   corrections cover the audited editor, dialog buttons, selected options and grammar severity badges.
 
 The workspace Layout dialog exposes a labelled panel for every tab, including
@@ -96,8 +101,15 @@ show how the selected choice stays in place as focus moves.
 - **Contrast and spacing (1.4.3, 1.4.11, 1.4.12).** `stores/accessibilityStore.ts`
   sets `data-contrast` (default `standard`; `system` follows `prefers-contrast`) and
   `data-text-spacing` on `<html>`; tokens and rules are at the end of
-  `styles/screenplay.css`. `--fd-on-accent` replaces white text on accent fills,
-  which was 2.8:1 in the dark theme.
+  `styles/screenplay.css`. White text on the dark theme's accent blue was 2.8:1,
+  so every filled control with text (a chosen chip, the active button of a pair,
+  a primary button) uses `--fd-accent-fill` behind `--fd-on-accent` (4.8:1).
+  That deeper blue is 2.9:1 against the dark panels, so the same controls carry
+  a 1px inset `--fd-accent-fill-edge` in the lighter accent (5:1) to keep their
+  shape visible; it is transparent in the light theme and Increase Contrast.
+  Fills with no text (progress bars, resize handles, dots) keep `--fd-accent`.
+  Hover and press highlights take the fill but no edge. Use these tokens for any
+  new filled control rather than `var(--fd-accent)` with white text.
 - **Targets and focus (2.5.8, 2.4.11).** Small toolbar, panel and dialog
   controls have a 24 px minimum; the editor and scrolling panels have scroll
   padding so the caret and focused rows are not hidden under sticky bars.

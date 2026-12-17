@@ -33,10 +33,13 @@ interface Props {
   options: MoveOption[];
   /** Alt+arrows on the button. Leave out where only the list makes sense. */
   onStep?: (step: MoveStep) => void;
+  /** The parent moves focus to the item's new place itself, after it re-renders.
+   *  Set where rows are keyed by position, so this button would stay behind. */
+  parentFocuses?: boolean;
   className?: string;
 }
 
-const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, className }) => {
+const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, parentFocuses, className }) => {
   const { t } = useTranslation('a11y');
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<React.CSSProperties | null>(null);
@@ -78,7 +81,7 @@ const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, className }) =>
     e.stopPropagation();
     onStep(step);
     // The item re-renders in its new place; keep the keyboard on its button.
-    requestAnimationFrame(() => trigger.current?.focus());
+    if (!parentFocuses) requestAnimationFrame(() => trigger.current?.focus());
   };
 
   const onListKey = (e: React.KeyboardEvent) => {

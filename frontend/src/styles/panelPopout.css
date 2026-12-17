@@ -86,4 +86,4 @@
   cursor: pointer;
 }
 .panel-place-menu__item:hover { background: var(--fd-hover, rgba(127, 127, 127, 0.12)); }
-.panel-place-menu__item:focus-visible { outline: none; background: var(--fd-accent); color: #fff; }
+.panel-place-menu__item:focus-visible { outline: none; background: var(--fd-accent-fill); color: var(--fd-on-accent); box-shadow: inset 0 0 0 1px var(--fd-accent-fill-edge); }

@@ -147,17 +147,30 @@ function expandToBlockRange(doc: ProseMirrorNode, from: number, to: number): { f
   }
 }
 
-/** Compute combined changed range across all step maps in a transaction. */
-function getChangedRange(tr: Transaction): { from: number; to: number } | null {
+/** Compute combined changed range across all steps in a transaction. */
+export function getChangedRange(tr: Transaction): { from: number; to: number } | null {
   let from = -1;
   let to = -1;
-  for (const stepMap of tr.mapping.maps) {
-    stepMap.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
-      if (from === -1 || newStart < from) from = newStart;
-      if (newEnd > to) to = newEnd;
+  const include = (start: number, end: number) => {
+    if (from === -1 || start < from) from = start;
+    if (end > to) to = end;
+  };
+  tr.steps.forEach((step, i) => {
+    const rest = tr.mapping.slice(i + 1);
+    let mapped = false;
+    tr.mapping.maps[i]?.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
+      mapped = true;
+      include(rest.map(newStart, 1), rest.map(newEnd, -1));
     });
-  }
-  return from === -1 ? null : { from, to };
+    if (mapped) return;
+    // Mark steps (Format › Language of Text) have empty step maps, but they
+    // change which words are checked, so their range is rescanned too.
+    const ranged = step as unknown as { from?: unknown; to?: unknown };
+    if (typeof ranged.from === 'number' && typeof ranged.to === 'number') {
+      include(rest.map(ranged.from, 1), rest.map(ranged.to, -1));
+    }
+  });
+  return from === -1 ? null : { from, to: Math.max(from, to) };
 }
 
 export const SpellCheck = Extension.create({

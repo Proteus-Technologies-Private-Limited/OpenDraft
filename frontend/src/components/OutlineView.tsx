@@ -15,7 +15,7 @@
  * scenes would list every scene twice, so the header switches between the two
  * views; only the one selected draws scene rows.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaPlus, FaPen, FaTimes, FaTrashAlt } from 'react-icons/fa';
@@ -255,11 +255,23 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   }, [editingSequence, updateSequence]);
 
   const sceneTotal = editor ? topLevelSceneHeadingPositions(editor.state.doc).length : 0;
+  /** Rows are keyed by position, so after a move the focused button belongs
+   *  to whichever scene now sits there. Follow the moved scene instead. */
+  const focusAfterMove = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const index = focusAfterMove.current;
+    if (index === null) return;
+    focusAfterMove.current = null;
+    // Query from the view itself: it may be showing in a popped-out window.
+    rootRef.current?.querySelector<HTMLButtonElement>(`.outline-scene[data-scene-index="${index}"] .outline-move`)?.focus();
+  }, [version]);
   /** Move a scene without dragging it (MoveMenu). */
   const moveScene = (from: number, step: MoveStep) => {
     if (!editor) return;
     const to = targetIndex(step, from, sceneTotal);
     if (to === from || !reorderScene(editor, from, to)) return;
+    focusAfterMove.current = to;
     announce(translate('a11y:move.movedTo', { position: to + 1, total: sceneTotal }));
   };
 
@@ -269,6 +281,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     return (
       <div
         key={`scene-${scene.sceneIndex}`}
+        data-scene-index={scene.sceneIndex}
         className={`outline-row outline-scene${dragFrom === scene.sceneIndex ? ' dragging' : ''}`}
         draggable
         onDragStart={() => setDragFrom(scene.sceneIndex)}
@@ -290,6 +303,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
             itemLabel={translate('a11y:move.sceneLabel', { number: info?.sceneNumber ?? scene.sceneIndex + 1, heading: info?.heading ?? scene.heading })}
             options={stepOptions(scene.sceneIndex, sceneTotal, (step) => moveScene(scene.sceneIndex, step))}
             onStep={(step) => moveScene(scene.sceneIndex, step)}
+            parentFocuses
           />
         )}
         <span className="outline-num">{info?.sceneNumber ?? scene.sceneIndex + 1}</span>
@@ -447,7 +461,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
   const allScenes = structure ? structure.acts.flatMap((act) => act.scenes) : [];
 
   return (
-    <div className="outline-view">
+    <div className="outline-view" ref={rootRef}>
       <div className="outline-header">
         <span className="outline-title">{t('outline.title')}</span>
         {hasActs && hasSections && (

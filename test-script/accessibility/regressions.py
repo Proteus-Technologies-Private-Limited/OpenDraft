@@ -1319,10 +1319,12 @@ class Accessibility(unittest.TestCase):
         expect(nav).to_have_attribute("aria-current", "page")
         return nav
 
-    def test_viewport_allows_pinch_zoom(self):
+    def test_viewport_keeps_interface_size_like_android(self):
+        # Pinching the script sets the editor's zoom; the interface itself is
+        # not magnified, on iOS as on Android (whose WebView has no page zoom).
         content = self.page.locator('meta[name="viewport"]').get_attribute("content")
-        self.assertNotIn("user-scalable=no", content.replace(" ", ""))
-        self.assertNotIn("maximum-scale", content)
+        self.assertIn("user-scalable=no", content.replace(" ", ""))
+        self.assertIn("maximum-scale=1", content.replace(" ", ""))
 
     def test_accessibility_settings_contrast_and_text_spacing(self):
         self.settings_pane("a11y:settings.title")

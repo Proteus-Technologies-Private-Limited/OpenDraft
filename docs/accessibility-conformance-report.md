@@ -24,7 +24,7 @@ or functions fail; **Does not support**; **Not applicable**.
 | 1.4.1 Use of Color | A | Supports | Revision colours, act bands, tags, Who Wrote What (underline styles), scene status and plotlines have names or patterns. |
 | 1.4.2 Audio Control | A | Supports | Table Read and Run Lines play only when started and can be paused. |
 | 1.4.3 Contrast (Minimum) | AA | Supports | Checked by axe in light, dark and increased-contrast themes. Colours a writer picks for their own cards and notes are their choice. |
-| 1.4.4 Resize Text | AA | Supports | App zoom to 300%; browser and pinch zoom. |
+| 1.4.4 Resize Text | AA | Partially supports | The script zooms to 300% (View › Zoom, keys, or a pinch on the page) in every app. Interface text: browser zoom on the web and the system Font size on Android; the iOS app does not yet follow iOS Text Size. Page zoom stays locked in the apps, the same on iOS as on Android. |
 | 1.4.5 Images of Text | AA | Supports | |
 | 1.4.10 Reflow | AA | Partially supports | The interface reflows at 320 CSS px. The script page keeps its printed width by design (essential layout) and scrolls horizontally when zoomed past the window. |
 | 1.4.11 Non-text Contrast | AA | Supports | Increased contrast adds full-strength borders and a 3 px focus outline. |
@@ -44,7 +44,7 @@ or functions fail; **Does not support**; **Not applicable**.
 | 2.4.6 Headings and Labels | AA | Supports | |
 | 2.4.7 Focus Visible | AA | Supports | The writing caret replaces the outline inside the script. |
 | 2.4.11 Focus Not Obscured (Minimum) | AA | Supports | Scroll padding keeps the caret and focused rows clear of sticky bars. |
-| 2.5.1 Pointer Gestures | A | Supports | Pinch zoom has buttons and keys. |
+| 2.5.1 Pointer Gestures | A | Supports | Pinching the script has the zoom control and keys as single-pointer alternatives. |
 | 2.5.2 Pointer Cancellation | A | Supports | |
 | 2.5.3 Label in Name | A | Supports | |
 | 2.5.4 Motion Actuation | A | Supports | The fold posture of foldable devices changes layout only. |
