@@ -7,7 +7,14 @@
  * location discovered in the desktop app and one discovered on the web must
  * come out with the same name, so keep the two in step.
  */
+import { cleanAltMap } from './altText';
 import type { LocationEntry, LocationLook } from '../services/api';
+
+/** A location's alt text map, left off when it describes nothing, so older files read the same. */
+const altsOf = (raw: unknown): { imageAlts?: ReturnType<typeof cleanAltMap> } => {
+  const map = cleanAltMap(raw);
+  return Object.keys(map).length ? { imageAlts: map } : {};
+};
 
 export type LocationType = LocationEntry['type'];
 
@@ -162,6 +169,7 @@ export function buildLocation(
     availability: text(payload.availability),
     tags: textList(payload.tags),
     imageAssetIds: textList(payload.imageAssetIds),
+    ...altsOf(payload.imageAlts),
     aliases: nameList(payload.aliases),
     looks: cleanLooks(payload.looks),
     created_at: now,
@@ -189,6 +197,10 @@ export function applyLocationUpdate(
   if (typeof payload.availability === 'string') next.availability = payload.availability;
   if (payload.tags !== undefined) next.tags = textList(payload.tags);
   if (payload.imageAssetIds !== undefined) next.imageAssetIds = textList(payload.imageAssetIds);
+  if (payload.imageAlts !== undefined) {
+    delete next.imageAlts;
+    Object.assign(next, altsOf(payload.imageAlts));
+  }
   if (payload.aliases !== undefined) next.aliases = nameList(payload.aliases);
   if (payload.looks !== undefined) next.looks = cleanLooks(payload.looks);
   if (typeof payload.name === 'string') {
@@ -233,6 +245,7 @@ export function sanitizeLocations(raw: unknown): LocationEntry[] {
       availability: text(r.availability),
       tags: textList(r.tags),
       imageAssetIds: textList(r.imageAssetIds),
+      ...altsOf(r.imageAlts),
       aliases: nameList(r.aliases),
       looks: cleanLooks(r.looks),
       created_at: text(r.created_at),

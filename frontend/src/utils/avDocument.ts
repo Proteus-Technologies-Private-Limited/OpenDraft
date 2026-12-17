@@ -70,6 +70,8 @@ export interface AvExportRow {
   image: {
     src: string | null;
     alt: string | null;
+    /** Marked as adding nothing a reader would miss (utils/altText). */
+    decorative?: boolean;
     assetId: string | null;
     projectId: string | null;
     scratchId: string | null;
@@ -177,6 +179,7 @@ function readFrameAttrs(node: JSONContent): NonNullable<AvExportRow['image']> {
   const a = (node.attrs || {}) as {
     src?: string | null;
     alt?: string | null;
+    decorative?: boolean;
     assetId?: string | null;
     projectId?: string | null;
     scratchId?: string | null;
@@ -186,6 +189,7 @@ function readFrameAttrs(node: JSONContent): NonNullable<AvExportRow['image']> {
   return {
     src: a.src ?? null,
     alt: a.alt ?? null,
+    ...(a.decorative === true ? { decorative: true } : {}),
     assetId: a.assetId ?? null,
     projectId: a.projectId ?? null,
     scratchId: a.scratchId ?? null,

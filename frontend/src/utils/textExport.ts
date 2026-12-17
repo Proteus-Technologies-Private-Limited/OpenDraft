@@ -7,7 +7,12 @@
  * the inch, the pitch of Courier at 12 points, so it lines up in any
  * monospaced font. The web page is a single file with its styles inside.
  *
- * Pictures, notes and anything that is not a line of the script are left out.
+ * Pictures, notes and anything that is not a line of the script are left
+ * out. The web page declares the language the writer set, and marks the
+ * title, acts and scenes as headings in order (styled as the lines they
+ * were), so a screen reader can move through it by them. The title page is
+ * the page's banner and the script its main landmark, with a link past the
+ * title page for keyboard and screen reader users.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { FormattingElementRule, FormattingTemplate } from '../stores/formattingTypes';
@@ -17,6 +22,9 @@ import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
 import { elementIdOf, startsOwnPage } from './pageBreaks';
 import { isNonPrintingType } from './nonPrinting';
 import { sanitizeExportFilename } from './exportFilename';
+import { writerLanguage } from './documentLanguage';
+import { exportHeadingLevels } from './exportHeadings';
+import { i18next, t } from '../i18n';
 
 export interface TextExportOptions {
   template: FormattingTemplate;
@@ -24,6 +32,8 @@ export interface TextExportOptions {
   leftMargin: number;
   sceneNumbersVisible: boolean;
   sceneHeadingSpaceBefore?: number | null;
+  /** The language the page declares (utils/documentLanguage); none when it is not clear. */
+  language?: string | null;
 }
 
 interface Block {
@@ -110,11 +120,11 @@ function placeLine(line: string, indent: number, width: number, align: Formattin
   return `${' '.repeat(indent + shift)}${line}`.trimEnd();
 }
 
-function titleLines(content: readonly JSONContent[]): { centred: string[]; corner: string[] } {
+function titleLines(content: readonly JSONContent[]): { centred: string[]; corner: string[]; hasTitle: boolean } {
   const e = titlePageEntries(content);
   const centred = [e.Title?.toLocaleUpperCase(), e.Credit, e.Author, e.Source].filter((v): v is string => !!v);
   const corner = [e.Draft, e['Draft date'], e.Contact, e.Copyright, e.Notes, e['WGA registration']].filter((v): v is string => !!v);
-  return { centred, corner };
+  return { centred, corner, hasTitle: !!e.Title };
 }
 
 export function exportPlainText(doc: JSONContent, options: TextExportOptions): string {
@@ -186,19 +196,33 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
   const styles = rules.map(([id, rule]) => (rule ? ruleCss(id, rule, options.leftMargin) : '')).join('\n');
   // As wide as the widest element reaches, so none runs past the page.
   const bodyWidth = Math.max(6, ...rules.map(([, rule]) => (rule ? rule.rightIndent - options.leftMargin : 0)));
-  const { centred, corner } = titleLines(doc.content ?? []);
-  const titlePage = centred.length || corner.length
-    ? `<header class="title-page">\n${centred.map((v) => `<p class="title-centred" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n${
+  const { centred, corner, hasTitle } = titleLines(doc.content ?? []);
+  // A page always has one top-level heading: the title page's title, or else
+  // the file's name, there for screen readers only. Acts and scenes follow it.
+  const levels = exportHeadingLevels(blocks.map((b) => ({ type: b.id })), true).elements;
+  const hasTitlePage = centred.length > 0 || corner.length > 0;
+  const hiddenTitle = hasTitle ? '' : `<h1 class="visually-hidden">${escapeHtml(title)}</h1>\n`;
+  const titlePage = hasTitlePage
+    ? `<header class="title-page">\n${hiddenTitle}${centred.map((v, i) => {
+      const tag = i === 0 && hasTitle ? 'h1' : 'p';
+      return `<${tag} class="title-centred" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</${tag}>`;
+    }).join('\n')}\n${
       corner.map((v) => `<p class="title-corner" dir="auto">${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')}\n</header>\n`
+    : '';
+  // Past the title page to the script, for keyboard and screen reader users;
+  // in the interface's language, which is the one its words are in.
+  const skipLink = hasTitlePage
+    ? `<a class="skip-link" href="#script" lang="${escapeHtml(i18next.language || 'en')}">${escapeHtml(t('tools:htmlExport.skipToScript'))}</a>\n`
     : '';
   const body = blocks.map((b, i) => {
     const classes = [`el-${b.id.replace(/[^\w-]/g, '_')}`, b.newPage && i > 0 ? 'new-page' : ''].filter(Boolean).join(' ');
     const space = i > 0 && !b.newPage && b.linesBefore ? ` style="margin-top:${b.linesBefore}em"` : '';
     const number = b.number ? `<span class="scene-number">${escapeHtml(b.number)}</span>` : '';
-    return `<p class="${classes}" dir="auto"${space}>${number}${runsHtml(b.runs) || '<br>'}</p>`;
+    const tag = levels[b.id] ? `h${levels[b.id]}` : 'p';
+    return `<${tag} class="${classes}" dir="auto"${space}>${number}${runsHtml(b.runs) || '<br>'}</${tag}>`;
   }).join('\n');
   return `<!DOCTYPE html>
-<html>
+<html${options.language ? ` lang="${escapeHtml(options.language)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -206,8 +230,12 @@ export function exportHtml(doc: JSONContent, title: string, options: TextExportO
 <title>${escapeHtml(title)}</title>
 <style>
 body{margin:0;background:#fff;color:#000}
-main{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:${inches(bodyWidth)};margin:1in auto;padding:0 0.5in 0 0.75in}
-p{margin:0;white-space:pre-wrap;overflow-wrap:break-word;max-width:100%}
+.page{font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;max-width:${inches(bodyWidth)};margin:1in auto;padding:0 0.5in 0 0.75in}
+p,h1,h2,h3{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:break-word;max-width:100%}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link{position:absolute;left:0.5em;top:-3em;padding:0.5em 1em;background:#000;color:#fff;font:14pt sans-serif}
+.skip-link:focus{top:0.5em}
+main:focus{outline:none}
 .scene-number{display:inline-block;margin-inline-start:-0.75in;width:0.75in}
 .title-page{min-height:9in;display:flex;flex-direction:column;justify-content:center;gap:1em;text-align:center;break-after:page}
 .title-corner{text-align:start}
@@ -216,9 +244,11 @@ ${styles}
 </style>
 </head>
 <body>
-<main>
-${titlePage}${body}
+${skipLink}<div class="page">
+${titlePage}${hasTitlePage ? '' : hiddenTitle}<main id="script" tabindex="-1">
+${body}
 </main>
+</div>
 </body>
 </html>
 `;
@@ -227,7 +257,8 @@ ${titlePage}${body}
 /** Ask where to save the script as plain text or a web page, and write it. */
 export async function downloadTextExport(kind: 'txt' | 'html', doc: JSONContent, title: string, options: TextExportOptions): Promise<void> {
   const name = title || 'Untitled';
-  const content = kind === 'txt' ? exportPlainText(doc, options) : exportHtml(doc, name, options);
+  const content = kind === 'txt' ? exportPlainText(doc, options)
+    : exportHtml(doc, name, { ...options, language: options.language ?? writerLanguage(doc) });
   const { saveFile } = await import('./fileOps');
   await saveFile(content, `${sanitizeExportFilename(name)}.${kind}`, [
     kind === 'txt' ? { name: 'Text', extensions: ['txt'] } : { name: 'HTML', extensions: ['html'] },

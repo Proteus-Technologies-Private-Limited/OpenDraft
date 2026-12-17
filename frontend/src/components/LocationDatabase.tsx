@@ -12,6 +12,7 @@
  * Records are per project (stores/locationStore), saved field by field as the
  * writer leaves each one.
  */
+import { setAltEntry } from '../utils/altText';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
@@ -446,6 +447,11 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
               onOpen={(assetId) => setLightbox({ url: getAssetUrl(assetId), name: loc.name })}
               onSetPrimary={(assetId) => changeImages(loc.id, (ids) => [assetId, ...ids.filter((id) => id !== assetId)])}
               onRemove={(assetId) => changeImages(loc.id, (ids) => ids.filter((id) => id !== assetId))}
+              altTexts={loc.imageAlts}
+              onAltText={(assetId, text) => {
+                const now = useLocationStore.getState().locations.find((l) => l.id === loc.id);
+                void save(loc.id, { imageAlts: setAltEntry(now?.imageAlts, assetId, text) });
+              }}
             />
           ) : (
             <div className="location-db-images-empty">{t('locations.noImages')}</div>

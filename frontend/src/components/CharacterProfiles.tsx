@@ -8,6 +8,7 @@
  * in each, read from the script and from the costumes each scene notes
  * (utils/sceneDetails). The Relationship Map is the list's second tab.
  */
+import { setAltEntry } from '../utils/altText';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import type { Editor } from '@tiptap/react';
@@ -704,6 +705,8 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
               onOpen={(id) => setLightboxImage({ url: getAssetUrl(id), name })}
               onSetPrimary={(id) => handleSetPrimaryImage(name, id)}
               onRemove={(id) => handleRemoveImage(name, id)}
+              altTexts={prof.imageAlts}
+              onAltText={(id, text) => upsertCharacterProfile(name, { imageAlts: setAltEntry(prof.imageAlts, id, text) })}
             />
             <div className="char-profile-image-actions">
               <button className="char-profile-img-btn" onClick={() => triggerUpload(name)} disabled={uploading} title={t('characters.uploadImageTitle')}>

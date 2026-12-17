@@ -81,7 +81,10 @@
       "thriller": "Suspenso",
       "war": "Bélico",
       "western": "Wéstern"
-    }
+    },
+    "language": "Idioma",
+    "languageHelp": "El idioma en que está escrito el guion. Los archivos exportados lo declaran para que los lectores de pantalla los lean con la voz adecuada.",
+    "languageFromText": "Deducirlo del texto"
   },
   "treatment": {
     "placeholder": "Empieza a escribir tu tratamiento…",

@@ -10,6 +10,8 @@ the round trip the panel relies on:
   * a location's named looks (Day, Night…) and its description are stored,
     cleaned the way the device storages clean them, and read back empty on
     records written before they existed;
+  * the alt text of its pictures is stored, cleaned the way the device
+    storages clean it (frontend/src/utils/altText.ts, cleanAltMap);
   * a heading that is so far only "INT." names no place — it used to be
     recorded as a location called INT. The device storages apply the same rule
     (frontend/src/utils/locationData.ts), so the two must agree.
@@ -109,6 +111,20 @@ def main() -> int:
 
         emptied = location_service.update_location(PROJECT, kitchen["id"], {"imageAssetIds": []})
         check("the last image can be removed", emptied["imageAssetIds"] == [], emptied["imageAssetIds"])
+
+        print("Alt text")
+        updated = location_service.update_location(PROJECT, kitchen["id"], {"imageAlts": {
+            "a1": {"alt": "Steel counters under one high window", "decorative": False},
+            "a2": {"decorative": True},
+            "a3": {"alt": ""},
+            "": {"alt": "no id"},
+            "a4": "junk",
+        }})
+        check("described and decorative pictures kept, empty and malformed ones dropped",
+              updated["imageAlts"] == {"a1": {"alt": "Steel counters under one high window"}, "a2": {"decorative": True}},
+              updated["imageAlts"])
+        updated = location_service.update_location(PROJECT, kitchen["id"], {"notes": "North light"})
+        check("editing other fields leaves the alt text alone", "a1" in updated["imageAlts"], updated["imageAlts"])
 
         print("Looks and description")
         check("a discovered location has no looks and no description", kept["looks"] == [] and kept["description"] == "")

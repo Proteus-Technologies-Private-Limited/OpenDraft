@@ -81,7 +81,10 @@
       "thriller": "Gerilim",
       "war": "Savaş",
       "western": "Western"
-    }
+    },
+    "language": "Dil",
+    "languageHelp": "Senaryonun yazıldığı dil. Dışa aktarılan dosyalar bunu bildirir, böylece ekran okuyucular onları doğru sesle okur.",
+    "languageFromText": "Metinden çıkar"
   },
   "treatment": {
     "placeholder": "Tretmanınızı yazmaya başlayın…",
