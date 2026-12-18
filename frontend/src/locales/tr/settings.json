@@ -516,5 +516,50 @@
     "importedDefaults": "İçe aktarıldı: dosya standart kısayolları kullanıyor.",
     "importFailed": "Kısayollar içe aktarılamadı: {{error}}",
     "exportFailed": "Kısayollar dışa aktarılamadı: {{error}}"
+  },
+  "themes": {
+    "title": "Temalar",
+    "description": "OpenDraft'ın hangi renklerle görüneceğini seçin: Açık, Koyu, Koyu sayfalar, hazır bir tema ya da kendi yaptığınız bir tema. Temalar bu cihazda saklanır.",
+    "pick": "Tema",
+    "colorPages": "Senaryo sayfalarında temanın renklerini kullan",
+    "colorPagesHint": "Kapalıyken sayfalar beyaz kalır. Yazdırma ve PDF dışa aktarma her zaman beyaz kâğıt kullanır.",
+    "yourThemes": "Temalarınız",
+    "empty": "Henüz bir tema oluşturmadınız. Yeni tema, şu anda kullandığınız temadan başlar.",
+    "new": "Yeni tema",
+    "import": "İçe aktar…",
+    "exportAll": "Tümünü dışa aktar…",
+    "exportOne": "Dışa aktar…",
+    "exportFileName": "OpenDraft Temaları",
+    "duplicate": "Çoğalt",
+    "copyName": "{{name}} Kopyası",
+    "editorLabel": "Temayı düzenle",
+    "base": "Temel alınan",
+    "hexLabel": "{{name}} renk kodu",
+    "nameRequired": "Temaya bir ad verin.",
+    "confirmDelete": "“{{name}}” teması silinsin mi?",
+    "imported_one": "{{count}} tema içe aktarıldı.",
+    "imported_other": "{{count}} tema içe aktarıldı.",
+    "limitReached": "En fazla {{count}} tema saklayabilirsiniz. Daha fazlasını içe aktarmak için bazılarını silin.",
+    "importFailed": "Temalar içe aktarılamadı: {{error}}",
+    "exportFailed": "Temalar dışa aktarılamadı: {{error}}",
+    "footerHint": "Ayarlar › Erişilebilirlik bölümündeki Karşıtlığı artır açıkken her temanın yerine geçer.",
+    "colors": {
+      "background": "Arka plan",
+      "surface": "Paneller",
+      "toolbar": "Araç çubuğu ve menüler",
+      "dialog": "İletişim kutuları",
+      "border": "Kenarlıklar",
+      "text": "Metin",
+      "muted": "İkincil metin",
+      "accent": "Vurgu rengi",
+      "error": "Hatalar",
+      "paper": "Sayfa",
+      "ink": "Sayfa metni"
+    },
+    "contrast": {
+      "text": "Metin arka planlardan birinde zor okunuyor ({{ratio}}:1). 4.5:1 veya üzerini hedefleyin.",
+      "muted": "İkincil metin arka planlardan birinde zor okunuyor ({{ratio}}:1). 4.5:1 veya üzerini hedefleyin.",
+      "ink": "Sayfa metni sayfada zor okunuyor ({{ratio}}:1). 4.5:1 veya üzerini hedefleyin."
+    }
   }
 }

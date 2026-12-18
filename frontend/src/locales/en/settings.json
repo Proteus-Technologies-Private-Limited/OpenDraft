@@ -516,5 +516,50 @@
     "importedDefaults": "Imported: the file uses the standard shortcuts.",
     "importFailed": "Could not import the shortcuts: {{error}}",
     "exportFailed": "Could not export the shortcuts: {{error}}"
+  },
+  "themes": {
+    "title": "Themes",
+    "description": "Pick the colors OpenDraft is drawn in: Light, Dark, Dark Pages, a ready-made theme, or one you make. Themes are kept on this device.",
+    "pick": "Theme",
+    "colorPages": "Use the theme's colors for script pages",
+    "colorPagesHint": "Off keeps the pages white. Printing and PDF export always use white paper.",
+    "yourThemes": "Your themes",
+    "empty": "You have not made any themes yet. New Theme starts from the theme you are using now.",
+    "new": "New Theme",
+    "import": "Import…",
+    "exportAll": "Export All…",
+    "exportOne": "Export…",
+    "exportFileName": "OpenDraft Themes",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} Copy",
+    "editorLabel": "Edit theme",
+    "base": "Based on",
+    "hexLabel": "{{name}} color code",
+    "nameRequired": "Give the theme a name.",
+    "confirmDelete": "Delete the theme “{{name}}”?",
+    "imported_one": "Imported {{count}} theme.",
+    "imported_other": "Imported {{count}} themes.",
+    "limitReached": "You can keep up to {{count}} themes. Delete some to import more.",
+    "importFailed": "Could not import the themes: {{error}}",
+    "exportFailed": "Could not export the themes: {{error}}",
+    "footerHint": "Increase Contrast in Settings › Accessibility takes over from any theme while it is on.",
+    "colors": {
+      "background": "Background",
+      "surface": "Panels",
+      "toolbar": "Toolbar and menus",
+      "dialog": "Dialogs",
+      "border": "Borders",
+      "text": "Text",
+      "muted": "Secondary text",
+      "accent": "Accent",
+      "error": "Errors",
+      "paper": "Page",
+      "ink": "Page text"
+    },
+    "contrast": {
+      "text": "Text is hard to read on one of the backgrounds ({{ratio}}:1). Aim for 4.5:1 or more.",
+      "muted": "Secondary text is hard to read on one of the backgrounds ({{ratio}}:1). Aim for 4.5:1 or more.",
+      "ink": "Page text is hard to read on the page ({{ratio}}:1). Aim for 4.5:1 or more."
+    }
   }
 }

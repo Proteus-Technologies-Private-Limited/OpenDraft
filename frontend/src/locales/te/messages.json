@@ -698,5 +698,9 @@
   "shortcuts": {
     "notJson": "ఈ ఫైల్ చెల్లుబాటయ్యే JSON కాదు.",
     "notShortcuts": "ఈ ఫైల్‌లో OpenDraft షార్ట్‌కట్‌లు లేవు."
+  },
+  "themes": {
+    "notJson": "ఫైల్ చెల్లుబాటయ్యే JSON కాదు.",
+    "notThemes": "ఫైల్‌లో OpenDraft థీమ్‌లు ఏవీ లేవు."
   }
 }

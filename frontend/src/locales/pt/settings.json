@@ -528,5 +528,51 @@
     "importedDefaults": "Importado: o arquivo usa os atalhos padrão.",
     "importFailed": "Não foi possível importar os atalhos: {{error}}",
     "exportFailed": "Não foi possível exportar os atalhos: {{error}}"
+  },
+  "themes": {
+    "title": "Temas",
+    "description": "Escolha as cores do OpenDraft: Claro, Escuro, Páginas escuras, um tema pronto ou um que você criar. Os temas ficam neste dispositivo.",
+    "pick": "Tema",
+    "colorPages": "Usar as cores do tema nas páginas do roteiro",
+    "colorPagesHint": "Desativado, as páginas continuam brancas. A impressão e a exportação para PDF sempre usam papel branco.",
+    "yourThemes": "Seus temas",
+    "empty": "Você ainda não criou nenhum tema. Novo tema começa a partir do tema que você está usando agora.",
+    "new": "Novo tema",
+    "import": "Importar…",
+    "exportAll": "Exportar tudo…",
+    "exportOne": "Exportar…",
+    "exportFileName": "Temas do OpenDraft",
+    "duplicate": "Duplicar",
+    "copyName": "Cópia de {{name}}",
+    "editorLabel": "Editar tema",
+    "base": "Baseado em",
+    "hexLabel": "{{name}}: código de cor",
+    "nameRequired": "Dê um nome ao tema.",
+    "confirmDelete": "Excluir o tema “{{name}}”?",
+    "imported_one": "{{count}} tema importado.",
+    "imported_many": "{{count}} de temas importados.",
+    "imported_other": "{{count}} temas importados.",
+    "limitReached": "Você pode manter até {{count}} temas. Exclua alguns para importar mais.",
+    "importFailed": "Não foi possível importar os temas: {{error}}",
+    "exportFailed": "Não foi possível exportar os temas: {{error}}",
+    "footerHint": "Enquanto estiver ativado, Aumentar contraste em Configurações › Acessibilidade substitui qualquer tema.",
+    "colors": {
+      "background": "Fundo",
+      "surface": "Painéis",
+      "toolbar": "Barra de ferramentas e menus",
+      "dialog": "Caixas de diálogo",
+      "border": "Bordas",
+      "text": "Texto",
+      "muted": "Texto secundário",
+      "accent": "Cor de destaque",
+      "error": "Erros",
+      "paper": "Página",
+      "ink": "Texto da página"
+    },
+    "contrast": {
+      "text": "O texto está difícil de ler em um dos fundos ({{ratio}}:1). Procure chegar a 4.5:1 ou mais.",
+      "muted": "O texto secundário está difícil de ler em um dos fundos ({{ratio}}:1). Procure chegar a 4.5:1 ou mais.",
+      "ink": "O texto da página está difícil de ler na página ({{ratio}}:1). Procure chegar a 4.5:1 ou mais."
+    }
   }
 }

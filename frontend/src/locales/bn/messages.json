@@ -698,5 +698,9 @@
   "shortcuts": {
     "notJson": "এই ফাইল বৈধ JSON নয়।",
     "notShortcuts": "এই ফাইলে OpenDraft শর্টকাট নেই।"
+  },
+  "themes": {
+    "notJson": "ফাইলটি বৈধ JSON নয়।",
+    "notThemes": "ফাইলটিতে কোনো OpenDraft থিম নেই।"
   }
 }

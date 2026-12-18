@@ -698,5 +698,9 @@
   "shortcuts": {
     "notJson": "இந்தக் கோப்பு செல்லுபடியாகும் JSON அல்ல.",
     "notShortcuts": "இந்தக் கோப்பில் OpenDraft குறுக்குவழிகள் இல்லை."
+  },
+  "themes": {
+    "notJson": "கோப்பு செல்லுபடியாகும் JSON அல்ல.",
+    "notThemes": "கோப்பில் OpenDraft தீம்கள் எதுவும் இல்லை."
   }
 }

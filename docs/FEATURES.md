@@ -124,6 +124,7 @@ A complete list of features in OpenDraft.
 - **Multiple Windows** -- A second window on the desktop, on iPad, and on Android 12L and later, for writing in one script while reading another
 - **One script, one window** -- Opening a screenplay that is already open elsewhere offers to switch to that window rather than open a copy that would save over it
 - **Recover unsaved work** -- A per-window snapshot of the document you are editing, offered back if the app is closed or shut down before you saved
+- **Themes** -- Light, Dark and Dark Pages, eight ready-made color themes (Catppuccin, Dracula, Gruvbox, Nord, Solarized), and your own themes with a contrast check; import and export them as files. Screen only: print and export stay black on white
 
 ## Platform Support
 
