@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} ని",
     "hours_other": "{{count}} గం",
     "hoursMinutes": "{{hours}} గం {{minutes}} ని"
+  },
+  "themes": {
+    "notJson": "ఫైల్ చెల్లుబాటయ్యే JSON కాదు.",
+    "notThemes": "ఫైల్‌లో OpenDraft థీమ్‌లు ఏవీ లేవు."
   }
 }

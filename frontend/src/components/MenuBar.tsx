@@ -28,6 +28,7 @@ import { isInAvRow, isInAvCell, avCellSideAt, avRowContext, readColumnConfig, av
 import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellElements';
 import { chooseAvFrameImage } from '../utils/avFrame';
 import { formatShortcut } from '../utils/shortcuts';
+import { PRESET_THEMES } from '../utils/colorThemes';
 import { macroLabel } from '../utils/macros';
 import { insertMacro } from './macroActions';
 import { addScriptNoteAtSelection } from '../utils/addScriptNote';
@@ -552,6 +553,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSaveAsOpen,
     appearance,
     setAppearance,
+    colorThemes,
+    setColorTheme,
     toolbarMode: savedToolbarMode,
     setToolbarMode,
     focusMode,
@@ -643,6 +646,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSaveAsOpen',
     'appearance',
     'setAppearance',
+    'colorThemes',
+    'setColorTheme',
     'toolbarMode',
     'setToolbarMode',
     'focusMode',
@@ -895,6 +900,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
   );
   const goToMacroSettings = useCallback(
     () => { void leaveEditor(() => navigate('/settings#macros')); },
+    [leaveEditor, navigate],
+  );
+  const goToThemeSettings = useCallback(
+    () => { void leaveEditor(() => navigate('/settings#themes')); },
     [leaveEditor, navigate],
   );
 
@@ -4156,9 +4165,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaAdjust />, label: t('menu:view.theme'),
           children: [
-            { icon: <FaSun />, ...check(appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
-            { icon: <FaMoon />, ...check(appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
-            { icon: <FaRegFileAlt />, ...check(appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
+            { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
+            { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { separator: true, label: '' },
+            // Theme names are the palettes' own names, and the writer's own themes keep theirs.
+            ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
+              ...check(colorThemes.active === th.id, th.name, true), action: () => setColorTheme(th.id),
+            })),
+            { separator: true, label: '' },
+            { icon: <FaPalette />, label: t('menu:view.customizeThemes'), action: goToThemeSettings },
           ],
         },
         // The settings themselves are in Settings › Accessibility.

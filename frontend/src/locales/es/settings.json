@@ -505,5 +505,51 @@
     "description": "Cuando un guion cambia en este dispositivo y en OpenDraft Cloud antes de que ambos se pongan al día.",
     "autoMerge": "Fusionar automáticamente las ediciones en líneas distintas",
     "autoMergeHint": "Las ediciones que no tocan las mismas líneas se combinan sin preguntar. Si ambos cambiaron la misma línea, tú eliges. Desactívalo para revisar cada guion cambiado en los dos sitios antes de fusionarlo."
+  },
+  "themes": {
+    "title": "Temas",
+    "description": "Elige los colores con los que se muestra OpenDraft: Claro, Oscuro, Páginas oscuras, un tema predefinido o uno que crees tú. Los temas se guardan en este dispositivo.",
+    "pick": "Tema",
+    "colorPages": "Usar los colores del tema en las páginas del guion",
+    "colorPagesHint": "Si está desactivado, las páginas siguen en blanco. La impresión y la exportación a PDF siempre usan papel blanco.",
+    "yourThemes": "Tus temas",
+    "empty": "Aún no has creado ningún tema. Nuevo tema parte del tema que estás usando ahora.",
+    "new": "Nuevo tema",
+    "import": "Importar…",
+    "exportAll": "Exportar todo…",
+    "exportOne": "Exportar…",
+    "exportFileName": "Temas de OpenDraft",
+    "duplicate": "Duplicar",
+    "copyName": "Copia de {{name}}",
+    "editorLabel": "Editar tema",
+    "base": "Basado en",
+    "hexLabel": "{{name}}: código de color",
+    "nameRequired": "Ponle un nombre al tema.",
+    "confirmDelete": "¿Eliminar el tema “{{name}}”?",
+    "imported_one": "Se importó {{count}} tema.",
+    "imported_many": "Se importaron {{count}} de temas.",
+    "imported_other": "Se importaron {{count}} temas.",
+    "limitReached": "Puedes guardar hasta {{count}} temas. Elimina algunos para importar más.",
+    "importFailed": "No se pudieron importar los temas: {{error}}",
+    "exportFailed": "No se pudieron exportar los temas: {{error}}",
+    "footerHint": "Mientras está activado, Aumentar el contraste en Ajustes › Accesibilidad sustituye a cualquier tema.",
+    "colors": {
+      "background": "Fondo",
+      "surface": "Paneles",
+      "toolbar": "Barra de herramientas y menús",
+      "dialog": "Diálogos",
+      "border": "Bordes",
+      "text": "Texto",
+      "muted": "Texto secundario",
+      "accent": "Color de acento",
+      "error": "Errores",
+      "paper": "Página",
+      "ink": "Texto de la página"
+    },
+    "contrast": {
+      "text": "El texto es difícil de leer sobre uno de los fondos ({{ratio}}:1). Procura llegar a 4.5:1 o más.",
+      "muted": "El texto secundario es difícil de leer sobre uno de los fondos ({{ratio}}:1). Procura llegar a 4.5:1 o más.",
+      "ink": "El texto de la página es difícil de leer sobre la página ({{ratio}}:1). Procura llegar a 4.5:1 o más."
+    }
   }
 }

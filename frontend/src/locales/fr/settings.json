@@ -505,5 +505,51 @@
     "description": "Quand un scénario change sur cet appareil et dans OpenDraft Cloud avant que les deux se soient synchronisés.",
     "autoMerge": "Fusionner automatiquement les modifications sur des lignes différentes",
     "autoMergeHint": "Les modifications qui ne touchent pas les mêmes lignes sont combinées sans rien demander. Si les deux côtés ont changé la même ligne, c'est vous qui choisissez. Désactivez cette option pour relire chaque scénario modifié des deux côtés avant la fusion."
+  },
+  "themes": {
+    "title": "Thèmes",
+    "description": "Choisissez les couleurs d’OpenDraft : Clair, Sombre, Pages sombres, un thème prêt à l’emploi ou un thème que vous créez. Les thèmes sont conservés sur cet appareil.",
+    "pick": "Thème",
+    "colorPages": "Utiliser les couleurs du thème pour les pages du scénario",
+    "colorPagesHint": "Désactivé, les pages restent blanches. L’impression et l’export PDF utilisent toujours du papier blanc.",
+    "yourThemes": "Vos thèmes",
+    "empty": "Vous n’avez encore créé aucun thème. Nouveau thème part du thème que vous utilisez actuellement.",
+    "new": "Nouveau thème",
+    "import": "Importer…",
+    "exportAll": "Tout exporter…",
+    "exportOne": "Exporter…",
+    "exportFileName": "Thèmes OpenDraft",
+    "duplicate": "Dupliquer",
+    "copyName": "Copie de {{name}}",
+    "editorLabel": "Modifier le thème",
+    "base": "Basé sur",
+    "hexLabel": "{{name}} : code couleur",
+    "nameRequired": "Donnez un nom au thème.",
+    "confirmDelete": "Supprimer le thème « {{name}} » ?",
+    "imported_one": "{{count}} thème importé.",
+    "imported_many": "{{count}} de thèmes importés.",
+    "imported_other": "{{count}} thèmes importés.",
+    "limitReached": "Vous pouvez conserver jusqu’à {{count}} thèmes. Supprimez-en pour en importer d’autres.",
+    "importFailed": "Impossible d’importer les thèmes : {{error}}",
+    "exportFailed": "Impossible d’exporter les thèmes : {{error}}",
+    "footerHint": "Tant qu’elle est activée, l’option Augmenter le contraste de Réglages › Accessibilité remplace tout thème.",
+    "colors": {
+      "background": "Arrière-plan",
+      "surface": "Panneaux",
+      "toolbar": "Barre d’outils et menus",
+      "dialog": "Boîtes de dialogue",
+      "border": "Bordures",
+      "text": "Texte",
+      "muted": "Texte secondaire",
+      "accent": "Couleur d’accent",
+      "error": "Erreurs",
+      "paper": "Page",
+      "ink": "Texte de la page"
+    },
+    "contrast": {
+      "text": "Le texte est difficile à lire sur l’un des arrière-plans ({{ratio}}:1). Visez 4.5:1 ou plus.",
+      "muted": "Le texte secondaire est difficile à lire sur l’un des arrière-plans ({{ratio}}:1). Visez 4.5:1 ou plus.",
+      "ink": "Le texte de la page est difficile à lire sur la page ({{ratio}}:1). Visez 4.5:1 ou plus."
+    }
   }
 }

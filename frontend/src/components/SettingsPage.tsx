@@ -21,6 +21,7 @@ import ShortcutField from './ShortcutField';
 import MacroSettingsSection from './MacroSettingsSection';
 import SmartTypeSettingsSection from './SmartTypeSettingsSection';
 import AccessibilitySettingsSection from './AccessibilitySettingsSection';
+import ThemeSettingsSection from './ThemeSettingsSection';
 import UserManualDialog from './UserManualDialog';
 import { printRoute, isTauri as isTauriApp } from '../services/platform';
 import Select from './Select';
@@ -63,7 +64,7 @@ const PANES = ['general', 'accessibility', 'saving', 'writing', 'export', 'accou
 type Pane = (typeof PANES)[number];
 
 // Older links that named a part of a pane rather than the pane itself.
-const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving' };
+const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving', themes: 'general' };
 
 function paneFromHash(hash: string): Pane {
   const id = hash.replace(/^#/, '').toLowerCase();
@@ -868,6 +869,8 @@ const SettingsPage: React.FC = () => {
                   </div>
                 </div>
               </section>
+
+              <ThemeSettingsSection />
             </>
           )}
 

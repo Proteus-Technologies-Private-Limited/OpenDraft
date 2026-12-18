@@ -1,5 +1,5 @@
 {
-  "version": "9ab3f3d5a048c031",
+  "version": "79941359a1efb1a2",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "6c43e70652f5dc4d"
+      "hash": "2c1df554c96de83a"
     },
     {
       "slug": "title-page.html",
@@ -173,7 +173,7 @@
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "60911eec753ff2c1"
+      "hash": "586d9204205d62e5"
     },
     {
       "slug": "page-setup.html",

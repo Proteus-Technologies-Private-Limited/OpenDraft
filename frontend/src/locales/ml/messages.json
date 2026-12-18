@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} മി",
     "hours_other": "{{count}} മ",
     "hoursMinutes": "{{hours}} മ {{minutes}} മി"
+  },
+  "themes": {
+    "notJson": "ഫയൽ സാധുവായ JSON അല്ല.",
+    "notThemes": "ഫയലിൽ OpenDraft തീമുകളൊന്നുമില്ല."
   }
 }

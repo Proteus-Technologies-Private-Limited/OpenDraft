@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} நிமி",
     "hours_other": "{{count}} மணி",
     "hoursMinutes": "{{hours}} மணி {{minutes}} நிமி"
+  },
+  "themes": {
+    "notJson": "கோப்பு செல்லுபடியாகும் JSON அல்ல.",
+    "notThemes": "கோப்பில் OpenDraft தீம்கள் எதுவும் இல்லை."
   }
 }

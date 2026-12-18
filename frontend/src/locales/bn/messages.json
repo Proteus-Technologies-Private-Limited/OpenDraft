@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} মিনিট",
     "hours_other": "{{count}} ঘণ্টা",
     "hoursMinutes": "{{hours}} ঘণ্টা {{minutes}} মিনিট"
+  },
+  "themes": {
+    "notJson": "ফাইলটি বৈধ JSON নয়।",
+    "notThemes": "ফাইলটিতে কোনো OpenDraft থিম নেই।"
   }
 }

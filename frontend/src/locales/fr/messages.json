@@ -719,5 +719,9 @@
     "minutes_other": "{{count}} min",
     "hours_other": "{{count}} h",
     "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
+  "themes": {
+    "notJson": "Le fichier n’est pas un JSON valide.",
+    "notThemes": "Le fichier ne contient aucun thème OpenDraft."
   }
 }

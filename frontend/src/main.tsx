@@ -17,6 +17,7 @@ import { useEditorStore } from './stores/editorStore';
 import { initCustomFonts } from './services/customFonts';
 import { detectDeviceFonts } from './utils/deviceFonts';
 import { applyAppearance, applyNativeTheme, readAppearance } from './utils/appearance';
+import { applyColorTheme, findTheme, readColorThemeState } from './utils/colorThemes';
 import { initAccessibility } from './stores/accessibilityStore';
 import { initI18n } from './i18n';
 import { loadRuntimePlugins } from './plugins/runtimeLoader';
@@ -89,6 +90,8 @@ function trackIpadWindowMode(): void {
 async function init() {
   // Apply the remembered appearance before first render to avoid a flash.
   applyAppearance(readAppearance());
+  const colorThemes = readColorThemeState();
+  applyColorTheme(findTheme(colorThemes.active, colorThemes.custom), colorThemes.pages);
   initAccessibility();
   // Not awaited: the native popups only need it by the time one is opened.
   void applyNativeTheme(readAppearance());

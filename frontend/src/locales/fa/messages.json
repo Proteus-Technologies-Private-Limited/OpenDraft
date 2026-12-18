@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} دقیقه",
     "hours_other": "{{count}} ساعت",
     "hoursMinutes": "{{hours}} ساعت و {{minutes}} دقیقه"
+  },
+  "themes": {
+    "notJson": "این فایل JSON معتبر نیست.",
+    "notThemes": "این فایل هیچ پوستهٔ OpenDraft ندارد."
   }
 }

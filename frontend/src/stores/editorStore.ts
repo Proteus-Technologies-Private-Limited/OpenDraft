@@ -12,6 +12,10 @@ import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
+import {
+  appearanceFor, applyColorTheme, findTheme, MAX_CUSTOM_THEMES, readColorThemeState, saveColorThemeState,
+  type ColorTheme, type ColorThemeState, type ThemePages,
+} from '../utils/colorThemes';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
 import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, type RevisionSettings } from '../editor/revisionColors';
 import { spellChecker, PROJECT_DICT_TARGET } from '../editor/spellchecker';
@@ -1210,6 +1214,15 @@ interface EditorState {
   setAppearance: (a: Appearance) => void;
   theme: 'dark' | 'light';
   setTheme: (t: 'dark' | 'light') => void;
+  /** Colour themes (issue #478), laid over the appearance — see utils/colorThemes.ts. */
+  colorThemes: ColorThemeState;
+  /** Switch to a colour theme by id; null goes back to the plain appearance. */
+  setColorTheme: (id: string | null) => void;
+  /** Whether the script pages take the colour theme's paper and ink. */
+  setThemePages: (pages: ThemePages) => void;
+  /** Add the writer's theme, or replace the one with the same id. */
+  saveCustomTheme: (theme: ColorTheme) => void;
+  deleteCustomTheme: (id: string) => void;
 
   // Toolbar display mode
   toolbarMode: 'compact' | 'comfortable' | 'hidden';
@@ -2111,6 +2124,14 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
 
   appearance: readAppearance(),
   setAppearance: (a) => {
+    // Picking Light, Dark or Dark Pages leaves any colour theme.
+    const ct = get().colorThemes;
+    if (ct.active) {
+      const next = { ...ct, active: null };
+      saveColorThemeState(next);
+      applyColorTheme(null, next.pages);
+      set({ colorThemes: next });
+    }
     saveAppearance(a);
     applyAppearance(a);
     void applyNativeTheme(a);
@@ -2118,6 +2139,49 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   theme: themeOf(readAppearance()),
   setTheme: (t) => get().setAppearance(t),
+  colorThemes: readColorThemeState(),
+  setColorTheme: (id) => {
+    const ct = get().colorThemes;
+    const theme = findTheme(id, ct.custom);
+    if (!theme) {
+      get().setAppearance(get().appearance);
+      return;
+    }
+    const next = { ...ct, active: theme.id };
+    // The appearance underneath first, then the colours on top of it.
+    const a = appearanceFor(theme, next.pages);
+    saveAppearance(a);
+    applyAppearance(a);
+    void applyNativeTheme(a);
+    saveColorThemeState(next);
+    applyColorTheme(theme, next.pages);
+    set({ appearance: a, theme: themeOf(a), colorThemes: next });
+  },
+  setThemePages: (pages) => {
+    const next = { ...get().colorThemes, pages };
+    saveColorThemeState(next);
+    set({ colorThemes: next });
+    if (next.active) get().setColorTheme(next.active);
+  },
+  saveCustomTheme: (theme) => {
+    const ct = get().colorThemes;
+    const exists = ct.custom.some((c) => c.id === theme.id);
+    if (!exists && ct.custom.length >= MAX_CUSTOM_THEMES) return;
+    const own: ColorTheme = { id: theme.id, name: theme.name, base: theme.base, colors: theme.colors };
+    const custom = exists ? ct.custom.map((c) => (c.id === theme.id ? own : c)) : [...ct.custom, own];
+    const next = { ...ct, custom };
+    saveColorThemeState(next);
+    set({ colorThemes: next });
+    // Editing the theme in use shows the change straight away.
+    if (next.active === theme.id) get().setColorTheme(theme.id);
+  },
+  deleteCustomTheme: (id) => {
+    const ct = get().colorThemes;
+    const next = { ...ct, custom: ct.custom.filter((c) => c.id !== id) };
+    saveColorThemeState(next);
+    set({ colorThemes: next });
+    if (ct.active === id) get().setAppearance(get().appearance);
+  },
 
   toolbarMode: (_vs.toolbarMode as 'compact' | 'comfortable' | 'hidden') ?? defaultToolbarMode(),
   setToolbarMode: (mode) => {
