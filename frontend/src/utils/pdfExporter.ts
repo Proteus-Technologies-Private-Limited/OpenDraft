@@ -69,6 +69,7 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
+import { besideSpeechIds, columnCharsPerLine, templateColumns } from './speechBeside';
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
@@ -933,6 +934,20 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const firstLineIndents = template;
   // Each element's case, weight and alignment, for this render only (utils/printStyle).
   const printStyle = printStyleResolver(template);
+  // A format that sets the speech beside the name prints on its own columns;
+  // every other format keeps the standard screenplay ones (utils/speechBeside).
+  const columns = templateColumns(template);
+  const besideIds = besideSpeechIds(template);
+  /** An element's column, in inches from the page's left edge. */
+  const indentsOf = (typeName: string, elementId: string): [number, number] =>
+    columns?.[elementId] ?? FD_INDENTS[typeName] ?? FD_INDENTS.general;
+  /** Characters to a line in that column — the measure pagination uses. */
+  const cplOf = (typeName: string, elementId: string): number => {
+    const column = columns?.[elementId];
+    return column
+      ? scaledCpl(columnCharsPerLine(column), FONT_SCALE, column[1] - column[0])
+      : charsPerLine(typeName);
+  };
   /** The pitch of an element's lines, in points — 12 at standard spacing. */
   const lineHeightPtOf = (n: { typeName: string; attrs?: Record<string, unknown> }): number =>
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
@@ -1066,7 +1081,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       ? [{ text: ' '.repeat(indent), bold: false, italic: false, underline: false }, ...marked]
       : marked;
     const text = getPlainText(runs);
-    const cpl = charsPerLine(typeName);
+    const cpl = cplOf(typeName, elementId);
     const pageLines = Math.floor((pageHeightPt - topMarginPt - bottomMarginPt) / LINE_HEIGHT_PT);
     const cueLines =
       (typeName === 'dialogue' || typeName === 'lyrics') && mc.dialogueBreakContd ? 1 : 0;
@@ -1803,11 +1818,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       i++;
       continue;
     }
-    const indents = FD_INDENTS[typeName] || FD_INDENTS.general;
+    const styleKey = elementKey(node);
+    const indents = indentsOf(typeName, styleKey);
     const leftPt = indents[0] * PTS_PER_INCH;
     const rightPt = indents[1] * PTS_PER_INCH;
-    const maxChars = charsPerLine(typeName);
-    const styleKey = elementKey(node);
+    const maxChars = cplOf(typeName, styleKey);
     const forceUpper = printStyle(styleKey).uppercase;
 
     const spaceBeforePt = isFirstElement ? 0 : spaceBeforePtOf(node);
@@ -1838,7 +1853,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const measure = (at: number): BlockPart => {
       const n = nodes[at];
       const w = n.fragmentWrapped ?? wrapForDrawing(
-        n.runs, charsPerLine(n.typeName), printStyle(elementKey(n)).uppercase,
+        n.runs, cplOf(n.typeName, elementKey(n)), printStyle(elementKey(n)).uppercase,
       );
       const sb = spaceBeforePtOf(n);
       const lh = lineHeightPtOf(n);
@@ -1881,6 +1896,20 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       if (parts.length - 1 === speechAt) speechAt = -1;
     }
 
+    // A speech beside its name (utils/speechBeside) starts on the name's line:
+    // lifted by the name's height and at least as tall as the name — the
+    // arithmetic pagination counts the pair with.
+    if (speechAt >= 0 && besideIds.size > 0) {
+      const first = parts[speechAt + 1];
+      const firstNode = nodes[first.nodeIndex];
+      if (besideIds.has(firstNode.typeName) && !firstNode.continuation) {
+        const nameTextPt = parts[speechAt].textPt;
+        first.sbPt = -nameTextPt;
+        first.textPt = Math.max(nameTextPt, first.textPt);
+        first.heightPt = first.sbPt + first.textPt;
+      }
+    }
+
     const oversizedSpeech = parts.some(part => nodes[part.nodeIndex].fragmentFrom !== undefined);
     let blockHeightPt = parts.reduce((h, p) => h + p.heightPt, 0);
 
@@ -1898,7 +1927,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         pageEntries.push(...own);
         withSpaceBefore = false;
       }
-      const dIndents = FD_INDENTS[dNode.typeName] || FD_INDENTS.general;
+      const dIndents = indentsOf(dNode.typeName, elementKey(dNode));
       if (withSpaceBefore) currentY += part.sbPt;
       renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
@@ -1993,7 +2022,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         for (let p = 0; p <= splitAfter; p++) drawPart(parts[p]);
         isFirstElement = false;
 
-        const charIndents = FD_INDENTS.character || FD_INDENTS.general;
+        const charIndents = indentsOf('character', 'character');
         const charLeftPt = charIndents[0] * PTS_PER_INCH;
         const charName = nodes[parts[speechAt].nodeIndex].plainText.trim().toUpperCase();
         if (mc.dialogueBreakContd && currentY + LINE_HEIGHT_PT <= bottomPt()) {
