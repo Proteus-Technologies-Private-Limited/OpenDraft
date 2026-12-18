@@ -49,7 +49,8 @@
     "import": "Importar…",
     "export": "Exportar…",
     "footerHintMac": "Los atajos necesitan al menos una de las teclas ⌘, ⌥ o ⌃. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro.",
-    "footerHintOther": "Los atajos necesitan al menos una de las teclas Ctrl o Alt. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro."
+    "footerHintOther": "Los atajos necesitan al menos una de las teclas Ctrl o Alt. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro.",
+    "clashCommand": "Este atajo también lo usa un comando de OpenDraft (Atajos de teclado, más abajo); se ejecuta el comando."
   },
   "grammar": {
     "blurbGrammar": "Errores gramaticales reales: concordancia, tiempos verbales, artículos, mayúsculas, palabras repetidas.",
@@ -505,5 +506,27 @@
     "description": "Cuando un guion cambia en este dispositivo y en OpenDraft Cloud antes de que ambos se pongan al día.",
     "autoMerge": "Fusionar automáticamente las ediciones en líneas distintas",
     "autoMergeHint": "Las ediciones que no tocan las mismas líneas se combinan sin preguntar. Si ambos cambiaron la misma línea, tú eliges. Desactívalo para revisar cada guion cambiado en los dos sitios antes de fusionarlo."
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Cambia las teclas de los comandos propios de OpenDraft. Haz clic en un atajo y pulsa las nuevas teclas; Borrar lo desactiva. Deshacer, el portapapeles, Seleccionar todo, negrita, cursiva y subrayado conservan sus teclas habituales.",
+    "reset": "Restablecer",
+    "resetOne": "Restablecer {{name}} a su valor predeterminado",
+    "resetAll": "Restablecer todos los atajos",
+    "clash": "También lo usa {{name}}; solo se ejecutará uno de los dos.",
+    "clashReserved": "{{name}} ya usa este atajo, así que este comando no se ejecutará.",
+    "hintMac": "Los atajos necesitan al menos ⌘, ⌥ o ⌃. Se guardan en este dispositivo.",
+    "hintOther": "Los atajos necesitan al menos Ctrl o Alt. Se guardan en este dispositivo.",
+    "swap": "Asignar {{keys}} a {{name}} en su lugar",
+    "takeFrom": "Desactivar el atajo de {{name}}",
+    "import": "Importar…",
+    "export": "Exportar…",
+    "confirmImport": "¿Reemplazar tus atajos por los de este archivo?",
+    "imported_one": "Se importó {{count}} atajo modificado.",
+    "imported_many": "Se importaron {{count}} de atajos modificados.",
+    "imported_other": "Se importaron {{count}} atajos modificados.",
+    "importedDefaults": "Importado: el archivo usa los atajos estándar.",
+    "importFailed": "No se pudieron importar los atajos: {{error}}",
+    "exportFailed": "No se pudieron exportar los atajos: {{error}}"
   }
 }

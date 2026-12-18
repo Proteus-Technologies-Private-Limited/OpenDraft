@@ -38,11 +38,13 @@ import { activeSceneFieldSetup, sceneFieldName, sceneFieldsInUse, sceneStatusNam
 import { sceneFieldValue, withSceneStatus } from '../utils/sceneDetails';
 import { writeSceneDetails } from '../utils/storyPanels';
 import SceneFieldsDialog from './SceneFieldsDialog';
+import SavedSceneFilters from './SavedSceneFilters';
+import {
+  EMPTY_SCENE_FILTER, NO_STATUS, isSceneFilterEmpty, matchesSceneFilter, scenesByTag, type SceneFilter,
+} from '../utils/sceneFilters';
 
 type NavTab = 'scenes' | 'pages' | 'locations' | 'structure' | 'bookmarks';
 const ALL_TABS: NavTab[] = ['scenes', 'pages', 'locations', 'structure', 'bookmarks'];
-/** The status filter's choice for scenes with no status. */
-const NO_STATUS = '__none';
 
 interface SceneNavigatorProps {
   editor: Editor | null;
@@ -421,16 +423,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
 
   // Filter state
   const [showFilters, setShowFilters] = useState(false);
-  const [filterCharacters, setFilterCharacters] = useState<string[]>([]);
-  const [filterLocation, setFilterLocation] = useState('');
-  const [filterPrefix, setFilterPrefix] = useState('');
-  const [filterTime, setFilterTime] = useState('');
-  const [filterColor, setFilterColor] = useState('');
-  const [filterSynopsis, setFilterSynopsis] = useState('');
-  /** A status id, NO_STATUS for scenes without one, or '' for any. */
-  const [filterStatus, setFilterStatus] = useState('');
-  /** A value per scene field id; an absent or empty one is any. */
-  const [filterFields, setFilterFields] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState<SceneFilter>(EMPTY_SCENE_FILTER);
+  const patchFilter = (patch: Partial<SceneFilter>) => setFilter((f) => ({ ...f, ...patch }));
 
   // Page preview state
   const pageGridRef = useRef<HTMLDivElement>(null);
@@ -813,6 +807,11 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     return Array.from(t).sort();
   }, [sceneDetails]);
 
+  const tags = useEditorStore((s) => s.tags);
+  const taggedScenes = useMemo(() => scenesByTag(tags), [tags]);
+  const allTags = useMemo(() => [...taggedScenes.keys()].sort((a, b) => a.localeCompare(b)), [taggedScenes]);
+  const namedPlotlines = useMemo(() => plotlines.filter((p) => p.name.trim()), [plotlines]);
+
   /** The values each scene field holds somewhere in the script, for its filter. */
   const fieldsInUse = useMemo(() => sceneFieldsInUse(ownFieldSetup, scenes), [ownFieldSetup, scenes]);
   const fieldValues = useMemo(() => {
@@ -825,16 +824,10 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
 
   // ── Filtered scene indices ──
 
-  const activeFieldFilters = useMemo(
-    () => Object.entries(filterFields).filter(([id, v]) => v && fieldSetup.fields.some((f) => f.id === id)),
-    [filterFields, fieldSetup],
-  );
-  const hasActiveFilter = filterCharacters.length > 0 || !!filterLocation || !!filterPrefix || !!filterTime || !!filterColor || !!filterSynopsis
-    || !!filterStatus || activeFieldFilters.length > 0;
+  const hasActiveFilter = !isSceneFilterEmpty(filter, fieldSetup);
 
   const filteredIndices = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const synopsisPhrase = filterSynopsis.trim().toLowerCase();
     const noFilters = !hasActiveFilter && !query;
     if (noFilters) return scenes.map((_, i) => i);
     return scenes.reduce((acc, scene, idx) => {
@@ -846,22 +839,11 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         const synopsisMatch = (scene.synopsis || '').toLowerCase().includes(query);
         if (!headingMatch && !synopsisMatch) return acc;
       }
-      // Filter panel filters
-      if (filterCharacters.length > 0 && !filterCharacters.every(c => detail.characters.includes(c))) return acc;
-      if (filterLocation && detail.location.toUpperCase() !== filterLocation) return acc;
-      if (filterPrefix && detail.prefix !== filterPrefix) return acc;
-      if (filterTime && detail.timeOfDay !== filterTime) return acc;
-      if (filterColor && (scene.color || '') !== filterColor) return acc;
-      if (synopsisPhrase && !(scene.synopsis || '').toLowerCase().includes(synopsisPhrase)) return acc;
-      if (filterStatus) {
-        const status = statusById(fieldSetup, scene.status);
-        if (filterStatus === NO_STATUS ? status : status?.id !== filterStatus) return acc;
-      }
-      if (activeFieldFilters.some(([id, v]) => sceneFieldValue(scene.fields, id) !== v)) return acc;
+      if (!matchesSceneFilter(filter, scene, detail, fieldSetup, taggedScenes)) return acc;
       acc.push(idx);
       return acc;
     }, [] as number[]);
-  }, [scenes, sceneDetails, searchQuery, filterCharacters, filterLocation, filterPrefix, filterTime, filterColor, filterSynopsis, filterStatus, activeFieldFilters, fieldSetup, hasActiveFilter]);
+  }, [scenes, sceneDetails, searchQuery, filter, fieldSetup, taggedScenes, hasActiveFilter]);
 
   // ── Navigate to a scene by index ──
 
@@ -1103,6 +1085,13 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
             </button>
           </div>
 
+          <SavedSceneFilters
+            filter={filter}
+            onApply={setFilter}
+            hasActiveFilter={hasActiveFilter}
+            canEdit={canEditFields}
+            filtersOpen={showFilters}
+          />
           {showFilters && (
             <div className="scene-filters">
               <div className="scene-filter-group">
@@ -1110,39 +1099,39 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   className="scene-filter-select"
                   value=""
                   onChange={(e) => {
-                    if (e.target.value && !filterCharacters.includes(e.target.value)) {
-                      setFilterCharacters([...filterCharacters, e.target.value]);
+                    if (e.target.value && !filter.characters.includes(e.target.value)) {
+                      patchFilter({ characters: [...filter.characters, e.target.value] });
                     }
                   }}
                 >
                   <option value="">{t('navigator.characterFilter')}</option>
-                  {allCharacters.filter(c => !filterCharacters.includes(c)).map(c => (
+                  {allCharacters.filter(c => !filter.characters.includes(c)).map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </Select>
-                {filterCharacters.length > 0 && (
+                {filter.characters.length > 0 && (
                   <div className="filter-tags">
-                    {filterCharacters.map(c => (
+                    {filter.characters.map(c => (
                       <span key={c} className="filter-tag">
                         {c}
-                        <button onClick={() => setFilterCharacters(filterCharacters.filter(x => x !== c))}>×</button>
+                        <button onClick={() => patchFilter({ characters: filter.characters.filter(x => x !== c) })}>×</button>
                       </span>
                     ))}
                   </div>
                 )}
               </div>
               <div className="scene-filter-row">
-                <Select className="scene-filter-select" value={filterLocation} onChange={(e) => setFilterLocation(e.target.value)}>
+                <Select className="scene-filter-select" value={filter.location} onChange={(e) => patchFilter({ location: e.target.value })}>
                   <option value="">{t('navigator.locationFilter')}</option>
                   {allLocations.map(l => <option key={l} value={l}>{l}</option>)}
                 </Select>
-                <Select className="scene-filter-select" value={filterPrefix} onChange={(e) => setFilterPrefix(e.target.value)}>
+                <Select className="scene-filter-select" value={filter.prefix} onChange={(e) => patchFilter({ prefix: e.target.value })}>
                   <option value="">{t('navigator.intExtFilter')}</option>
                   {allPrefixes.map(p => <option key={p} value={p}>{p}</option>)}
                 </Select>
               </div>
               <div className="scene-filter-row">
-                <Select className="scene-filter-select" value={filterTime} onChange={(e) => setFilterTime(e.target.value)}>
+                <Select className="scene-filter-select" value={filter.timeOfDay} onChange={(e) => patchFilter({ timeOfDay: e.target.value })}>
                   <option value="">{t('navigator.timeFilter')}</option>
                   {allTimes.map(tm => <option key={tm} value={tm}>{tm}</option>)}
                 </Select>
@@ -1150,9 +1139,9 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   {['', '#8b5cf6', '#4f46e5', '#2563eb', '#059669', '#eab308', '#f97316', '#ef4444', '#000000', '#ffffff'].map(c => (
                     <button
                       key={c || 'all'}
-                      className={`scene-filter-color-dot${filterColor === c ? ' active' : ''}`}
+                      className={`scene-filter-color-dot${filter.color === c ? ' active' : ''}`}
                       style={{ background: c || 'var(--fd-text)', opacity: c ? 1 : 0.25 }}
-                      onClick={() => setFilterColor(c)}
+                      onClick={() => patchFilter({ color: c })}
                       title={c ? c : t('navigator.allColors')}
                     />
                   ))}
@@ -1163,13 +1152,31 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   className="scene-filter-input"
                   type="text"
                   placeholder={t('navigator.synopsisFilter')}
-                  value={filterSynopsis}
-                  onChange={(e) => setFilterSynopsis(e.target.value)}
+                  value={filter.synopsis}
+                  onChange={(e) => patchFilter({ synopsis: e.target.value })}
                 />
               </div>
+              {(allTags.length > 0 || namedPlotlines.length > 0) && (
+                <div className="scene-filter-row">
+                  {allTags.length > 0 && (
+                    <Select className="scene-filter-select" value={filter.tag} onChange={(e) => patchFilter({ tag: e.target.value })}
+                      aria-label={t('navigator.tagFilterLabel')}>
+                      <option value="">{t('navigator.tagFilter')}</option>
+                      {allTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+                    </Select>
+                  )}
+                  {namedPlotlines.length > 0 && (
+                    <Select className="scene-filter-select" value={filter.plotline} onChange={(e) => patchFilter({ plotline: e.target.value })}
+                      aria-label={t('navigator.plotlineFilterLabel')}>
+                      <option value="">{t('navigator.plotlineFilter')}</option>
+                      {namedPlotlines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </Select>
+                  )}
+                </div>
+              )}
               {fieldsInUse && (
               <div className="scene-filter-row">
-                <Select className="scene-filter-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
+                <Select className="scene-filter-select" value={filter.status} onChange={(e) => patchFilter({ status: e.target.value })}
                   aria-label={t('story:sceneStatus.status')}>
                   <option value="">{t('navigator.statusFilter')}</option>
                   {fieldSetup.statuses.map((st) => <option key={st.id} value={st.id}>{sceneStatusName(st) || t('story:sceneStatus.unnamed')}</option>)}
@@ -1183,8 +1190,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   {fieldSetup.fields.filter((f) => fieldValues[f.id]?.length).map((f) => {
                     const name = sceneFieldName(f) || t('story:sceneStatus.unnamed');
                     return (
-                      <Select key={f.id} className="scene-filter-select" value={filterFields[f.id] ?? ''} aria-label={name}
-                        onChange={(e) => setFilterFields({ ...filterFields, [f.id]: e.target.value })}>
+                      <Select key={f.id} className="scene-filter-select" value={filter.fields[f.id] ?? ''} aria-label={name}
+                        onChange={(e) => patchFilter({ fields: { ...filter.fields, [f.id]: e.target.value } })}>
                         <option value="">{name}</option>
                         {fieldValues[f.id].map((v) => <option key={v} value={v}>{v}</option>)}
                       </Select>
@@ -1194,16 +1201,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
               )}
               <div className="scene-filter-row">
                 {hasActiveFilter && (
-                  <button className="filter-clear-btn" onClick={() => {
-                    setFilterCharacters([]);
-                    setFilterLocation('');
-                    setFilterPrefix('');
-                    setFilterTime('');
-                    setFilterColor('');
-                    setFilterSynopsis('');
-                    setFilterStatus('');
-                    setFilterFields({});
-                  }}>{t('navigator.clearAll')}</button>
+                  <button className="filter-clear-btn" onClick={() => setFilter(EMPTY_SCENE_FILTER)}>{t('navigator.clearAll')}</button>
                 )}
               </div>
             </div>

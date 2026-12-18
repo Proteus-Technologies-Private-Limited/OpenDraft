@@ -49,7 +49,8 @@
     "import": "Importar…",
     "export": "Exportar…",
     "footerHintMac": "Os atalhos precisam de pelo menos um entre ⌘, ⌥ ou ⌃. Um atalho que o editor já usa (negrito, tipos de elemento) continua fazendo isso. As macros ficam neste dispositivo; use Exportar e Importar para levá-las a outro.",
-    "footerHintOther": "Os atalhos precisam de pelo menos um entre Ctrl ou Alt. Um atalho que o editor já usa (negrito, tipos de elemento) continua fazendo isso. As macros ficam neste dispositivo; use Exportar e Importar para levá-las a outro."
+    "footerHintOther": "Os atalhos precisam de pelo menos um entre Ctrl ou Alt. Um atalho que o editor já usa (negrito, tipos de elemento) continua fazendo isso. As macros ficam neste dispositivo; use Exportar e Importar para levá-las a outro.",
+    "clashCommand": "Este atalho também é usado por um comando do OpenDraft (Atalhos de teclado, abaixo); o comando é executado."
   },
   "grammar": {
     "blurbGrammar": "Erros gramaticais reais: concordância, tempo verbal, artigos, maiúsculas, palavras repetidas.",
@@ -505,5 +506,27 @@
     "description": "Quando um roteiro muda neste dispositivo e no OpenDraft Cloud antes de os dois se sincronizarem.",
     "autoMerge": "Mesclar automaticamente edições em linhas diferentes",
     "autoMergeHint": "Edições que não mexem nas mesmas linhas são combinadas sem perguntar. Onde os dois lados mudaram a mesma linha, você escolhe. Desative para revisar cada roteiro alterado nos dois lugares antes da mesclagem."
+  },
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "description": "Altere as teclas dos comandos do próprio OpenDraft. Clique num atalho e pressione as novas teclas; Limpar o desativa. Desfazer, a área de transferência, Selecionar tudo, negrito, itálico e sublinhado mantêm as teclas de sempre.",
+    "reset": "Redefinir",
+    "resetOne": "Redefinir {{name}} para o padrão",
+    "resetAll": "Redefinir todos os atalhos",
+    "clash": "Também usado por {{name}}; só um deles será executado.",
+    "clashReserved": "{{name}} já usa este atalho, então este comando não será executado.",
+    "hintMac": "Os atalhos precisam de pelo menos ⌘, ⌥ ou ⌃. Eles ficam guardados neste dispositivo.",
+    "hintOther": "Os atalhos precisam de pelo menos Ctrl ou Alt. Eles ficam guardados neste dispositivo.",
+    "swap": "Dar {{keys}} a {{name}} em vez disso",
+    "takeFrom": "Desativar o atalho de {{name}}",
+    "import": "Importar…",
+    "export": "Exportar…",
+    "confirmImport": "Substituir seus atalhos pelos deste arquivo?",
+    "imported_one": "{{count}} atalho alterado importado.",
+    "imported_many": "{{count}} de atalhos alterados importados.",
+    "imported_other": "{{count}} atalhos alterados importados.",
+    "importedDefaults": "Importado: o arquivo usa os atalhos padrão.",
+    "importFailed": "Não foi possível importar os atalhos: {{error}}",
+    "exportFailed": "Não foi possível exportar os atalhos: {{error}}"
   }
 }

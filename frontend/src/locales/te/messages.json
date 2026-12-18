@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} ని",
     "hours_other": "{{count}} గం",
     "hoursMinutes": "{{hours}} గం {{minutes}} ని"
+  },
+  "shortcuts": {
+    "notJson": "ఈ ఫైల్ చెల్లుబాటయ్యే JSON కాదు.",
+    "notShortcuts": "ఈ ఫైల్‌లో OpenDraft షార్ట్‌కట్‌లు లేవు."
   }
 }
