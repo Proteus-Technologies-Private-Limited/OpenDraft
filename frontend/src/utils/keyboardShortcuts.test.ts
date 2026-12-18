@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ELEMENT_SHORTCUT_TYPES } from './elementShortcuts';
 import {
   SHORTCUT_COMMANDS, commandClashes, commandForSpec, elementShortcutSpec, normalizeShortcutOverrides,
-  resolvedShortcuts, shortcutForCommand,
+  parseShortcutsFile, resolvedShortcuts, serializeShortcuts, shortcutForCommand, suggestedSwap,
 } from './keyboardShortcuts';
 import { formatShortcut, parseShortcut, shortcutFromEvent } from './shortcuts';
 
@@ -54,5 +54,49 @@ describe('keyboardShortcuts', () => {
     expect(clashes.get('save')).toEqual({ kind: 'command', id: 'print' });
     expect(clashes.get('find')).toEqual({ kind: 'reserved', labelKey: 'menu:format.bold' });
     expect(clashes.get('go-to-page')).toEqual({ kind: 'other', label: 'My macro' });
+  });
+});
+
+describe('shortcut files', () => {
+  it('round-trips the changes, and only the changes', () => {
+    const overrides = { save: 'Mod-Alt-s', 'zoom-in': '' } as const;
+    const text = serializeShortcuts({ ...overrides, print: 'Mod-p' });
+    expect(JSON.parse(text).shortcuts).toEqual({ save: 'Mod-Alt-s', 'zoom-in': '' });
+    expect(parseShortcutsFile(text)).toEqual({ save: 'Mod-Alt-s', 'zoom-in': '' });
+  });
+
+  it('drops unknown commands and unreadable keys from a file', () => {
+    const text = JSON.stringify({ format: 'opendraft-shortcuts', version: 1, shortcuts: { save: 'Mod-Alt-s', nope: 'Mod-k', print: 'banana' } });
+    expect(parseShortcutsFile(text)).toEqual({ save: 'Mod-Alt-s' });
+  });
+
+  it('refuses what is not a shortcuts file', () => {
+    expect(() => parseShortcutsFile('not json')).toThrow();
+    expect(() => parseShortcutsFile(JSON.stringify({ format: 'opendraft-macros', macros: [] }))).toThrow();
+    expect(() => parseShortcutsFile(JSON.stringify({ format: 'opendraft-shortcuts' }))).toThrow();
+  });
+});
+
+describe('suggestedSwap', () => {
+  it('gives the other command the keys this one had', () => {
+    // Save takes Print's keys; Print should get Save's old ones.
+    const bindings = resolvedShortcuts({ save: 'Mod-p' });
+    expect(suggestedSwap('save', 'Mod-s', bindings)).toEqual({ id: 'print', spec: 'Mod-s' });
+  });
+
+  it('turns the other one off when this one had no keys', () => {
+    const bindings = resolvedShortcuts({ save: 'Mod-p' });
+    expect(suggestedSwap('save', '', bindings)).toEqual({ id: 'print', spec: '' });
+  });
+
+  it('does not move the clash onto a third command or a fixed shortcut', () => {
+    const bindings = resolvedShortcuts({ save: 'Mod-p' });
+    expect(suggestedSwap('save', 'Mod-f', bindings)).toEqual({ id: 'print', spec: '' });
+    expect(suggestedSwap('save', 'Mod-z', bindings)).toEqual({ id: 'print', spec: '' });
+  });
+
+  it('is null when there is no clash with a command', () => {
+    expect(suggestedSwap('save', 'Mod-s', resolvedShortcuts({ save: 'Mod-Alt-s' }))).toBeNull();
+    expect(suggestedSwap('save', 'Mod-s', resolvedShortcuts({ save: '' }))).toBeNull();
   });
 });

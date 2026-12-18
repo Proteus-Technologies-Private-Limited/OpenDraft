@@ -10,6 +10,7 @@
 
 import { ELEMENT_SHORTCUT_TYPES, type ElementShortcutType } from './elementShortcuts';
 import { formatSpec, parseShortcut } from './shortcuts';
+import { t } from '../i18n';
 
 export type ShortcutGroup = 'file' | 'edit' | 'format' | 'view';
 
@@ -149,4 +150,63 @@ export function elementShortcutSpec(
 ): string | null {
   if (!(ELEMENT_SHORTCUT_TYPES as readonly string[]).includes(id)) return null;
   return shortcutForCommand(`element-${id as ElementShortcutType}`, overrides) || null;
+}
+
+/* ── Shortcut files (issue #479): share a set of shortcuts between devices ── */
+
+export const SHORTCUTS_FILE_FORMAT = 'opendraft-shortcuts';
+export const SHORTCUTS_FILE_VERSION = 1;
+
+/**
+ * The writer's changes as a file. Only changes are written, like storage, so a
+ * file made now still means "the defaults, except…" after a default changes.
+ */
+export function serializeShortcuts(overrides: Partial<Record<ShortcutCommandId, string>>): string {
+  return JSON.stringify({
+    format: SHORTCUTS_FILE_FORMAT,
+    version: SHORTCUTS_FILE_VERSION,
+    shortcuts: normalizeShortcutOverrides(overrides),
+  }, null, 2);
+}
+
+/**
+ * The changes in a shortcuts file, cleaned like stored ones: unknown commands
+ * and unreadable keys are dropped. Throws with a message for the writer when
+ * the file is not a shortcuts file.
+ */
+export function parseShortcutsFile(json: string): Partial<Record<ShortcutCommandId, string>> {
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    throw new Error(t('messages:shortcuts.notJson'));
+  }
+  const d = data as Record<string, unknown> | null;
+  if (!d || typeof d !== 'object' || d.format !== SHORTCUTS_FILE_FORMAT || !d.shortcuts || typeof d.shortcuts !== 'object') {
+    throw new Error(t('messages:shortcuts.notShortcuts'));
+  }
+  return normalizeShortcutOverrides(d.shortcuts);
+}
+
+/**
+ * After `id` took the keys another command had, the change that resolves it:
+ * the other command gets `id`'s previous keys (a swap), or none when `id` had
+ * none. Null when `id` does not clash with a command.
+ */
+export function suggestedSwap(
+  id: ShortcutCommandId,
+  previousSpec: string,
+  bindings: Record<ShortcutCommandId, string>,
+): { id: ShortcutCommandId; spec: string } | null {
+  const spec = bindings[id];
+  if (!spec) return null;
+  const twin = SHORTCUT_COMMANDS.find((c) => c.id !== id && bindings[c.id] === spec);
+  if (!twin) return null;
+  const previous = previousSpec ? canonicalSpec(previousSpec) : '';
+  // Giving the other command keys that are themselves taken would only move the clash.
+  const taken = previous && (
+    RESERVED_SHORTCUTS.some((r) => r.spec === previous)
+    || SHORTCUT_COMMANDS.some((c) => c.id !== id && c.id !== twin.id && bindings[c.id] === previous)
+  );
+  return { id: twin.id, spec: taken || previous === spec ? '' : previous };
 }

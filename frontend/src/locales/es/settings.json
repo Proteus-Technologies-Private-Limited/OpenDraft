@@ -516,6 +516,17 @@
     "clash": "También lo usa {{name}}; solo se ejecutará uno de los dos.",
     "clashReserved": "{{name}} ya usa este atajo, así que este comando no se ejecutará.",
     "hintMac": "Los atajos necesitan al menos ⌘, ⌥ o ⌃. Se guardan en este dispositivo.",
-    "hintOther": "Los atajos necesitan al menos Ctrl o Alt. Se guardan en este dispositivo."
+    "hintOther": "Los atajos necesitan al menos Ctrl o Alt. Se guardan en este dispositivo.",
+    "swap": "Asignar {{keys}} a {{name}} en su lugar",
+    "takeFrom": "Desactivar el atajo de {{name}}",
+    "import": "Importar…",
+    "export": "Exportar…",
+    "confirmImport": "¿Reemplazar tus atajos por los de este archivo?",
+    "imported_one": "Se importó {{count}} atajo modificado.",
+    "imported_many": "Se importaron {{count}} de atajos modificados.",
+    "imported_other": "Se importaron {{count}} atajos modificados.",
+    "importedDefaults": "Importado: el archivo usa los atajos estándar.",
+    "importFailed": "No se pudieron importar los atajos: {{error}}",
+    "exportFailed": "No se pudieron exportar los atajos: {{error}}"
   }
 }

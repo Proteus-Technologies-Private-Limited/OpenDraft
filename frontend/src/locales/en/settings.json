@@ -505,6 +505,16 @@
     "clash": "Also used by {{name}}; only one of them will run.",
     "clashReserved": "{{name}} already uses this shortcut, so this command will not run.",
     "hintMac": "Shortcuts need at least one of ⌘, ⌥ or ⌃. They are kept on this device.",
-    "hintOther": "Shortcuts need at least one of Ctrl or Alt. They are kept on this device."
+    "hintOther": "Shortcuts need at least one of Ctrl or Alt. They are kept on this device.",
+    "swap": "Give {{name}} {{keys}} instead",
+    "takeFrom": "Turn off {{name}}'s shortcut",
+    "import": "Import…",
+    "export": "Export…",
+    "confirmImport": "Replace your shortcuts with the ones in this file?",
+    "imported_one": "Imported {{count}} changed shortcut.",
+    "imported_other": "Imported {{count}} changed shortcuts.",
+    "importedDefaults": "Imported: the file uses the standard shortcuts.",
+    "importFailed": "Could not import the shortcuts: {{error}}",
+    "exportFailed": "Could not export the shortcuts: {{error}}"
   }
 }

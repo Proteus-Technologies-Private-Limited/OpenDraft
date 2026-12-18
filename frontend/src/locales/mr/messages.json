@@ -694,5 +694,9 @@
     "minutes_other": "{{count}} मिनिटे",
     "hours_other": "{{count}} तास",
     "hoursMinutes": "{{hours}} तास {{minutes}} मिनिटे"
+  },
+  "shortcuts": {
+    "notJson": "ही फाइल वैध JSON नाही.",
+    "notShortcuts": "या फाइलमध्ये OpenDraft शॉर्टकट नाहीत."
   }
 }

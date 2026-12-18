@@ -168,6 +168,8 @@ interface SettingsState {
    */
   shortcutOverrides: Partial<Record<ShortcutCommandId, string>>;
   setCommandShortcut: (id: ShortcutCommandId, spec: string) => void;
+  /** Replace every change at once (importing a shortcuts file). */
+  setShortcutOverrides: (overrides: Partial<Record<ShortcutCommandId, string>>) => void;
   resetShortcuts: () => void;
   /** The writer's macros (utils/macros), in menu order. Per device, not per script. */
   macros: Macro[];
@@ -624,6 +626,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   shortcutOverrides: loadShortcutOverrides(),
   setCommandShortcut: (id, spec) => {
     const clean = normalizeShortcutOverrides({ ...get().shortcutOverrides, [id]: spec });
+    saveShortcutOverrides(clean);
+    set({ shortcutOverrides: clean });
+  },
+  setShortcutOverrides: (overrides) => {
+    const clean = normalizeShortcutOverrides(overrides);
     saveShortcutOverrides(clean);
     set({ shortcutOverrides: clean });
   },

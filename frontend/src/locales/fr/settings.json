@@ -516,6 +516,17 @@
     "clash": "Aussi utilisé par {{name}} ; un seul des deux s’exécutera.",
     "clashReserved": "{{name}} utilise déjà ce raccourci, cette commande ne s’exécutera donc pas.",
     "hintMac": "Un raccourci doit comporter au moins ⌘, ⌥ ou ⌃. Ils sont conservés sur cet appareil.",
-    "hintOther": "Un raccourci doit comporter au moins Ctrl ou Alt. Ils sont conservés sur cet appareil."
+    "hintOther": "Un raccourci doit comporter au moins Ctrl ou Alt. Ils sont conservés sur cet appareil.",
+    "swap": "Donner {{keys}} à {{name}} à la place",
+    "takeFrom": "Désactiver le raccourci de {{name}}",
+    "import": "Importer…",
+    "export": "Exporter…",
+    "confirmImport": "Remplacer vos raccourcis par ceux de ce fichier ?",
+    "imported_one": "{{count}} raccourci modifié importé.",
+    "imported_many": "{{count}} de raccourcis modifiés importés.",
+    "imported_other": "{{count}} raccourcis modifiés importés.",
+    "importedDefaults": "Importé : le fichier utilise les raccourcis standard.",
+    "importFailed": "Impossible d’importer les raccourcis : {{error}}",
+    "exportFailed": "Impossible d’exporter les raccourcis : {{error}}"
   }
 }

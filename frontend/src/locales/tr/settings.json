@@ -505,6 +505,16 @@
     "clash": "{{name}} de bunu kullanıyor; yalnızca biri çalışır.",
     "clashReserved": "{{name}} bu kısayolu zaten kullanıyor, bu yüzden bu komut çalışmaz.",
     "hintMac": "Kısayollarda en az ⌘, ⌥ veya ⌃ olmalı. Bu cihazda saklanır.",
-    "hintOther": "Kısayollarda en az Ctrl veya Alt olmalı. Bu cihazda saklanır."
+    "hintOther": "Kısayollarda en az Ctrl veya Alt olmalı. Bu cihazda saklanır.",
+    "swap": "Bunun yerine {{name}} komutuna {{keys}} ver",
+    "takeFrom": "{{name}} kısayolunu kapat",
+    "import": "İçe aktar…",
+    "export": "Dışa aktar…",
+    "confirmImport": "Kısayollarınız bu dosyadakilerle değiştirilsin mi?",
+    "imported_one": "{{count}} değiştirilmiş kısayol içe aktarıldı.",
+    "imported_other": "{{count}} değiştirilmiş kısayol içe aktarıldı.",
+    "importedDefaults": "İçe aktarıldı: dosya standart kısayolları kullanıyor.",
+    "importFailed": "Kısayollar içe aktarılamadı: {{error}}",
+    "exportFailed": "Kısayollar dışa aktarılamadı: {{error}}"
   }
 }
