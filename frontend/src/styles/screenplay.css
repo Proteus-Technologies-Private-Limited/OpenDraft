@@ -17001,6 +17001,8 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 /* View → Theme → Customize Themes… scrolls this section to the top; on a
    phone the settings page runs under the status bar, so clear it. */
 #themes { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+/* Android's WebView often reports 0 for the inset; same fallback as .app-container. */
+html.android #themes { scroll-margin-top: calc(max(env(safe-area-inset-top, 0px), 28px) + 16px); }
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -17024,6 +17026,8 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .theme-tile:focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 2px; }
 .theme-tile.selected { border-color: var(--fd-accent); box-shadow: inset 0 0 0 1px var(--fd-accent); font-weight: 600; }
 .theme-tile-swatch {
+  /* Full width even where buttons align their content to the start (phones). */
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   height: 64px;
