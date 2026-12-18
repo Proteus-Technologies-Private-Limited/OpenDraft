@@ -695,6 +695,10 @@
     "hours_other": "{{count}} മ",
     "hoursMinutes": "{{hours}} മ {{minutes}} മി"
   },
+  "shortcuts": {
+    "notJson": "ഈ ഫയൽ സാധുവായ JSON അല്ല.",
+    "notShortcuts": "ഈ ഫയലിൽ OpenDraft കുറുക്കുവഴികളില്ല."
+  },
   "themes": {
     "notJson": "ഫയൽ സാധുവായ JSON അല്ല.",
     "notThemes": "ഫയലിൽ OpenDraft തീമുകളൊന്നുമില്ല."

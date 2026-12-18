@@ -695,6 +695,10 @@
     "hours_other": "{{count}} ಗಂ",
     "hoursMinutes": "{{hours}} ಗಂ {{minutes}} ನಿ"
   },
+  "shortcuts": {
+    "notJson": "ಈ ಫೈಲ್ ಮಾನ್ಯ JSON ಅಲ್ಲ.",
+    "notShortcuts": "ಈ ಫೈಲ್‌ನಲ್ಲಿ OpenDraft ಶಾರ್ಟ್‌ಕಟ್‌ಗಳಿಲ್ಲ."
+  },
   "themes": {
     "notJson": "ಫೈಲ್ ಮಾನ್ಯ JSON ಅಲ್ಲ.",
     "notThemes": "ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೇ OpenDraft ಥೀಮ್‌ಗಳಿಲ್ಲ."

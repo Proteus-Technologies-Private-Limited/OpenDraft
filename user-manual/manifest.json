@@ -1,5 +1,5 @@
 {
-  "version": "79941359a1efb1a2",
+  "version": "a791a05f695402b1",
   "pages": [
     {
       "slug": "index.html",
@@ -59,7 +59,7 @@
       "slug": "scene-navigator.html",
       "title": "Scene Navigator",
       "section": "Story Planning",
-      "hash": "c3ebced7d2173cf1"
+      "hash": "3836dcb4e827c6e7"
     },
     {
       "slug": "index-cards.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "42608eb1929718c8"
+      "hash": "0cc048737d4f0171"
     },
     {
       "slug": "accessibility.html",

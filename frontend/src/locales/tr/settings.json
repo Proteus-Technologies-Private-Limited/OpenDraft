@@ -48,7 +48,8 @@
     "import": "İçe aktar…",
     "export": "Dışa aktar…",
     "footerHintMac": "Kısayollarda ⌘, ⌥ veya ⌃ tuşlarından en az biri gerekir. Düzenleyicinin zaten kullandığı bir kısayol (kalın, öğe türleri) eski işlevini sürdürür. Makrolar bu cihazda saklanır; başka bir cihaza taşımak için Dışa aktar ve İçe aktar'ı kullanın.",
-    "footerHintOther": "Kısayollarda Ctrl veya Alt tuşlarından en az biri gerekir. Düzenleyicinin zaten kullandığı bir kısayol (kalın, öğe türleri) eski işlevini sürdürür. Makrolar bu cihazda saklanır; başka bir cihaza taşımak için Dışa aktar ve İçe aktar'ı kullanın."
+    "footerHintOther": "Kısayollarda Ctrl veya Alt tuşlarından en az biri gerekir. Düzenleyicinin zaten kullandığı bir kısayol (kalın, öğe türleri) eski işlevini sürdürür. Makrolar bu cihazda saklanır; başka bir cihaza taşımak için Dışa aktar ve İçe aktar'ı kullanın.",
+    "clashCommand": "Bu kısayolu bir OpenDraft komutu da kullanıyor (aşağıda Klavye Kısayolları); komut çalışır."
   },
   "grammar": {
     "blurbGrammar": "Gerçek dil bilgisi hataları: uyum, zaman, tamlamalar, büyük harf kullanımı, tekrarlanan sözcükler.",
@@ -494,6 +495,27 @@
     "description": "Bir senaryo, ikisi eşitlenmeden önce hem bu cihazda hem de OpenDraft Cloud üzerinde değiştiğinde.",
     "autoMerge": "Farklı satırlardaki düzenlemeleri otomatik birleştir",
     "autoMergeHint": "Aynı satırlara dokunmayan düzenlemeler sorulmadan birleştirilir. İki taraf da aynı satırı değiştirdiyse seçimi siz yaparsınız. İki yerde de değişen her senaryoyu birleştirmeden önce gözden geçirmek için bunu kapatın."
+  },
+  "shortcuts": {
+    "title": "Klavye Kısayolları",
+    "description": "OpenDraft komutlarının tuşlarını değiştirin. Bir kısayola tıklayıp yeni tuşlara basın; Temizle onu kapatır. Geri al, pano, Tümünü seç, kalın, italik ve altı çizili her zamanki tuşlarında kalır.",
+    "reset": "Sıfırla",
+    "resetOne": "{{name}} varsayılanına sıfırla",
+    "resetAll": "Tüm Kısayolları Sıfırla",
+    "clash": "{{name}} de bunu kullanıyor; yalnızca biri çalışır.",
+    "clashReserved": "{{name}} bu kısayolu zaten kullanıyor, bu yüzden bu komut çalışmaz.",
+    "hintMac": "Kısayollarda en az ⌘, ⌥ veya ⌃ olmalı. Bu cihazda saklanır.",
+    "hintOther": "Kısayollarda en az Ctrl veya Alt olmalı. Bu cihazda saklanır.",
+    "swap": "Bunun yerine {{name}} komutuna {{keys}} ver",
+    "takeFrom": "{{name}} kısayolunu kapat",
+    "import": "İçe aktar…",
+    "export": "Dışa aktar…",
+    "confirmImport": "Kısayollarınız bu dosyadakilerle değiştirilsin mi?",
+    "imported_one": "{{count}} değiştirilmiş kısayol içe aktarıldı.",
+    "imported_other": "{{count}} değiştirilmiş kısayol içe aktarıldı.",
+    "importedDefaults": "İçe aktarıldı: dosya standart kısayolları kullanıyor.",
+    "importFailed": "Kısayollar içe aktarılamadı: {{error}}",
+    "exportFailed": "Kısayollar dışa aktarılamadı: {{error}}"
   },
   "themes": {
     "title": "Temalar",

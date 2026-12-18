@@ -8,6 +8,7 @@ import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/ch
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
+import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -1014,6 +1015,9 @@ interface EditorState {
   /** The script's scene statuses and fields (utils/sceneStatus); null for the defaults. */
   sceneFieldSetup: SceneFieldSetup | null;
   setSceneFieldSetup: (setup: unknown) => void;
+  /** The navigator's named scene filters (utils/sceneFilters). */
+  savedSceneFilters: SavedSceneFilter[];
+  setSavedSceneFilters: (filters: unknown) => void;
   addPlotline: () => string;
   updatePlotline: (id: string, updates: Partial<Omit<Plotline, 'id'>>) => void;
   /** Removes the plotline and takes it off every beat. Scenes are the
@@ -1756,6 +1760,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
+  savedSceneFilters: [],
+  setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
   addPlotline: () => {
     const p = newPlotline(get().plotlines);
     set((s) => ({ plotlines: [...s.plotlines, p] }));

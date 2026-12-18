@@ -19,6 +19,7 @@ import VoiceProviderSettings from './VoiceProviderSettings';
 import { isMacPlatform } from '../utils/shortcuts';
 import ShortcutField from './ShortcutField';
 import MacroSettingsSection from './MacroSettingsSection';
+import KeyboardShortcutsSection from './KeyboardShortcutsSection';
 import SmartTypeSettingsSection from './SmartTypeSettingsSection';
 import AccessibilitySettingsSection from './AccessibilitySettingsSection';
 import ThemeSettingsSection from './ThemeSettingsSection';
@@ -920,6 +921,7 @@ const SettingsPage: React.FC = () => {
             <>
               <SmartTypeSettingsSection />
               <MacroSettingsSection />
+              <KeyboardShortcutsSection />
       {/* ── Table Read (issue #131) ── */}
               <section className="settings-section">
                 <h3 className="settings-section-title">{t('tableRead.title')}</h3>

@@ -695,6 +695,10 @@
     "hours_other": "{{count}} sa",
     "hoursMinutes": "{{hours}} sa {{minutes}} dk"
   },
+  "shortcuts": {
+    "notJson": "Bu dosya geçerli bir JSON değil.",
+    "notShortcuts": "Bu dosya OpenDraft kısayolları içermiyor."
+  },
   "themes": {
     "notJson": "Dosya geçerli bir JSON değil.",
     "notThemes": "Dosyada OpenDraft teması yok."

@@ -745,6 +745,10 @@
     "hours_other": "{{count}} ч",
     "hoursMinutes": "{{hours}} ч {{minutes}} мин"
   },
+  "shortcuts": {
+    "notJson": "Этот файл — не корректный JSON.",
+    "notShortcuts": "В этом файле нет сочетаний клавиш OpenDraft."
+  },
   "themes": {
     "notJson": "Файл — не корректный JSON.",
     "notThemes": "В файле нет тем OpenDraft."

@@ -49,7 +49,8 @@
     "import": "Importer…",
     "export": "Exporter…",
     "footerHintMac": "Les raccourcis nécessitent au moins une des touches ⌘, ⌥ ou ⌃. Un raccourci que l’éditeur utilise déjà (gras, types d’éléments) continue de faire ce qu’il faisait. Les macros sont conservées sur cet appareil ; utilisez Exporter et Importer pour les transférer vers un autre.",
-    "footerHintOther": "Les raccourcis nécessitent au moins une des touches Ctrl ou Alt. Un raccourci que l’éditeur utilise déjà (gras, types d’éléments) continue de faire ce qu’il faisait. Les macros sont conservées sur cet appareil ; utilisez Exporter et Importer pour les transférer vers un autre."
+    "footerHintOther": "Les raccourcis nécessitent au moins une des touches Ctrl ou Alt. Un raccourci que l’éditeur utilise déjà (gras, types d’éléments) continue de faire ce qu’il faisait. Les macros sont conservées sur cet appareil ; utilisez Exporter et Importer pour les transférer vers un autre.",
+    "clashCommand": "Ce raccourci est aussi utilisé par une commande d’OpenDraft (Raccourcis clavier ci-dessous) ; c’est la commande qui s’exécute."
   },
   "grammar": {
     "blurbGrammar": "Vraies fautes de grammaire : accords, temps, articles, majuscules, mots répétés.",
@@ -505,6 +506,28 @@
     "description": "Quand un scénario change sur cet appareil et dans OpenDraft Cloud avant que les deux se soient synchronisés.",
     "autoMerge": "Fusionner automatiquement les modifications sur des lignes différentes",
     "autoMergeHint": "Les modifications qui ne touchent pas les mêmes lignes sont combinées sans rien demander. Si les deux côtés ont changé la même ligne, c'est vous qui choisissez. Désactivez cette option pour relire chaque scénario modifié des deux côtés avant la fusion."
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Changez les touches des commandes d’OpenDraft. Cliquez sur un raccourci et appuyez sur les nouvelles touches ; Effacer le désactive. Annuler, le presse-papiers, Tout sélectionner, gras, italique et souligné gardent leurs touches habituelles.",
+    "reset": "Réinitialiser",
+    "resetOne": "Rétablir {{name}} par défaut",
+    "resetAll": "Réinitialiser tous les raccourcis",
+    "clash": "Aussi utilisé par {{name}} ; un seul des deux s’exécutera.",
+    "clashReserved": "{{name}} utilise déjà ce raccourci, cette commande ne s’exécutera donc pas.",
+    "hintMac": "Un raccourci doit comporter au moins ⌘, ⌥ ou ⌃. Ils sont conservés sur cet appareil.",
+    "hintOther": "Un raccourci doit comporter au moins Ctrl ou Alt. Ils sont conservés sur cet appareil.",
+    "swap": "Donner {{keys}} à {{name}} à la place",
+    "takeFrom": "Désactiver le raccourci de {{name}}",
+    "import": "Importer…",
+    "export": "Exporter…",
+    "confirmImport": "Remplacer vos raccourcis par ceux de ce fichier ?",
+    "imported_one": "{{count}} raccourci modifié importé.",
+    "imported_many": "{{count}} de raccourcis modifiés importés.",
+    "imported_other": "{{count}} raccourcis modifiés importés.",
+    "importedDefaults": "Importé : le fichier utilise les raccourcis standard.",
+    "importFailed": "Impossible d’importer les raccourcis : {{error}}",
+    "exportFailed": "Impossible d’exporter les raccourcis : {{error}}"
   },
   "themes": {
     "title": "Thèmes",

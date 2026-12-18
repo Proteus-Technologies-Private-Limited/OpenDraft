@@ -358,8 +358,11 @@ class MenuKeyboard(unittest.TestCase):
         expect(self.row("Save Script")).to_have_attribute(
             "aria-keyshortcuts", f"{modifier}+S"
         )
+        # Menu labels follow each platform's own order (⇧⌘S, Ctrl+Shift+S);
+        # ARIA does not care about the order of the modifiers.
         expect(self.row("Save Script As…")).to_have_attribute(
-            "aria-keyshortcuts", f"Shift+{modifier}+S"
+            "aria-keyshortcuts",
+            "Shift+Meta+S" if modifier == "Meta" else "Control+Shift+S",
         )
         # Chromium exposes its native AX shortcut property through CDP. WebKit
         # has no CDP endpoint; the role/name/ARIA checks above still run there.
