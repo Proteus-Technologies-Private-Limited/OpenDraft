@@ -87,6 +87,13 @@ describe('tokens and stylesheet', () => {
     expect(themeStylesheet(latte, 'theme')).not.toContain('[data-ink="dark"]');
   });
 
+  it('repaints the hard-coded Light surfaces only under a light-based theme', () => {
+    const latte = PRESET_THEMES.find((p) => p.id === 'catppuccin-latte')!;
+    const nord = PRESET_THEMES.find((p) => p.id === 'nord')!;
+    expect(themeStylesheet(latte, 'theme')).toContain('.editor-main');
+    expect(themeStylesheet(nord, 'theme')).not.toContain('.editor-main');
+  });
+
   it('sits on the matching appearance', () => {
     expect(appearanceFor(custom({ base: 'light' }), 'theme')).toBe('light');
     expect(appearanceFor(custom({ base: 'dark' }), 'theme')).toBe('dark-pages');

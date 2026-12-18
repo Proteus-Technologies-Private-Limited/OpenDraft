@@ -240,10 +240,22 @@ export function hasDarkPaper(theme: ColorTheme, pages: ThemePages): boolean {
 
 const ROOT = 'html:root[data-color-theme]:not([data-contrast="more"])';
 
+/** The surfaces `[data-theme="light"]` rules in screenplay.css hard-code. */
+const LIGHT_SURFACES = [
+  `${ROOT} :is(.editor-main, .char-profiles-fullscreen.char-fs-list-mode) { background: var(--fd-bg); }`,
+  `${ROOT} :is(.scene-navigator, .version-history-panel, .tags-panel, .script-notes-panel, .char-profiles-panel, .tags-pending) { background: var(--fd-navigator-bg); }`,
+  `${ROOT} :is(.zoom-panel, .collab-activity-dropdown) { background: var(--fd-dropdown-bg); }`,
+  `${ROOT} .page { outline-color: var(--fd-border); }`,
+  `${ROOT} .menu-dropdown { border-color: var(--fd-border); }`,
+].join('\n') + '\n';
+
 /** The stylesheet for a theme. Screen only: print keeps white paper. */
 export function themeStylesheet(theme: ColorTheme, pages: ThemePages): string {
   const decls = Object.entries(themeTokens(theme, pages)).map(([k, v]) => `  ${k}: ${v};`).join('\n');
   let css = `@media screen {\n${ROOT} {\n${decls}\n}\n`;
+  // Light's own rules paint a few large surfaces in fixed greys rather than
+  // tokens; under a light-based theme they take the theme's colours instead.
+  if (theme.base === 'light') css += LIGHT_SURFACES;
   // Same as Dark Pages: explicit near-black text (pasted from Word, the
   // colour picker's default) is ink, not a choice — see InkAwareColor.ts.
   if (hasDarkPaper(theme, pages)) css += `${ROOT} .page [data-ink="dark"] { color: var(--page-ink) !important; }\n`;
