@@ -81,7 +81,10 @@
       "thriller": "تھرلر",
       "war": "جنگی",
       "western": "ویسٹرن"
-    }
+    },
+    "language": "زبان",
+    "languageHelp": "وہ زبان جس میں اسکرپٹ لکھا گیا ہے۔ برآمد شدہ فائلیں اسے ظاہر کرتی ہیں تاکہ اسکرین ریڈر درست آواز میں پڑھیں۔",
+    "languageFromText": "متن سے معلوم کریں"
   },
   "treatment": {
     "placeholder": "اپنا ٹریٹمنٹ لکھنا شروع کریں…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "EPUB ای بک کے طور پر برآمد کریں",
     "exportEpubFailed": "EPUB برآمد نہیں ہو سکا",
-    "contents": "فہرست"
+    "contents": "فہرست",
+    "epubAccessibilitySummary": "سرخیوں کے ساتھ متن، پڑھنے کی ترتیب میں، فہرستِ مضامین کے ساتھ۔ کچھ بھی ٹمٹماتا، حرکت کرتا یا آواز نہیں چلاتا۔"
   },
   "timeline": {
     "title": "اسٹوری ٹائم لائن",
@@ -334,7 +338,10 @@
     "whoShort": "کون",
     "whoIsHere": "یہاں کون ہے، اور کس لباس میں",
     "thenJoin": "، پھر ",
-    "noCostumeSet": "کوئی لباس طے نہیں"
+    "noCostumeSet": "کوئی لباس طے نہیں",
+    "pronunciation": "تلفظ",
+    "pronunciationPlaceholder": "نام کیسے بولا جائے، مثلاً THLAN-vire",
+    "pronunciationHint": "ٹیبل ریڈ یہ نام جہاں بھی آئے اسی طرح بولتا ہے۔"
   },
   "tags": {
     "title": "پروڈکشن ٹیگز",
@@ -571,7 +578,8 @@
       "voiceProfile": "آواز کا پروفائل",
       "sampleDialogue": "نمونے کا ڈائیلاگ",
       "color": "رنگ",
-      "highlight": "ہائی لائٹ"
+      "highlight": "ہائی لائٹ",
+      "pronunciation": "تلفظ"
     },
     "placeholder": {
       "description": "پچاس کے پیٹے کا ایک تھکا ہارا جاسوس، جسے ایک پرانا کیس ستاتا ہے...",
@@ -585,7 +593,8 @@
       "sampleDialogueShort": "3 تا 5 نمائندہ لائنیں...",
       "relationship": "رشتے کی وضاحت کریں...",
       "search": "کرداروں میں تلاش کریں...",
-      "filterImages": "نام سے فلٹر کریں..."
+      "filterImages": "نام سے فلٹر کریں...",
+      "pronunciation": "نام کیسے بولا جائے، مثلاً shiv-AWN"
     },
     "selectCharacter": "کردار منتخب کریں...",
     "imageUploaded": "تصویر اپ لوڈ ہو گئی",
@@ -678,7 +687,8 @@
     "traitLimit": "زیادہ سے زیادہ {{count}} فیلڈز",
     "removeTrait": "{{field}} فیلڈ ہر کردار سے ہٹائیں",
     "removeTraitTitle": "فیلڈ ہٹائیں",
-    "removeTraitConfirm": "{{field}} فیلڈ اور اس کا مواد ہر کردار سے ہٹا دیں؟"
+    "removeTraitConfirm": "{{field}} فیلڈ اور اس کا مواد ہر کردار سے ہٹا دیں؟",
+    "pronunciationHint": "ٹیبل ریڈ یہ نام جہاں بھی آئے اسی طرح بولتا ہے۔"
   },
   "storyMap": {
     "title": "اسٹوری میپ",

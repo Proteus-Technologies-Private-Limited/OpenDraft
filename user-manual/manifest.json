@@ -1,5 +1,5 @@
 {
-  "version": "9ab3f3d5a048c031",
+  "version": "122cfe0ecebf9884",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "3bf241b384d6484c"
+      "hash": "48e5de02f885bcac"
     },
     {
       "slug": "script-notes.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "96665cdc6cab2921"
+      "hash": "95ca9528c2715cea"
     },
     {
       "slug": "table-read.html",
@@ -119,7 +119,7 @@
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "ccebe3165b0cc303"
+      "hash": "95b154b7ddff9800"
     },
     {
       "slug": "scene-details.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "eff43af8e42d12db"
+      "hash": "96f459b00f9eed86"
     },
     {
       "slug": "format-compatibility.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "012ebad21ba919ec"
+      "hash": "83d8fb9f7b58b798"
     },
     {
       "slug": "plugin-development.html",

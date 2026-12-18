@@ -12,6 +12,7 @@ import { pluginRegistry } from '../plugins/registry';
 import { BUILT_IN_REPORTS } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
+import { accessibilityHealthOptions } from '../utils/accessibilityInput';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
@@ -45,7 +46,8 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
           timing: activeTimingOptions(s.pageLayout),
           notes: s.notes,
           generalNotes: s.generalNotes,
-          healthFindings: healthOptions && editorDoc ? analyzeScriptHealth(editorDoc, healthOptions) : undefined,
+          healthFindings: healthOptions && editorDoc
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc) }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
           sceneFieldSetup: s.sceneFieldSetup,

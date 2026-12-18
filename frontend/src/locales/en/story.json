@@ -81,7 +81,10 @@
       "thriller": "Thriller",
       "war": "War",
       "western": "Western"
-    }
+    },
+    "language": "Language",
+    "languageHelp": "The language the script is written in. Exported files declare it, so screen readers read them in the right voice.",
+    "languageFromText": "Work it out from the text"
   },
   "treatment": {
     "placeholder": "Start writing your treatment…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "Export as EPUB e-book",
     "exportEpubFailed": "Could not export the EPUB",
-    "contents": "Contents"
+    "contents": "Contents",
+    "epubAccessibilitySummary": "Plain text with headings, in reading order, with a table of contents. Nothing flashes, moves or plays sound."
   },
   "timeline": {
     "title": "Story Timeline",
@@ -334,7 +338,10 @@
     "whoShort": "Who",
     "whoIsHere": "Who is here, and in what",
     "thenJoin": ", then ",
-    "noCostumeSet": "no costume set"
+    "noCostumeSet": "no costume set",
+    "pronunciation": "Pronunciation",
+    "pronunciationPlaceholder": "How to say the name, e.g. THLAN-vire",
+    "pronunciationHint": "Table Read says the name this way wherever it appears."
   },
   "tags": {
     "title": "Production Tags",
@@ -571,7 +578,8 @@
       "voiceProfile": "Voice Profile",
       "sampleDialogue": "Sample Dialogue",
       "color": "Color",
-      "highlight": "Highlight"
+      "highlight": "Highlight",
+      "pronunciation": "Pronunciation"
     },
     "placeholder": {
       "description": "A weary detective in his 50s, haunted by a cold case...",
@@ -585,7 +593,8 @@
       "sampleDialogueShort": "3-5 representative lines...",
       "relationship": "Describe the relationship...",
       "search": "Search characters...",
-      "filterImages": "Filter by name..."
+      "filterImages": "Filter by name...",
+      "pronunciation": "How to say the name, e.g. shiv-AWN"
     },
     "selectCharacter": "Select character...",
     "imageUploaded": "Image uploaded",
@@ -678,7 +687,8 @@
     "traitLimit": "Up to {{count}} fields",
     "removeTrait": "Remove the {{field}} field from every character",
     "removeTraitTitle": "Remove field",
-    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?"
+    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
+    "pronunciationHint": "Table Read says the name this way wherever it appears."
   },
   "storyMap": {
     "title": "Story Map",

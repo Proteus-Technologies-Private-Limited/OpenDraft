@@ -81,7 +81,10 @@
       "thriller": "Thriller",
       "war": "Guerra",
       "western": "Faroeste"
-    }
+    },
+    "language": "Idioma",
+    "languageHelp": "O idioma em que o roteiro está escrito. Os arquivos exportados o declaram, para que leitores de tela os leiam com a voz certa.",
+    "languageFromText": "Deduzir pelo texto"
   },
   "treatment": {
     "placeholder": "Comece a escrever seu tratamento…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "Exportar como e-book EPUB",
     "exportEpubFailed": "Não foi possível exportar o EPUB",
-    "contents": "Índice"
+    "contents": "Índice",
+    "epubAccessibilitySummary": "Texto com títulos, em ordem de leitura, com sumário. Nada pisca, se move ou toca som."
   },
   "timeline": {
     "title": "Linha do tempo da história",
@@ -341,7 +345,10 @@
     "whoShort": "Quem",
     "whoIsHere": "Quem está aqui, e com que figurino",
     "thenJoin": ", depois ",
-    "noCostumeSet": "sem figurino definido"
+    "noCostumeSet": "sem figurino definido",
+    "pronunciation": "Pronúncia",
+    "pronunciationPlaceholder": "Como dizer o nome, p. ex. THLAN-vire",
+    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça."
   },
   "tags": {
     "title": "Tags de produção",
@@ -584,7 +591,8 @@
       "voiceProfile": "Perfil de voz",
       "sampleDialogue": "Exemplo de diálogo",
       "color": "Cor",
-      "highlight": "Destaque"
+      "highlight": "Destaque",
+      "pronunciation": "Pronúncia"
     },
     "placeholder": {
       "description": "Um detetive cansado na casa dos 50, assombrado por um caso arquivado...",
@@ -598,7 +606,8 @@
       "sampleDialogueShort": "3 a 5 falas representativas...",
       "relationship": "Descreva a relação...",
       "search": "Pesquisar personagens...",
-      "filterImages": "Filtrar por nome..."
+      "filterImages": "Filtrar por nome...",
+      "pronunciation": "Como dizer o nome, p. ex. shiv-AWN"
     },
     "selectCharacter": "Selecionar personagem...",
     "imageUploaded": "Imagem enviada",
@@ -694,7 +703,8 @@
     "traitLimit": "Até {{count}} campos",
     "removeTrait": "Remover o campo {{field}} de todos os personagens",
     "removeTraitTitle": "Remover campo",
-    "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?"
+    "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?",
+    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça."
   },
   "storyMap": {
     "title": "Mapa da história",

@@ -231,3 +231,19 @@ they are embedded (`utils/fontSubset.ts`).
 
 `src/utils/pdfUnicodeFont.coverage.test.ts` holds a sentence per script and
 fails if a bundled font lacks a glyph for it.
+
+## Reading fonts: Atkinson Hyperlegible Mono and OpenDyslexic Mono
+
+Screen-only faces for the script page (Settings › Accessibility › Reading
+font). They never reach an export. Both are monospaced, and `screenplay.css`
+scales each with `size-adjust` to Courier's 0.6em cell, so a line holds the
+same characters and the page breaks on screen stay where the file puts them.
+
+- `atkinson-hyperlegible-mono-*.woff2` — Latin and Latin Extended, regular and
+  bold, upright and italic, from `@fontsource/atkinson-hyperlegible-mono`
+  5.3.1. SIL Open Font License 1.1 (`LICENSE-AtkinsonHyperlegibleMono.txt`).
+- `OpenDyslexicMono-Regular.woff2` — `OpenDyslexicMono-Regular.otf` from the
+  npm package `open-dyslexic` 1.0.3, saved as WOFF2 with fontTools. Bitstream
+  Vera licence with OpenDyslexic's changes under CC BY 3.0
+  (`LICENSE-OpenDyslexicMono.txt`). There is one weight; the browser draws bold
+  and italic from it.

@@ -1,3 +1,5 @@
+import AltTextField from './AltTextField';
+import { editableAltText } from '../utils/altText';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
@@ -220,11 +222,13 @@ const FormatPanel: React.FC<FormatPanelProps> = ({ editor, onClose }) => {
 
   // When an image node is selected, show image properties instead of text formatting.
   const nodeSel = editor.state.selection as unknown as { node?: { type: { name: string }; attrs: Record<string, unknown> } };
-  const selImage = nodeSel.node && nodeSel.node.type.name === 'screenplayImage' ? nodeSel.node : null;
+  // An AV storyboard frame has no width or alignment of its own, only its alt text.
+  const imageType = nodeSel.node?.type.name;
+  const selImage = nodeSel.node && (imageType === 'screenplayImage' || imageType === 'avImage') ? nodeSel.node : null;
   if (selImage) {
     const a = selImage.attrs as { width?: number | null; align?: string };
     const setImgAttr = (patch: Record<string, unknown>) =>
-      editor.chain().updateAttributes('screenplayImage', patch).run();
+      editor.chain().updateAttributes(imageType as string, patch).run();
     return (
       <div className="format-panel-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         <div className="format-panel" ref={panelRef} style={panelPos ? { position: 'fixed', left: panelPos.x, top: panelPos.y, margin: 0 } : undefined}>
@@ -233,6 +237,11 @@ const FormatPanel: React.FC<FormatPanelProps> = ({ editor, onClose }) => {
             <button className="format-panel-close" onClick={onClose} aria-label={t('formatPanel.closeImage')}>&times;</button>
           </div>
           <div className="format-panel-body">
+            <AltTextField
+              value={editableAltText(selImage.attrs)}
+              onChange={(next) => setImgAttr({ alt: next.alt || null, decorative: next.decorative })}
+            />
+            {imageType === 'screenplayImage' && <>
             <div className="format-row">
               <label className="format-label">{t('formatPanel.widthPx')}</label>
               <input
@@ -258,6 +267,7 @@ const FormatPanel: React.FC<FormatPanelProps> = ({ editor, onClose }) => {
                 ))}
               </div>
             </div>
+            </>}
           </div>
           <div className="format-panel-actions">
             <button className="format-primary" onClick={onClose}>{t('common:done')}</button>

@@ -81,7 +81,10 @@
       "thriller": "থ্রিলার",
       "war": "যুদ্ধ",
       "western": "ওয়েস্টার্ন"
-    }
+    },
+    "language": "ভাষা",
+    "languageHelp": "যে ভাষায় স্ক্রিপ্ট লেখা। এক্সপোর্ট করা ফাইল তা জানায়, যাতে স্ক্রিন রিডার সঠিক কণ্ঠে পড়ে।",
+    "languageFromText": "টেক্সট থেকে বুঝে নিন"
   },
   "treatment": {
     "placeholder": "আপনার ট্রিটমেন্ট লেখা শুরু করুন…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "EPUB ই-বুক হিসেবে রপ্তানি করুন",
     "exportEpubFailed": "EPUB রপ্তানি করা যায়নি",
-    "contents": "সূচিপত্র"
+    "contents": "সূচিপত্র",
+    "epubAccessibilitySummary": "শিরোনামসহ লেখা, পড়ার ক্রমে, সূচিপত্রসহ। কিছুই ঝলকায় না, নড়ে না বা শব্দ বাজায় না।"
   },
   "timeline": {
     "title": "গল্পের টাইমলাইন",
@@ -334,7 +338,10 @@
     "whoShort": "কে",
     "whoIsHere": "এখানে কে আছে, আর কী পরে",
     "thenJoin": ", তারপর ",
-    "noCostumeSet": "কোনো পোশাক ঠিক করা নেই"
+    "noCostumeSet": "কোনো পোশাক ঠিক করা নেই",
+    "pronunciation": "উচ্চারণ",
+    "pronunciationPlaceholder": "নামটি কীভাবে বলতে হয়, যেমন THLAN-vire",
+    "pronunciationHint": "টেবিল রিড নামটি যেখানেই আসুক এভাবেই বলে।"
   },
   "tags": {
     "title": "প্রোডাকশন ট্যাগ",
@@ -571,7 +578,8 @@
       "voiceProfile": "কণ্ঠের প্রোফাইল",
       "sampleDialogue": "নমুনা ডায়লগ",
       "color": "রং",
-      "highlight": "হাইলাইট"
+      "highlight": "হাইলাইট",
+      "pronunciation": "উচ্চারণ"
     },
     "placeholder": {
       "description": "পঞ্চাশের কোঠায় ক্লান্ত এক গোয়েন্দা, একটি পুরনো মামলা যাকে তাড়া করে ফেরে...",
@@ -585,7 +593,8 @@
       "sampleDialogueShort": "3-5টি প্রতিনিধিত্বকারী লাইন...",
       "relationship": "সম্পর্কটি বর্ণনা করুন...",
       "search": "চরিত্র খুঁজুন...",
-      "filterImages": "নাম দিয়ে ফিল্টার করুন..."
+      "filterImages": "নাম দিয়ে ফিল্টার করুন...",
+      "pronunciation": "নামটি কীভাবে বলতে হয়, যেমন shiv-AWN"
     },
     "selectCharacter": "চরিত্র বেছে নিন...",
     "imageUploaded": "ছবি আপলোড হয়েছে",
@@ -678,7 +687,8 @@
     "traitLimit": "সর্বোচ্চ {{count}}টি ক্ষেত্র",
     "removeTrait": "প্রতিটি চরিত্র থেকে {{field}} ফিল্ড সরান",
     "removeTraitTitle": "ফিল্ড সরান",
-    "removeTraitConfirm": "{{field}} ফিল্ড এবং এতে যা লেখা আছে তা প্রতিটি চরিত্র থেকে সরাবেন?"
+    "removeTraitConfirm": "{{field}} ফিল্ড এবং এতে যা লেখা আছে তা প্রতিটি চরিত্র থেকে সরাবেন?",
+    "pronunciationHint": "টেবিল রিড নামটি যেখানেই আসুক এভাবেই বলে।"
   },
   "storyMap": {
     "title": "গল্পের মানচিত্র",

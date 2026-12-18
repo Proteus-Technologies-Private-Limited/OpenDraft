@@ -81,7 +81,10 @@
       "thriller": "إثارة",
       "war": "حرب",
       "western": "ويسترن"
-    }
+    },
+    "language": "اللغة",
+    "languageHelp": "اللغة المكتوب بها النص. تُعلن الملفات المصدَّرة عنها، فتقرؤها قارئات الشاشة بالصوت الصحيح.",
+    "languageFromText": "استنتاجها من النص"
   },
   "treatment": {
     "placeholder": "ابدأ كتابة المعالجة…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "تصدير ككتاب إلكتروني EPUB",
     "exportEpubFailed": "تعذّر تصدير ملف EPUB",
-    "contents": "المحتويات"
+    "contents": "المحتويات",
+    "epubAccessibilitySummary": "نص بعناوين، بترتيب القراءة، مع جدول محتويات. لا شيء يومض أو يتحرك أو يصدر صوتًا."
   },
   "timeline": {
     "title": "الخط الزمني للقصة",
@@ -362,7 +366,10 @@
     "whoShort": "مَن",
     "whoIsHere": "مَن هنا، وبأي زيّ",
     "thenJoin": "، ثم ",
-    "noCostumeSet": "لم يُحدَّد زيّ"
+    "noCostumeSet": "لم يُحدَّد زيّ",
+    "pronunciation": "النطق",
+    "pronunciationPlaceholder": "كيف يُنطق الاسم، مثلًا THLAN-vire",
+    "pronunciationHint": "تنطق القراءة الجماعية الاسم بهذه الطريقة أينما ورد."
   },
   "tags": {
     "title": "وسوم الإنتاج",
@@ -623,7 +630,8 @@
       "voiceProfile": "ملف الصوت",
       "sampleDialogue": "حوار نموذجي",
       "color": "اللون",
-      "highlight": "التمييز"
+      "highlight": "التمييز",
+      "pronunciation": "النطق"
     },
     "placeholder": {
       "description": "محقق مرهق في الخمسينيات، تطارده قضية قديمة...",
@@ -637,7 +645,8 @@
       "sampleDialogueShort": "3-5 أسطر ممثِّلة...",
       "relationship": "صِف العلاقة...",
       "search": "ابحث في الشخصيات...",
-      "filterImages": "صفّ حسب الاسم..."
+      "filterImages": "صفّ حسب الاسم...",
+      "pronunciation": "كيف يُنطق الاسم، مثلًا shiv-AWN"
     },
     "selectCharacter": "اختر شخصية...",
     "imageUploaded": "رُفعت الصورة",
@@ -742,7 +751,8 @@
     "traitLimit": "حتى {{count}} حقلًا",
     "removeTrait": "إزالة حقل {{field}} من كل الشخصيات",
     "removeTraitTitle": "إزالة الحقل",
-    "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟"
+    "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟",
+    "pronunciationHint": "تنطق القراءة الجماعية الاسم بهذه الطريقة أينما ورد."
   },
   "storyMap": {
     "title": "خريطة القصة",

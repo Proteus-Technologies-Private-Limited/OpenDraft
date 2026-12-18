@@ -17,6 +17,8 @@ import { applyStandardEdits, buildTitlePageBlocks, customizeTitlePageBlocks, der
 import { measureImageFile } from '../utils/imageLines';
 import { customTitleBlockLines, readCustomTitleFields } from '../utils/customTitlePage';
 import CustomTitlePageEditor from './CustomTitlePageEditor';
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { showToast } from './Toast';
 import Select from './Select';
 import { confirmAction } from '../utils/confirmAction';
@@ -28,7 +30,7 @@ const TpImageThumb: React.FC<{ attrs: Record<string, unknown>; align?: boolean }
   if (!url) return null;
   const a = align ? ((attrs.align as string) || 'center') : 'center';
   const margin = a === 'left' ? '3px auto 3px 0' : a === 'right' ? '3px 0 3px auto' : '3px auto';
-  return <img src={url} alt="" style={{ maxWidth: '70%', maxHeight: 70, display: 'block', margin }} />;
+  return <img src={url} alt={exportAlt(readAltText(attrs))} style={{ maxWidth: '70%', maxHeight: 70, display: 'block', margin }} />;
 };
 
 interface Props {
@@ -567,7 +569,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
                     ...imagesAbove.map((attrs, idx) => ({ attrs, above: true, idx })),
                     ...imagesBelow.map((attrs, idx) => ({ attrs, above: false, idx })),
                   ].map((row, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, border: '1px solid var(--fd-border, #ddd)', borderRadius: 4, padding: 4 }}>
+                    <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, border: '1px solid var(--fd-border, #ddd)', borderRadius: 4, padding: 4 }}>
                       <div style={{ width: 48, flex: '0 0 auto' }}><TpImageThumb attrs={row.attrs} /></div>
                       <Select
                         className="props-input"
@@ -593,6 +595,15 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
                       <button type="button" className="tp-sync-btn" style={{ marginTop: 0 }} onClick={() => removeImg(row.above, row.idx)}>
                         ✕
                       </button>
+                      <AltTextField
+                        className="tp-image-alt"
+                        name={t('titlePage.imageNumber', { number: i + 1 })}
+                        value={editableAltText(row.attrs)}
+                        onChange={(next) => editImages((a, b) => {
+                          const list = row.above ? a : b;
+                          list[row.idx] = { ...list[row.idx], alt: next.alt || null, decorative: next.decorative };
+                        })}
+                      />
                     </div>
                   ))}
                 </div>

@@ -18,7 +18,7 @@ import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './p
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { resolveImageUrl, loadImageData } from './imageAsset';
-import { jsonBlockRuns, jsonBlockText } from './nodeText';
+import { jsonBlockRuns } from './nodeText';
 import { parseCssColor } from './inkColor';
 import { lineRevision, revisionMarkXPt } from './revisionPdf';
 import { blockRevision } from './revisionExport';
@@ -66,7 +66,11 @@ import { withElementNumbers, elementNumberOf, numberingRulesOf } from './element
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
 import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
-import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
+import { addBookmarks, placeBookmarks, scriptBookmarks, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
+import { documentLanguage } from './documentLanguage';
+import { tagPdf, type PdfRole, type TagOptions } from './pdfTags';
+import { cleanLanguageTag } from './languageNames';
+import { exportAlt, readAltText } from './altText';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
 import { besideSpeechIds, columnCharsPerLine, templateColumns } from './speechBeside';
@@ -963,6 +967,19 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     ...landscapeOption(pageWidthPt, pageHeightPt),
     ...(encryption ? { encryption } : {}),
   });
+  // Tagged for screen readers (utils/pdfTags): headings, paragraphs and
+  // pictures in reading order; headers, page numbers and marks are skipped.
+  // Pages composed onto sheets keep no structure, so those files are not.
+  const tags = options?.pageSelection?.twoUp || options?.sheet
+    ? null
+    : tagPdf(pdf, { language: documentLanguage(doc), title });
+  const tag = (role: PdfRole, draw: () => void, opts?: TagOptions): void => (tags ? tags.tag(role, draw, opts) : draw());
+  /** A picture: described, or skipped when the writer marked it decorative. */
+  const tagPicture = (attrs: Record<string, unknown> | undefined, draw: () => void): void => {
+    const alt = readAltText(attrs);
+    if (!tags || alt.decorative) draw();
+    else tags.tag('Figure', draw, exportAlt(alt));
+  };
 
   // Printing notes reach a file only when the writer asked them to. One flag,
   // read from the same resolver the editor reads, so turning it off restores
@@ -1275,7 +1292,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         if (im && y + im.hPt <= bottom) {
           const align = (it.attrs?.align as string) || 'center';
           const x = align === 'left' ? leftX : align === 'right' ? rightX - im.wPt : centerX - im.wPt / 2;
-          pdf.addImage(im.dataUrl, 'PNG', x, y, im.wPt, im.hPt);
+          tagPicture(it.attrs, () => pdf.addImage(im.dataUrl, 'PNG', x, y, im.wPt, im.hPt));
         } else if (im) {
           droppedImages++;
         }
@@ -1303,7 +1320,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             const pieces = drawnPieces(line, it.font, fonts, { freeFlow: true });
             const w = measurePieces(pdf, pieces, isTitle, false);
             const startX = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
-            drawPieces(pdf, pieces, startX, y + lineH, isTitle, false);
+            tag(isTitle ? 'H1' : 'P', () => drawPieces(pdf, pieces, startX, y + lineH, isTitle, false));
           } else if (line) {
             dropped++;
           }
@@ -1429,10 +1446,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
           ? noteEntryLabel(plan!.settings.startAt + Math.max(0, fill.slices.indexOf(slice)), plan!.settings.numberFormat)
           : entry.entryLabel;
       const lines = noteLines(entry, label);
-      for (const line of lines.slice(slice.fromLine, slice.fromLine + slice.lines)) {
-        renderLine(pdf, line, leftPt, y, fonts);
-        y += LINE_HEIGHT_PT;
-      }
+      tag('Note', () => {
+        for (const line of lines.slice(slice.fromLine, slice.fromLine + slice.lines)) {
+          renderLine(pdf, line, leftPt, y, fonts);
+          y += LINE_HEIGHT_PT;
+        }
+      });
     }
   }
 
@@ -1502,6 +1521,24 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     if (isFirstElement || currentY <= topMarginPt || node.continuation) return false;
     return startsOwnPage({ type: node.typeName, attrs: node.attrs }, forceBreakIds, { lockedPages: true });
   }
+
+  const hasActs = (doc.content ?? []).some((n) => n.type === 'newAct');
+  /** What an element is to a screen reader: acts and scenes are headings, under the title; the rest paragraphs. */
+  const roleOf = (n: NodeInfo): PdfRole =>
+    n.typeName === 'newAct' ? 'H2' : n.typeName === 'sceneHeading' ? (hasActs ? 'H3' : 'H2') : 'P';
+  /**
+   * How an element is read: a numbered scene heading with its number, which
+   * is drawn in the margins, and a line marked as another language in it.
+   */
+  const tagOptions = (n: NodeInfo): TagOptions => {
+    const lang = cleanLanguageTag(n.attrs?.lang);
+    return {
+      ...(n.typeName === 'sceneHeading' && options?.sceneNumbersVisible && n.attrs?.sceneNumber
+        ? { actualText: `${String(n.attrs.sceneNumber)} ${n.plainText.trim()}` }
+        : {}),
+      ...(lang ? { lang } : {}),
+    };
+  };
 
   /** A scene heading's number, either side of it, when numbers are shown. */
   function drawSceneNumbers(node: NodeInfo, topY: number): void {
@@ -1619,6 +1656,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         };
         if (forcedBreak) newPage();
         if (!isFirstElement && currentY > topMarginPt) currentY += sbPt;
+        // Each speech is one element, read whole, left column then right,
+        // however its lines are drawn row by row across the two.
+        const dualElements = tags ? columns.map((children) => children.map(() => tags.element('P'))) : null;
         let from = 0;
         while (from < rows.length) {
           let to = fitDualRows(
@@ -1654,7 +1694,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
               const child = columns[cell.column][cell.child];
               const [left, right] = dualChildBounds(cell.column, cell.type);
               const runs = dualRowRuns(markedRuns[cell.column][cell.child], cell.drawFrom, cell.drawTo);
-              renderElement(
+              const draw = () => renderElement(
                 pdf,
                 wrapForDrawing(runs, Infinity, printStyle(cell.type).uppercase),
                 left * PTS_PER_INCH,
@@ -1664,6 +1704,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
                 fonts,
                 revisionMarkX,
               );
+              const element = dualElements?.[cell.column][cell.child];
+              if (tags && element) tags.mark(element, draw);
+              else draw();
               if (child.number && cell.from === 0)
                 drawElementNumber(pdf, child.number, left * PTS_PER_INCH, currentY, fonts);
             }
@@ -1717,10 +1760,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
           const wrapped = wrapForDrawing(
             child.runs, dualCharsPerLine(child.type), printStyle(child.type).uppercase,
           );
-          renderElement(
+          tag('P', () => renderElement(
             pdf, wrapped, leftIn * PTS_PER_INCH, rightIn * PTS_PER_INCH, y, printStyle(child.type).align, fonts,
             revisionMarkX,
-          );
+          ));
           if (child.number) drawElementNumber(pdf, child.number, leftIn * PTS_PER_INCH, y, fonts);
           y += wrapped.length * LINE_HEIGHT_PT;
         }
@@ -1749,7 +1792,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
           {
             pdf,
             drawLine: (line, xPt, yPt) => {
-              renderLine(pdf, line as TextRun[], xPt, yPt, fonts);
+              tag('P', () => renderLine(pdf, line as TextRun[], xPt, yPt, fonts));
               // Same margin as the rest of the script — not beside the cell.
               drawRevisionMark(pdf, line as TextRun[], yPt, fonts, revisionMarkX);
             },
@@ -1810,7 +1853,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         let x = contentLeft;
         if (img.align === 'center') x = (contentLeft + contentRight) / 2 - img.wPt / 2;
         else if (img.align === 'right') x = contentRight - img.wPt;
-        pdf.addImage(img.dataUrl, 'PNG', x, currentY, img.wPt, img.hPt);
+        const imageY = currentY;
+        tagPicture(node.attrs, () => pdf.addImage(img.dataUrl, 'PNG', x, imageY, img.wPt, img.hPt));
         place(node.srcIndex, currentY, currentY + img.hPt);
         currentY += img.hPt;
         isFirstElement = false;
@@ -1929,10 +1973,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       }
       const dIndents = indentsOf(dNode.typeName, elementKey(dNode));
       if (withSpaceBefore) currentY += part.sbPt;
-      renderElement(
+      tag(roleOf(dNode), () => renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
         currentY, printStyle(elementKey(dNode)).align, fonts, revisionMarkX, part.lineHeightPt,
-      );
+      ), tagOptions(dNode));
       const partLead = (part.lineHeightPt - LINE_HEIGHT_PT) / 2;
       const partNumber = elementNumberOf(dNode);
       if (partNumber) drawElementNumber(pdf, partNumber, dIndents[0] * PTS_PER_INCH, currentY + partLead, fonts);
@@ -2090,7 +2134,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
 
     // Render the element
-    renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt);
+    tag(roleOf(node), () => renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt), tagOptions(node));
     const number = elementNumberOf(node);
     if (number) drawElementNumber(pdf, number, leftPt, currentY + leadPt, fonts);
 
@@ -2130,7 +2174,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       if (page.hasHeading) {
         const heading = 'NOTES';
         const x = (endnoteLeftPt + endnoteRightPt) / 2 - measurePlain(pdf, heading, fonts) / 2;
-        drawPlain(pdf, heading, x, y, fonts, {});
+        tag('H2', () => drawPlain(pdf, heading, x, y, fonts, {}));
         y += ENDNOTE_HEADING_LINES * LINE_HEIGHT_PT;
       }
       for (const slice of page.slices) {
@@ -2138,10 +2182,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         if (!entry) continue;
         const lines = noteLines(entry, slice.isStart ? entry.entryLabel : null);
         // Only this slice's share of the note; the rest is on the next sheet.
-        for (const line of lines.slice(slice.fromLine, slice.fromLine + slice.lines)) {
-          renderLine(pdf, line, endnoteLeftPt, y, fonts);
-          y += LINE_HEIGHT_PT;
-        }
+        tag('Note', () => {
+          for (const line of lines.slice(slice.fromLine, slice.fromLine + slice.lines)) {
+            renderLine(pdf, line, endnoteLeftPt, y, fonts);
+            y += LINE_HEIGHT_PT;
+          }
+        });
       }
     }
   }
@@ -2252,7 +2298,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   if (keep) {
     // Back to front, so deleting a sheet does not renumber the ones still to go.
     for (let sheet = totalSheets; sheet >= 1; sheet--) {
-      if (!keep.has(sheet)) pdf.deletePage(sheet);
+      if (!keep.has(sheet)) {
+        if (tags) tags.deletePage(sheet);
+        else pdf.deletePage(sheet);
+      }
     }
   }
 
@@ -2272,7 +2321,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   setDocumentInfo(pdf, {
     title,
     author: titlePagePrinted ? titlePageAuthor(content) : '',
-    language: scriptLanguage(content.map((n) => jsonBlockText(n)).join('\n')),
+    language: documentLanguage(doc),
     encrypted: !!encryption,
   });
 

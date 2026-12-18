@@ -10,10 +10,17 @@
  *    asks for more contrast (`prefers-contrast: more`).
  *  - `data-text-spacing="on"` applies WCAG 1.4.12 spacing to the interface.
  *    The script page keeps its format's spacing, which is what prints.
+ *  - `data-reading-font` draws the script page in a reading face (Atkinson
+ *    Hyperlegible Mono or OpenDyslexic Mono) on screen only; exports keep the
+ *    script's own font.
  */
 import { create } from 'zustand';
 
 export type ContrastPreference = 'system' | 'more' | 'standard';
+
+/** The face the script page is drawn in on this screen: the script's own, or a reading font. */
+export type ReadingFont = 'script' | 'atkinson' | 'opendyslexic';
+export const READING_FONTS: readonly ReadingFont[] = ['script', 'atkinson', 'opendyslexic'];
 
 export interface AccessibilityPrefs {
   contrast: ContrastPreference;
@@ -26,6 +33,7 @@ export interface AccessibilityPrefs {
    * alone; every command still has a button. WCAG 2.1.4.
    */
   singleKeyShortcuts: boolean;
+  readingFont: ReadingFont;
 }
 
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
@@ -37,6 +45,7 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   textSpacing: false,
   announceNavigation: true,
   singleKeyShortcuts: true,
+  readingFont: 'script',
 };
 
 const CONTRASTS: readonly ContrastPreference[] = ['system', 'more', 'standard'];
@@ -54,6 +63,7 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
     return prefs;
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
+  if (READING_FONTS.includes(parsed.readingFont as ReadingFont)) prefs.readingFont = parsed.readingFont as ReadingFont;
   for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
@@ -90,6 +100,7 @@ export function applyAccessibility(
 ): void {
   root.setAttribute('data-contrast', contrastIsMore(prefs.contrast, systemMore) ? 'more' : 'standard');
   root.setAttribute('data-text-spacing', prefs.textSpacing ? 'on' : 'off');
+  root.setAttribute('data-reading-font', prefs.readingFont);
 }
 
 interface AccessibilityState extends AccessibilityPrefs {

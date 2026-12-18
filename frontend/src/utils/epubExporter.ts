@@ -19,6 +19,50 @@ export interface EpubOptions {
   /** Fixed for tests; a fresh one otherwise. */
   identifier?: string;
   modified?: Date;
+  /** A sentence for readers on how accessible the book is, in the reader's language. */
+  accessibilitySummary?: string;
+}
+
+/** What makes an e-book accessible, for `epubAccessibilityMetadata`. */
+export interface EpubAccessibility {
+  /** Pictures in the book, each with alt text or marked decorative. */
+  images?: boolean;
+  /** A page list matched to a printed edition. */
+  pageList?: boolean;
+  /** Recorded narration synchronised with the text (Media Overlays). */
+  narration?: boolean;
+  summary?: string;
+}
+
+/**
+ * The package metadata EPUB Accessibility 1.1 asks for, and the European
+ * Accessibility Act's e-book rules rely on: how the book is read, what helps,
+ * that nothing in it is a hazard, a summary for people choosing a book, and
+ * the claim that it meets WCAG 2.2 AA, made by the app that wrote it.
+ *
+ * Every EPUB the app writes holds plain text in headings and paragraphs, in
+ * reading order, with a table of contents, and pictures only with alt text;
+ * an exporter that adds more says so through `features`.
+ */
+export function epubAccessibilityMetadata(features: EpubAccessibility = {}): string {
+  const meta = (property: string, value: string) => `<meta property="${property}">${esc(value)}</meta>`;
+  const modes = ['textual', ...(features.images ? ['visual'] : []), ...(features.narration ? ['auditory'] : [])];
+  const helps = [
+    'structuralNavigation', 'tableOfContents', 'readingOrder', 'displayTransformability',
+    ...(features.images ? ['alternativeText'] : []),
+    ...(features.pageList ? ['pageNavigation', 'printPageNumbers'] : []),
+    ...(features.narration ? ['synchronizedAudioText'] : []),
+  ];
+  return [
+    ...modes.map((m) => meta('schema:accessMode', m)),
+    meta('schema:accessModeSufficient', 'textual'),
+    ...(features.narration ? [meta('schema:accessModeSufficient', 'auditory')] : []),
+    ...helps.map((f) => meta('schema:accessibilityFeature', f)),
+    meta('schema:accessibilityHazard', 'none'),
+    ...(features.summary ? [meta('schema:accessibilitySummary', features.summary)] : []),
+    meta('dcterms:conformsTo', 'EPUB Accessibility 1.1 - WCAG 2.2 Level AA'),
+    meta('a11y:certifiedBy', 'OpenDraft'),
+  ].join('\n    ');
 }
 
 interface Chapter { title: string; blocks: JSONContent[] }
@@ -191,6 +235,7 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
     <dc:title>${esc(title)}</dc:title>${creator}
     <dc:language>${esc(lang)}</dc:language>
     <meta property="dcterms:modified">${modified}</meta>
+    ${epubAccessibilityMetadata({ summary: options.accessibilitySummary })}
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>

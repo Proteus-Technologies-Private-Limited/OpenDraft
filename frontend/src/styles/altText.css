@@ -1,0 +1,6 @@
+/* The alt text box shared by every picture (components/AltTextField). */
+.alt-text-field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; min-width: 0; }
+.alt-text-field > label:first-child { font-size: 12px; font-weight: 600; color: var(--fd-text); }
+.alt-text-field textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 13px; }
+.alt-text-field .alt-text-help { font-size: 11px; color: var(--fd-text-muted); }
+.alt-text-field .alt-text-decorative { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fd-text); }

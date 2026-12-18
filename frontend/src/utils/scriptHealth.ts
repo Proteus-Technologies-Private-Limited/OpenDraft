@@ -10,10 +10,11 @@ import { isNonPrintingType } from './nonPrinting';
 import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
+import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong';
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck;
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -45,6 +46,8 @@ export interface HealthOptions {
   notes: readonly HealthNote[];
   /** Checked only when the format names a page range. */
   length?: ScriptLength;
+  /** The accessibility checks' view of the rest of the project; absent = those checks are off. */
+  accessibility?: AccessibilityInput;
 }
 
 export function healthOptionsForFormat(
@@ -206,6 +209,11 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
       flush();
     };
     scan(doc, 0, null);
+  }
+  if (options.accessibility) {
+    for (const finding of accessibilityFindings(doc, options.accessibility, excerpt)) {
+      findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null });
+    }
   }
   const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;
   const addNote = (note: HealthNote, check: HealthCheck, text: string, reference?: string) => {
