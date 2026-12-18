@@ -921,6 +921,16 @@ function computeBreaksUnlabelled(
       if (blockEnd === speechAt) speechAt = -1;
     }
 
+    /**
+     * A speech of several paragraphs that is taller than a whole page even
+     * with its name at the top of one. Moving it to the next page whole is
+     * not enough: it has to turn again there, or the page holds more lines
+     * than it has and the PDF draws the rest below the foot of the sheet. An
+     * oversized single paragraph (`oversizedSpeech`) already gets this retry;
+     * this is the same for a speech whose paragraphs are each short.
+     */
+    const tallSpeech = speechAt >= 0 && !oversizedSpeech && blockLines - node.spaceBefore > linesPerPage;
+
     // Force break: the template can require certain elements to start a new page
     // (e.g. sitcom sceneHeading, TV newAct), or the writer can flag a single
     // element manually via Format → Start On New Page.
@@ -1055,7 +1065,7 @@ function computeBreaksUnlabelled(
     // else than on screen (issue #123).
     const printsNothing = isNonPrintingType(node.typeName);
 
-    if (!printsNothing && (forceBreak || lineCount + blockLines > capacity) && (lineCount > 0 || oversizedSpeech)) {
+    if (!printsNothing && (forceBreak || lineCount + blockLines > capacity) && (lineCount > 0 || oversizedSpeech || tallSpeech)) {
 
       // Try to split character+dialogue blocks. A forced break is never split —
       // the whole point is that the element opens a page of its own.
@@ -1198,6 +1208,16 @@ function computeBreaksUnlabelled(
         }
       }
 
+      // A tall speech that already opens its page and still found no place to
+      // turn (no boundary leaves two lines on each side) is laid out where it
+      // is: a break here would only put an empty page in front of it.
+      if (tallSpeech && lineCount === 0 && !forceBreak) {
+        lineCount += blockLines - node.spaceBefore;
+        if (plan && blockNotes.length > 0) pageNotes = pageNotes.concat(blockNotes);
+        i = blockEnd + 1;
+        continue;
+      }
+
       // Default: push entire block to next page. The block's notes go with it,
       // which is exactly why the page's reservation is unchanged by having
       // considered it.
@@ -1212,7 +1232,7 @@ function computeBreaksUnlabelled(
         pageNotes = blockNotes;
       }
       pageNumber++;
-      if (oversizedSpeech && lineCount > 0) {
+      if ((oversizedSpeech || tallSpeech) && lineCount > 0) {
         // Retry the speech on the fresh sheet instead of swallowing all its
         // fragments into one overflowing block. Forced breaks are now satisfied.
         lineCount = 0;

@@ -2001,23 +2001,40 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       parts[0].heightPt -= parts[0].sbPt;
       parts[0].sbPt = 0;
     };
+    /**
+     * A speech of several paragraphs taller than a whole page even with its
+     * name at the top of one: like an oversized paragraph it has to turn again
+     * on the page it is moved to, or the rest is drawn below the foot of the
+     * sheet and lost. The same test as `computeBreaks` makes, in lines.
+     */
+    const tallSpeech = speechAt >= 0 && !oversizedSpeech
+      && blockHeightPt - parts[0].sbPt > linesPerPage * LINE_HEIGHT_PT + 0.01;
     if (forcedBreak) {
       // The break is satisfied; an oversized speech still needs pagination.
       breakForBlock();
-      if (oversizedSpeech) dropOpeningSpace();
+      if (oversizedSpeech || tallSpeech) dropOpeningSpace();
     }
     if (
-      (!forcedBreak || oversizedSpeech) && currentY + blockHeightPt > bottomPt() &&
-      (currentY > topMarginPt || oversizedSpeech)
+      (!forcedBreak || oversizedSpeech || tallSpeech) && currentY + blockHeightPt > bottomPt() &&
+      (currentY > topMarginPt || oversizedSpeech || tallSpeech)
     ) {
       let splitAfter = speechAt >= 0 ? chooseDialogueSplit() : -1;
-      if (oversizedSpeech && speechAt >= 0 && splitAfter < 0 && currentY > topMarginPt) {
+      if ((oversizedSpeech || tallSpeech) && speechAt >= 0 && splitAfter < 0 && currentY > topMarginPt) {
         breakForBlock();
         dropOpeningSpace();
         splitAfter = speechAt >= 0 ? chooseDialogueSplit() : -1;
       }
 
       if (splitAfter > 0) {
+        /**
+         * Whether (MORE) can go on the line under the last one drawn. A speech
+         * that fills the page to its last line leaves no such line inside the
+         * text area, and the label used to be dropped there — the next page
+         * still opened with CONT'D, and the editor, which sets (MORE) in the
+         * bottom margin, still showed it. The margin has room for it unless
+         * this page's footnotes are printed in it.
+         */
+        const moreFits = () => currentY + LINE_HEIGHT_PT <= bottomPt() || reserveLines() === 0;
         // The head, then the paragraphs that stay on this page.
         for (let p = 0; p <= splitAfter; p++) drawPart(parts[p]);
         isFirstElement = false;
@@ -2025,7 +2042,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         const charIndents = indentsOf('character', 'character');
         const charLeftPt = charIndents[0] * PTS_PER_INCH;
         const charName = nodes[parts[speechAt].nodeIndex].plainText.trim().toUpperCase();
-        if (mc.dialogueBreakContd && currentY + LINE_HEIGHT_PT <= bottomPt()) {
+        if (mc.dialogueBreakContd && moreFits()) {
           drawPlain(pdf, mc.moreText, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
         }
 
@@ -2054,7 +2071,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             // Incoming notes travel with their paragraph; they must not shrink
             // the sheet we are about to close or erase room reserved for MORE.
             for (const entry of arriving) pageEntries = pageEntries.filter((e) => e !== entry);
-            if (mc.dialogueBreakContd && currentY + LINE_HEIGHT_PT <= bottomPt()) {
+            if (mc.dialogueBreakContd && moreFits()) {
               drawPlain(pdf, mc.moreText, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
             }
             if (oversizedSpeech) newPage();
@@ -2073,8 +2090,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         continue;
       }
       // Either it is not a speech, or no boundary leaves enough on both sides:
-      // the whole block moves down together.
-      breakForBlock();
+      // the whole block moves down together — unless it is a tall speech that
+      // already opens its page, which a break would only put an empty page in
+      // front of (`computeBreaks` lays it out where it is too).
+      if (!(tallSpeech && currentY <= topMarginPt)) breakForBlock();
     }
 
     // Space before — unless the element has just landed at the top of a page.
