@@ -181,7 +181,12 @@
     "timeline": "టైమ్‌లైన్",
     "showTimeline": "సన్నివేశ టైమ్‌లైన్ చూపండి",
     "hideTimeline": "సన్నివేశ టైమ్‌లైన్ దాచండి",
-    "print": "ముద్రించు…"
+    "print": "ముద్రించు…",
+    "select": "ఎంచుకో",
+    "selectTip": "ఒకే రంగు ఇవ్వడానికి కార్డులు ఎంచుకోండి",
+    "selectedCount": "ఎంచుకున్నవి: {{count}}",
+    "selectCard": "సన్నివేశం {{number}} ఎంచుకో: {{heading}}",
+    "coloredCards": "రంగు వేసిన కార్డులు: {{count}}"
   },
   "outline": {
     "title": "అవుట్‌లైన్",

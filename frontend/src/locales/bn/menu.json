@@ -140,7 +140,8 @@
     "betaUpdatesOff": "এখন থেকে শুধু স্থিতিশীল রিলিজের খবর পাবেন।",
     "revisionMarksCleared": "রিভিশন চিহ্ন মুছে ফেলা হয়েছে",
     "clearRevisionMarksFailed": "রিভিশন চিহ্ন মোছা যায়নি: {{message}}",
-    "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{message}}"
+    "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{message}}",
+    "noFormattingToRemove": "এখানে সরানোর মতো ফরম্যাটিং নেই"
   },
   "dialogs": {
     "saveToFileTitle": "ফাইলে সংরক্ষণ",
@@ -260,7 +261,9 @@
     "spellCheck": "বানান পরীক্ষা…",
     "autoWritingSuggestions": "স্বয়ংক্রিয় লেখার পরামর্শ",
     "writingSuggestions": "লেখার পরামর্শ…",
-    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…"
+    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…",
+    "sceneVersions": "দৃশ্যের সংস্করণ…",
+    "sceneVersionsTip": "যেসব দৃশ্যের অন্য সংস্করণ আছে তার তালিকা, সেগুলোর মধ্যে বদলান ও তালিকা কপি করুন"
   },
   "format": {
     "format": "ফরম্যাট",
@@ -327,7 +330,9 @@
     "lineSpacing": "লাইনের ব্যবধান…",
     "lineSpacingTip": "লাইনের মধ্যের জায়গা বাড়ান এবং প্রয়োগের আগে পাতার সংখ্যা দেখুন",
     "draftStyle": "খসড়ার ধরন…",
-    "draftStyleTip": "এক ধাপে spec খসড়া ও প্রোডাকশন খসড়ার মধ্যে বদলান"
+    "draftStyleTip": "এক ধাপে spec খসড়া ও প্রোডাকশন খসড়ার মধ্যে বদলান",
+    "removeFormatting": "ফরম্যাটিং সরান",
+    "removeFormattingTip": "নির্বাচিত অংশ থেকে, বা কিছু নির্বাচিত না থাকলে পুরো লাইন থেকে, বোল্ড, ইটালিক, আন্ডারলাইন, হাইলাইট, রং, আকার ও ফন্ট সরায়। নোট, ট্যাগ ও সংশোধন চিহ্ন থাকে।"
   },
   "view": {
     "view": "দেখা",
@@ -458,7 +463,9 @@
     "characterArcsTip": "প্রতিটি দৃশ্যে প্রতিটি চরিত্র কোথায় দাঁড়িয়ে, একটি গ্রিডে",
     "storyBible": "গল্পের বাইবেল…",
     "storyBibleTip": "প্রপস, স্থান, নিয়ম ও গল্পের জগৎ, একে অপরের সঙ্গে ও চরিত্রদের সঙ্গে যুক্ত",
-    "thesaurus": "সমার্থক শব্দকোষ…"
+    "thesaurus": "সমার্থক শব্দকোষ…",
+    "omittedScenes": "বাদ দেওয়া দৃশ্য…",
+    "omittedScenesTip": "বাদ দেওয়া দৃশ্যের নম্বর অনুযায়ী তালিকা ও তার কপি"
   },
   "help": {
     "help": "সহায়তা",

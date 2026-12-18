@@ -250,5 +250,23 @@
       "comment": "تبصرہ",
       "other": "نشان"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "منظر کے ورژن",
+    "versionsIntro": "ایک سے زیادہ ورژن والے مناظر۔ دکھایا گیا ورژن وہی ہے جو اسکرپٹ میں ہے۔",
+    "versionsEmpty": "ابھی کسی منظر کا دوسرا ورژن نہیں۔ {{path}} سے ایک بنائیں۔",
+    "omittedTitle": "حذف شدہ مناظر",
+    "omittedIntro": "«{{command}}» سے کاٹے گئے مناظر۔ ان کے نمبر برقرار رہتے ہیں۔",
+    "omittedEmpty": "کوئی منظر حذف نہیں ہوا۔",
+    "number": "منظر",
+    "heading": "سرخی",
+    "version": "ورژن",
+    "versionOf": "{{count}} میں سے {{version}}",
+    "previous": "{{heading}} کا پچھلا ورژن",
+    "next": "{{heading}} کا اگلا ورژن",
+    "goTo": "منظر {{number}} پر جائیں",
+    "copy": "کلپ بورڈ پر کاپی کریں",
+    "copied": "فہرست کاپی ہو گئی",
+    "copyFailed": "فہرست کاپی نہیں ہو سکی"
   }
 }

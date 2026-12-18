@@ -85,6 +85,8 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
+import SceneListDialog from './SceneListDialog';
+import { removeFormattingTransaction } from '../editor/removeFormatting';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
@@ -1218,6 +1220,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
+  const [sceneListKind, setSceneListKind] = useState<'versions' | 'omitted' | null>(null);
   const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
@@ -1910,6 +1913,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * it does nothing — the menu is built once, not on every cursor move, so its
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
+  /** Format → Remove Formatting (editor/removeFormatting). */
+  const handleRemoveFormatting = () => {
+    if (!editor) return;
+    const tr = removeFormattingTransaction(editor.state);
+    if (tr) editor.view.dispatch(tr);
+    else showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    editor.commands.focus();
+  };
+
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',
@@ -3816,6 +3828,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
             { label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
             { label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneListKind('versions'), disabled: !editor },
           ],
         },
         {
@@ -3898,6 +3912,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
+        },
+        {
+          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
           icon: <FaAlignLeft />, label: t('menu:format.alignment'),
@@ -4365,6 +4383,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 : t('menu:tools.omitSceneTipUnlocked'),
               action: handleOmitScene,
               disabled: !editor || !sceneNumbersLocked,
+            },
+            {
+              icon: <FaListUl />, label: t('menu:tools.omittedScenes'), title: t('menu:tools.omittedScenesTip'),
+              action: () => setSceneListKind('omitted'), disabled: !editor,
             },
             { separator: true, label: '' },
             {
@@ -5215,6 +5237,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {draftStyleOpen && canEditDocumentFormat && (
       <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
+    )}
+    {sceneListKind && editor && (
+      <SceneListDialog editor={editor} kind={sceneListKind} onClose={() => setSceneListKind(null)} />
     )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog

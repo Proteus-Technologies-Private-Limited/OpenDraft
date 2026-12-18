@@ -181,7 +181,12 @@
     "timeline": "காலவரிசை",
     "showTimeline": "காட்சி காலவரிசையைக் காட்டு",
     "hideTimeline": "காட்சி காலவரிசையை மறை",
-    "print": "அச்சிடு…"
+    "print": "அச்சிடு…",
+    "select": "தேர்ந்தெடு",
+    "selectTip": "ஒரே நிறம் தர அட்டைகளைத் தேர்ந்தெடுங்கள்",
+    "selectedCount": "தேர்ந்தவை: {{count}}",
+    "selectCard": "காட்சி {{number}} தேர்ந்தெடு: {{heading}}",
+    "coloredCards": "நிறமிட்ட அட்டைகள்: {{count}}"
   },
   "outline": {
     "title": "அவுட்லைன்",

@@ -160,7 +160,8 @@
     "betaUpdatesOff": "ستصلك إشعارات الإصدارات المستقرة فقط.",
     "revisionMarksCleared": "مُسحت علامات المراجعة",
     "clearRevisionMarksFailed": "تعذّر مسح علامات المراجعة: {{message}}",
-    "switchWindowFailed": "تعذّر تبديل النوافذ: {{message}}"
+    "switchWindowFailed": "تعذّر تبديل النوافذ: {{message}}",
+    "noFormattingToRemove": "لا يوجد تنسيق لإزالته هنا"
   },
   "dialogs": {
     "saveToFileTitle": "حفظ في ملف",
@@ -280,7 +281,9 @@
     "spellCheck": "التدقيق الإملائي…",
     "autoWritingSuggestions": "اقتراحات الكتابة التلقائية",
     "writingSuggestions": "اقتراحات الكتابة…",
-    "grammarSpellingSettings": "إعدادات القواعد والإملاء…"
+    "grammarSpellingSettings": "إعدادات القواعد والإملاء…",
+    "sceneVersions": "نسخ المشاهد…",
+    "sceneVersionsTip": "اعرض المشاهد التي لها نسخ أخرى، وبدّل بينها وانسخ القائمة"
   },
   "format": {
     "format": "تنسيق",
@@ -347,7 +350,9 @@
     "lineSpacing": "تباعد الأسطر…",
     "lineSpacingTip": "وسّع المسافة بين الأسطر واطّلع على عدد الصفحات قبل التطبيق",
     "draftStyle": "نمط المسودة…",
-    "draftStyleTip": "بدّل بين مسودة spec ومسودة إنتاج بخطوة واحدة"
+    "draftStyleTip": "بدّل بين مسودة spec ومسودة إنتاج بخطوة واحدة",
+    "removeFormatting": "إزالة التنسيق",
+    "removeFormattingTip": "يزيل الغامق والمائل والتسطير والتمييز واللون والحجم والخط من التحديد، أو من السطر كله إن لم يُحدَّد شيء. تبقى الملاحظات والوسوم وعلامات المراجعة."
   },
   "view": {
     "view": "عرض",
@@ -478,7 +483,9 @@
     "characterArcsTip": "موقع كل شخصية في كل مشهد، في جدول",
     "storyBible": "دليل القصة…",
     "storyBibleTip": "الأغراض والأماكن والقواعد وخلفية العالم، مرتبطة ببعضها وبالشخصيات",
-    "thesaurus": "قاموس المرادفات…"
+    "thesaurus": "قاموس المرادفات…",
+    "omittedScenes": "المشاهد المحذوفة…",
+    "omittedScenesTip": "اعرض المشاهد المحذوفة بأرقامها وانسخ القائمة"
   },
   "help": {
     "help": "مساعدة",
