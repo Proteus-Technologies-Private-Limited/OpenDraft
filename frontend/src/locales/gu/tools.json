@@ -194,7 +194,12 @@
     "export": "PDF એક્સપોર્ટ કરો",
     "firstPages": "ફક્ત શરૂઆતના પાના",
     "firstPagesCount": "પાનાની સંખ્યા",
-    "firstPagesHint": "એક અંશ, જેમ કે Black List માગે છે તે શરૂઆતના 90 થી 100 પાના."
+    "firstPagesHint": "એક અંશ, જેમ કે Black List માગે છે તે શરૂઆતના 90 થી 100 પાના.",
+    "pageColors": "પાનાંના રંગ",
+    "pageColorsPaper": "સફેદ કાગળ",
+    "pageColorsHint": "સ્ક્રીન પર વાંચવા માટે. છાપવા માટે સફેદ કાગળ જ રાખો.",
+    "pageColorsDark": "ડાર્ક પેજ",
+    "pageColorsMidnight": "મધરાત"
   },
   "pdfImport": {
     "importFailed": "ઇમ્પોર્ટ નિષ્ફળ: {{message}}",

@@ -205,7 +205,12 @@
     "export": "Exporter en PDF",
     "firstPages": "Seulement les premières pages",
     "firstPagesCount": "Nombre de pages",
-    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List."
+    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List.",
+    "pageColors": "Couleurs des pages",
+    "pageColorsPaper": "Papier blanc",
+    "pageColorsHint": "Pour la lecture à l’écran. Les imprimeurs attendent du papier blanc.",
+    "pageColorsDark": "Pages sombres",
+    "pageColorsMidnight": "Minuit"
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",

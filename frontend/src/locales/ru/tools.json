@@ -216,7 +216,12 @@
     "export": "Экспорт в PDF",
     "firstPages": "Только первые страницы",
     "firstPagesCount": "Число страниц",
-    "firstPagesHint": "Отрывок — например, первые 90–100 страниц, которые просит Black List."
+    "firstPagesHint": "Отрывок — например, первые 90–100 страниц, которые просит Black List.",
+    "pageColors": "Цвета страниц",
+    "pageColorsPaper": "Белая бумага",
+    "pageColorsHint": "Для чтения с экрана. Для печати нужна белая бумага.",
+    "pageColorsDark": "Тёмные страницы",
+    "pageColorsMidnight": "Полночь"
   },
   "pdfImport": {
     "importFailed": "Не удалось импортировать: {{message}}",

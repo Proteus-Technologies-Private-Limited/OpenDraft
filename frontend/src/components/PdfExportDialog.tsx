@@ -13,6 +13,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
 import CharacterHighlightPicker from './CharacterHighlightPicker';
+import { isPdfPageColors, type PdfPageColors } from '../utils/pdfScreenColors';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -36,6 +37,8 @@ export interface PdfExportChoice {
   firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
   highlightCharacters: string[];
+  /** White paper, or the page colors of Dark Pages or Midnight (utils/pdfScreenColors). */
+  pageColors: PdfPageColors;
 }
 
 /** What a Black List excerpt runs to, and the number the field opens on. */
@@ -87,6 +90,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const firstPageCount = Math.floor(Number(firstPages));
   const firstPagesInvalid = firstPagesOnly && !(firstPageCount >= 1);
   const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
+  const [pageColors, setPageColors] = useState<PdfPageColors>('paper');
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -163,6 +167,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       structureBands,
       firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
+      pageColors,
     });
   };
 
@@ -303,6 +308,19 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
             </div>
           )}
           <CharacterHighlightPicker characters={characters} value={highlightCharacters} onChange={setHighlightCharacters} />
+
+          <div className="pdf-export-field">
+            <label htmlFor="pdf-export-page-colors">{t('pdfExport.pageColors')}</label>
+            <Select id="pdf-export-page-colors" value={pageColors} aria-describedby="pdf-export-page-colors-hint"
+              onChange={(e) => { if (isPdfPageColors(e.target.value)) setPageColors(e.target.value); }}>
+              <option value="paper">{t('pdfExport.pageColorsPaper')}</option>
+              <option value="dark-pages">{t('pdfExport.pageColorsDark')}</option>
+              <option value="midnight">{t('pdfExport.pageColorsMidnight')}</option>
+            </Select>
+          </div>
+          {pageColors !== 'paper' && (
+            <p className="pdf-export-hint" id="pdf-export-page-colors-hint">{t('pdfExport.pageColorsHint')}</p>
+          )}
 
           {watermark && (
             <div className="pdf-export-field">

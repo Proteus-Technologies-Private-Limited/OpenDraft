@@ -413,7 +413,12 @@
     "collapseScenes": "طي المشاهد",
     "toggleSceneFold": "طي هذا المشهد أو توسيعه",
     "collapseAllScenes": "طي كل المشاهد",
-    "expandAllScenes": "توسيع كل المشاهد"
+    "expandAllScenes": "توسيع كل المشاهد",
+    "midnight": "منتصف الليل",
+    "midnightTip": "صفحات داكنة بلون رمادي أنعم، لغرفة خافتة الإضاءة",
+    "typewriterMarkOff": "بلا علامة لسطر الكتابة",
+    "typewriterMarkUnderline": "تسطير سطر الكتابة",
+    "typewriterMarkFrame": "تأطير سطر الكتابة"
   },
   "tools": {
     "tools": "أدوات",

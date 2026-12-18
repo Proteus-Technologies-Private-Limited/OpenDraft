@@ -393,7 +393,12 @@
     "collapseScenes": "காட்சிகளைச் சுருக்கு",
     "toggleSceneFold": "இந்தக் காட்சியைச் சுருக்கு அல்லது விரி",
     "collapseAllScenes": "எல்லாக் காட்சிகளையும் சுருக்கு",
-    "expandAllScenes": "எல்லாக் காட்சிகளையும் விரி"
+    "expandAllScenes": "எல்லாக் காட்சிகளையும் விரி",
+    "midnight": "நள்ளிரவு",
+    "midnightTip": "மங்கலான அறைக்காக மென்மையான சாம்பல் நிற இருண்ட பக்கங்கள்",
+    "typewriterMarkOff": "எழுதும் வரிக்குக் குறி இல்லை",
+    "typewriterMarkUnderline": "எழுதும் வரிக்கு அடிக்கோடு",
+    "typewriterMarkFrame": "எழுதும் வரிக்குச் சட்டகம்"
   },
   "tools": {
     "tools": "கருவிகள்",

@@ -5,6 +5,8 @@
  *   height in the window, so the eye stays in one place and the page moves.
  * - **Dimming** — everything but the current element, or the current scene,
  *   is faded.
+ * - **Writing-line mark** — with typewriter scrolling, the element being
+ *   written can be underlined or framed, so the eye finds the held line.
  *
  * The chrome itself (menus, panels, full screen) is handled in
  * ScreenplayEditor; this extension only reads whether Focus Mode is on and how
@@ -21,9 +23,14 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 
 export type FocusDim = 'off' | 'element' | 'scene';
 
+/** How typewriter scrolling marks the element being written. */
+export type TypewriterMark = 'off' | 'underline' | 'frame';
+
 export interface FocusModeConfig {
   typewriter: boolean;
   dim: FocusDim;
+  /** Only read while `typewriter` is on; missing = 'off'. */
+  mark?: TypewriterMark;
 }
 
 export interface FocusModeOptions {
@@ -80,12 +87,29 @@ export function focusTextblocks(doc: PMNode, pos: number, dim: FocusDim): number
   return out;
 }
 
+/** The mark typewriter scrolling puts on the current element, or 'off'. */
+function activeMark(config: FocusModeConfig | null): TypewriterMark {
+  return config?.typewriter && config.mark ? config.mark : 'off';
+}
+
+/** Whether `config` decorates anything at all. */
+function decorates(config: FocusModeConfig | null): boolean {
+  return !!config && (config.dim !== 'off' || activeMark(config) !== 'off');
+}
+
 function buildDecorations(doc: PMNode, pos: number, config: FocusModeConfig | null): DecorationSet {
-  if (!config || config.dim === 'off') return DecorationSet.empty;
+  if (!config || !decorates(config)) return DecorationSet.empty;
   const decos = focusTextblocks(doc, pos, config.dim).map((p) => {
     const node = doc.nodeAt(p)!;
     return Decoration.node(p, p + node.nodeSize, { class: 'focus-current' });
   });
+  const mark = activeMark(config);
+  if (mark !== 'off') {
+    const [p] = focusTextblocks(doc, pos, 'element');
+    if (p !== undefined) {
+      decos.push(Decoration.node(p, p + doc.nodeAt(p)!.nodeSize, { class: `typewriter-mark typewriter-mark-${mark}` }));
+    }
+  }
   return DecorationSet.create(doc, decos);
 }
 
@@ -122,7 +146,7 @@ export const FocusMode = Extension.create<FocusModeOptions>({
           apply: (tr, old, _oldState, newState) => {
             if (!tr.docChanged && !tr.selectionSet && !tr.getMeta(FOCUS_MODE_REFRESH)) return old;
             const config = getConfig();
-            if (!config || config.dim === 'off') return old === DecorationSet.empty ? old : DecorationSet.empty;
+            if (!decorates(config)) return old === DecorationSet.empty ? old : DecorationSet.empty;
             return buildDecorations(newState.doc, newState.selection.head, config);
           },
         },

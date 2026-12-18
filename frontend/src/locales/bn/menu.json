@@ -393,7 +393,12 @@
     "collapseScenes": "দৃশ্য ভাঁজ করুন",
     "toggleSceneFold": "এই দৃশ্য ভাঁজ বা প্রসারিত করুন",
     "collapseAllScenes": "সব দৃশ্য ভাঁজ করুন",
-    "expandAllScenes": "সব দৃশ্য প্রসারিত করুন"
+    "expandAllScenes": "সব দৃশ্য প্রসারিত করুন",
+    "midnight": "মাঝরাত",
+    "midnightTip": "ম্লান ঘরের জন্য নরম ধূসর রঙে গাঢ় পাতা",
+    "typewriterMarkOff": "লেখার লাইনে কোনো চিহ্ন নয়",
+    "typewriterMarkUnderline": "লেখার লাইনের নিচে দাগ",
+    "typewriterMarkFrame": "লেখার লাইনের চারপাশে ফ্রেম"
   },
   "tools": {
     "tools": "টুলস",

@@ -194,7 +194,12 @@
     "export": "PDF ಎಕ್ಸ್‌ಪೋರ್ಟ್",
     "firstPages": "ಮೊದಲ ಪುಟಗಳು ಮಾತ್ರ",
     "firstPagesCount": "ಪುಟಗಳ ಸಂಖ್ಯೆ",
-    "firstPagesHint": "ಒಂದು ಆಯ್ದ ಭಾಗ, Black List ಕೇಳುವ ಮೊದಲ 90 ರಿಂದ 100 ಪುಟಗಳಂತೆ."
+    "firstPagesHint": "ಒಂದು ಆಯ್ದ ಭಾಗ, Black List ಕೇಳುವ ಮೊದಲ 90 ರಿಂದ 100 ಪುಟಗಳಂತೆ.",
+    "pageColors": "ಪುಟದ ಬಣ್ಣಗಳು",
+    "pageColorsPaper": "ಬಿಳಿ ಕಾಗದ",
+    "pageColorsHint": "ಪರದೆಯ ಮೇಲೆ ಓದಲು. ಮುದ್ರಣಕ್ಕೆ ಬಿಳಿ ಕಾಗದವೇ ಸರಿ.",
+    "pageColorsDark": "ಡಾರ್ಕ್ ಪುಟಗಳು",
+    "pageColorsMidnight": "ಮಧ್ಯರಾತ್ರಿ"
   },
   "pdfImport": {
     "importFailed": "ಇಂಪೋರ್ಟ್ ವಿಫಲವಾಗಿದೆ: {{message}}",

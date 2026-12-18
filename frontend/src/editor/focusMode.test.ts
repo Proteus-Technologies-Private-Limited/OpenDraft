@@ -96,4 +96,21 @@ describe('focus mode plugin', () => {
     s = s.apply(s.tr.setMeta(FOCUS_MODE_REFRESH, true));
     expect(marked(s)).toEqual([]);
   });
+
+  it('underlines or frames the element being written, only with typewriter scrolling on', () => {
+    const config: { current: FocusModeConfig | null } = { current: { typewriter: true, dim: 'off', mark: 'underline' } };
+    let s = setup(config);
+    const classes = (st: EditorState) =>
+      focusModePluginKey.getState(st)!.find().map((d) => (d as unknown as { type: { attrs: { class: string } } }).type.attrs.class);
+    expect(marked(s)).toEqual(['In A.']);
+    expect(classes(s)).toEqual(['typewriter-mark typewriter-mark-underline']);
+
+    config.current = { typewriter: true, dim: 'element', mark: 'frame' };
+    s = s.apply(s.tr.setMeta(FOCUS_MODE_REFRESH, true));
+    expect(classes(s)).toEqual(['focus-current', 'typewriter-mark typewriter-mark-frame']);
+
+    config.current = { typewriter: false, dim: 'off', mark: 'frame' };
+    s = s.apply(s.tr.setMeta(FOCUS_MODE_REFRESH, true));
+    expect(marked(s)).toEqual([]);
+  });
 });

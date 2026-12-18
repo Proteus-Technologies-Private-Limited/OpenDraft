@@ -194,7 +194,12 @@
     "export": "PDF ਐਕਸਪੋਰਟ ਕਰੋ",
     "firstPages": "ਸਿਰਫ਼ ਸ਼ੁਰੂਆਤੀ ਸਫ਼ੇ",
     "firstPagesCount": "ਸਫ਼ਿਆਂ ਦੀ ਗਿਣਤੀ",
-    "firstPagesHint": "ਇੱਕ ਅੰਸ਼, ਜਿਵੇਂ Black List ਵੱਲੋਂ ਮੰਗੇ ਸ਼ੁਰੂਆਤੀ 90 ਤੋਂ 100 ਸਫ਼ੇ।"
+    "firstPagesHint": "ਇੱਕ ਅੰਸ਼, ਜਿਵੇਂ Black List ਵੱਲੋਂ ਮੰਗੇ ਸ਼ੁਰੂਆਤੀ 90 ਤੋਂ 100 ਸਫ਼ੇ।",
+    "pageColors": "ਪੰਨਿਆਂ ਦੇ ਰੰਗ",
+    "pageColorsPaper": "ਚਿੱਟਾ ਕਾਗ਼ਜ਼",
+    "pageColorsHint": "ਸਕਰੀਨ ’ਤੇ ਪੜ੍ਹਨ ਲਈ। ਛਪਾਈ ਲਈ ਚਿੱਟਾ ਕਾਗ਼ਜ਼ ਹੀ ਰੱਖੋ।",
+    "pageColorsDark": "ਗੂੜ੍ਹੇ ਪੰਨੇ",
+    "pageColorsMidnight": "ਅੱਧੀ ਰਾਤ"
   },
   "pdfImport": {
     "importFailed": "ਇੰਪੋਰਟ ਅਸਫਲ ਰਿਹਾ: {{message}}",

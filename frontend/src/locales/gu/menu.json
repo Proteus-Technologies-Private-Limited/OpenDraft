@@ -393,7 +393,12 @@
     "collapseScenes": "દૃશ્યો સંકેલો",
     "toggleSceneFold": "આ દૃશ્ય સંકેલો અથવા વિસ્તારો",
     "collapseAllScenes": "બધા દૃશ્યો સંકેલો",
-    "expandAllScenes": "બધા દૃશ્યો વિસ્તારો"
+    "expandAllScenes": "બધા દૃશ્યો વિસ્તારો",
+    "midnight": "મધરાત",
+    "midnightTip": "ઝાંખા ઓરડા માટે નરમ રાખોડી રંગનાં ઘાટાં પાનાં",
+    "typewriterMarkOff": "લખાતી લીટી પર કોઈ નિશાન નહીં",
+    "typewriterMarkUnderline": "લખાતી લીટીની નીચે રેખા",
+    "typewriterMarkFrame": "લખાતી લીટીની આસપાસ ચોકઠું"
   },
   "tools": {
     "tools": "ટૂલ્સ",

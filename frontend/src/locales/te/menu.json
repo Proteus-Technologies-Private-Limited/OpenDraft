@@ -393,7 +393,12 @@
     "collapseScenes": "సన్నివేశాలను ముడుచు",
     "toggleSceneFold": "ఈ సన్నివేశాన్ని ముడుచు లేదా విస్తరించు",
     "collapseAllScenes": "అన్ని సన్నివేశాలను ముడుచు",
-    "expandAllScenes": "అన్ని సన్నివేశాలను విస్తరించు"
+    "expandAllScenes": "అన్ని సన్నివేశాలను విస్తరించు",
+    "midnight": "అర్ధరాత్రి",
+    "midnightTip": "మసక వెలుతురు గదికి మెత్తని బూడిద రంగులో ముదురు పేజీలు",
+    "typewriterMarkOff": "రాసే లైనుకు గుర్తు లేదు",
+    "typewriterMarkUnderline": "రాసే లైనుకు అడుగుగీత",
+    "typewriterMarkFrame": "రాసే లైనుకు ఫ్రేమ్"
   },
   "tools": {
     "tools": "టూల్స్",
