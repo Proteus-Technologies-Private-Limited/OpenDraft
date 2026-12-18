@@ -296,6 +296,12 @@ interface ParaInfo {
   runs: RunInfo[];
   /** Sentinel set when this paragraph came from a 2-column dialogue row. */
   dualColumn?: 'left' | 'right';
+  /**
+   * From a name | speech table — a speech beside its name (utils/speechBeside),
+   * as OpenDraft writes one and as Malayalam writers lay scripts out by hand in
+   * Word: 'name' for the left cell's one paragraph, 'speech' for the right's.
+   */
+  beside?: 'name' | 'speech';
 }
 
 /**
@@ -433,7 +439,24 @@ function flattenBody(body: Element, styleMap: StyleMap, warnings: string[]): {
       const rows = childrenNS(el, 'tr');
       let firstRow: Element | undefined = rows[0];
       const cellsInFirst = firstRow ? childrenNS(firstRow, 'tc') : [];
-      if (cellsInFirst.length === 2) {
+      // A name alone in the left cell and the speech in the right is one
+      // speaker's line laid beside the name, not two speakers side by side:
+      // dual dialogue always has a name AND a speech in each column. One row
+      // only — a table of many is an AV script or something else entirely.
+      const besideRow = rows.length === 1 && cellsInFirst.length === 2;
+      const leftLines = besideRow
+        ? childrenNS(cellsInFirst[0], 'p').map((p) => readParagraph(p, styleMap)).filter((p) => p.plainText.trim())
+        : [];
+      const rightLines = besideRow
+        ? childrenNS(cellsInFirst[1], 'p').map((p) => readParagraph(p, styleMap)).filter((p) => p.plainText.trim())
+        : [];
+      if (
+        leftLines.length === 1 && rightLines.length > 0
+        && classifyByStyleName(rightLines[0].styleName) !== 'character'
+      ) {
+        paragraphs.push({ ...leftLines[0], beside: 'name' });
+        for (const para of rightLines) paragraphs.push({ ...para, beside: 'speech' });
+      } else if (cellsInFirst.length === 2) {
         const leftStart = paragraphs.length;
         // Read all paragraphs in left cell
         const leftPs = childrenNS(cellsInFirst[0], 'p');
@@ -756,6 +779,8 @@ export async function parseDocx(buf: ArrayBuffer): Promise<DocxParseResult> {
       types[i] = 'action'; // empty paragraph — preserved as blank action
       continue;
     }
+    // Typed by its table below, so it never counts as a guess.
+    if (p.beside) continue;
     let cls: string | null = classifyByStyleName(p.styleName);
     if (!cls) cls = classifyByIndent(p);
     if (!cls) cls = classifyByText(p);
@@ -839,6 +864,16 @@ export async function parseDocx(buf: ArrayBuffer): Promise<DocxParseResult> {
           RE_PAREN_ONLY.test(npk.plainText);
         if (!stillBlock) break;
       }
+    }
+  }
+
+  // A name | speech table says what each side is, whatever the text looks
+  // like: a Malayalam name is not in capitals, and its dialogue is not indented.
+  for (let i = consumed; i < paragraphs.length; i++) {
+    const side = paragraphs[i].beside;
+    if (side === 'name') types[i] = 'character';
+    else if (side === 'speech' && !['dialogue', 'parenthetical', 'lyrics'].includes(types[i])) {
+      types[i] = paragraphs[i].plainText.trim().startsWith('(') ? 'parenthetical' : 'dialogue';
     }
   }
 

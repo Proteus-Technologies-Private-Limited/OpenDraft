@@ -1,0 +1,313 @@
+/**
+ * A speech beside its character name — the Malayalam two-column layout
+ * (issue #481, utils/speechBeside).
+ *
+ * The editor, pagination and the PDF each place the pair, so the tests check
+ * that they agree: the first line of the speech is drawn on the name's line,
+ * and every element lands on the same page on screen and in the file.
+ *
+ * @vitest-environment node
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { JSONContent } from '@tiptap/react';
+
+// ── jsPDF, faked: record what was drawn, where, and on which sheet ──────
+interface Draw { text: string; page: number; x: number; y: number }
+const draws: Draw[] = [];
+let pageCount = 1;
+let currentPage = 1;
+
+vi.mock('jspdf', () => {
+  class FakeJsPDF {
+    outline = { root: { children: [] }, add: () => ({}), objStart: () => {}, makeString: (s: string) => s };
+    setDocumentProperties() { return this; }
+    viewerPreferences() { return this; }
+    setLanguage() { return this; }
+    setDisplayMode() { return this; }
+    private font = 'courier';
+    setFont(font: string) { this.font = font; }
+    getFont() { return { fontName: this.font, fontStyle: 'normal' }; }
+    addFileToVFS() {}
+    addFont() {}
+    setFontSize() {}
+    setLineWidth() {}
+    line() {}
+    rect() {}
+    addPage() { pageCount++; currentPage = pageCount; }
+    setPage(n: number) { currentPage = n; }
+    addImage() {}
+    getTextWidth(text: string) { return 7.2 * text.length; }
+    text(text: string, x: number, y: number) { draws.push({ text, page: currentPage, x, y }); }
+    output() { return new ArrayBuffer(0); }
+  }
+  return { default: FakeJsPDF };
+});
+
+vi.mock('./fileOps', () => ({ saveFile: vi.fn(async () => true) }));
+
+const { exportPDF } = await import('./pdfExporter');
+const {
+  computeBreaks, activeTemplateHints, buildTemplateHints, besidePlacements, charsPerLineFor, computeSceneLengths,
+} = await import('../editor/pagination');
+const { speechBesideDecorations } = await import('../editor/speechBeside');
+const { DEFAULT_PAGE_LAYOUT } = await import('../stores/editorStore');
+const { pmDoc } = await import('../test/screenplaySchema');
+const { useFormattingTemplateStore } = await import('../stores/formattingTemplateStore');
+const { INDUSTRY_STANDARD_TEMPLATE } = await import('../stores/industryStandardTemplate');
+const { generateSpeechBesideCss } = await import('./templateCss');
+const { speechBesideOn, templateColumns, besideSpeechIds, columnCharsPerLine } = await import('./speechBeside');
+const { parseTemplateSnapshot } = await import('./templateSnapshot');
+
+import type { FormattingTemplate } from '../stores/formattingTypes';
+
+/** A Malayalam-style format: action in the left half, the name right-aligned
+ *  to the middle of the page, the speech in the right-hand column. */
+function malayalamTemplate(speechBeside = true): FormattingTemplate {
+  const std = INDUSTRY_STANDARD_TEMPLATE;
+  return {
+    ...std,
+    id: 'test-malayalam',
+    name: 'Malayalam',
+    category: 'user',
+    rules: {
+      ...std.rules,
+      action: { ...std.rules.action, leftIndent: 1.5, rightIndent: 4.5 },
+      character: { ...std.rules.character, leftIndent: 1.5, rightIndent: 4.0, textAlign: 'right', speechBeside },
+      parenthetical: { ...std.rules.parenthetical, leftIndent: 4.2, rightIndent: 7.0, marginTop: 0 },
+      dialogue: { ...std.rules.dialogue, leftIndent: 4.2, rightIndent: 7.5, marginTop: 0 },
+    },
+  };
+}
+
+const use = (template: FormattingTemplate | null) => useFormattingTemplateStore.setState(
+  template ? { templates: [template], activeTemplateId: template.id } : { templates: [], activeTemplateId: null },
+);
+
+const block = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
+const doc = (...content: JSONContent[]): JSONContent => ({ type: 'doc', content });
+const tagged = (type: string, i: number, text: string) => block(type, `E${String(i).padStart(4, '0')} ${text}`);
+
+beforeEach(() => { draws.length = 0; pageCount = 1; currentPage = 1; });
+afterEach(() => use(null));
+
+/** Element index → page, as the editor paginates. */
+function editorPages(json: JSONContent): number[] {
+  const nodes = json.content ?? [];
+  const { breaks } = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+  const pages: number[] = new Array(nodes.length).fill(1);
+  let page = 1;
+  let b = 0;
+  for (let i = 0; i < nodes.length; i++) {
+    // The page an element STARTS on: a turn inside a paragraph (contentOffset)
+    // moves what follows it, not where the paragraph began.
+    let start = page;
+    while (b < breaks.length && breaks[b].nodeIndex === i) {
+      page = breaks[b].pageNumber;
+      if (!breaks[b].contentOffset) start = page;
+      b++;
+    }
+    pages[i] = start;
+  }
+  return pages;
+}
+
+/** Element index → its first drawn line, as the PDF lays it out. */
+async function pdfDraws(json: JSONContent): Promise<Map<number, Draw>> {
+  await exportPDF(json, 'Beside', DEFAULT_PAGE_LAYOUT);
+  const found = new Map<number, Draw>();
+  for (const d of draws) {
+    const m = /\bE(\d{4})\b/i.exec(d.text);
+    if (m && !found.has(Number(m[1]))) found.set(Number(m[1]), d);
+  }
+  return found;
+}
+
+/** A scene of speeches: name, then one to three lines of dialogue each. */
+function scene(speeches: number, start = 0): JSONContent[] {
+  const out: JSONContent[] = [tagged('sceneHeading', start, 'INT. RESORT - DAY')];
+  let i = start + 1;
+  for (let s = 0; s < speeches; s++) {
+    out.push(tagged('character', i++, s % 2 ? 'DENNY' : 'PRIYALAL'));
+    if (s % 5 === 3) out.push(tagged('parenthetical', i++, '(looking at the sea)'));
+    const words = 'nobody asks when I sleep or when I wake up and nobody minds '.repeat(1 + (s % 3));
+    out.push(tagged('dialogue', i++, words.trim()));
+    if (s % 7 === 6) out.push(tagged('action', i++, 'He keeps looking at the sea for a long while.'));
+  }
+  return out;
+}
+
+describe('the template option', () => {
+  it('is off unless the Character rule turns it on', () => {
+    expect(speechBesideOn(INDUSTRY_STANDARD_TEMPLATE)).toBe(false);
+    expect(templateColumns(INDUSTRY_STANDARD_TEMPLATE)).toBeNull();
+    expect(besideSpeechIds(INDUSTRY_STANDARD_TEMPLATE).size).toBe(0);
+    expect(speechBesideOn(malayalamTemplate(false))).toBe(false);
+    expect(speechBesideOn(malayalamTemplate())).toBe(true);
+  });
+
+  it('places beside the name only the speech parts whose column clears it', () => {
+    expect([...besideSpeechIds(malayalamTemplate())].sort()).toEqual(['dialogue', 'parenthetical']);
+    const overlapping = malayalamTemplate();
+    overlapping.rules.dialogue = { ...overlapping.rules.dialogue, leftIndent: 3.5 };
+    expect(besideSpeechIds(overlapping).has('dialogue')).toBe(false);
+  });
+
+  it('wraps on the template\'s own columns only when it is on', () => {
+    const on = buildTemplateHints(malayalamTemplate());
+    const off = buildTemplateHints(malayalamTemplate(false));
+    expect(charsPerLineFor(on, 'action', 'action', 1)).toBe(columnCharsPerLine([1.5, 4.5]));
+    expect(charsPerLineFor(off, 'action', 'action', 1)).toBe(62);
+  });
+
+  it('survives a saved template being read back, and a malformed value does not', () => {
+    const template = malayalamTemplate();
+    const back = parseTemplateSnapshot(JSON.stringify(template), template.id);
+    expect(back?.rules.character.speechBeside).toBe(true);
+    const bad = { ...template, rules: { ...template.rules, character: { ...template.rules.character, speechBeside: 'yes' } } };
+    expect(parseTemplateSnapshot(JSON.stringify(bad), template.id)).toBeNull();
+  });
+});
+
+describe('on screen', () => {
+  it('lifts the first speech part onto the name\'s line', () => {
+    const hints = buildTemplateHints(malayalamTemplate());
+    const json = doc(
+      block('character', 'DENNY'), block('dialogue', 'What time is it?'),
+      block('character', 'PRIYALAL'), block('parenthetical', '(looking at the sea)'), block('dialogue', 'However long it takes.'),
+    );
+    const placed = besidePlacements(pmDoc(json), hints, 1);
+    // The dialogue after DENNY and the parenthetical after PRIYALAL — not the
+    // dialogue under the parenthetical, which follows it in the right column.
+    expect(placed.map((p) => p.index)).toEqual([1, 3]);
+    expect(placed.every((p) => p.nameLines === 1)).toBe(true);
+    const set = speechBesideDecorations(pmDoc(json), DEFAULT_PAGE_LAYOUT, hints);
+    expect(set.find().length).toBe(2);
+  });
+
+  it('draws nothing different for a template without it', () => {
+    const json = doc(block('character', 'DENNY'), block('dialogue', 'What time is it?'));
+    const hints = buildTemplateHints(malayalamTemplate(false));
+    expect(besidePlacements(pmDoc(json), hints, 1)).toEqual([]);
+    expect(speechBesideDecorations(pmDoc(json), DEFAULT_PAGE_LAYOUT, hints).find()).toEqual([]);
+    expect(generateSpeechBesideCss(malayalamTemplate(false), DEFAULT_PAGE_LAYOUT)).toBe('');
+    expect(generateSpeechBesideCss(malayalamTemplate(), DEFAULT_PAGE_LAYOUT)).toContain('.dialogue.sp-beside');
+  });
+});
+
+describe('pagination', () => {
+  it('counts the pair as max(name, speech) lines', () => {
+    use(malayalamTemplate());
+    // Fifty speeches of a name and one line: two lines each (a blank and the
+    // shared line) beside the name, three when the speech is below it.
+    const speeches = Array.from({ length: 50 }, (_, i) => [
+      tagged('character', i * 2, 'DENNY'), tagged('dialogue', i * 2 + 1, 'Yes.'),
+    ]).flat();
+    const json = doc(...speeches);
+    const beside = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    use(malayalamTemplate(false));
+    const below = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    expect(beside.pageCount).toBeLessThan(below.pageCount);
+    // 50 pairs × 2 lines, less the first one's blank line: 99 lines.
+    expect(beside.pageCount).toBe(Math.ceil(99 / 54));
+  });
+
+  it('measures scenes the same way', () => {
+    use(malayalamTemplate());
+    const json = doc(...scene(10));
+    const [length] = computeSceneLengths(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    use(malayalamTemplate(false));
+    const [standard] = computeSceneLengths(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    expect(length).toBeGreaterThan(0);
+    expect(length).not.toBe(standard);
+  });
+});
+
+describe('the PDF', () => {
+  it('prints the first line of the speech on the name\'s line, in its own column', async () => {
+    use(malayalamTemplate());
+    const json = doc(
+      tagged('sceneHeading', 0, 'INT. RESORT - DAY'),
+      tagged('character', 1, 'DENNY'),
+      tagged('dialogue', 2, 'What time is it?'),
+      tagged('character', 3, 'PRIYALAL'),
+      tagged('parenthetical', 4, '(looking at the sea)'),
+      tagged('dialogue', 5, 'However long it takes.'),
+    );
+    const drawn = await pdfDraws(json);
+    expect(drawn.get(2)!.y).toBe(drawn.get(1)!.y);
+    expect(drawn.get(4)!.y).toBe(drawn.get(3)!.y);
+    // The dialogue under the parenthetical takes the next line.
+    expect(drawn.get(5)!.y).toBe(drawn.get(4)!.y + 12);
+    // Speech in the right-hand column, name ending before it.
+    expect(drawn.get(2)!.x).toBeCloseTo(4.2 * 72, 0);
+    expect(drawn.get(1)!.x).toBeLessThan(drawn.get(2)!.x);
+    // Right-aligned in its own column, not at the standard 3.5" name indent.
+    expect(drawn.get(1)!.x).not.toBeCloseTo(3.5 * 72, 0);
+  });
+
+  it('keeps the standard layout for a template without it', async () => {
+    use(malayalamTemplate(false));
+    const drawn = await pdfDraws(doc(tagged('character', 0, 'DENNY'), tagged('dialogue', 1, 'What time is it?')));
+    expect(drawn.get(1)!.y).toBe(drawn.get(0)!.y + 12);
+    // Standard screenplay columns, as every format prints today.
+    expect(drawn.get(1)!.x).toBeCloseTo(2.5 * 72, 0);
+  });
+
+  it('turns every page where the editor turns it', async () => {
+    use(malayalamTemplate());
+    const json = doc(...scene(60), ...scene(45, 400));
+    const editor = editorPages(json);
+    const drawn = await pdfDraws(json);
+    const disagree = editor
+      .map((page, i) => ({ i, type: json.content![i].type, editor: page, pdf: drawn.get(i)?.page ?? -1 }))
+      .filter((r) => r.pdf !== -1 && r.pdf !== r.editor);
+    expect(editor[editor.length - 1]).toBeGreaterThan(3);
+    expect(disagree).toEqual([]);
+  });
+
+  it('agrees on a speech split over a page, and one longer than a page', async () => {
+    use(malayalamTemplate());
+    const para = 'and then the sea came in over the rocks and nobody said a word about it '.repeat(3).trim();
+    const json = doc(
+      ...scene(20),
+      // Several paragraphs of one speech: it has to turn the page with a (MORE).
+      tagged('character', 100, 'PRIYALAL'),
+      ...Array.from({ length: 6 }, (_, k) => tagged('dialogue', 101 + k, para)),
+      // A monologue taller than a sheet: turned inside the paragraph.
+      tagged('character', 113, 'DENNY'),
+      tagged('dialogue', 114, para.repeat(12)),
+      tagged('action', 115, 'Silence.'),
+    );
+    // Tags are not consecutive here; index by position instead.
+    const retagged = doc(...json.content!.map((node, i) => tagged(node.type!, i, (node.content![0] as { text: string }).text.replace(/^E\d{4} /, ''))));
+    const editor = editorPages(retagged);
+    const drawn = await pdfDraws(retagged);
+    const disagree = editor
+      .map((page, i) => ({ i, type: retagged.content![i].type, editor: page, pdf: drawn.get(i)?.page ?? -1 }))
+      .filter((r) => r.pdf !== -1 && r.pdf !== r.editor);
+    expect(disagree).toEqual([]);
+    expect(draws.some((d) => d.text.includes('(MORE)'))).toBe(true);
+  });
+
+  it('agrees wherever on the page a speech falls', async () => {
+    use(malayalamTemplate());
+    const para = 'and then the sea came in over the rocks and nobody said a word '.repeat(2).trim();
+    for (let fill = 30; fill < 56; fill++) {
+      draws.length = 0; pageCount = 1; currentPage = 1;
+      const json = doc(
+        ...Array.from({ length: fill }, (_, i) => tagged('general', i, `Line ${i}`)),
+        tagged('character', fill, 'PRIYALAL'),
+        tagged('parenthetical', fill + 1, '(quietly)'),
+        ...Array.from({ length: 4 }, (_, k) => tagged('dialogue', fill + 2 + k, para)),
+        tagged('character', fill + 6, 'DENNY'),
+        tagged('dialogue', fill + 7, 'Yes.'),
+      );
+      const editor = editorPages(json);
+      const drawn = await pdfDraws(json);
+      const disagree = editor
+        .map((page, i) => ({ fill, i, editor: page, pdf: drawn.get(i)?.page ?? -1 }))
+        .filter((r) => r.pdf !== -1 && r.pdf !== r.editor);
+      expect(disagree).toEqual([]);
+    }
+  });
+});

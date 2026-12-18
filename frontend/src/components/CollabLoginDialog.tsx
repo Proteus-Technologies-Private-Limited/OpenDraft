@@ -286,6 +286,7 @@ const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSucces
                   <input
                     className="dialog-input"
                     type="email"
+                    autoComplete="email"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
                     placeholder={t('login.emailPlaceholder')}
@@ -406,6 +407,7 @@ const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSucces
                 <input
                   className="dialog-input"
                   type="email"
+                  autoComplete="email"
                   value={loginEmail}
                   onChange={(e) => { setLoginEmail(e.target.value); setNoAccountEmail(null); }}
                   placeholder={t('login.emailPlaceholder')}
@@ -472,6 +474,7 @@ const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSucces
                 <input
                   className="dialog-input"
                   type="email"
+                  autoComplete="email"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder={t('login.emailPlaceholder')}

@@ -11,7 +11,7 @@ const SPRINT_LENGTHS = [5, 10, 15, 20, 25, 30, 45, 60];
 
 /** Tools → Writing Goals & Sprints: set goals, see today, start a sprint. */
 const WritingGoalsDialog: React.FC<{ editor: Editor | null }> = ({ editor }) => {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'a11y']);
   const goals = useWritingGoalsStore((s) => s.goals);
   const setGoals = useWritingGoalsStore((s) => s.setGoals);
   const history = useWritingGoalsStore((s) => s.history);
@@ -19,6 +19,9 @@ const WritingGoalsDialog: React.FC<{ editor: Editor | null }> = ({ editor }) => 
   const sprint = useWritingGoalsStore((s) => s.sprint);
   const startSprint = useWritingGoalsStore((s) => s.startSprint);
   const endSprint = useWritingGoalsStore((s) => s.endSprint);
+  const pauseSprint = useWritingGoalsStore((s) => s.pauseSprint);
+  const resumeSprint = useWritingGoalsStore((s) => s.resumeSprint);
+  const extendSprint = useWritingGoalsStore((s) => s.extendSprint);
   const setOpen = useWritingGoalsStore((s) => s.setDialogOpen);
   // Counted from the open script itself: the tracker's count lags a switch of script.
   const pages = useEditorStore((s) => s.pageCount);
@@ -128,6 +131,10 @@ const WritingGoalsDialog: React.FC<{ editor: Editor | null }> = ({ editor }) => 
             {sprint ? (
               <div className="writing-goals-inline">
                 <span>{sprint.noBackspace ? t('goals.sprint.runningNoBackspace', { count: sprint.words }) : t('goals.sprint.running', { count: sprint.words })}</span>
+                {sprint.pausedAt !== undefined
+                  ? <button className="dialog-btn" onClick={() => resumeSprint()}>{t('a11y:timing.resume')}</button>
+                  : <button className="dialog-btn" onClick={() => pauseSprint()}>{t('a11y:timing.pause')}</button>}
+                <button className="dialog-btn" onClick={() => extendSprint(5)}>{t('a11y:timing.addFive')}</button>
                 <button className="dialog-btn" onClick={() => endSprint()}>{t('goals.sprint.stop')}</button>
               </div>
             ) : (

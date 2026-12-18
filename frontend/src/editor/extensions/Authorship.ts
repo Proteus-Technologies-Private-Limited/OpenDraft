@@ -4,7 +4,7 @@
  * → Who Wrote What puts `show-authors` on the page.
  */
 import { Extension } from '@tiptap/core';
-import { AUTHOR_ATTR, authorColor } from '../authorship';
+import { AUTHOR_ATTR, authorColor, authorLine } from '../authorship';
 
 export const Authorship = Extension.create({
   name: 'authorship',
@@ -19,7 +19,7 @@ export const Authorship = Extension.create({
           renderHTML: (attrs: Record<string, unknown>) => {
             const name = attrs[AUTHOR_ATTR];
             if (typeof name !== 'string' || !name) return {};
-            return { 'data-author': name, style: `--author-color: ${authorColor(name)}` };
+            return { 'data-author': name, style: `--author-color: ${authorColor(name)}; --author-line: ${authorLine(name)}` };
           },
         },
       },
