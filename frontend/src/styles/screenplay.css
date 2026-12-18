@@ -16998,6 +16998,9 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 
 /* Settings -> General -> Themes (issue #478): each theme drawn as a small
    window — its chrome, a page and two lines of ink — beside its name. */
+/* View → Theme → Customize Themes… scrolls this section to the top; on a
+   phone the settings page runs under the status bar, so clear it. */
+#themes { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 16px); }
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
