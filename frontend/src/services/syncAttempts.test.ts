@@ -29,6 +29,9 @@ describe('sync attempts', () => {
     expect(problemOf(new ApiError(404), 'download')).toBe('missing');
     expect(problemOf(new ApiError(404), 'details')).toBe('refused');
     expect(problemOf(new ApiError(503), 'script')).toBe('network');
+    // An unverified email lifts once the writer verifies it, on any device: waited out, never counted to the limit.
+    expect(problemOf(new ApiError(403, { detail: { error: 'email_not_verified' } }), 'script')).toBe('network');
+    expect(problemOf(new ApiError(403, { detail: { error: 'forbidden' } }), 'script')).toBe('refused');
     expect(problemOf(new CloudUnreachable('cannot reach'), 'script')).toBe('network');
     // A missing file, a full disk or unreadable stored content failed here, not on the way.
     expect(problemOf(new Error('asset file missing'), 'upload')).toBe('local');

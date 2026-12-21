@@ -48,6 +48,15 @@ export function isLiveRefusal(error: unknown): boolean {
   return !!detail && typeof detail === 'object' && detail.error === 'script_is_live';
 }
 
+/** The cloud refused because the account's email address is not verified yet.
+ * Verifying it, here or on any other device, lifts the refusal, so the request
+ * is waited out like an expired sign-in rather than counted to the limit. */
+export function isUnverifiedRefusal(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status !== 403) return false;
+  const detail = (error.body as { detail?: { error?: unknown } } | null)?.detail;
+  return !!detail && typeof detail === 'object' && detail.error === 'email_not_verified';
+}
+
 export interface SyncAttempt {
   /** `script:<id>`, `title:<id>`, `upload:<asset id>`, `download:<asset id>`, `details`, `locations` or
    *  `assets` (reading the two lists of assets). */
@@ -85,7 +94,7 @@ export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
   if (error.status === 413) return 'tooLarge';
   if (error.status === 415) return 'fileType';
   if (error.status === 404 && kind === 'download') return 'missing';
-  if (error.status >= 500 || [401, 408, 429].includes(error.status)) return 'network';
+  if (error.status >= 500 || [401, 408, 429].includes(error.status) || isUnverifiedRefusal(error)) return 'network';
   return 'refused';
 }
 
@@ -98,7 +107,7 @@ export const isPermanent = (problem: SyncProblem) =>
  * "Retry now" is not offered; keeping it on this device ("Sync it again" later) is. */
 export const retryIsPointless = (problem: SyncProblem) => problem === 'live';
 
-/** Retrying is the answer: the network, the server, a rate limit or an expired sign-in. */
+/** Retrying is the answer: the network, the server, a rate limit, an expired sign-in or an unverified email. */
 export const isTransient = (problem: SyncProblem) => problem === 'network';
 
 /** The record after one more failure. */

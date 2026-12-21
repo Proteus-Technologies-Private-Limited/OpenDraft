@@ -12,7 +12,9 @@ import { ApiError, api, type ScriptMeta, type ScriptResponse } from './api';
 import { cloudApi } from './cloudApi';
 import { scopeForCloud } from './offlineCloud';
 import { keepProjectPart, syncProjectExtras, type ProjectExtra } from './deviceProjectExtras';
-import { DeviceSyncMessage, itemId, itemKey, needsDecision, SyncAttempts, type SyncAttempt } from './syncAttempts';
+import {
+  DeviceSyncMessage, isUnverifiedRefusal, itemId, itemKey, needsDecision, SyncAttempts, type SyncAttempt,
+} from './syncAttempts';
 import { documentKey, findWindowWithDocument, scriptOpenAnywhere, scriptShowingNow } from './openDocuments';
 import { isTauri } from './platform';
 import {
@@ -348,6 +350,8 @@ async function syncTitle(binding: DeviceBinding, scope: Scope, device: ScriptMet
 function failureState(error: unknown): Verdict {
   if (error instanceof ApiError && error.status === 402) return 'quota';
   if (!(error instanceof ApiError) || error.status >= 500 || [401, 408, 429].includes(error.status)) return 'pending';
+  // Waiting for the account's email to be verified, which no change here can settle.
+  if (isUnverifiedRefusal(error)) return 'pending';
   return error.status === 412 ? 'conflict' : 'problem';
 }
 
@@ -760,6 +764,34 @@ export async function keepSyncItemSide(projectId: string, item: string, side: 'd
   wakeDeviceProjectSync();
 }
 
+/** The signed-in account's email was just verified. Items the cloud refused
+ * meanwhile, or that are waiting out a retry, are tried again now with their
+ * count back at zero; an item kept on this device stays kept. */
+export async function retryAfterVerification(): Promise<void> {
+  if (!supportsDeviceSync()) return;
+  const scope = scopeForCloud();
+  if (!scope) return;
+  for (const binding of await activeBindings(scope.key)) {
+    if (!scope.isCurrent()) return;
+    const projectId = binding.project_id;
+    const cleared = await serialize(projectId, async () => {
+      const items: string[] = [];
+      for (const record of await readSyncAttempts(projectId)) {
+        if (record.kept || (record.problem !== 'refused' && record.problem !== 'network')) continue;
+        await clearSyncAttempt(projectId, record.item);
+        items.push(record.item);
+      }
+      return items;
+    });
+    for (const item of cleared) {
+      remembered.delete(`${projectId}:${itemId(item)}`);
+      settleLocally(projectId, item);
+    }
+    if (cleared.length) extrasSynced.delete(projectId);
+  }
+  wakeDeviceProjectSync();
+}
+
 /** Sync with the account that is signed in now: a new cloud counterpart, with
  * every screenplay on this device uploaded to it. Used when the project was
  * syncing with another account, or its cloud copy was deleted. */
@@ -826,6 +858,17 @@ export function startDeviceProjectSync() {
     if (state.collabAuth === previous.collabAuth) return;
     // The counts follow the account that is signed in now, at once.
     notifyAll();
+    const now = state.collabAuth.user;
+    const before = previous.collabAuth.user;
+    if (now && before && now.id === before.id && now.emailVerified && !before.emailVerified) {
+      // Uploads refused while the email was unverified go through now.
+      extrasSynced.clear();
+      retryAfterVerification().catch(error => {
+        console.warn('[cloud] could not retry items after the email was verified:', error);
+        wake();
+      });
+      return;
+    }
     wake();
   });
   wake();

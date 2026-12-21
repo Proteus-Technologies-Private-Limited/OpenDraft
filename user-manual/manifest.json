@@ -1,5 +1,5 @@
 {
-  "version": "6bb8a93e6c948fa4",
+  "version": "1a53a126b338ded1",
   "pages": [
     {
       "slug": "index.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "df5c78cbcc942051"
+      "hash": "6e4b36eb5a5f3513"
     },
     {
       "slug": "version-history.html",
