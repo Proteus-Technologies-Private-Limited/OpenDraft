@@ -69,7 +69,7 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
-import { besideSpeechIds, columnCharsPerLine, templateColumns } from './speechBeside';
+import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColumns } from './speechBeside';
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
@@ -2050,13 +2050,19 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         else breakForBlock();
 
         /** Open the continued page: the CONT'D line costs a line only when it
-         *  is actually printed, which is how the editor counts it too. */
-        const openContinuation = () => {
+         *  is actually printed, which is how the editor counts it too. In a
+         *  format that sets the speech beside the name, the speech goes on
+         *  from the label's own line (utils/speechBeside `continuesBesideName`)
+         *  and the label costs nothing — the editor's pagination asks the same. */
+        const openContinuation = (continuing: number) => {
           if (!mc.dialogueBreakContd) return;
-          drawPlain(pdf, `${charName} ${mc.contdText}`, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
+          const label = `${charName} ${mc.contdText}`;
+          drawPlain(pdf, label, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
+          const next = nodes[parts[continuing]?.nodeIndex];
+          if (next && continuesBesideName(besideIds, next.typeName, label, cplOf('character', 'character'))) return;
           currentY += LINE_HEIGHT_PT;
         };
-        openContinuation();
+        openContinuation(splitAfter + 1);
 
         let drawnHere = false;
         for (let p = splitAfter + 1; p < parts.length; p++) {
@@ -2077,7 +2083,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             if (oversizedSpeech) newPage();
             else breakForBlock();
             pageEntries.push(...arriving);
-            openContinuation();
+            openContinuation(p);
             drawnHere = false;
           }
           // The first paragraph after a turn sits at the top of the page, with

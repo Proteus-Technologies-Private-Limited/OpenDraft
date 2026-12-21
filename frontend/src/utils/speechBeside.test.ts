@@ -55,7 +55,7 @@ const { pmDoc } = await import('../test/screenplaySchema');
 const { useFormattingTemplateStore } = await import('../stores/formattingTemplateStore');
 const { INDUSTRY_STANDARD_TEMPLATE } = await import('../stores/industryStandardTemplate');
 const { generateSpeechBesideCss } = await import('./templateCss');
-const { speechBesideOn, templateColumns, besideSpeechIds, columnCharsPerLine } = await import('./speechBeside');
+const { speechBesideOn, templateColumns, besideSpeechIds, columnCharsPerLine, continuesBesideName } = await import('./speechBeside');
 const { parseTemplateSnapshot } = await import('./templateSnapshot');
 
 import type { FormattingTemplate } from '../stores/formattingTypes';
@@ -309,5 +309,99 @@ describe('the PDF', () => {
         .filter((r) => r.pdf !== -1 && r.pdf !== r.editor);
       expect(disagree).toEqual([]);
     }
+  });
+});
+
+describe('a speech continued over a page turn', () => {
+  const para = 'and then the sea came in over the rocks and nobody said a word about it '.repeat(3).trim();
+  /** Filler, then one speech of several paragraphs that has to turn the page. */
+  const longSpeech = (name: string) => doc(
+    ...Array.from({ length: 40 }, (_, i) => tagged('general', i, `Line ${i}`)),
+    tagged('character', 40, name),
+    ...Array.from({ length: 8 }, (_, k) => tagged('dialogue', 41 + k, para)),
+    tagged('action', 49, 'Silence.'),
+  );
+  /** Each CONT'D label drawn, with the first line of speech on the same sheet. */
+  const continued = (drawn: Draw[]) => drawn
+    // The name carries its test tag (E0040), so the label reads "E0040 NAME (CONT'D)".
+    .filter((d) => /CONT.D/.test(d.text))
+    .map((label) => ({
+      label,
+      speech: drawn.find((d) => d.page === label.page && /\bE00(4[1-8])\b/.test(d.text))!,
+    }));
+
+  it('goes on from the CONT\'D line, in the speech\'s own column, when the format sets it beside the name', async () => {
+    use(malayalamTemplate());
+    const json = longSpeech('PRIYALAL');
+    const { breaks } = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    const splits = breaks.filter((b) => b.isDialogueSplit);
+    expect(splits.length).toBeGreaterThan(0);
+    // Pagination knows the label costs no line, and where to draw it.
+    expect(splits.every((b) => b.contdBeside?.[0] === 1.5 && b.contdBeside?.[1] === 4.0)).toBe(true);
+
+    await pdfDraws(json);
+    const pairs = continued(draws);
+    expect(pairs.length).toBe(splits.length);
+    for (const { label, speech } of pairs) {
+      expect(speech).toBeDefined();
+      expect(speech.y).toBe(label.y);                 // the same line
+      expect(label.x).toBeCloseTo(1.5 * 72, 0);       // in the name's column
+      expect(speech.x).toBeCloseTo(4.2 * 72, 0);      // speech in its own
+    }
+    // (MORE) closes the page in the name's column too.
+    expect(draws.filter((d) => d.text.includes('(MORE)')).every((d) => Math.abs(d.x - 1.5 * 72) < 1)).toBe(true);
+  });
+
+  it('keeps the CONT\'D on a line of its own in a format without it', async () => {
+    use(malayalamTemplate(false));
+    const json = longSpeech('PRIYALAL');
+    const { breaks } = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    expect(breaks.some((b) => b.isDialogueSplit)).toBe(true);
+    expect(breaks.some((b) => b.contdBeside)).toBe(false);
+
+    await pdfDraws(json);
+    const pairs = continued(draws);
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const { label, speech } of pairs) expect(speech.y).toBe(label.y + 12);
+  });
+
+  it('keeps the CONT\'D on a line of its own when the label does not fit the name\'s column', async () => {
+    use(malayalamTemplate());
+    // 2.5" holds about 26 characters; this label is longer.
+    const json = longSpeech('THE OLD FISHERMAN OF KOCHI');
+    const { breaks } = computeBreaks(pmDoc(json), DEFAULT_PAGE_LAYOUT, activeTemplateHints());
+    expect(breaks.some((b) => b.isDialogueSplit)).toBe(true);
+    expect(breaks.some((b) => b.contdBeside)).toBe(false);
+    await pdfDraws(json);
+    for (const { label, speech } of continued(draws)) expect(speech.y).toBe(label.y + 12);
+  });
+
+  it('turns the same pages on screen and in the PDF, beside the name or not', async () => {
+    for (const beside of [true, false]) {
+      use(malayalamTemplate(beside));
+      for (const fill of [30, 38, 44, 50]) {
+        draws.length = 0; pageCount = 1; currentPage = 1;
+        const json = doc(
+          ...Array.from({ length: fill }, (_, i) => tagged('general', i, `Line ${i}`)),
+          tagged('character', fill, 'PRIYALAL'),
+          ...Array.from({ length: 9 }, (_, k) => tagged('dialogue', fill + 1 + k, para)),
+          tagged('action', fill + 10, 'Silence.'),
+        );
+        const editor = editorPages(json);
+        const drawn = await pdfDraws(json);
+        const disagree = editor
+          .map((page, i) => ({ beside, fill, i, editor: page, pdf: drawn.get(i)?.page ?? -1 }))
+          .filter((r) => r.pdf !== -1 && r.pdf !== r.editor);
+        expect(disagree).toEqual([]);
+      }
+    }
+  });
+
+  it('decides by the element that opens the page and the label\'s width', () => {
+    const ids = new Set(['dialogue', 'parenthetical']);
+    expect(continuesBesideName(ids, 'dialogue', "MAYA (CONT'D)", 26)).toBe(true);
+    expect(continuesBesideName(ids, 'lyrics', "MAYA (CONT'D)", 26)).toBe(false);
+    expect(continuesBesideName(ids, 'dialogue', "THE OLD FISHERMAN OF KOCHI (CONT'D)", 26)).toBe(false);
+    expect(continuesBesideName(new Set(), 'dialogue', "MAYA (CONT'D)", 26)).toBe(false);
   });
 });

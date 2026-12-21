@@ -102,3 +102,26 @@ export function besideSpeechIds(source: BesideSource | null | undefined): Set<st
 export function columnCharsPerLine(column: [number, number]): number {
   return Math.max(1, Math.round((column[1] - column[0]) * FD_CPI));
 }
+
+/**
+ * Whether a speech carried over a page turn goes on beside its "NAME (CONT'D)"
+ * line, the way it starts beside the name itself:
+ *
+ *            NAME (CONT'D)   The rest of the speech, in its own
+ *                            column, from the same line.
+ *
+ * It does when the element that opens the new page is one that sits beside the
+ * name (`besideSpeechIds`) and the label fits on one line of the name's column;
+ * a label that would wrap keeps a line of its own above the speech, as in any
+ * other format. Editor, pagination and PDF all ask this one question, so the
+ * continued page holds the same lines in all three.
+ */
+export function continuesBesideName(
+  besideIds: ReadonlySet<string> | null | undefined,
+  continuingTypeName: string,
+  label: string,
+  nameCharsPerLine: number,
+): boolean {
+  if (!besideIds || besideIds.size === 0 || !besideIds.has(continuingTypeName)) return false;
+  return label.trim().length <= nameCharsPerLine;
+}
