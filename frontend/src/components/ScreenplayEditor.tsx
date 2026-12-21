@@ -528,6 +528,8 @@ interface OverlayInfo {
   isDialogueSplit: boolean;
   characterName: string;
   isTitlePage: boolean;
+  /** The name's column when the continued speech starts on the CONT'D line (BreakInfo.contdBeside). */
+  contdBeside?: [number, number];
 }
 
 /** Overlays are re-measured after every edit; most edits move no page break. */
@@ -535,7 +537,8 @@ function sameOverlays(a: OverlayInfo[], b: OverlayInfo[]): boolean {
   return a.length === b.length && a.every((x, i) => {
     const y = b[i];
     return x.top === y.top && x.pageNumber === y.pageNumber && x.isDialogueSplit === y.isDialogueSplit
-      && x.characterName === y.characterName && x.isTitlePage === y.isTitlePage;
+      && x.characterName === y.characterName && x.isTitlePage === y.isTitlePage
+      && x.contdBeside?.[0] === y.contdBeside?.[0] && x.contdBeside?.[1] === y.contdBeside?.[1];
   });
 }
 
@@ -1912,7 +1915,8 @@ const ScreenplayEditor: React.FC = () => {
         : el.querySelector<HTMLElement>(`.sp-paragraph-page-break[data-page-number="${brk.pageNumber}"]`);
       const gap = dualGap || internal;
       const elRect = gap ? gap.getBoundingClientRect() : el.getBoundingClientRect();
-      const contdHeight = brk.isDialogueSplit && showContd ? lineHeightPx : 0;
+      // A speech continued beside its CONT'D shares the label's line: no extra line.
+      const contdHeight = brk.isDialogueSplit && showContd && !brk.contdBeside ? lineHeightPx : 0;
       // The phone view replaces the gap between sheets with a divider of its
       // own height (--phone-page-gap in screenplay.css) directly above the
       // first element of the page.
@@ -1932,6 +1936,7 @@ const ScreenplayEditor: React.FC = () => {
         isDialogueSplit: brk.isDialogueSplit,
         characterName: brk.characterName,
         isTitlePage: brk.isTitlePage,
+        ...(brk.contdBeside ? { contdBeside: brk.contdBeside } : {}),
       });
     }
     // Each new array re-renders the whole editor screen (#229).
@@ -6540,7 +6545,11 @@ const ScreenplayEditor: React.FC = () => {
                     >
                       <div className="page-sep-bottom" style={{ height: `${pageLayout.bottomMargin}pt`, position: 'relative' }}>
                         {ov.isDialogueSplit && moresContds.dialogueBreakContd && (
-                          <div className="page-sep-more">{moresContds.moreText}</div>
+                          <div
+                            className="page-sep-more"
+                            // Beside-the-name formats print it in the name's column, as the PDF does.
+                            style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in`, paddingRight: 0, textAlign: 'left' } : undefined}
+                          >{moresContds.moreText}</div>
                         )}
                         {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1))}
                         {/* The bottom band belongs to the page above this
@@ -6553,7 +6562,11 @@ const ScreenplayEditor: React.FC = () => {
                         {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber))}
                       </div>
                       {ov.isDialogueSplit && ov.characterName && moresContds.dialogueBreakContd && (
-                        <div className="page-sep-contd">
+                        <div
+                          className={`page-sep-contd${ov.contdBeside ? ' page-sep-contd-beside' : ''}`}
+                          // In the name's column, on the first line of the speech it continues.
+                          style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in` } : undefined}
+                        >
                           {ov.characterName} <span style={{ textTransform: 'none' }}>{moresContds.contdText}</span>
                         </div>
                       )}
