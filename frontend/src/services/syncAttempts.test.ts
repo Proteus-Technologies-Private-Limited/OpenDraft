@@ -13,7 +13,7 @@ vi.mock('./cloudApi', () => ({ CloudUnreachable: class extends Error {} }));
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number, body?: unknown) => Error };
 const { CloudUnreachable } = await import('./cloudApi');
 const {
-  MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, isLiveRefusal, needsDecision, problemOf, recordFailure, retryIsPointless,
+  MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, isDue, isLiveRefusal, isTransient, needsDecision, problemOf, recordFailure, retryIsPointless,
   LARGE_UPLOAD_BYTES, SyncAttempts,
 } = await import('./syncAttempts');
 
@@ -30,7 +30,8 @@ describe('sync attempts', () => {
     expect(problemOf(new ApiError(404), 'details')).toBe('refused');
     expect(problemOf(new ApiError(503), 'script')).toBe('network');
     // An unverified email lifts once the writer verifies it, on any device: waited out, never counted to the limit.
-    expect(problemOf(new ApiError(403, { detail: { error: 'email_not_verified' } }), 'script')).toBe('network');
+    expect(problemOf(new ApiError(403, { detail: { error: 'email_not_verified' } }), 'script')).toBe('unverified');
+    expect(isTransient('unverified')).toBe(true);
     expect(problemOf(new ApiError(403, { detail: { error: 'forbidden' } }), 'script')).toBe('refused');
     expect(problemOf(new CloudUnreachable('cannot reach'), 'script')).toBe('network');
     // A missing file, a full disk or unreadable stored content failed here, not on the way.

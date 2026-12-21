@@ -16,6 +16,9 @@
     "attentionAccount": "This project syncs with a different cloud account.",
     "accountSwitch": "Sync with the signed-in account",
     "attentionMissing": "The cloud copy of this project was deleted.",
+    "attentionUnverified": "Verify your email address to sync this project. Your changes stay on this device until then.",
+    "chipUnverified": "Verify email to sync",
+    "verifyEmail": "Verify email",
     "restart": "Start a new cloud copy",
     "updatesOnOpen": "Some screenplays update from the cloud when you open them.",
     "panel": "Cloud sync",
@@ -533,6 +536,7 @@
       "network": "Could not reach the cloud",
       "local": "Could not read or write it on this device",
       "live": "Its cloud copy is edited in a live session, so changes from this device cannot be sent",
+      "unverified": "Waiting for you to verify your email address",
       "drops": "The upload keeps stopping partway. The file may be too large for this connection"
     },
     "editorNotice": "This screenplay is not synced and needs a decision.",

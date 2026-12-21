@@ -16,6 +16,9 @@
     "attentionAccount": "Ce projet se synchronise avec un autre compte cloud.",
     "accountSwitch": "Synchroniser avec le compte connecté",
     "attentionMissing": "La copie cloud de ce projet a été supprimée.",
+    "attentionUnverified": "Vérifiez votre adresse électronique pour synchroniser ce projet. D’ici là, vos modifications restent sur cet appareil.",
+    "chipUnverified": "Vérifiez l’adresse pour synchroniser",
+    "verifyEmail": "Vérifier l’adresse",
     "restart": "Démarrer une nouvelle copie cloud",
     "updatesOnOpen": "Certains scénarios se mettent à jour depuis le cloud à leur ouverture.",
     "panel": "Synchronisation cloud",
@@ -555,6 +558,7 @@
       "network": "Impossible de joindre le cloud",
       "local": "Impossible de le lire ou de l’écrire sur cet appareil",
       "live": "Sa copie dans le cloud est modifiée dans une session en direct : les modifications de cet appareil ne peuvent pas être envoyées",
+      "unverified": "En attente de la vérification de votre adresse électronique",
       "drops": "L’envoi s’interrompt à chaque fois en cours de route. Le fichier est peut-être trop volumineux pour cette connexion"
     },
     "editorNotice": "Ce scénario n’est pas synchronisé et demande une décision.",

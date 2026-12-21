@@ -555,9 +555,15 @@ describe('items that keep failing', () => {
         await vi.advanceTimersByTimeAsync(600_000);
         await pass();
       }
-      expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 4, problem: 'network' });
-      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending' });
+      expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 4, problem: 'unverified' });
+      // The project says what it waits for, so the writer verifies rather than checks the network.
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', attention: 'unverified' });
       expect(sync.syncItemsNeedingDecision()).toEqual([]);
+
+      uploads();
+      await vi.advanceTimersByTimeAsync(600_000);
+      await pass();
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced', attention: null });
     });
 
     it('waits when the project itself cannot be created in the cloud yet', async () => {
@@ -568,7 +574,7 @@ describe('items that keep failing', () => {
       vi.mocked(readBinding).mockResolvedValue(unpublished);
       vi.mocked(cloudApi.ensureDeviceProject).mockRejectedValueOnce(unverified());
       await pass();
-      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending' });
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', attention: 'unverified' });
       vi.mocked(readBinding).mockResolvedValue(binding);
     });
 
@@ -578,7 +584,7 @@ describe('items that keep failing', () => {
         item: 'script:script', kind: 'script', label: 'Pilot', attempts: 5, last_try: 0, next_try: 0, problem: 'refused', kept: 0,
       });
       mocks.attempts.set('upload:a1', {
-        item: 'upload:a1', kind: 'upload', label: 'a1.png', attempts: 4, last_try: Date.now(), next_try: Date.now() + 480_000, problem: 'network', kept: 0,
+        item: 'upload:a1', kind: 'upload', label: 'a1.png', attempts: 4, last_try: Date.now(), next_try: Date.now() + 480_000, problem: 'unverified', kept: 0,
       });
       mocks.attempts.set('upload:a2', {
         item: 'upload:a2', kind: 'upload', label: 'a2.png', attempts: 5, last_try: 0, next_try: 0, problem: 'refused', kept: 1,

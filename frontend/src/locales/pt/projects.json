@@ -16,6 +16,9 @@
     "attentionAccount": "Este projeto sincroniza com outra conta na nuvem.",
     "accountSwitch": "Sincronizar com a conta conectada",
     "attentionMissing": "A cópia deste projeto na nuvem foi excluída.",
+    "attentionUnverified": "Verifique seu e-mail para sincronizar este projeto. Até lá, suas alterações ficam neste dispositivo.",
+    "chipUnverified": "Verifique o e-mail para sincronizar",
+    "verifyEmail": "Verificar e-mail",
     "restart": "Começar uma nova cópia na nuvem",
     "updatesOnOpen": "Alguns roteiros são atualizados pela nuvem quando você os abre.",
     "panel": "Sincronização na nuvem",
@@ -555,6 +558,7 @@
       "network": "Não foi possível acessar a nuvem",
       "local": "Não foi possível ler ou gravar neste dispositivo",
       "live": "A cópia na nuvem é editada em uma sessão ao vivo, então as alterações deste dispositivo não podem ser enviadas",
+      "unverified": "Aguardando a verificação do seu e-mail",
       "drops": "O envio para no meio do caminho repetidamente. O arquivo pode ser grande demais para esta conexão"
     },
     "editorNotice": "Este roteiro não está sincronizado e precisa de uma decisão.",

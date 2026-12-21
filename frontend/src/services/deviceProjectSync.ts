@@ -31,8 +31,9 @@ import {
 type Scope = NonNullable<ReturnType<typeof scopeForCloud>>;
 type State = 'off' | 'pending' | 'syncing' | 'synced' | 'conflict' | 'problem';
 /** A project-level matter the writer has to act on: the project syncs with another
- * account, its cloud counterpart is gone, or it has linked files, which cannot sync. */
-export type DeviceSyncAttention = 'account' | 'missing' | 'linked' | null;
+ * account, its cloud counterpart is gone, it has linked files, which cannot sync,
+ * or the account's email address is not verified yet, so the cloud takes nothing. */
+export type DeviceSyncAttention = 'account' | 'missing' | 'linked' | 'unverified' | null;
 export type DeviceSyncStatus = {
   state: State; lastSynced: number; enabled: boolean;
   /** The screenplays that did not sync, and why. */
@@ -467,8 +468,10 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
     const lastSynced = state === 'synced' ? Date.now() : binding.last_synced;
     if (state === 'synced') await updateBinding(binding, lastSynced);
     if (await bindingStillActive(binding, scope)) {
+      const unverified = items.some(record => !record.kept && record.problem === 'unverified');
       set(state, lastSynced, {
-        issues, pendingExtras, onOpen: verdicts.includes('open'), attention: null, items, projectName: project.name,
+        issues, pendingExtras, onOpen: verdicts.includes('open'), attention: unverified ? 'unverified' : null,
+        items, projectName: project.name,
       });
     }
   } catch (error) {
@@ -476,6 +479,8 @@ async function syncProject(binding: DeviceBinding, scope: Scope): Promise<void> 
     // The cloud counterpart is gone, for instance deleted from another device.
     if (error instanceof ApiError && error.status === 404 && binding.published) {
       set('problem', binding.last_synced, { issues: [], onOpen: false, attention: 'missing' });
+    } else if (isUnverifiedRefusal(error)) {
+      set('pending', binding.last_synced, { attention: 'unverified' });
     } else {
       set(projectState([failureState(error)]));
     }
@@ -777,7 +782,7 @@ export async function retryAfterVerification(): Promise<void> {
     const cleared = await serialize(projectId, async () => {
       const items: string[] = [];
       for (const record of await readSyncAttempts(projectId)) {
-        if (record.kept || (record.problem !== 'refused' && record.problem !== 'network')) continue;
+        if (record.kept || !['refused', 'network', 'unverified'].includes(record.problem)) continue;
         await clearSyncAttempt(projectId, record.item);
         items.push(record.item);
       }

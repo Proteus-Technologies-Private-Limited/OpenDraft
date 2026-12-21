@@ -30,6 +30,8 @@ export type SyncProblem = 'quota' | 'fileLimit' | 'tooLarge' | 'fileType' | 'mis
   | 'local'
   /** The cloud copy is shared and edited in a live session, so this device's text cannot be sent to it. */
   | 'live'
+  /** The account's email address is not verified yet. Verifying it, on any device, lets it through. */
+  | 'unverified'
   /** A large upload that never got an answer: it keeps stopping partway, which a short outage does not explain. */
   | 'drops';
 
@@ -94,7 +96,8 @@ export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
   if (error.status === 413) return 'tooLarge';
   if (error.status === 415) return 'fileType';
   if (error.status === 404 && kind === 'download') return 'missing';
-  if (error.status >= 500 || [401, 408, 429].includes(error.status) || isUnverifiedRefusal(error)) return 'network';
+  if (isUnverifiedRefusal(error)) return 'unverified';
+  if (error.status >= 500 || [401, 408, 429].includes(error.status)) return 'network';
   return 'refused';
 }
 
@@ -108,7 +111,7 @@ export const isPermanent = (problem: SyncProblem) =>
 export const retryIsPointless = (problem: SyncProblem) => problem === 'live';
 
 /** Retrying is the answer: the network, the server, a rate limit, an expired sign-in or an unverified email. */
-export const isTransient = (problem: SyncProblem) => problem === 'network';
+export const isTransient = (problem: SyncProblem) => problem === 'network' || problem === 'unverified';
 
 /** The record after one more failure. */
 export function recordFailure(
