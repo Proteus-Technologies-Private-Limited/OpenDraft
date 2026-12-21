@@ -1,7 +1,9 @@
-• Import and export scripts in batches, save export presets, and move whole projects with previewable ZIP archives. Import scripts from shared Dropbox and Google Drive links.
-• Track submissions and follow-ups, export a script with a summary and query letter, run reports across episodes, and rename a character or location across scripts.
-• Find dialogue by speaker, compare drafts, remove selected element types, and find lines you can shorten. Look up synonyms, browse name ideas, insert symbols, change letter case, and turn on smart quotes and dashes.
-• Start a Beat Board from a story template, preview screenplay format changes, and export outlines and beat boards as Markdown or PDF.
-• Plan shoots with a stripboard, call sheets, a cast and crew contact list, Day Out of Days, shot lists and breakdown sheets. Review character presence, interactions, word usage and repeated phrases.
-• Add pictures and captions to scenes and shots in a Storyboard, and export it as a PDF.
-• Use PDF scene bookmarks, export scripts as plain text or a web page, print selected index cards, and export treatments as EPUB ebooks. Account Settings opens after sign-in.
+• Write novels and short stories in standard manuscript format, and publish them as an e-book or a print-ready PDF.
+• Pick one of eight new colour themes or make your own, and set your own keyboard shortcuts.
+• Fold scenes down to their headings, save scene filters, and keep a research file open beside the script.
+• Plan your story with Character Arcs, a Story Bible, mind maps and mood boards. Mark setups and payoffs, and give scenes a status and fields of your own.
+• Rehearse your part with Run Lines, scroll the script on a teleprompter, and highlight each actor's lines in PDFs and sides.
+• Every format now prints with its own styling, and a format can start the speech beside the character name.
+• Import Scrivener projects and the notes from marked-up PDFs. Export OpenDocument text, subtitles and a pitch document.
+• New reports, act and sequence colours, camera details for shots, spec and production drafts, and better support for screen readers.
+• Also fixed: long speeches near the foot of a page carry on properly in PDFs, and pages no longer show blank gaps.
