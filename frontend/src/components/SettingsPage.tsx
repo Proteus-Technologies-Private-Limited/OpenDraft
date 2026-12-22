@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGoBack } from '../hooks/useGoBack';
 import { useSettingsStore } from '../stores/settingsStore';
-import { collabAuthApi, handleAuthResponse, performLogout, isDeviceChallenge, isUnknownAccountError, useSigningOut } from '../services/collabAuth';
+import { collabAuthApi, handleAuthResponse, performLogout, isDeviceChallenge, isUnknownAccountError, refreshSignedInUser, useSigningOut } from '../services/collabAuth';
 import type { CollabServerConfig, DeviceRecord } from '../services/collabAuth';
 import { hasSignedUpBefore } from '../services/accountMarker';
 import { readSignedOutAccount } from '../services/signedOutAccount';
@@ -205,6 +205,15 @@ const SettingsPage: React.FC = () => {
   }, [collabServerUrl]);
 
   const isLoggedIn = Boolean(collabAuth.accessToken && collabAuth.user);
+  // The stored account is a copy from the last sign-in or check. Until the
+  // server has confirmed the session, don't tell the writer their email is
+  // unverified: it may have been verified on another device since.
+  const authVerified = useSettingsStore((s) => s.authVerified);
+  const showUnverified = isLoggedIn && authVerified && !collabAuth.user!.emailVerified;
+  const signedInUserId = collabAuth.user?.id;
+  useEffect(() => {
+    if (signedInUserId) void refreshSignedInUser();
+  }, [signedInUserId]);
 
   // The account whose session ended on its own (expired or refused). Read
   // per render: the session can end while this page is open. Offered back in
@@ -458,6 +467,13 @@ const SettingsPage: React.FC = () => {
       await collabAuthApi.resendVerification();
       showToast(t('auth.verificationSent'), 'success');
     } catch (err: any) {
+      // Refused because the address is already verified (on another device,
+      // say): show that instead of a failure.
+      const refreshed = await refreshSignedInUser();
+      if (refreshed?.emailVerified) {
+        showToast(t('auth.emailVerified'), 'success');
+        return;
+      }
       showToast(err.message || t('auth.resendFailed'), 'error');
     }
   };
@@ -1012,7 +1028,7 @@ const SettingsPage: React.FC = () => {
                       <div className="settings-user-details">
                         <div className="settings-user-name">{collabAuth.user!.displayName}</div>
                         <div className="settings-user-email">{collabAuth.user!.email}</div>
-                        {!collabAuth.user!.emailVerified && (
+                        {showUnverified && (
                           <div className="settings-email-unverified">{t('auth.emailNotVerified')}</div>
                         )}
                       </div>
@@ -1027,7 +1043,7 @@ const SettingsPage: React.FC = () => {
                     </div>
 
                     {/* Email verification form */}
-                    {!collabAuth.user!.emailVerified && (
+                    {showUnverified && (
                       <div className="settings-verify-section">
                         <p className="settings-verify-text">
                           {t('auth.enterCode')}
