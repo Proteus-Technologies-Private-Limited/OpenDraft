@@ -32,6 +32,8 @@ class LocationCreate(BaseModel):
     imageAssetIds: list[str] = []
     # Alt text of those pictures, by asset id: {"alt": str, "decorative": bool}.
     imageAlts: dict[str, dict] = {}
+    # How to say the name, for Table Read; empty reads it as written.
+    pronunciation: str = ""
     aliases: list[str] = []
     looks: list[LocationLook] = []
 
@@ -48,6 +50,7 @@ class LocationUpdate(BaseModel):
     tags: list[str] | None = None
     imageAssetIds: list[str] | None = None
     imageAlts: dict[str, dict] | None = None
+    pronunciation: str | None = None
     aliases: list[str] | None = None
     looks: list[LocationLook] | None = None
 

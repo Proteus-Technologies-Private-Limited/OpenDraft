@@ -787,6 +787,11 @@ export interface CharacterProfile {
    * and absent on every profile written before they existed.
    */
   traits?: Record<string, string>;
+  /**
+   * How to say the name, for Table Read and the audiobook script ("shiv-AWN"
+   * for SIOBHAN). Optional; absent means the voice reads the name as written.
+   */
+  pronunciation?: string;
 }
 
 /**
@@ -835,6 +840,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   if (Object.keys(traits).length) fields.traits = traits;
   const imageAlts = cleanAltMap(prof.imageAlts);
   if (Object.keys(imageAlts).length) fields.imageAlts = imageAlts;
+  if (typeof prof.pronunciation === 'string' && prof.pronunciation.trim()) fields.pronunciation = prof.pronunciation.trim();
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};

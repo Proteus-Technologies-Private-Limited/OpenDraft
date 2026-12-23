@@ -922,6 +922,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
           automaticVoiceId={tableReadCasting[name]}
         />
       </div>
+      <div className="sp-field">
+        <label className="sp-label" htmlFor={`char-say-${name}`}>{t('characters.field.pronunciation')}</label>
+        <DraftText id={`char-say-${name}`} value={prof.pronunciation ?? ''} placeholder={t('characters.placeholder.pronunciation')}
+          aria-describedby={`char-say-${name}-hint`} onCommit={(v) => upsertCharacterProfile(name, { pronunciation: v.trim() || undefined })} />
+        <span className="sp-note" id={`char-say-${name}-hint`}>{t('characters.pronunciationHint')}</span>
+      </div>
       <div className="sp-sec">{t('characters.field.voiceProfile')}</div>
       <div className="sp-cols2">
         <div className="sp-field">

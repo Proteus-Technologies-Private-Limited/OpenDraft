@@ -529,6 +529,12 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
         </div>
         <div className="sp-cols2">
           <div className="sp-field">
+            <label className="sp-label" htmlFor={`loc-say-${loc.id}`}>{t('locations.pronunciation')}</label>
+            <DraftText id={`loc-say-${loc.id}`} value={loc.pronunciation ?? ''} placeholder={t('locations.pronunciationPlaceholder')}
+              aria-describedby={`loc-say-${loc.id}-hint`} onCommit={(v) => void save(loc.id, { pronunciation: v })} />
+            <span className="sp-note" id={`loc-say-${loc.id}-hint`}>{t('locations.pronunciationHint')}</span>
+          </div>
+          <div className="sp-field">
             <span className="sp-label">{t('locations.aliases')}</span>
             <div className="sp-chips">
               {loc.aliases.map((a) => (
