@@ -422,6 +422,13 @@
     "editNameFor": "تحرير اسم {{name}}",
     "notesPlaceholder": "أضف تفاصيل: وصف، متطلبات، ملاحظات الميزانية...",
     "notesFor": "ملاحظات {{name}}",
+    "intimacy": {
+      "requirements": "المتطلبات",
+      "nudity": "عُري",
+      "simulatedSex": "جنس مُحاكى",
+      "closedSet": "موقع تصوير مغلق",
+      "coordinator": "منسق المشاهد الحميمة"
+    },
     "occurrencesHeading": "مرات الظهور ({{count}})",
     "removeOccurrence": "إزالة هذا الظهور",
     "removeOccurrenceOf": "إزالة ظهور {{name}}",
@@ -433,6 +440,7 @@
       "cast": "الممثلون",
       "extras": "الكومبارس",
       "stunts": "المشاهد الخطرة",
+      "intimacy": "المشاهد الحميمة",
       "vehicles": "المركبات",
       "props": "الإكسسوارات",
       "specialEffects": "المؤثرات الخاصة",

@@ -311,6 +311,12 @@
         "notes": "Notes"
       }
     },
+    "intimacyStunts": {
+      "label": "Scènes d’intimité et cascades",
+      "description": "Chaque scène balisée Intimité ou Cascades, avec les personnages présents, les exigences et les notes",
+      "summary": "Intimité : {{intimacy}} · Cascades : {{stunts}}",
+      "noScene": "Hors d’une scène"
+    },
     "sceneStatus": {
       "label": "Statut des scènes",
       "description": "Chaque scène avec son statut et ses champs, et le nombre de scènes par statut",

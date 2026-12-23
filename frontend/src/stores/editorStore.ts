@@ -1,5 +1,6 @@
 import { cleanAltMap, type AltTextMap } from '../utils/altText';
 import { create } from 'zustand';
+import type { IntimacyRequirement } from '../utils/intimacy';
 import type { AppCommand } from '../utils/appCommands';
 import { useShallow } from 'zustand/react/shallow';
 import { skipUnchanged } from './skipUnchanged';
@@ -714,6 +715,8 @@ export interface TagItem {
   sceneId: string | null;
   elementType: string;
   createdAt: string;
+  /** What an Intimacy tag requires (utils/intimacy). Absent reads as nothing marked. */
+  intimacy?: IntimacyRequirement[];
 }
 
 export interface TagPanelTarget {
@@ -725,6 +728,7 @@ export const DEFAULT_TAG_CATEGORIES: TagCategory[] = [
   { id: 'cast', name: 'Cast', color: '#e06060', isBuiltIn: true },
   { id: 'extras', name: 'Extras', color: '#c0392b', isBuiltIn: true },
   { id: 'stunts', name: 'Stunts', color: '#e74c3c', isBuiltIn: true },
+  { id: 'intimacy', name: 'Intimacy', color: '#b56576', isBuiltIn: true },
   { id: 'vehicles', name: 'Vehicles', color: '#e06c9f', isBuiltIn: true },
   { id: 'props', name: 'Props', color: '#9370DB', isBuiltIn: true },
   { id: 'special-effects', name: 'Special Effects', color: '#5dade2', isBuiltIn: true },
@@ -743,6 +747,23 @@ export const DEFAULT_TAG_CATEGORIES: TagCategory[] = [
   { id: 'optical-fx', name: 'Optical FX', color: '#ADD8E6', isBuiltIn: true },
   { id: 'mechanical-fx', name: 'Mechanical FX', color: '#4169E1', isBuiltIn: true },
 ];
+
+/**
+ * A script saves its whole category list, so one from before a built-in
+ * category existed opens without it. Each missing one goes in after the
+ * built-in it follows by default; the rest keep their order. An empty list
+ * stays empty.
+ */
+export function withBuiltInTagCategories(cats: TagCategory[]): TagCategory[] {
+  if (cats.length === 0) return cats;
+  const out = [...cats];
+  DEFAULT_TAG_CATEGORIES.forEach((category, i) => {
+    if (out.some((c) => c.id === category.id)) return;
+    const previous = i > 0 ? out.findIndex((c) => c.id === DEFAULT_TAG_CATEGORIES[i - 1].id) : -1;
+    out.splice(previous + 1, 0, category);
+  });
+  return out.length === cats.length ? cats : out;
+}
 
 export interface CharacterProfile {
   /** Uppercase canonical character name */
@@ -1166,7 +1187,7 @@ interface EditorState {
   tags: TagItem[];
   setTags: (tags: TagItem[]) => void;
   addTag: (tag: Omit<TagItem, 'id' | 'createdAt' | 'name'> & { name?: string }) => string;
-  updateTag: (id: string, updates: Partial<Pick<TagItem, 'notes' | 'categoryId' | 'name'>>) => void;
+  updateTag: (id: string, updates: Partial<Pick<TagItem, 'notes' | 'categoryId' | 'name' | 'intimacy'>>) => void;
   deleteTag: (id: string) => void;
   tagsVisible: boolean;
   setTagsVisible: (v: boolean) => void;
@@ -2014,7 +2035,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
 
   // Production tags
   tagCategories: [...DEFAULT_TAG_CATEGORIES],
-  setTagCategories: (cats) => set({ tagCategories: cats }),
+  setTagCategories: (cats) => set({ tagCategories: withBuiltInTagCategories(cats) }),
   addTagCategory: (name, color) => {
     const id = uuid();
     set((s) => ({

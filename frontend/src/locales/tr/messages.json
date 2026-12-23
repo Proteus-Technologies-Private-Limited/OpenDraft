@@ -296,6 +296,12 @@
         "notes": "Notlar"
       }
     },
+    "intimacyStunts": {
+      "label": "Yakınlık ve dublör sahneleri",
+      "description": "Yakınlık sahneleri veya Dublörlük olarak etiketlenen her sahne; içinde kimlerin olduğu, gerekenler ve notlarla birlikte",
+      "summary": "Yakınlık sahneleri: {{intimacy}} · Dublörlük: {{stunts}}",
+      "noScene": "Bir sahnede değil"
+    },
     "sceneStatus": {
       "label": "Sahne durumu",
       "description": "Her sahne, durumu ve alanlarıyla; her durumda kaç sahne olduğu",

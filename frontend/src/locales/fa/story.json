@@ -386,6 +386,13 @@
     "editNameFor": "ویرایش نام {{name}}",
     "notesPlaceholder": "جزئیات را اضافه کنید: توضیح، نیازمندی‌ها، یادداشت‌های بودجه...",
     "notesFor": "یادداشت‌های {{name}}",
+    "intimacy": {
+      "requirements": "الزامات",
+      "nudity": "برهنگی",
+      "simulatedSex": "رابطهٔ جنسی شبیه‌سازی‌شده",
+      "closedSet": "صحنهٔ بسته",
+      "coordinator": "هماهنگ‌کنندهٔ صحنه‌های صمیمی"
+    },
     "occurrencesHeading": "رخدادها ({{count}})",
     "removeOccurrence": "برداشتن این رخداد",
     "removeOccurrenceOf": "برداشتن رخداد {{name}}",
@@ -397,6 +404,7 @@
       "cast": "بازیگران",
       "extras": "سیاهی‌لشکر",
       "stunts": "بدل‌کاری",
+      "intimacy": "صحنه‌های صمیمی",
       "vehicles": "وسایل نقلیه",
       "props": "اکسسوار",
       "specialEffects": "جلوه‌های ویژه",

@@ -395,6 +395,13 @@
     "editNameFor": "Modifier le nom de {{name}}",
     "notesPlaceholder": "Ajoutez des détails : description, besoins, notes de budget…",
     "notesFor": "Notes pour {{name}}",
+    "intimacy": {
+      "requirements": "Exigences",
+      "nudity": "Nudité",
+      "simulatedSex": "Sexe simulé",
+      "closedSet": "Plateau fermé",
+      "coordinator": "Coordination d’intimité"
+    },
     "occurrencesHeading": "Occurrences ({{count}})",
     "removeOccurrence": "Supprimer cette occurrence",
     "removeOccurrenceOf": "Supprimer l’occurrence de {{name}}",
@@ -406,6 +413,7 @@
       "cast": "Distribution",
       "extras": "Figuration",
       "stunts": "Cascades",
+      "intimacy": "Intimité",
       "vehicles": "Véhicules",
       "props": "Accessoires",
       "specialEffects": "Effets spéciaux",

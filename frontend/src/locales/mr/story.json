@@ -386,6 +386,13 @@
     "editNameFor": "{{name}} चे नाव संपादित करा",
     "notesPlaceholder": "तपशील जोडा: वर्णन, आवश्यकता, बजेट टिपा...",
     "notesFor": "{{name}} साठी टिपा",
+    "intimacy": {
+      "requirements": "आवश्यकता",
+      "nudity": "नग्नता",
+      "simulatedSex": "अभिनीत लैंगिक दृश्य",
+      "closedSet": "क्लोज्ड सेट",
+      "coordinator": "इंटिमसी कोऑर्डिनेटर"
+    },
     "occurrencesHeading": "ठिकाणे ({{count}})",
     "removeOccurrence": "हे ठिकाण काढा",
     "removeOccurrenceOf": "{{name}} चे ठिकाण काढा",
@@ -397,6 +404,7 @@
       "cast": "कलाकार",
       "extras": "एक्स्ट्रा",
       "stunts": "स्टंट",
+      "intimacy": "जवळीक",
       "vehicles": "वाहने",
       "props": "प्रॉप्स",
       "specialEffects": "स्पेशल इफेक्ट्स",

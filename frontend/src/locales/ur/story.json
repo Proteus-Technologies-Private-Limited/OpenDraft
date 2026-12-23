@@ -386,6 +386,13 @@
     "editNameFor": "{{name}} کا نام تبدیل کریں",
     "notesPlaceholder": "تفصیلات شامل کریں: وضاحت، ضروریات، بجٹ کے نوٹس...",
     "notesFor": "{{name}} کے نوٹس",
+    "intimacy": {
+      "requirements": "تقاضے",
+      "nudity": "عریانی",
+      "simulatedSex": "اداکاری شدہ جنسی عمل",
+      "closedSet": "بند سیٹ",
+      "coordinator": "انٹیمیسی کوآرڈینیٹر"
+    },
     "occurrencesHeading": "موجودگیاں ({{count}})",
     "removeOccurrence": "یہ موجودگی ہٹائیں",
     "removeOccurrenceOf": "{{name}} کی موجودگی ہٹائیں",
@@ -397,6 +404,7 @@
       "cast": "کاسٹ",
       "extras": "ایکسٹراز",
       "stunts": "اسٹنٹس",
+      "intimacy": "قربت کے مناظر",
       "vehicles": "گاڑیاں",
       "props": "پراپس",
       "specialEffects": "خصوصی اثرات",

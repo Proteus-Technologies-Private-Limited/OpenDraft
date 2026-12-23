@@ -311,6 +311,12 @@
         "notes": "Notas"
       }
     },
+    "intimacyStunts": {
+      "label": "Cenas de intimidade e dublês",
+      "description": "Cada cena marcada como Intimidade ou Dublês, com quem está nela, o que exige e as notas",
+      "summary": "Intimidade: {{intimacy}} · Dublês: {{stunts}}",
+      "noScene": "Fora de uma cena"
+    },
     "sceneStatus": {
       "label": "Status das cenas",
       "description": "Cada cena com seu status e seus campos, e quantas cenas há em cada status",

@@ -386,6 +386,13 @@
     "editNameFor": "{{name}} ਦਾ ਨਾਮ ਸੋਧੋ",
     "notesPlaceholder": "ਵੇਰਵੇ ਜੋੜੋ: ਵਰਣਨ, ਲੋੜਾਂ, ਬਜਟ ਨੋਟ...",
     "notesFor": "{{name}} ਲਈ ਨੋਟ",
+    "intimacy": {
+      "requirements": "ਲੋੜਾਂ",
+      "nudity": "ਨਗਨਤਾ",
+      "simulatedSex": "ਅਭਿਨੀਤ ਸੈਕਸ",
+      "closedSet": "ਕਲੋਜ਼ਡ ਸੈੱਟ",
+      "coordinator": "ਇੰਟੀਮੇਸੀ ਕੋਆਰਡੀਨੇਟਰ"
+    },
     "occurrencesHeading": "ਹਵਾਲੇ ({{count}})",
     "removeOccurrence": "ਇਹ ਹਵਾਲਾ ਹਟਾਓ",
     "removeOccurrenceOf": "{{name}} ਦਾ ਹਵਾਲਾ ਹਟਾਓ",
@@ -397,6 +404,7 @@
       "cast": "ਕਾਸਟ",
       "extras": "ਐਕਸਟਰਾ",
       "stunts": "ਸਟੰਟ",
+      "intimacy": "ਨੇੜਤਾ",
       "vehicles": "ਵਾਹਨ",
       "props": "ਪ੍ਰੌਪਸ",
       "specialEffects": "ਸਪੈਸ਼ਲ ਇਫ਼ੈਕਟਸ",

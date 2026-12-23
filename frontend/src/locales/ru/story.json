@@ -404,6 +404,13 @@
     "editNameFor": "Изменить название: {{name}}",
     "notesPlaceholder": "Добавьте подробности: описание, требования, заметки о бюджете...",
     "notesFor": "Заметки: {{name}}",
+    "intimacy": {
+      "requirements": "Требования",
+      "nudity": "Обнажённость",
+      "simulatedSex": "Имитация секса",
+      "closedSet": "Закрытая площадка",
+      "coordinator": "Координатор интимных сцен"
+    },
     "occurrencesHeading": "Вхождения ({{count}})",
     "removeOccurrence": "Удалить это вхождение",
     "removeOccurrenceOf": "Удалить вхождение: {{name}}",
@@ -415,6 +422,7 @@
       "cast": "Актёры",
       "extras": "Массовка",
       "stunts": "Трюки",
+      "intimacy": "Интимные сцены",
       "vehicles": "Транспорт",
       "props": "Реквизит",
       "specialEffects": "Спецэффекты",

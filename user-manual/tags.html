@@ -125,7 +125,7 @@
 
     <h2 id="categories">Tag Categories</h2>
 
-    <p>OpenDraft includes 18 built-in tag categories used in the film industry:</p>
+    <p>OpenDraft includes 21 built-in tag categories used in the film industry:</p>
 
     <table>
       <thead>
@@ -135,6 +135,7 @@
         <tr><td><strong>Cast</strong></td><td>Speaking roles</td></tr>
         <tr><td><strong>Extras</strong></td><td>Background actors, crowds</td></tr>
         <tr><td><strong>Stunts</strong></td><td>Fight scenes, falls, car chases</td></tr>
+        <tr><td><strong>Intimacy</strong></td><td>Kissing, nudity, simulated sex and other intimate action. See <a href="#intimacy">Intimacy Scenes</a></td></tr>
         <tr><td><strong>Vehicles</strong></td><td>Cars, boats, planes mentioned in action</td></tr>
         <tr><td><strong>Props</strong></td><td>Objects characters interact with</td></tr>
         <tr><td><strong>Special Effects</strong></td><td>Practical effects (explosions, rain)</td></tr>
@@ -150,6 +151,8 @@
         <tr><td><strong>Security</strong></td><td>Scenes requiring security personnel</td></tr>
         <tr><td><strong>Additional Labor</strong></td><td>Extra crew needed</td></tr>
         <tr><td><strong>VFX</strong></td><td>Visual effects to be added in post</td></tr>
+        <tr><td><strong>Optical FX</strong></td><td>Titles, dissolves, split screens</td></tr>
+        <tr><td><strong>Mechanical FX</strong></td><td>Rigs and moving set pieces</td></tr>
       </tbody>
     </table>
 
@@ -183,9 +186,17 @@
       <li><strong>Tag highlights:</strong> Toggle via <strong>View &gt; Tag Highlights</strong> to show or hide colored tag marks in the editor.</li>
     </ul>
 
+    <h2 id="intimacy">Intimacy Scenes</h2>
+
+    <p>Tag intimate action as <strong>Intimacy</strong> so it can be planned for. In the Tags panel&rsquo;s <strong>Manage</strong> tab, click the entity and tick what it requires: <strong>Nudity</strong>, <strong>Simulated sex</strong>, a <strong>Closed set</strong> or an <strong>Intimacy coordinator</strong>. Write anything more specific, such as what is seen and what is only suggested, in its notes.</p>
+
+    <p><strong>Tools &gt; Analytics &gt; Reports&hellip; &gt; Intimacy and Stunt Scenes</strong> lists every scene tagged Intimacy or Stunts for the people planning them. See <a href="script-statistics.html#reports">Reports</a>.</p>
+
+    <p>Scripts made before the Intimacy category was added get it the next time you open them.</p>
+
     <h2 id="fdx-compatibility">Final Draft Compatibility</h2>
 
-    <p>Tags are compatible with Final Draft's TagData format. When you export to <code>.fdx</code>, tag categories and entities are preserved.</p>
+    <p>Tags are compatible with Final Draft's TagData format. When you export to <code>.fdx</code>, tag categories and entities are preserved. An Intimacy tag&rsquo;s requirements and any tag&rsquo;s notes have no place in Final Draft&rsquo;s format, so they stay in the OpenDraft script.</p>
 
     <div class="page-nav">
       <a href="table-read.html">

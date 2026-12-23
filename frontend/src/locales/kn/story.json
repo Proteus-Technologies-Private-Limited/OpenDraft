@@ -386,6 +386,13 @@
     "editNameFor": "{{name}} ಹೆಸರು ಸಂಪಾದಿಸಿ",
     "notesPlaceholder": "ವಿವರ ಸೇರಿಸಿ: ವಿವರಣೆ, ಅಗತ್ಯಗಳು, ಬಜೆಟ್ ಟಿಪ್ಪಣಿಗಳು...",
     "notesFor": "{{name}} ಟಿಪ್ಪಣಿಗಳು",
+    "intimacy": {
+      "requirements": "ಅಗತ್ಯಗಳು",
+      "nudity": "ನಗ್ನತೆ",
+      "simulatedSex": "ಅಭಿನಯಿಸಿದ ಲೈಂಗಿಕತೆ",
+      "closedSet": "ಕ್ಲೋಸ್ಡ್ ಸೆಟ್",
+      "coordinator": "ಇಂಟಿಮಸಿ ಕೋಆರ್ಡಿನೇಟರ್"
+    },
     "occurrencesHeading": "ಸಂದರ್ಭಗಳು ({{count}})",
     "removeOccurrence": "ಈ ಸಂದರ್ಭ ತೆಗೆಯಿರಿ",
     "removeOccurrenceOf": "{{name}} ಸಂದರ್ಭ ತೆಗೆಯಿರಿ",
@@ -397,6 +404,7 @@
       "cast": "ಪಾತ್ರವರ್ಗ",
       "extras": "ಎಕ್ಸ್ಟ್ರಾ ಕಲಾವಿದರು",
       "stunts": "ಸ್ಟಂಟ್‌ಗಳು",
+      "intimacy": "ಆತ್ಮೀಯತೆ",
       "vehicles": "ವಾಹನಗಳು",
       "props": "ಪ್ರಾಪ್ಸ್",
       "specialEffects": "ವಿಶೇಷ ಪರಿಣಾಮಗಳು",
