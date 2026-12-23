@@ -35,13 +35,19 @@ export interface CauseScene {
 /**
  * The script's scenes (as linkableScenes counts them) with their links. Only
  * a scene with an id of its own has links or a story place: a heading split
- * in two, or a copy, shares the original's details but not its id.
+ * in two, or a copy, shares the original's details but not its id. A story
+ * place after a scene that is no longer in the script is no place: the scene
+ * stays where the script has it.
  */
 export function causeScenes(doc: PmNode): Array<LinkableScene & CauseScene> {
-  return linkableScenes(doc).map((scene) => {
+  const scenes = linkableScenes(doc);
+  const present = new Set(scenes.map((s) => s.uid).filter(Boolean));
+  return scenes.map((scene) => {
     if (!scene.uid) return { ...scene, leadsTo: [], storyAfter: '' };
     const d = readSceneDetails(doc.nodeAt(scene.pos)?.attrs[SCENE_DETAILS_ATTR]);
-    return { ...scene, leadsTo: d.leadsTo ?? [], storyAfter: d.storyAfter ?? '' };
+    const after = d.storyAfter ?? '';
+    const placed = after === STORY_START || (after !== scene.uid && present.has(after));
+    return { ...scene, leadsTo: d.leadsTo ?? [], storyAfter: placed ? after : '' };
   });
 }
 

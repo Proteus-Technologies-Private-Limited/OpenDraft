@@ -98,6 +98,16 @@ describe('transactions', () => {
     expect([...storyPlaceChoices(causeScenes(s.doc), 0)]).toEqual([1]);
   });
 
+  it('leaves a scene in its script place once the scene it was placed after is deleted', () => {
+    let s = state();
+    const [a, b] = causeScenes(s.doc);
+    s = s.apply(storyPlaceTransaction(s, a.pos, b.pos)!);
+    expect(causeScenes(s.doc)[0].storyAfter).not.toBe('');
+    const heading = s.doc.nodeAt(b.pos)!;
+    s = s.apply(s.tr.delete(b.pos, b.pos + heading.nodeSize));
+    expect(causeScenes(s.doc).map((c) => c.storyAfter)).toEqual(['']);
+  });
+
   it('gives a copy, or the second half of a split heading, none of the original links', () => {
     let s = state();
     const [a, b] = causeScenes(s.doc);

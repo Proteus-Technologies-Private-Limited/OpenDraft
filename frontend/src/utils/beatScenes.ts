@@ -83,6 +83,10 @@ export function ensureSceneUid(state: EditorState, pos: number): { uid: string; 
   }
   const uid = uuid();
   const tr = state.tr.setNodeAttribute(pos, SCENE_UID_ATTR, uid).setMeta('addToHistory', false);
+  // A split or copied heading brings the original's details: its cause-and-effect
+  // links and story place belong to the original, not to this scene.
+  const details = copyDetails(node.attrs.sceneDetails);
+  if (details !== node.attrs.sceneDetails) tr.setNodeAttribute(pos, 'sceneDetails', details);
   return { uid, tr };
 }
 
