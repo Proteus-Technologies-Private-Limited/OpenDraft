@@ -5,6 +5,7 @@ import { ScreenplayImageView } from './ScreenplayImageView';
 import { buildImageAttrs, imageFilesFrom, insertImageNode, warnIfImageDegraded } from '../../utils/insertImage';
 import { showToast } from '../../components/Toast';
 import { t } from '../../i18n';
+import { exportAlt, readAltText } from '../../utils/altText';
 
 // Upload each file and insert an image node at `pos` (or the selection),
 // selecting it so the writer sees the resize handle (not a bare gapcursor).
@@ -44,6 +45,10 @@ export interface ScreenplayImageAttrs {
   width: number | null;     // px
   align: 'left' | 'center' | 'right';
   heightLines: number;      // estimated height in screenplay lines (for pagination)
+  /** What the picture shows, for readers who cannot see it (utils/altText). */
+  alt: string | null;
+  /** Marked as adding nothing a reader would miss: no description needed. */
+  decorative: boolean;
 }
 
 declare module '@tiptap/core' {
@@ -79,6 +84,12 @@ export const ScreenplayImage = Node.create({
       align: { default: 'center' },
       heightLines: { default: 8 },
       tpCustom: { default: false },
+      alt: { default: null },
+      decorative: {
+        default: false,
+        parseHTML: (el: HTMLElement) => el.getAttribute('data-decorative') === 'true',
+        renderHTML: (attrs: Record<string, unknown>) => (attrs.decorative ? { 'data-decorative': 'true' } : {}),
+      },
     };
   },
 
@@ -92,6 +103,8 @@ export const ScreenplayImage = Node.create({
     return ['img', mergeAttributes({
       'data-type': 'screenplay-image',
       src: (src as string) || '',
+      alt: exportAlt(readAltText({ alt: HTMLAttributes.alt, decorative: HTMLAttributes['data-decorative'] === 'true' })),
+      ...(HTMLAttributes['data-decorative'] === 'true' ? { 'data-decorative': 'true' } : {}),
       style: `${width ? `width:${width}px;` : ''}display:block;margin:${align === 'left' ? '0 auto 0 0' : align === 'right' ? '0 0 0 auto' : '0 auto'};`,
     })];
   },

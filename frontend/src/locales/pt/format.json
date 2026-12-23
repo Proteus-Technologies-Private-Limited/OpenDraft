@@ -238,7 +238,8 @@
     "delete": "Excluir página de rosto",
     "wordCount": "Contagem de palavras",
     "wordCountValue": "cerca de {{words}} palavras",
-    "wordCountHint": "Mantida em dia enquanto escreve: só o número muda, por isso pode redigir a linha como quiser."
+    "wordCountHint": "Mantida em dia enquanto escreve: só o número muda, por isso pode redigir a linha como quiser.",
+    "imageNumber": "imagem {{number}}"
   },
   "formatPanel": {
     "image": "Imagem",

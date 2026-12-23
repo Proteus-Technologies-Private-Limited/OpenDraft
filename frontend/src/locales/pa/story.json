@@ -81,7 +81,10 @@
       "thriller": "ਥ੍ਰਿਲਰ",
       "war": "ਜੰਗ",
       "western": "ਵੈਸਟਰਨ"
-    }
+    },
+    "language": "ਭਾਸ਼ਾ",
+    "languageHelp": "ਉਹ ਭਾਸ਼ਾ ਜਿਸ ਵਿੱਚ ਸਕ੍ਰਿਪਟ ਲਿਖੀ ਗਈ ਹੈ। ਐਕਸਪੋਰਟ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਇਸਨੂੰ ਦੱਸਦੀਆਂ ਹਨ, ਤਾਂ ਜੋ ਸਕ੍ਰੀਨ ਰੀਡਰ ਸਹੀ ਆਵਾਜ਼ ਵਿੱਚ ਪੜ੍ਹਨ।",
+    "languageFromText": "ਟੈਕਸਟ ਤੋਂ ਪਤਾ ਲਗਾਓ"
   },
   "treatment": {
     "placeholder": "ਆਪਣਾ ਟ੍ਰੀਟਮੈਂਟ ਲਿਖਣਾ ਸ਼ੁਰੂ ਕਰੋ…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "EPUB ਈ-ਬੁੱਕ ਵਜੋਂ ਨਿਰਯਾਤ ਕਰੋ",
     "exportEpubFailed": "EPUB ਨਿਰਯਾਤ ਨਹੀਂ ਹੋ ਸਕਿਆ",
-    "contents": "ਤਤਕਰਾ"
+    "contents": "ਤਤਕਰਾ",
+    "epubAccessibilitySummary": "ਸਿਰਲੇਖਾਂ ਵਾਲਾ ਟੈਕਸਟ, ਪੜ੍ਹਨ ਦੇ ਕ੍ਰਮ ਵਿੱਚ, ਸਮੱਗਰੀ ਸੂਚੀ ਨਾਲ। ਕੁਝ ਵੀ ਟਿਮਟਿਮਾਉਂਦਾ, ਹਿੱਲਦਾ ਜਾਂ ਆਵਾਜ਼ ਨਹੀਂ ਚਲਾਉਂਦਾ।"
   },
   "timeline": {
     "title": "ਕਹਾਣੀ ਟਾਈਮਲਾਈਨ",
@@ -339,7 +343,10 @@
     "whoShort": "ਕੌਣ",
     "whoIsHere": "ਇੱਥੇ ਕੌਣ ਹੈ, ਅਤੇ ਕੀ ਪਹਿਨਿਆ ਹੈ",
     "thenJoin": ", ਫਿਰ ",
-    "noCostumeSet": "ਕੋਈ ਪੁਸ਼ਾਕ ਤੈਅ ਨਹੀਂ"
+    "noCostumeSet": "ਕੋਈ ਪੁਸ਼ਾਕ ਤੈਅ ਨਹੀਂ",
+    "pronunciation": "ਉਚਾਰਣ",
+    "pronunciationPlaceholder": "ਨਾਂ ਕਿਵੇਂ ਬੋਲਣਾ ਹੈ, ਜਿਵੇਂ THLAN-vire",
+    "pronunciationHint": "ਟੇਬਲ ਰੀਡ ਇਹ ਨਾਂ ਜਿੱਥੇ ਵੀ ਆਵੇ ਇਸੇ ਤਰ੍ਹਾਂ ਬੋਲਦਾ ਹੈ।"
   },
   "tags": {
     "title": "ਪ੍ਰੋਡਕਸ਼ਨ ਟੈਗ",
@@ -586,7 +593,8 @@
       "voiceProfile": "ਆਵਾਜ਼ ਪ੍ਰੋਫ਼ਾਈਲ",
       "sampleDialogue": "ਨਮੂਨਾ ਡਾਇਲਾਗ",
       "color": "ਰੰਗ",
-      "highlight": "ਹਾਈਲਾਈਟ"
+      "highlight": "ਹਾਈਲਾਈਟ",
+      "pronunciation": "ਉਚਾਰਣ"
     },
     "placeholder": {
       "description": "ਪੰਜਾਹ ਦੇ ਨੇੜੇ ਦਾ ਇੱਕ ਥੱਕਿਆ ਜਾਸੂਸ, ਜਿਸਨੂੰ ਇੱਕ ਪੁਰਾਣਾ ਕੇਸ ਸਤਾਉਂਦਾ ਹੈ...",
@@ -600,7 +608,8 @@
       "sampleDialogueShort": "3-5 ਪ੍ਰਤੀਨਿਧ ਲਾਈਨਾਂ...",
       "relationship": "ਰਿਸ਼ਤੇ ਦਾ ਵੇਰਵਾ ਦਿਓ...",
       "search": "ਕਿਰਦਾਰ ਖੋਜੋ...",
-      "filterImages": "ਨਾਮ ਨਾਲ ਫਿਲਟਰ ਕਰੋ..."
+      "filterImages": "ਨਾਮ ਨਾਲ ਫਿਲਟਰ ਕਰੋ...",
+      "pronunciation": "ਨਾਂ ਕਿਵੇਂ ਬੋਲਣਾ ਹੈ, ਜਿਵੇਂ shiv-AWN"
     },
     "selectCharacter": "ਕਿਰਦਾਰ ਚੁਣੋ...",
     "imageUploaded": "ਚਿੱਤਰ ਅੱਪਲੋਡ ਹੋ ਗਿਆ",
@@ -693,7 +702,8 @@
     "traitLimit": "ਵੱਧ ਤੋਂ ਵੱਧ {{count}} ਖੇਤਰ",
     "removeTrait": "{{field}} ਫੀਲਡ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਓ",
     "removeTraitTitle": "ਫੀਲਡ ਹਟਾਓ",
-    "removeTraitConfirm": "ਕੀ {{field}} ਫੀਲਡ ਅਤੇ ਉਸ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਉਣਾ ਹੈ?"
+    "removeTraitConfirm": "ਕੀ {{field}} ਫੀਲਡ ਅਤੇ ਉਸ ਵਿੱਚ ਲਿਖਿਆ ਸਭ ਹਰ ਕਿਰਦਾਰ ਤੋਂ ਹਟਾਉਣਾ ਹੈ?",
+    "pronunciationHint": "ਟੇਬਲ ਰੀਡ ਇਹ ਨਾਂ ਜਿੱਥੇ ਵੀ ਆਵੇ ਇਸੇ ਤਰ੍ਹਾਂ ਬੋਲਦਾ ਹੈ।"
   },
   "storyMap": {
     "title": "ਕਹਾਣੀ ਨਕਸ਼ਾ",

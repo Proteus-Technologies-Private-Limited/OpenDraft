@@ -59,6 +59,8 @@ export interface BookLayout {
 export interface BookLabels {
   contents: string;
   aboutAuthor: string;
+  /** A sentence for an EPUB's accessibility metadata; left out, the book has none. */
+  accessibilitySummary?: string;
 }
 
 /** Never in the book: the title page is front matter, pictures are not laid out. */

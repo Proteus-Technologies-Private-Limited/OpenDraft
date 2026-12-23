@@ -137,6 +137,7 @@
     <ul>
       <li><strong>Increase Contrast</strong> (the Contrast setting) uses black and white, full-strength borders and a thicker focus outline, in the Light, Dark and Dark Pages themes. Choose <strong>Follow the system</strong> and it turns on whenever your device&rsquo;s own &ldquo;increase contrast&rdquo; setting is on. It starts on <strong>Standard</strong>.</li>
       <li><strong>Nothing is shown by colour alone.</strong> Revision colours are named when you ask Where Am I? and in tooltips; Who Wrote What gives each writer an underline style (solid, dashed, dotted, double, wavy) as well as a colour; tagged text has a dotted underline; scene status and plotlines show their names; colour swatches say their colour name.</li>
+      <li><strong>Reading Font</strong> (Settings &gt; Accessibility) shows the script page in <strong>Atkinson Hyperlegible Mono</strong>, made for low vision, or <strong>OpenDyslexic Mono</strong>, which some readers with dyslexia find easier. It changes only what you see on this device: each line holds the same characters, page breaks stay where they print, and exported files and printing keep the script&rsquo;s own font.</li>
       <li><strong>Wider Text Spacing</strong> (Settings &gt; Accessibility) adds space between lines, letters and words in menus, panels and dialogs. The script page keeps its format&rsquo;s spacing, because that is what prints.</li>
       <li><strong>Large toolbar icons</strong> (Settings &gt; Accessibility) draws the toolbar&rsquo;s buttons and icons larger, whichever toolbar size is chosen under View.</li>
       <li><strong>Zoom:</strong> use the zoom control in the status bar, <kbd>Ctrl</kbd>+<kbd>+</kbd> and <kbd>Ctrl</kbd>+<kbd>&minus;</kbd>, or pinch to zoom on phones and tablets. The interface reflows at 400% zoom in a browser, down to a 320-pixel-wide window.</li>
@@ -157,13 +158,22 @@
     <ul>
       <li>read in that language by screen readers and by Table Read (which picks a voice for that language when it has one),</li>
       <li>left to that language&rsquo;s dictionary by spell check, or not checked if you have no dictionary for it,</li>
-      <li>tagged with its language in EPUB export.</li>
+      <li>tagged with its language in EPUB export, and in PDF export when a whole element or a character&rsquo;s lines are marked.</li>
     </ul>
-    <p>Exported PDF and EPUB files also declare the script&rsquo;s main language; PDF works it out from the script&rsquo;s text. PDF export cannot yet tag single passages with their own language.</p>
+    <p>Exported PDF and EPUB files also declare the script&rsquo;s main language; PDF works it out from the script&rsquo;s text. PDF export cannot yet tag a few words inside an element with their own language.</p>
+
+    <h3 id="pronunciation">Pronunciation</h3>
+    <p>If Table Read says a name wrong, write how to say it in <strong>Pronunciation</strong>: on the <strong>Voice</strong> tab of a <a href="characters.html">Character Profile</a>, or on the <strong>Details</strong> tab of a <a href="locations.html">Location Profile</a>. Spell it the way it sounds, such as <em>shiv-AWN</em> for SIOBHAN. Table Read then says it that way everywhere the name appears, in capitals or not: in cues, dialogue, action and scene headings, and for a location&rsquo;s aliases too.</p>
+
+    <h2 id="accessible-files">Accessible Exports</h2>
+    <ul>
+      <li><strong>PDF:</strong> turn on <strong>Tag exported PDFs for screen readers</strong> in <strong>Settings &gt; Accessibility</strong> (it is off unless you turn it on), and script PDFs, sides, Selected Pages and report PDFs are tagged for screen readers. The title, acts and scenes are headings (a numbered scene is read with its number), the rest are paragraphs in reading order, pictures carry their <a href="import-export.html#alt-text">alt text</a> (decorative ones are skipped), report tables have column headers, and page numbers, headers, revision marks and watermarks are left out of what is read. Pages printed two to a sheet or several to a page are not tagged.</li>
+      <li><strong>EPUB:</strong> every EPUB says how it can be read, what helps (headings, table of contents, reading order) and that nothing in it flashes or moves, as EPUB Accessibility 1.1 and the European Accessibility Act ask, so a library or store can show it to readers.</li>
+    </ul>
 
     <h2 id="known-limits">Known Limits</h2>
     <ul>
-      <li>Exported PDFs are not tagged PDFs, so a screen reader reads them as plain text in page order. Use EPUB, DOCX or Fountain export when someone needs an accessible copy.</li>
+      <li>Script PDFs use the standard Courier font, which PDF readers supply rather than the file, so they are tagged but not fully PDF/UA. Use DOCX or EPUB when a full PDF/UA file is required.</li>
       <li>Graphical boards (Beat Board free layout, Visual Boards, the Story Timeline) are drawn as positioned items; their keyboard moves are nudges rather than snapping to a grid.</li>
       <li>Shortcuts cannot be remapped yet, apart from turning single-key shortcuts off.</li>
     </ul>

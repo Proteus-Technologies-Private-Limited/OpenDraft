@@ -14,6 +14,7 @@
  * to Open File from Disk, where every save is one the writer asked for.
  */
 import { normalizePluginData } from './pluginData';
+import { savedLanguage } from './documentLanguage';
 import { findTemplate } from '../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
@@ -149,6 +150,9 @@ export function serializeContentForFormat(
   const revision = readRevisionState(content);
   const sceneNumbersVisible = m._sceneNumbersVisible !== false;
   const font = options.font ?? { family: 'Courier Prime', size: 12 };
+  // This payload's own language, never the open script's: linked files are
+  // written for library scripts that are not open (services/linkedFiles).
+  const language = savedLanguage(m);
 
   switch (format) {
     case 'fdx':
@@ -163,11 +167,11 @@ export function serializeContentForFormat(
         { family: font.family, size: font.size },
         undefined,
         { mode: revision.revisionMode, color: revision.revisionColor, settings: revision.revisionSettings },
-        { sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData) },
+        { sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData), language },
       );
     case 'fountain':
     case 'txt':
-      return exportFountain(doc, { revisionSettings: revision.revisionSettings, sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData) });
+      return exportFountain(doc, { revisionSettings: revision.revisionSettings, sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData), language });
     case 'osf':
       return exportOSF(doc, {
         pageLayout: m._pageLayout as PageLayout | undefined,

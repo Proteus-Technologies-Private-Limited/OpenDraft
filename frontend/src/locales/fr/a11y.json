@@ -26,6 +26,8 @@
     "contrastStandard": "Standard",
     "contrastHint": "Le contraste élevé utilise le noir et blanc, des bordures pleines et des contours de focus plus épais. En suivant le système, il s’active quand votre appareil demande plus de contraste.",
     "textSpacingHint": "Applique l’espacement du texte WCAG aux menus, panneaux et boîtes de dialogue. La page du script garde l’espacement de son format, celui qui est imprimé.",
+    "largeToolbarIcons": "Grandes icônes de barre d’outils",
+    "largeToolbarIconsHint": "Boutons et icônes plus grands dans la barre d’outils, plus faciles à voir et à cliquer.",
     "screenReaders": "Lecteurs d’écran",
     "announceHint": "Annonce l’élément, la scène et la page quand le curseur passe à un autre. {{shortcut}} (Où suis-je ?) donne à tout moment tout sur la position du curseur.",
     "keyboard": "Clavier",
@@ -33,8 +35,11 @@
     "moveHint": "Les fiches, les beats et les lignes du plan se déplacent sans glisser : utilisez le bouton de déplacement à côté de chacun, ou placez-y le focus et appuyez sur Alt avec les flèches, Début ou Fin.",
     "more": "Plus d’aide",
     "moreDesc": "Comment OpenDraft fonctionne avec les lecteurs d’écran, le clavier et le zoom, et ce qui reste à faire.",
-    "largeToolbarIcons": "Grandes icônes de barre d’outils",
-    "largeToolbarIconsHint": "Boutons et icônes plus grands dans la barre d’outils, plus faciles à voir et à cliquer."
+    "readingFont": "Police de lecture",
+    "readingFontScript": "La police du scénario",
+    "readingFontHint": "Affiche la page du scénario dans une police que certaines personnes lisent plus facilement, sur cet écran uniquement. Les lignes et les sauts de page ne changent pas, et les exports gardent la police du scénario.",
+    "tagPdfs": "Baliser les PDF exportés pour les lecteurs d’écran",
+    "tagPdfsHint": "Les PDF de scénario, de sides et de rapports reçoivent titres, ordre de lecture, en-têtes de tableau et texte alternatif, et les numéros de page et marques de révision sont ignorés. Désactivé, les PDF sont créés comme avant."
   },
   "where": {
     "summary": "{{element}}, scène {{scene}}, page {{page}}",

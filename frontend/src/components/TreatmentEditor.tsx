@@ -179,6 +179,7 @@ const TreatmentEditor: React.FC = () => {
       const name = title.trim() || t('common:untitled');
       const bytes = await proseToEpub(editor.getJSON(), {
         title: name, language: i18n.language, contentsLabel: t('treatment.contents'),
+        accessibilitySummary: t('treatment.epubAccessibilitySummary'),
       });
       await saveFile(bytes, `${sanitizeExportFilename(name)}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
     } catch (err) {

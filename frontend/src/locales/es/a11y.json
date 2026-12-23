@@ -26,6 +26,8 @@
     "contrastStandard": "Estándar",
     "contrastHint": "El contraste aumentado usa blanco y negro, bordes a plena intensidad y contornos de foco más gruesos. Si sigue al sistema, se activa cuando el dispositivo pide más contraste.",
     "textSpacingHint": "Aplica el espaciado de texto de WCAG a menús, paneles y diálogos. La página del guion conserva el espaciado de su formato, que es el que se imprime.",
+    "largeToolbarIcons": "Iconos grandes en la barra de herramientas",
+    "largeToolbarIconsHint": "Botones e iconos más grandes en la barra de herramientas, más fáciles de ver y de pulsar.",
     "screenReaders": "Lectores de pantalla",
     "announceHint": "Dice el elemento, la escena y la página cuando el cursor pasa a otro distinto. {{shortcut}} (¿Dónde estoy?) dice en cualquier momento todo sobre la posición del cursor.",
     "keyboard": "Teclado",
@@ -33,8 +35,11 @@
     "moveHint": "Las tarjetas, los beats y las filas del esquema se pueden mover sin arrastrar: use el botón de mover junto a cada uno, o enfóquelo y pulse Alt con las flechas, Inicio o Fin.",
     "more": "Más ayuda",
     "moreDesc": "Cómo funciona OpenDraft con lectores de pantalla, el teclado y el zoom, y qué falta por hacer.",
-    "largeToolbarIcons": "Iconos grandes en la barra de herramientas",
-    "largeToolbarIconsHint": "Botones e iconos más grandes en la barra de herramientas, más fáciles de ver y de pulsar."
+    "readingFont": "Fuente de lectura",
+    "readingFontScript": "La fuente del guion",
+    "readingFontHint": "Muestra la página del guion en una fuente que a algunas personas les resulta más fácil, solo en esta pantalla. Las líneas y los saltos de página no cambian, y las exportaciones conservan la fuente del guion.",
+    "tagPdfs": "Etiquetar los PDF exportados para lectores de pantalla",
+    "tagPdfsHint": "Los PDF de guion, sides e informes llevan encabezados, orden de lectura, encabezados de tabla y texto alternativo, y se omiten los números de página y las marcas de revisión. Desactivado, los PDF se crean como siempre."
   },
   "where": {
     "summary": "{{element}}, escena {{scene}}, página {{page}}",

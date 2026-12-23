@@ -1,19 +1,20 @@
 /**
- * Settings › Accessibility: contrast, interface text spacing, spoken caret
+ * Settings › Accessibility: contrast, a screen-only reading font, interface text spacing, spoken caret
  * announcements and single-key shortcuts (stores/accessibilityStore.ts), with
  * links to the accessibility statement and the manual page.
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Select from './Select';
-import { useAccessibilityStore, type ContrastPreference } from '../stores/accessibilityStore';
+import { useAccessibilityStore, type ContrastPreference, type ReadingFont } from '../stores/accessibilityStore';
 import { formatShortcut } from '../utils/shortcuts';
 import { WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 
 const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({ onOpenManual }) => {
   const { t } = useTranslation('a11y');
-  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, largeToolbarIcons, setPrefs } = useAccessibilityStore();
+  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, readingFont, tagPdfs, setPrefs } = useAccessibilityStore();
 
+  const largeToolbarIcons = useAccessibilityStore((s) => s.largeToolbarIcons);
   const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
     <div className="settings-row settings-row-check">
       <label htmlFor={id}>
@@ -39,10 +40,20 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
           </Select>
           <div className="settings-hint" id="a11y-contrast-hint">{t('settings.contrastHint')}</div>
         </div>
-        {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
-          (v) => setPrefs({ textSpacing: v }))}
+        <div className="settings-row">
+          <label htmlFor="a11y-reading-font">{t('settings.readingFont')}</label>
+          <Select id="a11y-reading-font" value={readingFont} aria-describedby="a11y-reading-font-hint"
+            onChange={(e) => setPrefs({ readingFont: e.target.value as ReadingFont })}>
+            <option value="script">{t('settings.readingFontScript')}</option>
+            <option value="atkinson">Atkinson Hyperlegible Mono{/* i18n-ignore: font name */}</option>
+            <option value="opendyslexic">OpenDyslexic Mono{/* i18n-ignore: font name */}</option>
+          </Select>
+          <div className="settings-hint" id="a11y-reading-font-hint">{t('settings.readingFontHint')}</div>
+        </div>
         {check('a11y-large-icons', largeToolbarIcons, t('settings.largeToolbarIcons'), t('settings.largeToolbarIconsHint'),
           (v) => setPrefs({ largeToolbarIcons: v }))}
+        {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
+          (v) => setPrefs({ textSpacing: v }))}
       </section>
 
       <section className="settings-section">
@@ -50,6 +61,8 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
         {check('a11y-announce', announceNavigation, t('menu.announceNavigation'),
           t('settings.announceHint', { shortcut: formatShortcut(WHERE_AM_I_SHORTCUT) }),
           (v) => setPrefs({ announceNavigation: v }))}
+        {check('a11y-tag-pdfs', tagPdfs, t('settings.tagPdfs'), t('settings.tagPdfsHint'),
+          (v) => setPrefs({ tagPdfs: v }))}
       </section>
 
       <section className="settings-section">

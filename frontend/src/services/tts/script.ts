@@ -89,6 +89,34 @@ export interface BuildOptions {
   readParentheticals: boolean;
   readTransitions: boolean;
   announceCharacters: boolean;
+  /** How to say names a voice gets wrong: a character's or a place's, as written, and what to say instead. */
+  pronunciations?: Pronunciation[];
+}
+
+export interface Pronunciation {
+  /** The name as the script writes it ("SIOBHAN", "Llanfair"). */
+  name: string;
+  /** What the voice says for it ("shiv-AWN"). */
+  say: string;
+}
+
+/**
+ * A pattern for the names to say differently, whole words in any case,
+ * longest first so "MARY ANNE" wins over "MARY". Null when there are none.
+ * Group 1 is the character before the name, group 2 the name: Safari 15 has no
+ * lookbehind.
+ */
+export function pronunciationPattern(list: readonly Pronunciation[] | undefined): { re: RegExp; say: Map<string, string> } | null {
+  const say = new Map<string, string>();
+  for (const p of list ?? []) {
+    const name = p.name.trim().replace(/\s+/g, ' ');
+    const said = p.say.trim();
+    if (name && said && !say.has(name.toLowerCase())) say.set(name.toLowerCase(), said);
+  }
+  if (say.size === 0) return null;
+  const names = [...say.keys()].sort((a, b) => b.length - a.length)
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
+  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])(${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu'), say };
 }
 
 /** Containers whose contents are never read: title page, outline and notes, AV tables. */
@@ -142,7 +170,11 @@ interface Piece {
  * The spoken text for a line and its map back to the written text.
  * Exported for tests.
  */
-export function speakable(text: string, kind: LineKind): { spoken: string; map: number[] } {
+export function speakable(
+  text: string,
+  kind: LineKind,
+  pronounce: ReturnType<typeof pronunciationPattern> = null,
+): { spoken: string; map: number[] } {
   const pieces: Piece[] = [];
   let i = 0;
 
@@ -167,15 +199,40 @@ export function speakable(text: string, kind: LineKind): { spoken: string; map: 
   const re = kind === 'sceneHeading' || kind === 'heading'
     ? /\s+[-–—]+\s+|[A-Z][A-Z'’]+(?![a-z])/g
     : /[A-Z][A-Z'’]+(?![a-z])/g;
-  re.lastIndex = i;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > i) pieces.push({ a: i, b: m.index, out: text.slice(i, m.index) });
-    const token = m[0];
-    const out = /^\s/.test(token) ? '. ' : speakWord(token);
-    pieces.push({ a: m.index, b: m.index + token.length, out });
-    i = m.index + token.length;
+  // A name the writer said how to pronounce is said that way, whatever case it is in.
+  const named: Array<{ a: number; b: number; out: string }> = [];
+  if (pronounce) {
+    // From one character back, which may be the one before a name.
+    pronounce.re.lastIndex = Math.max(0, i - 1);
+    let n: RegExpExecArray | null;
+    while ((n = pronounce.re.exec(text)) !== null) {
+      const a = n.index + n[1].length;
+      named.push({ a, b: a + n[2].length, out: pronounce.say.get(n[2].toLowerCase().replace(/\s+/g, ' ')) ?? n[2] });
+    }
   }
+  const said = (from: number, to: number) => {
+    // The plain words between `from` and `to`, with capitals and dashes handled.
+    re.lastIndex = from;
+    let m: RegExpExecArray | null;
+    let at = from;
+    while ((m = re.exec(text)) !== null && m.index < to) {
+      if (m.index + m[0].length > to) break;
+      if (m.index > at) pieces.push({ a: at, b: m.index, out: text.slice(at, m.index) });
+      const token = m[0];
+      const out = /^\s/.test(token) ? '. ' : speakWord(token);
+      pieces.push({ a: m.index, b: m.index + token.length, out });
+      at = m.index + token.length;
+    }
+    if (to > at) pieces.push({ a: at, b: to, out: text.slice(at, to) });
+  };
+  for (const name of named) {
+    if (name.a < i) continue;
+    said(i, name.a);
+    pieces.push(name);
+    i = name.b;
+  }
+  said(i, text.length);
+  i = text.length;
   if (i < text.length) pieces.push({ a: i, b: text.length, out: text.slice(i) });
 
   let spoken = '';
@@ -250,6 +307,7 @@ export function buildReadLines(doc: PMNode, opts: BuildOptions): ReadLine[] {
   let cue: string | null = null;
   let direction: string | null = null;
   let sceneIndex = -1;
+  const pronounce = pronunciationPattern(opts.pronunciations);
 
   const push = (
     kind: LineKind,
@@ -273,7 +331,7 @@ export function buildReadLines(doc: PMNode, opts: BuildOptions): ReadLine[] {
             text.length,
           ],
         }
-      : speakable(text, kind);
+      : speakable(text, kind, pronounce);
     if (!spoken.trim()) return;
     lines.push({
       index: lines.length,
@@ -311,7 +369,7 @@ export function buildReadLines(doc: PMNode, opts: BuildOptions): ReadLine[] {
       cue = singleLine(node.textContent);
       speaker = characterKey(cue) || null;
       if (opts.announceCharacters && speaker) {
-        const name = announcedName(cue);
+        const name = pronounce?.say.get(speaker.toLowerCase()) ?? announcedName(cue);
         push('character', node, pos, null, cue, { spoken: `${name}.` });
       }
     } else if (type === 'dialogue' || type === 'lyrics') {

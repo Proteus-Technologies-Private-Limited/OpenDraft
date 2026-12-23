@@ -26,6 +26,8 @@
     "contrastStandard": "Standard",
     "contrastHint": "Increased contrast uses black and white, full-strength borders and thicker focus outlines. Following the system turns it on when your device asks for more contrast.",
     "textSpacingHint": "Applies WCAG text spacing to menus, panels and dialogs. The script page keeps its format's spacing, which is what prints.",
+    "largeToolbarIcons": "Large toolbar icons",
+    "largeToolbarIconsHint": "Bigger toolbar buttons and icons, easier to see and to click.",
     "screenReaders": "Screen readers",
     "announceHint": "Says the element, scene and page when the cursor moves to a different one. {{shortcut}} (Where Am I?) says everything about the cursor's place at any time.",
     "keyboard": "Keyboard",
@@ -33,8 +35,11 @@
     "moveHint": "Cards, beats and outline rows can be moved without dragging: use the move button beside each one, or focus it and press Alt with the arrow keys, Home or End.",
     "more": "More help",
     "moreDesc": "How OpenDraft works with screen readers, the keyboard and zoom, and what is still being worked on.",
-    "largeToolbarIcons": "Large toolbar icons",
-    "largeToolbarIconsHint": "Bigger toolbar buttons and icons, easier to see and to click."
+    "readingFont": "Reading font",
+    "readingFontScript": "The script's own font",
+    "readingFontHint": "Draws the script page in a font some readers find easier, on this screen only. Lines and page breaks stay the same, and exports keep the script's font.",
+    "tagPdfs": "Tag exported PDFs for screen readers",
+    "tagPdfsHint": "Script, sides and report PDFs get headings, reading order, table headers and alt text, and page numbers and revision marks are skipped. Off, PDFs are made exactly as before."
   },
   "where": {
     "summary": "{{element}}, scene {{scene}}, page {{page}}",

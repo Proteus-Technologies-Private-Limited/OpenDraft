@@ -66,6 +66,7 @@ import {
 } from '../utils/linkedFileFormat';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { exportPDF, renderPDF, type PDFExportOptions, type PdfPageSelection } from '../utils/pdfExporter';
+import { withLargePrint } from '../utils/largePrint';
 import { buildExportFootnotePlan } from '../utils/exportFootnotes';
 import { downloadDocx } from '../utils/docxExporter';
 import { exportOdt } from '../utils/odtExporter';
@@ -2595,15 +2596,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
-  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
+  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[], largePrint = false) => {
     if (!sidesDoc) return;
-    const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
+    const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, ...withLargePrint(largePrint, pageLayout, {
       ...pdfOptions(sidesDoc),
       // Sides are script pages; the title page never goes with them.
       includeTitlePage: false,
       pageSelection: selection,
       highlightCharacters: highlight,
-    });
+    }));
     if (warning) showToast(warning, 'error');
   }, [sidesDoc, documentTitle, pageLayout, pdfOptions]);
 
@@ -2614,18 +2615,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * something only the exporter can lay out. Throws to the dialog, which says
    * why; a font warning still reaches a toast.
    */
-  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
+  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[], largePrint = false) => {
     if (!sidesDoc) return;
     const route = printRoute();
     showToast(route === 'ios-share-sheet'
       ? t('menu:toasts.preparingPagesShare')
       : t('menu:toasts.preparingPages'));
-    const { bytes, filename, warning } = await renderPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
+    const { bytes, filename, warning } = await renderPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, ...withLargePrint(largePrint, pageLayout, {
       ...pdfOptions(sidesDoc),
       includeTitlePage: false,
       pageSelection: selection,
       highlightCharacters: highlight,
-    });
+    }));
     const { printPDFOnRoute } = await import('../utils/printPdf');
     const outcome = await printPDFOnRoute(bytes, filename, route, isDesktopTauri());
     if (warning) showToast(warning, 'error');
@@ -2830,7 +2831,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, pageLayout, {
+      const warning = await exportPDF(doc, name, ...withLargePrint(choice.largePrint, pageLayout, {
         ...base,
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
@@ -2843,7 +2844,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
-      });
+      }));
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);

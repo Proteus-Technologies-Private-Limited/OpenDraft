@@ -81,7 +81,10 @@
       "thriller": "Gerilim",
       "war": "Savaş",
       "western": "Western"
-    }
+    },
+    "language": "Dil",
+    "languageHelp": "Senaryonun yazıldığı dil. Dışa aktarılan dosyalar bunu bildirir, böylece ekran okuyucular onları doğru sesle okur.",
+    "languageFromText": "Metinden çıkar"
   },
   "treatment": {
     "placeholder": "Tretmanınızı yazmaya başlayın…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "EPUB e-kitap olarak dışa aktar",
     "exportEpubFailed": "EPUB dışa aktarılamadı",
-    "contents": "İçindekiler"
+    "contents": "İçindekiler",
+    "epubAccessibilitySummary": "Başlıklı metin, okuma sırasında, içindekiler tablosuyla. Hiçbir şey yanıp sönmez, hareket etmez veya ses çalmaz."
   },
   "timeline": {
     "title": "Hikâye zaman çizelgesi",
@@ -339,7 +343,10 @@
     "whoShort": "Kim",
     "whoIsHere": "Burada kim var, üzerinde ne var",
     "thenJoin": ", sonra ",
-    "noCostumeSet": "kostüm belirlenmedi"
+    "noCostumeSet": "kostüm belirlenmedi",
+    "pronunciation": "Telaffuz",
+    "pronunciationPlaceholder": "Adın söylenişi, ör. THLAN-vire",
+    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler."
   },
   "tags": {
     "title": "Yapım etiketleri",
@@ -586,7 +593,8 @@
       "voiceProfile": "Ses profili",
       "sampleDialogue": "Örnek diyalog",
       "color": "Renk",
-      "highlight": "Vurgu"
+      "highlight": "Vurgu",
+      "pronunciation": "Telaffuz"
     },
     "placeholder": {
       "description": "Çözülmemiş bir dosyanın peşini bırakamayan, 50'li yaşlarında yorgun bir dedektif...",
@@ -600,7 +608,8 @@
       "sampleDialogueShort": "3-5 temsilî replik...",
       "relationship": "İlişkiyi anlatın...",
       "search": "Karakterlerde ara...",
-      "filterImages": "Ada göre süz..."
+      "filterImages": "Ada göre süz...",
+      "pronunciation": "Adın söylenişi, ör. shiv-AWN"
     },
     "selectCharacter": "Karakter seçin...",
     "imageUploaded": "Resim yüklendi",
@@ -693,7 +702,8 @@
     "traitLimit": "En fazla {{count}} alan",
     "removeTrait": "{{field}} alanını tüm karakterlerden kaldır",
     "removeTraitTitle": "Alanı kaldır",
-    "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?"
+    "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
+    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler."
   },
   "storyMap": {
     "title": "Hikâye haritası",
