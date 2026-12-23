@@ -18076,4 +18076,16 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 /* Index Cards → Select: colour several cards at once. */
 .index-card .ic-select { margin: 8px 0 0 8px; align-self: flex-start; flex-shrink: 0; }
 .index-card.ic-selected { border-color: var(--fd-accent); box-shadow: 0 0 0 1px var(--fd-accent); }
-.index-cards-actions .ic-select-colors { display: inline-flex; }
+.index-cards-header { flex-wrap: wrap; }
+.index-cards-actions { flex-wrap: wrap; justify-content: flex-end; }
+/* Select's own row under the header: count, Select All and the colours, wrapping on narrow panels. */
+.index-cards-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--fd-border);
+}
+.index-cards-select-bar .index-cards-count { margin-right: 0; }
+.index-cards-select-bar .ic-select-colors { display: inline-flex; flex-wrap: wrap; }

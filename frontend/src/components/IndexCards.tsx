@@ -7,7 +7,8 @@ import { sceneHeadingTimings } from '../utils/sceneHeadingTimings';
 import { formatSceneDuration, getTimingColor } from '../utils/scriptTiming';
 import SynopsisModal from './SynopsisModal';
 import StoryExportDialog from './StoryExportDialog';
-import { useEditorDoc } from '../hooks/useEditorTransactions';
+import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import StoryMap from './StoryMap';
 import { KEEP_AUTHOR_META } from '../editor/revisionMarks';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
@@ -38,7 +39,12 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
   const [timelineOpen, setTimelineOpen] = useState(true);
   const [dragMode, setDragMode] = useState(false);
   /** Cards chosen for one colour, by scene id; null while not choosing. */
-  const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [chosen, setSelected] = useState<Set<string> | null>(null);
+  // Colours are part of the script: as in the Navigator, a read-only copy or a suggester can't change them.
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(editor, (ed) => ed.isEditable, false, 'editability', Object.is);
+  const canColor = editable && !suggesting;
+  const selected = canColor ? chosen : null;
 
   // Deferred reorder state: pending changes are visual-only until Apply
   const [pendingScenes, setPendingScenes] = useState<SceneInfo[] | null>(null);
@@ -640,17 +646,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
         <span className="index-cards-title">{t('indexCards.title')}</span>
         <span className="index-cards-count">{t('indexCards.sceneCount', { count: scenes.length })}</span>
         <div className="index-cards-actions">
-          {selected && (
-            <>
-              <span className="index-cards-count" role="status">{t('indexCards.selectedCount', { count: selected.size })}</span>
-              <button className="ic-action-btn" onClick={() => setSelected(new Set(scenes.map((s) => s.id)))}>
-                {t('common:selectAll')}
-              </button>
-              <SceneColorSwatches compact allowCustom value="" className="ic-select-colors"
-                onChange={(color) => colorSelected(color)} />
-            </>
-          )}
-          {!dragMode && scenes.length > 0 && (
+          {!dragMode && canColor && scenes.length > 0 && (
             <button
               className={`ic-action-btn${selected ? ' active' : ''}`}
               onClick={() => setSelected(selected ? null : new Set())}
@@ -752,6 +748,16 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
           </button>
         </div>
       </div>
+      {selected && (
+        <div className="index-cards-select-bar">
+          <span className="index-cards-count" role="status">{t('indexCards.selectedCount', { count: selected.size })}</span>
+          <button className="ic-action-btn" onClick={() => setSelected(new Set(scenes.map((s) => s.id)))}>
+            {t('common:selectAll')}
+          </button>
+          <SceneColorSwatches compact allowCustom customOnClose value="" className="ic-select-colors"
+            onChange={(color) => colorSelected(color)} />
+        </div>
+      )}
       <div className="index-cards-grid" ref={gridRef} style={{ position: 'relative' }}>
         {displayScenes.length === 0 ? (
           <div className="index-cards-empty">
