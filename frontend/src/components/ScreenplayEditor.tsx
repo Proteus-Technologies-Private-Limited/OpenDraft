@@ -83,7 +83,7 @@ import { demoteDataUrlsToScratch, promoteScratchImages } from '../services/promo
 import { docHasInlineImageBytes, docHasScratchImages } from '../utils/scratchRefs';
 import { setLiveScratchDocSource } from '../services/scratchSweep';
 
-import { useEditorStore, DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, resolveMoresContds, resolveHeaderFooter, printedPageNumber, savedProfileFields, type SceneInfo } from '../stores/editorStore';
+import { useEditorStore, useEditorFields, DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, resolveMoresContds, resolveHeaderFooter, printedPageNumber, savedProfileFields, type SceneInfo } from '../stores/editorStore';
 import type { ElementType, HeaderFooterContent } from '../stores/editorStore';
 import HeaderFooterBand from './HeaderFooterBand';
 import HeaderFooterDialog from './HeaderFooterDialog';
@@ -579,7 +579,18 @@ const ScreenplayEditor: React.FC = () => {
     includeTitlePageInOutput,
     showRevisionColors,
     saveStatus, saveError, setSaveStatus,
-  } = useEditorStore();
+  } = useEditorFields(
+    'setActiveElement', 'setScenes', 'setPageCount', 'setCurrentPage', 'zoomLevel', 'setZoomLevel',
+    'fontFamily', 'fontSize', 'pageLayout', 'tagsVisible', 'notesVisible', 'authorsVisible', 'viewLayout',
+    'beatBoardOpen', 'statisticsOpen', 'indexCardsOpen', 'splitScreenOpen', 'splitScreenMode',
+    'splitScreenPane', 'splitScreenActivation', 'storyMapOpen', 'toggleStoryMap', 'outlineOpen',
+    'navigatorOpen', 'toggleNavigator', 'scriptNotesOpen', 'toggleScriptNotes', 'characterProfilesOpen',
+    'tagsPanelOpen', 'locationDatabaseOpen', 'sceneDetailsOpen', 'dialogueTunerOpen', 'spellCheckEnabled',
+    'spellModalOpen', 'setSpellModalOpen', 'grammarCheckEnabled', 'grammarModalOpen', 'setGrammarModalOpen',
+    'grammarRulesPanelOpen', 'setGrammarRulesPanelOpen', 'setDocumentTitle', 'sceneNumbersVisible',
+    'sceneNumbersLocked', 'includeTitlePageInOutput', 'showRevisionColors', 'saveStatus', 'saveError',
+    'setSaveStatus',
+  );
   const foldState = useFoldState();
   const foldToolbarMode = useEditorStore(s => s.toolbarMode);
   const [foldPlugin, setFoldPlugin] = useState<ActivePluginPanel | null>(null);
@@ -1336,7 +1347,12 @@ const ScreenplayEditor: React.FC = () => {
     fontsDialogOpen, setFontsDialogOpen,
     compareVersionOpen, setCompareVersionOpen,
     setTrackChangesEnabled, setTrackChangesLabel,
-  } = useEditorStore();
+  } = useEditorFields(
+    'openFileOpen', 'setOpenFileOpen', 'saveAsOpen', 'setSaveAsOpen', 'titlePageEditorOpen',
+    'setTitlePageEditorOpen', 'moresContdsOpen', 'setMoresContdsOpen', 'footnoteDialogOpen',
+    'setFootnoteDialogOpen', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
+    'setCompareVersionOpen', 'setTrackChangesEnabled', 'setTrackChangesLabel',
+  );
 
   // Auto-fit page to viewport on mobile/tablet
   const autoZoomApplied = useRef(false);
@@ -2839,7 +2855,7 @@ const ScreenplayEditor: React.FC = () => {
   // `characterKey` (utils/nodeText) is the one normalization: collapse hard
   // breaks to spaces, drop extensions like (CONT'D)/(V.O.)/(O.S.), uppercase.
   // Every site that compares a cue to a stored name must use it on both sides.
-  const { setCharacters } = useEditorStore();
+  const setCharacters = useEditorStore((s) => s.setCharacters);
   // Per-document "Mores & Continueds" config. Reactive: editing it re-runs the
   // CONT'D effect and re-renders the page-break markers.
   const moresContds = resolveMoresContds(pageLayout);
@@ -2850,9 +2866,11 @@ const ScreenplayEditor: React.FC = () => {
   // in place. `editingBand` names the single band instance holding the caret —
   // the kind plus the printed page it was opened on, so double-clicking the
   // header on page 4 doesn't open every other page's header at the same time.
-  const headerFooter = resolveHeaderFooter(pageLayout);
+  // Memoized, like everything else handed to the bands: they skip rendering
+  // only while their props keep the same identity.
+  const headerFooter = useMemo(() => resolveHeaderFooter(pageLayout), [pageLayout]);
   const [editingBand, setEditingBand] = useState<{ kind: BandKind; page: number } | null>(null);
-  const { headerFooterOpen, setHeaderFooterOpen } = useEditorStore();
+  const { headerFooterOpen, setHeaderFooterOpen } = useEditorFields('headerFooterOpen', 'setHeaderFooterOpen');
 
   const commitBand = useCallback(
     (kind: BandKind, next: HeaderFooterContent) => {
@@ -2875,7 +2893,7 @@ const ScreenplayEditor: React.FC = () => {
     [setHeaderFooterOpen],
   );
 
-  const { documentTitle: hfDocTitle, revisionColor: hfRevColor, pageCount: hfPageCount, pageLabels } = useEditorStore();
+  const { documentTitle: hfDocTitle, revisionColor: hfRevColor, pageCount: hfPageCount, pageLabels } = useEditorFields('documentTitle', 'revisionColor', 'pageCount', 'pageLabels');
   /** A locked page's printed label, by script page index; undefined when
    *  pages are not locked and the band prints its number. */
   const lockedLabel = useCallback(
@@ -2885,6 +2903,13 @@ const ScreenplayEditor: React.FC = () => {
   // `{pages}` reads as the number on the LAST page, so it stays consistent with
   // `{page}` once the starting number is offset.
   const hfTotalPrinted = printedPageNumber(Math.max(1, hfPageCount || 1), headerFooter.startingPageNumber);
+
+  const startBandEdit = useCallback((kind: BandKind, page: number) => setEditingBand({ kind, page }), []);
+  const cancelBandEdit = useCallback(() => setEditingBand(null), []);
+  // Follow the margin settings rather than the CSS default, so moving the
+  // header on screen moves it in the PDF by the same amount.
+  const headerBandStyle = useMemo(() => ({ top: `${pageLayout.headerMargin}pt` }), [pageLayout.headerMargin]);
+  const footerBandStyle = useMemo(() => ({ bottom: `${pageLayout.footerMargin}pt` }), [pageLayout.footerMargin]);
 
   const renderHFBand = useCallback(
     (kind: BandKind, printedPage: number, pageLabel?: string) => (
@@ -2898,24 +2923,18 @@ const ScreenplayEditor: React.FC = () => {
         revisionColor={hfRevColor}
         editable={!isHistoryMode && collabRole !== 'viewer'}
         editing={editingBand?.kind === kind && editingBand.page === printedPage}
-        onStartEdit={() => setEditingBand({ kind, page: printedPage })}
-        onCommit={(next) => commitBand(kind, next)}
-        onCancel={() => setEditingBand(null)}
-        onOpenSettings={() => openHeaderFooterSettings(kind)}
-        // Follow the margin settings rather than the CSS default, so moving the
-        // header on screen moves it in the PDF by the same amount.
-        style={
-          kind === 'header'
-            ? { top: `${pageLayout.headerMargin}pt` }
-            : { bottom: `${pageLayout.footerMargin}pt` }
-        }
+        onStartEdit={startBandEdit}
+        onCommit={commitBand}
+        onCancel={cancelBandEdit}
+        onOpenSettings={openHeaderFooterSettings}
+        style={kind === 'header' ? headerBandStyle : footerBandStyle}
       />
     ),
     [
       headerFooter.headerContent, headerFooter.footerContent, hfTotalPrinted,
       hfDocTitle, hfRevColor, isHistoryMode, collabRole, editingBand,
-      commitBand, openHeaderFooterSettings,
-      pageLayout.headerMargin, pageLayout.footerMargin,
+      startBandEdit, commitBand, cancelBandEdit, openHeaderFooterSettings,
+      headerBandStyle, footerBandStyle,
     ],
   );
 
