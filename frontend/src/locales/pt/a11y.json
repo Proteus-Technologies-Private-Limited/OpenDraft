@@ -35,7 +35,9 @@
     "moreDesc": "Como o OpenDraft funciona com leitores de tela, o teclado e o zoom, e o que ainda está em andamento.",
     "readingFont": "Fonte de leitura",
     "readingFontScript": "A fonte do roteiro",
-    "readingFontHint": "Mostra a página do roteiro numa fonte que algumas pessoas acham mais fácil, só neste ecrã. As linhas e as quebras de página não mudam, e as exportações mantêm a fonte do roteiro."
+    "readingFontHint": "Mostra a página do roteiro numa fonte que algumas pessoas acham mais fácil, só neste ecrã. As linhas e as quebras de página não mudam, e as exportações mantêm a fonte do roteiro.",
+    "tagPdfs": "Etiquetar PDFs exportados para leitores de ecrã",
+    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes."
   },
   "where": {
     "summary": "{{element}}, cena {{scene}}, página {{page}}",

@@ -10,11 +10,11 @@
 import { cleanAltMap } from './altText';
 import type { LocationEntry, LocationLook } from '../services/api';
 
-/** A location's alt text map, left off when it describes nothing, so older files read the same. */
 /** How to say the name, kept only when there is one. */
 const pronunciationOf = (raw: unknown): { pronunciation?: string } =>
   typeof raw === 'string' && raw.trim() ? { pronunciation: raw.trim() } : {};
 
+/** A location's alt text map, left off when it describes nothing, so older files read the same. */
 const altsOf = (raw: unknown): { imageAlts?: ReturnType<typeof cleanAltMap> } => {
   const map = cleanAltMap(raw);
   return Object.keys(map).length ? { imageAlts: map } : {};

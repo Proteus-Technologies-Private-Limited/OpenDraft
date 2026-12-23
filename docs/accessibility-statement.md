@@ -39,9 +39,10 @@ the [EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md).
   PDF export for whole elements). Character and location names can be given a
   pronunciation that Table Read uses. The interface is translated into 19
   languages, including right-to-left ones.
-- **Accessible files.** Script, sides and report PDFs are tagged PDFs, and
+- **Accessible files.** With Settings › Accessibility › Tag exported PDFs on (off
+  by default), script, sides and report PDFs are tagged PDFs, and
   every EPUB carries EPUB Accessibility 1.1 metadata (access modes, features,
-  hazards, summary, WCAG 2.2 AA conformance claim).
+  hazards, summary). No WCAG conformance claim is made for the writer's words.
 - **Help and errors.** Help sits in the same place on every Settings page and
   in the Help menu; error messages say what to do next.
 

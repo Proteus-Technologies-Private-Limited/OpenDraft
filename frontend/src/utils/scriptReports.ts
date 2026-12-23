@@ -780,9 +780,11 @@ export function reportToCsv(table: ReportTable): string {
  * The tables as a PDF, one after another. A call sheet is several tables on
  * one page; a report is one.
  */
-export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTitle: string, language: string | null = null): Promise<Uint8Array> {
+export async function reportToPdf(
+  tables: ReportTable | ReportTable[], scriptTitle: string, language: string | null = null, tagged = false,
+): Promise<Uint8Array> {
   const { default: jsPDF } = await import('jspdf');
-  const { tagPdf } = await import('./pdfTags');
+  const { tagPdf, untaggedPdf } = await import('./pdfTags');
   type PdfElement = import('./pdfTags').PdfElement;
   const { setDocumentInfo } = await import('./pdfDocumentInfo');
   const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
@@ -790,7 +792,7 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
   // Tagged as tables (utils/pdfTags): a screen reader reads each heading, then
   // the table with its column headers; the header repeated on later pages,
   // the row shading and the page numbers are skipped.
-  const tags = tagPdf(pdf, { language, title: fileTitle });
+  const tags = tagged ? tagPdf(pdf, { language, title: fileTitle }) : untaggedPdf(pdf);
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
   const margin = 36;
@@ -964,6 +966,6 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     pdf.setFontSize(8);
     pdf.text(`${p} / ${pages}`, pageW - margin, pageH - 18, { align: 'right' });
   }
-  setDocumentInfo(pdf, { title: fileTitle, author: '', language, encrypted: false });
+  if (tagged) setDocumentInfo(pdf, { title: fileTitle, author: '', language, encrypted: false });
   return new Uint8Array(pdf.output('arraybuffer'));
 }

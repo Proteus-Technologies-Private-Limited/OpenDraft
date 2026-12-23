@@ -157,7 +157,7 @@ describe('a report PDF for screen readers', () => {
 
   it('is a heading and a table with column headers, its header read once however many pages it runs to', async () => {
     const rows = Array.from({ length: 80 }, (_, i) => [i + 1, `SCENE ${i + 1}`]);
-    const bytes = await reportToPdf({ title: 'Scenes', columns: ['#', 'Heading'], rows }, 'Ferry', 'en');
+    const bytes = await reportToPdf({ title: 'Scenes', columns: ['#', 'Heading'], rows }, 'Ferry', 'en', true);
     if (process.env.OPENDRAFT_PDF_OUT) (await import('node:fs')).writeFileSync(`${process.env.OPENDRAFT_PDF_OUT}/report.pdf`, bytes);
     const doc = await pdfjs.getDocument({ data: bytes }).promise;
     expect(doc.numPages).toBeGreaterThan(1);

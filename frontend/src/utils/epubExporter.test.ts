@@ -44,9 +44,9 @@ describe('proseToEpub', () => {
       '<meta property="schema:accessibilityFeature">tableOfContents</meta>',
       '<meta property="schema:accessibilityHazard">none</meta>',
       '<meta property="schema:accessibilitySummary">Plain text &amp; headings.</meta>',
-      '<meta property="dcterms:conformsTo">EPUB Accessibility 1.1 - WCAG 2.2 Level AA</meta>',
-      '<meta property="a11y:certifiedBy">OpenDraft</meta>',
     ]) expect(opf).toContain(line);
+    // The words are the writer's, so the app does not certify them.
+    expect(opf).not.toContain('dcterms:conformsTo');
     if (process.env.OPENDRAFT_EPUB_OUT) (await import('node:fs')).writeFileSync(process.env.OPENDRAFT_EPUB_OUT, await zip.generateAsync({ type: 'uint8array', mimeType: 'application/epub+zip' }));
   });
 

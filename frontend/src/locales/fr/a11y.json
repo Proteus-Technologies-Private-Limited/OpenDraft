@@ -35,7 +35,9 @@
     "moreDesc": "Comment OpenDraft fonctionne avec les lecteurs d’écran, le clavier et le zoom, et ce qui reste à faire.",
     "readingFont": "Police de lecture",
     "readingFontScript": "La police du scénario",
-    "readingFontHint": "Affiche la page du scénario dans une police que certaines personnes lisent plus facilement, sur cet écran uniquement. Les lignes et les sauts de page ne changent pas, et les exports gardent la police du scénario."
+    "readingFontHint": "Affiche la page du scénario dans une police que certaines personnes lisent plus facilement, sur cet écran uniquement. Les lignes et les sauts de page ne changent pas, et les exports gardent la police du scénario.",
+    "tagPdfs": "Baliser les PDF exportés pour les lecteurs d’écran",
+    "tagPdfsHint": "Les PDF de scénario, de sides et de rapports reçoivent titres, ordre de lecture, en-têtes de tableau et texte alternatif, et les numéros de page et marques de révision sont ignorés. Désactivé, les PDF sont créés comme avant."
   },
   "where": {
     "summary": "{{element}}, scène {{scene}}, page {{page}}",

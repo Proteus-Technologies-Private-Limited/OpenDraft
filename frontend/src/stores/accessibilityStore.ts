@@ -34,6 +34,11 @@ export interface AccessibilityPrefs {
    */
   singleKeyShortcuts: boolean;
   readingFont: ReadingFont;
+  /**
+   * Write script, sides and report PDFs as tagged PDFs for screen readers
+   * (utils/pdfTags). Off leaves those files exactly as they were.
+   */
+  tagPdfs: boolean;
 }
 
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
@@ -46,6 +51,7 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   announceNavigation: true,
   singleKeyShortcuts: true,
   readingFont: 'script',
+  tagPdfs: false,
 };
 
 const CONTRASTS: readonly ContrastPreference[] = ['system', 'more', 'standard'];
@@ -64,7 +70,7 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
   if (READING_FONTS.includes(parsed.readingFont as ReadingFont)) prefs.readingFont = parsed.readingFont as ReadingFont;
-  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts'] as const) {
+  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts', 'tagPdfs'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
   return prefs;
@@ -121,6 +127,11 @@ export const useAccessibilityStore = create<AccessibilityState>((set, get) => ({
     applyAccessibility(prefs);
   },
 }));
+
+/** Whether exported script, sides and report PDFs are tagged for screen readers. */
+export function tagPdfsOn(): boolean {
+  return useAccessibilityStore.getState().tagPdfs;
+}
 
 /** Whether a bare key (no Ctrl, Command or Alt) may act as a command now. */
 export function singleKeyShortcutsOn(): boolean {

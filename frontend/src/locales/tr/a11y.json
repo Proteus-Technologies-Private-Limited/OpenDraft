@@ -35,7 +35,9 @@
     "moreDesc": "OpenDraft ekran okuyucular, klavye ve yakınlaştırmayla nasıl çalışır ve üzerinde hâlâ çalışılan şeyler.",
     "readingFont": "Okuma yazı tipi",
     "readingFontScript": "Senaryonun kendi yazı tipi",
-    "readingFontHint": "Senaryo sayfasını bazı okurların daha kolay okuduğu bir yazı tipiyle, yalnızca bu ekranda gösterir. Satırlar ve sayfa sonları değişmez; dışa aktarımlar senaryonun yazı tipini korur."
+    "readingFontHint": "Senaryo sayfasını bazı okurların daha kolay okuduğu bir yazı tipiyle, yalnızca bu ekranda gösterir. Satırlar ve sayfa sonları değişmez; dışa aktarımlar senaryonun yazı tipini korur.",
+    "tagPdfs": "Dışa aktarılan PDF'leri ekran okuyucular için etiketle",
+    "tagPdfsHint": "Senaryo, sides ve rapor PDF'lerine başlıklar, okuma sırası, tablo başlıkları ve alternatif metin eklenir; sayfa numaraları ve revizyon işaretleri atlanır. Kapalıyken PDF'ler eskisi gibi oluşturulur."
   },
   "where": {
     "summary": "{{element}}, sahne {{scene}}, sayfa {{page}}",

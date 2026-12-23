@@ -158,8 +158,8 @@ export interface TagPdfOptions {
   title?: string;
 }
 
-/** A tagger that only draws: for a jsPDF without the hooks tagging needs, such as a test's stand-in. */
-function untagged(pdf: jsPDF): PdfTagger {
+/** A tagger that only draws: for a file not to be tagged, or a jsPDF without the hooks tagging needs. */
+export function untaggedPdf(pdf: jsPDF): PdfTagger {
   const element = (role: PdfRole): PdfElement => ({ role });
   return {
     tag: (_role, draw) => draw(),
@@ -179,7 +179,7 @@ function untagged(pdf: jsPDF): PdfTagger {
  */
 export function tagPdf(pdf: jsPDF, options: TagPdfOptions = {}): PdfTagger {
   const internal = pdf.internal as unknown as Internal | undefined;
-  if (!internal?.events?.subscribe || !internal.newObjectDeferred || !internal.getCurrentPageInfo) return untagged(pdf);
+  if (!internal?.events?.subscribe || !internal.newObjectDeferred || !internal.getCurrentPageInfo) return untaggedPdf(pdf);
   const document: Node = { role: 'Sect', options: {}, kids: [] };
   const stack: Node[] = [document];
   const nextMcid = new Map<number, number>();

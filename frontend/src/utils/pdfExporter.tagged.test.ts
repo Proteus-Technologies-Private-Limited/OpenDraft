@@ -47,7 +47,7 @@ const script: JSONContent = {
 let written = 0;
 const open = async (options: Record<string, unknown>, password?: string, language?: string) => {
   const doc = language ? { ...script, _scriptProfile: { language } } : script;
-  const { bytes } = await renderPDF(doc, 'Ferry', DEFAULT_PAGE_LAYOUT, { includeTitlePage: true, sceneNumbersVisible: true, ...options });
+  const { bytes } = await renderPDF(doc, 'Ferry', DEFAULT_PAGE_LAYOUT, { includeTitlePage: true, sceneNumbersVisible: true, tagged: true, ...options });
   if (process.env.OPENDRAFT_PDF_OUT) (await import('node:fs')).writeFileSync(`${process.env.OPENDRAFT_PDF_OUT}/${++written}.pdf`, bytes);
   return pdfjs.getDocument({ data: bytes, ...(password ? { password } : {}) }).promise;
 };
@@ -112,6 +112,23 @@ describe('tagged script PDF', () => {
   it('says the language the writer set', async () => {
     const doc = await open({ includeTitlePage: false }, undefined, 'en-GB');
     expect(((await doc.getMetadata()) as unknown as { info: Record<string, unknown> }).info.Language).toBe('en-GB');
+  });
+
+  it('is not tagged unless the writer turned it on', async () => {
+    const doc = await open({ tagged: undefined });
+    expect((await doc.getMarkInfo())?.Marked).toBeFalsy();
+  });
+
+  it('reads revision marks as decoration, not as part of the line', async () => {
+    const revised: JSONContent = {
+      type: 'doc', attrs: {},
+      content: [{ type: 'action', content: [{ type: 'text', text: 'Changed line.', marks: [{ type: 'textStyle', attrs: { revision: 'Blue' } }] }] }],
+    };
+    const { bytes } = await renderPDF(revised, 'Ferry', DEFAULT_PAGE_LAYOUT, { tagged: true });
+    const doc = await pdfjs.getDocument({ data: bytes }).promise;
+    const { tagged, skipped } = await contentOf(doc, 1);
+    expect(tagged).toEqual(['Changed line.']);
+    expect(skipped).toContain('*');
   });
 
   it('is not tagged when pages are put two to a sheet, which keeps no structure', async () => {

@@ -69,6 +69,7 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { documentLanguage } from './documentLanguage';
 import { tagPdf, type PdfRole, type TagOptions } from './pdfTags';
+import { tagPdfsOn } from '../stores/accessibilityStore';
 import { cleanLanguageTag } from './languageNames';
 import { exportAlt, readAltText } from './altText';
 import { t } from '../i18n';
@@ -774,6 +775,12 @@ export interface PDFExportOptions {
    */
   pageNumbers?: boolean;
   /**
+   * Write a tagged PDF for screen readers (utils/pdfTags). Absent: the
+   * Settings › Accessibility switch decides. Pages put two or more to a sheet
+   * are never tagged.
+   */
+  tagged?: boolean;
+  /**
    * Put the finished pages in a grid of cells on each sheet, each page scaled
    * to its cell — index cards, one or four to a sheet. See pdfTwoUp.
    * Absent: one page per sheet, as laid out.
@@ -970,10 +977,26 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // Tagged for screen readers (utils/pdfTags): headings, paragraphs and
   // pictures in reading order; headers, page numbers and marks are skipped.
   // Pages composed onto sheets keep no structure, so those files are not.
-  const tags = options?.pageSelection?.twoUp || options?.sheet
+  // Only when the writer turned it on (Settings › Accessibility), since it
+  // reaches into jsPDF's internals and makes every file PDF 1.4.
+  const tags = !(options?.tagged ?? tagPdfsOn()) || options?.pageSelection?.twoUp || options?.sheet
     ? null
     : tagPdf(pdf, { language: documentLanguage(doc), title });
-  const tag = (role: PdfRole, draw: () => void, opts?: TagOptions): void => (tags ? tags.tag(role, draw, opts) : draw());
+  // Revision marks drawn inside a tag wait for it to close, so they are artifacts.
+  let pendingMarks: Array<() => void> | null = null;
+  if (tags && revisionMarkX) revisionMarkX.place = (draw) => (pendingMarks ? pendingMarks.push(draw) : draw());
+  const withMarksAfter = (draw: () => void): void => {
+    pendingMarks = [];
+    try {
+      draw();
+    } finally {
+      const marks = pendingMarks;
+      pendingMarks = null;
+      marks.forEach((mark) => mark());
+    }
+  };
+  const tag = (role: PdfRole, draw: () => void, opts?: TagOptions): void =>
+    (tags ? withMarksAfter(() => tags.tag(role, draw, opts)) : draw());
   /** A picture: described, or skipped when the writer marked it decorative. */
   const tagPicture = (attrs: Record<string, unknown> | undefined, draw: () => void): void => {
     const alt = readAltText(attrs);
@@ -1705,7 +1728,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
                 revisionMarkX,
               );
               const element = dualElements?.[cell.column][cell.child];
-              if (tags && element) tags.mark(element, draw);
+              if (tags && element) withMarksAfter(() => tags.mark(element, draw));
               else draw();
               if (child.number && cell.from === 0)
                 drawElementNumber(pdf, child.number, left * PTS_PER_INCH, currentY, fonts);
@@ -2527,6 +2550,11 @@ interface RevisionMarker {
   settings: RevisionSettings | null;
   /** Called for every mark drawn, with the line's revision colour. */
   onMark: (color: string) => void;
+  /**
+   * Draws a mark. A tagged file draws it after the line's tag closes, so it is
+   * an artifact rather than part of what is read. Absent: drawn at once.
+   */
+  place?: (draw: () => void) => void;
 }
 
 /** The margin mark beside one line, when the line holds revised text. */
@@ -2536,7 +2564,9 @@ function drawRevisionMark(
   if (!marker) return;
   const color = lineRevision(line);
   if (color === null) return;
-  drawPlain(pdf, revisionMarkFor(marker.settings, color), marker.x, y, fonts, { bold: true });
+  const draw = () => drawPlain(pdf, revisionMarkFor(marker.settings, color), marker.x, y, fonts, { bold: true });
+  if (marker.place) marker.place(draw);
+  else draw();
   marker.onMark(color);
 }
 

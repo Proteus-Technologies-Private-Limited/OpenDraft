@@ -12,7 +12,7 @@ import { WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 
 const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({ onOpenManual }) => {
   const { t } = useTranslation('a11y');
-  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, readingFont, setPrefs } = useAccessibilityStore();
+  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, readingFont, tagPdfs, setPrefs } = useAccessibilityStore();
 
   const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
     <div className="settings-row settings-row-check">
@@ -58,6 +58,8 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
         {check('a11y-announce', announceNavigation, t('menu.announceNavigation'),
           t('settings.announceHint', { shortcut: formatShortcut(WHERE_AM_I_SHORTCUT) }),
           (v) => setPrefs({ announceNavigation: v }))}
+        {check('a11y-tag-pdfs', tagPdfs, t('settings.tagPdfs'), t('settings.tagPdfsHint'),
+          (v) => setPrefs({ tagPdfs: v }))}
       </section>
 
       <section className="settings-section">

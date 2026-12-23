@@ -133,10 +133,12 @@ show how the selected choice stays in place as focus moves.
   `LocationEntry.pronunciation` (aliases share the location's) reach Table Read
   through `BuildOptions.pronunciations`; `services/tts/script.ts` swaps whole
   names, in any case, and keeps the map back to the written text.
+- **Help and errors (3.2.6, 3.3.3).** Help › User Manual on every editor screen,
+  and Settings › Accessibility links its manual page; copy, backup, font and voice failures now say what to do.
 
 ## Accessible files
 
-- **Tagged PDF.** `utils/pdfTags.ts` adds the structure tree to jsPDF output:
+- **Tagged PDF.** Off by default: `tagPdfsOn()` (Settings › Accessibility, `tagPdfs`) or `PDFExportOptions.tagged` turns it on; untagged output is byte-for-byte as before. `utils/pdfTags.ts` adds the structure tree to jsPDF output:
   `tag` / `element` + `mark` for content, `open` / `close` for groups such as
   tables, `deletePage` for pages a selection drops. Whatever is drawn outside a
   tag is wrapped as an Artifact when the page is written, so headers, page
@@ -153,11 +155,10 @@ show how the selected choice stays in place as focus moves.
   reason). An encrypted file encrypts the tree's strings and keeps `/Lang` on
   the Document element.
 - **EPUB.** `epubAccessibilityMetadata()` in `utils/epubExporter.ts` writes the
-  EPUB Accessibility 1.1 package metadata; an exporter with pictures, a page
+  EPUB Accessibility 1.1 package metadata (the treatment and the published
+  book pass `accessibilitySummary`); it makes no `dcterms:conformsTo` claim,
+  since the text is the writer's. An exporter with pictures, a page
   list or narration passes those features. EPUBCheck 5.2 reports no errors.
-
-- **Help and errors (3.2.6, 3.3.3).** Help › User Manual on every editor screen,
-  and Settings › Accessibility links its manual page; copy, backup, font and voice failures now say what to do.
 
 ## Automated verification
 

@@ -37,12 +37,13 @@ export interface EpubAccessibility {
 /**
  * The package metadata EPUB Accessibility 1.1 asks for, and the European
  * Accessibility Act's e-book rules rely on: how the book is read, what helps,
- * that nothing in it is a hazard, a summary for people choosing a book, and
- * the claim that it meets WCAG 2.2 AA, made by the app that wrote it.
+ * that nothing in it is a hazard, and a summary for people choosing a book.
  *
- * Every EPUB the app writes holds plain text in headings and paragraphs, in
- * reading order, with a table of contents, and pictures only with alt text;
- * an exporter that adds more says so through `features`.
+ * Every EPUB the app writes holds text in headings and paragraphs, in reading
+ * order, with a table of contents; an exporter that adds pictures, a page
+ * list or narration says so through `features`. No WCAG conformance claim
+ * (`dcterms:conformsTo`) is made: the words are the writer's, and only
+ * someone who has checked them can certify the book.
  */
 export function epubAccessibilityMetadata(features: EpubAccessibility = {}): string {
   const meta = (property: string, value: string) => `<meta property="${property}">${esc(value)}</meta>`;
@@ -60,8 +61,6 @@ export function epubAccessibilityMetadata(features: EpubAccessibility = {}): str
     ...helps.map((f) => meta('schema:accessibilityFeature', f)),
     meta('schema:accessibilityHazard', 'none'),
     ...(features.summary ? [meta('schema:accessibilitySummary', features.summary)] : []),
-    meta('dcterms:conformsTo', 'EPUB Accessibility 1.1 - WCAG 2.2 Level AA'),
-    meta('a11y:certifiedBy', 'OpenDraft'),
   ].join('\n    ');
 }
 
@@ -180,6 +179,8 @@ export interface EpubPackage extends EpubOptions {
   contentsAt?: number;
   /** Reading direction: sets every document's `dir` and the spine's page progression. Left out, neither is written. */
   direction?: 'rtl' | 'ltr';
+  /** What the book holds beyond plain text, for its accessibility metadata. */
+  accessibility?: Omit<EpubAccessibility, 'summary'>;
 }
 
 /** Any list of XHTML documents as an EPUB 3 file, with an EPUB 2 toc.ncx beside the navigation document. */
@@ -235,7 +236,7 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
     <dc:title>${esc(title)}</dc:title>${creator}
     <dc:language>${esc(lang)}</dc:language>
     <meta property="dcterms:modified">${modified}</meta>
-    ${epubAccessibilityMetadata({ summary: options.accessibilitySummary })}
+    ${epubAccessibilityMetadata({ ...pkg.accessibility, summary: pkg.accessibilitySummary })}
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>

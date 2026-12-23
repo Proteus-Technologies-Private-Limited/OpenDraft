@@ -1,5 +1,5 @@
 {
-  "version": "c33f45adc00ebf48",
+  "version": "ccedc145b2c94d72",
   "pages": [
     {
       "slug": "index.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "a373bd805f23400c"
+      "hash": "9f8342805b39a89c"
     },
     {
       "slug": "format-compatibility.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "fdc556e3748b5ba0"
+      "hash": "a8bc5d428d74d30e"
     },
     {
       "slug": "plugin-development.html",

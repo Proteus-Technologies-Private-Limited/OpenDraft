@@ -16,7 +16,7 @@ or functions fail; **Does not support**; **Not applicable**.
 |---|---|---|---|
 | 1.1.1 Non-text Content | A | Partially supports | Icon controls and colour swatches are named. Images users add to boards keep the name the user gives them; untitled images have none. |
 | 1.2.1–1.2.5 Time-based media | A/AA | Not applicable | OpenDraft ships no prerecorded or live media. Table Read audio is generated from the visible script text. |
-| 1.3.1 Info and Relationships | A | Partially supports | Elements, scenes, pages, acts, speakers and colour marks are exposed by announcements and Where Am I?. Graphical boards are spatial layouts without a described structure. Script, sides and report PDFs are tagged (headings, paragraphs, tables with headers, alt text). |
+| 1.3.1 Info and Relationships | A | Partially supports | Elements, scenes, pages, acts, speakers and colour marks are exposed by announcements and Where Am I?. Graphical boards are spatial layouts without a described structure. Script, sides and report PDFs are tagged when the Settings › Accessibility switch is on (headings, paragraphs, tables with headers, alt text). |
 | 1.3.2 Meaningful Sequence | A | Supports | |
 | 1.3.3 Sensory Characteristics | A | Supports | |
 | 1.3.4 Orientation | AA | Supports | |
