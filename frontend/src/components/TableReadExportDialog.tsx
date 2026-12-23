@@ -130,7 +130,9 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
         });
         file = { bytes, name: `${filename}.epub`, filters: [{ name: 'EPUB', extensions: ['epub'] }] }; // i18n-ignore: format name
       }
+      // Cancel pressed while the file was being put together: no save prompt.
       setPhase({ step: 'idle' });
+      if (controller.signal.aborted) return;
       await save(file);
     } catch (err) {
       setPhase({ step: 'idle' });
