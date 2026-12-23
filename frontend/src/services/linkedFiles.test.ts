@@ -547,6 +547,20 @@ describe('merging what a file format cannot carry', () => {
     );
     expect(merged).toEqual({ type: 'doc', content: [], _revisionMode: true, _notes: ['n'] });
   });
+
+  it('takes only the language from a Fountain or FDX file, keeping pacing, genres and spacing', () => {
+    const library = { type: 'doc', content: [], _scriptProfile: { pacing: 'brisk', genres: ['Thriller'], language: 'en' }, _sceneHeadingSpaceBefore: 24 };
+    const fromFile = { type: 'doc', content: [], _scriptProfile: { pacing: 'standard', genres: [], language: 'fr' }, _sceneHeadingSpaceBefore: null };
+    expect(lf.mergeKeptMetadata(fromFile, library, true)).toEqual({
+      type: 'doc', content: [], _scriptProfile: { pacing: 'brisk', genres: ['Thriller'], language: 'fr' }, _sceneHeadingSpaceBefore: 24,
+    });
+    // A file with no language leaves the library's profile alone.
+    const bare = lf.mergeKeptMetadata({ type: 'doc', content: [], _sceneHeadingSpaceBefore: null }, library, true);
+    expect(bare._scriptProfile).toEqual(library._scriptProfile);
+    expect(bare._sceneHeadingSpaceBefore).toBe(24);
+    // An .odraft file carries the whole profile, so it is taken as written.
+    expect(lf.mergeKeptMetadata(fromFile, library)._scriptProfile).toEqual(fromFile._scriptProfile);
+  });
 });
 
 describe('naming a project opened from a folder', () => {

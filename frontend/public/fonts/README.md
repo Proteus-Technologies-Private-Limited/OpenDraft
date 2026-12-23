@@ -212,6 +212,15 @@ U+1E00-1EFF,U+2013-2014,U+2018-201E,U+2020-2022,U+2026,U+2030,U+2039-203A,U+20AB
   --output-file=LiberationSans-Regular.ttf
 ```
 
+## Liberation Serif (the book face)
+
+The face a Manuscript is printed in by File > Export > Book (`utils/bookPdf.ts`,
+`embedBookSerif` in `pdfUnicodeFont.ts`). Print-on-demand services refuse a PDF
+whose fonts are not embedded, and jsPDF's Times never is. SIL Open Font License
+1.1 (`LICENSE-Liberation.txt`), metric-compatible with Times New Roman. Subset
+from Liberation Fonts 2.1.5 with the Liberation Sans recipe above, plus U+2042
+(the asterism scene break).
+
 ## Noto Sans Khmer, Lao, Myanmar
 
 Bundled PDF export fallbacks, unmodified from Google Fonts (50–180 kB each),

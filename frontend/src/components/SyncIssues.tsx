@@ -198,8 +198,11 @@ export function SyncIssuesPanel() {
           <section className="sync-issues-group">
             <h3>{t('syncIssues.retryingHeading')}</h3>
             <ul>
-              {retrying.map(entry => row(entry, `${t('syncIssues.pillRetrying', { attempt: entry.record.attempts, max: MAX_SYNC_ATTEMPTS })} · ${
-                t('syncIssues.nextTry', { time: new Date(entry.record.next_try).toLocaleTimeString() })}`, 'syncIssues.retry'))}
+              {retrying.map(entry => row(entry, entry.record.problem === 'unverified'
+                // Retrying cannot help until the email is verified, so say what it waits for.
+                ? t('syncIssues.problem.unverified')
+                : `${t('syncIssues.pillRetrying', { attempt: entry.record.attempts, max: MAX_SYNC_ATTEMPTS })} · ${
+                  t('syncIssues.nextTry', { time: new Date(entry.record.next_try).toLocaleTimeString() })}`, 'syncIssues.retry'))}
             </ul>
           </section>
         )}

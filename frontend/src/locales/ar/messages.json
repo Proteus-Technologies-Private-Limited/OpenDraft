@@ -794,5 +794,13 @@
     "minutes_other": "{{count}} د",
     "hours_other": "{{count}} س",
     "hoursMinutes": "{{hours}} س {{minutes}} د"
+  },
+  "shortcuts": {
+    "notJson": "هذا الملف ليس JSON صالحًا.",
+    "notShortcuts": "هذا الملف لا يحتوي على اختصارات OpenDraft."
+  },
+  "themes": {
+    "notJson": "الملف ليس JSON صالحًا.",
+    "notThemes": "لا يحتوي الملف على أي سمات OpenDraft."
   }
 }

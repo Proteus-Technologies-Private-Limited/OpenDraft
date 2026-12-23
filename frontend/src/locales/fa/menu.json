@@ -223,7 +223,9 @@
     "projectFromZip": "پروژه از ZIP…",
     "scriptFromLink": "فیلمنامه از پیوند…",
     "exportPlainText": "متن ساده (.txt)",
-    "exportWebPage": "صفحهٔ وب (.html)"
+    "exportWebPage": "صفحهٔ وب (.html)",
+    "exportBook": "کتاب (EPUB یا PDF چاپی)…",
+    "exportBookTip": "این دست‌نوشته را به‌صورت کتاب الکترونیکی یا PDF آمادهٔ چاپ منتشر کنید"
   },
   "edit": {
     "edit": "ویرایش",
@@ -354,6 +356,7 @@
     "light": "روشن",
     "dark": "تیره",
     "darkPages": "صفحه‌های تیره",
+    "customizeThemes": "سفارشی‌سازی پوسته‌ها…",
     "focusMode": "حالت تمرکز",
     "leaveFocusMode": "خروج از حالت تمرکز",
     "enterFocusMode": "ورود به حالت تمرکز",

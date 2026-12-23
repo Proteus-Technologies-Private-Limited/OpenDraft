@@ -493,7 +493,17 @@
     "moreSceneOptions": "Plus…",
     "moreSceneOptionsTitle": "Synopsis, couleur et durée de la scène",
     "sceneNotFound": "Cette scène n’est plus dans le scénario.",
-    "sceneSaveFailed": "Impossible d’enregistrer la scène. Réessayez."
+    "sceneSaveFailed": "Impossible d’enregistrer la scène. Réessayez.",
+    "savedFilters": "Filtres enregistrés",
+    "saveFilter": "Enregistrer le filtre…",
+    "filterName": "Nom du filtre",
+    "applyFilter": "Afficher les scènes de « {{name}} »",
+    "deleteFilter": "Supprimer le filtre « {{name}} »",
+    "deleteFilterConfirm": "Supprimer le filtre enregistré « {{name}} » ? Aucune scène n’est modifiée.",
+    "tagFilter": "Étiquette…",
+    "tagFilterLabel": "Étiquette de dépouillement",
+    "plotlineFilter": "Intrigue…",
+    "plotlineFilterLabel": "Intrigue"
   },
   "beatBoard": {
     "title": "Tableau de beats",

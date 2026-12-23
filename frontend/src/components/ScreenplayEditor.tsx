@@ -36,6 +36,7 @@ import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
+import { Plugin } from '@tiptap/pm/state';
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
 
@@ -50,7 +51,7 @@ import {
   StartsNewPage, Bookmark, Alternates, Suggestions,
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
-import { FocusMode, FOCUS_MODE_REFRESH, FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
+import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
 import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
@@ -66,11 +67,12 @@ import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
 import { PARENTHETICAL, wrapEmptyParenthetical } from '../editor/autoParentheses';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
-import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, injectTemplateCss } from '../utils/templateCss';
+import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { fontScaleOf } from '../utils/fontScale';
 import { createPaginationPlugin, getPageMetrics, activeTemplateHints } from '../editor/pagination';
+import { createSpeechBesidePlugin } from '../editor/speechBeside';
 import type { FootnotePageAssignment } from '../editor/pagination';
 import type { EndnotePage } from '../utils/footnotes';
 import { createContdCasePlugin } from '../editor/contdCase';
@@ -166,13 +168,16 @@ const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smart
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
+const EDITOR_SHORTCUT_COMMANDS: ShortcutCommandId[] = [
+  ...ELEMENT_SHORTCUT_TYPES.map((type) => `element-${type}` as const), 'paste-fountain', 'dual-dialogue',
+];
 const NO_ENDNOTE_PAGES: EndnotePage[] = [];
 /** What Focus Mode's strip shows along the bottom (View → Focus Mode → Word count strip). */
 const FOCUS_STRIP_ITEMS = ['status-words', 'status-progress', 'status-page'];
 import { HANDWRITING_EVENT } from '../utils/handwriting';
 import { ELEMENT_MENU_EVENT } from '../utils/elementMenu';
 import { insertMacro, macroForEvent } from './macroActions';
-import { formatShortcut, matchesShortcut } from '../utils/shortcuts';
+import { formatShortcut, matchesShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { SpellCheck, spellCheckPluginKey } from '../editor/extensions/SpellCheck';
 import { Grammar, grammarPluginKey } from '../editor/extensions/Grammar';
 import { spellChecker, BUILTIN_LANGUAGE } from '../editor/spellchecker';
@@ -185,6 +190,7 @@ import { restoreRevisionState } from '../utils/revisionState';
 import { characterKey } from '../utils/nodeText';
 import { buildScriptIndex, collectScriptBlocks, emptyScriptIndex, suggestSmartType, isLocalSmartTypeUpdate, isNonLatinComposition, type ScriptIndex, type SmartTypeTransactionLike } from '../editor/smartType';
 import { ELEMENT_SHORTCUT_TYPES } from '../utils/elementShortcuts';
+import { commandForSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { computeContdChanges, type ContdBlock } from '../editor/contdAuto';
 import { useBackupScheduler } from '../hooks/useBackupScheduler';
 import { useRecoverySnapshot } from '../hooks/useRecoverySnapshot';
@@ -291,7 +297,7 @@ import ZoomPanel from './ZoomPanel';
 import { captureZoomAnchor, isMultiTouch, restoreZoomAnchor, type ZoomAnchor } from '../utils/zoomAnchor';
 import { isNoteResolved } from '../utils/noteThreads';
 import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch';
-import { useSettingsStore } from '../stores/settingsStore';
+import { commandShortcut, useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
 import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
@@ -522,6 +528,8 @@ interface OverlayInfo {
   isDialogueSplit: boolean;
   characterName: string;
   isTitlePage: boolean;
+  /** The name's column when the continued speech starts on the CONT'D line (BreakInfo.contdBeside). */
+  contdBeside?: [number, number];
 }
 
 /** Overlays are re-measured after every edit; most edits move no page break. */
@@ -529,7 +537,8 @@ function sameOverlays(a: OverlayInfo[], b: OverlayInfo[]): boolean {
   return a.length === b.length && a.every((x, i) => {
     const y = b[i];
     return x.top === y.top && x.pageNumber === y.pageNumber && x.isDialogueSplit === y.isDialogueSplit
-      && x.characterName === y.characterName && x.isTitlePage === y.isTitlePage;
+      && x.characterName === y.characterName && x.isTitlePage === y.isTitlePage
+      && x.contdBeside?.[0] === y.contdBeside?.[0] && x.contdBeside?.[1] === y.contdBeside?.[1];
   });
 }
 
@@ -1906,7 +1915,8 @@ const ScreenplayEditor: React.FC = () => {
         : el.querySelector<HTMLElement>(`.sp-paragraph-page-break[data-page-number="${brk.pageNumber}"]`);
       const gap = dualGap || internal;
       const elRect = gap ? gap.getBoundingClientRect() : el.getBoundingClientRect();
-      const contdHeight = brk.isDialogueSplit && showContd ? lineHeightPx : 0;
+      // A speech continued beside its CONT'D shares the label's line: no extra line.
+      const contdHeight = brk.isDialogueSplit && showContd && !brk.contdBeside ? lineHeightPx : 0;
       // The phone view replaces the gap between sheets with a divider of its
       // own height (--phone-page-gap in screenplay.css) directly above the
       // first element of the page.
@@ -1926,6 +1936,7 @@ const ScreenplayEditor: React.FC = () => {
         isDialogueSplit: brk.isDialogueSplit,
         characterName: brk.characterName,
         isTitlePage: brk.isTitlePage,
+        ...(brk.contdBeside ? { contdBeside: brk.contdBeside } : {}),
       });
     }
     // Each new array re-renders the whole editor screen (#229).
@@ -1995,6 +2006,8 @@ const ScreenplayEditor: React.FC = () => {
             // Room to hold back for printing notes; null when none print.
             () => footnotePlanRef.current,
           ),
+          // A speech on its character name's line, when the format asks for it.
+          createSpeechBesidePlugin(() => pageLayoutRef.current, () => activeTemplateHints()),
         ];
       },
     })
@@ -2248,43 +2261,38 @@ const ScreenplayEditor: React.FC = () => {
     })
   );
 
-  // Element shortcuts: Mod-1 through Mod-8 to set element type
-  const [ElementShortcutExtension] = React.useState(() =>
+  // The editor's remappable shortcuts (Settings → Writing Tools → Keyboard
+  // Shortcuts): the eight element shortcuts, Paste as Fountain and Dual
+  // Dialogue. Read from the settings store on each key, so a remap applies at
+  // once without rebuilding the editor.
+  const [CommandShortcutExtension] = React.useState(() =>
     Extension.create({
-      name: 'elementShortcuts',
+      name: 'commandShortcuts',
       priority: 999,
-      addKeyboardShortcuts() {
-        const types = ELEMENT_SHORTCUT_TYPES;
-        const shortcuts: Record<string, any> = {};
-        types.forEach((type, i) => {
-          shortcuts[`Mod-${i + 1}`] = ({ editor }: { editor: any }) => {
-            if (!editor.schema.nodes[type]) return false;
-            editor.chain().focus().setNode(type).run();
-            return true;
-          };
-        });
-        return shortcuts;
-      },
-    })
-  );
-
-  // Paste as Fountain: Mod-Shift-V runs the clipboard through the Fountain
-  // parser so a pasted script arrives as real elements, not one block of text.
-  const [PasteFountainExtension] = React.useState(() =>
-    Extension.create({
-      name: 'pasteFountain',
-      priority: 999,
-      addKeyboardShortcuts() {
-        return {
-          'Mod-Shift-v': ({ editor }) => {
-            // Clipboard reads are async; the handler still claims the key so
-            // the browser's own paste-as-plain-text doesn't also fire.
-            pasteAsFountain(editor).then((result) => {
-              if (!result.ok && result.error) showToast(result.error, 'error');
-            });
-            return true;
+      addProseMirrorPlugins() {
+        const editor = this.editor;
+        return [new Plugin({
+          props: {
+            handleKeyDown: (_view, event) => {
+              const command = commandForSpec(shortcutFromEvent(event), EDITOR_SHORTCUT_COMMANDS,
+                useSettingsStore.getState().shortcutOverrides);
+              if (!command) return false;
+              if (command === 'paste-fountain') {
+                // Clipboard reads are async; the handler still claims the key so
+                // the browser's own paste-as-plain-text doesn't also fire.
+                pasteAsFountain(editor).then((result) => {
+                  if (!result.ok && result.error) showToast(result.error, 'error');
+                });
+                return true;
+              }
+              if (command === 'dual-dialogue') return editor.commands.toggleDualDialogue();
+              const type = command.slice('element-'.length);
+              if (!editor.schema.nodes[type]) return false;
+              editor.chain().focus().setNode(type).run();
+              return true;
+            },
           },
-        };
+        })];
       },
     })
   );
@@ -2472,7 +2480,7 @@ const ScreenplayEditor: React.FC = () => {
       ContdCaseExtension,
       SearchExtension,
       TrackChangesExtension,
-      ...(isHistoryMode ? [] : [EnforceGuardExtension, EnterHandlerExtension, TabHandlerExtension, ElementShortcutExtension, PasteFountainExtension]),
+      ...(isHistoryMode ? [] : [EnforceGuardExtension, EnterHandlerExtension, TabHandlerExtension, CommandShortcutExtension]),
       SpellCheck,
       Grammar,
       ...pluginRegistry.getEditorExtensions(),
@@ -2592,11 +2600,11 @@ const ScreenplayEditor: React.FC = () => {
       const titlePageCss = generateTemplateCss(template, pageLayout, { titlePageOnly: true });
       // Line spacing is emitted here too: the static stylesheet has none, and
       // pagination counts it whichever template is in use.
-      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
+      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), generateSpeechBesideCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
       injectTemplateCss(combined || null);
       return () => { injectTemplateCss(null); };
     }
-    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout)].filter(Boolean).join('\n');
+    const css = [generateTemplateCss(template, pageLayout), generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), generateSpeechBesideCss(template, pageLayout)].filter(Boolean).join('\n');
     injectTemplateCss(overrideCss ? `${css}\n${overrideCss}` : css);
 
     return () => { injectTemplateCss(null); };
@@ -2633,7 +2641,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (!focusActive) return;
     void setAppFullscreen(true);
-    showToast(tg('editor:toast.focusMode', { shortcut: formatShortcut(FOCUS_MODE_SHORTCUT) }), 'info');
+    showToast(tg('editor:toast.focusMode', { shortcut: formatShortcut(commandShortcut('focus-mode')) }), 'info');
     const stopListening = onBrowserFullscreenExit(() => setFocusMode(false));
     return () => {
       stopListening();
@@ -2649,7 +2657,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (isHistoryMode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (matchesShortcut(e, FOCUS_MODE_SHORTCUT)) {
+      if (matchesShortcut(e, commandShortcut('focus-mode'))) {
         e.preventDefault();
         const st = useEditorStore.getState();
         st.setFocusMode(!st.focusMode);
@@ -3927,6 +3935,7 @@ const ScreenplayEditor: React.FC = () => {
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
+        state.savedSceneFilters === prev.savedSceneFilters &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4488,6 +4497,8 @@ const ScreenplayEditor: React.FC = () => {
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
+          store.setSavedSceneFilters(c._sceneFilters);
+            store.setSavedSceneFilters(c._sceneFilters);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -6534,7 +6545,11 @@ const ScreenplayEditor: React.FC = () => {
                     >
                       <div className="page-sep-bottom" style={{ height: `${pageLayout.bottomMargin}pt`, position: 'relative' }}>
                         {ov.isDialogueSplit && moresContds.dialogueBreakContd && (
-                          <div className="page-sep-more">{moresContds.moreText}</div>
+                          <div
+                            className="page-sep-more"
+                            // Beside-the-name formats print it in the name's column, as the PDF does.
+                            style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in`, paddingRight: 0, textAlign: 'left' } : undefined}
+                          >{moresContds.moreText}</div>
                         )}
                         {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1))}
                         {/* The bottom band belongs to the page above this
@@ -6547,7 +6562,11 @@ const ScreenplayEditor: React.FC = () => {
                         {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber))}
                       </div>
                       {ov.isDialogueSplit && ov.characterName && moresContds.dialogueBreakContd && (
-                        <div className="page-sep-contd">
+                        <div
+                          className={`page-sep-contd${ov.contdBeside ? ' page-sep-contd-beside' : ''}`}
+                          // In the name's column, on the first line of the speech it continues.
+                          style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in` } : undefined}
+                        >
                           {ov.characterName} <span style={{ textTransform: 'none' }}>{moresContds.contdText}</span>
                         </div>
                       )}

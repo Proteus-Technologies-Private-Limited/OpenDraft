@@ -481,7 +481,17 @@
     "moreSceneOptions": "ଅଧିକ…",
     "moreSceneOptionsTitle": "ସିନୋପସିସ୍, ରଙ୍ଗ ଓ ସିନ୍ ଅବଧି",
     "sceneNotFound": "ସେହି ସିନ୍ ଆଉ ସ୍କ୍ରିପ୍ଟରେ ନାହିଁ।",
-    "sceneSaveFailed": "ସିନ୍ ସେଭ୍ କରାଯାଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+    "sceneSaveFailed": "ସିନ୍ ସେଭ୍ କରାଯାଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+    "savedFilters": "ସଞ୍ଚିତ ଫିଲ୍ଟର",
+    "saveFilter": "ଫିଲ୍ଟର ସଞ୍ଚୟ କରନ୍ତୁ…",
+    "filterName": "ଫିଲ୍ଟର ନାମ",
+    "applyFilter": "“{{name}}”ର ଦୃଶ୍ୟ ଦେଖାନ୍ତୁ",
+    "deleteFilter": "ଫିଲ୍ଟର “{{name}}” ବିଲୋପ କରନ୍ତୁ",
+    "deleteFilterConfirm": "ସଞ୍ଚିତ ଫିଲ୍ଟର “{{name}}” ବିଲୋପ କରିବେ? କୌଣସି ଦୃଶ୍ୟ ବଦଳେ ନାହିଁ।",
+    "tagFilter": "ଟ୍ୟାଗ...",
+    "tagFilterLabel": "ବ୍ରେକଡାଉନ ଟ୍ୟାଗ",
+    "plotlineFilter": "କାହାଣୀଧାରା...",
+    "plotlineFilterLabel": "କାହାଣୀଧାରା"
   },
   "beatBoard": {
     "title": "ବିଟ୍ ବୋର୍ଡ",

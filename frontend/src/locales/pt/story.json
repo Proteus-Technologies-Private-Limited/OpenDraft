@@ -493,7 +493,17 @@
     "moreSceneOptions": "Mais…",
     "moreSceneOptionsTitle": "Sinopse, cor e duração da cena",
     "sceneNotFound": "Essa cena não está mais no roteiro.",
-    "sceneSaveFailed": "Não foi possível salvar a cena. Tente novamente."
+    "sceneSaveFailed": "Não foi possível salvar a cena. Tente novamente.",
+    "savedFilters": "Filtros salvos",
+    "saveFilter": "Salvar filtro…",
+    "filterName": "Nome do filtro",
+    "applyFilter": "Mostrar as cenas de “{{name}}”",
+    "deleteFilter": "Excluir o filtro “{{name}}”",
+    "deleteFilterConfirm": "Excluir o filtro salvo “{{name}}”? Nenhuma cena é alterada.",
+    "tagFilter": "Etiqueta...",
+    "tagFilterLabel": "Etiqueta de decupagem",
+    "plotlineFilter": "Trama...",
+    "plotlineFilterLabel": "Trama"
   },
   "beatBoard": {
     "title": "Quadro de beats",

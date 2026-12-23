@@ -505,7 +505,17 @@
     "moreSceneOptions": "Ещё…",
     "moreSceneOptionsTitle": "Синопсис, цвет и длительность сцены",
     "sceneNotFound": "Этой сцены больше нет в сценарии.",
-    "sceneSaveFailed": "Не удалось сохранить сцену. Повторите попытку."
+    "sceneSaveFailed": "Не удалось сохранить сцену. Повторите попытку.",
+    "savedFilters": "Сохранённые фильтры",
+    "saveFilter": "Сохранить фильтр…",
+    "filterName": "Название фильтра",
+    "applyFilter": "Показать сцены из «{{name}}»",
+    "deleteFilter": "Удалить фильтр «{{name}}»",
+    "deleteFilterConfirm": "Удалить сохранённый фильтр «{{name}}»? Сцены не изменятся.",
+    "tagFilter": "Метка...",
+    "tagFilterLabel": "Метка разметки",
+    "plotlineFilter": "Сюжетная линия...",
+    "plotlineFilterLabel": "Сюжетная линия"
   },
   "beatBoard": {
     "title": "Доска битов",

@@ -481,7 +481,17 @@
     "moreSceneOptions": "વધુ…",
     "moreSceneOptionsTitle": "સારાંશ, રંગ અને સીનનો સમયગાળો",
     "sceneNotFound": "તે સીન હવે સ્ક્રિપ્ટમાં નથી.",
-    "sceneSaveFailed": "સીન સાચવી શકાયો નહીં. ફરી પ્રયાસ કરો."
+    "sceneSaveFailed": "સીન સાચવી શકાયો નહીં. ફરી પ્રયાસ કરો.",
+    "savedFilters": "સાચવેલા ફિલ્ટર",
+    "saveFilter": "ફિલ્ટર સાચવો…",
+    "filterName": "ફિલ્ટરનું નામ",
+    "applyFilter": "“{{name}}”નાં દૃશ્યો બતાવો",
+    "deleteFilter": "ફિલ્ટર “{{name}}” કાઢી નાખો",
+    "deleteFilterConfirm": "સાચવેલું ફિલ્ટર “{{name}}” કાઢી નાખવું છે? કોઈ દૃશ્ય બદલાતું નથી.",
+    "tagFilter": "ટૅગ...",
+    "tagFilterLabel": "બ્રેકડાઉન ટૅગ",
+    "plotlineFilter": "કથાધારા...",
+    "plotlineFilterLabel": "કથાધારા"
   },
   "beatBoard": {
     "title": "બીટ બોર્ડ",
