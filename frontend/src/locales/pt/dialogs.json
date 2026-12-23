@@ -53,7 +53,21 @@
     "noParagraph": "Coloque o cursor em um parágrafo primeiro.",
     "changedMeanwhile": "O parágrafo mudou enquanto isto estava aberto. Abra o histórico de novo.",
     "restored": "Parágrafo restaurado. Desfazer traz de volta o texto mais recente.",
-    "failed": "Não foi possível ler o histórico deste parágrafo."
+    "failed": "Não foi possível ler o histórico deste parágrafo.",
+    "thisParagraph": "Este parágrafo",
+    "cutLines": "Linhas cortadas",
+    "wasIn": "Estava em {{scene}}",
+    "cutThenBack": "Cortado depois deste ponto de controle e depois trazido de volta.",
+    "cutAfter": "Cortado depois de “{{message}}” · {{date}}",
+    "earlierText": "Texto anterior",
+    "putBack": "Colocar de volta",
+    "backIn": "Linhas colocadas de volta. Desfazer as retira de novo.",
+    "putBackFailed": "Não foi possível colocar estas linhas de volta.",
+    "noCuts": "Nada destes pontos de controle foi cortado.",
+    "findCut": "Buscar uma linha cortada",
+    "noCutFound": "Nenhuma linha cortada corresponde.",
+    "showMore": "Mostrar mais",
+    "scriptChanged": "O roteiro mudou enquanto isto estava aberto. Abra o histórico de novo."
   },
   "readerCopies": {
     "title": "Cópias de leitura",

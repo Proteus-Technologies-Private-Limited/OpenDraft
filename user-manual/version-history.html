@@ -214,9 +214,14 @@
       </div>
     </div>
 
-    <h2 id="paragraph-history">One Paragraph&rsquo;s History</h2>
+    <h2 id="paragraph-history">Every Line&rsquo;s History</h2>
     <p>To see how a single line changed, put the cursor in it and choose <strong>Edit &gt; Paragraph History&hellip;</strong>, or right-click it and choose <strong>Paragraph History</strong>. OpenDraft follows the paragraph back through your checkpoints, comparing each one with the next, newest first, so a line you rewrote several times is still found. Each different text it had is listed once, with the checkpoint it comes from and how many older checkpoints held the same words; the words that differ from today&rsquo;s text are highlighted.</p>
-    <p><strong>Restore this text</strong> puts that version of the paragraph back, element type included, and leaves the rest of the script alone. It is one edit, so <strong>Undo</strong> brings the newer text back. The list ends at the checkpoint the paragraph was added after. The history reads up to the 50 most recent checkpoints of the script, so it needs the script saved in a project with at least one check-in.</p>
+    <p><strong>Restore this text</strong> puts that version of the paragraph back, element type included, and leaves the rest of the script alone. It is one edit, so <strong>Undo</strong> brings the newer text back. A paragraph that came from another scene says which one it was in, and one that was cut for a while and then brought back keeps the history from before the cut. The list ends at the checkpoint the paragraph was added after.</p>
+
+    <h3 id="cut-lines">Lines You Cut</h3>
+    <p>The <strong>Cut lines</strong> tab of the same window lists what has left the script, the most recent cut first. Lines cut together are shown together, with the scene they were in, who was speaking, and the last checkpoint that had them. <strong>Earlier text</strong> under a line opens the wordings it had before that. Type in <strong>Find a cut line</strong> to search all of them, earlier wordings included.</p>
+    <p><strong>Put back</strong> returns the lines to where they were, after the nearest line that is still there. That is one edit too, so <strong>Undo</strong> takes them out again.</p>
+    <p>The history reads up to the 50 most recent checkpoints of the script, so it needs the script saved in a project with at least one check-in. It knows what each checkpoint holds, not what happened in between: a line you wrote and cut without checking in was never recorded. Lines are recognised by their words and their neighbours, so a line that was moved <em>and</em> completely rewritten between two checkpoints shows as one line cut and another added.</p>
 
     <h2 id="delete">Deleting a Version</h2>
 

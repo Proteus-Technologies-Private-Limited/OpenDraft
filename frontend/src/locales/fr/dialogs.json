@@ -53,7 +53,21 @@
     "noParagraph": "Placez d’abord le curseur dans un paragraphe.",
     "changedMeanwhile": "Le paragraphe a changé pendant que ceci était ouvert. Rouvrez son historique.",
     "restored": "Paragraphe rétabli. Annuler ramène le texte plus récent.",
-    "failed": "Impossible de lire l’historique de ce paragraphe."
+    "failed": "Impossible de lire l’historique de ce paragraphe.",
+    "thisParagraph": "Ce paragraphe",
+    "cutLines": "Lignes coupées",
+    "wasIn": "Était dans {{scene}}",
+    "cutThenBack": "Coupé après ce point de contrôle, puis remis.",
+    "cutAfter": "Coupé après « {{message}} » · {{date}}",
+    "earlierText": "Texte antérieur",
+    "putBack": "Remettre",
+    "backIn": "Lignes remises. Annuler les retire de nouveau.",
+    "putBackFailed": "Impossible de remettre ces lignes.",
+    "noCuts": "Rien de ces points de contrôle n’a été coupé.",
+    "findCut": "Rechercher une ligne coupée",
+    "noCutFound": "Aucune ligne coupée ne correspond.",
+    "showMore": "Afficher plus",
+    "scriptChanged": "Le scénario a changé pendant que ceci était ouvert. Rouvrez l’historique."
   },
   "readerCopies": {
     "title": "Copies de lecture",
