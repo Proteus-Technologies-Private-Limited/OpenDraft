@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => {
     remember: vi.fn(async () => {}),
     attempts: new Map<string, unknown>(),
     scopeKey: 'scope',
+    subscribe: vi.fn(),
   };
 });
 
@@ -42,7 +43,7 @@ const meta = (updated: string) => ({
 
 vi.mock('../i18n', () => ({ t: (key: string) => key }));
 vi.mock('../stores/settingsStore', () => ({
-  useSettingsStore: { getState: () => mocks.settings, subscribe: vi.fn() },
+  useSettingsStore: { getState: () => mocks.settings, subscribe: mocks.subscribe },
 }));
 vi.mock('../stores/storageStatusStore', () => ({ useStorageStatusStore: { getState: () => ({ mode: 'sqlite' }) } }));
 vi.mock('./platform', () => ({ isTauri: () => true }));
@@ -535,6 +536,74 @@ describe('items that keep failing', () => {
     await pass();
     expect(sync.deviceSyncStatus('project')).toMatchObject({
       state: 'problem', issues: [], items: [{ item: 'script:script', attempts: 5, problem: 'live', next_try: 0 }],
+    });
+  });
+
+  describe('while the account\'s email is not verified', () => {
+    const unverified = () => new mocks.ApiError(403, { detail: { error: 'email_not_verified' } });
+    const uploads = () => mocks.upload.mockReset().mockImplementation(async (_p: string, _i: string, content: Content) => {
+      mocks.cloud.content = content;
+      mocks.cloud.revision = 'r1';
+      return remote();
+    });
+
+    it('waits, and never asks the writer to decide', async () => {
+      mocks.upload.mockReset().mockRejectedValue(unverified());
+      mocks.cloud.revision = 'r0';
+      mocks.cloud.content = mocks.base;
+      for (let i = 0; i < 8; i += 1) {
+        await vi.advanceTimersByTimeAsync(600_000);
+        await pass();
+      }
+      expect(mocks.attempts.get('script:script')).toMatchObject({ attempts: 4, problem: 'unverified' });
+      // The project says what it waits for, so the writer verifies rather than checks the network.
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', attention: 'unverified' });
+      expect(sync.syncItemsNeedingDecision()).toEqual([]);
+
+      uploads();
+      await vi.advanceTimersByTimeAsync(600_000);
+      await pass();
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'synced', attention: null });
+    });
+
+    it('waits when the project itself cannot be created in the cloud yet', async () => {
+      const { cloudApi } = await import('./cloudApi');
+      const { readBinding, activeBindings } = await import('./deviceSyncStore');
+      const unpublished = { ...binding, published: 0 };
+      vi.mocked(activeBindings).mockResolvedValueOnce([unpublished]);
+      vi.mocked(readBinding).mockResolvedValue(unpublished);
+      vi.mocked(cloudApi.ensureDeviceProject).mockRejectedValueOnce(unverified());
+      await pass();
+      expect(sync.deviceSyncStatus('project')).toMatchObject({ state: 'pending', attention: 'unverified' });
+      vi.mocked(readBinding).mockResolvedValue(binding);
+    });
+
+    it('tries again at once, from zero, when the email is verified', async () => {
+      // Stopped before this fix, or waiting out a retry: both go now. A kept item stays kept.
+      mocks.attempts.set('script:script', {
+        item: 'script:script', kind: 'script', label: 'Pilot', attempts: 5, last_try: 0, next_try: 0, problem: 'refused', kept: 0,
+      });
+      mocks.attempts.set('upload:a1', {
+        item: 'upload:a1', kind: 'upload', label: 'a1.png', attempts: 4, last_try: Date.now(), next_try: Date.now() + 480_000, problem: 'unverified', kept: 0,
+      });
+      mocks.attempts.set('upload:a2', {
+        item: 'upload:a2', kind: 'upload', label: 'a2.png', attempts: 5, last_try: 0, next_try: 0, problem: 'refused', kept: 1,
+      });
+      mocks.cloud.revision = 'r0';
+      mocks.cloud.content = mocks.base;
+      uploads();
+      sync.startDeviceProjectSync();
+      const listener = mocks.subscribe.mock.calls.at(-1)![0] as (state: unknown, previous: unknown) => void;
+      const user = { id: 'u1', email: 'writer@example.invalid', displayName: 'Writer' };
+      listener(
+        { collabAuth: { accessToken: 't', user: { ...user, emailVerified: true } } },
+        { collabAuth: { accessToken: 't', user: { ...user, emailVerified: false } } },
+      );
+      await vi.advanceTimersByTimeAsync(800);
+      expect(mocks.attempts.has('script:script')).toBe(false);
+      expect(mocks.attempts.has('upload:a1')).toBe(false);
+      expect(mocks.attempts.get('upload:a2')).toMatchObject({ kept: 1 });
+      expect(mocks.upload).toHaveBeenCalledTimes(1);
     });
   });
 

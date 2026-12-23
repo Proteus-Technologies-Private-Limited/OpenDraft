@@ -12,7 +12,9 @@ A complete list of features in OpenDraft.
 - **Character Autocomplete** -- Smart suggestions as you type character names
 - **SmartType** -- Complete scene-heading prefixes, locations already used in the script, times of day, character extensions such as (V.O.) and (CONT'D), and transitions, from the script and editable lists saved on the device. Manage scene prefixes, times, character extensions and transitions in System Settings, with per-list defaults and empty lists supported. Tab or Enter accepts, arrows move, Escape dismisses
 - **Macros** -- Insert text you type often (CONTINUOUS, a recurring location, a character with an extension) with a shortcut or from Edit → Insert Macro, optionally as a given element; export and import them as JSON
+- **Custom Keyboard Shortcuts** -- Remap, turn off or reset the shortcuts for OpenDraft's own commands in Settings → Writing Tools → Keyboard Shortcuts, with clashes flagged
 - **Scene Navigator** -- Jump between scenes instantly from the sidebar
+- **Saved Scene Filters** -- Filter the Navigator's scenes by character, location, INT./EXT., time, colour, synopsis, breakdown tag, plotline, status or scene field, and save a filter under a name; saved filters travel with the script and its collaborators
 - **Bookmarks** -- Name any line and jump back to it from the Navigator or Go to Page; saved with the script and shared with collaborators
 - **Element Numbering** -- Number any element, not only scene headings: every line of dialogue, every sound effect or shot. The format chooses which elements are numbered, what restarts each count (a scene heading, a new act, any element) and an optional prefix such as FX 1. Shown in the margin on screen, in print, PDF, Word and Final Draft
 - **Podcast format** -- Scripted podcast and audio fiction, with every line of dialogue numbered for the recording session and FX and music cues numbered on their own
@@ -123,6 +125,7 @@ A complete list of features in OpenDraft.
 - **Multiple Windows** -- A second window on the desktop, on iPad, and on Android 12L and later, for writing in one script while reading another
 - **One script, one window** -- Opening a screenplay that is already open elsewhere offers to switch to that window rather than open a copy that would save over it
 - **Recover unsaved work** -- A per-window snapshot of the document you are editing, offered back if the app is closed or shut down before you saved
+- **Themes** -- Light, Dark and Dark Pages, eight ready-made color themes (Catppuccin, Dracula, Gruvbox, Nord, Solarized), and your own themes with a contrast check; import and export them as files. Screen only: print and export stay black on white
 
 ## Platform Support
 

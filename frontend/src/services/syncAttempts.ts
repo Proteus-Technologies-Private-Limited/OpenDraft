@@ -30,6 +30,8 @@ export type SyncProblem = 'quota' | 'fileLimit' | 'tooLarge' | 'fileType' | 'mis
   | 'local'
   /** The cloud copy is shared and edited in a live session, so this device's text cannot be sent to it. */
   | 'live'
+  /** The account's email address is not verified yet. Verifying it, on any device, lets it through. */
+  | 'unverified'
   /** A large upload that never got an answer: it keeps stopping partway, which a short outage does not explain. */
   | 'drops';
 
@@ -46,6 +48,15 @@ export function isLiveRefusal(error: unknown): boolean {
   if (!(error instanceof ApiError) || error.status !== 409) return false;
   const detail = (error.body as { detail?: { error?: unknown } } | null)?.detail;
   return !!detail && typeof detail === 'object' && detail.error === 'script_is_live';
+}
+
+/** The cloud refused because the account's email address is not verified yet.
+ * Verifying it, here or on any other device, lifts the refusal, so the request
+ * is waited out like an expired sign-in rather than counted to the limit. */
+export function isUnverifiedRefusal(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status !== 403) return false;
+  const detail = (error.body as { detail?: { error?: unknown } } | null)?.detail;
+  return !!detail && typeof detail === 'object' && detail.error === 'email_not_verified';
 }
 
 export interface SyncAttempt {
@@ -85,6 +96,7 @@ export function problemOf(error: unknown, kind: SyncItemKind): SyncProblem {
   if (error.status === 413) return 'tooLarge';
   if (error.status === 415) return 'fileType';
   if (error.status === 404 && kind === 'download') return 'missing';
+  if (isUnverifiedRefusal(error)) return 'unverified';
   if (error.status >= 500 || [401, 408, 429].includes(error.status)) return 'network';
   return 'refused';
 }
@@ -98,8 +110,8 @@ export const isPermanent = (problem: SyncProblem) =>
  * "Retry now" is not offered; keeping it on this device ("Sync it again" later) is. */
 export const retryIsPointless = (problem: SyncProblem) => problem === 'live';
 
-/** Retrying is the answer: the network, the server, a rate limit or an expired sign-in. */
-export const isTransient = (problem: SyncProblem) => problem === 'network';
+/** Retrying is the answer: the network, the server, a rate limit, an expired sign-in or an unverified email. */
+export const isTransient = (problem: SyncProblem) => problem === 'network' || problem === 'unverified';
 
 /** The record after one more failure. */
 export function recordFailure(
