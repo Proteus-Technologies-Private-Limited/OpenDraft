@@ -11,7 +11,12 @@
          values.  Without it iOS/iPadOS resolve every inset to 0 and the app
          chrome renders underneath the notch and the iPadOS window controls.
          It is inert where there are no insets, so desktop and web are
-         unaffected. -->
+         unaffected.
+         maximum-scale and user-scalable=no keep the interface at its own size
+         on phones and tablets, the same on iOS as on Android (whose WebView
+         has no page zoom). Pinching the script page sets the editor's zoom
+         instead (hooks/useTouch.ts), which re-lays the page rather than
+         magnifying the whole screen. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Open Draft - Screenwriting</title>
     <!-- open-draft.com serves this page at its root and at every route of the

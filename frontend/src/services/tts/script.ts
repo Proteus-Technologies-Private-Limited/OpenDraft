@@ -60,6 +60,27 @@ export interface ReadLine {
   to: number;
   /** Which scene the line belongs to; -1 before the first scene heading. */
   sceneIndex: number;
+  /**
+   * The language the line is marked as (a dialogue line's own language, or a
+   * passage marked over the whole line), so a voice that speaks it is used.
+   * Null: the script's language.
+   */
+  lang?: string | null;
+}
+
+/** The language a whole block is marked as, or null. */
+export function blockLanguage(node: PMNode): string | null {
+  const own = node.attrs?.lang;
+  if (typeof own === 'string' && own) return own;
+  let found: string | null | undefined;
+  node.forEach((child) => {
+    if (found === null || !child.isText || !child.text?.trim()) return;
+    const mark = child.marks.find((m) => m.type.name === 'textStyle' && m.attrs?.lang);
+    const lang = mark ? String(mark.attrs.lang) : null;
+    if (found === undefined) found = lang;
+    else if (found !== lang) found = null;
+  });
+  return found ?? null;
 }
 
 export interface BuildOptions {
@@ -267,6 +288,7 @@ export function buildReadLines(doc: PMNode, opts: BuildOptions): ReadLine[] {
       from: pos + 1,
       to: pos + node.nodeSize - 1,
       sceneIndex,
+      lang: blockLanguage(node),
     });
   };
 

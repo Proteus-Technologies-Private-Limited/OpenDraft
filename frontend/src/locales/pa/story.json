@@ -477,7 +477,17 @@
     "moreSceneOptions": "ਹੋਰ…",
     "moreSceneOptionsTitle": "ਸਾਰਾਂਸ਼, ਰੰਗ ਅਤੇ ਸੀਨ ਦੀ ਮਿਆਦ",
     "sceneNotFound": "ਉਹ ਸੀਨ ਹੁਣ ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਨਹੀਂ ਹੈ।",
-    "sceneSaveFailed": "ਸੀਨ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+    "sceneSaveFailed": "ਸੀਨ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "savedFilters": "ਸੰਭਾਲੇ ਫਿਲਟਰ",
+    "saveFilter": "ਫਿਲਟਰ ਸੰਭਾਲੋ…",
+    "filterName": "ਫਿਲਟਰ ਦਾ ਨਾਂ",
+    "applyFilter": "“{{name}}” ਦੇ ਦ੍ਰਿਸ਼ ਦਿਖਾਓ",
+    "deleteFilter": "ਫਿਲਟਰ “{{name}}” ਮਿਟਾਓ",
+    "deleteFilterConfirm": "ਸੰਭਾਲਿਆ ਫਿਲਟਰ “{{name}}” ਮਿਟਾਉਣਾ ਹੈ? ਕੋਈ ਦ੍ਰਿਸ਼ ਨਹੀਂ ਬਦਲਦਾ।",
+    "tagFilter": "ਟੈਗ...",
+    "tagFilterLabel": "ਬ੍ਰੇਕਡਾਊਨ ਟੈਗ",
+    "plotlineFilter": "ਕਥਾ-ਧਾਰਾ...",
+    "plotlineFilterLabel": "ਕਥਾ-ਧਾਰਾ"
   },
   "beatBoard": {
     "title": "ਬੀਟ ਬੋਰਡ",

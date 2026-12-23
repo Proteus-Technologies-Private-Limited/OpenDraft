@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP से प्रोजेक्ट…",
     "scriptFromLink": "लिंक से स्क्रिप्ट…",
     "exportPlainText": "सादा टेक्स्ट (.txt)",
-    "exportWebPage": "वेब पेज (.html)"
+    "exportWebPage": "वेब पेज (.html)",
+    "exportBook": "पुस्तक (EPUB या प्रिंट PDF)…",
+    "exportBookTip": "इस पांडुलिपि को ई-बुक या छपाई के लिए तैयार PDF के रूप में प्रकाशित करें"
   },
   "edit": {
     "edit": "संपादन",
@@ -354,6 +356,7 @@
     "light": "हल्की",
     "dark": "गहरी",
     "darkPages": "गहरे पेज",
+    "customizeThemes": "थीम कस्टमाइज़ करें…",
     "focusMode": "फ़ोकस मोड",
     "leaveFocusMode": "फ़ोकस मोड से बाहर निकलें",
     "enterFocusMode": "फ़ोकस मोड में जाएँ",

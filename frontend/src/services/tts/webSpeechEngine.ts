@@ -78,6 +78,22 @@ export function chunkText(text: string, max = MAX_CHUNK): { text: string; offset
   return out.length ? out : [{ text, offset: 0 }];
 }
 
+const base = (tag: string | null | undefined) => String(tag ?? '').split(/[-_]/)[0].toLowerCase();
+
+/**
+ * The voice for a line marked as `lang`: the cast voice when it speaks that
+ * language, otherwise the first installed voice that does, otherwise the cast
+ * voice anyway — a line read in the wrong accent beats a silent one.
+ */
+export function voiceForLanguage<V extends { lang: string }>(voices: readonly V[], cast: V | null, lang: string | null | undefined): V | null {
+  if (!lang) return cast;
+  const want = base(lang);
+  if (cast && base(cast.lang) === want) return cast;
+  return voices.find((v) => v.lang.replace('_', '-').toLowerCase() === lang.replace('_', '-').toLowerCase())
+    ?? voices.find((v) => base(v.lang) === want)
+    ?? cast;
+}
+
 export class WebSpeechEngine implements TtsEngine {
   readonly kind = 'system' as const;
   readonly id = 'web-speech';
@@ -121,7 +137,7 @@ export class WebSpeechEngine implements TtsEngine {
     if (!hasWebSpeech()) throw new Error('Speech synthesis is not available in this window.');
     if (!this.voices.length) this.voices = await loadVoices();
     const synth = window.speechSynthesis;
-    const voice = this.findVoice(opts.voiceId);
+    const voice = voiceForLanguage(this.voices, this.findVoice(opts.voiceId) ?? null, opts.lang);
     const chunks = chunkText(text);
     let started = false;
 
@@ -132,6 +148,8 @@ export class WebSpeechEngine implements TtsEngine {
         if (voice) {
           u.voice = voice;
           u.lang = voice.lang;
+        } else if (opts.lang) {
+          u.lang = opts.lang;
         }
         u.rate = Math.min(4, Math.max(0.3, opts.rate));
         u.pitch = Math.min(2, Math.max(0, opts.pitch));

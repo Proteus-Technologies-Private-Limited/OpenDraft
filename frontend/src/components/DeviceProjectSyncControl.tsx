@@ -15,7 +15,8 @@ type Outcome = 'account' | 'linked' | 'problem';
 
 export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: string; onSync: () => void }) {
   const { t } = useTranslation(['projects', 'toolbar', 'story']);
-  const status = useSyncExternalStore(subscribeDeviceSync, () => deviceSyncStatus(projectId));
+  const snapshot = () => deviceSyncStatus(projectId);
+  const status = useSyncExternalStore(subscribeDeviceSync, snapshot, snapshot);
   const account = useSettingsStore(state => state.collabAuth.user?.id);
   const accessToken = useSettingsStore(state => state.collabAuth.accessToken);
   const [busy, setBusy] = useState(false);
@@ -88,6 +89,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
     : attention === 'account' ? t('sync.attentionAccount')
     : attention === 'missing' ? t('sync.attentionMissing')
     : attention === 'linked' ? t('sync.linked')
+    : attention === 'unverified' ? t('sync.attentionUnverified')
     : t(({
       off: 'sync.description',
       pending: 'sync.waiting',
@@ -101,7 +103,9 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
   const needsAttention = !!error || !!attention || issues.length > 0 || state === 'conflict' || state === 'problem';
   const chipLabel = !enabled
     ? t('sync.start')
-    : issues.length > 0
+    : attention === 'unverified' && !error
+      ? t('sync.chipUnverified')
+      : issues.length > 0
       ? t('sync.chipConflicts', { count: issues.length })
       : needsAttention
         ? t('toolbar:status.save.cloudProblem')
@@ -154,6 +158,10 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
             {enabled && attention === 'account' && (
               <button className="project-action-btn" type="button" disabled={busy}
                 onClick={() => void run(() => restartDeviceProjectSync(projectId))}>{t('sync.accountSwitch')}</button>
+            )}
+            {enabled && attention === 'unverified' && (
+              <button className="project-action-btn" type="button" disabled={busy}
+                onClick={() => dispatchApiEvent('opendraft:email-unverified')}>{t('sync.verifyEmail')}</button>
             )}
             {enabled && attention === 'missing' && (
               <button className="project-action-btn" type="button" disabled={busy}

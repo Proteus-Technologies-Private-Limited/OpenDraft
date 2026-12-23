@@ -67,7 +67,8 @@ import { usePhoneScreen } from '../hooks/usePhoneScreen';
 import { PHONE_DEVICE_CHANGE_EVENT } from '../utils/phoneDevice';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { formatShortcut } from '../utils/shortcuts';
-import { elementShortcutSpec } from '../utils/elementShortcuts';
+import { elementShortcutSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
+import { useSettingsStore } from '../stores/settingsStore';
 import { elementLabel, elementDescription } from '../editor/elementLabels';
 import { pluginRegistry } from '../plugins/registry';
 import { requestAppCommand } from '../utils/appCommands';
@@ -95,8 +96,8 @@ interface ToolbarProps {
 }
 
 /** The shortcut that reaches an element, for the dropdown's right-hand column. */
-const shortcutFor = (id: string): string | undefined => {
-  const spec = elementShortcutSpec(id);
+const shortcutFor = (id: string, overrides: Partial<Record<ShortcutCommandId, string>>): string | undefined => {
+  const spec = elementShortcutSpec(id, overrides);
   return spec ? formatShortcut(spec) : undefined;
 };
 
@@ -256,6 +257,7 @@ interface ControlBarProps {
 const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, editorMain = null }) => {
   const foldState = useFoldState();
   const docksAvailable = useWorkspaceDocksAvailable();
+  const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
   const { t } = useTranslation(['toolbar', 'common']);
   const {
     activeElement,
@@ -866,7 +868,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           ? avCellElementRules(activeTemplate, avCellSide, String(activeElement))
           : scriptBodyElementRules(activeTemplate, isTitlePageRuleId)
         ).map((r) => (
-          <option key={r.id} value={r.id} title={elementDescription(r.id)} data-shortcut={shortcutFor(r.id)}>
+          <option key={r.id} value={r.id} title={elementDescription(r.id)} data-shortcut={shortcutFor(r.id, shortcutOverrides)}>
             {elementLabel(r.id, r.label)}
           </option>
         ))}

@@ -9,12 +9,17 @@ The request is the platform's own sheet, never a dialog of ours:
 | Platform | API | Native code |
 |----------|-----|-------------|
 | iOS | `SKStoreReviewController requestReviewInScene:` | `ios_request_review` in `src-tauri/gen/apple/Sources/opendraft/FileHelpers.m` |
-| Android | Google Play In-App Review (`com.google.android.play:review`) | `MainActivity.requestReview` in `src-tauri/android-src/MainActivity.kt` |
+| Android | Google Play In-App Review (`com.google.android.play:review`), in the Play bundle only | `MainActivity.requestReview` in `src-tauri/android-src/MainActivity.kt`, which calls `src-tauri/android-src/play/PlayReview.kt` |
 
 Both are reached through one Tauri command, `request_store_review`
 (`src-tauri/src/lib.rs`). It answers `true` when a request was made. The
 platform decides whether anything is actually shown and never says which way it
 went, so `true` means "asked", not "the sheet appeared".
+
+The APKs on GitHub Releases carry no Play library (issue #459, `docs/RELEASE.md`
+"Android: the Play bundle and the GitHub APKs"). There the command answers
+`true` without asking anything: nothing could ever show, and counting the
+request as made stops the app from retrying.
 
 ### Why there is no "Enjoying OpenDraft?" question first
 

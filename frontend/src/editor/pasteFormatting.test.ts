@@ -24,6 +24,8 @@ import type { JSONContent } from '@tiptap/core';
 import { Action } from './extensions/Action';
 import { General } from './extensions/General';
 import { FontSize } from './extensions/FontSize';
+import { Language } from './extensions/Language';
+import { Dialogue } from './extensions/Dialogue';
 import { stripPastedFonts, isInternalPaste, retypeBlocks } from './extensions/PasteFormatting';
 
 const schema = getSchema([
@@ -235,5 +237,29 @@ describe('retypeBlocks', () => {
 
     expect(result.openStart).toBe(1);
     expect(result.openEnd).toBe(1);
+  });
+});
+
+describe('pasted languages', () => {
+  const langSchema = getSchema([
+    Document.extend({ content: 'block+' }),
+    Text, Bold, TextStyle, FontFamily, Language, Dialogue,
+  ]);
+  it('drops lang from runs and lines pasted from another app, keeping the rest', () => {
+    const pasted = new Slice(langSchema.nodeFromJSON({ type: 'doc', content: [{
+      type: 'dialogue', attrs: { lang: 'en-US' },
+      content: [
+        { type: 'text', text: 'Hello ', marks: [{ type: 'textStyle', attrs: { lang: 'en-US' } }] },
+        { type: 'text', text: 'there', marks: [{ type: 'bold' }, { type: 'textStyle', attrs: { lang: 'en-US', fontFamily: 'Georgia' } }] },
+      ],
+    }] }).content, 0, 0);
+    const out = stripPastedFonts(pasted);
+    const line = out.content.firstChild!;
+    expect(line.attrs.lang).toBeNull();
+    expect(line.child(0).marks).toEqual([]);
+    expect(line.child(1).marks.map((m) => m.toJSON())).toEqual(expect.arrayContaining([
+      { type: 'bold' },
+      { type: 'textStyle', attrs: expect.objectContaining({ fontFamily: 'Georgia', lang: null }) },
+    ]));
   });
 });

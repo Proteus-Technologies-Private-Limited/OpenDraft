@@ -36,6 +36,11 @@ export interface SpeakOptions {
    * for engines that take a delivery instruction (Gemini). Never spoken.
    */
   style?: string;
+  /**
+   * The language the line is marked as (BCP 47). Engines that choose among
+   * installed voices use one that speaks it when the cast voice does not.
+   */
+  lang?: string | null;
   /** Aborting stops the audio and resolves the speak() promise. */
   signal: AbortSignal;
   /**

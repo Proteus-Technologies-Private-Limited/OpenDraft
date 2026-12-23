@@ -477,7 +477,17 @@
     "moreSceneOptions": "మరిన్ని…",
     "moreSceneOptionsTitle": "సినాప్సిస్, రంగు మరియు సీన్ నిడివి",
     "sceneNotFound": "ఆ సీన్ ఇక స్క్రిప్ట్‌లో లేదు.",
-    "sceneSaveFailed": "సీన్‌ను సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి."
+    "sceneSaveFailed": "సీన్‌ను సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+    "savedFilters": "సేవ్ చేసిన ఫిల్టర్లు",
+    "saveFilter": "ఫిల్టర్ సేవ్ చేయి…",
+    "filterName": "ఫిల్టర్ పేరు",
+    "applyFilter": "“{{name}}”లోని సన్నివేశాలు చూపు",
+    "deleteFilter": "ఫిల్టర్ “{{name}}” తొలగించు",
+    "deleteFilterConfirm": "సేవ్ చేసిన ఫిల్టర్ “{{name}}” తొలగించాలా? ఏ సన్నివేశమూ మారదు.",
+    "tagFilter": "ట్యాగ్...",
+    "tagFilterLabel": "బ్రేక్‌డౌన్ ట్యాగ్",
+    "plotlineFilter": "కథా ధార...",
+    "plotlineFilterLabel": "కథా ధార"
   },
   "beatBoard": {
     "title": "బీట్ బోర్డ్",

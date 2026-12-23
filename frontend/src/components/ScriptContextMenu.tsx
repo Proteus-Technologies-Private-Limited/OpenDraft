@@ -35,6 +35,7 @@ import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFo
 import { pasteAsFountain } from '../utils/pasteFountain';
 import { supportsApplePencil } from '../services/platform';
 import { requestHandwriting } from '../utils/handwriting';
+import { elementShortcutSpec } from '../utils/keyboardShortcuts';
 import { formatShortcut } from '../utils/shortcuts';
 import { useSettingsStore } from '../stores/settingsStore';
 import {
@@ -128,21 +129,10 @@ const CtxSubmenu: React.FC<{
   );
 };
 
-// Element types shown in the submenu, with their shortcuts
-const ELEMENT_MENU_ITEMS: { type: ElementType; shortcut: string }[] = [
-  { type: 'sceneHeading', shortcut: `${mod}1` },
-  { type: 'action', shortcut: `${mod}2` },
-  { type: 'character', shortcut: `${mod}3` },
-  { type: 'dialogue', shortcut: `${mod}4` },
-  { type: 'parenthetical', shortcut: `${mod}5` },
-  { type: 'transition', shortcut: `${mod}6` },
-  { type: 'general', shortcut: `${mod}7` },
-  { type: 'shot', shortcut: `${mod}8` },
-  { type: 'newAct', shortcut: '' },
-  { type: 'endOfAct', shortcut: '' },
-  { type: 'lyrics', shortcut: '' },
-  { type: 'showEpisode', shortcut: '' },
-  { type: 'castList', shortcut: '' },
+// Element types shown in the submenu; the first eight have shortcuts (utils/keyboardShortcuts).
+const ELEMENT_MENU_ITEMS: ElementType[] = [
+  'sceneHeading', 'action', 'character', 'dialogue', 'parenthetical', 'transition', 'general', 'shot',
+  'newAct', 'endOfAct', 'lyrics', 'showEpisode', 'castList',
 ];
 
 
@@ -195,6 +185,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const [openSub, setOpenSub] = useState<'element' | 'style' | 'revision' | 'character' | 'alternates' | 'synonyms' | null>(null);
   // Each submenu is placed against the row it hangs off, so each row needs a ref.
   const elementMenuShortcut = useSettingsStore((st) => st.elementMenuShortcut);
+  const shortcutOverrides = useSettingsStore((st) => st.shortcutOverrides);
   const elementSubAnchor = useRef<HTMLDivElement>(null);
   const styleSubAnchor = useRef<HTMLDivElement>(null);
   const revisionSubAnchor = useRef<HTMLDivElement>(null);
@@ -915,20 +906,23 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         {openSub === 'element' && (
           <CtxSubmenu anchorRef={elementSubAnchor}>
             {ELEMENT_MENU_ITEMS
-              .filter(({ type }) => {
+              .filter((type) => {
                 const rule = activeTemplate.rules[type];
                 return !rule || rule.enabled;
               })
-              .map(({ type, shortcut }) => (
+              .map((type) => {
+              const shortcut = elementShortcutSpec(type, shortcutOverrides);
+              return (
               <div
                 key={type}
                 className={`ctx-item${currentNodeType === type ? ' ctx-active' : ''}`}
                 onClick={() => handleSetElement(type)}
               >
                 <span>{elementLabel(type)}</span>
-                {shortcut && <span className="ctx-shortcut">{shortcut}</span>}
+                {shortcut && <span className="ctx-shortcut">{formatShortcut(shortcut)}</span>}
               </div>
-            ))}
+              );
+            })}
           </CtxSubmenu>
         )}
       </div>

@@ -42,6 +42,11 @@ export interface AccessibilityInput {
   locations: readonly { name: string; imageAssetIds?: readonly string[]; imageAlts?: AltTextMap }[];
 }
 
+/** Words a script needs before a language that is neither set nor clear is flagged. */
+export const LANGUAGE_CHECK_WORDS = 200;
+
+const wordCount = (text: string) => text.split(/\s+/u).filter((w) => /\p{L}/u.test(w)).length;
+
 const BEAT_ALT = { alt: 'imageAlt', decorative: 'imageDecorative' };
 
 /** How many of `ids` have no entry in `alts` that describes them. */
@@ -79,7 +84,10 @@ export function accessibilityFindings(doc: PmNode, input: AccessibilityInput, ex
     return true;
   });
 
-  if (!input.language) findings.push({ check: 'missingLanguage', position: null, excerpt: '' });
+  // Short drafts are too short to tell a language from, so they are not flagged until there is enough text.
+  if (!input.language && wordCount(doc.textBetween(0, doc.content.size, ' ')) >= LANGUAGE_CHECK_WORDS) {
+    findings.push({ check: 'missingLanguage', position: null, excerpt: '' });
+  }
 
   for (const beat of input.beats) {
     if (hasBeatPicture(beat) && !isDescribed(readAltText(beat, BEAT_ALT))) {

@@ -134,8 +134,13 @@ describe('Script Health accessibility checks', () => {
       { type: 'section', attrs: { level: 3 }, content: [{ type: 'text', text: 'Too deep' }] },
       { type: 'newAct', content: [] },
       { type: 'action', content: [{ type: 'text', text: 'The red words matter.', marks: [{ type: 'highlight', attrs: { color: '#ff0' } }] }] },
+      block('action', Array.from({ length: 210 }, (_, i) => `word${i}`).join(' ')),
     ), { language: null });
     expect([...findings].sort()).toEqual(['colourOnly', 'emptyAct', 'missingLanguage']);
+  });
+
+  it('waits for enough text before flagging a language it cannot tell', () => {
+    expect(run(doc(block('action', 'Maya waits by the door.')), { language: null })).toEqual([]);
   });
 
   it('has nothing to say about a draft in a known language, title page or not', () => {

@@ -62,7 +62,8 @@ export function keyFromCode(code: string): string | null {
 
 export function parseShortcut(spec: string): ShortcutParts | null {
   if (!spec) return null;
-  const segments = spec.split('-').filter(Boolean);
+  // A trailing `-` is the Minus key itself, as in ProseMirror's `Mod--`.
+  const segments = spec.split(/-(?!$)/).filter(Boolean);
   const key = segments.pop();
   if (!key) return null;
   const parts: ShortcutParts = { mod: false, ctrl: false, alt: false, shift: false, key };
