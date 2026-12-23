@@ -426,6 +426,25 @@
         "passes": "Passes",
         "line": "Opening Line"
       }
+    },
+    "elements": {
+      "label": "Element Report",
+      "description": "Every element in order, with its scene, its type and its element number where the format numbers it",
+      "columns": {
+        "order": "Order",
+        "number": "Element No.",
+        "scene": "Scene",
+        "element": "Element",
+        "text": "Text"
+      }
+    },
+    "text": {
+      "label": "Text Report",
+      "description": "Each scene's text in reading order, for translation or subtitling",
+      "columns": {
+        "heading": "Scene Heading",
+        "words": "Words"
+      }
     }
   },
   "backup": {

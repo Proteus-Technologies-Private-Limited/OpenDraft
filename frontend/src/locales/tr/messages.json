@@ -426,6 +426,25 @@
         "passes": "Geçti",
         "line": "İlk replik"
       }
+    },
+    "elements": {
+      "label": "Öğe raporu",
+      "description": "Her öğe sırasıyla; sahnesi, türü ve biçim numaralandırıyorsa öğe numarası",
+      "columns": {
+        "order": "Sıra",
+        "number": "Öğe no.",
+        "scene": "Sahne",
+        "element": "Öğe",
+        "text": "Metin"
+      }
+    },
+    "text": {
+      "label": "Metin raporu",
+      "description": "Her sahnenin metni okuma sırasıyla; çeviri ya da altyazı için",
+      "columns": {
+        "heading": "Sahne başlığı",
+        "words": "Kelime"
+      }
     }
   },
   "backup": {
