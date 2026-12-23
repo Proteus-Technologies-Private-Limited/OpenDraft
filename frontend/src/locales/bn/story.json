@@ -181,7 +181,12 @@
     "timeline": "টাইমলাইন",
     "showTimeline": "দৃশ্যের টাইমলাইন দেখান",
     "hideTimeline": "দৃশ্যের টাইমলাইন লুকান",
-    "print": "প্রিন্ট…"
+    "print": "প্রিন্ট…",
+    "select": "নির্বাচন",
+    "selectTip": "একই রং দিতে কার্ড বেছে নিন",
+    "selectedCount": "নির্বাচিত: {{count}}",
+    "selectCard": "দৃশ্য {{number}} নির্বাচন করুন: {{heading}}",
+    "coloredCards": "রং করা কার্ড: {{count}}"
   },
   "outline": {
     "title": "আউটলাইন",

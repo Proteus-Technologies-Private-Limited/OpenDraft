@@ -181,7 +181,12 @@
     "timeline": "ਟਾਈਮਲਾਈਨ",
     "showTimeline": "ਦ੍ਰਿਸ਼ ਟਾਈਮਲਾਈਨ ਦਿਖਾਓ",
     "hideTimeline": "ਦ੍ਰਿਸ਼ ਟਾਈਮਲਾਈਨ ਲੁਕਾਓ",
-    "print": "ਪ੍ਰਿੰਟ…"
+    "print": "ਪ੍ਰਿੰਟ…",
+    "select": "ਚੁਣੋ",
+    "selectTip": "ਇੱਕੋ ਰੰਗ ਦੇਣ ਲਈ ਕਾਰਡ ਚੁਣੋ",
+    "selectedCount": "ਚੁਣੇ: {{count}}",
+    "selectCard": "ਦ੍ਰਿਸ਼ {{number}} ਚੁਣੋ: {{heading}}",
+    "coloredCards": "ਰੰਗੇ ਕਾਰਡ: {{count}}"
   },
   "outline": {
     "title": "ਆਊਟਲਾਈਨ",

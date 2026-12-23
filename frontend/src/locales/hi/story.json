@@ -181,7 +181,12 @@
     "timeline": "टाइमलाइन",
     "showTimeline": "दृश्य टाइमलाइन दिखाएँ",
     "hideTimeline": "दृश्य टाइमलाइन छिपाएँ",
-    "print": "प्रिंट…"
+    "print": "प्रिंट…",
+    "select": "चुनें",
+    "selectTip": "एक रंग देने के लिए कार्ड चुनें",
+    "selectedCount": "चुने गए: {{count}}",
+    "selectCard": "सीन {{number}} चुनें: {{heading}}",
+    "coloredCards": "रंगे गए कार्ड: {{count}}"
   },
   "outline": {
     "title": "आउटलाइन",

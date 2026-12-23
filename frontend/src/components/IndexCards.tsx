@@ -16,6 +16,8 @@ import MoveMenu, { stepOptions } from './MoveMenu';
 import { announce } from './Toast';
 import { moveItem, targetIndex, type MoveStep } from '../utils/listMoves';
 import { t as translate } from '../i18n';
+import SceneColorSwatches from './SceneColorSwatches';
+import { recolorScenesTransaction } from '../editor/recolorScenes';
 
 interface IndexCardsProps {
   editor: Editor | null;
@@ -35,6 +37,8 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
   /** The scene timeline under the cards, open until the writer collapses it. */
   const [timelineOpen, setTimelineOpen] = useState(true);
   const [dragMode, setDragMode] = useState(false);
+  /** Cards chosen for one colour, by scene id; null while not choosing. */
+  const [selected, setSelected] = useState<Set<string> | null>(null);
 
   // Deferred reorder state: pending changes are visual-only until Apply
   const [pendingScenes, setPendingScenes] = useState<SceneInfo[] | null>(null);
@@ -144,6 +148,21 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
     },
     [synopsisModal, editor, updateSceneSynopsis],
   );
+
+  const toggleSelected = (id: string) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+
+  const colorSelected = (color: string) => {
+    if (!editor || !selected?.size) return;
+    const indexes = scenes.flatMap((scene, i) => (selected.has(scene.id) ? [i] : []));
+    for (const i of indexes) updateSceneColor(scenes[i].id, color);
+    const tr = recolorScenesTransaction(editor.state, indexes, color);
+    if (tr) editor.view.dispatch(tr);
+    announce(t('indexCards.coloredCards', { count: indexes.length }));
+  };
 
   // The cards to display: pending order during reorder mode, otherwise live scenes
   const displayScenes = pendingScenes ?? scenes;
@@ -621,7 +640,27 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
         <span className="index-cards-title">{t('indexCards.title')}</span>
         <span className="index-cards-count">{t('indexCards.sceneCount', { count: scenes.length })}</span>
         <div className="index-cards-actions">
+          {selected && (
+            <>
+              <span className="index-cards-count" role="status">{t('indexCards.selectedCount', { count: selected.size })}</span>
+              <button className="ic-action-btn" onClick={() => setSelected(new Set(scenes.map((s) => s.id)))}>
+                {t('common:selectAll')}
+              </button>
+              <SceneColorSwatches compact allowCustom value="" className="ic-select-colors"
+                onChange={(color) => colorSelected(color)} />
+            </>
+          )}
           {!dragMode && scenes.length > 0 && (
+            <button
+              className={`ic-action-btn${selected ? ' active' : ''}`}
+              onClick={() => setSelected(selected ? null : new Set())}
+              aria-pressed={!!selected}
+              title={t('indexCards.selectTip')}
+            >
+              {selected ? t('common:done') : t('indexCards.select')}
+            </button>
+          )}
+          {!dragMode && !selected && scenes.length > 0 && (
             <button className="ic-action-btn" onClick={() => setPrintOpen(true)} title={t('cards.title')}>
               {t('indexCards.print')}
             </button>
@@ -678,7 +717,7 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
           ) : (
             <button
               className="ic-action-btn"
-              onClick={enterReorderMode}
+              onClick={() => { setSelected(null); enterReorderMode(); }}
               title={t('indexCards.enterReorder')}
             >
               {t('indexCards.reorder')}
@@ -736,9 +775,19 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
                     (dragMode ? ' ic-draggable' : '') +
                     (dragIdx === index ? ' ic-dragging' : '') +
                     (movedUp ? ' ic-moved-up' : '') +
-                    (movedDown ? ' ic-moved-down' : '')
+                    (movedDown ? ' ic-moved-down' : '') +
+                    (selected?.has(scene.id) ? ' ic-selected' : '')
                   }
                 >
+                  {selected && (
+                    <input
+                      type="checkbox"
+                      className="ic-select"
+                      checked={selected.has(scene.id)}
+                      onChange={() => toggleSelected(scene.id)}
+                      aria-label={t('indexCards.selectCard', { number: scene.sceneNumber ?? newNum, heading: scene.heading })}
+                    />
+                  )}
                   {dragMode && (
                     <div
                       className="ic-drag-handle"

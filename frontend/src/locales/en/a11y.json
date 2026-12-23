@@ -32,7 +32,9 @@
     "singleKeysHint": "Space, + and − act as commands in the Teleprompter and Table Read. Turn this off if you use speech input or press keys by accident; every command also has a button.",
     "moveHint": "Cards, beats and outline rows can be moved without dragging: use the move button beside each one, or focus it and press Alt with the arrow keys, Home or End.",
     "more": "More help",
-    "moreDesc": "How OpenDraft works with screen readers, the keyboard and zoom, and what is still being worked on."
+    "moreDesc": "How OpenDraft works with screen readers, the keyboard and zoom, and what is still being worked on.",
+    "largeToolbarIcons": "Large toolbar icons",
+    "largeToolbarIconsHint": "Bigger toolbar buttons and icons, easier to see and to click."
   },
   "where": {
     "summary": "{{element}}, scene {{scene}}, page {{page}}",

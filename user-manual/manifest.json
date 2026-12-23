@@ -1,5 +1,5 @@
 {
-  "version": "7d63acfb0f941efa",
+  "version": "38d436e430494eec",
   "pages": [
     {
       "slug": "index.html",
@@ -65,7 +65,7 @@
       "slug": "index-cards.html",
       "title": "Index Cards",
       "section": "Story Planning",
-      "hash": "3137cd8b37871239"
+      "hash": "ff3c88d670285b26"
     },
     {
       "slug": "beat-board.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "2a12c92e0ad36df7"
+      "hash": "b58f484b4717eb7d"
     },
     {
       "slug": "plugin-development.html",

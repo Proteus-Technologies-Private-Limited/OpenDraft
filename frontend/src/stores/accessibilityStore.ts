@@ -3,13 +3,14 @@
  * script: contrast, interface text spacing, spoken caret announcements and
  * single-key shortcuts. Kept in localStorage, like the appearance.
  *
- * Two attributes on <html> carry the visual ones, and `applyAccessibility` is
+ * Attributes on <html> carry the visual ones, and `applyAccessibility` is
  * their only writer:
  *  - `data-contrast="more"` switches the colour tokens in screenplay.css to the
  *    high-contrast set. "Follow the system" sets it while the operating system
  *    asks for more contrast (`prefers-contrast: more`).
  *  - `data-text-spacing="on"` applies WCAG 1.4.12 spacing to the interface.
  *    The script page keeps its format's spacing, which is what prints.
+ *  - `data-large-icons="on"` draws the toolbar's buttons and icons larger.
  */
 import { create } from 'zustand';
 
@@ -26,6 +27,7 @@ export interface AccessibilityPrefs {
    * alone; every command still has a button. WCAG 2.1.4.
    */
   singleKeyShortcuts: boolean;
+  largeToolbarIcons: boolean;
 }
 
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
@@ -37,6 +39,7 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   textSpacing: false,
   announceNavigation: true,
   singleKeyShortcuts: true,
+  largeToolbarIcons: false,
 };
 
 const CONTRASTS: readonly ContrastPreference[] = ['system', 'more', 'standard'];
@@ -54,7 +57,7 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
     return prefs;
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
-  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts'] as const) {
+  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts', 'largeToolbarIcons'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
   return prefs;
@@ -90,6 +93,7 @@ export function applyAccessibility(
 ): void {
   root.setAttribute('data-contrast', contrastIsMore(prefs.contrast, systemMore) ? 'more' : 'standard');
   root.setAttribute('data-text-spacing', prefs.textSpacing ? 'on' : 'off');
+  root.setAttribute('data-large-icons', prefs.largeToolbarIcons ? 'on' : 'off');
 }
 
 interface AccessibilityState extends AccessibilityPrefs {

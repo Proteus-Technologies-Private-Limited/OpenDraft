@@ -12,7 +12,7 @@ import { WHERE_AM_I_SHORTCUT } from '../hooks/useCaretAnnouncements';
 
 const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({ onOpenManual }) => {
   const { t } = useTranslation('a11y');
-  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, setPrefs } = useAccessibilityStore();
+  const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, largeToolbarIcons, setPrefs } = useAccessibilityStore();
 
   const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
     <div className="settings-row settings-row-check">
@@ -41,6 +41,8 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
         </div>
         {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
           (v) => setPrefs({ textSpacing: v }))}
+        {check('a11y-large-icons', largeToolbarIcons, t('settings.largeToolbarIcons'), t('settings.largeToolbarIconsHint'),
+          (v) => setPrefs({ largeToolbarIcons: v }))}
       </section>
 
       <section className="settings-section">
