@@ -704,5 +704,13 @@
     "minutes_other": "{{count}} ମିନିଟ",
     "hours_other": "{{count}} ଘଣ୍ଟା",
     "hoursMinutes": "{{hours}} ଘଣ୍ଟା {{minutes}} ମିନିଟ"
+  },
+  "shortcuts": {
+    "notJson": "ଏହି ଫାଇଲ୍ ବୈଧ JSON ନୁହେଁ।",
+    "notShortcuts": "ଏହି ଫାଇଲ୍‌ରେ OpenDraft ସର୍ଟକଟ ନାହିଁ।"
+  },
+  "themes": {
+    "notJson": "ଫାଇଲ୍ ବୈଧ JSON ନୁହେଁ।",
+    "notThemes": "ଫାଇଲ୍‌ରେ କୌଣସି OpenDraft ଥିମ୍ ନାହିଁ।"
   }
 }

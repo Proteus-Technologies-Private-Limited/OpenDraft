@@ -734,6 +734,11 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];
 
+/** The built-in reports that fit this script, in menu order. */
+export function reportsFor(doc: JSONContent, templateId: string): BuiltInReport[] {
+  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId));
+}
+
 // ── Output ──────────────────────────────────────────────────────────────────
 
 /** A report picture's box in the PDF, in points: 16:9, the shape of most frames. */

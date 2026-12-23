@@ -9,7 +9,7 @@ import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry } from '../plugins/registry';
-import { BUILT_IN_REPORTS } from '../utils/scriptReports';
+import { reportsFor } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { docJSON } from '../hooks/useEditorTransactions';
@@ -29,7 +29,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
     const editorDoc = editor?.state.doc;
     const doc = editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] };
     const templateId = useFormattingTemplateStore.getState().getActiveTemplate().id;
-    const builtIn = BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId)).map((r): ReportChoice => ({
+    const builtIn = reportsFor(doc, templateId).map((r): ReportChoice => ({
       key: `builtin:${r.id}`,
       label: r.label,
       description: r.description,

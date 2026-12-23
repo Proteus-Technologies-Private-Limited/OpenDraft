@@ -3,7 +3,7 @@
  * numbers, the play title page, the Musical Numbers list and the UK layout.
  */
 import { describe, it, expect } from 'vitest';
-import { computeBreaks, buildTemplateHints } from '../editor/pagination';
+import { computeBreaks, buildTemplateHints, getPageMetrics } from '../editor/pagination';
 import { DEFAULT_PAGE_LAYOUT, resolveHFFields, useEditorStore, type PageLayout } from '../stores/editorStore';
 import { adoptTemplatePageLayout } from './applyScriptFormat';
 import { ONE_HOUR_DRAMA_TEMPLATE } from '../stores/templates/oneHourDramaTemplate';
@@ -11,8 +11,8 @@ import { block, doc, pmDoc } from '../test/screenplaySchema';
 import { templateBreakApplies, startsOwnPage, withLayoutBreaks } from './pageBreaks';
 import { actScenesByPage, formatActScenePage, pageOfFromBreaks, usesActScenePage } from './actScenePages';
 import { collectMusicalNumbers } from './musicalNumbers';
-import { buildTitlePageBlocks, titlePageLines } from './titlePageBlocks';
-import { generateTemplateCss } from './templateCss';
+import { buildTitlePageBlocks, keptArrangement, titlePageLines } from './titlePageBlocks';
+import { besideSpeechIds, speechBesideOn } from './speechBeside';
 import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
 import { STAGE_PLAY_UK_TEMPLATE } from '../stores/templates/stagePlayUkTemplate';
 import { MUSICAL_TEMPLATE, SONG_TITLE_ID } from '../stores/templates/musicalTemplate';
@@ -163,6 +163,15 @@ describe('the stage play format', () => {
     expect(play.find((b) => b.attrs?.field === 'contact')?.attrs?.tpAlign).toBeUndefined();
     expect(screenplay.find((b) => b.attrs?.field === 'copyright')?.attrs?.tpAlign).toBeUndefined();
   });
+
+  it('keeps an older play\'s title page as it was laid out', () => {
+    const data = { tpTitle: 'The Bench', tpWrittenBy: 'A. Writer', tpCredit: 'by', tpCopyright: '© 2026' };
+    const lines = getPageMetrics(DEFAULT_PAGE_LAYOUT).linesPerPage;
+    expect(keptArrangement('play', buildTitlePageBlocks(data, DEFAULT_PAGE_LAYOUT), lines)).toBe('standard');
+    expect(keptArrangement('play', buildTitlePageBlocks(data, DEFAULT_PAGE_LAYOUT, 'play'), lines)).toBe('play');
+    expect(keptArrangement('play', [], lines)).toBe('play');
+    expect(keptArrangement('shortStory', buildTitlePageBlocks(data, DEFAULT_PAGE_LAYOUT), lines)).toBe('shortStory');
+  });
 });
 
 describe('the musical format', () => {
@@ -212,12 +221,12 @@ describe('the musical format', () => {
 
 describe('the UK stage play layout', () => {
   it('runs the character name into the speech beside it', () => {
-    expect(STAGE_PLAY_UK_TEMPLATE.rules.character.runIn).toBe(true);
+    expect(STAGE_PLAY_UK_TEMPLATE.rules.character.speechBeside).toBe(true);
     expect(STAGE_PLAY_UK_TEMPLATE.rules.dialogue.leftIndent).toBe(STAGE_PLAY_UK_TEMPLATE.rules.character.rightIndent);
-    const css = generateTemplateCss(STAGE_PLAY_UK_TEMPLATE, stageLayout);
-    expect(css).toContain('.page .screenplay-element.character { float: left;');
-    expect(css).toContain('.page .screenplay-element.character + .screenplay-element { clear: none;');
-    expect(generateTemplateCss(STAGE_PLAY_TEMPLATE, stageLayout)).not.toContain('float: left; box-sizing');
+    // The speech-beside layout, so pagination, PDF and Word draw it too.
+    expect(speechBesideOn(STAGE_PLAY_UK_TEMPLATE)).toBe(true);
+    expect([...besideSpeechIds(STAGE_PLAY_UK_TEMPLATE)].sort()).toEqual(['dialogue', 'lyrics', 'parenthetical']);
+    expect(speechBesideOn(STAGE_PLAY_TEMPLATE)).toBe(false);
   });
 });
 

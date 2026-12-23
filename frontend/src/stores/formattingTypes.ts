@@ -82,16 +82,17 @@ export interface FormattingElementRule {
   avCell?: AvCellPlacement;
 
   // ── Run-in ──
-  /** The element shares its line with the one after it, which hangs beside
-   *  it from its own indent — a UK stage play's character name at the left
-   *  margin with the speech beside it. Drawn on screen (utils/templateCss).
-   *  Absent: the element has a line of its own. */
-  runIn?: boolean;
 
   // ── Element numbering ──
   /** Running numbers printed beside this element (utils/elementNumbers.ts).
    *  Absent — every template saved before numbering existed — is not numbered. */
   numbering?: ElementNumbering;
+
+  // ── Speech beside the name ──
+  /** Character only: the speech starts on the name's own line, in its own
+   *  column to the right — the Malayalam two-column layout (utils/speechBeside).
+   *  Also makes the template's indents drive pagination and exports. Absent: off. */
+  speechBeside?: boolean;
 }
 
 /**

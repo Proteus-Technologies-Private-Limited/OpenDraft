@@ -27,6 +27,7 @@ import type { Editor } from '@tiptap/react';
 import { DEFAULT_LENGTH_RANGE, MAX_LENGTH_PAGES, cleanLengthTarget, lengthCheckOn } from '../utils/lengthTarget';
 import LineSpacingControl from './LineSpacingControl';
 import { normalizeLineSpacing, STANDARD_LINE_SPACING } from '../utils/lineSpacing';
+import { besideSpeechIds } from '../utils/speechBeside';
 
 /** The four AV paragraph types: always offered in both columns, so the control
  *  shows what they are rather than pretending it is a choice. */
@@ -663,18 +664,24 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                   </span>
                 </div>
 
-                {/* Run-in: the speech beside the name, a UK stage play's layout. */}
-                {selectedId === 'character' && (
+                {/* Speech beside the name — the Malayalam two-column layout (utils/speechBeside). */}
+                {selectedRule.id === 'character' && (
                   <div className="template-editor-field">
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                       <input
                         type="checkbox"
-                        checked={selectedRule.runIn === true}
-                        onChange={(e) => updateRule(selectedId, { runIn: e.target.checked })}
+                        checked={selectedRule.speechBeside === true}
+                        onChange={(e) => updateRule(selectedId!, { speechBeside: e.target.checked })}
                       />
-                      {t('editor.runIn')}
+                      {t('editor.speechBeside')}
                     </label>
-                    <span className="template-editor-hint">{t('editor.runInHint')}</span>
+                    <span className="template-editor-hint">
+                      {selectedRule.speechBeside !== true
+                        ? t('editor.speechBesideOff')
+                        : besideSpeechIds({ rules }).has('dialogue')
+                          ? t('editor.speechBesideOn')
+                          : t('editor.speechBesideOverlap', { inches: selectedRule.rightIndent })}
+                    </span>
                   </div>
                 )}
 

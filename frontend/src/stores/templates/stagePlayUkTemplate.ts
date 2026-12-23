@@ -30,7 +30,7 @@ export const STAGE_PLAY_UK_TEMPLATE: FormattingTemplate = {
       marginTop: 12,
       leftIndent: 1.50,
       rightIndent: SPEECH_INDENT,
-      runIn: true,
+      speechBeside: true,
       nextOnEnter: 'dialogue',
       nextOnTab: 'parenthetical',
       placeholder: 'CHARACTER NAME',

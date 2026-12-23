@@ -209,12 +209,4 @@ export const DualDialogue = Node.create({
       },
     };
   },
-
-  addKeyboardShortcuts() {
-    return {
-      'Mod-d': () => {
-        return this.editor.commands.toggleDualDialogue();
-      },
-    };
-  },
 });

@@ -156,6 +156,24 @@ export function titleLineFor(linesPerPage: number, arrangement: TitlePageLayout 
   return Math.max(3, Math.round(linesPerPage / 3.6));
 }
 
+/**
+ * The arrangement to lay out a script's title page in. A play's layout reaches
+ * a page that does not exist yet or already has it; a page laid out the
+ * standard way, as plays were before the format had a layout of its own, keeps
+ * it, so saving the Title Page dialog does not move every line.
+ */
+export function keptArrangement(
+  formatArrangement: TitlePageLayout,
+  nodes: readonly { attrs?: Record<string, unknown> | null }[],
+  linesPerPage: number,
+): TitlePageLayout {
+  if (formatArrangement !== 'play') return formatArrangement;
+  const titleAt = nodes.findIndex((node) => node.attrs?.field === 'title');
+  if (titleAt < 0) return formatArrangement;
+  const between = (titleLineFor(linesPerPage, 'standard') + titleLineFor(linesPerPage, 'play')) / 2;
+  return titleAt >= between ? 'play' : 'standard';
+}
+
 /** Where the title sits (~⅓ down) and the line the bottom block ends on. */
 export function titlePageLines(
   layout: PageLayout = DEFAULT_PAGE_LAYOUT,

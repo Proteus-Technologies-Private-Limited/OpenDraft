@@ -12,7 +12,7 @@ import { buildImageAttrs, warnIfImageDegraded } from '../utils/insertImage';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { getPageMetrics } from '../editor/pagination';
 import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from '../utils/titlePageRegion';
-import { DEFAULT_TITLE_PAGE_CREDIT, titlePageRows } from '../utils/titlePageBlocks';
+import { DEFAULT_TITLE_PAGE_CREDIT, keptArrangement, titlePageRows } from '../utils/titlePageBlocks';
 import { applyStandardEdits, buildTitlePageBlocks, customizeTitlePageBlocks, deriveFields, trimCustomTitlePage, type StandardTitlePage } from '../utils/titlePageDialogBlocks';
 import { measureImageFile } from '../utils/imageLines';
 import { customTitleBlockLines, readCustomTitleFields } from '../utils/customTitlePage';
@@ -193,7 +193,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
   // Short Story; plays): a format with no list of its own shows every other field.
   const asksFor = (id: string): boolean => (id === 'tpWordCount' || id === 'tpGenre'
     ? !!activeTpFields?.includes(id) : !activeTpFields || activeTpFields.includes(id));
-  const arrangement = format?.titlePageLayout ?? 'standard';
+  const [arrangement] = useState(() => keptArrangement(format?.titlePageLayout ?? 'standard', titlePageNodes(editor), currentLinesPerPage()));
   const [initial] = useState(() => {
     const nodes = titlePageNodes(editor);
     const data = readTitlePageData(editor, nodes);

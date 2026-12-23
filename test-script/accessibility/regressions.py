@@ -49,9 +49,17 @@ class Accessibility(unittest.TestCase):
         self.page.add_script_tag(
             path=str(ROOT / "frontend/node_modules/axe-core/axe.min.js")
         )
+        # meta-viewport is off: page zoom is locked on purpose (index.html),
+        # so the phone and tablet apps zoom the same way on every platform and
+        # a pinch on the script sets the editor zoom instead. The lock itself
+        # is pinned by test_viewport_keeps_interface_size_like_android, and the
+        # conformance report lists WCAG 1.4.4 as partially supported because
+        # of it (docs/accessibility-conformance-report.md). Every other rule
+        # still runs.
         report = self.page.evaluate("""async () => {
             const result=await axe.run(document, {runOnly: {type:'tag',
-                values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}});
+                values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']},
+                rules: {'meta-viewport': {enabled: false}}});
             return {version:axe.version, violations:result.violations.map(v=>({id:v.id,
                 nodes:v.nodes.map(n=>({target:n.target, failure:n.failureSummary}))})),
                 incomplete:result.incomplete.map(v=>v.id), passed:result.passes.map(v=>v.id)};

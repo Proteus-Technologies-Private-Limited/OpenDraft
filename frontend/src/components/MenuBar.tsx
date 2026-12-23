@@ -27,11 +27,12 @@ import { requestElementMenu } from '../utils/elementMenu';
 import { isInAvRow, isInAvCell, avCellSideAt, avRowContext, readColumnConfig, avColumnDataCount, avBlockAtSelection, AV_DEFAULT_COLUMNS, AV_ASPECT_RATIOS, AV_BLANK_FRAME } from '../editor/extensions/AvBlock';
 import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellElements';
 import { chooseAvFrameImage } from '../utils/avFrame';
-import { formatShortcut } from '../utils/shortcuts';
+import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
+import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
+import { PRESET_THEMES } from '../utils/colorThemes';
 import { macroLabel } from '../utils/macros';
 import { insertMacro } from './macroActions';
 import { addScriptNoteAtSelection } from '../utils/addScriptNote';
-import { FOCUS_MODE_SHORTCUT } from '../editor/extensions/FocusMode';
 import { showToast } from './Toast';
 import { APP_COMMAND_EVENT, type AppCommand } from '../utils/appCommands';
 import { WORKSPACE_PRESET_IDS } from '../utils/workspaceLayout';
@@ -459,6 +460,11 @@ function docHasAvBody(doc: PMNode): boolean {
   return found;
 }
 
+/** The app shortcuts the menu bar runs itself (utils/keyboardShortcuts). */
+const MENU_SHORTCUT_COMMANDS = [
+  'new-script', 'add-note', 'save', 'save-as', 'print', 'find', 'go-to-page', 'zoom-in', 'zoom-out',
+] as const satisfies readonly ShortcutCommandId[];
+
 const MenuBar: React.FC<MenuBarProps> = ({
   editor,
   onCollaborate,
@@ -490,6 +496,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const elementMenuShortcut = useSettingsStore((s) => s.elementMenuShortcut);
   const printViaPdf = useSettingsStore((s) => s.printViaPdf);
   const macros = useSettingsStore((s) => s.macros);
+  const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
+  const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
+  const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const {
     navigatorOpen,
@@ -552,6 +561,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSaveAsOpen,
     appearance,
     setAppearance,
+    colorThemes,
+    setColorTheme,
     toolbarMode: savedToolbarMode,
     setToolbarMode,
     focusMode,
@@ -643,6 +654,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSaveAsOpen',
     'appearance',
     'setAppearance',
+    'colorThemes',
+    'setColorTheme',
     'toolbarMode',
     'setToolbarMode',
     'focusMode',
@@ -895,6 +908,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
   );
   const goToMacroSettings = useCallback(
     () => { void leaveEditor(() => navigate('/settings#macros')); },
+    [leaveEditor, navigate],
+  );
+  const goToThemeSettings = useCallback(
+    () => { void leaveEditor(() => navigate('/settings#themes')); },
     [leaveEditor, navigate],
   );
 
@@ -2943,49 +2960,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
         else setSpellModalOpen(true);
         return;
       }
-      const m = e.metaKey || e.ctrlKey;
-      if (!m) return;
-      // On a Mac, Cmd+Shift+<letter> still arrives as the lowercase letter, so
-      // shifted combinations are told apart here rather than by e.key.
-      switch (e.key) {
-        case 'n':
-        case 'N':
-          e.preventDefault();
-          if (e.shiftKey) {
-            if (editor) addScriptNoteAtSelection(editor);
-          } else if (!isCollabGuest) {
-            handleNewScreenplay();
-          }
-          break;
-        case 's':
-        case 'S':
-          e.preventDefault();
-          if (!isCollabGuest) (e.shiftKey ? handleSaveAs() : handleSave());
-          break;
-        case 'p':
-          e.preventDefault();
-          void handlePrint();
-          break;
-        case 'f':
-          // Cmd+Shift+F is Focus Mode (editor/extensions/FocusMode).
-          if (e.shiftKey) break;
-          e.preventDefault();
-          setSearchOpen(true);
-          break;
-        case 'g':
-          if (e.shiftKey) break;
-          e.preventDefault();
-          setGoToPageOpen(true);
-          break;
-        case '=': // Cmd+= is Cmd++ on most keyboards
-        case '+':
-          e.preventDefault();
-          setZoomLevel(Math.min(300, useEditorStore.getState().zoomLevel + 10));
-          break;
-        case '-':
-          e.preventDefault();
-          setZoomLevel(Math.max(50, useEditorStore.getState().zoomLevel - 10));
-          break;
+      const overrides = useSettingsStore.getState().shortcutOverrides;
+      const command = commandForSpec(shortcutFromEvent(e), MENU_SHORTCUT_COMMANDS, overrides)
+        // Cmd/Ctrl with the + key itself (Shift+= or the keypad) has always zoomed in too.
+        ?? (e.key === '+' && (e.metaKey || e.ctrlKey) && !overrides['zoom-in'] ? 'zoom-in' : null);
+      if (!command) return;
+      e.preventDefault();
+      switch (command) {
+        case 'new-script': if (!isCollabGuest) handleNewScreenplay(); break;
+        case 'add-note': if (editor) addScriptNoteAtSelection(editor); break;
+        case 'save': if (!isCollabGuest) handleSave(); break;
+        case 'save-as': if (!isCollabGuest) handleSaveAs(); break;
+        case 'print': void handlePrint(); break;
+        case 'find': setSearchOpen(true); break;
+        case 'go-to-page': setGoToPageOpen(true); break;
+        case 'zoom-in': setZoomLevel(Math.min(300, useEditorStore.getState().zoomLevel + 10)); break;
+        case 'zoom-out': setZoomLevel(Math.max(50, useEditorStore.getState().zoomLevel - 10)); break;
       }
     };
     window.addEventListener('keydown', handler);
@@ -3468,7 +3458,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // the app's word for the general thing — Script Notes, Script
       // Statistics, Script Format Preferences.
       label: t('menu:file.newScript'),
-      shortcut: inEditor ? `${mod}N` : undefined,
+      shortcut: inEditor ? keyFor('new-script') : undefined,
       disabled: isCollabGuest,
       action: fileCommand('new-script'),
     },
@@ -3559,14 +3549,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
       {
         icon: <FaSave />,
         label: hasFileOrigin ? t('menu:file.saveToFile') : t('menu:file.saveScript'),
-        shortcut: `${mod}S`,
+        shortcut: keyFor('save'),
         action: handleSave,
         disabled: isCollabGuest,
       },
       {
         icon: <FaSave />,
         label: hasFileOrigin ? t('menu:file.saveToLibraryAs') : t('menu:file.saveScriptAs'),
-        shortcut: `⇧${mod}S`,
+        shortcut: keyFor('save-as'),
         action: handleSaveAs,
         disabled: isCollabGuest,
       },
@@ -3756,7 +3746,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // dialog (Format ▸ Title Page): a bare entry in a long File menu is not
       // where anyone looks for it — the writer who wants the title page kept
       // out of a PDF is the writer already looking at their title page.
-      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: `${mod}P`, action: () => { void handlePrint(); } },
+      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: keyFor('print'), action: () => { void handlePrint(); } },
       {
         icon: <FaPrint />, label: t('menu:file.printSelectedPages'),
         title: t('menu:file.printSelectedPagesTip'),
@@ -3781,7 +3771,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaCut />, label: t('menu:edit.cut'), shortcut: `${mod}X`, action: handleCut, disabled: !editor },
         { icon: <FaCopy />, label: t('menu:edit.copy'), shortcut: `${mod}C`, action: handleCopy, disabled: !editor },
         { icon: <FaPaste />, label: t('menu:edit.paste'), shortcut: `${mod}V`, action: handlePaste, disabled: !editor },
-        { icon: <FaPaste />, label: t('menu:edit.pasteAsFountain'), shortcut: `⇧${mod}V`, action: handlePasteAsFountain, disabled: !editor },
+        { icon: <FaPaste />, label: t('menu:edit.pasteAsFountain'), shortcut: keyFor('paste-fountain'), action: handlePasteAsFountain, disabled: !editor },
         { icon: <FaMousePointer />, label: t('menu:edit.selectAll'), shortcut: `${mod}A`, action: () => editor?.chain().focus().selectAll().run() },
         { separator: true, label: '' },
         ...(supportsApplePencil()
@@ -3792,8 +3782,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           }]
           : []),
-        { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: `${mod}F`, action: () => setSearchOpen(true) },
-        { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: `${mod}G`, action: () => setGoToPageOpen(true) },
+        { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
+        { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         {
           icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
@@ -3864,13 +3854,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             // targets — "make this line of action a copyright notice" is not a
             // thing. They are reached through the Title Page editor.
             ...elementMenuRules.map((r) => {
-              const shortcuts: Record<string, string> = {
-                sceneHeading: `${mod}1`, action: `${mod}2`, character: `${mod}3`, dialogue: `${mod}4`,
-                parenthetical: `${mod}5`, transition: `${mod}6`, general: `${mod}7`, shot: `${mod}8`,
-              };
+              const spec = elementShortcutSpec(r.id, shortcutOverrides);
               return {
                 label: elementLabel(r.id, r.label),
-                shortcut: shortcuts[r.id],
+                shortcut: spec ? formatShortcut(spec) : undefined,
                 title: elementDescription(r.id),
                 action: () => setElement(r.id as any),
               };
@@ -3910,7 +3897,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         { separator: true, label: '' },
-        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: `${mod}D`, action: () => editor?.commands.toggleDualDialogue() },
+        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: keyFor('dual-dialogue'), action: () => editor?.commands.toggleDualDialogue() },
         {
           // Every AV control under one roof. Three sibling entries (Row,
           // Columns, Storyboard) pushed the Format menu past the bottom of the
@@ -4157,9 +4144,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaAdjust />, label: t('menu:view.theme'),
           children: [
-            { icon: <FaSun />, ...check(appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
-            { icon: <FaMoon />, ...check(appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
-            { icon: <FaRegFileAlt />, ...check(appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
+            { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
+            { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { separator: true, label: '' },
+            // Theme names are the palettes' own names, and the writer's own themes keep theirs.
+            ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
+              ...check(colorThemes.active === th.id, th.name, true), action: () => setColorTheme(th.id),
+            })),
+            { separator: true, label: '' },
+            { icon: <FaPalette />, label: t('menu:view.customizeThemes'), action: goToThemeSettings },
           ],
         },
         // The settings themselves are in Settings › Accessibility.
@@ -4173,7 +4167,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaBullseye />, label: t('menu:view.focusMode'),
           children: [
-            { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: formatShortcut(FOCUS_MODE_SHORTCUT), action: () => setFocusMode(!focusMode) },
+            { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: keyFor('focus-mode'), action: () => setFocusMode(!focusMode) },
             { separator: true, label: '' },
             { ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
             { ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
@@ -4203,8 +4197,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaSearchPlus />, label: t('menu:view.zoom', { level: zoomLevel }),
           children: [
-            { icon: <FaSearchPlus />, label: t('menu:view.zoomIn'), shortcut: `${mod}+`, action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
-            { icon: <FaSearchMinus />, label: t('menu:view.zoomOut'), shortcut: `${mod}−`, action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
+            { icon: <FaSearchPlus />, label: t('menu:view.zoomIn'), shortcut: keyFor('zoom-in'), action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
+            { icon: <FaSearchMinus />, label: t('menu:view.zoomOut'), shortcut: keyFor('zoom-out'), action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
             { separator: true, label: '' },
             { ...check(zoomLevel === 50, '50%', true), action: () => setZoomLevel(50) },
             { ...check(zoomLevel === 75, '75%', true), action: () => setZoomLevel(75) },
@@ -5300,14 +5294,38 @@ const MenuBar: React.FC<MenuBarProps> = ({
           <div className="dialog-body about-body">
             <div className="about-title">Open Draft</div>{/* i18n-ignore: product name */}
             {/* i18n-ignore: release.sh rewrites these two literals each release */}
-            <div className="about-version">Version 2.19.0</div>
+            <div className="about-version">Version 2.20.0</div>
             <div className="about-tagline">{t('menu:about.tagline')}</div>
 
             <div className="about-whats-new">
               {/* i18n-ignore: release.sh rewrites this literal each release */}
-              <div className="about-section-title">What's New in 2.19.0</div>
+              <div className="about-section-title">What's New in 2.20.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.20.0</div>
+              <ul className="about-list">
+                <li><strong>Manuscripts and Books</strong> &mdash; Write a novel or a short story: the format picker has a new <em>Prose</em> group with <em>Manuscript</em> and <em>Short Story</em>, both in standard manuscript format. Chapters start a new page and appear in the Navigator, Index Cards and Outline, paragraphs are double-spaced with an indented first line, and the title page can show a word count that keeps itself up to date. <em>File &rarr; Export &rarr; Book (EPUB or Print PDF)&hellip;</em> publishes a manuscript as an e-book or a print-ready PDF in a trade size, with a title page, copyright page, contents and running heads.</li>
+                <li><strong>Every Format Prints Its Own Styling</strong> &mdash; PDF, Word and print now take each element&rsquo;s capitals, bold, italic, underline, alignment and font from the script&rsquo;s format. Multi-Cam Sitcom, Stage Play, Radio Play, Podcast, Comic Book and AV scripts print the way they look on screen; before, they printed with screenplay styling.</li>
+                <li><strong>Dialogue Beside the Character Name</strong> &mdash; A format can start the speech on the same line as the name, in its own column, the way many Indian-language scripts are laid out. Edit the format&rsquo;s Character element and turn on <em>Speech starts beside the name</em>; the screen, page breaks, PDF and Word export all follow. Formats without the option are unchanged (#481).</li>
+                <li><strong>Collapse Scenes</strong> &mdash; Fold a scene down to its heading with the arrow in the left margin, or use <em>View &rarr; Collapse Scenes</em> to collapse or expand one scene or all of them. Folding only changes what you see: saving, printing, exports and page numbers always use the whole script (#419).</li>
+                <li><strong>Colour Themes</strong> &mdash; <em>View &rarr; Theme</em> now lists eight ready-made colour themes below Light, Dark and Dark Pages: Catppuccin Mocha and Latte, Dracula, Gruvbox Dark and Light, Nord, and Solarized Dark and Light. <em>Customize Themes&hellip;</em> opens <em>System Settings &rarr; General &rarr; Themes</em>, where you can make your own, keep the script pages white, and import or export themes as files. A theme colours the screen only: printing and PDF stay black on white (#478).</li>
+                <li><strong>Your Own Keyboard Shortcuts</strong> &mdash; <em>System Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</em> lets you change, turn off or reset the shortcut of the File, Edit, Format and View commands. When the keys you choose are already taken it offers to swap the two, and <em>Import&hellip;</em> and <em>Export&hellip;</em> carry your shortcuts to another device (#479).</li>
+                <li><strong>Saved Scene Filters</strong> &mdash; In the Navigator&rsquo;s filters, <em>Save Filter&hellip;</em> keeps a set of filters under a name, such as one character&rsquo;s night scenes. Saved filters sit at the top of the Scenes tab, keep up as you write, and travel with the script.</li>
+                <li><strong>Research Beside the Script</strong> &mdash; <em>View &rarr; Panels &rarr; Split Screen &rarr; Second Pane &rarr; Research</em> keeps one of the project&rsquo;s files open while you write: a PDF, an image, a saved web page, text, audio or video. <em>Open beside the script</em> in the Asset Manager does the same.</li>
+                <li><strong>Story Planning</strong> &mdash; <em>Tools &rarr; Character Arcs&hellip;</em> is a grid of scenes and characters for noting where each character stands in each scene. <em>Tools &rarr; Story Bible&hellip;</em> keeps linked entries for props, places, rules and lore, and lists the scenes that name them. <em>View &rarr; Panels &rarr; Visual Boards&hellip;</em> adds mind maps and mood boards. Mark a Script Note as a setup or as its payoff: Script Health points out setups that never pay off, and the Story Timeline draws the link. In the Outline, give a scene a page target and see how it measures up.</li>
+                <li><strong>Scene Status and Your Own Fields</strong> &mdash; In Scene Details, choose <em>Edit statuses and fields</em> to give each scene a status (Outline, First Draft, Revised or Locked, or your own) and fields such as POV. They then appear in Scene Details, on Index Cards and in the Navigator, where you can filter by them. Character Profiles gain <em>Your fields</em> for anything else you want to record about a character.</li>
+                <li><strong>New Reports</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Reports</em> adds Scene Status, Character Arcs, Representation, First Appearances and the Bechdel Test, each with CSV and PDF export.</li>
+                <li><strong>Act and Sequence Colours</strong> &mdash; Choose a colour for each act and sequence in the Navigator&rsquo;s Structure tab. <em>View &rarr; Highlights &rarr; Act and Sequence Colors</em> shows them as bands in the script&rsquo;s margin and in the Scenes tab, and the PDF export dialog can print them.</li>
+                <li><strong>Rehearsing and Reading Aloud</strong> &mdash; <em>Tools &rarr; Run Lines</em> rehearses one part while Table Read reads the others: it waits at your lines, and can show them as first letters only or hide them. <em>Tools &rarr; Teleprompter</em> scrolls the script full screen at a steady speed, with mirroring, text size and a one-character filter. For actor copies, <em>Highlight lines of</em> in the PDF and Sides export dialogs highlights each chosen character&rsquo;s lines in a colour of their own.</li>
+                <li><strong>Shot Lists With Camera Details</strong> &mdash; Each shot in Scene Details can carry its size, angle, movement, lens and setup time, and a storyboard frame. The Shot List report shows them, with the total setup time.</li>
+                <li><strong>Getting a Draft Ready</strong> &mdash; <em>Format &rarr; Draft Style&hellip;</em> switches between a spec draft and a production draft in one step. Turn on <em>Check the script&rsquo;s length</em> when you edit a format, and Script Health says when the script runs short or long for it. SmartType completes <em>(PRE-LAP)</em> and common shots such as <em>BACK TO SCENE</em>. <em>Only the first pages</em> in the PDF export dialog exports an excerpt, and <em>Tools &rarr; Writing Goals &amp; Sprints&hellip;</em> has a draft target with a due date that works out how much to write each day.</li>
+                <li><strong>While You Write</strong> &mdash; Pressing <kbd>Tab</kbd> after a character name starts the parenthetical with its parentheses already in place (#438). Focus Mode can show a word count strip, hide the page edges and play soft typing sounds.</li>
+                <li><strong>More to Import and Export</strong> &mdash; Import Scrivener projects, and bring the highlights and comments from a marked-up PDF in as Script Notes on the same words. Export OpenDocument Text (.odt) for LibreOffice and Google Docs, subtitles as .srt or .vtt, and a pitch document with the logline, story, characters and writer.</li>
+                <li><strong>Who Wrote What</strong> &mdash; <em>View &rarr; Highlights &rarr; Who Wrote What</em> shades the text each collaborator wrote during a shared session in a colour of their own. It shows on screen only and never prints.</li>
+                <li><strong>Accessibility</strong> &mdash; Screen readers announce the element, scene and page as the cursor moves, and <em>Where Am I?</em> reads out everything about the cursor&rsquo;s position. Index Cards, Outline rows and Beat Board beats have a <em>Move</em> button and keyboard moves as an alternative to dragging. <em>Increase Contrast</em>, <em>Wider Text Spacing</em> and a switch for single-key shortcuts are in <em>System Settings &rarr; Accessibility</em>. <em>Format &rarr; Language of Text&hellip;</em> marks text written in another language for screen readers, Table Read and spell check.</li>
+                <li><strong>Beat Board Photos</strong> &mdash; In a project, photos on beats are now stored as project files instead of inside the script, so a script with photos stays small and syncs to the cloud. Large photos can be compressed or kept as they are, and each upload shows its progress (#406).</li>
+                <li><strong>Fixes and Improvements</strong> &mdash; A speech longer than a page that began near the bottom of a page lost its later paragraphs in the PDF; it now carries on across pages with (MORE) and CONT&rsquo;D. Pages no longer show blank gaps when you come back from the Beat Board, Index Cards, Outline or Statistics, and Navigator tabs you left out of the layout stay out (#419). Sign-in says what is wrong with a mistyped email address. File previews open in the web app while you are signed in. <em>Help &rarr; OpenDraft Website</em> opens the website.<NotOnApple> The Android APK on GitHub is much smaller, also comes as an arm64-only file, and contains no Google libraries (#459).</NotOnApple></li>
+              </ul>
               <div className="about-subsection-title">v2.19.0</div>
               <ul className="about-list">
                 <li><strong>Batch Import and Export</strong> &mdash; Bring several scripts or a whole folder into a project at once. Import from shared Dropbox and Google Drive links, or export selected scripts in several formats with saved presets and reading-copy options.</li>

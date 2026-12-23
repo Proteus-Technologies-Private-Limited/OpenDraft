@@ -70,6 +70,7 @@ import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
 import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
+import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColumns } from './speechBeside';
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
@@ -934,6 +935,20 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const firstLineIndents = template;
   // Each element's case, weight and alignment, for this render only (utils/printStyle).
   const printStyle = printStyleResolver(template);
+  // A format that sets the speech beside the name prints on its own columns;
+  // every other format keeps the standard screenplay ones (utils/speechBeside).
+  const columns = templateColumns(template);
+  const besideIds = besideSpeechIds(template);
+  /** An element's column, in inches from the page's left edge. */
+  const indentsOf = (typeName: string, elementId: string): [number, number] =>
+    columns?.[elementId] ?? FD_INDENTS[typeName] ?? FD_INDENTS.general;
+  /** Characters to a line in that column — the measure pagination uses. */
+  const cplOf = (typeName: string, elementId: string): number => {
+    const column = columns?.[elementId];
+    return column
+      ? scaledCpl(columnCharsPerLine(column), FONT_SCALE, column[1] - column[0])
+      : charsPerLine(typeName);
+  };
   /** The pitch of an element's lines, in points — 12 at standard spacing. */
   const lineHeightPtOf = (n: { typeName: string; attrs?: Record<string, unknown> }): number =>
     LINE_HEIGHT_PT * lineSpacing.multiplierOf({ type: n.typeName, attrs: n.attrs });
@@ -1067,7 +1082,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       ? [{ text: ' '.repeat(indent), bold: false, italic: false, underline: false }, ...marked]
       : marked;
     const text = getPlainText(runs);
-    const cpl = charsPerLine(typeName);
+    const cpl = cplOf(typeName, elementId);
     const pageLines = Math.floor((pageHeightPt - topMarginPt - bottomMarginPt) / LINE_HEIGHT_PT);
     const cueLines =
       (typeName === 'dialogue' || typeName === 'lyrics') && mc.dialogueBreakContd ? 1 : 0;
@@ -1805,11 +1820,11 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       i++;
       continue;
     }
-    const indents = FD_INDENTS[typeName] || FD_INDENTS.general;
+    const styleKey = elementKey(node);
+    const indents = indentsOf(typeName, styleKey);
     const leftPt = indents[0] * PTS_PER_INCH;
     const rightPt = indents[1] * PTS_PER_INCH;
-    const maxChars = charsPerLine(typeName);
-    const styleKey = elementKey(node);
+    const maxChars = cplOf(typeName, styleKey);
     const forceUpper = printStyle(styleKey).uppercase;
 
     const spaceBeforePt = isFirstElement ? 0 : spaceBeforePtOf(node);
@@ -1840,7 +1855,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     const measure = (at: number): BlockPart => {
       const n = nodes[at];
       const w = n.fragmentWrapped ?? wrapForDrawing(
-        n.runs, charsPerLine(n.typeName), printStyle(elementKey(n)).uppercase,
+        n.runs, cplOf(n.typeName, elementKey(n)), printStyle(elementKey(n)).uppercase,
       );
       const sb = spaceBeforePtOf(n);
       const lh = lineHeightPtOf(n);
@@ -1883,6 +1898,20 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       if (parts.length - 1 === speechAt) speechAt = -1;
     }
 
+    // A speech beside its name (utils/speechBeside) starts on the name's line:
+    // lifted by the name's height and at least as tall as the name — the
+    // arithmetic pagination counts the pair with.
+    if (speechAt >= 0 && besideIds.size > 0) {
+      const first = parts[speechAt + 1];
+      const firstNode = nodes[first.nodeIndex];
+      if (besideIds.has(firstNode.typeName) && !firstNode.continuation) {
+        const nameTextPt = parts[speechAt].textPt;
+        first.sbPt = -nameTextPt;
+        first.textPt = Math.max(nameTextPt, first.textPt);
+        first.heightPt = first.sbPt + first.textPt;
+      }
+    }
+
     const oversizedSpeech = parts.some(part => nodes[part.nodeIndex].fragmentFrom !== undefined);
     let blockHeightPt = parts.reduce((h, p) => h + p.heightPt, 0);
 
@@ -1900,7 +1929,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         pageEntries.push(...own);
         withSpaceBefore = false;
       }
-      const dIndents = FD_INDENTS[dNode.typeName] || FD_INDENTS.general;
+      const dIndents = indentsOf(dNode.typeName, elementKey(dNode));
       if (withSpaceBefore) currentY += part.sbPt;
       renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
@@ -1974,31 +2003,48 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       parts[0].heightPt -= parts[0].sbPt;
       parts[0].sbPt = 0;
     };
+    /**
+     * A speech of several paragraphs taller than a whole page even with its
+     * name at the top of one: like an oversized paragraph it has to turn again
+     * on the page it is moved to, or the rest is drawn below the foot of the
+     * sheet and lost. The same test as `computeBreaks` makes, in lines.
+     */
+    const tallSpeech = speechAt >= 0 && !oversizedSpeech
+      && blockHeightPt - parts[0].sbPt > linesPerPage * LINE_HEIGHT_PT + 0.01;
     if (forcedBreak) {
       // The break is satisfied; an oversized speech still needs pagination.
       breakForBlock();
-      if (oversizedSpeech) dropOpeningSpace();
+      if (oversizedSpeech || tallSpeech) dropOpeningSpace();
     }
     if (
-      (!forcedBreak || oversizedSpeech) && currentY + blockHeightPt > bottomPt() &&
-      (currentY > topMarginPt || oversizedSpeech)
+      (!forcedBreak || oversizedSpeech || tallSpeech) && currentY + blockHeightPt > bottomPt() &&
+      (currentY > topMarginPt || oversizedSpeech || tallSpeech)
     ) {
       let splitAfter = speechAt >= 0 ? chooseDialogueSplit() : -1;
-      if (oversizedSpeech && speechAt >= 0 && splitAfter < 0 && currentY > topMarginPt) {
+      if ((oversizedSpeech || tallSpeech) && speechAt >= 0 && splitAfter < 0 && currentY > topMarginPt) {
         breakForBlock();
         dropOpeningSpace();
         splitAfter = speechAt >= 0 ? chooseDialogueSplit() : -1;
       }
 
       if (splitAfter > 0) {
+        /**
+         * Whether (MORE) can go on the line under the last one drawn. A speech
+         * that fills the page to its last line leaves no such line inside the
+         * text area, and the label used to be dropped there — the next page
+         * still opened with CONT'D, and the editor, which sets (MORE) in the
+         * bottom margin, still showed it. The margin has room for it unless
+         * this page's footnotes are printed in it.
+         */
+        const moreFits = () => currentY + LINE_HEIGHT_PT <= bottomPt() || reserveLines() === 0;
         // The head, then the paragraphs that stay on this page.
         for (let p = 0; p <= splitAfter; p++) drawPart(parts[p]);
         isFirstElement = false;
 
-        const charIndents = FD_INDENTS.character || FD_INDENTS.general;
+        const charIndents = indentsOf('character', 'character');
         const charLeftPt = charIndents[0] * PTS_PER_INCH;
         const charName = nodes[parts[speechAt].nodeIndex].plainText.trim().toUpperCase();
-        if (mc.dialogueBreakContd && currentY + LINE_HEIGHT_PT <= bottomPt()) {
+        if (mc.dialogueBreakContd && moreFits()) {
           drawPlain(pdf, mc.moreText, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
         }
 
@@ -2006,13 +2052,19 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         else breakForBlock();
 
         /** Open the continued page: the CONT'D line costs a line only when it
-         *  is actually printed, which is how the editor counts it too. */
-        const openContinuation = () => {
+         *  is actually printed, which is how the editor counts it too. In a
+         *  format that sets the speech beside the name, the speech goes on
+         *  from the label's own line (utils/speechBeside `continuesBesideName`)
+         *  and the label costs nothing — the editor's pagination asks the same. */
+        const openContinuation = (continuing: number) => {
           if (!mc.dialogueBreakContd) return;
-          drawPlain(pdf, `${charName} ${mc.contdText}`, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
+          const label = `${charName} ${mc.contdText}`;
+          drawPlain(pdf, label, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
+          const next = nodes[parts[continuing]?.nodeIndex];
+          if (next && continuesBesideName(besideIds, next.typeName, label, cplOf('character', 'character'))) return;
           currentY += LINE_HEIGHT_PT;
         };
-        openContinuation();
+        openContinuation(splitAfter + 1);
 
         let drawnHere = false;
         for (let p = splitAfter + 1; p < parts.length; p++) {
@@ -2027,13 +2079,13 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
             // Incoming notes travel with their paragraph; they must not shrink
             // the sheet we are about to close or erase room reserved for MORE.
             for (const entry of arriving) pageEntries = pageEntries.filter((e) => e !== entry);
-            if (mc.dialogueBreakContd && currentY + LINE_HEIGHT_PT <= bottomPt()) {
+            if (mc.dialogueBreakContd && moreFits()) {
               drawPlain(pdf, mc.moreText, charLeftPt, currentY + LINE_HEIGHT_PT, fonts);
             }
             if (oversizedSpeech) newPage();
             else breakForBlock();
             pageEntries.push(...arriving);
-            openContinuation();
+            openContinuation(p);
             drawnHere = false;
           }
           // The first paragraph after a turn sits at the top of the page, with
@@ -2046,8 +2098,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
         continue;
       }
       // Either it is not a speech, or no boundary leaves enough on both sides:
-      // the whole block moves down together.
-      breakForBlock();
+      // the whole block moves down together — unless it is a tall speech that
+      // already opens its page, which a break would only put an empty page in
+      // front of (`computeBreaks` lays it out where it is too).
+      if (!(tallSpeech && currentY <= topMarginPt)) breakForBlock();
     }
 
     // Space before — unless the element has just landed at the top of a page.
