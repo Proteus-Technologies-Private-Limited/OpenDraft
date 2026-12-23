@@ -49,7 +49,8 @@
     "import": "Importar…",
     "export": "Exportar…",
     "footerHintMac": "Los atajos necesitan al menos una de las teclas ⌘, ⌥ o ⌃. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro.",
-    "footerHintOther": "Los atajos necesitan al menos una de las teclas Ctrl o Alt. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro."
+    "footerHintOther": "Los atajos necesitan al menos una de las teclas Ctrl o Alt. Un atajo que el editor ya usa (negrita, tipos de elemento) sigue haciendo eso. Las macros se guardan en este dispositivo; usa Exportar e Importar para pasarlas a otro.",
+    "clashCommand": "Este atajo también lo usa un comando de OpenDraft (Atajos de teclado, más abajo); se ejecuta el comando."
   },
   "grammar": {
     "blurbGrammar": "Errores gramaticales reales: concordancia, tiempos verbales, artículos, mayúsculas, palabras repetidas.",
@@ -505,5 +506,73 @@
     "description": "Cuando un guion cambia en este dispositivo y en OpenDraft Cloud antes de que ambos se pongan al día.",
     "autoMerge": "Fusionar automáticamente las ediciones en líneas distintas",
     "autoMergeHint": "Las ediciones que no tocan las mismas líneas se combinan sin preguntar. Si ambos cambiaron la misma línea, tú eliges. Desactívalo para revisar cada guion cambiado en los dos sitios antes de fusionarlo."
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Cambia las teclas de los comandos propios de OpenDraft. Haz clic en un atajo y pulsa las nuevas teclas; Borrar lo desactiva. Deshacer, el portapapeles, Seleccionar todo, negrita, cursiva y subrayado conservan sus teclas habituales.",
+    "reset": "Restablecer",
+    "resetOne": "Restablecer {{name}} a su valor predeterminado",
+    "resetAll": "Restablecer todos los atajos",
+    "clash": "También lo usa {{name}}; solo se ejecutará uno de los dos.",
+    "clashReserved": "{{name}} ya usa este atajo, así que este comando no se ejecutará.",
+    "hintMac": "Los atajos necesitan al menos ⌘, ⌥ o ⌃. Se guardan en este dispositivo.",
+    "hintOther": "Los atajos necesitan al menos Ctrl o Alt. Se guardan en este dispositivo.",
+    "swap": "Asignar {{keys}} a {{name}} en su lugar",
+    "takeFrom": "Desactivar el atajo de {{name}}",
+    "import": "Importar…",
+    "export": "Exportar…",
+    "confirmImport": "¿Reemplazar tus atajos por los de este archivo?",
+    "imported_one": "Se importó {{count}} atajo modificado.",
+    "imported_many": "Se importaron {{count}} de atajos modificados.",
+    "imported_other": "Se importaron {{count}} atajos modificados.",
+    "importedDefaults": "Importado: el archivo usa los atajos estándar.",
+    "importFailed": "No se pudieron importar los atajos: {{error}}",
+    "exportFailed": "No se pudieron exportar los atajos: {{error}}"
+  },
+  "themes": {
+    "title": "Temas",
+    "description": "Elige los colores con los que se muestra OpenDraft: Claro, Oscuro, Páginas oscuras, un tema predefinido o uno que crees tú. Los temas se guardan en este dispositivo.",
+    "pick": "Tema",
+    "colorPages": "Usar los colores del tema en las páginas del guion",
+    "colorPagesHint": "Si está desactivado, las páginas siguen en blanco. La impresión y la exportación a PDF siempre usan papel blanco.",
+    "yourThemes": "Tus temas",
+    "empty": "Aún no has creado ningún tema. Nuevo tema parte del tema que estás usando ahora.",
+    "new": "Nuevo tema",
+    "import": "Importar…",
+    "exportAll": "Exportar todo…",
+    "exportOne": "Exportar…",
+    "exportFileName": "Temas de OpenDraft",
+    "duplicate": "Duplicar",
+    "copyName": "Copia de {{name}}",
+    "editorLabel": "Editar tema",
+    "base": "Basado en",
+    "hexLabel": "{{name}}: código de color",
+    "nameRequired": "Ponle un nombre al tema.",
+    "confirmDelete": "¿Eliminar el tema “{{name}}”?",
+    "imported_one": "Se importó {{count}} tema.",
+    "imported_many": "Se importaron {{count}} de temas.",
+    "imported_other": "Se importaron {{count}} temas.",
+    "limitReached": "Puedes guardar hasta {{count}} temas. Elimina algunos para importar más.",
+    "importFailed": "No se pudieron importar los temas: {{error}}",
+    "exportFailed": "No se pudieron exportar los temas: {{error}}",
+    "footerHint": "Mientras está activado, Aumentar el contraste en Ajustes › Accesibilidad sustituye a cualquier tema.",
+    "colors": {
+      "background": "Fondo",
+      "surface": "Paneles",
+      "toolbar": "Barra de herramientas y menús",
+      "dialog": "Diálogos",
+      "border": "Bordes",
+      "text": "Texto",
+      "muted": "Texto secundario",
+      "accent": "Color de acento",
+      "error": "Errores",
+      "paper": "Página",
+      "ink": "Texto de la página"
+    },
+    "contrast": {
+      "text": "El texto es difícil de leer sobre uno de los fondos ({{ratio}}:1). Procura llegar a 4.5:1 o más.",
+      "muted": "El texto secundario es difícil de leer sobre uno de los fondos ({{ratio}}:1). Procura llegar a 4.5:1 o más.",
+      "ink": "El texto de la página es difícil de leer sobre la página ({{ratio}}:1). Procura llegar a 4.5:1 o más."
+    }
   }
 }

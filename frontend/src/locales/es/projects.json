@@ -16,6 +16,9 @@
     "attentionAccount": "Este proyecto se sincroniza con otra cuenta en la nube.",
     "accountSwitch": "Sincronizar con la cuenta iniciada",
     "attentionMissing": "Se eliminó la copia de este proyecto en la nube.",
+    "attentionUnverified": "Verifica tu correo para sincronizar este proyecto. Hasta entonces, tus cambios se quedan en este dispositivo.",
+    "chipUnverified": "Verifica tu correo para sincronizar",
+    "verifyEmail": "Verificar correo",
     "restart": "Empezar una copia nueva en la nube",
     "updatesOnOpen": "Algunos guiones se actualizan desde la nube al abrirlos.",
     "panel": "Sincronización en la nube",
@@ -555,6 +558,7 @@
       "network": "No se pudo conectar con la nube",
       "local": "No se pudo leer ni escribir en este dispositivo",
       "live": "Su copia en la nube se edita en una sesión en directo, así que no se pueden enviar los cambios de este dispositivo",
+      "unverified": "Esperando a que verifiques tu correo",
       "drops": "La subida se interrumpe una y otra vez. Puede que el archivo sea demasiado grande para esta conexión"
     },
     "editorNotice": "Este guion no está sincronizado y requiere una decisión.",
