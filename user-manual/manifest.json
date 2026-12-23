@@ -1,5 +1,5 @@
 {
-  "version": "19b9d5a36a467617",
+  "version": "892d0e18391035ec",
   "pages": [
     {
       "slug": "index.html",
@@ -173,7 +173,7 @@
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "88386470e9babe6d"
+      "hash": "c7f95d1617de6a67"
     },
     {
       "slug": "page-setup.html",
