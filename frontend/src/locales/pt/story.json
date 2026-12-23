@@ -938,6 +938,14 @@
       "fiveAct": {
         "name": "Estrutura em cinco atos",
         "hint": "A pirâmide de Freytag, como no drama clássico e em muitas séries de uma hora."
+      },
+      "fourActs": {
+        "name": "Atos e sequências (quatro atos)",
+        "hint": "O segundo ato dividido no ponto médio, com duas sequências em cada ato."
+      },
+      "ideaToDraft": {
+        "name": "Da ideia ao rascunho",
+        "hint": "Perguntas que transformam uma ideia numa história e um cartão por ato para a esboçar."
       }
     },
     "column": {
@@ -951,7 +959,10 @@
       "return": "Retorno",
       "order": "Ordem",
       "chaos": "Caos",
-      "orderAgain": "Ordem restaurada"
+      "orderAgain": "Ordem restaurada",
+      "actTwoA": "Segundo ato (A)",
+      "actTwoB": "Segundo ato (B)",
+      "idea": "A ideia"
     },
     "beat": {
       "setup": {
@@ -1160,6 +1171,38 @@
       "denouement": {
         "title": "Desfecho",
         "text": "As pontas soltas se amarram; um novo equilíbrio."
+      },
+      "ideaPremise": {
+        "title": "Premissa",
+        "text": "E se…? Conte a história numa frase."
+      },
+      "ideaHero": {
+        "title": "Protagonista",
+        "text": "De quem é a história e o que o trava?"
+      },
+      "ideaGoal": {
+        "title": "Objetivo",
+        "text": "O que quer e do que precisa?"
+      },
+      "ideaConflict": {
+        "title": "Conflito",
+        "text": "Quem ou o quê se põe no caminho?"
+      },
+      "ideaStakes": {
+        "title": "O que está em jogo",
+        "text": "O que perde se falhar?"
+      },
+      "ideaBeginning": {
+        "title": "Início",
+        "text": "O seu mundo e depois o acontecimento que põe a história em marcha."
+      },
+      "ideaMiddle": {
+        "title": "Meio",
+        "text": "Persegue o objetivo. Fica mais difícil até tudo parecer perdido."
+      },
+      "ideaEnd": {
+        "title": "Fim",
+        "text": "O confronto final e quem é depois."
       }
     },
     "added": "{{name}} foi adicionado ao quadro."

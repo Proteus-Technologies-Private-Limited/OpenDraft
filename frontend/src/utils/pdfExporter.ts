@@ -9,6 +9,7 @@ import {
   type PdfSecurity,
   type PdfWatermark,
 } from './pdfSecurity';
+import { applyPdfPageColors, type PdfPageColors } from './pdfScreenColors';
 
 export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
@@ -666,6 +667,11 @@ function titleImageLines(attrs: Record<string, unknown> | undefined): number {
 
 export interface PDFExportOptions {
   sceneNumbersVisible?: boolean;
+  /**
+   * White paper (absent or 'paper'), or the page colors of Dark Pages or
+   * Midnight, for a PDF read on screen (utils/pdfScreenColors).
+   */
+  pageColors?: PdfPageColors;
   /**
    * Print text in the colours the writer gave it, with its highlights behind
    * (#226). Absent or true prints them, as the Word export does; false prints
@@ -2368,6 +2374,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       drawWatermark(pdf, watermark, pageWidthPt, pageHeightPt, fonts);
     }
   }
+
+  // On the finished pages, before sheets are dropped or composed two-up.
+  applyPdfPageColors(pdf, options?.pageColors ?? 'paper');
 
   if (keep) {
     // Back to front, so deleting a sheet does not renumber the ones still to go.

@@ -407,7 +407,12 @@
     "collapseScenes": "ದೃಶ್ಯಗಳನ್ನು ಮಡಚಿ",
     "toggleSceneFold": "ಈ ದೃಶ್ಯವನ್ನು ಮಡಚಿ ಅಥವಾ ವಿಸ್ತರಿಸಿ",
     "collapseAllScenes": "ಎಲ್ಲಾ ದೃಶ್ಯಗಳನ್ನು ಮಡಚಿ",
-    "expandAllScenes": "ಎಲ್ಲಾ ದೃಶ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಿ"
+    "expandAllScenes": "ಎಲ್ಲಾ ದೃಶ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಿ",
+    "midnight": "ಮಧ್ಯರಾತ್ರಿ",
+    "midnightTip": "ಮಂದ ಬೆಳಕಿನ ಕೋಣೆಗಾಗಿ ಮೃದು ಬೂದು ಬಣ್ಣದ ಕಪ್ಪು ಪುಟಗಳು",
+    "typewriterMarkOff": "ಬರೆಯುವ ಸಾಲಿಗೆ ಗುರುತು ಬೇಡ",
+    "typewriterMarkUnderline": "ಬರೆಯುವ ಸಾಲಿಗೆ ಅಡಿಗೆರೆ",
+    "typewriterMarkFrame": "ಬರೆಯುವ ಸಾಲಿಗೆ ಚೌಕಟ್ಟು"
   },
   "tools": {
     "tools": "ಟೂಲ್ಸ್",

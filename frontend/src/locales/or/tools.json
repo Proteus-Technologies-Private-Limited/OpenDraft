@@ -220,7 +220,12 @@
     "export": "PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ",
     "firstPages": "କେବଳ ପ୍ରଥମ ପୃଷ୍ଠାଗୁଡ଼ିକ",
     "firstPagesCount": "ପୃଷ୍ଠା ସଂଖ୍ୟା",
-    "firstPagesHint": "ଏକ ଅଂଶ, ଯେପରି Black List ମାଗୁଥିବା ପ୍ରଥମ 90 ରୁ 100 ପୃଷ୍ଠା।"
+    "firstPagesHint": "ଏକ ଅଂଶ, ଯେପରି Black List ମାଗୁଥିବା ପ୍ରଥମ 90 ରୁ 100 ପୃଷ୍ଠା।",
+    "pageColors": "ପୃଷ୍ଠାର ରଙ୍ଗ",
+    "pageColorsPaper": "ଧଳା କାଗଜ",
+    "pageColorsHint": "ସ୍କ୍ରିନ୍‌ରେ ପଢ଼ିବା ପାଇଁ। ଛପା ପାଇଁ ଧଳା କାଗଜ ହିଁ ରଖନ୍ତୁ।",
+    "pageColorsDark": "ଗାଢ଼ ପୃଷ୍ଠା",
+    "pageColorsMidnight": "ମଧ୍ୟରାତ୍ରି"
   },
   "pdfImport": {
     "importFailed": "ଇମ୍ପୋର୍ଟ ବିଫଳ ହେଲା: {{message}}",

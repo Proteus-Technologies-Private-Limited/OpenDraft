@@ -412,7 +412,12 @@
     "collapseScenes": "Contraer escenas",
     "toggleSceneFold": "Contraer o expandir esta escena",
     "collapseAllScenes": "Contraer todas las escenas",
-    "expandAllScenes": "Expandir todas las escenas"
+    "expandAllScenes": "Expandir todas las escenas",
+    "midnight": "Medianoche",
+    "midnightTip": "Páginas oscuras en un gris más suave, para una habitación con poca luz",
+    "typewriterMarkOff": "Sin marca en la línea de escritura",
+    "typewriterMarkUnderline": "Subrayar la línea de escritura",
+    "typewriterMarkFrame": "Enmarcar la línea de escritura"
   },
   "tools": {
     "tools": "Herramientas",

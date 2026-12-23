@@ -407,7 +407,12 @@
     "collapseScenes": "Sahneleri Daralt",
     "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
     "collapseAllScenes": "Tüm Sahneleri Daralt",
-    "expandAllScenes": "Tüm Sahneleri Genişlet"
+    "expandAllScenes": "Tüm Sahneleri Genişlet",
+    "midnight": "Gece Yarısı",
+    "midnightTip": "Loş bir oda için daha yumuşak griyle koyu sayfalar",
+    "typewriterMarkOff": "Yazılan Satır İşaretlenmesin",
+    "typewriterMarkUnderline": "Yazılan Satırın Altını Çiz",
+    "typewriterMarkFrame": "Yazılan Satırı Çerçevele"
   },
   "tools": {
     "tools": "Araçlar",

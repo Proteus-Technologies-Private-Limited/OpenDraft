@@ -920,6 +920,14 @@
       "fiveAct": {
         "name": "Beş perdeli yapı",
         "hint": "Freytag piramidi; klasik dramada ve pek çok bir saatlik dizide olduğu gibi."
+      },
+      "fourActs": {
+        "name": "Perdeler ve Sekanslar (Dört Perde)",
+        "hint": "İkinci perde orta noktada ikiye bölünür; her perdede iki sekans."
+      },
+      "ideaToDraft": {
+        "name": "Fikirden Taslağa",
+        "hint": "Bir fikri hikâyeye dönüştüren sorular, ardından taslak için her perdeye bir kart."
       }
     },
     "column": {
@@ -933,7 +941,10 @@
       "return": "Dönüş",
       "order": "Düzen",
       "chaos": "Kaos",
-      "orderAgain": "Yeniden düzen"
+      "orderAgain": "Yeniden düzen",
+      "actTwoA": "İkinci Perde (A)",
+      "actTwoB": "İkinci Perde (B)",
+      "idea": "Fikir"
     },
     "beat": {
       "setup": {
@@ -1142,6 +1153,38 @@
       "denouement": {
         "title": "Sonuç",
         "text": "Açık uçlar bağlanır; yeni bir denge."
+      },
+      "ideaPremise": {
+        "title": "Öncül",
+        "text": "Ya … olursa? Hikâyeyi tek cümleyle anlatın."
+      },
+      "ideaHero": {
+        "title": "Ana Karakter",
+        "text": "Hikâye kimin hakkında ve onu ne geri tutuyor?"
+      },
+      "ideaGoal": {
+        "title": "Hedef",
+        "text": "Ne istiyor, neye ihtiyacı var?"
+      },
+      "ideaConflict": {
+        "title": "Çatışma",
+        "text": "Yoluna kim ya da ne çıkıyor?"
+      },
+      "ideaStakes": {
+        "title": "Riskler",
+        "text": "Başaramazsa neyi kaybeder?"
+      },
+      "ideaBeginning": {
+        "title": "Başlangıç",
+        "text": "Onun dünyası, ardından hikâyeyi başlatan olay."
+      },
+      "ideaMiddle": {
+        "title": "Orta",
+        "text": "Hedefinin peşine düşer. Her şey kaybedilmiş görünene dek işler zorlaşır."
+      },
+      "ideaEnd": {
+        "title": "Son",
+        "text": "Son çatışma ve ardından kim olduğu."
       }
     },
     "added": "{{name}} panoya eklendi."

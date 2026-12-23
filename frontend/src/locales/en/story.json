@@ -920,6 +920,14 @@
       "fiveAct": {
         "name": "Five-Act Structure",
         "hint": "Freytag’s pyramid, as in classical drama and many TV hours."
+      },
+      "fourActs": {
+        "name": "Acts & Sequences (Four Acts)",
+        "hint": "Act Two split at the midpoint, with two sequences in every act."
+      },
+      "ideaToDraft": {
+        "name": "Idea to Draft",
+        "hint": "Questions that grow an idea into a story, then a card for each act to outline it."
       }
     },
     "column": {
@@ -933,7 +941,10 @@
       "return": "Return",
       "order": "Order",
       "chaos": "Chaos",
-      "orderAgain": "Order Restored"
+      "orderAgain": "Order Restored",
+      "actTwoA": "Act Two (A)",
+      "actTwoB": "Act Two (B)",
+      "idea": "The Idea"
     },
     "beat": {
       "setup": {
@@ -1142,6 +1153,38 @@
       "denouement": {
         "title": "Denouement",
         "text": "Loose ends are tied; a new balance."
+      },
+      "ideaPremise": {
+        "title": "Premise",
+        "text": "What if…? Tell the story in one sentence."
+      },
+      "ideaHero": {
+        "title": "Main Character",
+        "text": "Who is the story about, and what holds them back?"
+      },
+      "ideaGoal": {
+        "title": "Goal",
+        "text": "What do they want, and what do they need?"
+      },
+      "ideaConflict": {
+        "title": "Conflict",
+        "text": "Who or what stands in their way?"
+      },
+      "ideaStakes": {
+        "title": "Stakes",
+        "text": "What do they lose if they fail?"
+      },
+      "ideaBeginning": {
+        "title": "Beginning",
+        "text": "Their world, then the event that sets the story going."
+      },
+      "ideaMiddle": {
+        "title": "Middle",
+        "text": "They chase the goal. It gets harder until all seems lost."
+      },
+      "ideaEnd": {
+        "title": "End",
+        "text": "The final clash, and who they are afterwards."
       }
     },
     "added": "Added {{name}} to the board."
