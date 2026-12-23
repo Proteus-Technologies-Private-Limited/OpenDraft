@@ -9142,7 +9142,8 @@ html.android .version-history-panel {
    painted a #e0e0e0 caret on white paper in the dark theme — present, focused,
    and invisible. The history-mode rule below is more specific and still wins,
    so a read-only draft stays caret-free. */
-.page .ProseMirror { caret-color: currentColor; }
+/* Settings → Accessibility → Text cursor color sets --od-caret-color. */
+.page .ProseMirror { caret-color: var(--od-caret-color, currentColor); }
 
 /* While the app draws the caret itself, the system one is off. Guessing which
    of the two was on screen produced moments with both (see PencilCaret.tsx);
@@ -9154,7 +9155,7 @@ body.pencil-caret-active .page .ProseMirror { caret-color: transparent; }
 .pencil-caret {
   position: absolute;
   width: 2px;
-  background: currentColor;
+  background: var(--od-caret-color, currentColor);
   color: var(--page-ink);
   pointer-events: none;
   z-index: 40;
