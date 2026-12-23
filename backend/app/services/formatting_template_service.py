@@ -68,8 +68,9 @@ _MAX_LENGTH_PAGES = 2000
 
 def _length_target(value: object) -> dict | None:
     """A template's length check as stored: whole minimum and maximum pages,
-    0 <= min <= max <= 2000, and "enabled" only when true; None when it is
-    missing or malformed, as frontend utils/lengthTarget.ts reads it."""
+    0 <= min <= max <= 2000, the wider loose range contests accept when it
+    holds that range, and "enabled" only when true; None when it is missing or
+    malformed, as frontend utils/lengthTarget.ts reads it."""
     if not isinstance(value, dict):
         return None
 
@@ -85,6 +86,11 @@ def _length_target(value: object) -> dict | None:
     if low is None or high is None or low < 0 or high < low or high > _MAX_LENGTH_PAGES:
         return None
     out: dict = {"minPages": low, "maxPages": high}
+    loose_low = pages(value.get("looseMinPages"))
+    loose_high = pages(value.get("looseMaxPages"))
+    if loose_low is not None and loose_high is not None and 0 <= loose_low <= low and high <= loose_high <= _MAX_LENGTH_PAGES:
+        out["looseMinPages"] = loose_low
+        out["looseMaxPages"] = loose_high
     if value.get("enabled") is True:
         out["enabled"] = True
     return out
