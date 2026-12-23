@@ -27,7 +27,7 @@
 .vb-sep { width: 1px; align-self: stretch; background: var(--fd-border); margin: 2px 2px; }
 .vb-grow { flex: 1; }
 .vb-zoom { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
-.vb-colors { display: inline-flex; gap: 3px; align-items: center; }
+.vb-colors { display: inline-flex; gap: 4px; align-items: center; }
 .vb-swatch { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--fd-border); cursor: pointer; padding: 0; }
 .vb-swatch.is-on { outline: 2px solid var(--fd-accent); outline-offset: 1px; }
 .vb-hint, .vb-help { margin: 0; font-size: 12px; color: var(--fd-text-muted); }
@@ -91,12 +91,22 @@
 .vb-swatch.vb-color-none { background: var(--fd-bg); }
 
 @media (max-width: 720px) {
-  .vb-body { flex-direction: column; padding: 8px; }
+  /* Stacked, the list, the toolbar and the board can need more height than the
+     dialog has. They scroll inside the body then; left to overflow, the board
+     lay over the footer and Close could not be tapped. */
+  .vb-body { flex-direction: column; padding: 8px; overflow-y: auto; }
+  .vb-main { flex: 1 0 auto; }
+  .vb-canvas { min-height: 200px; }
   .vb-list { width: auto; }
   .vb-new { flex-direction: row; }
   .vb-list ul { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
   .vb-list li button { white-space: nowrap; }
   .vb-help { display: none; }
+}
+@media (max-width: 480px) {
+  /* A phone keeps dialogs to 60% of the screen. A board is a workspace: it
+     takes the height there is, less what the keyboard covers. */
+  .dialog-box.visual-boards { height: auto; max-height: calc(var(--vv-height, 100dvh) - 16px); min-height: min(560px, calc(var(--vv-height, 100dvh) - 16px)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vb-item { transition: box-shadow .12s; }

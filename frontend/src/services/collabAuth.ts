@@ -465,6 +465,39 @@ export async function ensureCollabAuthenticated(): Promise<CollabAuthStatus> {
   }
 }
 
+// ── Helper: re-read the signed-in account ──
+
+/**
+ * Read the signed-in account again from the server, so a change made elsewhere
+ * (the email verified on another device, a new display name) shows here without
+ * signing in again. A failed read leaves the session exactly as it was: no
+ * sign-out, and the session is not marked unverified. The answer is dropped if
+ * the writer signed out or switched account while it was on its way.
+ * Returns the account as stored afterwards, or null when it could not be read.
+ */
+export async function refreshSignedInUser(): Promise<CollabUser | null> {
+  const asked = useSettingsStore.getState().collabAuth;
+  if (!asked.accessToken || !asked.user) return null;
+  let fresh: CollabUser;
+  try {
+    fresh = await collabAuthApi.getMe();
+  } catch (err) {
+    console.warn('[collabAuth] could not re-read the signed-in account:', err);
+    return null;
+  }
+  const current = useSettingsStore.getState().collabAuth;
+  if (!current.accessToken || !current.user || current.user.id !== asked.user.id || fresh?.id !== asked.user.id) {
+    return null;
+  }
+  // The backend's /me leaves out fields only the collab server knows (two-factor).
+  const user: CollabUser = { ...current.user, ...fresh };
+  if (user.emailVerified !== current.user.emailVerified || user.displayName !== current.user.displayName
+    || user.email !== current.user.email) {
+    useSettingsStore.getState().setCollabAuth({ ...current, user });
+  }
+  return user;
+}
+
 // ── Helper: handle auth response and store tokens ──
 
 export function handleAuthResponse(response: AuthResponse): CollabAuth {

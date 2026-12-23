@@ -153,6 +153,10 @@
     "newPage": "Starts on a new page",
     "newPageOn": "Every “{{label}}” begins at the top of a fresh page, on screen and in PDF/Word exports.",
     "newPageOff": "This element flows with the rest of the page.",
+    "speechBeside": "Speech starts beside the name",
+    "speechBesideOn": "Dialogue starts on the name’s line, in its own column, as in many Indian-language scripts. This format’s indents also set the PDF and Word layout.",
+    "speechBesideOff": "The speech starts on the line below the name.",
+    "speechBesideOverlap": "Dialogue’s column overlaps the name. Set Dialogue’s left indent to {{inches}} in or more to place it beside the name.",
     "numbering": {
       "enable": "Number this element",
       "prefix": "Prefix",

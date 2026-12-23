@@ -223,7 +223,9 @@
     "projectFromZip": "ZIP ನಿಂದ ಪ್ರಾಜೆಕ್ಟ್…",
     "scriptFromLink": "ಲಿಂಕ್‌ನಿಂದ ಸ್ಕ್ರಿಪ್ಟ್…",
     "exportPlainText": "ಸರಳ ಪಠ್ಯ (.txt)",
-    "exportWebPage": "ವೆಬ್ ಪುಟ (.html)"
+    "exportWebPage": "ವೆಬ್ ಪುಟ (.html)",
+    "exportBook": "ಪುಸ್ತಕ (EPUB ಅಥವಾ ಮುದ್ರಣ PDF)…",
+    "exportBookTip": "ಈ ಹಸ್ತಪ್ರತಿಯನ್ನು ಇ-ಪುಸ್ತಕವಾಗಿ ಅಥವಾ ಮುದ್ರಣಕ್ಕೆ ಸಿದ್ಧವಾದ PDF ಆಗಿ ಪ್ರಕಟಿಸಿ"
   },
   "edit": {
     "edit": "ಎಡಿಟ್",
@@ -354,6 +356,7 @@
     "light": "ಲೈಟ್",
     "dark": "ಡಾರ್ಕ್",
     "darkPages": "ಡಾರ್ಕ್ ಪುಟಗಳು",
+    "customizeThemes": "ಥೀಮ್‌ಗಳನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ…",
     "focusMode": "ಫೋಕಸ್ ಮೋಡ್",
     "leaveFocusMode": "ಫೋಕಸ್ ಮೋಡ್‌ನಿಂದ ಹೊರಬನ್ನಿ",
     "enterFocusMode": "ಫೋಕಸ್ ಮೋಡ್‌ಗೆ ಹೋಗಿ",

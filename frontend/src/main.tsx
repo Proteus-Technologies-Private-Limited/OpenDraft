@@ -17,6 +17,8 @@ import { useEditorStore } from './stores/editorStore';
 import { initCustomFonts } from './services/customFonts';
 import { detectDeviceFonts } from './utils/deviceFonts';
 import { applyAppearance, applyNativeTheme, readAppearance } from './utils/appearance';
+import { applyColorTheme, findTheme, readColorThemeState } from './utils/colorThemes';
+import { initAccessibility } from './stores/accessibilityStore';
 import { initI18n } from './i18n';
 import { loadRuntimePlugins } from './plugins/runtimeLoader';
 import { watchFoldPosture, isFoldableDevice } from './utils/foldPosture';
@@ -88,6 +90,9 @@ function trackIpadWindowMode(): void {
 async function init() {
   // Apply the remembered appearance before first render to avoid a flash.
   applyAppearance(readAppearance());
+  const colorThemes = readColorThemeState();
+  applyColorTheme(findTheme(colorThemes.active, colorThemes.custom), colorThemes.pages);
+  initAccessibility();
   // Not awaited: the native popups only need it by the time one is opened.
   void applyNativeTheme(readAppearance());
 
@@ -167,7 +172,12 @@ async function init() {
   const root = document.documentElement;
   const isIosPhone = () => root.classList.contains('ios') && root.classList.contains('phone');
   const isAndroid = () => root.classList.contains('android');
+  // The apps lock page zoom (index.html), but a mobile browser may zoom the
+  // page anyway (iOS Safari ignores user-scalable=no). A reader who has done
+  // so is panning on purpose: undoing that pan would snap the view back.
+  const isPinchZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
   const pinDocument = () => {
+    if (isPinchZoomed()) return;
     if (isIosPhone()) {
       if (window.scrollY !== 0 || (window.visualViewport?.offsetTop ?? 0) !== 0) window.scrollTo(0, 0);
     } else if (isAndroid() && (window.visualViewport?.offsetTop ?? 0) > 0) {
@@ -206,12 +216,14 @@ async function init() {
   let revealTimer: ReturnType<typeof setTimeout> | undefined;
   const updateViewportHeight = () => {
     const vv = window.visualViewport;
-    let h = vv ? vv.height : window.innerHeight;
+    // In layout pixels: a pinch-zoomed page shrinks the visual viewport by its
+    // scale, which is not a keyboard and must not resize the layout.
+    let h = vv ? vv.height * (vv.scale || 1) : window.innerHeight;
     if (isAndroid()) {
       const keyboardTop = nativeKeyboardTop(window);
       if (keyboardTop !== null) h = Math.min(h, keyboardTop);
-      // Any shortfall is the keyboard: pinch zoom is off and the app has no
-      // browser toolbar to collapse. 8px: below any keyboard, above rounding.
+      // Any shortfall is the keyboard: the height is unscaled and the app has
+      // no browser toolbar to collapse. 8px: below any keyboard, above rounding.
       const open = window.innerHeight - h > 8;
       root.classList.toggle('keyboard-open', open);
       root.style.setProperty('--vv-height', `${h}px`);
@@ -227,7 +239,10 @@ async function init() {
     if (isIosPhone()) {
       // The keyboard covers the home indicator, so its inset is not owed.
       // 120px: more than any browser toolbar collapsing, less than a keyboard.
-      const open = !!vv && window.innerHeight - vv.height > 120;
+      // Zoomed, iOS reports innerHeight in visual pixels, so measure against
+      // the layout viewport, which neither the zoom nor the keyboard changes.
+      const full = isPinchZoomed() ? root.clientHeight : window.innerHeight;
+      const open = !!vv && full - h > 120;
       root.classList.toggle('keyboard-open', open);
       pinDocument();
       // The keyboard animates in over several resizes; check once it settles.

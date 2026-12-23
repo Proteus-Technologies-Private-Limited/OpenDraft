@@ -90,6 +90,7 @@
     <a href="themes.html" class="sidebar-link">Themes</a>
     <a href="page-setup.html" class="sidebar-link">Page Setup</a>
     <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
   </div>
   <div class="sidebar-section">
     <div class="sidebar-section-title">Developers</div>
@@ -309,6 +310,10 @@
           <td><strong>Pagination</strong></td>
           <td><strong>Starts on a new page</strong> &mdash; every instance of this element begins at the top of a fresh page</td>
         </tr>
+        <tr>
+          <td><strong>Speech beside the name</strong></td>
+          <td>Character only &mdash; the dialogue starts on the name&rsquo;s own line, in a column to its right. See <a href="#speech-beside">Dialogue beside the character name</a></td>
+        </tr>
       </tbody>
     </table>
 
@@ -363,6 +368,21 @@
     <h3 id="animation">Animation Scripts</h3>
 
     <p>The built-in <strong>Animation</strong> format is for animated TV episodes of 11 or 22 minutes. To start one, tick <em>Animation</em> (listed under <em>TV</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script. It has the screenplay layout, written fuller: every frame has to be drawn, so action spells out what is on screen, and sound effects and music cues go on lines of their own for the sound team. The script opens with a cold open and each act starts on a fresh page. Runtime estimates count about 1.5 pages a minute (40 seconds a page), and the <a href="script-statistics.html#script-health">length check</a> starts at a 22-minute episode, 30 to 36 pages; choose <strong>Animation, 11 minutes</strong> under <strong>Typical lengths</strong> for the shorter one.</p>
+
+    <h3 id="speech-beside">Dialogue Beside the Character Name</h3>
+
+    <p>Malayalam screenplays, and scripts in several other Indian languages, set the character name and the dialogue in two columns on the same line: the name on the left, often followed by a colon, and the speech starting level with it on the right.</p>
+
+    <p>To write in this layout, make a custom template and select the <strong>Character</strong> element. Tick <strong>Speech starts beside the name</strong>. Then set the columns with the indents:</p>
+    <ul>
+      <li><strong>Character</strong> &mdash; a right indent around the middle of the page (4&nbsp;in, say) and right alignment, so names end at the column edge.</li>
+      <li><strong>Dialogue</strong> and <strong>Parenthetical</strong> &mdash; a left indent at or past the name&rsquo;s right indent (4.2&nbsp;in, say), and no space before.</li>
+      <li><strong>Action</strong> &mdash; a right indent of about half the page, if your format keeps action to the left half.</li>
+    </ul>
+
+    <p>Write the script as usual &mdash; Character, then Dialogue. The first part of each speech moves up onto the name&rsquo;s line; anything after it follows in the right-hand column. If a speech element&rsquo;s left indent would overlap the name, it stays on the line below, and the template editor says so.</p>
+
+    <p>With this option on, the template&rsquo;s indents also decide the layout of the PDF, print and Word exports, and where pages break. When a speech runs onto the next page, <em>(MORE)</em> goes in the name&rsquo;s column at the foot of the page, and the speech carries on from the same line as <em>NAME (CONT&rsquo;D)</em> on the next one. Every other format prints on the standard screenplay columns, with <em>(CONT&rsquo;D)</em> on a line of its own. In a Word export each speech is a borderless two-column table, which Word, Pages and Google Docs all show side by side, and which OpenDraft reads back as Character and Dialogue when you import the file. Your script itself is unchanged, so Final Draft, Fountain and every report see an ordinary screenplay.</p>
 
     <h3 id="comic-book">Comic Book Scripts</h3>
 
@@ -429,6 +449,18 @@
         <p><strong>Good to know:</strong> PDF, Word and print keep the double spacing, the paragraph indent and a new page for every chapter, so a PDF or Word export is ready to submit. In Word the indent is a real first-line indent, so the text keeps it as you edit. An exported Final Draft file carries the indent too; Fountain and plain text have no paragraph indents and leave it out. The indent is part of the format, not of your text, so nothing you copy or export as text picks up extra spaces. To change it &mdash; a different indent, single spacing for a draft &mdash; duplicate the format and edit the copy.</p>
       </div>
     </div>
+
+    <h3 id="publish-book">Publishing a Manuscript as a Book</h3>
+
+    <p>When a script uses the Manuscript format, <strong>File &gt; Export &gt; Book (EPUB or Print PDF)&hellip;</strong> turns it into a finished book rather than a submission copy. The title and author come from the title page; parts, chapters, scene breaks and <em>The End</em> come from the Manuscript elements, and notes never reach the book.</p>
+    <ul>
+      <li><strong>Print PDF</strong> &mdash; at a trade trim size (5 &times; 8, 5.25 &times; 8, 5.5 &times; 8.5 or 6 &times; 9 inches), set in Liberation Serif (a free typeface with the same letter widths as Times) and justified, with a wider margin on the spine side, the author&rsquo;s name in the running head of left-hand pages and the title on right-hand ones, and page numbers from the first chapter. It opens with a half title, the title page, a copyright page and an optional dedication and contents, every part and chapter starts on a right-hand page (untick it to let chapters follow straight on), and the page count is always even. The typeface is embedded in the file, as print-on-demand services require. Polish, Czech, Turkish and Vietnamese stay in the same typeface. Right-to-left paragraphs are set from the right margin.</li>
+      <li><strong>EPUB</strong> &mdash; a reflowable EPUB 3 e-book with the same front and back matter and a table of contents every e-reader shows. A book written in Arabic, Persian, Urdu or Hebrew reads right to left, its pages turning the same way.</li>
+      <li><strong>Chapter style</strong> &mdash; <em>Classic</em> centres the chapter title; <em>Modern</em> sets it bold on the left above a rule.</li>
+      <li><strong>Scene break</strong> &mdash; asterisks, an asterism, dots, a short rule or a blank line, in place of the mark you typed in each Scene Break.</li>
+      <li><strong>Drop cap</strong> &mdash; a large first letter, three lines deep, at the start of each chapter.</li>
+      <li><strong>Copyright page, dedication and About the Author</strong> &mdash; typed in the dialog and remembered for that script; leave one empty to leave its page out.</li>
+    </ul>
 
     <h3 id="enforce-override">Enforce vs. Override Mode</h3>
 
@@ -651,7 +683,7 @@
 
   </div>
   <footer class="footer">
-    OpenDraft User Manual &middot; v2.19.0 &middot; Made by Proteus Technologies
+    OpenDraft User Manual &middot; v2.20.0 &middot; Made by Proteus Technologies
   </footer>
 </main>
 

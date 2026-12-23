@@ -63,6 +63,7 @@ ASSET_LABELS: list[tuple[str, str | None]] = [
     (r"\.x86_64\.rpm$", "Linux — Fedora / RHEL"),
     (r"_amd64\.AppImage$", "Linux — AppImage"),
     (r"_android\.apk$", "Android — APK"),
+    (r"_android_arm64-v8a\.apk$", "Android — APK, 64-bit ARM only (smaller)"),
     (r"_android\.aab$", None),
     (r"_ios\.ipa$", None),
 ]

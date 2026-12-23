@@ -913,6 +913,45 @@
     "pickDraftFile": "Choisir un fichier",
     "noDraftYet": "Aucune version chargée"
   },
+  "bookExport": {
+    "title": "Publier en livre",
+    "summary": "Titre : {{title}} · Chapitres : {{count}}",
+    "noAuthor": "Ajoutez le nom de l'auteur sur la page de titre pour l'imprimer dans le livre.",
+    "format": "Format",
+    "printPdf": "PDF pour l'impression",
+    "epub": "Livre numérique EPUB",
+    "trimSize": "Format de coupe",
+    "trimInches": "{{width}} × {{height}} po",
+    "chapterStyle": "Style de chapitre",
+    "chapterStyles": {
+      "classic": "Classique (centré)",
+      "modern": "Moderne (à gauche, avec filet)"
+    },
+    "sceneBreak": "Changement de scène",
+    "ornaments": {
+      "asterisks": "Astérisques  * * *",
+      "asterism": "Astérisme  ⁂",
+      "dots": "Points  • • •",
+      "rule": "Filet court",
+      "blank": "Ligne vide"
+    },
+    "dropCaps": "Lettrine à chaque chapitre",
+    "tableOfContents": "Table des matières",
+    "rectoChapters": "Les chapitres commencent sur une page de droite",
+    "copyright": "Page de copyright",
+    "copyrightPlaceholder": "Copyright © 2026 Votre nom. Tous droits réservés.",
+    "dedication": "Dédicace",
+    "dedicationPlaceholder": "Pour…",
+    "aboutAuthor": "À propos de l'auteur",
+    "aboutAuthorPlaceholder": "Quelques lignes sur vous, imprimées à la fin du livre.",
+    "pdfHint": "Composé en Liberation Serif, justifié, avec marges en miroir, titres courants et numéros de page. Parties, chapitres, changements de scène et Fin viennent des éléments du Manuscrit.",
+    "epubHint": "Un EPUB 3 recomposable avec une table des matières affichée par toutes les liseuses. Parties, chapitres, changements de scène et Fin viennent des éléments du Manuscrit.",
+    "export": "Exporter",
+    "failed": "Échec de l'export du livre : {{message}}",
+    "fontMissing": "La police du livre n'a pas pu être chargée : aucun PDF prêt à imprimer n'a été créé. Redémarrez OpenDraft et réessayez.",
+    "contentsHeading": "Table des matières",
+    "aboutAuthorHeading": "À propos de l'auteur"
+  },
   "teleprompter": {
     "title": "Prompteur",
     "play": "Lecture",

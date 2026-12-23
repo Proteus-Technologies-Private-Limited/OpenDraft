@@ -85,6 +85,12 @@ export interface FormattingElementRule {
   /** Running numbers printed beside this element (utils/elementNumbers.ts).
    *  Absent — every template saved before numbering existed — is not numbered. */
   numbering?: ElementNumbering;
+
+  // ── Speech beside the name ──
+  /** Character only: the speech starts on the name's own line, in its own
+   *  column to the right — the Malayalam two-column layout (utils/speechBeside).
+   *  Also makes the template's indents drive pagination and exports. Absent: off. */
+  speechBeside?: boolean;
 }
 
 /**

@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGoBack } from '../hooks/useGoBack';
 import { useSettingsStore } from '../stores/settingsStore';
-import { collabAuthApi, handleAuthResponse, performLogout, isDeviceChallenge, isUnknownAccountError, useSigningOut } from '../services/collabAuth';
+import { collabAuthApi, handleAuthResponse, performLogout, isDeviceChallenge, isUnknownAccountError, refreshSignedInUser, useSigningOut } from '../services/collabAuth';
 import type { CollabServerConfig, DeviceRecord } from '../services/collabAuth';
 import { hasSignedUpBefore } from '../services/accountMarker';
 import { readSignedOutAccount } from '../services/signedOutAccount';
@@ -19,7 +19,11 @@ import VoiceProviderSettings from './VoiceProviderSettings';
 import { isMacPlatform } from '../utils/shortcuts';
 import ShortcutField from './ShortcutField';
 import MacroSettingsSection from './MacroSettingsSection';
+import KeyboardShortcutsSection from './KeyboardShortcutsSection';
 import SmartTypeSettingsSection from './SmartTypeSettingsSection';
+import AccessibilitySettingsSection from './AccessibilitySettingsSection';
+import ThemeSettingsSection from './ThemeSettingsSection';
+import UserManualDialog from './UserManualDialog';
 import { printRoute, isTauri as isTauriApp } from '../services/platform';
 import Select from './Select';
 import { t as translate } from '../i18n';
@@ -57,11 +61,11 @@ const DELETE_WORD = 'DELETE';
  * pushed). The server addresses sit last, under Advanced: few writers ever
  * change them.
  */
-const PANES = ['general', 'saving', 'writing', 'export', 'account', 'addons', 'advanced'] as const;
+const PANES = ['general', 'accessibility', 'saving', 'writing', 'export', 'account', 'addons', 'advanced'] as const;
 type Pane = (typeof PANES)[number];
 
 // Older links that named a part of a pane rather than the pane itself.
-const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving' };
+const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving', themes: 'general' };
 
 function paneFromHash(hash: string): Pane {
   const id = hash.replace(/^#/, '').toLowerCase();
@@ -71,6 +75,7 @@ function paneFromHash(hash: string): Pane {
 
 const PANE_ICONS: Record<Pane, string> = {
   general: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
+  accessibility: 'M12 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 8l7 1.5L19 8M12 9.5V14l-3 7M12 14l3 7',
   saving: 'M5 4h11l3 3v13H5zM8 4v5h8V4M8 20v-6h8v6',
   writing: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   export: 'M7 9V4h10v5M6 18H4v-7h16v7h-2M7 14h10v6H7z',
@@ -81,6 +86,7 @@ const PANE_ICONS: Record<Pane, string> = {
 
 const SettingsPage: React.FC = () => {
   const { t } = useTranslation(['settings', 'common', 'menu']);
+  const [manualPage, setManualPage] = useState<string | null>(null);
   const { preference: languagePreference, setLanguage } = useLanguage();
   const languageOptions = buildLanguageOptions((language) => t('language.system', { language }));
   const expiryLabel = (o: (typeof EXPIRY_OPTIONS)[number]): string =>
@@ -199,6 +205,15 @@ const SettingsPage: React.FC = () => {
   }, [collabServerUrl]);
 
   const isLoggedIn = Boolean(collabAuth.accessToken && collabAuth.user);
+  // The stored account is a copy from the last sign-in or check. Until the
+  // server has confirmed the session, don't tell the writer their email is
+  // unverified: it may have been verified on another device since.
+  const authVerified = useSettingsStore((s) => s.authVerified);
+  const showUnverified = isLoggedIn && authVerified && !collabAuth.user!.emailVerified;
+  const signedInUserId = collabAuth.user?.id;
+  useEffect(() => {
+    if (signedInUserId) void refreshSignedInUser();
+  }, [signedInUserId]);
 
   // The account whose session ended on its own (expired or refused). Read
   // per render: the session can end while this page is open. Offered back in
@@ -452,6 +467,13 @@ const SettingsPage: React.FC = () => {
       await collabAuthApi.resendVerification();
       showToast(t('auth.verificationSent'), 'success');
     } catch (err: any) {
+      // Refused because the address is already verified (on another device,
+      // say): show that instead of a failure.
+      const refreshed = await refreshSignedInUser();
+      if (refreshed?.emailVerified) {
+        showToast(t('auth.emailVerified'), 'success');
+        return;
+      }
       showToast(err.message || t('auth.resendFailed'), 'error');
     }
   };
@@ -644,6 +666,7 @@ const SettingsPage: React.FC = () => {
 
   const paneLabel: Record<Pane, string> = {
     general: t('nav.general'),
+    accessibility: translate('a11y:settings.title'),
     saving: t('nav.saving'),
     writing: t('nav.writing'),
     export: t('nav.export'),
@@ -653,6 +676,7 @@ const SettingsPage: React.FC = () => {
   };
   const paneDescription: Record<Pane, string> = {
     general: t('nav.generalDesc'),
+    accessibility: translate('a11y:settings.description'),
     saving: t('nav.savingDesc'),
     writing: t('nav.writingDesc'),
     export: t('nav.exportDesc'),
@@ -669,6 +693,10 @@ const SettingsPage: React.FC = () => {
     general: [
       t('language.title'), t('editing.title'), t('editing.menuOnEnter'), t('editing.shortcut'),
       ...(showStoreReview ? [aboutLabel, rateLabel] : []),
+    ],
+    accessibility: [
+      translate('a11y:settings.contrast'), translate('a11y:menu.textSpacing'), translate('a11y:menu.announceNavigation'),
+      translate('a11y:menu.singleKeyShortcuts'), translate('a11y:menu.whereAmI'), translate('a11y:settings.seeing'),
     ],
     saving: [
       t('saving.title'), t('saving.library'), t('saving.every'), t('saving.projectFolders'), t('saving.newProjectsIn'),
@@ -719,6 +747,7 @@ const SettingsPage: React.FC = () => {
         </button>
         <h1>{t('page.title')}</h1>
       </div>
+      {manualPage && <UserManualDialog initialSlug={manualPage} onClose={() => setManualPage(null)} />}
 
       <div className="settings-layout">
         <nav className="settings-nav" aria-label={t('nav.label')}>
@@ -857,6 +886,8 @@ const SettingsPage: React.FC = () => {
                   </div>
                 </div>
               </section>
+
+              <ThemeSettingsSection />
             </>
           )}
 
@@ -867,6 +898,10 @@ const SettingsPage: React.FC = () => {
                 {rateLabel}
               </button>
             </section>
+          )}
+
+          {current === 'accessibility' && (
+            <AccessibilitySettingsSection onOpenManual={() => setManualPage('accessibility.html')} />
           )}
 
           {current === 'saving' && (
@@ -902,6 +937,7 @@ const SettingsPage: React.FC = () => {
             <>
               <SmartTypeSettingsSection />
               <MacroSettingsSection />
+              <KeyboardShortcutsSection />
       {/* ── Table Read (issue #131) ── */}
               <section className="settings-section">
                 <h3 className="settings-section-title">{t('tableRead.title')}</h3>
@@ -992,7 +1028,7 @@ const SettingsPage: React.FC = () => {
                       <div className="settings-user-details">
                         <div className="settings-user-name">{collabAuth.user!.displayName}</div>
                         <div className="settings-user-email">{collabAuth.user!.email}</div>
-                        {!collabAuth.user!.emailVerified && (
+                        {showUnverified && (
                           <div className="settings-email-unverified">{t('auth.emailNotVerified')}</div>
                         )}
                       </div>
@@ -1007,7 +1043,7 @@ const SettingsPage: React.FC = () => {
                     </div>
 
                     {/* Email verification form */}
-                    {!collabAuth.user!.emailVerified && (
+                    {showUnverified && (
                       <div className="settings-verify-section">
                         <p className="settings-verify-text">
                           {t('auth.enterCode')}
@@ -1137,6 +1173,7 @@ const SettingsPage: React.FC = () => {
                           <input
                             className="dialog-input"
                             type="email"
+                            autoComplete="email"
                             value={loginEmail}
                             onChange={(e) => { setLoginEmail(e.target.value); setNoAccountEmail(null); }}
                             placeholder={t('auth.emailPlaceholder')}
@@ -1179,6 +1216,7 @@ const SettingsPage: React.FC = () => {
                           <input
                             className="dialog-input"
                             type="email"
+                            autoComplete="email"
                             value={regEmail}
                             onChange={(e) => setRegEmail(e.target.value)}
                             placeholder={t('auth.emailPlaceholder')}
