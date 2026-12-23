@@ -240,6 +240,7 @@ describe('files', () => {
       script: 'The Harbour Light - Jane Doe.pdf',
       onePager: 'The Harbour Light - One-Page Summary.pdf',
       letter: 'The Harbour Light - Query Letter.txt',
+      resume: 'Jane Doe - Production Resume.pdf',
     });
     expect(packageFileNames({ ...DETAILS, author: '' }, { anonymous: false, recipient: '' }).script).toBe('The Harbour Light.pdf');
     expect(packageFileNames(DETAILS, { anonymous: true, recipient: '' })).toMatchObject({

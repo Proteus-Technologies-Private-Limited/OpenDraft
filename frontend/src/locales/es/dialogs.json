@@ -228,6 +228,51 @@
       "type": "Paquete de consulta",
       "status": "Preparado",
       "notes": "Archivos: {{files}}"
+    },
+    "play": {
+      "intro": "Lo que suele pedir un teatro o un concurso: el guion en PDF, un resumen de una página, una carta de presentación y tu currículum teatral, guardados juntos en un archivo ZIP.",
+      "resumeTitle": "Currículum teatral",
+      "resumeHint": "Se guarda en este dispositivo y sirve para todas las obras que envíes. Se imprime con lo más reciente primero y los montajes de cada obra juntos bajo su título.",
+      "resumeEmpty": "Añade al menos una entrada con título para incluir el currículum.",
+      "letterLong": "Una carta de presentación debería caber en una página.",
+      "letterTip": "Antes de enviarla, añade una línea sobre por qué la obra encaja en este teatro.",
+      "column": {
+        "section": "Sección",
+        "kind": "Tipo",
+        "where": "Teatro, editorial o escuela",
+        "year": "Año",
+        "title": "Título"
+      },
+      "entry": "Entrada {{number}}",
+      "add": "+ Añadir entrada",
+      "remove": "Quitar entrada",
+      "section": {
+        "fullLength": "Obras largas",
+        "short": "Obras breves",
+        "award": "Premios y reconocimientos",
+        "publication": "Publicaciones",
+        "education": "Formación",
+        "other": "Docencia y otros trabajos"
+      },
+      "kind": {
+        "production": "Montaje",
+        "workshop": "Taller",
+        "reading": "Lectura"
+      },
+      "letterText": {
+        "intro": "Presento {{title}} para su consideración.",
+        "introGenre": "Presento {{title}} ({{genre}}) para su consideración.",
+        "runningTime": "Duración: unos {{minutes}} min",
+        "characters": "Personajes con diálogo: {{number}}",
+        "history": "Historial de montajes: {{history}}",
+        "scriptIncluded": "Se incluye el guion.",
+        "resumeIncluded": "Se incluye mi currículum teatral.",
+        "thanks": "Gracias por su tiempo."
+      },
+      "logType": "Envío de obra de teatro",
+      "letterOption": "Carta de presentación (texto, para pegar en un correo)",
+      "letter": "Carta de presentación",
+      "resume": "Currículum teatral (PDF)"
     }
   },
   "pdfNotes": {

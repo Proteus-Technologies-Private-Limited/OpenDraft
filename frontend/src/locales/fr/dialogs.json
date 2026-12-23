@@ -228,6 +228,51 @@
       "type": "Dossier de présentation",
       "status": "Préparé",
       "notes": "Fichiers : {{files}}"
+    },
+    "play": {
+      "intro": "Ce que demande en général un théâtre ou un concours : le texte en PDF, un résumé d’une page, une lettre de présentation et votre CV théâtral, réunis dans un fichier ZIP.",
+      "resumeTitle": "CV théâtral",
+      "resumeHint": "Conservé sur cet appareil et utilisé pour toutes les pièces que vous envoyez. Le plus récent est imprimé en premier, et les productions d’une pièce sont réunies sous son titre.",
+      "resumeEmpty": "Ajoutez au moins une entrée avec un titre pour inclure le CV.",
+      "letterLong": "Une lettre de présentation devrait tenir sur une page.",
+      "letterTip": "Avant l’envoi, ajoutez une ligne expliquant pourquoi la pièce convient à ce théâtre.",
+      "column": {
+        "section": "Rubrique",
+        "kind": "Type",
+        "where": "Théâtre, éditeur ou école",
+        "year": "Année",
+        "title": "Titre"
+      },
+      "entry": "Entrée {{number}}",
+      "add": "+ Ajouter une entrée",
+      "remove": "Supprimer l’entrée",
+      "section": {
+        "fullLength": "Pièces longues",
+        "short": "Pièces courtes",
+        "award": "Prix et distinctions",
+        "publication": "Publications",
+        "education": "Formation",
+        "other": "Enseignement et autres activités"
+      },
+      "kind": {
+        "production": "Production",
+        "workshop": "Atelier",
+        "reading": "Lecture"
+      },
+      "letterText": {
+        "intro": "Je vous soumets {{title}}.",
+        "introGenre": "Je vous soumets {{title}} ({{genre}}).",
+        "runningTime": "Durée : environ {{minutes}} min",
+        "characters": "Personnages parlants : {{number}}",
+        "history": "Historique des productions : {{history}}",
+        "scriptIncluded": "Le texte est joint.",
+        "resumeIncluded": "Mon CV théâtral est joint.",
+        "thanks": "Merci de votre attention."
+      },
+      "logType": "Envoi d’une pièce",
+      "letterOption": "Lettre de présentation (texte, à coller dans un e-mail)",
+      "letter": "Lettre de présentation",
+      "resume": "CV théâtral (PDF)"
     }
   },
   "pdfNotes": {

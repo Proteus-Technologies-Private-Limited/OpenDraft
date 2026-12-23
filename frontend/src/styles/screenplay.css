@@ -3997,6 +3997,28 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .submission-columns { grid-template-columns: 1fr; }
   .submission-columns .props-grid { grid-template-columns: 1fr; }
 }
+.submission-resume { margin-top: 20px; }
+.submission-resume h3 { margin: 0 0 4px; font-size: 14px; color: var(--fd-text); }
+.submission-resume-table { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.submission-resume-row {
+  display: grid; grid-template-columns: 170px minmax(0, 1.3fr) 120px minmax(0, 1.5fr) 90px 28px;
+  gap: 6px; align-items: center;
+}
+.submission-resume-header { font-size: 11px; color: var(--fd-text-muted); }
+.submission-resume-row .props-input { min-width: 0; width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) {
+  .submission-resume-header { display: none; }
+  .submission-resume-row {
+    grid-template: "title title remove" "section kind kind" "where year year" / 1fr 1fr 28px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--fd-border);
+  }
+  .submission-resume-row > :nth-child(1) { grid-area: section; }
+  .submission-resume-row > :nth-child(2) { grid-area: title; }
+  .submission-resume-row > :nth-child(3) { grid-area: kind; }
+  .submission-resume-row > :nth-child(4) { grid-area: where; }
+  .submission-resume-row > :nth-child(5) { grid-area: year; }
+  .submission-resume-row > :nth-child(6) { grid-area: remove; }
+}
 
 /* Tools → Character Name Ideas… */
 .name-ideas-note, .name-ideas-source { margin: 0; color: var(--fd-text-muted); font-size: 12px; }
