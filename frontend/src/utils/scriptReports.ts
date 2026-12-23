@@ -17,6 +17,7 @@ import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
+import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
@@ -676,7 +677,11 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
 
 /** Pure table projection shared by the navigation dialog and production reports. */
 export function healthFindingMessage(finding: HealthFinding): string {
-  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length });
+  const { length } = finding;
+  // Past the target but inside what contests accept is the lighter warning.
+  const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
+  const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
