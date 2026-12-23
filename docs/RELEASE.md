@@ -126,9 +126,9 @@ Never submit to App Review or Play a build nobody has opened on that platform.
 |--------|-------------|
 | `APPLE_CERTIFICATE` | Base64-encoded `.p12` file (`base64 -i certificate.p12 \| pbcopy`) |
 | `APPLE_CERTIFICATE_PASSWORD` | Password for the `.p12` file |
-| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: Base Information Management Pvt. Ltd. (335RGMFDB6)` |
+| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: PROTEUS TECHNOLOGIES PRIVATE LIMITED (2T9Z3ANMK9)` |
 | `APPLE_ID` | Apple ID email for notarization |
-| `APPLE_TEAM_ID` | `335RGMFDB6` |
+| `APPLE_TEAM_ID` | `2T9Z3ANMK9` |
 | `APPLE_PASSWORD` | App-specific password from appleid.apple.com |
 
 ---
