@@ -93,7 +93,7 @@ import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
-import { useFormattingTemplateStore, ensureTemplatesLoaded } from '../stores/formattingTemplateStore';
+import { useFormattingTemplateStore, ensureTemplatesLoaded, isAudioOnlyTemplate } from '../stores/formattingTemplateStore';
 import { hasNumbering, numberingRulesOf, assignElementNumbers } from '../utils/elementNumbers';
 import { applyScriptFormat } from '../utils/applyScriptFormat';
 import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
@@ -297,6 +297,7 @@ import {
   FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
+  FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
 } from 'react-icons/fa';
@@ -2562,13 +2563,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
-  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt', sdh = false) => {
     if (!editor) return;
     try {
       const { downloadSubtitles } = await import('../utils/subtitles');
-      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format, { sdh });
     } catch (err) {
       console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
+  const handleExportAudioDescription = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const { downloadAudioDescription } = await import('../utils/audioDescription');
+      const audioOnly = isAudioOnlyTemplate(useFormattingTemplateStore.getState().getActiveTemplate());
+      const long = await downloadAudioDescription(exportJSON(editor), documentTitle || 'Untitled', { audioOnly });
+      if (long > 0) showToast(t('menu:toasts.audioDescriptionLong', { count: long }), 'info');
+    } catch (err) {
+      console.error('Audio description export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle]);
@@ -3690,16 +3704,42 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           },
           {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('srt'); },
+            icon: <FaClosedCaptioning />, label: t('menu:file.captionsMenu'),
             disabled: !editor,
-          },
-          {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('vtt'); },
-            disabled: !editor,
+            children: [
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('srt'); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('vtt'); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhSrt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('srt', true); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhVtt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('vtt', true); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaAudioDescription />, label: t('menu:file.audioDescription'),
+                title: t('menu:file.audioDescriptionTip'),
+                action: () => { void handleExportAudioDescription(); },
+                disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
+              },
+            ],
           },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.

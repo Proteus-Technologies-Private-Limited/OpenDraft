@@ -214,6 +214,11 @@ function savedTemplateId(value: unknown, snapshot: unknown): { id: string | null
   return { id: typeof selected === 'string' && selected ? selected : null, payload };
 }
 
+/** Radio plays and podcasts: formats with nothing to see, whose template's script type group is Audio. */
+export function isAudioOnlyTemplate(template: Pick<FormattingTemplate, 'scriptTypeGroup'> | null | undefined): boolean {
+  return template?.scriptTypeGroup === 'Audio';
+}
+
 /** Resolve a saved script independently of whichever document is open here. */
 export function templateForSavedContent(content: Record<string, unknown> | null | undefined): FormattingTemplate | null {
   const { id, payload } = savedTemplateId(content?._templateId, content?._templateSnapshot);
