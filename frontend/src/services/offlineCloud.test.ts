@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, type ScriptResponse } from './api';
 import {
-  offlineCloud, offlineCloudStatus, readOfflineCloudMerge, resolveOfflineCloudConflict, startOfflineCloudSync,
+  CloudCopyDeletedError, keepDeletedCloudScript, offlineCloud, offlineCloudStatus, readOfflineCloudMerge, resolveOfflineCloudConflict, startOfflineCloudSync,
 } from './offlineCloud';
 import { outdatedMergeCopies } from '../utils/scriptMerge';
 import type { OfflineScript } from './offlineCloudStore';
@@ -193,6 +193,50 @@ describe('offline cloud uploads', () => {
     await expect(resolveOfflineCloudConflict(projectId, scriptId, 'device'))
       .rejects.toThrow('toolbar:status.save.cloudDeleted');
     expect(row()).toMatchObject({ state: 'conflict', script: { content: body('local') } });
+  });
+
+  describe('a script deleted from the cloud with edits still on this device', () => {
+    beforeEach(async () => {
+      await offlineCloud.getScript(projectId, scriptId);
+      mocks.upload.mockRejectedValueOnce(fail(404, { detail: { code: 'offline_script_missing' } }));
+      await save('local');
+      await drain();
+      mocks.getScript.mockRejectedValue(fail(404));
+    });
+
+    it('is not dropped by "use cloud version" when the caller asks to be told first', async () => {
+      await expect(resolveOfflineCloudConflict(projectId, scriptId, 'cloud', undefined, undefined, 'refuse'))
+        .rejects.toBeInstanceOf(CloudCopyDeletedError);
+      expect(row()).toMatchObject({ state: 'conflict', script: { content: body('local') } });
+    });
+
+    it('is reported the same way by an upload and by opening the merge', async () => {
+      await expect(resolveOfflineCloudConflict(projectId, scriptId, 'device')).rejects.toBeInstanceOf(CloudCopyDeletedError);
+      await expect(readOfflineCloudMerge(projectId, scriptId)).rejects.toBeInstanceOf(CloudCopyDeletedError);
+    });
+
+    it('is kept as a new script, and only then leaves this device', async () => {
+      mocks.createScript.mockImplementationOnce(async () => {
+        expect(row()).toBeDefined();
+        return { ...response('on screen', 'n1'), meta: { ...response('', '').meta, id: 'new' } };
+      });
+      await expect(keepDeletedCloudScript(projectId, scriptId, 'Renamed', body('on screen'))).resolves.toBe('new');
+      expect(mocks.createScript).toHaveBeenCalledExactlyOnceWith(projectId,
+        { title: 'Renamed', content: body('on screen'), format: 'json' }, expect.anything());
+      expect(row()).toBeUndefined();
+      expect(offlineCloudStatus(projectId, scriptId)).toBeNull();
+    });
+
+    it('keeps the text stored on this device when none is passed', async () => {
+      await keepDeletedCloudScript(projectId, scriptId, 'Renamed');
+      expect(mocks.createScript.mock.lastCall?.[1]).toMatchObject({ content: body('local') });
+    });
+
+    it('stays on this device when the new script cannot be created', async () => {
+      mocks.createScript.mockRejectedValueOnce(new Error('no room'));
+      await expect(keepDeletedCloudScript(projectId, scriptId, 'Renamed', body('on screen'))).rejects.toThrow('no room');
+      expect(row()).toMatchObject({ state: 'conflict', script: { content: body('local') } });
+    });
   });
 
   it('keeps an autosave that lands while a conflict is being resolved', async () => {

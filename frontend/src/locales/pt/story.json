@@ -111,7 +111,17 @@
     },
     "exportEpub": "Exportar como e-book EPUB",
     "exportEpubFailed": "Não foi possível exportar o EPUB",
-    "contents": "Índice"
+    "contents": "Índice",
+    "cloud": {
+      "deleted": "Este tratamento foi excluído da nuvem. Sua cópia ainda está neste dispositivo.",
+      "saveAsNew": "Salvar como novo tratamento",
+      "discard": "Excluir minha cópia",
+      "useConfirm": "Substituir a cópia do dispositivo pela versão na nuvem? Se forem diferentes, sua cópia do dispositivo é salva na nuvem como um novo tratamento.",
+      "discardConfirm": "Excluir sua cópia deste tratamento deste dispositivo? Ele não está mais na nuvem, então não é possível desfazer.",
+      "savedAsNew": "Salvo como novo tratamento",
+      "blankUpload": "Esta página está em branco, então não foi enviada sobre o seu texto salvo. Desfaça para recuperar o texto ou use a versão na nuvem.",
+      "renameFailed": "Não foi possível salvar o título: {{message}}"
+    }
   },
   "timeline": {
     "title": "Linha do tempo da história",

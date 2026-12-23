@@ -8,10 +8,13 @@ const ends = vi.hoisted(() => ({
   local: { getScript: vi.fn(), saveScript: vi.fn() },
   cloud: { saveScript: vi.fn() },
   offline: { getScript: vi.fn(), saveScript: vi.fn() },
+  conflict: { resolve: vi.fn(), keep: vi.fn() },
 }));
 vi.mock('./api', () => ({ api: ends.local }));
 vi.mock('./cloudApi', () => ({ cloudApi: ends.cloud }));
-vi.mock('./offlineCloud', () => ({ offlineCloud: ends.offline }));
+vi.mock('./offlineCloud', () => ({
+  offlineCloud: ends.offline, resolveOfflineCloudConflict: ends.conflict.resolve, keepDeletedCloudScript: ends.conflict.keep,
+}));
 vi.mock('./deviceProjectSync', () => ({ refreshDeviceScript: vi.fn(async () => {}), wakeDeviceProjectSync: vi.fn() }));
 vi.mock('../i18n', () => ({ t: (key: string) => key }));
 
@@ -23,6 +26,8 @@ beforeEach(() => {
   for (const end of Object.values(ends)) for (const fn of Object.values(end)) fn.mockReset().mockResolvedValue({});
   ends.local.getScript.mockRejectedValue(new Error('Script not found: s'));
   ends.offline.getScript.mockResolvedValue(response('Heist', 'one'));
+  ends.conflict.resolve.mockResolvedValue('resolved');
+  ends.conflict.keep.mockResolvedValue('new');
   useProjectStore.setState({ cloudProjects: { cloud: true }, cloudScripts: {} });
 });
 
@@ -97,6 +102,112 @@ describe('saving', () => {
     finish();
     await Promise.all([first, second]);
     expect(ends.offline.saveScript.mock.calls.map(call => call[2])).toEqual([body('two'), body('one')]);
+  });
+});
+
+const settled = () => ends.conflict.resolve.mock.lastCall;
+
+describe('settling a cloud conflict', () => {
+  const blank = { title: 'Heist', content: { type: 'doc', content: [{ type: 'paragraph' }] } };
+
+  it('passes on what is on screen instead of depending on a save', async () => {
+    const session = await openCloud();
+    ends.offline.saveScript.mockRejectedValue(new Error('refused'));
+    await session.settle(draft('Heist', 'two'), { kind: 'device' });
+    expect(settled()).toEqual(['cloud', 's', 'device', body('two'), undefined, 'refuse']);
+  });
+
+  it('can use the cloud version after all the text was cleared, keeping the stored text and not the blank page', async () => {
+    const session = await openCloud();
+    await expect(session.settle(blank, { kind: 'cloud' })).resolves.toMatchObject({ result: 'resolved', reload: true });
+    expect(settled()).toEqual(['cloud', 's', 'cloud', undefined, undefined, 'refuse']);
+  });
+
+  it('says why a blank page is not uploaded over text', async () => {
+    const session = await openCloud();
+    await expect(session.settle(blank, { kind: 'device' })).rejects.toThrow('story:treatment.cloud.blankUpload');
+    expect(ends.conflict.resolve).not.toHaveBeenCalled();
+  });
+
+  it('settles the text when the rename fails, reports it, and sends the rename again', async () => {
+    const session = await openCloud();
+    const refused = new Error('refused');
+    ends.cloud.saveScript.mockRejectedValueOnce(refused);
+    await expect(session.settle(draft('The Heist', 'two'), { kind: 'device' }))
+      .resolves.toEqual({ result: 'resolved', reload: false, renameError: refused });
+    await session.save(draft('The Heist', 'two'));
+    expect(ends.cloud.saveScript).toHaveBeenCalledTimes(2);
+    expect(ends.offline.saveScript).not.toHaveBeenCalled();
+  });
+
+  it('reports the failure to settle, not the rename that failed with it', async () => {
+    const session = await openCloud();
+    ends.cloud.saveScript.mockRejectedValueOnce(new Error('404'));
+    ends.conflict.resolve.mockRejectedValueOnce(new Error('deleted'));
+    await expect(session.settle(draft('The Heist', 'one'), { kind: 'cloud' })).rejects.toThrow('deleted');
+  });
+
+  it.each(['cloud', 'merged'] as const)('does not let a waiting autosave replace the %s version', async (kind) => {
+    const session = await openCloud();
+    await session.settle(draft('Heist', 'two'), { kind, content: kind === 'merged' ? body('merged') : undefined });
+    await session.save(draft('Heist', 'two'));
+    expect(ends.offline.saveScript).not.toHaveBeenCalled();
+  });
+
+  it('waits for a save already under way', async () => {
+    const session = await openCloud();
+    let finish = () => {};
+    ends.offline.saveScript.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    const saving = session.save(draft('Heist', 'two'));
+    const settling = session.settle(draft('Heist', 'two'), { kind: 'cloud' });
+    await vi.waitFor(() => expect(ends.offline.saveScript).toHaveBeenCalled());
+    expect(ends.conflict.resolve).not.toHaveBeenCalled();
+    finish();
+    await Promise.all([saving, settling]);
+    expect(ends.conflict.resolve).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on saving when the conflict could not be settled', async () => {
+    const session = await openCloud();
+    ends.conflict.resolve.mockRejectedValueOnce(new Error('unreachable'));
+    await expect(session.settle(draft('Heist', 'two'), { kind: 'cloud' })).rejects.toThrow('unreachable');
+    await session.save(draft('Heist', 'two'));
+    expect(ends.offline.saveScript).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads the text again when the version kept is not the one on screen', async () => {
+    const session = await openCloud();
+    await expect(session.settle(blank, { kind: 'device', content: body('one') })).resolves.toMatchObject({ reload: true });
+    expect(settled()?.[3]).toEqual(body('one'));
+  });
+});
+
+describe('a treatment deleted from the cloud', () => {
+  it('is saved as a new one from what is on screen, and the old one is not written again', async () => {
+    const session = await openCloud();
+    await expect(session.keepAsNew(draft('The Heist', 'two'))).resolves.toBe('new');
+    expect(ends.conflict.keep).toHaveBeenCalledExactlyOnceWith('cloud', 's', 'The Heist', body('two'));
+    await session.save(draft('The Heist', 'two'));
+    expect(ends.offline.saveScript).not.toHaveBeenCalled();
+    expect(ends.cloud.saveScript).not.toHaveBeenCalled();
+  });
+
+  it('goes on saving here when the new one could not be created', async () => {
+    const session = await openCloud();
+    ends.conflict.keep.mockRejectedValueOnce(new Error('no room'));
+    await expect(session.keepAsNew(draft('Heist', 'two'))).rejects.toThrow('no room');
+    await session.save(draft('Heist', 'two'));
+    expect(ends.offline.saveScript).toHaveBeenCalledTimes(1);
+  });
+
+  it('is let go only when the writer says so', async () => {
+    const session = await openCloud();
+    ends.conflict.resolve.mockResolvedValueOnce('removed');
+    await expect(session.settle(draft('Heist', 'two'), { kind: 'cloud', whenDeleted: 'remove' }))
+      .resolves.toMatchObject({ result: 'removed' });
+    expect(settled()?.[5]).toBe('remove');
+    await session.save(draft('Heist', 'two'));
+    expect(ends.offline.saveScript).not.toHaveBeenCalled();
   });
 });
 

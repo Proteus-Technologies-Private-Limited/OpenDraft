@@ -111,7 +111,17 @@
     },
     "exportEpub": "Exporter en livre numérique EPUB",
     "exportEpubFailed": "Impossible d’exporter l’EPUB",
-    "contents": "Sommaire"
+    "contents": "Sommaire",
+    "cloud": {
+      "deleted": "Ce traitement a été supprimé du cloud. Votre copie est toujours sur cet appareil.",
+      "saveAsNew": "Enregistrer comme nouveau traitement",
+      "discard": "Supprimer ma copie",
+      "useConfirm": "Remplacer la copie de cet appareil par la version du cloud ? Si elles diffèrent, votre copie est enregistrée dans le cloud comme nouveau traitement.",
+      "discardConfirm": "Supprimer votre copie de ce traitement de cet appareil ? Il n’est plus dans le cloud, cette action est donc irréversible.",
+      "savedAsNew": "Enregistré comme nouveau traitement",
+      "blankUpload": "Cette page est vide ; elle n’a donc pas remplacé votre texte enregistré. Annulez pour retrouver le texte ou utilisez la version du cloud.",
+      "renameFailed": "Le titre n’a pas pu être enregistré : {{message}}"
+    }
   },
   "timeline": {
     "title": "Chronologie de l’histoire",

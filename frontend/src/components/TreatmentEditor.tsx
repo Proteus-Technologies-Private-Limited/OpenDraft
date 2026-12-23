@@ -16,12 +16,12 @@ import History from '@tiptap/extension-history';
 import Dropcursor from '@tiptap/extension-dropcursor';
 import Gapcursor from '@tiptap/extension-gapcursor';
 import Placeholder from '@tiptap/extension-placeholder';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { markDocumentShowing } from '../services/openDocuments';
 import { useTranslation } from 'react-i18next';
 import { t as translate } from '../i18n';
 import { ApiError } from '../services/api';
-import { openTreatmentSession, type TreatmentSession } from '../services/treatmentSession';
+import { openTreatmentSession, type SettledConflict, type TreatmentDraft, type TreatmentSession } from '../services/treatmentSession';
 import { offlineCloudStatus, subscribeOfflineCloud } from '../services/offlineCloud';
 import { TreatmentCloudConflict } from './TreatmentCloudConflict';
 import { useGoBackTo } from '../hooks/useGoBack';
@@ -51,6 +51,7 @@ const TreatmentEditor: React.FC = () => {
   useEffect(() => markDocumentShowing(projectId, scriptId), [projectId, scriptId]);
   // Pop back to the project rather than pushing another copy of it, or the
   // project's own back control walks straight back in here (issue #66).
+  const navigate = useNavigate();
   const handleBack = useGoBackTo(projectId ? `/project/${projectId}` : '/projects');
 
   const [title, setTitle] = useState('Untitled Treatment');
@@ -96,18 +97,17 @@ const TreatmentEditor: React.FC = () => {
     },
   });
 
-  /** Save now. False when some of it could not be saved. */
-  const save = useCallback(async (): Promise<boolean> => {
+  /** Save now. */
+  const save = useCallback(async (): Promise<void> => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = null;
     const session = sessionRef.current;
-    if (!session || !editor) return false;
+    if (!session || !editor) return;
     setSaveStatus('saving');
     try {
       await session.save({ title: titleRef.current, content: editor.getJSON() as Record<string, unknown> });
       lastSaveError.current = '';
       if (sessionRef.current === session) setSaveStatus('saved');
-      return true;
     } catch (err) {
       console.error('[TreatmentEditor] save failed:', err);
       if (sessionRef.current === session) setSaveStatus('error');
@@ -115,7 +115,6 @@ const TreatmentEditor: React.FC = () => {
       // Every autosave tries again; say why once, not after each pause in typing.
       if (message !== lastSaveError.current && !(err instanceof ApiError && err.handled)) showToast(message, 'error');
       lastSaveError.current = message;
-      return false;
     }
   }, [editor]);
 
@@ -132,6 +131,8 @@ const TreatmentEditor: React.FC = () => {
     const session = openTreatmentSession(projectId, scriptId);
     setReady(false);
     setLoadError(null);
+    // A save of the treatment shown before no longer reports back here.
+    setSaveStatus('idle');
     editor.setEditable(false, false);
     (async () => {
       try {
@@ -170,6 +171,20 @@ const TreatmentEditor: React.FC = () => {
       sessionRef.current = null;
     };
   }, [projectId, scriptId, editor, reloadKey, save, showTitle]);
+
+  /** Run a step of settling a cloud conflict on what is on screen. */
+  const withDraft = <T,>(work: (session: TreatmentSession, draft: TreatmentDraft) => Promise<T>): Promise<T> => {
+    const session = sessionRef.current;
+    if (!session || !editor) return Promise.reject(new Error(translate('story:treatment.saveFailed')));
+    return work(session, { title: titleRef.current, content: editor.getJSON() as Record<string, unknown> });
+  };
+
+  const handleSettled = ({ result, reload: stale, renameError }: SettledConflict) => {
+    if (result === 'removed') { handleBack(); return; }
+    lastSaveError.current = '';
+    if (stale) { setSaveStatus('idle'); reload(); return; }
+    setSaveStatus(renameError === undefined ? 'saved' : 'error');
+  };
 
   // Wire editor changes to autosave
   useEffect(() => {
@@ -289,9 +304,11 @@ const TreatmentEditor: React.FC = () => {
           scriptId={scriptId}
           state={cloudSync?.state}
           editor={editor}
-          saveEdits={save}
-          onReload={reload}
-          onRemoved={handleBack}
+          settle={(choice) => withDraft((session, draft) => session.settle(draft, choice))}
+          keepAsNew={() => withDraft((session, draft) => session.keepAsNew(draft))}
+          onSettled={handleSettled}
+          onKept={(id) => navigate(`/project/${projectId}/treatment/${id}`,
+            { replace: true, state: { from: `/project/${projectId}` } })}
         />
       )}
 
