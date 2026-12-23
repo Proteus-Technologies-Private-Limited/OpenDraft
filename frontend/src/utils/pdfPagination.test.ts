@@ -44,6 +44,11 @@ vi.mock('jspdf', () => {
     setPage(n: number) { currentPage = n; }
     addImage() {}
     getTextWidth(text: string) { return 7.2 * text.length; }
+    internal = { scaleFactor: 1 };
+    saveGraphicsState() {}
+    restoreGraphicsState() {}
+    setCurrentTransformationMatrix() {}
+    Matrix() { return {}; }
     text(text: string, _x: number, y: number) { draws.push({ text, page: currentPage, y }); }
     output() { return new ArrayBuffer(0); }
   }

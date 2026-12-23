@@ -153,3 +153,45 @@ describe('large print', () => {
     expect(await pages(layout, opts)).toBeGreaterThan(standard);
   });
 });
+
+describe('lines wider than their column', () => {
+  /** The horizontal scales the PDF draws lines at: one entry per squeezed line. */
+  const squeezes = (bytes: Uint8Array) => [...new TextDecoder('latin1').decode(bytes)
+    .matchAll(/^([\d.]+) 0\.? 0\.? 1\.? [\d.-]+ 0\.? cm$/gm)].map((m) => Number(m[1]));
+  const shouting = () => doc(
+    block('character', 'MAYA'),
+    block('dialogue', 'WHAT DO YOU MEAN, WE HAVE NO MORE WATER? WHO WOULD DO THAT TO US?'),
+    block('action', 'Maya waits by the window.'),
+  );
+
+  it('need no squeeze when they fit', async () => {
+    const { lineSqueeze } = await import('./pdfExporter');
+    expect(lineSqueeze(250, 252)).toBe(1);
+    expect(lineSqueeze(252.3, 252)).toBe(1);
+    expect(lineSqueeze(264, 252)).toBeCloseTo(252 / 264, 10);
+    expect(lineSqueeze(10, 0)).toBe(1);
+  });
+
+  it('are drawn narrower in a proportional face, so all-caps dialogue stays inside its column', async () => {
+    const { renderPDF } = await import('./pdfExporter');
+    const [layout, opts] = withLargePrint(true, DEFAULT_PAGE_LAYOUT, {});
+    const scales = squeezes((await renderPDF(shouting(), 'Shout', layout, opts)).bytes);
+    expect(scales.length).toBeGreaterThan(0);
+    expect(scales.every((s) => s > 0.5 && s < 1)).toBe(true);
+    // Arial at the standard size, as a writer can already set.
+    const wide = doc(block('character', 'MAYA'), block('dialogue', 'MMMMMMMM WWWWWWWW MMMMMMMM WWWWWWWW'));
+    expect(squeezes((await renderPDF(wide, 'Wide', DEFAULT_PAGE_LAYOUT, { documentFont: 'Arial' })).bytes).length).toBeGreaterThan(0);
+  });
+
+  it('never happen in Courier, whose letters are the grid', async () => {
+    const { renderPDF } = await import('./pdfExporter');
+    const script = doc(
+      block('sceneHeading', 'INT. WAREHOUSE - NIGHT - CONTINUOUS - MOMENTS LATER - FLASHBACK'),
+      block('action', 'WWWWWWWWWW MMMMMMMMMM WWWWWWWWWW MMMMMMMMMM WWWWWWWWWW MMMMMMMMMM'),
+      ...shouting().content!,
+      block('transition', 'SMASH CUT TO BLACK AND WHITE:'),
+    );
+    expect(squeezes((await renderPDF(script, 'Courier', DEFAULT_PAGE_LAYOUT, {})).bytes)).toEqual([]);
+    expect(squeezes((await renderPDF(script, 'Courier', largePrintLayout(DEFAULT_PAGE_LAYOUT), {})).bytes)).toEqual([]);
+  });
+});
