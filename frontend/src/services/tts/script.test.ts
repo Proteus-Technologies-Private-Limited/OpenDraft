@@ -90,6 +90,15 @@ describe('pronunciations', () => {
     expect(pronunciationPattern(undefined)).toBeNull();
   });
 
+  it('finds names side by side and right after a heading prefix, without a lookbehind', () => {
+    const two = pronunciationPattern([{ name: 'Ann', say: 'AHN' }])!;
+    // Safari 15 cannot load a lookbehind.
+    expect(two.re.source).not.toContain('(?<');
+    expect(speakable('Ann Ann, (Ann) Annie Joann', 'action', two).spoken).toBe('AHN AHN, (AHN) Annie Joann');
+    expect(speakable('12 INT. ANN HOUSE', 'sceneHeading', two).spoken).toBe('Interior. AHN House');
+    expect(speakable('12 ANN HOUSE', 'sceneHeading', two).spoken).toBe('AHN House');
+  });
+
   it('announces a character by their pronunciation', () => {
     const d = pmDoc(doc(block('character', 'SIOBHAN (V.O.)'), block('dialogue', 'Hello.')));
     const lines = buildReadLines(d, { ...ALL, announceCharacters: true, pronunciations: [{ name: 'SIOBHAN', say: 'shiv-AWN' }] });

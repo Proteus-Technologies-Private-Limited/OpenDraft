@@ -103,6 +103,8 @@ export interface Pronunciation {
 /**
  * A pattern for the names to say differently, whole words in any case,
  * longest first so "MARY ANNE" wins over "MARY". Null when there are none.
+ * Group 1 is the character before the name, group 2 the name: Safari 15 has no
+ * lookbehind.
  */
 export function pronunciationPattern(list: readonly Pronunciation[] | undefined): { re: RegExp; say: Map<string, string> } | null {
   const say = new Map<string, string>();
@@ -114,7 +116,7 @@ export function pronunciationPattern(list: readonly Pronunciation[] | undefined)
   if (say.size === 0) return null;
   const names = [...say.keys()].sort((a, b) => b.length - a.length)
     .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
-  return { re: new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu'), say };
+  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])(${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu'), say };
 }
 
 /** Containers whose contents are never read: title page, outline and notes, AV tables. */
@@ -200,10 +202,12 @@ export function speakable(
   // A name the writer said how to pronounce is said that way, whatever case it is in.
   const named: Array<{ a: number; b: number; out: string }> = [];
   if (pronounce) {
-    pronounce.re.lastIndex = i;
+    // From one character back, which may be the one before a name.
+    pronounce.re.lastIndex = Math.max(0, i - 1);
     let n: RegExpExecArray | null;
     while ((n = pronounce.re.exec(text)) !== null) {
-      named.push({ a: n.index, b: n.index + n[0].length, out: pronounce.say.get(n[0].toLowerCase().replace(/\s+/g, ' ')) ?? n[0] });
+      const a = n.index + n[1].length;
+      named.push({ a, b: a + n[2].length, out: pronounce.say.get(n[2].toLowerCase().replace(/\s+/g, ' ')) ?? n[2] });
     }
   }
   const said = (from: number, to: number) => {
