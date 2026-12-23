@@ -66,7 +66,18 @@ describe('assignSceneNumbers', () => {
   it('numbers a scene above a scene locked as 1 before lettering A1, not 10', () => {
     const lettered = { ...locked, letters: true };
     expect(assignSceneNumbers([null, '1', '2'], lettered)).toEqual(['A1', '1', '2']);
-    expect(assignSceneNumbers([null, null, '1'], lettered)).toEqual(['A01', 'A1', '1']);
+    expect(assignSceneNumbers([null, null, '1'], lettered)).toEqual(['A1', 'A1A', '1']);
+  });
+
+  it('keeps the numbered rule after numbers locked before lettering', () => {
+    const lettered = { ...locked, letters: true };
+    expect(assignSceneNumbers(['A1', null, '1'], lettered)).toEqual(['A1', 'A1A', '1']);
+    expect(assignSceneNumbers(['12', '12A', null, '13'], lettered)).toEqual(['12', '12A', '12B', '13']);
+    expect(assignSceneNumbers(['1', null, null, '2'], lettered)).toEqual(['1', '1A', '1B', '2']);
+    // Each matches what the same script gives with lettering off.
+    for (const script of [['A1', null, '1'], ['12', '12A', null, '13'], ['1', null, null, '2'], [null, null, '1']]) {
+      expect(assignSceneNumbers(script, lettered)).toEqual(assignSceneNumbers(script, locked));
+    }
   });
 
   it('always hands out a name between its neighbours, whatever is inserted where', () => {

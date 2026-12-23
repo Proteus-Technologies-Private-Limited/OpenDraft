@@ -189,13 +189,6 @@ function justBefore(next: string, low: string | null, used: Set<string>): string
   return withSuffix(next, used);
 }
 
-/** A scene added before `next` at the very top of a locked lettered script: A0, then A00 before that. */
-function beforeLettered(next: string, used: Set<string>): string {
-  // A number locked before the script was lettered (1, 12A) keeps the
-  // numbered rule: A1 goes before 1, never "10", which sorts after it.
-  if (!letteredRuns(next)) return before(next, used);
-  return justBefore(next, null, used);
-}
 
 /** The first number of the form `stem + letters` not already taken. */
 function after(prev: string, used: Set<string>): string {
@@ -251,19 +244,25 @@ export function assignSceneNumbers(current: Array<string | null | undefined>, op
 
   const out: Array<string | null> = [...kept];
   const nextNumbered = (i: number) => out.slice(i + 1).find((n): n is string => n !== null) ?? null;
+  // The lettered rule only between lettered names. Numbers locked before the
+  // script was lettered (1, 12A) keep the numbered one: A1 before 1, 12B after 12A.
+  const lettered = (num: string | null) => !num || !!letteredRuns(num);
   // Scenes above the first numbered one, nearest it first, so in a lettered
   // script they count down from it: A00, A0, A.
-  const firstNumbered = opts.letters ? out.findIndex((n) => n !== null) : 0;
-  for (let i = firstNumbered - 1; i >= 0; i--) {
-    const num = beforeLettered(out[i + 1] as string, used);
-    out[i] = num;
-    used.add(num);
+  const first = out.findIndex((n) => n !== null);
+  if (opts.letters && lettered(out[first])) {
+    for (let i = first - 1; i >= 0; i--) {
+      const num = justBefore(out[i + 1] as string, null, used);
+      out[i] = num;
+      used.add(num);
+    }
   }
   for (let i = 0; i < out.length; i++) {
     if (out[i] !== null) continue;
     const prev = i > 0 ? out[i - 1] : null;
-    const num = !prev ? before(nextNumbered(i) ?? fresh(0), used)
-      : opts.letters ? afterLettered(prev, nextNumbered(i), used) : after(prev, used);
+    const next = nextNumbered(i);
+    const num = !prev ? before(next ?? fresh(0), used)
+      : opts.letters && lettered(prev) && lettered(next) ? afterLettered(prev, next, used) : after(prev, used);
     out[i] = num;
     used.add(num);
   }
