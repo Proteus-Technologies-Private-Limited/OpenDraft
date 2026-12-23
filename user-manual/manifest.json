@@ -1,5 +1,5 @@
 {
-  "version": "a30cffadad92056d",
+  "version": "0a00663d5fe4d62e",
   "pages": [
     {
       "slug": "index.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "a8bc5d428d74d30e"
+      "hash": "9ea6085004c7136f"
     },
     {
       "slug": "plugin-development.html",
