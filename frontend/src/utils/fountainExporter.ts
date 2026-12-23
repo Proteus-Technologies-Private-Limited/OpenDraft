@@ -1,5 +1,6 @@
 // Fountain format exporter
 import { pluginDataFountainBlock } from './pluginData';
+import { writerLanguage } from './documentLanguage';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
 import { jsonBlockRuns, mergeRuns, singleLine } from './nodeText';
@@ -20,6 +21,9 @@ export interface FountainExportOptions {
   /** Plugins' own data for this script (`_pluginData`), written as a boneyard
    *  block at the end that OpenDraft reads back and every app skips. */
   pluginData?: PluginDocumentData | null;
+  /** The language the writer set for this script; absent reads it from `doc`
+   *  or, for the open script, the editor (utils/documentLanguage). */
+  language?: string | null;
 }
 
 /**
@@ -373,7 +377,9 @@ export function exportFountain(doc: JSONContent, options: FountainExportOptions 
 
   if (!doc.content) return '';
 
-  const titlePageMeta = titlePageEntries(doc.content);
+  // The script's language rides on the title page (utils/documentInfoFormats).
+  const language = options.language !== undefined ? options.language : writerLanguage(doc);
+  const titlePageMeta = { ...titlePageEntries(doc.content), ...(language ? { Language: language } : {}) };
   const customTitle = readCustomTitleFields(doc.content);
   if (Object.keys(titlePageMeta).length > 0) {
     for (const [key, value] of Object.entries(titlePageMeta)) {

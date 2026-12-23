@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { useLocationStore } from '../stores/locationStore';
+import { accessibilityChecksOn, accessibilityHealthOptions, setAccessibilityChecksOn } from '../utils/accessibilityInput';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
@@ -27,8 +29,18 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const findingId = useId();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean; doc: PmNode | null } | null>(null);
   const [busy, setBusy] = useState(false);
-  const options = useMemo(() => healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
-    [template, sceneNumbersVisible, notes, pageCount]);
+  // The project's pictures and the script's language, for the accessibility checks.
+  const beats = useEditorStore((state) => state.beats);
+  const boards = useEditorStore((state) => state.visualBoards);
+  const characters = useEditorStore((state) => state.characterProfiles);
+  const profile = useEditorStore((state) => state.scriptProfile);
+  const locations = useLocationStore((state) => state.locations);
+  const [accessibilityOn, setAccessibilityOn] = useState(accessibilityChecksOn);
+  const options = useMemo(() => ({
+    ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
+    ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions; these name it as a dependency
+  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, beats, boards, characters, profile, locations]);
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -105,6 +117,11 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
       {error ? <p role="alert">{t('reports.buildFailed', { message: error })}</p> : <p id="script-health-summary" role="status">{summary}</p>}
       {!error && !findings.length && <p>{doc ? t('scriptHealth.clean') : t('scriptHealth.changed')}</p>}
       <p>{t('scriptHealth.excerpts')}</p>
+      <label className="script-health-switch">
+        <input type="checkbox" checked={accessibilityOn}
+          onChange={(event) => { setAccessibilityChecksOn(event.target.checked); setAccessibilityOn(event.target.checked); }} />
+        {t('scriptHealth.accessibilityChecks')}
+      </label>
       {visibleFeedback && <p role={visibleFeedback.error ? 'alert' : 'status'}>{visibleFeedback.text}</p>}
       <ol className="script-health-findings">
         {findings.slice(0, PREVIEW_LIMIT).map((finding, index) => (

@@ -7,6 +7,7 @@
  * accepted.
  */
 
+import { remapAltMap } from './altText';
 import JSZip from 'jszip';
 import { api, ApiError, dispatchApiEvent } from '../services/api';
 import type { LocationEntry, ProjectInfo, ProjectProperties, QuotaErrorDetail, ScriptMeta, ScriptResponse } from '../services/api';
@@ -326,7 +327,8 @@ export function remapAssets<T>(
         }
         return img;
       });
-      return { ...(p as Record<string, unknown>), images };
+      const rec = p as Record<string, unknown>;
+      return { ...rec, images, ...(rec.imageAlts ? { imageAlts: remapAltMap(rec.imageAlts, (id) => idMap.get(id) ?? id) } : {}) };
     });
   }
   if (result && typeof result === 'object' && '_visualBoards' in result) {
@@ -425,6 +427,7 @@ function remapLocation(location: LocationEntry, idMap: Map<string, string>): Loc
   return {
     ...location,
     imageAssetIds: location.imageAssetIds.map(to),
+    ...(location.imageAlts ? { imageAlts: remapAltMap(location.imageAlts, to) } : {}),
     looks: location.looks.map((look) => (look.imageAssetId ? { ...look, imageAssetId: to(look.imageAssetId) } : look)),
   };
 }

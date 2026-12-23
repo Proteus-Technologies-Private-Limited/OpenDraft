@@ -16,6 +16,8 @@ import { FD_INDENTS, STYLE_NAMES, applyPrintStyle, headerFooterParts } from './d
 import { activeTemplate, printStyleResolver, type PrintStyleOf } from './printStyle';
 import { runFont } from './docxScriptFonts';
 import { scriptLanguage } from './pdfDocumentInfo';
+import { writerLanguage } from './documentLanguage';
+import { exportAlt, readAltText } from './altText';
 import { hasRtl } from './bidi';
 import { extractAvBodies, avParaStyle, type AvExportBody } from './avDocument';
 import { readColumnConfig } from '../editor/extensions/AvBlock';
@@ -63,6 +65,8 @@ const NAMESPACES = [
   'xmlns:xlink="http://www.w3.org/1999/xlink"',
   'xmlns:dc="http://purl.org/dc/elements/1.1/"',
   'xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"',
+  // LibreOffice's extension namespace, for a picture marked decorative.
+  'xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"',
 ].join(' ');
 
 const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -235,8 +239,13 @@ async function pictureXml(node: JSONContent, maxWidthPx: number, pictures: Pictu
   const h = Math.round(w * (image.height / (image.width || 1)));
   const path = `Pictures/${pictures.length + 1}.png`;
   pictures.push({ path, data: image.data });
-  return `<draw:frame draw:name="Image${pictures.length}" text:anchor-type="as-char" svg:width="${inches(w / PX_PER_INCH)}" svg:height="${inches(h / PX_PER_INCH)}">`
-    + `<draw:image xlink:href="${path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
+  // The picture's description is its text alternative (svg:desc); a decorative
+  // one is marked so screen readers and accessibility checkers pass over it.
+  const text = readAltText(attrs);
+  const alt = exportAlt(text);
+  return `<draw:frame draw:name="Image${pictures.length}" text:anchor-type="as-char" svg:width="${inches(w / PX_PER_INCH)}" svg:height="${inches(h / PX_PER_INCH)}"${text.decorative ? ' loext:decorative="true"' : ''}>`
+    + `<draw:image xlink:href="${path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>`
+    + `${alt ? `<svg:desc>${escapeXml(alt)}</svg:desc>` : ''}</draw:frame>`;
 }
 
 const imageAlign = (node: JSONContent): Exclude<Align, 'justify'> => {
@@ -284,9 +293,10 @@ export async function odtBytes(
     .slice(region.isReal ? region.length : 0)
     .filter((n) => !isNonPrintingType(n.type) && !(n.type === 'titlePage' && !jsonBlockText(n).trim()));
 
-  // The language the script is written in, when its text makes that clear
+  // The language the writer set, or the one the script's text makes clear
   // (as the PDF export declares it); otherwise none, rather than a wrong one.
-  const language = scriptLanguage(bodyNodes.map((n) => jsonBlockText(n)).join('\n'));
+  const chosenLanguage = writerLanguage(doc);
+  const language = chosenLanguage ?? scriptLanguage(bodyNodes.map((n) => jsonBlockText(n)).join('\n'));
 
   const hf = resolveHeaderFooter(layout);
   const firstPrinted = hf.startingPageNumber;
@@ -522,6 +532,8 @@ export async function odtBytes(
 
   const meta = `${XML_HEAD}<office:document-meta ${NAMESPACES} office:version="1.3"><office:meta>`
     + `<meta:generator>OpenDraft</meta:generator><dc:title>${escapeXml(docTitle)}</dc:title>`
+    // Declared in the file's properties only when the writer set it.
+    + (chosenLanguage ? `<dc:language>${escapeXml(chosenLanguage)}</dc:language>` : '')
     + '</office:meta></office:document-meta>';
 
   const manifest = `${XML_HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">`

@@ -18,7 +18,7 @@ import { getForceBreakIds, startsOwnPage, elementIdOf, laysItselfOut } from './p
 import { getSpaceBefore, spaceBeforeFor } from './elementSpacing';
 import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { resolveImageUrl, loadImageData } from './imageAsset';
-import { jsonBlockRuns, jsonBlockText } from './nodeText';
+import { jsonBlockRuns } from './nodeText';
 import { parseCssColor } from './inkColor';
 import { lineRevision, revisionMarkXPt } from './revisionPdf';
 import { blockRevision } from './revisionExport';
@@ -66,7 +66,8 @@ import { withElementNumbers, elementNumberOf, numberingRulesOf } from './element
 import { lockedPageOf, lockedPageLabels, type PageAnchor } from './lockedPages';
 import { noteBlockText } from './noteContent';
 import { composeGrid, composeTwoUp, type SheetGrid } from './pdfTwoUp';
-import { addBookmarks, placeBookmarks, scriptBookmarks, scriptLanguage, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
+import { addBookmarks, placeBookmarks, scriptBookmarks, setDocumentInfo, titlePageAuthor } from './pdfDocumentInfo';
+import { documentLanguage } from './documentLanguage';
 import { t } from '../i18n';
 import { fontScaleOf, scaledCpl } from './fontScale';
 import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColumns } from './speechBeside';
@@ -2297,7 +2298,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   setDocumentInfo(pdf, {
     title,
     author: titlePagePrinted ? titlePageAuthor(content) : '',
-    language: scriptLanguage(content.map((n) => jsonBlockText(n)).join('\n')),
+    language: documentLanguage(doc),
     encrypted: !!encryption,
   });
 

@@ -47,5 +47,13 @@
   "accessibility": {
     "formattingControls": "Formatting controls",
     "screenplayEditor": "Screenplay editor"
+  },
+  "altText": {
+    "label": "Alt text",
+    "help": "Describe what the picture shows, for readers who can't see it.",
+    "decorative": "Decorative: nothing a reader would miss",
+    "for": "Alt text for {{name}}",
+    "menu": "Alt Text…",
+    "short": "ALT"
   }
 }
