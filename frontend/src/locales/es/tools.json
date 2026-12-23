@@ -914,6 +914,45 @@
     "pickDraftFile": "Elegir archivo de borrador",
     "noDraftYet": "Aún no hay borrador cargado"
   },
+  "bookExport": {
+    "title": "Publicar como libro",
+    "summary": "Título: {{title}} · Capítulos: {{count}}",
+    "noAuthor": "Añade el nombre del autor en la portada para imprimirlo en el libro.",
+    "format": "Formato",
+    "printPdf": "PDF para imprenta",
+    "epub": "Libro electrónico EPUB",
+    "trimSize": "Tamaño de corte",
+    "trimInches": "{{width}} × {{height}} pulg.",
+    "chapterStyle": "Estilo de capítulo",
+    "chapterStyles": {
+      "classic": "Clásico (centrado)",
+      "modern": "Moderno (a la izquierda, con filete)"
+    },
+    "sceneBreak": "Cambio de escena",
+    "ornaments": {
+      "asterisks": "Asteriscos  * * *",
+      "asterism": "Asterismo  ⁂",
+      "dots": "Puntos  • • •",
+      "rule": "Filete corto",
+      "blank": "Línea en blanco"
+    },
+    "dropCaps": "Letra capital en cada capítulo",
+    "tableOfContents": "Índice",
+    "rectoChapters": "Los capítulos empiezan en página impar",
+    "copyright": "Página de créditos",
+    "copyrightPlaceholder": "Copyright © 2026 Tu nombre. Todos los derechos reservados.",
+    "dedication": "Dedicatoria",
+    "dedicationPlaceholder": "Para…",
+    "aboutAuthor": "Sobre el autor",
+    "aboutAuthorPlaceholder": "Unas líneas sobre ti, impresas al final del libro.",
+    "pdfHint": "Compuesto en Liberation Serif, justificado, con márgenes simétricos, encabezados y números de página. Las partes, los capítulos, los cambios de escena y el Fin salen de los elementos de Manuscrito.",
+    "epubHint": "Un EPUB 3 adaptable con un índice que muestran todos los lectores. Las partes, los capítulos, los cambios de escena y el Fin salen de los elementos de Manuscrito.",
+    "export": "Exportar",
+    "failed": "Error al exportar el libro: {{message}}",
+    "fontMissing": "No se pudo cargar la tipografía del libro, así que no se creó el PDF para imprenta. Reinicia OpenDraft e inténtalo de nuevo.",
+    "contentsHeading": "Índice",
+    "aboutAuthorHeading": "Sobre el autor"
+  },
   "teleprompter": {
     "title": "Teleprónter",
     "play": "Reproducir",

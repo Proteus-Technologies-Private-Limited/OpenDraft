@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { jsPDF } from 'jspdf';
-import { applyPdfPageColors, isPdfPageColors, recolour, recolourOps } from './pdfScreenColors';
+import { applyPdfPageColors, contrast, isPdfPageColors, recolour, recolourOps } from './pdfScreenColors';
 
 const palette = { paper: [0.1, 0.1, 0.1] as [number, number, number], ink: [0.9, 0.9, 0.9] as [number, number, number] };
 const box = { bottomLeftX: 0, bottomLeftY: 0, topRightX: 612, topRightY: 792 };
@@ -12,16 +12,30 @@ describe('recolourOps', () => {
     expect(out.slice(1)).toEqual(['BT', '0.9 0.9 0.9 rg', '(Hi) Tj', 'ET', '0.9 0.9 0.9 RG', '0.1 0.1 0.1 rg', '72 652 10 -10 re', 'f']);
   });
 
-  it('lightens dark coloured text but keeps bright colours', () => {
+  it('lightens coloured text to 4.5:1 on the page but keeps bright colours', () => {
     const out = recolourOps(['BT', '0. 0. 0.5 rg', 'ET', 'BT', '1. 0.8 0. rg', 'ET'], palette, box);
-    expect(out[2]).toBe('0.5 0.5 0.75 rg');
     expect(out[5]).toBe('1 0.8 0 rg');
+    const navy = out[2].split(' ').slice(0, 3).map(Number) as [number, number, number];
+    expect(contrast(navy, palette.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(navy[2]).toBeGreaterThan(navy[0]);
+  });
+
+  it('keeps the cherry revision ink readable on Midnight paper', () => {
+    const midnightPaper: [number, number, number] = [0x2b / 255, 0x2d / 255, 0x31 / 255];
+    const cherry = recolour([0xb0 / 255, 0x25 / 255, 0x25 / 255], { paper: midnightPaper, ink: [0.89, 0.89, 0.89] }, true);
+    expect(contrast(cherry, midnightPaper)).toBeGreaterThanOrEqual(4.5);
+    expect(cherry[0]).toBeGreaterThan(cherry[1]);
   });
 
   it('darkens pale fills such as highlights so light text stays readable', () => {
     const [r, g, b] = recolour([1, 1, 0.6], palette, false);
     expect(Math.max(r, g, b)).toBeLessThan(0.5);
     expect(recolour([0.8, 0.1, 0.1], palette, false)).toEqual([0.8, 0.1, 0.1]);
+  });
+
+  it('recolours every operator of an entry that holds several lines', () => {
+    const out = recolourOps(['BT\n/F1 12 Tf\n0 g\n72. 720. Td\n(Hi) Tj\nET'], palette, box);
+    expect(out.slice(1)).toEqual(['BT', '/F1 12 Tf', '0.9 0.9 0.9 rg', '72. 720. Td', '(Hi) Tj', 'ET']);
   });
 
   it('leaves other operators alone', () => {

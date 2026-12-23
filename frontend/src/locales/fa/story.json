@@ -474,7 +474,17 @@
     "moreSceneOptions": "بیشتر…",
     "moreSceneOptionsTitle": "خلاصه، رنگ و مدت سکانس",
     "sceneNotFound": "آن سکانس دیگر در فیلمنامه نیست.",
-    "sceneSaveFailed": "سکانس ذخیره نشد. دوباره تلاش کنید."
+    "sceneSaveFailed": "سکانس ذخیره نشد. دوباره تلاش کنید.",
+    "savedFilters": "فیلترهای ذخیره‌شده",
+    "saveFilter": "ذخیرهٔ فیلتر…",
+    "filterName": "نام فیلتر",
+    "applyFilter": "نمایش صحنه‌های «{{name}}»",
+    "deleteFilter": "حذف فیلتر «{{name}}»",
+    "deleteFilterConfirm": "فیلتر ذخیره‌شدهٔ «{{name}}» حذف شود؟ هیچ صحنه‌ای تغییر نمی‌کند.",
+    "tagFilter": "برچسب...",
+    "tagFilterLabel": "برچسب تفکیک",
+    "plotlineFilter": "خط داستانی...",
+    "plotlineFilterLabel": "خط داستانی"
   },
   "beatBoard": {
     "title": "تخته بیت‌ها",

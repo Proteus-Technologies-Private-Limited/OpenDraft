@@ -474,7 +474,17 @@
     "moreSceneOptions": "ಇನ್ನಷ್ಟು…",
     "moreSceneOptionsTitle": "ಸಾರಾಂಶ, ಬಣ್ಣ ಮತ್ತು ಸೀನ್ ಅವಧಿ",
     "sceneNotFound": "ಆ ಸೀನ್ ಈಗ ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ಇಲ್ಲ.",
-    "sceneSaveFailed": "ಸೀನ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+    "sceneSaveFailed": "ಸೀನ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "savedFilters": "ಉಳಿಸಿದ ಫಿಲ್ಟರ್‌ಗಳು",
+    "saveFilter": "ಫಿಲ್ಟರ್ ಉಳಿಸಿ…",
+    "filterName": "ಫಿಲ್ಟರ್ ಹೆಸರು",
+    "applyFilter": "“{{name}}” ದೃಶ್ಯಗಳನ್ನು ತೋರಿಸಿ",
+    "deleteFilter": "ಫಿಲ್ಟರ್ “{{name}}” ಅಳಿಸಿ",
+    "deleteFilterConfirm": "ಉಳಿಸಿದ ಫಿಲ್ಟರ್ “{{name}}” ಅಳಿಸಬೇಕೆ? ಯಾವ ದೃಶ್ಯವೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "tagFilter": "ಟ್ಯಾಗ್...",
+    "tagFilterLabel": "ಬ್ರೇಕ್‌ಡೌನ್ ಟ್ಯಾಗ್",
+    "plotlineFilter": "ಕಥಾಧಾರೆ...",
+    "plotlineFilterLabel": "ಕಥಾಧಾರೆ"
   },
   "beatBoard": {
     "title": "ಬೀಟ್ ಬೋರ್ಡ್",

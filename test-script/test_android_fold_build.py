@@ -2,11 +2,18 @@
 
 import importlib.util
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from android_fold_build import ROOT, REVIEW_DEPENDENCY, WINDOW_DEPENDENCY, patch_window_dependency
+from android_fold_build import (
+    DISTRIBUTION_BLOCK,
+    OLD_REVIEW_BLOCK,
+    ROOT,
+    WINDOW_DEPENDENCY,
+    patch_window_dependency,
+)
 
 
 class AndroidFoldBuild(unittest.TestCase):
@@ -23,13 +30,33 @@ class AndroidFoldBuild(unittest.TestCase):
             self.assertEqual(build.read_text(), once)
             self.assertTrue(once.startswith(original))
             self.assertEqual(once.count(WINDOW_DEPENDENCY), 1)
-            self.assertEqual(once.count(REVIEW_DEPENDENCY), 1)
+            self.assertEqual(once.count(DISTRIBUTION_BLOCK), 1)
+            play_review = gen / "app/src/play/java/com/proteus/opendraft/PlayReview.kt"
+            self.assertEqual(
+                play_review.read_bytes(),
+                (ROOT / "src-tauri/android-src/play/PlayReview.kt").read_bytes(),
+            )
 
-    def test_release_workflow_adds_the_same_review_dependency(self):
+    def test_patch_drops_the_old_every_build_review_dependency(self):
+        # Projects patched before issue #459 linked Play's library into the APK too.
+        with tempfile.TemporaryDirectory() as temp:
+            gen = Path(temp)
+            build = gen / "app/build.gradle.kts"
+            build.parent.mkdir()
+            build.write_text('plugins { id("com.android.application") }\n' + OLD_REVIEW_BLOCK)
+            patch_window_dependency(gen)
+            patched = build.read_text()
+            self.assertNotIn(OLD_REVIEW_BLOCK, patched)
+            self.assertEqual(patched.count("com.google.android.play:review"), 1)
+            self.assertIn("if (playBuild)", patched)
+
+    def test_release_workflow_adds_the_same_distribution_block(self):
         # CI patches the generated project itself rather than calling the helper,
-        # so the two copies of the version have to be kept in step by hand.
+        # so the two copies have to be kept in step by hand. In the workflow the
+        # block sits inside a run: script, ten spaces in.
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertIn(REVIEW_DEPENDENCY, workflow)
+        self.assertIn(textwrap.indent(DISTRIBUTION_BLOCK.strip("\n"), " " * 10), workflow)
+        self.assertIn("OPENDRAFT_PLAY_BUILD: \"1\"", workflow)
 
     def test_local_and_release_copy_bridge_with_the_other_sources(self):
         spec = importlib.util.spec_from_file_location(

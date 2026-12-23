@@ -63,6 +63,7 @@ import { runFont } from './docxScriptFonts';
 import { docxColorProps, type DocxHighlightOptions } from './docxColors';
 import { DUAL_PADDING, DOCX_DUAL_SEPARATOR_STYLE } from './dualDialogue';
 import { withElementNumbers, elementNumberOf } from './elementNumbers';
+import { besideSpeechIds, templateColumns, BESIDE_SPEECH_IDS, type ElementColumns } from './speechBeside';
 
 // --- Layout constants (mirror pdfExporter.ts) ---
 
@@ -112,6 +113,9 @@ export const STYLE_NAMES: Record<string, string> = {
 // only while the document is built, which runs without an await, so two
 // exports cannot interleave here (the PDF renderer, which awaits, keeps its own).
 let printStyle = printStyleResolver(null);
+/** The template's own columns, when it sets the speech beside the name
+ *  (utils/speechBeside); null keeps the standard screenplay columns. Set per export. */
+let elementColumns: ElementColumns | null = null;
 
 // --- Run extraction ---
 
@@ -200,8 +204,8 @@ interface IndentTwips {
   right: number;
 }
 
-function indentForType(typeName: string, layout: PageLayout): IndentTwips {
-  const indents = FD_INDENTS[typeName] || FD_INDENTS.general;
+function indentForType(typeName: string, layout: PageLayout, elementId: string = typeName): IndentTwips {
+  const indents = elementColumns?.[elementId] ?? FD_INDENTS[typeName] ?? FD_INDENTS.general;
   const leftIn = indents[0] - layout.leftMargin;
   const rightContentEdgeIn = layout.pageWidth - layout.rightMargin;
   const rightIn = rightContentEdgeIn - indents[1];
@@ -399,14 +403,20 @@ function buildElementParagraph(
   lineHeightPt: number = LINE_HEIGHT_PT,
   /** The template's first-line indents (utils/firstLineIndent). */
   firstLineIndents: FirstLineIndentSource | null = null,
+  /** A cell of a speech-beside-the-name table (utils/speechBeside): the
+   *  paragraph's indents inside the cell, the cell's own left edge and width
+   *  from the left margin, and the space above it. */
+  besideCell?: { indent: IndentTwips; offset: number; width: number; spaceBeforePt: number },
 ): Paragraph {
   const typeName = node.type || 'general';
   const padding = DUAL_PADDING[typeName] ?? [0.3, 0.1];
   const scale = dualColumn ? Math.min(1, dualColumn.width / (3 * TWIPS_PER_INCH)) : 1;
-  const indent = dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout);
   const elementId = elementIdOf(node);
+  const indent = besideCell
+    ? besideCell.indent
+    : dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout, elementId);
   let alignment = alignmentForType(elementId);
-  const sb = dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[typeName] ?? 0) * LINE_HEIGHT_PT;
+  const sb = besideCell ? besideCell.spaceBeforePt : dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[typeName] ?? 0) * LINE_HEIGHT_PT;
   const styledRuns = applyTypeStyles(extractRuns(node), elementId);
   let children: (TextRun | FootnoteReferenceRun | EndnoteReferenceRun)[] = buildTextRuns(styledRuns, docFont, refs, isEndnote, highlightOpts);
 
@@ -419,10 +429,12 @@ function buildElementParagraph(
   const revision = revisionMarks ? blockRevision(node) : null;
   let tabStops: { type: (typeof TabStopType)[keyof typeof TabStopType]; position: number }[] | undefined;
   if (revision !== null) {
-    const markX = dualColumn ? dualColumn.width - 60 : Math.round((revisionMarkXPt(layout.pageWidth * 72) / 72 - layout.leftMargin) * TWIPS_PER_INCH);
+    const pageMarkX = Math.round((revisionMarkXPt(layout.pageWidth * 72) / 72 - layout.leftMargin) * TWIPS_PER_INCH);
+    const markX = dualColumn ? dualColumn.width - 60
+      : besideCell ? Math.max(0, Math.min(besideCell.width - 60, pageMarkX - besideCell.offset)) : pageMarkX;
     tabStops = [{ type: TabStopType.LEFT, position: markX }];
     const singleLine = !styledRuns.some((r) => r.isBreak);
-    const textRight = (dualColumn?.width ?? Math.round((layout.pageWidth - layout.leftMargin - layout.rightMargin) * TWIPS_PER_INCH)) - indent.right;
+    const textRight = (dualColumn?.width ?? besideCell?.width ?? Math.round((layout.pageWidth - layout.leftMargin - layout.rightMargin) * TWIPS_PER_INCH)) - indent.right;
     if (singleLine && alignment !== AlignmentType.LEFT) {
       const lead = alignment === AlignmentType.RIGHT
         ? { type: TabStopType.RIGHT, position: textRight }
@@ -455,9 +467,10 @@ function buildElementParagraph(
       bold: false, italics: false, allCaps: false,
     });
     if (alignmentForType(elementId) === AlignmentType.LEFT && alignment === AlignmentType.LEFT) {
-      hanging = dualColumn ? Math.min(TWIPS_PER_INCH / 4, indent.left) : TWIPS_PER_INCH;
+      hanging = dualColumn ? Math.min(TWIPS_PER_INCH / 4, indent.left)
+        : besideCell ? Math.min(TWIPS_PER_INCH, indent.left) : TWIPS_PER_INCH;
       tabStops = [
-        { type: TabStopType.RIGHT, position: dualColumn ? Math.max(0, indent.left - Math.round(0.15 * TWIPS_PER_INCH)) : indent.left - Math.round(0.15 * TWIPS_PER_INCH) },
+        { type: TabStopType.RIGHT, position: dualColumn || besideCell ? Math.max(0, indent.left - Math.round(0.15 * TWIPS_PER_INCH)) : indent.left - Math.round(0.15 * TWIPS_PER_INCH) },
         { type: TabStopType.LEFT, position: indent.left },
         ...(tabStops ?? []),
       ];
@@ -798,6 +811,8 @@ export async function exportDocx(
   const template = activeTemplate();
   const firstLineIndents = template;
   printStyle = printStyleResolver(template);
+  elementColumns = templateColumns(template);
+  const besideIds = besideSpeechIds(template);
 
   // Tables live alongside paragraphs: an AV body is written as a real Word
   // table so Word repeats its header row and keeps each shot whole.
@@ -809,6 +824,75 @@ export async function exportDocx(
     // The template's forced-break elements and the per-element "start on new
     // page" flag still each open a page of their own.
     const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds);
+    // A speech beside its name (utils/speechBeside): a borderless two-column
+    // table, the name in the left cell and the whole speech in the right, so
+    // Word puts them on one line and wraps each in its own column.
+    const nameColumn = elementColumns?.character;
+    const next = bodyNodes[i + 1];
+    if (
+      nameColumn && bodyNodes[i].type === 'character' && next && besideIds.has(next.type ?? '')
+      && !jsonStartsOwnPage(next, forceBreakIds)
+    ) {
+      if (forcePageBreak) bodyParagraphs.push(new Paragraph({ pageBreakBefore: true, children: [] }));
+      const nameNode = bodyNodes[i];
+      const leftWidth = Math.max(TWIPS_PER_INCH / 4, Math.min(contentWidthTw - TWIPS_PER_INCH / 4,
+        Math.round((nameColumn[1] - layout.leftMargin) * TWIPS_PER_INCH)));
+      const widths = [leftWidth, contentWidthTw - leftWidth];
+      const nameSbPt = i === 0 ? 0 : (spaceBeforeLines[nameNode.type ?? 'character'] ?? 0) * LINE_HEIGHT_PT;
+      const paragraphFor = (node: JSONContent, srcIndex: number, cell: NonNullable<Parameters<typeof buildElementParagraph>[13]>) =>
+        buildElementParagraph(
+          node, layout, false, false, docFont, spaceBeforeLines,
+          plan?.refsByNode.get(srcIndex) ?? [],
+          (noteId) => !!plan && !plan.footnoteIds.has(noteId),
+          revisionMarks, undefined, highlightOpts,
+          LINE_HEIGHT_PT * lineSpacing.multiplierOf(node as { type?: string; attrs?: Record<string, unknown> }),
+          firstLineIndents, cell,
+        );
+      const twipsOf = (inches: number) => Math.round(inches * TWIPS_PER_INCH);
+      const nameParagraph = paragraphFor(nameNode, bodySrcIndex[i], {
+        indent: { left: Math.max(0, twipsOf(nameColumn[0] - layout.leftMargin)), right: 0 },
+        offset: 0, width: widths[0], spaceBeforePt: nameSbPt,
+      });
+      const speech: Paragraph[] = [];
+      let j = i + 1;
+      while (j < bodyNodes.length && BESIDE_SPEECH_IDS.includes(bodyNodes[j].type ?? '')
+        && !jsonStartsOwnPage(bodyNodes[j], forceBreakIds)) {
+        const node = bodyNodes[j];
+        const column = elementColumns?.[elementIdOf(node)] ?? FD_INDENTS[node.type ?? 'dialogue'] ?? FD_INDENTS.dialogue;
+        // The first part sits level with the name; the rest keep their own spacing.
+        const sbPt = j === i + 1 ? nameSbPt : (spaceBeforeLines[node.type ?? 'dialogue'] ?? 0) * LINE_HEIGHT_PT;
+        speech.push(paragraphFor(node, bodySrcIndex[j], {
+          indent: {
+            left: Math.max(0, twipsOf(column[0] - nameColumn[1])),
+            right: Math.max(0, twipsOf(layout.pageWidth - layout.rightMargin - column[1])),
+          },
+          offset: widths[0], width: widths[1], spaceBeforePt: sbPt,
+        }));
+        j++;
+      }
+      const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' } as const;
+      const borders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+      bodyParagraphs.push(new Table({
+        width: { size: contentWidthTw, type: WidthType.DXA },
+        layout: TableLayoutType.FIXED,
+        columnWidths: widths,
+        borders: { ...borders, insideHorizontal: noBorder, insideVertical: noBorder },
+        rows: [new TableRow({
+          // A long speech runs on over the page, as any other speech does.
+          cantSplit: false,
+          children: [[nameParagraph], speech].map((children, col) => new TableCell({
+            width: { size: widths[col], type: WidthType.DXA },
+            borders, margins: { top: 0, bottom: 0, left: 0, right: 0 },
+            verticalAlign: VerticalAlign.TOP,
+            children,
+          })),
+        })],
+      }));
+      // Adjacent Word tables otherwise merge into one.
+      bodyParagraphs.push(new Paragraph({ style: DOCX_DUAL_SEPARATOR_STYLE, spacing: { before: 0, after: 0, line: 1, lineRule: LineRuleType.EXACT }, children: [] }));
+      i = j - 1;
+      continue;
+    }
     if (bodyNodes[i].type === 'dualDialogue') {
       if (forcePageBreak) bodyParagraphs.push(new Paragraph({ pageBreakBefore: true, children: [] }));
       const widths = [Math.floor(contentWidthTw / 2), contentWidthTw - Math.floor(contentWidthTw / 2)];

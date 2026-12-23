@@ -148,6 +148,10 @@
     "newPage": "Yeni sayfada başlar",
     "newPageOn": "Her “{{label}}” ekranda ve PDF/Word dışa aktarımlarında yeni bir sayfanın en üstünde başlar.",
     "newPageOff": "Bu öğe sayfanın geri kalanıyla birlikte akar.",
+    "speechBeside": "Konuşma ismin yanında başlar",
+    "speechBesideOn": "Konuşma, ismin bulunduğu satırda, kendi sütununda başlar; birçok Hint dilindeki senaryoda olduğu gibi. Bu biçimin girintileri PDF ve Word düzenini de belirler.",
+    "speechBesideOff": "Konuşma, ismin altındaki satırda başlar.",
+    "speechBesideOverlap": "Konuşma sütunu isimle çakışıyor. İsmin yanına yerleştirmek için Diyalog sol girintisini {{inches}} inç veya daha fazla yapın.",
     "numbering": {
       "enable": "Bu öğeyi numarala",
       "prefix": "Önek",

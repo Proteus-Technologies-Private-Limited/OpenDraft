@@ -11,8 +11,8 @@
  *  - every page gets a rectangle of the paper colour under all its content;
  *  - every grey (black text, rules, white boxes) is mapped from the
  *    black-to-white scale onto the ink-to-paper scale;
- *  - colours are kept, except where they would vanish: dark coloured text is
- *    lightened, and pale fills (highlights, coloured revision paper) are
+ *  - colours are kept, except where they would vanish: coloured text is
+ *    lightened just enough to reach 4.5:1 on the page, and pale fills (highlights, coloured revision paper) are
  *    darkened into the page so light text stays readable on them.
  * Images are left as they are.
  */
@@ -64,10 +64,14 @@ export function recolourOps(
   const h = box.topRightY - box.bottomLeftY;
   const out = [`q ${num(r)} ${num(g)} ${num(b)} rg ${num(box.bottomLeftX)} ${num(box.bottomLeftY)} ${num(w)} ${num(h)} re f Q`];
   let inText = false;
-  for (const line of ops) {
-    if (line === 'BT') inText = true;
-    else if (line === 'ET') inText = false;
-    out.push(recolourLine(line, palette, inText));
+  // jsPDF pushes some entries as several operators joined by newlines (a whole
+  // text block is one entry), so each line is an operator to look at.
+  for (const entry of ops) {
+    for (const line of entry.split('\n')) {
+      if (line === 'BT') inText = true;
+      else if (line === 'ET') inText = false;
+      out.push(recolourLine(line, palette, inText));
+    }
   }
   return out;
 }
@@ -91,9 +95,28 @@ function recolourLine(line: string, palette: Palette, inText: boolean): string {
 export function recolour(rgb: Rgb, palette: Palette, isText: boolean): Rgb {
   const [r, g, b] = rgb;
   if (Math.max(r, g, b) - Math.min(r, g, b) < 0.03) return onScale((r + g + b) / 3, palette);
-  const lum = luminance(rgb);
-  if (isText) return lum < 0.45 ? mix(rgb, [1, 1, 1], 0.5) : rgb;
-  return lum > 0.6 ? mix(rgb, palette.paper, 0.7) : rgb;
+  if (isText) return readableOn(rgb, palette.paper);
+  return luminance(rgb) > 0.6 ? mix(rgb, palette.paper, 0.7) : rgb;
+}
+
+/** `rgb`, lightened towards white only as far as it takes to reach 4.5:1 on `paper` (WCAG AA). */
+function readableOn(rgb: Rgb, paper: Rgb): Rgb {
+  for (let t = 0; t <= 1; t += 0.05) {
+    const c = mix(rgb, [1, 1, 1], t);
+    if (contrast(c, paper) >= 4.5) return c;
+  }
+  return [1, 1, 1];
+}
+
+/** WCAG 2 contrast ratio of two colours. */
+export function contrast(a: Rgb, b: Rgb): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function relativeLuminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 /** 0 (black) → ink, 1 (white) → paper. */
