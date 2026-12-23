@@ -117,5 +117,6 @@ export async function bookToEpub(book: Book, options: BookEpubOptions): Promise<
     documents,
     contentsAt,
     direction,
+    accessibilitySummary: labels.accessibilitySummary,
   });
 }

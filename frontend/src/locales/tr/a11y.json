@@ -32,7 +32,12 @@
     "singleKeysHint": "Boşluk, + ve − Prompter ve Masa okumasında komut olarak çalışır. Sesle giriş kullanıyorsanız ya da tuşlara yanlışlıkla basıyorsanız kapatın; her komutun bir düğmesi de vardır.",
     "moveHint": "Kartlar, vuruşlar ve taslak satırları sürüklemeden taşınabilir: her birinin yanındaki taşıma düğmesini kullanın ya da odağı üzerine getirip Alt ile ok tuşlarına, Home veya End tuşuna basın.",
     "more": "Daha fazla yardım",
-    "moreDesc": "OpenDraft ekran okuyucular, klavye ve yakınlaştırmayla nasıl çalışır ve üzerinde hâlâ çalışılan şeyler."
+    "moreDesc": "OpenDraft ekran okuyucular, klavye ve yakınlaştırmayla nasıl çalışır ve üzerinde hâlâ çalışılan şeyler.",
+    "readingFont": "Okuma yazı tipi",
+    "readingFontScript": "Senaryonun kendi yazı tipi",
+    "readingFontHint": "Senaryo sayfasını bazı okurların daha kolay okuduğu bir yazı tipiyle, yalnızca bu ekranda gösterir. Satırlar ve sayfa sonları değişmez; dışa aktarımlar senaryonun yazı tipini korur.",
+    "tagPdfs": "Dışa aktarılan PDF'leri ekran okuyucular için etiketle",
+    "tagPdfsHint": "Senaryo, sides ve rapor PDF'lerine başlıklar, okuma sırası, tablo başlıkları ve alternatif metin eklenir; sayfa numaraları ve revizyon işaretleri atlanır. Kapalıyken PDF'ler eskisi gibi oluşturulur."
   },
   "where": {
     "summary": "{{element}}, sahne {{scene}}, sayfa {{page}}",

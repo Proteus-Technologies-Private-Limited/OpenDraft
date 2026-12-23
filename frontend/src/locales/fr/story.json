@@ -114,7 +114,8 @@
     },
     "exportEpub": "Exporter en livre numérique EPUB",
     "exportEpubFailed": "Impossible d’exporter l’EPUB",
-    "contents": "Sommaire"
+    "contents": "Sommaire",
+    "epubAccessibilitySummary": "Texte avec titres, dans l’ordre de lecture, avec une table des matières. Rien ne clignote, ne bouge ni ne joue de son."
   },
   "timeline": {
     "title": "Chronologie de l’histoire",
@@ -344,7 +345,10 @@
     "whoShort": "Qui",
     "whoIsHere": "Qui est là, et dans quelle tenue",
     "thenJoin": ", puis ",
-    "noCostumeSet": "aucun costume défini"
+    "noCostumeSet": "aucun costume défini",
+    "pronunciation": "Prononciation",
+    "pronunciationPlaceholder": "Comment dire le nom, p. ex. THLAN-vire",
+    "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît."
   },
   "tags": {
     "title": "Balises de production",
@@ -597,7 +601,8 @@
       "voiceProfile": "Profil vocal",
       "sampleDialogue": "Exemple de dialogue",
       "color": "Couleur",
-      "highlight": "Surlignage"
+      "highlight": "Surlignage",
+      "pronunciation": "Prononciation"
     },
     "placeholder": {
       "description": "Un détective las dans la cinquantaine, hanté par une affaire non résolue…",
@@ -611,7 +616,8 @@
       "sampleDialogueShort": "3 à 5 répliques représentatives…",
       "relationship": "Décrivez la relation…",
       "search": "Rechercher des personnages…",
-      "filterImages": "Filtrer par nom…"
+      "filterImages": "Filtrer par nom…",
+      "pronunciation": "Comment dire le nom, p. ex. shiv-AWN"
     },
     "selectCharacter": "Sélectionner un personnage…",
     "imageUploaded": "Image téléversée",
@@ -707,7 +713,8 @@
     "traitLimit": "Jusqu’à {{count}} champs",
     "removeTrait": "Retirer le champ {{field}} de tous les personnages",
     "removeTraitTitle": "Retirer le champ",
-    "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?"
+    "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?",
+    "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît."
   },
   "storyMap": {
     "title": "Carte de l’histoire",

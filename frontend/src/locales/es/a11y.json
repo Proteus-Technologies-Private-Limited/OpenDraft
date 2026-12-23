@@ -32,7 +32,12 @@
     "singleKeysHint": "Espacio, + y − funcionan como comandos en el Teleprónter y la Lectura de mesa. Desactívelo si usa entrada por voz o pulsa teclas sin querer; cada comando también tiene un botón.",
     "moveHint": "Las tarjetas, los beats y las filas del esquema se pueden mover sin arrastrar: use el botón de mover junto a cada uno, o enfóquelo y pulse Alt con las flechas, Inicio o Fin.",
     "more": "Más ayuda",
-    "moreDesc": "Cómo funciona OpenDraft con lectores de pantalla, el teclado y el zoom, y qué falta por hacer."
+    "moreDesc": "Cómo funciona OpenDraft con lectores de pantalla, el teclado y el zoom, y qué falta por hacer.",
+    "readingFont": "Fuente de lectura",
+    "readingFontScript": "La fuente del guion",
+    "readingFontHint": "Muestra la página del guion en una fuente que a algunas personas les resulta más fácil, solo en esta pantalla. Las líneas y los saltos de página no cambian, y las exportaciones conservan la fuente del guion.",
+    "tagPdfs": "Etiquetar los PDF exportados para lectores de pantalla",
+    "tagPdfsHint": "Los PDF de guion, sides e informes llevan encabezados, orden de lectura, encabezados de tabla y texto alternativo, y se omiten los números de página y las marcas de revisión. Desactivado, los PDF se crean como siempre."
   },
   "where": {
     "summary": "{{element}}, escena {{scene}}, página {{page}}",

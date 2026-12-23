@@ -114,7 +114,8 @@
     },
     "exportEpub": "EPUB ई-बुक के रूप में निर्यात करें",
     "exportEpubFailed": "EPUB निर्यात नहीं हो सका",
-    "contents": "विषय-सूची"
+    "contents": "विषय-सूची",
+    "epubAccessibilitySummary": "शीर्षकों वाला पाठ, पढ़ने के क्रम में, विषय-सूची के साथ। कुछ भी टिमटिमाता, हिलता या आवाज़ नहीं चलाता।"
   },
   "timeline": {
     "title": "स्टोरी टाइमलाइन",
@@ -337,7 +338,10 @@
     "whoShort": "कौन",
     "whoIsHere": "यहाँ कौन है, और क्या पहने है",
     "thenJoin": ", फिर ",
-    "noCostumeSet": "कोई कॉस्ट्यूम तय नहीं"
+    "noCostumeSet": "कोई कॉस्ट्यूम तय नहीं",
+    "pronunciation": "उच्चारण",
+    "pronunciationPlaceholder": "नाम कैसे बोलें, जैसे THLAN-vire",
+    "pronunciationHint": "टेबल रीड यह नाम जहाँ भी आए, ऐसे ही बोलता है।"
   },
   "tags": {
     "title": "प्रोडक्शन टैग",
@@ -584,7 +588,8 @@
       "voiceProfile": "आवाज़ की प्रोफ़ाइल",
       "sampleDialogue": "नमूना डायलॉग",
       "color": "रंग",
-      "highlight": "हाइलाइट"
+      "highlight": "हाइलाइट",
+      "pronunciation": "उच्चारण"
     },
     "placeholder": {
       "description": "50 के आसपास का थका हुआ जासूस, एक पुराने केस से परेशान...",
@@ -598,7 +603,8 @@
       "sampleDialogueShort": "3-5 प्रतिनिधि लाइनें...",
       "relationship": "रिश्ते का वर्णन करें...",
       "search": "कैरेक्टर खोजें...",
-      "filterImages": "नाम से फ़िल्टर करें..."
+      "filterImages": "नाम से फ़िल्टर करें...",
+      "pronunciation": "नाम कैसे बोलें, जैसे shiv-AWN"
     },
     "selectCharacter": "कैरेक्टर चुनें...",
     "imageUploaded": "इमेज अपलोड हो गई",
@@ -691,7 +697,8 @@
     "traitLimit": "अधिकतम {{count}} फ़ील्ड",
     "removeTrait": "{{field}} फ़ील्ड हर कैरेक्टर से हटाएँ",
     "removeTraitTitle": "फ़ील्ड हटाएँ",
-    "removeTraitConfirm": "{{field}} फ़ील्ड और उसमें लिखा सब हर कैरेक्टर से हटाएँ?"
+    "removeTraitConfirm": "{{field}} फ़ील्ड और उसमें लिखा सब हर कैरेक्टर से हटाएँ?",
+    "pronunciationHint": "टेबल रीड यह नाम जहाँ भी आए, ऐसे ही बोलता है।"
   },
   "storyMap": {
     "title": "स्टोरी मैप",

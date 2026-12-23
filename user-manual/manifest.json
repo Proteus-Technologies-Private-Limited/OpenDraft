@@ -1,5 +1,5 @@
 {
-  "version": "a0e5b7277936b3fb",
+  "version": "fd351343783bb1fb",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "577a3a5b6309f1c3"
+      "hash": "bd82f6d612f0f492"
     },
     {
       "slug": "script-notes.html",
@@ -119,7 +119,7 @@
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "cde39159f8cf9ec2"
+      "hash": "e3fcfdba380072e6"
     },
     {
       "slug": "scene-details.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "501da7c723183508"
+      "hash": "8713f33adaf3ba9c"
     },
     {
       "slug": "format-compatibility.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "2a12c92e0ad36df7"
+      "hash": "a8bc5d428d74d30e"
     },
     {
       "slug": "plugin-development.html",
