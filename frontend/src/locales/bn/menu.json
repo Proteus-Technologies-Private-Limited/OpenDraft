@@ -451,6 +451,8 @@
     "revisionCoverSheetTip": "প্রতিটি সংশোধন রঙের জন্য একটি মেমো: পরিবর্তিত পৃষ্ঠা, নতুন ও বাদ দেওয়া দৃশ্য, PDF হিসেবে",
     "showSceneNumbers": "সিন নম্বর দেখান",
     "lockSceneNumbers": "সিন নম্বর লক করুন",
+    "letterScenes": "দৃশ্যে অক্ষর দিন (A, B, C)",
+    "letterScenesTip": "মাল্টি-ক্যামেরা স্ক্রিপ্টের মতো দৃশ্যগুলোর নাম A, B, C দিন। লক করা নম্বর যেমন আছে তেমনই থাকে।",
     "omitScene": "সিন বাদ দিন",
     "showElementNumbers": "এলিমেন্ট নম্বর দেখান",
     "lockElementNumbers": "এলিমেন্ট নম্বর লক করুন",

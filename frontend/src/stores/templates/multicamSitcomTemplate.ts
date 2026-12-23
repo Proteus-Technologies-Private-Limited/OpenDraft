@@ -5,7 +5,7 @@
  *  - Stage directions ALL CAPS + UNDERLINED
  *  - Scene headings ALL CAPS + UNDERLINED
  *  - Dialogue is double-spaced
- *  - Each scene starts on a new page
+ *  - Each scene starts on a new page, lettered A, B, C…
  *  - Scene character list (parenthesized, all-caps) immediately after scene heading
  *  - Page = ~30 sec of screen time (vs 60 sec for single-cam)
  */
@@ -46,6 +46,7 @@ export const MULTICAM_SITCOM_TEMPLATE: FormattingTemplate = {
   // 45 to 55 pages (2026); the Black List accepts 35 to 65, the lighter warning.
   lengthTarget: { minPages: 45, maxPages: 55, looseMinPages: 35, looseMaxPages: 65 },
   forceBreakBefore: ['newAct', 'sceneHeading'],
+  sceneLetters: true,
   lineHeightMultiplier: { dialogue: 2.0 },
   starterDocument: STARTER,
   rules: {

@@ -451,6 +451,8 @@
     "revisionCoverSheetTip": "Her revizyon rengi için bir not: değişen sayfalar, yeni ve çıkarılan sahneler, PDF olarak",
     "showSceneNumbers": "Sahne numaralarını göster",
     "lockSceneNumbers": "Sahne numaralarını kilitle",
+    "letterScenes": "Sahneleri harflendir (A, B, C)",
+    "letterScenesTip": "Sahneleri çok kameralı senaryolardaki gibi A, B, C diye adlandırır. Kilitli numaralar değişmez.",
     "omitScene": "Sahneyi çıkar",
     "showElementNumbers": "Öğe numaralarını göster",
     "lockElementNumbers": "Öğe numaralarını kilitle",

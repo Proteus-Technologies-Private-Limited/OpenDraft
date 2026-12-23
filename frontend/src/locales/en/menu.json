@@ -451,6 +451,8 @@
     "revisionCoverSheetTip": "A memo for each revision color: its changed pages, new scenes and omitted scenes, as a PDF",
     "showSceneNumbers": "Show Scene Numbers",
     "lockSceneNumbers": "Lock Scene Numbers",
+    "letterScenes": "Letter Scenes (A, B, C)",
+    "letterScenesTip": "Name scenes A, B, C, as multi-camera scripts do. Locked numbers stay as they are.",
     "omitScene": "Omit Scene",
     "showElementNumbers": "Show Element Numbers",
     "lockElementNumbers": "Lock Element Numbers",

@@ -63,6 +63,17 @@
       "name": "Musical",
       "description": "Musical teatral: la página de una obra de teatro con las letras en mayúsculas, las canciones numeradas por acto y escena, y los dúos uno al lado del otro.",
       "tagline": "Musical teatral (canciones, letras, dúos)"
+    },
+    "halfHourSingleCam": {
+      "name": "Comedia de media hora (cámara única)",
+      "description": "Guion televisivo de cámara única para comedias de media hora. Mismo aspecto que un guion de largometraje, con cold open, dos o tres actos y un tag corto opcional.",
+      "tagline": "Comedia de cámara única de media hora (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Serie vertical",
+      "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
+      "tagline": "Microdrama, episodios de 1 a 3 minutos",
+      "episode": "Episodio"
     }
   },
   "group": {

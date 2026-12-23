@@ -63,6 +63,17 @@
       "name": "Musical",
       "description": "Stage musical: the stage play page with lyrics in capitals, numbered songs listed by act and scene, and duets side by side.",
       "tagline": "Stage musical (songs, lyrics, duets)"
+    },
+    "halfHourSingleCam": {
+      "name": "Half-Hour Single-Cam",
+      "description": "Single-camera teleplay for half-hour comedies. Same look as a feature screenplay with a cold open, two or three acts and an optional short tag.",
+      "tagline": "Half-hour single-camera comedy (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Vertical Series",
+      "description": "Micro drama for phone screens: many one- to three-minute episodes in one script, each under a centred EPISODE heading, with screenplay elements below.",
+      "tagline": "Micro drama, episodes of 1 to 3 minutes",
+      "episode": "Episode"
     }
   },
   "group": {

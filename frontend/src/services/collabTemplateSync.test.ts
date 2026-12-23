@@ -67,6 +67,27 @@ describe('collaboration document format', () => {
     );
     expect(shared._pageLayout).toEqual(DEFAULT_PAGE_LAYOUT);
   });
+  it('shares whether scenes are lettered, and leaves it alone for a packet without it', () => {
+    useEditorStore.getState().setSceneLetters(true);
+    startCollabSync(mine, true);
+    expect(JSON.parse(mine.getMap<string>('metadata').get('documentFormat')!)._sceneLetters).toBe(true);
+    stopCollabSync();
+
+    useEditorStore.getState().setSceneLetters(false);
+    peer.getMap<string>('metadata').set('documentFormat', JSON.stringify({ ...JSON.parse(packet(null)), _sceneLetters: true }));
+    exchange();
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().sceneLetters).toBe(true);
+    stopCollabSync();
+
+    useEditorStore.getState().setSceneLetters(false);
+    const guest = new Y.Doc();
+    Y.applyUpdate(guest, Y.encodeStateAsUpdate(peer));
+    guest.getMap<string>('metadata').set('documentFormat', packet(null));
+    startCollabSync(guest, false);
+    expect(useEditorStore.getState().sceneLetters).toBe(false);
+    guest.destroy();
+  });
   it('restores a joining guest without replacing its same-id library template', () => {
     const own = format('Local');
     useFormattingTemplateStore.setState({

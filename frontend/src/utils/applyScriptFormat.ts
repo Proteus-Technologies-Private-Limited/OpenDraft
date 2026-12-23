@@ -34,6 +34,9 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   const previous = useFormattingTemplateStore.getState().getActiveTemplate();
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
   adoptTemplatePageLayout(tpl, previous);
+  // A new script in a format that letters its scenes starts lettered; the
+  // setting is the script's from here on, so a format change never renumbers it.
+  useEditorStore.getState().setSceneLetters(tpl?.sceneLetters === true);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast

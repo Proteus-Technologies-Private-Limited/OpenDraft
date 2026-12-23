@@ -354,7 +354,8 @@ import {
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
-import { elementLabel, elementDescription, revisionColorLabel } from '../editor/elementLabels';
+import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
@@ -598,6 +599,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSceneNumbersVisible,
     sceneNumbersLocked,
     setSceneNumbersLocked,
+    sceneLetters,
+    setSceneLetters,
     elementNumbersVisible,
     setElementNumbersVisible,
     pageLabels,
@@ -693,6 +696,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSceneNumbersVisible',
     'sceneNumbersLocked',
     'setSceneNumbersLocked',
+    'sceneLetters',
+    'setSceneLetters',
     'elementNumbersVisible',
     'setElementNumbersVisible',
     'pageLabels',
@@ -3934,7 +3939,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ...elementMenuRules.map((r) => {
               const spec = elementShortcutSpec(r.id, shortcutOverrides);
               return {
-                label: elementLabel(r.id, r.label),
+                label: templateElementLabel(activeTemplate, r.id),
                 shortcut: spec ? formatShortcut(spec) : undefined,
                 title: elementDescription(r.id),
                 action: () => setElement(r.id as any),
@@ -4445,6 +4450,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               action: () => setSceneNumbersLocked(!sceneNumbersLocked),
               // Unlocking is always allowed; locking needs numbers to lock.
               disabled: !sceneNumbersVisible && !sceneNumbersLocked,
+            },
+            {
+              icon: <FaListUl />,
+              ...check(sceneLetters, t('menu:tools.letterScenes')),
+              title: t('menu:tools.letterScenesTip'),
+              action: () => setSceneLetters(!sceneLetters),
             },
             {
               icon: <FaBan />, label: t('menu:tools.omitScene'),

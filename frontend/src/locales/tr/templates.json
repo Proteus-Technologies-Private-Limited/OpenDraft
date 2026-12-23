@@ -63,6 +63,17 @@
       "name": "Müzikal",
       "description": "Sahne müzikali: tiyatro sayfası, büyük harfli şarkı sözleri, perde ve sahneye göre numaralı şarkılar ve yan yana düetler.",
       "tagline": "Sahne müzikali (şarkılar, sözler, düetler)"
+    },
+    "halfHourSingleCam": {
+      "name": "Yarım saatlik tek kamera",
+      "description": "Yarım saatlik komediler için tek kameralı televizyon senaryosu. Soğuk açılış, iki ya da üç perde ve isteğe bağlı kısa kapanışla uzun metraj senaryo görünümünde.",
+      "tagline": "Yarım saatlik tek kameralı komedi (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Dikey dizi",
+      "description": "Telefon ekranları için mikro dizi: tek senaryoda bir ila üç dakikalık çok sayıda bölüm, her biri ortalanmış BÖLÜM başlığının altında, altında senaryo öğeleri.",
+      "tagline": "Mikro dizi, 1 ila 3 dakikalık bölümler",
+      "episode": "Bölüm"
     }
   },
   "group": {

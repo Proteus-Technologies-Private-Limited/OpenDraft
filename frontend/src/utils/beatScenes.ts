@@ -17,6 +17,7 @@
  * something links to it. Pasting a copy of a scene whose id is still in the
  * script drops the id from the copy (`sceneUidPastePlugin`).
  */
+import { scenePlaceNumber } from './scenePlace';
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model';
 import { uuid } from './uuid';
@@ -60,7 +61,7 @@ export function linkableScenes(doc: PmNode): LinkableScene[] {
       index,
       number: node.attrs.sceneNumber != null && String(node.attrs.sceneNumber).trim()
         ? String(node.attrs.sceneNumber)
-        : String(index + 1),
+        : scenePlaceNumber(index),
       heading: node.textContent.trim(),
       uid,
     });
