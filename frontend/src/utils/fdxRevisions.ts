@@ -9,7 +9,7 @@
  * list — the order a production issues them in.
  */
 import {
-  REVISION_COLORS, DEFAULT_REVISION_MARK, DEFAULT_REVISION_SETTINGS, cleanMark, findRevisionColor,
+  REVISION_COLORS, DEFAULT_REVISION_MARK, cleanMark, findRevisionColor,
   type RevisionSettings,
 } from '../editor/revisionColors';
 
@@ -115,13 +115,12 @@ export function parseFDXRevisions(xmlDoc: Pick<Document, 'getElementsByTagName'>
     colorById,
     mode: block.getAttribute('RevisionMode') === 'Yes',
     color: (activeId && colorById.get(activeId)) || null,
+    // No `sequence`: the order is worked out from the colours when the script
+    // is read (readRevisionState), the same way as for a saved script.
     settings: {
-      ...DEFAULT_REVISION_SETTINGS,
       markChar,
       marks: perRevision,
       colorPages: block.getAttribute('ShowPageColor') === 'Yes',
-      // A file revised in the classic 2nd colours carries on in them.
-      sequence: [...colorById.values()].some((c) => findRevisionColor(c)?.classic) ? 'classic' : 'standard',
     },
     colors: [...colorById.values()],
   };

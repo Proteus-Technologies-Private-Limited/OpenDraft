@@ -297,7 +297,7 @@ import {
   FaLanguage,
   FaMapMarkerAlt,
 } from 'react-icons/fa';
-import { nextRevisionColor, pickerColors } from '../editor/revisionColors';
+import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
@@ -1505,8 +1505,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
-  const revisionSequence = useEditorStore((s) => s.revisionSettings.sequence);
   const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
   const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -4331,7 +4331,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
               icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
-              children: pickerColors(revisionSequence ?? 'standard', [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
+              children: pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
                 ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),

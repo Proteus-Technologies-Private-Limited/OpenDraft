@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { revisionColorLabel } from '../editor/elementLabels';
 import {
-  DEFAULT_REVISION_MARK, cleanMark, pickerColors, type RevisionSequence, type RevisionSettings,
+  DEFAULT_REVISION_MARK, cleanMark, pickerColors, revisionSequenceFor, type RevisionSequence, type RevisionSettings,
 } from '../editor/revisionColors';
 
 interface Props {
@@ -27,8 +27,9 @@ const RevisionSettingsDialog: React.FC<Props> = ({ onClose }) => {
   const [markChar, setMarkChar] = useState(current.markChar);
   const [marks, setMarks] = useState<Record<string, string>>({ ...current.marks });
   const [colorPages, setColorPages] = useState(current.colorPages);
-  const [sequence, setSequence] = useState<RevisionSequence>(current.sequence ?? 'standard');
   const revisionColor = useEditorStore((s) => s.revisionColor);
+  // A script whose settings name no order (a peer on an older build) shows the one its colours imply.
+  const [sequence, setSequence] = useState<RevisionSequence>(() => revisionSequenceFor(current, revisionColor, revisionHistory));
   const [error, setError] = useState<string | null>(null);
 
   // The colours this script has used first, then the rest of the sequence.

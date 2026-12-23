@@ -8,6 +8,8 @@ import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
 import { exportFDX } from './fdxExporter';
 import { colorFromPageColor, colorFromRevisionName, parseFDXRevisions } from './fdxRevisions';
+import { readRevisionState } from './revisionState';
+import { nextRevisionColor } from '../editor/revisionColors';
 import { exportFountain } from './fountainExporter';
 import { parseFountain } from './fountainParser';
 import { exportOSF } from './osfExporter';
@@ -70,6 +72,25 @@ describe('Final Draft revisions read back', () => {
     // The run IDs point at the same colours.
     const ids = [...out.matchAll(/RevisionID="(\d+)"/g)].map((m) => m[1]).filter((id) => id !== '0');
     expect(ids.map((id) => r.colorById.get(id))).toEqual(['Blue', 'Pink']);
+  });
+
+  it('leaves the colour order to the colours, so a re-imported script keeps its own', () => {
+    const roundTrip = (color: string) => {
+      const out = exportFDX(
+        doc({ type: 'action', content: [rev('Changed.', color)] }),
+        't', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined,
+        { mode: true, color, settings: { markChar: '*', marks: {}, colorPages: false } },
+      );
+      const r = parseFDXRevisions(xml(out))!;
+      expect(r.settings.sequence).toBeUndefined();
+      // As importScreenplay stores it, then reads it back.
+      const s = readRevisionState({ _revisionColor: r.color, _revisionHistory: r.colors.map((c) => ({ color: c, date: '' })), _revisionSettings: r.settings });
+      return nextRevisionColor(s.revisionColor, s.revisionSettings.sequence);
+    };
+    // A script on Cherry with no 2nd colour yet still goes to 2nd Blue, as on a library load.
+    expect(roundTrip('Cherry')).toBe('2nd Blue');
+    expect(roundTrip('2nd Blue')).toBe('2nd Pink');
+    expect(roundTrip('Tan')).toBe('Double White');
   });
 
   it('falls back on list order for revisions named nothing it knows', () => {

@@ -136,10 +136,10 @@ function standardIndex(c: RevisionColor): number {
  * The colour after `current` in the script's order. After the last it stays
  * on the last — a production that runs past it names its own colours.
  */
-export function nextRevisionColor(current: string | null | undefined, sequence: RevisionSequence = 'standard'): string {
+export function nextRevisionColor(current: string | null | undefined, sequence?: RevisionSequence): string {
   const c = findRevisionColor(current);
   if (!c) return REVISION_COLORS[0].name;
-  if (sequence === 'classic') {
+  if ((sequence ?? inferRevisionSequence([current])) === 'classic') {
     const i = CLASSIC.indexOf(c);
     if (i >= 0) return CLASSIC[Math.min(i + 1, CLASSIC.length - 1)].name;
   }
@@ -171,16 +171,30 @@ export function pickerColors(sequence: RevisionSequence, used: Iterable<string |
 }
 
 /**
- * The order a script saved without one follows: classic when it was already
- * being revised (any colour past White in its history, or a current colour
- * past White), standard otherwise.
+ * The order a script that names none follows, from the colours it has used:
+ * standard when one of them is only in the standard order (Tan, a Double or
+ * Triple), classic when it was otherwise already being revised (any colour
+ * past White), and standard for a script not yet revised.
  */
 export function inferRevisionSequence(colors: Iterable<string | null | undefined>): RevisionSequence {
+  let revised = false;
   for (const c of colors) {
+    if (!c) continue;
     const found = findRevisionColor(c);
-    if (c && (!found || found.slug !== 'white')) return 'classic';
+    if (found && !CLASSIC.includes(found)) return 'standard';
+    if (!found || found.slug !== 'white') revised = true;
   }
-  return 'standard';
+  return revised ? 'classic' : 'standard';
+}
+
+/** The order a script follows: the one its settings name, else the one its
+ *  colours imply (a peer on an older build sends settings without one). */
+export function revisionSequenceFor(
+  settings: Pick<RevisionSettings, 'sequence'> | null | undefined,
+  current: string | null | undefined,
+  history: ReadonlyArray<{ color: string }> = [],
+): RevisionSequence {
+  return settings?.sequence ?? inferRevisionSequence([current, ...history.map((h) => h.color)]);
 }
 
 /** The latest round among `colors` — the one a line or page is marked for. */

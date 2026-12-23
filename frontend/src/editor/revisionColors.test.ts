@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   REVISION_COLORS, findRevisionColor, inferRevisionSequence, latestRevision, nextRevisionColor,
-  normalizeRevisionSettings, pickerColors, revisionPaper, revisionRank, revisionSlug,
+  normalizeRevisionSettings, pickerColors, revisionPaper, revisionRank, revisionSequenceFor, revisionSlug,
 } from './revisionColors';
 
 const names = (list: ReadonlyArray<{ name: string }>) => list.map((c) => c.name);
@@ -9,7 +9,7 @@ const names = (list: ReadonlyArray<{ name: string }>) => list.map((c) => c.name)
 describe('the standard revision order', () => {
   it('runs White … Cherry, Tan, then Double White to Double Tan, then Triple', () => {
     const order: string[] = ['White'];
-    while (order.length < 30) order.push(nextRevisionColor(order[order.length - 1]));
+    while (order.length < 30) order.push(nextRevisionColor(order[order.length - 1], 'standard'));
     expect(order.slice(8, 13)).toEqual(['Cherry', 'Tan', 'Double White', 'Double Blue', 'Double Pink']);
     expect(order[20]).toBe('Triple White');
     expect(order[29]).toBe('Triple Tan');
@@ -60,6 +60,16 @@ describe('scripts revised in the classic order', () => {
     expect(inferRevisionSequence(['White'])).toBe('standard');
     expect(inferRevisionSequence([])).toBe('standard');
     expect(inferRevisionSequence(['White', 'Cherry'])).toBe('classic');
+    // A colour only the standard order has settles it.
+    expect(inferRevisionSequence(['Cherry', 'Tan'])).toBe('standard');
+  });
+
+  it('is worked out whenever settings name no order, as from a peer on an older build', () => {
+    expect(revisionSequenceFor({}, 'Cherry', [{ color: 'Blue' }])).toBe('classic');
+    expect(revisionSequenceFor({ sequence: 'standard' }, 'Cherry')).toBe('standard');
+    expect(revisionSequenceFor(null, 'White')).toBe('standard');
+    // With no order given at all, Next Revision Color goes by the colour it is on.
+    expect(nextRevisionColor('Cherry')).toBe('2nd Blue');
   });
 
   it('keeps a mark saved under a 2nd name under that name', () => {

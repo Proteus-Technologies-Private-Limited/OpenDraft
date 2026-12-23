@@ -18,7 +18,7 @@ import {
   type ColorTheme, type ColorThemeState, type ThemePages,
 } from '../utils/colorThemes';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
-import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, type RevisionSettings } from '../editor/revisionColors';
+import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, revisionSequenceFor, type RevisionSettings } from '../editor/revisionColors';
 import { spellChecker, PROJECT_DICT_TARGET } from '../editor/spellchecker';
 import { findLanguage, urlsFor } from '../editor/languageCatalog';
 import { isPhoneDevice } from '../utils/phoneDevice';
@@ -1879,7 +1879,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     revisionHistory: st.revisionMode ? withRevisionColor(st.revisionHistory, color) : st.revisionHistory,
   })),
   advanceRevisionColor: () => set((st) => {
-    const color = nextRevisionColor(st.revisionColor, st.revisionSettings.sequence);
+    const color = nextRevisionColor(st.revisionColor, revisionSequenceFor(st.revisionSettings, st.revisionColor, st.revisionHistory));
     return { revisionMode: true, revisionColor: color, revisionHistory: withRevisionColor(st.revisionHistory, color) };
   }),
   setRevisionHistory: (h) => set({ revisionHistory: h }),
