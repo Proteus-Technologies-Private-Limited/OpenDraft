@@ -262,7 +262,9 @@
     "spellCheck": "বানান পরীক্ষা…",
     "autoWritingSuggestions": "স্বয়ংক্রিয় লেখার পরামর্শ",
     "writingSuggestions": "লেখার পরামর্শ…",
-    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…"
+    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…",
+    "sceneVersions": "দৃশ্যের সংস্করণ…",
+    "sceneVersionsTip": "যেসব দৃশ্যের অন্য সংস্করণ আছে তার তালিকা, সেগুলোর মধ্যে বদলান ও তালিকা কপি করুন"
   },
   "format": {
     "format": "ফরম্যাট",

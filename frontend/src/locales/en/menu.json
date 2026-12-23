@@ -262,7 +262,9 @@
     "spellCheck": "Spell Check…",
     "autoWritingSuggestions": "Auto Writing Suggestions",
     "writingSuggestions": "Writing Suggestions…",
-    "grammarSpellingSettings": "Grammar & Spelling Settings…"
+    "grammarSpellingSettings": "Grammar & Spelling Settings…",
+    "sceneVersions": "Scene Versions…",
+    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list"
   },
   "format": {
     "format": "Format",

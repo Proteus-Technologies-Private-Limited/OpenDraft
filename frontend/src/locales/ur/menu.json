@@ -262,7 +262,9 @@
     "spellCheck": "املا کی جانچ…",
     "autoWritingSuggestions": "خودکار تحریری تجاویز",
     "writingSuggestions": "تحریری تجاویز…",
-    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…"
+    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…",
+    "sceneVersions": "منظر کے ورژن…",
+    "sceneVersionsTip": "وہ مناظر دکھائیں جن کے دوسرے ورژن ہیں، ان میں بدلیں اور فہرست کاپی کریں"
   },
   "format": {
     "format": "فارمیٹ",

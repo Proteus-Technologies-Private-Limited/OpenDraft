@@ -250,5 +250,20 @@
       "comment": "Comment",
       "other": "Annotation"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Scene Versions",
+    "versionsIntro": "Scenes with more than one version. The version showing is the one in the script.",
+    "versionsEmpty": "No scene has another version yet. Add one with {{path}}.",
+    "number": "Scene",
+    "heading": "Heading",
+    "version": "Version",
+    "versionOf": "{{version}} of {{count}}",
+    "previous": "Previous version of {{heading}}",
+    "next": "Next version of {{heading}}",
+    "goTo": "Go to scene {{number}}",
+    "copy": "Copy to Clipboard",
+    "copyFailed": "Could not copy the list",
+    "copied": "List copied"
   }
 }

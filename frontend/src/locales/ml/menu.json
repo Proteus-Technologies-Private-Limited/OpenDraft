@@ -262,7 +262,9 @@
     "spellCheck": "അക്ഷരത്തെറ്റ് പരിശോധന…",
     "autoWritingSuggestions": "ഓട്ടോ എഴുത്ത് നിർദേശങ്ങൾ",
     "writingSuggestions": "എഴുത്ത് നിർദേശങ്ങൾ…",
-    "grammarSpellingSettings": "വ്യാകരണ, അക്ഷരത്തെറ്റ് ക്രമീകരണങ്ങൾ…"
+    "grammarSpellingSettings": "വ്യാകരണ, അക്ഷരത്തെറ്റ് ക്രമീകരണങ്ങൾ…",
+    "sceneVersions": "രംഗ പതിപ്പുകൾ…",
+    "sceneVersionsTip": "മറ്റ് പതിപ്പുകളുള്ള രംഗങ്ങളുടെ പട്ടിക, അവയ്ക്കിടയിൽ മാറുക, പട്ടിക പകർത്തുക"
   },
   "format": {
     "format": "ഫോർമാറ്റ്",

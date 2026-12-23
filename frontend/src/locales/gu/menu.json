@@ -262,7 +262,9 @@
     "spellCheck": "જોડણી તપાસો…",
     "autoWritingSuggestions": "ઑટો લેખન સૂચનો",
     "writingSuggestions": "લેખન સૂચનો…",
-    "grammarSpellingSettings": "વ્યાકરણ અને જોડણી સેટિંગ્સ…"
+    "grammarSpellingSettings": "વ્યાકરણ અને જોડણી સેટિંગ્સ…",
+    "sceneVersions": "દૃશ્ય સંસ્કરણો…",
+    "sceneVersionsTip": "જે દૃશ્યોનાં બીજાં સંસ્કરણ છે તેની યાદી, તેમની વચ્ચે બદલો અને યાદી કૉપી કરો"
   },
   "format": {
     "format": "ફૉર્મેટ",

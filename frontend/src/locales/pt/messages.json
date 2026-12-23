@@ -441,6 +441,14 @@
         "passes": "Passa",
         "line": "Primeira fala"
       }
+    },
+    "omitted": {
+      "label": "Cenas omitidas",
+      "description": "As cenas cortadas com Omitir cena, pelo número que mantêm, com a cena que vem antes",
+      "columns": {
+        "scene": "Cena",
+        "follows": "Depois de"
+      }
     }
   },
   "backup": {
