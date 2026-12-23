@@ -435,6 +435,8 @@
     "clearRevisionMarks": "ریوژن کے نشان صاف کریں…",
     "revisionSettings": "ریوژن کی ترتیبات…",
     "revisionSettingsTip": "ریوژن کا نشان، ہر ریوژن کا ایک نشان، اور رنگین صفحات",
+    "revisionCoverSheet": "نظرثانی کا سرورق…",
+    "revisionCoverSheetTip": "ہر نظرثانی رنگ کے لیے ایک یادداشت: بدلے ہوئے صفحات، نئے اور حذف شدہ مناظر، PDF میں",
     "showSceneNumbers": "سین نمبر دکھائیں",
     "lockSceneNumbers": "سین نمبر مقفل کریں",
     "omitScene": "سین چھوڑ دیں",

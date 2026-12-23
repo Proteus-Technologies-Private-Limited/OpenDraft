@@ -181,10 +181,13 @@
     "buff": "Devetüyü",
     "salmon": "Somon",
     "cherry": "Vişne",
+    "tan": "Ten rengi",
     "secondBlue": "2. mavi",
     "secondPink": "2. pembe",
     "secondYellow": "2. sarı",
-    "secondGreen": "2. yeşil"
+    "secondGreen": "2. yeşil",
+    "double": "{{color}} (2. tur)",
+    "triple": "{{color}} (3. tur)"
   },
   "blocked": {
     "formatCompatibility": "Biçimlendirme önerileri için uyumlu bir işbirliği sunucusu ve istemciler gerekir. Metin önerileri yine de kullanılabilir.",

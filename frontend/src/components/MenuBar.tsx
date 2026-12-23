@@ -300,8 +300,9 @@ import {
   FaLanguage,
   FaMapMarkerAlt,
 } from 'react-icons/fa';
-import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
+import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
+import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
@@ -351,7 +352,7 @@ import {
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementLabel, elementDescription, revisionColorLabel } from '../editor/elementLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
@@ -1508,6 +1509,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
+  const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
@@ -2606,6 +2610,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
       console.error('Revised-pages PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Production → Revision Cover Sheet: which printed pages carry
+   *  which revisions, from the same layout the PDF and Print use. */
+  const loadRevisedPages = useCallback(async () => {
+    if (!editor) return { doc: { type: 'doc', content: [] } as JSONContent, pages: [] };
+    const json = exportJSON(editor);
+    const { revisedPages } = await renderPDF(json, documentTitle || 'Untitled', pageLayout, {
+      ...pdfOptions(json),
+      showRevisionMarks: true,
+    });
+    return { doc: json, pages: revisedPages ?? [] };
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
@@ -4334,18 +4350,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
-              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColor }),
-              children: REVISION_COLORS.map((c) => ({
-                ...check(c.name === revisionColor, c.name, true),
+              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
+              children: pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
+                ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),
             },
             {
               icon: <FaStepForward />, label: t('menu:tools.nextRevisionColor'),
-              title: t('menu:tools.nextRevisionColorTip', { color: nextRevisionColor(revisionColor) }),
+              title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor, revisionSequence)) }),
               action: () => {
                 advanceRevisionColor();
-                showToast(t('menu:toasts.revisingIn', { color: useEditorStore.getState().revisionColor }), 'info');
+                showToast(t('menu:toasts.revisingIn', { color: revisionColorLabel(useEditorStore.getState().revisionColor) }), 'info');
               },
             },
             {
@@ -4358,6 +4374,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               icon: <FaSlidersH />, label: t('menu:tools.revisionSettings'),
               title: t('menu:tools.revisionSettingsTip'),
               action: () => setRevisionSettingsOpen(true),
+            },
+            {
+              icon: <FaFilePdf />, label: t('menu:tools.revisionCoverSheet'),
+              title: t('menu:tools.revisionCoverSheetTip'),
+              action: () => setCoverSheetOpen(true),
+              disabled: !editor,
             },
             { separator: true, label: '' },
             {
@@ -6011,6 +6033,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <ScriptProfileDialog
         onClose={() => useEditorStore.getState().setScriptProfileOpen(false)}
         getDoc={getEditorDoc}
+      />
+    )}
+    {coverSheetOpen && (
+      <RevisionCoverSheetDialog
+        onClose={() => setCoverSheetOpen(false)}
+        load={loadRevisedPages}
+        scriptTitle={documentTitle}
+        pageWidthPt={pageLayout.pageWidth * 72}
+        pageHeightPt={pageLayout.pageHeight * 72}
       />
     )}
     {revisionSettingsOpen && (

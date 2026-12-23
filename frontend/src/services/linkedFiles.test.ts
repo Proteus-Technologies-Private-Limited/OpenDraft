@@ -546,6 +546,15 @@ describe('merging what a file format cannot carry', () => {
       { type: 'doc', content: [{ type: 'action' }], _notes: ['n'], _revisionMode: false, other: 'x' },
     );
     expect(merged).toEqual({ type: 'doc', content: [], _revisionMode: true, _notes: ['n'] });
+
+    // An .fdx says nothing about the colour order, so the library's stays; the
+    // marks are the file's, and an order the file does give wins.
+    const marks = { markChar: '+', marks: {}, colorPages: false };
+    const library = { _revisionSettings: { markChar: '*', marks: {}, colorPages: true, sequence: 'standard' } };
+    expect(lf.mergeKeptMetadata({ _revisionSettings: marks }, library)._revisionSettings).toEqual({ ...marks, sequence: 'standard' });
+    expect(lf.mergeKeptMetadata({ _revisionSettings: { ...marks, sequence: 'classic' } }, library)._revisionSettings)
+      .toEqual({ ...marks, sequence: 'classic' });
+    expect(lf.mergeKeptMetadata({ _revisionSettings: marks }, {})._revisionSettings).toEqual(marks);
   });
 
   it('takes only the language from a Fountain or FDX file, keeping pacing, genres and spacing', () => {

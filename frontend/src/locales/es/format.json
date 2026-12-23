@@ -99,8 +99,32 @@
     "perRevision": "Marca de cada revisión",
     "perRevisionHelp": "Deja una revisión en blanco para usar la marca de arriba. Una línea con más de una revisión muestra la marca de la más reciente.",
     "markFor": "Marca de la revisión {{color}}",
+    "sequence": "Orden de colores",
+    "sequenceStandard": "Estándar: … Cereza, Tostado, Blanco doble, Azul doble …",
+    "sequenceClassic": "Clásico: … Cereza, 2.º azul, 2.º rosa, 2.º amarillo, 2.º verde",
+    "sequenceHelp": "El orden que sigue Siguiente color de revisión. Los guiones que ya se estaban revisando mantienen el orden clásico; los colores ya usados conservan su nombre en ambos casos.",
     "colorPages": "Imprimir las páginas revisadas en papel de color",
-    "colorPagesHelp": "El PDF y la impresión tiñen cada página revisada con el color de su última revisión, para distinguirla sin papel de color."
+    "colorPagesHelp": "El PDF y la impresión tiñen cada página revisada con el color de su última revisión, para distinguirla sin papel de color.",
+    "cover": {
+      "title": "Hoja de portada de revisión",
+      "help": "Enumera las páginas, escenas nuevas y escenas omitidas de cada revisión, para enviarla encima de las páginas revisadas.",
+      "loading": "Maquetando las páginas…",
+      "empty": "Este guion aún no tiene marcas de revisión. Se añaden mientras el modo de revisión está activado.",
+      "revision": "Revisión",
+      "all": "Todas las revisiones",
+      "heading": "Revisión {{color}}",
+      "date": "Fecha",
+      "datePrinted": "Fecha: {{date}}",
+      "pages": "Páginas revisadas",
+      "newScenes": "Escenas nuevas",
+      "omittedScenes": "Escenas omitidas",
+      "none": "Ninguna",
+      "notes": "Nota para incluir (opcional)",
+      "notesHeading": "Notas",
+      "export": "Exportar PDF",
+      "failed": "No se pudo crear la hoja de portada: {{message}}",
+      "untitled": "Sin título"
+    }
   },
   "moresContds": {
     "title": "Mores y continuaciones",

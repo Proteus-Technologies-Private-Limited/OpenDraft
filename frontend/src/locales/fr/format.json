@@ -99,8 +99,32 @@
     "perRevision": "Marque pour chaque révision",
     "perRevisionHelp": "Laissez une révision vide pour utiliser la marque ci-dessus. Une ligne portant plusieurs révisions affiche la marque de la plus récente.",
     "markFor": "Marque de la révision {{color}}",
+    "sequence": "Ordre des couleurs",
+    "sequenceStandard": "Standard : … Cerise, Fauve, Blanc double, Bleu double …",
+    "sequenceClassic": "Classique : … Cerise, 2e bleu, 2e rose, 2e jaune, 2e vert",
+    "sequenceHelp": "L’ordre que suit Couleur de révision suivante. Les scripts déjà en révision gardent l’ordre classique ; les couleurs déjà utilisées gardent leur nom dans les deux cas.",
     "colorPages": "Imprimer les pages révisées sur du papier de couleur",
-    "colorPagesHelp": "Le PDF et l’impression teintent chaque page révisée de la couleur de sa dernière révision, pour les distinguer sans papier de couleur."
+    "colorPagesHelp": "Le PDF et l’impression teintent chaque page révisée de la couleur de sa dernière révision, pour les distinguer sans papier de couleur.",
+    "cover": {
+      "title": "Page de garde de révision",
+      "help": "Liste les pages, les nouvelles scènes et les scènes supprimées de chaque révision, à joindre en tête des pages révisées.",
+      "loading": "Mise en page en cours…",
+      "empty": "Ce script n’a pas encore de marques de révision. Elles sont ajoutées quand le mode Révision est activé.",
+      "revision": "Révision",
+      "all": "Toutes les révisions",
+      "heading": "Révision {{color}}",
+      "date": "Date",
+      "datePrinted": "Date : {{date}}",
+      "pages": "Pages révisées",
+      "newScenes": "Nouvelles scènes",
+      "omittedScenes": "Scènes supprimées",
+      "none": "Aucune",
+      "notes": "Note à inclure (facultatif)",
+      "notesHeading": "Notes",
+      "export": "Exporter en PDF",
+      "failed": "Impossible de créer la page de garde : {{message}}",
+      "untitled": "Sans titre"
+    }
   },
   "moresContds": {
     "title": "(MORE) et CONT'D",
