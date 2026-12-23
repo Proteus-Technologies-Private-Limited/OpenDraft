@@ -281,7 +281,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const hasSelection = !savedSelection.current.empty;
 
   // Context-sensitive: show dual dialogue for character/dialogue/parenthetical
-  const showDualDialogue = ['character', 'dialogue', 'parenthetical'].includes(currentNodeType);
+  const showDualDialogue = ['character', 'dialogue', 'parenthetical', 'lyrics'].includes(currentNodeType);
   // Context-sensitive: show scene properties for scene headings
   const showSceneProps = currentNodeType === 'sceneHeading';
   // Context-sensitive: show character profile for character/dialogue/parenthetical

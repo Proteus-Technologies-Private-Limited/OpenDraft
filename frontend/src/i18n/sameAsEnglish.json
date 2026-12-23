@@ -53,6 +53,7 @@
   "story:timeline.beatCount_other",
   "story:timeline.beats",
   "templates:group.audio",
+  "templates:system.musical.name",
   "toolbar:fontPicker.group.cjk",
   "tools:authorship.hoursMinutes",
   "tools:authorship.minutes",
@@ -109,6 +110,7 @@
   "format:revisions.cover.notesHeading",
   "format:titlePage.contact",
   "format:titlePage.copyright",
+  "format:titlePage.genre",
   "format:titlePage.notes",
   "menu:diagnostics.version",
   "menu:file.versions",
@@ -277,7 +279,8 @@
   "tools:tableRead.kinds.transition",
   "tools:tableRead.pause",
   "tools:tableRead.toggles.action",
-  "tools:tableRead.toggles.transitions"
+  "tools:tableRead.toggles.transitions",
+  "format:pageSetup.pages"
  ],
  "pt": [
   "addons:assistant.settings.addressExamples",
@@ -338,6 +341,7 @@
   "story:tags.pendingTag",
   "story:timeline.beatCount_other",
   "story:timeline.beats",
+  "templates:system.musical.name",
   "templates:system.podcast.name",
   "toolbar:fontPicker.group.cjk",
   "toolbar:layout.items.layout.label",

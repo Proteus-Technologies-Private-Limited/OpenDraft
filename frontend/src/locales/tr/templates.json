@@ -53,6 +53,16 @@
       "name": "Öykü",
       "description": "Standart taslak biçiminde bir öykü: başlık sayfasının üstünde iletişim bilgileri ve sözcük sayısı, çift aralıklı paragraflar, sahneler arasında # ve soyadı / başlık / sayfa üst bilgisi.",
       "tagline": "Öykü taslağı (Shunn), çift aralıklı, sözcük sayısı üstte"
+    },
+    "stagePlayUk": {
+      "name": "Tiyatro Oyunu (BK)",
+      "description": "İngiliz düzeninde tiyatro metni: karakter adları sol kenarda, replik yanlarında.",
+      "tagline": "Tiyatro metni, İngiliz düzeni (adlar repliğin yanında)"
+    },
+    "musical": {
+      "name": "Müzikal",
+      "description": "Sahne müzikali: tiyatro sayfası, büyük harfli şarkı sözleri, perde ve sahneye göre numaralı şarkılar ve yan yana düetler.",
+      "tagline": "Sahne müzikali (şarkılar, sözler, düetler)"
     }
   },
   "group": {
@@ -202,7 +212,8 @@
       "animation11": "Animasyon, 11 dakika: {{minPages}}–{{maxPages}}",
       "animation22": "Animasyon, 22 dakika: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder; ikisi arasında uyarı daha hafiftir."
+    "lengthLoose": "Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder; ikisi arasında uyarı daha hafiftir.",
+    "newPageFromLayout": "Bu senaryo her “{{label}}” ögesini de yeni bir sayfada başlatır; Biçim › Sayfa Yapısı’nda ayarlanır."
   },
   "select": {
     "title": "Senaryo biçimi / şablon",

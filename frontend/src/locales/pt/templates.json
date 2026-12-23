@@ -53,6 +53,16 @@
       "name": "Conto",
       "description": "Um conto em formato de manuscrito padrão: contactos e contagem de palavras no topo da folha de rosto, parágrafos em espaço duplo, # entre cenas e um cabeçalho com apelido / título / página.",
       "tagline": "Manuscrito de conto (Shunn), espaço duplo, contagem de palavras no topo"
+    },
+    "stagePlayUk": {
+      "name": "Peça de teatro (Reino Unido)",
+      "description": "Texto teatral no formato britânico: nomes das personagens na margem esquerda e a fala ao lado.",
+      "tagline": "Texto teatral, formato britânico (nomes ao lado da fala)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Musical de palco: a página de uma peça com as letras em maiúsculas, canções numeradas por ato e cena e duetos lado a lado.",
+      "tagline": "Musical de palco (canções, letras, duetos)"
     }
   },
   "group": {
@@ -204,7 +214,8 @@
       "animation11": "Animação, 11 minutos: {{minPages}}–{{maxPages}}",
       "animation22": "Animação, 22 minutos: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Muitos concursos aceitam de {{looseMinPages}} a {{looseMaxPages}} páginas; entre as duas faixas o aviso é mais leve."
+    "lengthLoose": "Muitos concursos aceitam de {{looseMinPages}} a {{looseMaxPages}} páginas; entre as duas faixas o aviso é mais leve.",
+    "newPageFromLayout": "Este guião também começa cada «{{label}}» numa página nova, definido em Formatar › Configurar página."
   },
   "select": {
     "title": "Formato de roteiro / Modelo",

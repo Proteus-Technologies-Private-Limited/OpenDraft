@@ -53,6 +53,16 @@
       "name": "Short Story",
       "description": "A short story in standard manuscript format: contact details and word count at the top of the title page, double-spaced paragraphs, # between scenes, and a surname / title / page running head.",
       "tagline": "Short story manuscript (Shunn), double-spaced, word count on top"
+    },
+    "stagePlayUk": {
+      "name": "Stage Play (UK)",
+      "description": "Theater script in the UK layout: character names at the left margin with the speech hanging beside them.",
+      "tagline": "Theater script, UK layout (names beside the speech)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Stage musical: the stage play page with lyrics in capitals, numbered songs listed by act and scene, and duets side by side.",
+      "tagline": "Stage musical (songs, lyrics, duets)"
     }
   },
   "group": {
@@ -202,7 +212,8 @@
       "animation11": "Animation, 11 minutes: {{minPages}}–{{maxPages}}",
       "animation22": "Animation, 22 minutes: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter."
+    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter.",
+    "newPageFromLayout": "This script also starts every “{{label}}” on a new page, set in Format › Page Setup."
   },
   "select": {
     "title": "Script Format / Template",

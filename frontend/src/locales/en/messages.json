@@ -405,6 +405,16 @@
       "name": "Name",
       "email": "Email"
     },
+    "musicalNumbers": {
+      "label": "Musical Numbers",
+      "description": "Every song by act and scene, with who sings it",
+      "columns": {
+        "act": "Act",
+        "scene": "Scene",
+        "song": "Song",
+        "singers": "Sung by"
+      }
+    },
     "characterArcs": {
       "label": "Character Arcs",
       "description": "Where each character stands in each scene, from Tools → Character Arcs",

@@ -45,6 +45,16 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.stagePlay.description'),
     tagline: () => t('templates:system.stagePlay.tagline'),
   },
+  __stage_play_uk__: {
+    name: () => t('templates:system.stagePlayUk.name'),
+    description: () => t('templates:system.stagePlayUk.description'),
+    tagline: () => t('templates:system.stagePlayUk.tagline'),
+  },
+  __musical__: {
+    name: () => t('templates:system.musical.name'),
+    description: () => t('templates:system.musical.description'),
+    tagline: () => t('templates:system.musical.tagline'),
+  },
   __radio_play__: {
     name: () => t('templates:system.radioPlay.name'),
     description: () => t('templates:system.radioPlay.description'),

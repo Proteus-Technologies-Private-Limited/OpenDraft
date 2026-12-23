@@ -48,7 +48,7 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage, elementIdOf } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
@@ -270,7 +270,7 @@ export function headerFooterParts(
   totalPages?: number,
 ): HeaderFooterPart[] {
   if (!template) return [];
-  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\})/gi;
+  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\}|\{act-scene-page\})/gi;
   const out: HeaderFooterPart[] = [];
   let lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -278,7 +278,9 @@ export function headerFooterParts(
   while ((m = tokenRe.exec(template)) !== null) {
     pushText(template.slice(lastIndex, m.index));
     const token = m[0].toLowerCase();
-    if (token === '{page}') out.push({ field: 'page' });
+    // Word has one header per section, not per page, so it cannot print each
+    // page's act and scene: {act-scene-page} keeps the part it can, the number.
+    if (token === '{page}' || token === '{act-scene-page}') out.push({ field: 'page' });
     else if (token === '{pages}') {
       if (typeof totalPages === 'number') pushText(String(totalPages));
       else out.push({ field: 'pages' });
@@ -826,7 +828,7 @@ export async function exportDocx(
   }
 
   // Element ids the active template requires to start a new page (e.g. TV newAct).
-  const forceBreakIds = getForceBreakIds();
+  const forceBreakIds = withLayoutBreaks(getForceBreakIds(), layout);
   // Blank lines before each element, from the same template the editor
   // paginates with — resolved once so the whole document uses one answer.
   const spaceBeforeLines = getSpaceBefore();
@@ -848,7 +850,7 @@ export async function exportDocx(
     // paragraph on top of it would leave a blank sheet in between.
     // The template's forced-break elements and the per-element "start on new
     // page" flag still each open a page of their own.
-    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds);
+    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds, printingIdBefore(bodyNodes, i));
     // A speech beside its name (utils/speechBeside): a borderless two-column
     // table, the name in the left cell and the whole speech in the right, so
     // Word puts them on one line and wraps each in its own column.

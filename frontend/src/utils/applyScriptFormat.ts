@@ -10,8 +10,8 @@
 
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
-import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
+import { INDUSTRY_STANDARD_ID, type FormattingTemplate } from '../stores/formattingTypes';
+import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
 
 const DEFAULT_DOC = {
   type: 'doc',
@@ -31,10 +31,9 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   }
   // Industry Standard is the implicit default — store represents it as null.
   const idForStore = tpl && templateId !== INDUSTRY_STANDARD_ID ? templateId : null;
+  const previous = useFormattingTemplateStore.getState().getActiveTemplate();
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
-  // A format's own page layout (the Short Story's running head) is where its
-  // new script starts; the script keeps it as its own from here on.
-  if (tpl?.pageLayout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...tpl.pageLayout });
+  adoptTemplatePageLayout(tpl, previous);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast
@@ -51,4 +50,30 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
     }
   }
   editor.commands.setContent(DEFAULT_DOC as unknown as Parameters<Editor['commands']['setContent']>[0], true);
+}
+
+/**
+ * Give a script that is starting on `tpl` the page settings the format brings
+ * with it — a stage play's (Cont.) and act-scene-page header. Only for a new or
+ * empty script: the page settings are the document's, and a format applied to
+ * a script with content restyles it without touching them.
+ *
+ * Settings the `previous` format brought and the writer left as they were go
+ * back to the defaults, so a play's (Cont.), header and scene breaks never carry
+ * into a script in another format. Everything else stays the writer's.
+ */
+export function adoptTemplatePageLayout(
+  tpl: Pick<FormattingTemplate, 'pageLayout'> | null | undefined,
+  previous: Pick<FormattingTemplate, 'pageLayout'> | null | undefined,
+): void {
+  const store = useEditorStore.getState();
+  const next: Record<string, unknown> = { ...store.pageLayout };
+  const current = store.pageLayout as unknown as Record<string, unknown>;
+  const defaults = DEFAULT_PAGE_LAYOUT as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(previous?.pageLayout ?? {})) {
+    if (JSON.stringify(current[key]) !== JSON.stringify(value)) continue;
+    if (key in defaults) next[key] = defaults[key];
+    else delete next[key];
+  }
+  store.setPageLayout({ ...(next as unknown as PageLayout), ...(tpl?.pageLayout ?? {}) });
 }

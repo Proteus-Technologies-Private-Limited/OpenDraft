@@ -65,6 +65,10 @@
       "revision": {
         "label": "Revisión",
         "hint": "El color de la revisión actual"
+      },
+      "actScenePage": {
+        "label": "Acto-escena-página",
+        "hint": "Acto, escena y página, como se numeran las páginas de una obra (II-1-51)"
       }
     },
     "position": {
@@ -197,7 +201,11 @@
     "headerFooter": "Encabezado y pie de página",
     "headerFooterHint": "Números de página, texto del encabezado y del pie, y dónde empieza la numeración.",
     "headerFooterSettings": "Configuración de encabezado y pie de página…",
-    "resetDefault": "Restablecer"
+    "resetDefault": "Restablecer",
+    "pages": "Páginas",
+    "sceneNewPage": "Empezar cada escena en una página nueva",
+    "sceneNewPageHint": "El encabezado de un acto al principio de una página se queda con su primera escena.",
+    "sceneNewPageFormat": "Este formato ya empieza cada escena en una página nueva."
   },
   "titlePage": {
     "standardLayout": "Estándar",
@@ -260,6 +268,8 @@
     "includeInOutput": "Incluir la portada al imprimir o exportar a PDF o Word",
     "includeInOutputHelp": "Surte efecto de inmediato y se recuerda en este dispositivo. Los archivos de Final Draft, Fountain y Fade In siempre incluyen la portada.",
     "delete": "Eliminar portada",
+    "genre": "Género",
+    "genrePlaceholder": "Una comedia en dos actos",
     "wordCount": "Recuento de palabras",
     "wordCountValue": "unas {{words}} palabras",
     "wordCountHint": "Se mantiene al día mientras escribes: solo cambia el número, así que puedes redactar la línea como quieras.",

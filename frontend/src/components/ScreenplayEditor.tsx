@@ -88,6 +88,7 @@ import type { ElementType, HeaderFooterContent } from '../stores/editorStore';
 import HeaderFooterBand from './HeaderFooterBand';
 import HeaderFooterDialog from './HeaderFooterDialog';
 import type { BandKind } from './HeaderFooterBand';
+import type { ActScene } from '../utils/actScenePages';
 import MenuBar from './MenuBar';
 import Toolbar from './Toolbar';
 import SceneNavigator from './SceneNavigator';
@@ -532,6 +533,11 @@ interface OverlayInfo {
   isTitlePage: boolean;
   /** The name's column when the continued speech starts on the CONT'D line (BreakInfo.contdBeside). */
   contdBeside?: [number, number];
+}
+
+function sameActScenes(a: ActScene[] | null, b: ActScene[] | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return a.length === b.length && a.every((x, i) => x.act === b[i].act && x.scene === b[i].scene);
 }
 
 /** Overlays are re-measured after every edit; most edits move no page break. */
@@ -1984,6 +1990,10 @@ const ScreenplayEditor: React.FC = () => {
   const setEndnotePagesRef = useRef(setEndnotePages);
   setEndnotePagesRef.current = setEndnotePages;
 
+  const [pageActScenes, setPageActScenes] = useState<ActScene[] | null>(null);
+  const setPageActScenesRef = useRef(setPageActScenes);
+  setPageActScenesRef.current = setPageActScenes;
+
   const [PaginationExtension] = React.useState(() =>
     Extension.create({
       name: 'pagination',
@@ -1995,6 +2005,7 @@ const ScreenplayEditor: React.FC = () => {
               useEditorStore.getState().setScriptPageCount(state.pageCount - (state.endnotePages?.length ?? 0));
               breaksRef.current = state.breaks;
               useEditorStore.getState().setPageLabels(state.pageLabels ?? null);
+              setPageActScenesRef.current((prev) => (sameActScenes(prev, state.actScenes) ? prev : state.actScenes ?? null));
               // Keep the identity stable when nothing prints, so the overlays
               // do not re-render for a change that cannot have happened.
               setFootnotePagesRef.current(state.footnotePages ?? NO_FOOTNOTE_PAGES);
@@ -2889,13 +2900,17 @@ const ScreenplayEditor: React.FC = () => {
   // `{page}` once the starting number is offset.
   const hfTotalPrinted = printedPageNumber(Math.max(1, hfPageCount || 1), headerFooter.startingPageNumber);
 
+  /** The act and scene at the top of a script page, for `{act-scene-page}`. */
+  const actSceneOf = useCallback((pageIndex: number) => pageActScenes?.[pageIndex - 1], [pageActScenes]);
+
   const renderHFBand = useCallback(
-    (kind: BandKind, printedPage: number, pageLabel?: string) => (
+    (kind: BandKind, printedPage: number, pageLabel?: string, actScene?: ActScene) => (
       <HeaderFooterBand
         kind={kind}
         content={kind === 'header' ? headerFooter.headerContent : headerFooter.footerContent}
         printedPage={printedPage}
         pageLabel={pageLabel}
+        actScene={actScene}
         totalPages={hfTotalPrinted}
         docTitle={hfDocTitle}
         revisionColor={hfRevColor}
@@ -6566,7 +6581,7 @@ const ScreenplayEditor: React.FC = () => {
                             style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in`, paddingRight: 0, textAlign: 'left' } : undefined}
                           >{moresContds.moreText}</div>
                         )}
-                        {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1))}
+                        {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1), actSceneOf(ov.pageNumber - 1))}
                         {/* The bottom band belongs to the page above this
                             break, which is the page whose footnotes these are —
                             the same off-by-one `footerPrinted` accounts for. */}
@@ -6574,7 +6589,7 @@ const ScreenplayEditor: React.FC = () => {
                       </div>
                       <div className="page-sep-gap" />
                       <div className="page-sep-top" style={{ height: `${pageLayout.topMargin}pt` }}>
-                        {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber))}
+                        {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber), actSceneOf(ov.pageNumber))}
                       </div>
                       {ov.isDialogueSplit && ov.characterName && moresContds.dialogueBreakContd && (
                         <div
@@ -6602,7 +6617,7 @@ const ScreenplayEditor: React.FC = () => {
                     return (
                       <div className="page-sep page-sep-first" style={{ top: 0 }}>
                         <div className="page-sep-top" style={{ height: `${pageLayout.topMargin}pt` }}>
-                          {renderHFBand('header', printed, lockedLabel(1))}
+                          {renderHFBand('header', printed, lockedLabel(1), actSceneOf(1))}
                         </div>
                       </div>
                     );
@@ -6626,7 +6641,7 @@ const ScreenplayEditor: React.FC = () => {
                         style={{ top: `${lastPageEnd}px` }}
                       >
                         <div className="page-sep-bottom" style={{ height: `${pageLayout.bottomMargin}pt`, position: 'relative' }}>
-                          {showFooter && renderHFBand('footer', printed, lockedLabel(lastPage))}
+                          {showFooter && renderHFBand('footer', printed, lockedLabel(lastPage), actSceneOf(lastPage))}
                           {footnotes}
                         </div>
                       </div>
@@ -6644,9 +6659,9 @@ const ScreenplayEditor: React.FC = () => {
                         const printed = printedPageNumber(pageNumber, headerFooter.startingPageNumber);
                         return {
                           header: printed >= headerFooter.headerStartPage
-                            ? renderHFBand('header', printed, lockedLabel(pageNumber)) : null,
+                            ? renderHFBand('header', printed, lockedLabel(pageNumber), actSceneOf(pageNumber)) : null,
                           footer: printed >= headerFooter.footerStartPage
-                            ? renderHFBand('footer', printed - 1, lockedLabel(pageNumber - 1)) : null,
+                            ? renderHFBand('footer', printed - 1, lockedLabel(pageNumber - 1), actSceneOf(pageNumber - 1)) : null,
                         };
                       }}
                     />

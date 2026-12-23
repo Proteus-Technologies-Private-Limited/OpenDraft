@@ -39,6 +39,7 @@ export interface TitlePageBlock {
 /** The fields the Title Page dialog reads and writes. */
 export interface TitlePageFields {
   tpTitle?: string;
+  tpGenre?: string;
   tpCredit?: string;
   tpWrittenBy?: string;
   tpBasedOn?: string;
@@ -78,7 +79,9 @@ export function titlePageRows(data: TitlePageFields, layout: TitlePageLayout = '
   }
   return {
     head: [],
-    foot: [...row('draft', draftLine), ...row('contact', contact), ...row('wordCount', wordCount), ...row('copyright', copyrightLine), ...row('date', notes)],
+    // A play's copyright sits at the bottom left.
+    foot: [...row('draft', draftLine), ...row('contact', contact), ...row('wordCount', wordCount),
+      ...row('copyright', copyrightLine, layout === 'play' ? 'left' : undefined), ...row('date', notes)],
   };
 }
 
@@ -117,9 +120,9 @@ export function deriveTitlePageLines(data: TitlePageFields): {
   const writtenBy = str(data.tpWrittenBy);
   const basedOn = str(data.tpBasedOn);
   const credit = str(data.tpCredit) || DEFAULT_TITLE_PAGE_CREDIT;
-  const byLine = writtenBy
+  const byLine = withGenre(str(data.tpGenre), writtenBy
     ? [credit, writtenBy, basedOn].filter(Boolean).join('\n')
-    : '';
+    : '');
   const draftLine = [str(data.tpDraft), str(data.tpDraftDate)].filter(Boolean).join(' - ');
   const copyrightLine = [str(data.tpCopyright), str(data.tpWgaRegistration)]
     .filter(Boolean)
@@ -135,10 +138,50 @@ export function hasTitlePageContent(data: TitlePageFields): boolean {
   );
 }
 
+/** A play's genre line heads the credit block, under the title and above "by". */
+export function withGenre(genre: string, byLine: string): string {
+  return [genre, byLine].filter(Boolean).join('\n');
+}
+
+/**
+ * The line the title sits on, from the top of a page of `linesPerPage`.
+ * `byLineLines` is the height of the credit block under it, which a play's
+ * layout centres along with the title.
+ */
+export function titleLineFor(linesPerPage: number, arrangement: TitlePageLayout = 'standard', byLineLines = 0): number {
+  if (arrangement === 'play') {
+    const block = 1 + (byLineLines ? 2 + byLineLines : 0);
+    return Math.max(3, Math.round(linesPerPage / 2 - block / 2));
+  }
+  return Math.max(3, Math.round(linesPerPage / 3.6));
+}
+
+/**
+ * The arrangement to lay out a script's title page in. A play's layout reaches
+ * a page that does not exist yet or already has it; a page laid out the
+ * standard way, as plays were before the format had a layout of its own, keeps
+ * it, so saving the Title Page dialog does not move every line.
+ */
+export function keptArrangement(
+  formatArrangement: TitlePageLayout,
+  nodes: readonly { attrs?: Record<string, unknown> | null }[],
+  linesPerPage: number,
+): TitlePageLayout {
+  if (formatArrangement !== 'play') return formatArrangement;
+  const titleAt = nodes.findIndex((node) => node.attrs?.field === 'title');
+  if (titleAt < 0) return formatArrangement;
+  const between = (titleLineFor(linesPerPage, 'standard') + titleLineFor(linesPerPage, 'play')) / 2;
+  return titleAt >= between ? 'play' : 'standard';
+}
+
 /** Where the title sits (~⅓ down) and the line the bottom block ends on. */
-export function titlePageLines(layout: PageLayout = DEFAULT_PAGE_LAYOUT): { titleLine: number; pageLines: number } {
+export function titlePageLines(
+  layout: PageLayout = DEFAULT_PAGE_LAYOUT,
+  arrangement: TitlePageLayout = 'standard',
+  byLineLines = 0,
+): { titleLine: number; pageLines: number } {
   const { linesPerPage } = getPageMetrics(layout);
-  const titleLine = Math.max(3, Math.round(linesPerPage / 3.6));
+  const titleLine = titleLineFor(linesPerPage, arrangement, byLineLines);
   return { titleLine, pageLines: Math.max(titleLine + 4, linesPerPage - 4) };
 }
 
@@ -166,7 +209,8 @@ export function buildTitlePageBlocks(
 
   const { byLine } = deriveTitlePageLines(data);
   const { head, foot } = titlePageRows(data, arrangement);
-  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout);
+  const byLineLines = byLine ? byLine.split('\n').length : 0;
+  const { titleLine: TITLE_LINE, pageLines: PAGE_LINES } = titlePageLines(layout, arrangement, byLineLines);
 
   const blocks: TitlePageBlock[] = [];
 

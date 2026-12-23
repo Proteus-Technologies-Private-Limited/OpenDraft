@@ -12,11 +12,12 @@ declare module '@tiptap/core' {
 }
 
 /**
- * Column wrapper inside a DualDialogue.
+ * Column wrapper inside a DualDialogue. Lyrics are allowed so a duet can be
+ * set side by side.
  */
 export const DualDialogueColumn = Node.create({
   name: 'dualDialogueColumn',
-  content: '(character | dialogue | parenthetical)+',
+  content: '(character | dialogue | parenthetical | lyrics)+',
   defining: true,
   isolating: true,
 
@@ -36,7 +37,7 @@ export const DualDialogueColumn = Node.create({
   },
 });
 
-const DIALOGUE_NODE_TYPES = new Set(['character', 'dialogue', 'parenthetical']);
+const DIALOGUE_NODE_TYPES = new Set(['character', 'dialogue', 'parenthetical', 'lyrics']);
 
 /**
  * DualDialogue container — two columns side by side.
