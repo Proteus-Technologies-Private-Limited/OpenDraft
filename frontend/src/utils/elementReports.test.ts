@@ -63,3 +63,43 @@ describe('text report', () => {
     ]);
   });
 });
+
+describe('two-column AV scripts', () => {
+  const cell = (side: string, ...content: JSONContent[]): JSONContent => ({ type: 'avCell', attrs: { side }, content });
+  const av = input([
+    el('sceneHeading', 'EXT. HARBOUR - DAWN'),
+    {
+      type: 'avBlock',
+      content: [
+        { type: 'avRow', content: [cell('video', el('avPara', 'Harbour at dawn.')), cell('audio', el('character', 'NARRATOR'), el('dialogue', 'The sea.'))] },
+        { type: 'avRow', content: [cell('video', el('avShot', 'Close on a rope.')), cell('audio', el('avPara', 'Gulls.'))] },
+      ],
+    },
+  ]);
+
+  it('lists each paragraph, cue and line of the rows as its own element', () => {
+    expect(elementReport(av).rows.map((r) => r[3])).toEqual([
+      'EXT. HARBOUR - DAWN', 'Harbour at dawn.', 'NARRATOR', 'The sea.', 'Close on a rope.', 'Gulls.',
+    ]);
+  });
+
+  it('keeps them apart in the Text Report', () => {
+    expect(textReport(av).rows[0][3]).toBe('Harbour at dawn.\nNARRATOR\nThe sea.\nClose on a rope.\nGulls.');
+  });
+});
+
+describe('pending suggestions', () => {
+  it('reads the script without them, as the exporters do', () => {
+    const doc = input([
+      el('sceneHeading', 'INT. ROOM - DAY'),
+      { type: 'action', content: [
+        { type: 'text', text: 'She ' },
+        { type: 'text', text: 'runs', marks: [{ type: 'suggestionDelete', attrs: { id: 's1' } }] },
+        { type: 'text', text: 'walks', marks: [{ type: 'suggestionInsert', attrs: { id: 's2' } }] },
+        { type: 'text', text: ' out.' },
+      ] },
+    ]);
+    expect(textReport(doc).rows[0][3]).toBe('She runs out.');
+    expect(elementReport(doc).rows[1][3]).toBe('She runs out.');
+  });
+});

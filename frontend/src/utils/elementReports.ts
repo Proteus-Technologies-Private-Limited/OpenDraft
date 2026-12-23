@@ -6,6 +6,8 @@
  *    a comic's panels can be checked or handed on by number.
  *  - Text Report: each scene's text in reading order, as one cell, for pasting
  *    into a translation or subtitling sheet.
+ * Both read the script as it prints: pending suggestions are left out, as the
+ * exporters leave them out.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
@@ -15,9 +17,11 @@ import { isNonPrintingType } from './nonPrinting';
 import { elementIdOf } from './pageBreaks';
 import { elementNumberOf, withElementNumbers } from './elementNumbers';
 import { elementLabel } from '../editor/elementLabels';
+import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { t } from '../i18n';
 
-const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn']);
+/** Wrappers whose children are the elements: dual dialogue, and a two-column AV script's rows and cells (video, then audio). */
+const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
 
 interface ReportElement {
   scene: string;
@@ -29,7 +33,7 @@ interface ReportElement {
 
 /** The script's elements in reading order, each with the scene it is in ('' before the first). */
 function scriptElements(doc: JSONContent): ReportElement[] {
-  const numbered = withElementNumbers(doc, { visible: true, sceneNumbersVisible: true });
+  const numbered = withElementNumbers(withoutSuggestionsJSON(doc), { visible: true, sceneNumbersVisible: true });
   const out: ReportElement[] = [];
   let scene = '';
   let scenes = 0;
