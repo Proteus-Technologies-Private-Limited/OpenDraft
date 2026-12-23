@@ -1,3 +1,5 @@
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Node as PMNode, Schema } from '@tiptap/pm/model';
@@ -36,7 +38,7 @@ function isSpacer(node: PMNode) {
 function CustomTitleImage({ node }: { node: PMNode }) {
   const { url } = useImageSrc(node.attrs);
   const width = Number(node.attrs.width);
-  return url ? <img src={url} alt="" style={{ width: width > 0 ? `calc(var(--tp-point) * ${width * 0.75})` : '60%' }} /> : null;
+  return url ? <img src={url} alt={exportAlt(readAltText(node.attrs))} style={{ width: width > 0 ? `calc(var(--tp-point) * ${width * 0.75})` : '60%' }} /> : null;
 }
 
 interface Props {
@@ -179,6 +181,10 @@ export default function CustomTitlePageEditor({ schema, nodes, onChange, layout,
               {Object.entries(FIELD_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
             </Select>
           </label>
+        )}
+        {isImage && (
+          <AltTextField value={editableAltText(item.attrs)}
+            onChange={(next) => updateItem({ alt: next.alt || null, decorative: next.decorative })} />
         )}
         <label className="props-label">
           {t('titlePage.customAlignment')}

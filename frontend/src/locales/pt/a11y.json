@@ -32,7 +32,12 @@
     "singleKeysHint": "Espaço, + e − funcionam como comandos no Teleponto e na Leitura de mesa. Desative se você usa entrada por voz ou pressiona teclas sem querer; todo comando também tem um botão.",
     "moveHint": "Cartões, beats e linhas do esboço podem ser movidos sem arrastar: use o botão de mover ao lado de cada um, ou coloque o foco nele e pressione Alt com as setas, Home ou End.",
     "more": "Mais ajuda",
-    "moreDesc": "Como o OpenDraft funciona com leitores de tela, o teclado e o zoom, e o que ainda está em andamento."
+    "moreDesc": "Como o OpenDraft funciona com leitores de tela, o teclado e o zoom, e o que ainda está em andamento.",
+    "readingFont": "Fonte de leitura",
+    "readingFontScript": "A fonte do roteiro",
+    "readingFontHint": "Mostra a página do roteiro numa fonte que algumas pessoas acham mais fácil, só neste ecrã. As linhas e as quebras de página não mudam, e as exportações mantêm a fonte do roteiro.",
+    "tagPdfs": "Etiquetar PDFs exportados para leitores de ecrã",
+    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes."
   },
   "where": {
     "summary": "{{element}}, cena {{scene}}, página {{page}}",

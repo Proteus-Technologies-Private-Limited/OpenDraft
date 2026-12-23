@@ -1,3 +1,4 @@
+import type { AltTextMap } from '../utils/altText';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { getApiBase, getCollabWsUrl } from '../config';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -305,7 +306,11 @@ export interface LocationEntry {
   availability: string;
   tags: string[];
   imageAssetIds: string[];
+  /** Alt text of those pictures, by asset id (utils/altText). Absent = none described. */
+  imageAlts?: AltTextMap;
   aliases: string[];
+  /** How to say the name, for Table Read ("THLAN-vire" for LLANFAIR). Absent: read as written. */
+  pronunciation?: string;
   /** The looks scenes choose between; a scene with none chosen shows the one its time of day names. */
   looks: LocationLook[];
   created_at: string;

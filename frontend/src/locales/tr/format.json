@@ -233,7 +233,8 @@
     "delete": "Kapak sayfasını sil",
     "wordCount": "Sözcük sayısı",
     "wordCountValue": "yaklaşık {{words}} sözcük",
-    "wordCountHint": "Siz yazdıkça güncel tutulur: yalnızca sayı değişir, satırı istediğiniz gibi yazabilirsiniz."
+    "wordCountHint": "Siz yazdıkça güncel tutulur: yalnızca sayı değişir, satırı istediğiniz gibi yazabilirsiniz.",
+    "imageNumber": "resim {{number}}"
   },
   "formatPanel": {
     "image": "Resim",

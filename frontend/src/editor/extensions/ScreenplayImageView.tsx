@@ -2,6 +2,7 @@ import React, { useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import { useImageSrc } from '../../hooks/useImageSrc';
+import { exportAlt, readAltText } from '../../utils/altText';
 import { IMAGE_LINE_HEIGHT_PX as LINE_HEIGHT_PX, imageHeightLines, naturalImageLayout } from '../../utils/imageLines';
 
 /**
@@ -72,7 +73,7 @@ export const ScreenplayImageView: React.FC<NodeViewProps> = ({ node, updateAttri
             {t('image.notAvailable')}
           </span>
         ) : (
-          <img ref={imgRef} src={url} alt="" draggable={false} onLoad={onLoad} className="sp-image-img" />
+          <img ref={imgRef} src={url} alt={exportAlt(readAltText(node.attrs))} draggable={false} onLoad={onLoad} className="sp-image-img" />
         )}
         {selected && editable && !missing && (
           <span className="sp-image-resize" onMouseDown={startResize} title={t('image.dragToResize')} />

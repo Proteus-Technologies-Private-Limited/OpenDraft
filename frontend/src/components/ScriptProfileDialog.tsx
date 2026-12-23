@@ -20,6 +20,9 @@ import {
   GENRE_PRESETS, MAX_GENRES, PACING_OPTIONS, cleanGenre, normalizeGenres, type Pacing,
 } from '../utils/scriptProfile';
 import { pacingPreviewSeconds, formatRuntime } from '../utils/scriptTiming';
+import { languageName } from '../utils/languageNames';
+import { SCRIPT_LANGUAGES } from '../utils/scriptLanguages';
+import Select from './Select';
 
 interface Props {
   onClose: () => void;
@@ -28,8 +31,15 @@ interface Props {
 }
 
 const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
-  const { t } = useTranslation(['story', 'common']);
+  const { t, i18n } = useTranslation(['story', 'common']);
   const current = useEditorStore((s) => s.scriptProfile);
+  const [language, setLanguage] = useState(current.language ?? '');
+  const languages = useMemo(() => {
+    const codes = SCRIPT_LANGUAGES.flatMap((l) => (l.code ? [l.code] : []));
+    if (current.language && !codes.includes(current.language)) codes.push(current.language);
+    return codes.map((code) => ({ code, name: languageName(code, i18n.language) }))
+      .sort((a, b) => a.name.localeCompare(b.name, i18n.language));
+  }, [current.language, i18n.language]);
   const [pacing, setPacing] = useState<Pacing>(current.pacing);
   const [genres, setGenres] = useState<string[]>(current.genres);
   const [custom, setCustom] = useState('');
@@ -119,7 +129,9 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
     try {
       // A half-typed genre the writer did not press Add for is still meant.
       const pending = custom.split(',').map(cleanGenre).filter(Boolean);
-      useEditorStore.getState().setScriptProfile({ pacing, genres: normalizeGenres([...genres, ...pending]) });
+      useEditorStore.getState().setScriptProfile({
+        pacing, genres: normalizeGenres([...genres, ...pending]), language: language || undefined,
+      });
       onClose();
     } catch (err) {
       console.error('[scriptProfile] could not save', err);
@@ -203,6 +215,14 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
             />
             <button type="button" onClick={addCustom} disabled={!cleanGenre(custom.replace(/,/g, ''))}>{t('common:add')}</button>
           </div>
+
+          <label className="script-profile-subhead" htmlFor="script-profile-language">{t('scriptProfile.language')}</label>
+          <p className="script-profile-help" id="script-profile-language-help">{t('scriptProfile.languageHelp')}</p>
+          <Select id="script-profile-language" value={language} aria-describedby="script-profile-language-help"
+            onChange={(e) => setLanguage(e.target.value)}>
+            <option value="">{t('scriptProfile.languageFromText')}</option>
+            {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+          </Select>
 
           {error && <p className="script-profile-error" role="alert">{error}</p>}
         </div>

@@ -16,14 +16,14 @@ import {
   FaAlignLeft, FaAlignCenter, FaAlignRight, FaAlignJustify,
   FaPlus, FaTrash,
 } from 'react-icons/fa';
-import type { FormattingTemplate, FormattingElementRule, ElementNumbering } from '../stores/formattingTypes';
+import type { FormattingTemplate, FormattingElementRule, ElementNumbering, PageRange } from '../stores/formattingTypes';
 import { isNumberableElementId, resetElementIds, numberInWords, isInlineNumbering } from '../utils/elementNumbers';
 import { createDefaultRule, AV_BLOCK_RULE_ID, type AvCellPlacement } from '../stores/formattingTypes';
 import { avPlacementOf } from '../utils/avCellElements';
 import { AV_BASE_CELL_ELEMENT_IDS, AV_SCREENPLAY_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import Select from './Select';
 import type { Editor } from '@tiptap/react';
-import { DEFAULT_LENGTH_RANGE, MAX_LENGTH_PAGES, cleanLengthTarget, lengthCheckOn } from '../utils/lengthTarget';
+import { DEFAULT_LENGTH_RANGE, LENGTH_PRESETS, MAX_LENGTH_PAGES, cleanLengthTarget, lengthCheckOn } from '../utils/lengthTarget';
 import LineSpacingControl from './LineSpacingControl';
 import { normalizeLineSpacing, STANDARD_LINE_SPACING } from '../utils/lineSpacing';
 import { besideSpeechIds } from '../utils/speechBeside';
@@ -133,7 +133,18 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
   const [lengthOn, setLengthOn] = useState(() => lengthCheckOn(initial.lengthTarget));
   const [lengthMin, setLengthMin] = useState(() => String((initial.lengthTarget ?? DEFAULT_LENGTH_RANGE).minPages));
   const [lengthMax, setLengthMax] = useState(() => String((initial.lengthTarget ?? DEFAULT_LENGTH_RANGE).maxPages));
-  const lengthRange = cleanLengthTarget({ minPages: Number(lengthMin), maxPages: Number(lengthMax) });
+  /** The wider range contests accept, kept while it still holds the typed range. */
+  const [looseRange, setLooseRange] = useState<Pick<PageRange, 'looseMinPages' | 'looseMaxPages'>>(() => ({
+    looseMinPages: initial.lengthTarget?.looseMinPages, looseMaxPages: initial.lengthTarget?.looseMaxPages,
+  }));
+  const lengthRange = cleanLengthTarget({ minPages: Number(lengthMin), maxPages: Number(lengthMax), ...looseRange });
+  const applyLengthPreset = (id: string) => {
+    const preset = LENGTH_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    setLengthMin(String(preset.range.minPages));
+    setLengthMax(String(preset.range.maxPages));
+    setLooseRange({ looseMinPages: preset.range.looseMinPages, looseMaxPages: preset.range.looseMaxPages });
+  };
 
   const selectedRule = selectedId ? rules[selectedId] : null;
 
@@ -297,8 +308,21 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
               <input type="number" min={0} max={MAX_LENGTH_PAGES} inputMode="numeric" className="dialog-input template-length-input"
                 value={lengthMax} disabled={!lengthOn} aria-label={t('editor.lengthMax')} title={t('editor.lengthMax')}
                 aria-invalid={lengthOn && !lengthRange} onChange={(e) => setLengthMax(e.target.value)} />
+              <Select className="dialog-input template-length-preset" value="" disabled={!lengthOn}
+                aria-label={t('editor.lengthPreset')} title={t('editor.lengthPreset')}
+                onChange={(e) => applyLengthPreset(e.target.value)}>
+                <option value="">{t('editor.lengthPreset')}</option>
+                {LENGTH_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {t(`editor.lengthPresets.${p.id}`, { minPages: p.range.minPages, maxPages: p.range.maxPages })}
+                  </option>
+                ))}
+              </Select>
             </div>
-            <span className="template-editor-hint">{t('editor.lengthCheckHint')}</span>
+            <span className="template-editor-hint">
+              {t('editor.lengthCheckHint')}
+              {lengthRange?.looseMaxPages !== undefined && <> {t('editor.lengthLoose', { looseMinPages: lengthRange.looseMinPages, looseMaxPages: lengthRange.looseMaxPages })}</>}
+            </span>
           </div>
         </div>
 

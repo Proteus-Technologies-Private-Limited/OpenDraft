@@ -62,7 +62,7 @@ function savedMatter(): Partial<BookMatter> {
 }
 
 const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
-  const { t, i18n } = useTranslation(['tools', 'common']);
+  const { t, i18n } = useTranslation(['tools', 'common', 'story']);
   const book = useMemo(() => scriptToBook(doc, documentTitle), [doc, documentTitle]);
   const [opts, setOpts] = useState<Remembered>(() => read(LAYOUT_KEY, DEFAULTS));
   const [initialMatter] = useState<BookMatter>(() => ({
@@ -92,7 +92,11 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
     try {
       keep();
       const layout: BookLayout = { chapterStyle: opts.chapterStyle, ornament: opts.ornament, dropCaps: opts.dropCaps, contents: opts.contents };
-      const labels = { contents: t('bookExport.contentsHeading'), aboutAuthor: t('bookExport.aboutAuthorHeading') };
+      const labels = {
+        contents: t('bookExport.contentsHeading'),
+        aboutAuthor: t('bookExport.aboutAuthorHeading'),
+        accessibilitySummary: t('story:treatment.epubAccessibilitySummary'),
+      };
       const [{ saveFile }, { sanitizeExportFilename }] = await Promise.all([import('../utils/fileOps'), import('../utils/exportFilename')]);
       const name = sanitizeExportFilename(book.title || documentTitle);
       if (opts.format === 'epub') {

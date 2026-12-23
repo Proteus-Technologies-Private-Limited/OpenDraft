@@ -3,9 +3,10 @@
     "emptyCue": "Esta indicación de personaje está vacía.",
     "requiresScript": "Abre un guion para generar este informe.",
     "excerpts": "Los fragmentos se limitan a 180 caracteres; las exportaciones incluyen todos los resultados.",
+    "accessibilityChecks": "Revisar imágenes, color e idioma por accesibilidad",
     "dialogueSkipped": "Se omiten las comprobaciones de diálogo. El formato debe activar Personaje y Diálogo, y establecer Diálogo como acción de Intro después de Personaje.",
     "title": "Estado del guion",
-    "intro": "Comprobaciones locales de referencias, diálogos, notas abiertas, planteamientos y resoluciones. Este informe no califica la calidad de la historia ni certifica que esté lista para presentarse.",
+    "intro": "Comprobaciones locales de referencias, diálogos, notas abiertas, preparaciones y recompensas, y accesibilidad. Este informe no califica la calidad de la historia ni certifica que esté lista para enviarse.",
     "summary": "Resultados por revisar: {{count}}",
     "clean": "Sin resultados en estas comprobaciones.",
     "emptyScript": "El guion no tiene texto imprimible.",
@@ -18,6 +19,10 @@
     "openNote": "Nota del guion sin resolver.",
     "tooShort": "{{pages}} páginas es poco para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
     "tooLong": "{{pages}} páginas es mucho para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas.",
+    "tooShortLoose": "{{pages}} páginas es poco para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas. Muchos concursos aceptan de {{looseMinPages}} a {{looseMaxPages}}.",
+    "tooLongLoose": "{{pages}} páginas es mucho para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas. Muchos concursos aceptan de {{looseMinPages}} a {{looseMaxPages}}.",
+    "tooShortBeyond": "{{pages}} páginas es poco para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas. También queda fuera de las {{looseMinPages}} a {{looseMaxPages}} páginas que aceptan muchos concursos.",
+    "tooLongBeyond": "{{pages}} páginas es mucho para este formato, que suele tener de {{minPages}} a {{maxPages}} páginas. También queda fuera de las {{looseMinPages}} a {{looseMaxPages}} páginas que aceptan muchos concursos.",
     "jump": "Ir al resultado",
     "openNotes": "Abrir notas",
     "noScene": "Sin escena con nombre",
@@ -27,7 +32,16 @@
     "changed": "El guion cambió. Inténtalo de nuevo con el informe actualizado.",
     "unpaidSetup": "Este planteamiento nunca se resuelve.",
     "payoffWithoutSetup": "Esta resolución no tiene planteamiento.",
-    "payoffBeforeSetup": "Esta resolución aparece antes de su planteamiento, «{{reference}}»."
+    "payoffBeforeSetup": "Esta resolución aparece antes de su planteamiento, «{{reference}}».",
+    "pictureNoAlt": "Esta imagen no tiene texto alternativo. Abre el menú de la imagen y elige Texto alternativo.",
+    "storyboardNoAlt": "El cuadro {{reference}} del storyboard de esta escena no tiene texto alternativo.",
+    "beatPictureNoAlt": "La imagen del beat «{{reference}}» no tiene texto alternativo.",
+    "boardPictureNoAlt": "Una imagen del tablero «{{reference}}» no tiene texto alternativo.",
+    "characterPictureNoAlt": "Una imagen de {{reference}} no tiene texto alternativo.",
+    "locationPictureNoAlt": "Una imagen de la localización {{reference}} no tiene texto alternativo.",
+    "colourOnly": "Esta línea tiene color o resaltado. Si el color significa algo, dilo también con palabras: algunos lectores no lo ven.",
+    "missingLanguage": "El idioma del guion no está definido y no se deduce del texto. Defínelo en Formato › Género y ritmo.",
+    "emptyAct": "Este encabezado de acto está vacío."
   },
   "statistics": {
     "title": "Estadísticas del guion",
@@ -986,5 +1000,12 @@
     "everyone": "Todos",
     "keys": "Espacio: reproducir o pausar · ↑ ↓: velocidad · + −: tamaño",
     "empty": "No hay nada que leer."
+  },
+  "largePrint": {
+    "option": "Letra grande (18 pt)",
+    "help": "Letra sin serifa más grande, en negro sobre blanco y con el mismo tamaño de página, para lectores con baja visión. El guion ocupa más páginas, numeradas de nuevo."
+  },
+  "htmlExport": {
+    "skipToScript": "Saltar al guion"
   }
 }

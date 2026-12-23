@@ -15,7 +15,8 @@ import { useEditorStore } from '../../stores/editorStore';
 import { useTableReadStore, NARRATOR_KEY } from '../../stores/tableReadStore';
 import { useVoiceSettingsStore } from '../../stores/voiceSettingsStore';
 import { tableReadPluginKey, type TableReadMeta } from '../../editor/extensions/TableReadHighlight';
-import { buildReadLines, lineIndexAt, spokenRangeToDoc, spokenRangeToText, type ReadLine } from './script';
+import { buildReadLines, lineIndexAt, spokenRangeToDoc, spokenRangeToText, type Pronunciation, type ReadLine } from './script';
+import { useLocationStore } from '../../stores/locationStore';
 import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
 import type { TtsEngine, VoiceInfo } from './types';
@@ -70,7 +71,21 @@ function readOptions() {
     readParentheticals: o.readParentheticals,
     readTransitions: o.readTransitions,
     announceCharacters: o.announceCharacters,
+    pronunciations: pronunciations(),
   };
+}
+
+/** The pronunciations written on character and location profiles. */
+function pronunciations(): Pronunciation[] {
+  const list: Pronunciation[] = [];
+  for (const p of useEditorStore.getState().characterProfiles) {
+    if (p.pronunciation?.trim()) list.push({ name: p.name, say: p.pronunciation });
+  }
+  for (const loc of useLocationStore.getState().locations) {
+    if (!loc.pronunciation?.trim()) continue;
+    for (const name of [loc.name, ...(loc.aliases ?? [])]) list.push({ name, say: loc.pronunciation });
+  }
+  return list;
 }
 
 function speakersOf(lines: ReadLine[]): string[] {

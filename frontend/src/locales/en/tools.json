@@ -3,9 +3,10 @@
     "emptyCue": "This character cue is empty.",
     "requiresScript": "Open a script to build this report.",
     "excerpts": "Excerpts are shortened to 180 characters; exports include every finding.",
+    "accessibilityChecks": "Check pictures, colour and language for accessibility",
     "dialogueSkipped": "Dialogue checks are skipped. This format must enable Character and Dialogue, with Character → Enter set to Dialogue.",
     "title": "Script Health",
-    "intro": "Local checks for references, dialogue, open notes, and setups and payoffs. This report does not grade story quality or certify submission readiness.",
+    "intro": "Local checks for references, dialogue, open notes, setups and payoffs, and accessibility. This report does not grade story quality or certify submission readiness.",
     "summary": "Findings to review: {{count}}",
     "clean": "No findings in these checks.",
     "emptyScript": "The script has no printable text.",
@@ -18,6 +19,10 @@
     "openNote": "Unresolved script note.",
     "tooShort": "{{pages}} pages is short for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
     "tooLong": "{{pages}} pages is long for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
+    "tooShortLoose": "{{pages}} pages is short for this format, which usually runs {{minPages}} to {{maxPages}} pages. Many contests accept {{looseMinPages}} to {{looseMaxPages}}.",
+    "tooLongLoose": "{{pages}} pages is long for this format, which usually runs {{minPages}} to {{maxPages}} pages. Many contests accept {{looseMinPages}} to {{looseMaxPages}}.",
+    "tooShortBeyond": "{{pages}} pages is shorter than the {{looseMinPages}} to {{looseMaxPages}} pages many contests accept for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
+    "tooLongBeyond": "{{pages}} pages is longer than the {{looseMinPages}} to {{looseMaxPages}} pages many contests accept for this format, which usually runs {{minPages}} to {{maxPages}} pages.",
     "jump": "Go to finding",
     "openNotes": "Open notes",
     "noScene": "No named scene",
@@ -27,7 +32,16 @@
     "changed": "The script changed. Try again with the updated report.",
     "unpaidSetup": "This setup never pays off.",
     "payoffWithoutSetup": "This payoff has no setup.",
-    "payoffBeforeSetup": "This payoff comes before its setup, “{{reference}}”."
+    "payoffBeforeSetup": "This payoff comes before its setup, “{{reference}}”.",
+    "pictureNoAlt": "This picture has no alt text. Open the picture's menu and choose Alt Text.",
+    "storyboardNoAlt": "Storyboard frame {{reference}} of this scene has no alt text.",
+    "beatPictureNoAlt": "The picture on the beat “{{reference}}” has no alt text.",
+    "boardPictureNoAlt": "A picture on the board “{{reference}}” has no alt text.",
+    "characterPictureNoAlt": "A picture of {{reference}} has no alt text.",
+    "locationPictureNoAlt": "A picture of the location {{reference}} has no alt text.",
+    "colourOnly": "This line is coloured or highlighted. If the colour means something, say it in words too: some readers can't see it.",
+    "missingLanguage": "The script's language isn't set and can't be told from its text. Set it in Format › Genre & Pacing.",
+    "emptyAct": "This act heading is empty."
   },
   "statistics": {
     "title": "Script Statistics",
@@ -946,5 +960,12 @@
     "everyone": "Everyone",
     "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
     "empty": "Nothing to read here."
+  },
+  "largePrint": {
+    "option": "Large print (18 pt)",
+    "help": "Larger sans-serif type in black on white, on the same page size, for readers with low vision. The script runs to more pages, numbered afresh."
+  },
+  "htmlExport": {
+    "skipToScript": "Skip to the script"
   }
 }

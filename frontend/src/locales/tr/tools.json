@@ -3,9 +3,10 @@
     "emptyCue": "Bu karakter işareti boş.",
     "requiresScript": "Bu raporu oluşturmak için bir senaryo açın.",
     "excerpts": "Alıntılar 180 karakterle sınırlıdır; dışa aktarımlar tüm bulguları içerir.",
+    "accessibilityChecks": "Resimleri, rengi ve dili erişilebilirlik için denetle",
     "dialogueSkipped": "Diyalog kontrolleri atlandı. Biçimde Karakter ve Diyalog etkin olmalı ve Karakter sonrasında Enter tuşu Diyalog öğesine geçmelidir.",
     "title": "Senaryo denetimi",
-    "intro": "Referanslar, diyaloglar, açık notlar, hazırlıklar ve karşılıklar için yerel denetimler. Bu rapor öykü kalitesini puanlamaz veya senaryonun sunuma hazır olduğunu belgelemez.",
+    "intro": "Göndermeler, diyaloglar, açık notlar, hazırlık ve karşılıklar ile erişilebilirlik için yerel denetimler. Bu rapor hikâyenin kalitesini puanlamaz ve gönderime hazır olduğunu onaylamaz.",
     "summary": "İncelenecek bulgular: {{count}}",
     "clean": "Bu denetimlerde bulgu yok.",
     "emptyScript": "Senaryoda yazdırılabilir metin yok.",
@@ -18,6 +19,10 @@
     "openNote": "Çözümlenmemiş senaryo notu.",
     "tooShort": "{{pages}} sayfa bu format için kısa; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
     "tooLong": "{{pages}} sayfa bu format için uzun; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır.",
+    "tooShortLoose": "{{pages}} sayfa bu format için kısa; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır. Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder.",
+    "tooLongLoose": "{{pages}} sayfa bu format için uzun; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır. Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder.",
+    "tooShortBeyond": "{{pages}} sayfa bu format için kısa; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır. Birçok yarışmanın kabul ettiği {{looseMinPages}}–{{looseMaxPages}} sayfa aralığının da dışında.",
+    "tooLongBeyond": "{{pages}} sayfa bu format için uzun; genellikle {{minPages}} ile {{maxPages}} sayfa arasındadır. Birçok yarışmanın kabul ettiği {{looseMinPages}}–{{looseMaxPages}} sayfa aralığının da dışında.",
     "jump": "Bulguya git",
     "openNotes": "Notları aç",
     "noScene": "Adlandırılmış sahne yok",
@@ -27,7 +32,16 @@
     "changed": "Senaryo değişti. Güncellenmiş raporla yeniden deneyin.",
     "unpaidSetup": "Bu hazırlığın hiç karşılığı yok.",
     "payoffWithoutSetup": "Bu karşılığın hazırlığı yok.",
-    "payoffBeforeSetup": "Bu karşılık, hazırlığından önce geliyor: “{{reference}}”."
+    "payoffBeforeSetup": "Bu karşılık, hazırlığından önce geliyor: “{{reference}}”.",
+    "pictureNoAlt": "Bu resmin alternatif metni yok. Resmin menüsünü açıp Alternatif Metin'i seçin.",
+    "storyboardNoAlt": "Bu sahnenin storyboard karesi {{reference}} için alternatif metin yok.",
+    "beatPictureNoAlt": "“{{reference}}” vuruşundaki resmin alternatif metni yok.",
+    "boardPictureNoAlt": "“{{reference}}” panosundaki bir resmin alternatif metni yok.",
+    "characterPictureNoAlt": "{{reference}} resimlerinden birinin alternatif metni yok.",
+    "locationPictureNoAlt": "{{reference}} mekânının bir resminin alternatif metni yok.",
+    "colourOnly": "Bu satır renkli ya da vurgulu. Renk bir anlam taşıyorsa bunu kelimelerle de söyleyin: bazı okurlar rengi göremez.",
+    "missingLanguage": "Senaryonun dili ayarlı değil ve metinden anlaşılamıyor. Biçim › Tür ve tempo bölümünden ayarlayın.",
+    "emptyAct": "Bu perde başlığı boş."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",
@@ -946,5 +960,12 @@
     "everyone": "Herkes",
     "keys": "Boşluk: oynat ya da duraklat · ↑ ↓: hız · + −: boyut",
     "empty": "Burada okunacak bir şey yok."
+  },
+  "largePrint": {
+    "option": "Büyük punto (18 pt)",
+    "help": "Az gören okurlar için aynı sayfa boyutunda, beyaz üzerine siyah, daha büyük tırnaksız yazı. Senaryo daha fazla sayfaya yayılır ve sayfalar yeniden numaralanır."
+  },
+  "htmlExport": {
+    "skipToScript": "Senaryoya geç"
   }
 }

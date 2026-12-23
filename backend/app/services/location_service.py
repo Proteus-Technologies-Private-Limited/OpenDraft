@@ -87,6 +87,26 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _clean_image_alts(raw: Any) -> dict[str, dict[str, Any]]:
+    """Alt text of a location's pictures, by asset id, keeping only entries that say something.
+
+    The device storages apply the same rule (frontend/src/utils/altText.ts, cleanAltMap).
+    """
+    alts: dict[str, dict[str, Any]] = {}
+    for asset_id, item in (raw.items() if isinstance(raw, dict) else []):
+        if not isinstance(asset_id, str) or not asset_id or not isinstance(item, dict):
+            continue
+        entry: dict[str, Any] = {}
+        alt = item.get("alt")
+        if isinstance(alt, str) and alt:
+            entry["alt"] = alt[:1000]
+        if item.get("decorative") is True:
+            entry["decorative"] = True
+        if entry:
+            alts[asset_id] = entry
+    return alts
+
+
 def _clean_looks(raw: Any) -> list[dict[str, Any]]:
     """The named looks of a location (Day, Night…), keeping only well-formed ones.
 
@@ -190,6 +210,8 @@ def create_location(project_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         "availability": payload.get("availability", ""),
         "tags": list(payload.get("tags", [])),
         "imageAssetIds": list(payload.get("imageAssetIds", [])),
+        "imageAlts": _clean_image_alts(payload.get("imageAlts")),
+        "pronunciation": str(payload.get("pronunciation") or "").strip(),
         "aliases": [_normalize_name(a) for a in payload.get("aliases", [])],
         "looks": _clean_looks(payload.get("looks", [])),
         "created_at": now,
@@ -211,6 +233,10 @@ def update_location(project_id: str, loc_id: str, payload: dict[str, Any]) -> di
                     loc[key] = payload[key]
             if "looks" in payload:
                 loc["looks"] = _clean_looks(payload["looks"])
+            if "imageAlts" in payload:
+                loc["imageAlts"] = _clean_image_alts(payload["imageAlts"])
+            if "pronunciation" in payload:
+                loc["pronunciation"] = str(payload["pronunciation"] or "").strip()
             if "name" in payload and payload["name"]:
                 loc["name"] = _normalize_name(payload["name"])
             if "aliases" in payload:
