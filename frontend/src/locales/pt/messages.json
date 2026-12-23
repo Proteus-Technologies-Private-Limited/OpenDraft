@@ -719,5 +719,13 @@
     "minutes_other": "{{count}} min",
     "hours_other": "{{count}} h",
     "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
+  "shortcuts": {
+    "notJson": "Este arquivo não é um JSON válido.",
+    "notShortcuts": "Este arquivo não contém atalhos do OpenDraft."
+  },
+  "themes": {
+    "notJson": "O arquivo não é um JSON válido.",
+    "notThemes": "O arquivo não contém temas do OpenDraft."
   }
 }

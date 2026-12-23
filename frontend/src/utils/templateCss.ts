@@ -14,6 +14,7 @@ import { pageInk, pagePaper } from './inkColor';
 import { lineMultiplierFor } from './lineSpacing';
 import { firstLineColumns } from './firstLineIndent';
 import { fontScaleOf, SCREEN_CHAR_PX } from './fontScale';
+import { besideSpeechIds } from './speechBeside';
 
 const STYLE_ELEMENT_ID = 'opendraft-template-css';
 
@@ -183,6 +184,27 @@ export function generateFirstLineIndentCss(template: FormattingTemplate, pageLay
       ? `.screenplay-element.${builtInClass}`
       : `.screenplay-element.custom-element[data-custom-type="${escapeCssString(elementId)}"]`;
     lines.push(`.screenplay-content > ${element}:not(.${TITLE_REGION_CLASS}) { text-indent: ${(columns * SCREEN_CHAR_PX * scale).toFixed(2)}px; }`);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * A speech drawn beside its character name (utils/speechBeside). The lift onto
+ * the name's line is a decoration (editor/speechBeside.ts); this moves the
+ * speech's indent from padding to margin, so its box starts at its own column
+ * and never covers the name — a click on the name lands on the name.
+ */
+export function generateSpeechBesideCss(template: FormattingTemplate, pageLayout: PageLayout): string {
+  const lines: string[] = [];
+  const pl = pageLayout.leftMargin;
+  for (const elementId of besideSpeechIds(template)) {
+    const cssClass = ELEMENT_CSS_CLASS[elementId];
+    const rule = template.rules[elementId];
+    if (!cssClass || !rule) continue;
+    const offset = rule.leftIndent - pl > 0.01
+      ? `calc((${rule.leftIndent}in - var(--pl, ${pl}in)) * var(--indent-scale, 1))`
+      : '0';
+    lines.push(`.screenplay-content > .screenplay-element.${cssClass}.sp-beside { padding-left: 0; margin-left: ${offset}; }`);
   }
   return lines.join('\n');
 }

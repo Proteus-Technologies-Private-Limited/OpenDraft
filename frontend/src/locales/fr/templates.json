@@ -161,6 +161,10 @@
     "newPage": "Commence sur une nouvelle page",
     "newPageOn": "Chaque « {{label}} » commence en haut d’une nouvelle page, à l’écran et dans les exports PDF/Word.",
     "newPageOff": "Cet élément suit le flux du reste de la page.",
+    "speechBeside": "Le dialogue commence à côté du nom",
+    "speechBesideOn": "Le dialogue commence sur la ligne du nom, dans sa propre colonne, comme dans de nombreux scénarios en langues indiennes. Les retraits de ce format définissent aussi la mise en page PDF et Word.",
+    "speechBesideOff": "Le dialogue commence à la ligne qui suit le nom.",
+    "speechBesideOverlap": "La colonne du dialogue chevauche le nom. Réglez le retrait gauche du dialogue sur {{inches}} po ou plus pour le placer à côté du nom.",
     "numbering": {
       "enable": "Numéroter cet élément",
       "prefix": "Préfixe",

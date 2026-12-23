@@ -71,6 +71,7 @@ export function hydrateEditorStoresFromContent(
   store.setVisualBoards(parseAttr(c._visualBoards, []));
   store.setProductionContacts(parseAttr(c._productionContacts, []));
   store.setSceneFieldSetup(c._sceneFields ?? null);
+  store.setSavedSceneFilters(c._sceneFilters);
   if (c._beatArrangeMode !== undefined) {
     store.setBeatArrangeMode(parseAttr<'auto' | 'custom'>(c._beatArrangeMode, 'auto'));
   }

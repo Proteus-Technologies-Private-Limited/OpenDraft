@@ -474,7 +474,17 @@
     "moreSceneOptions": "Daha fazla…",
     "moreSceneOptionsTitle": "Sinopsis, renk ve sahne süresi",
     "sceneNotFound": "Bu sahne artık senaryoda yok.",
-    "sceneSaveFailed": "Sahne kaydedilemedi. Yeniden deneyin."
+    "sceneSaveFailed": "Sahne kaydedilemedi. Yeniden deneyin.",
+    "savedFilters": "Kayıtlı filtreler",
+    "saveFilter": "Filtreyi Kaydet…",
+    "filterName": "Filtre adı",
+    "applyFilter": "“{{name}}” içindeki sahneleri göster",
+    "deleteFilter": "“{{name}}” filtresini sil",
+    "deleteFilterConfirm": "Kayıtlı “{{name}}” filtresi silinsin mi? Hiçbir sahne değişmez.",
+    "tagFilter": "Etiket...",
+    "tagFilterLabel": "Döküm etiketi",
+    "plotlineFilter": "Olay örgüsü...",
+    "plotlineFilterLabel": "Olay örgüsü"
   },
   "beatBoard": {
     "title": "Beat panosu",

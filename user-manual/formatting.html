@@ -310,6 +310,10 @@
           <td><strong>Pagination</strong></td>
           <td><strong>Starts on a new page</strong> &mdash; every instance of this element begins at the top of a fresh page</td>
         </tr>
+        <tr>
+          <td><strong>Speech beside the name</strong></td>
+          <td>Character only &mdash; the dialogue starts on the name&rsquo;s own line, in a column to its right. See <a href="#speech-beside">Dialogue beside the character name</a></td>
+        </tr>
       </tbody>
     </table>
 
@@ -360,6 +364,21 @@
         <p><strong>Good to know:</strong> Fountain has no way to write a number beside anything but a scene, so Fountain exports leave element numbers out. Numbering lives in the template, so a script opened on a device that doesn&rsquo;t have your custom template shows no element numbers there &mdash; the built-in Podcast format is on every device.</p>
       </div>
     </div>
+
+    <h3 id="speech-beside">Dialogue Beside the Character Name</h3>
+
+    <p>Malayalam screenplays, and scripts in several other Indian languages, set the character name and the dialogue in two columns on the same line: the name on the left, often followed by a colon, and the speech starting level with it on the right.</p>
+
+    <p>To write in this layout, make a custom template and select the <strong>Character</strong> element. Tick <strong>Speech starts beside the name</strong>. Then set the columns with the indents:</p>
+    <ul>
+      <li><strong>Character</strong> &mdash; a right indent around the middle of the page (4&nbsp;in, say) and right alignment, so names end at the column edge.</li>
+      <li><strong>Dialogue</strong> and <strong>Parenthetical</strong> &mdash; a left indent at or past the name&rsquo;s right indent (4.2&nbsp;in, say), and no space before.</li>
+      <li><strong>Action</strong> &mdash; a right indent of about half the page, if your format keeps action to the left half.</li>
+    </ul>
+
+    <p>Write the script as usual &mdash; Character, then Dialogue. The first part of each speech moves up onto the name&rsquo;s line; anything after it follows in the right-hand column. If a speech element&rsquo;s left indent would overlap the name, it stays on the line below, and the template editor says so.</p>
+
+    <p>With this option on, the template&rsquo;s indents also decide the layout of the PDF, print and Word exports, and where pages break. When a speech runs onto the next page, <em>(MORE)</em> goes in the name&rsquo;s column at the foot of the page, and the speech carries on from the same line as <em>NAME (CONT&rsquo;D)</em> on the next one. Every other format prints on the standard screenplay columns, with <em>(CONT&rsquo;D)</em> on a line of its own. In a Word export each speech is a borderless two-column table, which Word, Pages and Google Docs all show side by side, and which OpenDraft reads back as Character and Dialogue when you import the file. Your script itself is unchanged, so Final Draft, Fountain and every report see an ordinary screenplay.</p>
 
     <h3 id="comic-book">Comic Book Scripts</h3>
 
@@ -670,7 +689,7 @@
 
   </div>
   <footer class="footer">
-    OpenDraft User Manual &middot; v2.19.0 &middot; Made by Proteus Technologies
+    OpenDraft User Manual &middot; v2.20.0 &middot; Made by Proteus Technologies
   </footer>
 </main>
 

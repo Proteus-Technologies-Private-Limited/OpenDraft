@@ -44,6 +44,7 @@ export const SAVE_METADATA_KEYS = [
   '_visualBoards',
   '_productionContacts',
   '_sceneFields',
+  '_sceneFilters',
   '_templateId',
   '_templateSnapshot',
   '_sourceFidelity',
@@ -103,6 +104,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     ...(store.productionContacts.length ? { _productionContacts: store.productionContacts } : {}),
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.
     ...(store.sceneFieldSetup ? { _sceneFields: store.sceneFieldSetup } : {}),
+    ...(store.savedSceneFilters.length ? { _sceneFilters: store.savedSceneFilters } : {}),
     ...(store.sourceFidelity ? { _sourceFidelity: store.sourceFidelity } : {}),
     _templateId: tplStore.activeTemplateId,
     ...(template != null ? { _templateSnapshot: template } : {}),

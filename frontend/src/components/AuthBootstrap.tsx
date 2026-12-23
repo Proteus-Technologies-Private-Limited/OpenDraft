@@ -13,12 +13,20 @@
  *   - 401            → handleNonOkResponse already cleared auth via authedFetch.
  *   - network error  → leave verified=false; retry when the browser reports
  *                      'online' so reconnects flip to the signed-in UI.
+ *
+ * Coming back to the window re-reads the account (at most once a minute), so
+ * an email verified on another device, or in the browser, shows here without
+ * restarting the app. That read never signs out or marks the session
+ * unverified when it fails.
  */
 
 import React, { useEffect } from 'react';
-import { collabAuthApi } from '../services/collabAuth';
+import { collabAuthApi, refreshSignedInUser } from '../services/collabAuth';
 import { useSettingsStore } from '../stores/settingsStore';
 import { markSignedUp } from '../services/accountMarker';
+
+/** How often coming back to the window may re-read the account. */
+const FOCUS_REFRESH_MS = 60_000;
 
 const AuthBootstrap: React.FC = () => {
   useEffect(() => {
@@ -58,9 +66,21 @@ const AuthBootstrap: React.FC = () => {
     const onOnline = () => { void verify(); };
     window.addEventListener('online', onOnline);
 
+    let lastFocusCheck = Date.now();
+    const onFocus = () => {
+      if (Date.now() - lastFocusCheck < FOCUS_REFRESH_MS) return;
+      lastFocusCheck = Date.now();
+      const { collabAuth, authVerified } = useSettingsStore.getState();
+      if (!collabAuth.accessToken) return;
+      if (authVerified) void refreshSignedInUser();
+      else void verify();
+    };
+    window.addEventListener('focus', onFocus);
+
     return () => {
       cancelled = true;
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('focus', onFocus);
     };
   }, []);
 

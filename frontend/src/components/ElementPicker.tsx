@@ -7,7 +7,8 @@ import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { AV_SCRIPT_TEMPLATE } from '../stores/templates/avScriptTemplate';
 import { pickerElementTypes } from '../utils/elementPickerOrder';
 import { formatShortcut } from '../utils/shortcuts';
-import { elementShortcutSpec } from '../utils/elementShortcuts';
+import { elementShortcutSpec } from '../utils/keyboardShortcuts';
+import { useSettingsStore } from '../stores/settingsStore';
 
 interface ElementPickerProps {
   position: { top: number; left: number };
@@ -37,6 +38,7 @@ const ElementPicker: React.FC<ElementPickerProps> = ({
 }) => {
   const { t } = useTranslation('editor');
   const activeTemplate = useFormattingTemplateStore((s) => s.getActiveTemplate());
+  const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
   const orderedTypes = useMemo<ElementType[]>(
     () => {
       // Caller-supplied list (e.g. AV cell context) wins outright.
@@ -157,7 +159,7 @@ const ElementPicker: React.FC<ElementPickerProps> = ({
         // The menu only opens on a blank line, so the row the line is already
         // on cannot mean "convert" — it means one more line of this element.
         // Say so, rather than leaving it to be discovered (issue #100).
-        const shortcut = elementShortcutSpec(type);
+        const shortcut = elementShortcutSpec(type, shortcutOverrides);
         const hint = [
           type === defaultType && onInsertBlankLine ? t('elementPicker.blankLineHint') : '',
           hasNavigated && i === selectedIndex ? '\u23CE' : '',

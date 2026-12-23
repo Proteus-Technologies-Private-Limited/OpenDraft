@@ -16,7 +16,9 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
-SIGN_IDENTITY="Apple Distribution: Base Information Management Pvt. Ltd. (335RGMFDB6)"
+# Proteus Technologies, which owns the App Store app since December 2026.
+TEAM_ID="2T9Z3ANMK9"
+export APPLE_DEVELOPMENT_TEAM="$TEAM_ID"
 BUILD_DIR="src-tauri/gen/apple/build"
 
 # Parse arguments
@@ -30,6 +32,20 @@ for arg in "$@"; do
     *) SIM_DEVICE="$arg" ;;
   esac
 done
+
+# ── Signing identity (device builds only) ───────────────────────────────────
+# Checked before the build, so a missing certificate fails in a second rather
+# than after a full release compile.
+if [ "$SIM_MODE" = false ]; then
+  SIGN_IDENTITY=$(security find-identity -v -p codesigning \
+    | sed -n "s/.*\"\(Apple Distribution: .*(${TEAM_ID})\)\".*/\1/p" | head -1)
+  if [ -z "$SIGN_IDENTITY" ]; then
+    echo "Error: No Apple Distribution certificate for team $TEAM_ID in the keychain."
+    echo "  Install the certificate with its private key (.p12), then try again."
+    echo "  Simulator builds need no certificate: ./build-ios-device.sh --sim"
+    exit 1
+  fi
+fi
 
 # ── Step 1: Build the iOS app ───────────────────────────────────────────────
 echo "==> Building frontend..."

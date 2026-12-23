@@ -8,6 +8,9 @@ mod panel_windows;
 mod window_placement;
 #[cfg(target_os = "linux")]
 mod linux_titlebar;
+/// A themed arrow for X11 windows, where WebKit leaves it unset (#492).
+#[cfg(target_os = "linux")]
+mod linux_cursor;
 #[cfg(target_os = "macos")]
 mod macos_file;
 use std::sync::Mutex;
@@ -3312,7 +3315,7 @@ async fn open_new_window(app: tauri::AppHandle, window: tauri::WebviewWindow) ->
         let target = _window.clone();
         if let Err(error) = _window.run_on_main_thread(move || {
             #[cfg(target_os = "linux")]
-            prepare_linux_titlebar(&target);
+            prepare_linux_window(&target);
             desktop_windows::show_new(&target, Some(&window));
         }) {
             let _ = _window.close();
@@ -3329,12 +3332,16 @@ async fn open_new_window(app: tauri::AppHandle, window: tauri::WebviewWindow) ->
     Ok(())
 }
 
-/// Called on the UI thread immediately after a native window is built.
+/// Called on the UI thread immediately after a native window is built: the
+/// title bar's buttons on Wayland, and the themed arrow on X11.
 #[cfg(target_os = "linux")]
-fn prepare_linux_titlebar(window: &tauri::WebviewWindow) {
+fn prepare_linux_window(window: &tauri::WebviewWindow) {
     match window.gtk_window() {
-        Ok(native) => linux_titlebar::enable_header_buttons(&native),
-        Err(error) => eprintln!("[window] Could not access Linux title bar: {error}"),
+        Ok(native) => {
+            linux_titlebar::enable_header_buttons(&native);
+            linux_cursor::use_themed_arrow(&native);
+        }
+        Err(error) => eprintln!("[window] Could not access the Linux window: {error}"),
     }
 }
 
@@ -3581,7 +3588,7 @@ pub fn run() {
             // This also covers Linux file-association launches via CLI args.
             #[cfg(target_os = "linux")]
             for window in app.webview_windows().values() {
-                prepare_linux_titlebar(window);
+                prepare_linux_window(window);
             }
 
             // Ensure user data directory exists

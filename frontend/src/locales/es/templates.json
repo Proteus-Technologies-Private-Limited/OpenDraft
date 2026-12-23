@@ -161,6 +161,10 @@
     "newPage": "Empieza en una página nueva",
     "newPageOn": "Cada «{{label}}» empieza en la parte superior de una página nueva, en pantalla y en las exportaciones a PDF/Word.",
     "newPageOff": "Este elemento fluye con el resto de la página.",
+    "speechBeside": "El diálogo empieza junto al nombre",
+    "speechBesideOn": "El diálogo empieza en la línea del nombre, en su propia columna, como en muchos guiones en lenguas de la India. Las sangrías de este formato también definen el diseño del PDF y de Word.",
+    "speechBesideOff": "El diálogo empieza en la línea siguiente al nombre.",
+    "speechBesideOverlap": "La columna del diálogo se superpone al nombre. Pon la sangría izquierda del diálogo en {{inches}} in o más para colocarlo junto al nombre.",
     "numbering": {
       "enable": "Numerar este elemento",
       "prefix": "Prefijo",

@@ -8,6 +8,7 @@ import {
 } from '../utils/macros';
 import { openTextFile, saveFile } from '../utils/fileOps';
 import { isMacPlatform } from '../utils/shortcuts';
+import { SHORTCUT_COMMANDS, canonicalSpec, resolvedShortcuts } from '../utils/keyboardShortcuts';
 import ShortcutField from './ShortcutField';
 import Select from './Select';
 import { showToast } from './Toast';
@@ -25,7 +26,10 @@ const MacroSettingsSection: React.FC = () => {
   const macros = useSettingsStore((s) => s.macros);
   const setMacros = useSettingsStore((s) => s.setMacros);
   const elementMenuShortcut = useSettingsStore((s) => s.elementMenuShortcut);
-  const clashes = shortcutClashes(macros, [elementMenuShortcut]);
+  const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
+  const commandKeys = resolvedShortcuts(shortcutOverrides);
+  const clashes = shortcutClashes(macros, [elementMenuShortcut, ...Object.values(commandKeys)]);
+  const commandUsing = (spec: string) => SHORTCUT_COMMANDS.find((c) => commandKeys[c.id] === canonicalSpec(spec));
   const sectionRef = useRef<HTMLElement>(null);
 
   // Edit → Manage Macros… lands here as /settings#macros.
@@ -116,7 +120,8 @@ const MacroSettingsSection: React.FC = () => {
             </div>
             {clashes.has(m.id) && (
               <div className="settings-hint settings-hint-warning">
-                {m.shortcut === elementMenuShortcut ? t('macros.clashElementMenu') : t('macros.clashMacro')}
+                {m.shortcut === elementMenuShortcut ? t('macros.clashElementMenu')
+                  : commandUsing(m.shortcut) ? t('macros.clashCommand') : t('macros.clashMacro')}
               </div>
             )}
             <div className="macro-row-actions">

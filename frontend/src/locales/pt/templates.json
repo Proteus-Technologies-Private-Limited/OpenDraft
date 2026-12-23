@@ -161,6 +161,10 @@
     "newPage": "Começa em uma nova página",
     "newPageOn": "Todo “{{label}}” começa no topo de uma página nova, na tela e nas exportações para PDF/Word.",
     "newPageOff": "Este elemento flui junto com o resto da página.",
+    "speechBeside": "A fala começa ao lado do nome",
+    "speechBesideOn": "A fala começa na linha do nome, em sua própria coluna, como em muitos roteiros em línguas indianas. Os recuos deste formato também definem o layout do PDF e do Word.",
+    "speechBesideOff": "A fala começa na linha abaixo do nome.",
+    "speechBesideOverlap": "A coluna da fala se sobrepõe ao nome. Defina o recuo esquerdo do Diálogo em {{inches}} pol. ou mais para colocá-lo ao lado do nome.",
     "numbering": {
       "enable": "Numerar este elemento",
       "prefix": "Prefixo",

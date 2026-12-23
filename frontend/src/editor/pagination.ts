@@ -12,6 +12,7 @@ import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '.
 import { getTextLines } from '../utils/wrapText';
 import { firstLineColumns, fittedFirstLineIndents, withFirstLineIndent } from '../utils/firstLineIndent';
 import { fontScaleOf, scaledCpl } from '../utils/fontScale';
+import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColumns, type BesideRuleSource, type ElementColumns } from '../utils/speechBeside';
 import { DEFAULT_SPACE_BEFORE, buildSpaceBefore, getSpaceBefore, type SpaceBeforeSource } from '../utils/elementSpacing';
 import { lineMultiplierFor, normalizeLineSpacing } from '../utils/lineSpacing';
 import { findTitlePageRegion, titlePageNodeInfo } from '../utils/titlePageRegion';
@@ -55,6 +56,14 @@ export interface TemplateHints {
   spaceBefore: Record<string, number>;
   /** First-line indent in inches, per element (utils/firstLineIndent). */
   firstLineIndent?: Record<string, number>;
+  /**
+   * The template's own column per element, when it lays speeches beside the
+   * name (utils/speechBeside). Absent: every element wraps on the standard
+   * screenplay columns, as it always has.
+   */
+  columns?: ElementColumns;
+  /** Speech elements that start on the character name's line. Absent or empty: none. */
+  besideSpeech?: Set<string>;
 }
 
 const EMPTY_HINTS: TemplateHints = {
@@ -70,7 +79,7 @@ export interface HintSource extends SpaceBeforeSource {
   lineHeightMultiplier?: Record<string, number>;
   lineSpacing?: number;
   firstLineIndent?: Record<string, number>;
-  rules?: Record<string, { marginTop?: number; leftIndent?: number; rightIndent?: number } | undefined>;
+  rules?: Record<string, ({ marginTop?: number } & BesideRuleSource) | undefined>;
 }
 
 // computeBreaks runs on every doc change, so cache the derived Set per template
@@ -89,6 +98,11 @@ export function buildTemplateHints(tpl: HintSource | null | undefined): Template
     spaceBefore: buildSpaceBefore(tpl),
     ...(tpl.firstLineIndent ? { firstLineIndent: fittedFirstLineIndents(tpl) } : {}),
   };
+  const columns = templateColumns(tpl);
+  if (columns) {
+    hints.columns = columns;
+    hints.besideSpeech = besideSpeechIds(tpl);
+  }
   hintCache.set(tpl as object, hints);
   return hints;
 }
@@ -147,6 +161,59 @@ export function charsPerLine(typeName: string, scale: number): number {
   return scaledCpl(CHARS_PER_LINE[typeName] || 62, scale, indents ? indents[1] - indents[0] : 6);
 }
 
+/**
+ * Characters to a line for an element under these hints: the template's own
+ * column when it has opted into its own columns (utils/speechBeside), the
+ * standard screenplay column otherwise.
+ */
+export function charsPerLineFor(hints: TemplateHints, typeName: string, elementId: string, scale: number): number {
+  const column = hints.columns?.[elementId];
+  if (!column) return charsPerLine(typeName, scale);
+  return scaledCpl(columnCharsPerLine(column), scale, column[1] - column[0]);
+}
+
+/** A speech element placed beside its character name, and how tall the name is. */
+export interface BesidePlacement {
+  /** Index of the speech element among the document's top-level blocks. */
+  index: number;
+  offset: number;
+  nodeSize: number;
+  /** The name's height in 12pt lines, line spacing included. */
+  nameLines: number;
+}
+
+/**
+ * Every speech element that starts on its character name's line
+ * (utils/speechBeside): the first Parenthetical, Dialogue or Lyrics straight
+ * after a Character, when the template puts it there. Notes and Sections in
+ * between print nothing, so they do not separate the two.
+ */
+export function besidePlacements(doc: PmNode, hints: TemplateHints, scale: number): BesidePlacement[] {
+  const ids = hints.besideSpeech;
+  if (!ids || ids.size === 0) return [];
+  const out: BesidePlacement[] = [];
+  let name: PmNode | null = null;
+  doc.forEach((node, offset, index) => {
+    const typeName = node.type.name;
+    if (isNonPrintingType(typeName)) return;
+    // A speech that opens a page of its own cannot also sit on the name's line.
+    const opensPage = node.attrs?.startsNewPage === true || startsLockedPage(node.attrs) || hints.forceBreakBefore.has(typeName);
+    if (name && ids.has(typeName) && !opensPage) {
+      out.push({ index, offset, nodeSize: node.nodeSize, nameLines: nameLinesOf(name, hints, scale) });
+    }
+    name = typeName === 'character' ? node : null;
+  });
+  return out;
+}
+
+/** A character name's height in 12pt lines, on its own column. */
+function nameLinesOf(node: PmNode, hints: TemplateHints, scale: number): number {
+  const elementId = getElementId(node);
+  const text = withFirstLineIndent(node.textContent || '', firstLineColumns(hints, elementId, scale));
+  const lines = getTextLines(text, charsPerLineFor(hints, node.type.name, elementId, scale));
+  return lines * lineMultiplierFor(hints, node.type.name, elementId);
+}
+
 // Space before each element now comes from the template, via
 // hints.spaceBefore — see utils/elementSpacing.ts for the defaults.
 
@@ -196,6 +263,14 @@ export interface BreakInfo {
   linesOnPage: number;
   isDialogueSplit: boolean;
   characterName: string;
+  /**
+   * For a dialogue split in a format that sets the speech beside the name: the
+   * name's column, in inches from the page's left edge, when the continued
+   * speech starts on the "NAME (CONT'D)" line (utils/speechBeside
+   * `continuesBesideName`). The CONT'D then costs no line of its own, and the
+   * (MORE) and CONT'D labels are drawn in that column. Absent otherwise.
+   */
+  contdBeside?: [number, number];
   /** True for the break that separates the title page from the script body.
    *  The title page is its own unnumbered page and is not part of the script
    *  page count, so this break does not consume a page number. */
@@ -254,7 +329,8 @@ function sameOrdinaryBreakGeometry(a: PaginationState, b: PaginationState): bool
       || old.dualRow !== undefined || next.dualRow !== undefined) return false;
     return old.nodeIndex === next.nodeIndex && old.pageNumber === next.pageNumber
       && old.linesOnPage === next.linesOnPage && old.isDialogueSplit === next.isDialogueSplit
-      && old.characterName === next.characterName && old.isTitlePage === next.isTitlePage;
+      && old.characterName === next.characterName && old.isTitlePage === next.isTitlePage
+      && old.contdBeside?.[0] === next.contdBeside?.[0] && old.contdBeside?.[1] === next.contdBeside?.[1];
   });
 }
 
@@ -404,7 +480,7 @@ export function createPaginationPlugin(
       const turns = new Set(
         ps.breaks.filter((b) => b.nodeIndex === index).map((b) => b.contentOffset),
       );
-      const lines = paragraphFragments(text, charsPerLine(node.type.name, scale))
+      const lines = paragraphFragments(text, charsPerLineFor(getHints(), node.type.name, getElementId(node), scale))
         .flatMap((part) => part.lines);
       for (const line of lines.slice(1)) {
         const from = originalTextOffset(plan, index, Math.max(0, line.from - indent));
@@ -433,8 +509,9 @@ export function createPaginationPlugin(
     for (const brk of ps.breaks) {
       if (brk.dualRow !== undefined) continue;
       const whitespacePx = Math.max(0, linesPerPage - brk.linesOnPage) * lineHeightPx;
-      // Dialogue splits need extra space for the CONT'D label on the next page
-      const contdPx = brk.isDialogueSplit && showDialogueBreakContd ? lineHeightPx : 0;
+      // Dialogue splits need extra space for the CONT'D label on the next page —
+      // unless the speech goes on beside it, on the label's own line.
+      const contdPx = brk.isDialogueSplit && showDialogueBreakContd && !brk.contdBeside ? lineHeightPx : 0;
       const marginTop = Math.round(whitespacePx + sepHeightPx + contdPx);
       if (brk.contentOffset !== undefined) {
         decos.push(
@@ -636,7 +713,7 @@ function computeBreaksUnlabelled(
     const sourceOffset = (measured: number) => originalTextOffset(plan, index, Math.max(0, measured - indent));
     // Detailed offsets are allocated only for a paragraph taller than a page.
     const textLines =
-      fixedLines ?? measuredParagraphLines(node, markedText, charsPerLine(typeName, scale));
+      fixedLines ?? measuredParagraphLines(node, markedText, charsPerLineFor(hints, typeName, elementId, scale));
     const measuredLines = fixedLines ?? textLines * lineMul;
     const cueLines =
       (typeName === 'dialogue' || typeName === 'lyrics') && resolveMoresContds(layout).dialogueBreakContd
@@ -663,7 +740,7 @@ function computeBreaksUnlabelled(
     if (!split) nodes.push(base);
     else {
       hasFragments = true;
-      const parts = paragraphFragments(markedText, charsPerLine(typeName, scale));
+      const parts = paragraphFragments(markedText, charsPerLineFor(hints, typeName, elementId, scale));
       parts.forEach((fragment, part) => {
         const from = sourceOffset(fragment.from);
         const to = sourceOffset(fragment.to);
@@ -697,6 +774,23 @@ function computeBreaksUnlabelled(
     if (!nonPrinting) isFirst = false;
   });
 
+  // A speech beside its name (utils/speechBeside) starts on the name's line:
+  // lifted by the name's height, and at least as tall as the name, so the pair
+  // takes max(name, speech) lines — what the editor draws and the PDF prints.
+  if (hints.besideSpeech && hints.besideSpeech.size > 0) {
+    const besideAt = new Set(besidePlacements(doc, hints, scale).map((b) => b.index));
+    let name: NodeInfo | null = null;
+    for (const n of nodes) {
+      if (isNonPrintingType(n.typeName)) continue;
+      if (name && !n.continuation && besideAt.has(n.sourceIndex)) {
+        const nameLines = name.fixedLines ?? 0;
+        n.spaceBefore = -nameLines;
+        n.fixedLines = Math.max(nameLines, n.fixedLines ?? 0);
+      }
+      name = n.typeName === 'character' && !n.continuation ? n : null;
+    }
+  }
+
   const breaks: BreakInfo[] = [];
   const footnotePages: FootnotePageAssignment[] = [];
   // Notes committed to the page being filled, and any footnote lines spilled
@@ -712,7 +806,20 @@ function computeBreaksUnlabelled(
   let pageNumber = 2;
   let i = 0;
   /** What a (CONT'D) costs the page it opens — nothing when it is not shown. */
-  const contdLine = resolveMoresContds(layout).dialogueBreakContd ? 1 : 0;
+  const mores = resolveMoresContds(layout);
+  const contdLine = mores.dialogueBreakContd ? 1 : 0;
+  const nameColumn = hints.columns?.character;
+  const nameCpl = charsPerLineFor(hints, 'character', 'character', scale);
+  /**
+   * The name's column when a speech continued at an element of `typeName`
+   * starts on its "NAME (CONT'D)" line (utils/speechBeside) — the label then
+   * costs nothing, the speech's own lines being the page's first. Undefined
+   * keeps the label on a line of its own, as in every other format.
+   */
+  const contdBesideAt = (speaker: string, typeName: string): [number, number] | undefined =>
+    mores.dialogueBreakContd && nameColumn
+      && continuesBesideName(hints.besideSpeech, typeName, `${speaker} ${mores.contdText}`, nameCpl)
+      ? nameColumn : undefined;
 
   /**
    * How many lines an element occupies — its own measure, read the same way
@@ -722,7 +829,7 @@ function computeBreaksUnlabelled(
   const linesOf = (n: NodeInfo): number => (
     n.fixedLines !== undefined
       ? n.fixedLines
-      : getTextLines(n.text, charsPerLine(n.typeName, scale)) * n.lineMul
+      : getTextLines(n.text, charsPerLineFor(hints, n.typeName, n.elementId, scale)) * n.lineMul
   );
 
   /**
@@ -836,6 +943,16 @@ function computeBreaksUnlabelled(
       // Nothing was said after all — there is no speech to split.
       if (blockEnd === speechAt) speechAt = -1;
     }
+
+    /**
+     * A speech of several paragraphs that is taller than a whole page even
+     * with its name at the top of one. Moving it to the next page whole is
+     * not enough: it has to turn again there, or the page holds more lines
+     * than it has and the PDF draws the rest below the foot of the sheet. An
+     * oversized single paragraph (`oversizedSpeech`) already gets this retry;
+     * this is the same for a speech whose paragraphs are each short.
+     */
+    const tallSpeech = speechAt >= 0 && !oversizedSpeech && blockLines - node.spaceBefore > linesPerPage;
 
     // Force break: the template can require certain elements to start a new page
     // (e.g. sitcom sceneHeading, TV newAct), or the writer can flag a single
@@ -971,7 +1088,7 @@ function computeBreaksUnlabelled(
     // else than on screen (issue #123).
     const printsNothing = isNonPrintingType(node.typeName);
 
-    if (!printsNothing && (forceBreak || lineCount + blockLines > capacity) && (lineCount > 0 || oversizedSpeech)) {
+    if (!printsNothing && (forceBreak || lineCount + blockLines > capacity) && (lineCount > 0 || oversizedSpeech || tallSpeech)) {
 
       // Try to split character+dialogue blocks. A forced break is never split —
       // the whole point is that the element opens a page of its own.
@@ -1048,6 +1165,8 @@ function computeBreaksUnlabelled(
             const committed = chosen.notes;
             const splitIdx = chosen.lastNode + 1;
             const splitNode = splitIdx < nodes.length ? nodes[splitIdx] : nodes[blockEnd];
+            const speaker = singleLine(nodes[speechAt].text);
+            const splitBeside = contdBesideAt(speaker, splitNode.typeName);
             breaks.push({
               nodeIndex: Math.min(splitIdx, nodes.length - 1),
               offset: splitNode.offset,
@@ -1058,7 +1177,8 @@ function computeBreaksUnlabelled(
               // page-break label, which a newline would break. It is the
               // speaker's name, which is not `node` when a scene heading
               // introduced the speech.
-              characterName: singleLine(nodes[speechAt].text),
+              characterName: speaker,
+              ...(splitBeside ? { contdBeside: splitBeside } : {}),
               isTitlePage: false,
             });
             if (plan) {
@@ -1074,7 +1194,7 @@ function computeBreaksUnlabelled(
             // The CONT'D line costs a line only when it is printed. Counting
             // it unconditionally left the continued page a line short of what
             // the PDF drew whenever the writer had turned the label off.
-            lineCount = contdLine;
+            lineCount = splitBeside ? 0 : contdLine;
             // What is left of the speech, page by page. A speech longer than
             // the sheet turns again — laying the whole remainder out in one
             // run let it run off the bottom of the page on screen while the
@@ -1086,13 +1206,15 @@ function computeBreaksUnlabelled(
               const add = j === pageFirst ? linesOf(dn) : dn.spaceBefore + linesOf(dn);
               const moreLines = oversizedSpeech && j < blockEnd ? contdLine : 0;
               if (lineCount + add + moreLines > capacityWith(ownNotes) && j > pageFirst) {
+                const turnBeside = contdBesideAt(speaker, dn.typeName);
                 breaks.push({
                   nodeIndex: j,
                   offset: dn.offset,
                   nodeSize: dn.nodeSize,
                   pageNumber, linesOnPage: lineCount,
                   isDialogueSplit: true,
-                  characterName: singleLine(nodes[speechAt].text),
+                  characterName: speaker,
+                  ...(turnBeside ? { contdBeside: turnBeside } : {}),
                   isTitlePage: false,
                 });
                 if (plan) {
@@ -1100,8 +1222,9 @@ function computeBreaksUnlabelled(
                   pageNotes = ownNotes;
                 }
                 pageNumber++;
-                // First on its page: no space above it, under the CONT'D.
-                lineCount = contdLine + linesOf(dn);
+                // First on its page: no space above it, under the CONT'D — or
+                // beside it, on the label's line.
+                lineCount = (turnBeside ? 0 : contdLine) + linesOf(dn);
                 pageFirst = j;
                 continue;
               }
@@ -1112,6 +1235,16 @@ function computeBreaksUnlabelled(
             continue;
           }
         }
+      }
+
+      // A tall speech that already opens its page and still found no place to
+      // turn (no boundary leaves two lines on each side) is laid out where it
+      // is: a break here would only put an empty page in front of it.
+      if (tallSpeech && lineCount === 0 && !forceBreak) {
+        lineCount += blockLines - node.spaceBefore;
+        if (plan && blockNotes.length > 0) pageNotes = pageNotes.concat(blockNotes);
+        i = blockEnd + 1;
+        continue;
       }
 
       // Default: push entire block to next page. The block's notes go with it,
@@ -1128,7 +1261,7 @@ function computeBreaksUnlabelled(
         pageNotes = blockNotes;
       }
       pageNumber++;
-      if (oversizedSpeech && lineCount > 0) {
+      if ((oversizedSpeech || tallSpeech) && lineCount > 0) {
         // Retry the speech on the fresh sheet instead of swallowing all its
         // fragments into one overflowing block. Forced breaks are now satisfied.
         lineCount = 0;
@@ -1236,10 +1369,13 @@ export function computeSceneLengths(
   let sceneLines = 0;
   let inScene = false;
   let nodeIdx = 0;
+  // A speech beside its name shares the name's lines (utils/speechBeside).
+  const beside = new Map(besidePlacements(doc, hints, scale).map((b) => [b.index, b.nameLines]));
 
-  doc.forEach((node) => {
+  doc.forEach((node, _offset, index) => {
     const typeName = node.type.name;
-    const cpl = charsPerLine(typeName, scale);
+    const elementId = getElementId(node);
+    const cpl = charsPerLineFor(hints, typeName, elementId, scale);
     // A Section or Note inside a scene adds nothing to its length, for the same
     // reason it adds nothing to the page: it is never printed.
     const nonPrinting = isNonPrintingType(typeName);
@@ -1247,12 +1383,14 @@ export function computeSceneLengths(
     // line spacing, so a scene grows with it — the same answer the page count
     // gives. Keyed by template element id, as computeBreaks keys them, so a
     // custom element gets its own spacing here too.
-    const elementId = getElementId(node);
-    const textLines = nonPrinting
+    const ownLines = nonPrinting
       ? 0
       : getTextLines(withFirstLineIndent(node.textContent || '', firstLineColumns(hints, elementId, scale)), cpl)
         * lineMultiplierFor(hints, typeName, elementId);
-    const sb = nodeIdx === 0 || nonPrinting ? 0 : (hints.spaceBefore[elementId] ?? 0);
+    const nameLines = beside.get(index);
+    const textLines = nameLines === undefined ? ownLines : Math.max(nameLines, ownLines);
+    const sb = nameLines !== undefined ? -nameLines
+      : nodeIdx === 0 || nonPrinting ? 0 : (hints.spaceBefore[elementId] ?? 0);
 
     if (typeName === 'sceneHeading') {
       if (inScene) lengths.push(sceneLines / linesPerPage);
@@ -1304,7 +1442,7 @@ export function computePageBlocks(
   const { breaks } = computeBreaks(doc, layout, hints, plan);
 
   // Collect top-level nodes
-  const nodes: { typeName: string; text: string; offset: number; lineMul: number; indent: number }[] = [];
+  const nodes: { typeName: string; text: string; offset: number; lineMul: number; indent: number; cpl: number }[] = [];
   doc.forEach((node, offset) => {
     nodes.push({
       typeName: node.type.name,
@@ -1312,13 +1450,16 @@ export function computePageBlocks(
       offset,
       lineMul: lineMultiplierFor(hints, node.type.name, getElementId(node)),
       indent: firstLineColumns(hints, getElementId(node), scale),
+      cpl: charsPerLineFor(hints, node.type.name, getElementId(node), scale),
     });
   });
+  // A speech beside its name starts on the name's line (utils/speechBeside).
+  const beside = new Map(besidePlacements(doc, hints, scale).map((b) => [b.index, b.nameLines]));
 
   if (nodes.length === 0) return [];
 
   const starts = [
-    { pageNumber: 1, nodeIndex: 0, contentOffset: 0, isDialogueSplit: false, dualRow: undefined as number | undefined },
+    { pageNumber: 1, nodeIndex: 0, contentOffset: 0, isDialogueSplit: false, dualRow: undefined as number | undefined, contdBeside: undefined as [number, number] | undefined },
     ...breaks.map((brk) => ({ ...brk, contentOffset: brk.contentOffset ?? 0 })),
   ];
   const grids = new Map<number, number[]>();
@@ -1326,7 +1467,7 @@ export function computePageBlocks(
     if (turn.contentOffset === undefined || grids.has(turn.nodeIndex)) continue;
     const node = nodes[turn.nodeIndex];
     const marked = withFirstLineIndent(plan ? plan.textWithMarkers(turn.nodeIndex, node.text) : node.text, node.indent);
-    const lines = paragraphFragments(marked, charsPerLine(node.typeName, scale))
+    const lines = paragraphFragments(marked, node.cpl)
       .flatMap((part) => part.lines);
     grids.set(turn.nodeIndex, lines.map((line) =>
       originalTextOffset(plan, turn.nodeIndex, Math.max(0, line.from - node.indent))));
@@ -1342,7 +1483,8 @@ export function computePageBlocks(
       dualRows(columns, plan?.refsByNode.get(start.nodeIndex), plan?.markerCells),
       start.dualRow!,
     ).size > 0;
-    let lineOnPage = (start.isDialogueSplit || continued) && resolveMoresContds(layout).dialogueBreakContd ? 1 : 0;
+    // A speech continued beside its CONT'D starts on the label's line (utils/speechBeside).
+    let lineOnPage = ((start.isDialogueSplit && !start.contdBeside) || continued) && resolveMoresContds(layout).dialogueBreakContd ? 1 : 0;
     let firstPrinting = true;
     for (let index = start.nodeIndex; index < nodes.length; index++) {
       if (end && (index > end.nodeIndex || (index === end.nodeIndex && end.contentOffset === 0 && end.dualRow === undefined)))
@@ -1366,10 +1508,13 @@ export function computePageBlocks(
         lines = grid
           ? grid.filter((offset) => offset >= from &&
               (offset < to || to === node.text.length && offset === to)).length
-          : getTextLines(from === 0 ? withFirstLineIndent(displayed, node.indent) : displayed, charsPerLine(node.typeName, scale));
+          : getTextLines(from === 0 ? withFirstLineIndent(displayed, node.indent) : displayed, node.cpl);
         lines *= node.lineMul;
       }
-      const sb = firstPrinting || nonPrinting ? 0 : (hints.spaceBefore[node.typeName] ?? 0);
+      const nameLines = from === 0 && !firstPrinting ? beside.get(index) : undefined;
+      if (nameLines !== undefined) lines = Math.max(nameLines, lines);
+      const sb = nameLines !== undefined ? -nameLines
+        : firstPrinting || nonPrinting ? 0 : (hints.spaceBefore[node.typeName] ?? 0);
       if (!nonPrinting) firstPrinting = false;
       blocks.push({
         typeName: node.typeName,
