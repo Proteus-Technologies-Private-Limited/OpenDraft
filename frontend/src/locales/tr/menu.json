@@ -260,7 +260,9 @@
     "spellCheck": "Yazım denetimi…",
     "autoWritingSuggestions": "Otomatik yazım önerileri",
     "writingSuggestions": "Yazım önerileri…",
-    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…"
+    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
+    "sceneVersions": "Sahne sürümleri…",
+    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar"
   },
   "format": {
     "format": "Biçim",

@@ -265,7 +265,9 @@
     "spellCheck": "Verificar ortografia…",
     "autoWritingSuggestions": "Sugestões de escrita automáticas",
     "writingSuggestions": "Sugestões de escrita…",
-    "grammarSpellingSettings": "Configurações de gramática e ortografia…"
+    "grammarSpellingSettings": "Configurações de gramática e ortografia…",
+    "sceneVersions": "Versões de cena…",
+    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista"
   },
   "format": {
     "format": "Formatar",

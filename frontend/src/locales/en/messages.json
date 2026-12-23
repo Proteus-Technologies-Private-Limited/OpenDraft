@@ -426,6 +426,14 @@
         "passes": "Passes",
         "line": "Opening Line"
       }
+    },
+    "omitted": {
+      "label": "Omitted Scenes",
+      "description": "The scenes cut with Omit Scene, by the numbers they keep, with the scene each follows",
+      "columns": {
+        "scene": "Scene",
+        "follows": "Follows"
+      }
     }
   },
   "backup": {

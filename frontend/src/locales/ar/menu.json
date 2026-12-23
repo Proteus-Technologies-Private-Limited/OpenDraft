@@ -280,7 +280,9 @@
     "spellCheck": "التدقيق الإملائي…",
     "autoWritingSuggestions": "اقتراحات الكتابة التلقائية",
     "writingSuggestions": "اقتراحات الكتابة…",
-    "grammarSpellingSettings": "إعدادات القواعد والإملاء…"
+    "grammarSpellingSettings": "إعدادات القواعد والإملاء…",
+    "sceneVersions": "نسخ المشاهد…",
+    "sceneVersionsTip": "اعرض المشاهد التي لها نسخ أخرى، وبدّل بينها وانسخ القائمة"
   },
   "format": {
     "format": "تنسيق",

@@ -426,6 +426,14 @@
         "passes": "Geçti",
         "line": "İlk replik"
       }
+    },
+    "omitted": {
+      "label": "Çıkarılan sahneler",
+      "description": "Sahneyi çıkar ile kesilen sahneler, korudukları numarayla ve her birinden önceki sahneyle",
+      "columns": {
+        "scene": "Sahne",
+        "follows": "Önceki sahne"
+      }
     }
   },
   "backup": {

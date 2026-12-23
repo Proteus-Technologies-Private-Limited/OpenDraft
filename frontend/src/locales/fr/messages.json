@@ -441,6 +441,14 @@
         "passes": "Réussi",
         "line": "Première réplique"
       }
+    },
+    "omitted": {
+      "label": "Scènes omises",
+      "description": "Les scènes coupées avec Omettre la scène, par le numéro qu’elles gardent, avec la scène qui les précède",
+      "columns": {
+        "scene": "Scène",
+        "follows": "Après"
+      }
     }
   },
   "backup": {

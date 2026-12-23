@@ -260,7 +260,9 @@
     "spellCheck": "स्पेल चेक…",
     "autoWritingSuggestions": "स्वयंचलित लेखन सूचना",
     "writingSuggestions": "लेखन सूचना…",
-    "grammarSpellingSettings": "व्याकरण आणि स्पेलिंग सेटिंग्ज…"
+    "grammarSpellingSettings": "व्याकरण आणि स्पेलिंग सेटिंग्ज…",
+    "sceneVersions": "दृश्य आवृत्त्या…",
+    "sceneVersionsTip": "ज्या दृश्यांच्या इतर आवृत्त्या आहेत त्यांची यादी, त्यांत बदला आणि यादी कॉपी करा"
   },
   "format": {
     "format": "फॉरमॅट",

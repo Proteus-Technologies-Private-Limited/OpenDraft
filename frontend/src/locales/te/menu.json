@@ -260,7 +260,9 @@
     "spellCheck": "స్పెల్ చెక్…",
     "autoWritingSuggestions": "ఆటో రైటింగ్ సూచనలు",
     "writingSuggestions": "రైటింగ్ సూచనలు…",
-    "grammarSpellingSettings": "వ్యాకరణం & స్పెల్లింగ్ సెట్టింగ్స్…"
+    "grammarSpellingSettings": "వ్యాకరణం & స్పెల్లింగ్ సెట్టింగ్స్…",
+    "sceneVersions": "సన్నివేశ వెర్షన్‌లు…",
+    "sceneVersionsTip": "ఇతర వెర్షన్‌లు ఉన్న సన్నివేశాల జాబితా, వాటి మధ్య మారండి, జాబితా కాపీ చేయండి"
   },
   "format": {
     "format": "ఫార్మాట్",

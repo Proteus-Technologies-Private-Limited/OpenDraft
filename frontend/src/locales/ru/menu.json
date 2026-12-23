@@ -270,7 +270,9 @@
     "spellCheck": "Проверка орфографии…",
     "autoWritingSuggestions": "Автоподсказки по стилю",
     "writingSuggestions": "Подсказки по стилю…",
-    "grammarSpellingSettings": "Настройки грамматики и орфографии…"
+    "grammarSpellingSettings": "Настройки грамматики и орфографии…",
+    "sceneVersions": "Версии сцен…",
+    "sceneVersionsTip": "Список сцен с другими версиями: переключение между ними и копирование списка"
   },
   "format": {
     "format": "Формат",

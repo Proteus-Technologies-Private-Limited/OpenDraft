@@ -260,7 +260,9 @@
     "spellCheck": "எழுத்துப்பிழை சோதனை…",
     "autoWritingSuggestions": "தானியங்கி எழுத்துப் பரிந்துரைகள்",
     "writingSuggestions": "எழுத்துப் பரிந்துரைகள்…",
-    "grammarSpellingSettings": "இலக்கணம் & எழுத்துப்பிழை அமைப்புகள்…"
+    "grammarSpellingSettings": "இலக்கணம் & எழுத்துப்பிழை அமைப்புகள்…",
+    "sceneVersions": "காட்சிப் பதிப்புகள்…",
+    "sceneVersionsTip": "வேறு பதிப்புகள் உள்ள காட்சிகளைப் பட்டியலிட்டு, அவற்றுக்கிடையே மாறி, பட்டியலை நகலெடு"
   },
   "format": {
     "format": "வடிவம்",
