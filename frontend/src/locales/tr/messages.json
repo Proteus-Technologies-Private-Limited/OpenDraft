@@ -588,6 +588,7 @@
     "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
     "audioDescriptionEmpty": "Betimlenecek aksiyon yok.",
     "audioDescriptionAv": "Sesli betimleme metinleri senaryodan oluşturulur. AV metninde video sütunu görüneni zaten betimler.",
+    "audioDescriptionAudio": "Radyo oyunlarında ve podcast'lerde görülecek bir şey yoktur, bu yüzden sesli betimleme metinleri olmaz.",
     "audioDescriptionOverrun": "Söylemesi yaklaşık {{needed}} sn sürer; boşluk {{gap}} sn.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
@@ -697,5 +698,13 @@
     "minutes_other": "{{count}} dk",
     "hours_other": "{{count}} sa",
     "hoursMinutes": "{{hours}} sa {{minutes}} dk"
+  },
+  "shortcuts": {
+    "notJson": "Bu dosya geçerli bir JSON değil.",
+    "notShortcuts": "Bu dosya OpenDraft kısayolları içermiyor."
+  },
+  "themes": {
+    "notJson": "Dosya geçerli bir JSON değil.",
+    "notThemes": "Dosyada OpenDraft teması yok."
   }
 }

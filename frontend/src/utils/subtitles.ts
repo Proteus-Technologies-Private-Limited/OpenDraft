@@ -76,9 +76,12 @@ export function wrapSubtitleText(text: string, width = LINE_LENGTH): string[] {
 
 /** One speech as captions of up to two lines, its time shared by their length. */
 function cuesOf(speech: Speech): SubtitleCue[] {
-  const lines = wrapSubtitleText(speech.text);
+  const sung = speech.text.includes(NOTE);
+  // Room for the note that carries a sung line on to its next caption.
+  const lines = wrapSubtitleText(speech.text, sung ? LINE_LENGTH - 2 : LINE_LENGTH);
   const groups: string[][] = [];
   for (let i = 0; i < lines.length; i += LINES_PER_CUE) groups.push(lines.slice(i, i + LINES_PER_CUE));
+  if (sung) carryNotes(groups);
   const total = groups.reduce((sum, g) => sum + g.join(' ').length, 0);
   let clock = speech.start;
   return groups.map((g, i) => {
@@ -87,6 +90,16 @@ function cuesOf(speech: Speech): SubtitleCue[] {
     clock = end;
     return cue;
   });
+}
+
+/** A sung line split over captions keeps its note at both ends of every caption it is on. */
+function carryNotes(groups: string[][]): void {
+  let open = false;
+  for (const g of groups) {
+    if (open) g[0] = `${NOTE} ${g[0]}`;
+    open = (g.join(' ').split(NOTE).length - 1) % 2 === 1;
+    if (open) g[g.length - 1] = `${g[g.length - 1]} ${NOTE}`;
+  }
 }
 
 interface Run { speaker: string; text: string; sound?: boolean }
@@ -130,9 +143,15 @@ function avSpeeches(doc: JSONContent, sdh: boolean): Speech[] {
       if (!(row.durationSeconds > 0)) return [];
       const runs = audioRuns(cells[r]?.audio ?? null, sdh);
       const chars = runs.reduce((sum, run) => sum + run.text.length, 0);
+      // A sound line stays up no longer than SOUND_SECONDS; the speech in the row has the rest of its time.
+      const share = (run: Run) => row.durationSeconds * (run.text.length / chars);
+      const soundTime = runs.reduce((sum, run) => sum + (run.sound ? Math.min(SOUND_SECONDS, share(run)) : 0), 0);
+      const speechChars = runs.reduce((sum, run) => sum + (run.sound ? 0 : run.text.length), 0);
       let clock = row.startSeconds;
       return runs.map((run) => {
-        const seconds = row.durationSeconds * (run.text.length / chars);
+        const seconds = run.sound
+          ? Math.min(SOUND_SECONDS, share(run))
+          : (row.durationSeconds - soundTime) * (run.text.length / speechChars);
         const speech: Speech = { start: clock, seconds, speaker: run.speaker, text: run.text, sound: run.sound };
         clock += seconds;
         return speech;
@@ -255,12 +274,43 @@ function characterNames(content: JSONContent[]): Set<string> {
   return names;
 }
 
-/** Capitalised words in action that are directions or abbreviations, not sounds. */
-const NOT_SOUNDS = new Set([
-  'INT', 'EXT', 'POV', 'CLOSE', 'ANGLE', 'INSERT', 'SUPER', 'TITLE', 'CARD', 'BACK', 'CUT', 'FADE', 'LATER',
-  'CONTINUOUS', 'FLASHBACK', 'MONTAGE', 'INTERCUT', 'END', 'SERIES', 'SHOTS', 'SHOT', 'WIDE', 'TIGHT', 'PUSH',
-  'PAN', 'TRACKING', 'AERIAL', 'ESTABLISHING', 'SLOW', 'MOTION', 'CONT', 'CONTD', 'MORE', 'THE', 'AND', 'FOR',
+/**
+ * Words that name a sound, as their stems: a run of capitals in action is a
+ * sound only when it holds one of them ("The PHONE RINGS", "GUNSHOTS",
+ * "A DOOR SLAMS"). Writers also put props, places, signs and new characters in
+ * capitals, and none of those is a sound, so the list errs on leaving one out.
+ */
+const SOUND_WORDS = new Set([
+  'ALARM', 'APPLAUD', 'APPLAUSE', 'BACKFIRE', 'BANG', 'BARK', 'BEEP', 'BELL', 'BELLOW', 'BLARE', 'BLAST', 'BLEEP',
+  'BOOM', 'BUZZ', 'BUZZER', 'CHEER', 'CHIME', 'CHIRP', 'CHUCKLE', 'CLANG', 'CLANK', 'CLAP', 'CLATTER', 'CLICK',
+  'CLINK', 'COUGH', 'CRACK', 'CRACKLE', 'CRASH', 'CREAK', 'CROAK', 'CRUNCH', 'CRY', 'DING', 'DRIP', 'DRONE',
+  'ECHO', 'EXPLODE', 'EXPLOSION', 'FIRE', 'FOOTSTEP', 'GASP', 'GIGGLE', 'GROAN', 'GROWL', 'GUNFIRE', 'GUNSHOT',
+  'GURGLE', 'HISS', 'HONK', 'HOWL', 'HUM', 'JINGLE', 'KNOCK', 'LAUGH', 'LAUGHTER', 'MEOW', 'MOAN', 'MUSIC',
+  'POP', 'POUND', 'PURR', 'RATTLE', 'RING', 'RINGTONE', 'ROAR', 'RUMBLE', 'RUSTLE', 'SCRAPE', 'SCRATCH',
+  'SCREAM', 'SCREECH', 'SHATTER', 'SHOUT', 'SHRIEK', 'SIGH', 'SING', 'SIREN', 'SIZZLE', 'SKID', 'SLAM', 'SLAP',
+  'SMASH', 'SNAP', 'SNEEZE', 'SNORE', 'SOB', 'SONG', 'SPLASH', 'SPUTTER', 'SQUEAK', 'SQUEAL', 'STATIC', 'STOMP',
+  'TAP', 'THUD', 'THUMP', 'THUNDER', 'TICK', 'TOLL', 'VIBRATE', 'WAIL', 'WHIMPER', 'WHIR', 'WHIRR', 'WHISTLE',
+  'WHOOSH', 'YELL', 'YELP',
 ]);
+
+/** Labels whose text is shown on screen, not heard: "SUPER: LONDON", "INSERT: THE LETTER". */
+const ON_SCREEN = new Set(['SUPER', 'SUPERIMPOSE', 'TITLE', 'TITLES', 'INSERT', 'CARD', 'SIGN', 'CHYRON', 'CAPTION', 'TEXT', 'SUBTITLE', 'SCREEN']);
+
+/** True when a word in capitals is a form of one of the sound words: RINGS, SLAMMED, CRIES, RINGING. */
+export function isSoundWord(word: string): boolean {
+  const w = word.toUpperCase().replace(/[^\p{L}]/gu, '');
+  if (SOUND_WORDS.has(w)) return true;
+  const stems = [
+    w.replace(/IE[SD]$/, 'Y'),
+    w.replace(/S$/, ''),
+    w.replace(/ES$/, ''),
+    w.replace(/D$/, ''),
+    w.replace(/(?:ING|ED)$/, ''),
+    w.replace(/(?:ING|ED)$/, 'E'),
+    w.replace(/([B-DF-HJ-NP-TV-Z])\1(?:ING|ED)$/, '$1'),
+  ];
+  return stems.some((stem) => stem !== w && SOUND_WORDS.has(stem));
+}
 
 /** Letters of a word, upper case only, at least `min` of them. */
 function capitalised(word: string, min: number): boolean {
@@ -268,26 +318,42 @@ function capitalised(word: string, min: number): boolean {
   return letters.length >= min && !/\p{Ll}/u.test(letters) && /\p{Lu}/u.test(letters);
 }
 
+const bareWord = (w: string) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!?'’-]+$/gu, '');
+const withoutPossessive = (w: string) => w.replace(/['’]S$/, '');
+
 /**
  * Sounds written in capitals in a line of action: "The PHONE RINGS." gives
- * "[PHONE RINGS]". A run in capitals that is only a character's name, a
- * camera direction or a short abbreviation is left out, as is one that
- * introduces a character, "MAYA PATEL (30s)" or "A BARISTA calls out".
+ * "[PHONE RINGS]". A run in capitals is a sound only when it holds a word
+ * that names one (SOUND_WORDS). Left out even then: a run with a character's
+ * name in it, one that introduces a character ("MAYA PATEL (30s)", "A BARISTA
+ * calls out", "DETECTIVE HOLT, fifties"), anything in quotes (a sign or a line
+ * read on screen), and the rest of a sentence after SUPER:, INSERT:, TITLE: and
+ * the like.
  */
 export function soundsInAction(text: string, names: Set<string> = new Set()): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const sounds: string[] = [];
   let run: string[] = [];
   let before: string | undefined;
+  let onScreen = false;
+  let quoted = false;
   const close = (next?: string) => {
     while (run.length && !capitalised(run[run.length - 1], 2)) run.pop();
     while (run.length && !capitalised(run[0], 2)) run.shift();
-    const clean = run.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!?'’-]+$/gu, ''));
-    const telling = clean.some((w) => w.length >= 3 && capitalised(w, 3) && !NOT_SOUNDS.has(w.replace(/['’]S$/, '')) && !names.has(w.replace(/['’]S$/, '')));
-    if (run.length && telling && !next?.startsWith('(') && !introduces(before, run, next)) sounds.push(soundLine(clean.join(' ')));
+    const clean = run.map(bareWord);
+    const sound = clean.some(isSoundWord);
+    const named = clean.some((w) => names.has(withoutPossessive(w)));
+    const introduced = next?.startsWith('(') || introduces(before, run, next)
+      || (/,$/.test(run[run.length - 1] ?? '') && /^\p{Ll}/u.test(next ?? ''));
+    if (run.length && sound && !named && !introduced) sounds.push(soundLine(clean.join(' ')));
     run = [];
   };
   words.forEach((word, i) => {
+    const endsQuote = (w: string) => /["“”][^\p{L}\p{N}]*$/u.test(w);
+    if (!quoted && /^["“]/.test(word)) { close(word); quoted = !(word.length > 1 && endsQuote(word.slice(1))); return; }
+    if (quoted) { if (endsQuote(word)) quoted = false; return; }
+    if (/:$/.test(word) && ON_SCREEN.has(bareWord(word).toUpperCase())) { close(word); onScreen = true; return; }
+    if (onScreen) { if (/[.!?]$/.test(word)) onScreen = false; return; }
     if (capitalised(word, 2) || (run.length && capitalised(word, 1))) {
       if (!run.length) before = words[i - 1];
       run.push(word);

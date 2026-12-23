@@ -5,6 +5,8 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { EditorView } from '@tiptap/pm/view';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { spellChecker } from '../spellchecker';
+import { LANG_ATTR } from './Language';
+import { baseLanguage } from '../../utils/languageNames';
 import { useEditorStore } from '../../stores/editorStore';
 
 export const spellCheckPluginKey = new PluginKey('spellCheck');
@@ -83,6 +85,22 @@ function scanTextNode(
   }
 }
 
+/**
+ * Text marked as a language no enabled dictionary covers (Format › Language
+ * of Text, or a dialogue line's language) is not this script's to check:
+ * every word of it would otherwise be flagged.
+ */
+function uncheckedLanguage(node: ProseMirrorNode, parent: ProseMirrorNode | null): boolean {
+  let lang: unknown = null;
+  for (const mark of node.marks) {
+    if (mark.type.name === 'textStyle' && mark.attrs?.[LANG_ATTR]) { lang = mark.attrs[LANG_ATTR]; break; }
+  }
+  if (!lang) lang = parent?.attrs?.lang;
+  if (typeof lang !== 'string' || !lang) return false;
+  const base = baseLanguage(lang);
+  return !spellChecker.getEnabledLanguages().some((code) => baseLanguage(code) === base);
+}
+
 /** Scan an entire doc — used on initial enable. */
 function buildSpellDecorationsFull(
   doc: ProseMirrorNode,
@@ -90,8 +108,8 @@ function buildSpellDecorationsFull(
   activeTo?: number,
 ): Decoration[] {
   const decos: Decoration[] = [];
-  doc.descendants((node, pos) => {
-    if (node.isText && node.text) {
+  doc.descendants((node, pos, parent) => {
+    if (node.isText && node.text && !uncheckedLanguage(node, parent)) {
       scanTextNode(node.text, pos, decos, activeFrom, activeTo);
     }
   });
@@ -105,8 +123,8 @@ function buildSpellDecorationsRange(
   to: number,
 ): Decoration[] {
   const decos: Decoration[] = [];
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (node.isText && node.text) {
+  doc.nodesBetween(from, to, (node, pos, parent) => {
+    if (node.isText && node.text && !uncheckedLanguage(node, parent)) {
       scanTextNode(node.text, pos, decos);
     }
   });
@@ -129,17 +147,30 @@ function expandToBlockRange(doc: ProseMirrorNode, from: number, to: number): { f
   }
 }
 
-/** Compute combined changed range across all step maps in a transaction. */
-function getChangedRange(tr: Transaction): { from: number; to: number } | null {
+/** Compute combined changed range across all steps in a transaction. */
+export function getChangedRange(tr: Transaction): { from: number; to: number } | null {
   let from = -1;
   let to = -1;
-  for (const stepMap of tr.mapping.maps) {
-    stepMap.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
-      if (from === -1 || newStart < from) from = newStart;
-      if (newEnd > to) to = newEnd;
+  const include = (start: number, end: number) => {
+    if (from === -1 || start < from) from = start;
+    if (end > to) to = end;
+  };
+  tr.steps.forEach((step, i) => {
+    const rest = tr.mapping.slice(i + 1);
+    let mapped = false;
+    tr.mapping.maps[i]?.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
+      mapped = true;
+      include(rest.map(newStart, 1), rest.map(newEnd, -1));
     });
-  }
-  return from === -1 ? null : { from, to };
+    if (mapped) return;
+    // Mark steps (Format › Language of Text) have empty step maps, but they
+    // change which words are checked, so their range is rescanned too.
+    const ranged = step as unknown as { from?: unknown; to?: unknown };
+    if (typeof ranged.from === 'number' && typeof ranged.to === 'number') {
+      include(rest.map(ranged.from, 1), rest.map(ranged.to, -1));
+    }
+  });
+  return from === -1 ? null : { from, to: Math.max(from, to) };
 }
 
 export const SpellCheck = Extension.create({

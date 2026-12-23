@@ -634,6 +634,7 @@
     "subtitlesEmpty": "Нет диалогов для субтитров.",
     "audioDescriptionEmpty": "Нет действия для описания.",
     "audioDescriptionAv": "Сценарий тифлокомментария строится по сценарию фильма. В AV-сценарии видеоколонка уже описывает то, что видно.",
+    "audioDescriptionAudio": "В радиопостановках и подкастах нечего видеть, поэтому сценарий тифлокомментария для них не создаётся.",
     "audioDescriptionOverrun": "Произносится примерно за {{needed}} с; пауза — {{gap}} с.",
     "cannotWrite": "OpenDraft не умеет записывать файлы .{{format}}."
   },
@@ -747,5 +748,13 @@
     "minutes_other": "{{count}} мин",
     "hours_other": "{{count}} ч",
     "hoursMinutes": "{{hours}} ч {{minutes}} мин"
+  },
+  "shortcuts": {
+    "notJson": "Этот файл — не корректный JSON.",
+    "notShortcuts": "В этом файле нет сочетаний клавиш OpenDraft."
+  },
+  "themes": {
+    "notJson": "Файл — не корректный JSON.",
+    "notThemes": "В файле нет тем OpenDraft."
   }
 }

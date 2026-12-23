@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { DAPT_PROFILE, audioDescriptionCues, describeHeading, formatAudioDescription, overruns } from './audioDescription';
+import { DAPT_PROFILE, audioDescriptionCues, describeHeading, formatAudioDescription, isTransitionText, overruns } from './audioDescription';
+import { SYSTEM_TEMPLATES, isAudioOnlyTemplate } from '../stores/formattingTemplateStore';
 import { DEFAULT_TIMING_OPTIONS, elementTimeline } from './scriptTiming';
 
 const el = (type: string, text: string): JSONContent => ({ type, content: [{ type: 'text', text }] });
@@ -22,20 +23,38 @@ describe('audio description', () => {
   it('reads a scene heading as a describer says it', () => {
     expect(describeHeading('INT. KITCHEN - NIGHT')).toBe('Kitchen. Night.');
     expect(describeHeading('INT./EXT. CAR - MOVING - DAY')).toBe('Car. Moving. Day.');
-    expect(describeHeading('EXT. HARBOUR WALL')).toBe('Harbour wall.');
+    expect(describeHeading("INT. JOE'S DINER - NIGHT")).toBe("Joe's Diner. Night.");
+    expect(describeHeading('EXT. TOP OF THE STAIRS - LONDON - DAWN')).toBe('Top of the Stairs. London. Dawn.');
   });
 
   it('puts each run of what is seen in the gap before the next line, leaving edits out', () => {
     const cues = audioDescriptionCues(script, opts);
     expect(cues.map((c) => c.text)).toEqual([
       'Kitchen. Night. Maya stirs a pot.',
-      'Harbour wall. Dawn. Dev sits alone, a cold coffee in both hands, watching the boats go out one by one past the lighthouse.',
+      'Harbour Wall. Dawn. Dev sits alone, a cold coffee in both hands, watching the boats go out one by one past the lighthouse.',
     ]);
     const timeline = elementTimeline(script, opts);
     expect(cues[0].start).toBe(0);
     expect(cues[0].end).toBeCloseTo(timeline[2].startSeconds, 9);
     expect(cues[1].end).toBeCloseTo(timeline[7].startSeconds, 9);
     expect(cues.every((c) => c.end > c.start)).toBe(true);
+  });
+
+  it('leaves out edits typed as action', () => {
+    for (const t of ['CUT TO:', 'SMASH CUT TO BLACK.', 'FADE OUT.', 'FADE IN:', 'DISSOLVE TO:', 'BACK TO SCENE']) expect(isTransitionText(t)).toBe(true);
+    expect(isTransitionText('Dev cuts the bread.')).toBe(false);
+    const doc: JSONContent = { type: 'doc', content: [el('action', 'FADE IN:'), el('sceneHeading', 'INT. KITCHEN - NIGHT'), el('action', 'Maya stirs.'), el('character', 'MAYA'), el('dialogue', 'Hi.')] };
+    expect(audioDescriptionCues(doc, opts).map((c) => c.text)).toEqual(['Kitchen. Night. Maya stirs.']);
+  });
+
+  it('is offered for no audio-only format', () => {
+    expect(isAudioOnlyTemplate(SYSTEM_TEMPLATES.__radio_play__)).toBe(true);
+    expect(isAudioOnlyTemplate(SYSTEM_TEMPLATES.__podcast__)).toBe(true);
+    expect(Object.values(SYSTEM_TEMPLATES).filter((t) => !isAudioOnlyTemplate(t)).length).toBeGreaterThan(3);
+  });
+
+  it('marks the language undetermined when it is not known', () => {
+    expect(formatAudioDescription([], { title: 'T' })).toContain('xml:lang="und"');
   });
 
   it('flags a description that takes longer to say than its gap, and keeps it whole', () => {

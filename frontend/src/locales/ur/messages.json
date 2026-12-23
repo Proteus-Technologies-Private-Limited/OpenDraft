@@ -588,6 +588,7 @@
     "subtitlesEmpty": "سب ٹائٹل کے لیے کوئی مکالمہ نہیں۔",
     "audioDescriptionEmpty": "بیان کرنے کے لیے کوئی ایکشن نہیں۔",
     "audioDescriptionAv": "آڈیو ڈسکرپشن اسکرپٹ اسکرین پلے سے بنتے ہیں۔ AV اسکرپٹ میں ویڈیو کالم پہلے ہی بتاتا ہے کہ کیا نظر آتا ہے۔",
+    "audioDescriptionAudio": "ریڈیو ڈراموں اور پوڈکاسٹ میں دیکھنے کو کچھ نہیں ہوتا، اس لیے ان کا آڈیو ڈسکرپشن اسکرپٹ نہیں بنتا۔",
     "audioDescriptionOverrun": "کہنے میں تقریباً {{needed}} سیکنڈ لگتے ہیں؛ وقفہ {{gap}} سیکنڈ ہے۔",
     "cannotWrite": "OpenDraft .{{format}} فائلیں نہیں لکھ سکتا۔"
   },
@@ -697,5 +698,13 @@
     "minutes_other": "{{count}} منٹ",
     "hours_other": "{{count}} گھنٹے",
     "hoursMinutes": "{{hours}} گھنٹے {{minutes}} منٹ"
+  },
+  "shortcuts": {
+    "notJson": "یہ فائل درست JSON نہیں۔",
+    "notShortcuts": "اس فائل میں OpenDraft شارٹ کٹس نہیں ہیں۔"
+  },
+  "themes": {
+    "notJson": "فائل درست JSON نہیں ہے۔",
+    "notThemes": "فائل میں کوئی OpenDraft تھیم نہیں ہے۔"
   }
 }

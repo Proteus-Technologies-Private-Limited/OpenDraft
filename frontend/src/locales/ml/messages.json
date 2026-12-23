@@ -588,6 +588,7 @@
     "subtitlesEmpty": "സബ്‌ടൈറ്റിൽ ചെയ്യാൻ സംഭാഷണമില്ല.",
     "audioDescriptionEmpty": "വിവരിക്കാൻ ആക്ഷനൊന്നുമില്ല.",
     "audioDescriptionAv": "ഓഡിയോ വിവരണ സ്ക്രിപ്റ്റുകൾ തിരക്കഥയിൽ നിന്നാണ് ഉണ്ടാക്കുന്നത്. AV സ്ക്രിപ്റ്റിൽ വീഡിയോ കോളം ഇതിനകം കാണുന്നത് വിവരിക്കുന്നു.",
+    "audioDescriptionAudio": "റേഡിയോ നാടകങ്ങളിലും പോഡ്‌കാസ്റ്റുകളിലും കാണാൻ ഒന്നുമില്ല, അതിനാൽ അവയ്ക്ക് ഓഡിയോ വിവരണ സ്ക്രിപ്റ്റില്ല.",
     "audioDescriptionOverrun": "പറയാൻ ഏകദേശം {{needed}} സെക്കൻഡ് വേണം; ഇടവേള {{gap}} സെക്കൻഡ്.",
     "cannotWrite": "OpenDraft-ന് .{{format}} ഫയലുകൾ എഴുതാൻ കഴിയില്ല."
   },
@@ -697,5 +698,13 @@
     "minutes_other": "{{count}} മി",
     "hours_other": "{{count}} മ",
     "hoursMinutes": "{{hours}} മ {{minutes}} മി"
+  },
+  "shortcuts": {
+    "notJson": "ഈ ഫയൽ സാധുവായ JSON അല്ല.",
+    "notShortcuts": "ഈ ഫയലിൽ OpenDraft കുറുക്കുവഴികളില്ല."
+  },
+  "themes": {
+    "notJson": "ഫയൽ സാധുവായ JSON അല്ല.",
+    "notThemes": "ഫയലിൽ OpenDraft തീമുകളൊന്നുമില്ല."
   }
 }

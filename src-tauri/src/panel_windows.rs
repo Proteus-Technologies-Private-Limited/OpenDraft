@@ -529,6 +529,8 @@ mod imp {
             window.resize(DEFAULT_SIZE.0, DEFAULT_SIZE.1);
             // A palette: kept above its script window.
             window.set_type_hint(gtk::gdk::WindowTypeHint::Utility);
+            // The same themed arrow as the script windows on X11 (#492).
+            crate::linux_cursor::use_themed_arrow(&window);
             if let Some(parent) = parent.as_ref() {
                 window.set_transient_for(Some(parent));
             }

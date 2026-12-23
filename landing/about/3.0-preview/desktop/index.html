@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Desktop and browser: the new editor · OpenDraft 3.0 preview</title>
+<meta name="description" content="A clickable mockup: nothing you do here is saved. Click the menus, side bar, scene list and status bar.">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/viewer.css">
+</head>
+<body>
+<header class="mk-bar">
+<a class="mk-back" href="../">&larr; All mockups</a>
+<h1 class="mk-title">Desktop and browser: the new editor<small>A clickable mockup: nothing you do here is saved. Click the menus, side bar, scene list and status bar.</small></h1>
+<div class="mk-ctl"><fieldset><legend>Show it as</legend>
+<label class="mk-seg"><input type="radio" name="frame" value="windows" data-prop="frame" checked><span>Windows and Linux</span></label>
+<label class="mk-seg"><input type="radio" name="frame" value="mac" data-prop="frame"><span>Mac</span></label>
+<label class="mk-seg"><input type="radio" name="frame" value="browser" data-prop="frame"><span>Web browser</span></label>
+</fieldset>
+<label class="mk-check"><input type="checkbox" data-prop="showNumbers" checked><span>Show change numbers</span></label></div>
+</header>
+<main id="stage" data-board="Main" data-w="1440" data-h="900" data-fit="both">
+<div class="mk-box"><div id="board"></div></div>
+<noscript><p class="mk-noscript">This mockup needs JavaScript to run.</p></noscript>
+</main>
+<script src="../assets/preact.min.js"></script>
+<script src="../assets/dc-lite.js"></script>
+<script src="../assets/desktop/Main.js"></script>
+<script src="../assets/viewer.js"></script>
+</body>
+</html>

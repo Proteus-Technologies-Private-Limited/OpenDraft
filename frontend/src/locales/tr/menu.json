@@ -230,7 +230,9 @@
     "projectFromZip": "ZIP'ten proje…",
     "scriptFromLink": "Bağlantıdan senaryo…",
     "exportPlainText": "Düz metin (.txt)",
-    "exportWebPage": "Web sayfası (.html)"
+    "exportWebPage": "Web sayfası (.html)",
+    "exportBook": "Kitap (EPUB veya baskı PDF'i)…",
+    "exportBookTip": "Bu manuskripti e-kitap ya da baskıya hazır PDF olarak yayımlayın"
   },
   "edit": {
     "edit": "Düzen",
@@ -361,6 +363,7 @@
     "light": "Açık",
     "dark": "Koyu",
     "darkPages": "Koyu sayfalar",
+    "customizeThemes": "Temaları özelleştir…",
     "focusMode": "Odak modu",
     "leaveFocusMode": "Odak modundan çık",
     "enterFocusMode": "Odak moduna gir",

@@ -240,7 +240,9 @@
     "projectFromZip": "Проект из ZIP…",
     "scriptFromLink": "Сценарий по ссылке…",
     "exportPlainText": "Обычный текст (.txt)",
-    "exportWebPage": "Веб-страница (.html)"
+    "exportWebPage": "Веб-страница (.html)",
+    "exportBook": "Книга (EPUB или PDF для печати)…",
+    "exportBookTip": "Издать эту рукопись как электронную книгу или PDF для печати"
   },
   "edit": {
     "edit": "Правка",
@@ -371,6 +373,7 @@
     "light": "Светлая",
     "dark": "Тёмная",
     "darkPages": "Тёмные страницы",
+    "customizeThemes": "Настроить темы…",
     "focusMode": "Режим концентрации",
     "leaveFocusMode": "Выйти из режима концентрации",
     "enterFocusMode": "Включить режим концентрации",

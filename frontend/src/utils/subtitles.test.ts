@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { formatSubtitles, soundLine, soundsInAction, subtitleCues, wrapSubtitleText } from './subtitles';
+import { formatSubtitles, isSoundWord, soundLine, soundsInAction, subtitleCues, wrapSubtitleText } from './subtitles';
 import { DEFAULT_TIMING_OPTIONS, computeSceneTiming } from './scriptTiming';
 
 const el = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({
@@ -122,8 +122,49 @@ describe('subtitles', () => {
       expect(soundsInAction('Maya hears a KNOCK. MAYA turns. A car HONKS twice.', names)).toEqual(['[KNOCK]', '[HONKS]']);
       expect(soundsInAction('JOHN SMITH (40s) enters. CLOSE ON the TV.')).toEqual([]);
       expect(soundsInAction('BANG! BANG!')).toEqual(['[BANG!]', '[BANG!]']);
-      expect(soundsInAction('A BARISTA calls out orders. A FIGURE emerges. Then: FOOTSTEPS. The door SWINGS open.')).toEqual(['[FOOTSTEPS]', '[SWINGS]']);
+      expect(soundsInAction('A BARISTA calls out orders. A FIGURE emerges. Then: FOOTSTEPS. The door SWINGS open.')).toEqual(['[FOOTSTEPS]']);
       expect(soundLine('SFX: thunder rolls.')).toBe('[THUNDER ROLLS]');
+    });
+
+    it('leaves out supers, props, signs, character introductions and names (review of #471)', () => {
+      const names = new Set(['HOLT', 'RAY']);
+      expect(soundsInAction('SUPER: LONDON, 1999.')).toEqual([]);
+      expect(soundsInAction('INSERT: THE LETTER. It is unsigned.')).toEqual([]);
+      expect(soundsInAction('She reaches for the GUN. Two COPS wait outside.')).toEqual([]);
+      expect(soundsInAction('DETECTIVE RAY HOLT, fifties, steps in.')).toEqual([]);
+      expect(soundsInAction('A sign reads "NO PARKING".')).toEqual([]);
+      expect(soundsInAction('A sign reads “NO PARKING BY ORDER”. The PHONE RINGS.')).toEqual(['[PHONE RINGS]']);
+      expect(soundsInAction('HOLT SCREAMS.', names)).toEqual([]);
+      expect(soundsInAction('The PHONE RINGS.')).toEqual(['[PHONE RINGS]']);
+    });
+
+    it('knows the forms of a sound word', () => {
+      for (const w of ['RINGS', 'RINGING', 'SLAMMED', 'SLAMS', 'CRIES', 'EXPLODES', 'GUNSHOTS', 'FOOTSTEPS', 'KNOCK']) expect(isSoundWord(w)).toBe(true);
+      for (const w of ['GUN', 'COPS', 'LONDON', 'PARKING', 'DETECTIVE', 'BARISTA']) expect(isSoundWord(w)).toBe(false);
+    });
+
+    it('keeps a sung line marked on every caption it spreads over', () => {
+      const song: JSONContent = { type: 'doc', content: [
+        el('character', 'MAYA'),
+        el('lyrics', 'Soup for one again tonight, the kettle sings along, the window holds the city light and I hold on to the song'),
+      ] };
+      const cues = subtitleCues(song, opts, { sdh: true });
+      expect(cues.length).toBeGreaterThan(1);
+      for (const c of cues) {
+        expect(c.lines[0].startsWith('\u266A') || c.lines[0].startsWith('MAYA: \u266A')).toBe(true);
+        expect(c.lines[c.lines.length - 1].endsWith('\u266A')).toBe(true);
+        expect(c.lines.every((l) => l.length <= 42)).toBe(true);
+      }
+    });
+
+    it('holds a sound line in an AV row to 3 seconds and gives the speech the rest', () => {
+      const cell = (side: string, ...content: JSONContent[]): JSONContent => ({ type: 'avCell', attrs: { side }, content });
+      const av: JSONContent = { type: 'doc', content: [{ type: 'avBlock', content: [
+        { type: 'avRow', attrs: { duration: '0:20' }, content: [cell('video', el('avPara', 'Harbour.')), cell('audio', el('avDirection', 'Gulls and the long low horn of a ferry leaving the harbour.'), el('character', 'NARRATOR'), el('dialogue', 'Dawn.'))] },
+      ] }] };
+      const cues = subtitleCues(av, opts, { sdh: true });
+      expect(cues[0].end - cues[0].start).toBeCloseTo(3, 9);
+      expect(cues[cues.length - 1].end).toBeCloseTo(20, 9);
     });
   });
 });

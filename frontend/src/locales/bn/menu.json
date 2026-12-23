@@ -230,7 +230,9 @@
     "projectFromZip": "ZIP থেকে প্রজেক্ট…",
     "scriptFromLink": "লিংক থেকে স্ক্রিপ্ট…",
     "exportPlainText": "সাধারণ টেক্সট (.txt)",
-    "exportWebPage": "ওয়েব পৃষ্ঠা (.html)"
+    "exportWebPage": "ওয়েব পৃষ্ঠা (.html)",
+    "exportBook": "বই (EPUB বা ছাপার PDF)…",
+    "exportBookTip": "এই পাণ্ডুলিপি ই-বুক বা ছাপার উপযোগী PDF হিসেবে প্রকাশ করুন"
   },
   "edit": {
     "edit": "সম্পাদনা",
@@ -361,6 +363,7 @@
     "light": "হালকা",
     "dark": "গাঢ়",
     "darkPages": "গাঢ় পৃষ্ঠা",
+    "customizeThemes": "থিম কাস্টমাইজ করুন…",
     "focusMode": "ফোকাস মোড",
     "leaveFocusMode": "ফোকাস মোড থেকে বেরোন",
     "enterFocusMode": "ফোকাস মোডে যান",

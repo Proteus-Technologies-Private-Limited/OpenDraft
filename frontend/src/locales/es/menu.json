@@ -235,7 +235,9 @@
     "projectFromZip": "Proyecto desde ZIP…",
     "scriptFromLink": "Guion desde un enlace…",
     "exportPlainText": "Texto sin formato (.txt)",
-    "exportWebPage": "Página web (.html)"
+    "exportWebPage": "Página web (.html)",
+    "exportBook": "Libro (EPUB o PDF para imprenta)…",
+    "exportBookTip": "Publica este manuscrito como libro electrónico o como PDF listo para imprenta"
   },
   "edit": {
     "edit": "Editar",
@@ -366,6 +368,7 @@
     "light": "Claro",
     "dark": "Oscuro",
     "darkPages": "Páginas oscuras",
+    "customizeThemes": "Personalizar temas…",
     "focusMode": "Modo de concentración",
     "leaveFocusMode": "Salir del modo de concentración",
     "enterFocusMode": "Entrar en el modo de concentración",

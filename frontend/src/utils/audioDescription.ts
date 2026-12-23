@@ -13,12 +13,15 @@
  *
  * A description that takes longer to say than its gap is kept whole and
  * marked in the file, so the describer can shorten it; nothing is cut.
+ * Radio plays, podcasts and AV scripts get no audio description: an audio
+ * script has nothing to see, and an AV script's video column already says it.
  */
 import type { JSONContent } from '@tiptap/react';
 import { t } from '../i18n';
 import { extractAvBodies } from './avDocument';
 import { jsonBlockText } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
+import { scriptLanguage } from './pdfDocumentInfo';
 import { elementTimeline, type TimingOptions } from './scriptTiming';
 
 export interface DescriptionCue {
@@ -38,18 +41,32 @@ const UNSEEN = new Set(['transition', 'newAct', 'endOfAct', 'titlePage', 'sectio
 
 export const DAPT_PROFILE = 'http://www.w3.org/ns/ttml/profile/dapt1.0/content';
 
-/** "INT. KITCHEN - NIGHT" read as a describer would say it: "Kitchen. Night." */
+/** Short words a heading keeps in lower case unless they start a part: "Top of the Stairs". */
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+
+/**
+ * "INT. JOE'S DINER - NIGHT" read as a describer would say it: "Joe's Diner.
+ * Night." Every word keeps a capital, since a heading is mostly names.
+ */
 export function describeHeading(heading: string): string {
   const place = heading
     .replace(/^\s*(?:INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E\.?|INT\.?|EXT\.?|EST\.?)\s+/i, '')
     .replace(/\s*#.*#\s*$/, '')
     .trim();
+  const titleCase = (part: string) => part.toLowerCase().split(/\s+/)
+    .map((word, i) => (i > 0 && SMALL_WORDS.has(word) ? word : word.replace(/\p{L}/u, (c) => c.toUpperCase())))
+    .join(' ');
   return place
     .split(/\s+[-–—]+\s+/)
-    .map((part) => part.trim().toLowerCase().replace(/^\p{L}/u, (c) => c.toUpperCase()))
+    .map((part) => titleCase(part.trim()))
     .filter(Boolean)
     .map((part) => (/[.!?]$/.test(part) ? part : `${part}.`))
     .join(' ');
+}
+
+/** An edit typed as action or a shot ("CUT TO:", "FADE OUT.", "SMASH CUT TO BLACK."): nothing a viewer sees to describe. */
+export function isTransitionText(text: string): boolean {
+  return /^(?:FADE (?:IN|OUT|TO BLACK|TO WHITE)|(?:[A-Z]+ )*CUT(?: TO(?: BLACK)?)?|DISSOLVE(?: TO)?|WIPE(?: TO)?|IRIS (?:IN|OUT)|BACK TO(?: SCENE)?|INTERCUT(?: WITH)?|END (?:FLASHBACK|MONTAGE|OF [A-Z ]+)|THE END)[:.]?$/.test(text.trim());
 }
 
 export function wordsIn(text: string): number {
@@ -68,7 +85,7 @@ export function audioDescriptionCues(doc: JSONContent, opts?: TimingOptions): De
     if (UNSEEN.has(type) || isNonPrintingType(type)) continue;
     const raw = jsonBlockText(node).replace(/\s+/g, ' ').trim();
     const text = type === 'sceneHeading' ? describeHeading(raw) : raw;
-    if (!text) continue;
+    if (!text || isTransitionText(raw)) continue;
     if (!open) {
       open = { start: timing.startSeconds, end: timing.startSeconds, text: '', spokenSeconds: 0 };
       cues.push(open);
@@ -90,7 +107,8 @@ const seconds = (s: number) => `${(Math.round(Math.max(0, s) * 1000) / 1000).toF
 
 /** The descriptions as a DAPT (TTML2) audio description script. */
 export function formatAudioDescription(cues: DescriptionCue[], opts: { title: string; language?: string }): string {
-  const lang = opts.language || 'en';
+  // BCP 47 "undetermined" when the script's language is not clear.
+  const lang = opts.language || 'und';
   const events = cues.map((cue, i) => {
     const note = overruns(cue)
       ? `\n      <ttm:desc daptm:descType="x-overrun">${escapeXml(t('messages:export.audioDescriptionOverrun', {
@@ -127,10 +145,12 @@ export function formatAudioDescription(cues: DescriptionCue[], opts: { title: st
 }
 
 /** Saves the script, and says how many descriptions need shortening to fit. */
-export async function downloadAudioDescription(doc: JSONContent, title: string, language?: string): Promise<number> {
+export async function downloadAudioDescription(doc: JSONContent, title: string, options: { audioOnly?: boolean } = {}): Promise<number> {
+  if (options.audioOnly) throw new Error(t('messages:export.audioDescriptionAudio'));
   if (extractAvBodies(doc).length > 0) throw new Error(t('messages:export.audioDescriptionAv'));
   const cues = audioDescriptionCues(doc);
   if (!cues.length) throw new Error(t('messages:export.audioDescriptionEmpty'));
+  const language = scriptLanguage((doc.content ?? []).map((n) => jsonBlockText(n)).join('\n')) ?? undefined;
   const { sanitizeExportFilename } = await import('./exportFilename');
   const { saveFile } = await import('./fileOps');
   await saveFile(formatAudioDescription(cues, { title, language }), `${sanitizeExportFilename(title)} AD.ttml`,

@@ -588,6 +588,7 @@
     "subtitlesEmpty": "ಉಪಶೀರ್ಷಿಕೆ ಮಾಡಲು ಯಾವುದೇ ಸಂಭಾಷಣೆ ಇಲ್ಲ.",
     "audioDescriptionEmpty": "ವಿವರಿಸಲು ಯಾವುದೇ ಆಕ್ಷನ್ ಇಲ್ಲ.",
     "audioDescriptionAv": "ಆಡಿಯೋ ವಿವರಣೆ ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳನ್ನು ಚಿತ್ರಕಥೆಯಿಂದ ಮಾಡಲಾಗುತ್ತದೆ. AV ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ವೀಡಿಯೊ ಕಾಲಮ್ ಈಗಾಗಲೇ ಕಾಣುವುದನ್ನು ವಿವರಿಸುತ್ತದೆ.",
+    "audioDescriptionAudio": "ರೇಡಿಯೋ ನಾಟಕಗಳು ಮತ್ತು ಪಾಡ್‌ಕಾಸ್ಟ್‌ಗಳಲ್ಲಿ ನೋಡಲು ಏನೂ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಅವಕ್ಕೆ ಆಡಿಯೋ ವಿವರಣೆ ಸ್ಕ್ರಿಪ್ಟ್ ಇಲ್ಲ.",
     "audioDescriptionOverrun": "ಹೇಳಲು ಸುಮಾರು {{needed}} ಸೆಕೆಂಡು ಬೇಕು; ವಿರಾಮ {{gap}} ಸೆಕೆಂಡು.",
     "cannotWrite": "OpenDraft .{{format}} ಫೈಲ್‌ಗಳನ್ನು ಬರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ."
   },
@@ -697,5 +698,13 @@
     "minutes_other": "{{count}} ನಿ",
     "hours_other": "{{count}} ಗಂ",
     "hoursMinutes": "{{hours}} ಗಂ {{minutes}} ನಿ"
+  },
+  "shortcuts": {
+    "notJson": "ಈ ಫೈಲ್ ಮಾನ್ಯ JSON ಅಲ್ಲ.",
+    "notShortcuts": "ಈ ಫೈಲ್‌ನಲ್ಲಿ OpenDraft ಶಾರ್ಟ್‌ಕಟ್‌ಗಳಿಲ್ಲ."
+  },
+  "themes": {
+    "notJson": "ಫೈಲ್ ಮಾನ್ಯ JSON ಅಲ್ಲ.",
+    "notThemes": "ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೇ OpenDraft ಥೀಮ್‌ಗಳಿಲ್ಲ."
   }
 }

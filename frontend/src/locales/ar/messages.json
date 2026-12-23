@@ -680,6 +680,7 @@
     "subtitlesEmpty": "لا يوجد حوار لترجمته.",
     "audioDescriptionEmpty": "لا يوجد حدث لوصفه.",
     "audioDescriptionAv": "تُعدّ نصوص الوصف الصوتي من سيناريو. في نص AV يصف عمود الفيديو ما يُرى أصلًا.",
+    "audioDescriptionAudio": "لا يوجد ما يُرى في التمثيليات الإذاعية والبودكاست، لذا ليس لها نص وصف صوتي.",
     "audioDescriptionOverrun": "يستغرق نطقه نحو {{needed}} ث؛ والفاصل {{gap}} ث.",
     "cannotWrite": "لا يستطيع OpenDraft كتابة ملفات .{{format}}."
   },
@@ -797,5 +798,13 @@
     "minutes_other": "{{count}} د",
     "hours_other": "{{count}} س",
     "hoursMinutes": "{{hours}} س {{minutes}} د"
+  },
+  "shortcuts": {
+    "notJson": "هذا الملف ليس JSON صالحًا.",
+    "notShortcuts": "هذا الملف لا يحتوي على اختصارات OpenDraft."
+  },
+  "themes": {
+    "notJson": "الملف ليس JSON صالحًا.",
+    "notThemes": "لا يحتوي الملف على أي سمات OpenDraft."
   }
 }

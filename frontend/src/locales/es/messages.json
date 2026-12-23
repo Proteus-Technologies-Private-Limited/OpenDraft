@@ -611,6 +611,7 @@
     "subtitlesEmpty": "No hay diálogo que subtitular.",
     "audioDescriptionEmpty": "No hay acción que describir.",
     "audioDescriptionAv": "Los guiones de audiodescripción se hacen a partir de un guion. En un guion AV, la columna de vídeo ya describe lo que se ve.",
+    "audioDescriptionAudio": "Los radioteatros y los pódcasts no tienen nada que ver, así que no tienen guion de audiodescripción.",
     "audioDescriptionOverrun": "Se tarda unos {{needed}} s en decirlo; el hueco es de {{gap}} s.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
@@ -722,5 +723,13 @@
     "minutes_other": "{{count}} min",
     "hours_other": "{{count}} h",
     "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
+  "shortcuts": {
+    "notJson": "Este archivo no es un JSON válido.",
+    "notShortcuts": "Este archivo no contiene atajos de OpenDraft."
+  },
+  "themes": {
+    "notJson": "El archivo no es un JSON válido.",
+    "notThemes": "El archivo no contiene temas de OpenDraft."
   }
 }

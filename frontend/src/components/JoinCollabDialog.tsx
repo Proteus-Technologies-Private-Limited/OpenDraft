@@ -151,7 +151,7 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
           <button className="dialog-btn" onClick={onClose}>{t('common:cancel')}</button>
           <button
             className="dialog-btn dialog-btn-primary"
-            style={{ background: 'var(--fd-accent)', color: '#fff', border: 'none', fontWeight: 600 }}
+            style={{ background: 'var(--fd-accent-fill)', color: 'var(--fd-on-accent)', border: 'none', boxShadow: 'inset 0 0 0 1px var(--fd-accent-fill-edge)', fontWeight: 600 }}
             onClick={handleJoin}
             disabled={!linkInput.trim() || joining}
           >

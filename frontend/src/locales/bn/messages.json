@@ -588,6 +588,7 @@
     "subtitlesEmpty": "সাবটাইটেল করার মতো কোনো সংলাপ নেই।",
     "audioDescriptionEmpty": "বর্ণনা করার মতো কোনো অ্যাকশন নেই।",
     "audioDescriptionAv": "অডিও বর্ণনা স্ক্রিপ্ট চিত্রনাট্য থেকে তৈরি হয়। AV স্ক্রিপ্টে ভিডিও কলাম আগেই বলে দেয় কী দেখা যায়।",
+    "audioDescriptionAudio": "রেডিও নাটক ও পডকাস্টে দেখার কিছু নেই, তাই এদের অডিও বর্ণনা স্ক্রিপ্ট হয় না।",
     "audioDescriptionOverrun": "বলতে প্রায় {{needed}} সেকেন্ড লাগে; বিরতি {{gap}} সেকেন্ড।",
     "cannotWrite": "OpenDraft .{{format}} ফাইল লিখতে পারে না।"
   },
@@ -697,5 +698,13 @@
     "minutes_other": "{{count}} মিনিট",
     "hours_other": "{{count}} ঘণ্টা",
     "hoursMinutes": "{{hours}} ঘণ্টা {{minutes}} মিনিট"
+  },
+  "shortcuts": {
+    "notJson": "এই ফাইল বৈধ JSON নয়।",
+    "notShortcuts": "এই ফাইলে OpenDraft শর্টকাট নেই।"
+  },
+  "themes": {
+    "notJson": "ফাইলটি বৈধ JSON নয়।",
+    "notThemes": "ফাইলটিতে কোনো OpenDraft থিম নেই।"
   }
 }
