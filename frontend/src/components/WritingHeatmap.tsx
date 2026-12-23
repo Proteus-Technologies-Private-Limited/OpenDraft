@@ -37,6 +37,9 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
   // The calendar looks as it always has until the writer picks a period.
   const [picked, setPicked] = useState(false);
   const [custom, setCustom] = useState(() => presetRange('month', today)!);
+  // What the date boxes show. A year typed digit by digit passes through days
+  // like 0202-01-01: the box keeps them, the totals wait for a day in range.
+  const [typed, setTyped] = useState(custom);
   const range = presetRange(preset, today) ?? custom;
   const totals = rangeTotals(history, range.from, range.to);
   const [lo, hi] = range.from <= range.to ? [range.from, range.to] : [range.to, range.from];
@@ -44,8 +47,11 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
     week: t('heatmap.range.week'), month: t('heatmap.range.month'), last30: t('heatmap.range.last30'),
     year: t('heatmap.range.year'), custom: t('heatmap.range.custom'),
   };
-  // A year typed digit by digit passes through days like 0202-01-01: keep the last good one.
   const inRange = (key: string) => key >= RANGE_MIN && key <= todayKey;
+  const typeDate = (end: 'from' | 'to', key: string) => {
+    setTyped((d) => ({ ...d, [end]: key }));
+    if (inRange(key)) setCustom((c) => ({ ...c, [end]: key }));
+  };
   const fromId = useId();
   const toId = useId();
 
@@ -80,7 +86,7 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
           value={preset}
           onChange={(e) => {
             const next = e.target.value as RangePreset;
-            if (next === 'custom') setCustom(range);
+            if (next === 'custom') { setCustom(range); setTyped(range); }
             setPreset(next);
             setPicked(true);
           }}
@@ -91,13 +97,13 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
           <>
             <label htmlFor={fromId}>{t('heatmap.range.from')}</label>
             <input
-              id={fromId} type="date" value={custom.from} min={RANGE_MIN} max={todayKey}
-              onChange={(e) => inRange(e.target.value) && setCustom({ ...custom, from: e.target.value })}
+              id={fromId} type="date" value={typed.from} min={RANGE_MIN} max={todayKey}
+              onChange={(e) => typeDate('from', e.target.value)} onBlur={() => setTyped(custom)}
             />
             <label htmlFor={toId}>{t('heatmap.range.to')}</label>
             <input
-              id={toId} type="date" value={custom.to} min={RANGE_MIN} max={todayKey}
-              onChange={(e) => inRange(e.target.value) && setCustom({ ...custom, to: e.target.value })}
+              id={toId} type="date" value={typed.to} min={RANGE_MIN} max={todayKey}
+              onChange={(e) => typeDate('to', e.target.value)} onBlur={() => setTyped(custom)}
             />
           </>
         )}
