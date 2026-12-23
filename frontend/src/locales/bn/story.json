@@ -477,7 +477,17 @@
     "moreSceneOptions": "আরও…",
     "moreSceneOptionsTitle": "সারসংক্ষেপ, রং ও সিনের সময়কাল",
     "sceneNotFound": "ওই সিন আর স্ক্রিপ্টে নেই।",
-    "sceneSaveFailed": "সিন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+    "sceneSaveFailed": "সিন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+    "savedFilters": "সংরক্ষিত ফিল্টার",
+    "saveFilter": "ফিল্টার সংরক্ষণ করুন…",
+    "filterName": "ফিল্টারের নাম",
+    "applyFilter": "“{{name}}”-এর দৃশ্যগুলি দেখান",
+    "deleteFilter": "ফিল্টার “{{name}}” মুছুন",
+    "deleteFilterConfirm": "সংরক্ষিত ফিল্টার “{{name}}” মুছবেন? কোনো দৃশ্য বদলাবে না।",
+    "tagFilter": "ট্যাগ...",
+    "tagFilterLabel": "ব্রেকডাউন ট্যাগ",
+    "plotlineFilter": "কাহিনিধারা...",
+    "plotlineFilterLabel": "কাহিনিধারা"
   },
   "beatBoard": {
     "title": "বিট বোর্ড",

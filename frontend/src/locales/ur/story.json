@@ -477,7 +477,17 @@
     "moreSceneOptions": "مزید…",
     "moreSceneOptionsTitle": "خلاصہ، رنگ اور سین کا دورانیہ",
     "sceneNotFound": "وہ سین اب اسکرپٹ میں نہیں ہے۔",
-    "sceneSaveFailed": "سین محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+    "sceneSaveFailed": "سین محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    "savedFilters": "محفوظ فلٹر",
+    "saveFilter": "فلٹر محفوظ کریں…",
+    "filterName": "فلٹر کا نام",
+    "applyFilter": "«{{name}}» کے مناظر دکھائیں",
+    "deleteFilter": "فلٹر «{{name}}» حذف کریں",
+    "deleteFilterConfirm": "محفوظ فلٹر «{{name}}» حذف کریں؟ کوئی منظر نہیں بدلے گا۔",
+    "tagFilter": "ٹیگ...",
+    "tagFilterLabel": "بریک ڈاؤن ٹیگ",
+    "plotlineFilter": "پلاٹ لائن...",
+    "plotlineFilterLabel": "پلاٹ لائن"
   },
   "beatBoard": {
     "title": "بیٹ بورڈ",

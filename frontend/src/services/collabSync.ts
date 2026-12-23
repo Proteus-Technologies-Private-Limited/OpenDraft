@@ -54,6 +54,7 @@ const SYNC_KEYS = [
   'visualBoards',
   'productionContacts',
   'sceneFieldSetup',
+  'savedSceneFilters',
   'beatArrangeMode',
   // Revision Mode is per script, so every collaborator marks edits the same
   // way — one writer in Revision Mode and another not would leave the draft
@@ -150,6 +151,7 @@ export function startCollabSync(
       metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
+      metaMap!.set('savedSceneFilters', JSON.stringify(store.savedSceneFilters));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
       metaMap!.set('revisionColor', JSON.stringify(store.revisionColor));
@@ -270,6 +272,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
+    savedSceneFilters: JSON.stringify(s.savedSceneFilters),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
     revisionColor: JSON.stringify(s.revisionColor),
@@ -542,6 +545,11 @@ function applyYjsToStore() {
     const fieldSetup = metaMap.get('sceneFieldSetup');
     if (fieldSetup) {
       try { store.setSceneFieldSetup(JSON.parse(fieldSetup)); } catch { /* ignore */ }
+    }
+
+    const savedFilters = metaMap.get('savedSceneFilters');
+    if (savedFilters) {
+      try { store.setSavedSceneFilters(JSON.parse(savedFilters)); } catch { /* ignore */ }
     }
 
     const rm = metaMap.get('revisionMode');

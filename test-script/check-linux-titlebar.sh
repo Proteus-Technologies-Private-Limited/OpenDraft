@@ -33,3 +33,5 @@ GDK_BACKEND=wayland dbus-run-session -- cargo test --locked --lib \
   linux_titlebar::tests::real_tao_wayland_titlebars -- --ignored --exact --test-threads=1
 GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a cargo test --locked --lib \
   linux_titlebar::tests::real_tao_x11_decorations -- --ignored --exact --test-threads=1
+GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a cargo test --locked --lib \
+  linux_cursor::tests::real_tao_x11_window_gets_the_arrow -- --ignored --exact --test-threads=1

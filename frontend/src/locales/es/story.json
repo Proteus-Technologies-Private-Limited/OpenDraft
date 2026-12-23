@@ -489,7 +489,17 @@
     "moreSceneOptions": "Más…",
     "moreSceneOptionsTitle": "Sinopsis, color y duración de la escena",
     "sceneNotFound": "Esa escena ya no está en el guion.",
-    "sceneSaveFailed": "No se pudo guardar la escena. Inténtalo de nuevo."
+    "sceneSaveFailed": "No se pudo guardar la escena. Inténtalo de nuevo.",
+    "savedFilters": "Filtros guardados",
+    "saveFilter": "Guardar filtro…",
+    "filterName": "Nombre del filtro",
+    "applyFilter": "Mostrar las escenas de «{{name}}»",
+    "deleteFilter": "Eliminar el filtro «{{name}}»",
+    "deleteFilterConfirm": "¿Eliminar el filtro guardado «{{name}}»? No se cambia ninguna escena.",
+    "tagFilter": "Etiqueta...",
+    "tagFilterLabel": "Etiqueta de desglose",
+    "plotlineFilter": "Trama...",
+    "plotlineFilterLabel": "Trama"
   },
   "beatBoard": {
     "title": "Tablero de beats",

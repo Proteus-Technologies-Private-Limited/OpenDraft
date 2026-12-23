@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { Trans, useTranslation } from 'react-i18next';
-import { collabAuthApi, handleAuthResponse } from '../services/collabAuth';
+import { collabAuthApi, handleAuthResponse, refreshSignedInUser } from '../services/collabAuth';
 import { useSettingsStore } from '../stores/settingsStore';
 import { showToast } from './Toast';
 
@@ -63,6 +63,16 @@ const VerifyEmailDialog: React.FC<VerifyEmailDialogProps> = ({ onClose, onSucces
       await collabAuthApi.resendVerification();
       showToast(t('verifyEmail.toast.sent'), 'success');
     } catch (err: any) {
+      // The server refuses a resend for an address that is already verified,
+      // for instance on another device. Say so and close, rather than report
+      // a failure while this device still shows the old state.
+      const refreshed = await refreshSignedInUser();
+      if (refreshed?.emailVerified) {
+        showToast(t('verifyEmail.toast.verified'), 'success');
+        onSuccess?.();
+        onClose();
+        return;
+      }
       showToast(err.message || t('verifyEmail.toast.resendFailed'), 'error');
     } finally {
       setResendLoading(false);

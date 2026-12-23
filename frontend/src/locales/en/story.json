@@ -477,7 +477,17 @@
     "moreSceneOptions": "More…",
     "moreSceneOptionsTitle": "Synopsis, color and scene duration",
     "sceneNotFound": "That scene is no longer in the script.",
-    "sceneSaveFailed": "The scene could not be saved. Try again."
+    "sceneSaveFailed": "The scene could not be saved. Try again.",
+    "savedFilters": "Saved filters",
+    "saveFilter": "Save Filter…",
+    "filterName": "Filter name",
+    "applyFilter": "Show the scenes in “{{name}}”",
+    "deleteFilter": "Delete filter “{{name}}”",
+    "deleteFilterConfirm": "Delete the saved filter “{{name}}”? No scene is changed.",
+    "tagFilter": "Tag...",
+    "tagFilterLabel": "Breakdown tag",
+    "plotlineFilter": "Plotline...",
+    "plotlineFilterLabel": "Plotline"
   },
   "beatBoard": {
     "title": "Beat Board",
