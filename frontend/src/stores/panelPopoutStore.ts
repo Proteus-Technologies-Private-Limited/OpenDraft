@@ -128,6 +128,17 @@ export async function refreshPanelDisplays(): Promise<void> {
   }
 }
 
+const closedListeners = new Set<(panels: string[]) => void>();
+/**
+ * Hear when the writer closes a panel window themselves (not when a panel is
+ * sent back, or the editor closes its windows). Its panels go back to their
+ * docks; a panel that is not a dock panel can choose to close instead.
+ */
+export function onPanelWindowClosed(listener: (panels: string[]) => void): () => void {
+  closedListeners.add(listener);
+  return () => { closedListeners.delete(listener); };
+}
+
 export function canPopOutPanels(): boolean {
   if (typeof window === 'undefined' || typeof window.open !== 'function') return false;
   if (isTauri()) return !isMobileTauri();
@@ -379,6 +390,7 @@ export const usePanelPopoutStore = create<PanelPopoutState>((set, get) => {
         const root = prepare(id, panel, opened, title, () => {
           // The window went (closed by the writer): its panels go back.
           panelLog('info', `window ${id} went; its panels go back`);
+          const panels = get().windows[id]?.window === opened ? get().windows[id].panels : [];
           dispose(id);
           set((s) => {
             if (s.windows[id]?.window !== opened) return s;
@@ -387,6 +399,9 @@ export const usePanelPopoutStore = create<PanelPopoutState>((set, get) => {
             const placedNow = Object.fromEntries(Object.entries(s.placed).filter(([, w]) => w !== id));
             return { windows: rest, placed: placedNow };
           });
+          for (const listener of closedListeners) {
+            try { listener(panels); } catch (error) { panelLog('error', 'A closed-window listener failed:', error); }
+          }
         });
         const out = withoutPanel(get().windows, get().placed, panel);
         set({
