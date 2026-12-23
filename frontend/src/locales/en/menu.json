@@ -190,6 +190,8 @@
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "exportPitch": "Pitch Document…",
     "exportPitchTip": "The project on a few landscape pages to send or present: logline, story, characters with their pictures, and the writer",
+    "exportCoverage": "Script Coverage…",
+    "exportCoverageTip": "A reader’s report on the script: logline, synopsis, comments, a ratings grid, and Pass, Consider or Recommend",
     "subtitlesSrt": "Subtitles (.srt)",
     "subtitlesVtt": "Subtitles (.vtt)",
     "subtitlesTip": "Each spoken line as a timed caption: from the row durations in an AV script, from the runtime estimate in a screenplay",

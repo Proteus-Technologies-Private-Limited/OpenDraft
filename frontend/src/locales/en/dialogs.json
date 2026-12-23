@@ -156,6 +156,50 @@
     "failed": "Could not make the pitch document: {{message}}",
     "save": "Save PDF…"
   },
+  "coverage": {
+    "title": "Script Coverage",
+    "intro": "A reader’s report on this script, filled in from what the script and its project already say. Anything you leave empty is left out of the report.",
+    "keptNote": "The report is kept in the script, so collaborators and anyone you send the script file to can read it.",
+    "notKeptNote": "You can’t edit this script, so the report isn’t kept in it. Save the report to a file before you close.",
+    "keepFailed": "The report could not be kept in the script. Save it to a file before you close.",
+    "format": "Format",
+    "draft": "Draft",
+    "setting": "Setting",
+    "period": "Time period",
+    "reader": "Reader",
+    "date": "Date",
+    "comments": "Comments",
+    "commentsHint": "What works, what doesn’t, and why",
+    "ratings": "Ratings",
+    "area": {
+      "premise": "Premise",
+      "structure": "Structure",
+      "character": "Characters",
+      "dialogue": "Dialogue",
+      "pacing": "Pacing",
+      "marketability": "Marketability"
+    },
+    "rating": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "none": "Not rated"
+    },
+    "scriptVerdict": "Script verdict",
+    "writerVerdict": "Writer verdict",
+    "verdict": {
+      "pass": "Pass",
+      "consider": "Consider",
+      "recommend": "Recommend",
+      "none": "Not decided"
+    },
+    "includeCharacters": "List the main characters",
+    "clear": "Clear Report",
+    "clearConfirm": "Clear this report? Your ratings, comments and verdicts are removed from the script.",
+    "saveWord": "Save Word…",
+    "failed": "Could not make the coverage report: {{message}}"
+  },
   "submission": {
     "title": "Submission Package",
     "intro": "What a query usually needs: the script as a PDF, a one-page summary and a query letter, saved together in one ZIP file.",

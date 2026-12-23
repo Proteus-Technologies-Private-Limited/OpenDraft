@@ -314,6 +314,7 @@ import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import ScriptCoverageDialog from './ScriptCoverageDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1519,6 +1520,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   /** File → Export → Book: the script it was opened on. */
@@ -3657,6 +3659,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
               if (!editor) return;
               const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
               setPitch({ doc: exportJSON(editor), pages });
+            },
+            disabled: !editor,
+          },
+          {
+            icon: <FaClipboardCheck />, label: t('menu:file.exportCoverage'),
+            title: t('menu:file.exportCoverageTip'),
+            action: () => {
+              if (!editor) return;
+              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+              setCoverage({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
             },
             disabled: !editor,
           },
@@ -6016,6 +6028,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}

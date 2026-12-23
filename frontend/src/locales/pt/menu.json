@@ -195,6 +195,8 @@
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "exportPitch": "Documento de pitch…",
     "exportPitchTip": "O projeto em poucas páginas na horizontal para enviar ou apresentar: logline, história, personagens com suas fotos e o autor",
+    "exportCoverage": "Parecer de leitura…",
+    "exportCoverageTip": "O parecer de um leitor sobre o roteiro: logline, sinopse, comentários, tabela de avaliações e Recusar, Considerar ou Recomendar",
     "subtitlesSrt": "Legendas (.srt)",
     "subtitlesVtt": "Legendas (.vtt)",
     "subtitlesTip": "Cada fala como legenda com tempo: da duração das linhas num roteiro AV, da estimativa de duração num roteiro",
