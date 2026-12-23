@@ -8,6 +8,7 @@
  * in each, read from the script and from the costumes each scene notes
  * (utils/sceneDetails). The Relationship Map is the list's second tab.
  */
+import { setAltEntry } from '../utils/altText';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import type { Editor } from '@tiptap/react';
@@ -704,6 +705,8 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
               onOpen={(id) => setLightboxImage({ url: getAssetUrl(id), name })}
               onSetPrimary={(id) => handleSetPrimaryImage(name, id)}
               onRemove={(id) => handleRemoveImage(name, id)}
+              altTexts={prof.imageAlts}
+              onAltText={(id, text) => upsertCharacterProfile(name, { imageAlts: setAltEntry(prof.imageAlts, id, text) })}
             />
             <div className="char-profile-image-actions">
               <button className="char-profile-img-btn" onClick={() => triggerUpload(name)} disabled={uploading} title={t('characters.uploadImageTitle')}>
@@ -918,6 +921,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
           sample={singleLine(prof.sampleDialogue ? stripHtml(prof.sampleDialogue) : '').slice(0, 160) || /* i18n-ignore: spoken sample text for the English voice engine */ `Hello, I'm ${name.charAt(0) + name.slice(1).toLowerCase()}.`}
           automaticVoiceId={tableReadCasting[name]}
         />
+      </div>
+      <div className="sp-field">
+        <label className="sp-label" htmlFor={`char-say-${name}`}>{t('characters.field.pronunciation')}</label>
+        <DraftText id={`char-say-${name}`} value={prof.pronunciation ?? ''} placeholder={t('characters.placeholder.pronunciation')}
+          aria-describedby={`char-say-${name}-hint`} onCommit={(v) => upsertCharacterProfile(name, { pronunciation: v.trim() || undefined })} />
+        <span className="sp-note" id={`char-say-${name}-hint`}>{t('characters.pronunciationHint')}</span>
       </div>
       <div className="sp-sec">{t('characters.field.voiceProfile')}</div>
       <div className="sp-cols2">

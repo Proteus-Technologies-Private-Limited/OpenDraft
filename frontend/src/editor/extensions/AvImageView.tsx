@@ -17,9 +17,10 @@ import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import { useImageSrc } from '../../hooks/useImageSrc';
 import { aspectRatioCss } from './AvBlock';
 import { chooseAvFrameImage } from '../../utils/avFrame';
+import { exportAlt, readAltText } from '../../utils/altText';
 
 export const AvImageView: React.FC<NodeViewProps> = ({ node, selected, editor, getPos }) => {
-  const attrs = node.attrs as { alt?: string | null; aspect?: string };
+  const attrs = node.attrs as { aspect?: string };
   const aspect = attrs.aspect || '16:9';
   const ratio = aspectRatioCss(aspect);
   // A frame carries no width of its own — the column decides that — so only the
@@ -61,7 +62,7 @@ export const AvImageView: React.FC<NodeViewProps> = ({ node, selected, editor, g
       onDoubleClick={choose}
       style={ratio ? { aspectRatio: ratio } : undefined}
     >
-      {url ? <img className="av-image-img" src={url} alt={attrs.alt || ''} /> : null}
+      {url ? <img className="av-image-img" src={url} alt={exportAlt(readAltText(node.attrs))} /> : null}
     </NodeViewWrapper>
   );
 };

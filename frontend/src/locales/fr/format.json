@@ -238,7 +238,8 @@
     "delete": "Supprimer la page de titre",
     "wordCount": "Nombre de mots",
     "wordCountValue": "environ {{words}} mots",
-    "wordCountHint": "Tenu à jour pendant que vous écrivez : seul le nombre change, formulez donc la ligne comme vous voulez."
+    "wordCountHint": "Tenu à jour pendant que vous écrivez : seul le nombre change, formulez donc la ligne comme vous voulez.",
+    "imageNumber": "image {{number}}"
   },
   "formatPanel": {
     "image": "Image",

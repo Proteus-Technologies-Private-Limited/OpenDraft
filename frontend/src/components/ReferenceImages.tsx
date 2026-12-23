@@ -12,6 +12,8 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { Asset } from '../stores/assetStore';
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText, type AltText, type AltTextMap } from '../utils/altText';
 
 interface GalleryProps {
   /** Asset ids, main image first. Renders nothing when empty. */
@@ -22,6 +24,10 @@ interface GalleryProps {
   onOpen: (assetId: string) => void;
   onSetPrimary: (assetId: string) => void;
   onRemove: (assetId: string) => void;
+  /** Each picture's alt text, by asset id (utils/altText). */
+  altTexts?: AltTextMap;
+  /** Given, the gallery offers an Alt Text button that edits them. */
+  onAltText?: (assetId: string, text: AltText) => void;
 }
 
 /**
@@ -32,17 +38,24 @@ interface GalleryProps {
  * it off again.
  */
 export const ReferenceImageGallery: React.FC<GalleryProps> = ({
-  imageIds, name, getUrl, onOpen, onSetPrimary, onRemove,
+  imageIds, name, getUrl, onOpen, onSetPrimary, onRemove, altTexts, onAltText,
 }) => {
   const { t } = useTranslation(['story', 'common']);
+  const [altOpen, setAltOpen] = useState(false);
   if (imageIds.length === 0) return null;
   const [primary] = imageIds;
+  const numbered = (idx: number) => `${name} ${idx + 1}`;
+  // A described picture says what it shows; one never described is named for its owner, as before.
+  const altOf = (id: string, fallback: string) => {
+    const text = readAltText(altTexts?.[id]);
+    return text.decorative ? '' : exportAlt(text) || fallback;
+  };
   return (
     <div className="char-profile-images">
       <div className="char-profile-images-primary">
         <img
           src={getUrl(primary)}
-          alt={name}
+          alt={altOf(primary, name)}
           className="char-profile-image-main"
           onClick={() => onOpen(primary)}
         />
@@ -52,7 +65,7 @@ export const ReferenceImageGallery: React.FC<GalleryProps> = ({
           <div key={imgId} className={`char-profile-thumb-wrap${idx === 0 ? ' active' : ''}`}>
             <img
               src={getUrl(imgId)}
-              alt={`${name} ${idx + 1}`}
+              alt={altOf(imgId, numbered(idx))}
               className="char-profile-thumb"
               loading="lazy"
               onClick={() => onOpen(imgId)}
@@ -80,6 +93,15 @@ export const ReferenceImageGallery: React.FC<GalleryProps> = ({
           </div>
         ))}
       </div>
+      {onAltText && (
+        <button type="button" className="char-profile-img-btn" aria-expanded={altOpen} onClick={() => setAltOpen((open) => !open)}>
+          {t('common:altText.menu')}
+        </button>
+      )}
+      {onAltText && altOpen && imageIds.map((id, idx) => (
+        <AltTextField key={id} name={numbered(idx)} value={editableAltText(altTexts?.[id])} deferText
+          onChange={(text) => onAltText(id, text)} />
+      ))}
     </div>
   );
 };

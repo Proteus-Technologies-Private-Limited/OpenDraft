@@ -14,10 +14,13 @@ import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { hasAvContent } from '../utils/avDocument';
 import { goToPosition } from '../utils/storyPanels';
 import { showToast } from './Toast';
+import AltTextField from './AltTextField';
+import { editableAltText, exportAlt, readAltText, type AltText } from '../utils/altText';
 import { addStoryboardFrame, canEditScript } from '../utils/storyboardUpload';
 import { useEditorStore } from '../stores/editorStore';
 import { savePdf } from '../utils/reportExport';
 import { storyboardToPdf } from '../utils/storyboardPdf';
+import { documentLanguage } from '../utils/documentLanguage';
 import {
   changeFrame, collectStoryboard, frameCount, moveFrame, type StoryboardFrame,
 } from '../utils/storyboard';
@@ -28,11 +31,12 @@ interface FrameProps {
   count: number;
   editable: boolean;
   onCaption(caption: string): void;
+  onAltText(text: AltText): void;
   onMove(by: number): void;
   onRemove(): void;
 }
 
-function Frame({ frame, index, count, editable, onCaption, onMove, onRemove }: FrameProps) {
+function Frame({ frame, index, count, editable, onCaption, onAltText, onMove, onRemove }: FrameProps) {
   const { t, i18n } = useTranslation('tools');
   const { url, missing } = useImageSrc(frame);
   const caption = frame.caption;
@@ -42,7 +46,7 @@ function Frame({ frame, index, count, editable, onCaption, onMove, onRemove }: F
   return (
     <li className="storyboard-frame">
       <div className="storyboard-picture">
-        {url ? <img src={url} alt={caption || number} loading="lazy" /> : <span>{missing ? t('storyboard.missing') : ''}</span>}
+        {url ? <img src={url} alt={frame.decorative ? '' : exportAlt(readAltText(frame)) || caption || number} loading="lazy" /> : <span>{missing ? t('storyboard.missing') : ''}</span>}
       </div>
       {editable ? (
         <textarea
@@ -57,6 +61,7 @@ function Frame({ frame, index, count, editable, onCaption, onMove, onRemove }: F
       ) : (
         caption && <p className="storyboard-caption" dir="auto">{caption}</p>
       )}
+      {editable && <AltTextField name={number} value={editableAltText(frame)} onChange={onAltText} />}
       {editable && (
         <span className="storyboard-frame-buttons">
           <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label={t('storyboard.earlier', { frame: number })}>{back}</button>
@@ -134,7 +139,7 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
         frame: (number) => t('storyboard.frameNumber', { number }),
         missing: t('storyboard.missing'),
         page: (number, total) => t('storyboard.page', { number, total }),
-      });
+      }, { language: documentLanguage(doc ? docJSON(doc) : null) });
       if (await savePdf(bytes, t('storyboard.title'), documentTitle)) showToast(t('storyboard.exported'), 'success');
     } catch (err) {
       console.error('[storyboard] export failed', err);
@@ -163,6 +168,13 @@ export default function StoryboardDialog({ editor, onClose }: { editor: Editor |
               editable={editable}
               // Kept out of Undo, as other scene details are: a step per keystroke would bury the script's own edits.
               onCaption={(caption) => change(frame.id, (list) => list.map((f) => (f.id === frame.id ? { ...f, caption } : f)), false)}
+              onAltText={(text) => change(frame.id, (list) => list.map((f) => {
+                if (f.id !== frame.id) return f;
+                const next: StoryboardFrame = { ...f };
+                delete next.alt;
+                delete next.decorative;
+                return { ...next, ...(text.alt ? { alt: text.alt } : {}), ...(text.decorative ? { decorative: true } : {}) };
+              }), false)}
               onMove={(by) => change(frame.id, (list, at) => moveFrame(list, at, at + by))}
               onRemove={() => change(frame.id, (list) => list.filter((f) => f.id !== frame.id))}
             />

@@ -2,6 +2,8 @@
 import { firstLineIndentIn } from './firstLineIndent';
 import { activeTemplate } from './printStyle';
 import { pluginDataFdxLines } from './pluginData';
+import { documentInfoFdxLines } from './documentInfoFormats';
+import { writerLanguage } from './documentLanguage';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile, TagCategory, TagItem, BeatInfo, BeatColumn, PageLayout } from '../stores/editorStore';
@@ -295,6 +297,9 @@ function collectRevisionColors(node: JSONContent, out: Set<string> = new Set()):
 
 /** Revision Mode's state at export, for the `<Revisions>` block. */
 export interface FDXExportOptions {
+  /** The language the writer set for this script; absent reads it from the
+   *  document or, for the open script, the editor (utils/documentLanguage). */
+  language?: string | null;
   /** False leaves scene numbers out, as hiding them did before they could be
    *  locked. Absent writes whatever numbers the scenes carry. */
   sceneNumbersVisible?: boolean;
@@ -386,6 +391,8 @@ export interface FDXDocumentFont {
 export function exportFDX(doc: JSONContent, _title: string = 'Untitled', characterProfiles?: CharacterProfile[], tagCategories?: TagCategory[], tags?: TagItem[], beats?: BeatInfo[], beatColumns?: BeatColumn[], pageLayout?: PageLayout, documentFont?: FDXDocumentFont, footnotes?: FootnotePlan | null, revisions?: FDXRevisionState, options: FDXExportOptions = {}): string {
   // Printing notes reach a file only when the writer asked them to.
   const plan = footnotes && footnotes.settings.includeInExports ? footnotes : null;
+  // As handed in: the copy below keeps only the document, not a saved script's settings.
+  const sourceDoc = doc;
   // Labels for numbered elements, on a copy; the same document when none are.
   doc = withElementNumbers(doc, {
     visible: options.elementNumbersVisible !== false,
@@ -803,6 +810,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   lines.push(...buildRevisions(doc, revisions));
 
   lines.push(...pluginDataFdxLines(options.pluginData));
+  lines.push(...documentInfoFdxLines(options.language !== undefined ? options.language : writerLanguage(sourceDoc)));
 
   lines.push('</FinalDraft>');
 

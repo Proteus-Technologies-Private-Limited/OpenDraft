@@ -32,7 +32,12 @@
     "singleKeysHint": "Space, + and − act as commands in the Teleprompter and Table Read. Turn this off if you use speech input or press keys by accident; every command also has a button.",
     "moveHint": "Cards, beats and outline rows can be moved without dragging: use the move button beside each one, or focus it and press Alt with the arrow keys, Home or End.",
     "more": "More help",
-    "moreDesc": "How OpenDraft works with screen readers, the keyboard and zoom, and what is still being worked on."
+    "moreDesc": "How OpenDraft works with screen readers, the keyboard and zoom, and what is still being worked on.",
+    "readingFont": "Reading font",
+    "readingFontScript": "The script's own font",
+    "readingFontHint": "Draws the script page in a font some readers find easier, on this screen only. Lines and page breaks stay the same, and exports keep the script's font.",
+    "tagPdfs": "Tag exported PDFs for screen readers",
+    "tagPdfsHint": "Script, sides and report PDFs get headings, reading order, table headers and alt text, and page numbers and revision marks are skipped. Off, PDFs are made exactly as before."
   },
   "where": {
     "summary": "{{element}}, scene {{scene}}, page {{page}}",

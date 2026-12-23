@@ -6,6 +6,7 @@
   "collab:diff.element.general",
   "collab:notes.videoTitle",
   "collab:share.expiry.m30",
+  "common:altText.short",
   "common:error",
   "dialogs:pitch.fileSuffix",
   "dialogs:submission.field.logline",
@@ -78,6 +79,7 @@
   "collab:notes.filterType",
   "collab:notes.title",
   "collab:share.expiry.m30",
+  "common:altText.short",
   "dialogs:pdfNotes.kind.other",
   "dialogs:pdfNotes.page",
   "dialogs:readerCopies.feedbackCount_other",
@@ -235,6 +237,7 @@
   "templates:editor.transparent",
   "templates:group.audio",
   "templates:group.prose",
+  "templates:system.animation.name",
   "templates:system.podcast.name",
   "toolbar:layout.items.statusPage.label",
   "toolbar:layout.items.zoom.label",
@@ -270,6 +273,7 @@
   "backup:recover.badgeManual",
   "backup:sourceRecovery.entry",
   "collab:share.expiry.m30",
+  "common:altText.short",
   "dialogs:pitch.fileSuffix",
   "dialogs:submission.field.logline",
   "dialogs:submission.summary.logline",
@@ -341,6 +345,7 @@
   "addons:assistant.settings.addressExamples",
   "addons:assistant.settings.model",
   "collab:notes.videoTitle",
+  "common:altText.short",
   "dialogs:submission.field.logline",
   "dialogs:submission.summary.logline",
   "editor:scribble.enter",
@@ -365,11 +370,16 @@
   "tools:goals.sprint.title",
   "tools:sides.modes.sides"
  ],
- "hi": [],
- "ur": [],
+ "hi": [
+  "common:altText.short"
+ ],
+ "ur": [
+  "common:altText.short"
+ ],
  "mr": [
   "addons:assistant.settings.addressExamples",
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder",
   "settings:dictionaryConfig.affPlaceholder",
   "settings:dictionaryConfig.dicPlaceholder",
@@ -379,6 +389,7 @@
  "gu": [
   "addons:assistant.settings.addressExamples",
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder",
   "settings:dictionaryConfig.affPlaceholder",
   "settings:dictionaryConfig.dicPlaceholder",
@@ -386,14 +397,18 @@
  ],
  "te": [
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder",
   "story:navigator.intExtFilter",
   "toolbar:fontPicker.group.cjk"
  ],
- "ta": [],
+ "ta": [
+  "common:altText.short"
+ ],
  "pa": [
   "addons:assistant.settings.addressExamples",
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "messages:reports.locations.columns.intExt",
   "messages:reports.scenes.columns.intExt",
   "settings:auth.emailPlaceholder",
@@ -405,6 +420,7 @@
  "ml": [
   "addons:assistant.settings.addressExamples",
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder",
   "settings:dictionaryConfig.affPlaceholder",
   "settings:dictionaryConfig.dicPlaceholder",
@@ -414,15 +430,19 @@
  "kn": [
   "addons:assistant.settings.addressExamples",
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder",
   "settings:dictionaryConfig.affPlaceholder",
   "settings:dictionaryConfig.dicPlaceholder",
   "story:navigator.intExtFilter",
   "toolbar:fontPicker.group.cjk"
  ],
- "bn": [],
+ "bn": [
+  "common:altText.short"
+ ],
  "or": [
   "collab:login.emailPlaceholder",
+  "common:altText.short",
   "settings:auth.emailPlaceholder"
  ]
 }

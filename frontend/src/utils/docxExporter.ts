@@ -11,6 +11,9 @@
 // Header/footer field placeholders ({page}, {pages}, {title}, {date},
 // {revision}) are translated to Word PAGE / NUMPAGES fields where applicable
 // and resolved to static text otherwise.
+import { writerLanguage } from './documentLanguage';
+import { exportHeadingLevels } from './exportHeadings';
+import { docxAltText, readAltText, type AltText } from './altText';
 import {
   Document,
   Packer,
@@ -107,6 +110,9 @@ export const STYLE_NAMES: Record<string, string> = {
   general: 'General', shot: 'Shot', newAct: 'New Act', endOfAct: 'End of Act',
   lyrics: 'Lyrics', showEpisode: 'Show/Episode', castList: 'Cast List',
 };
+
+/** The style the title page's title is written in: Word's own Title (styles.default.title). */
+export const DOCX_TITLE_STYLE = 'Title';
 
 // Each element's case, weight and alignment, from the template the script is
 // exported with (utils/printStyle). Set at the start of every export and read
@@ -339,7 +345,7 @@ const nodeText = jsonBlockText;
  */
 function buildTitlePageFlow(
   nodes: JSONContent[],
-  images: Map<number, { data: Uint8Array; w: number; h: number; align: string }>,
+  images: Map<number, { data: Uint8Array; w: number; h: number; align: string; alt: AltText }>,
   docFont: string = FONT_FAMILY,
 ): Paragraph[] {
   const paras: Paragraph[] = [];
@@ -349,7 +355,7 @@ function buildTitlePageFlow(
       if (!img) return;
       paras.push(new Paragraph({
         alignment: img.align === 'left' ? AlignmentType.LEFT : img.align === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER,
-        children: [new ImageRun({ type: 'png', data: img.data, transformation: { width: img.w, height: img.h } })],
+        children: [new ImageRun({ type: 'png', data: img.data, transformation: { width: img.w, height: img.h }, altText: docxAltText(img.alt, 'Picture') })],
       }));
       return;
     }
@@ -376,6 +382,8 @@ function buildTitlePageFlow(
     });
     paras.push(new Paragraph({
       alignment: align,
+      // Word's Title style, a heading at the top of the outline (exportHeadingLevels).
+      ...(isTitle && nodeText(node).trim() ? { style: DOCX_TITLE_STYLE } : {}),
       spacing: { line: size * 10, lineRule: LineRuleType.EXACT },
       children: children.length ? children : [new TextRun({ text: '', font: docFont, size: FONT_SIZE_HALFPT })],
     }));
@@ -603,6 +611,20 @@ export interface DocxExportOptions {
   exactHighlights?: boolean;
 }
 
+/**
+ * A language as Word records it on a run: East Asian and complex-script text
+ * (Arabic, the Indic scripts, Thai…) each have their own slot, and Word reads
+ * the language of such text from that slot, not from the Latin one.
+ */
+export function docxRunLanguage(tag: string): { value: string; eastAsia?: string; bidirectional?: string } {
+  const base = tag.split('-')[0].toLowerCase();
+  if (['zh', 'ja', 'ko'].includes(base)) return { value: tag, eastAsia: tag };
+  if (['ar', 'fa', 'ur', 'he', 'yi', 'hi', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa', 'mr', 'or', 'th', 'si', 'ne'].includes(base)) {
+    return { value: tag, bidirectional: tag };
+  }
+  return { value: tag };
+}
+
 export async function exportDocx(
   doc: JSONContent,
   title: string,
@@ -611,6 +633,9 @@ export async function exportDocx(
 ): Promise<void> {
   const { saveFile } = await import('./fileOps');
   const filename = `${sanitizeExportFilename(title)}.docx`;
+  // Read before the copy below, which keeps only the document.
+  // Only a language the writer set: Word marks every run with it, and a guess would be wrong in spell-check too.
+  const language = writerLanguage(doc);
   // Labels for numbered elements, on a copy; the same document when none are.
   doc = withElementNumbers(doc, {
     visible: options?.elementNumbersVisible !== false,
@@ -746,7 +771,7 @@ export async function exportDocx(
   // Body paragraphs
   // Pre-load inserted images (async) before building paragraphs.
   const contentWidthPx = contentWidthTw / 15; // 15 twips per CSS px @ 96dpi
-  const imageMap = new Map<number, { data: Uint8Array; w: number; h: number; align: string }>();
+  const imageMap = new Map<number, { data: Uint8Array; w: number; h: number; align: string; alt: AltText }>();
   for (let i = 0; i < bodyNodes.length; i++) {
     if (bodyNodes[i].type !== 'screenplayImage') continue;
     const attrs = (bodyNodes[i].attrs || {}) as Record<string, unknown>;
@@ -758,12 +783,12 @@ export async function exportDocx(
     let w = widthPx > 0 ? widthPx : Math.min(b.width, Math.round(contentWidthPx * 0.9));
     w = Math.min(w, Math.round(contentWidthPx));
     const h = Math.round(w * (b.height / (b.width || 1)));
-    imageMap.set(i, { data: b.data, w, h, align: (attrs.align as string) || 'center' });
+    imageMap.set(i, { data: b.data, w, h, align: (attrs.align as string) || 'center', alt: readAltText(attrs) });
   }
 
   // Pre-load title-page images, keyed by their index in the title region (so the
   // flow builder can place them in document order).
-  const titleImageMap = new Map<number, { data: Uint8Array; w: number; h: number; align: string }>();
+  const titleImageMap = new Map<number, { data: Uint8Array; w: number; h: number; align: string; alt: AltText }>();
   for (let i = 0; i < titleRegionNodes.length; i++) {
     const node = titleRegionNodes[i];
     if (node.type !== 'screenplayImage') continue;
@@ -776,7 +801,7 @@ export async function exportDocx(
     let w = widthPx > 0 ? widthPx : Math.min(b.width, Math.round(contentWidthPx * 0.5));
     w = Math.min(w, Math.round(contentWidthPx));
     const h = Math.round(w * (b.height / (b.width || 1)));
-    titleImageMap.set(i, { data: b.data, w, h, align: (attrs.align as string) || 'center' });
+    titleImageMap.set(i, { data: b.data, w, h, align: (attrs.align as string) || 'center', alt: readAltText(attrs) });
   }
 
   // Storyboard frames for AV bodies, loaded up front like the inserted images.
@@ -955,7 +980,7 @@ export async function exportDocx(
       bodyParagraphs.push(new Paragraph({
         alignment: img.align === 'left' ? AlignmentType.LEFT : img.align === 'right' ? AlignmentType.RIGHT : AlignmentType.CENTER,
         ...(forcePageBreak ? { pageBreakBefore: true } : {}),
-        children: [new ImageRun({ type: 'png', data: img.data, transformation: { width: img.w, height: img.h } })],
+        children: [new ImageRun({ type: 'png', data: img.data, transformation: { width: img.w, height: img.h }, altText: docxAltText(img.alt, 'Picture') })],
       }));
       continue;
     }
@@ -1104,6 +1129,9 @@ export async function exportDocx(
     });
   }
 
+  const hasTitle = titleRegionNodes.some((node) => node.type === 'titlePage'
+    && ((node.attrs?.field as string) || 'title') === 'title' && nodeText(node).trim() !== '');
+  const headingLevels = exportHeadingLevels(bodyNodes, hasTitle);
   const document = new Document({
     creator: 'OpenDraft',
     title: docTitle,
@@ -1112,21 +1140,27 @@ export async function exportDocx(
     styles: {
       default: {
         document: {
-          run: { font: docFont, size: FONT_SIZE_HALFPT },
+          // The script's language, so Word checks its spelling and screen readers speak it in that voice.
+          run: { font: docFont, size: FONT_SIZE_HALFPT, ...(language ? { language: docxRunLanguage(language) } : {}) },
           paragraph: {
             spacing: { line: LINE_HEIGHT_PT * TWIPS_PER_POINT, lineRule: LineRuleType.EXACT },
           },
         },
+        // The title page's title, at the top of the outline.
+        ...(headingLevels.title ? { title: { paragraph: { outlineLevel: headingLevels.title - 1 } } } : {}),
       },
       // Named styles carry the element type through the file. The per-paragraph
       // indent/spacing/run properties are still written directly, so a reader
       // that ignores styles sees exactly what it saw before.
+      // Acts and scenes also carry an outline level, so Word's Navigation pane
+      // and screen readers move through the script by them as headings.
       paragraphStyles: [...Object.entries(STYLE_NAMES).map(([id, name]) => ({
         id,
         name,
         basedOn: 'Normal',
         next: 'Normal',
         quickFormat: true,
+        ...(headingLevels.elements[id] ? { paragraph: { outlineLevel: headingLevels.elements[id] - 1 } } : {}),
       })), ...(bodyNodes.some(node => node.type === 'dualDialogue') ? [{ id: DOCX_DUAL_SEPARATOR_STYLE, name: 'Dual Dialogue Separator', basedOn: 'Normal', next: 'Normal' }] : [])],
     },
     sections,

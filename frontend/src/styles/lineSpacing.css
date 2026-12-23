@@ -111,3 +111,4 @@
 }
 .template-editor-length-range { display: flex; align-items: center; gap: 6px; }
 .template-editor-length .template-length-input { width: 6em; }
+.template-editor-length .template-length-preset { width: auto; max-width: 18em; }

@@ -125,13 +125,21 @@
 
     <p>Choose <strong>Go to finding</strong> to return to the relevant text. A note that has lost its text anchor offers <strong>Open notes</strong> instead. Findings update while the report is open. <strong>Export CSV&hellip;</strong> includes all findings with scene numbers, headings and excerpts, even when only the first 300 are shown in the dialog. Excerpts are shortened to 180 characters, using the browser's character boundaries where available; older browsers may separate combined letters or emoji sequences. Export results and warnings remain visible after a racing refresh, then clear on the next document edit. Export uses the report selected when you click Export.</p>
 
-    <p>Script Health can also check the page count against the range a script of its type should fall in. The check is off until you turn it on for a format: open <strong>Format &gt; Formatting Template&hellip;</strong>, edit the format (<strong>Edit Document Format</strong> for this script&rsquo;s own copy), tick <strong>Check the script's length</strong> and set the minimum and maximum pages. Built-in formats start with the range readers and contests expect &mdash; a feature 90 to 120 pages, a one-hour drama 45 to 75, a multi-camera sitcom 35 to 65 &mdash; and you can change it. A script outside its range then gets one finding with the count and the range. The switch and range are saved with the format, and formats imported from another app have none.</p>
+    <p>Script Health can also check the page count against the range a script of its type should fall in. The check is off until you turn it on for a format: open <strong>Format &gt; Formatting Template&hellip;</strong>, edit the format (<strong>Edit Document Format</strong> for this script&rsquo;s own copy), tick <strong>Check the script's length</strong> and set the minimum and maximum pages. Built-in formats start with the range a script of that type usually runs &mdash; a feature 90 to 120 pages, a one-hour drama 52 to 60, a multi-camera sitcom 45 to 55, an animated half-hour 30 to 36 &mdash; and you can change it. <strong>Typical lengths</strong> fills in a common range for half-hour single-camera, multi-camera, one-hour network, cable and streaming, and 11- and 22-minute animation. A script outside its range then gets one finding with the count and the range.</p>
+
+    <p>Most TV ranges also carry the wider range many contests accept (a one-hour drama 45 to 75 pages, a multi-camera sitcom 35 to 65, a half-hour 20 to 45). A script outside the usual range but inside that one gets a lighter finding that names both ranges; outside both, the finding says so. Contests set their own limits, so check the rules of the one you enter.</p>
+
+    <p>The switch and ranges are saved with the format, and formats imported from another app have none.</p>
 
     <p>Dialogue checks require the active format to enable Character and Dialogue, with Enter after Character set to Dialogue. The dialog and Reports summary explain when those checks are skipped. Stage-direction elements do not interrupt speech in any format: an entrance such as &ldquo;[Enter OPHELIA.]&rdquo; does not change the speaker without a new character cue.</p>
 
     <p>For CSV and PDF output alongside the other production reports, open <strong>Tools &gt; Analytics &gt; Reports</strong> and select <strong>Script Health</strong>. CSV contains headers and findings only; the scope and finding count appear above the table in the Reports preview and PDF.</p>
 
     <p>Numbering checks respect the format's counter resets; each dual-dialogue column is checked separately. AV cells are excluded from screenplay dialogue checks. Findings are prompts to review your draft: the report does not change the script, grade story quality or certify that it meets submission requirements.</p>
+
+    <h3 id="accessibility-checks">Accessibility checks</h3>
+
+    <p>Script Health also lists what would keep a reader who uses a screen reader, or who can&rsquo;t tell colours apart, from getting everything out of a file you export: a picture with no <a href="import-export.html#alt-text">alt text</a> (in the script, on storyboard frames, beats, mood boards and character and location profiles), a line whose colour or highlight might carry meaning, an act heading with no words, and a script long enough to judge whose language is neither set nor clear from its text. Each is something you can fix. If you don&rsquo;t need them, untick <strong>Check pictures, colour and language for accessibility</strong> in the Script Health dialog; the choice is kept on this device and applies to the Script Health report too.</p>
 
     <h2 id="overview">Overview Cards</h2>
 
@@ -340,6 +348,8 @@
     <p>Each option shows the runtime it would give your script. Pacing never changes a scene timing you have set by hand.</p>
 
     <p>In the same dialog you can tag the script with <strong>genres</strong> &mdash; pick any of the suggestions and add your own. Genres are saved with the script but don&rsquo;t change the runtime: tested against released films, genre on its own said nothing about how long a script plays.</p>
+
+    <p><strong>Language</strong> is the language the script is written in. Leave it on <strong>Work it out from the text</strong> and only PDF and ODT exports declare a language, when the text makes it clear. Choose one and Word and web page exports declare it too, so a screen reader reads them in the right voice; it also travels in Fountain (a <code>Language:</code> line on the title page) and Final Draft files. Switch back to <strong>Work it out from the text</strong> to clear it.</p>
 
     <h3 id="runtime-status-bar">Runtime in the Status Bar</h3>
 

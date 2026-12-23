@@ -179,6 +179,8 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   useEditorTransactions(editor);
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
+  const pictureType = (editor.state.selection as { node?: { type: { name: string } } }).node?.type.name;
+  const pictureSelected = pictureType === 'screenplayImage' || pictureType === 'avImage';
   // Only one submenu is open at a time.
   const [openSub, setOpenSub] = useState<'element' | 'style' | 'revision' | 'character' | 'alternates' | 'synonyms' | null>(null);
   // Each submenu is placed against the row it hangs off, so each row needs a ref.
@@ -974,6 +976,12 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         )}
       </div>
 
+      {/* A picture's alt text, in the panel that holds its size and alignment. */}
+      {pictureSelected && (
+        <div className="ctx-item" onClick={() => { onOpenFormatPanel(); onClose(); }}>
+          <span>{t('common:altText.menu')}</span>
+        </div>
+      )}
       {/* Font & Formatting */}
       <div className={`ctx-item${locked.fontFamily ? ' ctx-disabled' : ''}`} onClick={() => { if (!locked.fontFamily) { onOpenFormatPanel(); onClose(); } }}>
         <span>{t('contextMenu.font')}</span>

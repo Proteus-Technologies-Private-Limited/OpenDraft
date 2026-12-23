@@ -81,7 +81,10 @@
       "thriller": "थरारपट",
       "war": "युद्धपट",
       "western": "वेस्टर्न"
-    }
+    },
+    "language": "भाषा",
+    "languageHelp": "स्क्रिप्ट ज्या भाषेत लिहिली आहे ती. निर्यात केलेल्या फाइल्स ती जाहीर करतात, म्हणजे स्क्रीन रीडर योग्य आवाजात वाचतात.",
+    "languageFromText": "मजकुरावरून ठरवा"
   },
   "treatment": {
     "placeholder": "आपली ट्रीटमेंट लिहायला सुरुवात करा…",
@@ -111,7 +114,8 @@
     },
     "exportEpub": "EPUB ई-पुस्तक म्हणून निर्यात करा",
     "exportEpubFailed": "EPUB निर्यात करता आले नाही",
-    "contents": "अनुक्रमणिका"
+    "contents": "अनुक्रमणिका",
+    "epubAccessibilitySummary": "शीर्षकांसह मजकूर, वाचनाच्या क्रमाने, अनुक्रमणिकेसह. काहीही लुकलुकत नाही, हलत नाही किंवा आवाज वाजवत नाही."
   },
   "timeline": {
     "title": "कथा टाइमलाइन",
@@ -334,7 +338,10 @@
     "whoShort": "कोण",
     "whoIsHere": "इथे कोण आहे, आणि कोणत्या पोशाखात",
     "thenJoin": ", नंतर ",
-    "noCostumeSet": "पोशाख ठरवलेला नाही"
+    "noCostumeSet": "पोशाख ठरवलेला नाही",
+    "pronunciation": "उच्चार",
+    "pronunciationPlaceholder": "नाव कसे म्हणायचे, उदा. THLAN-vire",
+    "pronunciationHint": "टेबल रीड हे नाव जिथे येईल तिथे असेच म्हणते."
   },
   "tags": {
     "title": "प्रोडक्शन टॅग",
@@ -581,7 +588,8 @@
       "voiceProfile": "आवाज प्रोफाइल",
       "sampleDialogue": "नमुना डायलॉग",
       "color": "रंग",
-      "highlight": "हायलाइट"
+      "highlight": "हायलाइट",
+      "pronunciation": "उच्चार"
     },
     "placeholder": {
       "description": "पन्नाशीतला थकलेला गुप्तहेर, एका जुन्या केसने पछाडलेला...",
@@ -595,7 +603,8 @@
       "sampleDialogueShort": "3-5 प्रातिनिधिक ओळी...",
       "relationship": "नात्याचे वर्णन करा...",
       "search": "पात्रे शोधा...",
-      "filterImages": "नावाने फिल्टर करा..."
+      "filterImages": "नावाने फिल्टर करा...",
+      "pronunciation": "नाव कसे म्हणायचे, उदा. shiv-AWN"
     },
     "selectCharacter": "पात्र निवडा...",
     "imageUploaded": "चित्र अपलोड झाले",
@@ -688,7 +697,8 @@
     "traitLimit": "जास्तीत जास्त {{count}} फील्ड",
     "removeTrait": "{{field}} फील्ड प्रत्येक पात्रातून काढा",
     "removeTraitTitle": "फील्ड काढा",
-    "removeTraitConfirm": "{{field}} फील्ड आणि त्यातील मजकूर प्रत्येक पात्रातून काढायचा?"
+    "removeTraitConfirm": "{{field}} फील्ड आणि त्यातील मजकूर प्रत्येक पात्रातून काढायचा?",
+    "pronunciationHint": "टेबल रीड हे नाव जिथे येईल तिथे असेच म्हणते."
   },
   "storyMap": {
     "title": "कथा नकाशा",

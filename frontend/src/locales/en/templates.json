@@ -14,6 +14,11 @@
       "description": "Multi-camera teleplay (live-audience sitcoms): double-spaced dialogue, all-caps underlined stage directions, scene character list, scene-per-page.",
       "tagline": "Live-audience sitcom (Big Bang Theory, Mom)"
     },
+    "animation": {
+      "name": "Animation",
+      "description": "Animated TV teleplay: the screenplay layout with fuller visual action, SOUND and MUSIC cues on their own lines, and each act on a fresh page. About 1.5 pages a minute.",
+      "tagline": "Animated series, 11- or 22-minute episodes"
+    },
     "stagePlay": {
       "name": "Stage Play",
       "description": "Theater script: centered character names, italic parenthetical stage directions, ACT/SCENE structure.",
@@ -186,7 +191,18 @@
     "lengthCheck": "Check the script's length",
     "lengthCheckHint": "Script Health warns when a script in this format runs shorter or longer than this many pages.",
     "lengthMin": "Minimum pages",
-    "lengthMax": "Maximum pages"
+    "lengthMax": "Maximum pages",
+    "lengthPreset": "Typical lengths",
+    "lengthPresets": {
+      "halfHourSingleCam": "Half-hour single-cam: {{minPages}}–{{maxPages}}",
+      "multiCam": "Multi-cam: {{minPages}}–{{maxPages}}",
+      "oneHourNetwork": "One-hour network: {{minPages}}–{{maxPages}}",
+      "oneHourCable": "One-hour cable: {{minPages}}–{{maxPages}}",
+      "oneHourStreaming": "One-hour streaming: {{minPages}}–{{maxPages}}",
+      "animation11": "Animation, 11 minutes: {{minPages}}–{{maxPages}}",
+      "animation22": "Animation, 22 minutes: {{minPages}}–{{maxPages}}"
+    },
+    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter."
   },
   "select": {
     "title": "Script Format / Template",

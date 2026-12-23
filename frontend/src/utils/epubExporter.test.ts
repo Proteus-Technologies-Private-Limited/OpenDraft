@@ -34,6 +34,22 @@ describe('proseToEpub', () => {
     expect(opf).toContain('<itemref idref="c1"/>');
   });
 
+  it('says how the book is accessible, as EPUB Accessibility 1.1 asks', async () => {
+    const zip = await JSZip.loadAsync(await proseToEpub(doc(h(1, 'One'), p('Hi')), { ...opts, accessibilitySummary: 'Plain text & headings.' }));
+    const opf = await zip.file('OEBPS/content.opf')!.async('string');
+    for (const line of [
+      '<meta property="schema:accessMode">textual</meta>',
+      '<meta property="schema:accessModeSufficient">textual</meta>',
+      '<meta property="schema:accessibilityFeature">structuralNavigation</meta>',
+      '<meta property="schema:accessibilityFeature">tableOfContents</meta>',
+      '<meta property="schema:accessibilityHazard">none</meta>',
+      '<meta property="schema:accessibilitySummary">Plain text &amp; headings.</meta>',
+    ]) expect(opf).toContain(line);
+    // The words are the writer's, so the app does not certify them.
+    expect(opf).not.toContain('dcterms:conformsTo');
+    if (process.env.OPENDRAFT_EPUB_OUT) (await import('node:fs')).writeFileSync(process.env.OPENDRAFT_EPUB_OUT, await zip.generateAsync({ type: 'uint8array', mimeType: 'application/epub+zip' }));
+  });
+
   it('lists every chapter in both tables of contents', async () => {
     const zip = await JSZip.loadAsync(await proseToEpub(doc(h(1, 'One'), p('a'), h(1, 'Two & Three'), p('b')), opts));
     const nav = await zip.file('OEBPS/nav.xhtml')!.async('string');

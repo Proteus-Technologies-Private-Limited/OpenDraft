@@ -17,6 +17,7 @@ import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
+import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
@@ -677,7 +678,11 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
 
 /** Pure table projection shared by the navigation dialog and production reports. */
 export function healthFindingMessage(finding: HealthFinding): string {
-  return t(`tools:scriptHealth.${finding.check}`, { reference: finding.reference, ...finding.length });
+  const { length } = finding;
+  // Past the target but inside what contests accept is the lighter warning.
+  const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
+  const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -783,9 +788,19 @@ export function reportToCsv(table: ReportTable): string {
  * The tables as a PDF, one after another. A call sheet is several tables on
  * one page; a report is one.
  */
-export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTitle: string): Promise<Uint8Array> {
+export async function reportToPdf(
+  tables: ReportTable | ReportTable[], scriptTitle: string, language: string | null = null, tagged = false,
+): Promise<Uint8Array> {
   const { default: jsPDF } = await import('jspdf');
+  const { tagPdf, untaggedPdf } = await import('./pdfTags');
+  type PdfElement = import('./pdfTags').PdfElement;
+  const { setDocumentInfo } = await import('./pdfDocumentInfo');
   const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
+  const fileTitle = [(Array.isArray(tables) ? tables[0]?.title : tables.title) ?? '', scriptTitle].filter(Boolean).join(' — ');
+  // Tagged as tables (utils/pdfTags): a screen reader reads each heading, then
+  // the table with its column headers; the header repeated on later pages,
+  // the row shading and the page numbers are skipped.
+  const tags = tagged ? tagPdf(pdf, { language, title: fileTitle }) : untaggedPdf(pdf);
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
   const margin = 36;
@@ -849,14 +864,22 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
       const scale = sections.length === 1 ? textUsable / sum(cols) : Math.min(1, textUsable / sum(cols));
       const widths = cols.map((c) => natural[c] * scale);
       const tableW = imgW + widths.reduce((a, b) => a + b, 0);
+      // Read once: the heading and the column headers the first time they
+      // are drawn; again at the top of each page they are only repeated.
+      let readHeader = true;
+      let tableElement: PdfElement | null = null;
       const header = () => {
+        const read = readHeader;
+        readHeader = false;
+        const tagIf = (role: 'H1' | 'P', draw: () => void) => (read ? tags.tag(role, draw) : draw());
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(13);
-        pdf.text(table.title, margin, y + 12);
+        const headingY = y;
+        tagIf(section === 0 ? 'H1' : 'P', () => pdf.text(table.title, margin, headingY + 12));
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(9);
         const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
-        if (sub) pdf.text(sub, margin, y + 26);
+        if (sub) tagIf('P', () => pdf.text(sub, margin, headingY + 26));
         y += 36;
         pdf.setFontSize(fontSize);
         pdf.setFont('helvetica', 'bold');
@@ -865,10 +888,22 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
         pdf.setFillColor(235, 235, 235);
         pdf.rect(margin, y, tableW, h, 'F');
         let x = margin + imgW;
+        if (read) {
+          tableElement = tags.element('Table');
+          tags.open(tableElement);
+          tags.open(tags.element('TR'));
+        }
         cells.forEach((lines, i) => {
-          lines.forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+          const draw = (left: number) => lines.forEach((line, k) => pdf.text(line, left + pad, y + pad + fontSize + k * lineH));
+          const left = x;
+          if (read) tags.tag('TH', () => draw(left), { scope: 'Column' });
+          else draw(left);
           x += widths[i];
         });
+        if (read) {
+          tags.close();
+          tags.close();
+        }
         y += h;
         headerH = 36 + h;
         pdf.setFont('helvetica', 'normal');
@@ -885,11 +920,18 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
       }
       header();
       if (table.rows.length === 0) {
-        pdf.text(t('messages:reports.nothing'), margin + pad, y + pad + fontSize);
+        const emptyY = y;
+        tags.tag('P', () => pdf.text(t('messages:reports.nothing'), margin + pad, emptyY + pad + fontSize));
         y += lineH + pad * 2;
       }
       table.rows.forEach((row, r) => {
         let cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+        // Each cell is one element, however many pages its lines run over.
+        tags.open(tableElement!);
+        tags.open(tags.element('TR'));
+        const cellElements = cols.map(() => tags.element('TD'));
+        tags.close();
+        tags.close();
         // A row taller than a page (a long call-sheet note) carries on over the next;
         // one that would fit on a fresh page starts there instead of splitting.
         let started = false;
@@ -915,7 +957,8 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
           if (first && picture) drawReportImage(pdf, picture, margin + pad, y + pad);
           let x = margin + imgW;
           cells.forEach((cell, i) => {
-            cell.slice(0, lines).forEach((line, k) => pdf.text(line, x + pad, y + pad + fontSize + k * lineH));
+            const left = x;
+            tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => pdf.text(line, left + pad, y + pad + fontSize + k * lineH)));
             x += widths[i];
           });
           y += h;
@@ -931,5 +974,6 @@ export async function reportToPdf(tables: ReportTable | ReportTable[], scriptTit
     pdf.setFontSize(8);
     pdf.text(`${p} / ${pages}`, pageW - margin, pageH - 18, { align: 'right' });
   }
+  if (tagged) setDocumentInfo(pdf, { title: fileTitle, author: '', language, encrypted: false });
   return new Uint8Array(pdf.output('arraybuffer'));
 }

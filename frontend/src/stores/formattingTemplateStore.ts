@@ -15,6 +15,7 @@ import { INDUSTRY_STANDARD_TEMPLATE } from './industryStandardTemplate';
 import { titlePageRules, avBlockRule } from './templates/_helpers';
 import { MULTICAM_SITCOM_TEMPLATE, MULTICAM_SITCOM_ID } from './templates/multicamSitcomTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_ID } from './templates/oneHourDramaTemplate';
+import { ANIMATION_TEMPLATE, ANIMATION_ID } from './templates/animationTemplate';
 import { STAGE_PLAY_TEMPLATE, STAGE_PLAY_ID } from './templates/stagePlayTemplate';
 import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplate';
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
@@ -30,6 +31,7 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [INDUSTRY_STANDARD_ID]: INDUSTRY_STANDARD_TEMPLATE,
   [MULTICAM_SITCOM_ID]: MULTICAM_SITCOM_TEMPLATE,
   [ONE_HOUR_DRAMA_ID]: ONE_HOUR_DRAMA_TEMPLATE,
+  [ANIMATION_ID]: ANIMATION_TEMPLATE,
   [STAGE_PLAY_ID]: STAGE_PLAY_TEMPLATE,
   [RADIO_PLAY_ID]: RADIO_PLAY_TEMPLATE,
   [PODCAST_ID]: PODCAST_TEMPLATE,
@@ -49,6 +51,7 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   INDUSTRY_STANDARD_TEMPLATE,
   ONE_HOUR_DRAMA_TEMPLATE,
   MULTICAM_SITCOM_TEMPLATE,
+  ANIMATION_TEMPLATE,
   STAGE_PLAY_TEMPLATE,
   RADIO_PLAY_TEMPLATE,
   PODCAST_TEMPLATE,
