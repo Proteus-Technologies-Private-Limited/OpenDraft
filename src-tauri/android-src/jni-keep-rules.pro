@@ -21,6 +21,13 @@
 # The manifest entries keep them too; this states the JNI dependency outright.
 -keep class com.proteus.opendraft.WindowActivity* { *; }
 
+# Play's review sheet, looked up by name from MainActivity.requestReview. Only
+# the Play bundle compiles it (android-src/play/PlayReview.kt); in the APK the
+# class is absent and this rule matches nothing.
+-keep class com.proteus.opendraft.PlayReview {
+    public static void launch(android.app.Activity);
+}
+
 # MainActivity companion object — used for file picker, export, and new-intent communication
 -keep class com.proteus.opendraft.MainActivity {
     public static *** getPickedFileUri();

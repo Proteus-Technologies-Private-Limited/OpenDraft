@@ -871,6 +871,42 @@ async function readWithProgress(
   return bytes;
 }
 
+/**
+ * The serif a book is printed in (utils/bookPdf). Print-on-demand services
+ * refuse a PDF whose fonts are not embedded, and jsPDF's Times never is, so the
+ * book embeds Liberation Serif, metric-compatible with Times New Roman.
+ */
+export const BOOK_SERIF_FONT_ID = 'LiberationSerif';
+/** What the bundled subset carries (public/fonts/README.md): Latin, Latin Extended and Vietnamese, the asterism. */
+const BOOK_SERIF_COVERAGE: Array<[number, number]> = [[0x0020, 0x007e], [0x00a0, 0x024f], [0x0300, 0x0304], [0x0306, 0x030c],
+  [0x0323, 0x0323], [0x0326, 0x0328], [0x1e00, 0x1eff], [0x2013, 0x2014], [0x2018, 0x201e], [0x2020, 0x2022],
+  [0x2026, 0x2026], [0x2030, 0x2030], [0x2039, 0x203a], [0x2042, 0x2042], [0x20ab, 0x20ac], [0x2122, 0x2122]];
+/** Whether the book serif can write this character itself, so no fallback face is needed for it. */
+export const bookSerifCovers = (codePoint: number): boolean => inRanges(codePoint, BOOK_SERIF_COVERAGE);
+const BOOK_SERIF_FILES: Record<FontStyle, string> = {
+  normal: '/fonts/LiberationSerif-Regular.ttf',
+  bold: '/fonts/LiberationSerif-Bold.ttf',
+  italic: '/fonts/LiberationSerif-Italic.ttf',
+  bolditalic: '/fonts/LiberationSerif-BoldItalic.ttf',
+};
+
+/**
+ * Embed the book serif in `pdf`. Returns its font id, or null when the files
+ * cannot be read, and the book is then set in the built-in Times. A style that
+ * fails to load is drawn from the regular face.
+ */
+export async function embedBookSerif(pdf: jsPDF): Promise<string | null> {
+  const regular = await fetchFont(BOOK_SERIF_FILES.normal, 'Liberation Serif');
+  if (!regular) return null;
+  for (const style of ['normal', 'bold', 'italic', 'bolditalic'] as const) {
+    const data = style === 'normal' ? regular : (await fetchFont(BOOK_SERIF_FILES[style], 'Liberation Serif')) ?? regular;
+    const vfsName = `${BOOK_SERIF_FONT_ID}-${style}.ttf`;
+    pdf.addFileToVFS(vfsName, data);
+    pdf.addFont(vfsName, BOOK_SERIF_FONT_ID, style);
+  }
+  return BOOK_SERIF_FONT_ID;
+}
+
 async function fetchFont(
   url: string,
   label: string,

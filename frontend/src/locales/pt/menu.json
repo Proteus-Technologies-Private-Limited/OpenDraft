@@ -230,7 +230,9 @@
     "exportPlainText": "Texto simples (.txt)",
     "exportWebPage": "Página da web (.html)",
     "exportTableReadAudio": "Áudio da leitura…",
-    "exportTableReadAudioTip": "O roteiro gravado com as vozes da leitura, em MP3 ou como livro falado (EPUB) cujo texto é destacado durante a leitura"
+    "exportTableReadAudioTip": "O roteiro gravado com as vozes da leitura, em MP3 ou como livro falado (EPUB) cujo texto é destacado durante a leitura",
+    "exportBook": "Livro (EPUB ou PDF para impressão)…",
+    "exportBookTip": "Publicar este manuscrito como e-book ou PDF pronto para impressão"
   },
   "edit": {
     "edit": "Editar",
@@ -361,6 +363,7 @@
     "light": "Claro",
     "dark": "Escuro",
     "darkPages": "Páginas escuras",
+    "customizeThemes": "Personalizar temas…",
     "focusMode": "Modo foco",
     "leaveFocusMode": "Sair do modo foco",
     "enterFocusMode": "Entrar no modo foco",

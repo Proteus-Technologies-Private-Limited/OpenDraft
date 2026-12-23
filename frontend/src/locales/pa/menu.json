@@ -225,7 +225,9 @@
     "exportPlainText": "ਸਾਦਾ ਟੈਕਸਟ (.txt)",
     "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)",
     "exportTableReadAudio": "ਟੇਬਲ ਰੀਡ ਆਡੀਓ…",
-    "exportTableReadAudioTip": "ਟੇਬਲ ਰੀਡ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਵਿੱਚ ਰਿਕਾਰਡ ਕੀਤੀ ਸਕ੍ਰਿਪਟ, MP3 ਵਜੋਂ ਜਾਂ ਬੋਲਦੀ ਕਿਤਾਬ (EPUB) ਵਜੋਂ ਜਿਸਦਾ ਟੈਕਸਟ ਪੜ੍ਹਦੇ ਸਮੇਂ ਹਾਈਲਾਈਟ ਹੁੰਦਾ ਹੈ"
+    "exportTableReadAudioTip": "ਟੇਬਲ ਰੀਡ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਵਿੱਚ ਰਿਕਾਰਡ ਕੀਤੀ ਸਕ੍ਰਿਪਟ, MP3 ਵਜੋਂ ਜਾਂ ਬੋਲਦੀ ਕਿਤਾਬ (EPUB) ਵਜੋਂ ਜਿਸਦਾ ਟੈਕਸਟ ਪੜ੍ਹਦੇ ਸਮੇਂ ਹਾਈਲਾਈਟ ਹੁੰਦਾ ਹੈ",
+    "exportBook": "ਕਿਤਾਬ (EPUB ਜਾਂ ਛਪਾਈ ਲਈ PDF)…",
+    "exportBookTip": "ਇਸ ਖਰੜੇ ਨੂੰ ਈ-ਬੁੱਕ ਜਾਂ ਛਪਾਈ ਲਈ ਤਿਆਰ PDF ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ"
   },
   "edit": {
     "edit": "ਸੋਧੋ",
@@ -356,6 +358,7 @@
     "light": "ਹਲਕਾ",
     "dark": "ਗੂੜ੍ਹਾ",
     "darkPages": "ਗੂੜ੍ਹੇ ਪੰਨੇ",
+    "customizeThemes": "ਥੀਮਾਂ ਆਪਣੇ ਮੁਤਾਬਕ ਬਣਾਓ…",
     "focusMode": "ਫੋਕਸ ਮੋਡ",
     "leaveFocusMode": "ਫੋਕਸ ਮੋਡ ਛੱਡੋ",
     "enterFocusMode": "ਫੋਕਸ ਮੋਡ ਚਾਲੂ ਕਰੋ",

@@ -31,9 +31,6 @@ export interface FocusModeOptions {
   getConfig: () => FocusModeConfig | null;
 }
 
-/** Toggles Focus Mode (utils/shortcuts notation). */
-export const FOCUS_MODE_SHORTCUT = 'Mod-Shift-f';
-
 /** Transaction meta asking the plugin to re-read `getConfig`. */
 export const FOCUS_MODE_REFRESH = 'focusModeRefresh';
 

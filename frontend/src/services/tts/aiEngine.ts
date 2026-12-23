@@ -661,7 +661,7 @@ export class AiEngine implements TtsEngine {
       };
       audio.onerror = () => {
         cleanup();
-        reject(new Error(t('messages:tts.audioNoPlay', { provider: this.providerName })));
+        reject(new Error(`${t('messages:tts.audioNoPlay', { provider: this.providerName })} ${t('a11y:errors.voiceNext')}`));
       };
       audio.play().then(() => {
         raf = requestAnimationFrame(tick);

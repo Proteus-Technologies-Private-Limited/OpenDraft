@@ -225,7 +225,9 @@
     "exportPlainText": "Plain Text (.txt)",
     "exportWebPage": "Web Page (.html)",
     "exportTableReadAudio": "Table Read Audio…",
-    "exportTableReadAudioTip": "The script recorded in its Table Read voices, as an MP3 or as a talking book (EPUB) whose text highlights as it is read"
+    "exportTableReadAudioTip": "The script recorded in its Table Read voices, as an MP3 or as a talking book (EPUB) whose text highlights as it is read",
+    "exportBook": "Book (EPUB or Print PDF)…",
+    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF"
   },
   "edit": {
     "edit": "Edit",
@@ -358,6 +360,7 @@
     "light": "Light",
     "dark": "Dark",
     "darkPages": "Dark Pages",
+    "customizeThemes": "Customize Themes…",
     "focusMode": "Focus Mode",
     "leaveFocusMode": "Leave Focus Mode",
     "enterFocusMode": "Enter Focus Mode",

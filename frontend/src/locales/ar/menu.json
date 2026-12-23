@@ -245,7 +245,9 @@
     "exportPlainText": "نص عادي (.txt)",
     "exportWebPage": "صفحة ويب (.html)",
     "exportTableReadAudio": "صوت القراءة الجماعية…",
-    "exportTableReadAudioTip": "السيناريو مسجّلًا بأصوات القراءة الجماعية، بصيغة MP3 أو ككتاب ناطق (EPUB) يُبرَز نصه أثناء القراءة"
+    "exportTableReadAudioTip": "السيناريو مسجّلًا بأصوات القراءة الجماعية، بصيغة MP3 أو ككتاب ناطق (EPUB) يُبرَز نصه أثناء القراءة",
+    "exportBook": "كتاب (EPUB أو PDF للطباعة)…",
+    "exportBookTip": "انشر هذه المخطوطة ككتاب إلكتروني أو كملف PDF جاهز للطباعة"
   },
   "edit": {
     "edit": "تحرير",
@@ -376,6 +378,7 @@
     "light": "فاتحة",
     "dark": "داكنة",
     "darkPages": "صفحات داكنة",
+    "customizeThemes": "تخصيص السمات…",
     "focusMode": "وضع التركيز",
     "leaveFocusMode": "الخروج من وضع التركيز",
     "enterFocusMode": "الدخول إلى وضع التركيز",

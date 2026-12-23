@@ -225,7 +225,9 @@
     "exportPlainText": "সাধারণ টেক্সট (.txt)",
     "exportWebPage": "ওয়েব পৃষ্ঠা (.html)",
     "exportTableReadAudio": "টেবিল রিড অডিও…",
-    "exportTableReadAudioTip": "টেবিল রিডের কণ্ঠে রেকর্ড করা স্ক্রিপ্ট, MP3 হিসেবে বা কথা বলা বই (EPUB) হিসেবে যার লেখা পড়ার সময় হাইলাইট হয়"
+    "exportTableReadAudioTip": "টেবিল রিডের কণ্ঠে রেকর্ড করা স্ক্রিপ্ট, MP3 হিসেবে বা কথা বলা বই (EPUB) হিসেবে যার লেখা পড়ার সময় হাইলাইট হয়",
+    "exportBook": "বই (EPUB বা ছাপার PDF)…",
+    "exportBookTip": "এই পাণ্ডুলিপি ই-বুক বা ছাপার উপযোগী PDF হিসেবে প্রকাশ করুন"
   },
   "edit": {
     "edit": "সম্পাদনা",
@@ -356,6 +358,7 @@
     "light": "হালকা",
     "dark": "গাঢ়",
     "darkPages": "গাঢ় পৃষ্ঠা",
+    "customizeThemes": "থিম কাস্টমাইজ করুন…",
     "focusMode": "ফোকাস মোড",
     "leaveFocusMode": "ফোকাস মোড থেকে বেরোন",
     "enterFocusMode": "ফোকাস মোডে যান",

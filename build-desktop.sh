@@ -27,8 +27,18 @@ if [ -z "$APPLE_PASSWORD" ] || [ "$APPLE_PASSWORD" = "REPLACE_WITH_APP_SPECIFIC_
     exit 1
 fi
 
-# Signing identity — used by Tauri for app bundle
-export APPLE_SIGNING_IDENTITY="Developer ID Application: Base Information Management Pvt. Ltd. (335RGMFDB6)"
+# Signing identity — used by Tauri for app bundle. The team is set after .env is
+# loaded: the certificate and the notarization must belong to the same team, so
+# an older APPLE_TEAM_ID in .env must not win.
+export APPLE_TEAM_ID="2T9Z3ANMK9"
+APPLE_SIGNING_IDENTITY=$(security find-identity -v -p codesigning \
+    | sed -n "s/.*\"\(Developer ID Application: .*(${APPLE_TEAM_ID})\)\".*/\1/p" | head -1)
+if [ -z "$APPLE_SIGNING_IDENTITY" ]; then
+    echo "Error: No Developer ID Application certificate for team $APPLE_TEAM_ID in the keychain."
+    echo "Install the certificate with its private key (.p12), then try again."
+    exit 1
+fi
+export APPLE_SIGNING_IDENTITY
 
 # Detect the Rust target triple
 TARGET_TRIPLE=$(rustc -vV | grep '^host:' | awk '{print $2}')

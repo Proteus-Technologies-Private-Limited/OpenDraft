@@ -225,7 +225,9 @@
     "exportPlainText": "متن ساده (.txt)",
     "exportWebPage": "صفحهٔ وب (.html)",
     "exportTableReadAudio": "صدای روخوانی…",
-    "exportTableReadAudioTip": "فیلم‌نامه ضبط‌شده با صداهای روخوانی، به‌صورت MP3 یا کتاب گویا (EPUB) که متنش هنگام خواندن برجسته می‌شود"
+    "exportTableReadAudioTip": "فیلم‌نامه ضبط‌شده با صداهای روخوانی، به‌صورت MP3 یا کتاب گویا (EPUB) که متنش هنگام خواندن برجسته می‌شود",
+    "exportBook": "کتاب (EPUB یا PDF چاپی)…",
+    "exportBookTip": "این دست‌نوشته را به‌صورت کتاب الکترونیکی یا PDF آمادهٔ چاپ منتشر کنید"
   },
   "edit": {
     "edit": "ویرایش",
@@ -356,6 +358,7 @@
     "light": "روشن",
     "dark": "تیره",
     "darkPages": "صفحه‌های تیره",
+    "customizeThemes": "سفارشی‌سازی پوسته‌ها…",
     "focusMode": "حالت تمرکز",
     "leaveFocusMode": "خروج از حالت تمرکز",
     "enterFocusMode": "ورود به حالت تمرکز",

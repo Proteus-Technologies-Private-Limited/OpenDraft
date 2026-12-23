@@ -37,14 +37,14 @@ The macOS `.dmg` is built via **GitHub Actions** (in `.github/workflows/release.
 |--------|-------------|
 | `APPLE_CERTIFICATE` | Base64-encoded `.p12` file containing the Developer ID Application certificate + private key |
 | `APPLE_CERTIFICATE_PASSWORD` | Password for the `.p12` file |
-| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: Base Information Management Pvt. Ltd. (335RGMFDB6)` |
+| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: PROTEUS TECHNOLOGIES PRIVATE LIMITED (2T9Z3ANMK9)` |
 | `APPLE_ID` | Apple ID email for notarization |
-| `APPLE_TEAM_ID` | `335RGMFDB6` |
+| `APPLE_TEAM_ID` | `2T9Z3ANMK9` |
 | `APPLE_PASSWORD` | App-specific password from appleid.apple.com |
 
 ### How to export the certificate as `.p12`
 
-1. Open Keychain Access, find `Developer ID Application: Base Information Management Pvt. Ltd.`
+1. Open Keychain Access, find `Developer ID Application: PROTEUS TECHNOLOGIES PRIVATE LIMITED`
 2. Right-click → Export Items → save as `.p12` with a password
 3. Base64-encode: `base64 -i certificate.p12 | pbcopy`
 4. Paste into the `APPLE_CERTIFICATE` GitHub secret
@@ -125,7 +125,18 @@ The Android `.apk` and `.aab` are built via **GitHub Actions** (in `.github/work
 2. Patches `tauri.conf.json` to remove `externalBin` (no Python sidecar on Android — the app uses local SQLite)
 3. If signing secrets are configured, patches `build.gradle.kts` with release signing config
 4. Builds both `.apk` (sideloadable) and `.aab` (Play Store)
-5. Uploads renamed artifacts (`OpenDraft_X.Y.Z_android.apk/aab`) to the GitHub Release
+5. Uploads renamed artifacts (`OpenDraft_X.Y.Z_android.apk/aab`, plus `OpenDraft_X.Y.Z_android_arm64-v8a.apk`) to the GitHub Release
+
+### The APKs carry no proprietary code
+
+The `.aab` (Play) and the `.apk`s (GitHub, sideloading, IzzyOnDroid) differ:
+only the bundle, built with `OPENDRAFT_PLAY_BUILD=1`, links Google's Play review
+library (`android-src/play/PlayReview.kt`) and keeps native debug symbols. The
+APKs are stripped and have no dependency-info block.
+`.github/scripts/verify-android-distribution.py` fails the release if either
+side regresses. Never add a Google or other proprietary library to the APK; put
+Play-only code under `android-src/play/`. See `docs/RELEASE.md`, "Android: the
+Play bundle and the GitHub APKs".
 
 ### 16 KB memory page support (required by Google Play)
 
@@ -312,7 +323,7 @@ For automatic App Store Connect upload (optional):
 
 ### How to export the iOS certificate as `.p12`
 
-1. Open Keychain Access, find `Apple Distribution: Base Information Management Pvt. Ltd. (335RGMFDB6)`
+1. Open Keychain Access, find `Apple Distribution: PROTEUS TECHNOLOGIES PRIVATE LIMITED (2T9Z3ANMK9)`
 2. Right-click → Export Items → save as `.p12` with a password
 3. Base64-encode: `base64 -i distribution.p12 | pbcopy`
 4. Paste into the `IOS_CERTIFICATE` GitHub secret

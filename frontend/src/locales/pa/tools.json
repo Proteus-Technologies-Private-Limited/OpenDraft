@@ -893,6 +893,45 @@
     "pickDraftFile": "ਡਰਾਫਟ ਫ਼ਾਈਲ ਚੁਣੋ",
     "noDraftYet": "ਹਾਲੇ ਕੋਈ ਡਰਾਫਟ ਲੋਡ ਨਹੀਂ ਹੋਇਆ"
   },
+  "bookExport": {
+    "title": "ਕਿਤਾਬ ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
+    "summary": "ਸਿਰਲੇਖ: {{title}} · ਅਧਿਆਇ: {{count}}",
+    "noAuthor": "ਕਿਤਾਬ ਵਿੱਚ ਛਾਪਣ ਲਈ ਸਿਰਲੇਖ ਪੰਨੇ 'ਤੇ ਲੇਖਕ ਦਾ ਨਾਂ ਜੋੜੋ।",
+    "format": "ਫਾਰਮੈਟ",
+    "printPdf": "ਛਪਾਈ ਲਈ PDF",
+    "epub": "EPUB ਈ-ਬੁੱਕ",
+    "trimSize": "ਟ੍ਰਿਮ ਆਕਾਰ",
+    "trimInches": "{{width}} × {{height}} ਇੰਚ",
+    "chapterStyle": "ਅਧਿਆਇ ਸ਼ੈਲੀ",
+    "chapterStyles": {
+      "classic": "ਕਲਾਸਿਕ (ਵਿਚਕਾਰ)",
+      "modern": "ਆਧੁਨਿਕ (ਖੱਬੇ, ਲਕੀਰ ਨਾਲ)"
+    },
+    "sceneBreak": "ਦ੍ਰਿਸ਼ ਵਿਰਾਮ",
+    "ornaments": {
+      "asterisks": "ਤਾਰੇ  * * *",
+      "asterism": "ਤ੍ਰਿਤਾਰਾ  ⁂",
+      "dots": "ਬਿੰਦੂ  • • •",
+      "rule": "ਛੋਟੀ ਲਕੀਰ",
+      "blank": "ਖਾਲੀ ਲਾਈਨ"
+    },
+    "dropCaps": "ਹਰ ਅਧਿਆਇ ਵਿੱਚ ਵੱਡਾ ਪਹਿਲਾ ਅੱਖਰ",
+    "tableOfContents": "ਤਤਕਰਾ",
+    "rectoChapters": "ਅਧਿਆਇ ਸੱਜੇ ਪੰਨੇ ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ",
+    "copyright": "ਕਾਪੀਰਾਈਟ ਪੰਨਾ",
+    "copyrightPlaceholder": "ਕਾਪੀਰਾਈਟ © 2026 ਤੁਹਾਡਾ ਨਾਂ। ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ।",
+    "dedication": "ਸਮਰਪਣ",
+    "dedicationPlaceholder": "… ਨੂੰ ਸਮਰਪਿਤ",
+    "aboutAuthor": "ਲੇਖਕ ਬਾਰੇ",
+    "aboutAuthorPlaceholder": "ਤੁਹਾਡੇ ਬਾਰੇ ਕੁਝ ਲਾਈਨਾਂ, ਜੋ ਕਿਤਾਬ ਦੇ ਅੰਤ ਵਿੱਚ ਛਪਣਗੀਆਂ।",
+    "pdfHint": "Liberation Serif ਵਿੱਚ ਦੋਵੇਂ ਪਾਸੇ ਬਰਾਬਰ, ਸ਼ੀਸ਼ੇ ਵਾਂਗ ਹਾਸ਼ੀਏ, ਸਿਰਲੇਖ ਅਤੇ ਪੰਨਾ ਨੰਬਰਾਂ ਨਾਲ। ਭਾਗ, ਅਧਿਆਇ, ਦ੍ਰਿਸ਼ ਵਿਰਾਮ ਅਤੇ ਸਮਾਪਤ ਖਰੜੇ ਦੇ ਤੱਤਾਂ ਤੋਂ ਆਉਂਦੇ ਹਨ।",
+    "epubHint": "ਹਰ ਈ-ਰੀਡਰ ਵਿੱਚ ਦਿਖਣ ਵਾਲੇ ਤਤਕਰੇ ਵਾਲਾ ਰੀਫਲੋ EPUB 3। ਭਾਗ, ਅਧਿਆਇ, ਦ੍ਰਿਸ਼ ਵਿਰਾਮ ਅਤੇ ਸਮਾਪਤ ਖਰੜੇ ਦੇ ਤੱਤਾਂ ਤੋਂ ਆਉਂਦੇ ਹਨ।",
+    "export": "ਨਿਰਯਾਤ ਕਰੋ",
+    "failed": "ਕਿਤਾਬ ਨਿਰਯਾਤ ਅਸਫਲ: {{message}}",
+    "fontMissing": "ਕਿਤਾਬ ਦਾ ਫੌਂਟ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ, ਇਸ ਲਈ ਛਪਾਈ ਲਈ ਤਿਆਰ PDF ਨਹੀਂ ਬਣੀ। OpenDraft ਮੁੜ ਸ਼ੁਰੂ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "contentsHeading": "ਤਤਕਰਾ",
+    "aboutAuthorHeading": "ਲੇਖਕ ਬਾਰੇ"
+  },
   "teleprompter": {
     "title": "ਟੈਲੀਪ੍ਰੌਂਪਟਰ",
     "play": "ਚਲਾਓ",
