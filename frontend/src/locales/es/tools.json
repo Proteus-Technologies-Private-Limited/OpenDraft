@@ -156,7 +156,19 @@
     "cellTitle_other": "{{date}}: {{count}} palabras",
     "less": "Menos",
     "more": "Más",
-    "private": "Se cuenta solo en este dispositivo."
+    "private": "Se cuenta solo en este dispositivo.",
+    "range": {
+      "label": "Periodo",
+      "week": "Esta semana",
+      "month": "Este mes",
+      "last30": "Últimos 30 días",
+      "year": "Este año",
+      "custom": "Intervalo personalizado",
+      "from": "Desde",
+      "to": "Hasta",
+      "totals": "Palabras: {{words}} · Páginas: {{pages}} · Días: {{days}} · Días con escritura: {{writingDays}}",
+      "best": "Mejor día: {{date}} ({{words}} palabras)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint: {{count}} palabra hasta ahora",
@@ -982,5 +994,59 @@
   },
   "htmlExport": {
     "skipToScript": "Saltar al guion"
+  },
+  "authorship": {
+    "button": "Registro de autoría…",
+    "buttonHint": "Un PDF fechado con las sesiones de escritura y las versiones registradas de este guion.",
+    "saved": "Registro de autoría guardado.",
+    "title": "Registro de autoría",
+    "generated": "Creado el {{date}}",
+    "untitled": "Sin título",
+    "none": "Ninguno registrado",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "col": {
+      "item": "Elemento",
+      "value": "Detalles",
+      "date": "Fecha",
+      "start": "Inicio",
+      "end": "Fin",
+      "duration": "Tiempo",
+      "words": "Palabras",
+      "pages": "Páginas",
+      "sessions": "Sesiones",
+      "version": "ID de versión",
+      "message": "Nota de la versión",
+      "name": "Nombre",
+      "characters": "Caracteres",
+      "share": "Proporción"
+    },
+    "row": {
+      "script": "Guion",
+      "length": "Extensión actual",
+      "lengthValue": "{{words}} palabras, {{pages}} páginas",
+      "fingerprint": "Huella del texto actual (SHA-256)",
+      "firstSession": "Primera sesión registrada",
+      "lastSession": "Última sesión registrada",
+      "sessions": "Sesiones de escritura registradas",
+      "days": "Días con escritura",
+      "time": "Tiempo dedicado a escribir",
+      "wordsWritten": "Palabras escritas en sesiones",
+      "checkIns": "Versiones registradas",
+      "firstCheckIn": "Primera versión registrada",
+      "authors": "Quién escribió qué",
+      "method": "Cómo se hizo",
+      "limits": "Lo que no es"
+    },
+    "method": "Creado en este dispositivo por OpenDraft a partir de su propio registro de escritura, historial de versiones y Quién escribió qué. No se envió nada a ningún sitio y no se usó IA. Las sesiones se registran desde la primera vez que este dispositivo contó escritura en este guion.",
+    "sessionsTitle": "Sesiones de escritura",
+    "sessionsSummary": "Una pausa de más de 30 minutos inicia una nueva sesión. Las importaciones y los pegados grandes no cuentan.",
+    "daysTitle": "Palabras por día",
+    "checkInsTitle": "Versiones registradas",
+    "checkInsSummary": "Cada versión registrada aparece con el ID de versión que le asignó OpenDraft.",
+    "authorsTitle": "Quién escribió qué",
+    "authorsSummary": "Se registra para el texto escrito durante la colaboración en directo.",
+    "checkInsUnreadable": "No se pudieron leer",
+    "limits": "Es el registro propio del escritor de sus sesiones de escritura, guardado por este dispositivo. No se puede verificar de forma independiente y no es una prueba de autoría."
   }
 }
