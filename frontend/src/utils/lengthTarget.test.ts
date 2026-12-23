@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { parseTemplateSnapshot } from './templateSnapshot';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { LENGTH_PRESETS, cleanLengthTarget, lengthCheckOn, lengthLevel } from './lengthTarget';
 
 describe('cleanLengthTarget', () => {
@@ -41,5 +43,17 @@ describe('the loose range contests accept', () => {
 
   it('offers presets that all read back unchanged', () => {
     for (const { range } of LENGTH_PRESETS) expect(cleanLengthTarget(range)).toEqual(range);
+  });
+});
+
+describe('a script\'s own format snapshot', () => {
+  const withRange = (lengthTarget: Record<string, unknown>) =>
+    parseTemplateSnapshot(JSON.stringify({ ...INDUSTRY_STANDARD_TEMPLATE, lengthTarget }), INDUSTRY_STANDARD_TEMPLATE.id)?.lengthTarget;
+
+  it('keeps a whole contest range and drops one bound alone, keeping the target', () => {
+    const whole = { minPages: 45, maxPages: 55, looseMinPages: 35, looseMaxPages: 65, enabled: true };
+    expect(withRange(whole)).toEqual(whole);
+    expect(withRange({ minPages: 45, maxPages: 55, looseMaxPages: 65, enabled: true })).toEqual({ minPages: 45, maxPages: 55, enabled: true });
+    expect(withRange({ minPages: 45, maxPages: 55, looseMinPages: 50, looseMaxPages: 65 })).toEqual({ minPages: 45, maxPages: 55 });
   });
 });

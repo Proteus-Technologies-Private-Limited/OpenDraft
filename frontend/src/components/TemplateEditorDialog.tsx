@@ -308,7 +308,7 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
               <input type="number" min={0} max={MAX_LENGTH_PAGES} inputMode="numeric" className="dialog-input template-length-input"
                 value={lengthMax} disabled={!lengthOn} aria-label={t('editor.lengthMax')} title={t('editor.lengthMax')}
                 aria-invalid={lengthOn && !lengthRange} onChange={(e) => setLengthMax(e.target.value)} />
-              <select className="dialog-input template-length-preset" value="" disabled={!lengthOn}
+              <Select className="dialog-input template-length-preset" value="" disabled={!lengthOn}
                 aria-label={t('editor.lengthPreset')} title={t('editor.lengthPreset')}
                 onChange={(e) => applyLengthPreset(e.target.value)}>
                 <option value="">{t('editor.lengthPreset')}</option>
@@ -317,7 +317,7 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                     {t(`editor.lengthPresets.${p.id}`, { minPages: p.range.minPages, maxPages: p.range.maxPages })}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <span className="template-editor-hint">
               {t('editor.lengthCheckHint')}

@@ -250,6 +250,7 @@ export function parseTemplateSnapshot(
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)
     )
       return null;
+    let lengthTarget = value.lengthTarget;
     if (value.lengthTarget !== undefined) {
       const range = value.lengthTarget;
       if (!record(range) || !finite(range.minPages) || !finite(range.maxPages)
@@ -257,12 +258,21 @@ export function parseTemplateSnapshot(
         || (range.enabled !== undefined && typeof range.enabled !== 'boolean')
         || (range.looseMinPages !== undefined && !finite(range.looseMinPages))
         || (range.looseMaxPages !== undefined && !finite(range.looseMaxPages))) return null;
+      // The contest range is kept only whole and around the target (utils/lengthTarget):
+      // one bound alone, or a range that misses the target, is dropped and the target kept.
+      const looseOk = finite(range.looseMinPages) && finite(range.looseMaxPages)
+        && range.looseMinPages >= 0 && range.looseMinPages <= range.minPages && range.looseMaxPages >= range.maxPages;
+      if (!looseOk && (range.looseMinPages !== undefined || range.looseMaxPages !== undefined)) {
+        lengthTarget = { minPages: range.minPages, maxPages: range.maxPages,
+          ...(range.enabled !== undefined ? { enabled: range.enabled } : {}) };
+      }
     }
     // Clone at the document boundary: edits or a subsequent save must not mutate
     // the caller's payload, another script's snapshot or a library template.
     return JSON.parse(
       JSON.stringify({
         ...value,
+        ...(lengthTarget !== undefined ? { lengthTarget } : {}),
         rules,
         description:
           typeof value.description === 'string' ? value.description : '',
