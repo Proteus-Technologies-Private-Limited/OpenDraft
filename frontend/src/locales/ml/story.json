@@ -508,7 +508,17 @@
     "moreSceneOptions": "കൂടുതൽ…",
     "moreSceneOptionsTitle": "സിനോപ്സിസ്, നിറം, സീൻ ദൈർഘ്യം",
     "sceneNotFound": "ആ സീൻ ഇപ്പോൾ സ്ക്രിപ്റ്റിൽ ഇല്ല.",
-    "sceneSaveFailed": "സീൻ സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
+    "sceneSaveFailed": "സീൻ സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    "savedFilters": "സംരക്ഷിച്ച ഫിൽട്ടറുകൾ",
+    "saveFilter": "ഫിൽട്ടർ സംരക്ഷിക്കുക…",
+    "filterName": "ഫിൽട്ടറിന്റെ പേര്",
+    "applyFilter": "“{{name}}” ലെ രംഗങ്ങൾ കാണിക്കുക",
+    "deleteFilter": "ഫിൽട്ടർ “{{name}}” ഇല്ലാതാക്കുക",
+    "deleteFilterConfirm": "സംരക്ഷിച്ച ഫിൽട്ടർ “{{name}}” ഇല്ലാതാക്കണോ? ഒരു രംഗവും മാറില്ല.",
+    "tagFilter": "ടാഗ്...",
+    "tagFilterLabel": "ബ്രേക്ക്ഡൗൺ ടാഗ്",
+    "plotlineFilter": "കഥാധാര...",
+    "plotlineFilterLabel": "കഥാധാര"
   },
   "beatBoard": {
     "title": "ബീറ്റ് ബോർഡ്",

@@ -508,7 +508,17 @@
     "moreSceneOptions": "மேலும்…",
     "moreSceneOptionsTitle": "சுருக்கம், நிறம் மற்றும் சீன் நேர அளவு",
     "sceneNotFound": "அந்தச் சீன் இனி ஸ்கிரிப்டில் இல்லை.",
-    "sceneSaveFailed": "சீனைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்."
+    "sceneSaveFailed": "சீனைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.",
+    "savedFilters": "சேமித்த வடிப்பான்கள்",
+    "saveFilter": "வடிப்பானைச் சேமி…",
+    "filterName": "வடிப்பான் பெயர்",
+    "applyFilter": "“{{name}}” காட்சிகளைக் காட்டு",
+    "deleteFilter": "“{{name}}” வடிப்பானை நீக்கு",
+    "deleteFilterConfirm": "சேமித்த வடிப்பான் “{{name}}” நீக்கவா? எந்தக் காட்சியும் மாறாது.",
+    "tagFilter": "குறிச்சொல்...",
+    "tagFilterLabel": "பிரிப்புக் குறிச்சொல்",
+    "plotlineFilter": "கதை இழை...",
+    "plotlineFilterLabel": "கதை இழை"
   },
   "beatBoard": {
     "title": "பீட் போர்டு",

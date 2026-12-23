@@ -556,7 +556,17 @@
     "moreSceneOptions": "المزيد…",
     "moreSceneOptionsTitle": "الملخص واللون ومدة المشهد",
     "sceneNotFound": "هذا المشهد لم يعد في السيناريو.",
-    "sceneSaveFailed": "تعذّر حفظ المشهد. أعد المحاولة."
+    "sceneSaveFailed": "تعذّر حفظ المشهد. أعد المحاولة.",
+    "savedFilters": "المرشحات المحفوظة",
+    "saveFilter": "حفظ المرشح…",
+    "filterName": "اسم المرشح",
+    "applyFilter": "عرض مشاهد «{{name}}»",
+    "deleteFilter": "حذف المرشح «{{name}}»",
+    "deleteFilterConfirm": "هل تريد حذف المرشح المحفوظ «{{name}}»؟ لن يتغير أي مشهد.",
+    "tagFilter": "وسم...",
+    "tagFilterLabel": "وسم التفريغ",
+    "plotlineFilter": "خط الحبكة...",
+    "plotlineFilterLabel": "خط الحبكة"
   },
   "beatBoard": {
     "title": "لوحة النقاط الدرامية",

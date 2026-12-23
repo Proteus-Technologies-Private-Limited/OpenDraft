@@ -508,7 +508,17 @@
     "moreSceneOptions": "और…",
     "moreSceneOptionsTitle": "सिनॉप्सिस, रंग और सीन की अवधि",
     "sceneNotFound": "वह सीन अब स्क्रिप्ट में नहीं है।",
-    "sceneSaveFailed": "सीन सेव नहीं हो सका। फिर से कोशिश करें।"
+    "sceneSaveFailed": "सीन सेव नहीं हो सका। फिर से कोशिश करें।",
+    "savedFilters": "सहेजे गए फ़िल्टर",
+    "saveFilter": "फ़िल्टर सहेजें…",
+    "filterName": "फ़िल्टर का नाम",
+    "applyFilter": "“{{name}}” के दृश्य दिखाएँ",
+    "deleteFilter": "फ़िल्टर “{{name}}” हटाएँ",
+    "deleteFilterConfirm": "सहेजा गया फ़िल्टर “{{name}}” हटाएँ? कोई दृश्य नहीं बदलेगा।",
+    "tagFilter": "टैग...",
+    "tagFilterLabel": "ब्रेकडाउन टैग",
+    "plotlineFilter": "कथानक धारा...",
+    "plotlineFilterLabel": "कथानक धारा"
   },
   "beatBoard": {
     "title": "बीट बोर्ड",
