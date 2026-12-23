@@ -87,6 +87,7 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
+import { removeFormattingTransaction } from '../editor/removeFormatting';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
@@ -1928,6 +1929,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * it does nothing — the menu is built once, not on every cursor move, so its
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
+  /** Format → Remove Formatting (editor/removeFormatting). */
+  const handleRemoveFormatting = () => {
+    if (!editor) return;
+    const tr = removeFormattingTransaction(editor.state, { suggesting });
+    if (tr) editor.view.dispatch(tr);
+    if (suggesting) showToast(t('menu:toasts.removeFormattingSuggesting'), 'info');
+    else if (!tr) showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    editor.commands.focus();
+  };
+
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',
@@ -3886,6 +3897,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
+        },
+        {
+          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
           icon: <FaAlignLeft />, label: t('menu:format.alignment'),

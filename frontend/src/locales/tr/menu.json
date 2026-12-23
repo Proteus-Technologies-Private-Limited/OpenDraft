@@ -140,7 +140,9 @@
     "betaUpdatesOff": "Artık yalnızca kararlı sürümler bildirilecek.",
     "revisionMarksCleared": "Revizyon işaretleri temizlendi",
     "clearRevisionMarksFailed": "Revizyon işaretleri temizlenemedi: {{message}}",
-    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}"
+    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}",
+    "noFormattingToRemove": "Burada kaldırılacak biçimlendirme yok",
+    "removeFormattingSuggesting": "Öneri modunda Biçimlendirmeyi kaldır; kalın, italik, altı çizili, üstü çizili, alt simge ve üst simgeyi kaldırmayı önerir. Renk, boyut, yazı tipi ve vurgu önerilemez."
   },
   "dialogs": {
     "saveToFileTitle": "Dosyaya kaydet",
@@ -327,7 +329,9 @@
     "lineSpacing": "Satır Aralığı…",
     "lineSpacingTip": "Satırlar arasındaki boşluğu açın ve uygulamadan önce sayfa sayısını görün",
     "draftStyle": "Taslak Stili…",
-    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın"
+    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın",
+    "removeFormatting": "Biçimlendirmeyi kaldır",
+    "removeFormattingTip": "Seçimden ya da hiçbir şey seçili değilse tüm satırdan kalın, italik, altı çizili, vurgu, renk, boyut ve yazı tipini kaldırır. Notlar, etiketler ve revizyon işaretleri kalır."
   },
   "view": {
     "view": "Görünüm",

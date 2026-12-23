@@ -145,7 +145,9 @@
     "betaUpdatesOff": "Solo te avisaremos de las versiones estables.",
     "revisionMarksCleared": "Marcas de revisión borradas",
     "clearRevisionMarksFailed": "No se pudieron borrar las marcas de revisión: {{message}}",
-    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}"
+    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}",
+    "noFormattingToRemove": "No hay formato que quitar aquí",
+    "removeFormattingSuggesting": "Al sugerir, Quitar formato propone quitar negrita, cursiva, subrayado, tachado, subíndice y superíndice. El color, el tamaño, la fuente y el resaltado no se pueden sugerir."
   },
   "dialogs": {
     "saveToFileTitle": "Guardar en archivo",
@@ -332,7 +334,9 @@
     "lineSpacing": "Interlineado…",
     "lineSpacingTip": "Amplía el espacio entre líneas y muestra el número de páginas antes de aplicarlo",
     "draftStyle": "Estilo de borrador…",
-    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso"
+    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso",
+    "removeFormatting": "Quitar formato",
+    "removeFormattingTip": "Quita negrita, cursiva, subrayado, resaltado, color, tamaño y fuente de la selección, o de toda la línea si no hay nada seleccionado. Las notas, etiquetas y marcas de revisión se mantienen."
   },
   "view": {
     "view": "Ver",
