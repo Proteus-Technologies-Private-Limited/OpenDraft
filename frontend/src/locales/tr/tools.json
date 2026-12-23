@@ -499,7 +499,8 @@
       "failed": "Masa okuması sesi dışa aktarılamadı.",
       "sceneN": "Sahne {{n}}",
       "contents": "İçindekiler",
-      "summary": "Senaryonun tam metni ve her satırın kaydedilmiş okuması. Her satır okunurken vurgulanır."
+      "summary": "Senaryonun tam metni ve her satırın kaydedilmiş okuması. Her satır okunurken vurgulanır.",
+      "notSaved": "Henüz kaydedilmedi. Kayıt saklanıyor: kaydetmek için {{save}} düğmesini seçin."
     }
   },
   "goals": {

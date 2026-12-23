@@ -360,6 +360,8 @@ export interface ReadVoicing {
   lines: ReadLine[];
   voiceFor: (line: ReadLine) => string | null;
   styleFor: (line: ReadLine) => string | undefined;
+  /** Milliseconds of silence after the line, as a read leaves it. */
+  pauseAfter: (line: ReadLine) => number;
 }
 
 /**
@@ -370,7 +372,7 @@ export async function readVoicing(editor: Editor): Promise<ReadVoicing> {
   const eng = await ensureEngine();
   const lines = buildReadLines(editor.state.doc, readOptions());
   const casting = cast(lines);
-  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor };
+  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor, pauseAfter };
 }
 
 /** Forget the engine, so the next read picks up changed settings. */

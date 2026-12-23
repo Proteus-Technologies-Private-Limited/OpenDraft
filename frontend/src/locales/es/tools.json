@@ -518,7 +518,8 @@
       "failed": "No se pudo exportar el audio de la lectura.",
       "sceneN": "Escena {{n}}",
       "contents": "Contenido",
-      "summary": "El texto completo del guion con una lectura grabada de cada línea. Cada línea se resalta mientras se lee."
+      "summary": "El texto completo del guion con una lectura grabada de cada línea. Cada línea se resalta mientras se lee.",
+      "notSaved": "Aún no se ha guardado. La grabación se conserva: elige {{save}} para guardarla."
     }
   },
   "goals": {

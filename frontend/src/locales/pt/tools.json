@@ -518,7 +518,8 @@
       "failed": "Não foi possível exportar o áudio da leitura.",
       "sceneN": "Cena {{n}}",
       "contents": "Sumário",
-      "summary": "O texto completo do roteiro com uma leitura gravada de cada linha. Cada linha é destacada enquanto é lida."
+      "summary": "O texto completo do roteiro com uma leitura gravada de cada linha. Cada linha é destacada enquanto é lida.",
+      "notSaved": "Ainda não foi salvo. A gravação foi mantida: escolha {{save}} para salvá-la."
     }
   },
   "goals": {

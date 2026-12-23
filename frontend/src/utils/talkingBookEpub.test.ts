@@ -93,4 +93,11 @@ describe('buildTalkingBook', () => {
     const css = await zip.file('OEBPS/style.css')!.async('string');
     expect(css).toContain('.-epub-media-overlay-active');
   });
+
+  it('writes the reading direction on every page and the spine for a right-to-left script', async () => {
+    const zip = await JSZip.loadAsync(await buildTalkingBook([opening], { ...opts, language: 'ar', direction: 'rtl' }));
+    expect(await zip.file('OEBPS/chapter-1.xhtml')!.async('string')).toContain('xml:lang="ar" lang="ar" dir="rtl"');
+    expect(await zip.file('OEBPS/nav.xhtml')!.async('string')).toContain('dir="rtl"');
+    expect(await zip.file('OEBPS/content.opf')!.async('string')).toContain('<spine toc="ncx" page-progression-direction="rtl">');
+  });
 });

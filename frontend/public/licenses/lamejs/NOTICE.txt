@@ -1,0 +1,21 @@
+MP3 encoder used by OpenDraft
+=============================
+
+OpenDraft is under the MIT licence. Its Table Read audio export (File >
+Export > Table Read Audio) uses one library under a different licence:
+
+  lamejs 1.2.7, as published on npm as @breezystack/lamejs
+  A JavaScript port of the LAME MP3 encoder (https://lame.sourceforge.io/)
+  Licence: GNU Lesser General Public License, version 3 (LGPL-3.0)
+  Source: https://github.com/shijinyu/lamejs (fork of https://github.com/zhuker/lamejs)
+
+The library and its use are covered by the LGPL-3.0, whose text is in
+LGPL-3.0.txt beside this file. The LGPL-3.0 adds permissions to the GNU
+General Public License, version 3, whose text is in GPL-3.0.txt.
+
+OpenDraft uses the library unmodified. It is built into a file of its own,
+which the app loads only when it encodes MP3 audio, so it can be replaced by
+a modified version of the library with the same interface. OpenDraft's own
+source code, including how it builds and loads that file, is at
+https://github.com/Proteus-Technologies-Private-Limited/OpenDraft
+(frontend/src/services/tts/mp3Encoder.ts).

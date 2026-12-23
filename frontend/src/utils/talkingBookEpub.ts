@@ -39,6 +39,8 @@ export interface TalkingBookOptions {
   language: string;
   /** Heading of the table of contents. */
   contentsLabel: string;
+  /** Reading direction: sets every page's `dir` and the spine's page progression. */
+  direction?: 'ltr' | 'rtl';
   /** One sentence for the accessibility summary, in the book's language. */
   summary: string;
   /** Fixed for tests; a fresh one otherwise. */
@@ -52,11 +54,11 @@ const ACTIVE_CLASS = '-epub-media-overlay-active';
 const STYLE = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
 h1 { margin: 2em 0 1em; page-break-before: always; text-transform: uppercase; font-size: 1.1em; }
 p { margin: 0 0 1em; }
-.character { margin: 1em 0 0 35%; text-transform: uppercase; }
-.dialogue, .lyrics { margin: 0 20% 1em 20%; }
+.character { margin: 1em 0 0; margin-inline-start: 35%; text-transform: uppercase; }
+.dialogue, .lyrics { margin: 0 20% 1em; }
 .lyrics { font-style: italic; }
-.parenthetical { margin: 0 30% 0 28%; }
-.transition { text-align: right; text-transform: uppercase; }
+.parenthetical { margin: 0; margin-inline: 28% 30%; }
+.transition { text-align: end; text-transform: uppercase; }
 .heading { text-align: center; text-transform: uppercase; }
 .character + .dialogue, .character + .lyrics, .character + .parenthetical, .parenthetical + .dialogue { margin-top: 0; }
 .${ACTIVE_CLASS} { background-color: #ffe58a; color: #000; }
@@ -111,9 +113,9 @@ function chapterBody(ch: TalkingBookChapter, n: number): { body: string; ids: st
   return { body: parts.join('\n'), ids };
 }
 
-const xhtml = (title: string, lang: string, body: string) => `<?xml version="1.0" encoding="UTF-8"?>
+const xhtml = (title: string, lang: string, body: string, dir?: 'ltr' | 'rtl') => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${esc(lang)}" lang="${esc(lang)}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${esc(lang)}" lang="${esc(lang)}"${dir ? ` dir="${dir}"` : ''}>
 <head><meta charset="UTF-8"/><title>${esc(title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
 <body>${body}</body>
 </html>
@@ -139,7 +141,7 @@ export async function buildTalkingBook(chapters: TalkingBookChapter[], options: 
 
   chapters.forEach((ch, i) => {
     const { body, ids } = chapterBody(ch, i + 1);
-    zip.file(`OEBPS/${name(i)}.xhtml`, xhtml(ch.title, lang, body));
+    zip.file(`OEBPS/${name(i)}.xhtml`, xhtml(ch.title, lang, body, options.direction));
     // MP3 is already compressed: deflating it again only costs time.
     zip.file(`OEBPS/audio/${name(i)}.mp3`, ch.audio, { compression: 'STORE' });
     // Each clip runs on to where the next line starts, so a reader keeps the
@@ -160,7 +162,7 @@ export async function buildTalkingBook(chapters: TalkingBookChapter[], options: 
 
   const navItems = chapters.map((ch, i) => `<li><a href="${name(i)}.xhtml">${esc(ch.title)}</a></li>`).join('');
   zip.file('OEBPS/nav.xhtml', xhtml(options.contentsLabel, lang,
-    `<nav epub:type="toc" id="toc"><h1>${esc(options.contentsLabel)}</h1><ol>${navItems}</ol></nav>`));
+    `<nav epub:type="toc" id="toc"><h1>${esc(options.contentsLabel)}</h1><ol>${navItems}</ol></nav>`, options.direction));
   const navPoints = chapters.map((ch, i) =>
     `<navPoint id="np${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(ch.title)}</text></navLabel><content src="${name(i)}.xhtml"/></navPoint>`).join('\n    ');
   zip.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="UTF-8"?>
@@ -211,7 +213,7 @@ export async function buildTalkingBook(chapters: TalkingBookChapter[], options: 
     <item id="css" href="style.css" media-type="text/css"/>
     ${manifest}
   </manifest>
-  <spine toc="ncx">${spine}</spine>
+  <spine toc="ncx"${options.direction ? ` page-progression-direction="${options.direction}"` : ''}>${spine}</spine>
 </package>
 `);
 

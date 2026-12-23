@@ -14,10 +14,19 @@ import { AI_PROVIDERS, isAiProviderConfigured, providerIsRemote, useVoiceSetting
 import { activeEngineKind } from '../services/tts/engines';
 import { onKokoroProgress } from '../services/tts/kokoroClient';
 import { readVoicing } from '../services/tts/player';
-import { CannotRecordError, chaptersOf, encodeMp3, layOut, renderLines } from '../services/tts/readAudio';
+import { CannotRecordError, recordRead } from '../services/tts/readAudio';
+import { scriptLanguage } from '../utils/pdfDocumentInfo';
+import { textDirection } from '../utils/bookModel';
 import { singleLine } from '../utils/nodeText';
 
 type Format = 'mp3' | 'epub';
+
+/** A recorded file waiting to be saved. */
+interface Finished {
+  bytes: Uint8Array;
+  name: string;
+  filters: { name: string; extensions: string[] }[];
+}
 const FORMATS: Format[] = ['mp3', 'epub'];
 
 type Phase =
@@ -40,6 +49,7 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
   const [format, setFormat] = useState<Format>('epub');
   const [phase, setPhase] = useState<Phase>({ step: 'idle' });
   const [error, setError] = useState('');
+  const [finished, setFinished] = useState<Finished | null>(null);
   const abort = useRef<AbortController | null>(null);
   const settings = useVoiceSettingsStore();
   const [download, setDownload] = useState<number | null>(null);
@@ -60,10 +70,27 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
     onClose();
   };
 
+  /** Offer the finished file; a cancelled or failed save keeps it, so a paid read is never lost. */
+  const save = async (file: Finished) => {
+    setError('');
+    try {
+      const { saveFile } = await import('../utils/fileOps');
+      if (await saveFile(file.bytes, file.name, file.filters)) {
+        onClose();
+        return;
+      }
+    } catch (err) {
+      console.error('[TableReadExport] save failed:', err);
+      setError(err instanceof Error ? err.message : String(err));
+    }
+    setFinished(file);
+  };
+
   const run = async () => {
     const controller = new AbortController();
     abort.current = controller;
     setError('');
+    setFinished(null);
     setPhase({ step: 'recording', done: 0, total: 0 });
     try {
       const voicing = await readVoicing(editor);
@@ -72,57 +99,48 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
         setPhase({ step: 'idle' });
         return;
       }
-      const rendered = await renderLines(voicing, {
+      const parts = await recordRead(voicing, {
+        split: format === 'epub' ? 'scenes' : 'read',
         signal: controller.signal,
         onProgress: (done, total) => setPhase({ step: 'recording', done, total }),
       });
       setPhase({ step: 'encoding' });
-      const recording = layOut(rendered);
       const title = useEditorStore.getState().documentTitle.trim() || t('common:untitled');
-      const [{ saveFile }, { sanitizeExportFilename }] = await Promise.all([
-        import('../utils/fileOps'), import('../utils/exportFilename'),
-      ]);
+      const { sanitizeExportFilename } = await import('../utils/exportFilename');
       const filename = sanitizeExportFilename(title);
-      controller.signal.throwIfAborted();
+      let file: Finished;
       if (format === 'mp3') {
-        const bytes = await encodeMp3(recording.samples, recording.rate);
-        controller.signal.throwIfAborted();
-        await saveFile(bytes, `${filename}.mp3`, [{ name: 'MP3', extensions: ['mp3'] }]); // i18n-ignore: format name
+        file = { bytes: parts[0].audio, name: `${filename}.mp3`, filters: [{ name: 'MP3', extensions: ['mp3'] }] }; // i18n-ignore: format name
       } else {
         const { buildTalkingBook } = await import('../utils/talkingBookEpub');
-        const recorded = chaptersOf(recording, sceneTitles(editor), title, (n) => t('tableRead.export.sceneN', { n }));
-        const chapters = [];
-        for (const ch of recorded) {
-          controller.signal.throwIfAborted();
-          chapters.push({
-            title: ch.title,
-            audio: await encodeMp3(ch.recording.samples, ch.recording.rate),
-            duration: ch.recording.samples.length / ch.recording.rate,
-            lines: ch.recording.lines.map(({ line, begin, end }) => ({ kind: line.kind, text: line.text, cue: line.cue, begin, end })),
-          });
-        }
-        const bytes = await buildTalkingBook(chapters, {
+        const titles = sceneTitles(editor);
+        // The book's language and direction come from what it says, as Publish as a Book works them out.
+        const sample = voicing.lines.map((l) => l.text).join('\n').slice(0, 20000);
+        const bytes = await buildTalkingBook(parts.map((part) => ({
+          title: part.sceneIndex < 0 ? title : titles[part.sceneIndex]?.trim() || t('tableRead.export.sceneN', { n: part.sceneIndex + 1 }),
+          audio: part.audio,
+          duration: part.duration,
+          lines: part.lines.map(({ line, begin, end }) => ({ kind: line.kind, text: line.text, cue: line.cue, begin, end })),
+        })), {
           title,
-          language: i18n.language,
+          language: scriptLanguage(sample) ?? i18n.language,
+          direction: textDirection(sample),
           contentsLabel: t('tableRead.export.contents'),
           summary: t('tableRead.export.summary'),
         });
-        controller.signal.throwIfAborted();
-        await saveFile(bytes, `${filename}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]); // i18n-ignore: format name
+        file = { bytes, name: `${filename}.epub`, filters: [{ name: 'EPUB', extensions: ['epub'] }] }; // i18n-ignore: format name
       }
-      onClose();
+      setPhase({ step: 'idle' });
+      await save(file);
     } catch (err) {
-      if (controller.signal.aborted) {
-        setPhase({ step: 'idle' });
-        return;
-      }
+      setPhase({ step: 'idle' });
+      if (controller.signal.aborted) return;
       console.error('[TableReadExport] export failed:', err);
       const message = err instanceof CannotRecordError
         ? t('tableRead.export.needsAiVoice')
         : err instanceof Error ? err.message : String(err);
       setError(message);
       showToast(t('tableRead.export.failed'), 'error');
-      setPhase({ step: 'idle' });
     } finally {
       if (abort.current === controller) abort.current = null;
     }
@@ -150,7 +168,7 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
             <legend style={{ fontWeight: 600, marginBottom: 8 }}>{t('tableRead.export.format')}</legend>
             {FORMATS.map((id) => (
               <label key={id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', marginBottom: 10 }}>
-                <input type="radio" name="table-read-export-format" checked={format === id} onChange={() => setFormat(id)} />
+                <input type="radio" name="table-read-export-format" checked={format === id} onChange={() => { setFormat(id); setFinished(null); }} />
                 <span>
                   <strong>{t(`tableRead.export.${id}.label`)}</strong>
                   <span style={{ display: 'block', fontSize: 12, opacity: 0.75 }}>{t(`tableRead.export.${id}.detail`)}</span>
@@ -187,11 +205,16 @@ const TableReadExportDialog: React.FC<{ editor: Editor; onClose: () => void }> =
             {phase.step === 'recording' && phase.total === 0 && download === null && <div style={{ fontSize: 12 }}>{t('tableRead.export.preparing')}</div>}
             {phase.step === 'encoding' && <div style={{ fontSize: 12 }}>{t('tableRead.export.encoding')}</div>}
           </div>
+          {finished && !busy && (
+            <div className="table-read-notice" role="status">{t('tableRead.export.notSaved', { save: t('common:save') })}</div>
+          )}
           {error && <p role="alert" style={{ color: 'var(--danger, #c0392b)', marginBottom: 0 }}>{error}</p>}
         </div>
         <div className="dialog-actions">
           <button onClick={cancel}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={() => { void run(); }} disabled={busy || !ready}>{t('common:export')}</button>
+          {finished && !busy
+            ? <button className="dialog-primary" onClick={() => { void save(finished); }}>{t('common:save')}</button>
+            : <button className="dialog-primary" onClick={() => { void run(); }} disabled={busy || !ready}>{t('common:export')}</button>}
         </div>
       </div>
     </ModalOverlay>

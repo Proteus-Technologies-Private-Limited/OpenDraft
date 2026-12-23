@@ -518,7 +518,8 @@
       "failed": "Impossible d’exporter l’audio de la lecture.",
       "sceneN": "Scène {{n}}",
       "contents": "Sommaire",
-      "summary": "Le texte complet du scénario avec une lecture enregistrée de chaque ligne. Chaque ligne est surlignée pendant sa lecture."
+      "summary": "Le texte complet du scénario avec une lecture enregistrée de chaque ligne. Chaque ligne est surlignée pendant sa lecture.",
+      "notSaved": "Pas encore enregistré. L’enregistrement est conservé : choisissez {{save}} pour le sauvegarder."
     }
   },
   "goals": {

@@ -499,7 +499,8 @@
       "failed": "The Table Read audio could not be exported.",
       "sceneN": "Scene {{n}}",
       "contents": "Contents",
-      "summary": "The full text of the script with a recorded reading of every line. Each line is highlighted as it is read."
+      "summary": "The full text of the script with a recorded reading of every line. Each line is highlighted as it is read.",
+      "notSaved": "Not saved yet. The recording is kept: choose {{save}} to save it."
     }
   },
   "goals": {
