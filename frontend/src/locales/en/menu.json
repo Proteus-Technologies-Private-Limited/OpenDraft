@@ -140,7 +140,9 @@
     "betaUpdatesOff": "You'll only be told about stable releases.",
     "revisionMarksCleared": "Revision marks cleared",
     "clearRevisionMarksFailed": "Could not clear revision marks: {{message}}",
-    "switchWindowFailed": "Could not switch windows: {{message}}"
+    "switchWindowFailed": "Could not switch windows: {{message}}",
+    "noFormattingToRemove": "No formatting to remove here",
+    "removeFormattingSuggesting": "While suggesting, Remove Formatting proposes taking off bold, italic, underline, strikethrough, subscript and superscript. Color, size, font and highlight can't be suggested."
   },
   "dialogs": {
     "saveToFileTitle": "Save to File",
@@ -327,7 +329,9 @@
     "lineSpacing": "Line Spacing…",
     "lineSpacingTip": "Open up the space between lines, and see the page count before you apply it",
     "draftStyle": "Draft Style…",
-    "draftStyleTip": "Switch between a spec draft and a production draft in one step"
+    "draftStyleTip": "Switch between a spec draft and a production draft in one step",
+    "removeFormatting": "Remove Formatting",
+    "removeFormattingTip": "Take bold, italics, underline, highlight, color, size and font off the selection, or off the whole line when nothing is selected. Notes, tags and revision marks stay."
   },
   "view": {
     "view": "View",

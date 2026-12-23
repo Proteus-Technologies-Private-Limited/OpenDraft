@@ -705,12 +705,25 @@ async function inspectFile(link: ScriptFileLink): Promise<FileCheck> {
 /**
  * The file's content, with every piece of OpenDraft state it does not carry
  * taken from the library's copy instead.
+ *
+ * A Fountain or FDX file (`interchange`) carries only the script's language
+ * of its Genre & Pacing settings, and the `null` scene-heading spacing its
+ * importer adds only marks the payload as a new script, so the library keeps
+ * its own pacing, genres and spacing.
  */
 export function mergeKeptMetadata(
   fromFile: Record<string, unknown>,
   library: Record<string, unknown>,
+  interchange = false,
 ): Record<string, unknown> {
   const merged = { ...fromFile };
+  if (interchange) {
+    const language = (fromFile._scriptProfile as { language?: unknown } | undefined)?.language;
+    const kept = library._scriptProfile && typeof library._scriptProfile === 'object' ? library._scriptProfile : undefined;
+    if (kept !== undefined || language === undefined) delete merged._scriptProfile;
+    if (kept !== undefined && typeof language === 'string') merged._scriptProfile = { ...kept, language };
+    if (merged._sceneHeadingSpaceBefore === null && library._sceneHeadingSpaceBefore !== undefined) delete merged._sceneHeadingSpaceBefore;
+  }
   for (const key of SAVE_METADATA_KEYS) {
     if (merged[key] === undefined && library[key] !== undefined) merged[key] = library[key];
   }
@@ -770,7 +783,7 @@ async function loadFileIntoLibrary(link: ScriptFileLink, text: string, hash: str
   } catch (err) {
     console.warn('[linked-files] could not read the library copy to keep its notes', err);
   }
-  const content = mergeKeptMetadata(parsed.content, current);
+  const content = mergeKeptMetadata(parsed.content, current, !/\.odraft$/i.test(link.path));
   await api.saveScript(link.projectId, link.scriptId, {
     content,
     allowEmptyBody: true,

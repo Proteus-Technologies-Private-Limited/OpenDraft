@@ -439,7 +439,7 @@
 				PRODUCT_NAME = "OpenDraft";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				DEVELOPMENT_TEAM = "335RGMFDB6";
+				DEVELOPMENT_TEAM = "2T9Z3ANMK9";
 			};
 			name = release;
 		};
@@ -470,7 +470,7 @@
 				PRODUCT_NAME = "OpenDraft";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				DEVELOPMENT_TEAM = "335RGMFDB6";
+				DEVELOPMENT_TEAM = "2T9Z3ANMK9";
 			};
 			name = debug;
 		};

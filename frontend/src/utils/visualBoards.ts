@@ -8,6 +8,7 @@
  * that starts empty and is mostly images. Both are the same thing underneath,
  * so either can hold anything.
  */
+import { MAX_ALT_LENGTH } from './altText';
 import { uuid } from './uuid';
 
 export type BoardKind = 'mind' | 'mood';
@@ -27,6 +28,10 @@ export interface BoardItem {
   /** An image's project asset. */
   assetId?: string;
   filename?: string;
+  /** An image's alt text (utils/altText). Absent = not described. */
+  alt?: string;
+  /** An image marked decorative: no description needed. */
+  decorative?: boolean;
 }
 
 export interface BoardLink {
@@ -73,7 +78,11 @@ function normalizeItem(raw: unknown, seen: Set<string>): BoardItem | null {
     w: num(r.w, size.w, MIN_ITEM_SIZE, MAX_ITEM_SIZE), h: num(r.h, size.h, MIN_ITEM_SIZE, MAX_ITEM_SIZE),
     text: str(r.text, MAX_TEXT),
     color: (BOARD_COLORS as readonly string[]).includes(color) ? color : '',
-    ...(type === 'image' ? { assetId, ...(str(r.filename, 300) ? { filename: str(r.filename, 300) } : {}) } : {}),
+    ...(type === 'image' ? {
+      assetId, ...(str(r.filename, 300) ? { filename: str(r.filename, 300) } : {}),
+      ...(str(r.alt, MAX_ALT_LENGTH) ? { alt: str(r.alt, MAX_ALT_LENGTH) } : {}),
+      ...(r.decorative === true ? { decorative: true } : {}),
+    } : {}),
   };
 }
 

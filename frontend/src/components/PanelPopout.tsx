@@ -104,7 +104,8 @@ export const PanelPopoutButton: React.FC<{ panel: string; className?: string }> 
  * area in the dock (the cell or group it fills), or the window it leaves. */
 function originOf(button: HTMLElement, windowId: string | null): PanelOrigin | undefined {
   if (windowId) return { windowId };
-  const area = button.closest('.dock-stack-cell, .dock-group, .workspace-dock');
+  // A dialog that pops out (the Story Timeline) opens its window its own size.
+  const area = button.closest('.dock-stack-cell, .dock-group, .workspace-dock, .dialog-box');
   if (!area) return undefined;
   const r = area.getBoundingClientRect();
   return { area: { left: r.left, top: r.top, width: r.width, height: r.height } };

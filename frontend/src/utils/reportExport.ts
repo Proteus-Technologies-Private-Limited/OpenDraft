@@ -15,7 +15,8 @@ export async function saveReport(table: ReportTable, kind: 'csv' | 'pdf', script
 
 /** Ask where to save the tables, one after another, as a PDF called `name`. False when the writer cancelled. */
 export async function saveTablesPdf(tables: ReportTable[], name: string, scriptTitle: string): Promise<boolean> {
-  return savePdf(await reportToPdf(tables, scriptTitle), name, scriptTitle);
+  const [{ writerLanguage }, { tagPdfsOn }] = await Promise.all([import('./documentLanguage'), import('../stores/accessibilityStore')]);
+  return savePdf(await reportToPdf(tables, scriptTitle, writerLanguage(null), tagPdfsOn()), name, scriptTitle);
 }
 
 /** Ask where to save a PDF called `name` and write it. False when the writer cancelled. */

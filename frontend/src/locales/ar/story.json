@@ -81,7 +81,10 @@
       "thriller": "إثارة",
       "war": "حرب",
       "western": "ويسترن"
-    }
+    },
+    "language": "اللغة",
+    "languageHelp": "اللغة المكتوب بها النص. تُعلن الملفات المصدَّرة عنها، فتقرؤها قارئات الشاشة بالصوت الصحيح.",
+    "languageFromText": "استنتاجها من النص"
   },
   "treatment": {
     "placeholder": "ابدأ كتابة المعالجة…",
@@ -121,7 +124,8 @@
       "savedAsNew": "حُفظت كمعالجة جديدة",
       "blankUpload": "هذه الصفحة فارغة، لذا لم تُرفع فوق نصك المحفوظ. تراجع لاستعادة النص، أو استخدم نسخة السحابة.",
       "renameFailed": "تعذّر حفظ العنوان: {{message}}"
-    }
+    },
+    "epubAccessibilitySummary": "نص بعناوين، بترتيب القراءة، مع جدول محتويات. لا شيء يومض أو يتحرك أو يصدر صوتًا."
   },
   "timeline": {
     "title": "الخط الزمني للقصة",
@@ -155,7 +159,6 @@
     "addPlotline": "+ إضافة خط درامي",
     "linkedBeats": "النقاط الدرامية المرتبطة",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}} — الانتقال إلى المشهد",
     "untitledBeat": "نقطة درامية بلا عنوان",
     "beatsTitle": "{{scene}}\n{{beats}}\nانقر للانتقال إلى المشهد",
     "beatsAtScene_zero": "لا نقاط درامية في المشهد {{number}} — الانتقال إلى المشهد",
@@ -168,7 +171,6 @@
     "cellOn": "{{scene}} — ضمن {{name}}؛ انقر للإخراج",
     "cellOff": "{{scene}} — ليس ضمن {{name}}؛ انقر للإضافة",
     "inNoPlotline": "{{scene}} — ليس في أي خط درامي",
-    "addHint": "أضف خطًا دراميًا — القصة أ، القصة ب، قوس شخصية — ثم انقر المشاهد التي تحمله.",
     "deleteHeader": "حذف الخط الدرامي",
     "deleteConfirm": "حذف “{{name}}”؟ تبقى مشاهده ونقاطه الدرامية في السيناريو؛ وتغادر هذا الخط الدرامي فقط.",
     "setupsPayoffs": "التمهيدات والثمار",
@@ -179,7 +181,43 @@
     "unpaidSetupLine": "تمهيد بلا ثمرة: {{label}}",
     "payoffLine": "ثمرة: {{label}}",
     "orphanPayoffLine": "ثمرة بلا تمهيد: {{label}}",
-    "untitledNote": "ملاحظة بلا عنوان"
+    "untitledNote": "ملاحظة بلا عنوان",
+    "order": "الترتيب",
+    "scriptOrder": "ترتيب السيناريو",
+    "storyOrder": "ترتيب القصة",
+    "storyOrderTip": "رتّب المشاهد بحسب وقوع الأحداث",
+    "causes": "السبب والنتيجة",
+    "causesSummary": "الروابط: {{links}}",
+    "causesOutOfOrder": "الروابط: {{links}} · نتيجة قبل سببها: {{wrong}}",
+    "causesAtScene": "السبب والنتيجة في المشهد {{number}}",
+    "effectFirst": "يقع في القصة قبل المشهد الذي يسببه",
+    "sceneHeader": "المشهد {{number}}: {{heading}}",
+    "goTo": "انتقل إلى المشهد",
+    "leadsTo": "يؤدي إلى",
+    "causedBy": "سببه",
+    "leadsToList": "يؤدي إلى: {{scenes}}",
+    "causedByList": "سببه: {{scenes}}",
+    "noLinks": "لا شيء بعد",
+    "removeLink": "أزل الرابط مع المشهد {{number}}",
+    "addEffect": "أضف مشهدًا يؤدي إليه…",
+    "addCause": "أضف مشهدًا يؤدي إليه هذا المشهد…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "موقعه في القصة",
+    "asInScript": "مكانه في السيناريو",
+    "atStart": "قبل كل المشاهد الأخرى",
+    "afterScene": "بعد {{scene}}",
+    "guide": {
+      "title": "ما يمكن أن يعرضه المخطط الزمني",
+      "hide": "أخفِ هذه النصائح",
+      "plotlines": "الخطوط الدرامية: أضف خطًا (القصة أ، القصة ب، تطوّر شخصية)، ثم انقر على المشاهد التي تحمله.",
+      "beats": "المحطات: اربط المحطات بالمشاهد في لوحة المحطات فتظهر هنا في صف.",
+      "links": "التمهيدات والحصائل: علّم ملاحظة في السيناريو كتمهيد أو حصيلة، فيصل بينهما قوس هنا.",
+      "causes": "السبب والنتيجة: انقر على + السبب والنتيجة، واختر مشهدًا في ذلك الصف، ثم المشاهد التي يؤدي إليها. تصل بينها أسهم.",
+      "order": "ترتيب القصة: حدّد موقع مشهد الاسترجاع في القصة، ثم انتقل إلى ترتيب القصة لتقرأ الأحداث كما تقع."
+    },
+    "goToScene": "{{scene}} — الانتقال إلى المشهد",
+    "showCauses": "+ السبب والنتيجة",
+    "hideCauses": "إخفاء السبب والنتيجة"
   },
   "indexCards": {
     "title": "البطاقات",
@@ -372,7 +410,10 @@
     "whoShort": "مَن",
     "whoIsHere": "مَن هنا، وبأي زيّ",
     "thenJoin": "، ثم ",
-    "noCostumeSet": "لم يُحدَّد زيّ"
+    "noCostumeSet": "لم يُحدَّد زيّ",
+    "pronunciation": "النطق",
+    "pronunciationPlaceholder": "كيف يُنطق الاسم، مثلًا THLAN-vire",
+    "pronunciationHint": "تنطق القراءة الجماعية الاسم بهذه الطريقة أينما ورد."
   },
   "tags": {
     "title": "وسوم الإنتاج",
@@ -643,7 +684,8 @@
       "voiceProfile": "ملف الصوت",
       "sampleDialogue": "حوار نموذجي",
       "color": "اللون",
-      "highlight": "التمييز"
+      "highlight": "التمييز",
+      "pronunciation": "النطق"
     },
     "placeholder": {
       "description": "محقق مرهق في الخمسينيات، تطارده قضية قديمة...",
@@ -657,7 +699,8 @@
       "sampleDialogueShort": "3-5 أسطر ممثِّلة...",
       "relationship": "صِف العلاقة...",
       "search": "ابحث في الشخصيات...",
-      "filterImages": "صفّ حسب الاسم..."
+      "filterImages": "صفّ حسب الاسم...",
+      "pronunciation": "كيف يُنطق الاسم، مثلًا shiv-AWN"
     },
     "selectCharacter": "اختر شخصية...",
     "imageUploaded": "رُفعت الصورة",
@@ -762,7 +805,8 @@
     "traitLimit": "حتى {{count}} حقلًا",
     "removeTrait": "إزالة حقل {{field}} من كل الشخصيات",
     "removeTraitTitle": "إزالة الحقل",
-    "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟"
+    "removeTraitConfirm": "هل تريد إزالة حقل {{field}} وما فيه من كل الشخصيات؟",
+    "pronunciationHint": "تنطق القراءة الجماعية الاسم بهذه الطريقة أينما ورد."
   },
   "storyMap": {
     "title": "خريطة القصة",

@@ -19,6 +19,49 @@ export interface EpubOptions {
   /** Fixed for tests; a fresh one otherwise. */
   identifier?: string;
   modified?: Date;
+  /** A sentence for readers on how accessible the book is, in the reader's language. */
+  accessibilitySummary?: string;
+}
+
+/** What makes an e-book accessible, for `epubAccessibilityMetadata`. */
+export interface EpubAccessibility {
+  /** Pictures in the book, each with alt text or marked decorative. */
+  images?: boolean;
+  /** A page list matched to a printed edition. */
+  pageList?: boolean;
+  /** Recorded narration synchronised with the text (Media Overlays). */
+  narration?: boolean;
+  summary?: string;
+}
+
+/**
+ * The package metadata EPUB Accessibility 1.1 asks for, and the European
+ * Accessibility Act's e-book rules rely on: how the book is read, what helps,
+ * that nothing in it is a hazard, and a summary for people choosing a book.
+ *
+ * Every EPUB the app writes holds text in headings and paragraphs, in reading
+ * order, with a table of contents; an exporter that adds pictures, a page
+ * list or narration says so through `features`. No WCAG conformance claim
+ * (`dcterms:conformsTo`) is made: the words are the writer's, and only
+ * someone who has checked them can certify the book.
+ */
+export function epubAccessibilityMetadata(features: EpubAccessibility = {}): string {
+  const meta = (property: string, value: string) => `<meta property="${property}">${esc(value)}</meta>`;
+  const modes = ['textual', ...(features.images ? ['visual'] : []), ...(features.narration ? ['auditory'] : [])];
+  const helps = [
+    'structuralNavigation', 'tableOfContents', 'readingOrder', 'displayTransformability',
+    ...(features.images ? ['alternativeText'] : []),
+    ...(features.pageList ? ['pageNavigation', 'printPageNumbers'] : []),
+    ...(features.narration ? ['synchronizedAudioText'] : []),
+  ];
+  return [
+    ...modes.map((m) => meta('schema:accessMode', m)),
+    meta('schema:accessModeSufficient', 'textual'),
+    ...(features.narration ? [meta('schema:accessModeSufficient', 'auditory')] : []),
+    ...helps.map((f) => meta('schema:accessibilityFeature', f)),
+    meta('schema:accessibilityHazard', 'none'),
+    ...(features.summary ? [meta('schema:accessibilitySummary', features.summary)] : []),
+  ].join('\n    ');
 }
 
 interface Chapter { title: string; blocks: JSONContent[] }
@@ -136,6 +179,8 @@ export interface EpubPackage extends EpubOptions {
   contentsAt?: number;
   /** Reading direction: sets every document's `dir` and the spine's page progression. Left out, neither is written. */
   direction?: 'rtl' | 'ltr';
+  /** What the book holds beyond plain text, for its accessibility metadata. */
+  accessibility?: Omit<EpubAccessibility, 'summary'>;
 }
 
 /** Any list of XHTML documents as an EPUB 3 file, with an EPUB 2 toc.ncx beside the navigation document. */
@@ -191,6 +236,7 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
     <dc:title>${esc(title)}</dc:title>${creator}
     <dc:language>${esc(lang)}</dc:language>
     <meta property="dcterms:modified">${modified}</meta>
+    ${epubAccessibilityMetadata({ ...pkg.accessibility, summary: pkg.accessibilitySummary })}
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>

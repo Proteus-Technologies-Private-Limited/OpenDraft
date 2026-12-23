@@ -24,6 +24,96 @@
   font-style: italic;
 }
 
+/* Reading fonts — screen only, Settings › Accessibility › Reading font
+   (stores/accessibilityStore.ts). Both are monospaced, and size-adjust scales
+   each to Courier's 0.6em cell (632 and 732 units to the em), so a line holds
+   the characters it always did and the page breaks on screen stay where the
+   exported file puts them. Exports never use them. See public/fonts/README.md. */
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-400-italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-700-italic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-ext-400-normal.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-ext-400-italic.woff2') format('woff2');
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-ext-700-normal.woff2') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'OpenDraft Reading Atkinson';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-ext-700-italic.woff2') format('woff2');
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 94.94%;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'OpenDraft Reading OpenDyslexic';
+  src: url('/fonts/OpenDyslexicMono-Regular.woff2') format('woff2');
+  font-display: swap;
+  size-adjust: 81.97%;
+}
+:root[data-reading-font="atkinson"] :is(.screenplay-content, .screenplay-content *) {
+  font-family: 'OpenDraft Reading Atkinson', var(--screenplay-font) !important;
+}
+:root[data-reading-font="opendyslexic"] :is(.screenplay-content, .screenplay-content *) {
+  font-family: 'OpenDraft Reading OpenDyslexic', var(--screenplay-font) !important;
+}
+
 /* ============================================
    OpenDraft — Final Draft Exact Layout
    ============================================
@@ -16609,6 +16699,161 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   opacity: 0.85;
 }
 .story-timeline-arcs path.backwards { stroke-dasharray: 3 3; }
+/* Order switch and pop-out button in the header. */
+.story-timeline-order {
+  margin-inline-start: auto;
+  display: inline-flex;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  overflow: hidden;
+  align-self: center;
+}
+.story-timeline-order button {
+  padding: 2px 10px;
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.story-timeline-order button.active { background: var(--fd-accent); color: #fff; }
+.story-timeline-popout {
+  align-self: center;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  cursor: pointer;
+}
+.story-timeline-popout:hover { color: var(--fd-text); }
+/* The picked scene: a ring, so it never looks like the hover. */
+.story-timeline-ruler-cell.selected { box-shadow: inset 0 0 0 2px var(--fd-accent); color: var(--fd-text); }
+/* A scene placed elsewhere in the story than in the script. */
+.story-timeline-ruler-cell.moved { box-shadow: inset 0 -2px 0 var(--fd-accent); }
+/* Picked and moved: the ring and the underline together. */
+.story-timeline-ruler-cell.selected.moved { box-shadow: inset 0 0 0 2px var(--fd-accent), inset 0 -4px 0 var(--fd-accent); }
+/* Cause and effect: a dot per linked scene, an arrow from each cause to its effects. */
+.story-timeline-causes-label {
+  height: 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.story-timeline-causes-label .story-timeline-sum { font-size: 11px; }
+.story-timeline-sum.warn { color: var(--fd-error-text, #c0392b); }
+.story-timeline-causes {
+  position: relative;
+  height: 36px;
+  align-items: flex-end;
+}
+.story-timeline-cause-cell {
+  height: 16px;
+  padding: 0 0 3px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.story-timeline-cause-cell:hover { background: var(--fd-overlay-subtle); }
+.story-timeline-cause-cell.selected { background: transparent; box-shadow: inset 0 0 0 2px var(--fd-accent); }
+.story-timeline-cause-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px dashed var(--fd-border);
+}
+.story-timeline-cause-cell.linked .story-timeline-cause-dot { background: var(--fd-accent); border: 1px solid var(--fd-accent); }
+.story-timeline-cause-arrows path { stroke: var(--fd-accent); }
+.story-timeline-cause-arrows path.on { stroke-width: 2.5; opacity: 1; }
+.story-timeline-cause-arrows path.backwards { stroke: var(--fd-error-text, #c0392b); }
+.story-timeline-cause-arrows marker path { fill: var(--fd-accent); fill: context-stroke; stroke: none; }
+/* The picked scene's links, under the rows. */
+.story-timeline-scene,
+.story-timeline-guide {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.story-timeline-scene-head,
+.story-timeline-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.story-timeline-scene-head strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-timeline-guide-head strong { flex: 1 1 auto; }
+.story-timeline-scene-close {
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.story-timeline-scene-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+.story-timeline-scene-label {
+  min-width: 140px;
+  color: var(--fd-text-muted);
+}
+.story-timeline-scene-row select { max-width: 320px; }
+.story-timeline-scene-row select,
+.story-timeline-scene-head button:not(.story-timeline-scene-close),
+.story-timeline-guide-head button {
+  background: var(--fd-input-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  color: var(--fd-text);
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.story-timeline-scene-head button:not(.story-timeline-scene-close),
+.story-timeline-guide-head button { cursor: pointer; }
+.story-timeline-scene-head button:not(.story-timeline-scene-close):hover,
+.story-timeline-guide-head button:hover { border-color: var(--fd-accent); }
+.story-timeline-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 260px;
+  border: 1px solid var(--fd-border);
+  border-radius: 12px;
+  background: var(--fd-input-bg);
+}
+.story-timeline-chip button {
+  border: none;
+  background: transparent;
+  color: var(--fd-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.story-timeline-chip-scene {
+  padding: 2px 4px 2px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-timeline-chip-remove { padding: 2px 8px 2px 2px; color: var(--fd-text-muted) !important; }
+.story-timeline-guide ul { margin: 0; padding-inline-start: 18px; color: var(--fd-text-muted); }
+.story-timeline-guide li + li { margin-top: 4px; }
 
 /* Document-carried formats stay usable on narrow screens. */
 .document-template-card .template-select-item-info { flex-wrap: wrap; }
@@ -17333,6 +17578,8 @@ html.foldable.fold-book .fold-panel-dock {
 }
 
 .story-timeline-dock { flex: 0 0 auto; width: 100%; min-height: 0; }
+.story-timeline-window { height: 100%; display: flex; }
+.story-timeline-window > .story-timeline { width: 100%; max-width: none; max-height: none; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
 .story-timeline-dock > .story-timeline { width: 100%; max-width: none; max-height: 32vh; margin: 0; border-radius: 0; }
 html.fold-book .fold-panel-content .plugin-panel-tabs__content,
 html.fold-laptop .fold-panel-content .plugin-panel-tabs__content,

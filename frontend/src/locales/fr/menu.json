@@ -145,7 +145,9 @@
     "betaUpdatesOff": "Vous ne serez prévenu que des versions stables.",
     "revisionMarksCleared": "Marques de révision effacées",
     "clearRevisionMarksFailed": "Impossible d’effacer les marques de révision : {{message}}",
-    "switchWindowFailed": "Impossible de changer de fenêtre : {{message}}"
+    "switchWindowFailed": "Impossible de changer de fenêtre : {{message}}",
+    "noFormattingToRemove": "Aucune mise en forme à supprimer ici",
+    "removeFormattingSuggesting": "En mode suggestion, Supprimer la mise en forme propose de retirer gras, italique, soulignement, barré, indice et exposant. La couleur, la taille, la police et le surlignage ne peuvent pas être suggérés."
   },
   "dialogs": {
     "saveToFileTitle": "Enregistrer dans un fichier",
@@ -332,7 +334,9 @@
     "lineSpacing": "Interlignage…",
     "lineSpacingTip": "Aérer l'espace entre les lignes et voir le nombre de pages avant d'appliquer",
     "draftStyle": "Style de version…",
-    "draftStyleTip": "Passer d’une version spec à une version de production en une seule étape"
+    "draftStyleTip": "Passer d’une version spec à une version de production en une seule étape",
+    "removeFormatting": "Supprimer la mise en forme",
+    "removeFormattingTip": "Retire gras, italique, soulignement, surlignage, couleur, taille et police de la sélection, ou de toute la ligne si rien n’est sélectionné. Les notes, étiquettes et marques de révision restent."
   },
   "view": {
     "view": "Affichage",

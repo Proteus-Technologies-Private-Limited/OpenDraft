@@ -37,14 +37,14 @@ The macOS `.dmg` is built via **GitHub Actions** (in `.github/workflows/release.
 |--------|-------------|
 | `APPLE_CERTIFICATE` | Base64-encoded `.p12` file containing the Developer ID Application certificate + private key |
 | `APPLE_CERTIFICATE_PASSWORD` | Password for the `.p12` file |
-| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: Base Information Management Pvt. Ltd. (335RGMFDB6)` |
+| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: PROTEUS TECHNOLOGIES PRIVATE LIMITED (2T9Z3ANMK9)` |
 | `APPLE_ID` | Apple ID email for notarization |
-| `APPLE_TEAM_ID` | `335RGMFDB6` |
+| `APPLE_TEAM_ID` | `2T9Z3ANMK9` |
 | `APPLE_PASSWORD` | App-specific password from appleid.apple.com |
 
 ### How to export the certificate as `.p12`
 
-1. Open Keychain Access, find `Developer ID Application: Base Information Management Pvt. Ltd.`
+1. Open Keychain Access, find `Developer ID Application: PROTEUS TECHNOLOGIES PRIVATE LIMITED`
 2. Right-click → Export Items → save as `.p12` with a password
 3. Base64-encode: `base64 -i certificate.p12 | pbcopy`
 4. Paste into the `APPLE_CERTIFICATE` GitHub secret
@@ -323,7 +323,7 @@ For automatic App Store Connect upload (optional):
 
 ### How to export the iOS certificate as `.p12`
 
-1. Open Keychain Access, find `Apple Distribution: Base Information Management Pvt. Ltd. (335RGMFDB6)`
+1. Open Keychain Access, find `Apple Distribution: PROTEUS TECHNOLOGIES PRIVATE LIMITED (2T9Z3ANMK9)`
 2. Right-click → Export Items → save as `.p12` with a password
 3. Base64-encode: `base64 -i distribution.p12 | pbcopy`
 4. Paste into the `IOS_CERTIFICATE` GitHub secret

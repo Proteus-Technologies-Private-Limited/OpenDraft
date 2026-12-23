@@ -81,7 +81,10 @@
       "thriller": "Thriller",
       "war": "War",
       "western": "Western"
-    }
+    },
+    "language": "Language",
+    "languageHelp": "The language the script is written in. Exported files declare it, so screen readers read them in the right voice.",
+    "languageFromText": "Work it out from the text"
   },
   "treatment": {
     "placeholder": "Start writing your treatment…",
@@ -121,7 +124,8 @@
       "savedAsNew": "Saved as a new treatment",
       "blankUpload": "This page is blank, so it was not uploaded over your saved text. Undo to bring the text back, or use the cloud version.",
       "renameFailed": "The title could not be saved: {{message}}"
-    }
+    },
+    "epubAccessibilitySummary": "Plain text with headings, in reading order, with a table of contents. Nothing flashes, moves or plays sound."
   },
   "timeline": {
     "title": "Story Timeline",
@@ -147,7 +151,6 @@
     "addPlotline": "+ Add Plotline",
     "linkedBeats": "Linked beats",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}} — go to scene",
     "untitledBeat": "Untitled beat",
     "beatsTitle": "{{scene}}\n{{beats}}\nClick to go to the scene",
     "beatsAtScene_one": "{{count}} beat at scene {{number}} — go to scene",
@@ -156,7 +159,6 @@
     "cellOn": "{{scene}} — in {{name}}; click to take out",
     "cellOff": "{{scene}} — not in {{name}}; click to add",
     "inNoPlotline": "{{scene}} — in no plotline",
-    "addHint": "Add a plotline — the A story, the B story, a character’s arc — then click the scenes that carry it.",
     "deleteHeader": "Delete Plotline",
     "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline.",
     "setupsPayoffs": "Setups & payoffs",
@@ -167,7 +169,43 @@
     "unpaidSetupLine": "Setup, no payoff: {{label}}",
     "payoffLine": "Payoff: {{label}}",
     "orphanPayoffLine": "Payoff, no setup: {{label}}",
-    "untitledNote": "Untitled note"
+    "untitledNote": "Untitled note",
+    "order": "Order",
+    "scriptOrder": "Script order",
+    "storyOrder": "Story order",
+    "storyOrderTip": "Lay the scenes out in the order the events happen",
+    "causes": "Cause and effect",
+    "causesSummary": "Links: {{links}}",
+    "causesOutOfOrder": "Links: {{links}} · Effect first: {{wrong}}",
+    "causesAtScene": "Cause and effect at scene {{number}}",
+    "effectFirst": "Happens in the story before the scene that causes it",
+    "sceneHeader": "Scene {{number}}: {{heading}}",
+    "goTo": "Go to scene",
+    "leadsTo": "Leads to",
+    "causedBy": "Caused by",
+    "leadsToList": "Leads to: {{scenes}}",
+    "causedByList": "Caused by: {{scenes}}",
+    "noLinks": "None yet",
+    "removeLink": "Remove the link with scene {{number}}",
+    "addEffect": "Add a scene it leads to…",
+    "addCause": "Add a scene that leads to it…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "In the story it happens",
+    "asInScript": "Where it is in the script",
+    "atStart": "Before every other scene",
+    "afterScene": "After {{scene}}",
+    "guide": {
+      "title": "What the timeline can show",
+      "hide": "Hide these tips",
+      "plotlines": "Plotlines: add one (the A story, the B story, a character’s arc), then click the scenes that carry it.",
+      "beats": "Beats: link beats to scenes on the Beat Board and they show in a row here.",
+      "links": "Setups and payoffs: mark a script note as a setup or a payoff, and an arc joins them here.",
+      "causes": "Cause and effect: click + Cause and effect, pick a scene in that row, then choose the scenes it leads to. Arrows join them.",
+      "order": "Story order: tell a flashback where it happens in the story, then switch to Story order to read the events as they happen."
+    },
+    "goToScene": "{{scene}} — go to scene",
+    "showCauses": "+ Cause and effect",
+    "hideCauses": "Hide cause and effect"
   },
   "indexCards": {
     "title": "Index Cards",
@@ -344,7 +382,10 @@
     "whoShort": "Who",
     "whoIsHere": "Who is here, and in what",
     "thenJoin": ", then ",
-    "noCostumeSet": "no costume set"
+    "noCostumeSet": "no costume set",
+    "pronunciation": "Pronunciation",
+    "pronunciationPlaceholder": "How to say the name, e.g. THLAN-vire",
+    "pronunciationHint": "Table Read says the name this way wherever it appears."
   },
   "tags": {
     "title": "Production Tags",
@@ -591,7 +632,8 @@
       "voiceProfile": "Voice Profile",
       "sampleDialogue": "Sample Dialogue",
       "color": "Color",
-      "highlight": "Highlight"
+      "highlight": "Highlight",
+      "pronunciation": "Pronunciation"
     },
     "placeholder": {
       "description": "A weary detective in his 50s, haunted by a cold case...",
@@ -605,7 +647,8 @@
       "sampleDialogueShort": "3-5 representative lines...",
       "relationship": "Describe the relationship...",
       "search": "Search characters...",
-      "filterImages": "Filter by name..."
+      "filterImages": "Filter by name...",
+      "pronunciation": "How to say the name, e.g. shiv-AWN"
     },
     "selectCharacter": "Select character...",
     "imageUploaded": "Image uploaded",
@@ -698,7 +741,8 @@
     "traitLimit": "Up to {{count}} fields",
     "removeTrait": "Remove the {{field}} field from every character",
     "removeTraitTitle": "Remove field",
-    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?"
+    "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
+    "pronunciationHint": "Table Read says the name this way wherever it appears."
   },
   "storyMap": {
     "title": "Story Map",

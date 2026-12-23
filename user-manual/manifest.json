@@ -1,5 +1,5 @@
 {
-  "version": "7d63acfb0f941efa",
+  "version": "a30cffadad92056d",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "8d0101b69d315f18"
+      "hash": "816d00ad0f8eb13a"
     },
     {
       "slug": "title-page.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "ba7b72e0b5045649"
+      "hash": "a96df0332207e3ca"
     },
     {
       "slug": "outline.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "577a3a5b6309f1c3"
+      "hash": "bd82f6d612f0f492"
     },
     {
       "slug": "script-notes.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "ca4bc8e1664f8ff6"
+      "hash": "d6a1dab695702d17"
     },
     {
       "slug": "table-read.html",
@@ -119,7 +119,7 @@
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "cde39159f8cf9ec2"
+      "hash": "e3fcfdba380072e6"
     },
     {
       "slug": "scene-details.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "b877752a056522ea"
+      "hash": "8713f33adaf3ba9c"
     },
     {
       "slug": "format-compatibility.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "2a12c92e0ad36df7"
+      "hash": "a8bc5d428d74d30e"
     },
     {
       "slug": "plugin-development.html",

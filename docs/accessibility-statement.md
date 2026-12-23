@@ -28,21 +28,33 @@ the [EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md).
   system's `prefers-contrast`, in all three themes; forced colours and reduced
   motion are honoured; information shown in colour (revision colours, act
   bands, Who Wrote What, tags, scene status, plotlines) also has a name or a
-  pattern. Optional WCAG text spacing. Pinch to zoom the script on phones and
-  tablets, and reflow at 400% in browsers.
+  pattern. Optional WCAG text spacing. A screen-only reading font for the
+  script page (Atkinson Hyperlegible Mono or OpenDyslexic Mono) that keeps
+  lines and page breaks. Pinch to zoom the script on phones and tablets, and
+  reflow at 400% in browsers.
 - **Time.** The Teleprompter, Table Read and writing sprints can be paused,
   slowed or extended; Run Lines has no time limit.
 - **Languages.** Passages and a character's lines can be marked as another
-  language for screen readers, Table Read, spell check and EPUB export. The
-  interface is translated into 19 languages, including right-to-left ones.
+  language for screen readers, Table Read, spell check and EPUB export (and
+  PDF export for whole elements). Character and location names can be given a
+  pronunciation that Table Read uses. The interface is translated into 19
+  languages, including right-to-left ones.
+- **Accessible files.** With Settings › Accessibility › Tag exported PDFs on (off
+  by default), script, sides and report PDFs are tagged PDFs, and
+  every EPUB carries EPUB Accessibility 1.1 metadata (access modes, features,
+  hazards, summary). No WCAG conformance claim is made for the writer's words.
 - **Help and errors.** Help sits in the same place on every Settings page and
   in the Help menu; error messages say what to do next.
 
 ## Known limitations
 
-- **Exported PDFs are not tagged PDFs** (PDF/UA). A screen reader reads them as
-  untagged text in page order, and passages in another language are not marked
-  in them. EPUB, DOCX and Fountain exports are the accessible alternatives.
+- **PDFs are tagged but not fully PDF/UA.** Script, sides and report PDFs have
+  a structure tree (headings, paragraphs, tables, alt text, reading order,
+  language, page furniture as artifacts) and pass veraPDF's PDF/UA-1 checks
+  except font embedding: the standard Courier and Helvetica are supplied by
+  the reader, not the file. Words marked as another language inside an
+  element are not tagged in PDF; whole elements are. Pages printed two-up or
+  several to a sheet are not tagged.
 - **Graphical boards** (Beat Board free layout, Visual Boards) move items by
   keyboard nudges; their layout is spatial and is not described as a structure.
 - **Shortcuts cannot be remapped** yet beyond turning single-key shortcuts off.

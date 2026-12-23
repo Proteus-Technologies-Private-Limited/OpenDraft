@@ -233,7 +233,8 @@
     "delete": "Delete Title Page",
     "wordCount": "Word count",
     "wordCountValue": "about {{words}} words",
-    "wordCountHint": "Kept up to date as you write: only the number changes, so word the line however you like."
+    "wordCountHint": "Kept up to date as you write: only the number changes, so word the line however you like.",
+    "imageNumber": "picture {{number}}"
   },
   "formatPanel": {
     "image": "Image",

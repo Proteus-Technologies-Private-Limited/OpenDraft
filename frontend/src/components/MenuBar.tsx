@@ -66,6 +66,7 @@ import {
 } from '../utils/linkedFileFormat';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { exportPDF, renderPDF, type PDFExportOptions, type PdfPageSelection } from '../utils/pdfExporter';
+import { withLargePrint } from '../utils/largePrint';
 import { buildExportFootnotePlan } from '../utils/exportFootnotes';
 import { downloadDocx } from '../utils/docxExporter';
 import { exportOdt } from '../utils/odtExporter';
@@ -86,6 +87,7 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
+import { removeFormattingTransaction } from '../editor/removeFormatting';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
@@ -1927,6 +1929,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * it does nothing — the menu is built once, not on every cursor move, so its
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
+  /** Format → Remove Formatting (editor/removeFormatting). */
+  const handleRemoveFormatting = () => {
+    if (!editor) return;
+    const tr = removeFormattingTransaction(editor.state, { suggesting });
+    if (tr) editor.view.dispatch(tr);
+    if (suggesting) showToast(t('menu:toasts.removeFormattingSuggesting'), 'info');
+    else if (!tr) showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    editor.commands.focus();
+  };
+
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',
@@ -2595,15 +2607,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
-  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
+  const handleExportSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[], largePrint = false) => {
     if (!sidesDoc) return;
-    const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
+    const warning = await exportPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, ...withLargePrint(largePrint, pageLayout, {
       ...pdfOptions(sidesDoc),
       // Sides are script pages; the title page never goes with them.
       includeTitlePage: false,
       pageSelection: selection,
       highlightCharacters: highlight,
-    });
+    }));
     if (warning) showToast(warning, 'error');
   }, [sidesDoc, documentTitle, pageLayout, pdfOptions]);
 
@@ -2614,18 +2626,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * something only the exporter can lay out. Throws to the dialog, which says
    * why; a font warning still reaches a toast.
    */
-  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[]) => {
+  const handlePrintSelection = useCallback(async (selection: PdfPageSelection, suffix: string, highlight: string[], largePrint = false) => {
     if (!sidesDoc) return;
     const route = printRoute();
     showToast(route === 'ios-share-sheet'
       ? t('menu:toasts.preparingPagesShare')
       : t('menu:toasts.preparingPages'));
-    const { bytes, filename, warning } = await renderPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, pageLayout, {
+    const { bytes, filename, warning } = await renderPDF(sidesDoc, `${documentTitle || 'Untitled'} - ${suffix}`, ...withLargePrint(largePrint, pageLayout, {
       ...pdfOptions(sidesDoc),
       includeTitlePage: false,
       pageSelection: selection,
       highlightCharacters: highlight,
-    });
+    }));
     const { printPDFOnRoute } = await import('../utils/printPdf');
     const outcome = await printPDFOnRoute(bytes, filename, route, isDesktopTauri());
     if (warning) showToast(warning, 'error');
@@ -2830,7 +2842,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, pageLayout, {
+      const warning = await exportPDF(doc, name, ...withLargePrint(choice.largePrint, pageLayout, {
         ...base,
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
@@ -2843,7 +2855,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
-      });
+      }));
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
@@ -3885,6 +3897,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
+        },
+        {
+          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
           icon: <FaAlignLeft />, label: t('menu:format.alignment'),

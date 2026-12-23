@@ -81,7 +81,10 @@
       "thriller": "Suspenso",
       "war": "Bélico",
       "western": "Wéstern"
-    }
+    },
+    "language": "Idioma",
+    "languageHelp": "El idioma en que está escrito el guion. Los archivos exportados lo declaran para que los lectores de pantalla los lean con la voz adecuada.",
+    "languageFromText": "Deducirlo del texto"
   },
   "treatment": {
     "placeholder": "Empieza a escribir tu tratamiento…",
@@ -121,7 +124,8 @@
       "savedAsNew": "Guardado como tratamiento nuevo",
       "blankUpload": "Esta página está en blanco, así que no se ha subido sobre tu texto guardado. Deshaz para recuperar el texto o usa la versión de la nube.",
       "renameFailed": "No se pudo guardar el título: {{message}}"
-    }
+    },
+    "epubAccessibilitySummary": "Texto con encabezados, en orden de lectura, con índice. Nada parpadea, se mueve ni reproduce sonido."
   },
   "timeline": {
     "title": "Línea de tiempo de la historia",
@@ -149,7 +153,6 @@
     "addPlotline": "+ Añadir línea argumental",
     "linkedBeats": "Beats vinculados",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}}: ir a la escena",
     "untitledBeat": "Beat sin título",
     "beatsTitle": "{{scene}}\n{{beats}}\nHaz clic para ir a la escena",
     "beatsAtScene_one": "{{count}} beat en la escena {{number}}: ir a la escena",
@@ -159,7 +162,6 @@
     "cellOn": "{{scene}}: está en {{name}}; haz clic para quitarla",
     "cellOff": "{{scene}}: no está en {{name}}; haz clic para añadirla",
     "inNoPlotline": "{{scene}}: no está en ninguna línea argumental",
-    "addHint": "Añade una línea argumental (la historia A, la historia B, el arco de un personaje) y luego haz clic en las escenas que la desarrollan.",
     "deleteHeader": "Eliminar línea argumental",
     "deleteConfirm": "¿Eliminar «{{name}}»? Sus escenas y beats permanecen en el guion; solo dejan de pertenecer a esta línea argumental.",
     "setupsPayoffs": "Planteamientos y resoluciones",
@@ -170,7 +172,43 @@
     "unpaidSetupLine": "Planteamiento sin resolución: {{label}}",
     "payoffLine": "Resolución: {{label}}",
     "orphanPayoffLine": "Resolución sin planteamiento: {{label}}",
-    "untitledNote": "Nota sin título"
+    "untitledNote": "Nota sin título",
+    "order": "Orden",
+    "scriptOrder": "Orden del guion",
+    "storyOrder": "Orden de la historia",
+    "storyOrderTip": "Disponer las escenas en el orden en que ocurren los hechos",
+    "causes": "Causa y efecto",
+    "causesSummary": "Vínculos: {{links}}",
+    "causesOutOfOrder": "Vínculos: {{links}} · Efecto antes: {{wrong}}",
+    "causesAtScene": "Causa y efecto en la escena {{number}}",
+    "effectFirst": "Ocurre en la historia antes que la escena que lo causa",
+    "sceneHeader": "Escena {{number}}: {{heading}}",
+    "goTo": "Ir a la escena",
+    "leadsTo": "Lleva a",
+    "causedBy": "Causada por",
+    "leadsToList": "Lleva a: {{scenes}}",
+    "causedByList": "Causada por: {{scenes}}",
+    "noLinks": "Ninguno todavía",
+    "removeLink": "Quitar el vínculo con la escena {{number}}",
+    "addEffect": "Añadir una escena a la que lleva…",
+    "addCause": "Añadir una escena que lleva a ella…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "En la historia ocurre",
+    "asInScript": "Donde está en el guion",
+    "atStart": "Antes que todas las demás escenas",
+    "afterScene": "Después de {{scene}}",
+    "guide": {
+      "title": "Lo que puede mostrar la cronología",
+      "hide": "Ocultar estos consejos",
+      "plotlines": "Tramas: añade una (la historia A, la historia B, el arco de un personaje) y haz clic en las escenas que la llevan.",
+      "beats": "Beats: vincula beats a escenas en el tablero de beats y aparecen aquí en una fila.",
+      "links": "Preparaciones y pagos: marca una nota del guion como preparación o pago, y un arco los une aquí.",
+      "causes": "Causa y efecto: haz clic en + Causa y efecto, elige una escena en esa fila y luego las escenas a las que lleva. Las flechas las unen.",
+      "order": "Orden de la historia: indica dónde ocurre un flashback en la historia y cambia a Orden de la historia para leer los hechos como suceden."
+    },
+    "goToScene": "{{scene}}: ir a la escena",
+    "showCauses": "+ Causa y efecto",
+    "hideCauses": "Ocultar causa y efecto"
   },
   "indexCards": {
     "title": "Fichas",
@@ -351,7 +389,10 @@
     "whoShort": "Quién",
     "whoIsHere": "Quién está aquí y con qué vestuario",
     "thenJoin": ", luego ",
-    "noCostumeSet": "sin vestuario asignado"
+    "noCostumeSet": "sin vestuario asignado",
+    "pronunciation": "Pronunciación",
+    "pronunciationPlaceholder": "Cómo se dice el nombre, p. ej. THLAN-vire",
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
   },
   "tags": {
     "title": "Etiquetas de producción",
@@ -604,7 +645,8 @@
       "voiceProfile": "Perfil de voz",
       "sampleDialogue": "Diálogo de ejemplo",
       "color": "Color",
-      "highlight": "Resaltado"
+      "highlight": "Resaltado",
+      "pronunciation": "Pronunciación"
     },
     "placeholder": {
       "description": "Un detective cansado de unos 50 años, obsesionado con un caso sin resolver...",
@@ -618,7 +660,8 @@
       "sampleDialogueShort": "De 3 a 5 líneas representativas...",
       "relationship": "Describe la relación...",
       "search": "Buscar personajes...",
-      "filterImages": "Filtrar por nombre..."
+      "filterImages": "Filtrar por nombre...",
+      "pronunciation": "Cómo se dice el nombre, p. ej. shiv-AWN"
     },
     "selectCharacter": "Seleccionar personaje...",
     "imageUploaded": "Imagen subida",
@@ -714,7 +757,8 @@
     "traitLimit": "Hasta {{count}} campos",
     "removeTrait": "Quitar el campo {{field}} de todos los personajes",
     "removeTraitTitle": "Quitar campo",
-    "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?"
+    "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?",
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
   },
   "storyMap": {
     "title": "Mapa de la historia",

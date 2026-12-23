@@ -14,6 +14,11 @@
       "description": "Çok kameralı televizyon senaryosu (seyirci karşısında sitcom'lar): çift aralıklı diyalog, büyük harfli altı çizili sahne yönergeleri, sahne karakter listesi, sayfa başına bir sahne.",
       "tagline": "Seyirci karşısında sitcom (Big Bang Theory, Mom)"
     },
+    "animation": {
+      "name": "Animasyon",
+      "description": "Animasyon dizisi senaryosu: daha ayrıntılı görsel aksiyon, kendi satırlarında SES ve MÜZİK işaretleri ve her perde yeni sayfada olan senaryo düzeni. Dakikada yaklaşık 1,5 sayfa.",
+      "tagline": "Animasyon dizisi, 11 veya 22 dakikalık bölümler"
+    },
     "stagePlay": {
       "name": "Tiyatro oyunu",
       "description": "Tiyatro metni: ortalanmış karakter adları, italik parantez içi sahne yönergeleri, PERDE/SAHNE yapısı.",
@@ -186,7 +191,18 @@
     "lengthCheck": "Senaryonun uzunluğunu denetle",
     "lengthCheckHint": "Bu biçimdeki bir senaryo bu sayfa aralığından kısa veya uzun olduğunda Senaryo denetimi uyarır.",
     "lengthMin": "En az sayfa",
-    "lengthMax": "En çok sayfa"
+    "lengthMax": "En çok sayfa",
+    "lengthPreset": "Yaygın uzunluklar",
+    "lengthPresets": {
+      "halfHourSingleCam": "Yarım saat, tek kamera: {{minPages}}–{{maxPages}}",
+      "multiCam": "Çok kameralı: {{minPages}}–{{maxPages}}",
+      "oneHourNetwork": "Bir saat, ulusal kanal: {{minPages}}–{{maxPages}}",
+      "oneHourCable": "Bir saat, kablo: {{minPages}}–{{maxPages}}",
+      "oneHourStreaming": "Bir saat, dijital platform: {{minPages}}–{{maxPages}}",
+      "animation11": "Animasyon, 11 dakika: {{minPages}}–{{maxPages}}",
+      "animation22": "Animasyon, 22 dakika: {{minPages}}–{{maxPages}}"
+    },
+    "lengthLoose": "Birçok yarışma {{looseMinPages}} ile {{looseMaxPages}} sayfa arasını kabul eder; ikisi arasında uyarı daha hafiftir."
   },
   "select": {
     "title": "Senaryo biçimi / şablon",

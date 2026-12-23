@@ -25,10 +25,17 @@ describe('accessibility preferences', () => {
     const attrs: Record<string, string> = {};
     const root = { setAttribute: (k: string, v: string) => { attrs[k] = v; } };
     applyAccessibility({ ...DEFAULT_ACCESSIBILITY, contrast: 'system', textSpacing: true }, root, true);
-    expect(attrs).toEqual({ 'data-contrast': 'more', 'data-text-spacing': 'on' });
+    expect(attrs).toEqual({ 'data-contrast': 'more', 'data-text-spacing': 'on', 'data-reading-font': 'script' });
     // The default is standard, even when the system asks for more contrast.
     applyAccessibility(DEFAULT_ACCESSIBILITY, root, true);
-    expect(attrs).toEqual({ 'data-contrast': 'standard', 'data-text-spacing': 'off' });
+    expect(attrs).toEqual({ 'data-contrast': 'standard', 'data-text-spacing': 'off', 'data-reading-font': 'script' });
+    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, readingFont: 'opendyslexic' }, root, false);
+    expect(attrs['data-reading-font']).toBe('opendyslexic');
+  });
+
+  it('keeps a reading font it knows, and the script font otherwise', () => {
+    expect(parseAccessibility(JSON.stringify({ readingFont: 'atkinson' })).readingFont).toBe('atkinson');
+    expect(parseAccessibility(JSON.stringify({ readingFont: 'Comic Sans' })).readingFont).toBe('script');
   });
 });
 
@@ -101,5 +108,16 @@ describe('more time between lines and in sprints', () => {
     expect(sprint.endsAt).toBe(840_000 + 300_000);
     expect(sprint.durationMs).toBe(900_000);
     useWritingGoalsStore.getState().endSprint();
+  });
+});
+
+describe('reading fonts', () => {
+  it('ships every face the stylesheet asks for', async () => {
+    const { readFileSync, existsSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const css = readFileSync(resolve(__dirname, '../styles/screenplay.css'), 'utf8');
+    const files = [...css.matchAll(/url\('\/fonts\/((?:atkinson-hyperlegible-mono|OpenDyslexicMono)[^']+)'\)/g)].map((m) => m[1]);
+    expect(files.length).toBe(9);
+    for (const file of files) expect(existsSync(resolve(__dirname, '../../public/fonts', file)), file).toBe(true);
   });
 });
