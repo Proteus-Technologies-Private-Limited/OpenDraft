@@ -209,7 +209,7 @@ describe('exports carry alt text, language and title', () => {
     expect(html).toContain('<html lang="es">');
     expect(html).not.toContain('<img');
     expect(html).toMatch(/<h1 class="title-centred"[^>]*>HARBOUR LIGHTS<\/h1>/);
-    expect(html).toMatch(/<h3 class="el-sceneHeading"[^>]*>INT\. KITCHEN - DAY<\/h3>/);
+    expect(html).toMatch(/<h2 class="el-sceneHeading"[^>]*>INT\. KITCHEN - DAY<\/h2>/);
     resetProfile();
     await downloadTextExport('html', script(), 'Harbour Lights', options);
     expect(saved.data as string).toContain('<html>');

@@ -17,6 +17,7 @@ import { activeTemplate, printStyleResolver, type PrintStyleOf } from './printSt
 import { runFont } from './docxScriptFonts';
 import { scriptLanguage } from './pdfDocumentInfo';
 import { writerLanguage } from './documentLanguage';
+import { exportHeadingLevels } from './exportHeadings';
 import { exportAlt, readAltText } from './altText';
 import { hasRtl } from './bidi';
 import { extractAvBodies, avParaStyle, type AvExportBody } from './avDocument';
@@ -305,6 +306,14 @@ export async function odtBytes(
     : undefined;
 
   const body: string[] = [];
+  // Title, acts and scenes are headings (text:h), so LibreOffice's Navigator,
+  // screen readers and a tagged PDF made from the file move through them.
+  const hasTitle = titleNodes.some((n) => n.type === 'titlePage' && ((n.attrs?.field as string) || 'title') === 'title' && jsonBlockText(n).trim() !== '');
+  const headingLevels = exportHeadingLevels(bodyNodes, hasTitle);
+  /** A paragraph, or a heading at `level`. */
+  const block = (style: string, inner: string, level?: number) => (level
+    ? `<text:h text:style-name="${style}" text:outline-level="${level}">${inner}</text:h>`
+    : `<text:p text:style-name="${style}">${inner}</text:p>`);
 
   // The title page: its nodes in document order, on a page style with no header or footer.
   for (const [i, node] of titleNodes.entries()) {
@@ -325,7 +334,8 @@ export async function odtBytes(
     const text = jsonBlockText(node);
     const shown = isTitle ? text.toUpperCase() : text;
     const face = styles.text({ text: shown, bold: false, italic: false, underline: false, strike: false });
-    body.push(`<text:p text:style-name="${style}">${face ? `<text:span text:style-name="${face}">${odfText(shown)}</text:span>` : odfText(shown)}</text:p>`);
+    const level = isTitle && text.trim() ? headingLevels.title : undefined;
+    body.push(block(style, face ? `<text:span text:style-name="${face}">${odfText(shown)}</text:span>` : odfText(shown), level));
   }
 
   /** Right-to-left text reads from the right edge, as it does on screen. */
@@ -457,7 +467,7 @@ export async function odtBytes(
       body.push(`<text:p text:style-name="${plainParagraph(i, `fo:text-align="${imageAlign(node)}"`)}">${frame}</text:p>`);
       continue;
     }
-    body.push(`<text:p text:style-name="${paragraphStyle(node, i)}">${runsXml(elementRuns(node, printStyle), styles)}</text:p>`);
+    body.push(block(paragraphStyle(node, i), runsXml(elementRuns(node, printStyle), styles), headingLevels.elements[node.type ?? '']));
   }
   if (!bodyNodes.length) body.push(`<text:p text:style-name="${plainParagraph(0)}"/>`);
 

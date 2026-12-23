@@ -971,5 +971,12 @@
     "everyone": "Tout le monde",
     "keys": "Espace : lecture ou pause · ↑ ↓ : vitesse · + − : taille",
     "empty": "Rien à lire ici."
+  },
+  "largePrint": {
+    "option": "Gros caractères (18 pt)",
+    "help": "Caractères sans empattement plus grands, en noir sur blanc, au même format de page, pour les lecteurs malvoyants. Le script compte plus de pages, numérotées à nouveau."
+  },
+  "htmlExport": {
+    "skipToScript": "Aller au script"
   }
 }

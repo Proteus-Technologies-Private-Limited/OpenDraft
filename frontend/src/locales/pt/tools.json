@@ -971,5 +971,12 @@
     "everyone": "Todos",
     "keys": "Espaço: reproduzir ou pausar · ↑ ↓: velocidade · + −: tamanho",
     "empty": "Nada para ler aqui."
+  },
+  "largePrint": {
+    "option": "Letra grande (18 pt)",
+    "help": "Letra sem serifa maior, em preto sobre branco e no mesmo tamanho de página, para leitores com baixa visão. O roteiro ocupa mais páginas, numeradas de novo."
+  },
+  "htmlExport": {
+    "skipToScript": "Ir para o roteiro"
   }
 }

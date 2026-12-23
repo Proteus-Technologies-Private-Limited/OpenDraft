@@ -931,5 +931,12 @@
     "everyone": "Everyone",
     "keys": "Space: play or pause · ↑ ↓: speed · + −: size",
     "empty": "Nothing to read here."
+  },
+  "largePrint": {
+    "option": "Large print (18 pt)",
+    "help": "Larger sans-serif type in black on white, on the same page size, for readers with low vision. The script runs to more pages, numbered afresh."
+  },
+  "htmlExport": {
+    "skipToScript": "Skip to the script"
   }
 }
