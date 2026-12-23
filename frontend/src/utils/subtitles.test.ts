@@ -138,6 +138,29 @@ describe('subtitles', () => {
       expect(soundsInAction('The PHONE RINGS.')).toEqual(['[PHONE RINGS]']);
     });
 
+    it('takes a sound after an article, whatever the verb', () => {
+      const cases: Array<[string, string[]]> = [
+        ['A GUNSHOT rings out.', ['[GUNSHOT]']],
+        ['An EXPLOSION rocks the pier.', ['[EXPLOSION]']],
+        ['The ALARM blares.', ['[ALARM]']],
+        ['A SCREAM echoes down the hall.', ['[SCREAM]']],
+        ['A SIREN wails.', ['[SIREN]']],
+      ];
+      for (const [text, sounds] of cases) expect(soundsInAction(text), text).toEqual(sounds);
+    });
+
+    it('leaves out things that share a word with a sound', () => {
+      for (const text of ['The RING glints.', 'A DRONE hovers.', 'He opens the box: a DIAMOND RING.', 'She climbs the FIRE ESCAPE.', 'A POP STAR waves.', 'He opens a CAN OF POP.']) {
+        expect(soundsInAction(text), text).toEqual([]);
+      }
+      expect(soundsInAction('We hear a PHONE RING. MACHINE GUN FIRE. A LOUD POP.')).toEqual(['[PHONE RING]', '[MACHINE GUN FIRE]', '[LOUD POP]']);
+    });
+
+    it('goes on after a super in quotes', () => {
+      expect(soundsInAction('SUPER: "LONDON, 1944" The PHONE RINGS.')).toEqual(['[PHONE RINGS]']);
+      expect(soundsInAction('TITLE: "LATER" A DOOR SLAMS.')).toEqual(['[DOOR SLAMS]']);
+    });
+
     it('knows the forms of a sound word', () => {
       for (const w of ['RINGS', 'RINGING', 'SLAMMED', 'SLAMS', 'CRIES', 'EXPLODES', 'GUNSHOTS', 'FOOTSTEPS', 'KNOCK']) expect(isSoundWord(w)).toBe(true);
       for (const w of ['GUN', 'COPS', 'LONDON', 'PARKING', 'DETECTIVE', 'BARISTA']) expect(isSoundWord(w)).toBe(false);

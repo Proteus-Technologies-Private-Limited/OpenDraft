@@ -293,6 +293,9 @@ const SOUND_WORDS = new Set([
   'WHOOSH', 'YELL', 'YELP',
 ]);
 
+/** Sound words that are as often a thing: alone after an article ("The RING glints") they are left out. */
+const ALSO_THINGS = new Set(['CRACK', 'DRONE', 'FIRE', 'POP', 'RING', 'TAP']);
+
 /** Labels whose text is shown on screen, not heard: "SUPER: LONDON", "INSERT: THE LETTER". */
 const ON_SCREEN = new Set(['SUPER', 'SUPERIMPOSE', 'TITLE', 'TITLES', 'INSERT', 'CARD', 'SIGN', 'CHYRON', 'CAPTION', 'TEXT', 'SUBTITLE', 'SCREEN']);
 
@@ -312,6 +315,23 @@ export function isSoundWord(word: string): boolean {
   return stems.some((stem) => stem !== w && SOUND_WORDS.has(stem));
 }
 
+/**
+ * True when a run in capitals names a sound. RING, FIRE and POP also turn up in
+ * the names of things, so among other words they count only where a sound would
+ * put them: "PHONE RING", "GUN FIRE", "LOUD POP", but not "DIAMOND RING", "FIRE
+ * ESCAPE", "POP STAR" or "CAN OF POP".
+ */
+function namesSound(run: string[]): boolean {
+  return run.some((word, i) => {
+    if (!isSoundWord(word)) return false;
+    const w = word.toUpperCase().replace(/[^\p{L}]/gu, '');
+    if (run.length === 1) return true;
+    if (w === 'RING') return /^(?:PHONE|TELEPHONE|CELLPHONE|CELL|MOBILE|DOORBELL|BELL|ALARM)$/i.test(run[i - 1] ?? '');
+    if (w === 'FIRE' || w === 'POP') return i === run.length - 1 && !/^OF$/i.test(run[i - 1] ?? '');
+    return true;
+  });
+}
+
 /** Letters of a word, upper case only, at least `min` of them. */
 function capitalised(word: string, min: number): boolean {
   const letters = word.replace(/[^\p{L}]/gu, '');
@@ -325,10 +345,11 @@ const withoutPossessive = (w: string) => w.replace(/['’]S$/, '');
  * Sounds written in capitals in a line of action: "The PHONE RINGS." gives
  * "[PHONE RINGS]". A run in capitals is a sound only when it holds a word
  * that names one (SOUND_WORDS). Left out even then: a run with a character's
- * name in it, one that introduces a character ("MAYA PATEL (30s)", "A BARISTA
- * calls out", "DETECTIVE HOLT, fifties"), anything in quotes (a sign or a line
- * read on screen), and the rest of a sentence after SUPER:, INSERT:, TITLE: and
- * the like.
+ * name in it, one that introduces a character ("MAYA PATEL (30s)", "DETECTIVE
+ * HOLT, fifties"), a thing that shares its word with a sound ("The RING
+ * glints"), anything in quotes (a sign or a line read on screen), and the
+ * quoted text or the rest of a sentence after SUPER:, INSERT:, TITLE: and the
+ * like.
  */
 export function soundsInAction(text: string, names: Set<string> = new Set()): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -341,17 +362,17 @@ export function soundsInAction(text: string, names: Set<string> = new Set()): st
     while (run.length && !capitalised(run[run.length - 1], 2)) run.pop();
     while (run.length && !capitalised(run[0], 2)) run.shift();
     const clean = run.map(bareWord);
-    const sound = clean.some(isSoundWord);
+    const sound = namesSound(clean);
     const named = clean.some((w) => names.has(withoutPossessive(w)));
-    const introduced = next?.startsWith('(') || introduces(before, run, next)
+    const introduced = next?.startsWith('(') || isThing(before, clean, next)
       || (/,$/.test(run[run.length - 1] ?? '') && /^\p{Ll}/u.test(next ?? ''));
     if (run.length && sound && !named && !introduced) sounds.push(soundLine(clean.join(' ')));
     run = [];
   };
   words.forEach((word, i) => {
     const endsQuote = (w: string) => /["“”][^\p{L}\p{N}]*$/u.test(w);
-    if (!quoted && /^["“]/.test(word)) { close(word); quoted = !(word.length > 1 && endsQuote(word.slice(1))); return; }
-    if (quoted) { if (endsQuote(word)) quoted = false; return; }
+    if (!quoted && /^["“]/.test(word)) { close(word); quoted = !(word.length > 1 && endsQuote(word.slice(1))); if (!quoted) onScreen = false; return; }
+    if (quoted) { if (endsQuote(word)) { quoted = false; onScreen = false; } return; }
     if (/:$/.test(word) && ON_SCREEN.has(bareWord(word).toUpperCase())) { close(word); onScreen = true; return; }
     if (onScreen) { if (/[.!?]$/.test(word)) onScreen = false; return; }
     if (capitalised(word, 2) || (run.length && capitalised(word, 1))) {
@@ -364,9 +385,10 @@ export function soundsInAction(text: string, names: Set<string> = new Set()): st
   return sounds;
 }
 
-/** "A BARISTA calls out": one word in capitals after an article, then a verb in lower case, is someone coming in, not a sound. */
-function introduces(before: string | undefined, run: string[], next: string | undefined): boolean {
-  return run.length === 1 && /^(?:a|an|the)$/i.test(before ?? '') && /^\p{Ll}+s[.,;:!?]*$/u.test(next ?? '');
+/** "The RING glints", "A DRONE hovers": a word that is also a thing, after an article and before a verb in lower case. */
+function isThing(before: string | undefined, run: string[], next: string | undefined): boolean {
+  return run.length === 1 && ALSO_THINGS.has(run[0].toUpperCase().replace(/[^\p{L}]/gu, ''))
+    && /^(?:a|an|the)$/i.test(before ?? '') && /^\p{Ll}+s[.,;:!?]*$/u.test(next ?? '');
 }
 
 /** The sound lines one non-speech element gives, sharing its time. */
