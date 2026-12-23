@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   applyCount, countWords, dayKey, draftPlan, DEFAULT_GOALS, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
   writingStreak, MAX_STEP, type ProgressState,
-  rangeTotals, presetRange, logSession, normalizeSessions, SESSION_GAP_MS, MAX_SESSIONS,
+  rangeTotals, presetRange, logSession, normalizeSessions, SESSION_GAP_MS, MAX_SESSIONS, UNSAVED_SCRIPT,
 } from './writingGoals';
 
 const empty = (): ProgressState => ({ history: {}, session: { words: 0, pages: 0 }, sprint: null, baseline: null });
@@ -129,6 +129,12 @@ describe('writing over a range of days', () => {
     expect(rangeTotals(history, '2026-10-10', '2026-10-12')).toEqual({ words: 0, pages: 0, days: 3, writingDays: 0, best: null });
   });
 
+  it('counts nothing for a malformed day, and a long range costs no more than a short one', () => {
+    expect(rangeTotals(history, '0202-01-01', '2026-10-31').words).toBe(1100);
+    expect(rangeTotals(history, '0202-13-01', '2026-10-31')).toEqual({ words: 0, pages: 0, days: 0, writingDays: 0, best: null });
+    expect(rangeTotals(history, '', '2026-10-31').days).toBe(0);
+  });
+
   it('turns a preset into days ending today', () => {
     const today = new Date(2026, 9, 29); // a Thursday
     expect(presetRange('week', today)).toEqual({ from: '2026-10-25', to: '2026-10-29' });
@@ -156,6 +162,10 @@ describe('the session log', () => {
     log = logSession(log, 's1', 5, 0, t0 + 120_000);
     expect(log.map((s) => [s.script, s.words])).toEqual([['s1', 45], ['s2', 5]]);
     expect(logSession(log, 's1', 0, 0, t0)).toBe(log);
+  });
+
+  it('keeps no sessions for a document with no script id', () => {
+    expect(logSession([], UNSAVED_SCRIPT, 40, 1, t0)).toEqual([]);
   });
 
   it('keeps only the most recent sessions', () => {

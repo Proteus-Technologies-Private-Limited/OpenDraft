@@ -16,7 +16,7 @@ describe('the authorship record', () => {
       { script: 's1', start: at(9, 0, 30), end: at(9, 45, 30), words: 80, pages: 0 },
     ],
     checkIns: [
-      { hash: 'bbb222', date: '2026-10-30T12:00:00Z', message: 'Second draft', author: 'Sam' },
+      { hash: 'bbb222', date: '2026-10-30T12:00:00Z', message: 'Second draft' },
       { hash: 'aaa111', date: '2026-10-29T12:00:00Z', message: 'First draft' },
     ],
     authors: [{ name: 'Sam', chars: 300 }, { name: 'Ana', chars: 100 }],
@@ -34,6 +34,24 @@ describe('the authorship record', () => {
     expect(days.rows.map((r) => [r[1], r[3]])).toEqual([[2, 420], [1, 80]]);
     expect(checkIns.rows.map((r) => r[1])).toEqual(['aaa111', 'bbb222']);
     expect(authors.rows.map((r) => [r[0], r[1]])).toEqual([['Sam', 300], ['Ana', 100]]);
+  });
+
+  it('lists version ids with no author column', () => {
+    const checkIns = authorshipRecord(input)[3];
+    expect(checkIns.columns).toHaveLength(3);
+    expect(checkIns.rows[0]).toHaveLength(3);
+  });
+
+  it('says so when the check-ins could not be read, instead of claiming none', () => {
+    const [summary, , , checkIns] = authorshipRecord({ ...input, checkIns: null });
+    const row = summary.rows.find((r) => r[0] === summary.rows[9][0])!;
+    expect(row[1]).not.toBe('0');
+    expect(checkIns.rows).toEqual([]);
+    expect(checkIns.summary).toBe(row[1]);
+  });
+
+  it('says it is not proof of authorship', () => {
+    expect(authorshipRecord(input)[0].rows).toHaveLength(14);
   });
 
   it('still makes a record with nothing logged', () => {

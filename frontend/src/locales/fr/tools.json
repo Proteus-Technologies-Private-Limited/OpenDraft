@@ -976,7 +976,7 @@
   },
   "authorship": {
     "button": "Relevé d’auteur…",
-    "buttonHint": "Un PDF daté des sessions d’écriture, des archivages et des empreintes de version de ce script.",
+    "buttonHint": "Un PDF daté des sessions d’écriture et des archivages de ce script.",
     "saved": "Relevé d’auteur enregistré.",
     "title": "Relevé d’auteur",
     "generated": "Établi le {{date}}",
@@ -994,9 +994,8 @@
       "words": "Mots",
       "pages": "Pages",
       "sessions": "Sessions",
-      "version": "Version (empreinte)",
+      "version": "Identifiant de version",
       "message": "Note d’archivage",
-      "by": "Par",
       "name": "Nom",
       "characters": "Caractères",
       "share": "Part"
@@ -1015,15 +1014,18 @@
       "checkIns": "Archivages",
       "firstCheckIn": "Premier archivage",
       "authors": "Qui a écrit quoi",
-      "method": "Méthode"
+      "method": "Méthode",
+      "limits": "Ce que ce n’est pas"
     },
     "method": "Établi sur cet appareil par OpenDraft à partir de son propre journal d’écriture, de l’historique des versions et de Qui a écrit quoi. Rien n’a été envoyé nulle part et aucune IA n’a été utilisée. Les sessions sont relevées depuis la première fois que cet appareil a compté l’écriture de ce script.",
     "sessionsTitle": "Sessions d’écriture",
     "sessionsSummary": "Une pause de plus de 30 minutes ouvre une nouvelle session. Les importations et les grands collages ne sont pas comptés.",
     "daysTitle": "Mots par jour",
     "checkInsTitle": "Archivages",
-    "checkInsSummary": "Chaque empreinte de version identifie le projet tel qu’il a été archivé.",
+    "checkInsSummary": "Chaque archivage figure avec l’identifiant de version que lui a donné OpenDraft.",
     "authorsTitle": "Qui a écrit quoi",
-    "authorsSummary": "Relevé pour le texte saisi pendant une collaboration en direct."
+    "authorsSummary": "Relevé pour le texte saisi pendant une collaboration en direct.",
+    "checkInsUnreadable": "Lecture impossible",
+    "limits": "Il s’agit du relevé que l’auteur tient lui-même de ses sessions d’écriture, conservé par cet appareil. Il ne peut pas être vérifié de façon indépendante et ne constitue pas une preuve de paternité."
   }
 }

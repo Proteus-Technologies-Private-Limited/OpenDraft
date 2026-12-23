@@ -936,7 +936,7 @@
   },
   "authorship": {
     "button": "Yazarlık kaydı…",
-    "buttonHint": "Bu senaryonun yazma oturumlarını, sürüm kayıtlarını ve sürüm parmak izlerini gösteren tarihli bir PDF.",
+    "buttonHint": "Bu senaryonun yazma oturumlarını ve sürüm kayıtlarını gösteren tarihli bir PDF.",
     "saved": "Yazarlık kaydı kaydedildi.",
     "title": "Yazarlık Kaydı",
     "generated": "Oluşturulma: {{date}}",
@@ -954,9 +954,8 @@
       "words": "Sözcük",
       "pages": "Sayfa",
       "sessions": "Oturum",
-      "version": "Sürüm (hash)",
+      "version": "Sürüm kimliği",
       "message": "Sürüm notu",
-      "by": "Kaydeden",
       "name": "Ad",
       "characters": "Karakter",
       "share": "Pay"
@@ -975,15 +974,18 @@
       "checkIns": "Sürüm kayıtları",
       "firstCheckIn": "İlk sürüm kaydı",
       "authors": "Kim ne yazdı",
-      "method": "Nasıl hazırlandı"
+      "method": "Nasıl hazırlandı",
+      "limits": "Ne olmadığı"
     },
     "method": "Bu cihazda OpenDraft tarafından kendi yazma günlüğü, sürüm geçmişi ve Kim ne yazdı verilerinden hazırlandı. Hiçbir yere bir şey gönderilmedi ve yapay zekâ kullanılmadı. Oturumlar, bu cihazın bu senaryoda yazmayı ilk saydığı andan itibaren kaydedilir.",
     "sessionsTitle": "Yazma Oturumları",
     "sessionsSummary": "30 dakikadan uzun bir ara yeni bir oturum başlatır. İçe aktarmalar ve büyük yapıştırmalar sayılmaz.",
     "daysTitle": "Günlük Sözcükler",
     "checkInsTitle": "Sürüm Kayıtları",
-    "checkInsSummary": "Her sürüm hash'i, projenin kaydedildiği andaki parmak izidir.",
+    "checkInsSummary": "Her sürüm kaydı, OpenDraft'ın ona verdiği sürüm kimliğiyle listelenir.",
     "authorsTitle": "Kim ne yazdı",
-    "authorsSummary": "Canlı ortak çalışma sırasında yazılan metin için kaydedilir."
+    "authorsSummary": "Canlı ortak çalışma sırasında yazılan metin için kaydedilir.",
+    "checkInsUnreadable": "Okunamadı",
+    "limits": "Bu, yazarın kendi yazma oturumlarının bu cihazda tutulan kaydıdır. Bağımsız olarak doğrulanamaz ve yazarlığın kanıtı değildir."
   }
 }

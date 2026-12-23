@@ -6,7 +6,8 @@
  * on this device (stores/writingGoalsStore), the project's check-ins with
  * their version hashes, Who Wrote What (editor/authorship), and a SHA-256
  * fingerprint of the script's text as it stands. Nothing is sent anywhere and
- * nothing is judged: the record states what was logged, and says so.
+ * nothing is judged: the record states what this device logged, and says that
+ * it is the writer's own record, not proof of authorship.
  */
 import type { ReportTable } from '../plugins/registry';
 import { t } from '../i18n';
@@ -15,10 +16,10 @@ import { dayKey, type WritingSession } from './writingGoals';
 import { sha256Hex } from './sha256';
 
 export interface CheckIn {
+  /** A git commit hash on the web app, a generated id in the apps: an id, not a fingerprint. */
   hash: string;
   date: string;
   message: string;
-  author?: string;
 }
 
 export interface AuthorshipInput {
@@ -29,8 +30,8 @@ export interface AuthorshipInput {
   pages: number;
   /** Sessions logged for this script, oldest first. */
   sessions: WritingSession[];
-  /** Check-ins of this script, in any order. */
-  checkIns: CheckIn[];
+  /** Check-ins of this script, in any order; null when they could not be read. */
+  checkIns: CheckIn[] | null;
   /** Who Wrote What, most text first. */
   authors: Array<{ name: string; chars: number }>;
   generatedAt: Date;
@@ -71,7 +72,7 @@ const keyDate = (key: string) => {
 /** The record's tables, in the order the PDF prints them. */
 export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
   const sessions = [...input.sessions].sort((a, b) => a.start - b.start);
-  const checkIns = [...input.checkIns].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  const checkIns = [...(input.checkIns ?? [])].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   const days = sessionDays(sessions);
   const sessionWords = sessions.reduce((n, s) => n + s.words, 0);
   const minutes = sessions.reduce((n, s) => n + (s.end - s.start) / 60_000, 0);
@@ -92,10 +93,11 @@ export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
       [t('tools:authorship.row.days'), formatNumber(days.length)],
       [t('tools:authorship.row.time'), formatMinutes(minutes)],
       [t('tools:authorship.row.wordsWritten'), formatNumber(sessionWords)],
-      [t('tools:authorship.row.checkIns'), formatNumber(checkIns.length)],
+      [t('tools:authorship.row.checkIns'), input.checkIns ? formatNumber(checkIns.length) : t('tools:authorship.checkInsUnreadable')],
       [t('tools:authorship.row.firstCheckIn'), checkIns.length ? dateTime(new Date(checkIns[0].date)) : none],
       [t('tools:authorship.row.authors'), input.authors.length ? input.authors.map((a) => a.name).join(', ') : none],
       [t('tools:authorship.row.method'), t('tools:authorship.method')],
+      [t('tools:authorship.row.limits'), t('tools:authorship.limits')],
     ],
   };
 
@@ -123,11 +125,9 @@ export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
 
   const checkInTable: ReportTable = {
     title: t('tools:authorship.checkInsTitle'),
-    summary: t('tools:authorship.checkInsSummary'),
-    columns: [
-      t('tools:authorship.col.date'), t('tools:authorship.col.version'), t('tools:authorship.col.message'), t('tools:authorship.col.by'),
-    ],
-    rows: checkIns.map((c) => [dateTime(new Date(c.date)), c.hash, c.message, c.author ?? '']),
+    summary: input.checkIns ? t('tools:authorship.checkInsSummary') : t('tools:authorship.checkInsUnreadable'),
+    columns: [t('tools:authorship.col.date'), t('tools:authorship.col.version'), t('tools:authorship.col.message')],
+    rows: checkIns.map((c) => [dateTime(new Date(c.date)), c.hash, c.message]),
   };
 
   const authorTable: ReportTable = {

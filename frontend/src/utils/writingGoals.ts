@@ -268,15 +268,25 @@ export interface RangeTotals {
   best: { key: string; words: number } | null;
 }
 
-/** Totals for `from`–`to` (`YYYY-MM-DD`, local time, in either order). */
+/**
+ * Totals for `from`–`to` (`YYYY-MM-DD`, local time, in either order). Reads the
+ * days written rather than walking the calendar, so a range of any length costs
+ * the same; a malformed day counts as nothing.
+ */
 export function rangeTotals(history: WritingHistory, from: string, to: string): RangeTotals {
-  const [a, b] = from <= to ? [from, to] : [to, from];
-  const [y, m, d] = a.split('-').map(Number);
   const out: RangeTotals = { words: 0, pages: 0, days: 0, writingDays: 0, best: null };
-  for (let date = new Date(y, m - 1, d), key = dayKey(date); key <= b; date.setDate(date.getDate() + 1), key = dayKey(date)) {
-    out.days++;
+  if (!isCalendarDate(from) || !isCalendarDate(to)) return out;
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  const date = (key: string) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).getTime();
+  };
+  // Rounded: a day across a clock change is not a whole 24 hours.
+  out.days = Math.round((date(b) - date(a)) / 86_400_000) + 1;
+  for (const key of Object.keys(history).sort()) {
+    if (key < a || key > b) continue;
     const day = history[key];
-    if (!day || (!day.words && !day.pages)) continue;
+    if (!day.words && !day.pages) continue;
     out.words += day.words;
     out.pages += day.pages;
     out.writingDays++;
@@ -312,6 +322,9 @@ export interface WritingSession {
   pages: number;
 }
 
+/** The tracker's key for a document with no script id; it keeps no session log. */
+export const UNSAVED_SCRIPT = 'unsaved';
+
 /** A pause longer than this starts a new session. */
 export const SESSION_GAP_MS = 30 * 60_000;
 /** The log keeps the most recent sessions, across every script on the device. */
@@ -319,7 +332,8 @@ export const MAX_SESSIONS = 5000;
 
 /** The log after `words` / `pages` were written in `script` at `now`. */
 export function logSession(log: WritingSession[], script: string, words: number, pages: number, now: number): WritingSession[] {
-  if (!words && !pages) return log;
+  // Every unsaved document shares one key, so their sessions would mix.
+  if ((!words && !pages) || script === UNSAVED_SCRIPT) return log;
   for (let i = log.length - 1; i >= 0; i--) {
     const s = log[i];
     if (s.script !== script) continue;

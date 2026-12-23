@@ -9,6 +9,8 @@ import {
 import Select from './Select';
 
 const WEEKS = 18;
+/** No writing history is older than this; it also stops a year typed digit by digit from spanning centuries. */
+const RANGE_MIN = '2000-01-01';
 const PRESETS: RangePreset[] = ['week', 'month', 'last30', 'year', 'custom'];
 
 const keyDate = (key: string) => {
@@ -32,6 +34,8 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
   const streak = writingStreak(history, today);
 
   const [preset, setPreset] = useState<RangePreset>('month');
+  // The calendar looks as it always has until the writer picks a period.
+  const [picked, setPicked] = useState(false);
   const [custom, setCustom] = useState(() => presetRange('month', today)!);
   const range = presetRange(preset, today) ?? custom;
   const totals = rangeTotals(history, range.from, range.to);
@@ -40,6 +44,8 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
     week: t('heatmap.range.week'), month: t('heatmap.range.month'), last30: t('heatmap.range.last30'),
     year: t('heatmap.range.year'), custom: t('heatmap.range.custom'),
   };
+  // A year typed digit by digit passes through days like 0202-01-01: keep the last good one.
+  const inRange = (key: string) => key >= RANGE_MIN && key <= todayKey;
   const fromId = useId();
   const toId = useId();
 
@@ -50,7 +56,7 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
         {t('heatmap.summary', { today: history[todayKey]?.words ?? 0, week, count: streak })}
         {' '}<button className="writing-heatmap-goals" onClick={() => setOpen(true)}>{t('heatmap.goalsAndSprints')}</button>
       </p>
-      <div className="writing-heatmap has-range" role="img" aria-label={t('heatmap.ariaLabel', { weeks: WEEKS })}>
+      <div className={`writing-heatmap${picked ? ' has-range' : ''}`} role="img" aria-label={t('heatmap.ariaLabel', { weeks: WEEKS })}>
         {cols.map((col, i) => (
           <div key={i} className="writing-heatmap-col">
             {col.map((c) => (
@@ -76,6 +82,7 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
             const next = e.target.value as RangePreset;
             if (next === 'custom') setCustom(range);
             setPreset(next);
+            setPicked(true);
           }}
         >
           {PRESETS.map((p) => <option key={p} value={p}>{presetLabels[p]}</option>)}
@@ -84,13 +91,13 @@ const WritingHeatmap: React.FC<{ editor?: Editor }> = ({ editor }) => {
           <>
             <label htmlFor={fromId}>{t('heatmap.range.from')}</label>
             <input
-              id={fromId} type="date" value={custom.from} max={todayKey}
-              onChange={(e) => e.target.value && setCustom({ ...custom, from: e.target.value })}
+              id={fromId} type="date" value={custom.from} min={RANGE_MIN} max={todayKey}
+              onChange={(e) => inRange(e.target.value) && setCustom({ ...custom, from: e.target.value })}
             />
             <label htmlFor={toId}>{t('heatmap.range.to')}</label>
             <input
-              id={toId} type="date" value={custom.to} max={todayKey}
-              onChange={(e) => e.target.value && setCustom({ ...custom, to: e.target.value })}
+              id={toId} type="date" value={custom.to} min={RANGE_MIN} max={todayKey}
+              onChange={(e) => inRange(e.target.value) && setCustom({ ...custom, to: e.target.value })}
             />
           </>
         )}

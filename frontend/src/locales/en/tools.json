@@ -936,7 +936,7 @@
   },
   "authorship": {
     "button": "Authorship record…",
-    "buttonHint": "A dated PDF of this script's writing sessions, check-ins and version fingerprints.",
+    "buttonHint": "A dated PDF of this script's writing sessions and check-ins.",
     "saved": "Authorship record saved.",
     "title": "Authorship Record",
     "generated": "Made on {{date}}",
@@ -954,9 +954,8 @@
       "words": "Words",
       "pages": "Pages",
       "sessions": "Sessions",
-      "version": "Version (hash)",
+      "version": "Version id",
       "message": "Check-in note",
-      "by": "By",
       "name": "Name",
       "characters": "Characters",
       "share": "Share"
@@ -975,15 +974,18 @@
       "checkIns": "Check-ins",
       "firstCheckIn": "First check-in",
       "authors": "Who Wrote What",
-      "method": "How this was made"
+      "method": "How this was made",
+      "limits": "What this is not"
     },
     "method": "Made on this device by OpenDraft from its own writing log, version history and Who Wrote What. Nothing was sent anywhere and no AI was used. Sessions are logged from the first time this device counted writing in this script.",
     "sessionsTitle": "Writing Sessions",
     "sessionsSummary": "A pause of more than 30 minutes starts a new session. Imports and large pastes are not counted.",
     "daysTitle": "Words per Day",
     "checkInsTitle": "Check-ins",
-    "checkInsSummary": "Each version hash is a fingerprint of the project as it was checked in.",
+    "checkInsSummary": "Each check-in is listed with the version id OpenDraft gave it.",
     "authorsTitle": "Who Wrote What",
-    "authorsSummary": "Recorded for text typed during live collaboration."
+    "authorsSummary": "Recorded for text typed during live collaboration.",
+    "checkInsUnreadable": "Could not be read",
+    "limits": "This is the writer's own record of their writing sessions, kept by this device. It cannot be checked independently and is not proof of authorship."
   }
 }

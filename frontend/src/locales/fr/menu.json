@@ -464,9 +464,7 @@
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
-    "thesaurus": "Dictionnaire des synonymes…",
-    "authorshipRecord": "Relevé d’auteur…",
-    "authorshipRecordTip": "Enregistrer un PDF daté qui montre comment ce script a été écrit"
+    "thesaurus": "Dictionnaire des synonymes…"
   },
   "help": {
     "help": "Aide",

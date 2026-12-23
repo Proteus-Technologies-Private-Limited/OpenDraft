@@ -77,7 +77,7 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
     const sessions = logSession(
       s.sessions, scriptKey, next.session.words - prev.session.words, next.session.pages - prev.session.pages, now.getTime(),
     );
-    save(STORAGE_KEY_SESSIONS, sessions);
+    if (sessions !== s.sessions) save(STORAGE_KEY_SESSIONS, sessions);
     set({ ...next, sessions });
   },
 
