@@ -975,6 +975,8 @@
     "epub": "EPUB ই-বুক",
     "trimSize": "ট্রিম মাপ",
     "trimInches": "{{width}} × {{height}} ইঞ্চি",
+    "trimCommon": "সবচেয়ে প্রচলিত",
+    "trimOther": "অন্যান্য মাপ",
     "chapterStyle": "অধ্যায়ের ধরন",
     "chapterStyles": {
       "classic": "ক্লাসিক (মাঝখানে)",
@@ -991,6 +993,8 @@
     "dropCaps": "প্রতিটি অধ্যায়ে বড় প্রথম অক্ষর",
     "tableOfContents": "সূচিপত্র",
     "rectoChapters": "অধ্যায় ডান পাতায় শুরু হবে",
+    "largePrint": "বড় হরফ ({{size}} পয়েন্ট)",
+    "largePrintHint": "সব লেখা {{size}} পয়েন্ট বা তার বড়, Liberation Serif-এ, আর শব্দের ফাঁক সমান রাখতে লাইন দুই পাশে সমান করা হয় না। বইয়ের পাতা বাড়ে। দোকানগুলো বড় হরফের সংস্করণ আলাদাভাবে, নিজস্ব ISBN সহ তালিকাভুক্ত করে।",
     "copyright": "কপিরাইট পাতা",
     "copyrightPlaceholder": "কপিরাইট © 2026 আপনার নাম। সর্বস্বত্ব সংরক্ষিত।",
     "dedication": "উৎসর্গ",

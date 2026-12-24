@@ -975,6 +975,8 @@
     "epub": "ای بک EPUB",
     "trimSize": "تراش کا سائز",
     "trimInches": "{{width}} × {{height}} انچ",
+    "trimCommon": "سب سے عام",
+    "trimOther": "دیگر سائز",
     "chapterStyle": "باب کا انداز",
     "chapterStyles": {
       "classic": "کلاسیکی (درمیان میں)",
@@ -991,6 +993,8 @@
     "dropCaps": "ہر باب میں بڑا ابتدائی حرف",
     "tableOfContents": "فہرست مضامین",
     "rectoChapters": "ابواب دائیں صفحے سے شروع ہوں",
+    "largePrint": "بڑا پرنٹ ({{size}} پوائنٹ)",
+    "largePrintHint": "تمام متن {{size}} پوائنٹ یا اس سے بڑا، Liberation Serif میں، اور سطریں دونوں طرف برابر نہیں کی جاتیں تاکہ الفاظ کا فاصلہ یکساں رہے۔ کتاب کے صفحات بڑھ جاتے ہیں۔ دکانیں بڑے پرنٹ کا ایڈیشن الگ، اس کے اپنے ISBN کے ساتھ درج کرتی ہیں۔",
     "copyright": "حقِ اشاعت کا صفحہ",
     "copyrightPlaceholder": "حقِ اشاعت © 2026 آپ کا نام۔ جملہ حقوق محفوظ ہیں۔",
     "dedication": "انتساب",

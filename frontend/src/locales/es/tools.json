@@ -1015,6 +1015,8 @@
     "epub": "Libro electrónico EPUB",
     "trimSize": "Tamaño de corte",
     "trimInches": "{{width}} × {{height}} pulg.",
+    "trimCommon": "Más habituales",
+    "trimOther": "Otros tamaños",
     "chapterStyle": "Estilo de capítulo",
     "chapterStyles": {
       "classic": "Clásico (centrado)",
@@ -1031,6 +1033,8 @@
     "dropCaps": "Letra capital en cada capítulo",
     "tableOfContents": "Índice",
     "rectoChapters": "Los capítulos empiezan en página impar",
+    "largePrint": "Letra grande ({{size}} pt)",
+    "largePrintHint": "Todo el texto a {{size}} puntos o más, en Liberation Serif, sin justificar para que el espacio entre palabras sea uniforme. El libro ocupa más páginas. Las tiendas publican la edición en letra grande por separado, con su propio ISBN.",
     "copyright": "Página de créditos",
     "copyrightPlaceholder": "Copyright © 2026 Tu nombre. Todos los derechos reservados.",
     "dedication": "Dedicatoria",

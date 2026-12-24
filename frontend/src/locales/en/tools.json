@@ -975,6 +975,8 @@
     "epub": "EPUB e-book",
     "trimSize": "Trim size",
     "trimInches": "{{width}} × {{height}} in",
+    "trimCommon": "Most common",
+    "trimOther": "Other sizes",
     "chapterStyle": "Chapter style",
     "chapterStyles": {
       "classic": "Classic (centred)",
@@ -991,6 +993,8 @@
     "dropCaps": "Drop cap at each chapter",
     "tableOfContents": "Table of contents",
     "rectoChapters": "Chapters start on a right-hand page",
+    "largePrint": "Large print ({{size}} pt)",
+    "largePrintHint": "All type at {{size}} points or larger, in Liberation Serif, with lines left ragged so the word spacing stays even. The book runs to more pages. Shops list a large print edition separately, with its own ISBN.",
     "copyright": "Copyright page",
     "copyrightPlaceholder": "Copyright © 2026 Your Name. All rights reserved.",
     "dedication": "Dedication",

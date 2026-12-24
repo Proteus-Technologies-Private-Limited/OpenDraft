@@ -7,6 +7,8 @@
  * side. Running heads carry the author on the left page and the title on the
  * right; chapter openings and blank pages carry none, and blank pages no folio.
  * Body pages are numbered from 1, and the file always has an even page count.
+ * A large print edition sets everything, folios included, at 16 point or more
+ * and leaves its lines ragged.
  *
  * Layout is worked out first, as a list of drawing operations per page, so
  * the contents can quote the page every chapter landed on before anything is
@@ -22,14 +24,37 @@ import { hasRtl } from './bidi';
 import { bookSerifCovers, embedBookSerif, embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
 import { addBookmarks, setDocumentInfo, type PdfBookmark } from './pdfDocumentInfo';
 
-export interface TrimSize { id: string; width: number; height: number }
+export interface TrimSize {
+  id: string;
+  width: number;
+  height: number;
+  /** One of the sizes most novels are printed at. */
+  common?: boolean;
+  /** The size's own name, the same in every language. */
+  name?: string;
+}
 
-/** The trade sizes print-on-demand services offer most, in inches. */
+/**
+ * Upright trade sizes in inches, the common ones first. All are sizes KDP and
+ * IngramSpark both print in paperback; 8.25 × 11 is there for KDP's hardcover.
+ */
 export const TRIM_SIZES: readonly TrimSize[] = [
-  { id: '5x8', width: 5, height: 8 },
-  { id: '5.25x8', width: 5.25, height: 8 },
-  { id: '5.5x8.5', width: 5.5, height: 8.5 },
-  { id: '6x9', width: 6, height: 9 },
+  { id: '5x8', width: 5, height: 8, common: true },
+  { id: '5.25x8', width: 5.25, height: 8, common: true },
+  { id: '5.5x8.5', width: 5.5, height: 8.5, common: true },
+  { id: '6x9', width: 6, height: 9, common: true },
+  { id: '4.25x7', width: 4.25, height: 7 },
+  { id: '5.06x7.81', width: 5.06, height: 7.81 },
+  { id: '5.83x8.27', width: 5.83, height: 8.27, name: 'A5' },
+  { id: '6.14x9.21', width: 6.14, height: 9.21 },
+  { id: '6.69x9.61', width: 6.69, height: 9.61 },
+  { id: '7x10', width: 7, height: 10 },
+  { id: '7.44x9.69', width: 7.44, height: 9.69 },
+  { id: '7.5x9.25', width: 7.5, height: 9.25 },
+  { id: '8x10', width: 8, height: 10 },
+  { id: '8.25x11', width: 8.25, height: 11 },
+  { id: '8.27x11.69', width: 8.27, height: 11.69, name: 'A4' },
+  { id: '8.5x11', width: 8.5, height: 11 },
 ];
 
 export interface BookPdfOptions {
@@ -39,11 +64,41 @@ export interface BookPdfOptions {
   labels: BookLabels;
   /** Start every chapter on a right-hand page, as most printed novels do. */
   rectoChapters: boolean;
+  /** A large print edition: nothing under 16 point, lines ragged rather than justified. */
+  largePrint?: boolean;
   language: string | null;
 }
 
 const PT = 72;
 const FAMILY = 'Times New Roman';
+
+/** The smallest type sold as large print. */
+export const LARGE_PRINT_BOOK_PT = 16;
+/** The longest line, in ems, that still reads comfortably: some 80 characters. */
+const MAX_MEASURE_EMS = 34;
+
+/** Type sizes and margins in points, for a trim size. */
+function bookMetrics(trim: TrimSize, largePrint = false) {
+  const pageW = trim.width * PT;
+  const pageH = trim.height * PT;
+  const size = largePrint ? LARGE_PRINT_BOOK_PT
+    : trim.width < 5 ? 10 : trim.width < 6 ? 11 : trim.width < 7 ? 11.5 : 12;
+  // A wide page gets wider margins instead of lines too long to follow.
+  const spare = Math.max(0, pageW - (0.75 + 0.55) * PT - MAX_MEASURE_EMS * size) / 2;
+  const inside = 0.75 * PT + spare;
+  const outside = 0.55 * PT + spare;
+  // Large print's bigger running heads and folios need deeper margins to sit in.
+  const edge = (largePrint ? 1 : 0.75) * PT;
+  return {
+    pageW, pageH, size, inside, outside,
+    textW: pageW - inside - outside,
+    top: edge,
+    bottom: pageH - edge,
+    copyrightSize: largePrint ? size : size * 0.8,
+    head: largePrint ? { size, y: 0.5 * PT + size } : { size: 8, y: 0.5 * PT },
+    folio: largePrint ? { size, y: pageH - 0.55 * PT } : { size: 9, y: pageH - 0.45 * PT },
+  };
+}
 
 type Op =
   | { t: 'text'; x: number; y: number; text: string; size: number; bold: boolean; italic: boolean; underline: boolean }
@@ -103,16 +158,8 @@ export function isRtlParagraph(runs: Run[]): boolean {
 
 export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): BookPdfLayout {
   const { trim, layout, matter, labels } = opts;
-  const pageW = trim.width * PT;
-  const pageH = trim.height * PT;
-  const large = trim.width >= 6;
-  const size = large ? 11.5 : 11;
+  const { pageH, size, inside, outside, textW, top, bottom, copyrightSize } = bookMetrics(trim, opts.largePrint);
   const leading = Math.round(size * 1.36 * 10) / 10;
-  const top = 0.75 * PT;
-  const bottom = pageH - 0.75 * PT;
-  const inside = 0.75 * PT;
-  const outside = 0.55 * PT;
-  const textW = pageW - inside - outside;
   const indent = size * 1.5;
   const spaceW = measure(' ', size, false, false);
 
@@ -150,6 +197,12 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
       if (line) out.push(line);
     }
     return out;
+  };
+
+  /** A heading's size, brought down where its longest word would run off a narrow page. */
+  const headingSize = (s: string, sz: number, bold = false) => {
+    const widest = Math.max(0, ...s.split(/\s+/).map((w) => measure(w, sz, bold, false)));
+    return widest > textW ? (sz * textW) / widest : sz;
   };
 
   /** Lines of a paragraph: greedy, a too-long word broken where it overflows. `narrow(i)` is how much line i loses at its start. */
@@ -197,7 +250,7 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
   const drawLine = (line: Line, x: number, at: number, width: number, rtl = false) => {
     const natural = line.words.reduce((n, w) => n + wordW(w), 0);
     const gaps = line.words.length - 1;
-    const gap = !line.hard && gaps > 0 ? (width - natural) / gaps : spaceW;
+    const gap = !opts.largePrint && !line.hard && gaps > 0 ? (width - natural) / gaps : spaceW;
     if (rtl) {
       let cx = x + width;
       for (const w of line.words) {
@@ -283,14 +336,14 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
   const heading = (title: string) => {
     const sink = top + 1.6 * PT;
     if (layout.chapterStyle === 'modern') {
-      const sz = size * 1.9;
+      const sz = headingSize(title, size * 1.9, true);
       const lines = wrap(title, sz, true);
       lines.forEach((l, n) => text(left(), sink + n * sz * 1.2, l, sz, true));
       const ruleY = sink + (lines.length - 1) * sz * 1.2 + sz * 0.5;
       page.ops.push({ t: 'line', x1: left(), y1: ruleY, x2: left() + textW, y2: ruleY });
       y = ruleY + leading * 2;
     } else {
-      const sz = size * 1.5;
+      const sz = headingSize(title, size * 1.5);
       const lines = wrap(title, sz);
       lines.forEach((l, n) => centred(l, sink + n * sz * 1.25, sz));
       y = sink + (lines.length - 1) * sz * 1.25 + leading * 3;
@@ -315,16 +368,18 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
 
   // ── Front matter ─────────────────────────────────────────────
   newPage({ front: true });
-  wrap(book.title, size * 1.3).forEach((l, n) => centred(l, pageH / 3 + n * size * 1.6, size * 1.3));
+  const halfTitleSize = headingSize(book.title, size * 1.3);
+  wrap(book.title, halfTitleSize).forEach((l, n) => centred(l, pageH / 3 + n * size * 1.6, halfTitleSize));
   newPage({ front: true });
   newPage({ front: true });
-  const titleSize = size * 2.2;
+  const titleSize = headingSize(book.title, size * 2.2);
   const titleLines = wrap(book.title, titleSize);
   titleLines.forEach((l, n) => centred(l, pageH * 0.3 + n * titleSize * 1.2, titleSize));
-  if (book.author) centred(book.author, pageH * 0.3 + titleLines.length * titleSize * 1.2 + leading * 2, size * 1.3);
+  wrap(book.author, size * 1.3)
+    .forEach((l, n) => centred(l, pageH * 0.3 + titleLines.length * titleSize * 1.2 + leading * 2 + n * size * 1.6, size * 1.3));
   newPage({ front: true });
   if (matter.copyright.trim()) {
-    const sz = size * 0.8;
+    const sz = copyrightSize;
     const lines = wrap(matter.copyright, sz);
     lines.forEach((l, n) => text(left(), bottom - (lines.length - 1 - n) * sz * 1.45, l, sz));
   }
@@ -348,6 +403,9 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
   const listed = book.sections.some((s) => s.title) ? sections.filter((s) => s.title) : [];
 
   // The contents' length is known before the body is laid out, so the body's page numbers are too.
+  const entryLeading = leading * 1.25;
+  const entryLines = (s: Pick<BookSection, 'kind' | 'title'>) =>
+    wrap(s.kind === 'part' ? s.title.toLocaleUpperCase() : s.title, size, false, false, textW - measure('0000', size, false, false) - size);
   let contentsStart = -1;
   let contentsY = top;
   if (layout.contents && listed.length) {
@@ -355,10 +413,12 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
     contentsStart = pages.length - 1;
     heading(labels.contents);
     contentsY = y;
-    const firstPage = Math.max(1, Math.floor((bottom - y) / (leading * 1.25)));
-    const perPage = Math.floor((bottom - top) / (leading * 1.25));
-    const extra = Math.max(0, Math.ceil((listed.length - firstPage) / perPage));
-    for (let n = 0; n < extra; n++) newPage({ front: true });
+    let cy = y;
+    for (const s of listed) {
+      const depth = entryLines(s).length * entryLeading;
+      if (cy + depth > bottom && cy > top) { newPage({ front: true }); cy = top; }
+      cy += depth;
+    }
   }
 
   // ── Body ─────────────────────────────────────────────────────
@@ -370,8 +430,9 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
       newRecto({ opening: true });
       if (bodyStart < 0) bodyStart = pages.length - 1;
       sectionPages.push({ title: section.title, kind: 'part', page: pages.length - 1 });
-      wrap(section.title.toLocaleUpperCase(), size * 1.6)
-        .forEach((l, n) => centred(l, pageH / 3 + n * size * 2, size * 1.6));
+      const partTitle = section.title.toLocaleUpperCase();
+      const partSize = headingSize(partTitle, size * 1.6);
+      wrap(partTitle, partSize).forEach((l, n) => centred(l, pageH / 3 + n * size * 2, partSize));
       afterPart = true;
       if (section.blocks.length) { newPage(); blocks(section.blocks, false); }
       return;
@@ -396,17 +457,16 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
     let cy = contentsY;
     const pageLeft = (p: number) => (p % 2 === 0 ? inside : outside);
     for (const entry of sectionPages) {
-      if (cy + leading * 1.25 > bottom) { at += 1; page = pages[at]; cy = top; }
+      const lines = entryLines(entry);
+      if (cy + lines.length * entryLeading > bottom && cy > top) { at += 1; page = pages[at]; cy = top; }
       const folio = String(entry.page - bodyStart + 1);
       const x = pageLeft(at);
-      const numW = measure(folio, size, false, false);
-      const label = entry.kind === 'part' ? entry.title.toLocaleUpperCase() : entry.title;
-      const avail = textW - numW - size;
-      let shown = label;
-      while (shown.length > 1 && measure(shown, size, false, false) > avail) shown = `${shown.slice(0, -2)}…`;
-      page.ops.push({ t: 'text', x, y: cy + size, text: shown, size, bold: false, italic: false, underline: false });
-      page.ops.push({ t: 'text', x: x + textW - numW, y: cy + size, text: folio, size, bold: false, italic: false, underline: false });
-      cy += leading * 1.25;
+      for (const l of lines) {
+        text(x, cy + size, l, size);
+        cy += entryLeading;
+      }
+      // The page number closes the entry's last line.
+      text(x + textW - measure(folio, size, false, false), cy - entryLeading + size, folio, size);
     }
   }
 
@@ -414,20 +474,31 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
 }
 
 /** Running heads and folios: the furniture of every body page with text on it. */
-export function pageFurniture(layout: BookPdfLayout, book: Book, trim: TrimSize): Array<Op[]> {
-  const pageW = trim.width * PT;
-  const pageH = trim.height * PT;
+export function pageFurniture(layout: BookPdfLayout, book: Book, trim: TrimSize, largePrint = false): Array<Op[]> {
+  const { pageW, head, folio } = bookMetrics(trim, largePrint);
   return layout.pages.map((p, i) => {
     if (p.front || i < layout.bodyStart || !p.ops.length) return [];
     const ops: Op[] = [];
-    const folio = String(i - layout.bodyStart + 1);
-    ops.push({ t: 'text', x: pageW / 2, y: pageH - 0.45 * PT, text: folio, size: 9, bold: false, italic: false, underline: false });
+    const number = String(i - layout.bodyStart + 1);
+    ops.push({ t: 'text', x: pageW / 2, y: folio.y, text: number, size: folio.size, bold: false, italic: false, underline: false });
     if (!p.opening) {
-      const head = (i % 2 === 1 ? book.author || book.title : book.title).toLocaleUpperCase();
-      ops.push({ t: 'text', x: pageW / 2, y: 0.5 * PT, text: head, size: 8, bold: false, italic: false, underline: false });
+      const name = i % 2 === 1 ? book.author || book.title : book.title;
+      // Capitals are harder to read with low vision, so large print leaves the name as written.
+      ops.push({ t: 'text', x: pageW / 2, y: head.y, text: largePrint ? name : name.toLocaleUpperCase(), size: head.size, bold: false, italic: false, underline: false });
     }
     return ops;
   });
+}
+
+/** The text, cut short with an ellipsis until it fits. */
+function shorten(text: string, fits: (s: string) => boolean): string {
+  const chars = [...text];
+  let shown = text;
+  while (chars.length > 1 && !fits(shown)) {
+    chars.pop();
+    shown = `${chars.join('').trimEnd()}…`;
+  }
+  return shown;
 }
 
 /** Every string the book draws, with its style, so the fonts it needs are embedded. */
@@ -472,14 +543,17 @@ export async function bookToPdf(book: Book, opts: BookPdfOptions): Promise<Uint8
   };
 
   const result = layoutBook(book, opts, measure);
-  const furniture = pageFurniture(result, book, opts.trim);
+  const furniture = pageFurniture(result, book, opts.trim, opts.largePrint);
+  const { textW } = bookMetrics(opts.trim, opts.largePrint);
   pdf.setLineWidth(0.5);
   result.pages.forEach((p, i) => {
     if (i > 0) pdf.addPage();
     for (const op of p.ops) drawOp(pdf, op, out, measure);
     for (const op of furniture[i]) {
       // Furniture is centred on the page; its x is the centre.
-      if (op.t === 'text') drawOp(pdf, { ...op, x: op.x - measure(op.text, op.size, false, false) / 2 }, out, measure);
+      if (op.t !== 'text') continue;
+      const shown = shorten(op.text, (s) => measure(s, op.size, false, false) <= textW);
+      drawOp(pdf, { ...op, text: shown, x: op.x - measure(shown, op.size, false, false) / 2 }, out, measure);
     }
   });
 
