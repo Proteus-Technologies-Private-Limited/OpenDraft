@@ -53,11 +53,11 @@ jobs:
           Start-Process explorer 'C:\Scripts'; Start-Sleep 8
           [Windows.Forms.SendKeys]::SendWait('% x'); Start-Sleep 3
           [Windows.Forms.SendKeys]::SendWait('%p'); Start-Sleep 5; Shot 'explorer0'
-          Click 380 217; Start-Sleep 6; Shot 'explorer1'
+          Click 230 200; Start-Sleep 6; Shot 'explorer1'
           Get-Process prevhost,explorer -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,StartTime
-          Click 380 245; Start-Sleep 6; Shot 'explorer2'
+          Click 215 171; Start-Sleep 6; Shot 'explorer2'
           [W.M]::SetCursorPos(850,450); 1..5 | % { [W.M]::mouse_event(0x800,0,0,-120,0); Start-Sleep -m 200 }; Start-Sleep 3; Shot 'explorer3'
-          Click 380 217; Start-Sleep 5; Shot 'explorer4'
+          Click 230 200; Start-Sleep 5; Shot 'explorer4'
           Stop-Process -Name prevhost -Force -ErrorAction SilentlyContinue
           cargo test --locked --test explorer --no-run
           $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','--ignored','--nocapture' -PassThru -NoNewWindow
@@ -89,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:

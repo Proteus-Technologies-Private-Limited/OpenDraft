@@ -37,7 +37,10 @@ const WIDTH_STEP: i32 = TWIPS_PER_INCH / 4;
 /// Objects and locks Windows still holds; the DLL stays loaded while any are.
 static HELD: AtomicU32 = AtomicU32::new(0);
 
-#[implement(IPreviewHandler, IPreviewHandlerVisuals, IInitializeWithStream, IObjectWithSite, IOleWindow)]
+/// Not agile: COM must bring every call to the thread that made the object. By
+/// default the crate lets calls in on any thread, and the control would then
+/// belong to one that never reads its messages.
+#[implement(IPreviewHandler, IPreviewHandlerVisuals, IInitializeWithStream, IObjectWithSite, IOleWindow, Agile = false)]
 struct PreviewHandler {
     script: RefCell<Option<Script>>,
     site: RefCell<Option<IUnknown>>,
@@ -277,7 +280,7 @@ impl IOleWindow_Impl for PreviewHandler_Impl {
     }
 }
 
-#[implement(IClassFactory)]
+#[implement(IClassFactory, Agile = false)]
 struct Factory;
 
 impl IClassFactory_Impl for Factory_Impl {

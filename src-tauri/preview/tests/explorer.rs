@@ -8,7 +8,7 @@ use std::ffi::c_void;
 use windows::core::{w, Interface, GUID, HRESULT, HSTRING, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::System::Com::{
-    CLSIDFromString, CoCreateInstance, CoInitializeEx, IClassFactory, CLSCTX_LOCAL_SERVER, COINIT_APARTMENTTHREADED,
+    CLSIDFromString, CoCreateInstance, CoInitializeEx, IAgileObject, IClassFactory, CLSCTX_LOCAL_SERVER, COINIT_APARTMENTTHREADED,
 };
 use windows::Win32::UI::Shell::PropertiesSystem::IInitializeWithStream;
 use windows::Win32::UI::Shell::{
@@ -150,6 +150,13 @@ fn show_a_script(handler: IPreviewHandler) {
         assert!(handler.DoPreview().is_err());
         DestroyWindow(window).unwrap();
     }
+}
+
+/// An agile object is called on whatever thread a call arrives on, and in
+/// Windows' preview process its window then hangs.
+#[test]
+fn stays_on_its_own_thread() {
+    assert!(handler().cast::<IAgileObject>().is_err());
 }
 
 #[test]
