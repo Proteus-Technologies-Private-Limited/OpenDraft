@@ -53,7 +53,21 @@
     "noParagraph": "Coloca primero el cursor en un párrafo.",
     "changedMeanwhile": "El párrafo cambió mientras esto estaba abierto. Vuelve a abrir su historial.",
     "restored": "Párrafo restaurado. Deshacer recupera el texto más reciente.",
-    "failed": "No se pudo leer el historial de este párrafo."
+    "failed": "No se pudo leer el historial de este párrafo.",
+    "thisParagraph": "Este párrafo",
+    "cutLines": "Líneas cortadas",
+    "wasIn": "Estaba en {{scene}}",
+    "cutThenBack": "Se cortó después de este punto de control y luego se recuperó.",
+    "cutAfter": "Cortado después de «{{message}}» · {{date}}",
+    "earlierText": "Texto anterior",
+    "putBack": "Volver a poner",
+    "backIn": "Líneas recuperadas. Deshacer las quita otra vez.",
+    "putBackFailed": "No se pudieron recuperar estas líneas.",
+    "noCuts": "No se ha cortado nada de estos puntos de control.",
+    "findCut": "Buscar una línea cortada",
+    "noCutFound": "Ninguna línea cortada coincide.",
+    "showMore": "Mostrar más",
+    "scriptChanged": "El guion cambió mientras esto estaba abierto. Vuelve a abrir el historial."
   },
   "readerCopies": {
     "title": "Copias de lectura",
@@ -160,6 +174,50 @@
     "failed": "No se pudo crear el documento de pitch: {{message}}",
     "save": "Guardar PDF…"
   },
+  "coverage": {
+    "title": "Informe de lectura",
+    "intro": "Un informe de lectura de este guion, rellenado con lo que ya dicen el guion y su proyecto. Lo que dejes vacío no aparece en el informe.",
+    "keptNote": "El informe se guarda en el guion, así que pueden leerlo tus colaboradores y cualquiera a quien envíes el archivo del guion.",
+    "notKeptNote": "No puedes editar este guion, así que el informe no se guarda en él. Guárdalo en un archivo antes de cerrar.",
+    "keepFailed": "No se pudo guardar el informe en el guion. Guárdalo en un archivo antes de cerrar.",
+    "format": "Formato",
+    "draft": "Borrador",
+    "setting": "Ambientación",
+    "period": "Época",
+    "reader": "Lector",
+    "date": "Fecha",
+    "comments": "Comentarios",
+    "commentsHint": "Qué funciona, qué no y por qué",
+    "ratings": "Valoraciones",
+    "area": {
+      "premise": "Premisa",
+      "structure": "Estructura",
+      "character": "Personajes",
+      "dialogue": "Diálogos",
+      "pacing": "Ritmo",
+      "marketability": "Potencial comercial"
+    },
+    "rating": {
+      "excellent": "Excelente",
+      "good": "Bueno",
+      "fair": "Aceptable",
+      "poor": "Flojo",
+      "none": "Sin valorar"
+    },
+    "scriptVerdict": "Veredicto sobre el guion",
+    "writerVerdict": "Veredicto sobre el guionista",
+    "verdict": {
+      "pass": "Rechazar",
+      "consider": "Considerar",
+      "recommend": "Recomendar",
+      "none": "Sin decidir"
+    },
+    "includeCharacters": "Incluir los personajes principales",
+    "clear": "Vaciar informe",
+    "clearConfirm": "¿Vaciar este informe? Tus valoraciones, comentarios y veredictos se eliminarán del guion.",
+    "saveWord": "Guardar Word…",
+    "failed": "No se pudo crear el informe de lectura: {{message}}"
+  },
   "submission": {
     "title": "Paquete de envío",
     "intro": "Lo que suele pedir una consulta: el guion en PDF, un resumen de una página y una carta de presentación, guardados juntos en un archivo ZIP.",
@@ -228,6 +286,51 @@
       "type": "Paquete de consulta",
       "status": "Preparado",
       "notes": "Archivos: {{files}}"
+    },
+    "play": {
+      "intro": "Lo que suele pedir un teatro o un concurso: el guion en PDF, un resumen de una página, una carta de presentación y tu currículum teatral, guardados juntos en un archivo ZIP.",
+      "resumeTitle": "Currículum teatral",
+      "resumeHint": "Se guarda en este dispositivo y sirve para todas las obras que envíes. Se imprime con lo más reciente primero y los montajes de cada obra juntos bajo su título.",
+      "resumeEmpty": "Añade al menos una entrada con título para incluir el currículum.",
+      "letterLong": "Una carta de presentación debería caber en una página.",
+      "letterTip": "Antes de enviarla, añade una línea sobre por qué la obra encaja en este teatro.",
+      "column": {
+        "section": "Sección",
+        "kind": "Tipo",
+        "where": "Teatro, editorial o escuela",
+        "year": "Año",
+        "title": "Título"
+      },
+      "entry": "Entrada {{number}}",
+      "add": "+ Añadir entrada",
+      "remove": "Quitar entrada",
+      "section": {
+        "fullLength": "Obras largas",
+        "short": "Obras breves",
+        "award": "Premios y reconocimientos",
+        "publication": "Publicaciones",
+        "education": "Formación",
+        "other": "Docencia y otros trabajos"
+      },
+      "kind": {
+        "production": "Montaje",
+        "workshop": "Taller",
+        "reading": "Lectura"
+      },
+      "letterText": {
+        "intro": "Presento {{title}} para su consideración.",
+        "introGenre": "Presento {{title}} ({{genre}}) para su consideración.",
+        "runningTime": "Duración: unos {{minutes}} min",
+        "characters": "Personajes con diálogo: {{number}}",
+        "history": "Historial de montajes: {{history}}",
+        "scriptIncluded": "Se incluye el guion.",
+        "resumeIncluded": "Se incluye mi currículum teatral.",
+        "thanks": "Gracias por su tiempo."
+      },
+      "logType": "Envío de obra de teatro",
+      "letterOption": "Carta de presentación (texto, para pegar en un correo)",
+      "letter": "Carta de presentación",
+      "resume": "Currículum teatral (PDF)"
     }
   },
   "pdfNotes": {
@@ -255,5 +358,66 @@
       "comment": "Comentario",
       "other": "Anotación"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Versiones de escena",
+    "versionsIntro": "Escenas con más de una versión. La versión visible es la que está en el guion.",
+    "versionsEmpty": "Ninguna escena tiene otra versión todavía. Añade una con {{path}}.",
+    "number": "Escena",
+    "heading": "Encabezado",
+    "version": "Versión",
+    "versionOf": "{{version}} de {{count}}",
+    "previous": "Versión anterior de {{heading}}",
+    "next": "Versión siguiente de {{heading}}",
+    "goTo": "Ir a la escena {{number}}",
+    "copy": "Copiar al portapapeles",
+    "copyFailed": "No se pudo copiar la lista",
+    "copied": "Lista copiada"
+  },
+  "dubbing": {
+    "title": "Lista de diálogos y paquete de doblaje",
+    "intro": "Para quienes subtitulan o doblan el programa terminado. Los tiempos se estiman a partir del guion, o se toman de las filas de un guion AV, así que hay que sincronizarlos con el montaje.",
+    "include": "Incluir",
+    "list": "Lista de diálogos",
+    "listHint": "Cada línea con su inicio y su fin, personaje, escena y notas para el traductor, y el texto que aparece en pantalla.",
+    "glossary": "Glosario de nombres",
+    "glossaryHint": "Personajes, lugares y otros nombres que se dicen en voz alta, cómo pronunciarlos y una columna para la traducción.",
+    "asRecorded": "Guion de grabación",
+    "asRecordedHint": "Las mismas líneas con columnas vacías para la traducción y las palabras grabadas, para que las rellene el estudio de doblaje.",
+    "target": "Idioma del doblaje",
+    "noTarget": "Sin elegir",
+    "frameRate": "Fotogramas por segundo",
+    "dropFrame": "{{rate}} drop-frame",
+    "start": "El programa empieza en",
+    "startInvalid": "Escribe el inicio como horas:minutos:segundos:fotogramas, por ejemplo 01:00:00:00.",
+    "empty": "No hay diálogos que listar.",
+    "untimed": "Líneas sin tiempo, porque su fila no tiene duración: {{number}}",
+    "daptHint": "DAPT es el formato abierto del W3C que leen las herramientas de doblaje. Solo contiene la lista de diálogos.",
+    "saveDapt": "Guardar DAPT (.ttml)…",
+    "saveExcel": "Guardar Excel (.xlsx)…",
+    "failed": "No se pudo guardar el paquete de doblaje: {{message}}",
+    "fileSuffix": "Paquete de doblaje",
+    "about": "Acerca de",
+    "script": "Guion",
+    "originalLanguage": "Idioma original",
+    "times": "Tiempos",
+    "estimate": "Estimados a partir del guion. Sincronízalos con el montaje final.",
+    "in": "Entrada",
+    "out": "Salida",
+    "seen": "En pantalla o fuera",
+    "on": "En pantalla",
+    "off": "Fuera",
+    "original": "Diálogo original",
+    "translation": "Traducción",
+    "recorded": "Texto grabado",
+    "name": "Nombre",
+    "kind": "Tipo",
+    "otherName": "Otro nombre",
+    "say": "Pronunciación",
+    "first": "Primera escena",
+    "onScreenText": "Texto en pantalla",
+    "sung": "Cantado",
+    "overlap": "Al mismo tiempo que {{name}}",
+    "inLanguage": "En {{language}}"
   }
 }

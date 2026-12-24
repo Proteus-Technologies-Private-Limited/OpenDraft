@@ -104,6 +104,7 @@
     "wordImportFailed": "Word import failed: {{message}}",
     "documentClosed": "Document closed",
     "exportFailed": "Export failed: {{message}}",
+    "audioDescriptionLong": "Saved. Descriptions longer than the gap before the next line: {{count}}. They are marked in the file to shorten.",
     "preparingPagesShare": "Preparing the pages — choose Print in the share sheet.",
     "preparingPages": "Preparing the pages for printing…",
     "openedPagesAsPdf": "Opened the pages as a PDF — print them from there.",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "You'll only be told about stable releases.",
     "revisionMarksCleared": "Revision marks cleared",
     "clearRevisionMarksFailed": "Could not clear revision marks: {{message}}",
-    "switchWindowFailed": "Could not switch windows: {{message}}"
+    "switchWindowFailed": "Could not switch windows: {{message}}",
+    "noFormattingToRemove": "No formatting to remove here",
+    "removeFormattingSuggesting": "While suggesting, Remove Formatting proposes taking off bold, italic, underline, strikethrough, subscript and superscript. Color, size, font and highlight can't be suggested."
   },
   "dialogs": {
     "saveToFileTitle": "Save to File",
@@ -178,6 +181,10 @@
     "pdfWithWatermarkOrPasswordTip": "A watermark on every page — one copy per recipient — and an optional password",
     "sidesSelectedPages": "Sides & Selected Pages…",
     "sidesSelectedPagesTip": "Chosen scenes, or every page with a character, location or tag, keeping their page numbers",
+    "exportScriptFile": "Script File",
+    "exportBookGroup": "Book",
+    "exportStory": "Story and Production",
+    "exportSubmissions": "Submissions and Pitch",
     "exportOutline": "Outline…",
     "exportOutlineTip": "Scene numbers, headings and synopses, by act or section, as Markdown or PDF",
     "exportBeatBoard": "Beat Board…",
@@ -190,15 +197,24 @@
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "exportPitch": "Pitch Document…",
     "exportPitchTip": "The project on a few landscape pages to send or present: logline, story, characters with their pictures, and the writer",
+    "exportCoverage": "Script Coverage…",
+    "exportCoverageTip": "A reader’s report on the script: logline, synopsis, comments, a ratings grid, and Pass, Consider or Recommend",
     "subtitlesSrt": "Subtitles (.srt)",
     "subtitlesVtt": "Subtitles (.vtt)",
     "subtitlesTip": "Each spoken line as a timed caption: from the row durations in an AV script, from the runtime estimate in a screenplay",
+    "captionsMenu": "Subtitles, Captions and Dubbing",
+    "sdhSrt": "Captions for Deaf and Hard of Hearing (.srt)",
+    "sdhVtt": "Captions for Deaf and Hard of Hearing (.vtt)",
+    "sdhTip": "Subtitles with speaker names, sung lines marked ♪ and sounds in [brackets], for deaf and hard-of-hearing viewers",
+    "audioDescription": "Audio Description Script (.ttml)",
+    "audioDescriptionTip": "What is seen, from the scene headings and action, placed between the lines of dialogue for an audio describer (W3C TTML2)",
     "avSpreadsheet": "AV Spreadsheet (.xlsx)",
     "avSpreadsheet2": "AV Spreadsheet (.csv)",
     "avPlainText": "AV Plain Text (.txt)",
     "versions": "Versions",
     "checkIn": "Check In…",
     "versionHistory": "Version History",
+    "drafts": "Drafts…",
     "readerCopies": "Share a Reader Copy…",
     "compareWithVersion": "Compare with Version…",
     "compareWithFile": "Compare with File…",
@@ -227,7 +243,11 @@
     "exportTableReadAudio": "Table Read Audio…",
     "exportTableReadAudioTip": "The script recorded in its Table Read voices, as an MP3 or as a talking book (EPUB) whose text highlights as it is read",
     "exportBook": "Book (EPUB or Print PDF)…",
-    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF"
+    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF",
+    "exportDubbing": "Dialogue List and Dubbing Pack…",
+    "exportDubbingTip": "Every line with timecodes, a glossary of names and a script to record from, for subtitling and dubbing",
+    "bookDetails": "Book Details (ONIX, JSON-LD)…",
+    "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites"
   },
   "edit": {
     "edit": "Edit",
@@ -262,7 +282,9 @@
     "spellCheck": "Spell Check…",
     "autoWritingSuggestions": "Auto Writing Suggestions",
     "writingSuggestions": "Writing Suggestions…",
-    "grammarSpellingSettings": "Grammar & Spelling Settings…"
+    "grammarSpellingSettings": "Grammar & Spelling Settings…",
+    "sceneVersions": "Scene Versions…",
+    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list"
   },
   "format": {
     "format": "Format",
@@ -329,7 +351,11 @@
     "lineSpacing": "Line Spacing…",
     "lineSpacingTip": "Open up the space between lines, and see the page count before you apply it",
     "draftStyle": "Draft Style…",
-    "draftStyleTip": "Switch between a spec draft and a production draft in one step"
+    "draftStyleTip": "Switch between a spec draft and a production draft in one step",
+    "removeFormatting": "Remove Formatting",
+    "removeFormattingMenu": "Remove Formatting…",
+    "allFormatting": "All formatting",
+    "removeFormattingTip": "Take bold, italics, underline, highlight, color, size and font off the selection, or off the whole line when nothing is selected. Notes, tags and revision marks stay."
   },
   "view": {
     "view": "View",
@@ -377,6 +403,8 @@
     "zoom": "Zoom ({{level}}%)",
     "storyMap": "Story Map",
     "storyMapTip": "The scenes as one strip, by page length or screen time",
+    "parallelOutline": "Outline Beside Script",
+    "parallelOutlineTip": "The outline as cards beside the script, each level with the pages it covers",
     "speed": "Speed",
     "splitScreen": "Split Screen",
     "sideBySide": "Side by Side",
@@ -396,7 +424,12 @@
     "collapseScenes": "Collapse Scenes",
     "toggleSceneFold": "Collapse or Expand This Scene",
     "collapseAllScenes": "Collapse All Scenes",
-    "expandAllScenes": "Expand All Scenes"
+    "expandAllScenes": "Expand All Scenes",
+    "midnight": "Midnight",
+    "midnightTip": "Dark pages in a softer gray, for a dim room",
+    "typewriterMarkOff": "No Writing-Line Mark",
+    "typewriterMarkUnderline": "Underline the Writing Line",
+    "typewriterMarkFrame": "Frame the Writing Line"
   },
   "tools": {
     "tools": "Tools",
@@ -431,8 +464,12 @@
     "clearRevisionMarks": "Clear Revision Marks…",
     "revisionSettings": "Revision Settings…",
     "revisionSettingsTip": "The revision mark, a mark for each revision, and colored pages",
+    "revisionCoverSheet": "Revision Cover Sheet…",
+    "revisionCoverSheetTip": "A memo for each revision color: its changed pages, new scenes and omitted scenes, as a PDF",
     "showSceneNumbers": "Show Scene Numbers",
     "lockSceneNumbers": "Lock Scene Numbers",
+    "letterScenes": "Letter Scenes (A, B, C)",
+    "letterScenesTip": "Name scenes A, B, C, as multi-camera scripts do. Locked numbers stay as they are.",
     "omitScene": "Omit Scene",
     "showElementNumbers": "Show Element Numbers",
     "lockElementNumbers": "Lock Element Numbers",

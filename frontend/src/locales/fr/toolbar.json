@@ -108,6 +108,7 @@
     "superscript": "Exposant",
     "textColor": "Couleur du texte",
     "highlightColor": "Couleur de surlignage",
+    "noHighlight": "Aucun surlignage",
     "alignLeft": "Aligner à gauche",
     "alignCenter": "Centrer",
     "alignRight": "Aligner à droite",

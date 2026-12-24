@@ -8,10 +8,12 @@ describe('accessibility preferences', () => {
   it('reads each field on its own, so one bad value keeps the rest', () => {
     expect(parseAccessibility(null)).toEqual(DEFAULT_ACCESSIBILITY);
     expect(parseAccessibility('not json')).toEqual(DEFAULT_ACCESSIBILITY);
-    expect(parseAccessibility(JSON.stringify({ contrast: 'loud', textSpacing: true, singleKeyShortcuts: 'no' })))
+    expect(parseAccessibility(JSON.stringify({ contrast: 'loud', textSpacing: true, singleKeyShortcuts: 'no', largeToolbarIcons: 1 })))
       .toEqual({ ...DEFAULT_ACCESSIBILITY, textSpacing: true });
     expect(parseAccessibility(JSON.stringify({ contrast: 'more', announceNavigation: false })))
       .toEqual({ ...DEFAULT_ACCESSIBILITY, contrast: 'more', announceNavigation: false });
+    expect(parseAccessibility(JSON.stringify({ caretColor: 'red; x' }))).toEqual(DEFAULT_ACCESSIBILITY);
+    expect(parseAccessibility(JSON.stringify({ caretColor: '#00AA33' })).caretColor).toBe('#00AA33');
   });
 
   it('follows the system contrast only when asked to', () => {
@@ -23,12 +25,21 @@ describe('accessibility preferences', () => {
 
   it('puts the visual preferences on the root element', () => {
     const attrs: Record<string, string> = {};
-    const root = { setAttribute: (k: string, v: string) => { attrs[k] = v; } };
-    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, contrast: 'system', textSpacing: true }, root, true);
-    expect(attrs).toEqual({ 'data-contrast': 'more', 'data-text-spacing': 'on', 'data-reading-font': 'script' });
+    const vars: Record<string, string> = {};
+    const root = {
+      setAttribute: (k: string, v: string) => { attrs[k] = v; },
+      style: {
+        setProperty: (k: string, v: string | null) => { vars[k] = v ?? ''; },
+        removeProperty: (k: string) => { const v = vars[k] ?? ''; delete vars[k]; return v; },
+      },
+    };
+    applyAccessibility({ ...DEFAULT_ACCESSIBILITY, contrast: 'system', textSpacing: true, largeToolbarIcons: true, caretColor: '#e11d48' }, root, true);
+    expect(attrs).toEqual({ 'data-contrast': 'more', 'data-text-spacing': 'on', 'data-large-icons': 'on', 'data-reading-font': 'script' });
+    expect(vars).toEqual({ '--od-caret-color': '#e11d48' });
     // The default is standard, even when the system asks for more contrast.
     applyAccessibility(DEFAULT_ACCESSIBILITY, root, true);
-    expect(attrs).toEqual({ 'data-contrast': 'standard', 'data-text-spacing': 'off', 'data-reading-font': 'script' });
+    expect(attrs).toEqual({ 'data-contrast': 'standard', 'data-text-spacing': 'off', 'data-large-icons': 'off', 'data-reading-font': 'script' });
+    expect(vars).toEqual({});
     applyAccessibility({ ...DEFAULT_ACCESSIBILITY, readingFont: 'opendyslexic' }, root, false);
     expect(attrs['data-reading-font']).toBe('opendyslexic');
   });

@@ -486,6 +486,8 @@
       "_beats": "বিট",
       "_beatColumns": "বিট বোর্ডের কলাম",
       "_plotlines": "প্লটলাইন",
+      "_drafts": "খসড়া",
+      "_currentDraft": "বর্তমান খসড়া",
       "_revisionHistory": "রিভিশন ইতিহাস",
       "_titlePage": "টাইটেল পেজ",
       "setting": "স্ক্রিপ্ট সেটিং"

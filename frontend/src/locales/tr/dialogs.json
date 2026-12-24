@@ -52,7 +52,21 @@
     "noParagraph": "Önce imleci bir paragrafa koyun.",
     "changedMeanwhile": "Bu pencere açıkken paragraf değişti. Geçmişini yeniden açın.",
     "restored": "Paragraf geri getirildi. Geri al daha yeni metni geri getirir.",
-    "failed": "Bu paragrafın geçmişi okunamadı."
+    "failed": "Bu paragrafın geçmişi okunamadı.",
+    "thisParagraph": "Bu paragraf",
+    "cutLines": "Kesilen satırlar",
+    "wasIn": "Bulunduğu sahne: {{scene}}",
+    "cutThenBack": "Bu kontrol noktasından sonra kesildi, sonra geri getirildi.",
+    "cutAfter": "“{{message}}” noktasından sonra kesildi · {{date}}",
+    "earlierText": "Önceki metin",
+    "putBack": "Geri koy",
+    "backIn": "Satırlar geri kondu. Geri al onları yeniden çıkarır.",
+    "putBackFailed": "Bu satırlar geri konamadı.",
+    "noCuts": "Bu kontrol noktalarından hiçbir şey kesilmemiş.",
+    "findCut": "Kesilen bir satırı bul",
+    "noCutFound": "Eşleşen kesilmiş satır yok.",
+    "showMore": "Daha fazla göster",
+    "scriptChanged": "Bu pencere açıkken senaryo değişti. Geçmişi yeniden açın."
   },
   "readerCopies": {
     "title": "Okuma kopyaları",
@@ -156,6 +170,50 @@
     "failed": "Sunum dosyası oluşturulamadı: {{message}}",
     "save": "PDF olarak kaydet…"
   },
+  "coverage": {
+    "title": "Senaryo Değerlendirme Raporu",
+    "intro": "Bu senaryo için, senaryoda ve projede zaten yazanlarla doldurulmuş bir okur raporu. Boş bıraktıklarınız rapora girmez.",
+    "keptNote": "Rapor senaryonun içinde saklanır; ortak çalışanlar ve senaryo dosyasını gönderdiğiniz herkes okuyabilir.",
+    "notKeptNote": "Bu senaryoyu düzenleyemediğiniz için rapor içinde saklanmaz. Kapatmadan önce raporu bir dosyaya kaydedin.",
+    "keepFailed": "Rapor senaryoda saklanamadı. Kapatmadan önce bir dosyaya kaydedin.",
+    "format": "Biçim",
+    "draft": "Taslak",
+    "setting": "Mekân",
+    "period": "Dönem",
+    "reader": "Okur",
+    "date": "Tarih",
+    "comments": "Yorumlar",
+    "commentsHint": "Neler işliyor, neler işlemiyor ve neden",
+    "ratings": "Puanlama",
+    "area": {
+      "premise": "Fikir",
+      "structure": "Yapı",
+      "character": "Karakterler",
+      "dialogue": "Diyalog",
+      "pacing": "Tempo",
+      "marketability": "Ticari potansiyel"
+    },
+    "rating": {
+      "excellent": "Mükemmel",
+      "good": "İyi",
+      "fair": "Orta",
+      "poor": "Zayıf",
+      "none": "Puanlanmadı"
+    },
+    "scriptVerdict": "Senaryo kararı",
+    "writerVerdict": "Yazar kararı",
+    "verdict": {
+      "pass": "Ret",
+      "consider": "Değerlendir",
+      "recommend": "Tavsiye et",
+      "none": "Karar verilmedi"
+    },
+    "includeCharacters": "Ana karakterleri listele",
+    "clear": "Raporu Temizle",
+    "clearConfirm": "Bu rapor temizlensin mi? Puanlarınız, yorumlarınız ve kararlarınız senaryodan kaldırılır.",
+    "saveWord": "Word Olarak Kaydet…",
+    "failed": "Değerlendirme raporu oluşturulamadı: {{message}}"
+  },
   "submission": {
     "title": "Gönderim paketi",
     "intro": "Bir başvurunun genelde istediği: PDF olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP dosyasında.",
@@ -223,6 +281,51 @@
       "type": "Başvuru paketi",
       "status": "Hazırlandı",
       "notes": "Dosyalar: {{files}}"
+    },
+    "play": {
+      "intro": "Bir tiyatronun veya yarışmanın genellikle istedikleri: PDF olarak senaryo, tek sayfalık özet, tanıtım mektubu ve tiyatro özgeçmişiniz, tek bir ZIP dosyasında.",
+      "resumeTitle": "Tiyatro özgeçmişi",
+      "resumeHint": "Bu cihazda saklanır ve gönderdiğiniz her oyun için kullanılır. En yeniler önce basılır, her oyunun yapımları adının altında toplanır.",
+      "resumeEmpty": "Özgeçmişi eklemek için adı olan en az bir kayıt ekleyin.",
+      "letterLong": "Tanıtım mektubu bir sayfaya sığmalıdır.",
+      "letterTip": "Göndermeden önce oyunun bu tiyatroya neden uygun olduğunu anlatan bir satır ekleyin.",
+      "column": {
+        "section": "Bölüm",
+        "kind": "Tür",
+        "where": "Tiyatro, yayınevi veya okul",
+        "year": "Yıl",
+        "title": "Başlık"
+      },
+      "entry": "Kayıt {{number}}",
+      "add": "+ Kayıt ekle",
+      "remove": "Kaydı kaldır",
+      "section": {
+        "fullLength": "Uzun oyunlar",
+        "short": "Kısa oyunlar",
+        "award": "Ödüller",
+        "publication": "Yayınlar",
+        "education": "Eğitim",
+        "other": "Öğretmenlik ve diğer işler"
+      },
+      "kind": {
+        "production": "Yapım",
+        "workshop": "Atölye",
+        "reading": "Okuma"
+      },
+      "letterText": {
+        "intro": "Değerlendirmeniz için gönderiyorum: {{title}}.",
+        "introGenre": "Değerlendirmeniz için gönderiyorum: {{title}} ({{genre}}).",
+        "runningTime": "Süre: yaklaşık {{minutes}} dk",
+        "characters": "Konuşan karakterler: {{number}}",
+        "history": "Yapım geçmişi: {{history}}",
+        "scriptIncluded": "Senaryo ektedir.",
+        "resumeIncluded": "Tiyatro özgeçmişim ektedir.",
+        "thanks": "Zaman ayırdığınız için teşekkür ederim."
+      },
+      "logType": "Oyun başvurusu",
+      "letterOption": "Tanıtım mektubu (e-postaya yapıştırmak için metin)",
+      "letter": "Tanıtım mektubu",
+      "resume": "Tiyatro özgeçmişi (PDF)"
     }
   },
   "pdfNotes": {
@@ -250,5 +353,66 @@
       "comment": "Yorum",
       "other": "İşaret"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Sahne sürümleri",
+    "versionsIntro": "Birden fazla sürümü olan sahneler. Görünen sürüm senaryodaki sürümdür.",
+    "versionsEmpty": "Henüz başka sürümü olan sahne yok. {{path}} ile ekleyin.",
+    "number": "Sahne",
+    "heading": "Başlık",
+    "version": "Sürüm",
+    "versionOf": "{{version}} / {{count}}",
+    "previous": "{{heading}} için önceki sürüm",
+    "next": "{{heading}} için sonraki sürüm",
+    "goTo": "{{number}}. sahneye git",
+    "copy": "Panoya kopyala",
+    "copyFailed": "Liste kopyalanamadı",
+    "copied": "Liste kopyalandı"
+  },
+  "dubbing": {
+    "title": "Diyalog Listesi ve Dublaj Paketi",
+    "intro": "Bitmiş programa altyazı veya dublaj yapanlar için. Süreler senaryodan tahmin edilir ya da AV metninin satırlarından alınır; bu yüzden kurguyla eşitlenmeleri gerekir.",
+    "include": "Dahil et",
+    "list": "Diyalog listesi",
+    "listHint": "Her replik; başlangıcı ve bitişi, konuşanı, sahnesi ve çevirmen notlarıyla, ayrıca ekranda görünen metin.",
+    "glossary": "Ad sözlüğü",
+    "glossaryHint": "Karakterler, yerler ve yüksek sesle söylenen diğer adlar, nasıl söylendikleri ve çeviri için bir sütun.",
+    "asRecorded": "Kayıt metni",
+    "asRecordedHint": "Aynı replikler; çeviri ve kaydedilen sözler için dublaj stüdyosunun dolduracağı boş sütunlarla.",
+    "target": "Dublaj dili",
+    "noTarget": "Seçilmedi",
+    "frameRate": "Kare hızı",
+    "dropFrame": "{{rate}} drop-frame",
+    "start": "Program başlangıcı",
+    "startInvalid": "Başlangıcı saat:dakika:saniye:kare olarak yazın, örneğin 01:00:00:00.",
+    "empty": "Listelenecek diyalog yok.",
+    "untimed": "Satırının süresi olmadığı için zamanı olmayan replikler: {{number}}",
+    "daptHint": "DAPT, dublaj araçlarının okuduğu açık W3C biçimidir. Yalnızca diyalog listesini içerir.",
+    "saveDapt": "DAPT (.ttml) kaydet…",
+    "saveExcel": "Excel (.xlsx) kaydet…",
+    "failed": "Dublaj paketi kaydedilemedi: {{message}}",
+    "fileSuffix": "Dublaj Paketi",
+    "about": "Hakkında",
+    "script": "Senaryo",
+    "originalLanguage": "Özgün dil",
+    "times": "Süreler",
+    "estimate": "Senaryodan tahmin edildi. Bitmiş kurguyla eşitleyin.",
+    "in": "Giriş",
+    "out": "Çıkış",
+    "seen": "Ekranda veya ekran dışı",
+    "on": "Ekranda",
+    "off": "Ekran dışı",
+    "original": "Özgün diyalog",
+    "translation": "Çeviri",
+    "recorded": "Kaydedilen metin",
+    "name": "Ad",
+    "kind": "Tür",
+    "otherName": "Diğer ad",
+    "say": "Söyleniş",
+    "first": "İlk sahne",
+    "onScreenText": "Ekrandaki metin",
+    "sung": "Şarkı olarak",
+    "overlap": "{{name}} ile aynı anda",
+    "inLanguage": "Dil: {{language}}"
   }
 }

@@ -18,12 +18,14 @@ A complete list of features in OpenDraft.
 - **Bookmarks** -- Name any line and jump back to it from the Navigator or Go to Page; saved with the script and shared with collaborators
 - **Element Numbering** -- Number any element, not only scene headings: every line of dialogue, every sound effect or shot. The format chooses which elements are numbered, what restarts each count (a scene heading, a new act, any element) and an optional prefix such as FX 1. Shown in the margin on screen, in print, PDF, Word and Final Draft
 - **Podcast format** -- Scripted podcast and audio fiction, with every line of dialogue numbered for the recording session and FX and music cues numbered on their own
+- **BBC radio formats** -- BBC Radio Drama (Scene Style) and BBC Radio Sitcom (Cue Style): A4, numbered speeches beside the character name, F/X, GRAMS and ATMOS cues
 - **Comic Book format** -- Full comic and graphic novel scripts: pages spelled out (PAGE ONE), panels numbered on each page, captions and balloons lettered across the page
 - **Alternates** -- Keep other versions of a line of dialogue or action, or of a whole scene, beside it and switch between them; only the version showing prints and exports. During a live collaboration session the version shown stays editable, but adding, switching or deleting versions waits until the session ends (or you leave it), so two people switching at once cannot duplicate text
 - **Distraction-free writing** -- Clean, focused interface with minimal chrome
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
-- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
+- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics with words and pages over any period, kept on your device only
+- **Authorship Record** -- Script Statistics → Words Written → Authorship record saves a dated PDF of a saved script's writing sessions, words per day, check-ins with their version ids, Who Wrote What and a SHA-256 fingerprint of its text, made on the device with no network and no AI; it states that it is the writer's own record, not proof of authorship
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
 - **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
 - **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
@@ -60,8 +62,10 @@ A complete list of features in OpenDraft.
 ## Version Control
 
 - **Built-in Version History** -- Check in drafts at any point
+- **Every Line's History** -- Follow one paragraph back through the checkpoints, including moves between scenes, and find lines cut since any of them: each with its earlier wordings, the scene it was in and a button to put it back where it was
 - **Visual Diff** -- Compare any two versions side-by-side to see exactly what changed, with word-level marks for rewritten lines and moved lines and scenes detected
 - **Compare with File** -- See what a draft sent back to you changes (Final Draft, Fountain, Word, PDF or any format Import reads), in the same side-by-side diff, without opening it over your script
+- **Drafts and Passes** -- Keep every draft and pass of a script inside the script as a tree, go back to any of them, and read up to three side by side with linked scrolling and the changes marked
 - **Restore** -- Roll back to any previous draft instantly
 
 ## Backups
@@ -77,6 +81,7 @@ A complete list of features in OpenDraft.
 
 - **Real-time Co-editing** -- Multiple writers editing simultaneously with live cursors and presence
 - **Permissions** -- Invite collaborators with Co-Edit, Suggest or Read Only access; the collaboration server enforces Suggest and Read Only
+- **Invite Codes** -- Write together with no account on either side: give each person a code for Co-Edit or Read Only (up to 5 in use at a time, unless the server sets another number), and the script is end-to-end encrypted, so the server passes it on without being able to read it. The server has to have invite codes switched on
 - **Suggest Mode** -- Edits proposed rather than made: typed words underlined, deleted words struck through, new lines, joins and type changes marked, each signed by its author, to accept or reject one at a time or all at once. For a collaborator invited to suggest, or for yourself (Tools → Suggest Changes)
 - **Self-hosted** -- Run your own collaboration server for full privacy
 
@@ -91,6 +96,7 @@ A complete list of features in OpenDraft.
 - **OpenDraft (.odraft)** -- Lossless export: the script plus its notes, tags, beats, character profiles and images
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
 - **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
+- **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD
 - **Highland (.highland), WriterDuet (.wdz), Celtx (.celtx)** -- Import, for writers switching from those apps
 - **Open in place** -- Edit a `.fdx`, `.fountain`, `.fadein`, `.osf`, `.odraft` or `.txt` where it lives and save straight back to it, on desktop and mobile
 
@@ -110,7 +116,8 @@ A complete list of features in OpenDraft.
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
-- **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Breakdown Sheets…)
+- **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Story and Production → Breakdown Sheets…)
+- **Dialogue List and Dubbing Pack** -- Every line with timecodes at the programme's frame rate, a glossary of names with pronunciations, and an as-recorded script for the dubbing studio to fill in, as an Excel workbook; the dialogue list also as W3C DAPT (File → Export → Subtitles, Captions and Dubbing → Dialogue List and Dubbing Pack…)
 
 ## Production Output
 
@@ -119,6 +126,8 @@ A complete list of features in OpenDraft.
 - **Two Pages per Sheet** -- Sides and selected pages side by side on landscape paper, each page keeping its own numbers
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
 - **Password-Protected PDF** -- A password to open the file, and printing or copying switched off
+- **Revision Colors** -- The standard production cycle: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, Tan, then Double White, Double Blue and on to Triple Tan. Scripts already in revision keep the classic order (Cherry, then 2nd Blue to 2nd Green); Revision Settings switches between them
+- **Revision Cover Sheet** -- A memo for each revision color listing its changed pages (A-pages included), new scenes such as 42A and OMITTED scenes, exported as PDF (Tools → Production → Revision Cover Sheet)
 
 ## Windows & Files
 

@@ -486,6 +486,8 @@
       "_beats": "Beat",
       "_beatColumns": "Beat board column",
       "_plotlines": "Plotline",
+      "_drafts": "Draft",
+      "_currentDraft": "Current draft",
       "_revisionHistory": "Revision history",
       "_titlePage": "Title page",
       "setting": "Script setting"

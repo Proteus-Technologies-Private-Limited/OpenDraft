@@ -305,6 +305,18 @@ interface ParaInfo {
 }
 
 /**
+ * A numbered name as the exporter writes it (docxExporter, element numbers):
+ * tab, number, tab, then the name. The number belongs to the format, which
+ * works it out again; left in, it would become part of the character's name.
+ */
+function withoutHangingNumber(para: ParaInfo): ParaInfo {
+  const [lead, number, tab] = para.runs;
+  if (lead?.text !== '\t' || !number?.text.trim() || tab?.text !== '\t') return para;
+  const runs = para.runs.slice(3);
+  return { ...para, runs, plainText: runs.map((r) => r.text).join('') };
+}
+
+/**
  * Read a `<w:r>` into one or more runs.
  *
  * Returns an array rather than a single run because a `<w:br/>` splits the run:
@@ -454,7 +466,7 @@ function flattenBody(body: Element, styleMap: StyleMap, warnings: string[]): {
         leftLines.length === 1 && rightLines.length > 0
         && classifyByStyleName(rightLines[0].styleName) !== 'character'
       ) {
-        paragraphs.push({ ...leftLines[0], beside: 'name' });
+        paragraphs.push({ ...withoutHangingNumber(leftLines[0]), beside: 'name' });
         for (const para of rightLines) paragraphs.push({ ...para, beside: 'speech' });
       } else if (cellsInFirst.length === 2) {
         const leftStart = paragraphs.length;

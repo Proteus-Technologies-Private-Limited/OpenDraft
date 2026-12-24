@@ -106,6 +106,7 @@
     "superscript": "Superscript",
     "textColor": "Text Color",
     "highlightColor": "Highlight Color",
+    "noHighlight": "No highlight",
     "alignLeft": "Align Left",
     "alignCenter": "Align Center",
     "alignRight": "Align Right",

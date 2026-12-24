@@ -36,7 +36,7 @@
     "createFolderFailed": "Não foi possível criar a pasta: {{error}}",
     "chooseWritable": "Escolha primeiro uma pasta em que o OpenDraft possa gravar",
     "title": "Backups automáticos",
-    "webOnly": "Os backups programados gravam arquivos em uma pasta que você escolhe, o que exige o app OpenDraft — uma aba do navegador não consegue manter acesso a uma pasta. No navegador, use <strong>Arquivo → Exportar → OpenDraft (.odraft)</strong> para salvar uma cópia onde quiser.",
+    "webOnly": "Os backups programados gravam arquivos em uma pasta que você escolhe, o que exige o app OpenDraft — uma aba do navegador não consegue manter acesso a uma pasta. No navegador, use <strong>Arquivo → Exportar → Arquivo do roteiro → OpenDraft (.odraft)</strong> para salvar uma cópia onde quiser.",
     "description": "O OpenDraft pode salvar cópias com data e hora do seu roteiro em uma pasta de sua escolha enquanto você escreve. Cada projeto ganha uma pasta própria dentro dela, e a primeira cópia é gravada assim que você ativa esta opção. Os backups ficam fora do banco de dados do app, então sobrevivem mesmo que algo aconteça com ele. Isto é separado do <strong>Histórico de versões</strong>, que guarda pontos de restauração dentro do banco de dados.",
     "enable": "Fazer backup do meu trabalho automaticamente",
     "folder": "Pasta de backup",

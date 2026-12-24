@@ -502,6 +502,8 @@
       "_beats": "Beat du tableau",
       "_beatColumns": "Colonne du tableau de beats",
       "_plotlines": "Intrigue",
+      "_drafts": "Version de travail",
+      "_currentDraft": "Version de travail actuelle",
       "_revisionHistory": "Historique des révisions",
       "_titlePage": "Page de titre",
       "setting": "Réglage du scénario"

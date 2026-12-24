@@ -1,5 +1,5 @@
 {
-  "version": "21bf13eb88ff1ad8",
+  "version": "910613cad9a37d38",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "83c954b7c023b5ee"
+      "hash": "1e8140cb585b12f3"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "0adef01772d19229"
+      "hash": "61476298bd85fdf0"
     },
     {
       "slug": "title-page.html",
@@ -65,19 +65,19 @@
       "slug": "index-cards.html",
       "title": "Index Cards",
       "section": "Story Planning",
-      "hash": "3137cd8b37871239"
+      "hash": "49a6fb07a80521be"
     },
     {
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "ba7b72e0b5045649"
+      "hash": "737adf45f81ba843"
     },
     {
       "slug": "outline.html",
       "title": "Outline",
       "section": "Story Planning",
-      "hash": "72b39c977d181857"
+      "hash": "ad217d7ffc8efc62"
     },
     {
       "slug": "characters.html",
@@ -95,13 +95,13 @@
       "slug": "sidekick.html",
       "title": "Sidekick",
       "section": "Characters & Notes",
-      "hash": "8949db38f3f62bbe"
+      "hash": "1d8fcadb965ca3ad"
     },
     {
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "d6a1dab695702d17"
+      "hash": "7e2b5b533e4780f4"
     },
     {
       "slug": "table-read.html",
@@ -113,7 +113,7 @@
       "slug": "tags.html",
       "title": "Tags & Entities",
       "section": "Production",
-      "hash": "49d53757774ec144"
+      "hash": "42eb4231798af261"
     },
     {
       "slug": "locations.html",
@@ -131,7 +131,7 @@
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "f4a952f7d5def118"
+      "hash": "64982dbd50701f0d"
     },
     {
       "slug": "projects.html",
@@ -143,19 +143,19 @@
       "slug": "version-history.html",
       "title": "Version History",
       "section": "Projects & Files",
-      "hash": "50d448c725f5d3df"
+      "hash": "abf55ce78da3f39a"
     },
     {
       "slug": "backups.html",
       "title": "Backups & Recovery",
       "section": "Projects & Files",
-      "hash": "0de4df8193cfe6de"
+      "hash": "50ad185c34441c09"
     },
     {
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "7d80923302eb3f41"
+      "hash": "3490a062f4fddcf3"
     },
     {
       "slug": "format-compatibility.html",
@@ -167,31 +167,31 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "ddd24ce7f4e9232f"
+      "hash": "ce042fc631d892f1"
     },
     {
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "04df4a2e1a786233"
+      "hash": "c7f95d1617de6a67"
     },
     {
       "slug": "page-setup.html",
       "title": "Page Setup",
       "section": "Customization",
-      "hash": "7f22291b72254a2b"
+      "hash": "c8ceff71a3b7be3b"
     },
     {
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "3a6dcb0ae64440b5"
+      "hash": "816ae086e145d69e"
     },
     {
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "a8bc5d428d74d30e"
+      "hash": "2438fa3deccca1b9"
     },
     {
       "slug": "plugin-development.html",

@@ -445,7 +445,7 @@
   },
   "wordExport": {
     "title": "Exportación a Word",
-    "description": "Cómo escribe tu guion Archivo → Exportar → Word.",
+    "description": "Cómo escribe tu guion Archivo → Exportar → Archivo de guion → Word.",
     "exactHighlights": "Conservar los colores exactos del resaltado",
     "exactHighlightsHint": "Desactivado: los resaltados pasan a ser resaltados propios de Word, en el color de Word más parecido, así que el resaltador de Word puede quitarlos o cambiarlos. Activado: cada resaltado conserva el color exacto que elegiste, pero Word lo trata como un sombreado detrás del texto, no como un resaltado. Para quitarlo en Word, usa Bordes y sombreado → Sombreado → Relleno: Sin color."
   },

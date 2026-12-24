@@ -478,6 +478,7 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setFontSize(12);
   store.setSceneNumbersVisible(false);
   store.setSceneNumbersLocked(false);
+  store.setSceneLetters(false);
   store.setElementNumbersVisible(true);
   store.setSceneHeadingSpaceBefore(null);
   useEditorStore.setState({ sourceFidelity: null });
@@ -491,6 +492,7 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setShootingSchedule([]);
   store.setProductionContacts([]);
   store.setSceneFieldSetup(null);
+  store.setDraftTree(null);
   store.setVisualBoards([]);
   store.setBeatArrangeMode('auto');
   store.setBeatColumns(sample.beatColumns.map((c) => ({ ...c })));

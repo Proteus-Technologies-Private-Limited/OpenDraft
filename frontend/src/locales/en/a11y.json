@@ -26,6 +26,8 @@
     "contrastStandard": "Standard",
     "contrastHint": "Increased contrast uses black and white, full-strength borders and thicker focus outlines. Following the system turns it on when your device asks for more contrast.",
     "textSpacingHint": "Applies WCAG text spacing to menus, panels and dialogs. The script page keeps its format's spacing, which is what prints.",
+    "largeToolbarIcons": "Large toolbar icons",
+    "largeToolbarIconsHint": "Bigger toolbar buttons and icons, easier to see and to click.",
     "screenReaders": "Screen readers",
     "announceHint": "Says the element, scene and page when the cursor moves to a different one. {{shortcut}} (Where Am I?) says everything about the cursor's place at any time.",
     "keyboard": "Keyboard",
@@ -37,7 +39,10 @@
     "readingFontScript": "The script's own font",
     "readingFontHint": "Draws the script page in a font some readers find easier, on this screen only. Lines and page breaks stay the same, and exports keep the script's font.",
     "tagPdfs": "Tag exported PDFs for screen readers",
-    "tagPdfsHint": "Script, sides and report PDFs get headings, reading order, table headers and alt text, and page numbers and revision marks are skipped. Off, PDFs are made exactly as before."
+    "tagPdfsHint": "Script, sides and report PDFs get headings, reading order, table headers and alt text, and page numbers and revision marks are skipped. Off, PDFs are made exactly as before.",
+    "caretColor": "Text cursor color",
+    "caretColorAuto": "Use the text color",
+    "caretColorHint": "Pick a color to make the cursor on the script page stand out, or let it follow the text color."
   },
   "where": {
     "summary": "{{element}}, scene {{scene}}, page {{page}}",

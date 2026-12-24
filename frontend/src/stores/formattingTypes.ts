@@ -81,6 +81,8 @@ export interface FormattingElementRule {
   /** Which AV cell (if any) offers this element. Absent is read as 'none'. */
   avCell?: AvCellPlacement;
 
+  // ── Run-in ──
+
   // ── Element numbering ──
   /** Running numbers printed beside this element (utils/elementNumbers.ts).
    *  Absent — every template saved before numbering existed — is not numbered. */
@@ -146,7 +148,8 @@ export interface PageRange {
  * is the standard short story manuscript (Shunn): name and contact at the top
  * left, the word count at the top right, then the title.
  */
-export type TitlePageLayout = 'standard' | 'shortStory';
+/** 'play': title, genre and byline centred halfway down, copyright at the bottom left, as play publishers ask. */
+export type TitlePageLayout = 'standard' | 'shortStory' | 'play';
 
 /** Template category: system templates are read-only, user templates are editable. */
 export type TemplateCategory = 'system' | 'user';
@@ -197,6 +200,8 @@ export interface FormattingTemplate {
    * means Standard. See utils/lineSpacing.ts for why the steps are eighths.
    */
   lineSpacing?: number;
+  /** Scenes are lettered A, B, C… instead of numbered, as multi-camera scripts are. */
+  sceneLetters?: boolean;
   /** Per-element first-line indent in inches (prose paragraphs). Keyed by element id.
    *  Measured, drawn and exported as the first line's indent — see utils/firstLineIndent.ts. */
   firstLineIndent?: Record<string, number>;

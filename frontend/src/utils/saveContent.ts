@@ -22,6 +22,7 @@ import { spellChecker } from '../editor/spellchecker';
 import { grammarIgnore } from '../editor/grammar/grammarIgnore';
 import { currentPluginData } from '../stores/pluginDataStore';
 import { hasPluginData } from './pluginData';
+import { draftTreeMetadata } from './draftTree';
 
 /**
  * Every `_`-prefixed key `buildSaveContent` writes. Used to separate app
@@ -45,6 +46,9 @@ export const SAVE_METADATA_KEYS = [
   '_productionContacts',
   '_sceneFields',
   '_sceneFilters',
+  '_drafts',
+  '_draftBlocks',
+  '_currentDraft',
   '_templateId',
   '_templateSnapshot',
   '_sourceFidelity',
@@ -60,6 +64,7 @@ export const SAVE_METADATA_KEYS = [
   '_grammarCheckEnabled',
   '_sceneNumbersVisible',
   '_sceneNumbersLocked',
+  '_sceneLetters',
   '_elementNumbersVisible',
   '_pageLayout',
   '_sceneHeadingSpaceBefore',
@@ -104,6 +109,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.
     ...(store.sceneFieldSetup ? { _sceneFields: store.sceneFieldSetup } : {}),
     ...(store.savedSceneFilters.length ? { _sceneFilters: store.savedSceneFilters } : {}),
+    ...draftTreeMetadata(store.draftTree),
     ...(store.sourceFidelity ? { _sourceFidelity: store.sourceFidelity } : {}),
     _templateId: tplStore.activeTemplateId,
     ...(template != null ? { _templateSnapshot: template } : {}),
@@ -121,6 +127,8 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     _grammarCheckEnabled: store.grammarCheckEnabled,
     _sceneNumbersVisible: store.sceneNumbersVisible,
     _sceneNumbersLocked: store.sceneNumbersLocked,
+    // Written only when lettered; absent reads as numbered.
+    ...(store.sceneLetters ? { _sceneLetters: true } : {}),
     // Written only when hidden, so a script that never hid them saves exactly
     // as it did before element numbering existed. Absent reads as shown.
     ...(store.elementNumbersVisible ? {} : { _elementNumbersVisible: false }),

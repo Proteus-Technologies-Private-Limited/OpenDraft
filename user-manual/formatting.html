@@ -135,6 +135,12 @@
           <td><u>U</u> button</td>
           <td>Emphasis (used sparingly in screenwriting)</td>
         </tr>
+        <tr>
+          <td><strong>Highlight</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>H</kbd></td>
+          <td>Highlighter button</td>
+          <td>Mark a passage to come back to</td>
+        </tr>
       </tbody>
     </table>
 
@@ -144,6 +150,10 @@
       <li>Press the keyboard shortcut, or click the style button in the toolbar.</li>
       <li>To remove a style, select the text and press the same shortcut again (toggle).</li>
     </ol>
+
+    <p id="highlight"><strong>Highlight</strong> works the same way: click the highlighter button to highlight the selected text, and click it again to take the highlight off, whatever its colour. The button is lit when the text is highlighted. With nothing selected, it removes the whole highlight the cursor is in, or starts highlighting what you type next; at the end of a highlight it stops highlighting and leaves the text as it is. The arrow beside the button opens the colours, with <em>No highlight</em> at the top, and the last colour you chose is used next time. Highlight is also in <strong>Format &gt; Style</strong>.</p>
+
+    <p id="remove-formatting"><strong>Format &gt; Remove Formatting</strong> lets you choose which styles to take off. Tick <em>All formatting</em>, or only the ones you want gone: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Styles the text does not have are greyed out. Removing the font or font size puts the text back in the script&rsquo;s own. It works on the selection, or on the whole element the cursor is in when nothing is selected, and is also in the right-click menu under <strong>Style</strong>. Script notes, tags, revision marks and the text&rsquo;s language stay, so the text looks as the script&rsquo;s format draws it and nothing else is lost. While <a href="collaboration.html">suggesting changes</a>, it proposes taking off bold, italic, underline, strikethrough, subscript and superscript only, because colour, size, font and highlight cannot be suggested.</p>
 
     <div class="callout callout-info">
       <span class="callout-icon">&#8505;&#65039;</span>
@@ -369,6 +379,20 @@
 
     <p>The built-in <strong>Animation</strong> format is for animated TV episodes of 11 or 22 minutes. To start one, tick <em>Animation</em> (listed under <em>TV</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script. It has the screenplay layout, written fuller: every frame has to be drawn, so action spells out what is on screen, and sound effects and music cues go on lines of their own for the sound team. The script opens with a cold open and each act starts on a fresh page. Runtime estimates count about 1.5 pages a minute (40 seconds a page), and the <a href="script-statistics.html#script-health">length check</a> starts at a 22-minute episode, 30 to 36 pages; choose <strong>Animation, 11 minutes</strong> under <strong>Typical lengths</strong> for the shorter one.</p>
 
+    <h3 id="bbc-radio">BBC Radio Scripts</h3>
+
+    <p>Two built-in formats follow the house styles the BBC publishes for radio scripts. To start one, tick it (both are listed under <em>Audio</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script.</p>
+    <ul>
+      <li><strong>BBC Radio Drama</strong> is the BBC&rsquo;s Scene Style, for drama, plays and comedy recorded without an audience. Scene headings, sound and music are directions in underlined capitals on the right of the page. Each speech is numbered.</li>
+      <li><strong>BBC Radio Sitcom</strong> is the BBC&rsquo;s Cue Style, for audience sitcoms and sketch shows. Sound and music cues are bold, start in the name column and share one run of numbers with the speeches, so the studio can call any line or cue by its number.</li>
+    </ul>
+
+    <p>In both, the page is A4, the speech starts on the same line as the character name, lines are widely spaced, and the page number is at the foot. Numbers start again at each scene. Three elements hold the sound: <strong>F/X</strong> for effects, <strong>GRAMS</strong> for music and <strong>ATMOS</strong> for background sound. Type the label at the start of the line, as in <code>F/X: A DOOR SLAMS.</code> To pick one, press <kbd>Enter</kbd> on a blank line or use the element list in the toolbar.</p>
+
+    <p>Put short instructions in capitals inside the speech: <code>(BEAT)</code>, <code>(OFF)</code> for away from the microphone, <code>(CLOSE)</code>, <code>(LOW)</code>, <code>(D)</code> for distorted, such as a voice on the phone. In a drama, a speech interrupted by a sound goes on without the name: press <kbd>Tab</kbd> at the end of the sound line and carry on with the dialogue. In a sitcom, press <kbd>Enter</kbd> and type the name again. There, <kbd>Tab</kbd> starts the next kind of cue instead: F/X, then GRAMS, then ATMOS. Runtime estimates count about 35 seconds a page.</p>
+
+    <p>The A4 page and the page number come with a new script. If you switch an existing script to one of these formats, set the paper size yourself in <a href="page-setup.html">Page Setup</a>.</p>
+
     <h3 id="speech-beside">Dialogue Beside the Character Name</h3>
 
     <p>Malayalam screenplays, and scripts in several other Indian languages, set the character name and the dialogue in two columns on the same line: the name on the left, often followed by a colon, and the speech starting level with it on the right.</p>
@@ -426,6 +450,16 @@
       </div>
     </div>
 
+    <h3 id="tv-formats">Television formats</h3>
+
+    <p>Each kind of TV script has its own built-in format, so pick the one you are writing:</p>
+    <ul>
+      <li><strong>1-Hour TV Drama</strong> &mdash; a teaser, acts and a tag, each act on a new page. About a minute a page.</li>
+      <li><strong>Half-Hour Single-Cam</strong> &mdash; the same screenplay page with a half-hour comedy&rsquo;s shape: a cold open, two or three acts and an optional tag, which should run three pages or fewer. Aim for 28 to 34 pages.</li>
+      <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Tools &gt; Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
+      <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page.</li>
+    </ul>
+
     <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
 
     <p>The built-in <strong>Manuscript</strong> format is for novels and other books, set out in standard manuscript format: the one agents and publishers ask for in a submission. To start one, tick <em>Manuscript</em> (listed under <em>Prose</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample chapter to write over.</p>
@@ -452,7 +486,7 @@
 
     <h3 id="publish-book">Publishing a Manuscript as a Book</h3>
 
-    <p>When a script uses the Manuscript format, <strong>File &gt; Export &gt; Book (EPUB or Print PDF)&hellip;</strong> turns it into a finished book rather than a submission copy. The title and author come from the title page; parts, chapters, scene breaks and <em>The End</em> come from the Manuscript elements, and notes never reach the book.</p>
+    <p>When a script uses the Manuscript format, <strong>File &gt; Export &gt; Book &gt; Book (EPUB or Print PDF)&hellip;</strong> turns it into a finished book rather than a submission copy. The title and author come from the title page; parts, chapters, scene breaks and <em>The End</em> come from the Manuscript elements, and notes never reach the book.</p>
     <ul>
       <li><strong>Print PDF</strong> &mdash; at a trade trim size (5 &times; 8, 5.25 &times; 8, 5.5 &times; 8.5 or 6 &times; 9 inches), set in Liberation Serif (a free typeface with the same letter widths as Times) and justified, with a wider margin on the spine side, the author&rsquo;s name in the running head of left-hand pages and the title on right-hand ones, and page numbers from the first chapter. It opens with a half title, the title page, a copyright page and an optional dedication and contents, every part and chapter starts on a right-hand page (untick it to let chapters follow straight on), and the page count is always even. The typeface is embedded in the file, as print-on-demand services require. Polish, Czech, Turkish and Vietnamese stay in the same typeface. Right-to-left paragraphs are set from the right margin.</li>
       <li><strong>EPUB</strong> &mdash; a reflowable EPUB 3 e-book with the same front and back matter and a table of contents every e-reader shows. A book written in Arabic, Persian, Urdu or Hebrew reads right to left, its pages turning the same way.</li>
@@ -461,6 +495,20 @@
       <li><strong>Drop cap</strong> &mdash; a large first letter, three lines deep, at the start of each chapter.</li>
       <li><strong>Copyright page, dedication and About the Author</strong> &mdash; typed in the dialog and remembered for that script; leave one empty to leave its page out.</li>
     </ul>
+
+    <h3 id="book-details">Book Details for Shops and Libraries</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Book Details (ONIX, JSON-LD)&hellip;</strong>, also reached from the <em>Publish as a Book</em> dialog, holds what a shop or a library lists the book by. The details are kept in the script, so they travel with it to other devices and collaborators, and an EPUB you export carries them.</p>
+    <ul>
+      <li><strong>ISBN</strong> &mdash; one for each format: e-book, paperback and hardcover. Spaces and hyphens are fine, a 10-digit ISBN is turned into its 13-digit form, and a mistyped one is caught by its check digit. The e-book&rsquo;s ISBN becomes the EPUB&rsquo;s identifier.</li>
+      <li><strong>Publisher, publication date and language</strong> &mdash; if you publish the book yourself, the publisher is your imprint or your own name. The language is the script&rsquo;s, the same setting as in <em>Format &gt; Genre &amp; Pacing</em>; left on <em>Automatic</em>, it is read from the text.</li>
+      <li><strong>Series</strong> &mdash; its name and the book&rsquo;s number in it, such as 2 or 2.5.</li>
+      <li><strong>Subjects</strong> &mdash; codes from BISAC, used in North America, or Thema, used everywhere else, with the heading in words beside each. Put the main subject first. The links open the public lists of codes.</li>
+      <li><strong>Keywords and description</strong> &mdash; separate keywords with semicolons or commas. Each line of the description becomes a paragraph.</li>
+      <li><strong>Reading age and content warnings</strong> &mdash; the ages the book suits, in years, and what readers may want to know before they start. Tick the ones that apply and write any others in your own words.</li>
+    </ul>
+    <p><strong>Export ONIX&hellip;</strong> writes an ONIX for Books 3.0 file, the format distributors, wholesalers and shops take, with one record for each ISBN. It needs a publisher and at least one ISBN. It carries no prices or suppliers: those are agreed with each distributor, who may ask you to add them. <strong>Export JSON-LD&hellip;</strong> writes the same details as Schema.org data for your own website: paste the file&rsquo;s contents into a <code>&lt;script type="application/ld+json"&gt;</code> element on the book&rsquo;s page and search engines can recognise the book.</p>
+    <p>A detail that needs correcting is marked in the dialog and kept as you typed it, but it is left out of the EPUB, and ONIX and JSON-LD wait until it is corrected.</p>
 
     <h3 id="enforce-override">Enforce vs. Override Mode</h3>
 
@@ -641,6 +689,14 @@
     <p>If you want <em>every</em> act to start on a new page, set the rule once in the template instead of flagging acts one by one. In the template editor, select the <strong>New Act</strong> element and tick <strong>Starts on a new page</strong>.</p>
 
     <p>The <strong>One-Hour Drama</strong>, <strong>Multi-Cam Sitcom</strong>, and <strong>Stage Play</strong> templates already break before every act (the sitcom template also breaks before every scene heading, as that format requires). For how a play script is laid out, see <a href="https://open-draft.com/blog/stage-play-format.html" target="_blank" rel="noopener">Stage play format: how to format a play script</a>. The <strong>Industry Standard</strong> film template does not, since feature screenplays traditionally run acts continuously &mdash; if you want the behaviour there, duplicate the template and tick the box on your copy.</p>
+
+    <h3 id="stage-formats">Stage plays and musicals</h3>
+
+    <p>Three formats are written for the theatre. <strong>Stage Play</strong> is the American layout: a cast page, the setting and &ldquo;At Rise&rdquo; before Act I, character names centred above their speech, and stage directions indented in brackets. <strong>Stage Play (UK)</strong> sets the character name at the left margin with the speech beside it on the same line, using the <a href="#speech-beside">speech beside the name</a> layout, so PDF and Word print it the same way. <strong>Musical</strong> adds song titles and lyrics; two characters singing at once go side by side as dual dialogue, and the <a href="script-statistics.html#musical-numbers">Musical Numbers</a> report lists every song.</p>
+
+    <p>Every act starts on a new page. A new play also starts every scene on a new page, as plays are printed; turn this on or off with <strong>Start each scene on a new page</strong> in <a href="page-setup.html#scene-breaks">Page Setup</a> (plays started before this was the default keep running scenes on until you tick it). After a scene heading, <strong>Enter</strong> goes to a stage direction (in the Musical and UK formats, to the setting). A speech that runs onto the next page is marked <em>(Cont.)</em>. Put <code>{act-scene-page}</code> in the header to number pages II-1-51 (see <a href="page-setup.html#act-scene-page">Page Setup</a>). The play title page carries the title, the genre line (&ldquo;A Comedy in Two Acts&rdquo;) and the author.</p>
+
+    <p>The Musical&rsquo;s capitals show on screen. PDF and Word export print its lyrics in the standard play layout for now.</p>
 
     <h2 id="line-spacing">Line Spacing</h2>
 

@@ -21,7 +21,7 @@ interface HeaderFooterDialogProps {
 
 /** Insertable dynamic fields, in the order Final Draft lists them. */
 // The tokens are what gets stored in the template; their labels and hints are looked up by token when drawn.
-const FIELD_TOKENS = ['{page}', '{pages}', '{title}', '{date}', '{revision}'] as const;
+const FIELD_TOKENS = ['{page}', '{pages}', '{title}', '{date}', '{revision}', '{act-scene-page}'] as const;
 
 function ptToIn(pt: number): number {
   return +(pt / 72).toFixed(3);
@@ -47,6 +47,7 @@ const HeaderFooterDialog: React.FC<HeaderFooterDialogProps> = ({ onClose, focusB
       case '{title}': return { label: t('headerFooter.field.title.label'), hint: t('headerFooter.field.title.hint') };
       case '{date}': return { label: t('headerFooter.field.date.label'), hint: t('headerFooter.field.date.hint') };
       case '{revision}': return { label: t('headerFooter.field.revision.label'), hint: t('headerFooter.field.revision.hint') };
+      case '{act-scene-page}': return { label: t('headerFooter.field.actScenePage.label'), hint: t('headerFooter.field.actScenePage.hint') };
     }
   };
   const positionLabel = (key: keyof HeaderFooterContent): string =>

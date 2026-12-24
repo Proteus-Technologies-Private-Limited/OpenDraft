@@ -26,7 +26,7 @@ export const DOCX_DUAL_SEPARATOR_STYLE = 'OpenDraftDualDialogueSeparator';
 
 /** One element inside a column. */
 export interface DualChild {
-  /** `character`, `dialogue` or `parenthetical`. */
+  /** `character`, `dialogue`, `parenthetical` or `lyrics`. */
   type: string;
   text: string;
 }
@@ -52,6 +52,7 @@ export const DUAL_COLUMN_WIDTH_IN = (DUAL_BAND[1] - DUAL_BAND[0]) / 2;
 export const DUAL_PADDING: Record<string, readonly [number, number]> = {
   character: [0.8, 0],
   dialogue: [0.3, 0.1],
+  lyrics: [0.3, 0.1],
   parenthetical: [0.5, 0.1],
 };
 

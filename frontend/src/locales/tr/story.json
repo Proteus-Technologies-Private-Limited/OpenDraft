@@ -115,6 +115,16 @@
     "exportEpub": "EPUB e-kitap olarak dışa aktar",
     "exportEpubFailed": "EPUB dışa aktarılamadı",
     "contents": "İçindekiler",
+    "cloud": {
+      "deleted": "Bu tretman buluttan silindi. Kopyanız hâlâ bu cihazda.",
+      "saveAsNew": "Yeni tretman olarak kaydet",
+      "discard": "Kopyamı sil",
+      "useConfirm": "Cihazdaki kopya bulut sürümüyle değiştirilsin mi? Farklılarsa cihazdaki kopyanız bulutta yeni bir tretman olarak kaydedilir.",
+      "discardConfirm": "Bu tretmanın kopyası bu cihazdan silinsin mi? Artık bulutta olmadığı için bu işlem geri alınamaz.",
+      "savedAsNew": "Yeni tretman olarak kaydedildi",
+      "blankUpload": "Bu sayfa boş olduğu için kayıtlı metninizin üzerine yüklenmedi. Metni geri getirmek için geri alın veya bulut sürümünü kullanın.",
+      "renameFailed": "Başlık kaydedilemedi: {{message}}"
+    },
     "epubAccessibilitySummary": "Başlıklı metin, okuma sırasında, içindekiler tablosuyla. Hiçbir şey yanıp sönmez, hareket etmez veya ses çalmaz."
   },
   "timeline": {
@@ -141,7 +151,6 @@
     "addPlotline": "+ Olay örgüsü ekle",
     "linkedBeats": "Bağlı beat'ler",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}} — sahneye git",
     "untitledBeat": "Adsız beat",
     "beatsTitle": "{{scene}}\n{{beats}}\nSahneye gitmek için tıklayın",
     "beatsAtScene_one": "{{number}}. sahnede {{count}} beat — sahneye git",
@@ -150,7 +159,6 @@
     "cellOn": "{{scene}} — olay örgüsünde ({{name}}); çıkarmak için tıklayın",
     "cellOff": "{{scene}} — olay örgüsünde değil ({{name}}); eklemek için tıklayın",
     "inNoPlotline": "{{scene}} — hiçbir olay örgüsünde değil",
-    "addHint": "Bir olay örgüsü ekleyin — A hikâyesi, B hikâyesi, bir karakterin yayı — sonra onu taşıyan sahnelere tıklayın.",
     "deleteHeader": "Olay örgüsünü sil",
     "deleteConfirm": "“{{name}}” silinsin mi? Sahneleri ve beat'leri senaryoda kalır; yalnızca bu olay örgüsünden çıkarlar.",
     "setupsPayoffs": "Hazırlıklar ve karşılıklar",
@@ -161,7 +169,43 @@
     "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
     "payoffLine": "Karşılık: {{label}}",
     "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
-    "untitledNote": "Adsız not"
+    "untitledNote": "Adsız not",
+    "order": "Sıra",
+    "scriptOrder": "Senaryo sırası",
+    "storyOrder": "Hikâye sırası",
+    "storyOrderTip": "Sahneleri olayların gerçekleştiği sıraya göre diz",
+    "causes": "Neden ve sonuç",
+    "causesSummary": "Bağlantı: {{links}}",
+    "causesOutOfOrder": "Bağlantı: {{links}} · Önce gelen sonuç: {{wrong}}",
+    "causesAtScene": "{{number}}. sahnede neden ve sonuç",
+    "effectFirst": "Hikâyede, buna neden olan sahneden önce gerçekleşir",
+    "sceneHeader": "Sahne {{number}}: {{heading}}",
+    "goTo": "Sahneye git",
+    "leadsTo": "Yol açtığı",
+    "causedBy": "Nedeni",
+    "leadsToList": "Yol açtığı: {{scenes}}",
+    "causedByList": "Nedeni: {{scenes}}",
+    "noLinks": "Henüz yok",
+    "removeLink": "{{number}}. sahneyle bağlantıyı kaldır",
+    "addEffect": "Yol açtığı bir sahne ekle…",
+    "addCause": "Ona yol açan bir sahne ekle…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "Hikâyede gerçekleştiği yer",
+    "asInScript": "Senaryodaki yeri",
+    "atStart": "Diğer tüm sahnelerden önce",
+    "afterScene": "{{scene}} sonrasında",
+    "guide": {
+      "title": "Zaman çizelgesinin gösterebildikleri",
+      "hide": "Bu ipuçlarını gizle",
+      "plotlines": "Olay örgüleri: bir tane ekleyin (A hikâyesi, B hikâyesi, bir karakterin gelişimi), sonra onu taşıyan sahnelere tıklayın.",
+      "beats": "Vuruşlar: vuruşları Vuruş Panosu'nda sahnelere bağlayın, burada bir satırda görünürler.",
+      "links": "Hazırlıklar ve karşılıklar: bir senaryo notunu hazırlık ya da karşılık olarak işaretleyin, burada bir yay onları birleştirir.",
+      "causes": "Neden ve sonuç: + Neden ve sonuç düğmesine tıklayın, o satırda bir sahne seçin, sonra yol açtığı sahneleri seçin. Oklar onları birleştirir.",
+      "order": "Hikâye sırası: bir geri dönüşün hikâyede nerede gerçekleştiğini belirtin, sonra olayları gerçekleştikleri sırayla okumak için Hikâye sırasına geçin."
+    },
+    "goToScene": "{{scene}} — sahneye git",
+    "showCauses": "+ Neden ve sonuç",
+    "hideCauses": "Neden ve sonucu gizle"
   },
   "indexCards": {
     "title": "Fişler",
@@ -185,7 +229,12 @@
     "timeline": "Zaman çizelgesi",
     "showTimeline": "Sahne zaman çizelgesini göster",
     "hideTimeline": "Sahne zaman çizelgesini gizle",
-    "print": "Yazdır…"
+    "print": "Yazdır…",
+    "select": "Seç",
+    "selectTip": "Aynı rengi vermek için kartları seçin",
+    "selectedCount": "Seçilen: {{count}}",
+    "selectCard": "Sahne {{number}} seç: {{heading}}",
+    "coloredCards": "Renklendirilen kart: {{count}}"
   },
   "outline": {
     "title": "Ana hat",
@@ -386,6 +435,13 @@
     "editNameFor": "Adı düzenle: {{name}}",
     "notesPlaceholder": "Ayrıntı ekleyin: açıklama, gereksinimler, bütçe notları...",
     "notesFor": "Notlar: {{name}}",
+    "intimacy": {
+      "requirements": "Gereksinimler",
+      "nudity": "Çıplaklık",
+      "simulatedSex": "Canlandırılan cinsellik",
+      "closedSet": "Kapalı set",
+      "coordinator": "Yakınlık koordinatörü"
+    },
     "occurrencesHeading": "Geçişler ({{count}})",
     "removeOccurrence": "Bu geçişi kaldır",
     "removeOccurrenceOf": "Geçişi kaldır: {{name}}",
@@ -397,6 +453,7 @@
       "cast": "Oyuncular",
       "extras": "Figüranlar",
       "stunts": "Dublörlük",
+      "intimacy": "Yakınlık sahneleri",
       "vehicles": "Araçlar",
       "props": "Aksesuar",
       "specialEffects": "Özel efektler",
@@ -886,6 +943,14 @@
       "fiveAct": {
         "name": "Beş perdeli yapı",
         "hint": "Freytag piramidi; klasik dramada ve pek çok bir saatlik dizide olduğu gibi."
+      },
+      "fourActs": {
+        "name": "Perdeler ve Sekanslar (Dört Perde)",
+        "hint": "İkinci perde orta noktada ikiye bölünür; her perdede iki sekans."
+      },
+      "ideaToDraft": {
+        "name": "Fikirden Taslağa",
+        "hint": "Bir fikri hikâyeye dönüştüren sorular, ardından taslak için her perdeye bir kart."
       }
     },
     "column": {
@@ -899,7 +964,10 @@
       "return": "Dönüş",
       "order": "Düzen",
       "chaos": "Kaos",
-      "orderAgain": "Yeniden düzen"
+      "orderAgain": "Yeniden düzen",
+      "actTwoA": "İkinci Perde (A)",
+      "actTwoB": "İkinci Perde (B)",
+      "idea": "Fikir"
     },
     "beat": {
       "setup": {
@@ -1108,6 +1176,38 @@
       "denouement": {
         "title": "Sonuç",
         "text": "Açık uçlar bağlanır; yeni bir denge."
+      },
+      "ideaPremise": {
+        "title": "Öncül",
+        "text": "Ya … olursa? Hikâyeyi tek cümleyle anlatın."
+      },
+      "ideaHero": {
+        "title": "Ana Karakter",
+        "text": "Hikâye kimin hakkında ve onu ne geri tutuyor?"
+      },
+      "ideaGoal": {
+        "title": "Hedef",
+        "text": "Ne istiyor, neye ihtiyacı var?"
+      },
+      "ideaConflict": {
+        "title": "Çatışma",
+        "text": "Yoluna kim ya da ne çıkıyor?"
+      },
+      "ideaStakes": {
+        "title": "Riskler",
+        "text": "Başaramazsa neyi kaybeder?"
+      },
+      "ideaBeginning": {
+        "title": "Başlangıç",
+        "text": "Onun dünyası, ardından hikâyeyi başlatan olay."
+      },
+      "ideaMiddle": {
+        "title": "Orta",
+        "text": "Hedefinin peşine düşer. Her şey kaybedilmiş görünene dek işler zorlaşır."
+      },
+      "ideaEnd": {
+        "title": "Son",
+        "text": "Son çatışma ve ardından kim olduğu."
       }
     },
     "added": "{{name}} panoya eklendi."

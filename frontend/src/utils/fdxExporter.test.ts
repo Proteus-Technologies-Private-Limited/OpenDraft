@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { exportFDX } from './fdxExporter';
+import { titlePageFieldsFromLines } from './fdxParser';
 import { doc, block, BR } from '../test/screenplaySchema';
 
 const fdx = (d: Parameters<typeof exportFDX>[0]) => exportFDX(d);
@@ -168,5 +169,28 @@ describe('FDX export of Revision Mode marks', () => {
 
   it('writes no <Revisions> block for a script that was never revised', () => {
     expect(fdx(doc(block('action', 'Plain.')))).not.toContain('<Revisions');
+  });
+});
+
+describe('FDX title page — a play\'s genre', () => {
+  it('comes back from Final Draft as it went out', () => {
+    const xml = exportFDX(
+      { type: 'doc', content: [{
+        type: 'titlePage',
+        attrs: { field: 'title', tpTitle: 'THE BENCH', tpGenre: 'A Comedy in Two Acts', tpCredit: 'by', tpWrittenBy: 'A. Writer' },
+        content: [{ type: 'text', text: 'THE BENCH' }],
+      }, { type: 'action', content: [{ type: 'text', text: 'x' }] }] },
+      'THE BENCH',
+    );
+    // parseFDX needs a browser DOM; read the title page's lines as it does.
+    const page = xml.slice(xml.indexOf('<TitlePage>'), xml.indexOf('</TitlePage>'));
+    const lines = [...page.matchAll(/<Text>([^<]*)<\/Text>/g)].map((m) => m[1].trim()).filter(Boolean);
+    const fields = titlePageFieldsFromLines(lines);
+    expect(fields.tpGenre).toBe('A Comedy in Two Acts');
+    expect(fields.tpWrittenBy).toBe('A. Writer');
+    // A screenplay's title page has no genre line.
+    expect(titlePageFieldsFromLines(['TITLE', 'Written by', 'NAME']).tpGenre).toBe('');
+    // Nor is a TV episode title in the same place a genre.
+    expect(titlePageFieldsFromLines(['THE SHOW', 'Pilot', 'Written by', 'NAME']).tpGenre).toBe('');
   });
 });

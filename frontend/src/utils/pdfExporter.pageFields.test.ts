@@ -22,6 +22,11 @@ describe('withoutPageFields', () => {
     expect(clean('Page {page} of {pages}.')).toBe('');
   });
 
+  it('drops the act-scene-page number, which is a page number too', () => {
+    expect(clean('{act-scene-page}')).toBe('');
+    expect(clean('Draft - {act-scene-page}')).toBe('Draft');
+  });
+
   it('keeps the rest of the line', () => {
     expect(clean('Draft - Page {page} of {pages}')).toBe('Draft');
   });

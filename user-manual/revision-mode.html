@@ -121,7 +121,8 @@
     </ul>
 
     <h3 id="revision-colors">Revision colors</h3>
-    <p>Each round of revisions traditionally goes out on a new color of paper: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, then the second round of Blue, Pink, Yellow and Green.</p>
+    <p>Each round of revisions traditionally goes out on a new color of paper: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry and Tan, then the same colors again as Double White, Double Blue and so on, then Triple White to Triple Tan. A Double round prints on the same paper as its first round, as on a real production; on screen it shows in a deeper ink. The Triple colors appear in the color menus once a script reaches them.</p>
+    <p>Scripts that were already being revised keep the order OpenDraft used before (Cherry, then 2nd Blue, 2nd Pink, 2nd Yellow and 2nd Green, each with its own paper), so their next color does not change. <strong>Color order</strong> in Revision Settings switches between the two. Colors a script has already used keep their names either way.</p>
     <ul>
       <li><strong>Tools &gt; Production &gt; Revision Color</strong> picks the color new edits are marked in.</li>
       <li><strong>Tools &gt; Production &gt; Next Revision Color</strong> starts the next round in the sequence and turns Revision Mode on.</li>
@@ -140,8 +141,9 @@
     <h3 id="revised-pages">Colored pages and revised pages only</h3>
     <ul>
       <li><strong>Print revised pages on colored paper</strong> (in Revision Settings) tints each revised page in the PDF and in Print with its revision&rsquo;s color, so the pages can be told apart without colored stock. A page carrying more than one round takes the latest round&rsquo;s color. Unrevised pages stay white.</li>
-      <li><strong>File &gt; Export &gt; PDF (Revised Pages Only)</strong> writes just the pages that carry a revision mark: the pages that go out to cast and crew between full drafts. With pages locked they keep their locked numbers, such as 12 and 12A.</li>
-      <li>Both work from the PDF that Print also uses. If you have turned off <em>Print the PDF</em> in Settings &gt; Printing, the browser&rsquo;s own print shows the marks but not the colored pages.</li>
+      <li><strong>File &gt; Export &gt; PDF &gt; PDF (Revised Pages Only)</strong> writes just the pages that carry a revision mark: the pages that go out to cast and crew between full drafts. With pages locked they keep their locked numbers, such as 12 and 12A.</li>
+      <li><strong>Tools &gt; Production &gt; Revision Cover Sheet&hellip;</strong> makes the memo that goes on top of a batch of revised pages. For each revision color it lists the pages carrying that color (A pages such as 12A included), the scenes new in it (such as 42A) and the scenes it OMITTED. Pick one color or all of them, check the date, add a note if you like, and choose <em>Export PDF</em>. A scene counts as new in the color that inserted it, when it has an inserted number such as 42A, or when every word of it, heading included, was written in that color. A scene that was only edited is not listed.</li>
+      <li>Colored pages and revised pages only work from the PDF that Print also uses. If you have turned off <em>Print the PDF</em> in Settings &gt; Printing, the browser&rsquo;s own print shows the marks but not the colored pages.</li>
     </ul>
 
     <h3 id="locked-pages">Locked pages</h3>
@@ -162,6 +164,7 @@
       <li>A scene heading copied, pasted or split in two never duplicates a number. The scene that had the number first keeps it, and the other is numbered as a new scene.</li>
       <li>Hiding scene numbers only hides them. The locked numbers stay on the scenes and come back when you show them again.</li>
       <li><strong>Tools &gt; Production &gt; Omit Scene</strong> cuts the scene the cursor is in but keeps its heading, which then reads <strong>OMITTED</strong> with its number. The numbers around it never move. It is one edit, so <strong>Edit &gt; Undo</strong> brings the scene back. In Revision Mode it is marked like any other change.</li>
+      <li>The <strong>Omitted Scenes</strong> report (<a href="script-statistics.html#reports">Tools &gt; Analytics &gt; Reports</a>) lists the omitted scenes by number, with the scene each follows, and exports to CSV or PDF for a schedule.</li>
     </ul>
 
     <h3 id="clear-revisions">Clearing marks</h3>

@@ -486,6 +486,8 @@
       "_beats": "बीट",
       "_beatColumns": "बीट बोर्ड कॉलम",
       "_plotlines": "प्लॉटलाइन",
+      "_drafts": "ड्राफ़्ट",
+      "_currentDraft": "मौजूदा ड्राफ़्ट",
       "_revisionHistory": "रिविज़न इतिहास",
       "_titlePage": "टाइटल पेज",
       "setting": "स्क्रिप्ट सेटिंग"

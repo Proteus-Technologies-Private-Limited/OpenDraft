@@ -110,6 +110,7 @@
     "superscript": "Надстрочный",
     "textColor": "Цвет текста",
     "highlightColor": "Цвет выделения",
+    "noHighlight": "Без выделения",
     "alignLeft": "По левому краю",
     "alignCenter": "По центру",
     "alignRight": "По правому краю",

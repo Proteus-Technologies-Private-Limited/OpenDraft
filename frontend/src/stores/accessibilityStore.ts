@@ -3,16 +3,19 @@
  * script: contrast, interface text spacing, spoken caret announcements and
  * single-key shortcuts. Kept in localStorage, like the appearance.
  *
- * Two attributes on <html> carry the visual ones, and `applyAccessibility` is
- * their only writer:
+ * <html> carries the visual ones, and `applyAccessibility` is their only
+ * writer:
  *  - `data-contrast="more"` switches the colour tokens in screenplay.css to the
  *    high-contrast set. "Follow the system" sets it while the operating system
  *    asks for more contrast (`prefers-contrast: more`).
  *  - `data-text-spacing="on"` applies WCAG 1.4.12 spacing to the interface.
  *    The script page keeps its format's spacing, which is what prints.
+ *  - `data-large-icons="on"` draws the toolbar's buttons and icons larger.
  *  - `data-reading-font` draws the script page in a reading face (Atkinson
  *    Hyperlegible Mono or OpenDyslexic Mono) on screen only; exports keep the
  *    script's own font.
+ *  - `--od-caret-color` colours the text cursor on the script page; unset, it
+ *    is the text's own colour.
  */
 import { create } from 'zustand';
 
@@ -25,6 +28,7 @@ export const READING_FONTS: readonly ReadingFont[] = ['script', 'atkinson', 'ope
 export interface AccessibilityPrefs {
   contrast: ContrastPreference;
   textSpacing: boolean;
+  largeToolbarIcons: boolean;
   /** Say the element, scene and page when the caret moves to a new one. */
   announceNavigation: boolean;
   /**
@@ -39,6 +43,8 @@ export interface AccessibilityPrefs {
    * (utils/pdfTags). Off leaves those files exactly as they were.
    */
   tagPdfs: boolean;
+  /** The text cursor's colour as #rrggbb; empty follows the text colour. */
+  caretColor: string;
 }
 
 export const ACCESSIBILITY_STORAGE_KEY = 'opendraft:accessibility';
@@ -48,10 +54,12 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   // theme for someone whose system asks for more contrast.
   contrast: 'standard',
   textSpacing: false,
+  largeToolbarIcons: false,
   announceNavigation: true,
   singleKeyShortcuts: true,
   readingFont: 'script',
   tagPdfs: false,
+  caretColor: '',
 };
 
 const CONTRASTS: readonly ContrastPreference[] = ['system', 'more', 'standard'];
@@ -70,9 +78,10 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
   if (READING_FONTS.includes(parsed.readingFont as ReadingFont)) prefs.readingFont = parsed.readingFont as ReadingFont;
-  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts', 'tagPdfs'] as const) {
+  for (const key of ['textSpacing', 'largeToolbarIcons', 'announceNavigation', 'singleKeyShortcuts', 'tagPdfs'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
+  if (typeof parsed.caretColor === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.caretColor)) prefs.caretColor = parsed.caretColor;
   return prefs;
 }
 
@@ -101,12 +110,15 @@ export function contrastIsMore(pref: ContrastPreference, systemMore = systemWant
 /** Put the visual preferences on <html>. */
 export function applyAccessibility(
   prefs: AccessibilityPrefs,
-  root: Pick<Element, 'setAttribute'> = document.documentElement,
+  root: Pick<HTMLElement, 'setAttribute'> & { style: Pick<CSSStyleDeclaration, 'setProperty' | 'removeProperty'> } = document.documentElement,
   systemMore = systemWantsMoreContrast(),
 ): void {
   root.setAttribute('data-contrast', contrastIsMore(prefs.contrast, systemMore) ? 'more' : 'standard');
   root.setAttribute('data-text-spacing', prefs.textSpacing ? 'on' : 'off');
+  root.setAttribute('data-large-icons', prefs.largeToolbarIcons ? 'on' : 'off');
   root.setAttribute('data-reading-font', prefs.readingFont);
+  if (prefs.caretColor) root.style.setProperty('--od-caret-color', prefs.caretColor);
+  else root.style.removeProperty('--od-caret-color');
 }
 
 interface AccessibilityState extends AccessibilityPrefs {

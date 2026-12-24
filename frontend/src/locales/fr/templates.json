@@ -29,6 +29,16 @@
       "description": "Fiction audio : scènes numérotées, repères SON/MUSIQUE, narrateur. Sans éléments de caméra ni visuels.",
       "tagline": "Fiction radiophonique / pièce audio (BBC, fiction de podcast)"
     },
+    "bbcRadioDrama": {
+      "name": "Fiction radio BBC",
+      "description": "Style « Scene » de la BBC pour les fictions radiophoniques, les pièces et la comédie sans public : A4, répliques numérotées à côté du nom du personnage, indications de son et de musique en capitales soulignées.",
+      "tagline": "Style « Scene » de la BBC, A4, répliques numérotées"
+    },
+    "bbcRadioSitcom": {
+      "name": "Sitcom radio BBC",
+      "description": "Style « Cue » de la BBC pour les sitcoms en public et les émissions à sketches : A4, répliques à côté du nom du personnage, repères F/X, GRAMS et ATMOS en gras, le tout numéroté à la suite dans chaque scène.",
+      "tagline": "Style « Cue » de la BBC, A4, répliques et repères numérotés ensemble"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Podcast scénarisé et fiction audio : chaque réplique est numérotée pour la séance d’enregistrement, les effets sonores et les repères musicaux sont numérotés à part.",
@@ -53,6 +63,27 @@
       "name": "Nouvelle",
       "description": "Une nouvelle au format manuscrit standard : coordonnées et nombre de mots en haut de la page de titre, paragraphes en double interligne, # entre les scènes et un en-tête nom / titre / page.",
       "tagline": "Manuscrit de nouvelle (Shunn), double interligne, nombre de mots en haut"
+    },
+    "stagePlayUk": {
+      "name": "Pièce de théâtre (Royaume-Uni)",
+      "description": "Pièce de théâtre à la britannique : le nom du personnage dans la marge de gauche, la réplique à côté.",
+      "tagline": "Pièce de théâtre, mise en page britannique (noms à côté des répliques)"
+    },
+    "musical": {
+      "name": "Comédie musicale",
+      "description": "Comédie musicale : la page d’une pièce de théâtre, les paroles en capitales, les chansons numérotées par acte et par scène, les duos côte à côte.",
+      "tagline": "Comédie musicale (chansons, paroles, duos)"
+    },
+    "halfHourSingleCam": {
+      "name": "Comédie d’une demi-heure en caméra unique",
+      "description": "Scénario de télévision en caméra unique pour comédies d’une demi-heure. Même aspect qu’un scénario de long métrage, avec un cold open, deux ou trois actes et un tag court facultatif.",
+      "tagline": "Comédie d’une demi-heure en caméra unique (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Série verticale",
+      "description": "Micro-série pour écrans de téléphone : de nombreux épisodes d’une à trois minutes dans un seul scénario, chacun sous un titre ÉPISODE centré, avec les éléments de scénario en dessous.",
+      "tagline": "Micro-série, épisodes de 1 à 3 minutes",
+      "episode": "Épisode"
     }
   },
   "group": {
@@ -204,7 +235,8 @@
       "animation11": "Animation, 11 minutes : {{minPages}}–{{maxPages}}",
       "animation22": "Animation, 22 minutes : {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Beaucoup de concours acceptent de {{looseMinPages}} à {{looseMaxPages}} pages ; entre les deux, l’avertissement est plus léger."
+    "lengthLoose": "Beaucoup de concours acceptent de {{looseMinPages}} à {{looseMaxPages}} pages ; entre les deux, l’avertissement est plus léger.",
+    "newPageFromLayout": "Ce script commence aussi chaque « {{label}} » sur une nouvelle page, réglé dans Format › Mise en page."
   },
   "select": {
     "title": "Format de scénario / modèle",

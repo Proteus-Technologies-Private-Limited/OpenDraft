@@ -115,6 +115,16 @@
     "exportEpub": "Export as EPUB e-book",
     "exportEpubFailed": "Could not export the EPUB",
     "contents": "Contents",
+    "cloud": {
+      "deleted": "This treatment was deleted from the cloud. Your copy is still on this device.",
+      "saveAsNew": "Save as a new treatment",
+      "discard": "Delete my copy",
+      "useConfirm": "Replace the device copy with the cloud version? If they differ, your device copy is saved in the cloud as a new treatment.",
+      "discardConfirm": "Delete your copy of this treatment from this device? It is no longer in the cloud, so this cannot be undone.",
+      "savedAsNew": "Saved as a new treatment",
+      "blankUpload": "This page is blank, so it was not uploaded over your saved text. Undo to bring the text back, or use the cloud version.",
+      "renameFailed": "The title could not be saved: {{message}}"
+    },
     "epubAccessibilitySummary": "Plain text with headings, in reading order, with a table of contents. Nothing flashes, moves or plays sound."
   },
   "timeline": {
@@ -141,7 +151,6 @@
     "addPlotline": "+ Add Plotline",
     "linkedBeats": "Linked beats",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}} — go to scene",
     "untitledBeat": "Untitled beat",
     "beatsTitle": "{{scene}}\n{{beats}}\nClick to go to the scene",
     "beatsAtScene_one": "{{count}} beat at scene {{number}} — go to scene",
@@ -150,7 +159,6 @@
     "cellOn": "{{scene}} — in {{name}}; click to take out",
     "cellOff": "{{scene}} — not in {{name}}; click to add",
     "inNoPlotline": "{{scene}} — in no plotline",
-    "addHint": "Add a plotline — the A story, the B story, a character’s arc — then click the scenes that carry it.",
     "deleteHeader": "Delete Plotline",
     "deleteConfirm": "Delete “{{name}}”? Its scenes and beats stay in the script; they just leave this plotline.",
     "setupsPayoffs": "Setups & payoffs",
@@ -161,7 +169,43 @@
     "unpaidSetupLine": "Setup, no payoff: {{label}}",
     "payoffLine": "Payoff: {{label}}",
     "orphanPayoffLine": "Payoff, no setup: {{label}}",
-    "untitledNote": "Untitled note"
+    "untitledNote": "Untitled note",
+    "order": "Order",
+    "scriptOrder": "Script order",
+    "storyOrder": "Story order",
+    "storyOrderTip": "Lay the scenes out in the order the events happen",
+    "causes": "Cause and effect",
+    "causesSummary": "Links: {{links}}",
+    "causesOutOfOrder": "Links: {{links}} · Effect first: {{wrong}}",
+    "causesAtScene": "Cause and effect at scene {{number}}",
+    "effectFirst": "Happens in the story before the scene that causes it",
+    "sceneHeader": "Scene {{number}}: {{heading}}",
+    "goTo": "Go to scene",
+    "leadsTo": "Leads to",
+    "causedBy": "Caused by",
+    "leadsToList": "Leads to: {{scenes}}",
+    "causedByList": "Caused by: {{scenes}}",
+    "noLinks": "None yet",
+    "removeLink": "Remove the link with scene {{number}}",
+    "addEffect": "Add a scene it leads to…",
+    "addCause": "Add a scene that leads to it…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "In the story it happens",
+    "asInScript": "Where it is in the script",
+    "atStart": "Before every other scene",
+    "afterScene": "After {{scene}}",
+    "guide": {
+      "title": "What the timeline can show",
+      "hide": "Hide these tips",
+      "plotlines": "Plotlines: add one (the A story, the B story, a character’s arc), then click the scenes that carry it.",
+      "beats": "Beats: link beats to scenes on the Beat Board and they show in a row here.",
+      "links": "Setups and payoffs: mark a script note as a setup or a payoff, and an arc joins them here.",
+      "causes": "Cause and effect: click + Cause and effect, pick a scene in that row, then choose the scenes it leads to. Arrows join them.",
+      "order": "Story order: tell a flashback where it happens in the story, then switch to Story order to read the events as they happen."
+    },
+    "goToScene": "{{scene}} — go to scene",
+    "showCauses": "+ Cause and effect",
+    "hideCauses": "Hide cause and effect"
   },
   "indexCards": {
     "title": "Index Cards",
@@ -185,7 +229,12 @@
     "timeline": "Timeline",
     "showTimeline": "Show the scene timeline",
     "hideTimeline": "Hide the scene timeline",
-    "print": "Print…"
+    "print": "Print…",
+    "select": "Select",
+    "selectTip": "Choose cards to give them one color",
+    "selectedCount": "Selected: {{count}}",
+    "selectCard": "Select scene {{number}}: {{heading}}",
+    "coloredCards": "Cards colored: {{count}}"
   },
   "outline": {
     "title": "Outline",
@@ -386,6 +435,13 @@
     "editNameFor": "Edit name for {{name}}",
     "notesPlaceholder": "Add details: description, requirements, budget notes...",
     "notesFor": "Notes for {{name}}",
+    "intimacy": {
+      "requirements": "Requirements",
+      "nudity": "Nudity",
+      "simulatedSex": "Simulated sex",
+      "closedSet": "Closed set",
+      "coordinator": "Intimacy coordinator"
+    },
     "occurrencesHeading": "Occurrences ({{count}})",
     "removeOccurrence": "Remove this occurrence",
     "removeOccurrenceOf": "Remove occurrence of {{name}}",
@@ -397,6 +453,7 @@
       "cast": "Cast",
       "extras": "Extras",
       "stunts": "Stunts",
+      "intimacy": "Intimacy",
       "vehicles": "Vehicles",
       "props": "Props",
       "specialEffects": "Special Effects",
@@ -886,6 +943,14 @@
       "fiveAct": {
         "name": "Five-Act Structure",
         "hint": "Freytag’s pyramid, as in classical drama and many TV hours."
+      },
+      "fourActs": {
+        "name": "Acts & Sequences (Four Acts)",
+        "hint": "Act Two split at the midpoint, with two sequences in every act."
+      },
+      "ideaToDraft": {
+        "name": "Idea to Draft",
+        "hint": "Questions that grow an idea into a story, then a card for each act to outline it."
       }
     },
     "column": {
@@ -899,7 +964,10 @@
       "return": "Return",
       "order": "Order",
       "chaos": "Chaos",
-      "orderAgain": "Order Restored"
+      "orderAgain": "Order Restored",
+      "actTwoA": "Act Two (A)",
+      "actTwoB": "Act Two (B)",
+      "idea": "The Idea"
     },
     "beat": {
       "setup": {
@@ -1108,6 +1176,38 @@
       "denouement": {
         "title": "Denouement",
         "text": "Loose ends are tied; a new balance."
+      },
+      "ideaPremise": {
+        "title": "Premise",
+        "text": "What if…? Tell the story in one sentence."
+      },
+      "ideaHero": {
+        "title": "Main Character",
+        "text": "Who is the story about, and what holds them back?"
+      },
+      "ideaGoal": {
+        "title": "Goal",
+        "text": "What do they want, and what do they need?"
+      },
+      "ideaConflict": {
+        "title": "Conflict",
+        "text": "Who or what stands in their way?"
+      },
+      "ideaStakes": {
+        "title": "Stakes",
+        "text": "What do they lose if they fail?"
+      },
+      "ideaBeginning": {
+        "title": "Beginning",
+        "text": "Their world, then the event that sets the story going."
+      },
+      "ideaMiddle": {
+        "title": "Middle",
+        "text": "They chase the goal. It gets harder until all seems lost."
+      },
+      "ideaEnd": {
+        "title": "End",
+        "text": "The final clash, and who they are afterwards."
       }
     },
     "added": "Added {{name}} to the board."

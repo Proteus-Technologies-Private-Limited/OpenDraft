@@ -486,6 +486,8 @@
       "_beats": "Beat kartı",
       "_beatColumns": "Beat panosu sütunu",
       "_plotlines": "Olay örgüsü",
+      "_drafts": "Taslak",
+      "_currentDraft": "Geçerli taslak",
       "_revisionHistory": "Revizyon geçmişi",
       "_titlePage": "Kapak sayfası",
       "setting": "Senaryo ayarı"

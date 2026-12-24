@@ -9,6 +9,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { collabAuthApi, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { showToast } from './Toast';
 import Select from './Select';
+import { copyText } from '../utils/copyText';
 
 interface ShareDialogProps {
   projectId: string;
@@ -17,6 +18,7 @@ interface ShareDialogProps {
   isCollabActive: boolean;
   onStartCollab: (session: CollabSession) => void;
   onClose: () => void;
+  onUseInviteCode: () => void;
 }
 
 // Built lazily (never at module scope) so the labels follow the interface language.
@@ -59,6 +61,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({
   isCollabActive,
   onStartCollab,
   onClose,
+  onUseInviteCode,
 }) => {
   const { t } = useTranslation(['collab', 'common']);
   const [name, setName] = useState('');
@@ -158,19 +161,7 @@ const ShareDialog: React.FC<ShareDialogProps> = ({
     const collabHttp = collabWs.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
     const link = `${collabHttp}/collab/${token}`;
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(link);
-      } else {
-        // Fallback for non-secure contexts (HTTP)
-        const textarea = document.createElement('textarea');
-        textarea.value = link;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
+      await copyText(link);
       setCopiedToken(token);
       setTimeout(() => setCopiedToken(null), 2000);
     } catch {
@@ -347,6 +338,9 @@ const ShareDialog: React.FC<ShareDialogProps> = ({
             >
               {t('share.revokeAll')}
             </button>
+          )}
+          {!isCollabActive && (
+            <button className="dialog-btn" onClick={onUseInviteCode}>{t('cowrite.useCode')}</button>
           )}
           <div style={{ flex: 1 }} />
           <button className="dialog-btn" onClick={onClose}>

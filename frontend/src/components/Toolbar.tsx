@@ -21,6 +21,7 @@ import {
   FaTags,
   FaPaintBrush,
   FaHighlighter,
+  FaCaretDown,
   FaEllipsisV,
   FaHashtag,
   FaPlus,
@@ -67,9 +68,11 @@ import { usePhoneScreen } from '../hooks/usePhoneScreen';
 import { PHONE_DEVICE_CHANGE_EVENT } from '../utils/phoneDevice';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { formatShortcut } from '../utils/shortcuts';
+import { HIGHLIGHT_SHORTCUT, highlightAt, removeHighlight, toggleHighlight } from '../editor/highlightToggle';
 import { elementShortcutSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { useSettingsStore } from '../stores/settingsStore';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementDescription } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { pluginRegistry } from '../plugins/registry';
 import { requestAppCommand } from '../utils/appCommands';
 import {
@@ -124,6 +127,7 @@ function selectCaret(ed: Editor | null) {
   try { avCellSide = avCellSideAt(state) || 'video'; } catch { /* ignore */ }
   return {
     marks: Object.fromEntries(CARET_MARKS.map((m) => [m, ed.isActive(m)])) as Record<CaretMark, boolean>,
+    highlight: highlightAt(state),
     align: ALIGNMENTS.find((a) => ed.isActive({ textAlign: a })) ?? null,
     canUndo: orFalse(() => typeof can.undo === 'function' && can.undo()),
     canRedo: orFalse(() => typeof can.redo === 'function' && can.redo()),
@@ -333,7 +337,8 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const [textColorOpen, setTextColorOpen] = useState(false);
   const [bgColorOpen, setBgColorOpen] = useState(false);
   const [currentTextColor, setCurrentTextColor] = useState<string>('#000000');
-  const [currentBgColor, setCurrentBgColor] = useState<string>('#ffff00');
+  const highlightColor = useEditorStore((s) => s.highlightColor);
+  const setHighlightColor = useEditorStore((s) => s.setHighlightColor);
 
   // Track the font/size of the text at current cursor position. Empty string
   // / null indicates the selection spans more than one value ("mixed").
@@ -533,6 +538,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const avCellSide = caret?.avCellSide ?? 'video';
   /** The same question one level out, for the row controls. */
   const isInsideAvRow = (caret?.inAvRow ?? false) && isTop;
+  const highlight = caret?.highlight ?? { active: false, color: null };
   const isActive = (format: CaretMark) => caret?.marks[format] ?? false;
 
   // ── Responsive overflow (toolbar only) ──────────────────────────────
@@ -869,7 +875,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           : scriptBodyElementRules(activeTemplate, isTitlePageRuleId)
         ).map((r) => (
           <option key={r.id} value={r.id} title={elementDescription(r.id)} data-shortcut={shortcutFor(r.id, shortcutOverrides)}>
-            {elementLabel(r.id, r.label)}
+            {templateElementLabel(activeTemplate, r.id)}
           </option>
         ))}
       </Select>
@@ -1022,26 +1028,39 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           />
         )}
 
-        <button
-          className="toolbar-btn"
-          title={t('toolbar.highlightColor')}
-          aria-label={mode === 'icon' ? t('toolbar.highlightColor') : undefined}
-          aria-haspopup="dialog" aria-expanded={bgColorOpen}
-          disabled={locked.backgroundColor}
-          onClick={() => { if (!locked.backgroundColor) { setBgColorOpen(!bgColorOpen); setTextColorOpen(false); } }}
-        >
-          {face(mode, <FaHighlighter style={{ color: currentBgColor }} />, t('layout.labels.highlight'))}
-        </button>
+        <div className="toolbar-highlight" role="group" aria-label={t('layout.labels.highlight')}>
+          <button
+            className={`toolbar-btn ${highlight.active ? 'active' : ''}`}
+            aria-pressed={highlight.active}
+            title={`${t('layout.labels.highlight')} (${formatShortcut(HIGHLIGHT_SHORTCUT)})`}
+            aria-label={mode === 'icon' ? t('layout.labels.highlight') : undefined}
+            disabled={locked.backgroundColor}
+            onClick={() => { if (!locked.backgroundColor) toggleHighlight(editor); }}
+          >
+            {face(mode, <FaHighlighter style={{ color: highlightColor }} />, t('layout.labels.highlight'))}
+          </button>
+          <button
+            className="toolbar-btn toolbar-btn-more"
+            title={t('toolbar.highlightColor')}
+            aria-label={t('toolbar.highlightColor')}
+            aria-haspopup="dialog" aria-expanded={bgColorOpen}
+            disabled={locked.backgroundColor}
+            onClick={() => { if (!locked.backgroundColor) { setBgColorOpen(!bgColorOpen); setTextColorOpen(false); } }}
+          >
+            <FaCaretDown />
+          </button>
+        </div>
         {showPopups && bgColorOpen && (
           <ColorPicker
             label={t('toolbar.highlightColor')}
-            value={currentBgColor}
+            noneLabel={t('toolbar.noHighlight')}
+            value={/^#[0-9a-f]{6}$/i.test(highlight.color ?? '') ? highlight.color! : highlightColor}
             onChange={(color) => {
-              setCurrentBgColor(color || '#ffff00');
               if (color) {
+                setHighlightColor(color);
                 editor?.chain().focus(undefined, { scrollIntoView: false }).toggleHighlight({ color }).run();
               } else {
-                editor?.chain().focus(undefined, { scrollIntoView: false }).unsetHighlight().run();
+                removeHighlight(editor);
               }
               setBgColorOpen(false);
             }}

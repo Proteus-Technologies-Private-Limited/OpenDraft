@@ -53,7 +53,21 @@
     "noParagraph": "Coloque o cursor em um parágrafo primeiro.",
     "changedMeanwhile": "O parágrafo mudou enquanto isto estava aberto. Abra o histórico de novo.",
     "restored": "Parágrafo restaurado. Desfazer traz de volta o texto mais recente.",
-    "failed": "Não foi possível ler o histórico deste parágrafo."
+    "failed": "Não foi possível ler o histórico deste parágrafo.",
+    "thisParagraph": "Este parágrafo",
+    "cutLines": "Linhas cortadas",
+    "wasIn": "Estava em {{scene}}",
+    "cutThenBack": "Cortado depois deste ponto de controle e depois trazido de volta.",
+    "cutAfter": "Cortado depois de “{{message}}” · {{date}}",
+    "earlierText": "Texto anterior",
+    "putBack": "Colocar de volta",
+    "backIn": "Linhas colocadas de volta. Desfazer as retira de novo.",
+    "putBackFailed": "Não foi possível colocar estas linhas de volta.",
+    "noCuts": "Nada destes pontos de controle foi cortado.",
+    "findCut": "Buscar uma linha cortada",
+    "noCutFound": "Nenhuma linha cortada corresponde.",
+    "showMore": "Mostrar mais",
+    "scriptChanged": "O roteiro mudou enquanto isto estava aberto. Abra o histórico de novo."
   },
   "readerCopies": {
     "title": "Cópias de leitura",
@@ -160,6 +174,50 @@
     "failed": "Não foi possível criar o documento de pitch: {{message}}",
     "save": "Salvar PDF…"
   },
+  "coverage": {
+    "title": "Parecer de leitura",
+    "intro": "Um parecer de leitura deste roteiro, preenchido com o que o roteiro e o projeto já dizem. O que você deixar em branco fica fora do parecer.",
+    "keptNote": "O parecer fica guardado no roteiro, então colaboradores e qualquer pessoa a quem você enviar o arquivo do roteiro podem lê-lo.",
+    "notKeptNote": "Você não pode editar este roteiro, então o parecer não fica guardado nele. Salve-o em um arquivo antes de fechar.",
+    "keepFailed": "Não foi possível guardar o parecer no roteiro. Salve-o em um arquivo antes de fechar.",
+    "format": "Formato",
+    "draft": "Tratamento",
+    "setting": "Ambientação",
+    "period": "Época",
+    "reader": "Leitor",
+    "date": "Data",
+    "comments": "Comentários",
+    "commentsHint": "O que funciona, o que não funciona e por quê",
+    "ratings": "Avaliações",
+    "area": {
+      "premise": "Premissa",
+      "structure": "Estrutura",
+      "character": "Personagens",
+      "dialogue": "Diálogos",
+      "pacing": "Ritmo",
+      "marketability": "Potencial comercial"
+    },
+    "rating": {
+      "excellent": "Excelente",
+      "good": "Bom",
+      "fair": "Regular",
+      "poor": "Fraco",
+      "none": "Sem avaliação"
+    },
+    "scriptVerdict": "Veredito sobre o roteiro",
+    "writerVerdict": "Veredito sobre o roteirista",
+    "verdict": {
+      "pass": "Recusar",
+      "consider": "Considerar",
+      "recommend": "Recomendar",
+      "none": "Não decidido"
+    },
+    "includeCharacters": "Listar os personagens principais",
+    "clear": "Limpar parecer",
+    "clearConfirm": "Limpar este parecer? Suas avaliações, comentários e vereditos serão removidos do roteiro.",
+    "saveWord": "Salvar Word…",
+    "failed": "Não foi possível criar o parecer de leitura: {{message}}"
+  },
   "submission": {
     "title": "Pacote de envio",
     "intro": "O que uma consulta costuma pedir: o roteiro em PDF, um resumo de uma página e uma carta de apresentação, salvos juntos num arquivo ZIP.",
@@ -228,6 +286,51 @@
       "type": "Pacote de consulta",
       "status": "Preparado",
       "notes": "Arquivos: {{files}}"
+    },
+    "play": {
+      "intro": "O que um teatro ou concurso costuma pedir: o roteiro em PDF, um resumo de uma página, uma carta de apresentação e o seu currículo teatral, salvos juntos num arquivo ZIP.",
+      "resumeTitle": "Currículo teatral",
+      "resumeHint": "Fica guardado neste dispositivo e serve para todas as peças que você enviar. É impresso com o mais recente primeiro e as montagens de cada peça juntas sob o título.",
+      "resumeEmpty": "Adicione pelo menos uma entrada com título para incluir o currículo.",
+      "letterLong": "Uma carta de apresentação deve caber em uma página.",
+      "letterTip": "Antes de enviar, acrescente uma linha sobre por que a peça combina com este teatro.",
+      "column": {
+        "section": "Seção",
+        "kind": "Tipo",
+        "where": "Teatro, editora ou escola",
+        "year": "Ano",
+        "title": "Título"
+      },
+      "entry": "Entrada {{number}}",
+      "add": "+ Adicionar entrada",
+      "remove": "Remover entrada",
+      "section": {
+        "fullLength": "Peças longas",
+        "short": "Peças curtas",
+        "award": "Prêmios e distinções",
+        "publication": "Publicações",
+        "education": "Formação",
+        "other": "Ensino e outros trabalhos"
+      },
+      "kind": {
+        "production": "Montagem",
+        "workshop": "Oficina",
+        "reading": "Leitura"
+      },
+      "letterText": {
+        "intro": "Apresento {{title}} para sua consideração.",
+        "introGenre": "Apresento {{title}} ({{genre}}) para sua consideração.",
+        "runningTime": "Duração: cerca de {{minutes}} min",
+        "characters": "Personagens com falas: {{number}}",
+        "history": "Histórico de montagens: {{history}}",
+        "scriptIncluded": "O roteiro está incluído.",
+        "resumeIncluded": "Meu currículo teatral está incluído.",
+        "thanks": "Agradeço a sua atenção."
+      },
+      "logType": "Envio de peça",
+      "letterOption": "Carta de apresentação (texto, para colar num e-mail)",
+      "letter": "Carta de apresentação",
+      "resume": "Currículo teatral (PDF)"
     }
   },
   "pdfNotes": {
@@ -255,5 +358,66 @@
       "comment": "Comentário",
       "other": "Anotação"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Versões de cena",
+    "versionsIntro": "Cenas com mais de uma versão. A versão exibida é a que está no roteiro.",
+    "versionsEmpty": "Nenhuma cena tem outra versão ainda. Adicione uma em {{path}}.",
+    "number": "Cena",
+    "heading": "Cabeçalho",
+    "version": "Versão",
+    "versionOf": "{{version}} de {{count}}",
+    "previous": "Versão anterior de {{heading}}",
+    "next": "Próxima versão de {{heading}}",
+    "goTo": "Ir para a cena {{number}}",
+    "copy": "Copiar para a área de transferência",
+    "copyFailed": "Não foi possível copiar a lista",
+    "copied": "Lista copiada"
+  },
+  "dubbing": {
+    "title": "Lista de diálogos e pacote de dublagem",
+    "intro": "Para quem legenda ou dubla o programa finalizado. Os tempos são estimados pelo roteiro, ou tirados das linhas de um roteiro AV, e precisam ser sincronizados com a montagem.",
+    "include": "Incluir",
+    "list": "Lista de diálogos",
+    "listHint": "Cada fala com início e fim, personagem, cena e notas para o tradutor, e o texto mostrado na tela.",
+    "glossary": "Glossário de nomes",
+    "glossaryHint": "Personagens, lugares e outros nomes falados, como pronunciá-los e uma coluna para a tradução.",
+    "asRecorded": "Roteiro de gravação",
+    "asRecordedHint": "As mesmas falas com colunas vazias para a tradução e as palavras gravadas, para o estúdio de dublagem preencher.",
+    "target": "Idioma da dublagem",
+    "noTarget": "Não escolhido",
+    "frameRate": "Quadros por segundo",
+    "dropFrame": "{{rate}} drop-frame",
+    "start": "O programa começa em",
+    "startInvalid": "Escreva o início como horas:minutos:segundos:quadros, por exemplo 01:00:00:00.",
+    "empty": "Não há diálogos para listar.",
+    "untimed": "Falas sem tempo, porque a linha não tem duração: {{number}}",
+    "daptHint": "DAPT é o formato aberto do W3C que as ferramentas de dublagem leem. Ele contém apenas a lista de diálogos.",
+    "saveDapt": "Salvar DAPT (.ttml)…",
+    "saveExcel": "Salvar Excel (.xlsx)…",
+    "failed": "Não foi possível salvar o pacote de dublagem: {{message}}",
+    "fileSuffix": "Pacote de dublagem",
+    "about": "Sobre",
+    "script": "Roteiro",
+    "originalLanguage": "Idioma original",
+    "times": "Tempos",
+    "estimate": "Estimados pelo roteiro. Sincronize-os com a montagem final.",
+    "in": "Entrada",
+    "out": "Saída",
+    "seen": "Na tela ou fora",
+    "on": "Na tela",
+    "off": "Fora",
+    "original": "Diálogo original",
+    "translation": "Tradução",
+    "recorded": "Texto gravado",
+    "name": "Nome",
+    "kind": "Tipo",
+    "otherName": "Outro nome",
+    "say": "Pronúncia",
+    "first": "Primeira cena",
+    "onScreenText": "Texto na tela",
+    "sung": "Cantado",
+    "overlap": "Ao mesmo tempo que {{name}}",
+    "inLanguage": "Em {{language}}"
   }
 }

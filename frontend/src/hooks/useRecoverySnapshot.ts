@@ -105,11 +105,13 @@ function metadataUnchanged(a: StoreState, b: StoreState): boolean {
     a.productionContacts === b.productionContacts &&
     a.sceneFieldSetup === b.sceneFieldSetup &&
     a.savedSceneFilters === b.savedSceneFilters &&
+    a.draftTree === b.draftTree &&
     a.beatArrangeMode === b.beatArrangeMode &&
     a.spellCheckEnabled === b.spellCheckEnabled &&
     a.grammarCheckEnabled === b.grammarCheckEnabled &&
     a.sceneNumbersVisible === b.sceneNumbersVisible &&
     a.sceneNumbersLocked === b.sceneNumbersLocked &&
+    a.sceneLetters === b.sceneLetters &&
     a.elementNumbersVisible === b.elementNumbersVisible &&
     a.sceneHeadingSpaceBefore === b.sceneHeadingSpaceBefore &&
     a.pageLayout === b.pageLayout &&

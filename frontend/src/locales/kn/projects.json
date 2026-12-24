@@ -486,6 +486,8 @@
       "_beats": "ಬೀಟ್",
       "_beatColumns": "ಬೀಟ್ ಬೋರ್ಡ್ ಕಾಲಮ್",
       "_plotlines": "ಕಥಾಹಂದರ",
+      "_drafts": "ಕರಡು",
+      "_currentDraft": "ಪ್ರಸ್ತುತ ಕರಡು",
       "_revisionHistory": "ರಿವಿಷನ್ ಇತಿಹಾಸ",
       "_titlePage": "ಶೀರ್ಷಿಕೆ ಪುಟ",
       "setting": "ಸ್ಕ್ರಿಪ್ಟ್ ಸೆಟ್ಟಿಂಗ್"

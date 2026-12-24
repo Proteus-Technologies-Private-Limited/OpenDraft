@@ -1,4 +1,4 @@
-/* The selected paragraph through its checkpoints (components/ParagraphHistoryDialog.tsx). */
+/* The selected paragraph through its checkpoints, and the lines cut since (components/ParagraphHistoryDialog.tsx). */
 .paragraph-history { width: min(560px, calc(100vw - 32px)); }
 .paragraph-history .dialog-body { max-height: min(70vh, 640px); overflow-y: auto; }
 .paragraph-history-label { font-size: 12px; color: var(--fd-text-muted); }
@@ -9,3 +9,17 @@
 .paragraph-history-also { font-size: 11px; color: var(--fd-text-muted); }
 .paragraph-history-was { background: var(--fd-accent-bg, rgba(90, 140, 255, 0.18)); border-radius: 2px; }
 .paragraph-history-note { font-size: 13px; color: var(--fd-text-muted); }
+.paragraph-history-tabs { display: flex; border-bottom: 1px solid var(--fd-border); margin-bottom: 12px; }
+.paragraph-history-tabs button {
+  padding: 0 14px; min-height: 40px; border: none; border-bottom: 2px solid transparent;
+  background: none; color: var(--fd-text-muted); font-size: 13px; cursor: pointer;
+}
+.paragraph-history-tabs button.is-on { color: var(--fd-text); font-weight: 600; border-bottom-color: var(--fd-accent); }
+.paragraph-history-search {
+  width: 100%; box-sizing: border-box; min-height: 32px; padding: 0 8px;
+  border: 1px solid var(--fd-border); border-radius: 6px; background: var(--fd-input-bg); color: var(--fd-text);
+}
+/* Who spoke, when only the words were cut. */
+.paragraph-history-cue { color: var(--fd-text-muted); }
+.paragraph-history-earlier { margin: 0 0 8px; padding-inline-start: 12px; font-size: 12px; }
+.paragraph-history-earlier summary { cursor: pointer; color: var(--fd-text-muted); }

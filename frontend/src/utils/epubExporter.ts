@@ -64,6 +64,41 @@ export function epubAccessibilityMetadata(features: EpubAccessibility = {}): str
   ].join('\n    ');
 }
 
+/** What a shop or a library lists a book by. Empty fields are left out. */
+export interface EpubDetails {
+  publisher?: string;
+  /** Publication date, YYYY-MM-DD. */
+  published?: string;
+  description?: string;
+  series?: { name: string; number?: string };
+  /** Keywords, and subjects from a list (`authority`) with their code in it (`term`). */
+  subjects?: Array<{ text: string; authority?: string; term?: string }>;
+  /** "9-12", "14-". */
+  ageRange?: string;
+  contentRating?: string;
+}
+
+/** Package metadata for a book's details, a line each. */
+function epubDetailsMetadata(details: EpubDetails): string[] {
+  const refine = (id: string, property: string, value: string) => `<meta refines="#${id}" property="${property}">${esc(value)}</meta>`;
+  const { series } = details;
+  return [
+    ...(details.publisher ? [`<dc:publisher>${esc(details.publisher)}</dc:publisher>`] : []),
+    ...(details.published ? [`<dc:date>${esc(details.published)}</dc:date>`] : []),
+    ...(details.description ? [`<dc:description>${esc(details.description)}</dc:description>`] : []),
+    ...(details.subjects ?? []).flatMap((s, i) => (s.authority && s.term
+      ? [`<dc:subject id="subject${i + 1}">${esc(s.text)}</dc:subject>`, refine(`subject${i + 1}`, 'authority', s.authority), refine(`subject${i + 1}`, 'term', s.term)]
+      : [`<dc:subject>${esc(s.text)}</dc:subject>`])),
+    ...(series ? [
+      `<meta property="belongs-to-collection" id="series">${esc(series.name)}</meta>`,
+      refine('series', 'collection-type', 'series'),
+      ...(series.number ? [refine('series', 'group-position', series.number)] : []),
+    ] : []),
+    ...(details.ageRange ? [`<meta property="schema:typicalAgeRange">${esc(details.ageRange)}</meta>`] : []),
+    ...(details.contentRating ? [`<meta property="schema:contentRating">${esc(details.contentRating)}</meta>`] : []),
+  ];
+}
+
 interface Chapter { title: string; blocks: JSONContent[] }
 
 // XML 1.0 forbids these control characters anywhere, escaped or not.
@@ -170,6 +205,7 @@ export interface EpubDocument {
 
 export interface EpubPackage extends EpubOptions {
   author?: string;
+  details?: EpubDetails;
   css: string;
   documents: EpubDocument[];
   /**
@@ -229,12 +265,13 @@ export async function buildEpub(pkg: EpubPackage): Promise<Uint8Array> {
   const order = docs.map((_, i) => `<itemref idref="c${i + 1}"/>`);
   if (pkg.contentsAt !== undefined) order.splice(Math.max(0, Math.min(pkg.contentsAt, order.length)), 0, '<itemref idref="nav"/>');
   const creator = pkg.author?.trim() ? `\n    <dc:creator>${esc(pkg.author.trim())}</dc:creator>` : '';
+  const details = epubDetailsMetadata(pkg.details ?? {}).map((l) => `\n    ${l}`).join('');
   zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="${esc(lang)}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="bookid">${esc(id)}</dc:identifier>
     <dc:title>${esc(title)}</dc:title>${creator}
-    <dc:language>${esc(lang)}</dc:language>
+    <dc:language>${esc(lang)}</dc:language>${details}
     <meta property="dcterms:modified">${modified}</meta>
     ${epubAccessibilityMetadata({ ...pkg.accessibility, summary: pkg.accessibilitySummary })}
   </metadata>

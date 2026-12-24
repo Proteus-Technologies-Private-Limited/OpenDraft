@@ -174,6 +174,25 @@
       "shot_one": "{{count}} çekim",
       "shot_other": "{{count}} çekim"
     },
+    "elements": {
+      "label": "Öğe raporu",
+      "description": "Her öğe sırasıyla; sahnesi, türü ve biçim numaralandırıyorsa öğe numarası",
+      "columns": {
+        "order": "Sıra",
+        "number": "Öğe no.",
+        "scene": "Sahne",
+        "element": "Öğe",
+        "text": "Metin"
+      }
+    },
+    "text": {
+      "label": "Metin raporu",
+      "description": "Her sahnenin metni okuma sırasıyla; çeviri ya da altyazı için",
+      "columns": {
+        "heading": "Sahne başlığı",
+        "words": "Kelime"
+      }
+    },
     "scenes": {
       "label": "Sahne raporu",
       "description": "Her sahne; mekânı, uzunluğu, ekran süresi ve kimlerin konuştuğuyla birlikte",
@@ -296,6 +315,12 @@
         "notes": "Notlar"
       }
     },
+    "intimacyStunts": {
+      "label": "Yakınlık ve dublör sahneleri",
+      "description": "Yakınlık sahneleri veya Dublörlük olarak etiketlenen her sahne; içinde kimlerin olduğu, gerekenler ve notlarla birlikte",
+      "summary": "Yakınlık sahneleri: {{intimacy}} · Dublörlük: {{stunts}}",
+      "noScene": "Bir sahnede değil"
+    },
     "sceneStatus": {
       "label": "Sahne durumu",
       "description": "Her sahne, durumu ve alanlarıyla; her durumda kaç sahne olduğu",
@@ -405,6 +430,16 @@
       "name": "Ad",
       "email": "E-posta"
     },
+    "musicalNumbers": {
+      "label": "Müzikal Numaralar",
+      "description": "Her şarkı, perde ve sahneye göre, kimin söylediğiyle",
+      "columns": {
+        "act": "Perde",
+        "scene": "Sahne",
+        "song": "Şarkı",
+        "singers": "Söyleyen"
+      }
+    },
     "characterArcs": {
       "label": "Karakter yayları",
       "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
@@ -425,6 +460,14 @@
         "conversations": "Konuşmalar",
         "passes": "Geçti",
         "line": "İlk replik"
+      }
+    },
+    "omitted": {
+      "label": "Çıkarılan sahneler",
+      "description": "Sahneyi çıkar ile kesilen sahneler, korudukları numarayla ve her birinden önceki sahneyle",
+      "columns": {
+        "scene": "Sahne",
+        "follows": "Önceki sahne"
       }
     }
   },
@@ -586,6 +629,10 @@
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
     "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
+    "audioDescriptionEmpty": "Betimlenecek aksiyon yok.",
+    "audioDescriptionAv": "Sesli betimleme metinleri senaryodan oluşturulur. AV metninde video sütunu görüneni zaten betimler.",
+    "audioDescriptionAudio": "Radyo oyunlarında ve podcast'lerde görülecek bir şey yoktur, bu yüzden sesli betimleme metinleri olmaz.",
+    "audioDescriptionOverrun": "Söylemesi yaklaşık {{needed}} sn sürer; boşluk {{gap}} sn.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {

@@ -217,7 +217,7 @@ const BlockView: React.FC<{ side: 'a' | 'b'; block: DiffBlock }> = ({ side, bloc
   );
 };
 
-const WordDiffView: React.FC<{ diffs: WordDiff[]; side: 'a' | 'b' }> = ({ diffs, side }) => (
+export const WordDiffView: React.FC<{ diffs: WordDiff[]; side: 'a' | 'b' }> = ({ diffs, side }) => (
   <>
     {diffs.map((d, i) => {
       if (d.kind === 'same') return <span key={i}>{d.text}</span>;

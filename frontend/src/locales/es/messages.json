@@ -189,6 +189,25 @@
       "shot_many": "{{count}} de planos",
       "shot_other": "{{count}} planos"
     },
+    "elements": {
+      "label": "Informe de elementos",
+      "description": "Todos los elementos en orden, con su escena, su tipo y su número de elemento cuando el formato los numera",
+      "columns": {
+        "order": "Orden",
+        "number": "N.º de elemento",
+        "scene": "Escena",
+        "element": "Elemento",
+        "text": "Texto"
+      }
+    },
+    "text": {
+      "label": "Informe de texto",
+      "description": "El texto de cada escena en orden de lectura, para traducir o subtitular",
+      "columns": {
+        "heading": "Encabezado de escena",
+        "words": "Palabras"
+      }
+    },
     "scenes": {
       "label": "Informe de escenas",
       "description": "Cada escena con su localización, duración, tiempo en pantalla y quién habla",
@@ -311,6 +330,12 @@
         "notes": "Notas"
       }
     },
+    "intimacyStunts": {
+      "label": "Escenas de intimidad y acrobacias",
+      "description": "Cada escena etiquetada como Intimidad o Acrobacias, con quién aparece, qué requiere y las notas",
+      "summary": "Intimidad: {{intimacy}} · Acrobacias: {{stunts}}",
+      "noScene": "Fuera de una escena"
+    },
     "sceneStatus": {
       "label": "Estado de las escenas",
       "description": "Cada escena con su estado y sus campos, y cuántas escenas hay en cada estado",
@@ -420,6 +445,16 @@
       "name": "Nombre",
       "email": "Correo"
     },
+    "musicalNumbers": {
+      "label": "Números musicales",
+      "description": "Cada canción por acto y escena, con quién la canta",
+      "columns": {
+        "act": "Acto",
+        "scene": "Escena",
+        "song": "Canción",
+        "singers": "Cantada por"
+      }
+    },
     "characterArcs": {
       "label": "Arcos de personajes",
       "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
@@ -440,6 +475,14 @@
         "conversations": "Conversaciones",
         "passes": "Lo pasa",
         "line": "Primera frase"
+      }
+    },
+    "omitted": {
+      "label": "Escenas omitidas",
+      "description": "Las escenas cortadas con Omitir escena, por el número que conservan, con la escena a la que siguen",
+      "columns": {
+        "scene": "Escena",
+        "follows": "Sigue a"
       }
     }
   },
@@ -609,6 +652,10 @@
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
     "subtitlesEmpty": "No hay diálogo que subtitular.",
+    "audioDescriptionEmpty": "No hay acción que describir.",
+    "audioDescriptionAv": "Los guiones de audiodescripción se hacen a partir de un guion. En un guion AV, la columna de vídeo ya describe lo que se ve.",
+    "audioDescriptionAudio": "Los radioteatros y los pódcasts no tienen nada que ver, así que no tienen guion de audiodescripción.",
+    "audioDescriptionOverrun": "Se tarda unos {{needed}} s en decirlo; el hueco es de {{gap}} s.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {

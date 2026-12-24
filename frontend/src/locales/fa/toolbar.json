@@ -106,6 +106,7 @@
     "superscript": "بالانویس",
     "textColor": "رنگ متن",
     "highlightColor": "رنگ هایلایت",
+    "noHighlight": "بدون هایلایت",
     "alignLeft": "چپ‌چین",
     "alignCenter": "وسط‌چین",
     "alignRight": "راست‌چین",

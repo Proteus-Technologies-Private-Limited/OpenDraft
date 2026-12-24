@@ -108,6 +108,7 @@
     "wordImportFailed": "Falha ao importar do Word: {{message}}",
     "documentClosed": "Documento fechado",
     "exportFailed": "Falha ao exportar: {{message}}",
+    "audioDescriptionLong": "Guardado. Descrições mais longas do que a pausa antes da fala seguinte: {{count}}. Estão marcadas no ficheiro para encurtar.",
     "preparingPagesShare": "Preparando as páginas — escolha Imprimir na folha de compartilhamento.",
     "preparingPages": "Preparando as páginas para impressão…",
     "openedPagesAsPdf": "As páginas foram abertas como PDF — imprima a partir de lá.",
@@ -145,7 +146,9 @@
     "betaUpdatesOff": "Você só será avisado das versões estáveis.",
     "revisionMarksCleared": "Marcas de revisão removidas",
     "clearRevisionMarksFailed": "Não foi possível remover as marcas de revisão: {{message}}",
-    "switchWindowFailed": "Não foi possível trocar de janela: {{message}}"
+    "switchWindowFailed": "Não foi possível trocar de janela: {{message}}",
+    "noFormattingToRemove": "Não há formatação para remover aqui",
+    "removeFormattingSuggesting": "Ao sugerir, Remover formatação propõe tirar negrito, itálico, sublinhado, tachado, subscrito e sobrescrito. Cor, tamanho, fonte e realce não podem ser sugeridos."
   },
   "dialogs": {
     "saveToFileTitle": "Salvar em arquivo",
@@ -183,6 +186,10 @@
     "pdfWithWatermarkOrPasswordTip": "Uma marca d'água em cada página — uma cópia por destinatário — e uma senha opcional",
     "sidesSelectedPages": "Sides e páginas selecionadas…",
     "sidesSelectedPagesTip": "Cenas escolhidas, ou todas as páginas com um personagem, locação ou tag, mantendo a numeração das páginas",
+    "exportScriptFile": "Arquivo do roteiro",
+    "exportBookGroup": "Livro",
+    "exportStory": "História e produção",
+    "exportSubmissions": "Envios e pitch",
     "exportOutline": "Escaleta…",
     "exportOutlineTip": "Números, cabeçalhos e sinopses das cenas, por ato ou seção, em Markdown ou PDF",
     "exportBeatBoard": "Quadro de beats…",
@@ -195,15 +202,24 @@
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "exportPitch": "Documento de pitch…",
     "exportPitchTip": "O projeto em poucas páginas na horizontal para enviar ou apresentar: logline, história, personagens com suas fotos e o autor",
+    "exportCoverage": "Parecer de leitura…",
+    "exportCoverageTip": "O parecer de um leitor sobre o roteiro: logline, sinopse, comentários, tabela de avaliações e Recusar, Considerar ou Recomendar",
     "subtitlesSrt": "Legendas (.srt)",
     "subtitlesVtt": "Legendas (.vtt)",
     "subtitlesTip": "Cada fala como legenda com tempo: da duração das linhas num roteiro AV, da estimativa de duração num roteiro",
+    "captionsMenu": "Legendas, legendagem acessível e dublagem",
+    "sdhSrt": "Legendas para surdos e ensurdecidos (.srt)",
+    "sdhVtt": "Legendas para surdos e ensurdecidos (.vtt)",
+    "sdhTip": "Legendas com o nome de quem fala, as partes cantadas marcadas com ♪ e os sons entre [parênteses retos], para espectadores surdos ou com deficiência auditiva",
+    "audioDescription": "Guião de audiodescrição (.ttml)",
+    "audioDescriptionTip": "O que se vê, a partir dos cabeçalhos de cena e da ação, colocado entre as falas para um audiodescritor (W3C TTML2)",
     "avSpreadsheet": "Planilha AV (.xlsx)",
     "avSpreadsheet2": "Planilha AV (.csv)",
     "avPlainText": "Texto simples AV (.txt)",
     "versions": "Versões",
     "checkIn": "Check-in…",
     "versionHistory": "Histórico de versões",
+    "drafts": "Tratamentos…",
     "readerCopies": "Compartilhar uma cópia de leitura…",
     "compareWithVersion": "Comparar com versão…",
     "compareWithFile": "Comparar com um arquivo…",
@@ -232,7 +248,11 @@
     "exportTableReadAudio": "Áudio da leitura…",
     "exportTableReadAudioTip": "O roteiro gravado com as vozes da leitura, em MP3 ou como livro falado (EPUB) cujo texto é destacado durante a leitura",
     "exportBook": "Livro (EPUB ou PDF para impressão)…",
-    "exportBookTip": "Publicar este manuscrito como e-book ou PDF pronto para impressão"
+    "exportBookTip": "Publicar este manuscrito como e-book ou PDF pronto para impressão",
+    "exportDubbing": "Lista de diálogos e pacote de dublagem…",
+    "exportDubbingTip": "Cada fala com códigos de tempo, um glossário de nomes e um roteiro para gravar, para legendagem e dublagem",
+    "bookDetails": "Dados do livro (ONIX, JSON-LD)…",
+    "bookDetailsTip": "Editar ISBN, série, assuntos e descrição do livro, e exportá-los para lojas e sites"
   },
   "edit": {
     "edit": "Editar",
@@ -267,7 +287,9 @@
     "spellCheck": "Verificar ortografia…",
     "autoWritingSuggestions": "Sugestões de escrita automáticas",
     "writingSuggestions": "Sugestões de escrita…",
-    "grammarSpellingSettings": "Configurações de gramática e ortografia…"
+    "grammarSpellingSettings": "Configurações de gramática e ortografia…",
+    "sceneVersions": "Versões de cena…",
+    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista"
   },
   "format": {
     "format": "Formatar",
@@ -334,7 +356,11 @@
     "lineSpacing": "Espaçamento entre linhas…",
     "lineSpacingTip": "Abra o espaço entre as linhas e veja a contagem de páginas antes de aplicar",
     "draftStyle": "Estilo do rascunho…",
-    "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo"
+    "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo",
+    "removeFormatting": "Remover formatação",
+    "removeFormattingMenu": "Remover formatação…",
+    "allFormatting": "Toda a formatação",
+    "removeFormattingTip": "Remove negrito, itálico, sublinhado, realce, cor, tamanho e fonte da seleção, ou da linha inteira quando nada está selecionado. Notas, etiquetas e marcas de revisão ficam."
   },
   "view": {
     "view": "Exibir",
@@ -380,6 +406,8 @@
     "zoom": "Zoom ({{level}}%)",
     "storyMap": "Mapa da história",
     "storyMapTip": "As cenas numa só faixa, por extensão em páginas ou tempo de tela",
+    "parallelOutline": "Escaleta ao lado do roteiro",
+    "parallelOutlineTip": "A escaleta em cartões ao lado do roteiro, cada um na altura das páginas que abrange",
     "speed": "Velocidade",
     "splitScreen": "Tela dividida",
     "sideBySide": "Lado a lado",
@@ -401,7 +429,12 @@
     "collapseScenes": "Recolher cenas",
     "toggleSceneFold": "Recolher ou expandir esta cena",
     "collapseAllScenes": "Recolher todas as cenas",
-    "expandAllScenes": "Expandir todas as cenas"
+    "expandAllScenes": "Expandir todas as cenas",
+    "midnight": "Meia-noite",
+    "midnightTip": "Páginas escuras num cinzento mais suave, para uma sala com pouca luz",
+    "typewriterMarkOff": "Sem marca na linha de escrita",
+    "typewriterMarkUnderline": "Sublinhar a linha de escrita",
+    "typewriterMarkFrame": "Enquadrar a linha de escrita"
   },
   "tools": {
     "tools": "Ferramentas",
@@ -436,8 +469,12 @@
     "clearRevisionMarks": "Remover marcas de revisão…",
     "revisionSettings": "Configurações de revisão…",
     "revisionSettingsTip": "A marca de revisão, uma marca para cada revisão e páginas coloridas",
+    "revisionCoverSheet": "Folha de rosto da revisão…",
+    "revisionCoverSheetTip": "Um memorando para cada cor de revisão: páginas alteradas, cenas novas e cenas omitidas, em PDF",
     "showSceneNumbers": "Mostrar números de cena",
     "lockSceneNumbers": "Travar números de cena",
+    "letterScenes": "Cenas com letras (A, B, C)",
+    "letterScenesTip": "Nomeia as cenas A, B, C, como nos roteiros multicâmera. Os números bloqueados não mudam.",
     "omitScene": "Omitir cena",
     "showElementNumbers": "Mostrar números de elementos",
     "lockElementNumbers": "Travar números de elementos",

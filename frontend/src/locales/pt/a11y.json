@@ -26,6 +26,8 @@
     "contrastStandard": "Padrão",
     "contrastHint": "O contraste aumentado usa preto e branco, bordas em intensidade total e contornos de foco mais grossos. Seguindo o sistema, ele é ativado quando o dispositivo pede mais contraste.",
     "textSpacingHint": "Aplica o espaçamento de texto da WCAG a menus, painéis e caixas de diálogo. A página do roteiro mantém o espaçamento do formato, que é o que se imprime.",
+    "largeToolbarIcons": "Ícones grandes na barra de ferramentas",
+    "largeToolbarIconsHint": "Botões e ícones maiores na barra de ferramentas, mais fáceis de ver e de clicar.",
     "screenReaders": "Leitores de tela",
     "announceHint": "Diz o elemento, a cena e a página quando o cursor passa para outro. {{shortcut}} (Onde estou?) diz tudo sobre a posição do cursor a qualquer momento.",
     "keyboard": "Teclado",
@@ -37,7 +39,10 @@
     "readingFontScript": "A fonte do roteiro",
     "readingFontHint": "Mostra a página do roteiro numa fonte que algumas pessoas acham mais fácil, só neste ecrã. As linhas e as quebras de página não mudam, e as exportações mantêm a fonte do roteiro.",
     "tagPdfs": "Etiquetar PDFs exportados para leitores de ecrã",
-    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes."
+    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes.",
+    "caretColor": "Cor do cursor de texto",
+    "caretColorAuto": "Usar a cor do texto",
+    "caretColorHint": "Escolha uma cor para destacar o cursor na página do roteiro, ou deixe-o seguir a cor do texto."
   },
   "where": {
     "summary": "{{element}}, cena {{scene}}, página {{page}}",

@@ -29,6 +29,16 @@
       "description": "Audio drama: numbered scenes, SOUND/MUSIC cues, narrator. No camera or visual elements.",
       "tagline": "Radio drama / audio play (BBC, podcast fiction)"
     },
+    "bbcRadioDrama": {
+      "name": "BBC Radio Drama",
+      "description": "BBC Scene Style for radio drama, plays and non-audience comedy: A4, numbered speeches beside the character name, sound and music directions in underlined capitals.",
+      "tagline": "BBC Scene Style, A4, numbered speeches"
+    },
+    "bbcRadioSitcom": {
+      "name": "BBC Radio Sitcom",
+      "description": "BBC Cue Style for audience sitcoms and sketch shows: A4, speeches beside the character name, bold F/X, GRAMS and ATMOS cues, all numbered in one run through each scene.",
+      "tagline": "BBC Cue Style, A4, speeches and cues numbered together"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Scripted podcast and audio fiction: every line of dialogue numbered for the recording session, FX and music cues numbered on their own.",
@@ -53,6 +63,27 @@
       "name": "Short Story",
       "description": "A short story in standard manuscript format: contact details and word count at the top of the title page, double-spaced paragraphs, # between scenes, and a surname / title / page running head.",
       "tagline": "Short story manuscript (Shunn), double-spaced, word count on top"
+    },
+    "stagePlayUk": {
+      "name": "Stage Play (UK)",
+      "description": "Theater script in the UK layout: character names at the left margin with the speech hanging beside them.",
+      "tagline": "Theater script, UK layout (names beside the speech)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Stage musical: the stage play page with lyrics in capitals, numbered songs listed by act and scene, and duets side by side.",
+      "tagline": "Stage musical (songs, lyrics, duets)"
+    },
+    "halfHourSingleCam": {
+      "name": "Half-Hour Single-Cam",
+      "description": "Single-camera teleplay for half-hour comedies. Same look as a feature screenplay with a cold open, two or three acts and an optional short tag.",
+      "tagline": "Half-hour single-camera comedy (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Vertical Series",
+      "description": "Micro drama for phone screens: many one- to three-minute episodes in one script, each under a centred EPISODE heading, with screenplay elements below.",
+      "tagline": "Micro drama, episodes of 1 to 3 minutes",
+      "episode": "Episode"
     }
   },
   "group": {
@@ -202,7 +233,8 @@
       "animation11": "Animation, 11 minutes: {{minPages}}–{{maxPages}}",
       "animation22": "Animation, 22 minutes: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter."
+    "lengthLoose": "Many contests accept {{looseMinPages}} to {{looseMaxPages}} pages, so between the two the warning is lighter.",
+    "newPageFromLayout": "This script also starts every “{{label}}” on a new page, set in Format › Page Setup."
   },
   "select": {
     "title": "Script Format / Template",

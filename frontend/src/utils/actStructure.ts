@@ -64,7 +64,7 @@ const WORDS = [
   'EIGHTEEN', 'NINETEEN', 'TWENTY',
 ];
 
-function roman(n: number): string {
+export function roman(n: number): string {
   const table: Array<[number, string]> = [
     [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
     [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
@@ -108,7 +108,10 @@ export function actOutline(template: FormattingTemplate): ActOutline | null {
     style = /^1$/.test(m[2]) ? 'digits' : /^I$/i.test(m[2]) ? 'roman' : 'words';
   }
   const opener = numberedAt > 0 ? acts[0] : null;
-  const closer = numberedAt >= 0 && acts.length - 1 > numberedAt ? acts[acts.length - 1] : null;
+  // A closer is an act of its own (TAG), not the outline's last numbered act (EPISODE 2).
+  const last = acts[acts.length - 1];
+  const closer = numberedAt >= 0 && acts.length - 1 > numberedAt
+    && !(prefix && last.toUpperCase().startsWith(prefix.toUpperCase())) ? last : null;
 
   // "END OF TEASER" closes TEASER: whatever precedes an act's name is the prefix.
   let endPrefix: string | null = null;

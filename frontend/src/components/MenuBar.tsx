@@ -5,6 +5,7 @@ import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elem
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
 import SourceBackupRecovery from './SourceBackupRecovery';
 import ScriptDiffView from './ScriptDiffView';
+import DraftsDialog from './DraftsDialog';
 import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
@@ -87,12 +88,15 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
-import TableReadExportDialog from './TableReadExportDialog';
+import { formattingPresent } from '../editor/removeFormatting';
+import { HIGHLIGHT_SHORTCUT, toggleHighlight } from '../editor/highlightToggle';
+import RemoveFormattingDialog from './RemoveFormattingDialog';
+import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
-import { useFormattingTemplateStore, ensureTemplatesLoaded } from '../stores/formattingTemplateStore';
+import { useFormattingTemplateStore, ensureTemplatesLoaded, isAudioOnlyTemplate } from '../stores/formattingTemplateStore';
 import { hasNumbering, numberingRulesOf, assignElementNumbers } from '../utils/elementNumbers';
 import { applyScriptFormat } from '../utils/applyScriptFormat';
 import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
@@ -249,6 +253,7 @@ import {
   FaBars,
   FaInfoCircle,
   FaBook,
+  FaBarcode,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -267,6 +272,7 @@ import {
   FaExpandArrowsAlt,
   FaEyeSlash,
   FaListUl,
+  FaIndent,
   FaMap,
   FaClone,
   FaToggleOn,
@@ -276,6 +282,7 @@ import {
   FaSun,
   FaMoon,
   FaRegFileAlt,
+  FaCloudMoon,
   FaStepForward,
   FaBolt,
   FaEraser,
@@ -296,11 +303,13 @@ import {
   FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
+  FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
 } from 'react-icons/fa';
-import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
+import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
+import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
@@ -315,11 +324,14 @@ import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import ScriptCoverageDialog from './ScriptCoverageDialog';
+import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
+import BookDetailsDialog from './BookDetailsDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
@@ -350,7 +362,8 @@ import {
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
@@ -511,6 +524,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     toggleBeatBoard,
     storyMapOpen,
     toggleStoryMap,
+    parallelOutlineOpen,
+    toggleParallelOutline,
     splitScreenOpen,
     toggleSplitScreen,
     splitScreenMode,
@@ -573,6 +588,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setFocusTypewriter,
     focusDim,
     setFocusDim,
+    focusTypewriterMark,
+    setFocusTypewriterMark,
     focusStrip,
     setFocusStrip,
     focusPlain,
@@ -592,6 +609,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSceneNumbersVisible,
     sceneNumbersLocked,
     setSceneNumbersLocked,
+    sceneLetters,
+    setSceneLetters,
     elementNumbersVisible,
     setElementNumbersVisible,
     pageLabels,
@@ -604,6 +623,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'toggleBeatBoard',
     'storyMapOpen',
     'toggleStoryMap',
+    'parallelOutlineOpen',
+    'toggleParallelOutline',
     'splitScreenOpen',
     'toggleSplitScreen',
     'splitScreenMode',
@@ -666,6 +687,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setFocusTypewriter',
     'focusDim',
     'setFocusDim',
+    'focusTypewriterMark',
+    'setFocusTypewriterMark',
     'focusStrip',
     'setFocusStrip',
     'focusPlain',
@@ -685,6 +708,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSceneNumbersVisible',
     'sceneNumbersLocked',
     'setSceneNumbersLocked',
+    'sceneLetters',
+    'setSceneLetters',
     'elementNumbersVisible',
     'setElementNumbersVisible',
     'pageLabels',
@@ -1237,6 +1262,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
+  const [sceneVersionsOpen, setSceneVersionsOpen] = useState(false);
   const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
@@ -1506,12 +1532,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
+  const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
+  const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
-  const [tableReadExportOpen, setTableReadExportOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -1521,10 +1550,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
+  const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -1930,6 +1962,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * it does nothing — the menu is built once, not on every cursor move, so its
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
+  /** Format → Remove Formatting (editor/removeFormatting). */
+  const removeFormattingOpen = useEditorStore((s) => s.removeFormattingOpen);
+  const setRemoveFormattingOpen = useEditorStore((s) => s.setRemoveFormattingOpen);
+  const handleRemoveFormatting = () => {
+    if (!editor) return;
+    if (formattingPresent(editor.state).size > 0) {
+      setRemoveFormattingOpen(true);
+      return;
+    }
+    showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    editor.commands.focus();
+  };
+
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',
@@ -2217,6 +2262,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDraftTree(null);
     store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
@@ -2506,6 +2552,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       await downloadTextExport(kind, exportJSON(editor), documentTitle, {
         template: useFormattingTemplateStore.getState().getActiveTemplate(),
         leftMargin: s.pageLayout.leftMargin,
+        pageBreaksBefore: s.pageLayout.pageBreaksBefore,
         sceneNumbersVisible: s.sceneNumbersVisible,
         sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
       });
@@ -2547,13 +2594,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
-  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt', sdh = false) => {
     if (!editor) return;
     try {
       const { downloadSubtitles } = await import('../utils/subtitles');
-      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format, { sdh });
     } catch (err) {
       console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
+  const handleExportAudioDescription = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const { downloadAudioDescription } = await import('../utils/audioDescription');
+      const audioOnly = isAudioOnlyTemplate(useFormattingTemplateStore.getState().getActiveTemplate());
+      const long = await downloadAudioDescription(exportJSON(editor), documentTitle || 'Untitled', { audioOnly });
+      if (long > 0) showToast(t('menu:toasts.audioDescriptionLong', { count: long }), 'info');
+    } catch (err) {
+      console.error('Audio description export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle]);
@@ -2595,6 +2655,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
       console.error('Revised-pages PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Production → Revision Cover Sheet: which printed pages carry
+   *  which revisions, from the same layout the PDF and Print use. */
+  const loadRevisedPages = useCallback(async () => {
+    if (!editor) return { doc: { type: 'doc', content: [] } as JSONContent, pages: [] };
+    const json = exportJSON(editor);
+    const { revisedPages } = await renderPDF(json, documentTitle || 'Untitled', pageLayout, {
+      ...pdfOptions(json),
+      showRevisionMarks: true,
+    });
+    return { doc: json, pages: revisedPages ?? [] };
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
@@ -2841,6 +2913,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
+        pageColors: choice.pageColors,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         firstPages: choice.firstPages,
         watermark: choice.watermark
@@ -3586,123 +3659,188 @@ const MenuBar: React.FC<MenuBarProps> = ({
       {
         icon: <FaFileExport />, label: t('menu:file.export'),
         children: [
-          { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
           {
-            icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
-            title: t('menu:file.pdfRevisedPagesOnlyTip'),
+            icon: <FaFilePdf />, label: 'PDF', // i18n-ignore: format / brand name
+            children: [
+              { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
+              {
+                icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
+                title: t('menu:file.pdfRevisedPagesOnlyTip'),
+              },
+              {
+                icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
+                title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
+                title: t('menu:file.sidesSelectedPagesTip'),
+                action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
+                disabled: !editor,
+              },
+            ],
           },
           {
-            icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
-            title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
-            disabled: !editor,
+            icon: <FaFileAlt />, label: t('menu:file.exportScriptFile'),
+            children: [
+              { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
+              { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+              { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
+            ],
           },
-          {
-            icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
-            title: t('menu:file.sidesSelectedPagesTip'),
-            action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
-            disabled: !editor,
-          },
-          { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
-          { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
-          { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
           // A novel written in the Manuscript format, published as a book.
           ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
-            icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
-            action: () => { if (editor) setBookDoc(exportJSON(editor)); },
-            disabled: !editor || isCollabGuest,
+            icon: <FaBook />, label: t('menu:file.exportBookGroup'),
+            children: [
+              {
+                icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
+                action: () => { if (editor) setBookDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
+                icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
+                action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+            ],
           }] : []),
           { separator: true, label: '' },
           {
-            icon: <FaListUl />, label: t('menu:file.exportOutline'),
-            title: t('menu:file.exportOutlineTip'),
-            action: () => setStoryExport('outline'),
-            disabled: !editor,
+            icon: <FaListUl />, label: t('menu:file.exportStory'),
+            children: [
+              {
+                icon: <FaListUl />, label: t('menu:file.exportOutline'),
+                title: t('menu:file.exportOutlineTip'),
+                action: () => setStoryExport('outline'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
+                title: t('menu:file.exportBeatBoardTip'),
+                action: () => setStoryExport('beatBoard'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
+                title: t('menu:file.exportIndexCardsTip'),
+                action: () => setStoryExport('indexCards'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
+                title: t('menu:file.exportBreakdownSheetsTip'),
+                action: () => { void handleExportBreakdownSheets(); },
+                disabled: !editor,
+              },
+            ],
           },
           {
-            icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
-            title: t('menu:file.exportBeatBoardTip'),
-            action: () => setStoryExport('beatBoard'),
-            disabled: !editor,
+            icon: <FaBullhorn />, label: t('menu:file.exportSubmissions'),
+            children: [
+              {
+                icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
+                title: t('menu:file.exportSubmissionTip'),
+                action: () => {
+                  if (!editor) return;
+                  // The reading copy prints no notes, so its length leaves out the endnote pages.
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setSubmission({ doc: exportJSON(editor), pages });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
+                title: t('menu:file.exportPitchTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitch({ doc: exportJSON(editor), pages });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClipboardCheck />, label: t('menu:file.exportCoverage'),
+                title: t('menu:file.exportCoverageTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setCoverage({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+            ],
           },
           {
-            icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
-            title: t('menu:file.exportIndexCardsTip'),
-            action: () => setStoryExport('indexCards'),
+            icon: <FaClosedCaptioning />, label: t('menu:file.captionsMenu'),
             disabled: !editor,
-          },
-          {
-            icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
-            title: t('menu:file.exportBreakdownSheetsTip'),
-            action: () => { void handleExportBreakdownSheets(); },
-            disabled: !editor,
-          },
-          {
-            icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
-            title: t('menu:file.exportSubmissionTip'),
-            action: () => {
-              if (!editor) return;
-              // The reading copy prints no notes, so its length leaves out the endnote pages.
-              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-              setSubmission({ doc: exportJSON(editor), pages });
-            },
-            disabled: !editor,
-          },
-          {
-            icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
-            title: t('menu:file.exportPitchTip'),
-            action: () => {
-              if (!editor) return;
-              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-              setPitch({ doc: exportJSON(editor), pages });
-            },
-            disabled: !editor,
-          },
-          {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('srt'); },
-            disabled: !editor,
-          },
-          {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('vtt'); },
-            disabled: !editor,
-          },
-          {
-            icon: <FaMicrophoneAlt />, label: t('menu:file.exportTableReadAudio'),
-            title: t('menu:file.exportTableReadAudioTip'),
-            action: () => setTableReadExportOpen(true),
-            disabled: !editor,
+            children: [
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('srt'); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('vtt'); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhSrt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('srt', true); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhVtt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('vtt', true); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaAudioDescription />, label: t('menu:file.audioDescription'),
+                title: t('menu:file.audioDescriptionTip'),
+                action: () => { void handleExportAudioDescription(); },
+                disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaLanguage />, label: t('menu:file.exportDubbing'),
+                title: t('menu:file.exportDubbingTip'),
+                action: () => { if (editor) setDubbing(exportJSON(editor)); },
+                disabled: !editor,
+              },
+            ],
           },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
-          ...(hasAv
-            ? [
-                { separator: true, label: '' },
-                { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
-                { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
-                { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
-                { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
-              ]
-            : []),
+          ...(hasAv ? [{
+            icon: <FaFileExcel />, label: t('menu:format.avScript'),
+            children: [
+              { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
+              { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
+              { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
+              { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
+            ],
+          }] : []),
           // Formats plugins add, after the built-in ones.
-          ...(pluginRegistry.getExporters().length > 0
-            ? [
-                { separator: true, label: '' },
-                ...pluginRegistry.getExporters().map((exporter) => ({
-                  icon: <FaPuzzlePiece />,
-                  label: resolvePluginText(exporter.labelKey, exporter.label),
-                  action: () => { void handlePluginExport(exporter); },
-                  disabled: !editor,
-                })),
-              ]
-            : []),
+          ...(pluginRegistry.getExporters().length > 0 ? [{
+            icon: <FaPuzzlePiece />, label: t('settings:addOns.title'),
+            children: pluginRegistry.getExporters().map((exporter) => ({
+              icon: <FaPuzzlePiece />,
+              label: resolvePluginText(exporter.labelKey, exporter.label),
+              action: () => { void handlePluginExport(exporter); },
+              disabled: !editor,
+            })),
+          }] : []),
         ],
       },
       { separator: true, label: '' },
@@ -3712,6 +3850,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         children: [
           { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
           { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+          { icon: <FaCodeBranch />, label: t('menu:file.drafts'), action: () => setDraftsOpen(true), disabled: !editor || isCollabGuest },
           { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
           { separator: true, label: '' },
           {
@@ -3815,6 +3954,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
             { label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
             { label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneVersionsOpen(true), disabled: !editor },
           ],
         },
         {
@@ -3864,7 +4005,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ...elementMenuRules.map((r) => {
               const spec = elementShortcutSpec(r.id, shortcutOverrides);
               return {
-                label: elementLabel(r.id, r.label),
+                label: templateElementLabel(activeTemplate, r.id),
                 shortcut: spec ? formatShortcut(spec) : undefined,
                 title: elementDescription(r.id),
                 action: () => setElement(r.id as any),
@@ -3884,6 +4025,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaItalic />, label: t('menu:format.italic'), shortcut: `${mod}I`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleItalic().run(), disabled: locked.italic },
             { icon: <FaUnderline />, label: t('menu:format.underline'), shortcut: `${mod}U`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run(), disabled: locked.underline },
             { icon: <FaStrikethrough />, label: t('menu:format.strikethrough'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(), disabled: locked.strikethrough },
+            { icon: <FaHighlighter />, label: t('toolbar:layout.labels.highlight'), shortcut: formatShortcut(HIGHLIGHT_SHORTCUT), action: () => toggleHighlight(editor), disabled: locked.backgroundColor },
             { separator: true, label: '' },
             { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
             { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
@@ -3894,6 +4036,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
+        },
+        {
+          icon: <FaEraser />, label: t('menu:format.removeFormattingMenu'), title: t('menu:format.removeFormattingTip'),
+          action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
           icon: <FaAlignLeft />, label: t('menu:format.alignment'),
@@ -4068,6 +4214,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaTh />, ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
             { icon: <FaStream />, ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
             { icon: <FaListUl />, ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },
+            ...(workspaceDocksAvailable && viewLayout !== 'phone' ? [{ icon: <FaIndent />, ...check(parallelOutlineOpen, t('menu:view.parallelOutline')), title: t('menu:view.parallelOutlineTip'), action: toggleParallelOutline }] : []),
             { icon: <FaMap />, ...check(storyMapOpen, t('menu:view.storyMap')), title: t('menu:view.storyMapTip'), action: toggleStoryMap },
             {
               icon: <FaClone />, ...check(splitShown, t('menu:view.splitScreen')), children: [
@@ -4155,6 +4302,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
             { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
             { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaCloudMoon />, ...check(!colorThemes.active && appearance === 'midnight', t('menu:view.midnight'), true), title: t('menu:view.midnightTip'), action: () => setAppearance('midnight') },
             { separator: true, label: '' },
             // Theme names are the palettes' own names, and the writer's own themes keep theirs.
             ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
@@ -4185,6 +4333,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
             { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
             { ...check(focusDim === 'scene', t('menu:view.dimAllButCurrentScene'), true), action: () => setFocusDim('scene') },
+            { separator: true, label: '' },
+            { ...check(focusTypewriterMark === 'off', t('menu:view.typewriterMarkOff'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('off') },
+            { ...check(focusTypewriterMark === 'underline', t('menu:view.typewriterMarkUnderline'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('underline') },
+            { ...check(focusTypewriterMark === 'frame', t('menu:view.typewriterMarkFrame'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('frame') },
           ],
         },
         {
@@ -4323,18 +4475,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
-              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColor }),
-              children: REVISION_COLORS.map((c) => ({
-                ...check(c.name === revisionColor, c.name, true),
+              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
+              children: pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
+                ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),
             },
             {
               icon: <FaStepForward />, label: t('menu:tools.nextRevisionColor'),
-              title: t('menu:tools.nextRevisionColorTip', { color: nextRevisionColor(revisionColor) }),
+              title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor, revisionSequence)) }),
               action: () => {
                 advanceRevisionColor();
-                showToast(t('menu:toasts.revisingIn', { color: useEditorStore.getState().revisionColor }), 'info');
+                showToast(t('menu:toasts.revisingIn', { color: revisionColorLabel(useEditorStore.getState().revisionColor) }), 'info');
               },
             },
             {
@@ -4348,6 +4500,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.revisionSettingsTip'),
               action: () => setRevisionSettingsOpen(true),
             },
+            {
+              icon: <FaFilePdf />, label: t('menu:tools.revisionCoverSheet'),
+              title: t('menu:tools.revisionCoverSheetTip'),
+              action: () => setCoverSheetOpen(true),
+              disabled: !editor,
+            },
             { separator: true, label: '' },
             {
               icon: <FaListUl />,
@@ -4360,6 +4518,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               action: () => setSceneNumbersLocked(!sceneNumbersLocked),
               // Unlocking is always allowed; locking needs numbers to lock.
               disabled: !sceneNumbersVisible && !sceneNumbersLocked,
+            },
+            {
+              icon: <FaListUl />,
+              ...check(sceneLetters, t('menu:tools.letterScenes')),
+              title: t('menu:tools.letterScenesTip'),
+              action: () => setSceneLetters(!sceneLetters),
             },
             {
               icon: <FaBan />, label: t('menu:tools.omitScene'),
@@ -5219,6 +5383,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {draftStyleOpen && canEditDocumentFormat && (
       <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
     )}
+    {sceneVersionsOpen && editor && (
+      <SceneVersionsDialog editor={editor} onClose={() => setSceneVersionsOpen(false)} />
+    )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog
         firstRun={formatPrefsOpen.firstRun}
@@ -5310,6 +5477,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.20.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.21.0</div>
+              <ul className="about-list">
+                <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
+                <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+              </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
                 <li><strong>Manuscripts and Books</strong> &mdash; Write a novel or a short story: the format picker has a new <em>Prose</em> group with <em>Manuscript</em> and <em>Short Story</em>, both in standard manuscript format. Chapters start a new page and appear in the Navigator, Index Cards and Outline, paragraphs are double-spaced with an indented first line, and the title page can show a word count that keeps itself up to date. <em>File &rarr; Export &rarr; Book (EPUB or Print PDF)&hellip;</em> publishes a manuscript as an e-book or a print-ready PDF in a trade size, with a title page, copyright page, contents and running heads.</li>
@@ -5920,6 +6092,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
     {diagnosticsOpen && (
@@ -5999,6 +6172,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
         getDoc={getEditorDoc}
       />
     )}
+    {coverSheetOpen && (
+      <RevisionCoverSheetDialog
+        onClose={() => setCoverSheetOpen(false)}
+        load={loadRevisedPages}
+        scriptTitle={documentTitle}
+        pageWidthPt={pageLayout.pageWidth * 72}
+        pageHeightPt={pageLayout.pageHeight * 72}
+      />
+    )}
     {revisionSettingsOpen && (
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
@@ -6006,12 +6188,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
     )}
+    {draftsOpen && editor && (
+      <DraftsDialog editor={editor} live={isCollabActive === true} onClose={() => { setDraftsOpen(false); editor.commands.focus(); }} />
+    )}
     {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
-    )}
-    {tableReadExportOpen && editor && (
-      <TableReadExportDialog editor={editor} onClose={() => setTableReadExportOpen(false)} />
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
@@ -6027,6 +6209,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
+    {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}
@@ -6051,6 +6235,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={bookDoc}
         documentTitle={documentTitle}
         onClose={() => setBookDoc(null)}
+      />
+    )}
+    {bookDetailsDoc && (
+      <BookDetailsDialog
+        doc={bookDetailsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setBookDetailsDoc(null)}
       />
     )}
     {pdfExportOpen && (

@@ -115,6 +115,16 @@
     "exportEpub": "Exporter en livre numérique EPUB",
     "exportEpubFailed": "Impossible d’exporter l’EPUB",
     "contents": "Sommaire",
+    "cloud": {
+      "deleted": "Ce traitement a été supprimé du cloud. Votre copie est toujours sur cet appareil.",
+      "saveAsNew": "Enregistrer comme nouveau traitement",
+      "discard": "Supprimer ma copie",
+      "useConfirm": "Remplacer la copie de cet appareil par la version du cloud ? Si elles diffèrent, votre copie est enregistrée dans le cloud comme nouveau traitement.",
+      "discardConfirm": "Supprimer votre copie de ce traitement de cet appareil ? Il n’est plus dans le cloud, cette action est donc irréversible.",
+      "savedAsNew": "Enregistré comme nouveau traitement",
+      "blankUpload": "Cette page est vide ; elle n’a donc pas remplacé votre texte enregistré. Annulez pour retrouver le texte ou utilisez la version du cloud.",
+      "renameFailed": "Le titre n’a pas pu être enregistré : {{message}}"
+    },
     "epubAccessibilitySummary": "Texte avec titres, dans l’ordre de lecture, avec une table des matières. Rien ne clignote, ne bouge ni ne joue de son."
   },
   "timeline": {
@@ -143,7 +153,6 @@
     "addPlotline": "+ Ajouter une intrigue",
     "linkedBeats": "Beats liés",
     "sceneTitle": "{{number}}. {{heading}} – {{duration}}",
-    "goToScene": "{{scene}} – aller à la scène",
     "untitledBeat": "Beat sans titre",
     "beatsTitle": "{{scene}}\n{{beats}}\nCliquez pour aller à la scène",
     "beatsAtScene_one": "{{count}} beat à la scène {{number}} – aller à la scène",
@@ -153,7 +162,6 @@
     "cellOn": "{{scene}} – dans {{name}} ; cliquez pour retirer",
     "cellOff": "{{scene}} – pas dans {{name}} ; cliquez pour ajouter",
     "inNoPlotline": "{{scene}} – dans aucune intrigue",
-    "addHint": "Ajoutez une intrigue (l’histoire A, l’histoire B, l’arc d’un personnage), puis cliquez sur les scènes qui la portent.",
     "deleteHeader": "Supprimer l’intrigue",
     "deleteConfirm": "Supprimer « {{name}} » ? Ses scènes et ses beats restent dans le scénario ; ils quittent simplement cette intrigue.",
     "setupsPayoffs": "Préparations et paiements",
@@ -164,7 +172,43 @@
     "unpaidSetupLine": "Préparation sans paiement : {{label}}",
     "payoffLine": "Paiement : {{label}}",
     "orphanPayoffLine": "Paiement sans préparation : {{label}}",
-    "untitledNote": "Note sans titre"
+    "untitledNote": "Note sans titre",
+    "order": "Ordre",
+    "scriptOrder": "Ordre du scénario",
+    "storyOrder": "Ordre de l’histoire",
+    "storyOrderTip": "Disposer les scènes dans l’ordre où les événements se produisent",
+    "causes": "Cause et effet",
+    "causesSummary": "Liens : {{links}}",
+    "causesOutOfOrder": "Liens : {{links}} · Effet avant la cause : {{wrong}}",
+    "causesAtScene": "Cause et effet à la scène {{number}}",
+    "effectFirst": "Se produit dans l’histoire avant la scène qui en est la cause",
+    "sceneHeader": "Scène {{number}} : {{heading}}",
+    "goTo": "Aller à la scène",
+    "leadsTo": "Mène à",
+    "causedBy": "Causée par",
+    "leadsToList": "Mène à : {{scenes}}",
+    "causedByList": "Causée par : {{scenes}}",
+    "noLinks": "Aucun pour l’instant",
+    "removeLink": "Supprimer le lien avec la scène {{number}}",
+    "addEffect": "Ajouter une scène à laquelle elle mène…",
+    "addCause": "Ajouter une scène qui y mène…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "Dans l’histoire, elle se produit",
+    "asInScript": "À sa place dans le scénario",
+    "atStart": "Avant toutes les autres scènes",
+    "afterScene": "Après {{scene}}",
+    "guide": {
+      "title": "Ce que la chronologie peut montrer",
+      "hide": "Masquer ces conseils",
+      "plotlines": "Intrigues : ajoutez-en une (l’histoire A, l’histoire B, l’arc d’un personnage), puis cliquez sur les scènes qui la portent.",
+      "beats": "Beats : liez des beats à des scènes dans le tableau des beats et ils apparaissent ici sur une ligne.",
+      "links": "Préparations et payoffs : marquez une note du scénario comme préparation ou payoff, et un arc les relie ici.",
+      "causes": "Cause et effet : cliquez sur + Cause et effet, choisissez une scène sur cette ligne, puis les scènes auxquelles elle mène. Des flèches les relient.",
+      "order": "Ordre de l’histoire : indiquez où un flashback se situe dans l’histoire, puis passez à l’ordre de l’histoire pour lire les événements dans l’ordre où ils se produisent."
+    },
+    "goToScene": "{{scene}} – aller à la scène",
+    "showCauses": "+ Cause et effet",
+    "hideCauses": "Masquer cause et effet"
   },
   "indexCards": {
     "title": "Fiches",
@@ -189,7 +233,12 @@
     "timeline": "Chronologie",
     "showTimeline": "Afficher la chronologie des scènes",
     "hideTimeline": "Masquer la chronologie des scènes",
-    "print": "Imprimer…"
+    "print": "Imprimer…",
+    "select": "Sélectionner",
+    "selectTip": "Choisissez des fiches pour leur donner une même couleur",
+    "selectedCount": "Sélectionnées : {{count}}",
+    "selectCard": "Sélectionner la scène {{number}} : {{heading}}",
+    "coloredCards": "Fiches colorées : {{count}}"
   },
   "outline": {
     "title": "Séquencier",
@@ -395,6 +444,13 @@
     "editNameFor": "Modifier le nom de {{name}}",
     "notesPlaceholder": "Ajoutez des détails : description, besoins, notes de budget…",
     "notesFor": "Notes pour {{name}}",
+    "intimacy": {
+      "requirements": "Exigences",
+      "nudity": "Nudité",
+      "simulatedSex": "Sexe simulé",
+      "closedSet": "Plateau fermé",
+      "coordinator": "Coordination d’intimité"
+    },
     "occurrencesHeading": "Occurrences ({{count}})",
     "removeOccurrence": "Supprimer cette occurrence",
     "removeOccurrenceOf": "Supprimer l’occurrence de {{name}}",
@@ -406,6 +462,7 @@
       "cast": "Distribution",
       "extras": "Figuration",
       "stunts": "Cascades",
+      "intimacy": "Intimité",
       "vehicles": "Véhicules",
       "props": "Accessoires",
       "specialEffects": "Effets spéciaux",
@@ -904,6 +961,14 @@
       "fiveAct": {
         "name": "Structure en cinq actes",
         "hint": "La pyramide de Freytag, comme dans le théâtre classique et bien des épisodes de télévision."
+      },
+      "fourActs": {
+        "name": "Actes et séquences (quatre actes)",
+        "hint": "Le deuxième acte coupé au point médian, avec deux séquences par acte."
+      },
+      "ideaToDraft": {
+        "name": "De l’idée au brouillon",
+        "hint": "Des questions qui font d’une idée une histoire, puis une carte par acte pour l’esquisser."
       }
     },
     "column": {
@@ -917,7 +982,10 @@
       "return": "Retour",
       "order": "Ordre",
       "chaos": "Le chaos",
-      "orderAgain": "Ordre rétabli"
+      "orderAgain": "Ordre rétabli",
+      "actTwoA": "Acte II (A)",
+      "actTwoB": "Acte II (B)",
+      "idea": "L’idée"
     },
     "beat": {
       "setup": {
@@ -1126,6 +1194,38 @@
       "denouement": {
         "title": "Dénouement",
         "text": "Les fils se nouent ; un nouvel équilibre."
+      },
+      "ideaPremise": {
+        "title": "Prémisse",
+        "text": "Et si… ? Racontez l’histoire en une phrase."
+      },
+      "ideaHero": {
+        "title": "Personnage principal",
+        "text": "De qui parle l’histoire, et qu’est-ce qui le retient ?"
+      },
+      "ideaGoal": {
+        "title": "Objectif",
+        "text": "Que veut-il, et de quoi a-t-il besoin ?"
+      },
+      "ideaConflict": {
+        "title": "Conflit",
+        "text": "Qui ou quoi se met en travers de sa route ?"
+      },
+      "ideaStakes": {
+        "title": "Enjeux",
+        "text": "Que perd-il s’il échoue ?"
+      },
+      "ideaBeginning": {
+        "title": "Début",
+        "text": "Son monde, puis l’événement qui lance l’histoire."
+      },
+      "ideaMiddle": {
+        "title": "Milieu",
+        "text": "Il poursuit son objectif. Tout se complique jusqu’à ce que tout semble perdu."
+      },
+      "ideaEnd": {
+        "title": "Fin",
+        "text": "L’affrontement final, et qui il est devenu ensuite."
       }
     },
     "added": "{{name}} a été ajouté au tableau."

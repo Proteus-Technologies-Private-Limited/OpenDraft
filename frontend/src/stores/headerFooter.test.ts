@@ -5,7 +5,7 @@
  * settings dialog all read, so a document saved by an older version has to come
  * back with sane values rather than `undefined` leaking into a page number.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   DEFAULT_PAGE_LAYOUT,
   resolveHeaderFooter,
@@ -116,5 +116,18 @@ describe('resolveHFFields', () => {
 
   it('returns an empty string for an empty template', () => {
     expect(resolveHFFields('', 1, 1, 'T', '')).toBe('');
+  });
+
+  // Formatting a date is slow, and a long script resolves hundreds of slots
+  // each time its page furniture is drawn (#229).
+  it('formats the date only for a template that prints it', () => {
+    const format = vi.spyOn(Date.prototype, 'toLocaleDateString').mockReturnValue('12/23/2026');
+    try {
+      expect(resolveHFFields('{page}. {title}', 2, 9, 'T', '')).toBe('2. T');
+      expect(format).not.toHaveBeenCalled();
+      expect(resolveHFFields('{date} / {DATE}', 2, 9, 'T', '')).toBe('12/23/2026 / 12/23/2026');
+    } finally {
+      format.mockRestore();
+    }
   });
 });

@@ -33,12 +33,13 @@ import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import StructureBandsOverlay from './StructureBandsOverlay';
 import { LockedPages } from '../editor/extensions/LockedPages';
-import { assignSceneNumbers } from '../utils/sceneNumbers';
+import { assignSceneNumbers, plainSceneNumber } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
 import { Extension } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
+import { prosemirrorJSONToYXmlFragment } from 'y-prosemirror';
 
 import {
   SceneHeading, Action, Character, Dialogue, Parenthetical,
@@ -83,17 +84,20 @@ import { demoteDataUrlsToScratch, promoteScratchImages } from '../services/promo
 import { docHasInlineImageBytes, docHasScratchImages } from '../utils/scratchRefs';
 import { setLiveScratchDocSource } from '../services/scratchSweep';
 
-import { useEditorStore, DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, resolveMoresContds, resolveHeaderFooter, printedPageNumber, savedProfileFields, type SceneInfo } from '../stores/editorStore';
+import { useEditorStore, useEditorFields, DEFAULT_PAGE_LAYOUT, DEFAULT_TAG_CATEGORIES, resolveMoresContds, resolveHeaderFooter, printedPageNumber, savedProfileFields, type SceneInfo } from '../stores/editorStore';
 import type { ElementType, HeaderFooterContent } from '../stores/editorStore';
 import HeaderFooterBand from './HeaderFooterBand';
 import HeaderFooterDialog from './HeaderFooterDialog';
 import type { BandKind } from './HeaderFooterBand';
+import type { ActScene } from '../utils/actScenePages';
 import MenuBar from './MenuBar';
 import Toolbar from './Toolbar';
 import SceneNavigator from './SceneNavigator';
 import { PanelWindows } from './PanelPopout';
-import { usePanelPopoutStore } from '../stores/panelPopoutStore';
+import { onPanelWindowClosed, usePanelPopoutStore } from '../stores/panelPopoutStore';
 import StoryMap from './StoryMap';
+import ParallelOutline from './ParallelOutline';
+import { topLevelElements } from '../utils/scriptLayout';
 import ScriptStatistics from './ScriptStatistics';
 import TableReadPanel from './TableReadPanel';
 import FoldablePanelDock, { type FoldablePanel } from './FoldablePanelDock';
@@ -136,6 +140,7 @@ import ThesaurusDialog from './ThesaurusDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
+import { UNSAVED_SCRIPT } from '../utils/writingGoals';
 import FormatPanel from './FormatPanel';
 import StatusBar from './StatusBar';
 import { StatusItem } from './StatusItems';
@@ -183,6 +188,7 @@ import { Grammar, grammarPluginKey } from '../editor/extensions/Grammar';
 import { spellChecker, BUILTIN_LANGUAGE } from '../editor/spellchecker';
 import { grammarIgnore } from '../editor/grammar/grammarIgnore';
 import { buildSaveContent as buildSaveContentShared, stripSaveMetadata } from '../utils/saveContent';
+import { readDraftTree } from '../utils/draftTree';
 import { onScriptLanguagesChange } from '../editor/spellcheckLanguages';
 import { hydrateEditorStoresFromContent } from '../utils/hydrateStores';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile } from '../utils/scriptProfile';
@@ -230,6 +236,8 @@ import { suggesterIdOf } from '../utils/suggesterId';
 const SUGGESTION_REFUSED_REASON = 'suggestion-refused';
 
 type CollabRole = 'editor' | 'viewer' | 'suggester';
+interface CowriteGuest { invite: InviteSecrets; wsUrl: string; name: string }
+type CowriteEntry = { host: CowriteHost } | CowriteGuest;
 /** The role an invite carries, as the editor understands it; anything unknown is an editor's, as before. */
 function collabRoleOf(role: unknown): CollabRole {
   return role === 'viewer' || role === 'suggester' ? role : 'editor';
@@ -285,11 +293,13 @@ import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
 import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
+import { STORY_TIMELINE_PANEL } from './panelPlace';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
 import ShareDialog from './ShareDialog';
 import CollabLoginDialog from './CollabLoginDialog';
 import JoinCollabDialog from './JoinCollabDialog';
+import InviteCodeDialog from './InviteCodeDialog';
 import CompareVersionPicker from './CompareVersionPicker';
 import { recoverRejectedCollaboration } from '../services/rejectedCollabRecovery';
 import { reviewServerSupportsFormatting, reviewAuthToken, hasPendingFormat, isReviewRefusal, reviewCapability } from '../services/reviewProtocol';
@@ -300,6 +310,12 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { commandShortcut, useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
+import { CowriteHost } from '../services/cowrite/CowriteHost';
+import { cowriteProblemText } from '../services/cowrite/words';
+import { CowriteProvider } from '../services/cowrite/CowriteProvider';
+import { canEncrypt, deriveInvite, type InviteSecrets } from '../services/cowrite/crypto';
+import type { ParsedInviteCode } from '../services/cowrite/inviteCode';
+import { CowriteError, checkCowriteServer, type CowriteRole } from '../services/cowrite/protocol';
 import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
@@ -522,6 +538,9 @@ function resolveActiveElement(ed: Editor): ElementType | null {
  *  phone view. Must match --phone-page-gap in screenplay.css. */
 const PHONE_PAGE_GAP_PX = 36;
 
+/** The gap drawn between two sheets (.page-sep-gap). */
+const PAGE_GAP_PX = 40;
+
 interface OverlayInfo {
   top: number;
   pageNumber: number;
@@ -530,6 +549,11 @@ interface OverlayInfo {
   isTitlePage: boolean;
   /** The name's column when the continued speech starts on the CONT'D line (BreakInfo.contdBeside). */
   contdBeside?: [number, number];
+}
+
+function sameActScenes(a: ActScene[] | null, b: ActScene[] | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return a.length === b.length && a.every((x, i) => x.act === b[i].act && x.scene === b[i].scene);
 }
 
 /** Overlays are re-measured after every edit; most edits move no page break. */
@@ -543,7 +567,7 @@ function sameOverlays(a: OverlayInfo[], b: OverlayInfo[]): boolean {
 }
 
 const ScreenplayEditor: React.FC = () => {
-  const { t: tl, i18n: i18nInstance } = useTranslation(['editor', 'common', 'story']);
+  const { t: tl, i18n: i18nInstance } = useTranslation(['editor', 'common', 'story', 'collab']);
   const { projectId: urlProjectId, scriptId: urlScriptId, commitHash: urlCommitHash, collabToken: urlCollabToken } = useParams<{ projectId?: string; scriptId?: string; commitHash?: string; collabToken?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -579,7 +603,18 @@ const ScreenplayEditor: React.FC = () => {
     includeTitlePageInOutput,
     showRevisionColors,
     saveStatus, saveError, setSaveStatus,
-  } = useEditorStore();
+  } = useEditorFields(
+    'setActiveElement', 'setScenes', 'setPageCount', 'setCurrentPage', 'zoomLevel', 'setZoomLevel',
+    'fontFamily', 'fontSize', 'pageLayout', 'tagsVisible', 'notesVisible', 'authorsVisible', 'viewLayout',
+    'beatBoardOpen', 'statisticsOpen', 'indexCardsOpen', 'splitScreenOpen', 'splitScreenMode',
+    'splitScreenPane', 'splitScreenActivation', 'storyMapOpen', 'toggleStoryMap', 'outlineOpen',
+    'navigatorOpen', 'toggleNavigator', 'scriptNotesOpen', 'toggleScriptNotes', 'characterProfilesOpen',
+    'tagsPanelOpen', 'locationDatabaseOpen', 'sceneDetailsOpen', 'dialogueTunerOpen', 'spellCheckEnabled',
+    'spellModalOpen', 'setSpellModalOpen', 'grammarCheckEnabled', 'grammarModalOpen', 'setGrammarModalOpen',
+    'grammarRulesPanelOpen', 'setGrammarRulesPanelOpen', 'setDocumentTitle', 'sceneNumbersVisible',
+    'sceneNumbersLocked', 'includeTitlePageInOutput', 'showRevisionColors', 'saveStatus', 'saveError',
+    'setSaveStatus',
+  );
   const foldState = useFoldState();
   const foldToolbarMode = useEditorStore(s => s.toolbarMode);
   const [foldPlugin, setFoldPlugin] = useState<ActivePluginPanel | null>(null);
@@ -596,6 +631,8 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const parallelOutlineOpen = useEditorStore((s) => s.parallelOutlineOpen);
+  const toggleParallelOutline = useEditorStore((s) => s.toggleParallelOutline);
   const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
@@ -628,6 +665,11 @@ const ScreenplayEditor: React.FC = () => {
   const [joinCollabOpen, setJoinCollabOpen] = useState(false);
   const [collabUsers, setCollabUsers] = useState<{ name: string; color: string }[]>([]);
   const collabColor = useMemo(() => randomCollabColor(), []);
+  // Co-writing by invite code (services/cowrite): this window's side of the
+  // session, as its host or a guest. Null in an ordinary session.
+  const [cowrite, setCowrite] = useState<CowriteEntry | null>(null);
+  const cowriteHost = cowrite && 'host' in cowrite ? cowrite.host : null;
+  const [inviteCodeOpen, setInviteCodeOpen] = useState(false);
   const [collabConnectionState, setCollabConnectionState] = useState<'connecting' | 'connected' | 'synced' | 'disconnected'>('connecting');
   // ── Collaboration activity log ──
   const [collabActivityLog, setCollabActivityLog] = useState<{ time: Date; message: string }[]>([]);
@@ -725,7 +767,7 @@ const ScreenplayEditor: React.FC = () => {
 
   // Yjs document & provider — stable across renders while collab is active
   const ydocRef = useRef<Y.Doc | null>(null);
-  const providerRef = useRef<HocuspocusProvider | null>(null);
+  const providerRef = useRef<HocuspocusProvider | CowriteProvider | null>(null);
   // Editor ref for onSynced callback to seed content when Yjs doc is empty
   const collabEditorRef = useRef<ReturnType<typeof useEditor>>(null);
   // Track current collab document name to prevent duplicate setup (React StrictMode)
@@ -746,6 +788,8 @@ const ScreenplayEditor: React.FC = () => {
   const signingOutRef = useRef(false);
 
   const collabSetupEpoch = useRef(0);
+  // What saving would write, for the handlers defined before it is.
+  const buildSaveContentRef = useRef<() => Record<string, unknown> | undefined>(() => undefined);
   const rejectedCollabDocRef = useRef<Record<string, unknown> | null>(null);
 
   // Cleanup collab provider
@@ -771,12 +815,13 @@ const ScreenplayEditor: React.FC = () => {
   const collabExitingRef = useRef(false);
 
   // Called when host broadcasts session-ended — guest auto-disconnects
-  const handleSessionEnded = useCallback(() => {
+  const handleSessionEnded = useCallback((message = tg('editor:toast.hostEnded')) => {
     if (collabExitingRef.current) return;
     collabExitingRef.current = true;
-    showToast(tg('editor:toast.hostEnded'), 'info');
+    showToast(message, 'info');
     destroyCollab();
     setCollabMode(false);
+    setCowrite(null);
     setIsCollabHost(false);
     setCollabRole('editor');
     // Clear project context so sample content can't overwrite the real file on save
@@ -796,6 +841,21 @@ const ScreenplayEditor: React.FC = () => {
   const collabWsUrlRef = useRef('');
   const handleSessionEndedRef = useRef(handleSessionEnded);
   handleSessionEndedRef.current = handleSessionEnded;
+
+  /** Show who is here, noting arrivals and departures in the activity log. */
+  const showCollabUsers = useCallback((users: { name: string; color: string }[]) => {
+    setCollabUsers((prev) => {
+      const prevNames = new Set(prev.map((u) => u.name));
+      const newNames = new Set(users.map((u) => u.name));
+      for (const u of users) {
+        if (!prevNames.has(u.name)) addCollabActivity(tg('editor:activity.joined', { name: u.name }));
+      }
+      for (const u of prev) {
+        if (!newNames.has(u.name)) addCollabActivity(tg('editor:activity.left', { name: u.name }));
+      }
+      return users;
+    });
+  }, [addCollabActivity]);
 
   // Ref for document-switch handler (defined after setupCollab to avoid circular dependency)
   const handleDocumentSwitchRef = useRef<(projectId: string, scriptId: string, token: string, title?: string) => void>(() => {});
@@ -1022,18 +1082,7 @@ const ScreenplayEditor: React.FC = () => {
           }
           if (user?.name) users.push(user);
         });
-        // Detect user join/leave for activity log
-        setCollabUsers((prev) => {
-          const prevNames = new Set(prev.map((u) => u.name));
-          const newNames = new Set(users.map((u) => u.name));
-          for (const u of users) {
-            if (!prevNames.has(u.name)) addCollabActivity(tg('editor:activity.joined', { name: u.name }));
-          }
-          for (const u of prev) {
-            if (!newNames.has(u.name)) addCollabActivity(tg('editor:activity.left', { name: u.name }));
-          }
-          return users;
-        });
+        showCollabUsers(users);
         // Only guests react to sessionEnded / documentSwitch — the host
         // handles these itself via handleStopCollab / switchCollabDocument.
         // Without this guard the host processes its OWN awareness broadcast,
@@ -1053,7 +1102,7 @@ const ScreenplayEditor: React.FC = () => {
     // Start syncing metadata (characters, notes, tags, beats) via Yjs
     startCollabSync(ydoc, isHost, () => role === 'editor');
     return true;
-  }, [destroyCollab]);
+  }, [destroyCollab, showCollabUsers]);
 
   // Called when host broadcasts document-switch — guest auto-follows
   const handleDocumentSwitch = useCallback(async (projectId: string, scriptId: string, sharedToken: string, title?: string) => {
@@ -1118,6 +1167,115 @@ const ScreenplayEditor: React.FC = () => {
   }, [setupCollab, collabUserName, collabRole, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   handleDocumentSwitchRef.current = handleDocumentSwitch;
+
+  // ── Co-writing by invite code: the same editor and metadata sync as above,
+  // over a relay that only ever holds ciphertext (services/cowrite) ──
+
+  /** The host opened another script; set below, once following can be defined. */
+  const followCowriteRef = useRef<(entry: CowriteGuest) => void>(() => {});
+
+  /** Connect as the host or a guest. Resolves once let in; rejects with a CowriteError. */
+  const connectCowrite = useCallback(async (entry: CowriteEntry) => {
+    const host = 'host' in entry ? entry.host : null;
+    const guest = 'host' in entry ? null : entry;
+    const setupEpoch = ++collabSetupEpoch.current;
+    const ydoc = new Y.Doc();
+    if (host) {
+      // The room starts empty, so what the host has open is the script. A
+      // guest's current session is left alone until the code is known to work.
+      destroyCollab();
+      const schema = collabEditorRef.current?.schema;
+      if (schema && collabInitialContent.current) {
+        prosemirrorJSONToYXmlFragment(schema, collabInitialContent.current, ydoc.getXmlFragment('default'));
+      }
+      startCollabSync(ydoc, true);
+    }
+    setCollabConnectionState('connecting');
+    const isStale = () => providerRef.current !== null && providerRef.current !== provider;
+    const provider = new CowriteProvider({
+      wsUrl: 'host' in entry ? entry.host.wsUrl : entry.wsUrl,
+      document: ydoc,
+      entry,
+      onStatus: (status) => {
+        if (isStale()) return;
+        setCollabConnectionState(status);
+        if (status === 'synced') addCollabActivity(tg('editor:activity.synced'));
+      },
+      onEnded: (why) => {
+        if (isStale()) return;
+        handleSessionEndedRef.current(why === 'revoked' ? tg('collab:cowrite.revoked') : undefined);
+      },
+      onDocumentChanged: () => { if (guest && !isStale()) followCowriteRef.current(guest); },
+    });
+    if (host) {
+      ydocRef.current = ydoc;
+      providerRef.current = provider;
+    }
+    try {
+      const welcome = await provider.ready;
+      if (!host) {
+        if (setupEpoch !== collabSetupEpoch.current) throw new CowriteError('refused');
+        destroyCollab();
+        ydocRef.current = ydoc;
+        providerRef.current = provider;
+        startCollabSync(ydoc, false, () => welcome.role === 'editor');
+      }
+      provider.awareness.on('update', () => {
+        if (isStale()) return;
+        const users = [...provider.awareness.getStates().values()]
+          .map((state) => state.user as { name: string; color: string } | undefined)
+          .filter((user): user is { name: string; color: string } => !!user?.name);
+        showCollabUsers(users);
+      });
+      collabExitingRef.current = false;
+      setCollabActivityLog([]);
+      addCollabActivity(tg('editor:activity.connected'));
+      // Signs this window's own suggestions; a hash, as in an ordinary session.
+      useSuggestModeStore.getState().setUid(suggesterIdOf('host' in entry ? entry.host.secret : entry.invite.id));
+      useSuggestModeStore.getState().setFormatSuggesting(true);
+      return welcome;
+    } catch (err) {
+      provider.destroy();
+      if (providerRef.current === provider) destroyCollab();
+      ydoc.destroy();
+      throw err;
+    }
+  }, [addCollabActivity, destroyCollab, showCollabUsers]);
+
+  /** Show the script a guest was just let in to. */
+  const enterCowriteAsGuest = useCallback(async (entry: CowriteGuest): Promise<{ role: CowriteRole; title: string }> => {
+    collabInitialContent.current = null;
+    const welcome = await connectCowrite(entry);
+    // Stands for the host's script: a guest has no copy of it to load or save.
+    setCurrentProject({ id: 'cowriting', name: 'Collaboration' } as Parameters<typeof setCurrentProject>[0]);
+    setCurrentScriptId('cowriting');
+    setDocumentTitle(welcome.title || 'Untitled');
+    setCollabUserName(entry.name);
+    setCollabRole(welcome.role);
+    setIsCollabHost(false);
+    setCowrite(entry);
+    setCollabMode(true);
+    setEditorKey((k) => k + 1);
+    return welcome;
+  }, [connectCowrite, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+
+  followCowriteRef.current = (entry) => {
+    enterCowriteAsGuest(entry)
+      .then(({ title }) => showToast(tg('editor:toast.hostSwitched', { title }), 'info'))
+      .catch((err) => {
+        console.error('[cowrite] Could not follow the host to the next script:', err);
+        handleSessionEndedRef.current(tg('editor:toast.cannotFollow', { name: tg('collab:cowrite.newScript') }));
+      });
+  };
+
+  const handleJoinByCode = useCallback(async ({ code, wsUrl }: ParsedInviteCode, name: string) => {
+    if (!canEncrypt()) throw new CowriteError('insecure');
+    await checkCowriteServer(wsUrl);
+    const { role } = await enterCowriteAsGuest({ invite: await deriveInvite(code), wsUrl, name });
+    setJoinCollabOpen(false);
+    if (role === 'viewer') showToast(tg('editor:toast.connectedViewer'), 'info');
+    else showToast(tg('editor:toast.joinedCollab', { name }), 'success');
+  }, [enterCowriteAsGuest]);
 
   // Force editor recreation when collab mode toggles
   const [editorKey, setEditorKey] = useState(0);
@@ -1336,7 +1494,12 @@ const ScreenplayEditor: React.FC = () => {
     fontsDialogOpen, setFontsDialogOpen,
     compareVersionOpen, setCompareVersionOpen,
     setTrackChangesEnabled, setTrackChangesLabel,
-  } = useEditorStore();
+  } = useEditorFields(
+    'openFileOpen', 'setOpenFileOpen', 'saveAsOpen', 'setSaveAsOpen', 'titlePageEditorOpen',
+    'setTitlePageEditorOpen', 'moresContdsOpen', 'setMoresContdsOpen', 'footnoteDialogOpen',
+    'setFootnoteDialogOpen', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
+    'setCompareVersionOpen', 'setTrackChangesEnabled', 'setTrackChangesLabel',
+  );
 
   // Auto-fit page to viewport on mobile/tablet
   const autoZoomApplied = useRef(false);
@@ -1515,23 +1678,20 @@ const ScreenplayEditor: React.FC = () => {
     // Host: save the latest editor content before tearing down collab so it's not lost
     const ed = collabEditorRef.current;
     if (isHost && ed && !ed.isDestroyed && currentProject && currentScriptId) {
-      const doc = ed.getJSON();
-      const store = useEditorStore.getState();
-      const content = {
-        ...doc,
-        _notes: store.notes,
-        _generalNotes: store.generalNotes,
-        _tags: store.tags,
-        _tagCategories: store.tagCategories,
-        _characterProfiles: store.characterProfiles,
-        _characterRelationships: store.characterRelationships,
-      };
       try {
-        await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
-      } catch { /* best-effort — auto-save will catch up */ }
+        // Everything a save writes: the script is read back from this below, so
+        // whatever is left out here (beats, page layout, format) would be lost.
+        const content = buildSaveContentShared(ed);
+        if (content) await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      } catch (err) {
+        // Best effort: auto-save will catch up.
+        console.warn('[Collab] Could not save the script when the session ended:', err);
+      }
     }
 
-    if (isHost && currentProject && currentScriptId) {
+    if (cowriteHost && providerRef.current instanceof CowriteProvider) {
+      providerRef.current.end();
+    } else if (isHost && currentProject && currentScriptId) {
       // Host: broadcast session-ended to all connected guests via awareness
       if (providerRef.current) {
         providerRef.current.setAwarenessField('user', {
@@ -1573,6 +1733,7 @@ const ScreenplayEditor: React.FC = () => {
 
     destroyCollab();
     setCollabMode(false);
+    setCowrite(null);
     setIsCollabHost(false);
     setCollabRole('editor');
 
@@ -1592,7 +1753,7 @@ const ScreenplayEditor: React.FC = () => {
       setEditorKey((k) => k + 1);
       navigate('/', { replace: true });
     }
-  }, [destroyCollab, collabUserName, collabColor, currentProject, currentScriptId, navigate, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [destroyCollab, isCollabHost, cowriteHost, collabUserName, collabColor, currentProject, currentScriptId, navigate, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Host switches to a different document while collab is active
   const switchCollabDocument = useCallback(async (newProjectId: string, newScriptId: string) => {
@@ -1609,6 +1770,43 @@ const ScreenplayEditor: React.FC = () => {
     } catch (err) {
       console.error('[Collab] Could not load the document to switch to:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
+      return;
+    }
+
+    if (cowriteHost) {
+      // Autosave waits meanwhile: for a moment the notes and beats on hand are
+      // the new script's while the open script is still the old one.
+      scriptSwitchingRef.current = true;
+      const leaving = buildSaveContentRef.current();
+      try {
+        if (leaving && currentProject && currentScriptId) {
+          await scriptApi.saveScript(currentProject.id, currentScriptId, { content: leaving });
+        }
+        const content = scriptResp.content as Record<string, unknown> | null;
+        // A script saved without any notes or beats still has to clear these.
+        hydrateEditorStoresFromContent({ _notes: [], ...content });
+        collabInitialContent.current = collabSeedFrom(content);
+        cowriteHost.shareDocument(scriptResp.meta.title);
+        await connectCowrite({ host: cowriteHost });
+        setCurrentProject(project);
+        setCurrentScriptId(newScriptId);
+        setDocumentTitle(scriptResp.meta.title);
+        setEditorKey((k) => k + 1);
+      } catch (err) {
+        console.error('[cowrite] Could not switch to the next script:', err);
+        showToast(tg('editor:toast.switchDocFailed'), 'error');
+        // The session is gone; the script that was open is not.
+        if (leaving) {
+          hydrateEditorStoresFromContent(leaving);
+          rejectedCollabDocRef.current = collabSeedFrom(leaving);
+        }
+        setCollabMode(false);
+        setCowrite(null);
+        setIsCollabHost(false);
+        setEditorKey((k) => k + 1);
+      } finally {
+        scriptSwitchingRef.current = false;
+      }
       return;
     }
 
@@ -1663,7 +1861,7 @@ const ScreenplayEditor: React.FC = () => {
       console.error('[Collab] Could not switch the collab document:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
     }
-  }, [collabColor, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Join a collab session via pasted link/token (works from app without browser)
   const handleJoinCollab = useCallback(async (session: import('../services/api').CollabSession, token: string, collabServerUrl?: string) => {
@@ -1731,10 +1929,13 @@ const ScreenplayEditor: React.FC = () => {
       const projectId = currentProject?.id;
       const scriptId = currentScriptId;
 
+      if (cowriteHost && providerRef.current instanceof CowriteProvider) providerRef.current.end();
       destroyCollab();
       setCollabMode(false);
+      setCowrite(null);
       setIsCollabHost(false);
       setCollabRole('editor');
+      if (cowriteHost) return;
 
       // Fire-and-forget server cleanup (don't block signout)
       if (isCollabHost && projectId && scriptId) {
@@ -1747,11 +1948,16 @@ const ScreenplayEditor: React.FC = () => {
       }
     });
     return () => { setLogoutCollabTeardown(null); };
-  }, [collabMode, isCollabHost, currentProject, currentScriptId, destroyCollab]);
+  }, [collabMode, isCollabHost, cowriteHost, currentProject, currentScriptId, destroyCollab]);
 
   // Cleanup on unmount
   useEffect(() => {
-    return () => { destroyCollab(); };
+    return () => {
+      // The codes and the key go with this screen, so nobody could end the
+      // session or revoke a code after it.
+      if (providerRef.current instanceof CowriteProvider) providerRef.current.end();
+      destroyCollab();
+    };
   }, [destroyCollab]);
 
   // Welcome dialog — show on first visit (suppressed when opening a URL sample)
@@ -1866,20 +2072,7 @@ const ScreenplayEditor: React.FC = () => {
 
     const pageRect = pageEl.getBoundingClientRect();
     const m = getPageMetrics(pageLayoutRef.current);
-    // Track-change deletion widgets become DOM siblings of real document
-    // nodes, which would shift every index after them and make the page
-    // break overlay land in the wrong place.  Filter them out so
-    // children[brk.nodeIndex] matches the ProseMirror model index.
-    // Normal editing (no track changes) has no such widgets, so this is
-    // a no-op there.
-    const allChildren = Array.from(root.children) as HTMLElement[];
-    const children = root.querySelector(':scope > .track-change-deleted, :scope > .track-change-deleted-block')
-      ? allChildren.filter(
-        (el) =>
-          !el.classList.contains('track-change-deleted') &&
-          !el.classList.contains('track-change-deleted-block'),
-      )
-      : allChildren;
+    const children = topLevelElements(root);
     const breaks = breaksRef.current;
 
     // The title-page region's `.sp-title-region` is a decoration from the
@@ -1982,6 +2175,10 @@ const ScreenplayEditor: React.FC = () => {
   const setEndnotePagesRef = useRef(setEndnotePages);
   setEndnotePagesRef.current = setEndnotePages;
 
+  const [pageActScenes, setPageActScenes] = useState<ActScene[] | null>(null);
+  const setPageActScenesRef = useRef(setPageActScenes);
+  setPageActScenesRef.current = setPageActScenes;
+
   const [PaginationExtension] = React.useState(() =>
     Extension.create({
       name: 'pagination',
@@ -1993,6 +2190,7 @@ const ScreenplayEditor: React.FC = () => {
               useEditorStore.getState().setScriptPageCount(state.pageCount - (state.endnotePages?.length ?? 0));
               breaksRef.current = state.breaks;
               useEditorStore.getState().setPageLabels(state.pageLabels ?? null);
+              setPageActScenesRef.current((prev) => (sameActScenes(prev, state.actScenes) ? prev : state.actScenes ?? null));
               // Keep the identity stable when nothing prints, so the overlays
               // do not re-render for a change that cannot have happened.
               setFootnotePagesRef.current(state.footnotePages ?? NO_FOOTNOTE_PAGES);
@@ -2459,7 +2657,7 @@ const ScreenplayEditor: React.FC = () => {
         getConfig: () => {
           const st = useEditorStore.getState();
           return st.focusMode && !isHistoryModeRef.current
-            ? { typewriter: st.focusTypewriter, dim: st.focusDim }
+            ? { typewriter: st.focusTypewriter, dim: st.focusDim, mark: st.focusTypewriterMark }
             : null;
         },
       }),
@@ -2625,6 +2823,7 @@ const ScreenplayEditor: React.FC = () => {
   // ── Focus Mode (View → Focus Mode) ──
   const focusMode = useEditorStore((s) => s.focusMode);
   const focusTypewriter = useEditorStore((s) => s.focusTypewriter);
+  const focusTypewriterMark = useEditorStore((s) => s.focusTypewriterMark);
   const focusDim = useEditorStore((s) => s.focusDim);
   const focusStrip = useEditorStore((s) => s.focusStrip);
   const focusSound = useEditorStore((s) => s.focusSound);
@@ -2636,7 +2835,7 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.view.dispatch(editor.state.tr.setMeta(FOCUS_MODE_REFRESH, true).setMeta('addToHistory', false));
-  }, [editor, focusActive, focusTypewriter, focusDim]);
+  }, [editor, focusActive, focusTypewriter, focusTypewriterMark, focusDim]);
 
   useEffect(() => {
     if (!focusActive) return;
@@ -2677,7 +2876,7 @@ const ScreenplayEditor: React.FC = () => {
   // Screen readers: say the element, scene and page as the caret moves between them.
   useCaretAnnouncements(editor, !isHistoryMode);
   // Writing goals: count words written, run sprints (Tools → Writing Goals & Sprints).
-  useWritingTracker(editor, currentScriptId || 'unsaved', !isHistoryMode);
+  useWritingTracker(editor, currentScriptId || UNSAVED_SCRIPT, !isHistoryMode);
   const writingGoalsOpen = useWritingGoalsStore((s) => s.dialogOpen);
   const thesaurusOpen = useThesaurusStore((s) => s.open);
   const closeThesaurus = useCallback(() => useThesaurusStore.getState().setOpen(false), []);
@@ -2721,6 +2920,25 @@ const ScreenplayEditor: React.FC = () => {
     // Keep ShareDialog open so the host can immediately copy the invite link
     setEditorKey((k) => k + 1);
   }, [editor, currentProject, currentScriptId, setupCollab]);
+
+  /** Start co-writing by invite code: this window becomes the host. */
+  const handleStartCowrite = useCallback(async (hostName: string): Promise<CowriteHost> => {
+    if (!editor || !currentProject || !currentScriptId) throw new CowriteError('refused');
+    if (!canEncrypt()) throw new CowriteError('insecure');
+    const host = new CowriteHost(getCollabWsUrl());
+    host.onRefused = (problem) => showToast(cowriteProblemText(problem), 'error');
+    await checkCowriteServer(host.wsUrl);
+    collabInitialContent.current = collabSeedFrom(editor.getJSON());
+    host.shareDocument(useEditorStore.getState().documentTitle);
+    await connectCowrite({ host });
+    setCollabUserName(hostName);
+    setIsCollabHost(true);
+    setCollabRole('editor');
+    setCowrite({ host });
+    setCollabMode(true);
+    setEditorKey((k) => k + 1);
+    return host;
+  }, [editor, currentProject, currentScriptId, connectCowrite]);
 
   // --- Image insertion: upload to the project's assets, then insert a node that
   // references the asset (keeps the document small). Falls back to an inline data
@@ -2784,6 +3002,7 @@ const ScreenplayEditor: React.FC = () => {
   // --- Scene navigator + scene number assignment ---
   // The numbering rules — locked numbers kept, A-numbers for inserted scenes,
   // numbers that survive being hidden — live in utils/sceneNumbers.
+  const sceneLetters = useEditorStore((s) => s.sceneLetters);
   const updateScenes = useCallback(() => {
     if (!editor) return;
     const { sceneNumbersLocked: locked, sceneNumbersVisible: visible } = useEditorStore.getState();
@@ -2793,16 +3012,16 @@ const ScreenplayEditor: React.FC = () => {
       // Headings are blocks; there is nothing to find inside a block's text.
       return !node.isTextblock;
     });
-    const numbers = assignSceneNumbers(
-      headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber))),
-      { visible, locked },
-    );
+    const current = headings.map((h) => (h.node.attrs.sceneNumber == null ? null : String(h.node.attrs.sceneNumber)));
+    // The script's own setting: a pasted 1, 2, 3 heading never turns it back to numbers.
+    const letters = useEditorStore.getState().sceneLetters;
+    const numbers = assignSceneNumbers(current, { visible, locked, letters });
     const list: SceneInfo[] = headings.map(({ node }, i) => ({
       id: `scene-${i + 1}`,
       heading: node.textContent || 'Untitled Scene',
       // The navigator always shows a number; hidden unlocked numbers are
       // just the scene's place in the script.
-      sceneNumber: numbers[i] ?? String(i + 1),
+      sceneNumber: numbers[i] ?? plainSceneNumber(i, letters),
       color: node.attrs.sceneColor || '',
       synopsis: node.attrs.synopsis || '',
       plotlineIds: plotlineIdsOf(node.attrs),
@@ -2830,16 +3049,16 @@ const ScreenplayEditor: React.FC = () => {
     return () => { editor.off('update', updateScenes); };
   }, [editor, updateScenes]);
 
-  // Re-run when scene numbering visibility or lock state changes
+  // Re-run when scene numbering visibility, lock state or lettering changes
   useEffect(() => {
     if (editor) updateScenes();
-  }, [editor, sceneNumbersVisible, sceneNumbersLocked, updateScenes]);
+  }, [editor, sceneNumbersVisible, sceneNumbersLocked, sceneLetters, updateScenes]);
 
   // --- Collect character names from document ---
   // `characterKey` (utils/nodeText) is the one normalization: collapse hard
   // breaks to spaces, drop extensions like (CONT'D)/(V.O.)/(O.S.), uppercase.
   // Every site that compares a cue to a stored name must use it on both sides.
-  const { setCharacters } = useEditorStore();
+  const setCharacters = useEditorStore((s) => s.setCharacters);
   // Per-document "Mores & Continueds" config. Reactive: editing it re-runs the
   // CONT'D effect and re-renders the page-break markers.
   const moresContds = resolveMoresContds(pageLayout);
@@ -2850,9 +3069,11 @@ const ScreenplayEditor: React.FC = () => {
   // in place. `editingBand` names the single band instance holding the caret —
   // the kind plus the printed page it was opened on, so double-clicking the
   // header on page 4 doesn't open every other page's header at the same time.
-  const headerFooter = resolveHeaderFooter(pageLayout);
+  // Memoized, like everything else handed to the bands: they skip rendering
+  // only while their props keep the same identity.
+  const headerFooter = useMemo(() => resolveHeaderFooter(pageLayout), [pageLayout]);
   const [editingBand, setEditingBand] = useState<{ kind: BandKind; page: number } | null>(null);
-  const { headerFooterOpen, setHeaderFooterOpen } = useEditorStore();
+  const { headerFooterOpen, setHeaderFooterOpen } = useEditorFields('headerFooterOpen', 'setHeaderFooterOpen');
 
   const commitBand = useCallback(
     (kind: BandKind, next: HeaderFooterContent) => {
@@ -2875,7 +3096,7 @@ const ScreenplayEditor: React.FC = () => {
     [setHeaderFooterOpen],
   );
 
-  const { documentTitle: hfDocTitle, revisionColor: hfRevColor, pageCount: hfPageCount, pageLabels } = useEditorStore();
+  const { documentTitle: hfDocTitle, revisionColor: hfRevColor, pageCount: hfPageCount, pageLabels } = useEditorFields('documentTitle', 'revisionColor', 'pageCount', 'pageLabels');
   /** A locked page's printed label, by script page index; undefined when
    *  pages are not locked and the band prints its number. */
   const lockedLabel = useCallback(
@@ -2886,36 +3107,40 @@ const ScreenplayEditor: React.FC = () => {
   // `{page}` once the starting number is offset.
   const hfTotalPrinted = printedPageNumber(Math.max(1, hfPageCount || 1), headerFooter.startingPageNumber);
 
+  const startBandEdit = useCallback((kind: BandKind, page: number) => setEditingBand({ kind, page }), []);
+  const cancelBandEdit = useCallback(() => setEditingBand(null), []);
+  // Follow the margin settings rather than the CSS default, so moving the
+  // header on screen moves it in the PDF by the same amount.
+  const headerBandStyle = useMemo(() => ({ top: `${pageLayout.headerMargin}pt` }), [pageLayout.headerMargin]);
+  const footerBandStyle = useMemo(() => ({ bottom: `${pageLayout.footerMargin}pt` }), [pageLayout.footerMargin]);
+  /** The act and scene at the top of a script page, for `{act-scene-page}`. */
+  const actSceneOf = useCallback((pageIndex: number) => pageActScenes?.[pageIndex - 1], [pageActScenes]);
+
   const renderHFBand = useCallback(
-    (kind: BandKind, printedPage: number, pageLabel?: string) => (
+    (kind: BandKind, printedPage: number, pageLabel?: string, actScene?: ActScene) => (
       <HeaderFooterBand
         kind={kind}
         content={kind === 'header' ? headerFooter.headerContent : headerFooter.footerContent}
         printedPage={printedPage}
         pageLabel={pageLabel}
+        actScene={actScene}
         totalPages={hfTotalPrinted}
         docTitle={hfDocTitle}
         revisionColor={hfRevColor}
         editable={!isHistoryMode && collabRole !== 'viewer'}
         editing={editingBand?.kind === kind && editingBand.page === printedPage}
-        onStartEdit={() => setEditingBand({ kind, page: printedPage })}
-        onCommit={(next) => commitBand(kind, next)}
-        onCancel={() => setEditingBand(null)}
-        onOpenSettings={() => openHeaderFooterSettings(kind)}
-        // Follow the margin settings rather than the CSS default, so moving the
-        // header on screen moves it in the PDF by the same amount.
-        style={
-          kind === 'header'
-            ? { top: `${pageLayout.headerMargin}pt` }
-            : { bottom: `${pageLayout.footerMargin}pt` }
-        }
+        onStartEdit={startBandEdit}
+        onCommit={commitBand}
+        onCancel={cancelBandEdit}
+        onOpenSettings={openHeaderFooterSettings}
+        style={kind === 'header' ? headerBandStyle : footerBandStyle}
       />
     ),
     [
       headerFooter.headerContent, headerFooter.footerContent, hfTotalPrinted,
       hfDocTitle, hfRevColor, isHistoryMode, collabRole, editingBand,
-      commitBand, openHeaderFooterSettings,
-      pageLayout.headerMargin, pageLayout.footerMargin,
+      startBandEdit, commitBand, cancelBandEdit, openHeaderFooterSettings,
+      headerBandStyle, footerBandStyle,
     ],
   );
 
@@ -3291,6 +3516,7 @@ const ScreenplayEditor: React.FC = () => {
     (): Record<string, unknown> | undefined => buildSaveContentShared(editor),
     [editor],
   );
+  buildSaveContentRef.current = buildSaveContent;
 
   // --- Auto-save to the library on a timer if a project/script is active ---
   // Skip for collab guests — they don't own the document and the project may
@@ -3301,6 +3527,11 @@ const ScreenplayEditor: React.FC = () => {
   const autoSaveLibrary = useSettingsStore((s) => s.autoSaveLibrary);
   const openScriptFile = useLinkedFileStore((s) => s.openScriptFile);
   const poppedOut = usePanelPopoutStore((s) => s.placed);
+  // Closing the Story Timeline's own window closes the timeline, rather than
+  // bringing it back as a dialog over the script.
+  useEffect(() => onPanelWindowClosed((panels) => {
+    if (panels.includes(STORY_TIMELINE_PANEL)) useEditorStore.getState().setStoryTimelineOpen(false);
+  }), []);
   const scriptIsLinked = Boolean(openScriptFile && openScriptFile.scriptId === currentScriptId);
   const autoSaveIntervalSeconds = useSettingsStore((s) => s.autoSaveIntervalSeconds);
   const lastSavedJsonRef = useRef<string>('');
@@ -3357,6 +3588,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDraftTree(null);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -3936,6 +4168,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
+        state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4457,6 +4690,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setSceneFieldSetup(null);
+          store.setDraftTree(readDraftTree(content));
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -4510,6 +4744,7 @@ const ScreenplayEditor: React.FC = () => {
               store.setSceneNumbersLocked(c._sceneNumbersLocked);
             }
             store.setElementNumbersVisible(c._elementNumbersVisible !== false);
+            store.setSceneLetters(c._sceneLetters === true);
             // Restore per-document formatting template
             useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
             useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });
@@ -4852,7 +5087,7 @@ const ScreenplayEditor: React.FC = () => {
       }
       const layout = pageLayoutRef.current;
       const bottomMarginPx = (layout.bottomMargin / 72) * 96;
-      const pageTopOffset = ov.top + bottomMarginPx + 40; // 40 = page-sep-gap
+      const pageTopOffset = ov.top + bottomMarginPx + PAGE_GAP_PX;
       const scrollTo = editorMainRef.current.scrollTop + (pageRect.top + pageTopOffset * scale - containerRect.top);
       editorMainRef.current.scrollTo({ top: scrollTo, behavior: 'auto' });
     }
@@ -5150,6 +5385,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
+        store.setDraftTree(readDraftTree(content));
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));
@@ -6080,6 +6316,10 @@ const ScreenplayEditor: React.FC = () => {
   // most edits, and rendering the menu bar with it made typing lag (#229).
   // Their props have to keep their identity for that to hold.
   const openShareDialog = useCallback(async () => {
+    if (cowriteHost) {
+      setInviteCodeOpen(true);
+      return;
+    }
     // Check the user is signed in, renewing an expired access token first.
     // A session that just could not be renewed right now is still a
     // session — say so instead of showing the sign-in form.
@@ -6093,6 +6333,11 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
     setShareDialogOpen(true);
+  }, [cowriteHost]);
+  const offerInviteCode = useCallback(() => {
+    setShareDialogOpen(false);
+    setCollabLoginOpen(false);
+    setInviteCodeOpen(true);
   }, []);
   const handleCollaborate = useCallback(async () => {
     // Only the host can add people to a live session; a guest's invite
@@ -6120,6 +6365,7 @@ const ScreenplayEditor: React.FC = () => {
     navigatorOpen, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
     dialogueTunerOpen, suggestions: suggestionsPanelOpen, tableRead: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked),
   };
+  const closeStoryTimeline = () => useEditorStore.getState().setStoryTimelineOpen(false);
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
@@ -6137,6 +6383,12 @@ const ScreenplayEditor: React.FC = () => {
         onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} />,
     };
     dockPanels['table-read'].render = () => (editor ? <TableReadPanel editor={editor} /> : null);
+    // Not a dock panel: a dialog that can pop out into a window of its own.
+    // It is in no layout, so it is only ever drawn in a dock as nothing.
+    dockPanels[STORY_TIMELINE_PANEL] = {
+      open: storyTimelineOpen && !!editor,
+      render: () => (editor ? <StoryTimeline editor={editor} windowed onClose={closeStoryTimeline} /> : null),
+    };
   }
   const renderDockNavigator = ({ tabs, activeTab, onTabChange, bare, width }: NavigatorRender) => (
     <SceneNavigator editor={editor} scrollContainer={editorMainEl} tabs={tabs} activeTab={activeTab}
@@ -6235,6 +6487,7 @@ const ScreenplayEditor: React.FC = () => {
                 ? <Trans i18nKey="collab.bannerSyncedUsers" ns="editor" count={collabUsers.length} values={{ role: collabRole === 'viewer' ? tl('collab.roleViewer') : collabRole === 'suggester' ? tl('collab.roleSuggester') : tl('collab.roleEditor'), name: collabUserName }} components={{ strong: <strong /> }} />
                 : <Trans i18nKey="collab.bannerSynced" ns="editor" values={{ role: collabRole === 'viewer' ? tl('collab.roleViewer') : collabRole === 'suggester' ? tl('collab.roleSuggester') : tl('collab.roleEditor'), name: collabUserName }} components={{ strong: <strong /> }} />}
           </span>
+          {cowrite && <span className="collab-encrypted" title={tl('collab:cowrite.encryptedTitle')}>{tl('collab:cowrite.encrypted')}</span>}
           <div className="collab-avatars">
             {collabUsers.map((u, i) => (
               <span
@@ -6551,7 +6804,7 @@ const ScreenplayEditor: React.FC = () => {
                             style={ov.contdBeside ? { paddingLeft: `${ov.contdBeside[0]}in`, paddingRight: 0, textAlign: 'left' } : undefined}
                           >{moresContds.moreText}</div>
                         )}
-                        {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1))}
+                        {showFooterForPrev && renderHFBand('footer', footerPrinted, lockedLabel(ov.pageNumber - 1), actSceneOf(ov.pageNumber - 1))}
                         {/* The bottom band belongs to the page above this
                             break, which is the page whose footnotes these are —
                             the same off-by-one `footerPrinted` accounts for. */}
@@ -6559,7 +6812,7 @@ const ScreenplayEditor: React.FC = () => {
                       </div>
                       <div className="page-sep-gap" />
                       <div className="page-sep-top" style={{ height: `${pageLayout.topMargin}pt` }}>
-                        {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber))}
+                        {showHeader && renderHFBand('header', headerPrinted, lockedLabel(ov.pageNumber), actSceneOf(ov.pageNumber))}
                       </div>
                       {ov.isDialogueSplit && ov.characterName && moresContds.dialogueBreakContd && (
                         <div
@@ -6587,7 +6840,7 @@ const ScreenplayEditor: React.FC = () => {
                     return (
                       <div className="page-sep page-sep-first" style={{ top: 0 }}>
                         <div className="page-sep-top" style={{ height: `${pageLayout.topMargin}pt` }}>
-                          {renderHFBand('header', printed, lockedLabel(1))}
+                          {renderHFBand('header', printed, lockedLabel(1), actSceneOf(1))}
                         </div>
                       </div>
                     );
@@ -6611,7 +6864,7 @@ const ScreenplayEditor: React.FC = () => {
                         style={{ top: `${lastPageEnd}px` }}
                       >
                         <div className="page-sep-bottom" style={{ height: `${pageLayout.bottomMargin}pt`, position: 'relative' }}>
-                          {showFooter && renderHFBand('footer', printed, lockedLabel(lastPage))}
+                          {showFooter && renderHFBand('footer', printed, lockedLabel(lastPage), actSceneOf(lastPage))}
                           {footnotes}
                         </div>
                       </div>
@@ -6629,9 +6882,9 @@ const ScreenplayEditor: React.FC = () => {
                         const printed = printedPageNumber(pageNumber, headerFooter.startingPageNumber);
                         return {
                           header: printed >= headerFooter.headerStartPage
-                            ? renderHFBand('header', printed, lockedLabel(pageNumber)) : null,
+                            ? renderHFBand('header', printed, lockedLabel(pageNumber), actSceneOf(pageNumber)) : null,
                           footer: printed >= headerFooter.footerStartPage
-                            ? renderHFBand('footer', printed - 1, lockedLabel(pageNumber - 1)) : null,
+                            ? renderHFBand('footer', printed - 1, lockedLabel(pageNumber - 1), actSceneOf(pageNumber - 1)) : null,
                         };
                       }}
                     />
@@ -6661,6 +6914,10 @@ const ScreenplayEditor: React.FC = () => {
                 </div>
               </div>
               </div>
+              {parallelOutlineOpen && dockLayout && !phoneView && !scriptHidden && editor && (
+                <ParallelOutline editor={editor} pageBreaks={overlays} onClose={toggleParallelOutline}
+                  sheetOffset={speedView ? 0 : (pageLayout.bottomMargin / 72) * 96 + PAGE_GAP_PX} />
+              )}
             </div>
           <div className="split-pane-home" ref={companionSplitHome} hidden={!companionSplit} />
           </div>
@@ -6670,8 +6927,8 @@ const ScreenplayEditor: React.FC = () => {
             <StoryMap editor={editor} onRequestClose={toggleStoryMap} scrollContainer={editorMainRef.current} />
           )}
           {/* Table Read docks over the bottom of the script it is reading. */}
-          {storyTimelineOpen && editor && (
-            <StoryTimeline editor={editor} docked={foldDock} onClose={() => useEditorStore.getState().setStoryTimelineOpen(false)} />
+          {storyTimelineOpen && editor && !(dockLayout && poppedOut[STORY_TIMELINE_PANEL]) && (
+            <StoryTimeline editor={editor} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
           )}
           <div className="fold-panel-home" ref={tableReadHome} />
           {dockLayout && bottomDockVisible && (
@@ -6942,11 +7199,21 @@ const ScreenplayEditor: React.FC = () => {
           isCollabActive={collabMode}
           onStartCollab={handleStartCollab}
           onClose={() => setShareDialogOpen(false)}
+          onUseInviteCode={offerInviteCode}
+        />
+      )}
+      {!isHistoryMode && inviteCodeOpen && currentProject && currentScriptId && (
+        <InviteCodeDialog
+          scriptTitle={useEditorStore.getState().documentTitle}
+          host={cowriteHost}
+          onStart={handleStartCowrite}
+          onClose={() => setInviteCodeOpen(false)}
         />
       )}
       {collabLoginOpen && (
         <CollabLoginDialog
           onClose={() => setCollabLoginOpen(false)}
+          onUseInviteCode={offerInviteCode}
           onSuccess={() => {
             setCollabLoginOpen(false);
             setShareDialogOpen(true);
@@ -6956,6 +7223,7 @@ const ScreenplayEditor: React.FC = () => {
       {joinCollabOpen && (
         <JoinCollabDialog
           onJoin={handleJoinCollab}
+          onJoinByCode={handleJoinByCode}
           onClose={() => setJoinCollabOpen(false)}
         />
       )}

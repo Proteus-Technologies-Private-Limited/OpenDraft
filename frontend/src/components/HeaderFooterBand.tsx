@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveHFFields } from '../stores/editorStore';
 import type { HeaderFooterContent } from '../stores/editorStore';
+import type { ActScene } from '../utils/actScenePages';
 
 export type BandKind = 'header' | 'footer';
 
@@ -22,6 +23,8 @@ interface HeaderFooterBandProps {
   printedPage: number;
   /** A locked page's label ("12A"), printed for `{page}` instead of the number. */
   pageLabel?: string;
+  /** The act and scene at the top of this page, for `{act-scene-page}`. */
+  actScene?: ActScene;
   totalPages: number;
   docTitle: string;
   revisionColor: string;
@@ -29,10 +32,12 @@ interface HeaderFooterBandProps {
   editable: boolean;
   /** True when THIS band instance is the one being edited in place. */
   editing: boolean;
-  onStartEdit: () => void;
-  onCommit: (next: HeaderFooterContent) => void;
+  // The handlers take the band they act on, so every page can share the same
+  // functions and an unchanged band can skip rendering.
+  onStartEdit: (kind: BandKind, printedPage: number) => void;
+  onCommit: (kind: BandKind, next: HeaderFooterContent) => void;
   onCancel: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (kind: BandKind) => void;
   /** Where in the margin the band sits — driven by the header/footer margin
    *  settings so the screen agrees with what the PDF prints. */
   style?: React.CSSProperties;
@@ -161,6 +166,7 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
   content,
   printedPage,
   pageLabel,
+  actScene,
   totalPages,
   docTitle,
   revisionColor,
@@ -179,9 +185,9 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
         kind={kind}
         content={content}
         style={style}
-        onCommit={onCommit}
+        onCommit={(next) => onCommit(kind, next)}
         onCancel={onCancel}
-        onOpenSettings={onOpenSettings}
+        onOpenSettings={() => onOpenSettings(kind)}
       />
     );
   }
@@ -198,12 +204,12 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
         .filter(Boolean)
         .join(' ')}
       style={style}
-      onDoubleClick={editable ? onStartEdit : undefined}
+      onDoubleClick={editable ? () => onStartEdit(kind, printedPage) : undefined}
       title={editable ? (kind === 'header' ? t('headerFooter.band.editHeader') : t('headerFooter.band.editFooter')) : undefined}
     >
       {SLOTS.map((slot) => (
         <span key={slot} className={SLOT_CLASS[slot]}>
-          {resolveHFFields(content[slot], pageLabel ?? printedPage, totalPages, docTitle, revisionColor)}
+          {resolveHFFields(content[slot], pageLabel ?? printedPage, totalPages, docTitle, revisionColor, actScene)}
         </span>
       ))}
       {editable && isEmpty && (
@@ -213,4 +219,6 @@ const HeaderFooterBand: React.FC<HeaderFooterBandProps> = ({
   );
 };
 
-export default HeaderFooterBand;
+/** Memoized: a long script draws one on every page's top and bottom, and the
+ *  editor screen renders whenever a page break moves (#229). */
+export default React.memo(HeaderFooterBand);

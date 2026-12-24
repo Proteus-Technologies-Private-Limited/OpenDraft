@@ -48,7 +48,7 @@ import { revisionMarkXPt } from './revisionPdf';
 import { DEFAULT_REVISION_SETTINGS, revisionMarkFor, type RevisionSettings } from '../editor/revisionColors';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage, elementIdOf } from './pageBreaks';
+import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
@@ -270,7 +270,7 @@ export function headerFooterParts(
   totalPages?: number,
 ): HeaderFooterPart[] {
   if (!template) return [];
-  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\})/gi;
+  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\}|\{act-scene-page\})/gi;
   const out: HeaderFooterPart[] = [];
   let lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -278,7 +278,9 @@ export function headerFooterParts(
   while ((m = tokenRe.exec(template)) !== null) {
     pushText(template.slice(lastIndex, m.index));
     const token = m[0].toLowerCase();
-    if (token === '{page}') out.push({ field: 'page' });
+    // Word has one header per section, not per page, so it cannot print each
+    // page's act and scene: {act-scene-page} keeps the part it can, the number.
+    if (token === '{page}' || token === '{act-scene-page}') out.push({ field: 'page' });
     else if (token === '{pages}') {
       if (typeof totalPages === 'number') pushText(String(totalPages));
       else out.push({ field: 'pages' });
@@ -424,7 +426,10 @@ function buildElementParagraph(
     ? besideCell.indent
     : dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout, elementId);
   let alignment = alignmentForType(elementId);
-  const sb = besideCell ? besideCell.spaceBeforePt : dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[typeName] ?? 0) * LINE_HEIGHT_PT;
+  // Word keeps the space above a paragraph that starts a page, where the PDF
+  // drops it. A format's own elements ("PAGE ONE" in a comic) start at the top.
+  const opensPage = pageBreakBefore && typeName === 'customElement';
+  const sb = besideCell ? besideCell.spaceBeforePt : dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst || opensPage ? 0 : (spaceBeforeLines[elementId] ?? 0) * LINE_HEIGHT_PT;
   const styledRuns = applyTypeStyles(extractRuns(node), elementId);
   let children: (TextRun | FootnoteReferenceRun | EndnoteReferenceRun)[] = buildTextRuns(styledRuns, docFont, refs, isEndnote, highlightOpts);
 
@@ -826,7 +831,7 @@ export async function exportDocx(
   }
 
   // Element ids the active template requires to start a new page (e.g. TV newAct).
-  const forceBreakIds = getForceBreakIds();
+  const forceBreakIds = withLayoutBreaks(getForceBreakIds(), layout);
   // Blank lines before each element, from the same template the editor
   // paginates with — resolved once so the whole document uses one answer.
   const spaceBeforeLines = getSpaceBefore();
@@ -848,7 +853,7 @@ export async function exportDocx(
     // paragraph on top of it would leave a blank sheet in between.
     // The template's forced-break elements and the per-element "start on new
     // page" flag still each open a page of their own.
-    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds);
+    const forcePageBreak = i > 0 && jsonStartsOwnPage(bodyNodes[i], forceBreakIds, printingIdBefore(bodyNodes, i));
     // A speech beside its name (utils/speechBeside): a borderless two-column
     // table, the name in the left cell and the whole speech in the right, so
     // Word puts them on one line and wraps each in its own column.
@@ -862,7 +867,13 @@ export async function exportDocx(
       const nameNode = bodyNodes[i];
       const leftWidth = Math.max(TWIPS_PER_INCH / 4, Math.min(contentWidthTw - TWIPS_PER_INCH / 4,
         Math.round((nameColumn[1] - layout.leftMargin) * TWIPS_PER_INCH)));
-      const widths = [leftWidth, contentWidthTw - leftWidth];
+      // An element number hangs an inch to the left of the name. The cell
+      // has no room there, so it starts that much further out, into the page
+      // margin, and the name stays where it was.
+      const nameIndent = Math.max(0, Math.round((nameColumn[0] - layout.leftMargin) * TWIPS_PER_INCH));
+      const outdent = elementNumberOf(nameNode)
+        ? Math.max(0, Math.min(Math.round(layout.leftMargin * TWIPS_PER_INCH), TWIPS_PER_INCH - nameIndent)) : 0;
+      const widths = [leftWidth + outdent, contentWidthTw - leftWidth];
       const nameSbPt = i === 0 ? 0 : (spaceBeforeLines[nameNode.type ?? 'character'] ?? 0) * LINE_HEIGHT_PT;
       const paragraphFor = (node: JSONContent, srcIndex: number, cell: NonNullable<Parameters<typeof buildElementParagraph>[13]>) =>
         buildElementParagraph(
@@ -875,8 +886,8 @@ export async function exportDocx(
         );
       const twipsOf = (inches: number) => Math.round(inches * TWIPS_PER_INCH);
       const nameParagraph = paragraphFor(nameNode, bodySrcIndex[i], {
-        indent: { left: Math.max(0, twipsOf(nameColumn[0] - layout.leftMargin)), right: 0 },
-        offset: 0, width: widths[0], spaceBeforePt: nameSbPt,
+        indent: { left: nameIndent + outdent, right: 0 },
+        offset: -outdent, width: widths[0], spaceBeforePt: nameSbPt,
       });
       const speech: Paragraph[] = [];
       let j = i + 1;
@@ -891,14 +902,15 @@ export async function exportDocx(
             left: Math.max(0, twipsOf(column[0] - nameColumn[1])),
             right: Math.max(0, twipsOf(layout.pageWidth - layout.rightMargin - column[1])),
           },
-          offset: widths[0], width: widths[1], spaceBeforePt: sbPt,
+          offset: leftWidth, width: widths[1], spaceBeforePt: sbPt,
         }));
         j++;
       }
       const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' } as const;
       const borders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
       bodyParagraphs.push(new Table({
-        width: { size: contentWidthTw, type: WidthType.DXA },
+        width: { size: contentWidthTw + outdent, type: WidthType.DXA },
+        ...(outdent ? { indent: { size: -outdent, type: WidthType.DXA } } : {}),
         layout: TableLayoutType.FIXED,
         columnWidths: widths,
         borders: { ...borders, insideHorizontal: noBorder, insideVertical: noBorder },

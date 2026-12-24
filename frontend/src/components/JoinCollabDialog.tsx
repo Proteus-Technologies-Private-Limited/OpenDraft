@@ -6,9 +6,13 @@ import type { CollabSession } from '../services/api';
 import { getCollabWsUrl } from '../config';
 import { platformFetch } from '../services/platform';
 import { showToast } from './Toast';
+import { parseInviteCode, type ParsedInviteCode } from '../services/cowrite/inviteCode';
+import { cowriteProblemText, loadCowriteName, saveCowriteName } from '../services/cowrite/words';
 
 interface JoinCollabDialogProps {
   onJoin: (session: CollabSession, token: string, collabServerUrl?: string) => void;
+  /** Join with an invite code, under this name. Rejects when it cannot. */
+  onJoinByCode: (code: ParsedInviteCode, name: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -44,10 +48,13 @@ function extractTokenAndServer(input: string): { token: string; collabServerUrl:
   return { token: trimmed, collabServerUrl: null };
 }
 
-const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) => {
+const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onJoinByCode, onClose }) => {
   const { t } = useTranslation(['collab', 'common']);
   const [linkInput, setLinkInput] = useState('');
   const [joining, setJoining] = useState(false);
+  const [name, setName] = useState(loadCowriteName);
+  const inviteCode = parseInviteCode(linkInput);
+  const canJoin = !!linkInput.trim() && !joining && (!inviteCode || !!name.trim());
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -55,6 +62,19 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
   }, []);
 
   const handleJoin = async () => {
+    if (inviteCode) {
+      setJoining(true);
+      try {
+        saveCowriteName(name.trim());
+        await onJoinByCode(inviteCode, name.trim());
+      } catch (err) {
+        console.error('[JoinCollab] Could not join by code:', err);
+        showToast(cowriteProblemText(err), 'error');
+      } finally {
+        setJoining(false);
+      }
+      return;
+    }
     const { token, collabServerUrl } = extractTokenAndServer(linkInput);
     console.log('[JoinCollab] Extracted:', { token: token?.slice(0, 8) + '...', collabServerUrl });
     if (!token) {
@@ -108,7 +128,7 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && linkInput.trim()) {
+    if (e.key === 'Enter' && canJoin) {
       handleJoin();
     } else if (e.key === 'Escape') {
       onClose();
@@ -133,8 +153,9 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
           </p>
 
           <div className="settings-field">
-            <label>{t('join.label')}</label>
+            <label htmlFor="join-collab-link">{t('join.label')}</label>
             <input
+              id="join-collab-link"
               ref={inputRef}
               className="dialog-input"
               style={{ fontSize: 14, height: 40, padding: '0 12px' }}
@@ -144,6 +165,19 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
               disabled={joining}
             />
           </div>
+          {inviteCode && (
+            <div className="settings-field cowrite-join-name">
+              <label htmlFor="join-collab-name">{t('cowrite.yourName')}</label>
+              <input
+                id="join-collab-name"
+                className="dialog-input"
+                style={{ fontSize: 14, height: 40, padding: '0 12px' }}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={joining}
+              />
+            </div>
+          )}
         </div>
 
         <div className="dialog-footer">
@@ -153,7 +187,7 @@ const JoinCollabDialog: React.FC<JoinCollabDialogProps> = ({ onJoin, onClose }) 
             className="dialog-btn dialog-btn-primary"
             style={{ background: 'var(--fd-accent-fill)', color: 'var(--fd-on-accent)', border: 'none', boxShadow: 'inset 0 0 0 1px var(--fd-accent-fill-edge)', fontWeight: 600 }}
             onClick={handleJoin}
-            disabled={!linkInput.trim() || joining}
+            disabled={!canJoin}
           >
             {joining ? t('join.joining') : t('join.joinSession')}
           </button>

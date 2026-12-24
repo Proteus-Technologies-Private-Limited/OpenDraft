@@ -23,11 +23,16 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
+import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport } from './characterArcs';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
+import { collectMusicalNumbers } from './musicalNumbers';
+import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
+import { intimacyStuntReport } from './intimacyStuntReport';
 import type { SceneFieldSetup } from './sceneStatus';
 
 export { cueName };
@@ -78,6 +83,8 @@ export interface BuiltInReport {
   label: string;
   description: string;
   build: (input: ReportInput) => ReportTable;
+  /** Whether the report fits this script; left out, it always does. */
+  appliesTo?: (doc: JSONContent, templateId: string) => boolean;
 }
 
 
@@ -337,6 +344,18 @@ function locationReport(input: ReportInput): ReportTable {
       t('messages:reports.locations.columns.location'), t('messages:reports.locations.columns.intExt'), t('messages:reports.locations.columns.times'), t('messages:reports.locations.columns.scenes'), t('messages:reports.locations.columns.totalLength'), t('messages:reports.locations.columns.sceneNumbers'),
     ],
     rows,
+  };
+}
+
+function musicalNumbersReport(input: ReportInput): ReportTable {
+  return {
+    title: t('messages:reports.musicalNumbers.label'),
+    columns: [
+      '#', t('messages:reports.musicalNumbers.columns.act'), t('messages:reports.musicalNumbers.columns.scene'),
+      t('messages:reports.musicalNumbers.columns.song'), t('messages:reports.musicalNumbers.columns.singers'),
+    ],
+    rows: collectMusicalNumbers(input.doc).map((s) => [s.number, s.act, s.scene, s.title, s.singers.join(', ')]),
+    repeatColumns: 1,
   };
 }
 
@@ -711,15 +730,26 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
+  { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
+  { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
+  { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport,
+    appliesTo: (doc, templateId) => templateId === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
+  { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
+  { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
 ];
+
+/** The built-in reports that fit this script, in menu order. */
+export function reportsFor(doc: JSONContent, templateId: string): BuiltInReport[] {
+  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId));
+}
 
 // ── Output ──────────────────────────────────────────────────────────────────
 

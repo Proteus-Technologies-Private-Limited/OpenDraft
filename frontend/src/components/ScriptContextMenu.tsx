@@ -46,9 +46,10 @@ import { showToast } from './Toast';
 import { removeScriptNoteMarks } from '../editor/scriptNoteMarks';
 import { pendingTagForRange } from '../utils/annotationSelection';
 import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
+import { formattingPresent } from '../editor/removeFormatting';
 import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
-import { REVISION_COLORS } from '../editor/revisionColors';
+import { pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import { bookmarkTargetAt } from '../utils/bookmarks';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
@@ -175,7 +176,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   overrideSelection,
   isCollabGuest = false,
 }) => {
-  const { t } = useTranslation(['editor', 'common', 'tools']);
+  const { t } = useTranslation(['editor', 'common', 'tools', 'menu']);
   useEditorTransactions(editor);
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -232,6 +233,8 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const [addDictSubOpen, setAddDictSubOpen] = useState(false);
   const appendWordToGlobalDictionary = useEditorStore((s) => s.appendWordToGlobalDictionary);
   const setRenamingCharacter = useEditorStore((s) => s.setRenamingCharacter);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
 
   const {
     revisionMode, setRevisionMode, revisionColor, setRevisionColor,
@@ -279,7 +282,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const hasSelection = !savedSelection.current.empty;
 
   // Context-sensitive: show dual dialogue for character/dialogue/parenthetical
-  const showDualDialogue = ['character', 'dialogue', 'parenthetical'].includes(currentNodeType);
+  const showDualDialogue = ['character', 'dialogue', 'parenthetical', 'lyrics'].includes(currentNodeType);
   // Context-sensitive: show scene properties for scene headings
   const showSceneProps = currentNodeType === 'sceneHeading';
   // Context-sensitive: show character profile for character/dialogue/parenthetical
@@ -420,6 +423,16 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const handleStrike = () => { editor.chain().focus().toggleStrike().run(); onClose(); };
   const handleSubscript = () => { editor.chain().focus().toggleSubscript().run(); onClose(); };
   const handleSuperscript = () => { editor.chain().focus().toggleSuperscript().run(); onClose(); };
+  /** Choose which styles come off the selection (RemoveFormattingDialog, drawn by the menu bar). */
+  const handleRemoveFormatting = () => {
+    if (!editor.isEditable) { onClose(); return; }
+    // A long-press passes its own selection; the dialog reads the editor's.
+    const { from, to, empty } = savedSelection.current;
+    if (overrideSelection && !empty) editor.commands.setTextSelection({ from, to });
+    if (formattingPresent(editor.state).size > 0) useEditorStore.getState().setRemoveFormattingOpen(true);
+    else showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    onClose();
+  };
   const caseDisabled = !hasSelection || locked.textTransform || !editor.isEditable;
   const handleCase = (mode: CaseTransform | 'toggle') => {
     if (caseDisabled) { onClose(); return; }
@@ -972,6 +985,10 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
             <div className={`ctx-item${caseDisabled ? ' ctx-disabled' : ''}`} onClick={() => { if (!caseDisabled) handleCase('capitalize'); }}>
               <span>{t('contextMenu.capitalizeWords')}</span>
             </div>
+            <div className="ctx-separator" />
+            <div className={`ctx-item${editor.isEditable ? '' : ' ctx-disabled'}`} onClick={handleRemoveFormatting}>
+              <span>{t('menu:format.removeFormattingMenu')}</span>
+            </div>
           </CtxSubmenu>
         )}
       </div>
@@ -1097,7 +1114,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         </div>
         {openSub === 'revision' && (
           <CtxSubmenu anchorRef={revisionSubAnchor} className="ctx-submenu-colors">
-            {REVISION_COLORS.map(({ name, slug }) => (
+            {pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map(({ name, slug }) => (
               <div
                 key={name}
                 className={`ctx-item${revisionColor === name ? ' ctx-active' : ''}`}

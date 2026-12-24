@@ -486,6 +486,8 @@
       "_beats": "બીટ",
       "_beatColumns": "બીટ બોર્ડ કૉલમ",
       "_plotlines": "પ્લૉટલાઇન",
+      "_drafts": "ડ્રાફ્ટ",
+      "_currentDraft": "હાલનો ડ્રાફ્ટ",
       "_revisionHistory": "રિવિઝન ઇતિહાસ",
       "_titlePage": "ટાઇટલ પેજ",
       "setting": "સ્ક્રિપ્ટ સેટિંગ"

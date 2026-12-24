@@ -52,7 +52,21 @@
     "noParagraph": "Place the cursor in a paragraph first.",
     "changedMeanwhile": "The paragraph changed while this was open. Open its history again.",
     "restored": "Paragraph restored. Undo brings back the newer text.",
-    "failed": "Could not read this paragraph’s history."
+    "failed": "Could not read this paragraph’s history.",
+    "thisParagraph": "This paragraph",
+    "cutLines": "Cut lines",
+    "wasIn": "Was in {{scene}}",
+    "cutThenBack": "Cut after this checkpoint, then brought back.",
+    "cutAfter": "Cut after “{{message}}” · {{date}}",
+    "earlierText": "Earlier text",
+    "putBack": "Put back",
+    "backIn": "Lines put back. Undo takes them out again.",
+    "putBackFailed": "Could not put these lines back.",
+    "noCuts": "Nothing in these checkpoints has been cut.",
+    "findCut": "Find a cut line",
+    "noCutFound": "No cut line matches.",
+    "showMore": "Show more",
+    "scriptChanged": "The script changed while this was open. Open the history again."
   },
   "readerCopies": {
     "title": "Reader Copies",
@@ -156,6 +170,50 @@
     "failed": "Could not make the pitch document: {{message}}",
     "save": "Save PDF…"
   },
+  "coverage": {
+    "title": "Script Coverage",
+    "intro": "A reader’s report on this script, filled in from what the script and its project already say. Anything you leave empty is left out of the report.",
+    "keptNote": "The report is kept in the script, so collaborators and anyone you send the script file to can read it.",
+    "notKeptNote": "You can’t edit this script, so the report isn’t kept in it. Save the report to a file before you close.",
+    "keepFailed": "The report could not be kept in the script. Save it to a file before you close.",
+    "format": "Format",
+    "draft": "Draft",
+    "setting": "Setting",
+    "period": "Time period",
+    "reader": "Reader",
+    "date": "Date",
+    "comments": "Comments",
+    "commentsHint": "What works, what doesn’t, and why",
+    "ratings": "Ratings",
+    "area": {
+      "premise": "Premise",
+      "structure": "Structure",
+      "character": "Characters",
+      "dialogue": "Dialogue",
+      "pacing": "Pacing",
+      "marketability": "Marketability"
+    },
+    "rating": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "none": "Not rated"
+    },
+    "scriptVerdict": "Script verdict",
+    "writerVerdict": "Writer verdict",
+    "verdict": {
+      "pass": "Pass",
+      "consider": "Consider",
+      "recommend": "Recommend",
+      "none": "Not decided"
+    },
+    "includeCharacters": "List the main characters",
+    "clear": "Clear Report",
+    "clearConfirm": "Clear this report? Your ratings, comments and verdicts are removed from the script.",
+    "saveWord": "Save Word…",
+    "failed": "Could not make the coverage report: {{message}}"
+  },
   "submission": {
     "title": "Submission Package",
     "intro": "What a query usually needs: the script as a PDF, a one-page summary and a query letter, saved together in one ZIP file.",
@@ -223,6 +281,51 @@
       "type": "Query package",
       "status": "Prepared",
       "notes": "Files: {{files}}"
+    },
+    "play": {
+      "intro": "What a theatre or a contest usually asks for: the script as a PDF, a one-page summary, a cover letter and your production resume, saved together in one ZIP file.",
+      "resumeTitle": "Production Resume",
+      "resumeHint": "Kept on this device and used for every play you send. It prints with the newest first, and each play’s productions together under its title.",
+      "resumeEmpty": "Add at least one entry with a title to include the resume.",
+      "letterLong": "A cover letter should fit on one page.",
+      "letterTip": "Before you send it, add a line on why the play suits this theatre.",
+      "column": {
+        "section": "Section",
+        "kind": "Type",
+        "where": "Theatre, publisher or school",
+        "year": "Year",
+        "title": "Title"
+      },
+      "entry": "Entry {{number}}",
+      "add": "+ Add Entry",
+      "remove": "Remove entry",
+      "section": {
+        "fullLength": "Full-Length Plays",
+        "short": "Short Plays",
+        "award": "Awards and Honours",
+        "publication": "Publications",
+        "education": "Education and Training",
+        "other": "Teaching and Other Work"
+      },
+      "kind": {
+        "production": "Production",
+        "workshop": "Workshop",
+        "reading": "Reading"
+      },
+      "letterText": {
+        "intro": "I’m submitting {{title}} for your consideration.",
+        "introGenre": "I’m submitting {{title}} ({{genre}}) for your consideration.",
+        "runningTime": "Running time: about {{minutes}} min",
+        "characters": "Speaking characters: {{number}}",
+        "history": "Production history: {{history}}",
+        "scriptIncluded": "The script is included.",
+        "resumeIncluded": "My production resume is included.",
+        "thanks": "Thank you for your time."
+      },
+      "logType": "Play submission",
+      "letterOption": "Cover letter (text, to paste into an email)",
+      "letter": "Cover letter",
+      "resume": "Production resume (PDF)"
     }
   },
   "pdfNotes": {
@@ -250,5 +353,66 @@
       "comment": "Comment",
       "other": "Annotation"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Scene Versions",
+    "versionsIntro": "Scenes with more than one version. The version showing is the one in the script.",
+    "versionsEmpty": "No scene has another version yet. Add one with {{path}}.",
+    "number": "Scene",
+    "heading": "Heading",
+    "version": "Version",
+    "versionOf": "{{version}} of {{count}}",
+    "previous": "Previous version of {{heading}}",
+    "next": "Next version of {{heading}}",
+    "goTo": "Go to scene {{number}}",
+    "copy": "Copy to Clipboard",
+    "copyFailed": "Could not copy the list",
+    "copied": "List copied"
+  },
+  "dubbing": {
+    "title": "Dialogue List and Dubbing Pack",
+    "intro": "For the people who subtitle or dub the finished programme. Times are estimated from the script, or taken from the rows of an AV script, so they need syncing to the cut.",
+    "include": "Include",
+    "list": "Dialogue list",
+    "listHint": "Every line with its start and end, speaker, scene and notes for the translator, and the text shown on screen.",
+    "glossary": "Names glossary",
+    "glossaryHint": "Characters, places and other names said aloud, how to say them, and a column for the translation.",
+    "asRecorded": "As-recorded script",
+    "asRecordedHint": "The same lines with empty columns for the translation and the words recorded, for the dubbing studio to fill in.",
+    "target": "Dubbing language",
+    "noTarget": "Not chosen",
+    "frameRate": "Frame rate",
+    "dropFrame": "{{rate}} drop-frame",
+    "start": "Programme starts at",
+    "startInvalid": "Write the start as hours:minutes:seconds:frames, such as 01:00:00:00.",
+    "empty": "There is no dialogue to list.",
+    "untimed": "Lines without a time, because their row has no duration: {{number}}",
+    "daptHint": "DAPT is the open W3C format that dubbing tools read. It holds the dialogue list only.",
+    "saveDapt": "Save DAPT (.ttml)…",
+    "saveExcel": "Save Excel (.xlsx)…",
+    "failed": "Could not save the dubbing pack: {{message}}",
+    "fileSuffix": "Dubbing Pack",
+    "about": "About",
+    "script": "Script",
+    "originalLanguage": "Original language",
+    "times": "Times",
+    "estimate": "Estimated from the script. Sync them to the finished cut.",
+    "in": "In",
+    "out": "Out",
+    "seen": "On or off screen",
+    "on": "On",
+    "off": "Off",
+    "original": "Original dialogue",
+    "translation": "Translation",
+    "recorded": "As recorded",
+    "name": "Name",
+    "kind": "Type",
+    "otherName": "Other name",
+    "say": "Pronunciation",
+    "first": "First scene",
+    "onScreenText": "On-screen text",
+    "sung": "Sung",
+    "overlap": "At the same time as {{name}}",
+    "inLanguage": "In {{language}}"
   }
 }

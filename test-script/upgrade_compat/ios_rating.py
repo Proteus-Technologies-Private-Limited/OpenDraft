@@ -66,10 +66,10 @@ class Rating:
         return json.loads(self.app.js(f"return localStorage.getItem({json.dumps(KEY)}) || 'null';") or "null")
 
     def export_fountain(self) -> bool:
-        ok = self.app.menu("File", "Export", "Fountain (.fountain)")
-        if not ok:
-            ok = self.app.menu("File", "Export", "Fountain")
-        return ok
+        # Grouped under Script File; older versions list it straight under Export.
+        return (self.app.menu("File", "Export", "Script File", "Fountain (.fountain)")
+                or self.app.menu("File", "Export", "Fountain (.fountain)")
+                or self.app.menu("File", "Export", "Fountain"))
 
     def native_log(self, since_s: int = 120) -> str:
         out = subprocess.run(["xcrun", "simctl", "spawn", self.app.backend.udid, "log", "show", "--last", f"{since_s}s",

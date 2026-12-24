@@ -116,8 +116,8 @@
   },
   "join": {
     "title": "Join Collaboration Session",
-    "intro": "Paste the collaboration link or token you received from the session host.",
-    "label": "Collaboration Link or Token",
+    "intro": "Paste the collaboration link or token you received from the session host, or type their invite code.",
+    "label": "Collaboration Link, Token or Invite Code",
     "placeholder": "https://example.com/collab/... or paste token",
     "joining": "Joining...",
     "joinSession": "Join Session",
@@ -283,6 +283,32 @@
     "unknownError": "unknown error",
     "diffError": "Error loading diff: {{message}}"
   },
+  "drafts": {
+    "title": "Drafts",
+    "intro": "Every draft and pass of this script, kept in the script itself. The current one is what you edit, print and export. A new draft or pass starts as a copy of the selected one.",
+    "draftName": "Draft {{n}}",
+    "passName": "Pass {{n}}",
+    "unnamed": "Untitled draft",
+    "current": "Current",
+    "basedOn": "from {{name}}",
+    "words": "Words: {{n}}",
+    "show": "Show {{name}} side by side",
+    "workOn": "Work on This Draft",
+    "newDraft": "New Draft",
+    "newPass": "New Pass",
+    "nameLabel": "Draft name",
+    "deleteConfirm": "Delete “{{name}}”? The other drafts stay as they are. This cannot be undone.",
+    "linkScroll": "Scroll Together",
+    "showChanges": "Show Changes",
+    "pickDrafts": "Tick a draft to show it here.",
+    "added": "Added",
+    "cut": "Cut",
+    "changed": "Changed",
+    "switched": "Now working on “{{name}}”",
+    "failed": "Could not open that draft: {{message}}",
+    "liveSession": "You cannot switch drafts during a live session, because it would replace the text for everyone.",
+    "fileNote": "This file’s format holds one draft only. Save the script to a project, or as an OpenDraft (.odraft) file, to keep the others."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Scene",
@@ -413,5 +439,32 @@
     "storyLinkPayoff": "Payoff, no setup linked",
     "storyLinkPaysOff": "Pays off: {{setup}}",
     "storyLinkUntitled": "Untitled setup"
+  },
+  "cowrite": {
+    "useCode": "Use an invite code instead",
+    "useCodeNoAccount": "Use an invite code, no account needed",
+    "intro": "Write together without accounts. Give each person a code; they enter it under Tools > Join Collaboration. The script is encrypted on your device, and the server passes it on without being able to read it.",
+    "yourName": "Your name",
+    "create": "Create Code",
+    "copyCode": "Copy Code",
+    "copyAria": "Copy invite code for {{name}}",
+    "copiedAria": "Copied invite code for {{name}}",
+    "copyFailed": "Failed to copy the code",
+    "note": "Codes work while you keep this script open, and stop when you end the session. Suggest needs an invite link, because the server cannot check edits it cannot read.",
+    "inUse": "{{used}} of {{limit}} codes in use",
+    "leakWarning": "Keep codes private. Anyone who gets hold of one can open this script without signing in, and with a “Co-Edit” code can change it. If a code leaks, revoke it straight away.",
+    "encrypted": "End-to-end encrypted",
+    "encryptedTitle": "Only the people in this session can read the script. The server cannot.",
+    "revoked": "The host has revoked your invite code",
+    "newScript": "the new script",
+    "problem": {
+      "unreachable": "Cannot reach the collaboration server. Check your connection and try again.",
+      "notOffered": "This collaboration server does not offer invite codes. Use an invite link, or choose another server in Settings.",
+      "notOpen": "No open session has this code. Check it, and ask the host whether the script is open.",
+      "full": "The session or the server is full. Try again later.",
+      "refused": "Could not open the session with this code. Ask the host for a new one.",
+      "insecure": "Invite codes need the OpenDraft app or an https:// address, so the script can be encrypted.",
+      "codeLimit": "You can have up to {{limit}} codes in use at a time, counting all your windows. Revoke one to make another."
+    }
   }
 }

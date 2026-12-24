@@ -104,6 +104,7 @@
     "wordImportFailed": "ورڈ امپورٹ ناکام ہوا: {{message}}",
     "documentClosed": "دستاویز بند ہو گئی",
     "exportFailed": "ایکسپورٹ ناکام ہوا: {{message}}",
+    "audioDescriptionLong": "محفوظ ہو گیا۔ اگلی سطر سے پہلے کے وقفے سے لمبی تفصیلات: {{count}}۔ انہیں مختصر کرنے کے لیے فائل میں نشان زد کیا گیا ہے۔",
     "preparingPagesShare": "صفحات تیار ہو رہے ہیں — شیئر شیٹ میں پرنٹ چنیں۔",
     "preparingPages": "پرنٹ کے لیے صفحات تیار ہو رہے ہیں…",
     "openedPagesAsPdf": "صفحات PDF کے طور پر کھل گئے — وہیں سے پرنٹ کریں۔",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "اب صرف مستحکم ریلیزز کی اطلاع ملے گی۔",
     "revisionMarksCleared": "ریوژن کے نشان صاف ہو گئے",
     "clearRevisionMarksFailed": "ریوژن کے نشان صاف نہیں ہو سکے: {{message}}",
-    "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{message}}"
+    "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{message}}",
+    "noFormattingToRemove": "یہاں ہٹانے کو کوئی فارمیٹنگ نہیں",
+    "removeFormattingSuggesting": "تجویز کرتے وقت «فارمیٹنگ ہٹائیں» بولڈ، ترچھا، انڈرلائن، اسٹرائیک تھرو، زیریں اور بالائی متن ہٹانے کی تجویز دیتا ہے۔ رنگ، سائز، فونٹ اور ہائی لائٹ کی تجویز نہیں دی جا سکتی۔"
   },
   "dialogs": {
     "saveToFileTitle": "فائل میں محفوظ کریں",
@@ -178,6 +181,10 @@
     "pdfWithWatermarkOrPasswordTip": "ہر صفحے پر واٹر مارک — ہر وصول کنندہ کے لیے ایک کاپی — اور اختیاری پاس ورڈ",
     "sidesSelectedPages": "سائیڈز اور منتخب صفحات…",
     "sidesSelectedPagesTip": "منتخب سینز، یا کسی کردار، لوکیشن یا ٹیگ والا ہر صفحہ، ان کے صفحہ نمبروں کے ساتھ",
+    "exportScriptFile": "اسکرپٹ فائل",
+    "exportBookGroup": "کتاب",
+    "exportStory": "کہانی اور پروڈکشن",
+    "exportSubmissions": "جمع کرانا اور پچ",
     "exportOutline": "خاکہ…",
     "exportOutlineTip": "مناظر کے نمبر، ہیڈنگز اور خلاصے، ایکٹ یا سیکشن کے لحاظ سے، Markdown یا PDF میں",
     "exportBeatBoard": "بیٹ بورڈ…",
@@ -190,15 +197,24 @@
     "exportSubmissionTip": "پڑھنے کی کاپی کے طور پر اسکرپٹ، ایک صفحے کا خلاصہ اور تعارفی خط، ایک ZIP میں",
     "exportPitch": "پچ دستاویز…",
     "exportPitchTip": "بھیجنے یا دکھانے کے لیے چند افقی صفحات میں پروجیکٹ: لاگ لائن، کہانی، تصویروں کے ساتھ کردار اور مصنف",
+    "exportCoverage": "اسکرپٹ جائزہ رپورٹ…",
+    "exportCoverageTip": "اسکرپٹ پر قاری کی رپورٹ: لاگ لائن، خلاصہ، تبصرے، درجہ بندی کا جدول، اور مسترد، قابلِ غور یا سفارش",
     "subtitlesSrt": "سب ٹائٹل (.srt)",
     "subtitlesVtt": "سب ٹائٹل (.vtt)",
     "subtitlesTip": "ہر بولی گئی سطر وقت کے ساتھ کیپشن کے طور پر: AV اسکرپٹ میں قطاروں کی مدت سے، اسکرین پلے میں اندازاً مدت سے",
+    "captionsMenu": "سب ٹائٹل، کیپشن اور ڈبنگ",
+    "sdhSrt": "بہرے اور کم سننے والوں کے لیے کیپشن (.srt)",
+    "sdhVtt": "بہرے اور کم سننے والوں کے لیے کیپشن (.vtt)",
+    "sdhTip": "بولنے والے کے نام، ♪ سے نشان زد گائے گئے حصے اور [بریکٹ] میں آوازیں، بہرے اور کم سننے والے ناظرین کے لیے",
+    "audioDescription": "آڈیو ڈسکرپشن اسکرپٹ (.ttml)",
+    "audioDescriptionTip": "جو نظر آتا ہے، منظر کی سرخیوں اور ایکشن سے، آڈیو ڈسکرائبر کے لیے مکالمے کی سطروں کے درمیان رکھا گیا (W3C TTML2)",
     "avSpreadsheet": "AV اسپریڈ شیٹ (.xlsx)",
     "avSpreadsheet2": "AV اسپریڈ شیٹ (.csv)",
     "avPlainText": "AV سادہ متن (.txt)",
     "versions": "ورژنز",
     "checkIn": "چیک اِن…",
     "versionHistory": "ورژن ہسٹری",
+    "drafts": "مسودے…",
     "readerCopies": "ریڈر کاپی شیئر کریں…",
     "compareWithVersion": "ورژن سے موازنہ کریں…",
     "compareWithFile": "فائل سے موازنہ کریں…",
@@ -227,7 +243,11 @@
     "exportTableReadAudio": "ٹیبل ریڈ آڈیو…",
     "exportTableReadAudioTip": "ٹیبل ریڈ کی آوازوں میں ریکارڈ شدہ اسکرپٹ، MP3 کے طور پر یا بولتی کتاب (EPUB) کے طور پر جس کا متن پڑھتے وقت نمایاں ہوتا ہے",
     "exportBook": "کتاب (EPUB یا پرنٹ PDF)…",
-    "exportBookTip": "اس مسودے کو ای بک یا چھپائی کے لیے تیار PDF کے طور پر شائع کریں"
+    "exportBookTip": "اس مسودے کو ای بک یا چھپائی کے لیے تیار PDF کے طور پر شائع کریں",
+    "exportDubbing": "مکالموں کی فہرست اور ڈبنگ پیک…",
+    "exportDubbingTip": "سب ٹائٹل اور ڈبنگ کے لیے ہر سطر ٹائم کوڈ کے ساتھ، ناموں کی فرہنگ اور ریکارڈنگ کا اسکرپٹ",
+    "bookDetails": "کتاب کی تفصیلات (ONIX، JSON-LD)…",
+    "bookDetailsTip": "کتاب کا ISBN، سلسلہ، موضوعات اور تعارف درج کریں، اور دکانوں اور ویب سائٹس کے لیے ایکسپورٹ کریں"
   },
   "edit": {
     "edit": "ترمیم",
@@ -262,7 +282,9 @@
     "spellCheck": "املا کی جانچ…",
     "autoWritingSuggestions": "خودکار تحریری تجاویز",
     "writingSuggestions": "تحریری تجاویز…",
-    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…"
+    "grammarSpellingSettings": "گرامر اور املا کی ترتیبات…",
+    "sceneVersions": "منظر کے ورژن…",
+    "sceneVersionsTip": "وہ مناظر دکھائیں جن کے دوسرے ورژن ہیں، ان میں بدلیں اور فہرست کاپی کریں"
   },
   "format": {
     "format": "فارمیٹ",
@@ -329,7 +351,11 @@
     "lineSpacing": "سطروں کا فاصلہ…",
     "lineSpacingTip": "سطروں کے درمیان جگہ کھولیں اور لاگو کرنے سے پہلے صفحات کی تعداد دیکھیں",
     "draftStyle": "ڈرافٹ اسٹائل…",
-    "draftStyleTip": "ایک ہی قدم میں spec ڈرافٹ اور پروڈکشن ڈرافٹ کے درمیان بدلیں"
+    "draftStyleTip": "ایک ہی قدم میں spec ڈرافٹ اور پروڈکشن ڈرافٹ کے درمیان بدلیں",
+    "removeFormatting": "فارمیٹنگ ہٹائیں",
+    "removeFormattingMenu": "فارمیٹنگ ہٹائیں…",
+    "allFormatting": "تمام فارمیٹنگ",
+    "removeFormattingTip": "انتخاب سے، یا کچھ منتخب نہ ہو تو پوری لائن سے، بولڈ، ترچھا، انڈرلائن، ہائی لائٹ، رنگ، سائز اور فونٹ ہٹاتا ہے۔ نوٹس، ٹیگز اور نظرثانی کے نشان رہتے ہیں۔"
   },
   "view": {
     "view": "دیکھیں",
@@ -375,6 +401,8 @@
     "zoom": "زوم ({{level}}%)",
     "storyMap": "اسٹوری میپ",
     "storyMapTip": "منظر ایک پٹی میں، صفحات کی لمبائی یا اسکرین ٹائم کے مطابق",
+    "parallelOutline": "اسکرپٹ کے ساتھ خاکہ",
+    "parallelOutlineTip": "اسکرپٹ کے ساتھ کارڈز کی شکل میں خاکہ، ہر کارڈ اپنے صفحات کے برابر",
     "speed": "رفتار",
     "splitScreen": "اسپلٹ اسکرین",
     "sideBySide": "ساتھ ساتھ",
@@ -396,7 +424,12 @@
     "collapseScenes": "مناظر سمیٹیں",
     "toggleSceneFold": "یہ منظر سمیٹیں یا پھیلائیں",
     "collapseAllScenes": "تمام مناظر سمیٹیں",
-    "expandAllScenes": "تمام مناظر پھیلائیں"
+    "expandAllScenes": "تمام مناظر پھیلائیں",
+    "midnight": "آدھی رات",
+    "midnightTip": "مدھم کمرے کے لیے نرم سرمئی رنگ میں گہرے صفحات",
+    "typewriterMarkOff": "لکھی جانے والی لائن پر کوئی نشان نہیں",
+    "typewriterMarkUnderline": "لکھی جانے والی لائن کے نیچے لکیر",
+    "typewriterMarkFrame": "لکھی جانے والی لائن کے گرد فریم"
   },
   "tools": {
     "tools": "ٹولز",
@@ -431,8 +464,12 @@
     "clearRevisionMarks": "ریوژن کے نشان صاف کریں…",
     "revisionSettings": "ریوژن کی ترتیبات…",
     "revisionSettingsTip": "ریوژن کا نشان، ہر ریوژن کا ایک نشان، اور رنگین صفحات",
+    "revisionCoverSheet": "نظرثانی کا سرورق…",
+    "revisionCoverSheetTip": "ہر نظرثانی رنگ کے لیے ایک یادداشت: بدلے ہوئے صفحات، نئے اور حذف شدہ مناظر، PDF میں",
     "showSceneNumbers": "سین نمبر دکھائیں",
     "lockSceneNumbers": "سین نمبر مقفل کریں",
+    "letterScenes": "مناظر کو حروف دیں (A، B، C)",
+    "letterScenesTip": "ملٹی کیمرا اسکرپٹس کی طرح مناظر کو A، B، C نام دیں۔ لاک کیے گئے نمبر نہیں بدلتے۔",
     "omitScene": "سین چھوڑ دیں",
     "showElementNumbers": "عناصر کے نمبر دکھائیں",
     "lockElementNumbers": "عناصر کے نمبر مقفل کریں",

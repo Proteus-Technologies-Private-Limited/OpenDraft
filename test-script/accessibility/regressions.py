@@ -659,6 +659,8 @@ class Accessibility(unittest.TestCase):
         self.open("File")
         self.row(self.page.evaluate("testI18n.t('menu:file.export')")).focus()
         self.press("ArrowRight")
+        self.row("PDF").focus()
+        self.press("ArrowRight")
         self.row("PDF…").focus()
         self.press("Enter")
         dialog = self.page.get_by_role("dialog")

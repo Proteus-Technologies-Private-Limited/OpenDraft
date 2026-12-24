@@ -185,6 +185,28 @@
 
     <p>See <a href="revision-mode.html">Revision Mode &amp; Track Changes</a> for more details on the diff view.</p>
 
+    <h2 id="drafts">Drafts and Passes in One Script</h2>
+
+    <p>A check-in is a snapshot you look back at. A <strong>draft</strong> is a text you can go back to and keep writing. <strong>File &gt; Versions &gt; Drafts&hellip;</strong> keeps every draft and pass of a script inside the script, as a tree, and opens up to three of them side by side.</p>
+
+    <ol class="steps">
+      <li>Choose <strong>New Draft</strong> to start the next draft, or <strong>New Pass</strong> for work within a draft, such as a dialogue pass. It starts as a copy of the selected draft and becomes the current one. Type a name for it, or keep the one offered.</li>
+      <li>Close the window and write. The current draft is the script: it is what prints, exports and counts pages.</li>
+      <li>To go back to another draft, select it and choose <strong>Work on This Draft</strong>. The draft you leave is kept as you left it.</li>
+    </ol>
+
+    <p>Passes sit under their draft. If you start a second draft from the same one, for example to try another ending, it is indented as a branch.</p>
+
+    <p>Tick two or three drafts to read them side by side, oldest on the left. With <strong>Scroll Together</strong> on, they stay level on the lines they share, even where scenes were added or cut. <strong>Show Changes</strong> marks what differs from the draft beside it: <strong>+</strong> added, <strong>&minus;</strong> cut, <strong>~</strong> changed, with the changed words marked, and <strong>&#8597;</strong> moved.</p>
+
+    <ul>
+      <li>Notes, tags, beats, character profiles, page setup and the script&rsquo;s format are shared by all its drafts. Only the text is separate.</li>
+      <li>Switching drafts starts the undo history again.</li>
+      <li>The drafts are saved with the script in a project and in OpenDraft (.odraft) files. Other formats, such as Final Draft and Fountain, hold the current draft only.</li>
+      <li>In a live session the drafts are shared with everyone who joins, and you cannot switch between them until it ends.</li>
+      <li>Versions of OpenDraft without this feature open the current draft, and drop the others if they save the script.</li>
+    </ul>
+
     <h2 id="compare-file">Comparing with a File</h2>
 
     <p>When a draft comes back from someone else &mdash; a co-writer&rsquo;s Final Draft file, a producer&rsquo;s PDF, a Word copy with their changes &mdash; you can see what they changed without opening it:</p>
@@ -214,9 +236,14 @@
       </div>
     </div>
 
-    <h2 id="paragraph-history">One Paragraph&rsquo;s History</h2>
+    <h2 id="paragraph-history">Every Line&rsquo;s History</h2>
     <p>To see how a single line changed, put the cursor in it and choose <strong>Edit &gt; Paragraph History&hellip;</strong>, or right-click it and choose <strong>Paragraph History</strong>. OpenDraft follows the paragraph back through your checkpoints, comparing each one with the next, newest first, so a line you rewrote several times is still found. Each different text it had is listed once, with the checkpoint it comes from and how many older checkpoints held the same words; the words that differ from today&rsquo;s text are highlighted.</p>
-    <p><strong>Restore this text</strong> puts that version of the paragraph back, element type included, and leaves the rest of the script alone. It is one edit, so <strong>Undo</strong> brings the newer text back. The list ends at the checkpoint the paragraph was added after. The history reads up to the 50 most recent checkpoints of the script, so it needs the script saved in a project with at least one check-in.</p>
+    <p><strong>Restore this text</strong> puts that version of the paragraph back, element type included, and leaves the rest of the script alone. It is one edit, so <strong>Undo</strong> brings the newer text back. A paragraph that came from another scene says which one it was in, and one that was cut for a while and then brought back keeps the history from before the cut. The list ends at the checkpoint the paragraph was added after.</p>
+
+    <h3 id="cut-lines">Lines You Cut</h3>
+    <p>The <strong>Cut lines</strong> tab of the same window lists what has left the script, the most recent cut first. Lines cut together are shown together, with the scene they were in, who was speaking, and the last checkpoint that had them. <strong>Earlier text</strong> under a line opens the wordings it had before that. Type in <strong>Find a cut line</strong> to search all of them, earlier wordings included.</p>
+    <p><strong>Put back</strong> returns the lines to where they were, after the nearest line that is still there. That is one edit too, so <strong>Undo</strong> takes them out again.</p>
+    <p>The history reads up to the 50 most recent checkpoints of the script, so it needs the script saved in a project with at least one check-in. It knows what each checkpoint holds, not what happened in between: a line you wrote and cut without checking in was never recorded. Lines are recognised by their words and their neighbours, so a line that was moved <em>and</em> completely rewritten between two checkpoints shows as one line cut and another added.</p>
 
     <h2 id="delete">Deleting a Version</h2>
 

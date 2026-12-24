@@ -1,5 +1,6 @@
 import { cleanAltMap, type AltTextMap } from '../utils/altText';
 import { create } from 'zustand';
+import type { IntimacyRequirement } from '../utils/intimacy';
 import type { AppCommand } from '../utils/appCommands';
 import { useShallow } from 'zustand/react/shallow';
 import { skipUnchanged } from './skipUnchanged';
@@ -10,6 +11,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
+import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -19,7 +21,7 @@ import {
   type ColorTheme, type ColorThemeState, type ThemePages,
 } from '../utils/colorThemes';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
-import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, type RevisionSettings } from '../editor/revisionColors';
+import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, revisionSequenceFor, type RevisionSettings } from '../editor/revisionColors';
 import { spellChecker, PROJECT_DICT_TARGET } from '../editor/spellchecker';
 import { findLanguage, urlsFor } from '../editor/languageCatalog';
 import { isPhoneDevice } from '../utils/phoneDevice';
@@ -47,6 +49,7 @@ import {
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
 } from '../utils/workspaceLayout';
+import { formatActScenePage, type ActScene } from '../utils/actScenePages';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
 
@@ -63,6 +66,7 @@ interface ViewState extends PosturePreferences {
   indexCardsOpen?: boolean;
   beatBoardOpen?: boolean;
   storyMapOpen?: boolean;
+  parallelOutlineOpen?: boolean;
   storyMapUnits?: 'pages' | 'time';
   scriptNotesOpen?: boolean;
   characterProfilesOpen?: boolean;
@@ -82,6 +86,8 @@ interface ViewState extends PosturePreferences {
   phoneZoomLevel?: number;
   speedZoomLevel?: number;
   viewLayout?: ViewLayout;
+  /** The highlighter's colour: the one used last. */
+  highlightColor?: string;
   toolbarMode?: 'compact' | 'comfortable' | 'hidden';
   /** The toolbar's and footer's controls, sides and labels (toolbarLayout.ts). */
   toolbarLayout?: ToolbarLayoutState;
@@ -99,6 +105,7 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusTypewriterMark?: 'off' | 'underline' | 'frame';
   focusStrip?: boolean;
   focusPlain?: boolean;
   focusSound?: boolean;
@@ -335,7 +342,8 @@ export const ELEMENT_LABELS: Record<string, string> = {
 
 /** Header/footer content for left, center, right positions.
  *  Dynamic fields: {page} = page number, {pages} = total pages,
- *  {title} = document title, {date} = current date, {revision} = revision color. */
+ *  {title} = document title, {date} = current date, {revision} = revision color,
+ *  {act-scene-page} = act, scene and page as a stage play numbers them (II-1-51). */
 export interface HeaderFooterContent {
   left: string;
   center: string;
@@ -467,6 +475,11 @@ export interface PageLayout {
   /** Dialogue continuation ("Mores & Continueds") config. Optional for back-compat
    *  with documents saved before this existed — read via resolveMoresContds(). */
   moresContds?: MoresContds;
+  /** Elements this script starts on a new page on top of its format's own breaks
+   *  (utils/pageBreaks withLayoutBreaks). Given to a script that starts on a format
+   *  asking for them — a new stage play breaks before every scene — so a script
+   *  already in that format keeps the pages it has. */
+  pageBreaksBefore?: string[];
   /** Footnote/endnote config. Optional for back-compat with documents saved
    *  before this existed — read via resolveFootnotes(). */
   footnotes?: FootnoteSettings;
@@ -538,13 +551,16 @@ export function resolveHFFields(
   totalPages: number,
   title: string,
   revisionColor: string,
+  /** The act and scene at the top of the page, for `{act-scene-page}`. */
+  actScene?: ActScene | null,
 ): string {
   if (!text) return '';
   return text
+    .replace(/\{act-scene-page\}/gi, () => formatActScenePage(actScene, pageNum))
     .replace(/\{page\}/gi, String(pageNum))
     .replace(/\{pages\}/gi, String(totalPages))
     .replace(/\{title\}/gi, title)
-    .replace(/\{date\}/gi, new Date().toLocaleDateString())
+    .replace(/\{date\}/gi, () => new Date().toLocaleDateString())
     .replace(/\{revision\}/gi, revisionColor);
 }
 
@@ -714,6 +730,8 @@ export interface TagItem {
   sceneId: string | null;
   elementType: string;
   createdAt: string;
+  /** What an Intimacy tag requires (utils/intimacy). Absent reads as nothing marked. */
+  intimacy?: IntimacyRequirement[];
 }
 
 export interface TagPanelTarget {
@@ -725,6 +743,7 @@ export const DEFAULT_TAG_CATEGORIES: TagCategory[] = [
   { id: 'cast', name: 'Cast', color: '#e06060', isBuiltIn: true },
   { id: 'extras', name: 'Extras', color: '#c0392b', isBuiltIn: true },
   { id: 'stunts', name: 'Stunts', color: '#e74c3c', isBuiltIn: true },
+  { id: 'intimacy', name: 'Intimacy', color: '#b56576', isBuiltIn: true },
   { id: 'vehicles', name: 'Vehicles', color: '#e06c9f', isBuiltIn: true },
   { id: 'props', name: 'Props', color: '#9370DB', isBuiltIn: true },
   { id: 'special-effects', name: 'Special Effects', color: '#5dade2', isBuiltIn: true },
@@ -743,6 +762,23 @@ export const DEFAULT_TAG_CATEGORIES: TagCategory[] = [
   { id: 'optical-fx', name: 'Optical FX', color: '#ADD8E6', isBuiltIn: true },
   { id: 'mechanical-fx', name: 'Mechanical FX', color: '#4169E1', isBuiltIn: true },
 ];
+
+/**
+ * A script saves its whole category list, so one from before a built-in
+ * category existed opens without it. Each missing one goes in after the
+ * built-in it follows by default; the rest keep their order. An empty list
+ * stays empty.
+ */
+export function withBuiltInTagCategories(cats: TagCategory[]): TagCategory[] {
+  if (cats.length === 0) return cats;
+  const out = [...cats];
+  DEFAULT_TAG_CATEGORIES.forEach((category, i) => {
+    if (out.some((c) => c.id === category.id)) return;
+    const previous = i > 0 ? out.findIndex((c) => c.id === DEFAULT_TAG_CATEGORIES[i - 1].id) : -1;
+    out.splice(previous + 1, 0, category);
+  });
+  return out.length === cats.length ? cats : out;
+}
 
 export interface CharacterProfile {
   /** Uppercase canonical character name */
@@ -957,6 +993,9 @@ interface EditorState {
   toggleStoryMap: () => void;
   storyMapUnits: StoryMapUnits;
   setStoryMapUnits: (units: StoryMapUnits) => void;
+  /** The outline as cards level with the script they cover, scrolling with it. */
+  parallelOutlineOpen: boolean;
+  toggleParallelOutline: () => void;
   /** The editor and a second pane beside or below it. */
   splitScreenOpen: boolean;
   /** Explicit requests can activate the existing companion tab again. */
@@ -1033,6 +1072,9 @@ interface EditorState {
   /** The navigator's named scene filters (utils/sceneFilters). */
   savedSceneFilters: SavedSceneFilter[];
   setSavedSceneFilters: (filters: unknown) => void;
+  /** The script's other drafts and passes (utils/draftTree); null until it has any. */
+  draftTree: DraftTree | null;
+  setDraftTree: (tree: DraftTree | null) => void;
   addPlotline: () => string;
   updatePlotline: (id: string, updates: Partial<Omit<Plotline, 'id'>>) => void;
   /** Removes the plotline and takes it off every beat. Scenes are the
@@ -1071,6 +1113,14 @@ interface EditorState {
   setSceneNumbersVisible: (v: boolean) => void;
   sceneNumbersLocked: boolean;
   setSceneNumbersLocked: (v: boolean) => void;
+  /**
+   * Letter this script's scenes A, B, C instead of 1, 2, 3 (utils/sceneNumbers).
+   * The script's own setting, saved with it as `_sceneLetters`: a new script
+   * takes it from a format that letters scenes (Multi-Cam Sitcom), and an
+   * existing one only changes when the writer turns it on.
+   */
+  sceneLetters: boolean;
+  setSceneLetters: (v: boolean) => void;
   /**
    * Show the numbers a format puts on elements other than scene headings
    * (utils/elementNumbers). Which elements are numbered is the format's;
@@ -1166,7 +1216,7 @@ interface EditorState {
   tags: TagItem[];
   setTags: (tags: TagItem[]) => void;
   addTag: (tag: Omit<TagItem, 'id' | 'createdAt' | 'name'> & { name?: string }) => string;
-  updateTag: (id: string, updates: Partial<Pick<TagItem, 'notes' | 'categoryId' | 'name'>>) => void;
+  updateTag: (id: string, updates: Partial<Pick<TagItem, 'notes' | 'categoryId' | 'name' | 'intimacy'>>) => void;
   deleteTag: (id: string) => void;
   tagsVisible: boolean;
   setTagsVisible: (v: boolean) => void;
@@ -1244,6 +1294,9 @@ interface EditorState {
   deleteCustomTheme: (id: string) => void;
 
   // Toolbar display mode
+  /** The highlighter's colour: the one used last, kept on this device. */
+  highlightColor: string;
+  setHighlightColor: (color: string) => void;
   toolbarMode: 'compact' | 'comfortable' | 'hidden';
   setToolbarMode: (mode: 'compact' | 'comfortable' | 'hidden') => void;
   /** The toolbar's and footer's controls. Saved on this device, like the mode. */
@@ -1286,6 +1339,9 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** Underline or frame the element typewriter scrolling holds in place. */
+  focusTypewriterMark: 'off' | 'underline' | 'frame';
+  setFocusTypewriterMark: (mark: 'off' | 'underline' | 'frame') => void;
   /** In Focus Mode, show the word count, goal and page along the bottom. */
   focusStrip: boolean;
   setFocusStrip: (on: boolean) => void;
@@ -1379,6 +1435,8 @@ interface EditorState {
   setMoresContdsOpen: (open: boolean) => void;
   footnoteDialogOpen: boolean;
   setFootnoteDialogOpen: (open: boolean) => void;
+  removeFormattingOpen: boolean;
+  setRemoveFormattingOpen: (open: boolean) => void;
   fontsDialogOpen: boolean;
   setFontsDialogOpen: (open: boolean) => void;
   headerFooterOpen: boolean;
@@ -1575,6 +1633,15 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     saveViewState({ storyMapUnits: units });
     set({ storyMapUnits: units });
   },
+  parallelOutlineOpen: _vs.parallelOutlineOpen ?? false,
+  toggleParallelOutline: () => set((s) => {
+    const v = !s.parallelOutlineOpen;
+    saveViewState(v ? { parallelOutlineOpen: true, beatBoardOpen: false, indexCardsOpen: false } : { parallelOutlineOpen: false });
+    // It stands beside the script, so the script has to be on screen.
+    return v
+      ? { parallelOutlineOpen: true, outlineOpen: false, beatBoardOpen: false, indexCardsOpen: false, statisticsOpen: false }
+      : { parallelOutlineOpen: false };
+  }),
   splitScreenOpen: false,
   splitScreenActivation: 0,
   toggleSplitScreen: () => set((s) => {
@@ -1778,6 +1845,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   savedSceneFilters: [],
   setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
+  draftTree: null,
+  setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {
     const p = newPlotline(get().plotlines);
     set((s) => ({ plotlines: [...s.plotlines, p] }));
@@ -1876,6 +1945,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneNumbersVisible: (v) => set({ sceneNumbersVisible: v }),
   sceneNumbersLocked: false,
   setSceneNumbersLocked: (v) => set({ sceneNumbersLocked: v }),
+  sceneLetters: false,
+  setSceneLetters: (v) => set({ sceneLetters: v }),
   elementNumbersVisible: true,
   setElementNumbersVisible: (v) => set({ elementNumbersVisible: v }),
 
@@ -1895,7 +1966,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     revisionHistory: st.revisionMode ? withRevisionColor(st.revisionHistory, color) : st.revisionHistory,
   })),
   advanceRevisionColor: () => set((st) => {
-    const color = nextRevisionColor(st.revisionColor);
+    const color = nextRevisionColor(st.revisionColor, revisionSequenceFor(st.revisionSettings, st.revisionColor, st.revisionHistory));
     return { revisionMode: true, revisionColor: color, revisionHistory: withRevisionColor(st.revisionHistory, color) };
   }),
   setRevisionHistory: (h) => set({ revisionHistory: h }),
@@ -2014,7 +2085,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
 
   // Production tags
   tagCategories: [...DEFAULT_TAG_CATEGORIES],
-  setTagCategories: (cats) => set({ tagCategories: cats }),
+  setTagCategories: (cats) => set({ tagCategories: withBuiltInTagCategories(cats) }),
   addTagCategory: (name, color) => {
     const id = uuid();
     set((s) => ({
@@ -2205,6 +2276,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     if (ct.active === id) get().setAppearance(get().appearance);
   },
 
+  highlightColor: /^#[0-9a-f]{6}$/i.test(String(_vs.highlightColor)) ? _vs.highlightColor! : '#ffff00',
+  setHighlightColor: (color) => { set({ highlightColor: color }); saveViewState({ highlightColor: color }); },
   toolbarMode: (_vs.toolbarMode as 'compact' | 'comfortable' | 'hidden') ?? defaultToolbarMode(),
   setToolbarMode: (mode) => {
     set({ toolbarMode: mode });
@@ -2293,6 +2366,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusTypewriterMark: _vs.focusTypewriterMark === 'underline' || _vs.focusTypewriterMark === 'frame' ? _vs.focusTypewriterMark : 'off',
+  setFocusTypewriterMark: (mark) => { set({ focusTypewriterMark: mark }); saveViewState({ focusTypewriterMark: mark }); },
   focusStrip: _vs.focusStrip ?? false,
   setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
   focusPlain: _vs.focusPlain ?? false,
@@ -2480,6 +2555,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setMoresContdsOpen: (open) => set({ moresContdsOpen: open }),
   footnoteDialogOpen: false,
   setFootnoteDialogOpen: (open) => set({ footnoteDialogOpen: open }),
+  removeFormattingOpen: false,
+  setRemoveFormattingOpen: (open) => set({ removeFormattingOpen: open }),
   fontsDialogOpen: false,
   setFontsDialogOpen: (open) => set({ fontsDialogOpen: open }),
   headerFooterOpen: false,

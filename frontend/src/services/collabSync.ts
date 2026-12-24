@@ -27,10 +27,11 @@ import * as Y from 'yjs';
 import { useFormattingTemplateStore, activeTemplateSnapshot } from '../stores/formattingTemplateStore';
 import { validTemplatePageLayout } from '../utils/templateSnapshot';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, type GeneralNote, type NoteInfo, type PageLayout } from '../stores/editorStore';
-import { normalizeRevisionSettings } from '../editor/revisionColors';
+import { normalizeRevisionSettings, revisionSequenceFor } from '../editor/revisionColors';
 import { normalizeScriptProfile } from '../utils/scriptProfile';
 import { currentPluginData, usePluginDataStore, type PluginDocumentData } from '../stores/pluginDataStore';
 import { normalizePluginData } from '../utils/pluginData';
+import { draftTreeMetadata, readDraftTree, type DraftTree } from '../utils/draftTree';
 import {
   addedNoteIds,
   mergeNoteLists,
@@ -55,6 +56,8 @@ const SYNC_KEYS = [
   'productionContacts',
   'sceneFieldSetup',
   'savedSceneFilters',
+  // Shared so that a script saved from the live session keeps its other drafts.
+  'draftTree',
   'beatArrangeMode',
   // Revision Mode is per script, so every collaborator marks edits the same
   // way — one writer in Revision Mode and another not would leave the draft
@@ -152,6 +155,7 @@ export function startCollabSync(
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
       metaMap!.set('savedSceneFilters', JSON.stringify(store.savedSceneFilters));
+      metaMap!.set('draftTree', draftTreeJson(store.draftTree));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
       metaMap!.set('revisionColor', JSON.stringify(store.revisionColor));
@@ -256,6 +260,14 @@ export function stopCollabSync(): void {
 
 // ── Internal helpers ──
 
+/** The tree's JSON, kept while the tree is the same object: a snapshot is taken
+ *  on every store change, and the drafts are the largest thing in it. */
+let lastDraftTree: { tree: DraftTree | null; json: string } = { tree: null, json: '{}' };
+function draftTreeJson(tree: DraftTree | null): string {
+  if (tree !== lastDraftTree.tree) lastDraftTree = { tree, json: JSON.stringify(draftTreeMetadata(tree)) };
+  return lastDraftTree.json;
+}
+
 function takeSnapshot(): Record<SyncKey, string> {
   const s = useEditorStore.getState();
   return {
@@ -273,6 +285,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
     savedSceneFilters: JSON.stringify(s.savedSceneFilters),
+    draftTree: draftTreeJson(s.draftTree),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
     revisionColor: JSON.stringify(s.revisionColor),
@@ -292,6 +305,8 @@ function formatSnapshot(): string {
     ...(template != null ? { _templateSnapshot: template } : {}),
     _pageLayout: store.pageLayout,
     _sceneHeadingSpaceBefore: store.sceneHeadingSpaceBefore,
+    // Lettering rewrites every heading's number, so collaborators must agree on it.
+    _sceneLetters: store.sceneLetters,
   });
 }
 
@@ -309,6 +324,7 @@ function formatForPublishing(current: string, previous: string | null, shared: s
     ...packet,
     _pageLayout: next._pageLayout,
     _sceneHeadingSpaceBefore: next._sceneHeadingSpaceBefore,
+    _sceneLetters: next._sceneLetters,
   });
 }
 
@@ -323,6 +339,8 @@ function applySharedFormat(raw: string): void {
   if (layout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...layout as Partial<PageLayout> });
   const spacing = packet._sceneHeadingSpaceBefore;
   if (spacing === null || (typeof spacing === 'number' && Number.isFinite(spacing) && spacing >= 0)) useEditorStore.getState().setSceneHeadingSpaceBefore(spacing);
+  // Absent from a packet written before lettering was shared: leave it be.
+  if (typeof packet._sceneLetters === 'boolean') useEditorStore.getState().setSceneLetters(packet._sceneLetters);
 }
 
 function rememberStore() {
@@ -552,6 +570,11 @@ function applyYjsToStore() {
       try { store.setSavedSceneFilters(JSON.parse(savedFilters)); } catch { /* ignore */ }
     }
 
+    const drafts = metaMap.get('draftTree');
+    if (drafts && drafts !== draftTreeJson(store.draftTree)) {
+      try { store.setDraftTree(readDraftTree(JSON.parse(drafts))); } catch { /* ignore */ }
+    }
+
     const rm = metaMap.get('revisionMode');
     const rc = metaMap.get('revisionColor');
     const rh = metaMap.get('revisionHistory');
@@ -565,7 +588,14 @@ function applyYjsToStore() {
         // Only when it differs: a fresh object for the same settings would redraw
         // the marks, and every redraw ends the writer's undo group.
         if (rs) {
-          const next = normalizeRevisionSettings(rs);
+          const parsed = normalizeRevisionSettings(rs);
+          // A host on an older build sends no order: work it out from the
+          // script's colours rather than fall back to the standard one.
+          const st = useEditorStore.getState();
+          const next = parsed.sequence ? parsed : {
+            ...parsed,
+            sequence: revisionSequenceFor(null, patch.revisionColor ?? st.revisionColor, patch.revisionHistory ?? st.revisionHistory),
+          };
           if (JSON.stringify(next) !== JSON.stringify(useEditorStore.getState().revisionSettings)) patch.revisionSettings = next;
         }
         // Set directly: the setters also record the colour in the history,
