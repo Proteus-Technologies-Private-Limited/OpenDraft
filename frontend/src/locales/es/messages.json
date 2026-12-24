@@ -519,7 +519,9 @@
   "sprint": {
     "finished_one": "Sprint terminado: {{count}} palabra escrita.",
     "finished_many": "Sprint terminado: {{count}} de palabras escritas.",
-    "finished_other": "Sprint terminado: {{count}} palabras escritas."
+    "finished_other": "Sprint terminado: {{count}} palabras escritas.",
+    "breakTime": "Sprint {{round}} de {{rounds}} terminado. Hora de un descanso.",
+    "nextRound": "Se acabó el descanso. Ha empezado el sprint {{round}} de {{rounds}}."
   },
   "recovery": {
     "tooLarge": "Este documento es demasiado grande para protegerlo ante un fallo. Guárdalo en tu biblioteca para que el guardado automático se encargue.",

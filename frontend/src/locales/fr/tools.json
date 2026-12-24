@@ -560,7 +560,20 @@
       "minutes_many": "{{count}} de minutes",
       "minutes_other": "{{count}} minutes",
       "start": "Démarrer le sprint",
-      "noBackspace": "Sans retour arrière : continuez d’avancer ; Retour arrière et Suppr ne font rien jusqu’à la fin du sprint"
+      "noBackspace": "Sans retour arrière : continuez d’avancer ; Retour arrière et Suppr ne font rien jusqu’à la fin du sprint",
+      "custom": "Durée personnalisée…",
+      "until": "Jusqu’à une heure précise…",
+      "customMinutes": "Durée en minutes",
+      "endTime": "Heure de fin",
+      "lasts": "Durée : {{length}}",
+      "break": "Pause entre les sprints",
+      "noBreak": "Aucune",
+      "count": "Nombre de sprints",
+      "sound": "Jouer un son quand le temps est écoulé",
+      "breakShort": "Pause",
+      "onBreak": "En pause. Ensuite, sprint {{round}} sur {{rounds}}.",
+      "roundOf": "Sprint {{round}} sur {{rounds}}",
+      "skipBreak": "Passer la pause"
     },
     "note": "Les mots écrits sont comptés à partir de vos scénarios quelques secondes après que vous avez cessé de taper, et conservés uniquement sur cet appareil. L’ouverture d’un scénario, les importations et les collages volumineux ne sont pas comptés.",
     "draft": {

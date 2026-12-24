@@ -503,7 +503,9 @@
   },
   "sprint": {
     "finished_one": "Sprint bitti — {{count}} sözcük yazıldı.",
-    "finished_other": "Sprint bitti — {{count}} sözcük yazıldı."
+    "finished_other": "Sprint bitti — {{count}} sözcük yazıldı.",
+    "breakTime": "Sprint {{round}}/{{rounds}} bitti. Mola zamanı.",
+    "nextRound": "Mola bitti. Sprint {{round}}/{{rounds}} başladı."
   },
   "recovery": {
     "tooLarge": "Bu belge çökmeye karşı korunamayacak kadar büyük. Otomatik kayıt devralsın diye kitaplığınıza kaydedin.",

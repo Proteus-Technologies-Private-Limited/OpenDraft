@@ -16449,6 +16449,12 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 .writing-goals-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .writing-goals-inline input { flex: 1; min-width: 90px; }
 .writing-goals-inline .writing-goals-date { flex: 0 1 auto; min-width: 130px; }
+.writing-goals-inline .writing-goals-minutes {
+  flex: 0 1 auto; width: 130px; padding: 6px 10px; border: 1px solid var(--fd-border); border-radius: 4px;
+  background: var(--fd-input-bg); color: var(--fd-text); font: inherit;
+}
+@media (pointer: coarse) { .writing-goals-inline .writing-goals-minutes { font-size: 16px; } } /* Prevent iOS zoom on focus */
+.writing-goals-pair { display: inline-flex; align-items: center; gap: 8px; }
 .writing-goals-draft { margin: 6px 0 0; font-size: 13px; color: var(--fd-text-muted); }
 .writing-goals-sprint { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--fd-border); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .writing-goals-sprint-title { font-weight: 600; }
