@@ -250,7 +250,9 @@
     "exportDubbing": "Lista de diálogos y paquete de doblaje…",
     "exportDubbingTip": "Cada línea con códigos de tiempo, un glosario de nombres y un guion para grabar, para subtitulado y doblaje",
     "bookDetails": "Datos del libro (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web"
+    "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web",
+    "narrationScript": "Guion de narración del audiolibro…",
+    "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo"
   },
   "edit": {
     "edit": "Editar",
