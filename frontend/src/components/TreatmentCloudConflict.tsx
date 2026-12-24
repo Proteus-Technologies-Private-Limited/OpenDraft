@@ -61,7 +61,7 @@ export function TreatmentCloudConflict({
       const why = settled.renameError instanceof Error ? settled.renameError.message : '';
       showToast(t('story:treatment.cloud.renameFailed', { message: why }), 'error');
     }
-    if (choice.kind === 'merged') showToast(t('projects:merge.mergedToast'), 'success');
+    if (choice.kind === 'merged') showToast(t('projects:merge.mergedToast', { context: 'treatment' }), 'success');
     onSettled(settled);
     return settled.result === 'removed' || settled.reload;
   };
@@ -130,8 +130,7 @@ export function TreatmentCloudConflict({
       )}
       {merge && (
         <MergeConflictDialog title={merge.title} base={merge.base} device={merge.device} cloud={merge.cloud}
-          wholeNote={t('story:treatment.cloud.mergeWholeNote')}
-          onResolve={(outcome) => resolveMerge(outcome, merge.device)} onClose={() => setMerge(null)} />
+          treatment onResolve={(outcome) => resolveMerge(outcome, merge.device)} onClose={() => setMerge(null)} />
       )}
     </>
   );

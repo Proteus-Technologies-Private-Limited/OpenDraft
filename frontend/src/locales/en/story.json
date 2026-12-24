@@ -121,7 +121,6 @@
       "discard": "Delete my copy",
       "useConfirm": "Replace the device copy with the cloud version? If they differ, your device copy is saved in the cloud as a new treatment.",
       "uploadConfirm": "Replace the current cloud version with your device copy? If another device changed it, that version is kept as a new treatment.",
-      "mergeWholeNote": "Keeping one whole version saves the other as a new treatment, so nothing is lost.",
       "discardConfirm": "Delete your copy of this treatment from this device? It is no longer in the cloud, so this cannot be undone.",
       "savedAsNew": "Saved as a new treatment",
       "blankUpload": "This page is blank, so it was not uploaded over your saved text. Undo to bring the text back, or use the cloud version.",

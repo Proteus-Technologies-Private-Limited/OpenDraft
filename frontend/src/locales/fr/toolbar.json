@@ -14,8 +14,11 @@
       "cloudUploadConfirm": "Remplacer la version actuelle du cloud par la copie de cet appareil ? Si un autre appareil l’a modifiée, cette version est conservée comme nouveau scénario.",
       "cloudDeleted": "Ce scénario a été supprimé du cloud ; il n’y a donc rien à mettre à jour. Pour garder votre copie, utilisez Enregistrer sous → Cet appareil.",
       "cloudChangedDuringMerge": "Le scénario a changé pendant la fusion : rien n’a encore été enregistré. La fusion a été refaite avec les dernières modifications. Vérifiez vos choix et enregistrez à nouveau.",
+      "cloudChangedDuringMerge_treatment": "Le traitement a changé pendant la fusion : rien n’a encore été enregistré. La fusion a été refaite avec les dernières modifications. Vérifiez vos choix et enregistrez à nouveau.",
       "cloudCopyQuotaDevice": "La copie de cet appareil n’a pas pu être conservée comme scénario distinct, car la limite de scénarios de votre offre cloud est atteinte : rien n’a été remplacé. Utilisez Vérifier et fusionner pour combiner les deux versions, ou supprimez un scénario du cloud pour libérer de la place, puis réessayez.",
+      "cloudCopyQuotaDevice_treatment": "La copie de cet appareil n’a pas pu être conservée comme traitement distinct, car la limite de scénarios de votre offre cloud est atteinte : rien n’a été remplacé. Utilisez Vérifier et fusionner pour combiner les deux versions, ou supprimez un scénario du cloud pour libérer de la place, puis réessayez.",
       "cloudCopyQuotaCloud": "La version du cloud n’a pas pu être conservée comme scénario distinct, car la limite de scénarios de votre offre cloud est atteinte : rien n’a été remplacé. Utilisez Vérifier et fusionner pour combiner les deux versions, ou supprimez un scénario du cloud pour libérer de la place, puis réessayez.",
+      "cloudCopyQuotaCloud_treatment": "La version du cloud n’a pas pu être conservée comme traitement distinct, car la limite de scénarios de votre offre cloud est atteinte : rien n’a été remplacé. Utilisez Vérifier et fusionner pour combiner les deux versions, ou supprimez un scénario du cloud pour libérer de la place, puis réessayez.",
       "cloudSignIn": "Connectez-vous pour enregistrer ce scénario dans le cloud.",
       "cloudSignOutPending": "Les modifications non synchronisées restent sur cet appareil. Connectez-vous au même compte pour les synchroniser.",
       "cloudDeleteCopies": "La suppression efface aussi les copies téléchargées et les modifications non synchronisées sur cet appareil.",
@@ -23,7 +26,8 @@
       "saving": "Enregistrement…",
       "saved": "Enregistré",
       "error": "Échec de l’enregistrement",
-      "cloudCopyStorage": "Cette copie n’a pas pu être gardée comme scénario séparé, car votre stockage dans le cloud est plein ; rien n’a donc été remplacé. Utilisez Vérifier et fusionner pour réunir les deux versions, ou libérez de l’espace dans le cloud et réessayez."
+      "cloudCopyStorage": "Cette copie n’a pas pu être gardée comme scénario séparé, car votre stockage dans le cloud est plein ; rien n’a donc été remplacé. Utilisez Vérifier et fusionner pour réunir les deux versions, ou libérez de l’espace dans le cloud et réessayez.",
+      "cloudCopyStorage_treatment": "Cette copie n’a pas pu être gardée comme traitement distinct, car votre stockage dans le cloud est plein ; rien n’a donc été remplacé. Utilisez Vérifier et fusionner pour réunir les deux versions, ou libérez de l’espace dans le cloud et réessayez."
     },
     "linked": {
       "notSaved": "non enregistré dans le fichier",

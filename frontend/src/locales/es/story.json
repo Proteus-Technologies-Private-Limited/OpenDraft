@@ -121,7 +121,6 @@
       "discard": "Eliminar mi copia",
       "useConfirm": "¿Quieres sustituir la copia del dispositivo por la versión de la nube? Si son distintas, tu copia del dispositivo se guarda en la nube como un tratamiento nuevo.",
       "uploadConfirm": "¿Quieres sustituir la versión actual de la nube por tu copia del dispositivo? Si otro dispositivo la cambió, esa versión se conserva como un tratamiento nuevo.",
-      "mergeWholeNote": "Al conservar una versión completa, la otra se guarda como un tratamiento nuevo, así que no se pierde nada.",
       "discardConfirm": "¿Quieres eliminar tu copia de este tratamiento de este dispositivo? Ya no está en la nube, así que no se puede deshacer.",
       "savedAsNew": "Guardado como tratamiento nuevo",
       "blankUpload": "Esta página está en blanco, así que no se ha subido sobre tu texto guardado. Deshaz para recuperar el texto o usa la versión de la nube.",

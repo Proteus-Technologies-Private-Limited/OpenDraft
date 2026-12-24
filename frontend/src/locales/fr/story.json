@@ -121,7 +121,6 @@
       "discard": "Supprimer ma copie",
       "useConfirm": "Remplacer la copie de cet appareil par la version du cloud ? Si elles diffèrent, votre copie est enregistrée dans le cloud comme nouveau traitement.",
       "uploadConfirm": "Remplacer la version actuelle du cloud par la copie de cet appareil ? Si un autre appareil l’a modifiée, cette version est conservée comme nouveau traitement.",
-      "mergeWholeNote": "Garder une version entière enregistre l’autre comme nouveau traitement : rien n’est perdu.",
       "discardConfirm": "Supprimer votre copie de ce traitement de cet appareil ? Il n’est plus dans le cloud, cette action est donc irréversible.",
       "savedAsNew": "Enregistré comme nouveau traitement",
       "blankUpload": "Cette page est vide ; elle n’a donc pas remplacé votre texte enregistré. Annulez pour retrouver le texte ou utilisez la version du cloud.",
