@@ -229,7 +229,12 @@
     "timeline": "ଟାଇମଲାଇନ୍",
     "showTimeline": "ଦୃଶ୍ୟ ଟାଇମଲାଇନ୍ ଦେଖାନ୍ତୁ",
     "hideTimeline": "ଦୃଶ୍ୟ ଟାଇମଲାଇନ୍ ଲୁଚାନ୍ତୁ",
-    "print": "ପ୍ରିଣ୍ଟ…"
+    "print": "ପ୍ରିଣ୍ଟ…",
+    "select": "ବାଛନ୍ତୁ",
+    "selectTip": "ଗୋଟିଏ ରଙ୍ଗ ଦେବା ପାଇଁ କାର୍ଡ ବାଛନ୍ତୁ",
+    "selectedCount": "ବଛାଯାଇଛି: {{count}}",
+    "selectCard": "ଦୃଶ୍ୟ {{number}} ବାଛନ୍ତୁ: {{heading}}",
+    "coloredCards": "ରଙ୍ଗ କରାଯାଇଥିବା କାର୍ଡ: {{count}}"
   },
   "outline": {
     "title": "ଆଉଟଲାଇନ୍",

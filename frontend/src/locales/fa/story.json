@@ -229,7 +229,12 @@
     "timeline": "خط زمانی",
     "showTimeline": "نمایش خط زمانی صحنه‌ها",
     "hideTimeline": "پنهان کردن خط زمانی صحنه‌ها",
-    "print": "چاپ…"
+    "print": "چاپ…",
+    "select": "انتخاب",
+    "selectTip": "کارت‌ها را انتخاب کنید تا یک رنگ بگیرند",
+    "selectedCount": "انتخاب‌شده: {{count}}",
+    "selectCard": "انتخاب صحنهٔ {{number}}: {{heading}}",
+    "coloredCards": "کارت‌های رنگ‌شده: {{count}}"
   },
   "outline": {
     "title": "طرح کلی",

@@ -26,6 +26,8 @@
     "contrastStandard": "Standard",
     "contrastHint": "Increased contrast uses black and white, full-strength borders and thicker focus outlines. Following the system turns it on when your device asks for more contrast.",
     "textSpacingHint": "Applies WCAG text spacing to menus, panels and dialogs. The script page keeps its format's spacing, which is what prints.",
+    "largeToolbarIcons": "Large toolbar icons",
+    "largeToolbarIconsHint": "Bigger toolbar buttons and icons, easier to see and to click.",
     "screenReaders": "Screen readers",
     "announceHint": "Says the element, scene and page when the cursor moves to a different one. {{shortcut}} (Where Am I?) says everything about the cursor's place at any time.",
     "keyboard": "Keyboard",

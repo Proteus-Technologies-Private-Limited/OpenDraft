@@ -229,7 +229,12 @@
     "timeline": "ടൈംലൈൻ",
     "showTimeline": "രംഗ ടൈംലൈൻ കാണിക്കുക",
     "hideTimeline": "രംഗ ടൈംലൈൻ മറയ്ക്കുക",
-    "print": "പ്രിന്റ്…"
+    "print": "പ്രിന്റ്…",
+    "select": "തിരഞ്ഞെടുക്കുക",
+    "selectTip": "ഒരേ നിറം നൽകാൻ കാർഡുകൾ തിരഞ്ഞെടുക്കുക",
+    "selectedCount": "തിരഞ്ഞെടുത്തവ: {{count}}",
+    "selectCard": "രംഗം {{number}} തിരഞ്ഞെടുക്കുക: {{heading}}",
+    "coloredCards": "നിറം നൽകിയ കാർഡുകൾ: {{count}}"
   },
   "outline": {
     "title": "ഔട്ട്‌ലൈൻ",

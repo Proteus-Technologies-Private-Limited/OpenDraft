@@ -229,7 +229,12 @@
     "timeline": "Timeline",
     "showTimeline": "Show the scene timeline",
     "hideTimeline": "Hide the scene timeline",
-    "print": "Print…"
+    "print": "Print…",
+    "select": "Select",
+    "selectTip": "Choose cards to give them one color",
+    "selectedCount": "Selected: {{count}}",
+    "selectCard": "Select scene {{number}}: {{heading}}",
+    "coloredCards": "Cards colored: {{count}}"
   },
   "outline": {
     "title": "Outline",

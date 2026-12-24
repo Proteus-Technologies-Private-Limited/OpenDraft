@@ -233,7 +233,12 @@
     "timeline": "Línea de tiempo",
     "showTimeline": "Mostrar la línea de tiempo de escenas",
     "hideTimeline": "Ocultar la línea de tiempo de escenas",
-    "print": "Imprimir…"
+    "print": "Imprimir…",
+    "select": "Seleccionar",
+    "selectTip": "Elige tarjetas para darles un mismo color",
+    "selectedCount": "Seleccionadas: {{count}}",
+    "selectCard": "Seleccionar escena {{number}}: {{heading}}",
+    "coloredCards": "Tarjetas coloreadas: {{count}}"
   },
   "outline": {
     "title": "Esquema",

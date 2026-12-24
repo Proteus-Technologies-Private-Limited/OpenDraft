@@ -233,7 +233,12 @@
     "timeline": "Linha do tempo",
     "showTimeline": "Mostrar a linha do tempo das cenas",
     "hideTimeline": "Ocultar a linha do tempo das cenas",
-    "print": "Imprimir…"
+    "print": "Imprimir…",
+    "select": "Selecionar",
+    "selectTip": "Escolha cartões para dar a eles a mesma cor",
+    "selectedCount": "Selecionados: {{count}}",
+    "selectCard": "Selecionar cena {{number}}: {{heading}}",
+    "coloredCards": "Cartões coloridos: {{count}}"
   },
   "outline": {
     "title": "Escaleta",

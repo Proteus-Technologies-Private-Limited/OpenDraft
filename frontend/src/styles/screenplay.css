@@ -17603,6 +17603,16 @@ html.android #themes { scroll-margin-top: calc(max(env(safe-area-inset-top, 0px)
 }
 html.foldable.wide .toolbar { flex-wrap: nowrap; height: 30px; min-height: 30px; }
 html.foldable.wide .toolbar.toolbar-comfortable { height: 36px; min-height: 36px; }
+/* Settings → Accessibility → Large toolbar icons, at any toolbar size. Listed
+   after the open screen's fixed one-row heights, and with their specificity,
+   so a wide foldable grows its row rather than clipping the buttons; the book
+   posture keeps its own two finger-sized rows. */
+html[data-large-icons="on"] .toolbar,
+html.foldable.wide[data-large-icons="on"]:not(.fold-book) .toolbar,
+html.foldable.wide[data-large-icons="on"]:not(.fold-book) .toolbar.toolbar-comfortable { height: auto; min-height: 44px; }
+html[data-large-icons="on"] .toolbar .toolbar-btn { width: 36px; height: 36px; font-size: 18px; }
+html[data-large-icons="on"] .toolbar .toolbar-btn svg { width: 20px; height: 20px; }
+html[data-large-icons="on"] .toolbar .toolbar-separator { height: 26px; }
 @media (pointer: coarse) {
   html.foldable.wide :is(.toolbar-btn, .menu-item) { position: relative; }
   html.foldable.wide :is(.toolbar-btn, .menu-item)::after { content: ''; position: absolute; inset: -5px 0; min-height: 40px; }
@@ -18384,3 +18394,19 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
   background: none; border: none; padding: 0; color: inherit; font: inherit;
   text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
 }
+/* Index Cards → Select: colour several cards at once. */
+.index-card .ic-select { margin: 8px 0 0 8px; align-self: flex-start; flex-shrink: 0; }
+.index-card.ic-selected { border-color: var(--fd-accent); box-shadow: 0 0 0 1px var(--fd-accent); }
+.index-cards-header { flex-wrap: wrap; }
+.index-cards-actions { flex-wrap: wrap; justify-content: flex-end; }
+/* Select's own row under the header: count, Select All and the colours, wrapping on narrow panels. */
+.index-cards-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--fd-border);
+}
+.index-cards-select-bar .index-cards-count { margin-right: 0; }
+.index-cards-select-bar .ic-select-colors { display: inline-flex; flex-wrap: wrap; }

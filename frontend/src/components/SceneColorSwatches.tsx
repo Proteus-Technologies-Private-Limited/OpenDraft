@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -28,6 +28,12 @@ interface SceneColorSwatchesProps {
   onChange: (color: string, source: 'preset' | 'custom') => void;
   /** Offer the system colour picker as well. */
   allowCustom?: boolean;
+  /**
+   * Report a custom colour when it is chosen rather than for every shade it
+   * passes through while dragged. Most pickers choose once, on closing; some
+   * systems' pickers choose with every shade.
+   */
+  customOnClose?: boolean;
   /** Smaller swatches, for the Navigator row. */
   compact?: boolean;
   className?: string;
@@ -40,8 +46,31 @@ interface SceneColorSwatchesProps {
 const same = (a: string, b: string) => (a || '').toLowerCase() === (b || '').toLowerCase();
 
 const SceneColorSwatches: React.FC<SceneColorSwatchesProps> = ({
-  value, onChange, allowCustom = true, compact = false, className = '', autoFocus = false, onKeyDown,
+  value, onChange, allowCustom = true, customOnClose = false, compact = false, className = '', autoFocus = false, onKeyDown,
 }) => {
+  const customRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+  useEffect(() => { onChangeRef.current = onChange; });
+  // React's onChange on a colour input is the native `input` event, sent while
+  // dragging; the native `change` event is the choice. Closing the picker can
+  // send one with nothing picked, so a choice counts only after an `input`.
+  useEffect(() => {
+    const input = customRef.current;
+    if (!customOnClose || !input) return;
+    let picked = false;
+    // Each opening starts afresh, so the last colour can be picked again.
+    const open = () => { picked = false; input.value = input.defaultValue; };
+    const pick = () => { picked = true; };
+    const commit = () => { if (picked) onChangeRef.current(input.value, 'custom'); };
+    input.addEventListener('click', open);
+    input.addEventListener('input', pick);
+    input.addEventListener('change', commit);
+    return () => {
+      input.removeEventListener('click', open);
+      input.removeEventListener('input', pick);
+      input.removeEventListener('change', commit);
+    };
+  }, [customOnClose, allowCustom]);
   const { t } = useTranslation(['story', 'common']);
   const isCustom = !!value && !SCENE_COLORS.some((c) => same(c.value, value));
   return (
@@ -94,8 +123,12 @@ const SceneColorSwatches: React.FC<SceneColorSwatchesProps> = ({
           <input
             type="color"
             aria-label={t('synopsis.customColor')}
-            value={value && /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'}
-            onChange={(e) => onChange(e.target.value, 'custom')}
+            {...(customOnClose
+              // Uncontrolled here, or React would put the value back after each shade while the picker is open.
+              ? { defaultValue: value && /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000' }
+              : { value: value && /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000' })}
+            ref={customRef}
+            onChange={(e) => { if (!customOnClose) onChange(e.target.value, 'custom'); }}
           />
           <span aria-hidden="true">+</span>
         </label>
