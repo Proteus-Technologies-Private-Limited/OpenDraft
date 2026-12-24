@@ -1,0 +1,8 @@
+{"b":{"-":{"h":{
+"-A1":{"a":"s","l":"","v":"{\"data\":{\"l1\":{\"type\":\"Slugline\",\"text\":\"INT. STATION - NIGHT\"},\"l3\":{\"type\":\"EditDialogName\",\"text\":\"MARA\"},\"l4\":{\"type\":\"EditDialogContent\",\"text\":\"Is it him?\"},\"l9\":{\"type\":\"Action\",\"text\":\"Removed later\"}}}"},
+"-A2":{"l":"data/l2","v":"{\"type\":\"Action\",\"content\":{\"c1\":[0,[[\"i\",[1,0,0,\"A tain 🚂 pulls in\"]]],10],\"c3\":[0,[[\"d\",[1,0,13,2]],[\"i\",[1,0,13,\"lls\"]]],30],\"c2\":[0,[[\"i\",[1,0,3,\"r\"]]],20]}}"},
+"-A3":{"a":"u","l":"data","v":{"l5":{"type":"Action","pb":1,"text":"\u0001Bold\u0002 and \u0003italic\u0004.\n"},"l6":{"type":"Note","text":"Not printed"},"l7":{"type":"Mystery","text":"Kept."},"l9":null}},
+"-A4":{"l":"data/l2/.c/.","v":[0,[["i",[1,0,0,"> "]]],40]}
+}},
+"titlePage":{"h":{"-B1":{"l":"data","v":{"a":{"type":"Title","text":"THE LAST TRAIN"},"b":{"type":"Text","text":"Written by"},"c":{"type":"Text","text":"Alex Example"},"d":{"type":"Text","text":"First draft"},"e":{"type":"Text","text":"May 1, 2026"},"f":{"type":"Text","text":"alex@example.com"}}}}}
+}}

@@ -1,0 +1,50 @@
+# The script previews in Finder and Explorer. See README.md.
+#
+# Its own package rather than a module of the app: it is loaded into the
+# system's preview process, so it must stay small and start instantly, and it
+# must unwind on a panic where the app aborts.
+[package]
+name = "opendraft-preview"
+version = "0.1.0"
+description = "Reads a screenplay file and lays it out for the system's file preview"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lib]
+name = "opendraft_preview"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+regex-lite = "0.1"
+roxmltree = { version = "0.20", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "=0.61.3", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Ole",
+  "Win32_System_SystemServices",
+  "Win32_UI_Controls",
+  "Win32_UI_Controls_RichEdit",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.61"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

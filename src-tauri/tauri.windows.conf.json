@@ -1,4 +1,10 @@
 {
+  "build": {
+    "beforeBundleCommand": {
+      "script": "powershell -NoProfile -ExecutionPolicy Bypass -File preview/build-windows.ps1",
+      "cwd": "."
+    }
+  },
   "app": {
     "windows": [
       {
@@ -41,7 +47,8 @@
     "windows": {
       "wix": {
         "fragmentPaths": [
-          "open-with.wxs"
+          "open-with.wxs",
+          "preview.wxs"
         ],
         "componentRefs": [
           "OpenDraftAlternative_fdx",
@@ -50,7 +57,8 @@
           "OpenDraftAlternative_osf",
           "OpenDraftAlternative_highland",
           "OpenDraftAlternative_wdz",
-          "OpenDraftAlternative_celtx"
+          "OpenDraftAlternative_celtx",
+          "OpenDraftPreview"
         ]
       }
     }

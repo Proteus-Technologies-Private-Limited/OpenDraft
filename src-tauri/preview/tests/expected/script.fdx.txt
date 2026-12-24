@@ -1,0 +1,18 @@
+titlePage | THE LAST TRAIN
+titlePage | A Comedy in Two Acts\nWritten by\nAlex Example\nBased on the novel
+titlePage | Second draft
+titlePage | alex@example.com\n555-123-4567
+titlePage | Copyright 2026
+newAct [center] | Act One
+sceneHeading [#1A] | INT. STATION & YARD - NIGHT
+action | Rain. <bu:A train> pulls\nin.
+character | MARA
+parenthetical | (whispering)
+dialogue | <i:Is it him?>
+character [left] | JOHN
+dialogue [left] | Go.
+character [right] | MARA
+dialogue [right] | Stay.
+customElement | WHISTLE
+general [new-page] | Kept as general.
+transition | CUT TO:

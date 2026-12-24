@@ -1,0 +1,4 @@
+# Explorer loads the DLL into its own process, on machines that may not have
+# the Visual C++ runtime installed.
+[target.'cfg(target_env = "msvc")']
+rustflags = ["-C", "target-feature=+crt-static"]
