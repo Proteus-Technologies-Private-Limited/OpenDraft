@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useEditor, EditorContent } from '@tiptap/react';
+import React, { useEffect, useState, useCallback, useRef, useSyncExternalStore } from 'react';
+import { useEditor, EditorContent, type JSONContent } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
@@ -16,11 +16,14 @@ import History from '@tiptap/extension-history';
 import Dropcursor from '@tiptap/extension-dropcursor';
 import Gapcursor from '@tiptap/extension-gapcursor';
 import Placeholder from '@tiptap/extension-placeholder';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { markDocumentShowing } from '../services/openDocuments';
 import { useTranslation } from 'react-i18next';
 import { t as translate } from '../i18n';
-import { api } from '../services/api';
+import { ApiError } from '../services/api';
+import { openTreatmentSession, type SettledConflict, type TreatmentDraft, type TreatmentSession } from '../services/treatmentSession';
+import { offlineCloudStatus, subscribeOfflineCloud } from '../services/offlineCloud';
+import { TreatmentCloudConflict } from './TreatmentCloudConflict';
 import { useGoBackTo } from '../hooks/useGoBack';
 import { showToast } from './Toast';
 import {
@@ -29,24 +32,40 @@ import {
 } from 'react-icons/fa';
 import Select from './Select';
 
+const CLOUD_STATUS_KEYS = {
+  synced: 'toolbar:status.save.cloudSynced',
+  syncing: 'toolbar:status.save.cloudSyncing',
+  pending: 'toolbar:status.save.cloudPending',
+  conflict: 'toolbar:status.save.cloudConflict',
+  problem: 'toolbar:status.save.cloudProblem',
+} as const;
+
 /**
  * TreatmentEditor — a simplified TipTap editor for prose treatments.
  * Manuscript-format page layout (serif font, double-spaced, 1-inch margins).
  */
 const TreatmentEditor: React.FC = () => {
-  const { t, i18n } = useTranslation(['story', 'common']);
+  const { t, i18n } = useTranslation(['story', 'common', 'toolbar']);
   const { projectId, scriptId } = useParams<{ projectId: string; scriptId: string }>();
   // A background cloud merge must not write under this editor (scriptOpenAnywhere).
   useEffect(() => markDocumentShowing(projectId, scriptId), [projectId, scriptId]);
   // Pop back to the project rather than pushing another copy of it, or the
   // project's own back control walks straight back in here (issue #66).
+  const navigate = useNavigate();
   const handleBack = useGoBackTo(projectId ? `/project/${projectId}` : '/projects');
 
   const [title, setTitle] = useState('Untitled Treatment');
-  const [saving, setSaving] = useState(false);
+  const titleRef = useRef(title);
+  const showTitle = useCallback((next: string) => { titleRef.current = next; setTitle(next); }, []);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const loadingRef = useRef(true);
+  const sessionRef = useRef<TreatmentSession | null>(null);
+  const lastSaveError = useRef('');
+  const cloudSync = useSyncExternalStore(subscribeOfflineCloud, () => offlineCloudStatus(projectId, scriptId));
 
   const editor = useEditor({
     extensions: [
@@ -78,10 +97,43 @@ const TreatmentEditor: React.FC = () => {
     },
   });
 
-  // Load existing treatment content
+  /** Save now. */
+  const save = useCallback(async (): Promise<void> => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    const session = sessionRef.current;
+    if (!session || !editor) return;
+    setSaveStatus('saving');
+    try {
+      await session.save({ title: titleRef.current, content: editor.getJSON() as Record<string, unknown> });
+      lastSaveError.current = '';
+      if (sessionRef.current === session) setSaveStatus('saved');
+    } catch (err) {
+      console.error('[TreatmentEditor] save failed:', err);
+      if (sessionRef.current === session) setSaveStatus('error');
+      const message = err instanceof Error ? err.message : translate('story:treatment.saveFailed');
+      // Every autosave tries again; say why once, not after each pause in typing.
+      if (message !== lastSaveError.current && !(err instanceof ApiError && err.handled)) showToast(message, 'error');
+      lastSaveError.current = message;
+    }
+  }, [editor]);
+
+  const scheduleSave = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => void save(), 1200);
+  }, [save]);
+
+  // Load the treatment. Until it has loaded nothing can be typed or saved, so
+  // the blank page a failed load leaves can never replace the stored text.
   useEffect(() => {
     if (!projectId || !scriptId || !editor) return;
     let cancelled = false;
+    const session = openTreatmentSession(projectId, scriptId);
+    setReady(false);
+    setLoadError(null);
+    // A save of the treatment shown before no longer reports back here.
+    setSaveStatus('idle');
+    editor.setEditable(false, false);
     (async () => {
       try {
         // A treatment in a project folder is an .odraft file there (issue
@@ -97,50 +149,42 @@ const TreatmentEditor: React.FC = () => {
         } catch (err) {
           console.warn('[TreatmentEditor] linked file check failed:', err);
         }
-        const resp = await api.getScript(projectId, scriptId);
+        const resp = await session.load();
         if (cancelled) return;
-        setTitle(resp.meta.title || 'Untitled Treatment');
+        showTitle(resp.meta.title || 'Untitled Treatment');
         const c = resp.content as { type?: string; content?: unknown[] } | null | undefined;
-        if (c && c.type === 'doc' && Array.isArray(c.content) && c.content.length > 0) {
-          editor.commands.setContent(c as any);
-        }
+        const hasContent = c?.type === 'doc' && Array.isArray(c.content) && c.content.length > 0;
+        editor.commands.setContent(hasContent ? c as JSONContent : { type: 'doc', content: [{ type: 'paragraph' }] });
+        session.opened({ title: titleRef.current, content: editor.getJSON() as Record<string, unknown> });
+        sessionRef.current = session;
+        editor.setEditable(true, false);
+        setReady(true);
       } catch (err) {
         console.error('[TreatmentEditor] load failed:', err);
-        if (!cancelled) showToast(
-          err instanceof Error ? err.message : translate('story:treatment.loadFailed'),
-          'error',
-        );
-      } finally {
-        loadingRef.current = false;
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : translate('story:treatment.loadFailed'));
       }
     })();
-    return () => { cancelled = true; };
-  }, [projectId, scriptId, editor]);
+    return () => {
+      cancelled = true;
+      // Leaving before the autosave fired: save it now, to the treatment it belongs to.
+      if (saveTimer.current) void save();
+      sessionRef.current = null;
+    };
+  }, [projectId, scriptId, editor, reloadKey, save, showTitle]);
 
-  // Debounced autosave
-  const save = useCallback(async (newTitle?: string) => {
-    if (!projectId || !scriptId || !editor) return;
-    if (loadingRef.current) return;
-    setSaving(true);
-    setSaveStatus('saving');
-    try {
-      await api.saveScript(projectId, scriptId, {
-        title: newTitle ?? title,
-        content: editor.getJSON() as Record<string, unknown>,
-      });
-      setSaveStatus('saved');
-    } catch (err) {
-      setSaveStatus('error');
-      showToast(err instanceof Error ? err.message : translate('story:treatment.saveFailed'), 'error');
-    } finally {
-      setSaving(false);
-    }
-  }, [projectId, scriptId, editor, title]);
+  /** Run a step of settling a cloud conflict on what is on screen. */
+  const withDraft = <T,>(work: (session: TreatmentSession, draft: TreatmentDraft) => Promise<T>): Promise<T> => {
+    const session = sessionRef.current;
+    if (!session || !editor) return Promise.reject(new Error(translate('story:treatment.saveFailed')));
+    return work(session, { title: titleRef.current, content: editor.getJSON() as Record<string, unknown> });
+  };
 
-  const scheduleSave = useCallback(() => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(), 1200);
-  }, [save]);
+  const handleSettled = ({ result, reload: stale, renameError }: SettledConflict) => {
+    if (result === 'removed') { handleBack(); return; }
+    lastSaveError.current = '';
+    if (stale) { setSaveStatus('idle'); reload(); return; }
+    setSaveStatus(renameError === undefined ? 'saved' : 'error');
+  };
 
   // Wire editor changes to autosave
   useEffect(() => {
@@ -150,12 +194,22 @@ const TreatmentEditor: React.FC = () => {
     return () => { editor.off('update', handler); };
   }, [editor, scheduleSave]);
 
+  // Back online: open what could not be opened, or send a rename that could not be.
+  useEffect(() => {
+    const onOnline = () => {
+      if (loadError) reload();
+      else if (saveStatus === 'error') void save();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [loadError, saveStatus, reload, save]);
+
   // Keyboard shortcut: Cmd/Ctrl+S
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
         e.preventDefault();
-        save();
+        void save();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -163,9 +217,8 @@ const TreatmentEditor: React.FC = () => {
   }, [save]);
 
   const handleTitleChange = (newTitle: string) => {
-    setTitle(newTitle);
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(newTitle), 1200);
+    showTitle(newTitle);
+    scheduleSave();
   };
 
   const [exporting, setExporting] = useState(false);
@@ -208,18 +261,21 @@ const TreatmentEditor: React.FC = () => {
           className="treatment-title-input"
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
+          readOnly={!ready}
           placeholder={t('treatment.titlePlaceholder')}
         />
         <div className="treatment-save-status">
           {saveStatus === 'saving' && t('treatment.saving')}
-          {saveStatus === 'saved' && t('treatment.saved')}
+          {(saveStatus === 'saved' || saveStatus === 'idle') && (cloudSync
+            ? t(CLOUD_STATUS_KEYS[cloudSync.state])
+            : saveStatus === 'saved' && t('treatment.saved'))}
           {saveStatus === 'error' && t('treatment.saveFailed')}
         </div>
         <button
           type="button"
           className="treatment-tool-btn"
           onClick={exportEpub}
-          disabled={!editor || exporting}
+          disabled={!ready || exporting}
           title={t('treatment.exportEpub')}
           aria-label={t('treatment.exportEpub')}
         >
@@ -227,13 +283,35 @@ const TreatmentEditor: React.FC = () => {
         </button>
         <button
           className="treatment-save-btn"
-          onClick={() => save()}
-          disabled={saving || !editor}
+          onClick={() => void save()}
+          disabled={saveStatus === 'saving' || !ready}
           title={t('treatment.saveTitle')}
         >
           <FaSave /> {t('common:save')}
         </button>
       </div>
+
+      {loadError && (
+        <div className="save-failure-banner cloud-sync-banner" role="alert">
+          <span className="save-failure-icon" aria-hidden="true">&#9888;</span>
+          <span className="save-failure-text">{t('treatment.loadFailed')}: {loadError}</span>
+          <button type="button" className="save-failure-btn" onClick={reload}>{t('common:retry')}</button>
+        </div>
+      )}
+      {ready && projectId && scriptId && editor && (
+        <TreatmentCloudConflict
+          key={`${projectId}/${scriptId}`}
+          projectId={projectId}
+          scriptId={scriptId}
+          state={cloudSync?.state}
+          editor={editor}
+          settle={(choice) => withDraft((session, draft) => session.settle(draft, choice))}
+          keepAsNew={() => withDraft((session, draft) => session.keepAsNew(draft))}
+          onSettled={handleSettled}
+          onKept={(id) => navigate(`/project/${projectId}/treatment/${id}`,
+            { replace: true, state: { from: `/project/${projectId}` } })}
+        />
+      )}
 
       <div className="treatment-toolbar">
         <Select
@@ -245,7 +323,7 @@ const TreatmentEditor: React.FC = () => {
             isActive('blockquote') ? 'blockquote' :
             'paragraph'
           }
-          disabled={!editor}
+          disabled={!ready}
           onChange={(e) => {
             if (!editor) return;
             const v = e.target.value;
@@ -266,38 +344,38 @@ const TreatmentEditor: React.FC = () => {
         <button
           className={`treatment-tool-btn${isActive('bold') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleBold().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.bold')}
         ><FaBold /></button>
         <button
           className={`treatment-tool-btn${isActive('italic') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleItalic().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.italic')}
         ><FaItalic /></button>
         <button
           className={`treatment-tool-btn${isActive('underline') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleUnderline().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.underline')}
         ><FaUnderline /></button>
         <div className="treatment-tool-sep" />
         <button
           className={`treatment-tool-btn${isActive('bulletList') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleBulletList().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.bulletList')}
         ><FaListUl /></button>
         <button
           className={`treatment-tool-btn${isActive('orderedList') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.numberedList')}
         ><FaListOl /></button>
         <button
           className={`treatment-tool-btn${isActive('blockquote') ? ' active' : ''}`}
           onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-          disabled={!editor}
+          disabled={!ready}
           title={t('treatment.tool.blockQuote')}
         ><FaQuoteLeft /></button>
       </div>

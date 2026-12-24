@@ -1316,6 +1316,12 @@ body {
 .treatment-save-status {
   font-size: 11px; color: var(--fd-text-muted);
 }
+/* On a phone the cloud's longer messages would squeeze the title out. */
+@media (max-width: 600px) {
+  .treatment-header { flex-wrap: wrap; }
+  .treatment-save-status { order: 1; flex-basis: 100%; }
+  .treatment-save-status:empty { display: none; }
+}
 .treatment-save-btn {
   background: var(--fd-accent-fill); color: var(--fd-on-accent);
   border: none; padding: 6px 12px;

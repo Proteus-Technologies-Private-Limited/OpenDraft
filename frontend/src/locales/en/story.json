@@ -115,6 +115,16 @@
     "exportEpub": "Export as EPUB e-book",
     "exportEpubFailed": "Could not export the EPUB",
     "contents": "Contents",
+    "cloud": {
+      "deleted": "This treatment was deleted from the cloud. Your copy is still on this device.",
+      "saveAsNew": "Save as a new treatment",
+      "discard": "Delete my copy",
+      "useConfirm": "Replace the device copy with the cloud version? If they differ, your device copy is saved in the cloud as a new treatment.",
+      "discardConfirm": "Delete your copy of this treatment from this device? It is no longer in the cloud, so this cannot be undone.",
+      "savedAsNew": "Saved as a new treatment",
+      "blankUpload": "This page is blank, so it was not uploaded over your saved text. Undo to bring the text back, or use the cloud version.",
+      "renameFailed": "The title could not be saved: {{message}}"
+    },
     "epubAccessibilitySummary": "Plain text with headings, in reading order, with a table of contents. Nothing flashes, moves or plays sound."
   },
   "timeline": {
