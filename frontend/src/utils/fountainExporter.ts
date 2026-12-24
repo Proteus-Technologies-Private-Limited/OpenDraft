@@ -354,6 +354,7 @@ export function titlePageEntries(content: readonly JSONContent[]): Record<string
   )?.attrs;
   if (titleFields) {
     if (titleFields.tpTitle) titlePageMeta['Title'] = titleFields.tpTitle;
+    if (titleFields.tpGenre) titlePageMeta['Genre'] = titleFields.tpGenre;
     if (titleFields.tpWrittenBy) {
       titlePageMeta['Credit'] = titleFields.tpCredit || DEFAULT_TITLE_PAGE_CREDIT;
     }
@@ -517,6 +518,9 @@ export function exportFountain(doc: JSONContent, options: FountainExportOptions 
                   lines.push(p.startsWith('(') ? p : `(${p})`);
                 } else if (child.type === 'dialogue') {
                   lines.push(dialogueText(child));
+                  if (!continuesDialogue(col.content?.[childIndex + 1])) lines.push('');
+                } else if (child.type === 'lyrics') {
+                  lines.push(`~${lineText(child)}`);
                   if (!continuesDialogue(col.content?.[childIndex + 1])) lines.push('');
                 }
                 appendToFirstLine(lines, childFirstLine, elementNotes(child));

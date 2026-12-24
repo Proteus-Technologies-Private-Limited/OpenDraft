@@ -143,7 +143,6 @@
     "addPlotline": "+ Adicionar trama",
     "linkedBeats": "Beats vinculados",
     "sceneTitle": "{{number}}. {{heading}} — {{duration}}",
-    "goToScene": "{{scene}} — ir para a cena",
     "untitledBeat": "Beat sem título",
     "beatsTitle": "{{scene}}\n{{beats}}\nClique para ir à cena",
     "beatsAtScene_one": "{{count}} beat na cena {{number}} — ir para a cena",
@@ -153,7 +152,6 @@
     "cellOn": "{{scene}} — em {{name}}; clique para tirar",
     "cellOff": "{{scene}} — fora de {{name}}; clique para adicionar",
     "inNoPlotline": "{{scene}} — em nenhuma trama",
-    "addHint": "Adicione uma trama — a história A, a história B, o arco de um personagem — e clique nas cenas que a sustentam.",
     "deleteHeader": "Excluir trama",
     "deleteConfirm": "Excluir “{{name}}”? As cenas e os beats dela permanecem no roteiro; apenas saem desta trama.",
     "setupsPayoffs": "Preparações e pagamentos",
@@ -164,7 +162,43 @@
     "unpaidSetupLine": "Preparação sem pagamento: {{label}}",
     "payoffLine": "Pagamento: {{label}}",
     "orphanPayoffLine": "Pagamento sem preparação: {{label}}",
-    "untitledNote": "Nota sem título"
+    "untitledNote": "Nota sem título",
+    "order": "Ordem",
+    "scriptOrder": "Ordem do roteiro",
+    "storyOrder": "Ordem da história",
+    "storyOrderTip": "Dispor as cenas na ordem em que os acontecimentos ocorrem",
+    "causes": "Causa e efeito",
+    "causesSummary": "Ligações: {{links}}",
+    "causesOutOfOrder": "Ligações: {{links}} · Efeito antes: {{wrong}}",
+    "causesAtScene": "Causa e efeito na cena {{number}}",
+    "effectFirst": "Acontece na história antes da cena que o causa",
+    "sceneHeader": "Cena {{number}}: {{heading}}",
+    "goTo": "Ir para a cena",
+    "leadsTo": "Leva a",
+    "causedBy": "Causada por",
+    "leadsToList": "Leva a: {{scenes}}",
+    "causedByList": "Causada por: {{scenes}}",
+    "noLinks": "Nenhuma ainda",
+    "removeLink": "Remover a ligação com a cena {{number}}",
+    "addEffect": "Adicionar uma cena a que leva…",
+    "addCause": "Adicionar uma cena que leva a ela…",
+    "sceneOption": "{{number}}. {{heading}}",
+    "storyPlace": "Na história, acontece",
+    "asInScript": "Onde está no roteiro",
+    "atStart": "Antes de todas as outras cenas",
+    "afterScene": "Depois de {{scene}}",
+    "guide": {
+      "title": "O que a linha do tempo pode mostrar",
+      "hide": "Ocultar estas dicas",
+      "plotlines": "Tramas: adicione uma (a história A, a história B, o arco de um personagem) e clique nas cenas que a carregam.",
+      "beats": "Beats: ligue beats a cenas no quadro de beats e eles aparecem aqui numa linha.",
+      "links": "Preparações e recompensas: marque uma nota do roteiro como preparação ou recompensa, e um arco as liga aqui.",
+      "causes": "Causa e efeito: clique em + Causa e efeito, escolha uma cena nessa linha e depois as cenas a que ela leva. Setas as ligam.",
+      "order": "Ordem da história: indique onde um flashback acontece na história e mude para Ordem da história para ler os acontecimentos como ocorrem."
+    },
+    "goToScene": "{{scene}} — ir para a cena",
+    "showCauses": "+ Causa e efeito",
+    "hideCauses": "Ocultar causa e efeito"
   },
   "indexCards": {
     "title": "Fichas",
@@ -904,6 +938,14 @@
       "fiveAct": {
         "name": "Estrutura em cinco atos",
         "hint": "A pirâmide de Freytag, como no drama clássico e em muitas séries de uma hora."
+      },
+      "fourActs": {
+        "name": "Atos e sequências (quatro atos)",
+        "hint": "O segundo ato dividido no ponto médio, com duas sequências em cada ato."
+      },
+      "ideaToDraft": {
+        "name": "Da ideia ao rascunho",
+        "hint": "Perguntas que transformam uma ideia numa história e um cartão por ato para a esboçar."
       }
     },
     "column": {
@@ -917,7 +959,10 @@
       "return": "Retorno",
       "order": "Ordem",
       "chaos": "Caos",
-      "orderAgain": "Ordem restaurada"
+      "orderAgain": "Ordem restaurada",
+      "actTwoA": "Segundo ato (A)",
+      "actTwoB": "Segundo ato (B)",
+      "idea": "A ideia"
     },
     "beat": {
       "setup": {
@@ -1126,6 +1171,38 @@
       "denouement": {
         "title": "Desfecho",
         "text": "As pontas soltas se amarram; um novo equilíbrio."
+      },
+      "ideaPremise": {
+        "title": "Premissa",
+        "text": "E se…? Conte a história numa frase."
+      },
+      "ideaHero": {
+        "title": "Protagonista",
+        "text": "De quem é a história e o que o trava?"
+      },
+      "ideaGoal": {
+        "title": "Objetivo",
+        "text": "O que quer e do que precisa?"
+      },
+      "ideaConflict": {
+        "title": "Conflito",
+        "text": "Quem ou o quê se põe no caminho?"
+      },
+      "ideaStakes": {
+        "title": "O que está em jogo",
+        "text": "O que perde se falhar?"
+      },
+      "ideaBeginning": {
+        "title": "Início",
+        "text": "O seu mundo e depois o acontecimento que põe a história em marcha."
+      },
+      "ideaMiddle": {
+        "title": "Meio",
+        "text": "Persegue o objetivo. Fica mais difícil até tudo parecer perdido."
+      },
+      "ideaEnd": {
+        "title": "Fim",
+        "text": "O confronto final e quem é depois."
       }
     },
     "added": "{{name}} foi adicionado ao quadro."

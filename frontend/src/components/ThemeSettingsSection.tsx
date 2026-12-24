@@ -20,10 +20,11 @@ const JSON_FILTER = [{ name: 'OpenDraft themes', extensions: ['json'] }];
 interface Swatch { background: string; toolbar: string; paper: string; ink: string; accent: string }
 
 /** The built-in appearances, drawn with the colours screenplay.css gives them. */
-const BUILT_IN: { id: Appearance; labelKey: 'menu:view.light' | 'menu:view.dark' | 'menu:view.darkPages'; swatch: Swatch }[] = [
+const BUILT_IN: { id: Appearance; labelKey: 'menu:view.light' | 'menu:view.dark' | 'menu:view.darkPages' | 'menu:view.midnight'; swatch: Swatch }[] = [
   { id: 'light', labelKey: 'menu:view.light', swatch: { background: '#e8e8e8', toolbar: '#f4f4f4', paper: '#ffffff', ink: '#1a1a1a', accent: '#145da9' } },
   { id: 'dark', labelKey: 'menu:view.dark', swatch: { background: '#2b2b2b', toolbar: '#353535', paper: '#ffffff', ink: '#000000', accent: '#4a9eff' } },
   { id: 'dark-pages', labelKey: 'menu:view.darkPages', swatch: { background: '#2b2b2b', toolbar: '#353535', paper: '#1e1e1e', ink: '#d8d8d8', accent: '#4a9eff' } },
+  { id: 'midnight', labelKey: 'menu:view.midnight', swatch: { background: '#2b2b2b', toolbar: '#353535', paper: '#2b2d31', ink: '#e3e3e3', accent: '#4a9eff' } },
 ];
 
 /** Put back what is saved, after a live preview. */

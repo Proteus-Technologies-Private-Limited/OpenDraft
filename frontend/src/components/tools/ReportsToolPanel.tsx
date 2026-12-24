@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
-import { BUILT_IN_REPORTS } from '../../utils/scriptReports';
+import { reportsFor } from '../../utils/scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import type { LoadedScript } from './toolTypes';
 
@@ -17,8 +17,8 @@ const PREVIEW_ROWS = 200;
 const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
   const { t } = useTranslation(['tools', 'common']);
   const availableReports = useMemo(
-    () => BUILT_IN_REPORTS.filter((r) => r.id !== 'script-health'),
-    [],
+    () => reportsFor(loaded.doc, loaded.template?.id ?? loaded.templateId ?? '').filter((r) => r.id !== 'script-health'),
+    [loaded],
   );
   const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
   const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);

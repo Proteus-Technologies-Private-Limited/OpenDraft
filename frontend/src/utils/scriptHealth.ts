@@ -1,4 +1,5 @@
 /** Local, deterministic checks. No model, network access, grading or edits. */
+import { scenePlaceNumber } from './scenePlace';
 import { lengthCheckOn } from './lengthTarget';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { collectNumberedElements } from '../editor/extensions/ElementNumbers';
@@ -87,7 +88,7 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
       sceneOrdinal++;
       if (currentScene) namedSceneOrdinal++;
       const stored = block.node.attrs.sceneNumber;
-      currentNumber = stored != null && String(stored).trim() ? String(stored) : currentScene ? String(namedSceneOrdinal) : null;
+      currentNumber = stored != null && String(stored).trim() ? String(stored) : currentScene ? scenePlaceNumber(namedSceneOrdinal - 1) : null;
     }
     scenes.set(index, currentScene);
     sceneNumbers.set(index, currentNumber);

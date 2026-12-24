@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ELEMENT_LABELS, type ElementType } from '../stores/editorStore';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementDescription } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { AV_SCRIPT_TEMPLATE } from '../stores/templates/avScriptTemplate';
 import { pickerElementTypes } from '../utils/elementPickerOrder';
@@ -55,7 +56,7 @@ const ElementPicker: React.FC<ElementPickerProps> = ({
   // "avDirection", "avGraphic". `Insert AV Columns` works in any script, so
   // that was the ordinary case, not an exotic one.
   const labelFor = (type: ElementType): string =>
-    (ELEMENT_LABELS[type] ? elementLabel(type) : '')
+    (ELEMENT_LABELS[type] ? templateElementLabel(activeTemplate, type) : '')
     || activeTemplate.rules[type]?.label
     || AV_SCRIPT_TEMPLATE.rules[type]?.label
     || String(type);

@@ -34,6 +34,20 @@ describe('addTemplate', () => {
     expect(beats.map((b) => b.title)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Sequence ${n}`));
   });
 
+  it('splits the second act in two for Acts & Sequences', () => {
+    const fourActs = STRUCTURE_TEMPLATES.find((t) => t.id === 'fourActs')!;
+    const board = addTemplate(fourActs, { beatColumns: [], beats: [] }, text);
+    expect(board.beatColumns.map((c) => c.title)).toEqual(['Act One', 'Act Two (A)', 'Act Two (B)', 'Act Three']);
+    expect(board.beats.map((b) => b.title)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Sequence ${n}`));
+  });
+
+  it('starts Idea to Draft with the story questions, then one card per act', () => {
+    const idea = STRUCTURE_TEMPLATES.find((t) => t.id === 'ideaToDraft')!;
+    const board = addTemplate(idea, { beatColumns: [], beats: [] }, text);
+    expect(board.beatColumns.map((c) => c.title)).toEqual(['The Idea', 'Act One', 'Act Two', 'Act Three']);
+    expect(board.beats.filter((b) => b.columnId === board.beatColumns[0].id)).toHaveLength(5);
+  });
+
   it('keeps what is on the board and adds after it', () => {
     const existing = { beatColumns: [column('a', 0), column('b', 3)], beats: [beat('x', 'a', 400)] };
     const threeAct = STRUCTURE_TEMPLATES.find((t) => t.id === 'threeAct')!;

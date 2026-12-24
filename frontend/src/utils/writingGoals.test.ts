@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   applyCount, countWords, dayKey, draftPlan, DEFAULT_GOALS, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
   writingStreak, MAX_STEP, type ProgressState,
+  rangeTotals, presetRange, logSession, normalizeSessions, SESSION_GAP_MS, MAX_SESSIONS, UNSAVED_SCRIPT,
 } from './writingGoals';
 
 const empty = (): ProgressState => ({ history: {}, session: { words: 0, pages: 0 }, sprint: null, baseline: null });
@@ -111,5 +112,76 @@ describe('draft target', () => {
   it('needs both a target and a deadline', () => {
     expect(draftPlan({ ...goals, draftDeadline: '' }, { words: 0, pages: 1 }, today)).toBeNull();
     expect(draftPlan({ ...goals, draftTarget: 0 }, { words: 0, pages: 1 }, today)).toBeNull();
+  });
+});
+
+describe('writing over a range of days', () => {
+  const history = { '2026-10-01': { words: 300, pages: 1 }, '2026-10-03': { words: 800, pages: 2 }, '2026-11-01': { words: 50, pages: 0 } };
+
+  it('adds up the words and pages between two days, both included', () => {
+    expect(rangeTotals(history, '2026-10-01', '2026-10-31')).toEqual({
+      words: 1100, pages: 3, days: 31, writingDays: 2, best: { key: '2026-10-03', words: 800 },
+    });
+  });
+
+  it('takes the days in either order and has no best day when nothing was written', () => {
+    expect(rangeTotals(history, '2026-10-03', '2026-10-01').words).toBe(1100);
+    expect(rangeTotals(history, '2026-10-10', '2026-10-12')).toEqual({ words: 0, pages: 0, days: 3, writingDays: 0, best: null });
+  });
+
+  it('counts nothing for a malformed day, and a long range costs no more than a short one', () => {
+    expect(rangeTotals(history, '0202-01-01', '2026-10-31').words).toBe(1100);
+    expect(rangeTotals(history, '0202-13-01', '2026-10-31')).toEqual({ words: 0, pages: 0, days: 0, writingDays: 0, best: null });
+    expect(rangeTotals(history, '', '2026-10-31').days).toBe(0);
+  });
+
+  it('turns a preset into days ending today', () => {
+    const today = new Date(2026, 9, 29); // a Thursday
+    expect(presetRange('week', today)).toEqual({ from: '2026-10-25', to: '2026-10-29' });
+    expect(presetRange('month', today)).toEqual({ from: '2026-10-01', to: '2026-10-29' });
+    expect(presetRange('last30', today)).toEqual({ from: '2026-09-30', to: '2026-10-29' });
+    expect(presetRange('year', today)).toEqual({ from: '2026-01-01', to: '2026-10-29' });
+    expect(presetRange('custom', today)).toBeNull();
+  });
+});
+
+describe('the session log', () => {
+  const t0 = new Date(2026, 9, 29, 9).getTime();
+
+  it('extends a session while writing keeps coming and starts another after a long pause', () => {
+    let log = logSession([], 's1', 40, 0, t0);
+    log = logSession(log, 's1', 60, 1, t0 + 20 * 60_000);
+    expect(log).toEqual([{ script: 's1', start: t0, end: t0 + 20 * 60_000, words: 100, pages: 1 }]);
+    log = logSession(log, 's1', 10, 0, t0 + 20 * 60_000 + SESSION_GAP_MS + 1);
+    expect(log).toHaveLength(2);
+  });
+
+  it('keeps each script in its own sessions and ignores counts that add nothing', () => {
+    let log = logSession([], 's1', 40, 0, t0);
+    log = logSession(log, 's2', 5, 0, t0 + 60_000);
+    log = logSession(log, 's1', 5, 0, t0 + 120_000);
+    expect(log.map((s) => [s.script, s.words])).toEqual([['s1', 45], ['s2', 5]]);
+    expect(logSession(log, 's1', 0, 0, t0)).toBe(log);
+  });
+
+  it('keeps no sessions for a document with no script id', () => {
+    expect(logSession([], UNSAVED_SCRIPT, 40, 1, t0)).toEqual([]);
+  });
+
+  it('keeps only the most recent sessions', () => {
+    const full = Array.from({ length: MAX_SESSIONS }, (_, i) => ({ script: `s${i}`, start: 1, end: 1, words: 1, pages: 0 }));
+    const log = logSession(full, 'new', 1, 0, t0);
+    expect(log).toHaveLength(MAX_SESSIONS);
+    expect(log[log.length - 1].script).toBe('new');
+  });
+
+  it('drops malformed stored sessions', () => {
+    expect(normalizeSessions([
+      { script: 's1', start: 10, end: 20, words: 5, pages: 0 },
+      { script: '', start: 10, end: 20 },
+      { script: 's1', start: 30, end: 20 },
+      'nonsense',
+    ])).toEqual([{ script: 's1', start: 10, end: 20, words: 5, pages: 0 }]);
+    expect(normalizeSessions(null)).toEqual([]);
   });
 });

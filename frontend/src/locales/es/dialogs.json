@@ -255,5 +255,20 @@
       "comment": "Comentario",
       "other": "Anotación"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "Versiones de escena",
+    "versionsIntro": "Escenas con más de una versión. La versión visible es la que está en el guion.",
+    "versionsEmpty": "Ninguna escena tiene otra versión todavía. Añade una con {{path}}.",
+    "number": "Escena",
+    "heading": "Encabezado",
+    "version": "Versión",
+    "versionOf": "{{version}} de {{count}}",
+    "previous": "Versión anterior de {{heading}}",
+    "next": "Versión siguiente de {{heading}}",
+    "goTo": "Ir a la escena {{number}}",
+    "copy": "Copiar al portapapeles",
+    "copyFailed": "No se pudo copiar la lista",
+    "copied": "Lista copiada"
   }
 }

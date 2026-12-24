@@ -13,7 +13,9 @@
  */
 import type { Node as PMNode, Mark, Schema } from '@tiptap/pm/model';
 import type { TitlePageAttrs } from '../editor/extensions/TitlePage';
-import { DEFAULT_TITLE_PAGE_CREDIT, hasTitlePageContent, titlePageRowLines, titlePageRows, type TitlePageRow } from './titlePageBlocks';
+import {
+  DEFAULT_TITLE_PAGE_CREDIT, hasTitlePageContent, titleLineFor, titlePageRowLines, titlePageRows, withGenre, type TitlePageRow,
+} from './titlePageBlocks';
 import type { TitlePageLayout } from '../stores/formattingTypes';
 import { CUSTOM_TITLE_FIELDS, customTitleBlockLines, replaceBlockText } from './customTitlePage';
 
@@ -33,9 +35,9 @@ export interface TitlePageBuildSource {
  *  Keep in step with `deriveTitlePageLines` in utils/titlePageBlocks.ts. */
 export function deriveFields(data: TpData) {
   const credit = data.tpCredit.trim() || DEFAULT_TITLE_PAGE_CREDIT;
-  const byLine = data.tpWrittenBy
+  const byLine = withGenre(data.tpGenre ?? '', data.tpWrittenBy
     ? [credit, data.tpWrittenBy, data.tpBasedOn].filter(Boolean).join('\n')
-    : '';
+    : '');
   const draftLine = (data.tpDraft || data.tpDraftDate) ? [data.tpDraft, data.tpDraftDate].filter(Boolean).join(' - ') : '';
   const copyrightLine = (data.tpCopyright || data.tpWgaRegistration) ? [data.tpCopyright, data.tpWgaRegistration].filter(Boolean).join('\n') : '';
   return { byLine, draftLine, copyrightLine };
@@ -105,7 +107,7 @@ export function buildTitlePageBlocks(
   // the default — holds 58 lines, so the old constants left the bottom block
   // four lines short of the foot of the page on every A4 script, and would have
   // overflowed a shorter page outright.
-  const TITLE_LINE = Math.max(3, Math.round(linesPerPage / 3.6)); // title sits ~⅓ down
+  const TITLE_LINE = titleLineFor(linesPerPage, arrangement, byLine ? byLine.split('\n').length : 0);
   const PAGE_LINES = Math.max(TITLE_LINE + 4, linesPerPage - 4);  // bottom content ends here
   const aboveLines = imagesAbove.reduce((s, a) => s + imgLines(a), 0);
   const belowLines = imagesBelow.reduce((s, a) => s + imgLines(a), 0);
@@ -144,6 +146,7 @@ export function customizeTitlePageBlocks(
   const custom: PMNode[] = [];
   const groups: Record<string, [string, string][]> = {
     author: [
+      ['genre', data.tpGenre ?? ''],
       ['credit', data.tpCredit.trim() || (data.tpWrittenBy ? DEFAULT_TITLE_PAGE_CREDIT : '')],
       ['author', data.tpWrittenBy],
       ['basedOn', data.tpBasedOn],
