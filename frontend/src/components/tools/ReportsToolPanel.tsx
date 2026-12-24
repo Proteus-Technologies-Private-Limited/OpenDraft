@@ -36,6 +36,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         notes: [],
         generalNotes: [],
         shootingSchedule: loaded.shootingSchedule,
+        productionContacts: loaded.productionContacts,
         sceneFieldSetup: loaded.sceneFieldSetup,
       });
     } catch (err) {

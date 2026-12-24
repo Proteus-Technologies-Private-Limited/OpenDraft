@@ -303,6 +303,20 @@
         "finish": "Bitiş"
       }
     },
+    "conflicts": {
+      "label": "Program Çakışmaları",
+      "description": "Oyuncuların veya ekibin müsait olmadığı tarihlerdeki çekim günleri ve aynı tarihli iki günde çalışan kişiler",
+      "summary": "Çakışmalar: {{number}} · Denetlenecek tarihi olmayan günler: {{undated}}",
+      "unavailable": "Müsait değil",
+      "doubleBooked": "Aynı tarihli iki gün",
+      "undated": "Denetlenecek tarih yok",
+      "columns": {
+        "problem": "Sorun",
+        "person": "Kişi",
+        "role": "Rol",
+        "details": "Ayrıntılar"
+      }
+    },
     "breakdown": {
       "label": "Döküm raporu",
       "description": "Etiketlenmiş aksesuar, kostüm, araç ve daha fazlası; sahneleriyle birlikte",

@@ -303,6 +303,20 @@
         "finish": "Finish"
       }
     },
+    "conflicts": {
+      "label": "Schedule Conflicts",
+      "description": "Shoot days on dates when cast or crew are not available, and people working two days with the same date",
+      "summary": "Conflicts: {{number}} · Days without a date to check: {{undated}}",
+      "unavailable": "Not available",
+      "doubleBooked": "Two days with the same date",
+      "undated": "No date to check",
+      "columns": {
+        "problem": "Problem",
+        "person": "Person",
+        "role": "Role",
+        "details": "Details"
+      }
+    },
     "breakdown": {
       "label": "Breakdown Report",
       "description": "Tagged props, costumes, vehicles and more, with their scenes",

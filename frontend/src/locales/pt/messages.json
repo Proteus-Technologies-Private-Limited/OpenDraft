@@ -318,6 +318,20 @@
         "finish": "Fim"
       }
     },
+    "conflicts": {
+      "label": "Conflitos do plano de filmagem",
+      "description": "Dias de filmagem em datas em que o elenco ou a equipe não está disponível, e pessoas que trabalham em dois dias com a mesma data",
+      "summary": "Conflitos: {{number}} · Dias sem data para verificar: {{undated}}",
+      "unavailable": "Não disponível",
+      "doubleBooked": "Dois dias com a mesma data",
+      "undated": "Sem data para verificar",
+      "columns": {
+        "problem": "Problema",
+        "person": "Pessoa",
+        "role": "Papel",
+        "details": "Detalhes"
+      }
+    },
     "breakdown": {
       "label": "Relatório de decupagem",
       "description": "Objetos de cena, figurinos, veículos e mais, marcados, com suas cenas",
