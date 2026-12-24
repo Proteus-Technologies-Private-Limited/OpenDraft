@@ -5,7 +5,9 @@
  * production, post-production and other, each opening to its lines, with the
  * running total on top. Lines can be added from the script's characters,
  * locations and tagged items, and can take their days from the Shooting
- * Schedule. Exports the top sheet, or every line, as CSV or PDF.
+ * Schedule. Two more views show the same budget by week (utils/budgetCashFlow)
+ * and against another one (utils/budgetCompare). Exports the view shown, or
+ * every line, as CSV or PDF.
  */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,20 +17,26 @@ import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettledEditorDoc, docJSON } from '../hooks/useEditorTransactions';
+import type { ReportTable } from '../plugins/registry';
 import { formatNumber } from '../i18n/format';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { scheduleScenes } from '../utils/scriptReports';
-import { layOutSchedule } from '../utils/shootingSchedule';
+import { layOutSchedule, type ScheduledDay } from '../utils/shootingSchedule';
 import { castOrder } from '../utils/callSheet';
 import { saveReport } from '../utils/reportExport';
 import { confirmAction } from '../utils/confirmAction';
 import { uuid } from '../utils/uuid';
+import { cashFlowTable } from '../utils/budgetCashFlow';
+import { compareBudgets } from '../utils/budgetCompare';
 import {
-  accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_UNITS, budgetDays, budgetDetail, budgetTotals, followChoices,
-  formatMoney, lineQuantity, linesToAdd, newBudgetLine, sectionName, startingBudget, topSheet,
-  type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetLine, type BudgetScript,
-  type BudgetSourceKind, type BudgetUnit,
+  ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDays, budgetDetail,
+  budgetTotals, followChoices, formatMoney, fringeLabel, lineFringeIds, lineQuantity, linesToAdd, newBudgetFringe, newBudgetLine,
+  paidWhen, removeFringe, sectionName, startingBudget, topSheet,
+  type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetFringe, type BudgetLine,
+  type BudgetPaid, type BudgetScript, type BudgetSourceKind, type BudgetUnit,
 } from '../utils/budget';
+import { BudgetCompare, type PickedBudget } from './BudgetCompare';
+import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
 
 /** A number box that keeps what is being typed ("", "1.") while the budget holds the number it reads as. */
@@ -47,6 +55,9 @@ const NumberBox: React.FC<{ value: number; label: string; min?: number; onChange
     );
   };
 
+const VIEWS = ['budget', 'cashFlow', 'compare'] as const;
+type View = (typeof VIEWS)[number];
+
 const SCRIPT_KINDS: BudgetSourceKind[] = ['cast', 'location', 'tag'];
 
 const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ editor, onClose }) => {
@@ -57,12 +68,14 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const tags = useEditorStore((s) => s.tags);
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const doc = useSettledEditorDoc(editor);
+  const [view, setView] = useState<View>('budget');
+  const [other, setOther] = useState<PickedBudget | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [everyLine, setEveryLine] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const budget = useMemo(() => saved ?? startingBudget(), [saved]);
-  const { days, script } = useMemo((): { days: BudgetDays; script: BudgetScript } => {
+  const { days, shootDays, script } = useMemo((): { days: BudgetDays; shootDays: ScheduledDay[]; script: BudgetScript } => {
     const s = useEditorStore.getState();
     const scenes = doc ? scheduleScenes({
       doc: docJSON(doc), characterProfiles: s.characterProfiles, tags, tagCategories: s.tagCategories,
@@ -71,6 +84,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     const laidOut = layOutSchedule(schedule, scenes).days;
     return {
       days: budgetDays(laidOut),
+      shootDays: laidOut,
       script: {
         cast: [...castOrder(laidOut), ...scenes.flatMap((scene) => scene.cast)],
         locations: scenes.map((scene) => scene.location),
@@ -79,6 +93,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     };
   }, [doc, schedule, tags]);
   const totals = useMemo(() => budgetTotals(budget, days), [budget, days]);
+  /** The table under the Cash flow and Compare views; null while there is nothing to compare with. */
+  const table: ReportTable | null = view === 'cashFlow' ? cashFlowTable(budget, days, shootDays)
+    : view === 'compare' && other ? compareBudgets(budget, days, other) : null;
   const money = (n: number) => formatMoney(n, budget.currency);
 
   const currencies = useMemo(() => {
@@ -98,6 +115,8 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     edit({ accounts: current().accounts.map((a) => (a.id === id ? change(a) : a)) });
   const editLine = (accountId: string, lineId: string, patch: Partial<BudgetLine>) =>
     editAccount(accountId, (a) => ({ ...a, lines: a.lines.map((l) => (l.id === lineId ? { ...l, ...patch } : l)) }));
+  const editFringe = (id: string, patch: Partial<BudgetFringe>) =>
+    edit({ fringes: current().fringes.map((f) => (f.id === id ? { ...f, ...patch } : f)) });
   const show = (id: string, on: boolean) => setOpen((prev) => {
     const next = new Set(prev);
     if (on) next.add(id); else next.delete(id);
@@ -117,8 +136,8 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const exportAs = async (kind: 'csv' | 'pdf') => {
     setBusy(true);
     try {
-      const table = (everyLine ? budgetDetail : topSheet)(budget, days);
-      if (await saveReport(table, kind, documentTitle)) showToast(t('reports.exported', { title: table.title }), 'success');
+      const shown = table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
+      if (await saveReport(shown, kind, documentTitle)) showToast(t('reports.exported', { title: shown.title }), 'success');
     } catch (err) {
       console.error('[budget] export failed', err);
       showToast(t('reports.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -127,9 +146,16 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     }
   };
 
+  const cannotExport = view !== 'budget' && !table?.rows.length;
+
   const lineRow = (account: BudgetAccount, line: BudgetLine, total: number, index: number) => {
     const change = (patch: Partial<BudgetLine>) => editLine(account.id, line.id, patch);
     const quantity = lineQuantity(line, days);
+    const charged = lineFringeIds(line);
+    const fringeChoices = [
+      ...(account.fringe > 0 ? [{ id: ACCOUNT_FRINGE, label: t('budget.fringesAt', { percent: formatNumber(account.fringe) }) }] : []),
+      ...budget.fringes.map((f) => ({ id: f.id, label: fringeLabel(f) })),
+    ];
     const removeLabel = line.name.trim() ? t('castCrew.remove', { name: line.name.trim() }) : t('castCrew.removeRow', { number: index + 1 });
     return (
       <li key={line.id} className="budget-line">
@@ -158,6 +184,16 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
           onClick={() => editAccount(account.id, (a) => ({ ...a, lines: a.lines.filter((l) => l.id !== line.id) }))}><FaTimes /></button>
         {line.follows && quantity === 0 && <span className="budget-note">{t('budget.noDays')}</span>}
+        {fringeChoices.length > 0 && (
+          <div className="budget-line-fringes" role="group" aria-label={t('budget.lineFringes')}>
+            {fringeChoices.map((f) => (
+              <label key={f.id}>
+                <input type="checkbox" checked={charged.includes(f.id)}
+                  onChange={(e) => change({ fringes: e.target.checked ? [...charged, f.id] : charged.filter((id) => id !== f.id) })} />{f.label}
+              </label>
+            ))}
+          </div>
+        )}
       </li>
     );
   };
@@ -186,6 +222,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 <NumberBox className="budget-count" value={account.fringe} min={0} label={t('budget.fringePercent')}
                   onChange={(fringe) => editAccount(account.id, (a) => ({ ...a, fringe }))} />
               </label>
+              <label>{t('budget.paid')}
+                <select value={paidWhen(account)} onChange={(e) => editAccount(account.id, (a) => ({ ...a, paid: e.target.value as BudgetPaid }))}>
+                  {BUDGET_PAID.map((when) => <option key={when} value={when}>{t(`budget.paidWhen.${when}`)}</option>)}
+                </select>
+              </label>
               {fringes !== 0 && <span className="budget-figure">{money(fringes)}</span>}
             </div>
             {account.lines.length > 0 && (
@@ -211,12 +252,66 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     );
   };
 
+  const fringeList = (
+    <details className="budget-fringes">
+      <summary>{t('budget.fringesAndTaxes', { number: formatNumber(budget.fringes.length) })}</summary>
+      <p className="budget-intro">{t('budget.fringesIntro')}</p>
+      <ul className="budget-lines">
+        {budget.fringes.map((f, i) => {
+          const removeLabel = f.name.trim() ? t('castCrew.remove', { name: f.name.trim() }) : t('castCrew.removeRow', { number: i + 1 });
+          return (
+            <li key={f.id} className="budget-fields">
+              <label className="budget-field-name">{t('budget.fringeName')}
+                <input value={f.name} onChange={(e) => editFringe(f.id, { name: e.target.value })} />
+              </label>
+              <label>{t('budget.fringeRate')}
+                <NumberBox className="budget-count" value={f.percent} min={0} label={t('budget.fringeRate')} onChange={(percent) => editFringe(f.id, { percent })} />
+              </label>
+              <label>{t('budget.cutoff')}
+                <NumberBox className="budget-rate" value={f.cutoff} min={0} label={t('budget.cutoff')} onChange={(cutoff) => editFringe(f.id, { cutoff })} />
+              </label>
+              <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
+                onClick={() => setBudget(removeFringe(current(), f.id))}><FaTimes /></button>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="budget-link" onClick={() => edit({ fringes: [...current().fringes, newBudgetFringe()] })}>{t('budget.addFringe')}</button>
+    </details>
+  );
+
+  const weeksBox = (key: 'prepWeeks' | 'postWeeks') => (
+    <label>{t(`budget.${key}`)}
+      <NumberBox className="budget-count" value={budget[key]} min={0} label={t(`budget.${key}`)}
+        onChange={(n) => edit({ [key]: Math.round(n) })} />
+    </label>
+  );
+
   return (
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
       <div className="dialog-box budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
         <div className="dialog-header" id="budget-title">{t('budget.title')}</div>
+        <div className="budget-views" role="group" aria-label={t('budget.title')}>
+          {VIEWS.map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`budget.view.${v}`)}</button>
+          ))}
+        </div>
         <div className="dialog-body">
+          {view === 'cashFlow' && (
+            <>
+              <p className="budget-intro">{t('budget.cashFlowIntro')}</p>
+              <div className="budget-fields">{weeksBox('prepWeeks')}{weeksBox('postWeeks')}</div>
+            </>
+          )}
+          {view === 'compare' && <BudgetCompare other={other} onPick={setOther} />}
+          {table && (
+            <>
+              <p className="budget-message" role="status">{table.summary}</p>
+              {table.rows.length > 0 && <ReportTableView table={table} />}
+            </>
+          )}
+          {view === 'budget' && <>
           <p className="budget-intro">{t('budget.intro')}</p>
           <div className="budget-fields">
             <label>{t('budget.currency')}
@@ -240,6 +335,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               })}
             </div>
           </div>
+          {fringeList}
           {totals.sections.map((s) => (
             <section key={s.section} className="budget-section" aria-labelledby={`budget-section-${s.section}`}>
               <div className="budget-section-head">
@@ -254,6 +350,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               }}>{t('budget.addAccount')}</button>
             </section>
           ))}
+          </>}
         </div>
         <dl className="budget-totals" aria-live="polite">
           <div><dt>{t('budget.subtotal')}</dt><dd>{money(totals.subtotal)}</dd></div>
@@ -261,11 +358,13 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           <div className="budget-grand"><dt>{t('budget.grandTotal')}</dt><dd>{money(totals.total)}</dd></div>
         </dl>
         <div className="dialog-footer">
-          <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
-          <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
-          <label className="budget-every-line">
-            <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
-          </label>
+          <button type="button" className="dialog-btn" disabled={busy || !doc || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || !doc || cannotExport} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          {view === 'budget' && (
+            <label className="budget-every-line">
+              <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
+            </label>
+          )}
           <div style={{ flex: 1 }} />
           <button type="button" className="dialog-btn dialog-btn-primary" onClick={onClose}>{t('common:close')}</button>
         </div>

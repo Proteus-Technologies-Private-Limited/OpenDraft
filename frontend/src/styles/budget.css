@@ -13,6 +13,21 @@
 .budget-currency { width: 200px; }
 .budget-from-script { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--fd-text-muted); }
 .budget-from-script > span { flex-basis: 100%; }
+.budget-views { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 20px 0; }
+.budget-views button {
+  font: inherit; font-size: 12px; min-height: 28px; padding: 4px 12px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--fd-border); background: transparent; color: var(--fd-text-muted);
+}
+.budget-views button[aria-pressed='true'] { color: var(--fd-text); border-color: var(--fd-accent); font-weight: 600; }
+.budget-message { font-size: 13px; color: var(--fd-text-muted); margin: 10px 0; }
+.budget-dialog .reports-table td:nth-child(2) { min-width: 140px; }
+.budget-fringes { margin-top: 12px; font-size: 13px; color: var(--fd-text); }
+.budget-fringes summary { cursor: pointer; padding: 4px 0; }
+.budget-fringes li { margin-bottom: 6px; }
+.budget-fringes .budget-rate { width: 110px; }
+.budget-line-fringes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; padding-bottom: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.budget-line-fringes label { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; }
+.budget-dialog .dialog-body .budget-line-fringes input { min-height: 0; }
 .budget-section-head { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; padding-bottom: 4px; border-bottom: 1px solid var(--fd-border); }
 .budget-section-head h3 { font-size: 14px; margin: 0; }
 .budget-section-head .budget-figure { font-weight: 600; }

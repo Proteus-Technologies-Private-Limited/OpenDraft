@@ -22,6 +22,7 @@ import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { cashFlowTable } from './budgetCashFlow';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
@@ -562,8 +563,9 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   };
 }
 
+const shootDaysOf = (input: ReportInput) => layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days;
 /** The budget's days, from the Shooting Schedule. */
-const daysOf = (input: ReportInput) => budgetDays(layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days);
+const daysOf = (input: ReportInput) => budgetDays(shootDaysOf(input));
 
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
@@ -741,6 +743,10 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
+  {
+    id: 'budget-cash-flow', get label() { return t('tools:budget.cashFlowTitle'); }, get description() { return t('tools:budget.cashFlowDescription'); },
+    build: (input) => { const days = shootDaysOf(input); return cashFlowTable(input.budget ?? startingBudget(), budgetDays(days), days); },
+  },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
