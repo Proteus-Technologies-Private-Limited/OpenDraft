@@ -11734,6 +11734,83 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .tags-occ-remove:hover { color: #ff6b6b; }
 
+/* Suggestions tab */
+.tags-suggest-open { display: block; margin-top: 12px; font-style: normal; }
+.tags-suggest-category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 4px;
+}
+.tags-suggest-category .tags-category-name { flex: 1; }
+.tags-suggest-item { padding-left: 12px; }
+.tags-suggest-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--fd-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tags-suggest-name:hover { color: var(--fd-accent); }
+.tags-suggest-accept {
+  min-height: 24px;
+  padding: 2px 8px;
+  background: none;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  color: var(--fd-text);
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tags-suggest-accept:hover { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
+.tags-suggest-dismiss { min-width: 24px; min-height: 24px; }
+.tags-suggest-as {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 11px;
+  color: var(--fd-text-muted);
+}
+.tags-suggest-as select {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  background: var(--fd-input-bg);
+  color: var(--fd-text);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+}
+.tags-suggest-mention {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--fd-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+}
+.tags-suggest-mention:hover { text-decoration: underline; }
+.tags-suggest-mention mark { background: none; color: var(--fd-accent); font-weight: 600; }
+.tags-suggest-scene { display: block; font-size: 10px; color: var(--fd-text-muted); }
+.tags-suggest-restore { margin: 12px; }
+@media (pointer: coarse) {
+  .tags-suggest-name, .tags-suggest-accept, .tags-suggest-dismiss, .tags-suggest-as select { min-height: 40px; }
+  .tags-suggest-accept, .tags-suggest-dismiss { min-width: 40px; }
+}
+
 /* Pending tag: step 2 — entity creation / selection */
 .tags-entity-create {
   padding: 10px 14px;

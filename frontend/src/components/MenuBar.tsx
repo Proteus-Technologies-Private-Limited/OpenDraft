@@ -2292,6 +2292,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
     store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
@@ -5519,6 +5520,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
+                <li><strong>Suggested Tags</strong> &mdash; <em>View &rarr; Panels &rarr; Tags</em> has a new <em>Suggestions</em> tab. It lists the props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, with the scenes they are in, and any untagged mentions of what you have already tagged. Tag them one by one or a category at a time, or turn them down. It runs on your device.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
