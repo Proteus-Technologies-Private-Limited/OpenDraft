@@ -6,7 +6,10 @@ import { loadSettings } from './settings';
 import { availableEngines, engineName, enginePrivacy } from './capabilities';
 import { onDeactivate } from './lifecycle';
 import { insertDictation } from './editor/dictation';
+import { scriptNames } from './names';
+import type { NameChange } from './utils/names';
 import { parseDictation } from './utils/dictation';
+import { formatList } from '../../i18n/format';
 import { getOS } from '../../services/platform';
 import { startBrowserRecognition, type RecognitionSession } from './services/recognition';
 import { startLocalRecognition, disposeLocalRecognition } from './services/local';
@@ -21,6 +24,8 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** The transcript before names were matched to the script, while it can still be put back. */
+  const [heard, setHeard] = useState<{ text: string; changes: NameChange[] } | null>(null);
   const session = useRef<RecognitionSession | null>(null);
   const controller = useRef<AbortController | null>(null);
   const cancel = useCallback(() => {
@@ -36,6 +41,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
         cancel();
         setBusy(false);
         setText('');
+        setHeard(null);
         setStatus(t('dictation.status.hidden'));
       }
     };
@@ -61,13 +67,17 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
     controller.current = abort;
     setBusy(true);
     setText('');
+    setHeard(null);
     setError('');
     setStatus(t('dictation.status.listening'));
     let failed = false;
+    const names = scriptNames(editor, language);
     const callbacks = {
       result: (value: string) => {
         if (!abort.signal.aborted && !failed) {
-          setText(value);
+          const matched = names.correct(value);
+          setText(matched.text);
+          setHeard(matched.changes.length ? { text: value, changes: matched.changes } : null);
           setStatus(t('dictation.status.review'));
         }
       },
@@ -83,6 +93,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
         if (!abort.signal.aborted) {
           failed = true;
           setText('');
+          setHeard(null);
           setStatus('');
           setError(value);
         }
@@ -97,10 +108,10 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
     try {
       const value =
         engine === 'device'
-          ? await startNativeRecognition(language, callbacks, abort.signal)
+          ? await startNativeRecognition(language, callbacks, abort.signal, names.hints)
           : engine === 'browser'
             ? startBrowserRecognition(language, callbacks)
-            : await startLocalRecognition(language, callbacks, abort.signal);
+            : await startLocalRecognition(language, callbacks, abort.signal, names.hints);
       if (abort.signal.aborted) value.cancel();
       else session.current = value;
     } catch (err) {
@@ -136,6 +147,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       {engine === 'device' && getOS() === 'android' && (
         <p>{t('dictation.androidNote')}</p>
       )}
+      <p>{t('dictation.names.help')}</p>
       <p>{t('dictation.changeSettings')}</p>
       {commands && (
         <p>{t('dictation.commandsHelp')}</p>
@@ -161,6 +173,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
             cancel();
             setBusy(false);
             setText('');
+            setHeard(null);
             setStatus(t('dictation.status.cancelled'));
           }}
         >
@@ -176,11 +189,32 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
         <textarea
           aria-label={t('dictation.transcript')}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setHeard(null);
+          }}
           rows={4}
           disabled={busy}
         />
       </label>
+      {heard && (
+        <p>
+          <span role="status">
+            {t('dictation.names.matched', {
+              names: formatList([...new Set(heard.changes.map(({ heard: was, name }) => `${was} → ${name}`))]),
+            })}
+          </span>{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setText(heard.text);
+              setHeard(null);
+            }}
+          >
+            {t('dictation.names.undo')}
+          </button>
+        </p>
+      )}
       {action?.kind === 'element' && (
         <p>
           {action.text
@@ -196,6 +230,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
             if (insertDictation(editor, text, commands)) {
               setError('');
               setText('');
+              setHeard(null);
               setStatus(t('dictation.status.inserted'));
             } else
               setError(

@@ -56,6 +56,11 @@
     "intro": "Dites une courte phrase, relisez-la, puis insérez-la au niveau du curseur du scénario.",
     "localNote": "La première utilisation télécharge 39 Mio de poids de modèle q8, plus le tokenizer et les ressources d’exécution. Les enregistrements s’arrêtent après 30 secondes ; la première reconnaissance peut prendre quelques minutes.",
     "androidNote": "Utilisez la boîte de dialogue vocale du système pour terminer ou annuler l’enregistrement.",
+    "names": {
+      "matched": "Ajusté aux noms du scénario : {{names}}.",
+      "undo": "Garder ce qui a été entendu",
+      "help": "Les noms de personnages et de lieux de ce scénario sont reconnus pendant la dictée. Si un nom est encore mal compris, ajoutez sa prononciation au profil du personnage ou du lieu."
+    },
     "changeSettings": "Modifiez le moteur, la langue ou les commandes vocales dans Réglages → Modules complémentaires → Dictée.",
     "commandsHelp": "Dites une commande complète, en anglais : « new scene », « character Sarah », « action », « dialogue », « parenthetical », « transition » ou « new paragraph ». Faites précéder de « literal » pour dicter ces mots tels quels.",
     "start": "Démarrer l’enregistrement",

@@ -56,6 +56,11 @@
     "intro": "Speak a short phrase, review it, then insert it at the script cursor.",
     "localNote": "First use downloads 39 MiB of q8 model weights, plus tokenizer and runtime assets. Recordings stop after 30 seconds; first recognition may take a few minutes.",
     "androidNote": "Use the system speech dialog to finish or cancel recording.",
+    "names": {
+      "matched": "Matched to names in the script: {{names}}.",
+      "undo": "Use what was heard",
+      "help": "Character and place names from this script are matched as you dictate. If a name is still heard wrong, add its pronunciation to the character or location profile."
+    },
     "changeSettings": "Change engine, language or voice commands in Settings → Add-ons → Dictation.",
     "commandsHelp": "Say a complete command: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition”, or “new paragraph”. Prefix “literal” to dictate those words instead.",
     "start": "Start recording",
