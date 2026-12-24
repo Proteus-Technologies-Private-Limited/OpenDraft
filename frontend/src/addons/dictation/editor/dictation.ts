@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { TextSelection, type EditorState, type SelectionBookmark, type Transaction } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
 import { parseDictation } from '../utils/dictation';
 
@@ -7,10 +7,11 @@ export function dictationTransaction(
   state: EditorState,
   text: string,
   commands: boolean,
+  selection = state.selection,
 ): Transaction | null {
   const action = parseDictation(text, commands);
   if (!action) return null;
-  const { $from, $to, from, to } = state.selection;
+  const { $from, $to, from, to } = selection;
   const types = [
     'action',
     'dialogue',
@@ -40,6 +41,7 @@ export function dictationTransaction(
   const index = $from.index($from.depth - 1);
   if (!type || !container.canReplaceWith(index, index + 1, type)) return null;
   // Commands never convert or delete existing words, even with a selection.
+  tr.setSelection(selection);
   if ($from.parent.content.size || action.kind === 'paragraph') {
     const end = $from.end();
     tr.setSelection(TextSelection.create(tr.doc, end));
@@ -50,11 +52,15 @@ export function dictationTransaction(
   return tr.scrollIntoView();
 }
 
-export function insertDictation(editor: Editor, text: string, commands: boolean): boolean {
+/**
+ * `place` is where a phrase spoken earlier belongs; without it, the words go in
+ * at the cursor and the editor takes the focus back from the dictation panel.
+ */
+export function insertDictation(editor: Editor, text: string, commands: boolean, place?: SelectionBookmark): boolean {
   if (!editor.isEditable || editor.isDestroyed) return false;
-  const tr = dictationTransaction(editor.state, text, commands);
+  const tr = dictationTransaction(editor.state, text, commands, place?.resolve(editor.state.doc));
   if (!tr) return false;
   editor.view.dispatch(tr);
-  editor.commands.focus();
+  if (!place) editor.commands.focus();
   return true;
 }

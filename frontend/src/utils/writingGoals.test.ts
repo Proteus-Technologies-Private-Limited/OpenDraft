@@ -3,6 +3,7 @@ import {
   applyCount, countWords, dayKey, draftPlan, DEFAULT_GOALS, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
   writingStreak, MAX_STEP, type ProgressState,
   rangeTotals, presetRange, logSession, normalizeSessions, SESSION_GAP_MS, MAX_SESSIONS, UNSAVED_SCRIPT,
+  nextClockTime, nextSprintPhase, normalizeSprintSettings, DEFAULT_SPRINT_SETTINGS, type Sprint,
 } from './writingGoals';
 
 const empty = (): ProgressState => ({ history: {}, session: { words: 0, pages: 0 }, sprint: null, baseline: null });
@@ -183,5 +184,57 @@ describe('the session log', () => {
       'nonsense',
     ])).toEqual([{ script: 's1', start: 10, end: 20, words: 5, pages: 0 }]);
     expect(normalizeSessions(null)).toEqual([]);
+  });
+});
+
+describe('sprints with breaks', () => {
+  const MIN = 60_000;
+  const first: Sprint = {
+    endsAt: 25 * MIN, durationMs: 25 * MIN, words: 0, noBackspace: true,
+    rounds: { round: 1, of: 2, sprintMs: 25 * MIN, breakMs: 5 * MIN, onBreak: false },
+  };
+
+  it('runs sprint, break, sprint and then ends', () => {
+    const rest = nextSprintPhase({ ...first, words: 80 }, 25 * MIN)!;
+    expect(rest).toMatchObject({ endsAt: 30 * MIN, durationMs: 5 * MIN, words: 80, rounds: { round: 2, onBreak: true } });
+    const second = nextSprintPhase(rest, 30 * MIN)!;
+    expect(second).toMatchObject({ endsAt: 55 * MIN, durationMs: 25 * MIN, words: 80, noBackspace: true, rounds: { round: 2, onBreak: false } });
+    expect(nextSprintPhase(second, 55 * MIN)).toBeNull();
+  });
+
+  it('gives the next sprint its own length after one was extended, and starts it unpaused', () => {
+    const rest = nextSprintPhase({ ...first, durationMs: 30 * MIN, pausedAt: 3 }, 30 * MIN)!;
+    expect(rest.pausedAt).toBeUndefined();
+    expect(nextSprintPhase(rest, 35 * MIN)!.durationMs).toBe(25 * MIN);
+  });
+
+  it('ends a single sprint', () => {
+    expect(nextSprintPhase({ endsAt: 1, durationMs: 1, words: 0, noBackspace: false }, 1)).toBeNull();
+  });
+
+  it('counts words written on a break for the day but not for the sprint', () => {
+    let s = applyCount(empty(), 's1', 100, 1, T);
+    s = { ...s, sprint: nextSprintPhase({ ...first, words: 80 }, 0) };
+    s = applyCount(s, 's1', 120, 1, T);
+    expect(s.history[T].words).toBe(20);
+    expect(s.sprint!.words).toBe(80);
+  });
+});
+
+describe('sprint length', () => {
+  it('finds the next time the clock reads a time, today or tomorrow', () => {
+    const now = new Date(2026, 11, 31, 14, 30, 20);
+    expect(nextClockTime('15:00', now)).toBe(new Date(2026, 11, 31, 15, 0).getTime());
+    expect(nextClockTime('14:30', now)).toBe(new Date(2027, 0, 1, 14, 30).getTime());
+    expect(nextClockTime('', now)).toBeNull();
+    expect(nextClockTime('24:00', now)).toBeNull();
+  });
+
+  it('keeps stored settings within range', () => {
+    expect(normalizeSprintSettings(null)).toEqual(DEFAULT_SPRINT_SETTINGS);
+    expect(normalizeSprintSettings({ minutes: 0, breakMinutes: -5, rounds: 99, sound: 'yes' }))
+      .toEqual({ minutes: 1, breakMinutes: 0, rounds: 12, sound: false });
+    expect(normalizeSprintSettings({ minutes: 50, breakMinutes: 10, rounds: 3, sound: true }))
+      .toEqual({ minutes: 50, breakMinutes: 10, rounds: 3, sound: true });
   });
 });

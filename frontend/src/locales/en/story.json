@@ -120,6 +120,7 @@
       "saveAsNew": "Save as a new treatment",
       "discard": "Delete my copy",
       "useConfirm": "Replace the device copy with the cloud version? If they differ, your device copy is saved in the cloud as a new treatment.",
+      "uploadConfirm": "Replace the current cloud version with your device copy? If another device changed it, that version is kept as a new treatment.",
       "discardConfirm": "Delete your copy of this treatment from this device? It is no longer in the cloud, so this cannot be undone.",
       "savedAsNew": "Saved as a new treatment",
       "blankUpload": "This page is blank, so it was not uploaded over your saved text. Undo to bring the text back, or use the cloud version.",
@@ -646,7 +647,8 @@
       "sampleDialogue": "Sample Dialogue",
       "color": "Color",
       "highlight": "Highlight",
-      "pronunciation": "Pronunciation"
+      "pronunciation": "Pronunciation",
+      "interview": "Interview"
     },
     "placeholder": {
       "description": "A weary detective in his 50s, haunted by a cold case...",
@@ -661,7 +663,8 @@
       "relationship": "Describe the relationship...",
       "search": "Search characters...",
       "filterImages": "Filter by name...",
-      "pronunciation": "How to say the name, e.g. shiv-AWN"
+      "pronunciation": "How to say the name, e.g. shiv-AWN",
+      "interview": "Questions for this character, and their answers..."
     },
     "selectCharacter": "Select character...",
     "imageUploaded": "Image uploaded",
@@ -755,7 +758,33 @@
     "removeTrait": "Remove the {{field}} field from every character",
     "removeTraitTitle": "Remove field",
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
-    "pronunciationHint": "Table Read says the name this way wherever it appears."
+    "pronunciationHint": "Table Read says the name this way wherever it appears.",
+    "interview": {
+      "help": "Add a set of questions, then answer them as the character would.",
+      "add": "Add questions:",
+      "set": {
+        "basics": "The Basics",
+        "wants": "Wants and Fears",
+        "others": "Other People"
+      },
+      "question": {
+        "basics1": "What do people call you, and what do you wish they called you?",
+        "basics2": "Where did you grow up, and what did you take away from it?",
+        "basics3": "What does an ordinary day look like for you?",
+        "basics4": "What are you good at, and what do you only pretend to be good at?",
+        "basics5": "What do you always carry with you, and why?",
+        "wants1": "What do you want more than anything right now?",
+        "wants2": "What are you most afraid of losing?",
+        "wants3": "What is the worst thing you have ever done?",
+        "wants4": "What do you believe about yourself that is not true?",
+        "wants5": "What would you never do, and what could make you do it?",
+        "others1": "Who do you trust most, and have they earned it?",
+        "others2": "Who would you rather never see again?",
+        "others3": "How do you act when you are angry, and who gets to see it?",
+        "others4": "What do you lie about, and to whom?",
+        "others5": "What do people say about you when you leave the room?"
+      }
+    }
   },
   "storyMap": {
     "title": "Story Map",
@@ -951,6 +980,10 @@
       "ideaToDraft": {
         "name": "Idea to Draft",
         "hint": "Questions that grow an idea into a story, then a card for each act to outline it."
+      },
+      "snowflake": {
+        "name": "The Snowflake Method",
+        "hint": "Randy Ingermanson’s ten steps: one sentence grows into a full plan, then a draft."
       }
     },
     "column": {
@@ -967,7 +1000,10 @@
       "orderAgain": "Order Restored",
       "actTwoA": "Act Two (A)",
       "actTwoB": "Act Two (B)",
-      "idea": "The Idea"
+      "idea": "The Idea",
+      "snowSummary": "Sum It Up",
+      "snowExpand": "Expand It",
+      "snowScenes": "Scenes"
     },
     "beat": {
       "setup": {
@@ -1208,6 +1244,46 @@
       "ideaEnd": {
         "title": "End",
         "text": "The final clash, and who they are afterwards."
+      },
+      "snowSentence": {
+        "title": "One Sentence",
+        "text": "The whole story in 25 words or fewer."
+      },
+      "snowParagraph": {
+        "title": "One Paragraph",
+        "text": "Five sentences: the setup, three disasters and the ending."
+      },
+      "snowCharacters": {
+        "title": "Character Summaries",
+        "text": "For each main character: goal, motivation, conflict, and what they learn."
+      },
+      "snowPage": {
+        "title": "One Page",
+        "text": "Grow each sentence of the paragraph into a paragraph of its own."
+      },
+      "snowViews": {
+        "title": "The Characters’ Stories",
+        "text": "Retell the story as each main character sees it, up to a page each."
+      },
+      "snowSynopsis": {
+        "title": "Full Synopsis",
+        "text": "Grow each paragraph of the page into a page of its own."
+      },
+      "snowDetails": {
+        "title": "Character Details",
+        "text": "History, habits, fears, and how the story changes them."
+      },
+      "snowSceneList": {
+        "title": "Scene List",
+        "text": "One line per scene: whose scene it is and what happens."
+      },
+      "snowSceneNotes": {
+        "title": "Scene Notes",
+        "text": "A few lines on each scene: the conflict, and how it ends."
+      },
+      "snowDraft": {
+        "title": "First Draft",
+        "text": "Write it, scene by scene."
       }
     },
     "added": "Added {{name}} to the board."
@@ -1283,13 +1359,51 @@
     "appearsIn": "Named in scenes",
     "notNamed": "Not named in any scene yet.",
     "saveFailed": "Could not save the Story Bible.",
+    "ownCategory": "Your own category (optional)",
+    "ownCategories": "Your categories",
+    "linkNote": "How are they linked?",
+    "linkNoteFor": "How {{name}} is linked",
     "kinds": {
       "item": "Props & Items",
       "place": "Places",
-      "rule": "Rules",
       "group": "Groups",
+      "species": "Species & Creatures",
+      "culture": "Cultures",
+      "religion": "Religions & Beliefs",
+      "language": "Languages",
+      "government": "Governments & Laws",
+      "magic": "Magic & Powers",
+      "technology": "Technology",
+      "rule": "Rules",
+      "event": "History & Events",
       "lore": "Lore",
+      "research": "Research",
       "other": "Other"
+    },
+    "fields": {
+      "owner": "Who has it",
+      "appearance": "Appearance",
+      "abilities": "What it can do",
+      "climate": "Climate and landscape",
+      "people": "Who lives there or belongs",
+      "leader": "Who is in charge",
+      "goal": "What they want",
+      "habitat": "Where it lives",
+      "values": "What they value",
+      "customs": "Customs and rituals",
+      "dailyLife": "Daily life, food and dress",
+      "beliefs": "What they believe",
+      "sound": "How it sounds, how names are made",
+      "phrases": "Words and phrases",
+      "laws": "Laws and punishments",
+      "opposition": "Who opposes it",
+      "source": "Where it comes from",
+      "howItWorks": "How it works",
+      "limits": "Limits and cost",
+      "broken": "What happens if it is broken",
+      "when": "When it happened",
+      "cause": "What caused it",
+      "consequences": "What it changed"
     }
   },
   "storyLinks": {
@@ -1351,5 +1465,14 @@
     "pickImages": "Add images to {{name}}",
     "noImages": "This project has no images yet. Use Image to upload one.",
     "uploadFailed": "Could not upload the image: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Episode Markers",
+    "markHook": "Mark as Hook",
+    "removeHook": "Remove Hook",
+    "addPaywall": "Paywall Before This Episode",
+    "removePaywall": "Remove Paywall",
+    "hook": "Hook",
+    "paywall": "Paywall: viewers pay from this episode on"
   }
 }

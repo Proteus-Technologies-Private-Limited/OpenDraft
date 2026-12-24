@@ -27,7 +27,7 @@
  */
 
 import type { FormattingElementRule, FormattingTemplate, StarterNode } from '../formattingTypes';
-import { rule, disabled, outlineRules, avBlockRule, titlePageRules } from './_helpers';
+import { rule, disabled, outlineRules, avBlockRule, textMessageRule, titlePageRules } from './_helpers';
 
 export const MANUSCRIPT_ID = '__manuscript__';
 export const SHORT_STORY_ID = '__short_story__';
@@ -118,6 +118,7 @@ export const MANUSCRIPT_TEMPLATE: FormattingTemplate = {
     }),
     lyrics: disabled('lyrics', 'Lyrics'),
     showEpisode: disabled('showEpisode', 'Show/Episode'),
+    ...textMessageRule('prose'),
     ...outlineRules(),
     ...avBlockRule(false),
     castList: disabled('castList', 'Cast List'),

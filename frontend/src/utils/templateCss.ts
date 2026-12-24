@@ -23,15 +23,15 @@ const STYLE_ELEMENT_ID = 'opendraft-template-css';
  */
 export interface TemplateCssOptions {
   /**
-   * Emit only the title page's rules.
+   * Emit only the rules the static stylesheet has no equivalent for: the title
+   * page's, and the template's own elements (Text Message).
    *
    * The industry-standard template is served by the static stylesheet rather
-   * than generated CSS, which is why it takes this path at all — but the title
-   * page has no static equivalent a template can drive, so its rules have to be
-   * emitted even there or a title-page font set in the template does nothing on
-   * the default template.
+   * than generated CSS, which is why it takes this path at all — but without
+   * these a title-page font set in the template does nothing on the default
+   * template, and a Text Message is drawn as plain Action.
    */
-  titlePageOnly?: boolean;
+  withoutStaticRules?: boolean;
 }
 
 export function generateTemplateCss(
@@ -43,7 +43,7 @@ export function generateTemplateCss(
 
   for (const [elementId, rule] of Object.entries(template.rules)) {
     if (!rule.enabled) continue;
-    if (options.titlePageOnly && !isTitlePageRuleId(elementId)) continue;
+    if (options.withoutStaticRules && rule.isBuiltIn && !isTitlePageRuleId(elementId)) continue;
     // "AV Columns" is an insert action, not a paragraph type — there is no
     // element on the page for its typography to land on.
     if (elementId === AV_BLOCK_RULE_ID) continue;

@@ -14,8 +14,11 @@
       "cloudUploadConfirm": "Geçerli bulut sürümü cihazdaki kopyanızla değiştirilsin mi? Başka bir cihaz onu değiştirdiyse o sürüm yeni bir senaryo olarak saklanır.",
       "cloudDeleted": "Bu senaryo buluttan silindi, bu yüzden yüklenecek bir yer yok. Kopyanızı saklamak için Farklı Kaydet → Bu cihaz seçeneğini kullanın.",
       "cloudChangedDuringMerge": "Siz birleştirirken senaryo değişti, bu yüzden henüz hiçbir şey kaydedilmedi. Birleştirme en son değişikliklerle yeniden oluşturuldu. Seçimlerinizi kontrol edip yeniden kaydedin.",
+      "cloudChangedDuringMerge_treatment": "Siz birleştirirken tretman değişti, bu yüzden henüz hiçbir şey kaydedilmedi. Birleştirme en son değişikliklerle yeniden oluşturuldu. Seçimlerinizi kontrol edip yeniden kaydedin.",
       "cloudCopyQuotaDevice": "Bu cihazdaki kopya ayrı bir senaryo olarak saklanamadı çünkü bulut planınızın senaryo sınırına ulaşıldı; bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir'i kullanın ya da yer açmak için buluttaki bir senaryoyu silip yeniden deneyin.",
+      "cloudCopyQuotaDevice_treatment": "Bu cihazdaki kopya ayrı bir tretman olarak saklanamadı çünkü bulut planınızın senaryo sınırına ulaşıldı; bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir'i kullanın ya da yer açmak için buluttaki bir senaryoyu silip yeniden deneyin.",
       "cloudCopyQuotaCloud": "Buluttaki sürüm ayrı bir senaryo olarak saklanamadı çünkü bulut planınızın senaryo sınırına ulaşıldı; bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir'i kullanın ya da yer açmak için buluttaki bir senaryoyu silip yeniden deneyin.",
+      "cloudCopyQuotaCloud_treatment": "Buluttaki sürüm ayrı bir tretman olarak saklanamadı çünkü bulut planınızın senaryo sınırına ulaşıldı; bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir'i kullanın ya da yer açmak için buluttaki bir senaryoyu silip yeniden deneyin.",
       "cloudSignIn": "Bu bulut senaryosunu kaydetmek için oturum açın.",
       "cloudSignOutPending": "Eşitlenmemiş bulut düzenlemeleri bu cihazda kalır. Bunları eşitlemek için aynı hesapla oturum açın.",
       "cloudDeleteCopies": "Silme işlemi bu cihazdaki indirilmiş kopyaları ve eşitlenmemiş düzenlemeleri de kaldırır.",
@@ -23,7 +26,8 @@
       "saving": "Kaydediliyor…",
       "saved": "Kaydedildi",
       "error": "Kayıt başarısız",
-      "cloudCopyStorage": "Bulut depolama alanı dolu olduğu için bu kopya ayrı bir senaryo olarak tutulamadı, bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir’i kullanın ya da bulutta yer açıp yeniden deneyin."
+      "cloudCopyStorage": "Bulut depolama alanı dolu olduğu için bu kopya ayrı bir senaryo olarak tutulamadı, bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir’i kullanın ya da bulutta yer açıp yeniden deneyin.",
+      "cloudCopyStorage_treatment": "Bulut depolama alanı dolu olduğu için bu kopya ayrı bir tretman olarak tutulamadı, bu yüzden hiçbir şey değiştirilmedi. İki sürümü birleştirmek için İncele ve birleştir’i kullanın ya da bulutta yer açıp yeniden deneyin."
     },
     "linked": {
       "notSaved": "dosyaya kaydedilmedi",
