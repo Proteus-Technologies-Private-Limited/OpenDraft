@@ -330,7 +330,7 @@
     "novel": {
       "intro": "Bir edebiyat ajanının genellikle istedikleri: tanıtım mektubu, sinopsis ve müsveddenin başlangıcı, tek bir ZIP dosyasında. Her ajanın istekleri farklıdır, bu yüzden başvuru kurallarına bakın.",
       "about": "Kitap hakkında",
-      "opening": "Müsveddenin başlangıcı",
+      "manuscript": "Müsvedde",
       "howMuch": "Müsveddenin ne kadarı",
       "howMany": "Kaç tane",
       "amount": {
@@ -342,7 +342,6 @@
       "synopsisHint": "Hikâyenin tamamı, sonu da dahil, yaklaşık bir sayfada",
       "synopsisLong": "Çoğu ajan bir sayfa, yaklaşık 500 sözcük ister.",
       "synopsisEmpty": "Eklemek için bir sinopsis yazın.",
-      "needsLogline": "Bir logline ekleyin: mektup onun etrafında kurulur.",
       "fileType": "Dosya türü",
       "asText": "E-postaya veya forma yapıştırmak için metin",
       "letterLong": "Tanıtım mektubu bir sayfaya sığmalı, en fazla yaklaşık 450 sözcük.",

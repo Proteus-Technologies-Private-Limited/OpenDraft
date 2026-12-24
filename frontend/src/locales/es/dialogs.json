@@ -335,7 +335,7 @@
     "novel": {
       "intro": "Lo que suele pedir un agente literario: una carta de presentación, una sinopsis y el comienzo del manuscrito, guardados juntos en un archivo ZIP. Cada agente pide algo distinto, así que consulta sus normas de envío.",
       "about": "Sobre el libro",
-      "opening": "Comienzo del manuscrito",
+      "manuscript": "El manuscrito",
       "howMuch": "Cuánto del manuscrito",
       "howMany": "Cuántos",
       "amount": {
@@ -347,7 +347,6 @@
       "synopsisHint": "Toda la historia en una página más o menos, incluido el final",
       "synopsisLong": "La mayoría de los agentes piden una página, unas 500 palabras.",
       "synopsisEmpty": "Añade una sinopsis para incluirla.",
-      "needsLogline": "Añade una logline: la carta se construye a partir de ella.",
       "fileType": "Tipo de archivo",
       "asText": "Texto, para pegar en un correo o un formulario",
       "letterLong": "Una carta de presentación debería caber en una página, unas 450 palabras como máximo.",

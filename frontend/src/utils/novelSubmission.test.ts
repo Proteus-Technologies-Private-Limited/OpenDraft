@@ -1,12 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import JSZip from 'jszip';
 import {
-  isNovelTemplate, linesText, manuscriptWords, novelQueryLetter, openingDocument, openingFileLabel, openingText, pageEndBlocks, synopsisDocument, withoutTextColours,
+  DEFAULT_NOVEL_CHOICES, isNovelTemplate, linesText, loadNovelChoices, novelQueryLetter, openingDocument, openingFileLabel, openingText, pageEndBlocks, saveNovelChoices, synopsisDocument, withoutTextColours,
 } from './novelSubmission';
 import { packageFileNames, type SubmissionDetails } from './submissionPackage';
 import { renderDocx } from './docxExporter';
 import { withLineSpacing } from './lineSpacing';
+import { jsonBodyWordCount } from './titlePageWordCount';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { MANUSCRIPT_TEMPLATE, SHORT_STORY_TEMPLATE } from '../stores/templates/manuscriptTemplate';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
@@ -45,6 +46,33 @@ describe('which scripts are novels', () => {
   });
 });
 
+describe('the choices kept for the next query', () => {
+  beforeEach(() => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => { stored.set(key, value); },
+    });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('starts from the whole manuscript as a PDF', () => {
+    expect(loadNovelChoices()).toEqual({ opening: { kind: 'whole', count: 3 }, fileType: 'pdf' });
+  });
+
+  it('remembers the amount and the file type', () => {
+    saveNovelChoices({ opening: { kind: 'pages', count: 50 }, fileType: 'docx' });
+    expect(loadNovelChoices()).toEqual({ opening: { kind: 'pages', count: 50 }, fileType: 'docx' });
+  });
+
+  it('reads damaged storage as the defaults', () => {
+    localStorage.setItem('opendraft:novelSubmission', '{broken');
+    expect(loadNovelChoices()).toEqual(DEFAULT_NOVEL_CHOICES);
+    localStorage.setItem('opendraft:novelSubmission', '{"opening":{"kind":"words","count":-2},"fileType":"rtf"}');
+    expect(loadNovelChoices()).toEqual(DEFAULT_NOVEL_CHOICES);
+  });
+});
+
 describe('the opening', () => {
   it('stops after the chapters asked for, without what hangs before the next one', () => {
     expect(text(openingDocument(NOVEL, { kind: 'chapters', count: 1 }, []))).toEqual(
@@ -78,7 +106,7 @@ describe('the opening', () => {
 
   it('counts the words of the text alone', () => {
     // Part One, One, First one., #, First two., Two, Second., #, Part Two, Three, Third.
-    expect(manuscriptWords(NOVEL)).toBe(15);
+    expect(jsonBodyWordCount(NOVEL)).toBe(15);
   });
 
   it('pastes as paragraphs with a blank line between them', () => {
@@ -127,16 +155,17 @@ describe('the query letter', () => {
   it('gives the book, its length, the story, the writer and what is included', () => {
     expect(novelQueryLetter(DETAILS, facts)).toBe([
       'Dear Ms Quay,',
-      'I’m looking for representation for The Harbour Light, a Mystery novel. It is complete at about 85,000 words.',
+      'I’m looking for representation for my novel, The Harbour Light (Mystery). It is complete at about 85,000 words.',
       DETAILS.logline,
       'Comparable titles: The Lighthouse, The Dry.',
       DETAILS.bio,
       'A synopsis is included. The opening chapters are included. May I send you the full manuscript? Thank you for your time.',
-      'Best regards,\nJane Doe\njane@example.com',
+      'Best regards,\nJane Doe\nAn Agent',
     ].join('\n\n') + '\n');
   });
 
   it('says only what is true of the package', () => {
+    expect(novelQueryLetter({ ...DETAILS, representation: '' }, facts)).toContain('Jane Doe\njane@example.com');
     const none = novelQueryLetter({ ...DETAILS, genre: '' }, { ...facts, synopsisIncluded: false, opening: null, words: 0 });
     expect(none).toContain('for my novel, The Harbour Light.');
     expect(none).not.toMatch(/included|words/);

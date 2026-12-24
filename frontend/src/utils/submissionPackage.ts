@@ -13,8 +13,8 @@
  *
  * A stage script goes to theatres and contests instead: its letter is a cover
  * letter, and the playwright's production resume goes with it
- * (utils/playSubmission). A novel's package has a synopsis of its own and the
- * opening chapters in place of the script (utils/novelSubmission).
+ * (utils/playSubmission). A novel can go out as its opening chapters rather than
+ * whole, with a synopsis of its own (utils/novelSubmission).
  *
  * The details come from the project's properties and the title page, and the
  * writer can change them for this package.
@@ -49,6 +49,8 @@ export interface SubmissionDetails {
 export interface SubmissionChoices {
   script: boolean;
   onePager: boolean;
+  /** A synopsis as a file of its own, for a novel. */
+  synopsis: boolean;
   letter: boolean;
   /** The playwright's production resume, for a stage script. */
   resume: boolean;

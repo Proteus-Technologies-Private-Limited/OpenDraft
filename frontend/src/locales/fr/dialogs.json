@@ -335,7 +335,7 @@
     "novel": {
       "intro": "Ce que demande en général un agent littéraire : une lettre de présentation, un synopsis et le début du manuscrit, réunis dans un fichier ZIP. Chaque agent a ses exigences : vérifiez ses consignes.",
       "about": "À propos du livre",
-      "opening": "Début du manuscrit",
+      "manuscript": "Le manuscrit",
       "howMuch": "Quelle part du manuscrit",
       "howMany": "Combien",
       "amount": {
@@ -347,7 +347,6 @@
       "synopsisHint": "Toute l’histoire en une page environ, fin comprise",
       "synopsisLong": "La plupart des agents demandent une page, environ 500 mots.",
       "synopsisEmpty": "Ajoutez un synopsis pour l’inclure.",
-      "needsLogline": "Ajoutez un pitch : la lettre est construite autour de lui.",
       "fileType": "Type de fichier",
       "asText": "Texte, à coller dans un e-mail ou un formulaire",
       "letterLong": "Une lettre de présentation devrait tenir sur une page, soit 450 mots au plus environ.",

@@ -1,11 +1,13 @@
 /**
  * What a novel goes out with, for the Submission Package of a Manuscript: a
- * query letter that gives the book's word count, a synopsis on its own, and
- * the opening of the manuscript, as much of it as this agent asks for.
+ * query letter that gives the book's word count, a synopsis on its own if the
+ * agent asks for one, and the manuscript, or as much of its opening as the
+ * agent wants.
  *
- * Agents differ in how they want the pages: attached as a Word file or a PDF,
- * or pasted into the email or a form. So the synopsis and the opening are made
- * in whichever of the three the writer picks.
+ * Agents differ in how they want the pages: attached as a PDF or a Word file,
+ * or pasted into the email or a form. So the synopsis and the manuscript are
+ * made in whichever of the three the writer picks. Both choices are kept on
+ * this device for the next query.
  */
 import type { JSONContent } from '@tiptap/react';
 import type { FormattingTemplate } from '../stores/formattingTypes';
@@ -17,9 +19,7 @@ import { isNonPrintingType } from './nonPrinting';
 import { jsonBlockText } from './nodeText';
 import { elementIdOf } from './pageBreaks';
 import { blankLine, generalLine } from './storyExport';
-import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
-import { formatWordCount, roundWordCount } from './titlePageWordCount';
-import { countWords } from './writingGoals';
+import { formatWordCount, jsonBodyStart, roundWordCount } from './titlePageWordCount';
 import { i18next, t } from '../i18n';
 
 export const OPENING_KINDS = ['chapters', 'pages', 'whole'] as const;
@@ -32,8 +32,40 @@ export interface Opening {
   count: number;
 }
 
-export const NOVEL_FILE_TYPES = ['docx', 'pdf', 'txt'] as const;
+export const NOVEL_FILE_TYPES = ['pdf', 'docx', 'txt'] as const;
 export type NovelFileType = (typeof NOVEL_FILE_TYPES)[number];
+
+export interface NovelChoices {
+  opening: Opening;
+  fileType: NovelFileType;
+}
+
+/** The whole manuscript as a PDF, until the writer chooses otherwise. The count is for when they do. */
+export const DEFAULT_NOVEL_CHOICES: NovelChoices = { opening: { kind: 'whole', count: 3 }, fileType: 'pdf' };
+
+const STORAGE_KEY = 'opendraft:novelSubmission';
+
+/** The choices last made on this device, with anything that is not one left at its default. */
+export function loadNovelChoices(): NovelChoices {
+  const { opening, fileType } = DEFAULT_NOVEL_CHOICES;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    const count = Number(saved?.opening?.count);
+    return {
+      opening: {
+        kind: OPENING_KINDS.includes(saved?.opening?.kind) ? saved.opening.kind : opening.kind,
+        count: Number.isInteger(count) && count >= 1 ? count : opening.count,
+      },
+      fileType: NOVEL_FILE_TYPES.includes(saved?.fileType) ? saved.fileType : fileType,
+    };
+  } catch {
+    return DEFAULT_NOVEL_CHOICES;
+  }
+}
+
+export function saveNovelChoices(choices: NovelChoices): void {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(choices)); } catch { /* storage full or blocked */ }
+}
 
 /** A novel or another book, rather than a short story, which goes to magazines whole. */
 export function isNovelTemplate(template: Pick<FormattingTemplate, 'scriptTypeGroup' | 'titlePageLayout'>): boolean {
@@ -46,14 +78,6 @@ export function isNovelTemplate(template: Pick<FormattingTemplate, 'scriptTypeGr
  */
 export function pageEndBlocks(pagination: Pick<PaginationState, 'breaks'>): number[] {
   return pagination.breaks.filter((b) => !b.isTitlePage).map((b) => b.nodeIndex);
-}
-
-/** Index of the first block after the title page. */
-function bodyStart(nodes: readonly JSONContent[]): number {
-  const region = findTitlePageRegion(
-    nodes.map((node) => titlePageNodeInfo(String(node.type ?? ''), jsonBlockText(node), node.attrs)),
-  );
-  return region.isReal ? region.length : 0;
 }
 
 const elementId = (node: JSONContent) => elementIdOf({ type: node.type, attrs: node.attrs });
@@ -70,7 +94,7 @@ const isHanging = (node: JSONContent) =>
  */
 export function openingDocument(doc: JSONContent, opening: Opening, pageEnds: readonly number[]): JSONContent {
   const nodes = doc.content ?? [];
-  const start = bodyStart(nodes);
+  const start = jsonBodyStart(doc);
   let end = nodes.length;
   if (opening.kind === 'chapters') {
     let chapters = 0;
@@ -85,14 +109,6 @@ export function openingDocument(doc: JSONContent, opening: Opening, pageEnds: re
   // One paragraph longer than the pages asked for: it is all there is to send.
   if (last === start) last = end + 1;
   return { ...doc, content: nodes.slice(0, last) };
-}
-
-/** Words in the manuscript's text, counted as its title page counts them. */
-export function manuscriptWords(doc: JSONContent): number {
-  const nodes = doc.content ?? [];
-  return nodes.slice(bodyStart(nodes))
-    .filter((node) => !isNonPrintingType(node.type))
-    .reduce((sum, node) => sum + countWords(jsonBlockText(node)), 0);
 }
 
 /** A word count rounded and grouped as a manuscript gives it: "85,000". */
@@ -177,7 +193,7 @@ export function novelQueryLetter(details: SubmissionDetails, facts: NovelLetterF
       included === 'whole' ? '' : t('dialogs:submission.novel.letterText.ask'),
       t('dialogs:submission.play.letterText.thanks'),
     ].filter(Boolean).join(' '),
-    [t('dialogs:submission.letterText.closing'), details.author, details.contact].filter(Boolean).join('\n'),
+    [t('dialogs:submission.letterText.closing'), details.author, details.representation || details.contact].filter(Boolean).join('\n'),
   ];
   return `${paragraphs.filter(Boolean).join('\n\n')}\n`;
 }
