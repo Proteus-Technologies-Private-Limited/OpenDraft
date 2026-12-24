@@ -18188,6 +18188,8 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 }
 .sp-cast-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .sp-cast-name-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+/* Wraps within itself, so the remove button after it stays on the row. */
+.sp-cast-name-row > .sp-note { flex: 1 1 0; min-width: 110px; }
 .sp-cast-remove { margin-inline-start: auto; width: 24px; height: 24px; }
 .sp-costume {
   display: flex; align-items: center; gap: 6px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 3px 4px 3px 8px; min-height: 30px;

@@ -23,6 +23,7 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
+import { characterAgesReport } from './characterAgesReport';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
@@ -737,6 +738,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
+  { id: 'character-ages', get label() { return t('messages:reports.characterAges.label'); }, get description() { return t('messages:reports.characterAges.description'); }, build: (input) => characterAgesReport(input) },
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },

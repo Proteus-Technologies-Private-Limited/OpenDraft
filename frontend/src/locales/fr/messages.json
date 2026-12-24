@@ -357,6 +357,18 @@
         "check": "À vérifier"
       }
     },
+    "characterAges": {
+      "label": "Âges des personnages",
+      "description": "L’âge de chaque personnage dans chaque scène, d’après sa date de naissance et la date de la scène",
+      "summary": "Personnages : {{characters}} · Sans date de naissance : {{without}} · Scènes sans date : {{undated}}",
+      "notBorn": "Pas encore né",
+      "aged": "Âge : {{age}}",
+      "noDate": "(sans date)",
+      "columns": {
+        "born": "Naissance",
+        "storyDate": "Date dans l’histoire"
+      }
+    },
     "shotList": {
       "label": "Liste des plans",
       "description": "Chaque plan, scène par scène : sa valeur, son angle, son mouvement, son objectif et son temps d’installation, les personnages qu’il montre, ce qu’ils portent, ce qui y est étiqueté et sa vignette de storyboard",

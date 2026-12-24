@@ -15,6 +15,8 @@ import { collectReportScenes, formatEighths, scheduleScenes, type ReportInput, t
 import { formatSceneDuration } from './scriptTiming';
 import { blankLine, generalLine } from './storyExport';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
+import { ageLabel, ageOn } from './characterAges';
+import { reportSceneDates } from './characterAgesReport';
 import { characterKey } from './nodeText';
 import { t } from '../i18n';
 
@@ -27,7 +29,7 @@ const field = (label: string, value: string): JSONContent[] => (value.trim() ? [
  * details, tagged as Cast, or named in the action) — each with the costumes
  * the scene gives them, and when a change happens.
  */
-function castLines(scene: ReportScene, cast: string[], input: ReportInput, details: ReturnType<typeof readSceneDetails>): string[] {
+function castLines(scene: ReportScene, cast: string[], input: ReportInput, details: ReturnType<typeof readSceneDetails>, date: string | undefined): string[] {
   const profiles = new Map(input.characterProfiles.map((p) => [characterKey(p.name), p]));
   // Someone who speaks under one cue ("SAM (YOUNG)") and is named in the action as SAM is one person, speaking.
   const speaking = new Set(scene.speakers.map(characterKey));
@@ -40,7 +42,9 @@ function castLines(scene: ReportScene, cast: string[], input: ReportInput, detai
       if (!costume) return [];
       return [i > 0 && ref.when.trim() ? t('messages:breakdownSheets.changeWhen', { costume, when: ref.when.trim() }) : costume];
     });
-    const who = scene.speakers.includes(name) ? name : t('messages:breakdownSheets.notSpeaking', { name });
+    const named = scene.speakers.includes(name) ? name : t('messages:breakdownSheets.notSpeaking', { name });
+    const age = ageOn(profiles.get(key)?.birthDate, date);
+    const who = age ? `${named} · ${ageLabel(age)}` : named;
     return costumes.length ? t('messages:breakdownSheets.wearing', { name: who, costumes: costumes.join(', ') }) : who;
   });
 }
@@ -65,7 +69,9 @@ function taggedLines(scene: ReportScene, input: ReportInput): Array<{ category: 
 export function breakdownSheetDocument(input: ReportInput, scriptTitle: string): JSONContent {
   const content: JSONContent[] = [];
   const casts = scheduleScenes(input).map((s) => s.cast);
-  collectReportScenes(input.doc, input.timing).forEach((scene, i) => {
+  const scenes = collectReportScenes(input.doc, input.timing);
+  const dates = reportSceneDates(input, scenes);
+  scenes.forEach((scene, i) => {
     const attrs = input.doc.content?.[scene.nodeIndex]?.attrs ?? {};
     const details = readSceneDetails(attrs[SCENE_DETAILS_ATTR]);
     const title = generalLine(t('messages:breakdownSheets.sheetTitle', { title: scriptTitle }).toUpperCase(), ['bold', 'underline']);
@@ -75,13 +81,15 @@ export function breakdownSheetDocument(input: ReportInput, scriptTitle: string):
     content.push(...field(t('messages:reports.locations.columns.intExt'), scene.prefix));
     content.push(...field(t('messages:breakdownSheets.location'), scene.location));
     content.push(...field(t('messages:breakdownSheets.timeOfDay'), scene.timeOfDay));
+    // A date is worth a line where the writer or the heading gives one; one carried from another scene is not.
+    if (dates[i] && dates[i].source !== 'scene') content.push(...field(t('story:sceneDetails.storyDate'), dates[i].date));
     content.push(...field(t('messages:breakdownSheets.length'), t('messages:breakdownSheets.lengthValue', {
       pages: formatEighths(scene.eighths), time: formatSceneDuration(scene.seconds),
     })));
     content.push(...field(t('messages:breakdownSheets.synopsis'), typeof attrs.synopsis === 'string' ? attrs.synopsis : ''));
     content.push(...field(t('messages:breakdownSheets.setting'), details.setting));
 
-    const cast = castLines(scene, casts[i] ?? scene.speakers, input, details);
+    const cast = castLines(scene, casts[i] ?? scene.speakers, input, details, dates[i]?.date);
     const tagged = taggedLines(scene, input);
     const sections = [
       ...(cast.length ? [{ category: t('messages:breakdownSheets.cast'), items: cast }] : []),

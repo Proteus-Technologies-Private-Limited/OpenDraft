@@ -7,6 +7,7 @@ import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
+import { cleanStoryDate } from '../utils/characterAges';
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
@@ -830,6 +831,11 @@ export interface CharacterProfile {
    * for SIOBHAN). Optional; absent means the voice reads the name as written.
    */
   pronunciation?: string;
+  /**
+   * When the character was born ("1994", "1994-06-12"), from which their age
+   * in each scene is worked out (utils/characterAges). Optional.
+   */
+  birthDate?: string;
 }
 
 /**
@@ -880,6 +886,8 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   const imageAlts = cleanAltMap(prof.imageAlts);
   if (Object.keys(imageAlts).length) fields.imageAlts = imageAlts;
   if (typeof prof.pronunciation === 'string' && prof.pronunciation.trim()) fields.pronunciation = prof.pronunciation.trim();
+  const birthDate = cleanStoryDate(prof.birthDate);
+  if (birthDate) fields.birthDate = birthDate;
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
