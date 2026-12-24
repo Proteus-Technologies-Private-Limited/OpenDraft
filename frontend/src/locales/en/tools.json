@@ -1005,6 +1005,46 @@
     "contentsHeading": "Contents",
     "aboutAuthorHeading": "About the Author"
   },
+  "printCheck": {
+    "title": "Check a Print PDF",
+    "intro": "Finds what print services most often send back: low-resolution pictures, missing bleed, narrow margins and fonts that are not embedded. Use the inside pages, not the cover. The file stays on this device.",
+    "choose": "Choose PDF…",
+    "afterExport": "Check the PDF for KDP and IngramSpark",
+    "progress": "Checking page {{page}} of {{total}}…",
+    "service": "Print service",
+    "bookSize": "Book size",
+    "sizes": {
+      "none": "{{width}} × {{height}} in, no bleed",
+      "outer": "{{width}} × {{height}} in, with bleed",
+      "all": "{{width}} × {{height}} in, bleed on all four sides"
+    },
+    "ready": "Nothing here that {{service}} would refuse.",
+    "needsFixing": "{{service}} may refuse this file.",
+    "levels": {
+      "fix": "To fix",
+      "advice": "Worth improving",
+      "ok": "Fine"
+    },
+    "pages": "Pages in the file: {{pages}}",
+    "limits": "This checks the file against the service's published rules. Order a printed proof before you publish.",
+    "findings": {
+      "locked": "The PDF is protected. Save it again without a password or restrictions.",
+      "pageCount": "Number of pages: {{total}}. {{service}} prints books of {{min}} to {{max}} pages, and fewer on some paper and sizes.",
+      "mixedSizes": "Some pages are not the same size as the first one.",
+      "fonts": "Fonts not embedded in the file: {{fonts}}",
+      "fontsOk": "Every font is embedded.",
+      "resolution": "Some pictures print below 300 dpi. The lowest is {{dpi}} dpi. Use a larger original or print the picture smaller.",
+      "resolutionOk": "Every picture prints at 300 dpi or more.",
+      "noPictures": "There are no pictures.",
+      "bleedSpine": "The pages have bleed on the spine side too, where there should be none. Make them {{width}} × {{height}} in.",
+      "bleedMissing": "Artwork runs to the edge of the page, but the page has no bleed. Make every page {{width}} × {{height}} in and extend the artwork to fill it.",
+      "bleedShort": "Artwork crosses the trim line but stops before the edge of the page. Extend it to the edge.",
+      "bleedOk": "Bleed is set up correctly.",
+      "gutter": "Something is {{found}} in from the spine. {{service}} asks for {{needed}} in or more in a book this long.",
+      "margin": "Something is {{found}} in from an outside, top or bottom edge. {{service}} asks for {{needed}} in or more.",
+      "marginsOk": "The spine and outside margins are wide enough."
+    }
+  },
   "teleprompter": {
     "title": "Teleprompter",
     "play": "Play",

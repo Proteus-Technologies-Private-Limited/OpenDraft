@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import BookDetailsDialog from './BookDetailsDialog';
+import PrintCheckDialog, { type PrintCheckFile } from './PrintCheckDialog';
 import { showToast } from './Toast';
 import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
@@ -26,7 +27,7 @@ import { writerLanguage } from '../utils/documentLanguage';
 
 type Format = 'epub' | 'pdf';
 
-interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean }
+interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean; checkPrint: boolean }
 
 const LAYOUT_KEY = 'opendraft-book-export';
 /**
@@ -35,7 +36,7 @@ const LAYOUT_KEY = 'opendraft-book-export';
  */
 export const BOOK_MATTER_KEY = 'opendraft.book';
 const DEFAULTS: Remembered = {
-  format: 'pdf', trim: '5.5x8.5', rectoChapters: true,
+  format: 'pdf', trim: '5.5x8.5', rectoChapters: true, checkPrint: true,
   chapterStyle: 'classic', ornament: 'asterisks', dropCaps: true, contents: true,
 };
 
@@ -74,6 +75,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
   const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  /** The book just exported, on its way to the print checks. */
+  const [exported, setExported] = useState<PrintCheckFile | null>(null);
   const detailsNeedFixing = Object.keys(bookDetailProblems(readBookDetails())).length > 0;
   const set = <K extends keyof Remembered>(key: K, value: Remembered[K]) => setOpts((o) => ({ ...o, [key]: value }));
   const chapters = book.sections.filter((s) => s.kind === 'chapter' && s.title).length;
@@ -119,6 +122,10 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
           trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language,
         });
         await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+        if (opts.checkPrint) {
+          setExported({ name: `${name}.pdf`, bytes: bytes.buffer as ArrayBuffer });
+          return;
+        }
       }
       onClose();
     } catch (err) {
@@ -142,6 +149,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       />
     </label>
   );
+
+  if (exported) return <PrintCheckDialog file={exported} onClose={onClose} />;
 
   return (<>
     <ModalOverlay className="dialog-overlay" onClick={close}>
@@ -203,6 +212,12 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
               <label className="pdf-export-check">
                 <input type="checkbox" checked={opts.rectoChapters} onChange={(e) => set('rectoChapters', e.target.checked)} />
                 <span>{t('bookExport.rectoChapters')}</span>
+              </label>
+            )}
+            {opts.format === 'pdf' && (
+              <label className="pdf-export-check">
+                <input type="checkbox" checked={opts.checkPrint} onChange={(e) => set('checkPrint', e.target.checked)} />
+                <span>{t('printCheck.afterExport')}</span>
               </label>
             )}
           </div>

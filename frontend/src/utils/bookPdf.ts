@@ -20,6 +20,7 @@ import {
 import type { Run } from './nodeText';
 import { hasRtl } from './bidi';
 import { bookSerifCovers, embedBookSerif, embedUnicodeFonts, requiredUnicodeFaces, type StyledText } from './pdfUnicodeFont';
+import { kdpGutter } from './printCheck';
 import { addBookmarks, setDocumentInfo, type PdfBookmark } from './pdfDocumentInfo';
 
 export interface TrimSize { id: string; width: number; height: number }
@@ -101,7 +102,17 @@ export function isRtlParagraph(runs: Run[]): boolean {
   return false;
 }
 
+/** Spine margin in inches: enough for any book of up to 700 pages. */
+const GUTTER = 0.75;
+
+/** The book laid out, with the wider spine margin the longest books need once their length is known. */
 export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): BookPdfLayout {
+  const laid = layoutWithGutter(book, opts, measure, GUTTER);
+  const needed = kdpGutter(laid.pages.length);
+  return needed > GUTTER ? layoutWithGutter(book, opts, measure, needed) : laid;
+}
+
+function layoutWithGutter(book: Book, opts: BookPdfOptions, measure: Measure, gutter: number): BookPdfLayout {
   const { trim, layout, matter, labels } = opts;
   const pageW = trim.width * PT;
   const pageH = trim.height * PT;
@@ -110,7 +121,7 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
   const leading = Math.round(size * 1.36 * 10) / 10;
   const top = 0.75 * PT;
   const bottom = pageH - 0.75 * PT;
-  const inside = 0.75 * PT;
+  const inside = gutter * PT;
   const outside = 0.55 * PT;
   const textW = pageW - inside - outside;
   const indent = size * 1.5;
@@ -413,7 +424,7 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
   return { pages, bodyStart, sectionPages };
 }
 
-/** Running heads and folios: the furniture of every body page with text on it. */
+/** Running heads and folios: the furniture of every body page with text on it, half an inch or more from the trim. */
 export function pageFurniture(layout: BookPdfLayout, book: Book, trim: TrimSize): Array<Op[]> {
   const pageW = trim.width * PT;
   const pageH = trim.height * PT;
@@ -421,10 +432,10 @@ export function pageFurniture(layout: BookPdfLayout, book: Book, trim: TrimSize)
     if (p.front || i < layout.bodyStart || !p.ops.length) return [];
     const ops: Op[] = [];
     const folio = String(i - layout.bodyStart + 1);
-    ops.push({ t: 'text', x: pageW / 2, y: pageH - 0.45 * PT, text: folio, size: 9, bold: false, italic: false, underline: false });
+    ops.push({ t: 'text', x: pageW / 2, y: pageH - 0.52 * PT, text: folio, size: 9, bold: false, italic: false, underline: false });
     if (!p.opening) {
       const head = (i % 2 === 1 ? book.author || book.title : book.title).toLocaleUpperCase();
-      ops.push({ t: 'text', x: pageW / 2, y: 0.5 * PT, text: head, size: 8, bold: false, italic: false, underline: false });
+      ops.push({ t: 'text', x: pageW / 2, y: 0.6 * PT, text: head, size: 8, bold: false, italic: false, underline: false });
     }
     return ops;
   });

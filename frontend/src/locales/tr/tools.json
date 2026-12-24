@@ -1005,6 +1005,46 @@
     "contentsHeading": "İçindekiler",
     "aboutAuthorHeading": "Yazar Hakkında"
   },
+  "printCheck": {
+    "title": "Baskı PDF'ini Denetle",
+    "intro": "Baskı hizmetlerinin en sık geri çevirdiği sorunları bulur: düşük çözünürlüklü resimler, eksik taşma payı, dar kenar boşlukları ve gömülmemiş yazı tipleri. Kapağı değil, iç sayfaları kullanın. Dosya bu cihazda kalır.",
+    "choose": "PDF seç…",
+    "afterExport": "PDF'i KDP ve IngramSpark için denetle",
+    "progress": "Sayfa {{page}} / {{total}} denetleniyor…",
+    "service": "Baskı hizmeti",
+    "bookSize": "Kitap boyutu",
+    "sizes": {
+      "none": "{{width}} × {{height}} inç, taşma payı yok",
+      "outer": "{{width}} × {{height}} inç, taşma paylı",
+      "all": "{{width}} × {{height}} inç, dört kenarda taşma payı"
+    },
+    "ready": "Burada {{service}} tarafından reddedilecek bir şey yok.",
+    "needsFixing": "{{service}} bu dosyayı reddedebilir.",
+    "levels": {
+      "fix": "Düzeltilecek",
+      "advice": "İyileştirilebilir",
+      "ok": "Uygun"
+    },
+    "pages": "Dosyadaki sayfalar: {{pages}}",
+    "limits": "Dosya, hizmetin yayımladığı kurallara göre denetlenir. Yayımlamadan önce basılı bir prova isteyin.",
+    "findings": {
+      "locked": "PDF korumalı. Parola ve kısıtlama olmadan yeniden kaydedin.",
+      "pageCount": "Sayfa sayısı: {{total}}. {{service}} {{min}} ile {{max}} sayfa arasındaki kitapları basar; bazı kâğıt ve boyutlarda sınır daha düşüktür.",
+      "mixedSizes": "Bazı sayfaların boyutu ilk sayfayla aynı değil.",
+      "fonts": "Dosyaya gömülmemiş yazı tipleri: {{fonts}}",
+      "fontsOk": "Tüm yazı tipleri gömülü.",
+      "resolution": "Bazı resimler 300 dpi'nin altında basılıyor. En düşüğü {{dpi}} dpi. Daha büyük bir özgün resim kullanın ya da resmi daha küçük basın.",
+      "resolutionOk": "Her resim 300 dpi veya üzerinde basılıyor.",
+      "noPictures": "Resim yok.",
+      "bleedSpine": "Sayfalarda sırt tarafında da taşma payı var; orada olmamalı. Sayfaları {{width}} × {{height}} inç yapın.",
+      "bleedMissing": "Bir görsel sayfanın kenarına kadar uzanıyor ama sayfada taşma payı yok. Tüm sayfaları {{width}} × {{height}} inç yapın ve görseli sayfayı dolduracak kadar genişletin.",
+      "bleedShort": "Bir görsel kesim çizgisini aşıyor ama sayfanın kenarına ulaşmıyor. Kenara kadar uzatın.",
+      "bleedOk": "Taşma payı doğru ayarlanmış.",
+      "gutter": "Bir öğe sırttan {{found}} inç uzakta. {{service}} bu uzunlukta bir kitap için en az {{needed}} inç ister.",
+      "margin": "Bir öğe dış, üst veya alt kenardan {{found}} inç uzakta. {{service}} en az {{needed}} inç ister.",
+      "marginsOk": "Sırt ve dış kenar boşlukları yeterince geniş."
+    }
+  },
   "teleprompter": {
     "title": "Prompter",
     "play": "Oynat",

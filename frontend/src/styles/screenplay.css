@@ -18373,6 +18373,17 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .book-details-links button:hover, .book-details-subject button:hover { background: var(--fd-menu-hover); }
 .book-details-dialog .book-details-error { margin: 0; padding: 10px 20px 0; }
 .book-details-actions { flex-wrap: wrap; }
+
+/* File → Export → Book → Check a Print PDF */
+.print-check-dialog { max-width: 560px; }
+.print-check-dialog .pdf-export-body { gap: 12px; }
+.print-check-dialog progress { width: 100%; accent-color: var(--fd-accent); }
+.print-check-file, .print-check-verdict { margin: 0; font-size: 14px; color: var(--fd-text); overflow-wrap: anywhere; }
+.print-check-verdict { font-weight: 600; }
+.print-check-group h3 { margin: 0 0 4px; font-size: 14px; color: var(--fd-text); }
+.print-check-group.fix h3 { color: var(--fd-error-text); }
+.print-check-group ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--fd-text); }
+.print-check-pages { display: block; font-size: 13px; color: var(--fd-text-muted); }
 @media (max-width: 520px) {
   .book-details-dialog .pdf-export-field { flex-direction: column; align-items: stretch; gap: 4px; }
   .book-details-dialog .pdf-export-field > span { flex: none; }

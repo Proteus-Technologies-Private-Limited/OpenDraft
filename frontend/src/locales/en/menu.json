@@ -245,7 +245,9 @@
     "exportDubbing": "Dialogue List and Dubbing Pack…",
     "exportDubbingTip": "Every line with timecodes, a glossary of names and a script to record from, for subtitling and dubbing",
     "bookDetails": "Book Details (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites"
+    "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites",
+    "printCheck": "Check a Print PDF…",
+    "printCheckTip": "Look through a book's PDF for what KDP or IngramSpark would refuse"
   },
   "edit": {
     "edit": "Edit",

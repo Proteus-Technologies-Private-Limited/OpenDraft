@@ -250,7 +250,9 @@
     "exportDubbing": "Lista de diálogos e pacote de dublagem…",
     "exportDubbingTip": "Cada fala com códigos de tempo, um glossário de nomes e um roteiro para gravar, para legendagem e dublagem",
     "bookDetails": "Dados do livro (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Editar ISBN, série, assuntos e descrição do livro, e exportá-los para lojas e sites"
+    "bookDetailsTip": "Editar ISBN, série, assuntos e descrição do livro, e exportá-los para lojas e sites",
+    "printCheck": "Verificar um PDF para impressão…",
+    "printCheckTip": "Procurar no PDF de um livro o que KDP ou IngramSpark recusaria"
   },
   "edit": {
     "edit": "Editar",

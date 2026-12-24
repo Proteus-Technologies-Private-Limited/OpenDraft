@@ -1045,6 +1045,46 @@
     "contentsHeading": "Sumário",
     "aboutAuthorHeading": "Sobre o autor"
   },
+  "printCheck": {
+    "title": "Verificar um PDF para impressão",
+    "intro": "Procura o que os serviços de impressão mais costumam recusar: imagens de baixa resolução, falta de sangria, margens estreitas e fontes não incorporadas. Use as páginas internas, não a capa. O arquivo não sai deste dispositivo.",
+    "choose": "Escolher PDF…",
+    "afterExport": "Verificar o PDF para KDP e IngramSpark",
+    "progress": "Verificando a página {{page}} de {{total}}…",
+    "service": "Serviço de impressão",
+    "bookSize": "Tamanho do livro",
+    "sizes": {
+      "none": "{{width}} × {{height}} pol., sem sangria",
+      "outer": "{{width}} × {{height}} pol., com sangria",
+      "all": "{{width}} × {{height}} pol., sangria nos quatro lados"
+    },
+    "ready": "Não há nada aqui que {{service}} recusaria.",
+    "needsFixing": "{{service}} pode recusar este arquivo.",
+    "levels": {
+      "fix": "A corrigir",
+      "advice": "Pode melhorar",
+      "ok": "Correto"
+    },
+    "pages": "Páginas do arquivo: {{pages}}",
+    "limits": "O arquivo é comparado com as regras publicadas pelo serviço. Peça uma prova impressa antes de publicar.",
+    "findings": {
+      "locked": "O PDF está protegido. Salve-o novamente sem senha nem restrições.",
+      "pageCount": "Número de páginas: {{total}}. {{service}} imprime livros de {{min}} a {{max}} páginas, e menos em alguns papéis e tamanhos.",
+      "mixedSizes": "Algumas páginas não têm o mesmo tamanho da primeira.",
+      "fonts": "Fontes não incorporadas ao arquivo: {{fonts}}",
+      "fontsOk": "Todas as fontes estão incorporadas.",
+      "resolution": "Algumas imagens são impressas abaixo de 300 dpi. A mais baixa tem {{dpi}} dpi. Use um original maior ou imprima a imagem menor.",
+      "resolutionOk": "Todas as imagens são impressas a 300 dpi ou mais.",
+      "noPictures": "Não há imagens.",
+      "bleedSpine": "As páginas também têm sangria no lado da lombada, onde não deve haver. Deixe-as com {{width}} × {{height}} pol.",
+      "bleedMissing": "Há arte que chega à borda da página, mas a página não tem sangria. Deixe todas as páginas com {{width}} × {{height}} pol. e estenda a arte para preenchê-las.",
+      "bleedShort": "Há arte que passa da linha de corte, mas para antes da borda da página. Estenda-a até a borda.",
+      "bleedOk": "A sangria está configurada corretamente.",
+      "gutter": "Há algo a {{found}} pol. da lombada. {{service}} pede {{needed}} pol. ou mais em um livro deste tamanho.",
+      "margin": "Há algo a {{found}} pol. da borda externa, superior ou inferior. {{service}} pede {{needed}} pol. ou mais.",
+      "marginsOk": "As margens da lombada e externas são suficientes."
+    }
+  },
   "teleprompter": {
     "title": "Teleponto",
     "play": "Reproduzir",
