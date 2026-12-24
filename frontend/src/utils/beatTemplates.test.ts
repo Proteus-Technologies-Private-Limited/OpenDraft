@@ -48,6 +48,17 @@ describe('addTemplate', () => {
     expect(board.beats.filter((b) => b.columnId === board.beatColumns[0].id)).toHaveLength(5);
   });
 
+  it('lays out the ten Snowflake steps in order, column by column', () => {
+    const snowflake = STRUCTURE_TEMPLATES.find((t) => t.id === 'snowflake')!;
+    const board = addTemplate(snowflake, { beatColumns: [], beats: [] }, text);
+    expect(board.beatColumns.map((c) => c.title)).toEqual(['Sum It Up', 'Expand It', 'Scenes']);
+    expect(board.beats.map((b) => b.title)).toEqual([
+      'One Sentence', 'One Paragraph', 'Character Summaries',
+      'One Page', 'The Characters’ Stories', 'Full Synopsis', 'Character Details',
+      'Scene List', 'Scene Notes', 'First Draft',
+    ]);
+  });
+
   it('keeps what is on the board and adds after it', () => {
     const existing = { beatColumns: [column('a', 0), column('b', 3)], beats: [beat('x', 'a', 400)] };
     const threeAct = STRUCTURE_TEMPLATES.find((t) => t.id === 'threeAct')!;

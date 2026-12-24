@@ -7,7 +7,7 @@
 import { t } from '../i18n';
 import { findRevisionColor } from './revisionColors';
 import { ELEMENT_LABELS } from '../stores/editorStore';
-import { ELEMENT_DESCRIPTIONS } from '../stores/formattingTypes';
+import { ELEMENT_DESCRIPTIONS, TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL } from '../stores/formattingTypes';
 
 /** Translated label for a built-in element id; the English constant for anything else. */
 export function elementLabel(id: string, fallback?: string): string {
@@ -29,6 +29,9 @@ export function elementLabel(id: string, fallback?: string): string {
       case 'section': return t('editor:elements.section');
       case 'note': return t('editor:elements.note');
       case 'titlePage': return t('editor:elements.titlePage');
+      // A template can rename it, as it can any element of its own.
+      case TEXT_MESSAGE_ID:
+        return !fallback || fallback === TEXT_MESSAGE_LABEL || fallback === id ? t('editor:elements.textMessage') : fallback;
       default: return fallback ?? ELEMENT_LABELS[id] ?? id;
     }
   } catch (err) {
@@ -54,6 +57,7 @@ export function elementDescription(id: string): string | undefined {
       case 'section': return t('editor:elementDescriptions.section');
       case 'note': return t('editor:elementDescriptions.note');
       case 'avBlock': return t('editor:elementDescriptions.avBlock');
+      case TEXT_MESSAGE_ID: return t('editor:elementDescriptions.textMessage');
       default: return ELEMENT_DESCRIPTIONS[id];
     }
   } catch (err) {
@@ -114,6 +118,7 @@ export function templatePlaceholder(raw: string): string {
       case 'Dialogue...': return t('editor:placeholders.dialogue');
       case 'Text...': return t('editor:placeholders.general');
       case 'Lyrics...': return t('editor:placeholders.lyrics');
+      case 'NAME: Message...': return t('editor:placeholders.textMessage');
       case 'Cast...': return t('editor:placeholders.castList');
       case 'Body text...': return t('editor:placeholders.bodyText');
       case 'Prose...': return t('editor:placeholders.prose');

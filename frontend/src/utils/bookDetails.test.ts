@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
 import { bookDetailProblems, bookFacts, normalizeBookDetails, parseIsbn, type BookDetails } from './bookDetails';
-import { bookAuthors, bookToJsonLd, bookToOnix, epubDetails, epubIdentifier, onixMissing, type BookMetadata } from './bookMetadata';
+import { bookAuthors, bookToJsonLd, bookToOnix, epubDetails, epubIdentifier, narratorCredit, onixMissing, type BookMetadata } from './bookMetadata';
 import { bookToEpub } from './bookEpub';
 import { proseToEpub } from './epubExporter';
 
@@ -19,7 +19,7 @@ const full = (change: Partial<BookDetails> = {}): BookDetails => normalizeBookDe
 });
 const metadata = (change: Partial<BookDetails> = {}, book: Partial<BookMetadata> = {}): BookMetadata => ({
   title: 'The Lamp', author: 'Ada Wren and Bo Li', language: 'pt-BR', facts: bookFacts(full(change)),
-  adviceText: 'Content warnings: violence', ...book,
+  adviceText: 'Content warnings: violence', narratorText: narratorCredit(bookFacts(full(change)).narration), ...book,
 });
 const now = new Date('2026-12-23T12:00:00Z');
 
@@ -130,6 +130,49 @@ describe('bookToOnix', () => {
   it('says what it cannot be written without', () => {
     expect(onixMissing(metadata())).toEqual([]);
     expect(onixMissing(metadata({ isbnEbook: '', isbnPaperback: 'x', publisher: ' ' }))).toEqual(['isbn', 'publisher']);
+  });
+});
+
+describe('the audiobook', () => {
+  const audio = (change: Partial<BookDetails>) => metadata({ isbnAudiobook: '9780804429573', ...change });
+  /** The audiobook's own record. */
+  const record = (change: Partial<BookDetails>) => bookToOnix(audio(change), now).split('<Product>').find((r) => r.includes('opendraft.9780804429573'))!;
+
+  it('needs to know what reads when a narrator is named, and whose voice a copy is', () => {
+    expect(bookDetailProblems(full({ narratorName: 'Sam Reed' }))).toEqual({ narration: 'narration' });
+    expect(bookDetailProblems(full({ narration: 'replica' }))).toEqual({ narratorName: 'narratorName' });
+    expect(bookDetailProblems(full({ narration: 'ai' }))).toEqual({});
+    expect(normalizeBookDetails({ narration: 'robot', abridged: 'yes' })).toMatchObject({ narration: '', abridged: false });
+  });
+
+  it('is an audio record that says a person reads it, and only there', () => {
+    const xml = bookToOnix(audio({ narration: 'human', narratorName: 'Sam Reed' }), now);
+    expect(xml.match(/E07/g)).toHaveLength(1);
+    const own = record({ narration: 'human', narratorName: 'Sam Reed' });
+    expect(own).toContain('<ProductForm>AJ</ProductForm>');
+    expect(own).toContain('<PrimaryContentType>01</PrimaryContentType>');
+    expect(own).toContain('<SequenceNumber>3</SequenceNumber><ContributorRole>E07</ContributorRole><PersonName>Sam Reed</PersonName>');
+    expect(own).toContain('<EditionType>UBR</EditionType>');
+    expect(record({ abridged: true })).toContain('<EditionType>ABR</EditionType>');
+  });
+
+  it('labels an AI voice and an authorized replica with their own codes', () => {
+    expect(record({ narration: 'ai' })).toContain('<ContributorRole>E07</ContributorRole><UnnamedPersons>07</UnnamedPersons></Contributor>');
+    expect(record({ narration: 'ai', narratorName: 'Amir' }))
+      .toContain('<UnnamedPersons>07</UnnamedPersons><AlternativeName><NameType>07</NameType><PersonName>Amir</PersonName></AlternativeName>');
+    expect(record({ narration: 'replica', narratorName: 'Sam Reed' }))
+      .toContain('<UnnamedPersons>08</UnnamedPersons><AlternativeName><NameType>04</NameType><PersonName>Sam Reed</PersonName></AlternativeName>');
+  });
+
+  it('is an edition in JSON-LD, with or without an ISBN', () => {
+    const editions = (change: Partial<BookDetails>) => JSON.parse(bookToJsonLd(metadata({ narration: 'ai', narratorName: 'Amir', ...change }))).workExample;
+    const own = { '@type': 'Audiobook', bookFormat: 'https://schema.org/AudiobookFormat', readBy: { '@type': 'Person', name: 'Amir (AI voice)' }, abridged: false };
+    expect(editions({})).toHaveLength(3);
+    expect(editions({})[2]).toEqual(own);
+    expect(editions({ isbnAudiobook: '9780804429573' })[2]).toEqual({ ...own, isbn: '9780804429573' });
+    // Alone, it is still one edition: the book does not become an audiobook.
+    const only = JSON.parse(bookToJsonLd(metadata({ narration: 'ai', narratorName: 'Amir', isbnEbook: '', isbnPaperback: '' })));
+    expect(only).toMatchObject({ '@type': 'Book', workExample: [own] });
   });
 });
 

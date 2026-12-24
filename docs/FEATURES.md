@@ -20,11 +20,12 @@ A complete list of features in OpenDraft.
 - **Podcast format** -- Scripted podcast and audio fiction, with every line of dialogue numbered for the recording session and FX and music cues numbered on their own
 - **BBC radio formats** -- BBC Radio Drama (Scene Style) and BBC Radio Sitcom (Cue Style): A4, numbered speeches beside the character name, F/X, GRAMS and ATMOS cues
 - **Comic Book format** -- Full comic and graphic novel scripts: pages spelled out (PAGE ONE), panels numbered on each page, captions and balloons lettered across the page
+- **Hook and paywall markers** -- In a Vertical Series, mark the lines that hook the viewer and the episode the paywall comes before; the Episodes report lists every episode's running time, hooks and free or paid side
 - **Alternates** -- Keep other versions of a line of dialogue or action, or of a whole scene, beside it and switch between them; only the version showing prints and exports. During a live collaboration session the version shown stays editable, but adding, switching or deleting versions waits until the session ends (or you leave it), so two people switching at once cannot duplicate text
 - **Distraction-free writing** -- Clean, focused interface with minimal chrome
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
-- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics with words and pages over any period, kept on your device only
+- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints of any length or until a set time, with breaks in between, a sound when time is up and an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics with words and pages over any period, kept on your device only
 - **Authorship Record** -- Script Statistics → Words Written → Authorship record saves a dated PDF of a saved script's writing sessions, words per day, check-ins with their version ids, Who Wrote What and a SHA-256 fingerprint of its text, made on the device with no network and no AI; it states that it is the writer's own record, not proof of authorship
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
 - **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
@@ -35,13 +36,13 @@ A complete list of features in OpenDraft.
 
 - **Beat Board & Index Cards** -- Visual story planning with drag-and-drop scene organization; Index Cards opens as a view that fills the writing area, with a page-or-time scene timeline under the cards
 - **Printed Index Cards** -- Every scene on a card (number in its colour, heading, synopsis, length and screen time) printed or saved as a PDF: on 3 × 5 or A6 card stock, or four to a sheet of plain paper to cut out
-- **Story Structure Templates** -- Start the Beat Board from the Three-Act Structure, a Fifteen-Beat Sheet, the Hero's Journey, the Story Circle, Eight Sequences or Five Acts, in your own language
+- **Story Structure Templates** -- Start the Beat Board from the Three-Act Structure, a Fifteen-Beat Sheet, the Hero's Journey, the Story Circle, Eight Sequences, Five Acts or the Snowflake Method, in your own language
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
 - **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
 - **Act and Sequence Colors** -- Give each act and sequence a colour in the Navigator's Structure tab, then see them as bands in the script's left margin, beside each scene in the Navigator, and in the PDF (View → Highlights → Act and Sequence Colors)
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline
 - **Setups & Payoffs** -- Mark a script note as a setup or as the payoff of one; Script Health flags setups that never pay off and payoffs with no setup, and the Story Timeline draws the links
-- **Character Profiles** -- Track characters with role types, highlight colors, rich descriptions and named costumes with reference images; one character at a time on Profile, Story, Voice, Relationships and Scenes tabs, where Scenes lists every scene they are in with the location, look, costumes in order and who else is there
+- **Character Profiles** -- Track characters with role types, highlight colors, rich descriptions and named costumes with reference images; one character at a time on Profile, Story, Voice, Relationships and Scenes tabs, where Scenes lists every scene they are in with the location, look, costumes in order and who else is there; the Story tab has sets of interview questions to answer in the character's voice
 - **Global Character Rename** -- Rename a character everywhere in one undoable step: cues keep their extensions, the profile, relationships and Cast tags follow, and mentions in action and dialogue are offered for review
 - **Dialogue Tuner** -- Every line one character speaks, in order and with the line before for context, editable in place and playable in Table Read
 - **Casting / Reference Images** -- Attach headshots or reference images to characters
@@ -95,7 +96,8 @@ A complete list of features in OpenDraft.
 - **OpenDraft (.odraft)** -- Lossless export: the script plus its notes, tags, beats, character profiles and images
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
 - **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
-- **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD
+- **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD. For an audiobook, its ISBN and whether a person, an AI voice or an authorized voice replica reads it
+- **Audiobook Narration Script** -- A manuscript set out for recording, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, a pronunciation guide, names still to check and character notes (File → Export → Book → Audiobook Narration Script…)
 - **Highland (.highland), WriterDuet (.wdz), Celtx (.celtx)** -- Import, for writers switching from those apps
 - **Open in place** -- Edit a `.fdx`, `.fountain`, `.fadein`, `.osf`, `.odraft` or `.txt` where it lives and save straight back to it, on desktop and mobile
 
@@ -169,7 +171,9 @@ A complete list of features in OpenDraft.
 Enable Dictation in Settings → Add-ons to add Tools → Dictation. Choose Local
 Whisper where microphone capture is supported, browser speech recognition, or
 device speech services on iOS/Android. Native Android offers only its device
-engine; native Linux WebKit capture is unsupported. Review the transcript before inserting.
+engine; native Linux WebKit capture is unsupported. Review the transcript before inserting,
+or choose a push-to-talk shortcut to hold while speaking straight into the script.
+Names of characters and places in the script are recognised and spelled the script's way.
 Opt-in English commands start scenes and named character cues. Local audio stays
 on-device; platform/browser providers may process it remotely. See
 [Dictation](DICTATION.md) for usage, limits and the remaining native-device checks.

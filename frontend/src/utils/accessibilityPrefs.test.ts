@@ -120,6 +120,19 @@ describe('more time between lines and in sprints', () => {
     expect(sprint.durationMs).toBe(900_000);
     useWritingGoalsStore.getState().endSprint();
   });
+
+  it('moves a sprint with breaks on to its break, and ends after the last sprint', async () => {
+    const { useWritingGoalsStore } = await import('../stores/writingGoalsStore');
+    const store = useWritingGoalsStore.getState();
+    store.startSprint(10, false, 0, { minutes: 5, rounds: 2 });
+    expect(store.advanceSprint(600_000)).toMatchObject({ endsAt: 900_000, rounds: { round: 2, of: 2, onBreak: true } });
+    expect(store.advanceSprint(900_000)).toMatchObject({ endsAt: 1_500_000, rounds: { round: 2, onBreak: false } });
+    expect(store.advanceSprint(1_500_000)).toBeNull();
+    expect(useWritingGoalsStore.getState().sprint).toBeNull();
+    store.startSprint(10, false, 0, { minutes: 0, rounds: 4 });
+    expect(useWritingGoalsStore.getState().sprint!.rounds).toBeUndefined();
+    store.endSprint();
+  });
 });
 
 describe('reading fonts', () => {

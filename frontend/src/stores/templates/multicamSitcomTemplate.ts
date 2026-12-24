@@ -11,7 +11,7 @@
  */
 
 import type { FormattingTemplate, StarterNode } from '../formattingTypes';
-import { rule, disabled, outlineRules, avBlockRule } from './_helpers';
+import { rule, disabled, outlineRules, avBlockRule, textMessageRule } from './_helpers';
 
 export const MULTICAM_SITCOM_ID = '__multicam_sitcom__';
 
@@ -133,6 +133,7 @@ export const MULTICAM_SITCOM_TEMPLATE: FormattingTemplate = {
       nextOnEnter: 'newAct',
       placeholder: 'SHOW TITLE',
     }),
+    ...textMessageRule(),
     ...outlineRules(),
     // A two-column AV body, off by default in this format but present in the
     // Template Editor so a user template built on it can switch it on. See

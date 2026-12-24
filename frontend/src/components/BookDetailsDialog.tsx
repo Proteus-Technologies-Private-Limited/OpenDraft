@@ -14,6 +14,7 @@ import type { JSONContent } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
+import NarrationFields from './NarrationFields';
 import { showToast } from './Toast';
 import { openExternal } from '../services/platform';
 import { pluginRegistry } from '../plugins/registry';
@@ -151,6 +152,11 @@ const BookDetailsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
 
           {ISBN_FIELDS.map(({ field }) => <React.Fragment key={field}>{input(field, { inputMode: 'text', dir: 'ltr' })}</React.Fragment>)}
           <p className="pdf-export-hint">{t('bookDetails.isbnHint')}</p>
+          <NarrationFields details={details} onChange={set} problemText={problemText} />
+          <label className="pdf-export-check">
+            <input type="checkbox" checked={details.abridged} onChange={(e) => set('abridged', e.target.checked)} />
+            <span>{t('bookDetails.abridged')}</span>
+          </label>
           {input('publisher', { placeholder: t('bookDetails.publisherPlaceholder') })}
           {input('publishedOn', { type: 'date' })}
           <label className="pdf-export-field">
