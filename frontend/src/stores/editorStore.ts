@@ -555,7 +555,7 @@ export function resolveHFFields(
     .replace(/\{page\}/gi, String(pageNum))
     .replace(/\{pages\}/gi, String(totalPages))
     .replace(/\{title\}/gi, title)
-    .replace(/\{date\}/gi, new Date().toLocaleDateString())
+    .replace(/\{date\}/gi, () => new Date().toLocaleDateString())
     .replace(/\{revision\}/gi, revisionColor);
 }
 
