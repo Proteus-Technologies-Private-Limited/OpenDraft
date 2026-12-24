@@ -189,6 +189,25 @@
       "shot_many": "{{count}} de planos",
       "shot_other": "{{count}} planos"
     },
+    "elements": {
+      "label": "Relatório de elementos",
+      "description": "Todos os elementos em ordem, com a cena, o tipo e o número do elemento quando o formato os numera",
+      "columns": {
+        "order": "Ordem",
+        "number": "Nº do elemento",
+        "scene": "Cena",
+        "element": "Elemento",
+        "text": "Texto"
+      }
+    },
+    "text": {
+      "label": "Relatório de texto",
+      "description": "O texto de cada cena na ordem de leitura, para tradução ou legendagem",
+      "columns": {
+        "heading": "Cabeçalho de cena",
+        "words": "Palavras"
+      }
+    },
     "scenes": {
       "label": "Relatório de cenas",
       "description": "Cada cena com sua locação, duração, tempo de tela e quem fala",
