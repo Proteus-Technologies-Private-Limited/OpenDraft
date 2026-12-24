@@ -68,7 +68,7 @@ const MAX_ALIGN_CELLS = 16_000_000;
 
 /** Most comparisons when pairing a run of edits. Bigger runs are reported as
  *  plain additions and deletions; the exact moves below still find themselves. */
-const MAX_PAIR_CELLS = 250_000;
+export const MAX_PAIR_CELLS = 250_000;
 
 /** How many words two paragraphs must share to count as the same line rewritten
  *  (Dice coefficient over word multisets: 0 = nothing, 1 = identical). */
@@ -328,6 +328,17 @@ function similarity(a: WordCounts, b: WordCounts): number {
   return (2 * shared) / (a.total + b.total);
 }
 
+/** A comparer of `texts` by index: the measure two paragraphs are paired by
+ *  above, for callers following a line further than one comparison does. Null
+ *  when either has too few words of its own to be told apart. */
+export function lineComparer(textsA: string[], textsB: string[], minWords: number) {
+  const wordsA = textsA.map(countContentWords);
+  const wordsB = textsB.map(countContentWords);
+  return (ai: number, bi: number): number | null => (
+    wordsA[ai].total < minWords || wordsB[bi].total < minWords ? null : similarity(wordsA[ai], wordsB[bi])
+  );
+}
+
 /** Pair a run of removed and added indexes into modifications, in order.
  *  Identical blocks (same element and text) are returned separately as `same`,
  *  never as a modification. */
@@ -465,6 +476,10 @@ function precedingCharacters(blocks: FlatBlock[]): Array<string | null> {
   });
 }
 
+/** Cues, transition labels and parentheticals repeat and are short: a cue that
+ *  comes back in another scene is a new line's cue, not a move of that label. */
+export const MOVABLE_TYPES: ReadonlySet<string> = new Set(['action', 'dialogue', 'general', 'lyrics', 'shot']);
+
 interface Entry {
   block: DiffBlock;
   /** Position in the newer draft, or the point a deletion belongs to. */
@@ -519,9 +534,6 @@ export function computeScriptDiff(docA: JSONContent, docB: JSONContent): ScriptD
   }
 
   const moved: Array<[number, number]> = [];
-  // Cues, transition labels and parentheticals repeat and are short: a cue that
-  // comes back in another scene is a new line's cue, not a move of that label.
-  const MOVABLE_TYPES = new Set(['action', 'dialogue', 'general', 'lyrics', 'shot']);
   for (const ai of [...removed]) {
     if (!a[ai].text.trim()) continue;
     if (!MOVABLE_TYPES.has(a[ai].type)) continue;
