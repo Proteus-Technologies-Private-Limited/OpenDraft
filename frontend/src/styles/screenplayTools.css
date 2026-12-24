@@ -439,6 +439,7 @@
   overflow-x: auto;
 }
 
+.od-tools-table .report-figure { text-align: end; font-variant-numeric: tabular-nums; }
 .od-tools-table {
   width: 100%;
   border-collapse: collapse;

@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
+import { isFigure, reportCellText } from '../utils/scriptReports';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
 import { toLoadableUrl } from '../utils/imageAsset';
@@ -157,7 +158,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
                       {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
                         <tr key={r}>
                           {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
-                          {row.map((v, c) => <td key={c}>{String(v ?? '')}</td>)}
+                          {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v)}</td>)}
                         </tr>
                       ))}
                     </tbody>

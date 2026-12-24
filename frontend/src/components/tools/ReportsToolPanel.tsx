@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
-import { reportsFor } from '../../utils/scriptReports';
+import { isFigure, reportCellText, reportsFor } from '../../utils/scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import type { LoadedScript } from './toolTypes';
 
@@ -36,6 +36,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         notes: [],
         generalNotes: [],
         shootingSchedule: loaded.shootingSchedule,
+        budget: loaded.budget,
         sceneFieldSetup: loaded.sceneFieldSetup,
       });
     } catch (err) {
@@ -119,7 +120,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                   <tbody>
                     {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        {row.map((cell, cIdx) => <td key={cIdx}>{cell}</td>)}
+                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell)}</td>)}
                       </tr>
                     ))}
                   </tbody>

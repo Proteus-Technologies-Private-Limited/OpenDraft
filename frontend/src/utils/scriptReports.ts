@@ -21,6 +21,8 @@ import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { elementReport, textReport } from './elementReports';
@@ -56,6 +58,8 @@ export interface ReportInput {
   healthDialogueChecks?: boolean;
   /** The shoot days, for the shooting schedule. Absent reads as none. */
   shootingSchedule?: ShootDay[];
+  /** The production budget; absent or null reads as an empty one. */
+  budget?: Budget | null;
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
 }
@@ -558,6 +562,9 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   };
 }
 
+/** The budget's days, from the Shooting Schedule. */
+const daysOf = (input: ReportInput) => budgetDays(layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days);
+
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const categories = new Map(input.tagCategories.map((c) => [c.id, c]));
@@ -732,6 +739,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
+  { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
+  { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
@@ -794,6 +803,23 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
   }
 }
 
+/** Whether a cell is a figure of a table that formats its numbers. */
+export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
+
+/** A cell as the preview and the PDF show it. */
+export function reportCellText(table: ReportTable, value: string | number): string {
+  return isFigure(table, value) ? formatNumber(value, table.numberFormat) : String(value ?? '');
+}
+
+/**
+ * A cell as the PDF can print it: its standard font has no narrow or
+ * non-breaking space, which French and others group digits with, and only
+ * Western digits.
+ */
+const pdfCellText = (table: ReportTable, value: string | number): string => (isFigure(table, value)
+  ? formatNumber(value, { ...table.numberFormat, numberingSystem: 'latn' }).replace(/[\u00a0\u202f]/g, ' ').replace(/\u2212/g, '-').replace(/[\u200e\u200f\u061c]/g, '')
+  : String(value ?? ''));
+
 /**
  * A report as CSV: RFC 4180 quoting, CRLF line ends, and a byte-order mark so
  * Excel opens it as UTF-8 rather than mangling every accented name.
@@ -811,7 +837,7 @@ export function reportToCsv(table: ReportTable): string {
 }
 
 /**
- * A report as a landscape PDF table, wrapped to the page and repeating its
+ * A report as a PDF table, landscape unless it asks for upright pages, wrapped to the page and repeating its
  * header on every page. A table too wide for the page, and that names columns
  * to repeat, is split into vertical sections that follow each other, each
  * with those leading columns again.
@@ -827,7 +853,7 @@ export async function reportToPdf(
   const { tagPdf, untaggedPdf } = await import('./pdfTags');
   type PdfElement = import('./pdfTags').PdfElement;
   const { setDocumentInfo } = await import('./pdfDocumentInfo');
-  const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
+  const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: (Array.isArray(tables) ? tables[0] : tables)?.portrait ? 'portrait' : 'landscape' });
   const fileTitle = [(Array.isArray(tables) ? tables[0]?.title : tables.title) ?? '', scriptTitle].filter(Boolean).join(' — ');
   // Tagged as tables (utils/pdfTags): a screen reader reads each heading, then
   // the table with its column headers; the header repeated on later pages,
@@ -861,7 +887,7 @@ export async function reportToPdf(
     // rounding. Every other table keeps the widths it always had.
     const natural = table.columns.map((col, c) => {
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
-      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
+      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(pdfCellText(table, r[c]))));
       return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
@@ -957,7 +983,7 @@ export async function reportToPdf(
         y += lineH + pad * 2;
       }
       table.rows.forEach((row, r) => {
-        let cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+        let cells = cols.map((c, i) => wrap(pdfCellText(table, row[c]), widths[i]));
         // Each cell is one element, however many pages its lines run over.
         tags.open(tableElement!);
         tags.open(tags.element('TR'));
@@ -990,7 +1016,11 @@ export async function reportToPdf(
           let x = margin + imgW;
           cells.forEach((cell, i) => {
             const left = x;
-            tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => pdf.text(line, left + pad, y + pad + fontSize + k * lineH)));
+            tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => {
+              const baseline = y + pad + fontSize + k * lineH;
+              if (isFigure(table, row[cols[i]])) pdf.text(line, left + widths[i] - pad, baseline, { align: 'right' });
+              else pdf.text(line, left + pad, baseline);
+            }));
             x += widths[i];
           });
           y += h;

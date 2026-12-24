@@ -7,6 +7,7 @@ import { characterKey } from '../utils/nodeText';
 import { applyCharacterRename, findCharacterRenameMatches } from '../editor/characterRename';
 import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
+import { renameInBudget } from '../utils/budget';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -102,6 +103,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
     if (targetKey !== name) {
       renameCharacter(name, targetKey);
       renameInStoryBible(name, targetKey);
+      const { budget, setBudget } = useEditorStore.getState();
+      const renamed = renameInBudget(budget, name, targetKey);
+      if (renamed !== budget) setBudget(renamed);
     }
     const cueCount = matches.cues.length;
     const details = [

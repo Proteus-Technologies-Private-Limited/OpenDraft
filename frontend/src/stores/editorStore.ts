@@ -13,6 +13,7 @@ import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneSt
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
+import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
@@ -1063,6 +1064,9 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** The production budget (utils/budget); null until the writer starts one. */
+  budget: Budget | null;
+  setBudget: (budget: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
@@ -1840,6 +1844,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  budget: null,
+  setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],

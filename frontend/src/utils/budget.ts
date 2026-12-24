@@ -1,0 +1,376 @@
+/**
+ * The production budget: accounts in the four parts every top sheet has
+ * (above the line, production, post-production, other), each with its lines
+ * and a fringe rate, and a contingency on the whole.
+ *
+ * A line is people × quantity × rate. Its quantity is typed, or follows the
+ * Shooting Schedule: the shoot days, the days a character works (with or
+ * without the days held between) or the days shot at a location, so the budget
+ * keeps up as scenes move between days.
+ *
+ * Saved with the script as `_budget` (utils/saveContent); null until the
+ * writer changes something. Pure: no store, no document.
+ */
+import { t } from '../i18n';
+import { formatNumber } from '../i18n/format';
+import { uuid } from './uuid';
+import { characterKey } from './nodeText';
+import { dayOutOfDays } from './dayOutOfDays';
+import type { ReportTable } from '../plugins/registry';
+import type { ScheduledDay } from './shootingSchedule';
+
+export const BUDGET_SECTIONS = ['above', 'production', 'post', 'other'] as const;
+export type BudgetSection = (typeof BUDGET_SECTIONS)[number];
+
+export const BUDGET_UNITS = ['flat', 'hour', 'day', 'week', 'month'] as const;
+export type BudgetUnit = (typeof BUDGET_UNITS)[number];
+
+/** What a line's quantity is read from instead of being typed. */
+export const BUDGET_FOLLOWS = ['shoot', 'work', 'workHold', 'location'] as const;
+export type BudgetFollows = (typeof BUDGET_FOLLOWS)[number];
+
+export interface BudgetLine {
+  id: string;
+  name: string;
+  /** How many people or things. */
+  count: number;
+  /** How many units each; unused while the line follows the schedule. */
+  quantity: number;
+  unit: BudgetUnit;
+  rate: number;
+  follows?: BudgetFollows;
+  /** The script element the line was added for: a character, a location or a tagged item. */
+  source?: { kind: 'cast' | 'location' | 'tag'; name: string; categoryId?: string };
+}
+
+export interface BudgetAccount {
+  id: string;
+  section: BudgetSection;
+  code: string;
+  /** The writer's own name; empty shows a built-in account's name in the interface language. */
+  name: string;
+  /** Payroll taxes and benefits, as a percentage of the account's lines. */
+  fringe: number;
+  lines: BudgetLine[];
+}
+
+export interface Budget {
+  /** ISO 4217. */
+  currency: string;
+  /** Percentage of everything else. */
+  contingency: number;
+  accounts: BudgetAccount[];
+}
+
+const BUILT_IN_ACCOUNTS = [
+  ['story', 'above', '1100'], ['producers', 'above', '1200'], ['director', 'above', '1300'], ['cast', 'above', '1400'],
+  ['staff', 'production', '2000'], ['extras', 'production', '2100'], ['art', 'production', '2200'], ['props', 'production', '2300'],
+  ['camera', 'production', '2400'], ['lighting', 'production', '2500'], ['sound', 'production', '2600'], ['wardrobe', 'production', '2700'],
+  ['makeup', 'production', '2800'], ['effects', 'production', '2900'], ['vehicles', 'production', '3000'], ['locations', 'production', '3100'],
+  ['catering', 'production', '3200'],
+  ['editing', 'post', '4000'], ['vfx', 'post', '4100'], ['music', 'post', '4200'], ['postSound', 'post', '4300'],
+  ['insurance', 'other', '5000'], ['legal', 'other', '5100'], ['general', 'other', '5200'],
+] as const satisfies ReadonlyArray<readonly [string, BudgetSection, string]>;
+type BuiltInAccount = (typeof BUILT_IN_ACCOUNTS)[number][0];
+
+/** The account a tag category's items are budgeted in; any other goes to `general`. */
+const TAG_ACCOUNTS: Record<string, BuiltInAccount> = {
+  extras: 'extras', stunts: 'effects', intimacy: 'staff', vehicles: 'vehicles', props: 'props', 'special-effects': 'effects',
+  costumes: 'wardrobe', makeup: 'makeup', animals: 'vehicles', 'animal-handler': 'vehicles', music: 'music', sound: 'sound',
+  'set-dressing': 'art', greenery: 'art', 'special-equipment': 'camera', security: 'locations', 'additional-labor': 'staff',
+  vfx: 'vfx', 'optical-fx': 'vfx', 'mechanical-fx': 'effects',
+};
+
+/** The currencies offered; a budget from elsewhere keeps its own. */
+export const BUDGET_CURRENCIES = [
+  'USD', 'EUR', 'GBP', 'AED', 'ARS', 'AUD', 'BDT', 'BRL', 'CAD', 'CHF', 'CLP', 'CNY', 'COP', 'CZK', 'DKK', 'EGP', 'HKD', 'HUF', 'IDR',
+  'ILS', 'INR', 'IRR', 'JPY', 'KES', 'KRW', 'LKR', 'MXN', 'MYR', 'NGN', 'NOK', 'NPR', 'NZD', 'PHP', 'PKR', 'PLN', 'QAR', 'RON', 'RUB',
+  'SAR', 'SEK', 'SGD', 'THB', 'TRY', 'TWD', 'UAH', 'VND', 'ZAR',
+];
+
+const newAccount = (id: string, section: BudgetSection, code = ''): BudgetAccount => ({ id, section, code, name: '', fringe: 0, lines: [] });
+
+/** What a script without a budget starts from: the usual accounts, all empty. */
+export const startingBudget = (): Budget => ({
+  currency: 'USD', contingency: 10, accounts: BUILT_IN_ACCOUNTS.map(([id, section, code]) => newAccount(id, section, code)),
+});
+
+export const newBudgetLine = (fields: Partial<BudgetLine> = {}): BudgetLine =>
+  ({ id: uuid(), name: '', count: 1, quantity: 1, unit: 'day', rate: 0, ...fields });
+
+export const addAccount = (budget: Budget, section: BudgetSection, id: string = uuid()): Budget =>
+  ({ ...budget, accounts: [...budget.accounts, newAccount(id, section)] });
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+/** A finite number, or `fallback`. */
+const number = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => list.find((x) => x === v);
+
+/** A budget as a file or a collaborator sent it, made safe to use; null when there is none. */
+export function normalizeBudget(raw: unknown): Budget | null {
+  if (!isRecord(raw) || !Array.isArray(raw.accounts)) return null;
+  const ids = new Set<string>();
+  const uniqueId = (v: unknown) => {
+    const id = text(v) && !ids.has(text(v)) ? text(v) : uuid();
+    ids.add(id);
+    return id;
+  };
+  // Fields this version does not know are kept (the spreads), so an older app saving a newer file loses nothing.
+  const line = (l: Record<string, unknown>): BudgetLine => {
+    const { follows, source, ...rest } = l;
+    const follow = oneOf(BUDGET_FOLLOWS, follows);
+    const kind = isRecord(source) ? oneOf(['cast', 'location', 'tag'] as const, source.kind) : undefined;
+    return {
+      ...rest,
+      id: uniqueId(l.id), name: text(l.name), count: Math.max(0, number(l.count, 1)), quantity: Math.max(0, number(l.quantity, 1)),
+      unit: oneOf(BUDGET_UNITS, l.unit) ?? 'flat', rate: number(l.rate, 0),
+      ...(follow ? { follows: follow } : {}),
+      ...(kind && isRecord(source) ? { source: { ...source, kind, name: text(source.name) } } : {}),
+    };
+  };
+  return {
+    ...raw,
+    currency: /^[A-Z]{3}$/.test(text(raw.currency)) ? text(raw.currency) : 'USD',
+    contingency: Math.max(0, number(raw.contingency, 0)),
+    accounts: raw.accounts.filter(isRecord).map((a) => ({
+      ...a,
+      id: uniqueId(a.id), section: oneOf(BUDGET_SECTIONS, a.section) ?? 'other', code: text(a.code), name: text(a.name),
+      fringe: Math.max(0, number(a.fringe, 0)), lines: Array.isArray(a.lines) ? a.lines.filter(isRecord).map(line) : [],
+    })),
+  };
+}
+
+export function accountName(account: BudgetAccount): string {
+  if (account.name.trim()) return account.name;
+  const builtIn = BUILT_IN_ACCOUNTS.find(([id]) => id === account.id);
+  return builtIn ? t(`tools:budget.account.${builtIn[0]}`) : t('tools:budget.unnamedAccount');
+}
+
+export const sectionName = (section: BudgetSection): string => t(`tools:budget.section.${section}`);
+
+// ── The schedule's day counts ──
+
+export interface BudgetDays {
+  shoot: number;
+  /** By character key. */
+  work: Map<string, number>;
+  workHold: Map<string, number>;
+  /** By location, in capitals. */
+  location: Map<string, number>;
+}
+
+const placeKey = (name: string) => name.trim().toUpperCase();
+
+/** The days a budget can follow. A day with no scenes on it is still a shoot day. */
+export function budgetDays(days: readonly ScheduledDay[]): BudgetDays {
+  const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast.map(characterKey)))));
+  const location = new Map<string, number>();
+  for (const day of days) {
+    for (const place of new Set(day.scenes.map((s) => placeKey(s.location)).filter(Boolean))) {
+      location.set(place, (location.get(place) ?? 0) + 1);
+    }
+  }
+  return {
+    shoot: days.length,
+    work: new Map(people.map((p) => [p.name, p.work])),
+    workHold: new Map(people.map((p) => [p.name, p.work + p.hold])),
+    location,
+  };
+}
+
+/** What this line's quantity can follow: a character's days only for a cast line, a location's only for a location. */
+export function followChoices(line: BudgetLine): BudgetFollows[] {
+  if (line.source?.kind === 'cast') return ['shoot', 'work', 'workHold'];
+  if (line.source?.kind === 'location') return ['shoot', 'location'];
+  return ['shoot'];
+}
+
+export function lineQuantity(line: BudgetLine, days: BudgetDays): number {
+  const name = line.source?.name ?? '';
+  switch (line.follows) {
+    case 'shoot': return days.shoot;
+    case 'work': return days.work.get(characterKey(name)) ?? 0;
+    case 'workHold': return days.workHold.get(characterKey(name)) ?? 0;
+    case 'location': return days.location.get(placeKey(name)) ?? 0;
+    default: return line.quantity;
+  }
+}
+
+// ── Totals ──
+
+/** Digits after the point a currency is counted in: 2 for USD, 0 for JPY. */
+export function currencyDigits(currency: string): number {
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+export interface AccountTotal { account: BudgetAccount; lines: number[]; amount: number; fringes: number; total: number }
+export interface SectionTotal { section: BudgetSection; accounts: AccountTotal[]; amount: number; fringes: number; total: number }
+export interface BudgetTotals { sections: SectionTotal[]; subtotal: number; contingency: number; total: number }
+
+/** Every figure is rounded to the currency before it is added, so a printed column adds up to its printed total. */
+export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
+  const scale = 10 ** currencyDigits(budget.currency);
+  // The nudge undoes binary error: 1.005 * 100 is 100.49999999999999.
+  const round = (n: number) => (Math.sign(n) * Math.round(Math.abs(n) * scale * (1 + Number.EPSILON))) / scale || 0;
+  const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
+  const sections = BUDGET_SECTIONS.map((section): SectionTotal => {
+    const accounts = budget.accounts.filter((a) => a.section === section).map((account): AccountTotal => {
+      const lines = account.lines.map((l) => round(l.count * lineQuantity(l, days) * l.rate));
+      const amount = sum(lines);
+      const fringes = round((amount * account.fringe) / 100);
+      return { account, lines, amount, fringes, total: sum([amount, fringes]) };
+    });
+    return {
+      section, accounts, amount: sum(accounts.map((a) => a.amount)),
+      fringes: sum(accounts.map((a) => a.fringes)), total: sum(accounts.map((a) => a.total)),
+    };
+  });
+  const subtotal = sum(sections.map((s) => s.total));
+  const contingency = round((subtotal * budget.contingency) / 100);
+  return { sections, subtotal, contingency, total: sum([subtotal, contingency]) };
+}
+
+export const formatMoney = (value: number, currency: string): string => formatNumber(value, { style: 'currency', currency });
+
+// ── Lines from the script ──
+
+export interface BudgetScript {
+  /** Characters in cast-number order. */
+  cast: readonly string[];
+  locations: readonly string[];
+  tags: ReadonlyArray<{ categoryId: string; name: string }>;
+}
+
+export type BudgetSourceKind = 'cast' | 'location' | 'tag';
+
+const sourceKey = (s: NonNullable<BudgetLine['source']>) =>
+  [s.kind, s.categoryId ?? '', s.kind === 'cast' ? characterKey(s.name) : placeKey(s.name)].join('\u0000');
+
+/** The script's characters, locations or tagged items the budget has no line for yet, each as a line with no rate. */
+export function linesToAdd(budget: Budget, script: BudgetScript, kind: BudgetSourceKind): Array<{ accountId: BuiltInAccount; line: BudgetLine }> {
+  const seen = new Set(budget.accounts.flatMap((a) => a.lines).flatMap((l) => (l.source ? [sourceKey(l.source)] : [])));
+  const out: Array<{ accountId: BuiltInAccount; line: BudgetLine }> = [];
+  const add = (accountId: BuiltInAccount, source: NonNullable<BudgetLine['source']>, fields: Partial<BudgetLine>) => {
+    const key = sourceKey(source);
+    if (!source.name.trim() || seen.has(key)) return;
+    seen.add(key);
+    out.push({ accountId, line: newBudgetLine({ name: source.name.trim(), source, ...fields }) });
+  };
+  if (kind === 'cast') for (const name of script.cast) add('cast', { kind, name }, { follows: 'work' });
+  if (kind === 'location') for (const name of script.locations) add('locations', { kind, name }, { follows: 'location' });
+  if (kind === 'tag') {
+    for (const { categoryId, name } of script.tags) {
+      // People tagged as Cast are characters, and come in with the cast.
+      if (categoryId !== 'cast') add(TAG_ACCOUNTS[categoryId] ?? 'general', { kind, name, categoryId }, { unit: 'flat' });
+    }
+  }
+  return out;
+}
+
+/** The budget with those lines added, bringing back a built-in account that was removed when one belongs in it. */
+export function addScriptLines(budget: Budget, script: BudgetScript, kind: BudgetSourceKind): Budget {
+  let accounts = budget.accounts;
+  for (const { accountId, line } of linesToAdd(budget, script, kind)) {
+    if (!accounts.some((a) => a.id === accountId)) {
+      const [id, section, code] = BUILT_IN_ACCOUNTS.find(([known]) => known === accountId)!;
+      accounts = [...accounts, newAccount(id, section, code)];
+    }
+    accounts = accounts.map((a) => (a.id === accountId ? { ...a, lines: [...a.lines, line] } : a));
+  }
+  return accounts === budget.accounts ? budget : { ...budget, accounts };
+}
+
+/** The budget after a character is renamed: their line keeps following their days, and its name too unless the writer changed it. */
+export function renameInBudget(budget: Budget | null, from: string, to: string): Budget | null {
+  const key = characterKey(from);
+  const isTheirs = (l: BudgetLine) => l.source?.kind === 'cast' && characterKey(l.source.name) === key;
+  if (!budget?.accounts.some((a) => a.lines.some(isTheirs))) return budget;
+  return {
+    ...budget,
+    accounts: budget.accounts.map((a) => ({
+      ...a,
+      lines: a.lines.map((l) => (isTheirs(l)
+        ? { ...l, name: placeKey(l.name) === key ? to : l.name, source: { ...l.source!, name: to } } : l)),
+    })),
+  };
+}
+
+// ── Tables ──
+
+function budgetTable(budget: Budget, days: BudgetDays, title: string, columns: string[]): Omit<ReportTable, 'rows'> {
+  const digits = currencyDigits(budget.currency);
+  return {
+    title,
+    summary: [
+      t('tools:budget.amountsIn', { currency: budget.currency }),
+      t('messages:reports.count.shootDay', { count: days.shoot }),
+    ].join(' · '),
+    columns,
+    numberFormat: { minimumFractionDigits: digits, maximumFractionDigits: digits },
+  };
+}
+
+const sectionTotalName = (section: BudgetSection) => t('tools:budget.sectionTotal', { section: sectionName(section) });
+
+/** The closing rows, `width` cells wide with the figure last. */
+function closingRows(budget: Budget, totals: BudgetTotals, width: number): ReportTable['rows'] {
+  const row = (name: string, value: number) => ['', name, ...Array<string>(width - 3).fill(''), value];
+  return [
+    row(t('tools:budget.subtotal'), totals.subtotal),
+    row(t('tools:budget.contingencyAt', { percent: formatNumber(budget.contingency) }), totals.contingency),
+    row(t('tools:budget.grandTotal'), totals.total),
+  ];
+}
+
+/** The one-page summary: a row per account, a total per part, contingency and the grand total. */
+export function topSheet(budget: Budget, days: BudgetDays): ReportTable {
+  const totals = budgetTotals(budget, days);
+  const rows: ReportTable['rows'] = [];
+  for (const s of totals.sections) {
+    if (s.accounts.length === 0) continue;
+    for (const a of s.accounts) rows.push([a.account.code, accountName(a.account), a.amount, a.fringes, a.total]);
+    rows.push(['', sectionTotalName(s.section), s.amount, s.fringes, s.total]);
+  }
+  return {
+    ...budgetTable(budget, days, t('tools:budget.title'), [
+      t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.amount'), t('tools:budget.fringes'), t('tools:budget.total'),
+    ]),
+    rows: [...rows, ...closingRows(budget, totals, 5)],
+    portrait: true,
+  };
+}
+
+/** Every line behind the top sheet, account by account, closing on the same totals. */
+export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
+  const totals = budgetTotals(budget, days);
+  // Counts are text: the table's number format is the currency's.
+  const plain = (n: number) => String(n);
+  const rows: ReportTable['rows'] = [];
+  for (const s of totals.sections) {
+    if (s.accounts.length === 0) continue;
+    for (const { account, lines, fringes, total } of s.accounts) {
+      if (lines.length === 0) continue;
+      const name = accountName(account);
+      account.lines.forEach((l, i) => rows.push([
+        account.code, name, l.name, plain(l.count), plain(lineQuantity(l, days)), t(`tools:budget.unit.${l.follows ? 'day' : l.unit}`), l.rate, lines[i],
+      ]));
+      if (account.fringe > 0) {
+        rows.push([account.code, name, t('tools:budget.fringesAt', { percent: formatNumber(account.fringe) }), '', '', '', '', fringes]);
+      }
+      rows.push([account.code, t('tools:budget.sectionTotal', { section: name }), '', '', '', '', '', total]);
+    }
+    rows.push(['', sectionTotalName(s.section), '', '', '', '', '', s.total]);
+  }
+  return {
+    ...budgetTable(budget, days, t('tools:budget.detailTitle'), [
+      t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.line'), t('tools:budget.count'),
+      t('tools:budget.quantity'), t('tools:budget.unitColumn'), t('tools:budget.rate'), t('tools:budget.total'),
+    ]),
+    rows: [...rows, ...closingRows(budget, totals, 8)],
+  };
+}

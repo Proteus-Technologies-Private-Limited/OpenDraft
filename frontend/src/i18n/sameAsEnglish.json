@@ -61,7 +61,10 @@
     "tools:goals.sprint.title",
     "tools:sides.modes.sides",
     "tools:statistics.scenes.interiorExterior",
-    "tools:statistics.timing.total"
+    "tools:statistics.timing.total",
+    "tools:budget.total",
+    "tools:budget.sectionTotal",
+    "tools:budget.subtotal"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -293,7 +296,10 @@
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
     "story:storyBible.kinds.culture",
-    "tools:narration.pause"
+    "tools:narration.pause",
+    "tools:budget.accountColumn",
+    "tools:budget.total",
+    "tools:budget.section.production"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -373,7 +379,10 @@
     "tools:goals.sprint.title",
     "tools:sides.modes.sides",
     "tools:sides.tag",
-    "tools:statistics.timing.total"
+    "tools:statistics.timing.total",
+    "tools:budget.total",
+    "tools:budget.sectionTotal",
+    "tools:budget.subtotal"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",

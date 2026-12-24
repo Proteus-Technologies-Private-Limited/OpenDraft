@@ -52,6 +52,7 @@ const SYNC_KEYS = [
   'beatColumns',
   'plotlines',
   'shootingSchedule',
+  'budget',
   'visualBoards',
   'productionContacts',
   'sceneFieldSetup',
@@ -151,6 +152,7 @@ export function startCollabSync(
       metaMap!.set('beatColumns', JSON.stringify(store.beatColumns));
       metaMap!.set('plotlines', JSON.stringify(store.plotlines));
       metaMap!.set('shootingSchedule', JSON.stringify(store.shootingSchedule));
+      metaMap!.set('budget', JSON.stringify(store.budget));
       metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
@@ -281,6 +283,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     beatColumns: JSON.stringify(s.beatColumns),
     plotlines: JSON.stringify(s.plotlines),
     shootingSchedule: JSON.stringify(s.shootingSchedule),
+    budget: JSON.stringify(s.budget),
     visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
@@ -548,6 +551,11 @@ function applyYjsToStore() {
     const sch = metaMap.get('shootingSchedule');
     if (sch) {
       try { store.setShootingSchedule(JSON.parse(sch)); } catch { /* ignore */ }
+    }
+
+    const bud = metaMap.get('budget');
+    if (bud) {
+      try { store.setBudget(JSON.parse(bud)); } catch { /* ignore */ }
     }
 
     const vb = metaMap.get('visualBoards');

@@ -33,6 +33,7 @@ import {
 } from '../../utils/sampleScripts';
 import { hasSaveMetadata } from '../../utils/saveContent';
 import type { ShootDay } from '../../utils/shootingSchedule';
+import { normalizeBudget, type Budget } from '../../utils/budget';
 
 export interface LoadedScript {
   title: string;
@@ -45,6 +46,7 @@ export interface LoadedScript {
   tags: TagItem[];
   tagCategories: TagCategory[];
   shootingSchedule: ShootDay[];
+  budget: Budget | null;
   sceneFieldSetup: SceneFieldSetup | null;
   templateId: string | null;
   template: FormattingTemplate | null;
@@ -110,6 +112,7 @@ function buildLoadedScriptFromImport(
     tags: parseArray<TagItem>(payload._tags, []),
     tagCategories: parseArray<TagCategory>(payload._tagCategories, [...DEFAULT_TAG_CATEGORIES]),
     shootingSchedule: parseArray<ShootDay>(payload._shootingSchedule, []),
+    budget: normalizeBudget(payload._budget),
     sceneFieldSetup: normalizeSceneFieldSetup(payload._sceneFields),
     templateId,
     template,
@@ -160,6 +163,7 @@ export async function loadScriptFromFile(file: File, options: LoadScriptOptions 
         tags: [],
         tagCategories: [...DEFAULT_TAG_CATEGORIES],
         shootingSchedule: [],
+        budget: null,
         sceneFieldSetup: null,
         templateId: null,
         template: null,
@@ -204,6 +208,7 @@ export function sampleToLoadedScript(
     tags: [],
     tagCategories: [...DEFAULT_TAG_CATEGORIES],
     shootingSchedule: [],
+    budget: null,
     sceneFieldSetup: null,
     templateId: sample.templateId,
     template,
