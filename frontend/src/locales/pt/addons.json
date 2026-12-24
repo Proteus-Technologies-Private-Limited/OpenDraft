@@ -56,6 +56,11 @@
     "intro": "Fale uma frase curta, revise e depois insira no cursor do roteiro.",
     "localNote": "No primeiro uso, são baixados 39 MiB de pesos do modelo q8, mais o tokenizador e recursos de execução. As gravações param após 30 segundos; o primeiro reconhecimento pode levar alguns minutos.",
     "androidNote": "Use a caixa de fala do sistema para concluir ou cancelar a gravação.",
+    "names": {
+      "matched": "Ajustado aos nomes do roteiro: {{names}}.",
+      "undo": "Usar o que foi ouvido",
+      "help": "Os nomes de personagens e lugares deste roteiro são reconhecidos durante o ditado. Se um nome ainda for ouvido errado, adicione a pronúncia ao perfil do personagem ou da locação. Os nomes ficam neste dispositivo."
+    },
     "changeSettings": "Mude o mecanismo, o idioma ou os comandos de voz em Configurações → Complementos → Ditado.",
     "commandsHelp": "Diga um comando completo: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” ou “new paragraph”. Use o prefixo “literal” para ditar essas palavras em vez do comando.",
     "start": "Iniciar gravação",
@@ -87,14 +92,15 @@
     },
     "pushToTalk": {
       "label": "Atalho de pressionar para falar",
-      "hint": "Mantenha-o pressionado com o cursor no roteiro, fale e solte. As palavras entram no cursor sem etapa de revisão, e Desfazer as remove. Limpe o atalho para desativar este recurso.",
+      "hint": "Desativado até você escolher um atalho. Mantenha-o pressionado com o cursor no roteiro, fale e solte. As palavras entram no cursor sem etapa de revisão, e Desfazer as remove.",
       "clash": "Outra função já usa este atalho, então ele não iniciará o ditado. Escolha outras teclas.",
       "starting": "Iniciando o microfone…",
       "listening": "Ouvindo. Solte quando terminar.",
       "busy": "O ditado ainda está processando a última frase. Tente de novo em instantes.",
       "tooShort": "Mantenha o atalho pressionado enquanto fala.",
       "nothingHeard": "Nenhuma fala foi ouvida.",
-      "notInserted": "Não foi possível inserir esta frase: “{{text}}”"
+      "notInserted": "Não foi possível inserir esta frase: “{{text}}”",
+      "notReady": "O microfone não estava pronto. Permita o uso se for solicitado e mantenha o atalho pressionado de novo."
     }
   },
   "assistant": {

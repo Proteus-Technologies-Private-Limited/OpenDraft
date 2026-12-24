@@ -56,6 +56,11 @@
     "intro": "Di una frase corta, revísala e insértala en el cursor del guion.",
     "localNote": "El primer uso descarga 39 MiB de pesos del modelo q8, además de recursos del tokenizador y del entorno de ejecución. Las grabaciones se detienen a los 30 segundos; el primer reconocimiento puede tardar unos minutos.",
     "androidNote": "Usa el diálogo de voz del sistema para terminar o cancelar la grabación.",
+    "names": {
+      "matched": "Ajustado a los nombres del guion: {{names}}.",
+      "undo": "Usar lo que se oyó",
+      "help": "Al dictar se reconocen los nombres de personajes y lugares de este guion. Si un nombre se sigue oyendo mal, añade su pronunciación al perfil del personaje o de la localización. Los nombres no salen de este dispositivo."
+    },
     "changeSettings": "Cambia el motor, el idioma o los comandos de voz en Ajustes → Complementos → Dictado.",
     "commandsHelp": "Di un comando completo: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” o “new paragraph”. Antepón “literal” para dictar esas palabras tal cual.",
     "start": "Iniciar grabación",
@@ -87,14 +92,15 @@
     },
     "pushToTalk": {
       "label": "Atajo de pulsar para hablar",
-      "hint": "Mantenlo pulsado con el cursor en el guion, habla y suéltalo. Las palabras se insertan en el cursor sin paso de revisión, y Deshacer las quita. Borra el atajo para desactivar esta función.",
+      "hint": "Desactivado hasta que elijas un atajo. Mantenlo pulsado con el cursor en el guion, habla y suéltalo. Las palabras se insertan en el cursor sin paso de revisión, y Deshacer las quita.",
       "clash": "Otra función ya usa este atajo, así que no iniciará el dictado. Elige otras teclas.",
       "starting": "Iniciando el micrófono…",
       "listening": "Escuchando. Suelta las teclas cuando termines.",
       "busy": "El dictado todavía está procesando la última frase. Inténtalo de nuevo en un momento.",
       "tooShort": "Mantén pulsado el atajo mientras hablas.",
       "nothingHeard": "No se ha oído ninguna voz.",
-      "notInserted": "No se pudo insertar esta frase: «{{text}}»"
+      "notInserted": "No se pudo insertar esta frase: «{{text}}»",
+      "notReady": "El micrófono no estaba listo. Permite su uso si se te pide y vuelve a mantener pulsado el atajo."
     }
   },
   "assistant": {

@@ -19,8 +19,12 @@ export async function startRecognition(
   { engine, language }: DictationSettings,
   callbacks: RecognitionCallbacks,
   signal: AbortSignal,
-  /** Keep listening through pauses until `stop()`, where the engine would otherwise end at the first one. */
-  { continuous = false }: { continuous?: boolean } = {},
+  { continuous = false, names = [] }: {
+    /** Keep listening through pauses until `stop()`, where the engine would otherwise end at the first one. */
+    continuous?: boolean;
+    /** Names to expect. Never given to the browser's service, which may send them off the device. */
+    names?: readonly string[];
+  } = {},
 ): Promise<RecognitionSession> {
   if (!availableEngines().includes(engine)) throw new Error(t('addons:dictation.error.engineUnavailable'));
   if (active) throw new Error(t('addons:dictation.pushToTalk.busy'));
@@ -33,9 +37,9 @@ export async function startRecognition(
   signal.addEventListener('abort', release, { once: true });
   const own: RecognitionCallbacks = { ...callbacks, end: () => { release(); callbacks.end(); } };
   try {
-    if (engine === 'device') return await startNativeRecognition(language, own, signal);
+    if (engine === 'device') return await startNativeRecognition(language, own, signal, names);
     if (engine === 'browser') return startBrowserRecognition(language, own, { continuous });
-    return await startLocalRecognition(language, own, signal);
+    return await startLocalRecognition(language, own, signal, names);
   } catch (error) {
     release();
     throw error;

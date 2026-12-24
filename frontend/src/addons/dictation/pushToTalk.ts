@@ -1,10 +1,12 @@
 import type { Editor } from '@tiptap/core';
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state';
 import { t } from '../../i18n';
+import { WHERE_AM_I_SHORTCUT } from '../../hooks/useCaretAnnouncements';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getOS, isTauri } from '../../services/platform';
 import { RESERVED_SHORTCUTS, canonicalSpec, resolvedShortcuts } from '../../utils/keyboardShortcuts';
 import { dictationTransaction, insertDictation } from './editor/dictation';
+import { nameChangesText, scriptNames } from './names';
 import { loadSettings } from './settings';
 import type { RecognitionSession } from './services/recognition';
 import { isDictating, startRecognition } from './services/start';
@@ -17,6 +19,9 @@ export function pushToTalkAvailable(): boolean {
   return !(isTauri() && getOS() === 'android');
 }
 
+/** The editor's own keys that are not in the remappable list. */
+const EDITOR_KEYS = [WHERE_AM_I_SHORTCUT, 'Mod-Shift-a'];
+
 /** Whether a command, macro or fixed shortcut has these keys. It keeps them: push-to-talk gives way. */
 export function shortcutTaken(spec: string): boolean {
   const wanted = canonicalSpec(spec);
@@ -25,6 +30,7 @@ export function shortcutTaken(spec: string): boolean {
   return [
     ...RESERVED_SHORTCUTS.map((r) => r.spec),
     ...Object.values(resolvedShortcuts(shortcutOverrides)),
+    ...EDITOR_KEYS,
     elementMenuShortcut,
     ...macros.map((m) => m.shortcut),
   ].some((other) => !!other && canonicalSpec(other) === wanted);
@@ -67,6 +73,7 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
     const settings = loadSettings();
     const abort = new AbortController();
     const pressedAt = Date.now();
+    const names = scriptNames(editor, settings.language);
     const heard: string[] = [];
     let failure = '';
     let session: RecognitionSession | null = null;
@@ -85,9 +92,10 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
     };
     abandon = () => { finish(); abort.abort(); session?.cancel(); };
     letGo = () => {
-      if (!session || Date.now() - pressedAt < MIN_HOLD_MS) {
+      const slip = Date.now() - pressedAt < MIN_HOLD_MS;
+      if (slip || !session) {
         abandon?.();
-        feedback.hint(t('addons:dictation.pushToTalk.tooShort'));
+        feedback.hint(slip ? t('addons:dictation.pushToTalk.tooShort') : t('addons:dictation.pushToTalk.notReady'));
         return;
       }
       feedback.status(t('addons:dictation.status.finishing'));
@@ -105,13 +113,17 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
       end: () => {
         if (over) return;
         finish();
-        const phrase = heard.join(' ');
+        // There is no transcript to review, so say which words were changed to names.
+        const { text: phrase, changes } = names.correct(heard.join(' '));
         if (phrase && !insertDictation(editor, phrase, settings.commands, place)) {
           feedback.problem(t('addons:dictation.pushToTalk.notInserted', { text: phrase }));
-        } else if (failure) feedback.problem(failure);
+          return;
+        }
+        if (changes.length) feedback.hint(nameChangesText(changes));
+        if (failure) feedback.problem(failure);
         else if (!phrase) feedback.hint(t('addons:dictation.pushToTalk.nothingHeard'));
       },
-    }, abort.signal, { continuous: true }).then((started) => {
+    }, abort.signal, { continuous: true, names: names.hints }).then((started) => {
       if (over) { started.cancel(); return; }
       session = started;
       feedback.status(t('addons:dictation.pushToTalk.listening'));

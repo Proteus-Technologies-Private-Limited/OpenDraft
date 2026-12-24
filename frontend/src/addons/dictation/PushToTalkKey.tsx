@@ -62,9 +62,11 @@ export default function PushToTalkKey({ editor }: { editor: Editor | null }) {
       document.removeEventListener('visibilitychange', away);
       unsubscribe();
       talk.cancel();
-      if (!isDictating()) disposeLocalRecognition();
     };
   }, [editor, project, script]);
+
+  // The loaded model outlives a switch between scripts, but not leaving the editor.
+  useEffect(() => () => { if (!isDictating()) disposeLocalRecognition(); }, []);
 
   return createPortal(
     <div className="push-to-talk" role="status" aria-live="polite">

@@ -8,8 +8,9 @@ script is never changed by an interim result or a cancelled recording. Dictation
 
 ## Push-to-talk
 
-With the cursor in the script, hold **Cmd+Shift+D** (**Ctrl+Shift+D** on Windows
-and Linux), speak, and let go. The panel does not need to be open. A label at the
+Off until the writer chooses a shortcut in the add-on's settings, because holding
+it turns the microphone on. With the cursor in the script, hold it, speak, and let
+go. The panel does not need to be open. A label at the
 bottom of the window shows that the microphone is on, then that the phrase is
 being recognised. The words go in where the cursor was when the key went down,
 even if the writer has moved or typed since, as one undo step and **without the
@@ -22,8 +23,9 @@ review step** the panel has. English voice commands work if they are turned on.
 - Losing the keyboard (another window or tab) ends the phrase as letting go does.
 - Local Whisper still stops at 30 seconds; the browser and device engines stop
   at 60. Unlike the panel, the browser engine keeps listening through pauses.
-- Change or clear the shortcut in the add-on's settings. It is stored with the
-  other dictation preferences. If a command, fixed shortcut, macro or the element
+- A message lists the words changed to match a name in the script. Undo takes
+  the whole phrase out.
+- The shortcut is stored with the other dictation preferences. If a command, fixed shortcut, macro or the element
   menu has the same keys, that one runs and push-to-talk does not; the settings
   say so.
 - Not offered in the native Android app, where the system speech dialog takes the
@@ -63,6 +65,17 @@ inference failures are shown in the dialog instead of silently switching engines
 
 Native Linux WebKitGTK capture is unsupported in this build; use a microphone-capable browser for Local Whisper. Unsupported engines are omitted rather than silently falling back to a remote provider.
 
+## Names from the script
+
+Speech recognisers misspell names they have not met. When a recording starts, dictation reads the characters and places of the open script (cues, scene headings, and character and location profiles) and uses them in two ways:
+
+- **As a hint while recognising.** Local Whisper gets the names as earlier context, most used first, up to 160 tokens; if it answers with a name, Whisper's own no-speech score is checked first, so a silent or noisy clip does not produce one. Apple's recogniser gets up to 100 of them as contextual strings, only when it runs on the device. The names are never given to a browser speech service, to Android's speech dialog, or to Apple's servers.
+- **As a correction afterwards**, on this device and for every engine. An ordinary word is never swallowed into a name (*Dan at* is not DANA). A word is changed only if it could be a misheard name: a word the dictionary does not know, or one capitalised inside a sentence. Real words and real names change only when they sound the same (*Mark* → *Marc*), so WILL never takes the verb "will". The panel lists each change, and **Use what was heard** puts the transcript back.
+
+A name spelled unlike it sounds needs its **Pronunciation** filled in on the character or location profile: with *shiv-AWN* for SIOBHAN, "Shivon" becomes "Siobhan". Without a loaded dictionary for the dictation language, only words capitalised inside a sentence are considered.
+
+The code is `utils/names.ts` (collecting and correcting), `names.ts` (the open script) and `services/whisperPrompt.ts`, all in `frontend/src/addons/dictation/`.
+
 ## English voice commands
 
 Commands are **off by default**. Enable **Interpret English voice commands** in the add-on settings,
@@ -96,7 +109,7 @@ asset configuration as Table Read's Kokoro worker.
 
 ## Verification
 
-Tests cover command matching, literal text, selection preservation, a single undo
+Tests cover matching misheard names and leaving ordinary words alone, command matching, literal text, selection preservation, a single undo
 step, unsupported elements, final/interim separation, cancellation during a
 permission prompt, microphone cleanup, late native callbacks and session isolation.
 Tests also cover settings persistence/forgetting, platform engine availability,
@@ -110,6 +123,7 @@ Before release, test on real supported devices:
 - Web and desktop: microphone allow/deny, actual Whisper model download/cache and
   inference, offline reuse, language choice and cancelling during download.
 - macOS: signed app and Mac App Store sandbox microphone permissions.
+- Names: dictate an unusual character name with Local Whisper and with iOS on-device recognition.
 - iOS: build with Speech/AVFoundation frameworks and the microphone/speech usage
   descriptions, then test allow/deny, Stop, backgrounding, interruptions and iPad
   multi-window. Re-test in a signed device build.

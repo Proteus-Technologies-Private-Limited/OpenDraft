@@ -169,7 +169,8 @@ Enable Dictation in Settings → Add-ons to add Tools → Dictation. Choose Loca
 Whisper where microphone capture is supported, browser speech recognition, or
 device speech services on iOS/Android. Native Android offers only its device
 engine; native Linux WebKit capture is unsupported. Review the transcript before inserting,
-or hold Cmd/Ctrl+Shift+D in the script to speak straight into it (push-to-talk).
+or choose a push-to-talk shortcut to hold while speaking straight into the script.
+Names of characters and places in the script are recognised and spelled the script's way.
 Opt-in English commands start scenes and named character cues. Local audio stays
 on-device; platform/browser providers may process it remotely. See
 [Dictation](DICTATION.md) for usage, limits and the remaining native-device checks.

@@ -23,6 +23,7 @@ function fakeEditor(text: string, type = 'action') {
   const listeners = new Set<(e: { transaction: Transaction }) => void>();
   const editor = {
     state: EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(block(type, ...(text ? [text] : [])))) }),
+    getJSON: () => editor.state.doc.toJSON(),
     isEditable: true, isDestroyed: false,
     commands: { focus: vi.fn() },
     on: (_: string, fn: (e: { transaction: Transaction }) => void) => listeners.add(fn),
@@ -168,12 +169,46 @@ it('does not record where the words could not go', () => {
 });
 
 it('gives way to commands, fixed shortcuts, the element menu and macros', () => {
-  expect(shortcutTaken(DEFAULT_SETTINGS.pushToTalk)).toBe(false);
+  expect(shortcutTaken('Mod-Shift-d')).toBe(false);
   expect(shortcutTaken('')).toBe(false);
   expect(shortcutTaken('Mod-s')).toBe(true);
   expect(shortcutTaken('Mod-z')).toBe(true);
+  expect(shortcutTaken('Mod-Alt-p')).toBe(true);
+  expect(shortcutTaken('Mod-Shift-a')).toBe(true);
   expect(shortcutTaken(useSettingsStore.getState().elementMenuShortcut)).toBe(true);
   useSettingsStore.getState().setCommandShortcut('find', 'Mod-Shift-d');
-  expect(shortcutTaken(DEFAULT_SETTINGS.pushToTalk)).toBe(true);
+  expect(shortcutTaken('Mod-Shift-d')).toBe(true);
   useSettingsStore.getState().resetShortcuts();
+});
+
+it('spells names the way the script does and says what it changed', async () => {
+  const { editor, talk, feedback } = setup('SIOBHAN', 'character');
+  editor.view.dispatch(editor.state.tr.insert(editor.state.doc.content.size, testSchema.nodeFromJSON(block('action', 'Rain.'))));
+  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, editor.state.doc.content.size - 1)));
+  talk.press();
+  await speakFor(MIN_HOLD_MS);
+  Recognition.last.hear('Then we met Siobhann outside.');
+  talk.release();
+  Recognition.last.onend!();
+  expect(editor.state.doc.lastChild!.textContent).toBe('Rain. Then we met Siobhan outside.');
+  expect(feedback.hint).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Siobhann → Siobhan'));
+});
+
+it('asks for the microphone, not a longer hold, when the key comes up during the permission prompt', async () => {
+  saveSettings({ ...DEFAULT_SETTINGS, engine: 'local' });
+  let allow!: (stream: unknown) => void;
+  const stop = vi.fn();
+  vi.stubGlobal('navigator', { userAgent: '', platform: '', mediaDevices: { getUserMedia: () => new Promise((r) => { allow = r; }) } });
+  vi.stubGlobal('MediaRecorder', class {});
+  vi.stubGlobal('Worker', class {});
+  vi.stubGlobal('AudioContext', class {});
+  const { talk, feedback } = setup();
+  talk.press();
+  await speakFor(MIN_HOLD_MS);
+  talk.release();
+  expect(feedback.hint).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('microphone'));
+  allow({ getTracks: () => [{ stop }] });
+  await speakFor(0);
+  expect(stop).toHaveBeenCalled();
+  expect(isDictating()).toBe(false);
 });

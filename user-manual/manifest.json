@@ -1,5 +1,5 @@
 {
-  "version": "d9db568f2a9fe417",
+  "version": "4851c41afbce1724",
   "pages": [
     {
       "slug": "index.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "9f5ae0260ae092bd"
+      "hash": "d8bde9c1d178aa91"
     },
     {
       "slug": "formatting.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "17feb4b22ae17b0f"
+      "hash": "134292165708a4bd"
     },
     {
       "slug": "accessibility.html",

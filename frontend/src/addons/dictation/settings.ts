@@ -3,7 +3,7 @@ import { canonicalSpec } from '../../utils/keyboardShortcuts';
 export type Engine = 'local' | 'browser' | 'device';
 export interface DictationSettings { engine: Engine; language: string; commands: boolean; /** Shortcut spec held down to dictate; '' when off. */ pushToTalk: string }
 const KEY = 'opendraft:addon:dictation';
-export const DEFAULT_SETTINGS: DictationSettings = { engine: 'local', language: 'en', commands: false, pushToTalk: 'Mod-Shift-d' };
+export const DEFAULT_SETTINGS: DictationSettings = { engine: 'local', language: 'en', commands: false, pushToTalk: '' };
 export function loadSettings(): DictationSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
