@@ -101,6 +101,29 @@
       "nothingHeard": "No speech was heard.",
       "notInserted": "This phrase could not be inserted: “{{text}}”",
       "notReady": "The microphone was not ready. Allow it if you are asked, then hold the shortcut again."
+    },
+    "handsFree": {
+      "title": "Hands-free dictation",
+      "help": "Listens until you stop it, and writes each phrase at the script cursor when you pause, without a review step. Your voice stays on this device. First use also downloads a 2 MiB speech detector from huggingface.co.",
+      "start": "Start hands-free",
+      "stop": "Stop hands-free",
+      "needsLocal": "Hands-free dictation keeps the microphone on, so it works only with Local Whisper. Choose it in Settings → Add-ons → Dictation.",
+      "stopCommand": "Say “stop listening” to turn it off.",
+      "waiting": "Listening for speech",
+      "hearing": "Hearing you…",
+      "writing": "Writing what you said…",
+      "tableRead": "Waiting for Table Read to finish",
+      "on": "Hands-free dictation is on.",
+      "busy": "Hands-free dictation is on. Stop it first.",
+      "idle": "Hands-free dictation stopped after {{minutes}} minutes without speech.",
+      "microphoneLost": "Hands-free dictation stopped because the microphone was disconnected.",
+      "pause": "Hands-free: pause that ends a phrase",
+      "pauseHint": "Choose a longer pause if your phrases are cut off while you think.",
+      "pauses": {
+        "short": "Short ({{seconds}} seconds)",
+        "normal": "Normal ({{seconds}} seconds)",
+        "long": "Long ({{seconds}} seconds)"
+      }
     }
   },
   "assistant": {

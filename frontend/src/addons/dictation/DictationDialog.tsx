@@ -3,7 +3,8 @@ import type { Editor } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { PLUGIN_PANEL_CLOSE_EVENT } from '../../components/PluginPanelTabs';
 import { loadSettings } from './settings';
-import { engineName, enginePrivacy } from './capabilities';
+import { availableEngines, engineName, enginePrivacy } from './capabilities';
+import { startHandsFree, useHandsFree } from './handsFree';
 import { onDeactivate } from './lifecycle';
 import { insertDictation } from './editor/dictation';
 import { nameChangesText, scriptNames } from './names';
@@ -20,6 +21,8 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
   const close = () => document.dispatchEvent(new CustomEvent(PLUGIN_PANEL_CLOSE_EVENT));
   const [settings] = useState(loadSettings);
   const { engine, language, commands } = settings;
+  const handsFree = useHandsFree((s) => s.status !== null);
+  const stopHandsFree = useHandsFree((s) => s.stop);
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -233,6 +236,28 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
           {t('common:close')}
         </button>
       </div>
+      {availableEngines().includes('local') && (
+        <>
+          <h3>{t('dictation.handsFree.title')}</h3>
+          <p>{engine === 'local' ? t('dictation.handsFree.help') : t('dictation.handsFree.needsLocal')}</p>
+          {engine === 'local' && commands && <p>{t('dictation.handsFree.stopCommand')}</p>}
+          {engine === 'local' && (
+            <div className="dictation-controls">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (handsFree) { stopHandsFree(); return; }
+                  void startHandsFree(editor);
+                  close();
+                }}
+              >
+                {handsFree ? t('dictation.handsFree.stop') : t('dictation.handsFree.start')}
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

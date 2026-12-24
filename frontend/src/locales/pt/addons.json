@@ -101,6 +101,29 @@
       "nothingHeard": "Nenhuma fala foi ouvida.",
       "notInserted": "Não foi possível inserir esta frase: “{{text}}”",
       "notReady": "O microfone não estava pronto. Permita o uso se for solicitado e mantenha o atalho pressionado de novo."
+    },
+    "handsFree": {
+      "title": "Ditado sem as mãos",
+      "help": "Ouve até você parar e escreve cada frase no cursor do roteiro quando você faz uma pausa, sem etapa de revisão. Sua voz fica neste dispositivo. No primeiro uso, também é baixado um detector de fala de 2 MiB de huggingface.co.",
+      "start": "Iniciar ditado sem as mãos",
+      "stop": "Parar ditado sem as mãos",
+      "needsLocal": "O ditado sem as mãos mantém o microfone ligado, por isso só funciona com o Whisper local. Escolha-o em Configurações → Complementos → Ditado.",
+      "stopCommand": "Diga “stop listening” para desligar.",
+      "waiting": "Aguardando você falar",
+      "hearing": "Ouvindo você…",
+      "writing": "Escrevendo o que você disse…",
+      "tableRead": "Aguardando o fim da leitura de mesa",
+      "on": "O ditado sem as mãos está ligado.",
+      "busy": "O ditado sem as mãos está ligado. Pare-o primeiro.",
+      "idle": "O ditado sem as mãos parou após {{minutes}} minutos sem fala.",
+      "microphoneLost": "O ditado sem as mãos parou porque o microfone foi desconectado.",
+      "pause": "Sem as mãos: pausa que encerra uma frase",
+      "pauseHint": "Escolha uma pausa mais longa se suas frases forem cortadas enquanto você pensa.",
+      "pauses": {
+        "short": "Curta ({{seconds}} segundos)",
+        "normal": "Normal ({{seconds}} segundos)",
+        "long": "Longa ({{seconds}} segundos)"
+      }
     }
   },
   "assistant": {

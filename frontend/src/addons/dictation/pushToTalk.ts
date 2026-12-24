@@ -9,7 +9,7 @@ import { dictationTransaction, insertDictation } from './editor/dictation';
 import { nameChangesText, scriptNames } from './names';
 import { loadSettings } from './settings';
 import type { RecognitionSession } from './services/recognition';
-import { isDictating, startRecognition } from './services/start';
+import { busyMessage, isDictating, startRecognition } from './services/start';
 
 /** A press shorter than this is a slip, not a phrase. */
 export const MIN_HOLD_MS = 300;
@@ -37,7 +37,7 @@ export function shortcutTaken(spec: string): boolean {
 }
 
 /** Whisper writes silence and noise as a bracketed note, such as [BLANK_AUDIO]. */
-const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
+export const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
 
 export interface PushToTalkFeedback {
   /** What is happening now, or null once the phrase is over. */
@@ -65,7 +65,7 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
 
   const press = () => {
     if (held) return;
-    if (isDictating()) { feedback.hint(t('addons:dictation.pushToTalk.busy')); return; }
+    if (isDictating()) { feedback.hint(busyMessage()); return; }
     if (!editor.isEditable || !dictationTransaction(editor.state, 'x', false)) {
       feedback.hint(t('addons:dictation.error.placeCursor'));
       return;

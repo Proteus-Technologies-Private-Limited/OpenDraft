@@ -172,6 +172,7 @@ Whisper where microphone capture is supported, browser speech recognition, or
 device speech services on iOS/Android. Native Android offers only its device
 engine; native Linux WebKit capture is unsupported. Review the transcript before inserting,
 or choose a push-to-talk shortcut to hold while speaking straight into the script.
+Hands-free dictation listens on the device and writes each phrase when you pause.
 Names of characters and places in the script are recognised and spelled the script's way.
 Opt-in English commands start scenes and named character cues. Local audio stays
 on-device; platform/browser providers may process it remotely. See

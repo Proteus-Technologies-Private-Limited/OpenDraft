@@ -40,7 +40,7 @@ Some features are **add-ons** that you can choose to turn on in Settings → Add
 
 The names of characters and places in the open script help recognition only on this device (Local Whisper, and Apple's recogniser when it runs on-device). They are not sent to a speech service.
 
-Recording starts only when you click Start or hold the push-to-talk shortcut you have chosen (there is none until you set one), and stops when you let go of it. Engine, language, voice-command and shortcut preferences are stored only on this device and can be deleted when turning the add-on off. Closing or disabling dictation stops capture and discards pending results.
+Recording starts only when you click Start or hold the push-to-talk shortcut you have chosen (there is none until you set one), and stops when you let go of it. Hands-free dictation keeps the microphone on from **Start hands-free** until you stop it, hide the app or say nothing for 5 minutes, with a label on screen throughout. It works only with Local Whisper: a speech detector, also downloaded from huggingface.co on first use, picks out speech on your device, and no audio is uploaded or saved. Engine, language, voice-command, shortcut and pause preferences are stored only on this device and can be deleted when turning the add-on off. Closing or disabling dictation stops capture and discards pending results.
 
 OpenDraft never turns on an AI feature for you. Whether to use AI in your writing is your choice.
 

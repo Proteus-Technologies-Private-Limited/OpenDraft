@@ -5,10 +5,28 @@ import { startLocalRecognition } from './local';
 import { startNativeRecognition } from './native';
 import { startBrowserRecognition, type RecognitionCallbacks, type RecognitionSession } from './recognition';
 
-let active: symbol | null = null;
+let active: { handsFree: boolean } | null = null;
 
-/** Whether a phrase is being recorded or recognised, by the panel or by push-to-talk. */
+/** Whether dictation is under way: a phrase from the panel or push-to-talk, or hands-free. */
 export function isDictating(): boolean { return active !== null; }
+
+/** Why dictation cannot start now. */
+export function busyMessage(): string {
+  return active?.handsFree ? t('addons:dictation.handsFree.busy') : t('addons:dictation.pushToTalk.busy');
+}
+
+/** Take the microphone and the local model for one use at a time, until the returned function runs or `signal` aborts. */
+export function claimDictation(signal: AbortSignal, handsFree = false): () => void {
+  if (active) throw new Error(busyMessage());
+  const claim = { handsFree };
+  active = claim;
+  const release = () => {
+    if (active === claim) active = null;
+    signal.removeEventListener('abort', release);
+  };
+  signal.addEventListener('abort', release, { once: true });
+  return release;
+}
 
 /**
  * Start the writer's chosen engine. One phrase at a time: the panel and
@@ -27,14 +45,7 @@ export async function startRecognition(
   } = {},
 ): Promise<RecognitionSession> {
   if (!availableEngines().includes(engine)) throw new Error(t('addons:dictation.error.engineUnavailable'));
-  if (active) throw new Error(t('addons:dictation.pushToTalk.busy'));
-  const phrase = Symbol('phrase');
-  active = phrase;
-  const release = () => {
-    if (active === phrase) active = null;
-    signal.removeEventListener('abort', release);
-  };
-  signal.addEventListener('abort', release, { once: true });
+  const release = claimDictation(signal);
   const own: RecognitionCallbacks = { ...callbacks, end: () => { release(); callbacks.end(); } };
   try {
     if (engine === 'device') return await startNativeRecognition(language, own, signal, names);
