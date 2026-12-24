@@ -12,7 +12,7 @@ import { parseTemplateSnapshot, sameTemplateDefinition } from '../utils/template
 import type { FormattingTemplate } from './formattingTypes';
 import { INDUSTRY_STANDARD_ID } from './formattingTypes';
 import { INDUSTRY_STANDARD_TEMPLATE } from './industryStandardTemplate';
-import { titlePageRules, avBlockRule } from './templates/_helpers';
+import { titlePageRules, avBlockRule, textMessageRule } from './templates/_helpers';
 import { MULTICAM_SITCOM_TEMPLATE, MULTICAM_SITCOM_ID } from './templates/multicamSitcomTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_ID } from './templates/oneHourDramaTemplate';
 import { ANIMATION_TEMPLATE, ANIMATION_ID } from './templates/animationTemplate';
@@ -124,9 +124,9 @@ function now(): string {
  * storage, which matters because templates live in three places (local SQLite,
  * the backend, and the cloud copy).
  *
- * Two sets of rules have arrived this way: the title page's own elements, and
- * `avBlock` — the element-menu entry for a two-column AV body. The AV one comes
- * in switched OFF for a template that has never heard of it, because a writer's
+ * Three sets of rules have arrived this way: the title page's own elements,
+ * `avBlock` — the element-menu entry for a two-column AV body — and the Text
+ * Message element. The last two come in switched OFF for a template that has never heard of it, because a writer's
  * own format is theirs to decide: the tick box in the Template Editor is how
  * they turn it on, not a default chosen for them.
  *
@@ -134,7 +134,10 @@ function now(): string {
  * exactly as they set it.
  */
 function withMissingRules(template: FormattingTemplate): FormattingTemplate {
-  const defaults = { ...titlePageRules(), ...avBlockRule(false) };
+  const defaults = {
+    ...titlePageRules(), ...avBlockRule(false),
+    ...textMessageRule(template.scriptTypeGroup === 'Prose' ? 'prose' : 'script', false),
+  };
   const missing = Object.keys(defaults).filter((id) => !template.rules?.[id]);
   if (missing.length === 0) return template;
   const rules = { ...template.rules };

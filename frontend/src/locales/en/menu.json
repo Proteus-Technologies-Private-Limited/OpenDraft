@@ -247,7 +247,9 @@
     "bookDetails": "Book Details (ONIX, JSON-LD)…",
     "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites",
     "kdpAi": "KDP AI Questions…",
-    "kdpAiTip": "Work out what to answer when Amazon KDP asks whether AI was used in the book"
+    "kdpAiTip": "Work out what to answer when Amazon KDP asks whether AI was used in the book",
+    "narrationScript": "Audiobook Narration Script…",
+    "narrationScriptTip": "Set the manuscript out for recording, with credits, a pronunciation guide and the length of each chapter"
   },
   "edit": {
     "edit": "Edit",

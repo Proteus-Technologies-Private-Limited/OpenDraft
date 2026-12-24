@@ -29,8 +29,16 @@ export const CONTENT_ADVICE = [
 ] as const;
 export type ContentAdvice = typeof CONTENT_ADVICE[number];
 
+/**
+ * Whose voice reads the audiobook, as audiobook publishers label it: a person,
+ * a voice made by software ("AI voice"), or a licensed copy of a named
+ * person's voice ("authorized voice replica").
+ */
+export const NARRATIONS = ['human', 'ai', 'replica'] as const;
+export type Narration = typeof NARRATIONS[number];
+
 const TEXT_FIELDS = [
-  'isbnEbook', 'isbnPaperback', 'isbnHardcover', 'publisher', 'publishedOn', 'seriesName', 'seriesNumber',
+  'isbnEbook', 'isbnPaperback', 'isbnHardcover', 'isbnAudiobook', 'narratorName', 'publisher', 'publishedOn', 'seriesName', 'seriesNumber',
   'keywords', 'description', 'ageFrom', 'ageTo', 'adviceNote',
 ] as const;
 export type BookTextField = typeof TEXT_FIELDS[number];
@@ -38,13 +46,17 @@ export type BookTextField = typeof TEXT_FIELDS[number];
 export interface BookDetails extends Record<BookTextField, string> {
   subjects: BookSubject[];
   advice: ContentAdvice[];
+  /** Empty until the writer says. */
+  narration: Narration | '';
+  abridged: boolean;
 }
 
-export type BookFormat = 'ebook' | 'paperback' | 'hardcover';
+export type BookFormat = 'ebook' | 'paperback' | 'hardcover' | 'audiobook';
 export const ISBN_FIELDS: ReadonlyArray<{ field: BookTextField; format: BookFormat }> = [
   { field: 'isbnEbook', format: 'ebook' },
   { field: 'isbnPaperback', format: 'paperback' },
   { field: 'isbnHardcover', format: 'hardcover' },
+  { field: 'isbnAudiobook', format: 'audiobook' },
 ];
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -62,7 +74,10 @@ export function normalizeBookDetails(raw: unknown): BookDetails {
       heading: typeof s.heading === 'string' ? s.heading : '',
     }));
   const advice = Array.isArray(saved.advice) ? saved.advice : [];
-  return { ...text, subjects, advice: CONTENT_ADVICE.filter((a) => advice.includes(a)) };
+  return {
+    ...text, subjects, advice: CONTENT_ADVICE.filter((a) => advice.includes(a)),
+    narration: NARRATIONS.find((n) => n === saved.narration) ?? '', abridged: saved.abridged === true,
+  };
 }
 
 export const readBookDetails = (): BookDetails =>
@@ -99,9 +114,9 @@ const validDate = (raw: string) => {
 
 const line = (raw: string) => raw.replace(/\s+/g, ' ').trim();
 
-export type BookProblem = 'isbn' | 'isbnRepeated' | 'date' | 'seriesName' | 'seriesNumber' | 'subjectCode' | 'age' | 'ageOrder';
+export type BookProblem = 'isbn' | 'isbnRepeated' | 'date' | 'seriesName' | 'seriesNumber' | 'subjectCode' | 'age' | 'ageOrder' | 'narration' | 'narratorName';
 /** Fields a problem can belong to; a subject is named by its place in the list. */
-export type BookField = BookTextField | `subject.${number}`;
+export type BookField = BookTextField | 'narration' | `subject.${number}`;
 
 /** What is wrong with the details, by field. An empty field is never wrong. */
 export function bookDetailProblems(details: BookDetails): Partial<Record<BookField, BookProblem>> {
@@ -127,6 +142,9 @@ export function bookDetailProblems(details: BookDetails): Partial<Record<BookFie
   if (!out.ageFrom && !out.ageTo && details.ageFrom.trim() && details.ageTo.trim() && Number(details.ageFrom) > Number(details.ageTo)) {
     out.ageTo = 'ageOrder';
   }
+  // A name alone does not say whether a person reads, and a copied voice is always somebody's.
+  if (details.narratorName.trim() && !details.narration) out.narration = 'narration';
+  if (details.narration === 'replica' && !details.narratorName.trim()) out.narratorName = 'narratorName';
   return out;
 }
 
@@ -144,6 +162,9 @@ export interface BookFacts {
   ages: { from: number | null; to: number | null } | null;
   advice: ContentAdvice[];
   adviceNote: string;
+  /** Who reads the audiobook, or null when the details do not say. */
+  narration: { by: Narration; name: string } | null;
+  abridged: boolean;
 }
 
 export function bookFacts(details: BookDetails): BookFacts {
@@ -170,5 +191,7 @@ export function bookFacts(details: BookDetails): BookFacts {
     ages: from === null && to === null ? null : { from, to },
     advice: details.advice,
     adviceNote: line(details.adviceNote),
+    narration: details.narration && !problems.narratorName ? { by: details.narration, name: line(details.narratorName) } : null,
+    abridged: details.abridged,
   };
 }

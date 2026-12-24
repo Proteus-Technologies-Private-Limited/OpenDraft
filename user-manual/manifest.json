@@ -1,5 +1,5 @@
 {
-  "version": "1267abf94f365789",
+  "version": "6d57c5579d5adb91",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "1e8140cb585b12f3"
+      "hash": "ce650e25caa58047"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "0b858d5a1be833dd"
+      "hash": "35810779d02a0a44"
     },
     {
       "slug": "title-page.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "737adf45f81ba843"
+      "hash": "17068a9fb984351e"
     },
     {
       "slug": "outline.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "bd82f6d612f0f492"
+      "hash": "7262662c8a223e0a"
     },
     {
       "slug": "script-notes.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "e571a84369cf0af6"
+      "hash": "7e3700b208360af7"
     },
     {
       "slug": "table-read.html",
@@ -161,7 +161,7 @@
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "42f0f2e07f4313f3"
+      "hash": "cd27aa63d6b07f6e"
     },
     {
       "slug": "collaboration.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "816ae086e145d69e"
+      "hash": "134292165708a4bd"
     },
     {
       "slug": "accessibility.html",

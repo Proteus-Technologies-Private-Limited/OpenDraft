@@ -1,4 +1,5 @@
 // Fountain format exporter
+import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { pluginDataFountainBlock } from './pluginData';
 import { writerLanguage } from './documentLanguage';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
@@ -559,6 +560,17 @@ export function exportFountain(doc: JSONContent, options: FountainExportOptions 
             lines.push(...paras);
           }
           lines.push('');
+        }
+        break;
+      // Fountain has no text message, so it is Action. The blank line keeps a
+      // reply off the message before it, and one in capitals ("LOL") is
+      // forced, or it would come back as a character cue.
+      case 'customElement':
+        if (node.attrs?.customTypeId === TEXT_MESSAGE_ID) {
+          lines.push(actionText(text));
+          lines.push('');
+        } else {
+          lines.push(text);
         }
         break;
       default:

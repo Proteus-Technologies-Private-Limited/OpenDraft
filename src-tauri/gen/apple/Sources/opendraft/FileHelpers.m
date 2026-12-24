@@ -1483,9 +1483,10 @@ static NSLocale *dictation_locale(NSString *language) {
     return dictation_supported_locale(language, [NSLocale currentLocale],
                                       [SFSpeechRecognizer supportedLocales]);
 }
-void ios_dictation_start(const char *session, const char *language) {
+void ios_dictation_start(const char *session, const char *language, const char *names) {
     NSString *sid = session ? @(session) : @"";
     NSString *lang = language ? @(language) : @"en";
+    NSString *scriptNames = names ? @(names) : @"";
     dispatch_async(dispatch_get_main_queue(), ^{
         if (gDictationId) { dictation_event(sid, @"error", nil, @"Another dictation session is active."); return; }
         gDictationId = sid;
@@ -1517,6 +1518,7 @@ void ios_dictation_start(const char *session, const char *language) {
                         gDictationRequest = [[SFSpeechAudioBufferRecognitionRequest alloc] init];
                         gDictationRequest.shouldReportPartialResults = YES;
                         BOOL onDevice = gDictationRecognizer.supportsOnDeviceRecognition;
+                        gDictationRequest.contextualStrings = dictation_contextual_strings(scriptNames, onDevice);
                         if (onDevice) {
                             gDictationRequest.requiresOnDeviceRecognition = YES;
                             dictation_event(sid, @"notice", nil, @"Using on-device Apple speech recognition.");

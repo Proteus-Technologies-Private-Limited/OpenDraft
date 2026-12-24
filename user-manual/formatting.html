@@ -457,7 +457,7 @@
       <li><strong>1-Hour TV Drama</strong> &mdash; a teaser, acts and a tag, each act on a new page. About a minute a page.</li>
       <li><strong>Half-Hour Single-Cam</strong> &mdash; the same screenplay page with a half-hour comedy&rsquo;s shape: a cold open, two or three acts and an optional tag, which should run three pages or fewer. Aim for 28 to 34 pages.</li>
       <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Tools &gt; Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
-      <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page.</li>
+      <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page. <span id="episode-markers"></span>To plan where viewers are held, right-click a line and choose <strong>Mark as Hook</strong>, for an opening beat or a cliffhanger, or right-click anywhere in an episode and choose <strong>Paywall Before This Episode</strong>; both are also in <strong>Edit &gt; Episode Markers</strong>. A script has one paywall, so choosing another episode moves it. The badges in the left margin (a bolt for a hook, a padlock for the paywall) never print, and the <a href="script-statistics.html#episodes">Episodes report</a> lists them all. The markers are kept in the script and in <code>.odraft</code> files, not in Final Draft, Fade In or Fountain files, and an older version of OpenDraft drops them when it saves.</li>
     </ul>
 
     <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
@@ -467,6 +467,7 @@
       <li><strong>Chapter</strong> &mdash; centred, and every chapter starts on a new page. A chapter is a scene heading underneath, so the Scenes navigator, index cards, the outline and the scene reports all work chapter by chapter.</li>
       <li><strong>Paragraph</strong> &mdash; double-spaced, with the first line indented half an inch and no blank line between paragraphs. Press <strong>Enter</strong> for the next paragraph.</li>
       <li><strong>Scene Break</strong> &mdash; the centred mark between two scenes inside a chapter. Press <strong>Tab</strong> at the end of a paragraph to start one, and type <code>#</code> (or <code>* * *</code>, if you prefer).</li>
+      <li><strong>Text Message</strong> &mdash; a text or chat message, in italics and set in half an inch on both sides. Start with the sender&rsquo;s name (<code>Mara: Where are you?</code>), press <strong>Enter</strong> for the reply, or <strong>Tab</strong> at the end of the last one to go back to the story. A book export sets it the same way.</li>
       <li><strong>Part</strong> and <strong>The End</strong> &mdash; for a book in parts, and to close it. A part starts on a new page too.</li>
     </ul>
 
@@ -500,7 +501,8 @@
 
     <p><strong>File &gt; Export &gt; Book &gt; Book Details (ONIX, JSON-LD)&hellip;</strong>, also reached from the <em>Publish as a Book</em> dialog, holds what a shop or a library lists the book by. The details are kept in the script, so they travel with it to other devices and collaborators, and an EPUB you export carries them.</p>
     <ul>
-      <li><strong>ISBN</strong> &mdash; one for each format: e-book, paperback and hardcover. Spaces and hyphens are fine, a 10-digit ISBN is turned into its 13-digit form, and a mistyped one is caught by its check digit. The e-book&rsquo;s ISBN becomes the EPUB&rsquo;s identifier.</li>
+      <li><strong>ISBN</strong> &mdash; one for each format: e-book, paperback, hardcover and audiobook. Spaces and hyphens are fine, a 10-digit ISBN is turned into its 13-digit form, and a mistyped one is caught by its check digit. The e-book&rsquo;s ISBN becomes the EPUB&rsquo;s identifier.</li>
+      <li><strong>Audiobook read by, and Narrator&rsquo;s name</strong> &mdash; a person, an AI voice, or an authorized AI copy of a real voice. Many shops ask how the narration was made, and some take only human narration. The audiobook&rsquo;s ONIX record uses the matching ONIX code, and JSON-LD names the narrator the way audiobook publishers recommend: <em>Amir (AI voice)</em> or <em>Sam Reed (authorized voice replica)</em>. Tick <em>The audiobook is abridged</em> if it leaves part of the text out.</li>
       <li><strong>Publisher, publication date and language</strong> &mdash; if you publish the book yourself, the publisher is your imprint or your own name. The language is the script&rsquo;s, the same setting as in <em>Format &gt; Genre &amp; Pacing</em>; left on <em>Automatic</em>, it is read from the text.</li>
       <li><strong>Series</strong> &mdash; its name and the book&rsquo;s number in it, such as 2 or 2.5.</li>
       <li><strong>Subjects</strong> &mdash; codes from BISAC, used in North America, or Thema, used everywhere else, with the heading in words beside each. Put the main subject first. The links open the public lists of codes.</li>
@@ -520,6 +522,18 @@
     </ul>
     <p>Once all three are answered, the dialog says whether to answer Yes or No, and <strong>Copy Answers</strong> copies them to keep beside the KDP form. OpenDraft never fills in an answer: it cannot see where pasted text came from, what other add-ons or devices added, or how your images were made. If the AI Assistant inserted text and you choose <em>None</em>, it asks you to check. KDP may reword its form, and its own rules decide what you must declare; the dialog links to them.</p>
     <p>Your answers and the AI Assistant&rsquo;s word count also appear in the Authorship Record.</p>
+
+    <h3 id="narration-script">Audiobook Narration Script</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Audiobook Narration Script&hellip;</strong> sets a manuscript out for whoever records it, as a Word file they can mark up or as a PDF. Your script does not change.</p>
+    <ul>
+      <li><strong>Recordings</strong> &mdash; shops take an audiobook as separate files, so the opening credits, each chapter and the closing credits each start a new page, numbered, with their word count and an estimated length (about 9,300 words an hour). A part is announced at the start of its first chapter. The dialog names any chapter likely to run past two hours, the most Audible takes in one file; split it at a scene break.</li>
+      <li><strong>Credits</strong> &mdash; the title, the author and the narrator, written from the title page and <em>Audiobook read by</em>. An AI voice or an authorized replica is announced as one. Reword them as you like; your wording is kept in the script, and <em>Rewrite from the details</em> brings the standard text back.</li>
+      <li><strong>Pronunciation guide</strong> &mdash; every name in the book that has a pronunciation in its character or location profile, in front and again at the top of each recording that uses it. <em>Names with no pronunciation yet</em> lists the other names OpenDraft finds, so you can settle them before recording starts.</li>
+      <li><strong>Character notes</strong> &mdash; gender, age, role, description and way of speaking, from the character profiles. Untick it if your descriptions are private.</li>
+      <li><strong>Dedication and About the Author</strong> &mdash; offered when you have written them in <em>Publish as a Book</em>.</li>
+    </ul>
+    <p>Anything in [square brackets], such as [Pause] at a scene break, is a note and is not read aloud. Italics and bold stay, since they show what to stress.</p>
 
     <h3 id="enforce-override">Enforce vs. Override Mode</h3>
 

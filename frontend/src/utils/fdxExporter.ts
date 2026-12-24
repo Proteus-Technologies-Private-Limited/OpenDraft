@@ -15,7 +15,7 @@ import { isNonPrintingType } from './nonPrinting';
 import { getLineSpacing, fdxSpacing, lineSpacingResolver } from './lineSpacing';
 import { noteBlockText } from './noteContent';
 import type { FootnotePlan } from './footnotes';
-import type { FormattingTemplate } from '../stores/formattingTypes';
+import { TEXT_MESSAGE_ID, type FormattingElementRule, type FormattingTemplate } from '../stores/formattingTypes';
 import { DEFAULT_TITLE_PAGE_CREDIT } from './titlePageBlocks';
 import { titlePageAttrsCarryData } from './titlePageRegion';
 import { readCustomTitleFields } from './customTitlePage';
@@ -275,6 +275,24 @@ function buildElementSettings(
   </ElementSettings>`;
 }
 
+/**
+ * Final Draft's definition of the Text Message element, from the template's
+ * rule. Its own element types are the only ones Final Draft knows without
+ * being told, so a script that uses this one has to bring it along.
+ */
+function textMessageSettings(rule: FormattingElementRule, lm: number, ri: number, font: string, size: string, spacing: string): string {
+  const [standardLeft, standardRight] = [1.50, 7.50];
+  const style = [rule.bold && 'Bold', rule.italic && 'Italic', rule.underline && 'Underline', rule.textTransform === 'uppercase' && 'AllCaps'].filter(Boolean).join('+');
+  return `  <ElementSettings Type="${CUSTOM_TYPE_TO_FDX[TEXT_MESSAGE_ID]}">
+    <FontSpec AdornmentStyle="0" Background="#FFFFFFFFFFFF" Color="#000000000000" Font="${esc(font)}" RevisionID="0" Size="${esc(size)}" Style="${style}"/>
+    <ParagraphSpec Alignment="${ALIGNMENT_TO_FDX[rule.textAlign] ?? 'Left'}" FirstIndent="0.00" Leading="Regular" LeftIndent="${(lm + rule.leftIndent - standardLeft).toFixed(2)}" RightIndent="${(ri + rule.rightIndent - standardRight).toFixed(2)}" SpaceBefore="${rule.marginTop}" Spacing="${spacing}" StartsNewPage="No"/>
+    <Behavior PaginateAs="Action" ReturnKey="${CUSTOM_TYPE_TO_FDX[TEXT_MESSAGE_ID]}" Shortcut="0"/>
+  </ElementSettings>`;
+}
+
+const hasTextMessage = (node: JSONContent): boolean =>
+  (node.type === 'customElement' && node.attrs?.customTypeId === TEXT_MESSAGE_ID) || (node.content ?? []).some(hasTextMessage);
+
 interface MarkInfo { type: string; attrs?: Record<string, unknown>; }
 
 /**
@@ -436,6 +454,11 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   lines.push(buildElementSettings(leftIndent, rightIndent, docFont, docFontSize,
     (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId })),
     (elementId) => firstLineIndentIn(options.template ?? activeTemplate(), elementId)));
+  const messageRule = (options.template ?? activeTemplate())?.rules?.[TEXT_MESSAGE_ID];
+  if (messageRule?.enabled && hasTextMessage(doc)) {
+    lines.push(textMessageSettings(messageRule, leftIndent, rightIndent, docFont, docFontSize,
+      fdxSpacing(lineSpacing.multiplierOf({ type: 'customElement', attrs: { customTypeId: TEXT_MESSAGE_ID } }))));
+  }
   lines.push('');
 
   // Header and footer — the document's own settings, not a fixed page number.

@@ -560,7 +560,20 @@
       "minutes_many": "{{count}} de minutos",
       "minutes_other": "{{count}} minutos",
       "start": "Iniciar sprint",
-      "noBackspace": "Sin borrar: sigue siempre adelante; Retroceso y Supr no hacen nada hasta que termine el sprint"
+      "noBackspace": "Sin borrar: sigue siempre adelante; Retroceso y Supr no hacen nada hasta que termine el sprint",
+      "custom": "Duración personalizada…",
+      "until": "Hasta una hora concreta…",
+      "customMinutes": "Duración en minutos",
+      "endTime": "Hora de finalización",
+      "lasts": "Duración: {{length}}",
+      "break": "Descanso entre sprints",
+      "noBreak": "Ninguno",
+      "count": "Número de sprints",
+      "sound": "Reproducir un sonido cuando se acabe el tiempo",
+      "breakShort": "Descanso",
+      "onBreak": "En descanso. Después viene el sprint {{round}} de {{rounds}}.",
+      "roundOf": "Sprint {{round}} de {{rounds}}",
+      "skipBreak": "Saltar descanso"
     },
     "note": "Las palabras escritas se cuentan a partir de tus guiones unos segundos después de que dejas de teclear, y se guardan solo en este dispositivo. No se cuentan al abrir un guion, al importar ni al pegar grandes cantidades de texto.",
     "draft": {
@@ -1003,7 +1016,25 @@
       "seriesNumber": "Usa un número, como 2 o 2.5.",
       "subjectCode": "El código no corresponde a la lista. Los códigos BISAC son como FIC019000 y los Thema como FBA.",
       "age": "Usa una edad en años, como 9.",
-      "ageOrder": "La edad máxima es menor que la mínima."
+      "ageOrder": "La edad máxima es menor que la mínima.",
+      "narration": "Indica si el audiolibro lo lee una persona o una voz de IA.",
+      "narratorName": "Escribe el nombre de la persona cuya voz se copió."
+    },
+    "isbnAudiobook": "ISBN, audiolibro",
+    "narration": "Voz del audiolibro",
+    "narrations": {
+      "none": "Sin indicar",
+      "human": "Una persona",
+      "ai": "Una voz de IA",
+      "replica": "Una copia de IA autorizada de una voz real"
+    },
+    "narratorName": "Nombre del narrador",
+    "abridged": "El audiolibro es una versión abreviada",
+    "narrationHint": "Las tiendas preguntan si el audiolibro lo lee una persona o una voz de IA. ONIX y JSON-LD lo indican junto al nombre del narrador.",
+    "credit": {
+      "ai": "{{name}} (voz de IA)",
+      "aiUnnamed": "Voz de IA",
+      "replica": "{{name}} (réplica de voz autorizada)"
     }
   },
   "bookExport": {
@@ -1153,6 +1184,35 @@
       "fewExtensive": "Una o pocas imágenes generadas por IA, con edición extensa",
       "manyMinimal": "Muchas imágenes generadas por IA, con edición mínima o nula",
       "manyExtensive": "Muchas imágenes generadas por IA, con edición extensa"
+    }
+  },
+  "narration": {
+    "title": "Guion de narración del audiolibro",
+    "intro": "El libro preparado para quien lo graba: créditos iniciales, una grabación por capítulo y créditos finales.",
+    "length": "Palabras: {{words}} · Grabaciones: {{recordings}} · Unas {{time}} de audio final",
+    "tooLong": "Las tiendas aceptan hasta dos horas por grabación. Estas pueden durar más; divídelas en un cambio de escena: {{titles}}.",
+    "empty": "Todavía no hay capítulos que grabar.",
+    "opening": "Créditos iniciales",
+    "closing": "Créditos finales",
+    "pronunciations": "Guía de pronunciación",
+    "unsaid": "Nombres aún sin pronunciación",
+    "characters": "Notas de personajes",
+    "matter": "Dedicatoria y Sobre el autor",
+    "namesHint": "Las pronunciaciones y las notas salen de los perfiles de personajes y localizaciones.",
+    "failed": "No se pudo crear el guion de narración: {{message}}",
+    "bracketsNote": "Las palabras entre [corchetes] son notas para el narrador. No se leen en voz alta.",
+    "recording": "Grabación {{number}}",
+    "recordingNote": "Grabación {{number}} · Palabras: {{words}} · Unos {{time}}",
+    "pause": "Pausa",
+    "credits": {
+      "title": "{{title}}.",
+      "author": "Escrito por {{author}}.",
+      "human": "Narrado por {{name}}.",
+      "ai": "Narrado por {{name}}, una voz de IA.",
+      "aiUnnamed": "Narrado por una voz de IA.",
+      "replica": "Narrado por una réplica de IA autorizada de la voz de {{name}}.",
+      "listening": "Has escuchado {{title}}.",
+      "end": "Fin."
     }
   }
 }

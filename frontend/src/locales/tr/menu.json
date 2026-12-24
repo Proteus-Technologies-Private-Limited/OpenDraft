@@ -247,7 +247,9 @@
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",
     "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın",
     "kdpAi": "KDP Yapay Zekâ Soruları…",
-    "kdpAiTip": "Amazon KDP kitapta yapay zekâ kullanılıp kullanılmadığını sorduğunda ne yanıt vereceğinizi hazırlayın"
+    "kdpAiTip": "Amazon KDP kitapta yapay zekâ kullanılıp kullanılmadığını sorduğunda ne yanıt vereceğinizi hazırlayın",
+    "narrationScript": "Sesli Kitap Seslendirme Metni…",
+    "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar"
   },
   "edit": {
     "edit": "Düzen",

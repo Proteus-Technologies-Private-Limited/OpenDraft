@@ -560,7 +560,20 @@
       "minutes_many": "{{count}} de minutes",
       "minutes_other": "{{count}} minutes",
       "start": "Démarrer le sprint",
-      "noBackspace": "Sans retour arrière : continuez d’avancer ; Retour arrière et Suppr ne font rien jusqu’à la fin du sprint"
+      "noBackspace": "Sans retour arrière : continuez d’avancer ; Retour arrière et Suppr ne font rien jusqu’à la fin du sprint",
+      "custom": "Durée personnalisée…",
+      "until": "Jusqu’à une heure précise…",
+      "customMinutes": "Durée en minutes",
+      "endTime": "Heure de fin",
+      "lasts": "Durée : {{length}}",
+      "break": "Pause entre les sprints",
+      "noBreak": "Aucune",
+      "count": "Nombre de sprints",
+      "sound": "Jouer un son quand le temps est écoulé",
+      "breakShort": "Pause",
+      "onBreak": "En pause. Ensuite, sprint {{round}} sur {{rounds}}.",
+      "roundOf": "Sprint {{round}} sur {{rounds}}",
+      "skipBreak": "Passer la pause"
     },
     "note": "Les mots écrits sont comptés à partir de vos scénarios quelques secondes après que vous avez cessé de taper, et conservés uniquement sur cet appareil. L’ouverture d’un scénario, les importations et les collages volumineux ne sont pas comptés.",
     "draft": {
@@ -1003,7 +1016,25 @@
       "seriesNumber": "Utilisez un nombre, comme 2 ou 2.5.",
       "subjectCode": "Ce code ne correspond pas à la liste. Un code BISAC ressemble à FIC019000, un code Thema à FBA.",
       "age": "Indiquez un âge en années, comme 9.",
-      "ageOrder": "L'âge maximal est inférieur à l'âge minimal."
+      "ageOrder": "L'âge maximal est inférieur à l'âge minimal.",
+      "narration": "Indiquez si le livre audio est lu par une personne ou par une voix d'IA.",
+      "narratorName": "Indiquez le nom de la personne dont la voix a été copiée."
+    },
+    "isbnAudiobook": "ISBN, livre audio",
+    "narration": "Livre audio lu par",
+    "narrations": {
+      "none": "Non précisé",
+      "human": "Une personne",
+      "ai": "Une voix d'IA",
+      "replica": "Une copie par IA autorisée d'une vraie voix"
+    },
+    "narratorName": "Nom du narrateur",
+    "abridged": "Le livre audio est une version abrégée",
+    "narrationHint": "Les librairies demandent si le livre audio est lu par une personne ou par une voix d'IA. ONIX et JSON-LD l'indiquent à côté du nom du narrateur.",
+    "credit": {
+      "ai": "{{name}} (voix d'IA)",
+      "aiUnnamed": "Voix d'IA",
+      "replica": "{{name}} (réplique vocale autorisée)"
     }
   },
   "bookExport": {
@@ -1153,6 +1184,35 @@
       "fewExtensive": "Une ou quelques images générées par l’IA, avec d’importantes modifications",
       "manyMinimal": "De nombreuses images générées par l’IA, avec peu ou pas de modifications",
       "manyExtensive": "De nombreuses images générées par l’IA, avec d’importantes modifications"
+    }
+  },
+  "narration": {
+    "title": "Script de narration du livre audio",
+    "intro": "Le livre mis en forme pour la personne qui l'enregistre : générique de début, un enregistrement par chapitre et générique de fin.",
+    "length": "Mots : {{words}} · Enregistrements : {{recordings}} · Environ {{time}} d'audio final",
+    "tooLong": "Les librairies acceptent jusqu'à deux heures par enregistrement. Ceux-ci risquent d'être plus longs ; coupez-les à un changement de scène : {{titles}}.",
+    "empty": "Il n'y a pas encore de chapitre à enregistrer.",
+    "opening": "Générique de début",
+    "closing": "Générique de fin",
+    "pronunciations": "Guide de prononciation",
+    "unsaid": "Noms encore sans prononciation",
+    "characters": "Notes sur les personnages",
+    "matter": "Dédicace et À propos de l'auteur",
+    "namesHint": "Les prononciations et les notes viennent des fiches de personnages et de lieux.",
+    "failed": "Impossible de créer le script de narration : {{message}}",
+    "bracketsNote": "Les mots entre [crochets] sont des notes pour le narrateur. Ne les lisez pas à voix haute.",
+    "recording": "Enregistrement {{number}}",
+    "recordingNote": "Enregistrement {{number}} · Mots : {{words}} · Environ {{time}}",
+    "pause": "Pause",
+    "credits": {
+      "title": "{{title}}.",
+      "author": "Écrit par {{author}}.",
+      "human": "Lu par {{name}}.",
+      "ai": "Lu par {{name}}, une voix d'IA.",
+      "aiUnnamed": "Lu par une voix d'IA.",
+      "replica": "Lu par une réplique par IA autorisée de la voix de {{name}}.",
+      "listening": "Vous venez d'écouter {{title}}.",
+      "end": "Fin."
     }
   }
 }

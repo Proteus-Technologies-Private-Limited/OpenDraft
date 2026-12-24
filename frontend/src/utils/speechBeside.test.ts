@@ -139,7 +139,8 @@ function scene(speeches: number, start = 0): JSONContent[] {
 describe('the template option', () => {
   it('is off unless the Character rule turns it on', () => {
     expect(speechBesideOn(INDUSTRY_STANDARD_TEMPLATE)).toBe(false);
-    expect(templateColumns(INDUSTRY_STANDARD_TEMPLATE)).toBeNull();
+    // Text Message has no standard column to keep, so its own is the only one here.
+    expect(templateColumns(INDUSTRY_STANDARD_TEMPLATE)).toEqual({ textMessage: [2.5, 6] });
     expect(besideSpeechIds(INDUSTRY_STANDARD_TEMPLATE).size).toBe(0);
     expect(speechBesideOn(malayalamTemplate(false))).toBe(false);
     expect(speechBesideOn(malayalamTemplate())).toBe(true);

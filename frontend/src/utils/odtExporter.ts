@@ -24,7 +24,9 @@ import { extractAvBodies, avParaStyle, type AvExportBody } from './avDocument';
 import { readColumnConfig } from '../editor/extensions/AvBlock';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
-import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, withLayoutBreaks } from './pageBreaks';
+import { elementIdOf, getForceBreakIds, jsonStartsOwnPage, printingIdBefore, withLayoutBreaks } from './pageBreaks';
+import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
+import { templateColumns, type ElementColumns } from './speechBeside';
 import { getSpaceBefore } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { sanitizeExportFilename } from './exportFilename';
@@ -218,8 +220,8 @@ function elementRuns(node: JSONContent, printStyle: PrintStyleOf): Run[] {
 }
 
 /** The named style each element type is written with. */
-function elementStyleXml(type: string, layout: PageLayout, printStyle: PrintStyleOf): string {
-  const [left, right] = FD_INDENTS[type] ?? FD_INDENTS.general;
+function elementStyleXml(type: string, layout: PageLayout, printStyle: PrintStyleOf, columns: ElementColumns | null): string {
+  const [left, right] = (type === TEXT_MESSAGE_ID ? columns?.[type] : undefined) ?? FD_INDENTS[type] ?? FD_INDENTS.general;
   return `<style:style style:name="${styleId(STYLE_NAMES[type])}" style:display-name="${escapeXml(STYLE_NAMES[type])}" `
     + 'style:family="paragraph" style:parent-style-name="Standard" style:class="text">'
     + `<style:paragraph-properties fo:margin-left="${inches(left - layout.leftMargin)}" `
@@ -280,6 +282,7 @@ export async function odtBytes(
   const contentWidthIn = layout.pageWidth - layout.leftMargin - layout.rightMargin;
   const styles = new StyleBook(font);
   const printStyle = printStyleResolver(activeTemplate());
+  const columns = templateColumns(activeTemplate());
   const pictures: Picture[] = [];
 
   const nodes = doc.content ?? [];
@@ -348,7 +351,8 @@ export async function odtBytes(
 
   /** The automatic style for one element: its spacing, and where its page starts. */
   const paragraphStyle = (node: JSONContent, index: number) => {
-    const type = STYLE_NAMES[node.type || 'general'] ? node.type || 'general' : 'general';
+    const id = elementIdOf(node);
+    const type = STYLE_NAMES[id] ? id : 'general';
     const before = index === 0 ? 0 : (spaceBefore[type] ?? 0) * LINE_PT;
     const lineHeight = LINE_PT * lineSpacing.multiplierOf(node as { type?: string; attrs?: Record<string, unknown> });
     const pageBreak = index > 0 && breaksAt(index) ? 'fo:break-before="page"' : '';
@@ -522,7 +526,7 @@ export async function odtBytes(
     + `<style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${points(LINE_PT)}" fo:margin-top="0pt" fo:margin-bottom="0pt"/>`
     + `<style:text-properties style:font-name="${escapeXml(font)}" fo:font-size="12pt" ${languageProps(language)}/></style:default-style>`
     + '<style:style style:name="Standard" style:family="paragraph" style:class="text"/>'
-    + Object.keys(STYLE_NAMES).map((type) => elementStyleXml(type, layout, printStyle)).join('')
+    + Object.keys(STYLE_NAMES).map((type) => elementStyleXml(type, layout, printStyle, columns)).join('')
     + `<style:style style:name="HeaderFooter" style:display-name="Header and Footer" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties><style:tab-stops>`
     + `<style:tab-stop style:position="${inches(contentWidthIn / 2)}" style:type="center"/><style:tab-stop style:position="${inches(contentWidthIn)}" style:type="right"/>`
     + '</style:tab-stops></style:paragraph-properties>'

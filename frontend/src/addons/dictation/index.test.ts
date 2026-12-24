@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { PluginRegistry } from '../../plugins/registry';
 import dictation from './index';
-import { loadSettings, saveSettings } from './settings';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings';
 import { onDeactivate } from './lifecycle';
 afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
 it('withholds contributions until enabled and cancels on disable, optionally forgetting preferences', async () => {
@@ -11,7 +11,8 @@ it('withholds contributions until enabled and cancels on disable, optionally for
   expect(registry.isAddOnEnabled('dictation')).toBe(false);
   expect(registry.getMenuItems('Tools')).toEqual([]);
   expect(registry.getPanels('right-sidebar')).toEqual([]);
-  saveSettings({ engine: 'browser', language: 'fr', commands: true });
+  expect(registry.getPanels('status-bar')).toEqual([]);
+  saveSettings({ engine: 'browser', language: 'fr', commands: true, pushToTalk: 'Alt-d' });
   await registry.enableAddOn('dictation');
   expect(registry.getMenuItems('Tools').map(item => item.label)).toEqual(['Dictation…']);
   expect(registry.getPanels('right-sidebar')).toHaveLength(1);
@@ -21,7 +22,7 @@ it('withholds contributions until enabled and cancels on disable, optionally for
   expect(registry.getMenuItems('Tools')).toEqual([]);
   await registry.enableAddOn('dictation');
   await registry.disableAddOn('dictation', { forgetSettings: true });
-  expect(loadSettings()).toEqual({ engine: 'local', language: 'en', commands: false });
+  expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   expect(worker).not.toHaveBeenCalled(); expect(getUserMedia).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
   unsubscribe();
 });

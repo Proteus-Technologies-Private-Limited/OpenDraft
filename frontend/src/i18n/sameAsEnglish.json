@@ -292,7 +292,9 @@
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
-    "tools:kdpAi.images"
+    "tools:kdpAi.images",
+    "story:storyBible.kinds.culture",
+    "tools:narration.pause"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

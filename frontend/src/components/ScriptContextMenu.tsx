@@ -51,6 +51,7 @@ import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
 import { pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import { bookmarkTargetAt } from '../utils/bookmarks';
+import { hookTargetAt, isEpisodeFormat, listEpisodeMarkers, paywallTargetAt, toggleHook, togglePaywall } from '../utils/episodeMarkers';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
 import { useEditorTransactions } from '../hooks/useEditorTransactions';
@@ -176,7 +177,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   overrideSelection,
   isCollabGuest = false,
 }) => {
-  const { t } = useTranslation(['editor', 'common', 'tools', 'menu']);
+  const { t } = useTranslation(['editor', 'common', 'tools', 'menu', 'story']);
   useEditorTransactions(editor);
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -294,6 +295,11 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   // that needs no hardware keyboard — issue #116.
   const showAvRow = isAvCellPos($from);
   const bookmarkTarget = bookmarkTargetAt(editor.state.doc, safeSelFrom);
+  // Vertical Series only, or a script that already carries the markers.
+  const showEpisodeMarkers = editor.isEditable
+    && (isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0);
+  const hookTarget = showEpisodeMarkers ? hookTargetAt(editor.state.doc, safeSelFrom) : null;
+  const paywallTarget = showEpisodeMarkers ? paywallTargetAt(editor.state.doc, safeSelFrom) : null;
 
   // Detect if cursor is on an existing script note
   const existingNoteId = (() => {
@@ -1067,6 +1073,16 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
           <span>{t('contextMenu.addBookmark')}</span>
         </div>
       ))}
+      {hookTarget && (
+        <div className="ctx-item" onClick={() => { editor.view.dispatch(toggleHook(editor.state.tr, hookTarget)); onClose(); }}>
+          <span>{hookTarget.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook')}</span>
+        </div>
+      )}
+      {paywallTarget && (
+        <div className="ctx-item" onClick={() => { editor.view.dispatch(togglePaywall(editor.state.tr, paywallTarget)); onClose(); }}>
+          <span>{paywallTarget.marked ? t('story:episodeMarkers.removePaywall') : t('story:episodeMarkers.addPaywall')}</span>
+        </div>
+      )}
       {!isCollabGuest && (
         <div className="ctx-item" onClick={() => {
           editor.commands.setTextSelection(savedSelection.current.from);

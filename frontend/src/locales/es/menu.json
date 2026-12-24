@@ -252,7 +252,9 @@
     "bookDetails": "Datos del libro (ONIX, JSON-LD)…",
     "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web",
     "kdpAi": "Preguntas de KDP sobre IA…",
-    "kdpAiTip": "Prepara qué responder cuando Amazon KDP pregunte si se usó IA en el libro"
+    "kdpAiTip": "Prepara qué responder cuando Amazon KDP pregunte si se usó IA en el libro",
+    "narrationScript": "Guion de narración del audiolibro…",
+    "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo"
   },
   "edit": {
     "edit": "Editar",

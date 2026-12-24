@@ -51,6 +51,68 @@ export interface Sprint {
   noBackspace: boolean;
   /** Epoch ms the sprint was paused at; absent while it runs (WCAG 2.2.1). */
   pausedAt?: number;
+  /** Several sprints in a row with breaks between them; absent for a single sprint. */
+  rounds?: SprintRounds;
+}
+
+export interface SprintRounds {
+  /** The sprint running now, or the one that follows the break, from 1. */
+  round: number;
+  of: number;
+  sprintMs: number;
+  breakMs: number;
+  onBreak: boolean;
+}
+
+/** What the writer last picked for a sprint. */
+export interface SprintSettings {
+  minutes: number;
+  /** Minutes of break between sprints; 0 for a single sprint. */
+  breakMinutes: number;
+  /** How many sprints, when there are breaks. */
+  rounds: number;
+  /** Play a sound when a sprint or a break ends. */
+  sound: boolean;
+}
+
+export const MAX_SPRINT_MINUTES = 600;
+export const MAX_SPRINT_ROUNDS = 12;
+export const DEFAULT_SPRINT_SETTINGS: SprintSettings = { minutes: 15, breakMinutes: 0, rounds: 4, sound: false };
+
+/** Normalizes stored sprint settings: whole numbers within range. */
+export function normalizeSprintSettings(raw: unknown): SprintSettings {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const within = (v: unknown, min: number, max: number, fallback: number) => (
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : fallback
+  );
+  return {
+    minutes: within(r.minutes, 1, MAX_SPRINT_MINUTES, DEFAULT_SPRINT_SETTINGS.minutes),
+    breakMinutes: within(r.breakMinutes, 0, MAX_SPRINT_MINUTES, DEFAULT_SPRINT_SETTINGS.breakMinutes),
+    rounds: within(r.rounds, 2, MAX_SPRINT_ROUNDS, DEFAULT_SPRINT_SETTINGS.rounds),
+    sound: r.sound === true,
+  };
+}
+
+/** What follows when a sprint's or a break's time is up; null when that was the last sprint. */
+export function nextSprintPhase(sprint: Sprint, now: number): Sprint | null {
+  const { rounds } = sprint;
+  if (!rounds || (!rounds.onBreak && rounds.round >= rounds.of)) return null;
+  const durationMs = rounds.onBreak ? rounds.sprintMs : rounds.breakMs;
+  return {
+    endsAt: now + durationMs,
+    durationMs,
+    words: sprint.words,
+    noBackspace: sprint.noBackspace,
+    rounds: { ...rounds, onBreak: !rounds.onBreak, round: rounds.onBreak ? rounds.round : rounds.round + 1 },
+  };
+}
+
+/** Epoch ms of the next time the clock reads `time` (HH:MM), tomorrow if it has passed; null if it is not a time. */
+export function nextClockTime(time: string, now: Date): number | null {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!m) return null;
+  const at = (days: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, Number(m[1]), Number(m[2])).getTime();
+  return at(0) > now.getTime() ? at(0) : at(1);
 }
 
 /** Milliseconds a sprint has left at `now`, holding still while it is paused. */
@@ -123,7 +185,8 @@ export function applyCount(
     baseline,
     history: { ...state.history, [today]: { words: day.words + addWords, pages: day.pages + addPages } },
     session: { words: state.session.words + addWords, pages: state.session.pages + addPages },
-    sprint: state.sprint ? { ...state.sprint, words: state.sprint.words + addWords } : null,
+    // Words written during a break count for the day, not for the sprint.
+    sprint: state.sprint && !state.sprint.rounds?.onBreak ? { ...state.sprint, words: state.sprint.words + addWords } : state.sprint,
   };
 }
 
