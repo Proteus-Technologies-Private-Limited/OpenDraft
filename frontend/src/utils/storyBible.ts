@@ -133,11 +133,9 @@ export function ownCategories(entries: readonly BibleEntry[]): string[] {
 
 /** The entry moved to a category. A name already in use in another case keeps its first spelling. */
 export function withCategory(entry: BibleEntry, kind: BibleKind, name = '', inUse: readonly string[] = []): BibleEntry {
-  const rest = { ...entry };
-  delete rest.category;
   const own = kind === 'other' ? singleLine(name).trim() : '';
   const category = inUse.find((c) => c.toLocaleLowerCase() === own.toLocaleLowerCase()) ?? own;
-  return category ? { ...rest, kind, category } : { ...rest, kind };
+  return withKey({ ...entry, kind }, 'category', category || undefined);
 }
 
 /** The entries by category: built-in ones in order, then the writer's own, then the uncategorized. Empty ones are left out. */
@@ -159,9 +157,7 @@ export function entryFields(entry: BibleEntry): BibleField[] {
 }
 
 export function withDetail(entry: BibleEntry, field: BibleField, text: string): BibleEntry {
-  const { details, ...rest } = entry;
-  const next = withText(details, field, text);
-  return next ? { ...rest, details: next } : rest;
+  return withKey(entry, 'details', withText(entry.details, field, text));
 }
 
 /** Whether an entry's name, category, description, details or link notes contain the text (given in lower case). */
@@ -205,9 +201,7 @@ export function withoutCharacter(entry: BibleEntry, character: string): BibleEnt
 
 /** The entry with a note on one of its links, by linkNotes key; a blank note is removed. */
 export function withLinkNote(entry: BibleEntry, key: string, note: string): BibleEntry {
-  const { linkNotes, ...rest } = entry;
-  const next = withText(linkNotes, key, note);
-  return next ? { ...rest, linkNotes: next } : rest;
+  return withKey(entry, 'linkNotes', withText(entry.linkNotes, key, note));
 }
 
 /** The note on the link between two entries, whichever side keeps it. */
@@ -284,4 +278,16 @@ export function renameBibleCharacter(entries: BibleEntry[], from: string, to: st
     const renamed = { ...e, characters: [...new Set(e.characters.map((c) => (c === a ? b : c)))] };
     return notes.length ? keepLinkedNotes(withLinkNote(renamed, characterNoteKey(b), notes.join('; '))) : renamed;
   });
+}
+
+/**
+ * The entry with an optional key set in its place, or removed when undefined.
+ * Keeping the key where it was lets the dialog tell an unchanged entry from a
+ * changed one by comparing them as JSON.
+ */
+function withKey<K extends 'category' | 'details' | 'linkNotes'>(entry: BibleEntry, key: K, value: BibleEntry[K] | undefined): BibleEntry {
+  if (value !== undefined) return { ...entry, [key]: value };
+  const rest = { ...entry };
+  delete rest[key];
+  return rest;
 }

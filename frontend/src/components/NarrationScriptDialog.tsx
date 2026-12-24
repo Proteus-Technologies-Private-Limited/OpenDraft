@@ -71,7 +71,11 @@ const NarrationScriptDialog: React.FC<Props> = ({ doc, documentTitle, onClose })
 
   /** Keep the answers in the script, which is only touched when they changed. */
   const keep = () => {
-    if (JSON.stringify(details) !== JSON.stringify(readBookDetails())) pluginRegistry.setDocumentData(BOOK_DETAILS_KEY, details);
+    // Only the two fields asked here, over the details as they are now, so a
+    // co-writer's change to the rest while the dialog was open is kept.
+    const saved = readBookDetails();
+    const next = { ...saved, narration: details.narration, narratorName: details.narratorName };
+    if (JSON.stringify(next) !== JSON.stringify(saved)) pluginRegistry.setDocumentData(BOOK_DETAILS_KEY, next);
     if (JSON.stringify(credits) !== JSON.stringify(normalizeCredits(pluginRegistry.getDocumentData(NARRATION_KEY)))) {
       pluginRegistry.setDocumentData(NARRATION_KEY, Object.keys(credits).length ? credits : undefined);
     }

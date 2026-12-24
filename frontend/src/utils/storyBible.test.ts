@@ -86,6 +86,14 @@ describe('categories', () => {
     expect(withCategory(argo, 'other', '')).toEqual({ ...entry('a', 'Argo'), kind: 'other' });
   });
 
+  it('leaves an entry byte for byte the same when a field is set to what it already says', () => {
+    const ship = withLinkNote(withDetail(withCategory(entry('a', 'Argo'), 'other', 'Ships'), 'howItWorks', 'Fast'), 'b', 'Crew');
+    const json = JSON.stringify(ship);
+    expect(JSON.stringify(withCategory(ship, 'other', 'Ships', ['Ships']))).toBe(json);
+    expect(JSON.stringify(withDetail(ship, 'howItWorks', 'Fast'))).toBe(json);
+    expect(JSON.stringify(withLinkNote(ship, 'b', 'Crew'))).toBe(json);
+  });
+
   it('keeps an answer when the category changes, and drops it when it is cleared', () => {
     const spell = withDetail(withCategory(entry('a', 'Ward'), 'magic'), 'howItWorks', ' By song ');
     expect(entryFields(spell)).toEqual(['source', 'howItWorks', 'limits']);

@@ -1989,12 +1989,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           label: hook?.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook'),
           action: () => { if (hook) run((tr) => toggleHook(tr, hook)); },
-          disabled: !hook || !editor.isEditable,
+          disabled: !hook || !editor.isEditable || suggesting,
         },
         {
           label: paywall?.marked ? t('story:episodeMarkers.removePaywall') : t('story:episodeMarkers.addPaywall'),
           action: () => { if (paywall) run((tr) => togglePaywall(tr, paywall)); },
-          disabled: !paywall || !editor.isEditable,
+          disabled: !paywall || !editor.isEditable || suggesting,
         },
       ],
     }];

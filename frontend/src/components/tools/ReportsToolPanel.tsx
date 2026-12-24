@@ -17,7 +17,7 @@ const PREVIEW_ROWS = 200;
 const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
   const { t } = useTranslation(['tools', 'common']);
   const availableReports = useMemo(
-    () => reportsFor(loaded.doc, loaded.template?.id ?? loaded.templateId ?? '').filter((r) => r.id !== 'script-health'),
+    () => reportsFor(loaded.doc, loaded.template ?? loaded.templateId ?? '').filter((r) => r.id !== 'script-health'),
     [loaded],
   );
   const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
