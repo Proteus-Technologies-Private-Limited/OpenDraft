@@ -356,6 +356,8 @@
     "draftStyle": "Style de version…",
     "draftStyleTip": "Passer d’une version spec à une version de production en une seule étape",
     "removeFormatting": "Supprimer la mise en forme",
+    "removeFormattingMenu": "Supprimer la mise en forme…",
+    "allFormatting": "Toute la mise en forme",
     "removeFormattingTip": "Retire gras, italique, soulignement, surlignage, couleur, taille et police de la sélection, ou de toute la ligne si rien n’est sélectionné. Les notes, étiquettes et marques de révision restent."
   },
   "view": {

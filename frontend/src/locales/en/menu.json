@@ -351,6 +351,8 @@
     "draftStyle": "Draft Style…",
     "draftStyleTip": "Switch between a spec draft and a production draft in one step",
     "removeFormatting": "Remove Formatting",
+    "removeFormattingMenu": "Remove Formatting…",
+    "allFormatting": "All formatting",
     "removeFormattingTip": "Take bold, italics, underline, highlight, color, size and font off the selection, or off the whole line when nothing is selected. Notes, tags and revision marks stay."
   },
   "view": {

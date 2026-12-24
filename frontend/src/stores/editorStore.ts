@@ -1430,6 +1430,8 @@ interface EditorState {
   setMoresContdsOpen: (open: boolean) => void;
   footnoteDialogOpen: boolean;
   setFootnoteDialogOpen: (open: boolean) => void;
+  removeFormattingOpen: boolean;
+  setRemoveFormattingOpen: (open: boolean) => void;
   fontsDialogOpen: boolean;
   setFontsDialogOpen: (open: boolean) => void;
   headerFooterOpen: boolean;
@@ -2546,6 +2548,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setMoresContdsOpen: (open) => set({ moresContdsOpen: open }),
   footnoteDialogOpen: false,
   setFootnoteDialogOpen: (open) => set({ footnoteDialogOpen: open }),
+  removeFormattingOpen: false,
+  setRemoveFormattingOpen: (open) => set({ removeFormattingOpen: open }),
   fontsDialogOpen: false,
   setFontsDialogOpen: (open) => set({ fontsDialogOpen: open }),
   headerFooterOpen: false,

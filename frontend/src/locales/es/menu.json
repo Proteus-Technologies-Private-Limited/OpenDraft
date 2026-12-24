@@ -356,6 +356,8 @@
     "draftStyle": "Estilo de borrador…",
     "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso",
     "removeFormatting": "Quitar formato",
+    "removeFormattingMenu": "Quitar formato…",
+    "allFormatting": "Todo el formato",
     "removeFormattingTip": "Quita negrita, cursiva, subrayado, resaltado, color, tamaño y fuente de la selección, o de toda la línea si no hay nada seleccionado. Las notas, etiquetas y marcas de revisión se mantienen."
   },
   "view": {

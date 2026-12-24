@@ -88,7 +88,8 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
-import { removeFormattingTransaction } from '../editor/removeFormatting';
+import { formattingPresent } from '../editor/removeFormatting';
+import RemoveFormattingDialog from './RemoveFormattingDialog';
 import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
@@ -1961,12 +1962,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
   /** Format → Remove Formatting (editor/removeFormatting). */
+  const removeFormattingOpen = useEditorStore((s) => s.removeFormattingOpen);
+  const setRemoveFormattingOpen = useEditorStore((s) => s.setRemoveFormattingOpen);
   const handleRemoveFormatting = () => {
     if (!editor) return;
-    const tr = removeFormattingTransaction(editor.state, { suggesting });
-    if (tr) editor.view.dispatch(tr);
-    if (suggesting) showToast(t('menu:toasts.removeFormattingSuggesting'), 'info');
-    else if (!tr) showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    if (formattingPresent(editor.state).size > 0) {
+      setRemoveFormattingOpen(true);
+      return;
+    }
+    showToast(t('menu:toasts.noFormattingToRemove'), 'info');
     editor.commands.focus();
   };
 
@@ -4032,7 +4036,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         {
-          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          icon: <FaEraser />, label: t('menu:format.removeFormattingMenu'), title: t('menu:format.removeFormattingTip'),
           action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
@@ -6081,6 +6085,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
     {diagnosticsOpen && (

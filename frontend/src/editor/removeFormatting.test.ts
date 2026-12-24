@@ -7,7 +7,7 @@ import { RevisionMark, RevisionTextStyle } from './extensions/RevisionMark';
 import { InkAwareColor } from './extensions/InkAwareColor';
 import { FontSize } from './extensions/FontSize';
 import { ScreenplayFontFamily } from './extensions/ScreenplayFontFamily';
-import { removeFormattingTransaction } from './removeFormatting';
+import { formattingPresent, removeFormattingTransaction } from './removeFormatting';
 
 const schema = getSchema([...testExtensions, RevisionTextStyle, RevisionMark, InkAwareColor, FontSize, ScreenplayFontFamily]);
 
@@ -59,6 +59,43 @@ describe('removeFormattingTransaction', () => {
     expect(marks).toEqual([{ type: 'textStyle', attrs: expect.objectContaining({ color: '#ff0000' }) }]);
     const colourOnly = stateOf(doc(marked('action', 'Rain', { type: 'textStyle', attrs: { color: '#ff0000' } })), 2);
     expect(removeFormattingTransaction(colourOnly, { suggesting: true })).toBeNull();
+  });
+
+  it('removes only the kinds chosen', () => {
+    const state = stateOf(doc(marked('action', 'Rain', 'bold', 'italic',
+      { type: 'highlight', attrs: { color: '#ffff00' } },
+      { type: 'textStyle', attrs: { color: '#ff0000', fontSize: '14pt', fontFamily: 'Arial' } },
+    )), 1, 5);
+    const noHighlight = marksOf(state.apply(removeFormattingTransaction(state, { kinds: new Set(['highlight']) })!));
+    expect(noHighlight.map((m) => m.type).sort()).toEqual(['bold', 'italic', 'textStyle']);
+    const uniform = marksOf(state.apply(removeFormattingTransaction(state, { kinds: new Set(['fontFamily', 'fontSize']) })!));
+    expect(uniform.map((m) => m.type).sort()).toEqual(['bold', 'highlight', 'italic', 'textStyle']);
+    expect(uniform.find((m) => m.type === 'textStyle')!.attrs).toMatchObject({ color: '#ff0000', fontSize: null, fontFamily: null });
+    expect(removeFormattingTransaction(state, { kinds: new Set(['underline']) })).toBeNull();
+  });
+
+  it('removes a chosen kind across a selection of several lines', () => {
+    const yellow = { type: 'highlight', attrs: { color: '#ffff00' } };
+    const green = { type: 'highlight', attrs: { color: '#33cc33' } };
+    const json = doc(marked('action', 'Rain', yellow, 'bold'), marked('action', 'Wind', green));
+    const state = stateOf(json, 1, 11);
+    const next = state.apply(removeFormattingTransaction(state, { kinds: new Set(['highlight']) })!);
+    expect(marksOf(next).map((m) => m.type)).toEqual(['bold']);
+  });
+
+  it('while suggesting, ignores a chosen kind that cannot be suggested', () => {
+    const state = stateOf(doc(marked('action', 'Rain', { type: 'highlight', attrs: { color: '#ffff00' } })), 2);
+    expect(removeFormattingTransaction(state, { suggesting: true, kinds: new Set(['highlight']) })).toBeNull();
+  });
+
+  it('lists the styling in the selection and nothing else', () => {
+    const json = doc(marked('action', 'Rain', 'bold',
+      { type: 'scriptNote', attrs: { noteId: 'n1', color: '#ff0' } },
+      { type: 'textStyle', attrs: { color: '#ff0000', revision: 'blue' } },
+    ), marked('action', 'Wind', 'italic'));
+    expect([...formattingPresent(stateOf(json, 1, 5))].sort()).toEqual(['bold', 'color']);
+    expect([...formattingPresent(stateOf(json, 9))]).toEqual(['italic']);
+    expect(formattingPresent(stateOf(doc(block('action', 'Plain')), 2)).size).toBe(0);
   });
 
   it('returns null when there is nothing to remove', () => {
