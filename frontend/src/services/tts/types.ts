@@ -33,7 +33,7 @@ export interface SpeakOptions {
   pitch: number;
   /**
    * How to deliver the line ("under her breath; short, clipped sentences"),
-   * for engines that take a delivery instruction (Gemini). Never spoken.
+   * for engines that take a delivery instruction (Gemini, OpenAI). Never spoken.
    */
   style?: string;
   /**

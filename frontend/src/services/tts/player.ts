@@ -129,7 +129,7 @@ function plain(html: string | undefined): string {
 /**
  * How a line should be delivered: the parenthetical that directs it, and the
  * speech pattern on the character's profile. Only engines that take a
- * delivery instruction (Gemini) use it; it is never read aloud.
+ * delivery instruction (Gemini, OpenAI) use it; it is never read aloud.
  */
 function styleFor(line: ReadLine): string | undefined {
   if (!(line.speaker && (line.kind === 'dialogue' || line.kind === 'lyrics'))) return NARRATOR_STYLE;

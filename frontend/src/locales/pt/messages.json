@@ -718,6 +718,7 @@
     "noElevenLabsVoice": "Nenhuma voz da ElevenLabs está selecionada.",
     "noVoice": "Nenhuma voz está selecionada.",
     "geminiNoAudio": "O Gemini não retornou áudio para esta linha.",
+    "openaiReworded": "A OpenAI não leu esta linha como está escrita. Pule a linha ou escolha outro provedor de vozes.",
     "azureNoAudio": "O Azure Speech não retornou áudio.",
     "audioNoStart": "O áudio de {{provider}} não começou a tocar. Este navegador pode não ser compatível com o formato.",
     "audioNoPlay": "Não foi possível reproduzir o áudio de {{provider}}.",
