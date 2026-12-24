@@ -46,6 +46,12 @@ static NSLocale *dictation_supported_locale(NSString *language, NSLocale *curren
     return nil;
 }
 
+// The script's names, sent one per line. Used only when recognition stays on the device.
+static NSArray<NSString *> *dictation_contextual_strings(NSString *names, BOOL onDevice) {
+    if (!onDevice || !names.length) return @[];
+    return [names componentsSeparatedByString:@"\n"];
+}
+
 // Apple's documented recognizer-initialization failure, not no-speech (1110),
 // interruptions (1107), missing assets (102), or any other error identity.
 // https://developer.apple.com/documentation/speech/sfspeechrecognitiontask/error
