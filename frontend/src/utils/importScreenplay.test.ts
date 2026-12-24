@@ -97,6 +97,17 @@ describe('parseScreenplayImport', () => {
     expect(result.title).toBe('');
   });
 
+  it('keeps a lettered Fountain script lettered, and production numbering locked', async () => {
+    useEditorStore.getState().setSceneLetters(false);
+    const lettered = await parseScreenplayImport('Sitcom.fountain', 'INT. BAR - DAY #A#\n\nHi.\n\nINT. BAR - NIGHT #B#\n\nBye.');
+    expect(lettered.metadata?._sceneLetters).toBe(true);
+    expect(useEditorStore.getState().sceneLetters).toBe(true);
+    const locked = await parseScreenplayImport('Shoot.fountain', 'INT. BAR - DAY #12#\n\nHi.\n\nINT. BAR - NIGHT #12A#\n\nBye.');
+    expect(locked.metadata).toMatchObject({ _sceneNumbersVisible: true, _sceneNumbersLocked: true });
+    expect(locked.metadata?._sceneLetters).toBeUndefined();
+    expect(useEditorStore.getState().sceneLetters).toBe(false);
+  });
+
   it('reads an .rtf screenplay by its layout, through the same path as a PDF', async () => {
     const para = (text: string, props: string, before = 240) => `\\pard${props}\\sb${before} ${text}\\par `;
     const rtf = `{\\rtf1\\ansi\\margl2160\\margr1440 ${para('INT. LAB - NIGHT', '')}${para('She waits.', '')}`

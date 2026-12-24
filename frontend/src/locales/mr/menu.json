@@ -451,6 +451,8 @@
     "revisionCoverSheetTip": "प्रत्येक सुधारणा रंगासाठी एक मेमो: बदललेली पाने, नवी आणि वगळलेली दृश्ये, PDF मध्ये",
     "showSceneNumbers": "सीन क्रमांक दाखवा",
     "lockSceneNumbers": "सीन क्रमांक लॉक करा",
+    "letterScenes": "दृश्यांना अक्षरे द्या (A, B, C)",
+    "letterScenesTip": "मल्टी-कॅमेरा स्क्रिप्टप्रमाणे दृश्यांना A, B, C नावे द्या. लॉक केलेले क्रमांक बदलत नाहीत.",
     "omitScene": "सीन वगळा",
     "showElementNumbers": "घटक क्रमांक दाखवा",
     "lockElementNumbers": "घटक क्रमांक लॉक करा",

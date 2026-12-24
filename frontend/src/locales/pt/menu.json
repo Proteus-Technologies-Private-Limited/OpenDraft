@@ -456,6 +456,8 @@
     "revisionCoverSheetTip": "Um memorando para cada cor de revisão: páginas alteradas, cenas novas e cenas omitidas, em PDF",
     "showSceneNumbers": "Mostrar números de cena",
     "lockSceneNumbers": "Travar números de cena",
+    "letterScenes": "Cenas com letras (A, B, C)",
+    "letterScenesTip": "Nomeia as cenas A, B, C, como nos roteiros multicâmera. Os números bloqueados não mudam.",
     "omitScene": "Omitir cena",
     "showElementNumbers": "Mostrar números de elementos",
     "lockElementNumbers": "Travar números de elementos",

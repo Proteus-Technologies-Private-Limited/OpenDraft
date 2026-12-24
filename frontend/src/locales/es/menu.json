@@ -456,6 +456,8 @@
     "revisionCoverSheetTip": "Una nota para cada color de revisión: sus páginas cambiadas, escenas nuevas y escenas omitidas, en PDF",
     "showSceneNumbers": "Mostrar números de escena",
     "lockSceneNumbers": "Bloquear números de escena",
+    "letterScenes": "Escenas con letras (A, B, C)",
+    "letterScenesTip": "Nombra las escenas A, B, C, como en los guiones multicámara. Los números bloqueados no cambian.",
     "omitScene": "Omitir escena",
     "showElementNumbers": "Mostrar números de elemento",
     "lockElementNumbers": "Bloquear números de elemento",

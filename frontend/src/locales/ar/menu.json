@@ -471,6 +471,8 @@
     "revisionCoverSheetTip": "مذكرة لكل لون مراجعة: صفحاته المعدّلة ومشاهده الجديدة والمحذوفة، بصيغة PDF",
     "showSceneNumbers": "إظهار أرقام المشاهد",
     "lockSceneNumbers": "قفل أرقام المشاهد",
+    "letterScenes": "ترقيم المشاهد بالحروف (A، B، C)",
+    "letterScenesTip": "تسمية المشاهد A وB وC كما في نصوص الكاميرات المتعددة. تبقى الأرقام المقفلة كما هي.",
     "omitScene": "حذف المشهد (OMITTED)",
     "showElementNumbers": "إظهار أرقام العناصر",
     "lockElementNumbers": "قفل أرقام العناصر",

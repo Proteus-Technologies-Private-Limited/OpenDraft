@@ -456,6 +456,8 @@
     "revisionCoverSheetTip": "Une note pour chaque couleur de révision : pages modifiées, nouvelles scènes et scènes supprimées, en PDF",
     "showSceneNumbers": "Afficher les numéros de scène",
     "lockSceneNumbers": "Verrouiller les numéros de scène",
+    "letterScenes": "Lettres pour les scènes (A, B, C)",
+    "letterScenesTip": "Nomme les scènes A, B, C, comme les scripts multicaméra. Les numéros verrouillés restent inchangés.",
     "omitScene": "Omettre la scène",
     "showElementNumbers": "Afficher les numéros d’éléments",
     "lockElementNumbers": "Verrouiller les numéros d’éléments",

@@ -292,6 +292,8 @@ function formatSnapshot(): string {
     ...(template != null ? { _templateSnapshot: template } : {}),
     _pageLayout: store.pageLayout,
     _sceneHeadingSpaceBefore: store.sceneHeadingSpaceBefore,
+    // Lettering rewrites every heading's number, so collaborators must agree on it.
+    _sceneLetters: store.sceneLetters,
   });
 }
 
@@ -309,6 +311,7 @@ function formatForPublishing(current: string, previous: string | null, shared: s
     ...packet,
     _pageLayout: next._pageLayout,
     _sceneHeadingSpaceBefore: next._sceneHeadingSpaceBefore,
+    _sceneLetters: next._sceneLetters,
   });
 }
 
@@ -323,6 +326,8 @@ function applySharedFormat(raw: string): void {
   if (layout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...layout as Partial<PageLayout> });
   const spacing = packet._sceneHeadingSpaceBefore;
   if (spacing === null || (typeof spacing === 'number' && Number.isFinite(spacing) && spacing >= 0)) useEditorStore.getState().setSceneHeadingSpaceBefore(spacing);
+  // Absent from a packet written before lettering was shared: leave it be.
+  if (typeof packet._sceneLetters === 'boolean') useEditorStore.getState().setSceneLetters(packet._sceneLetters);
 }
 
 function rememberStore() {

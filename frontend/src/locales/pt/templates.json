@@ -63,6 +63,17 @@
       "name": "Musical",
       "description": "Musical de palco: a página de uma peça com as letras em maiúsculas, canções numeradas por ato e cena e duetos lado a lado.",
       "tagline": "Musical de palco (canções, letras, duetos)"
+    },
+    "halfHourSingleCam": {
+      "name": "Comédia de meia hora (câmera única)",
+      "description": "Roteiro de câmera única para comédias de meia hora. Mesmo visual de um roteiro de longa-metragem, com cold open, dois ou três atos e um tag curto opcional.",
+      "tagline": "Comédia de câmera única de meia hora (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Série vertical",
+      "description": "Microdrama para telas de celular: muitos episódios de um a três minutos em um só roteiro, cada um sob um título EPISÓDIO centralizado, com elementos de roteiro abaixo.",
+      "tagline": "Microdrama, episódios de 1 a 3 minutos",
+      "episode": "Episódio"
     }
   },
   "group": {

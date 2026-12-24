@@ -63,6 +63,17 @@
       "name": "Comédie musicale",
       "description": "Comédie musicale : la page d’une pièce de théâtre, les paroles en capitales, les chansons numérotées par acte et par scène, les duos côte à côte.",
       "tagline": "Comédie musicale (chansons, paroles, duos)"
+    },
+    "halfHourSingleCam": {
+      "name": "Comédie d’une demi-heure en caméra unique",
+      "description": "Scénario de télévision en caméra unique pour comédies d’une demi-heure. Même aspect qu’un scénario de long métrage, avec un cold open, deux ou trois actes et un tag court facultatif.",
+      "tagline": "Comédie d’une demi-heure en caméra unique (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Série verticale",
+      "description": "Micro-série pour écrans de téléphone : de nombreux épisodes d’une à trois minutes dans un seul scénario, chacun sous un titre ÉPISODE centré, avec les éléments de scénario en dessous.",
+      "tagline": "Micro-série, épisodes de 1 à 3 minutes",
+      "episode": "Épisode"
     }
   },
   "group": {
