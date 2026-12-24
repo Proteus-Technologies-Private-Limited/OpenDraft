@@ -655,7 +655,13 @@
       The first recognition downloads model assets from huggingface.co (38.95 MiB of q8 weights, plus tokenizer and runtime assets); slower devices may take several
       minutes. <strong>Browser speech service</strong> is offered in the web app, not desktop or mobile app webviews. Browser recognition and the <strong>Device speech service</strong> on phones and tablets
       may send recorded voice to Google, Apple or Microsoft and may need an internet connection. Nothing starts until you
-      click Start. Close or Cancel stops recording and ignores pending results.</p>
+      click Start or hold the push-to-talk shortcut. Close or Cancel stops recording and ignores pending results.</p>
+    <p id="push-to-talk"><strong>Push-to-talk:</strong> to dictate without opening the panel, put the cursor in the script, hold
+      <kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>D</kbd> (<kbd>Ctrl+Shift+D</kbd> on Windows and Linux), speak, and let go.
+      A label at the bottom of the window shows when the microphone is on. The words go in where the cursor was when you
+      pressed the keys, without a review step; <strong>Undo</strong> takes them out. Press <kbd>Esc</kbd> while holding the
+      keys to drop the phrase. You can change or clear the shortcut in the add-on&rsquo;s settings. If another command
+      or a macro uses the same keys, that one runs instead.</p>
     <p>To use English commands, enable <strong>Interpret English voice commands</strong> in the add-on settings. Say a whole
       phrase such as <em>new scene</em>, <em>character Sarah</em>, <em>action</em>, <em>dialogue</em>,
       <em>parenthetical</em>, <em>transition</em>, or <em>new paragraph</em>. Review the command before

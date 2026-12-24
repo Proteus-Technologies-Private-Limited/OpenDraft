@@ -84,6 +84,17 @@
       "it": "Italien",
       "pt": "Portugais",
       "ja": "Japonais"
+    },
+    "pushToTalk": {
+      "label": "Raccourci « appuyer pour parler »",
+      "hint": "Maintenez-le enfoncé, curseur dans le scénario, parlez, puis relâchez. Les mots s’insèrent au curseur sans étape de relecture, et Annuler les retire. Effacez le raccourci pour désactiver cette fonction.",
+      "clash": "Ce raccourci est déjà utilisé ailleurs ; il ne lancera donc pas la dictée. Choisissez d’autres touches.",
+      "starting": "Démarrage du microphone…",
+      "listening": "Écoute en cours. Relâchez quand vous avez terminé.",
+      "busy": "La dictée traite encore la dernière phrase. Réessayez dans un instant.",
+      "tooShort": "Maintenez le raccourci enfoncé pendant que vous parlez.",
+      "nothingHeard": "Aucune parole n’a été entendue.",
+      "notInserted": "Cette phrase n’a pas pu être insérée : « {{text}} »"
     }
   },
   "assistant": {

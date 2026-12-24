@@ -6,6 +6,29 @@ Open **Tools → Dictation…** (after Table Read) from an editable script. Spea
 stop, review or correct the transcript, and choose **Insert into script**. The
 script is never changed by an interim result or a cancelled recording. Dictation stays in a non-modal sidebar panel: click elsewhere in the screenplay while it is open to choose where the reviewed transcript goes.
 
+## Push-to-talk
+
+With the cursor in the script, hold **Cmd+Shift+D** (**Ctrl+Shift+D** on Windows
+and Linux), speak, and let go. The panel does not need to be open. A label at the
+bottom of the window shows that the microphone is on, then that the phrase is
+being recognised. The words go in where the cursor was when the key went down,
+even if the writer has moved or typed since, as one undo step and **without the
+review step** the panel has. English voice commands work if they are turned on.
+
+- Escape while holding the key drops the phrase. A press under 0.3 seconds is
+  treated as a slip and inserts nothing.
+- One phrase at a time: a press while the last phrase is still being recognised
+  says so and records nothing.
+- Losing the keyboard (another window or tab) ends the phrase as letting go does.
+- Local Whisper still stops at 30 seconds; the browser and device engines stop
+  at 60. Unlike the panel, the browser engine keeps listening through pauses.
+- Change or clear the shortcut in the add-on's settings. It is stored with the
+  other dictation preferences. If a command, fixed shortcut, macro or the element
+  menu has the same keys, that one runs and push-to-talk does not; the settings
+  say so.
+- Not offered in the native Android app, where the system speech dialog takes the
+  keyboard and the key's release never reaches OpenDraft.
+
 ## Recognition choices
 
 - **Local Whisper** (default wherever supported): records up to 30 seconds, releases

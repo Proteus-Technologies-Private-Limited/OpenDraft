@@ -84,6 +84,17 @@
       "it": "Italiano",
       "pt": "Portugués",
       "ja": "Japonés"
+    },
+    "pushToTalk": {
+      "label": "Atajo de pulsar para hablar",
+      "hint": "Mantenlo pulsado con el cursor en el guion, habla y suéltalo. Las palabras se insertan en el cursor sin paso de revisión, y Deshacer las quita. Borra el atajo para desactivar esta función.",
+      "clash": "Otra función ya usa este atajo, así que no iniciará el dictado. Elige otras teclas.",
+      "starting": "Iniciando el micrófono…",
+      "listening": "Escuchando. Suelta las teclas cuando termines.",
+      "busy": "El dictado todavía está procesando la última frase. Inténtalo de nuevo en un momento.",
+      "tooShort": "Mantén pulsado el atajo mientras hablas.",
+      "nothingHeard": "No se ha oído ninguna voz.",
+      "notInserted": "No se pudo insertar esta frase: «{{text}}»"
     }
   },
   "assistant": {

@@ -3,20 +3,21 @@ import type { Editor } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { PLUGIN_PANEL_CLOSE_EVENT } from '../../components/PluginPanelTabs';
 import { loadSettings } from './settings';
-import { availableEngines, engineName, enginePrivacy } from './capabilities';
+import { engineName, enginePrivacy } from './capabilities';
 import { onDeactivate } from './lifecycle';
 import { insertDictation } from './editor/dictation';
 import { parseDictation } from './utils/dictation';
 import { getOS } from '../../services/platform';
-import { startBrowserRecognition, type RecognitionSession } from './services/recognition';
-import { startLocalRecognition, disposeLocalRecognition } from './services/local';
-import { startNativeRecognition } from './services/native';
+import type { RecognitionSession } from './services/recognition';
+import { disposeLocalRecognition } from './services/local';
+import { isDictating, startRecognition } from './services/start';
 import './DictationDialog.css';
 
 export default function DictationDialog({ editor }: { editor: Editor }) {
   const { t } = useTranslation(['addons', 'common']);
   const close = () => document.dispatchEvent(new CustomEvent(PLUGIN_PANEL_CLOSE_EVENT));
-  const [{ engine, language, commands }] = useState(loadSettings);
+  const [settings] = useState(loadSettings);
+  const { engine, language, commands } = settings;
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -42,7 +43,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
     document.addEventListener('visibilitychange', hide);
     return () => {
       cancel();
-      disposeLocalRecognition();
+      if (!isDictating()) disposeLocalRecognition();
       unsubscribe();
       document.removeEventListener('visibilitychange', hide);
       requestAnimationFrame(() => {
@@ -53,10 +54,6 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
   }, [cancel, editor, engine, t]);
   const start = async () => {
     cancel();
-    if (!availableEngines().includes(engine)) {
-      setError(t('dictation.error.engineUnavailable'));
-      return;
-    }
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true);
@@ -95,12 +92,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       },
     };
     try {
-      const value =
-        engine === 'device'
-          ? await startNativeRecognition(language, callbacks, abort.signal)
-          : engine === 'browser'
-            ? startBrowserRecognition(language, callbacks)
-            : await startLocalRecognition(language, callbacks, abort.signal);
+      const value = await startRecognition(settings, callbacks, abort.signal);
       if (abort.signal.aborted) value.cancel();
       else session.current = value;
     } catch (err) {
