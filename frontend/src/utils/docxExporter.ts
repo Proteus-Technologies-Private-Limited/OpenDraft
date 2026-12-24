@@ -426,7 +426,10 @@ function buildElementParagraph(
     ? besideCell.indent
     : dualColumn ? { left: Math.round(padding[0] * TWIPS_PER_INCH * scale), right: Math.round(padding[1] * TWIPS_PER_INCH * scale) } : indentForType(typeName, layout, elementId);
   let alignment = alignmentForType(elementId);
-  const sb = besideCell ? besideCell.spaceBeforePt : dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst ? 0 : (spaceBeforeLines[elementId] ?? 0) * LINE_HEIGHT_PT;
+  // Word keeps the space above a paragraph that starts a page, where the PDF
+  // drops it. A format's own elements ("PAGE ONE" in a comic) start at the top.
+  const opensPage = pageBreakBefore && typeName === 'customElement';
+  const sb = besideCell ? besideCell.spaceBeforePt : dualColumn ? (dualColumn.first && typeName === 'character' ? LINE_HEIGHT_PT : 0) : isFirst || opensPage ? 0 : (spaceBeforeLines[elementId] ?? 0) * LINE_HEIGHT_PT;
   const styledRuns = applyTypeStyles(extractRuns(node), elementId);
   let children: (TextRun | FootnoteReferenceRun | EndnoteReferenceRun)[] = buildTextRuns(styledRuns, docFont, refs, isEndnote, highlightOpts);
 
