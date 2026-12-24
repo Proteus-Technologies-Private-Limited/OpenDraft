@@ -617,6 +617,10 @@
     "twoUpPageStructure": "Impossible de placer les pages deux par feuille : la page {{page}} avait une structure inattendue.",
     "avEmpty": "Ce document ne contient aucun contenu AV à exporter.",
     "subtitlesEmpty": "Il n’y a aucun dialogue à sous-titrer.",
+    "audioDescriptionEmpty": "Il n’y a aucune action à décrire.",
+    "audioDescriptionAv": "Les scripts d’audiodescription se font à partir d’un scénario. Dans un script AV, la colonne vidéo décrit déjà ce que l’on voit.",
+    "audioDescriptionAudio": "Les fictions radio et les podcasts n’ont rien à voir, ils n’ont donc pas de script d’audiodescription.",
+    "audioDescriptionOverrun": "Environ {{needed}} s à dire ; le silence dure {{gap}} s.",
     "cannotWrite": "OpenDraft ne peut pas écrire de fichiers .{{format}}."
   },
   "file": {

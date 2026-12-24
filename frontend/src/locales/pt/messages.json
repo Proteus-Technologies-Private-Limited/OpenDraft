@@ -617,6 +617,10 @@
     "twoUpPageStructure": "Não foi possível colocar duas páginas por folha: a página {{page}} tinha uma estrutura inesperada.",
     "avEmpty": "Este documento não tem conteúdo AV para exportar.",
     "subtitlesEmpty": "Não há diálogo para legendar.",
+    "audioDescriptionEmpty": "Não há ação para descrever.",
+    "audioDescriptionAv": "Os guiões de audiodescrição fazem-se a partir de um roteiro. Num roteiro AV, a coluna de vídeo já descreve o que se vê.",
+    "audioDescriptionAudio": "As peças radiofónicas e os podcasts não têm nada para ver, por isso não têm guião de audiodescrição.",
+    "audioDescriptionOverrun": "Leva cerca de {{needed}} s a dizer; a pausa tem {{gap}} s.",
     "cannotWrite": "O OpenDraft não consegue gravar arquivos .{{format}}."
   },
   "file": {
