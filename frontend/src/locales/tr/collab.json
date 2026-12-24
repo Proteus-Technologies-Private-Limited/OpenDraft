@@ -116,8 +116,8 @@
   },
   "join": {
     "title": "İşbirliği oturumuna katıl",
-    "intro": "Oturum sahibinden aldığınız işbirliği bağlantısını veya belirtecini yapıştırın.",
-    "label": "İşbirliği bağlantısı veya belirteci",
+    "intro": "Oturum sahibinden aldığınız işbirliği bağlantısını veya belirtecini yapıştırın ya da davet kodunu yazın.",
+    "label": "İşbirliği bağlantısı, belirteci veya davet kodu",
     "placeholder": "https://example.com/collab/... veya belirteci yapıştırın",
     "joining": "Katılınıyor...",
     "joinSession": "Oturuma katıl",
@@ -439,5 +439,32 @@
     "storyLinkPayoff": "Karşılık, bağlı hazırlık yok",
     "storyLinkPaysOff": "Karşılığı: {{setup}}",
     "storyLinkUntitled": "Adsız hazırlık"
+  },
+  "cowrite": {
+    "useCode": "Davet kodu kullan",
+    "useCodeNoAccount": "Davet kodu kullan, hesap gerekmez",
+    "intro": "Hesap açmadan birlikte yazın. Herkese bir kod verin; kod Araçlar > İşbirliğine katıl menüsünden girilir. Senaryo cihazınızda şifrelenir, sunucu onu okuyamadan iletir.",
+    "yourName": "Adınız",
+    "create": "Kod oluştur",
+    "copyCode": "Kodu kopyala",
+    "copyAria": "Davet kodunu kopyala: {{name}}",
+    "copiedAria": "Davet kodu kopyalandı: {{name}}",
+    "copyFailed": "Kod kopyalanamadı",
+    "note": "Kodlar bu senaryo açık kaldığı sürece çalışır, oturumu bitirdiğinizde geçersiz olur. Öneri izni için davet bağlantısı gerekir, çünkü sunucu okuyamadığı değişiklikleri denetleyemez.",
+    "inUse": "{{limit}} koddan {{used}} tanesi kullanımda",
+    "leakWarning": "Kodları gizli tutun. Bir kodu ele geçiren herkes bu senaryoyu oturum açmadan açabilir, “Birlikte düzenle” koduyla değiştirebilir de. Bir kod sızarsa hemen iptal edin.",
+    "encrypted": "Uçtan uca şifreli",
+    "encryptedTitle": "Senaryoyu yalnızca bu oturumdaki kişiler okuyabilir. Sunucu okuyamaz.",
+    "revoked": "Oturum sahibi davet kodunuzu iptal etti",
+    "newScript": "yeni senaryo",
+    "problem": {
+      "unreachable": "İşbirliği sunucusuna erişilemiyor. Bağlantınızı kontrol edip yeniden deneyin.",
+      "notOffered": "Bu işbirliği sunucusu davet kodu sunmuyor. Davet bağlantısı kullanın veya Ayarlar bölümünden başka bir sunucu seçin.",
+      "notOpen": "Bu koda sahip açık bir oturum yok. Kodu kontrol edin ve oturum sahibine senaryonun açık olup olmadığını sorun.",
+      "full": "Oturum veya sunucu dolu. Daha sonra yeniden deneyin.",
+      "refused": "Bu kodla oturum açılamadı. Oturum sahibinden yeni bir kod isteyin.",
+      "insecure": "Senaryonun şifrelenebilmesi için davet kodları OpenDraft uygulamasını veya bir https:// adresini gerektirir.",
+      "codeLimit": "Tüm pencereleriniz dahil aynı anda en fazla {{limit}} kod kullanabilirsiniz. Yenisini oluşturmak için birini iptal edin."
+    }
   }
 }

@@ -51,6 +51,40 @@ the person: everyone who joins with one shared link signs as one suggester,
 and someone invited again with a new link cannot withdraw the suggestions
 they made with the old one (the writer can still reject them).
 
+**Invite codes are off until you switch them on.** They let two people write
+together with no account, so anyone who can reach the server can open a
+session on it. Deploy a server that has the feature, then set:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `INVITE_CODE_SESSIONS` | off | `1` offers invite-code sessions at `/cowrite` |
+| `INVITE_CODE_MAX_SESSIONS` | `50` | How many can be open at once |
+| `INVITE_CODES_PER_USER` | `5` | Codes one person can have in use at a time, over all their windows |
+| `INVITE_CODES_PER_ADDRESS` | `25` | The same for one network address |
+
+None of these limits can be switched off: anything but a whole number from 1
+up gives the default. With no accounts, a person is a random id that their app
+keeps, and an altered app could make up new ones; the limit per address is what
+holds then. Raise it if many people share one address, such as an office. The
+address comes from the last entry in `X-Forwarded-For` when `NODE_ENV` is
+`production`, so the proxy in front must set that header.
+
+`/health` reports `cowriteProtocol: 1` once they are on. Until then the app
+says that the server does not offer invite codes; invite links are unaffected.
+`WS_MAX_CONNECTIONS_PER_IP` covers these connections too.
+
+**A leaked code lets a stranger in.** Whoever has one can open the script, and
+with a Co-Edit code change it, until the host revokes it or ends the session.
+The app warns the host of this where codes are made.
+
+These sessions are end-to-end encrypted. The server only passes on what it
+cannot read: it keeps each session in memory while it is open and writes
+nothing about it to disk or to the database. It can see IP addresses, the
+number of people, their roles, and the timing and size of what they send. It
+enforces Read Only and revoked codes. If the server restarts, the host's app
+opens the session again and the same codes keep working. All of a session's
+connections must reach the same server process.
+
 While a suggester is connected, the server keeps a second copy of that
 document in memory to try their changes on before applying them — budget
 about twice the document's size for each document with a suggester in it.

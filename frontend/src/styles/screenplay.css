@@ -13784,6 +13784,84 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 
 /* ============ COLLAB INVITE OPTIONS ============ */
 
+/* Co-writing by invite code */
+.cowrite-intro {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fd-text-muted);
+}
+
+.cowrite-label {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.cowrite-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cowrite-create .dialog-input {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+.cowrite-roles {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cowrite-code {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 15px;
+  color: var(--fd-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.cowrite-code-part {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.cowrite-join-name {
+  margin-top: 12px;
+}
+
+.cowrite-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--fd-text-muted);
+}
+
+.cowrite-warning {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #d9a520;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--fd-text);
+}
+
+.cowrite-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #d9a520;
+}
+
+.collab-encrypted {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
 .collab-invite-options {
   display: flex;
   flex-wrap: wrap;

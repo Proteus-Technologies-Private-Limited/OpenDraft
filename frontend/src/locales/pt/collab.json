@@ -116,8 +116,8 @@
   },
   "join": {
     "title": "Entrar em uma sessão de colaboração",
-    "intro": "Cole o link ou token de colaboração que você recebeu do anfitrião da sessão.",
-    "label": "Link ou token de colaboração",
+    "intro": "Cole o link ou token de colaboração que você recebeu do anfitrião da sessão, ou digite o código de convite.",
+    "label": "Link, token ou código de convite",
     "placeholder": "https://exemplo.com/collab/... ou cole o token",
     "joining": "Entrando...",
     "joinSession": "Entrar na sessão",
@@ -448,5 +448,32 @@
     "storyLinkPayoff": "Pagamento, sem preparação vinculada",
     "storyLinkPaysOff": "Paga: {{setup}}",
     "storyLinkUntitled": "Preparação sem título"
+  },
+  "cowrite": {
+    "useCode": "Usar um código de convite",
+    "useCodeNoAccount": "Usar um código de convite, sem conta",
+    "intro": "Escrevam juntos sem contas. Dê um código a cada pessoa; ela o digita em Ferramentas > Entrar em uma colaboração. O roteiro é criptografado no seu dispositivo, e o servidor o repassa sem poder lê-lo.",
+    "yourName": "Seu nome",
+    "create": "Criar código",
+    "copyCode": "Copiar código",
+    "copyAria": "Copiar código de convite de {{name}}",
+    "copiedAria": "Código de convite de {{name}} copiado",
+    "copyFailed": "Não foi possível copiar o código",
+    "note": "Os códigos funcionam enquanto este roteiro estiver aberto e param quando você encerra a sessão. Sugerir exige um link de convite, porque o servidor não pode verificar edições que não consegue ler.",
+    "inUse": "{{used}} de {{limit}} códigos em uso",
+    "leakWarning": "Mantenha os códigos em sigilo. Quem conseguir um deles pode abrir este roteiro sem fazer login e, com um código “Coeditar”, alterá-lo. Se um código vazar, revogue-o imediatamente.",
+    "encrypted": "Criptografia de ponta a ponta",
+    "encryptedTitle": "Só as pessoas desta sessão podem ler o roteiro. O servidor não pode.",
+    "revoked": "O anfitrião revogou seu código de convite",
+    "newScript": "o novo roteiro",
+    "problem": {
+      "unreachable": "Não foi possível acessar o servidor de colaboração. Verifique sua conexão e tente de novo.",
+      "notOffered": "Este servidor de colaboração não oferece códigos de convite. Use um link de convite ou escolha outro servidor nas Configurações.",
+      "notOpen": "Nenhuma sessão aberta tem este código. Confira-o e pergunte ao anfitrião se o roteiro está aberto.",
+      "full": "A sessão ou o servidor está cheio. Tente mais tarde.",
+      "refused": "Não foi possível abrir a sessão com este código. Peça um novo ao anfitrião.",
+      "insecure": "Os códigos de convite exigem o app OpenDraft ou um endereço https://, para que o roteiro possa ser criptografado.",
+      "codeLimit": "Você pode ter até {{limit}} códigos em uso ao mesmo tempo, contando todas as suas janelas. Revogue um para criar outro."
+    }
   }
 }

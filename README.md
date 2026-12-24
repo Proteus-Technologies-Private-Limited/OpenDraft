@@ -96,7 +96,7 @@ Industry-standard formatting with autocomplete for character names, scene headin
 Plan your story visually with drag-and-drop index cards before you write a single page.
 
 **Real-Time Collaboration**
-Write with your partner simultaneously — live cursors, presence indicators, and edit/view permissions.
+Write with your partner simultaneously — live cursors, presence indicators, and edit/view permissions. Invite by link, or by a code that needs no account and keeps the script end-to-end encrypted.
 
 **Version History**
 Check in drafts, compare versions side-by-side, and restore any previous draft instantly.
