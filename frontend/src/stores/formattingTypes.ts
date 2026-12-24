@@ -81,8 +81,6 @@ export interface FormattingElementRule {
   /** Which AV cell (if any) offers this element. Absent is read as 'none'. */
   avCell?: AvCellPlacement;
 
-  // ── Run-in ──
-
   // ── Element numbering ──
   /** Running numbers printed beside this element (utils/elementNumbers.ts).
    *  Absent — every template saved before numbering existed — is not numbered. */

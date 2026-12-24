@@ -42,6 +42,8 @@ interface Props {
   onClose: () => void;
   /** Hide "keep one whole version" where the caller has its own buttons for it. */
   allowWhole?: boolean;
+  /** The document is a treatment, so the messages do not call it a script. */
+  treatment?: boolean;
 }
 
 type Compare = 'cloudDevice' | 'baseDevice' | 'baseCloud' | 'deviceMerged' | 'cloudMerged';
@@ -111,8 +113,9 @@ function itemTitle(conflict: ItemConflict, t: TFunction<'projects'>) {
   return `${kind}: ${conflict.key.replace(/^_/, '')}`;
 }
 
-function ConflictCard({ conflict, choice, onChoose, index }: {
+function ConflictCard({ conflict, choice, onChoose, index, context }: {
   conflict: MergeConflict; choice: MergeChoice | undefined; onChoose: (choice: MergeChoice) => void; index: number;
+  context: 'treatment' | undefined;
 }) {
   const { t } = useTranslation('projects');
   const labels: Record<MergeChoice, string> = {
@@ -120,7 +123,7 @@ function ConflictCard({ conflict, choice, onChoose, index }: {
   };
   const text = conflict.kind === 'text' ? conflict as TextConflict : null;
   const heading = text
-    ? (text.scene ? t('merge.inScene', { scene: text.scene }) : t('merge.noScene'))
+    ? (text.scene ? t('merge.inScene', { scene: text.scene }) : t('merge.noScene', { context }))
     : itemTitle(conflict as ItemConflict, t);
   const side = (which: 'device' | 'cloud'): ReactNode => text
     ? <Blocks blocks={text[which]} counterpart={text[which === 'device' ? 'cloud' : 'device']} side={which} />
@@ -180,9 +183,10 @@ function AutoList({ segments }: { segments: MergeSegment[] }) {
 }
 
 export function MergeConflictDialog({
-  title, base: baseProp, device: deviceProp, cloud: cloudProp, cloudRevision, onResolve, onClose, allowWhole = true,
+  title, base: baseProp, device: deviceProp, cloud: cloudProp, cloudRevision, onResolve, onClose, allowWhole = true, treatment,
 }: Props) {
   const { t } = useTranslation('projects');
+  const context = treatment ? 'treatment' : undefined;
   const [tab, setTab] = useState<'merge' | 'compare'>('merge');
   const [compare, setCompare] = useState<Compare>('cloudDevice');
   const [choices, setChoices] = useState<Record<string, MergeChoice>>({});
@@ -259,7 +263,7 @@ export function MergeConflictDialog({
                   {autoCount > 0 && <>{t('merge.autoMerged', { count: autoCount })} </>}
                   {result.conflicts.length
                     ? t('merge.needChoice', { count: result.conflicts.length })
-                    : t('merge.noOverlap')}
+                    : t('merge.noOverlap', { context })}
                 </p>
                 {result.twoWay && <p className="merge-note">{t('merge.twoWay')}</p>}
                 {result.conflicts.length > 1 && (
@@ -269,7 +273,7 @@ export function MergeConflictDialog({
                   </div>
                 )}
                 {result.conflicts.map((conflict, index) => (
-                  <ConflictCard key={conflict.id} conflict={conflict} index={index} choice={choices[conflict.id]}
+                  <ConflictCard key={conflict.id} conflict={conflict} index={index} choice={choices[conflict.id]} context={context}
                     onChoose={choice => setChoices(current => ({ ...current, [conflict.id]: choice }))} />
                 ))}
                 <AutoList segments={result.segments} />
@@ -307,7 +311,7 @@ export function MergeConflictDialog({
                 onClick={() => void resolve({ kind: 'device' })}>{t('merge.keepDeviceWhole')}</button>
               <button type="button" className="merge-secondary" disabled={busy}
                 onClick={() => void resolve({ kind: 'cloud' })}>{t('merge.keepCloudWhole')}</button>
-              <span className="merge-whole-note">{t('merge.wholeNote')}</span>
+              <span className="merge-whole-note">{t('merge.wholeNote', { context })}</span>
             </div>
           )}
           <div className="merge-primary-row">
@@ -316,7 +320,7 @@ export function MergeConflictDialog({
               onClick={() => void resolve({
                 kind: 'merged', content: merged, cloudRevision: rebuilt ? rebuilt.cloudRevision : cloudRevision,
               })}>
-              {busy ? t('merge.saving') : t('merge.saveMerged')}
+              {busy ? t('merge.saving') : t('merge.saveMerged', { context })}
             </button>
           </div>
         </footer>

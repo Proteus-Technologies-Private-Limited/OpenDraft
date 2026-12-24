@@ -61,13 +61,13 @@ export function TreatmentCloudConflict({
       const why = settled.renameError instanceof Error ? settled.renameError.message : '';
       showToast(t('story:treatment.cloud.renameFailed', { message: why }), 'error');
     }
-    if (choice.kind === 'merged') showToast(t('projects:merge.mergedToast'), 'success');
+    if (choice.kind === 'merged') showToast(t('projects:merge.mergedToast', { context: 'treatment' }), 'success');
     onSettled(settled);
     return settled.result === 'removed' || settled.reload;
   };
 
   const keepWhole = async (kind: 'cloud' | 'device') => {
-    const question = kind === 'cloud' ? 'story:treatment.cloud.useConfirm' : 'toolbar:status.save.cloudUploadConfirm';
+    const question = kind === 'cloud' ? 'story:treatment.cloud.useConfirm' : 'story:treatment.cloud.uploadConfirm';
     if (await confirmAction(t(question))) await run(() => finish({ kind }));
   };
 
@@ -130,7 +130,7 @@ export function TreatmentCloudConflict({
       )}
       {merge && (
         <MergeConflictDialog title={merge.title} base={merge.base} device={merge.device} cloud={merge.cloud}
-          onResolve={(outcome) => resolveMerge(outcome, merge.device)} onClose={() => setMerge(null)} />
+          treatment onResolve={(outcome) => resolveMerge(outcome, merge.device)} onClose={() => setMerge(null)} />
       )}
     </>
   );

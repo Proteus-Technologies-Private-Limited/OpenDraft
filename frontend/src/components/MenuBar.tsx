@@ -1957,11 +1957,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   applyInPlaceRef.current = applyInPlaceDocumentImpl;
 
-  /**
-   * Run an alternates action on the line or scene at the cursor, or say why
-   * it does nothing — the menu is built once, not on every cursor move, so its
-   * items cannot grey themselves out. (Edit → Alternates, from #172.)
-   */
   /** Format → Remove Formatting (editor/removeFormatting). */
   const removeFormattingOpen = useEditorStore((s) => s.removeFormattingOpen);
   const setRemoveFormattingOpen = useEditorStore((s) => s.setRemoveFormattingOpen);
@@ -1975,6 +1970,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     editor.commands.focus();
   };
 
+  /**
+   * Run an alternates action on the line or scene at the cursor, or say why
+   * it does nothing — the menu is built once, not on every cursor move, so its
+   * items cannot grey themselves out. (Edit → Alternates, from #172.)
+   */
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',

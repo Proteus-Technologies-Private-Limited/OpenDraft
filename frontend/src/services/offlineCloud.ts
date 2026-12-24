@@ -389,6 +389,8 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
   const local = await readOfflineScript(key);
   if (local?.state !== 'conflict' && local?.state !== 'problem') throw new Error(t('toolbar:status.save.cloudProblem'));
   if (choice === 'merged' && !content) throw new Error(t('toolbar:status.save.cloudProblem'));
+  // A treatment's messages do not call it a screenplay.
+  const context = local.script.meta.format === 'treatment' ? 'treatment' : undefined;
   let cloud: ScriptResponse | undefined;
   try {
     cloud = await cloudApi.getScript(projectId, scriptId, scope);
@@ -409,7 +411,7 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
       // replace its changes, so build the merge again on top of them.
       mergedRevisions.set(id, revision);
       console.info('[cloud] the cloud copy changed during the merge of', scriptId, { against, revision });
-      throw withMergeCopies(new Error(t('toolbar:status.save.cloudChangedDuringMerge')), {
+      throw withMergeCopies(new Error(t('toolbar:status.save.cloudChangedDuringMerge', { context })), {
         base: local.base ?? null, cloud: cloud.content, cloudRevision: revision,
       });
     }
@@ -437,9 +439,9 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
         // replaced either. Say why and what still works.
         if (error instanceof ApiError && error.status === 402) {
           console.warn('[cloud] no room for the kept copy of', scriptId, error);
-          if (quotaKind(error) !== 'files') throw new Error(t('toolbar:status.save.cloudCopyStorage'));
+          if (quotaKind(error) !== 'files') throw new Error(t('toolbar:status.save.cloudCopyStorage', { context }));
           throw new Error(t(choice === 'cloud'
-            ? 'toolbar:status.save.cloudCopyQuotaDevice' : 'toolbar:status.save.cloudCopyQuotaCloud'));
+            ? 'toolbar:status.save.cloudCopyQuotaDevice' : 'toolbar:status.save.cloudCopyQuotaCloud', { context }));
         }
         throw error;
       }
