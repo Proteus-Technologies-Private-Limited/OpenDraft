@@ -114,6 +114,7 @@
     "superscript": "مرتفع",
     "textColor": "لون النص",
     "highlightColor": "لون التمييز",
+    "noHighlight": "بدون تمييز",
     "alignLeft": "محاذاة لليسار",
     "alignCenter": "توسيط",
     "alignRight": "محاذاة لليمين",

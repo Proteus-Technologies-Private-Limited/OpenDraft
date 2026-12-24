@@ -851,6 +851,13 @@ body {
 .toolbar-btn.active { background: var(--fd-overlay-medium); border-color: transparent; }
 .toolbar-btn:disabled { opacity: .3; cursor: default; }
 .toolbar-btn-text { width: auto; padding: 0 8px; font-size: 11px; }
+/* The highlighter and the arrow to its colours, drawn as a pair. */
+.toolbar-highlight { display: flex; align-items: center; }
+.toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more { width: 24px; padding: 0; font-size: 9px; } /* 24px: the least WCAG 2.2 allows */
+.toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more svg { width: 1em; height: 1em; }
+@media (pointer: coarse) {
+  .toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more { width: 30px; font-size: 13px; }
+}
 .toolbar-separator { width: 1px; height: 16px; background: var(--fd-border); opacity: 0.5; margin: 0 5px; }
 .toolbar.toolbar-comfortable .toolbar-btn { width: 28px; height: 26px; font-size: 13px; }
 .toolbar.toolbar-comfortable .toolbar-separator { height: 20px; margin: 0 6px; }
@@ -14862,6 +14869,8 @@ del.suggestion-delete {
   cursor: pointer;
 }
 .color-picker-reset:hover { color: var(--fd-text); }
+.color-picker-none { margin-bottom: 8px; }
+.toolbar-choice-options .color-picker-none { flex: none; width: auto; margin-bottom: 0; white-space: nowrap; }
 
 /* ============ TEMPLATE EDITOR DIALOG ============ */
 .template-editor-overlay {

@@ -106,6 +106,7 @@
     "superscript": "সুপারস্ক্রিপ্ট",
     "textColor": "লেখার রং",
     "highlightColor": "হাইলাইটের রং",
+    "noHighlight": "হাইলাইট নেই",
     "alignLeft": "বাঁয়ে সারিবদ্ধ",
     "alignCenter": "মাঝে সারিবদ্ধ",
     "alignRight": "ডানে সারিবদ্ধ",

@@ -8,6 +8,8 @@ interface ColorPickerProps {
   value: string;
   onChange: (color: string | null) => void;
   onClose: () => void;
+  /** Offered first, in place of "Reset to Default" at the end: what choosing no colour means here. */
+  noneLabel?: string;
 }
 
 const PRESET_COLORS = [
@@ -17,7 +19,7 @@ const PRESET_COLORS = [
   '#ff6666', '#ffcc66', '#ffff66', '#66ff66', '#66ccff', '#cc66ff',
 ];
 
-const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onClose }) => {
+const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onClose, noneLabel }) => {
   const { t } = useTranslation('common');
   const ref = useRef<HTMLDivElement>(null);
   const [customColor, setCustomColor] = useState(value || '#000000');
@@ -56,6 +58,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onClo
       }}>
       {line && <ChoiceLineBack label={label} onClose={close} />}
       <div className={line ? 'toolbar-choice-options' : undefined}>
+      {noneLabel && (
+        <button className="color-picker-reset color-picker-none" onClick={() => choose(null)}>{noneLabel}</button>
+      )}
       <div className="color-picker-swatches">
         {PRESET_COLORS.map((color) => (
           <button
@@ -94,12 +99,14 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onClo
           {t('apply')}
         </button>
       </div>
-      <button
-        className="color-picker-reset"
-        onClick={() => choose(null)}
-      >
-        {t('resetToDefault', { ns: 'toolbar' })}
-      </button>
+      {!noneLabel && (
+        <button
+          className="color-picker-reset"
+          onClick={() => choose(null)}
+        >
+          {t('resetToDefault', { ns: 'toolbar' })}
+        </button>
+      )}
       </div>
       {line && <ChoiceLineClose onClose={close} />}
     </div>

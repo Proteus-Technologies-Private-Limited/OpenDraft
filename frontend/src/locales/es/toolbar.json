@@ -108,6 +108,7 @@
     "superscript": "Superíndice",
     "textColor": "Color del texto",
     "highlightColor": "Color de resaltado",
+    "noHighlight": "Sin resaltado",
     "alignLeft": "Alinear a la izquierda",
     "alignCenter": "Centrar",
     "alignRight": "Alinear a la derecha",
