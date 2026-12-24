@@ -157,7 +157,7 @@ export function checkPrintPdf(pdf: PrintPdf, service: PrintService, bleed: Bleed
 
   const pictures = pdf.pages.flatMap((p, i) => (p.dpi === null ? [] : [{ page: i + 1, dpi: Math.round(p.dpi) }]));
   const coarse = pictures.filter((p) => p.dpi < MIN_DPI);
-  if (coarse.length) add('resolution', 'advice', coarse.map((p) => p.page), { dpi: Math.min(...coarse.map((p) => p.dpi)) });
+  if (coarse.length) add('resolution', 'advice', coarse.map((p) => p.page), { dpi: coarse.reduce((least, p) => Math.min(least, p.dpi), MIN_DPI) });
   else add(pictures.length ? 'resolutionOk' : 'noPictures', 'ok');
 
   // ── Bleed and margins ────────────────────────────────────────
@@ -184,8 +184,13 @@ export function checkPrintPdf(pdf: PrintPdf, service: PrintService, bleed: Bleed
     // Artwork that bleeds is many shapes, any of which may end near the edge; there only text has margins to keep.
     const inside = reaches.length ? [] : art;
     if (page.text) inside.push(distances(page.text, page, spineLeft, bleed));
-    const spine = Math.min(...inside.map((d) => d.spine));
-    const outside = Math.min(...inside.flatMap((d) => [d.outside, d.top, d.bottom]));
+    // A loop, not Math.min(...inside): a detailed drawing has more shapes than a call takes arguments.
+    let spine = Infinity;
+    let outside = Infinity;
+    for (const d of inside) {
+      spine = Math.min(spine, d.spine);
+      outside = Math.min(outside, d.outside, d.top, d.bottom);
+    }
     if (spine < gutter - TOLERANCE) { nearSpine.pages.push(n); nearSpine.found = Math.min(nearSpine.found, spine); }
     if (outside < rules.outside - TOLERANCE) { nearEdge.pages.push(n); nearEdge.found = Math.min(nearEdge.found, outside); }
   });
@@ -291,8 +296,18 @@ function readArt(
         if (bbox) state.clip = intersect(state.clip, boxOf(state.matrix, bbox));
         break;
       }
-      case OPS.beginGroup: if (mask || (args[0] as { smask?: unknown }).smask) mask += 1; break;
-      case OPS.endGroup: if (mask) mask -= 1; break;
+      case OPS.beginGroup: {
+        // A form with a transparency group carries its box here; the form operation that follows has none.
+        const { matrix, bbox, smask } = args[0] as { matrix?: Rect | null; bbox?: Rect | null; smask?: unknown };
+        if (mask || smask) mask += 1;
+        stack.push({ ...state });
+        if (bbox) state.clip = intersect(state.clip, boxOf(matrix ? multiply(state.matrix, matrix) : state.matrix, bbox));
+        break;
+      }
+      case OPS.endGroup:
+        if (mask) mask -= 1;
+        state = stack.pop() ?? state;
+        break;
       case OPS.setLineWidth: state.lineWidth = args[0] as number; break;
       case OPS.setFillRGBColor: state.fill = args[0] as string; break;
       case OPS.setStrokeRGBColor: state.stroke = args[0] as string; break;

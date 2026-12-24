@@ -12,11 +12,13 @@ import Select from './Select';
 import { pickFile } from '../plugins/host';
 import {
   BLEED_MODES, PRINT_SERVICES, checkPrintPdf, guessBleed, pageRanges, readPrintPdf, trimOf,
-  type BleedMode, type PrintPdf, type PrintService,
+  type BleedMode, type PrintFinding, type PrintPdf, type PrintService,
 } from '../utils/printCheck';
 
 const SERVICE_NAMES: Record<PrintService, string> = { kdp: 'Amazon KDP', ingramSpark: 'IngramSpark' }; // i18n-ignore: brand names
 const LEVELS = ['fix', 'advice', 'ok'] as const;
+
+const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 export interface PrintCheckFile { name: string; bytes: ArrayBuffer }
 
@@ -55,7 +57,7 @@ const PrintCheckDialog: React.FC<Props> = ({ file, onClose }) => {
     } catch (err) {
       if (run.signal.aborted) return;
       console.error('[print check] could not read the file:', err);
-      setError(err instanceof Error ? err.message : String(err));
+      setError(messageOf(err));
     }
     setProgress(null);
   }, []);
@@ -66,8 +68,15 @@ const PrintCheckDialog: React.FC<Props> = ({ file, onClose }) => {
   }, [file, check]);
 
   const choose = async () => {
-    const picked = await pickFile([{ name: 'PDF', extensions: ['pdf'] }]);
-    if (picked) await check(picked);
+    try {
+      const picked = await pickFile([{ name: 'PDF', extensions: ['pdf'] }]);
+      if (picked) await check(picked);
+    } catch (err) {
+      console.error('[print check] could not open the file:', err);
+      setPdf(null);
+      setName('');
+      setError(messageOf(err));
+    }
   };
 
   const inches = useMemo(() => {
@@ -75,7 +84,14 @@ const PrintCheckDialog: React.FC<Props> = ({ file, onClose }) => {
     return (n: number) => fmt.format(n);
   }, [i18n.language]);
 
-  const findings = useMemo(() => (pdf ? checkPrintPdf(pdf, service, bleed) : []), [pdf, service, bleed]);
+  const { findings, failure } = useMemo((): { findings: PrintFinding[]; failure: string } => {
+    try {
+      return { findings: pdf ? checkPrintPdf(pdf, service, bleed) : [], failure: '' };
+    } catch (err) {
+      console.error('[print check] could not check the file:', err);
+      return { findings: [], failure: messageOf(err) };
+    }
+  }, [pdf, service, bleed]);
   const message = (values: Record<string, number | string>) => ({
     service: SERVICE_NAMES[service],
     ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === 'number' ? inches(v) : v])),
@@ -100,10 +116,10 @@ const PrintCheckDialog: React.FC<Props> = ({ file, onClose }) => {
               // The page count is for the eye; read aloud, it would never stop.
               <p className="pdf-export-hint" aria-hidden="true">{t('printCheck.progress', progress)}</p>
             )}
-            {pdf && <p className="print-check-verdict">{t(failed ? 'printCheck.needsFixing' : 'printCheck.ready', { service: SERVICE_NAMES[service] })}</p>}
+            {pdf && !failure && <p className="print-check-verdict">{t(failed ? 'printCheck.needsFixing' : 'printCheck.ready', { service: SERVICE_NAMES[service] })}</p>}
           </div>
           {progress && <progress aria-label={t('printCheck.title')} value={progress.page} max={progress.total || 1} />}
-          {error && <p className="dialog-error" role="alert">{error}</p>}
+          {(error || failure) && <p className="dialog-error" role="alert">{error || failure}</p>}
           {pdf && (
             <>
               <label className="pdf-export-field">

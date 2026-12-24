@@ -107,8 +107,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
         const bytes = await bookToPdf(book, {
           trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language,
         });
-        await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
-        if (opts.checkPrint) {
+        const saved = await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+        if (saved && opts.checkPrint) {
           setExported({ name: `${name}.pdf`, bytes: bytes.buffer as ArrayBuffer });
           return;
         }

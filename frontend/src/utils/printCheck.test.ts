@@ -91,6 +91,12 @@ describe('checkPrintPdf', () => {
     expect(find(book(filled(20)), 'pageCount', 'ingramSpark')).toBeUndefined();
   });
 
+  it('checks a drawing made of very many shapes', () => {
+    const pages = filled(24);
+    pages[2] = page({ art: Array.from({ length: 200_000 }, (_, i) => box(0.3 + (i % 100) / 1000, 2, 1, 3)) });
+    expect(find(book(pages), 'gutter')).toMatchObject({ pages: [3], values: { found: expect.closeTo(0.3) } });
+  });
+
   it('tells bleed from the page size', () => {
     const size = (w: number, h: number) => ({ width: w * PT, height: h * PT });
     expect(guessBleed(size(6, 9))).toBe('none');
@@ -166,6 +172,36 @@ describe('readPrintPdf', () => {
     expect(pages[1].art).toHaveLength(1);
     expect(pages[1].art[0].bottom / PT).toBeCloseTo(3, 2);
     expect(pages[2].art).toEqual([]);
+  });
+
+  /** A PDF written by hand: a form, twice the size of its page and cropped by its box, then a full-width band. */
+  const cropped = (group: string) => {
+    const stream = (dict: string, body: string) => `<< ${dict} /Length ${body.length} >>\nstream\n${body}\nendstream`;
+    const objects = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 432 648] /Contents 4 0 R /Resources << /XObject << /F 5 0 R >> >> >>',
+      stream('', 'q 2 0 0 2 0 0 cm /F Do Q 1 0 0 rg 0 0 432 100 re f'),
+      stream(`/Type /XObject /Subtype /Form /BBox [0 0 50 50] /Matrix [1 0 0 1 60 100] ${group}`, '0 0 1 rg -500 -500 2000 2000 re f'),
+    ];
+    let out = '%PDF-1.4\n';
+    const offsets = objects.map((body, i) => {
+      const at = out.length;
+      out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+      return at;
+    });
+    const xref = out.length;
+    out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((at) => `${String(at).padStart(10, '0')} 00000 n \n`).join('')}`;
+    out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new TextEncoder().encode(out).buffer as ArrayBuffer;
+  };
+
+  it('crops a figure to its box, with or without a transparency group, and nothing after it', async () => {
+    for (const group of ['', '/Group << /S /Transparency >>']) {
+      const { pages } = await readPrintPdf(cropped(group));
+      // The figure sits well inside the page; only the band reaches an edge.
+      expect(pages[0].art).toEqual([{ left: 0, top: 548, right: 432, bottom: 648 }]);
+    }
   });
 
   it('names fonts that are not in the file, and only ones that are used', async () => {
