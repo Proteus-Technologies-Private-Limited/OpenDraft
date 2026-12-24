@@ -8,6 +8,7 @@
   "collab:share.expiry.m30",
   "common:altText.short",
   "common:error",
+  "dialogs:dubbing.dropFrame",
   "dialogs:pitch.fileSuffix",
   "dialogs:submission.field.logline",
   "dialogs:submission.summary.logline",
@@ -83,6 +84,7 @@
   "collab:notes.title",
   "collab:share.expiry.m30",
   "common:altText.short",
+  "dialogs:dubbing.dropFrame",
   "dialogs:pdfNotes.kind.other",
   "dialogs:pdfNotes.page",
   "dialogs:readerCopies.feedbackCount_other",
@@ -105,6 +107,7 @@
   "format:headerFooter.field.date.label",
   "format:headerFooter.pageN",
   "format:pageSetup.orientation",
+  "format:pageSetup.pages",
   "format:pageSetup.portrait",
   "format:revisions.cover.date",
   "format:revisions.cover.notesHeading",
@@ -279,8 +282,7 @@
   "tools:tableRead.kinds.transition",
   "tools:tableRead.pause",
   "tools:tableRead.toggles.action",
-  "tools:tableRead.toggles.transitions",
-  "format:pageSetup.pages"
+  "tools:tableRead.toggles.transitions"
  ],
  "pt": [
   "addons:assistant.settings.addressExamples",
@@ -288,6 +290,7 @@
   "backup:sourceRecovery.entry",
   "collab:share.expiry.m30",
   "common:altText.short",
+  "dialogs:dubbing.dropFrame",
   "dialogs:pitch.fileSuffix",
   "dialogs:submission.field.logline",
   "dialogs:submission.summary.logline",
@@ -366,6 +369,7 @@
   "addons:assistant.settings.model",
   "collab:notes.videoTitle",
   "common:altText.short",
+  "dialogs:dubbing.dropFrame",
   "dialogs:submission.field.logline",
   "dialogs:submission.summary.logline",
   "editor:scribble.enter",
@@ -464,5 +468,8 @@
   "collab:login.emailPlaceholder",
   "common:altText.short",
   "settings:auth.emailPlaceholder"
+ ],
+ "ru": [
+  "dialogs:dubbing.dropFrame"
  ]
 }

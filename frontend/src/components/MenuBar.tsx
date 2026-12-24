@@ -319,6 +319,7 @@ import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1537,6 +1538,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   /** File → Export → Book: the script it was opened on. */
@@ -3752,6 +3754,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
               },
             ],
+          },
+          {
+            icon: <FaLanguage />, label: t('menu:file.exportDubbing'),
+            title: t('menu:file.exportDubbingTip'),
+            action: () => { if (editor) setDubbing(exportJSON(editor)); },
+            disabled: !editor,
           },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
@@ -6132,6 +6140,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}
