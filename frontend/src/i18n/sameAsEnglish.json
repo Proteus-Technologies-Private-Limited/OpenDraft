@@ -291,7 +291,8 @@
     "format:pageSetup.pages",
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
-    "tools:bookDetails.description"
+    "tools:bookDetails.description",
+    "story:storyBible.kinds.culture"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

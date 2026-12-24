@@ -3989,7 +3989,13 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .story-bible-row { display: flex; gap: 8px; align-items: center; }
 .story-bible-entry .story-bible-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
 .story-bible-entry .story-bible-description { height: auto; padding: 8px 10px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; }
-.story-bible-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.story-bible-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.story-bible-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.story-bible-links { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.story-bible-link { display: flex; align-items: center; gap: 8px; width: 100%; }
+.story-bible-link .story-bible-chip { flex: 0 1 auto; max-width: 50%; }
+.story-bible-link .story-bible-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-bible-link .dialog-input { flex: 1; min-width: 0; }
 .story-bible-chip {
   display: inline-flex; align-items: center; gap: 2px; height: 26px; box-sizing: border-box; border: 1px solid var(--fd-border);
   border-radius: 999px; padding: 0 4px 0 10px; font-size: 12px; line-height: 1; background: var(--fd-input-bg);
@@ -4010,6 +4016,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 @media (max-width: 700px) {
   .story-bible-body { flex-direction: column; overflow: auto; }
   .story-bible-side { width: 100%; }
+  /* The whole body scrolls here; without this the entry shrinks to nothing under the list. */
+  .story-bible-side, .story-bible-entry { flex: none; }
 }
 
 /* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
