@@ -6,6 +6,9 @@ use std::fs;
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 
+const BLACK: (u8, u8, u8) = (0, 0, 0);
+const WHITE: (u8, u8, u8) = (255, 255, 255);
+
 fn tests_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")
 }
@@ -104,11 +107,11 @@ fn html_escapes_the_script_and_loads_nothing() {
 #[test]
 fn rtf_escapes_the_script_and_scales_to_the_pane() {
     let script = parse("INT. A{B}\\C - DAY\n\nSAM\nCafé 🚂".as_bytes()).unwrap();
-    let wide = to_rtf(&script, 20_000, (0, 0, 0));
+    let wide = to_rtf(&script, 20_000, BLACK, WHITE);
     assert!(wide.contains("A\\{B\\}\\\\C"), "{wide}");
     assert!(wide.contains("Caf\\u233? \\u-10179?\\u-8574?"), "{wide}");
     assert!(wide.contains("\\li1440\\ri2160"), "{wide}");
-    assert!(to_rtf(&script, 4320, (0, 0, 0)).contains("\\li720\\ri1080"));
+    assert!(to_rtf(&script, 4320, BLACK, WHITE).contains("\\li720\\ri0"));
 }
 
 /// The preview process belongs to the system; a damaged file must be refused
@@ -118,7 +121,7 @@ fn survives_damaged_files() {
     for (name, bytes) in fixtures() {
         for i in 0..400 {
             let cut = bytes.len() * i / 400;
-            let _ = parse(&bytes[..cut]).map(|script| (to_html(&script), to_rtf(&script, 3000, (0, 0, 0))));
+            let _ = parse(&bytes[..cut]).map(|script| (to_html(&script), to_rtf(&script, 3000, BLACK, WHITE)));
             let mut changed = bytes.clone();
             changed[cut] = changed[cut].wrapping_add(i as u8 | 1);
             if let Ok(script) = parse(&changed) {

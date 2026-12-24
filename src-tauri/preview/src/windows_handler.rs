@@ -103,8 +103,9 @@ impl PreviewHandler {
     fn show(&self) {
         let script = self.script.borrow();
         let Some(script) = script.as_ref() else { return };
-        let COLORREF(color) = self.text_color.get();
-        let rtf = to_rtf(script, self.width.get() as u32, (color as u8, (color >> 8) as u8, (color >> 16) as u8)) + "\0";
+        let rgb = |COLORREF(color)| (color as u8, (color >> 8) as u8, (color >> 16) as u8);
+        let (text, background) = (rgb(self.text_color.get()), rgb(self.background.get()));
+        let rtf = to_rtf(script, self.width.get() as u32, text, background) + "\0";
 
         let first_line = self.send(EM_GETFIRSTVISIBLELINE, 0, 0);
         let first_character = self.send(EM_LINEINDEX, first_line as usize, 0);

@@ -5,16 +5,22 @@ const FULL_WIDTH: u32 = 8640; // 6 inches of text, in twips
 const LINE: u32 = 240;
 /// Below this, side-by-side dialogue is shown one speech after the other.
 const SIDE_BY_SIDE_WIDTH: u32 = 5760;
-const CELL: &str = "\\clbrdrt\\brdrnone\\clbrdrl\\brdrnone\\clbrdrb\\brdrnone\\clbrdrr\\brdrnone";
+/// The control draws a grid whatever `\brdrnone` says, so the lines are drawn in
+/// the background's own colour.
+const CELL: &str = "\\clbrdrt\\brdrs\\brdrw10\\brdrcf3\\clbrdrl\\brdrs\\brdrw10\\brdrcf3\
+                    \\clbrdrb\\brdrs\\brdrw10\\brdrcf3\\clbrdrr\\brdrs\\brdrw10\\brdrcf3";
+
+type Rgb = (u8, u8, u8);
 
 /// The preview as RTF for a rich-text control `width` twips wide; a narrow
 /// one gets the same layout with its indents scaled down.
-pub fn to_rtf(script: &Script, width: u32, text_color: (u8, u8, u8)) -> String {
+pub fn to_rtf(script: &Script, width: u32, text_color: Rgb, background: Rgb) -> String {
     let width = width.min(FULL_WIDTH);
-    let (red, green, blue) = text_color;
+    let color = |(red, green, blue): Rgb| format!("\\red{red}\\green{green}\\blue{blue};");
+    let (text, back) = (color(text_color), color(background));
     let mut out = format!(
         "{{\\rtf1\\ansi\\deff0{{\\fonttbl{{\\f0\\fmodern Courier New;}}}}\
-         {{\\colortbl;\\red{red}\\green{green}\\blue{blue};\\red128\\green128\\blue128;}}\\uc1\\f0\\fs24\\cf1\n"
+         {{\\colortbl;{text}\\red128\\green128\\blue128;{back}}}\\uc1\\f0\\fs24\\cf1\n"
     );
     for (i, line) in script.title_page.iter().enumerate() {
         let before = if i == 0 { 4 * LINE } else { LINE };
@@ -91,6 +97,9 @@ fn push_element(out: &mut String, element: &Element, layout: Layout, width: u32,
         (Align::End, false) | (Align::Start, true) => "\\qr",
     };
     let (mut left, mut right) = (layout.left * width / 60, (60 - layout.right) * width / 60);
+    if place == Place::Page && width < SIDE_BY_SIDE_WIDTH {
+        right = 0; // a narrow pane has no room for a right margin
+    }
     if rtl {
         std::mem::swap(&mut left, &mut right);
     }
