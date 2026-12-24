@@ -150,7 +150,19 @@
     "cellTitle_other": "{{date}}: {{count}} sözcük",
     "less": "Az",
     "more": "Çok",
-    "private": "Yalnızca bu cihazda sayılır."
+    "private": "Yalnızca bu cihazda sayılır.",
+    "range": {
+      "label": "Dönem",
+      "week": "Bu hafta",
+      "month": "Bu ay",
+      "last30": "Son 30 gün",
+      "year": "Bu yıl",
+      "custom": "Özel aralık",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "totals": "Sözcük: {{words}} · Sayfa: {{pages}} · Gün: {{days}} · Yazılan gün: {{writingDays}}",
+      "best": "En iyi gün: {{date}} ({{words}} sözcük)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint: şu ana dek {{count}} sözcük",
@@ -942,5 +954,59 @@
   },
   "htmlExport": {
     "skipToScript": "Senaryoya geç"
+  },
+  "authorship": {
+    "button": "Yazarlık kaydı…",
+    "buttonHint": "Bu senaryonun yazma oturumlarını ve sürüm kayıtlarını gösteren tarihli bir PDF.",
+    "saved": "Yazarlık kaydı kaydedildi.",
+    "title": "Yazarlık Kaydı",
+    "generated": "Oluşturulma: {{date}}",
+    "untitled": "Adsız",
+    "none": "Kayıt yok",
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+    "minutes": "{{minutes}} dk",
+    "col": {
+      "item": "Öğe",
+      "value": "Ayrıntılar",
+      "date": "Tarih",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "duration": "Süre",
+      "words": "Sözcük",
+      "pages": "Sayfa",
+      "sessions": "Oturum",
+      "version": "Sürüm kimliği",
+      "message": "Sürüm notu",
+      "name": "Ad",
+      "characters": "Karakter",
+      "share": "Pay"
+    },
+    "row": {
+      "script": "Senaryo",
+      "length": "Şu anki uzunluk",
+      "lengthValue": "{{words}} sözcük, {{pages}} sayfa",
+      "fingerprint": "Şu anki metnin parmak izi (SHA-256)",
+      "firstSession": "Kaydedilen ilk oturum",
+      "lastSession": "Kaydedilen son oturum",
+      "sessions": "Kaydedilen yazma oturumları",
+      "days": "Yazılan günler",
+      "time": "Yazmaya harcanan süre",
+      "wordsWritten": "Oturumlarda yazılan sözcükler",
+      "checkIns": "Sürüm kayıtları",
+      "firstCheckIn": "İlk sürüm kaydı",
+      "authors": "Kim ne yazdı",
+      "method": "Nasıl hazırlandı",
+      "limits": "Ne olmadığı"
+    },
+    "method": "Bu cihazda OpenDraft tarafından kendi yazma günlüğü, sürüm geçmişi ve Kim ne yazdı verilerinden hazırlandı. Hiçbir yere bir şey gönderilmedi ve yapay zekâ kullanılmadı. Oturumlar, bu cihazın bu senaryoda yazmayı ilk saydığı andan itibaren kaydedilir.",
+    "sessionsTitle": "Yazma Oturumları",
+    "sessionsSummary": "30 dakikadan uzun bir ara yeni bir oturum başlatır. İçe aktarmalar ve büyük yapıştırmalar sayılmaz.",
+    "daysTitle": "Günlük Sözcükler",
+    "checkInsTitle": "Sürüm Kayıtları",
+    "checkInsSummary": "Her sürüm kaydı, OpenDraft'ın ona verdiği sürüm kimliğiyle listelenir.",
+    "authorsTitle": "Kim ne yazdı",
+    "authorsSummary": "Canlı ortak çalışma sırasında yazılan metin için kaydedilir.",
+    "checkInsUnreadable": "Okunamadı",
+    "limits": "Bu, yazarın kendi yazma oturumlarının bu cihazda tutulan kaydıdır. Bağımsız olarak doğrulanamaz ve yazarlığın kanıtı değildir."
   }
 }

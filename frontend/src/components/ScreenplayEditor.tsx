@@ -136,6 +136,7 @@ import ThesaurusDialog from './ThesaurusDialog';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { useWritingTracker } from '../hooks/useWritingTracker';
+import { UNSAVED_SCRIPT } from '../utils/writingGoals';
 import FormatPanel from './FormatPanel';
 import StatusBar from './StatusBar';
 import { StatusItem } from './StatusItems';
@@ -2678,7 +2679,7 @@ const ScreenplayEditor: React.FC = () => {
   // Screen readers: say the element, scene and page as the caret moves between them.
   useCaretAnnouncements(editor, !isHistoryMode);
   // Writing goals: count words written, run sprints (Tools → Writing Goals & Sprints).
-  useWritingTracker(editor, currentScriptId || 'unsaved', !isHistoryMode);
+  useWritingTracker(editor, currentScriptId || UNSAVED_SCRIPT, !isHistoryMode);
   const writingGoalsOpen = useWritingGoalsStore((s) => s.dialogOpen);
   const thesaurusOpen = useThesaurusStore((s) => s.open);
   const closeThesaurus = useCallback(() => useThesaurusStore.getState().setOpen(false), []);
