@@ -61,6 +61,9 @@
       "undo": "Use what was heard",
       "help": "Character and place names from this script are matched as you dictate. If a name is still heard wrong, add its pronunciation to the character or location profile. Names stay on this device."
     },
+    "fillers": {
+      "removed": "Left out: {{words}}."
+    },
     "changeSettings": "Change engine, language or voice commands in Settings → Add-ons → Dictation.",
     "commandsHelp": "Say a complete command: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition”, or “new paragraph”. Prefix “literal” to dictate those words instead.",
     "start": "Start recording",
@@ -76,6 +79,8 @@
       "language": "Language",
       "commands": "Interpret English voice commands",
       "commandsHint": "Commands are optional. Review every transcript before inserting it. Settings stay on this device.",
+      "fillers": "Leave out filler sounds such as “um” and “uh”",
+      "fillersHint": "Only sounds that are not words in the dictation language are left out. Turn this off to dictate a character’s hesitation.",
       "noEngine": "No supported recognition engine is available on this platform.",
       "noEngineBrowser": "No supported speech engine is available in this browser.",
       "saveFailed": "Could not save dictation settings: {{error}}"

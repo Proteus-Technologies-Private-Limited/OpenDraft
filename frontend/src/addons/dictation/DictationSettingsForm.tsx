@@ -35,6 +35,8 @@ export default function DictationSettingsForm({ registerSave }: PluginSettingsPr
     </select></label>
     <label style={{ display: 'block', marginTop: 12 }}><input type="checkbox" checked={settings.commands} onChange={e => setSettings({ ...settings, commands: e.target.checked })} /> {t('dictation.settings.commands')}</label>
     <p>{t('dictation.settings.commandsHint')}</p>
+    <label style={{ display: 'block', marginTop: 12 }}><input type="checkbox" checked={settings.fillers} onChange={e => setSettings({ ...settings, fillers: e.target.checked })} /> {t('dictation.settings.fillers')}</label>
+    <p>{t('dictation.settings.fillersHint')}</p>
     {engines.length > 0 && pushToTalkAvailable() && <>
       <label htmlFor="dictation-push-to-talk" style={{ display: 'block', marginTop: 12 }}>{t('dictation.pushToTalk.label')}</label>
       <ShortcutField id="dictation-push-to-talk" value={settings.pushToTalk} onChange={pushToTalk => setSettings(s => ({ ...s, pushToTalk }))} />

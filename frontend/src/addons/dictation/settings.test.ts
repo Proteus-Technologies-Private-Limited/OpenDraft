@@ -7,7 +7,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 it('defaults to local and remembers device-only preferences until forgotten', () => {
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-  const choices = { engine: 'browser' as const, language: 'pl', commands: true, pushToTalk: 'Mod-Shift-d' };
+  const choices = { engine: 'browser' as const, language: 'pl', commands: true, fillers: true, pushToTalk: 'Mod-Shift-d' };
   saveSettings(choices); expect(loadSettings()).toEqual(choices);
   forgetSettings(); expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
 });
