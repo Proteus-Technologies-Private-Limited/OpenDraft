@@ -37,7 +37,10 @@
     "readingFontScript": "La fuente del guion",
     "readingFontHint": "Muestra la página del guion en una fuente que a algunas personas les resulta más fácil, solo en esta pantalla. Las líneas y los saltos de página no cambian, y las exportaciones conservan la fuente del guion.",
     "tagPdfs": "Etiquetar los PDF exportados para lectores de pantalla",
-    "tagPdfsHint": "Los PDF de guion, sides e informes llevan encabezados, orden de lectura, encabezados de tabla y texto alternativo, y se omiten los números de página y las marcas de revisión. Desactivado, los PDF se crean como siempre."
+    "tagPdfsHint": "Los PDF de guion, sides e informes llevan encabezados, orden de lectura, encabezados de tabla y texto alternativo, y se omiten los números de página y las marcas de revisión. Desactivado, los PDF se crean como siempre.",
+    "caretColor": "Color del cursor de texto",
+    "caretColorAuto": "Usar el color del texto",
+    "caretColorHint": "Elige un color para que el cursor destaque en la página del guion, o deja que siga el color del texto."
   },
   "where": {
     "summary": "{{element}}, escena {{scene}}, página {{page}}",
