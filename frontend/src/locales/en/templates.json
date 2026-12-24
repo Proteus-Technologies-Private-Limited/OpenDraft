@@ -29,6 +29,16 @@
       "description": "Audio drama: numbered scenes, SOUND/MUSIC cues, narrator. No camera or visual elements.",
       "tagline": "Radio drama / audio play (BBC, podcast fiction)"
     },
+    "bbcRadioDrama": {
+      "name": "BBC Radio Drama",
+      "description": "BBC Scene Style for radio drama, plays and non-audience comedy: A4, numbered speeches beside the character name, sound and music directions in underlined capitals.",
+      "tagline": "BBC Scene Style, A4, numbered speeches"
+    },
+    "bbcRadioSitcom": {
+      "name": "BBC Radio Sitcom",
+      "description": "BBC Cue Style for audience sitcoms and sketch shows: A4, speeches beside the character name, bold F/X, GRAMS and ATMOS cues, all numbered in one run through each scene.",
+      "tagline": "BBC Cue Style, A4, speeches and cues numbered together"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Scripted podcast and audio fiction: every line of dialogue numbered for the recording session, FX and music cues numbered on their own.",

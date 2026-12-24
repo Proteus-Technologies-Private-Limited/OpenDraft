@@ -74,6 +74,16 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.radioPlay.description'),
     tagline: () => t('templates:system.radioPlay.tagline'),
   },
+  __bbc_radio_drama__: {
+    name: () => t('templates:system.bbcRadioDrama.name'),
+    description: () => t('templates:system.bbcRadioDrama.description'),
+    tagline: () => t('templates:system.bbcRadioDrama.tagline'),
+  },
+  __bbc_radio_sitcom__: {
+    name: () => t('templates:system.bbcRadioSitcom.name'),
+    description: () => t('templates:system.bbcRadioSitcom.description'),
+    tagline: () => t('templates:system.bbcRadioSitcom.tagline'),
+  },
   __podcast__: {
     name: () => t('templates:system.podcast.name'),
     description: () => t('templates:system.podcast.description'),

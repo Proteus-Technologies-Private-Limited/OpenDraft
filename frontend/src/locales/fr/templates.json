@@ -29,6 +29,16 @@
       "description": "Fiction audio : scènes numérotées, repères SON/MUSIQUE, narrateur. Sans éléments de caméra ni visuels.",
       "tagline": "Fiction radiophonique / pièce audio (BBC, fiction de podcast)"
     },
+    "bbcRadioDrama": {
+      "name": "Fiction radio BBC",
+      "description": "Style « Scene » de la BBC pour les fictions radiophoniques, les pièces et la comédie sans public : A4, répliques numérotées à côté du nom du personnage, indications de son et de musique en capitales soulignées.",
+      "tagline": "Style « Scene » de la BBC, A4, répliques numérotées"
+    },
+    "bbcRadioSitcom": {
+      "name": "Sitcom radio BBC",
+      "description": "Style « Cue » de la BBC pour les sitcoms en public et les émissions à sketches : A4, répliques à côté du nom du personnage, repères F/X, GRAMS et ATMOS en gras, le tout numéroté à la suite dans chaque scène.",
+      "tagline": "Style « Cue » de la BBC, A4, répliques et repères numérotés ensemble"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Podcast scénarisé et fiction audio : chaque réplique est numérotée pour la séance d’enregistrement, les effets sonores et les repères musicaux sont numérotés à part.",

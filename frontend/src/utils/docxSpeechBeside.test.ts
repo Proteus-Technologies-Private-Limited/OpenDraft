@@ -22,6 +22,7 @@ vi.mock('./fileOps', () => ({
 import { exportDocx } from './docxExporter';
 import { parseDocx } from './docxImporter';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { BBC_RADIO_SITCOM_ID, BBC_RADIO_SITCOM_TEMPLATE } from '../stores/templates/bbcRadioTemplates';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 
 beforeAll(() => {
@@ -60,13 +61,16 @@ const script = (): JSONContent => ({
 });
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-async function exported(source: JSONContent) {
-  await exportDocx(source, 'Beside', DEFAULT_PAGE_LAYOUT);
+async function exported(
+  source: JSONContent, layout = DEFAULT_PAGE_LAYOUT, options?: Parameters<typeof exportDocx>[3],
+) {
+  await exportDocx(source, 'Beside', layout, options);
   const bytes = saved.bytes!;
   const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string');
   const dom = new XmlDOMParser().parseFromString(xml, 'application/xml') as unknown as Document;
   const tables = Array.from(dom.getElementsByTagNameNS(W, 'tbl'));
-  return { bytes, tables };
+  const paragraphs = Array.from(dom.getElementsByTagNameNS(W, 'p'));
+  return { bytes, tables, paragraphs };
 }
 
 describe('DOCX speech beside the name', () => {
@@ -95,5 +99,32 @@ describe('DOCX speech beside the name', () => {
     useMalayalam(false);
     const { tables } = await exported(script());
     expect(tables).toHaveLength(0);
+  });
+
+  it('hangs a numbered name\'s number in the page margin, leaving the name where it was', async () => {
+    useFormattingTemplateStore.setState({ activeTemplateId: BBC_RADIO_SITCOM_ID });
+    const layout = { ...DEFAULT_PAGE_LAYOUT, ...BBC_RADIO_SITCOM_TEMPLATE.pageLayout };
+    const { bytes, tables } = await exported(script(), layout, { elementNumbersVisible: true });
+    const first = (el: Element, tag: string) => el.getElementsByTagNameNS(W, tag)[0];
+    const twips = (el: Element, attr: string) => Number(el.getAttributeNS(W, attr));
+    const table = tables[1];
+    const outdent = -twips(first(table, 'tblInd'), 'w');
+    expect(outdent).toBe(1440);
+    // The name's paragraph starts at the page's left margin, as without a number…
+    expect(twips(first(first(table, 'tc'), 'ind'), 'left') - outdent).toBe(0);
+    // …and the speech cell where the name's column ends.
+    expect(twips(first(table, 'gridCol'), 'w') - outdent).toBe(Math.round(1.9 * 1440));
+    const imported = await parseDocx(bytes.slice().buffer as ArrayBuffer);
+    const names = (imported.doc.content ?? []).filter((n) => n.type === 'character').map((n) => n.content?.[0]?.text);
+    expect(names).toEqual(['ഡെന്നി', 'PRIYALAL']);
+  });
+
+  it('gives a sound cue the blank lines its format sets above it', async () => {
+    useFormattingTemplateStore.setState({ activeTemplateId: BBC_RADIO_SITCOM_ID });
+    const cue: JSONContent = { ...block('customElement', 'F/X: THUNDER.'), attrs: { customTypeId: 'soundEffect' } };
+    const { paragraphs } = await exported({ type: 'doc', content: [block('sceneHeading', 'SCENE 1.'), cue] });
+    const thunder = paragraphs.find((p) => p.textContent!.includes('THUNDER'))!;
+    // 24pt, in twentieths of a point.
+    expect(thunder.getElementsByTagNameNS(W, 'spacing')[0].getAttributeNS(W, 'before')).toBe('480');
   });
 });
