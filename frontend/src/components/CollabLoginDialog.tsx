@@ -14,6 +14,8 @@ import { t as tr } from '../i18n';
 interface CollabLoginDialogProps {
   onClose: () => void;
   onSuccess: () => void;
+  /** Offered where this dialog stands in the way of co-writing, not of signing in. */
+  onUseInviteCode?: () => void;
 }
 
 // Optional: remember the email only (never the password). Refreshes across
@@ -33,7 +35,7 @@ function clearRememberedEmail() {
   try { localStorage.removeItem(REMEMBERED_EMAIL_KEY); } catch { /* ignore */ }
 }
 
-const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSuccess }) => {
+const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSuccess, onUseInviteCode }) => {
   const { t } = useTranslation(['collab', 'common']);
   const savedEmail = loadRememberedEmail();
   // The account whose session ended on its own (expired, refused) — offered
@@ -570,6 +572,9 @@ const CollabLoginDialog: React.FC<CollabLoginDialogProps> = ({ onClose, onSucces
         </div>
 
         <div className="dialog-footer">
+          {onUseInviteCode && (
+            <button className="dialog-btn" onClick={onUseInviteCode}>{t('cowrite.useCodeNoAccount')}</button>
+          )}
           <div style={{ flex: 1 }} />
           <button className="dialog-btn" onClick={onClose}>{t('common:cancel')}</button>
         </div>

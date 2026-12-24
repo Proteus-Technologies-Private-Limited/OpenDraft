@@ -50,6 +50,11 @@ export interface ServerConfig {
   // WebSocket connection limits
   wsMaxConnectionsPerIp: number;
   wsMaxConnectionsPerUser: number;
+
+  // Co-writing by invite code: anyone may open an encrypted session here
+  // without an account, so an operator turns it on.
+  inviteCodeSessions: boolean;
+  inviteCodeMaxSessions: number;
 }
 
 function loadConfig(): ServerConfig {
@@ -121,6 +126,9 @@ function loadConfig(): ServerConfig {
     // WebSocket connection limits (0 = unlimited)
     wsMaxConnectionsPerIp: parseInt(process.env.WS_MAX_CONNECTIONS_PER_IP || '50', 10),
     wsMaxConnectionsPerUser: parseInt(process.env.WS_MAX_CONNECTIONS_PER_USER || '10', 10),
+
+    inviteCodeSessions: ['1', 'true', 'yes', 'on'].includes((process.env.INVITE_CODE_SESSIONS || '').toLowerCase()),
+    inviteCodeMaxSessions: parseInt(process.env.INVITE_CODE_MAX_SESSIONS || '500', 10),
   };
 }
 

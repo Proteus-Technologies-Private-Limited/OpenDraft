@@ -17,7 +17,7 @@ import * as Y from 'yjs';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, type WebSocket } from 'ws';
 
 import { config } from './config';
 import { ReviewGate, supportsReview, REVIEW_PROTOCOL } from './services/reviewProtocol';
@@ -32,6 +32,7 @@ import collabRoutes from './routes/collab';
 import adminRoutes from './routes/admin';
 import internalRoutes from './routes/internal';
 import * as liveStats from './services/liveStats';
+import { CowriteRelay, COWRITE_PATH, COWRITE_PROTOCOL } from './services/cowriteRelay';
 import { standardLimiter } from './middleware/rateLimit';
 
 // ── Data directory for Yjs documents ──
@@ -349,6 +350,39 @@ const hocuspocus = new Hocuspocus({
   },
 });
 
+// ── Co-writing by invite code: an end-to-end encrypted relay, off unless asked for ──
+
+const cowriteRelay = config.inviteCodeSessions
+  ? new CowriteRelay({
+      sha256Hex: (text) => crypto.createHash('sha256').update(text).digest('hex'),
+      maxRooms: config.inviteCodeMaxSessions,
+    })
+  : null;
+
+/** Hand an upgraded socket to the relay, and notice when it has gone quiet. */
+function handleCowriteSocket(ws: WebSocket): void {
+  if (!cowriteRelay) return;
+  const connection = cowriteRelay.connect(ws);
+  const introduce = setTimeout(() => ws.terminate(), 10_000);
+  let alive = true;
+  const heartbeat = setInterval(() => {
+    if (!alive) return ws.terminate();
+    alive = false;
+    ws.ping();
+  }, 30_000);
+  ws.on('pong', () => { alive = true; });
+  ws.on('message', (data: Buffer, isBinary: boolean) => {
+    clearTimeout(introduce);
+    connection.message(isBinary ? data : data.toString('utf8'));
+  });
+  ws.on('error', (err) => console.warn('[cowrite] socket error:', err.message));
+  ws.on('close', () => {
+    clearTimeout(introduce);
+    clearInterval(heartbeat);
+    connection.closed();
+  });
+}
+
 // ── Express app for REST API ──
 
 const app = express();
@@ -435,6 +469,8 @@ app.get('/health', (_req, res) => {
     status: 'ok',
     service: 'opendraft-collab',
     reviewProtocol: REVIEW_PROTOCOL,
+    // Absent when this server does not offer co-writing by invite code.
+    ...(cowriteRelay && { cowriteProtocol: COWRITE_PROTOCOL, cowrite: cowriteRelay.stats() }),
     uptime: Math.round(process.uptime()),
     database: config.dbType,
     memory: {
@@ -582,6 +618,7 @@ async function main(): Promise<void> {
 
   // WebSocket server (noServer mode — we handle upgrade manually)
   const wss = new WebSocketServer({ noServer: true });
+  const cowriteWss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 * 1024 });
 
   httpServer.on('upgrade', (request, socket, head) => {
     // Per-IP connection limit check
@@ -596,12 +633,24 @@ async function main(): Promise<void> {
       }
     }
 
-    wss.handleUpgrade(request, socket, head, (ws) => {
+    const isCowrite = (request.url || '').split('?')[0] === COWRITE_PATH;
+    if (isCowrite && !cowriteRelay) {
+      socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+
+    (isCowrite ? cowriteWss : wss).handleUpgrade(request, socket, head, (ws) => {
       incrementCounter(connectionsPerIp, ip);
 
       ws.on('close', () => {
         decrementCounter(connectionsPerIp, ip);
       });
+
+      if (isCowrite) {
+        handleCowriteSocket(ws);
+        return;
+      }
 
       // Pass the upgraded WebSocket connection to Hocuspocus
       hocuspocus.handleConnection(ws, request);
@@ -623,6 +672,7 @@ async function main(): Promise<void> {
     console.log(`  Database:  ${config.dbType}`);
     console.log(`  Admin:     ${config.adminEmails.length ? `/admin (${config.adminEmails.length} admin account(s))` : 'disabled (set ADMIN_EMAILS to enable)'}`);
     console.log(`  WS limits: ${config.wsMaxConnectionsPerIp}/IP, ${config.wsMaxConnectionsPerUser}/user`);
+    console.log(`  Invite codes: ${cowriteRelay ? `on (up to ${config.inviteCodeMaxSessions} sessions)` : 'off (set INVITE_CODE_SESSIONS=1 to enable)'}`);
     console.log(`  Audit log: ${config.auditRetentionDays ? `kept ${config.auditRetentionDays} days` : 'kept forever'}`);
   });
 }

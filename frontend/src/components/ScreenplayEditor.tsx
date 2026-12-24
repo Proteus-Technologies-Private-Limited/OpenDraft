@@ -39,6 +39,7 @@ import { Extension } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
+import { prosemirrorJSONToYXmlFragment } from 'y-prosemirror';
 
 import {
   SceneHeading, Action, Character, Dialogue, Parenthetical,
@@ -235,6 +236,8 @@ import { suggesterIdOf } from '../utils/suggesterId';
 const SUGGESTION_REFUSED_REASON = 'suggestion-refused';
 
 type CollabRole = 'editor' | 'viewer' | 'suggester';
+interface CowriteGuest { invite: InviteSecrets; wsUrl: string; name: string }
+type CowriteEntry = { host: CowriteHost } | CowriteGuest;
 /** The role an invite carries, as the editor understands it; anything unknown is an editor's, as before. */
 function collabRoleOf(role: unknown): CollabRole {
   return role === 'viewer' || role === 'suggester' ? role : 'editor';
@@ -296,6 +299,7 @@ import { titlePageStyleField } from '../utils/customTitlePage';
 import ShareDialog from './ShareDialog';
 import CollabLoginDialog from './CollabLoginDialog';
 import JoinCollabDialog from './JoinCollabDialog';
+import InviteCodeDialog from './InviteCodeDialog';
 import CompareVersionPicker from './CompareVersionPicker';
 import { recoverRejectedCollaboration } from '../services/rejectedCollabRecovery';
 import { reviewServerSupportsFormatting, reviewAuthToken, hasPendingFormat, isReviewRefusal, reviewCapability } from '../services/reviewProtocol';
@@ -306,6 +310,11 @@ import { useIsTouchDevice, useSwipeEdge, usePinchZoom } from '../hooks/useTouch'
 import { commandShortcut, useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
+import { CowriteHost } from '../services/cowrite/CowriteHost';
+import { CowriteProvider } from '../services/cowrite/CowriteProvider';
+import { canEncrypt, deriveInvite, type InviteSecrets } from '../services/cowrite/crypto';
+import type { ParsedInviteCode } from '../services/cowrite/inviteCode';
+import { CowriteError, checkCowriteServer, type CowriteRole } from '../services/cowrite/protocol';
 import { errorText, forgetLiveMoves, isMovingToLive, isScriptLiveError, keepEditsBeside, moveToLiveSession, openLiveScript, opensLive } from '../services/liveScripts';
 import { collabAuthApi, setLogoutCollabTeardown, setLogoutEditorReset, ensureCollabAuthenticated, collabAuthUnavailableMessage } from '../services/collabAuth';
 import { getOS, isIpad, platformFetch, isTauri, isDesktopTauri, needsSelectionHandles } from '../services/platform';
@@ -557,7 +566,7 @@ function sameOverlays(a: OverlayInfo[], b: OverlayInfo[]): boolean {
 }
 
 const ScreenplayEditor: React.FC = () => {
-  const { t: tl, i18n: i18nInstance } = useTranslation(['editor', 'common', 'story']);
+  const { t: tl, i18n: i18nInstance } = useTranslation(['editor', 'common', 'story', 'collab']);
   const { projectId: urlProjectId, scriptId: urlScriptId, commitHash: urlCommitHash, collabToken: urlCollabToken } = useParams<{ projectId?: string; scriptId?: string; commitHash?: string; collabToken?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -655,6 +664,11 @@ const ScreenplayEditor: React.FC = () => {
   const [joinCollabOpen, setJoinCollabOpen] = useState(false);
   const [collabUsers, setCollabUsers] = useState<{ name: string; color: string }[]>([]);
   const collabColor = useMemo(() => randomCollabColor(), []);
+  // Co-writing by invite code (services/cowrite): this window's side of the
+  // session, as its host or a guest. Null in an ordinary session.
+  const [cowrite, setCowrite] = useState<CowriteEntry | null>(null);
+  const cowriteHost = cowrite && 'host' in cowrite ? cowrite.host : null;
+  const [inviteCodeOpen, setInviteCodeOpen] = useState(false);
   const [collabConnectionState, setCollabConnectionState] = useState<'connecting' | 'connected' | 'synced' | 'disconnected'>('connecting');
   // ── Collaboration activity log ──
   const [collabActivityLog, setCollabActivityLog] = useState<{ time: Date; message: string }[]>([]);
@@ -752,7 +766,7 @@ const ScreenplayEditor: React.FC = () => {
 
   // Yjs document & provider — stable across renders while collab is active
   const ydocRef = useRef<Y.Doc | null>(null);
-  const providerRef = useRef<HocuspocusProvider | null>(null);
+  const providerRef = useRef<HocuspocusProvider | CowriteProvider | null>(null);
   // Editor ref for onSynced callback to seed content when Yjs doc is empty
   const collabEditorRef = useRef<ReturnType<typeof useEditor>>(null);
   // Track current collab document name to prevent duplicate setup (React StrictMode)
@@ -773,6 +787,8 @@ const ScreenplayEditor: React.FC = () => {
   const signingOutRef = useRef(false);
 
   const collabSetupEpoch = useRef(0);
+  // What saving would write, for the handlers defined before it is.
+  const buildSaveContentRef = useRef<() => Record<string, unknown> | undefined>(() => undefined);
   const rejectedCollabDocRef = useRef<Record<string, unknown> | null>(null);
 
   // Cleanup collab provider
@@ -798,12 +814,13 @@ const ScreenplayEditor: React.FC = () => {
   const collabExitingRef = useRef(false);
 
   // Called when host broadcasts session-ended — guest auto-disconnects
-  const handleSessionEnded = useCallback(() => {
+  const handleSessionEnded = useCallback((message = tg('editor:toast.hostEnded')) => {
     if (collabExitingRef.current) return;
     collabExitingRef.current = true;
-    showToast(tg('editor:toast.hostEnded'), 'info');
+    showToast(message, 'info');
     destroyCollab();
     setCollabMode(false);
+    setCowrite(null);
     setIsCollabHost(false);
     setCollabRole('editor');
     // Clear project context so sample content can't overwrite the real file on save
@@ -823,6 +840,21 @@ const ScreenplayEditor: React.FC = () => {
   const collabWsUrlRef = useRef('');
   const handleSessionEndedRef = useRef(handleSessionEnded);
   handleSessionEndedRef.current = handleSessionEnded;
+
+  /** Show who is here, noting arrivals and departures in the activity log. */
+  const showCollabUsers = useCallback((users: { name: string; color: string }[]) => {
+    setCollabUsers((prev) => {
+      const prevNames = new Set(prev.map((u) => u.name));
+      const newNames = new Set(users.map((u) => u.name));
+      for (const u of users) {
+        if (!prevNames.has(u.name)) addCollabActivity(tg('editor:activity.joined', { name: u.name }));
+      }
+      for (const u of prev) {
+        if (!newNames.has(u.name)) addCollabActivity(tg('editor:activity.left', { name: u.name }));
+      }
+      return users;
+    });
+  }, [addCollabActivity]);
 
   // Ref for document-switch handler (defined after setupCollab to avoid circular dependency)
   const handleDocumentSwitchRef = useRef<(projectId: string, scriptId: string, token: string, title?: string) => void>(() => {});
@@ -1049,18 +1081,7 @@ const ScreenplayEditor: React.FC = () => {
           }
           if (user?.name) users.push(user);
         });
-        // Detect user join/leave for activity log
-        setCollabUsers((prev) => {
-          const prevNames = new Set(prev.map((u) => u.name));
-          const newNames = new Set(users.map((u) => u.name));
-          for (const u of users) {
-            if (!prevNames.has(u.name)) addCollabActivity(tg('editor:activity.joined', { name: u.name }));
-          }
-          for (const u of prev) {
-            if (!newNames.has(u.name)) addCollabActivity(tg('editor:activity.left', { name: u.name }));
-          }
-          return users;
-        });
+        showCollabUsers(users);
         // Only guests react to sessionEnded / documentSwitch — the host
         // handles these itself via handleStopCollab / switchCollabDocument.
         // Without this guard the host processes its OWN awareness broadcast,
@@ -1080,7 +1101,7 @@ const ScreenplayEditor: React.FC = () => {
     // Start syncing metadata (characters, notes, tags, beats) via Yjs
     startCollabSync(ydoc, isHost, () => role === 'editor');
     return true;
-  }, [destroyCollab]);
+  }, [destroyCollab, showCollabUsers]);
 
   // Called when host broadcasts document-switch — guest auto-follows
   const handleDocumentSwitch = useCallback(async (projectId: string, scriptId: string, sharedToken: string, title?: string) => {
@@ -1145,6 +1166,115 @@ const ScreenplayEditor: React.FC = () => {
   }, [setupCollab, collabUserName, collabRole, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   handleDocumentSwitchRef.current = handleDocumentSwitch;
+
+  // ── Co-writing by invite code: the same editor and metadata sync as above,
+  // over a relay that only ever holds ciphertext (services/cowrite) ──
+
+  /** The host opened another script; set below, once following can be defined. */
+  const followCowriteRef = useRef<(entry: CowriteGuest) => void>(() => {});
+
+  /** Connect as the host or a guest. Resolves once let in; rejects with a CowriteError. */
+  const connectCowrite = useCallback(async (entry: CowriteEntry) => {
+    const host = 'host' in entry ? entry.host : null;
+    const guest = 'host' in entry ? null : entry;
+    const setupEpoch = ++collabSetupEpoch.current;
+    const ydoc = new Y.Doc();
+    if (host) {
+      // The room starts empty, so what the host has open is the script. A
+      // guest's current session is left alone until the code is known to work.
+      destroyCollab();
+      const schema = collabEditorRef.current?.schema;
+      if (schema && collabInitialContent.current) {
+        prosemirrorJSONToYXmlFragment(schema, collabInitialContent.current, ydoc.getXmlFragment('default'));
+      }
+      startCollabSync(ydoc, true);
+    }
+    setCollabConnectionState('connecting');
+    const isStale = () => providerRef.current !== null && providerRef.current !== provider;
+    const provider = new CowriteProvider({
+      wsUrl: 'host' in entry ? entry.host.wsUrl : entry.wsUrl,
+      document: ydoc,
+      entry,
+      onStatus: (status) => {
+        if (isStale()) return;
+        setCollabConnectionState(status);
+        if (status === 'synced') addCollabActivity(tg('editor:activity.synced'));
+      },
+      onEnded: (why) => {
+        if (isStale()) return;
+        handleSessionEndedRef.current(why === 'revoked' ? tg('collab:cowrite.revoked') : undefined);
+      },
+      onDocumentChanged: () => { if (guest && !isStale()) followCowriteRef.current(guest); },
+    });
+    if (host) {
+      ydocRef.current = ydoc;
+      providerRef.current = provider;
+    }
+    try {
+      const welcome = await provider.ready;
+      if (!host) {
+        if (setupEpoch !== collabSetupEpoch.current) throw new CowriteError('refused');
+        destroyCollab();
+        ydocRef.current = ydoc;
+        providerRef.current = provider;
+        startCollabSync(ydoc, false, () => welcome.role === 'editor');
+      }
+      provider.awareness.on('update', () => {
+        if (isStale()) return;
+        const users = [...provider.awareness.getStates().values()]
+          .map((state) => state.user as { name: string; color: string } | undefined)
+          .filter((user): user is { name: string; color: string } => !!user?.name);
+        showCollabUsers(users);
+      });
+      collabExitingRef.current = false;
+      setCollabActivityLog([]);
+      addCollabActivity(tg('editor:activity.connected'));
+      // Signs this window's own suggestions; a hash, as in an ordinary session.
+      useSuggestModeStore.getState().setUid(suggesterIdOf('host' in entry ? entry.host.secret : entry.invite.id));
+      useSuggestModeStore.getState().setFormatSuggesting(true);
+      return welcome;
+    } catch (err) {
+      provider.destroy();
+      if (providerRef.current === provider) destroyCollab();
+      ydoc.destroy();
+      throw err;
+    }
+  }, [addCollabActivity, destroyCollab, showCollabUsers]);
+
+  /** Show the script a guest was just let in to. */
+  const enterCowriteAsGuest = useCallback(async (entry: CowriteGuest): Promise<{ role: CowriteRole; title: string }> => {
+    collabInitialContent.current = null;
+    const welcome = await connectCowrite(entry);
+    // Stands for the host's script: a guest has no copy of it to load or save.
+    setCurrentProject({ id: 'cowriting', name: 'Collaboration' } as Parameters<typeof setCurrentProject>[0]);
+    setCurrentScriptId('cowriting');
+    setDocumentTitle(welcome.title || 'Untitled');
+    setCollabUserName(entry.name);
+    setCollabRole(welcome.role);
+    setIsCollabHost(false);
+    setCowrite(entry);
+    setCollabMode(true);
+    setEditorKey((k) => k + 1);
+    return welcome;
+  }, [connectCowrite, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+
+  followCowriteRef.current = (entry) => {
+    enterCowriteAsGuest(entry)
+      .then(({ title }) => showToast(tg('editor:toast.hostSwitched', { title }), 'info'))
+      .catch((err) => {
+        console.error('[cowrite] Could not follow the host to the next script:', err);
+        handleSessionEndedRef.current(tg('editor:toast.cannotFollow', { name: tg('collab:cowrite.newScript') }));
+      });
+  };
+
+  const handleJoinByCode = useCallback(async ({ code, wsUrl }: ParsedInviteCode, name: string) => {
+    if (!canEncrypt()) throw new CowriteError('insecure');
+    await checkCowriteServer(wsUrl);
+    const { role } = await enterCowriteAsGuest({ invite: await deriveInvite(code), wsUrl, name });
+    setJoinCollabOpen(false);
+    if (role === 'viewer') showToast(tg('editor:toast.connectedViewer'), 'info');
+    else showToast(tg('editor:toast.joinedCollab', { name }), 'success');
+  }, [enterCowriteAsGuest]);
 
   // Force editor recreation when collab mode toggles
   const [editorKey, setEditorKey] = useState(0);
@@ -1558,7 +1688,9 @@ const ScreenplayEditor: React.FC = () => {
       }
     }
 
-    if (isHost && currentProject && currentScriptId) {
+    if (cowriteHost && providerRef.current instanceof CowriteProvider) {
+      providerRef.current.end();
+    } else if (isHost && currentProject && currentScriptId) {
       // Host: broadcast session-ended to all connected guests via awareness
       if (providerRef.current) {
         providerRef.current.setAwarenessField('user', {
@@ -1600,6 +1732,7 @@ const ScreenplayEditor: React.FC = () => {
 
     destroyCollab();
     setCollabMode(false);
+    setCowrite(null);
     setIsCollabHost(false);
     setCollabRole('editor');
 
@@ -1619,7 +1752,7 @@ const ScreenplayEditor: React.FC = () => {
       setEditorKey((k) => k + 1);
       navigate('/', { replace: true });
     }
-  }, [destroyCollab, collabUserName, collabColor, currentProject, currentScriptId, navigate, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [destroyCollab, isCollabHost, cowriteHost, collabUserName, collabColor, currentProject, currentScriptId, navigate, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Host switches to a different document while collab is active
   const switchCollabDocument = useCallback(async (newProjectId: string, newScriptId: string) => {
@@ -1636,6 +1769,43 @@ const ScreenplayEditor: React.FC = () => {
     } catch (err) {
       console.error('[Collab] Could not load the document to switch to:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
+      return;
+    }
+
+    if (cowriteHost) {
+      // Autosave waits meanwhile: for a moment the notes and beats on hand are
+      // the new script's while the open script is still the old one.
+      scriptSwitchingRef.current = true;
+      const leaving = buildSaveContentRef.current();
+      try {
+        if (leaving && currentProject && currentScriptId) {
+          await scriptApi.saveScript(currentProject.id, currentScriptId, { content: leaving });
+        }
+        const content = scriptResp.content as Record<string, unknown> | null;
+        // A script saved without any notes or beats still has to clear these.
+        hydrateEditorStoresFromContent({ _notes: [], ...content });
+        collabInitialContent.current = collabSeedFrom(content);
+        cowriteHost.shareDocument(scriptResp.meta.title);
+        await connectCowrite({ host: cowriteHost });
+        setCurrentProject(project);
+        setCurrentScriptId(newScriptId);
+        setDocumentTitle(scriptResp.meta.title);
+        setEditorKey((k) => k + 1);
+      } catch (err) {
+        console.error('[cowrite] Could not switch to the next script:', err);
+        showToast(tg('editor:toast.switchDocFailed'), 'error');
+        // The session is gone; the script that was open is not.
+        if (leaving) {
+          hydrateEditorStoresFromContent(leaving);
+          rejectedCollabDocRef.current = collabSeedFrom(leaving);
+        }
+        setCollabMode(false);
+        setCowrite(null);
+        setIsCollabHost(false);
+        setEditorKey((k) => k + 1);
+      } finally {
+        scriptSwitchingRef.current = false;
+      }
       return;
     }
 
@@ -1690,7 +1860,7 @@ const ScreenplayEditor: React.FC = () => {
       console.error('[Collab] Could not switch the collab document:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
     }
-  }, [collabColor, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Join a collab session via pasted link/token (works from app without browser)
   const handleJoinCollab = useCallback(async (session: import('../services/api').CollabSession, token: string, collabServerUrl?: string) => {
@@ -1758,10 +1928,13 @@ const ScreenplayEditor: React.FC = () => {
       const projectId = currentProject?.id;
       const scriptId = currentScriptId;
 
+      if (cowriteHost && providerRef.current instanceof CowriteProvider) providerRef.current.end();
       destroyCollab();
       setCollabMode(false);
+      setCowrite(null);
       setIsCollabHost(false);
       setCollabRole('editor');
+      if (cowriteHost) return;
 
       // Fire-and-forget server cleanup (don't block signout)
       if (isCollabHost && projectId && scriptId) {
@@ -1774,11 +1947,16 @@ const ScreenplayEditor: React.FC = () => {
       }
     });
     return () => { setLogoutCollabTeardown(null); };
-  }, [collabMode, isCollabHost, currentProject, currentScriptId, destroyCollab]);
+  }, [collabMode, isCollabHost, cowriteHost, currentProject, currentScriptId, destroyCollab]);
 
   // Cleanup on unmount
   useEffect(() => {
-    return () => { destroyCollab(); };
+    return () => {
+      // The codes and the key go with this screen, so nobody could end the
+      // session or revoke a code after it.
+      if (providerRef.current instanceof CowriteProvider) providerRef.current.end();
+      destroyCollab();
+    };
   }, [destroyCollab]);
 
   // Welcome dialog — show on first visit (suppressed when opening a URL sample)
@@ -2742,6 +2920,24 @@ const ScreenplayEditor: React.FC = () => {
     setEditorKey((k) => k + 1);
   }, [editor, currentProject, currentScriptId, setupCollab]);
 
+  /** Start co-writing by invite code: this window becomes the host. */
+  const handleStartCowrite = useCallback(async (hostName: string): Promise<CowriteHost> => {
+    if (!editor || !currentProject || !currentScriptId) throw new CowriteError('refused');
+    if (!canEncrypt()) throw new CowriteError('insecure');
+    const host = new CowriteHost(getCollabWsUrl());
+    await checkCowriteServer(host.wsUrl);
+    collabInitialContent.current = collabSeedFrom(editor.getJSON());
+    host.shareDocument(useEditorStore.getState().documentTitle);
+    await connectCowrite({ host });
+    setCollabUserName(hostName);
+    setIsCollabHost(true);
+    setCollabRole('editor');
+    setCowrite({ host });
+    setCollabMode(true);
+    setEditorKey((k) => k + 1);
+    return host;
+  }, [editor, currentProject, currentScriptId, connectCowrite]);
+
   // --- Image insertion: upload to the project's assets, then insert a node that
   // references the asset (keeps the document small). Falls back to an inline data
   // URL only when there is no project to upload to. ---
@@ -3318,6 +3514,7 @@ const ScreenplayEditor: React.FC = () => {
     (): Record<string, unknown> | undefined => buildSaveContentShared(editor),
     [editor],
   );
+  buildSaveContentRef.current = buildSaveContent;
 
   // --- Auto-save to the library on a timer if a project/script is active ---
   // Skip for collab guests — they don't own the document and the project may
@@ -6117,6 +6314,10 @@ const ScreenplayEditor: React.FC = () => {
   // most edits, and rendering the menu bar with it made typing lag (#229).
   // Their props have to keep their identity for that to hold.
   const openShareDialog = useCallback(async () => {
+    if (cowriteHost) {
+      setInviteCodeOpen(true);
+      return;
+    }
     // Check the user is signed in, renewing an expired access token first.
     // A session that just could not be renewed right now is still a
     // session — say so instead of showing the sign-in form.
@@ -6130,6 +6331,11 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
     setShareDialogOpen(true);
+  }, [cowriteHost]);
+  const offerInviteCode = useCallback(() => {
+    setShareDialogOpen(false);
+    setCollabLoginOpen(false);
+    setInviteCodeOpen(true);
   }, []);
   const handleCollaborate = useCallback(async () => {
     // Only the host can add people to a live session; a guest's invite
@@ -6279,6 +6485,7 @@ const ScreenplayEditor: React.FC = () => {
                 ? <Trans i18nKey="collab.bannerSyncedUsers" ns="editor" count={collabUsers.length} values={{ role: collabRole === 'viewer' ? tl('collab.roleViewer') : collabRole === 'suggester' ? tl('collab.roleSuggester') : tl('collab.roleEditor'), name: collabUserName }} components={{ strong: <strong /> }} />
                 : <Trans i18nKey="collab.bannerSynced" ns="editor" values={{ role: collabRole === 'viewer' ? tl('collab.roleViewer') : collabRole === 'suggester' ? tl('collab.roleSuggester') : tl('collab.roleEditor'), name: collabUserName }} components={{ strong: <strong /> }} />}
           </span>
+          {cowrite && <span className="collab-encrypted" title={tl('collab:cowrite.encryptedTitle')}>{tl('collab:cowrite.encrypted')}</span>}
           <div className="collab-avatars">
             {collabUsers.map((u, i) => (
               <span
@@ -6990,11 +7197,21 @@ const ScreenplayEditor: React.FC = () => {
           isCollabActive={collabMode}
           onStartCollab={handleStartCollab}
           onClose={() => setShareDialogOpen(false)}
+          onUseInviteCode={offerInviteCode}
+        />
+      )}
+      {!isHistoryMode && inviteCodeOpen && currentProject && currentScriptId && (
+        <InviteCodeDialog
+          scriptTitle={useEditorStore.getState().documentTitle}
+          host={cowriteHost}
+          onStart={handleStartCowrite}
+          onClose={() => setInviteCodeOpen(false)}
         />
       )}
       {collabLoginOpen && (
         <CollabLoginDialog
           onClose={() => setCollabLoginOpen(false)}
+          onUseInviteCode={offerInviteCode}
           onSuccess={() => {
             setCollabLoginOpen(false);
             setShareDialogOpen(true);
@@ -7004,6 +7221,7 @@ const ScreenplayEditor: React.FC = () => {
       {joinCollabOpen && (
         <JoinCollabDialog
           onJoin={handleJoinCollab}
+          onJoinByCode={handleJoinByCode}
           onClose={() => setJoinCollabOpen(false)}
         />
       )}

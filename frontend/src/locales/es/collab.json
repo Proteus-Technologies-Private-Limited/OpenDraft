@@ -116,8 +116,8 @@
   },
   "join": {
     "title": "Unirse a una sesión de colaboración",
-    "intro": "Pega el enlace de colaboración o el token que recibiste del anfitrión de la sesión.",
-    "label": "Enlace de colaboración o token",
+    "intro": "Pega el enlace de colaboración o el token que recibiste del anfitrión de la sesión, o escribe su código de invitación.",
+    "label": "Enlace de colaboración, token o código de invitación",
     "placeholder": "https://ejemplo.com/collab/... o pega el token",
     "joining": "Uniéndose...",
     "joinSession": "Unirse a la sesión",
@@ -448,5 +448,29 @@
     "storyLinkPayoff": "Resolución, sin planteamiento vinculado",
     "storyLinkPaysOff": "Resuelve: {{setup}}",
     "storyLinkUntitled": "Planteamiento sin título"
+  },
+  "cowrite": {
+    "useCode": "Usar un código de invitación",
+    "useCodeNoAccount": "Usar un código de invitación, sin cuenta",
+    "intro": "Escriban juntos sin cuentas. Da un código a cada persona; lo introduce en Herramientas > Unirse a una colaboración. El guion se cifra en tu dispositivo y el servidor lo transmite sin poder leerlo.",
+    "yourName": "Tu nombre",
+    "create": "Crear código",
+    "copyCode": "Copiar código",
+    "copyAria": "Copiar el código de invitación de {{name}}",
+    "copiedAria": "Se copió el código de invitación de {{name}}",
+    "copyFailed": "No se pudo copiar el código",
+    "note": "Los códigos funcionan mientras mantengas abierto este guion y dejan de hacerlo al finalizar la sesión. Para Sugerir hace falta un enlace de invitación, porque el servidor no puede comprobar cambios que no puede leer.",
+    "encrypted": "Cifrado de extremo a extremo",
+    "encryptedTitle": "Solo las personas de esta sesión pueden leer el guion. El servidor no puede.",
+    "revoked": "El anfitrión revocó tu código de invitación",
+    "newScript": "el nuevo guion",
+    "problem": {
+      "unreachable": "No se puede acceder al servidor de colaboración. Revisa tu conexión e inténtalo de nuevo.",
+      "notOffered": "Este servidor de colaboración no ofrece códigos de invitación. Usa un enlace de invitación o elige otro servidor en Configuración.",
+      "notOpen": "Ninguna sesión abierta tiene este código. Revísalo y pregunta al anfitrión si el guion está abierto.",
+      "full": "La sesión o el servidor están llenos. Inténtalo más tarde.",
+      "refused": "No se pudo abrir la sesión con este código. Pide uno nuevo al anfitrión.",
+      "insecure": "Los códigos de invitación necesitan la app OpenDraft o una dirección https:// para poder cifrar el guion."
+    }
   }
 }

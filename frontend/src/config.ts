@@ -103,15 +103,16 @@ export const SERVER_BASE: string = API_BASE.replace(/\/api$/, '');
  *  Reads from localStorage (settings store) first, then falls back
  *  to the VITE env var, then to the default.
  */
-const DEFAULT_COLLAB_WS = 'wss://collab.open-draft.com';
+/** The public collaboration server. */
+export const PUBLIC_COLLAB_WS = 'wss://collab.open-draft.com';
 export function getCollabWsUrl(): string {
   const stored = localStorage.getItem('opendraft:collabServerUrl');
   if (stored) return stored;
-  return import.meta.env.VITE_COLLAB_WS_URL || DEFAULT_COLLAB_WS;
+  return import.meta.env.VITE_COLLAB_WS_URL || PUBLIC_COLLAB_WS;
 }
 // Static alias kept for backward-compatible imports
 export const COLLAB_WS_URL: string =
-  import.meta.env.VITE_COLLAB_WS_URL || DEFAULT_COLLAB_WS;
+  import.meta.env.VITE_COLLAB_WS_URL || PUBLIC_COLLAB_WS;
 
 /**
  * Get the URL for an asset.

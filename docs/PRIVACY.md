@@ -24,6 +24,8 @@ Core writing works offline. **Real-time collaboration** and enabled add-ons can 
 - You choose which server to connect to (self-hosted or the public demo server).
 - Only your screenplay content and a display name are transmitted to the collaboration server during an active session.
 - No data is retained on the collaboration server after the session ends.
+- A session joined by **invite code** is end-to-end encrypted: the script, names, notes and cursors are encrypted on the participants' devices, and the server passes them on without being able to read them. It holds the session in memory only and writes none of it to disk. The server can still see each participant's IP address, how many people are in the session, whether each may edit, and when and how much data is sent.
+- Sessions joined by invite link are encrypted on the way to the server, but the server can read them while the session is open.
 - Collaboration is entirely optional — core writing features work without any network connection. Optional add-ons may connect to services described below.
 
 ### Optional add-ons
