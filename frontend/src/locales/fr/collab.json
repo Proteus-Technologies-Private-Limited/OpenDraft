@@ -290,6 +290,32 @@
     "unknownError": "erreur inconnue",
     "diffError": "Erreur de chargement des différences : {{message}}"
   },
+  "drafts": {
+    "title": "Versions de travail",
+    "intro": "Toutes les versions de travail et passes de ce scénario, conservées dans le scénario lui-même. La version actuelle est celle que vous modifiez, imprimez et exportez. Une nouvelle version ou passe part d’une copie de celle sélectionnée.",
+    "draftName": "Version {{n}}",
+    "passName": "Passe {{n}}",
+    "unnamed": "Version sans titre",
+    "current": "Actuelle",
+    "basedOn": "d’après {{name}}",
+    "words": "Mots : {{n}}",
+    "show": "Afficher {{name}} côte à côte",
+    "workOn": "Travailler sur cette version",
+    "newDraft": "Nouvelle version",
+    "newPass": "Nouvelle passe",
+    "nameLabel": "Nom de la version",
+    "deleteConfirm": "Supprimer « {{name}} » ? Les autres versions restent telles quelles. Cette action est irréversible.",
+    "linkScroll": "Défiler ensemble",
+    "showChanges": "Afficher les modifications",
+    "pickDrafts": "Cochez une version pour l’afficher ici.",
+    "added": "Ajouté",
+    "cut": "Coupé",
+    "changed": "Modifié",
+    "switched": "Vous travaillez maintenant sur « {{name}} »",
+    "failed": "Impossible d’ouvrir cette version : {{message}}",
+    "liveSession": "Vous ne pouvez pas changer de version pendant une session en direct, car cela remplacerait le texte de tout le monde.",
+    "fileNote": "Le format de ce fichier ne contient qu’une seule version. Enregistrez le scénario dans un projet, ou en fichier OpenDraft (.odraft), pour garder les autres."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Scène",

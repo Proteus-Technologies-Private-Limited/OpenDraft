@@ -26,6 +26,8 @@
     "contrastStandard": "Standart",
     "contrastHint": "Artırılmış karşıtlık siyah beyaz, tam güçte kenarlıklar ve daha kalın odak çizgileri kullanır. Sisteme uyulduğunda cihazınız daha fazla karşıtlık istediğinde açılır.",
     "textSpacingHint": "WCAG metin aralığını menülere, panellere ve iletişim kutularına uygular. Senaryo sayfası, basılan biçim olan kendi formatının aralığını korur.",
+    "largeToolbarIcons": "Büyük araç çubuğu simgeleri",
+    "largeToolbarIconsHint": "Araç çubuğunda daha büyük düğmeler ve simgeler; görmesi ve tıklaması daha kolay.",
     "screenReaders": "Ekran okuyucular",
     "announceHint": "İmleç başka bir öğeye geçtiğinde öğeyi, sahneyi ve sayfayı söyler. {{shortcut}} (Neredeyim?) imlecin konumuyla ilgili her şeyi istediğiniz an söyler.",
     "keyboard": "Klavye",

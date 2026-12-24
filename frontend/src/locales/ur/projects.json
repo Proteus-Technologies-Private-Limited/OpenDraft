@@ -486,6 +486,8 @@
       "_beats": "بیٹ",
       "_beatColumns": "بیٹ بورڈ کالم",
       "_plotlines": "پلاٹ لائن",
+      "_drafts": "مسودہ",
+      "_currentDraft": "موجودہ مسودہ",
       "_revisionHistory": "ریوژن ہسٹری",
       "_titlePage": "ٹائٹل پیج",
       "setting": "اسکرپٹ کی ترتیب"

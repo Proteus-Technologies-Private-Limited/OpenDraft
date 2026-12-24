@@ -29,6 +29,16 @@
       "description": "Sesli drama: numaralı sahneler, SOUND/MUSIC işaretleri, anlatıcı. Kamera veya görsel öğe yok.",
       "tagline": "Radyo draması / sesli oyun (BBC, podcast kurgusu)"
     },
+    "bbcRadioDrama": {
+      "name": "BBC Radyo Draması",
+      "description": "Radyo draması, oyunlar ve seyircisiz komedi için BBC Scene Style: A4, karakter adının yanında numaralı konuşmalar, altı çizili büyük harflerle ses ve müzik yönergeleri.",
+      "tagline": "BBC Scene Style, A4, numaralı konuşmalar"
+    },
+    "bbcRadioSitcom": {
+      "name": "BBC Radyo Sitcomu",
+      "description": "Seyircili sitcomlar ve skeç programları için BBC Cue Style: A4, karakter adının yanında konuşmalar, kalın F/X, GRAMS ve ATMOS işaretleri; hepsi her sahnede tek sırada numaralanır.",
+      "tagline": "BBC Cue Style, A4, konuşmalar ve işaretler birlikte numaralı"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Senaryolu podcast ve sesli kurgu: her diyalog satırı kayıt oturumu için numaralanır; FX ve müzik işaretleri ayrı numaralanır.",

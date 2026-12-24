@@ -52,7 +52,21 @@
     "noParagraph": "Önce imleci bir paragrafa koyun.",
     "changedMeanwhile": "Bu pencere açıkken paragraf değişti. Geçmişini yeniden açın.",
     "restored": "Paragraf geri getirildi. Geri al daha yeni metni geri getirir.",
-    "failed": "Bu paragrafın geçmişi okunamadı."
+    "failed": "Bu paragrafın geçmişi okunamadı.",
+    "thisParagraph": "Bu paragraf",
+    "cutLines": "Kesilen satırlar",
+    "wasIn": "Bulunduğu sahne: {{scene}}",
+    "cutThenBack": "Bu kontrol noktasından sonra kesildi, sonra geri getirildi.",
+    "cutAfter": "“{{message}}” noktasından sonra kesildi · {{date}}",
+    "earlierText": "Önceki metin",
+    "putBack": "Geri koy",
+    "backIn": "Satırlar geri kondu. Geri al onları yeniden çıkarır.",
+    "putBackFailed": "Bu satırlar geri konamadı.",
+    "noCuts": "Bu kontrol noktalarından hiçbir şey kesilmemiş.",
+    "findCut": "Kesilen bir satırı bul",
+    "noCutFound": "Eşleşen kesilmiş satır yok.",
+    "showMore": "Daha fazla göster",
+    "scriptChanged": "Bu pencere açıkken senaryo değişti. Geçmişi yeniden açın."
   },
   "readerCopies": {
     "title": "Okuma kopyaları",

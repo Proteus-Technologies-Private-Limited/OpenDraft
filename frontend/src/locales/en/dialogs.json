@@ -52,7 +52,21 @@
     "noParagraph": "Place the cursor in a paragraph first.",
     "changedMeanwhile": "The paragraph changed while this was open. Open its history again.",
     "restored": "Paragraph restored. Undo brings back the newer text.",
-    "failed": "Could not read this paragraph’s history."
+    "failed": "Could not read this paragraph’s history.",
+    "thisParagraph": "This paragraph",
+    "cutLines": "Cut lines",
+    "wasIn": "Was in {{scene}}",
+    "cutThenBack": "Cut after this checkpoint, then brought back.",
+    "cutAfter": "Cut after “{{message}}” · {{date}}",
+    "earlierText": "Earlier text",
+    "putBack": "Put back",
+    "backIn": "Lines put back. Undo takes them out again.",
+    "putBackFailed": "Could not put these lines back.",
+    "noCuts": "Nothing in these checkpoints has been cut.",
+    "findCut": "Find a cut line",
+    "noCutFound": "No cut line matches.",
+    "showMore": "Show more",
+    "scriptChanged": "The script changed while this was open. Open the history again."
   },
   "readerCopies": {
     "title": "Reader Copies",

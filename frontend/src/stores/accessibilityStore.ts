@@ -10,6 +10,7 @@
  *    asks for more contrast (`prefers-contrast: more`).
  *  - `data-text-spacing="on"` applies WCAG 1.4.12 spacing to the interface.
  *    The script page keeps its format's spacing, which is what prints.
+ *  - `data-large-icons="on"` draws the toolbar's buttons and icons larger.
  *  - `data-reading-font` draws the script page in a reading face (Atkinson
  *    Hyperlegible Mono or OpenDyslexic Mono) on screen only; exports keep the
  *    script's own font.
@@ -27,6 +28,7 @@ export const READING_FONTS: readonly ReadingFont[] = ['script', 'atkinson', 'ope
 export interface AccessibilityPrefs {
   contrast: ContrastPreference;
   textSpacing: boolean;
+  largeToolbarIcons: boolean;
   /** Say the element, scene and page when the caret moves to a new one. */
   announceNavigation: boolean;
   /**
@@ -52,6 +54,7 @@ export const DEFAULT_ACCESSIBILITY: AccessibilityPrefs = {
   // theme for someone whose system asks for more contrast.
   contrast: 'standard',
   textSpacing: false,
+  largeToolbarIcons: false,
   announceNavigation: true,
   singleKeyShortcuts: true,
   readingFont: 'script',
@@ -75,7 +78,7 @@ export function parseAccessibility(raw: string | null): AccessibilityPrefs {
   }
   if (CONTRASTS.includes(parsed.contrast as ContrastPreference)) prefs.contrast = parsed.contrast as ContrastPreference;
   if (READING_FONTS.includes(parsed.readingFont as ReadingFont)) prefs.readingFont = parsed.readingFont as ReadingFont;
-  for (const key of ['textSpacing', 'announceNavigation', 'singleKeyShortcuts', 'tagPdfs'] as const) {
+  for (const key of ['textSpacing', 'largeToolbarIcons', 'announceNavigation', 'singleKeyShortcuts', 'tagPdfs'] as const) {
     if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key] as boolean;
   }
   if (typeof parsed.caretColor === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.caretColor)) prefs.caretColor = parsed.caretColor;
@@ -112,6 +115,7 @@ export function applyAccessibility(
 ): void {
   root.setAttribute('data-contrast', contrastIsMore(prefs.contrast, systemMore) ? 'more' : 'standard');
   root.setAttribute('data-text-spacing', prefs.textSpacing ? 'on' : 'off');
+  root.setAttribute('data-large-icons', prefs.largeToolbarIcons ? 'on' : 'off');
   root.setAttribute('data-reading-font', prefs.readingFont);
   if (prefs.caretColor) root.style.setProperty('--od-caret-color', prefs.caretColor);
   else root.style.removeProperty('--od-caret-color');

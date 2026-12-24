@@ -486,6 +486,8 @@
       "_beats": "ਬੀਟ",
       "_beatColumns": "ਬੀਟ ਬੋਰਡ ਕਾਲਮ",
       "_plotlines": "ਪਲਾਟ ਲਾਈਨ",
+      "_drafts": "ਖਰੜਾ",
+      "_currentDraft": "ਮੌਜੂਦਾ ਖਰੜਾ",
       "_revisionHistory": "ਰਿਵੀਜ਼ਨ ਇਤਿਹਾਸ",
       "_titlePage": "ਟਾਈਟਲ ਪੰਨਾ",
       "setting": "ਸਕ੍ਰਿਪਟ ਸੈਟਿੰਗ"

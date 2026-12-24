@@ -245,7 +245,12 @@
     "timeline": "الخط الزمني",
     "showTimeline": "إظهار الخط الزمني للمشاهد",
     "hideTimeline": "إخفاء الخط الزمني للمشاهد",
-    "print": "طباعة…"
+    "print": "طباعة…",
+    "select": "تحديد",
+    "selectTip": "اختر بطاقات لتمنحها لونًا واحدًا",
+    "selectedCount": "المحدَّد: {{count}}",
+    "selectCard": "تحديد المشهد {{number}}: {{heading}}",
+    "coloredCards": "البطاقات الملوّنة: {{count}}"
   },
   "outline": {
     "title": "المخطط",

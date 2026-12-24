@@ -29,6 +29,16 @@
       "description": "Drama de áudio: cenas numeradas, indicações de SOM/MÚSICA, narrador. Sem câmera nem elementos visuais.",
       "tagline": "Radioteatro / peça de áudio (BBC, ficção em podcast)"
     },
+    "bbcRadioDrama": {
+      "name": "Drama de rádio BBC",
+      "description": "Estilo “Scene” da BBC para drama de rádio, peças e comédia sem plateia: A4, falas numeradas ao lado do nome do personagem, indicações de som e música em maiúsculas sublinhadas.",
+      "tagline": "Estilo “Scene” da BBC, A4, falas numeradas"
+    },
+    "bbcRadioSitcom": {
+      "name": "Sitcom de rádio BBC",
+      "description": "Estilo “Cue” da BBC para sitcoms com plateia e programas de esquetes: A4, falas ao lado do nome do personagem, indicações F/X, GRAMS e ATMOS em negrito, tudo com uma só numeração em cada cena.",
+      "tagline": "Estilo “Cue” da BBC, A4, falas e indicações numeradas juntas"
+    },
     "podcast": {
       "name": "Podcast",
       "description": "Podcast roteirizado e ficção em áudio: cada fala numerada para a sessão de gravação, indicações de efeitos e música numeradas à parte.",

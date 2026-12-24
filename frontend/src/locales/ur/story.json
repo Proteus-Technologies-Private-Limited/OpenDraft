@@ -229,7 +229,12 @@
     "timeline": "ٹائم لائن",
     "showTimeline": "منظر ٹائم لائن دکھائیں",
     "hideTimeline": "منظر ٹائم لائن چھپائیں",
-    "print": "پرنٹ…"
+    "print": "پرنٹ…",
+    "select": "منتخب کریں",
+    "selectTip": "ایک رنگ دینے کے لیے کارڈ منتخب کریں",
+    "selectedCount": "منتخب: {{count}}",
+    "selectCard": "منظر {{number}} منتخب کریں: {{heading}}",
+    "coloredCards": "رنگے گئے کارڈ: {{count}}"
   },
   "outline": {
     "title": "خاکہ",

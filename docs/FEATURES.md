@@ -18,6 +18,7 @@ A complete list of features in OpenDraft.
 - **Bookmarks** -- Name any line and jump back to it from the Navigator or Go to Page; saved with the script and shared with collaborators
 - **Element Numbering** -- Number any element, not only scene headings: every line of dialogue, every sound effect or shot. The format chooses which elements are numbered, what restarts each count (a scene heading, a new act, any element) and an optional prefix such as FX 1. Shown in the margin on screen, in print, PDF, Word and Final Draft
 - **Podcast format** -- Scripted podcast and audio fiction, with every line of dialogue numbered for the recording session and FX and music cues numbered on their own
+- **BBC radio formats** -- BBC Radio Drama (Scene Style) and BBC Radio Sitcom (Cue Style): A4, numbered speeches beside the character name, F/X, GRAMS and ATMOS cues
 - **Comic Book format** -- Full comic and graphic novel scripts: pages spelled out (PAGE ONE), panels numbered on each page, captions and balloons lettered across the page
 - **Alternates** -- Keep other versions of a line of dialogue or action, or of a whole scene, beside it and switch between them; only the version showing prints and exports. During a live collaboration session the version shown stays editable, but adding, switching or deleting versions waits until the session ends (or you leave it), so two people switching at once cannot duplicate text
 - **Distraction-free writing** -- Clean, focused interface with minimal chrome
@@ -60,8 +61,10 @@ A complete list of features in OpenDraft.
 ## Version Control
 
 - **Built-in Version History** -- Check in drafts at any point
+- **Every Line's History** -- Follow one paragraph back through the checkpoints, including moves between scenes, and find lines cut since any of them: each with its earlier wordings, the scene it was in and a button to put it back where it was
 - **Visual Diff** -- Compare any two versions side-by-side to see exactly what changed, with word-level marks for rewritten lines and moved lines and scenes detected
 - **Compare with File** -- See what a draft sent back to you changes (Final Draft, Fountain, Word, PDF or any format Import reads), in the same side-by-side diff, without opening it over your script
+- **Drafts and Passes** -- Keep every draft and pass of a script inside the script as a tree, go back to any of them, and read up to three side by side with linked scrolling and the changes marked
 - **Restore** -- Roll back to any previous draft instantly
 
 ## Backups

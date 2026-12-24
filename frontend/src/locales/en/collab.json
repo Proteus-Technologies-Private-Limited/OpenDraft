@@ -283,6 +283,32 @@
     "unknownError": "unknown error",
     "diffError": "Error loading diff: {{message}}"
   },
+  "drafts": {
+    "title": "Drafts",
+    "intro": "Every draft and pass of this script, kept in the script itself. The current one is what you edit, print and export. A new draft or pass starts as a copy of the selected one.",
+    "draftName": "Draft {{n}}",
+    "passName": "Pass {{n}}",
+    "unnamed": "Untitled draft",
+    "current": "Current",
+    "basedOn": "from {{name}}",
+    "words": "Words: {{n}}",
+    "show": "Show {{name}} side by side",
+    "workOn": "Work on This Draft",
+    "newDraft": "New Draft",
+    "newPass": "New Pass",
+    "nameLabel": "Draft name",
+    "deleteConfirm": "Delete “{{name}}”? The other drafts stay as they are. This cannot be undone.",
+    "linkScroll": "Scroll Together",
+    "showChanges": "Show Changes",
+    "pickDrafts": "Tick a draft to show it here.",
+    "added": "Added",
+    "cut": "Cut",
+    "changed": "Changed",
+    "switched": "Now working on “{{name}}”",
+    "failed": "Could not open that draft: {{message}}",
+    "liveSession": "You cannot switch drafts during a live session, because it would replace the text for everyone.",
+    "fileNote": "This file’s format holds one draft only. Save the script to a project, or as an OpenDraft (.odraft) file, to keep the others."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Scene",

@@ -6,10 +6,10 @@
  * same distance from the paper's edge whatever the element's indent, and the
  * script's own layout — and so its pagination — is never touched.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import type { Transaction } from '@tiptap/pm/state';
-import { paginationPluginKey } from '../editor/pagination';
+import { useScriptLayoutChange } from '../hooks/useScriptLayoutChange';
+import { offsetWithin } from '../utils/scriptLayout';
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from '../utils/structureBands';
@@ -23,17 +23,6 @@ interface BandRect {
 }
 
 const LANES: Array<[keyof StructureBand, number]> = [['act', ACT_BAND_X_IN], ['sequence', SEQUENCE_BAND_X_IN]];
-
-/** An element's top relative to `container`, in layout pixels (zoom transforms ignored). */
-function offsetWithin(el: HTMLElement, container: HTMLElement): number {
-  let top = 0;
-  let node: HTMLElement | null = el;
-  while (node && node !== container) {
-    top += node.offsetTop;
-    node = node.offsetParent as HTMLElement | null;
-  }
-  return top;
-}
 
 function measure(editor: Editor, container: HTMLElement): BandRect[] {
   const doc = editor.state.doc;
@@ -95,38 +84,13 @@ const StructureBandsOverlay: React.FC<{ editor: Editor }> = ({ editor }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [rects, setRects] = useState<BandRect[]>([]);
 
-  useEffect(() => {
-    let frame = 0;
-    const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const container = ref.current?.parentElement;
-        if (!container || editor.isDestroyed) return;
-        const next = measure(editor, container);
-        setRects((prev) => (sameRects(prev, next) ? prev : next));
-      });
-    };
-    schedule();
-    // Only a change to the script or to where its pages break moves a band.
-    // Every keystroke and cursor move used to force a layout read of every
-    // block here, which long scripts feel.
-    let pagination = paginationPluginKey.getState(editor.state);
-    const onTransaction = ({ transaction }: { transaction: Transaction }) => {
-      const next = paginationPluginKey.getState(editor.state);
-      if (!transaction.docChanged && next === pagination) return;
-      pagination = next;
-      schedule();
-    };
-    editor.on('transaction', onTransaction);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(editor.view.dom);
-    return () => {
-      editor.off('transaction', onTransaction);
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [editor]);
+  // Only a change to the script or to where its pages break moves a band.
+  useScriptLayoutChange(editor, () => {
+    const container = ref.current?.parentElement;
+    if (!container) return;
+    const next = measure(editor, container);
+    setRects((prev) => (sameRects(prev, next) ? prev : next));
+  });
 
   const xOf = Object.fromEntries(LANES) as Record<keyof StructureBand, number>;
   return (

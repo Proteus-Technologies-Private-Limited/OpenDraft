@@ -11,6 +11,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
+import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -65,6 +66,7 @@ interface ViewState extends PosturePreferences {
   indexCardsOpen?: boolean;
   beatBoardOpen?: boolean;
   storyMapOpen?: boolean;
+  parallelOutlineOpen?: boolean;
   storyMapUnits?: 'pages' | 'time';
   scriptNotesOpen?: boolean;
   characterProfilesOpen?: boolean;
@@ -989,6 +991,9 @@ interface EditorState {
   toggleStoryMap: () => void;
   storyMapUnits: StoryMapUnits;
   setStoryMapUnits: (units: StoryMapUnits) => void;
+  /** The outline as cards level with the script they cover, scrolling with it. */
+  parallelOutlineOpen: boolean;
+  toggleParallelOutline: () => void;
   /** The editor and a second pane beside or below it. */
   splitScreenOpen: boolean;
   /** Explicit requests can activate the existing companion tab again. */
@@ -1065,6 +1070,9 @@ interface EditorState {
   /** The navigator's named scene filters (utils/sceneFilters). */
   savedSceneFilters: SavedSceneFilter[];
   setSavedSceneFilters: (filters: unknown) => void;
+  /** The script's other drafts and passes (utils/draftTree); null until it has any. */
+  draftTree: DraftTree | null;
+  setDraftTree: (tree: DraftTree | null) => void;
   addPlotline: () => string;
   updatePlotline: (id: string, updates: Partial<Omit<Plotline, 'id'>>) => void;
   /** Removes the plotline and takes it off every beat. Scenes are the
@@ -1618,6 +1626,15 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     saveViewState({ storyMapUnits: units });
     set({ storyMapUnits: units });
   },
+  parallelOutlineOpen: _vs.parallelOutlineOpen ?? false,
+  toggleParallelOutline: () => set((s) => {
+    const v = !s.parallelOutlineOpen;
+    saveViewState(v ? { parallelOutlineOpen: true, beatBoardOpen: false, indexCardsOpen: false } : { parallelOutlineOpen: false });
+    // It stands beside the script, so the script has to be on screen.
+    return v
+      ? { parallelOutlineOpen: true, outlineOpen: false, beatBoardOpen: false, indexCardsOpen: false, statisticsOpen: false }
+      : { parallelOutlineOpen: false };
+  }),
   splitScreenOpen: false,
   splitScreenActivation: 0,
   toggleSplitScreen: () => set((s) => {
@@ -1821,6 +1838,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   savedSceneFilters: [],
   setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
+  draftTree: null,
+  setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {
     const p = newPlotline(get().plotlines);
     set((s) => ({ plotlines: [...s.plotlines, p] }));

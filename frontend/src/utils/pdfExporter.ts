@@ -659,6 +659,11 @@ function measureLine(pdf: jsPDF, lineRuns: TextRun[], fonts: FontContext): numbe
   return total;
 }
 
+/** Whether every letter of a line sits on the Courier cell the page is laid out with. */
+function onGrid(lineRuns: TextRun[], fonts: FontContext): boolean {
+  return lineRuns.every((run) => drawnPieces(run.text, run.fontFamily, fonts).every((piece) => piece.fdCell));
+}
+
 /** Lines a title-page image occupies in the editor and the paginator. */
 function titleImageLines(attrs: Record<string, unknown> | undefined): number {
   return Math.max(1, Number(attrs?.heightLines) || 8);
@@ -2569,12 +2574,18 @@ function renderElement(
     // `startY + (lineIdx + 1) * 12`, as it always was.
     const y = startY + (leadPt + lineIdx * lineHeightPt + LINE_HEIGHT_PT);
 
-    if (isCentered) {
-      const totalWidth = measureLine(pdf, lineRuns, fonts);
+    const totalWidth = measureLine(pdf, lineRuns, fonts);
+    // A line all in Courier is on the grid. Rounding lets it hold one cell more
+    // than a narrow column measures, and it prints as it always has.
+    const squeeze = onGrid(lineRuns, fonts) ? 1 : lineSqueeze(totalWidth, maxWidthPt);
+    if (squeeze < 1) {
+      // Wider than its column: drawn narrower from the column's left edge, so
+      // it fills the column exactly whatever the alignment.
+      drawSqueezed(pdf, squeeze, leftPt, () => renderLine(pdf, lineRuns, leftPt, y, fonts));
+    } else if (isCentered) {
       const centerX = leftPt + (maxWidthPt - totalWidth) / 2;
       renderLine(pdf, lineRuns, centerX, y, fonts);
     } else if (isRightAligned) {
-      const totalWidth = measureLine(pdf, lineRuns, fonts);
       const rightX = rightPt - totalWidth;
       renderLine(pdf, lineRuns, rightX, y, fonts);
     } else {
@@ -2582,6 +2593,29 @@ function renderElement(
     }
     drawRevisionMark(pdf, lineRuns, y, fonts, revisionMarkX);
   }
+}
+
+/**
+ * How much narrower a line must be drawn to fit its column: 1 when it fits.
+ *
+ * Lines are broken on the character grid the editor paginates with (one
+ * Courier cell per character), so a Courier line always fits. A proportional
+ * face — a script set in Arial, or large print — has capitals wider than the
+ * cell, and a line of them would run past the column's right edge. Squeezing
+ * it keeps every line break, and so every page break, where the grid put it.
+ */
+export function lineSqueeze(widthPt: number, columnPt: number): number {
+  // Half a point of slack: rounding in a line that fits must not narrow it.
+  return widthPt > columnPt + 0.5 && columnPt > 0 ? columnPt / widthPt : 1;
+}
+
+/** Draw with everything scaled horizontally by `scale` about `x` (text, underlines, highlights alike). */
+function drawSqueezed(pdf: jsPDF, scale: number, x: number, draw: () => void): void {
+  const k = pdf.internal.scaleFactor;
+  pdf.saveGraphicsState();
+  pdf.setCurrentTransformationMatrix(pdf.Matrix(scale, 0, 0, 1, x * k * (1 - scale), 0));
+  draw();
+  pdf.restoreGraphicsState();
 }
 
 /** Where and how revised lines are marked, and who hears about each mark. */

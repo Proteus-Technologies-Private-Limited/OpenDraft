@@ -486,6 +486,8 @@
       "_beats": "பீட்",
       "_beatColumns": "பீட் போர்டு நெடுவரிசை",
       "_plotlines": "கதையோட்டம்",
+      "_drafts": "வரைவு",
+      "_currentDraft": "தற்போதைய வரைவு",
       "_revisionHistory": "திருத்த வரலாறு",
       "_titlePage": "தலைப்புப் பக்கம்",
       "setting": "திரைக்கதை அமைப்பு"

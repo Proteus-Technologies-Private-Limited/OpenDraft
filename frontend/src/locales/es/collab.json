@@ -290,6 +290,32 @@
     "unknownError": "error desconocido",
     "diffError": "Error al cargar las diferencias: {{message}}"
   },
+  "drafts": {
+    "title": "Borradores",
+    "intro": "Todos los borradores y pasadas de este guion, guardados en el propio guion. El actual es el que editas, imprimes y exportas. Un borrador o una pasada nuevos empiezan como copia del seleccionado.",
+    "draftName": "Borrador {{n}}",
+    "passName": "Pasada {{n}}",
+    "unnamed": "Borrador sin título",
+    "current": "Actual",
+    "basedOn": "de {{name}}",
+    "words": "Palabras: {{n}}",
+    "show": "Mostrar {{name}} en paralelo",
+    "workOn": "Trabajar en este borrador",
+    "newDraft": "Nuevo borrador",
+    "newPass": "Nueva pasada",
+    "nameLabel": "Nombre del borrador",
+    "deleteConfirm": "¿Eliminar «{{name}}»? Los demás borradores se quedan como están. Esto no se puede deshacer.",
+    "linkScroll": "Desplazar a la vez",
+    "showChanges": "Mostrar cambios",
+    "pickDrafts": "Marca un borrador para mostrarlo aquí.",
+    "added": "Añadido",
+    "cut": "Cortado",
+    "changed": "Modificado",
+    "switched": "Ahora trabajas en «{{name}}»",
+    "failed": "No se pudo abrir ese borrador: {{message}}",
+    "liveSession": "No puedes cambiar de borrador durante una sesión en vivo, porque se reemplazaría el texto de todos.",
+    "fileNote": "El formato de este archivo solo admite un borrador. Guarda el guion en un proyecto, o como archivo de OpenDraft (.odraft), para conservar los demás."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Escena",

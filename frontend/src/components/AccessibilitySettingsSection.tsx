@@ -14,6 +14,7 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
   const { t } = useTranslation('a11y');
   const { contrast, textSpacing, announceNavigation, singleKeyShortcuts, readingFont, tagPdfs, caretColor, setPrefs } = useAccessibilityStore();
 
+  const largeToolbarIcons = useAccessibilityStore((s) => s.largeToolbarIcons);
   const check = (id: string, checked: boolean, label: string, hint: string, onChange: (v: boolean) => void) => (
     <div className="settings-row settings-row-check">
       <label htmlFor={id}>
@@ -49,6 +50,8 @@ const AccessibilitySettingsSection: React.FC<{ onOpenManual?: () => void }> = ({
           </Select>
           <div className="settings-hint" id="a11y-reading-font-hint">{t('settings.readingFontHint')}</div>
         </div>
+        {check('a11y-large-icons', largeToolbarIcons, t('settings.largeToolbarIcons'), t('settings.largeToolbarIconsHint'),
+          (v) => setPrefs({ largeToolbarIcons: v }))}
         {check('a11y-text-spacing', textSpacing, t('menu.textSpacing'), t('settings.textSpacingHint'),
           (v) => setPrefs({ textSpacing: v }))}
         <div className="settings-row">

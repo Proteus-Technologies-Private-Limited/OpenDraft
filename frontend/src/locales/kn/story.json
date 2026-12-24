@@ -229,7 +229,12 @@
     "timeline": "ಟೈಮ್‌ಲೈನ್",
     "showTimeline": "ದೃಶ್ಯ ಟೈಮ್‌ಲೈನ್ ತೋರಿಸಿ",
     "hideTimeline": "ದೃಶ್ಯ ಟೈಮ್‌ಲೈನ್ ಮರೆಮಾಡಿ",
-    "print": "ಮುದ್ರಿಸಿ…"
+    "print": "ಮುದ್ರಿಸಿ…",
+    "select": "ಆರಿಸಿ",
+    "selectTip": "ಒಂದೇ ಬಣ್ಣ ನೀಡಲು ಕಾರ್ಡ್‌ಗಳನ್ನು ಆರಿಸಿ",
+    "selectedCount": "ಆರಿಸಿದವು: {{count}}",
+    "selectCard": "ದೃಶ್ಯ {{number}} ಆರಿಸಿ: {{heading}}",
+    "coloredCards": "ಬಣ್ಣ ಹಚ್ಚಿದ ಕಾರ್ಡ್‌ಗಳು: {{count}}"
   },
   "outline": {
     "title": "ಔಟ್‌ಲೈನ್",

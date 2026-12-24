@@ -26,6 +26,8 @@
     "contrastStandard": "Estándar",
     "contrastHint": "El contraste aumentado usa blanco y negro, bordes a plena intensidad y contornos de foco más gruesos. Si sigue al sistema, se activa cuando el dispositivo pide más contraste.",
     "textSpacingHint": "Aplica el espaciado de texto de WCAG a menús, paneles y diálogos. La página del guion conserva el espaciado de su formato, que es el que se imprime.",
+    "largeToolbarIcons": "Iconos grandes en la barra de herramientas",
+    "largeToolbarIconsHint": "Botones e iconos más grandes en la barra de herramientas, más fáciles de ver y de pulsar.",
     "screenReaders": "Lectores de pantalla",
     "announceHint": "Dice el elemento, la escena y la página cuando el cursor pasa a otro distinto. {{shortcut}} (¿Dónde estoy?) dice en cualquier momento todo sobre la posición del cursor.",
     "keyboard": "Teclado",

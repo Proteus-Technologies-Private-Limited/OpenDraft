@@ -26,6 +26,8 @@
     "contrastStandard": "Standard",
     "contrastHint": "Le contraste élevé utilise le noir et blanc, des bordures pleines et des contours de focus plus épais. En suivant le système, il s’active quand votre appareil demande plus de contraste.",
     "textSpacingHint": "Applique l’espacement du texte WCAG aux menus, panneaux et boîtes de dialogue. La page du script garde l’espacement de son format, celui qui est imprimé.",
+    "largeToolbarIcons": "Grandes icônes de barre d’outils",
+    "largeToolbarIconsHint": "Boutons et icônes plus grands dans la barre d’outils, plus faciles à voir et à cliquer.",
     "screenReaders": "Lecteurs d’écran",
     "announceHint": "Annonce l’élément, la scène et la page quand le curseur passe à un autre. {{shortcut}} (Où suis-je ?) donne à tout moment tout sur la position du curseur.",
     "keyboard": "Clavier",

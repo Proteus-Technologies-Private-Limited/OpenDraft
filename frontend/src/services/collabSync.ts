@@ -31,6 +31,7 @@ import { normalizeRevisionSettings, revisionSequenceFor } from '../editor/revisi
 import { normalizeScriptProfile } from '../utils/scriptProfile';
 import { currentPluginData, usePluginDataStore, type PluginDocumentData } from '../stores/pluginDataStore';
 import { normalizePluginData } from '../utils/pluginData';
+import { draftTreeMetadata, readDraftTree, type DraftTree } from '../utils/draftTree';
 import {
   addedNoteIds,
   mergeNoteLists,
@@ -55,6 +56,8 @@ const SYNC_KEYS = [
   'productionContacts',
   'sceneFieldSetup',
   'savedSceneFilters',
+  // Shared so that a script saved from the live session keeps its other drafts.
+  'draftTree',
   'beatArrangeMode',
   // Revision Mode is per script, so every collaborator marks edits the same
   // way — one writer in Revision Mode and another not would leave the draft
@@ -152,6 +155,7 @@ export function startCollabSync(
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
       metaMap!.set('savedSceneFilters', JSON.stringify(store.savedSceneFilters));
+      metaMap!.set('draftTree', draftTreeJson(store.draftTree));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
       metaMap!.set('revisionColor', JSON.stringify(store.revisionColor));
@@ -256,6 +260,14 @@ export function stopCollabSync(): void {
 
 // ── Internal helpers ──
 
+/** The tree's JSON, kept while the tree is the same object: a snapshot is taken
+ *  on every store change, and the drafts are the largest thing in it. */
+let lastDraftTree: { tree: DraftTree | null; json: string } = { tree: null, json: '{}' };
+function draftTreeJson(tree: DraftTree | null): string {
+  if (tree !== lastDraftTree.tree) lastDraftTree = { tree, json: JSON.stringify(draftTreeMetadata(tree)) };
+  return lastDraftTree.json;
+}
+
 function takeSnapshot(): Record<SyncKey, string> {
   const s = useEditorStore.getState();
   return {
@@ -273,6 +285,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
     savedSceneFilters: JSON.stringify(s.savedSceneFilters),
+    draftTree: draftTreeJson(s.draftTree),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
     revisionColor: JSON.stringify(s.revisionColor),
@@ -555,6 +568,11 @@ function applyYjsToStore() {
     const savedFilters = metaMap.get('savedSceneFilters');
     if (savedFilters) {
       try { store.setSavedSceneFilters(JSON.parse(savedFilters)); } catch { /* ignore */ }
+    }
+
+    const drafts = metaMap.get('draftTree');
+    if (drafts && drafts !== draftTreeJson(store.draftTree)) {
+      try { store.setDraftTree(readDraftTree(JSON.parse(drafts))); } catch { /* ignore */ }
     }
 
     const rm = metaMap.get('revisionMode');

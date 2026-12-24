@@ -502,6 +502,8 @@
       "_beats": "Beat da história",
       "_beatColumns": "Coluna do quadro de beats",
       "_plotlines": "Trama",
+      "_drafts": "Tratamento",
+      "_currentDraft": "Tratamento atual",
       "_revisionHistory": "Histórico de revisões",
       "_titlePage": "Página de rosto",
       "setting": "Configuração do roteiro"

@@ -237,7 +237,12 @@
     "timeline": "Хронология",
     "showTimeline": "Показать хронологию сцен",
     "hideTimeline": "Скрыть хронологию сцен",
-    "print": "Печать…"
+    "print": "Печать…",
+    "select": "Выбрать",
+    "selectTip": "Выберите карточки, чтобы задать им один цвет",
+    "selectedCount": "Выбрано: {{count}}",
+    "selectCard": "Выбрать сцену {{number}}: {{heading}}",
+    "coloredCards": "Окрашено карточек: {{count}}"
   },
   "outline": {
     "title": "План",
