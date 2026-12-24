@@ -142,16 +142,23 @@ export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
     rows: input.authors.map((a) => [a.name, a.chars, formatNumber(totalChars ? a.chars / totalChars : 0, { style: 'percent', maximumFractionDigits: 1 })]),
   };
 
-  const aiTable: ReportTable = {
+  // Only for a script with something to say about AI: most have nothing logged
+  // and no KDP questions to answer.
+  const answered = KDP_AI_KINDS.flatMap((kind) => {
+    const amount = input.kdpAi[kind];
+    return amount ? [[t(`tools:kdpAi.${kind}`), t(`tools:kdpAi.options.${amount}`)]] : [];
+  });
+  const tools = input.kdpAi.tools.trim();
+  const aiTables: ReportTable[] = input.aiWords || answered.length || tools ? [{
     title: t('tools:kdpAi.recordTitle'),
-    summary: t('tools:kdpAi.recordSummary'),
+    summary: `${t('tools:kdpAi.recordSummary')} ${t('tools:kdpAi.earlier')}`,
     columns: [t('tools:authorship.col.item'), t('tools:authorship.col.value')],
     rows: [
-      [t('tools:kdpAi.inserted'), formatNumber(input.aiWords)],
-      ...KDP_AI_KINDS.map((kind) => [t(`tools:kdpAi.${kind}`), t(`tools:kdpAi.options.${input.kdpAi[kind] || 'unanswered'}`)]),
-      ...(input.kdpAi.tools.trim() ? [[t('tools:kdpAi.tools'), input.kdpAi.tools.trim()]] : []),
+      [t('tools:kdpAi.inserted'), input.aiWords ? formatNumber(input.aiWords) : t('tools:kdpAi.noneLogged')],
+      ...answered,
+      ...(tools ? [[t('tools:kdpAi.tools'), tools]] : []),
     ],
-  };
+  }] : [];
 
-  return [summary, sessionTable, dayTable, checkInTable, authorTable, aiTable];
+  return [summary, sessionTable, dayTable, checkInTable, authorTable, ...aiTables];
 }

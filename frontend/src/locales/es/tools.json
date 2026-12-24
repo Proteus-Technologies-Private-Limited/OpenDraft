@@ -1158,6 +1158,8 @@
     "rulesLink": "Normas de KDP sobre contenido de IA",
     "logTitle": "Registrado para este guion en este dispositivo",
     "inserted": "Palabras insertadas por el complemento Asistente de IA",
+    "noneLogged": "Ninguna registrada",
+    "earlier": "No se cuenta el texto que el Asistente de IA insertó antes de que OpenDraft empezara a llevar este registro o antes de guardar el guion en un proyecto.",
     "unsaved": "Guarda el guion en un proyecto para que se registre su escritura.",
     "limits": "Las palabras escritas pueden incluir texto de IA. OpenDraft no puede ver de dónde viene el texto pegado, qué añadieron otros complementos o dispositivos ni cómo se hicieron las imágenes, así que solo tú puedes responder.",
     "question": "¿Usaste herramientas de IA para crear textos, imágenes o traducciones de tu libro?",

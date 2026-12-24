@@ -1118,6 +1118,8 @@
     "rulesLink": "KDP's rules on AI content",
     "logTitle": "Logged for this script on this device",
     "inserted": "Words inserted by the AI Assistant add-on",
+    "noneLogged": "None logged",
+    "earlier": "Not counted: text the AI Assistant inserted before OpenDraft began keeping this log, or before the script was saved in a project.",
     "unsaved": "Save the script in a project to have its writing logged.",
     "limits": "Words written can include AI text. OpenDraft cannot see where pasted text came from, what other add-ons or devices added, or how your images were made, so only you can answer.",
     "question": "Did you use AI tools in creating texts, images, and/or translations in your book?",

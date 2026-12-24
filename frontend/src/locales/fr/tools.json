@@ -1158,6 +1158,8 @@
     "rulesLink": "Règles de KDP sur les contenus d’IA",
     "logTitle": "Enregistré pour ce script sur cet appareil",
     "inserted": "Mots insérés par le module Assistant IA",
+    "noneLogged": "Aucun consigné",
+    "earlier": "N’est pas compté : le texte que l’Assistant IA a inséré avant qu’OpenDraft ne tienne ce relevé, ou avant l’enregistrement du script dans un projet.",
     "unsaved": "Enregistrez le script dans un projet pour que son écriture soit consignée.",
     "limits": "Les mots écrits peuvent inclure du texte d’IA. OpenDraft ne peut pas voir d’où vient un texte collé, ce que d’autres modules ou appareils ont ajouté, ni comment vos images ont été faites : vous seul pouvez répondre.",
     "question": "Avez-vous utilisé des outils d’IA pour créer des textes, des images ou des traductions de votre livre ?",

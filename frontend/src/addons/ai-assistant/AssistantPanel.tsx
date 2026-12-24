@@ -289,17 +289,20 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
     const lines: string[] = [];
     const failures: string[] = [];
     let applied = 0;
+    /** What the calls that worked put in the script; a proposal can apply in part. */
+    const placed = createPreviewAdapter(adapter.context());
     for (const call of calls) {
       const result = executeCommand(resolveCommand(call.name), call.args, adapter);
       if (result.ok) {
         lines.push(result.message);
         applied++;
+        executeCommand(resolveCommand(call.name), call.args, placed.adapter);
       } else {
         lines.push(t('assistant.couldNot', { message: result.message }));
         failures.push(result.message);
       }
     }
-    return { lines, failures, applied };
+    return { lines, failures, applied, words: previewWords(placed.ops) };
   }, [resolveCommand, t]);
 
   /**
@@ -395,8 +398,8 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
     const adapter = createTiptapAdapter(editor);
     const ran = runCalls(adapter, pending.calls);
     const { currentScriptId } = useProjectStore.getState();
-    if (pending.fromModel && ran.applied > 0 && currentScriptId) {
-      useWritingGoalsStore.getState().recordAiInsert(currentScriptId, previewWords(pending.ops));
+    if (pending.fromModel && currentScriptId) {
+      useWritingGoalsStore.getState().recordAiInsert(currentScriptId, ran.words);
     }
     setPending(null);
     addMessage('assistant', ran.lines.join(' ') || t('assistant.done'));

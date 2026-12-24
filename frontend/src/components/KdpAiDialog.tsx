@@ -12,25 +12,30 @@ import { showToast } from './Toast';
 import { formatNumber } from '../i18n/format';
 import { openExternal } from '../services/platform';
 import { pluginRegistry } from '../plugins/registry';
+import { usePluginDataStore } from '../stores/pluginDataStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { copyText } from '../utils/copyText';
 import {
   KDP_AI_AMOUNTS, KDP_AI_KEY, KDP_AI_KINDS, KDP_AI_RULES_URL, MAX_TOOLS_LENGTH, aiWordsIn, kdpAiText, kdpAiUsed,
-  readKdpAiUse, type KdpAiAmount, type KdpAiUse,
+  normalizeKdpAiUse, type KdpAiAmount, type KdpAiUse,
 } from '../utils/kdpAiUse';
 
 const KdpAiDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const id = useId();
-  const [use, setUse] = useState<KdpAiUse>(readKdpAiUse);
+  // Only what was changed here is written, over whatever the script holds by
+  // then: a collaborator may have answered while this was open.
+  const saved = usePluginDataStore((s) => s.data[KDP_AI_KEY]);
+  const [changes, setChanges] = useState<Partial<KdpAiUse>>({});
+  const use: KdpAiUse = { ...normalizeKdpAiUse(saved), ...changes };
   const scriptId = useProjectStore((s) => s.currentScriptId);
   const sessions = useWritingGoalsStore((s) => s.sessions).filter((s) => s.script === scriptId);
   const aiWords = scriptId ? aiWordsIn(scriptId) : 0;
   const used = kdpAiUsed(use);
 
   const close = () => {
-    if (JSON.stringify(use) !== JSON.stringify(readKdpAiUse())) pluginRegistry.setDocumentData(KDP_AI_KEY, use);
+    if (JSON.stringify(use) !== JSON.stringify(normalizeKdpAiUse(saved))) pluginRegistry.setDocumentData(KDP_AI_KEY, use);
     onClose();
   };
   const copy = async () => {
@@ -74,9 +79,10 @@ const KdpAiDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <dt>{t('authorship.row.wordsWritten')}</dt>
                 <dd>{formatNumber(sessions.reduce((n, s) => n + s.words, 0))}</dd>
                 <dt>{t('kdpAi.inserted')}</dt>
-                <dd>{formatNumber(aiWords)}</dd>
+                <dd>{aiWords ? formatNumber(aiWords) : t('kdpAi.noneLogged')}</dd>
               </dl>
             ) : <p className="pdf-export-hint">{t('kdpAi.unsaved')}</p>}
+            <p className="pdf-export-hint">{t('kdpAi.earlier')}</p>
             <p className="pdf-export-hint">{t('kdpAi.limits')}</p>
           </div>
 
@@ -88,7 +94,7 @@ const KdpAiDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <Select
                   aria-label={t(`kdpAi.${kind}`)}
                   value={use[kind]}
-                  onChange={(e) => setUse((u) => ({ ...u, [kind]: e.target.value as KdpAiAmount | '' }))}
+                  onChange={(e) => setChanges((c) => ({ ...c, [kind]: e.target.value as KdpAiAmount | '' }))}
                 >
                   <option value="">{t('kdpAi.options.unanswered')}</option>
                   {KDP_AI_AMOUNTS[kind].map((amount) => <option key={amount} value={amount}>{t(`kdpAi.options.${amount}`)}</option>)}
@@ -100,7 +106,7 @@ const KdpAiDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <span>{t('kdpAi.tools')}</span>
               <input
                 type="text" autoComplete="off" maxLength={MAX_TOOLS_LENGTH} placeholder={t('kdpAi.toolsPlaceholder')}
-                value={use.tools} onChange={(e) => setUse((u) => ({ ...u, tools: e.target.value }))}
+                value={use.tools} onChange={(e) => setChanges((c) => ({ ...c, tools: e.target.value }))}
               />
             </label>
           </div>

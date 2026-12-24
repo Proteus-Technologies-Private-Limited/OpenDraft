@@ -1,5 +1,5 @@
 {
-  "version": "6d57c5579d5adb91",
+  "version": "c88024b7c75b4cd4",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "35810779d02a0a44"
+      "hash": "4ecf3b9e3bba66b8"
     },
     {
       "slug": "title-page.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "7e3700b208360af7"
+      "hash": "907a24964b82418d"
     },
     {
       "slug": "table-read.html",
