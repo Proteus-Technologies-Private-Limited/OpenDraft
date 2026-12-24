@@ -391,6 +391,8 @@
     "zoom": "Zoom ({{level}} %)",
     "storyMap": "Carte de l’histoire",
     "storyMapTip": "Les scènes en une seule bande, selon la longueur en pages ou le temps à l’écran",
+    "parallelOutline": "Séquencier à côté du scénario",
+    "parallelOutlineTip": "Le séquencier en fiches à côté du scénario, chacune à hauteur des pages qu’elle couvre",
     "speed": "Vitesse",
     "splitScreen": "Écran partagé",
     "sideBySide": "Côte à côte",

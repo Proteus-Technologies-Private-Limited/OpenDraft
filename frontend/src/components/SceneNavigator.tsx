@@ -19,6 +19,7 @@ import { computeScriptStructure, sceneActLabel, type ScriptStructure, type Struc
 import { safeSequenceColor } from '../utils/formatAnnotations';
 import type { StructureBand } from '../utils/structureBands';
 import SynopsisModal from './SynopsisModal';
+import SynopsisInput from './SynopsisInput';
 import SceneColorSwatches from './SceneColorSwatches';
 import { headingCaseClass } from '../utils/navigatorHeadingCase';
 import { useProjectStore } from '../stores/projectStore';
@@ -395,9 +396,6 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   // Inline editing in a scene row: its colour strip, or its synopsis.
   const [colorStripId, setColorStripId] = useState<string | null>(null);
   const [editingSynopsisId, setEditingSynopsisId] = useState<string | null>(null);
-  const [synopsisDraft, setSynopsisDraft] = useState('');
-  /** Set once Enter, Esc or blur has ended the edit, so the others do nothing. */
-  const synopsisEditDone = useRef(false);
 
   const headingFont = useEditorStore((s) => s.navigatorHeadingFont);
   const setHeadingFont = useEditorStore((s) => s.setNavigatorHeadingFont);
@@ -486,19 +484,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     [synopsisModal, writeSceneAttrs],
   );
 
-  const startSynopsisEdit = useCallback((id: string, current: string) => {
-    synopsisEditDone.current = false;
+  const startSynopsisEdit = useCallback((id: string) => {
     setColorStripId(null);
-    setSynopsisDraft(current);
     setEditingSynopsisId(id);
   }, []);
 
-  const finishSynopsisEdit = useCallback((sceneIdx: number, id: string, original: string, save: boolean) => {
-    if (synopsisEditDone.current) return;
-    synopsisEditDone.current = true;
+  const finishSynopsisEdit = useCallback((sceneIdx: number, id: string, synopsis: string | null) => {
     setEditingSynopsisId(null);
-    if (save && synopsisDraft !== original) writeSceneAttrs(sceneIdx, id, { synopsis: synopsisDraft });
-  }, [synopsisDraft, writeSceneAttrs]);
+    if (synopsis !== null) writeSceneAttrs(sceneIdx, id, { synopsis });
+  }, [writeSceneAttrs]);
 
   const locations = useMemo(() => groupByLocation(scenes), [scenes]);
 
@@ -1374,44 +1368,20 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                             {fieldSetup.statuses.map((st) => <option key={st.id} value={st.id}>{sceneStatusName(st) || t('story:sceneStatus.unnamed')}</option>)}
                           </Select>}
                           {isEditingSynopsis ? (
-                            <>
-                              <textarea
-                                className="scene-synopsis-input"
-                                value={synopsisDraft}
-                                autoFocus
-                                rows={Math.min(8, Math.max(2, synopsisDraft.split('\n').length + 1))}
-                                placeholder={t('synopsis.placeholder')}
-                                aria-label={t('navigator.synopsisFor', { heading: scene.heading })}
-                                onFocus={(e) => { const end = e.currentTarget.value.length; e.currentTarget.setSelectionRange(end, end); }}
-                                onChange={(e) => setSynopsisDraft(e.target.value)}
-                                onBlur={() => finishSynopsisEdit(sceneIdx, scene.id, scene.synopsis, true)}
-                                onKeyDown={(e) => {
-                                  // Keys typed here are the synopsis's, never the app's shortcuts.
-                                  e.stopPropagation();
-                                  if (e.nativeEvent.isComposing) return;
-                                  if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    finishSynopsisEdit(sceneIdx, scene.id, scene.synopsis, true);
-                                  } else if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    finishSynopsisEdit(sceneIdx, scene.id, scene.synopsis, false);
-                                  }
-                                }}
-                              />
-                              <div className="scene-synopsis-hint">{t('navigator.synopsisEditHint')}</div>
-                            </>
+                            <SynopsisInput heading={scene.heading} synopsis={scene.synopsis}
+                              onDone={(synopsis) => finishSynopsisEdit(sceneIdx, scene.id, synopsis)} />
                           ) : scene.synopsis ? (
                             <button
                               type="button"
                               className="scene-synopsis-text"
-                              onClick={() => startSynopsisEdit(scene.id, scene.synopsis)}
+                              onClick={() => startSynopsisEdit(scene.id)}
                               title={t('navigator.clickToEditSynopsis')}
                             >{highlightText(scene.synopsis, searchQuery)}</button>
                           ) : (
                             <button
                               type="button"
                               className="scene-synopsis-empty"
-                              onClick={() => startSynopsisEdit(scene.id, '')}
+                              onClick={() => startSynopsisEdit(scene.id)}
                             >{t('navigator.clickToAddSynopsis')}</button>
                           )}
                           {!isEditingSynopsis && (

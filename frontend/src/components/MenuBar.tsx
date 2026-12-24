@@ -268,6 +268,7 @@ import {
   FaExpandArrowsAlt,
   FaEyeSlash,
   FaListUl,
+  FaIndent,
   FaMap,
   FaClone,
   FaToggleOn,
@@ -516,6 +517,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     toggleBeatBoard,
     storyMapOpen,
     toggleStoryMap,
+    parallelOutlineOpen,
+    toggleParallelOutline,
     splitScreenOpen,
     toggleSplitScreen,
     splitScreenMode,
@@ -613,6 +616,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'toggleBeatBoard',
     'storyMapOpen',
     'toggleStoryMap',
+    'parallelOutlineOpen',
+    'toggleParallelOutline',
     'splitScreenOpen',
     'toggleSplitScreen',
     'splitScreenMode',
@@ -4147,6 +4152,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaTh />, ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
             { icon: <FaStream />, ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
             { icon: <FaListUl />, ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },
+            ...(workspaceDocksAvailable && viewLayout !== 'phone' ? [{ icon: <FaIndent />, ...check(parallelOutlineOpen, t('menu:view.parallelOutline')), title: t('menu:view.parallelOutlineTip'), action: toggleParallelOutline }] : []),
             { icon: <FaMap />, ...check(storyMapOpen, t('menu:view.storyMap')), title: t('menu:view.storyMapTip'), action: toggleStoryMap },
             {
               icon: <FaClone />, ...check(splitShown, t('menu:view.splitScreen')), children: [

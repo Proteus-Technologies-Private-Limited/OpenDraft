@@ -57,7 +57,8 @@ const ZoomControl: React.FC<Props> = ({ zoomStyle, label, className, editorMain 
         return;
       }
       const pagePx = pageWidthIn * 96;
-      const room = pane.clientWidth - FIT_GUTTER_PX;
+      const outline = pane.querySelector<HTMLElement>('.parallel-outline')?.offsetWidth ?? 0;
+      const room = pane.clientWidth - outline - FIT_GUTTER_PX;
       if (!(pagePx > 0) || !(room > 0)) {
         console.warn('[zoom] Fit width: nothing to measure', { pagePx, room });
         return;
