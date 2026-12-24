@@ -482,6 +482,7 @@
       "sceneHeadings": "Заголовки сцен",
       "action": "Действие",
       "parentheticals": "Ремарки",
+      "followDirections": "Следовать ремаркам (шёпотом, сердито)",
       "transitions": "Переходы",
       "characterNames": "Имена персонажей"
     },

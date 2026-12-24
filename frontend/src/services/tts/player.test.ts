@@ -16,15 +16,16 @@ const fixture = vi.hoisted(() => ({
   invoke: vi.fn(),
   lineIndexAt: vi.fn((_lines: unknown, _pos: number) => 0),
   engineGate: null as Promise<void> | null,
+  options: { rate: 1, followScript: false, followDirections: true },
   lines: [
     { index: 0, kind: 'action', speaker: null, from: 1, to: 12, spoken: 'First line', text: 'First line' },
     { index: 1, kind: 'dialogue', speaker: 'SARAH', from: 14, to: 30, spoken: 'Second line', text: 'Second line' },
-  ],
+  ] as { index: number; kind: string; speaker: string | null; direction?: string; from: number; to: number; spoken: string; text: string }[],
 }));
 vi.mock('../platform', () => ({ isTauri: () => true, getOS: () => 'android' }));
 vi.mock('../../i18n', () => ({ t: (key: string) => key }));
 vi.mock('../../stores/editorStore', () => ({ useEditorStore: { getState: () => ({ characterProfiles: [] }) } }));
-vi.mock('../../stores/voiceSettingsStore', () => ({ useVoiceSettingsStore: { getState: () => ({ options: { rate: 1, followScript: false } }) } }));
+vi.mock('../../stores/voiceSettingsStore', () => ({ useVoiceSettingsStore: { getState: () => ({ options: fixture.options }) } }));
 vi.mock('../../editor/extensions/TableReadHighlight', () => ({ tableReadPluginKey: 'read-highlight' }));
 vi.mock('./engines', () => ({
   activeEngineKind: () => fixture.kind,
@@ -93,6 +94,22 @@ describe('Table Read native queue integration', () => {
     player.resume(); await vi.advanceTimersByTimeAsync(0);
     await vi.waitFor(() => expect(store.getState().status).toBe('playing'));
     expect(fixture.invoke.mock.calls.filter(([, args]) => args.request.action === 'start')).toHaveLength(1);
+  });
+
+  it.each([true, false])('follows a parenthetical only while that is on (%s)', async (on) => {
+    fixture.options.followDirections = on;
+    fixture.lines[1].direction = 'shouting';
+    try {
+      player.play(editor, 0);
+      await vi.waitFor(() => expect(fixture.invoke.mock.calls.some(([, args]) => args.request.action === 'start')).toBe(true));
+      const [narration, speech] = fixture.invoke.mock.calls.find(([, args]) => args.request.action === 'start')![1].request.lines;
+      expect(narration).toMatchObject({ rate: 1, pitch: 1 });
+      expect(speech.pitch > 1).toBe(on);
+      expect(speech.rate > 1).toBe(on);
+    } finally {
+      fixture.options.followDirections = true;
+      delete fixture.lines[1].direction;
+    }
   });
 
   it('pauses on document edits and rebuilds the native snapshot on resume', async () => {

@@ -22,6 +22,7 @@ import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
 import type { TtsEngine, VoiceInfo } from './types';
 import { listenForLine, listeningSupported, lineOwner, ownedRanges, turnEnd } from './rehearsal';
+import { adjustmentFor } from './delivery';
 import { t } from '../../i18n';
 import { AndroidBackgroundRead, backgroundReadError, hasAndroidBackgroundRead, releaseAndroidBackgroundRead, type BackgroundState } from './androidBackground';
 
@@ -126,15 +127,21 @@ function plain(html: string | undefined): string {
     .trim();
 }
 
+/** The parenthetical directing a speech, unless the writer has turned that off. */
+function directionFor(line: ReadLine): string | undefined {
+  if (!(line.speaker && (line.kind === 'dialogue' || line.kind === 'lyrics'))) return undefined;
+  return useVoiceSettingsStore.getState().options.followDirections ? line.direction ?? undefined : undefined;
+}
+
 /**
  * How a line should be delivered: the parenthetical that directs it, and the
  * speech pattern on the character's profile. Only engines that take a
- * delivery instruction (Gemini) use it; it is never read aloud.
+ * delivery instruction (Gemini, OpenAI) use it; it is never read aloud.
  */
 function styleFor(line: ReadLine): string | undefined {
   if (!(line.speaker && (line.kind === 'dialogue' || line.kind === 'lyrics'))) return NARRATOR_STYLE;
   const profile = useEditorStore.getState().characterProfiles.find((p) => p.name === line.speaker);
-  const parts = [line.direction, plain(profile?.speechPattern)].filter((p): p is string => !!p);
+  const parts = [directionFor(line), plain(profile?.speechPattern)].filter((p): p is string => !!p);
   const style = parts.join('; ');
   return style ? style.slice(0, 300) : undefined;
 }
@@ -400,8 +407,10 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       const background = new AndroidBackgroundRead((state) => { if (alive()) syncNativeRead(state); });
       nativeRead = background;
       try {
-        await background.start(lines.map(line => ({ text: line.spoken, voice: voiceFor(line, casting), rate, pitch: 1,
-          gap: pauseAfter(line) })), i, offset);
+        await background.start(lines.map((line) => {
+          const adjust = adjustmentFor(directionFor(line));
+          return { text: line.spoken, voice: voiceFor(line, casting), rate: rate * adjust.rate, pitch: adjust.pitch, gap: pauseAfter(line) };
+        }), i, offset);
       } catch { throw new Error(backgroundReadError()); }
       return;
     }
@@ -459,6 +468,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
         rate,
         pitch: 1,
         style: styleFor(line),
+        direction: directionFor(line),
         lang: line.lang ?? null,
         signal: ac.signal,
         onWord: (s, e) => {
@@ -471,7 +481,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       if (eng.prefetch) {
         for (let k = 1; k <= PREFETCH_AHEAD && i + k < lines.length; k++) {
           const next = lines[i + k];
-          eng.prefetch(next.spoken, { voiceId: voiceFor(next, casting), rate, pitch: 1, style: styleFor(next) });
+          eng.prefetch(next.spoken, { voiceId: voiceFor(next, casting), rate, pitch: 1, style: styleFor(next), direction: directionFor(next) });
         }
       }
       await speaking;

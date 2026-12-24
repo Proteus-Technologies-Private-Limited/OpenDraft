@@ -444,6 +444,7 @@
       "sceneHeadings": "Scene headings",
       "action": "Action",
       "parentheticals": "Parentheticals",
+      "followDirections": "Act on parentheticals (whispering, angry)",
       "transitions": "Transitions",
       "characterNames": "Character names"
     },

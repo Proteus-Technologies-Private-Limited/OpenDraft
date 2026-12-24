@@ -463,6 +463,7 @@
       "sceneHeadings": "Cabeçalhos de cena",
       "action": "Ação",
       "parentheticals": "Parentéticos",
+      "followDirections": "Seguir os parentéticos (sussurrando, com raiva)",
       "transitions": "Transições",
       "characterNames": "Nomes dos personagens"
     },

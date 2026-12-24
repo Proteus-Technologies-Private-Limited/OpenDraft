@@ -37,6 +37,12 @@ export interface SpeakOptions {
    */
   style?: string;
   /**
+   * The parenthetical alone ("angry"), for engines that cannot take a
+   * delivery instruction and turn it into something they can do (see
+   * delivery.ts). Never spoken.
+   */
+  direction?: string;
+  /**
    * The language the line is marked as (BCP 47). Engines that choose among
    * installed voices use one that speaks it when the cast voice does not.
    */

@@ -17,6 +17,7 @@
  */
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { estimateDurationMs, WordClock } from './wordClock';
+import { adjustmentFor } from './delivery';
 import { isNoveltyVoice, voiceGender } from './voiceTraits';
 
 const VOICE_WAIT_MS = 2500;
@@ -139,6 +140,7 @@ export class WebSpeechEngine implements TtsEngine {
     const synth = window.speechSynthesis;
     const voice = voiceForLanguage(this.voices, this.findVoice(opts.voiceId) ?? null, opts.lang);
     const chunks = chunkText(text);
+    const adjust = adjustmentFor(opts.direction);
     let started = false;
 
     for (const chunk of chunks) {
@@ -151,8 +153,9 @@ export class WebSpeechEngine implements TtsEngine {
         } else if (opts.lang) {
           u.lang = opts.lang;
         }
-        u.rate = Math.min(4, Math.max(0.3, opts.rate));
-        u.pitch = Math.min(2, Math.max(0, opts.pitch));
+        u.rate = Math.min(4, Math.max(0.3, opts.rate * adjust.rate));
+        u.pitch = Math.min(2, Math.max(0, opts.pitch * adjust.pitch));
+        u.volume = adjust.volume;
         this.live = u;
 
         // Estimated words until the voice proves it reports its own.

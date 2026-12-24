@@ -444,6 +444,7 @@
       "sceneHeadings": "عنوان سکانس‌ها",
       "action": "توصیف",
       "parentheticals": "راهنماهای بازی",
+      "followDirections": "اجرای راهنماهای بازی (زمزمه، خشمگین)",
       "transitions": "گذارها",
       "characterNames": "نام شخصیت‌ها"
     },

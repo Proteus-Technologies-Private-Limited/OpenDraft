@@ -161,6 +161,16 @@
 
     <p>Scene headings are read the way a reader would say them: <em>INT. KITCHEN - NIGHT</em> is read &ldquo;Interior. Kitchen. Night.&rdquo; Names written in capitals are read as names rather than spelled out. The title page, notes and outline sections are never read.</p>
 
+    <h3 id="delivery">Parentheticals as directions</h3>
+    <p>A line is said the way its parenthetical asks: one marked <em>(whispering)</em> is whispered or read softly, and one marked <em>(angry)</em> sounds sharper. This works whether or not parentheticals are read aloud. How far a voice goes depends on where it comes from:</p>
+    <ul>
+      <li><strong>Google Gemini</strong> and OpenAI&rsquo;s <code>gpt-4o-mini-tts</code> are given the parenthetical itself, so any direction in any language can shape the line.</li>
+      <li><strong>ElevenLabs</strong> acts out common deliveries when the model is <code>eleven_v4</code> or <code>eleven_v3</code>. Choose the model in the Table Read Voices settings.</li>
+      <li><strong>Microsoft Azure Speech</strong> uses the speaking style that fits, on voices that have one.</li>
+      <li><strong>Every other voice</strong>, including the ones on your device, cannot act, so the line is read faster or slower, and where the voice allows it higher, lower or more quietly.</li>
+    </ul>
+    <p>Apart from the first group, Table Read looks for a delivery at the start of the parenthetical, or after a comma in it: whispering, quietly, shouting, angry, crying, sad, laughing, excited, happy, afraid, sarcastic, calm, tired, quickly, slowly and words like them, in English, Spanish, French or Portuguese. Others, such as <em>(to John)</em> or <em>(beat)</em>, leave the line as it is. To have every line read plainly, turn off <strong>Act on parentheticals</strong> in the options (&#9881;).</p>
+
     <h2 id="voices">Choosing Voices</h2>
 
     <p>Every character gets a voice automatically &mdash; a different one for each, as long as there are enough voices to go round, matched to the character&rsquo;s <strong>Gender</strong> where the profile gives one and the voice&rsquo;s gender is known.</p>
@@ -192,7 +202,7 @@
       <tbody>
         <tr><td><strong>Kokoro</strong></td><td>Free</td><td>Nothing. Runs on your own device, so the script is never sent anywhere. The first read downloads the voice model from Hugging Face: about 165&ndash;330 MB when your device&rsquo;s graphics chip can run it, which reads quickly, or about 90 MB on the processor, which is much slower than speech. English voices only.</td></tr>
         <tr><td><strong>Google Gemini</strong></td><td>Free tier, with daily limits</td><td>A Gemini API key from Google AI Studio. Gemini takes each character&rsquo;s parentheticals and <em>Speech Pattern</em> as directions for how to say their lines.</td></tr>
-        <tr><td><strong>OpenAI</strong></td><td>Paid</td><td>An OpenAI API key.</td></tr>
+        <tr><td><strong>OpenAI</strong></td><td>Paid</td><td>An OpenAI API key. With <code>gpt-4o-mini-tts</code>, parentheticals and <em>Speech Pattern</em> are directions, as with Gemini.</td></tr>
         <tr><td><strong>ElevenLabs</strong></td><td>Small free allowance</td><td>An ElevenLabs API key. The word highlight follows the audio exactly.</td></tr>
         <tr><td><strong>Microsoft Azure Speech</strong></td><td>500,000 characters a month free</td><td>A Speech resource key and its region (e.g. <code>eastus</code>) from the Azure portal.</td></tr>
         <tr><td><strong>OpenAI-compatible server</strong></td><td>Whatever your server costs</td><td>The address of a server that offers OpenAI&rsquo;s speech API &mdash; for example Kokoro-FastAPI, LocalAI or VoiceStudio on your own machine. VoiceStudio can clone a voice from a few seconds of speech, so a character can be read in your own voice: see <a href="https://open-draft.com/blog/table-read-in-your-own-voice-with-voicestudio.html" target="_blank" rel="noopener">Table Read in your own voice</a>. In the desktop and mobile apps, OpenDraft contacts the server itself, so it needs no CORS setup; in a browser, the server has to allow requests from the page&rsquo;s address.</td></tr>

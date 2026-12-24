@@ -58,7 +58,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
 // i18n-ignore-end
 
 export const OPENAI_MODELS = ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd'] as const;
-export const ELEVENLABS_MODELS = ['eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'] as const;
+export const ELEVENLABS_MODELS = ['eleven_multilingual_v2', 'eleven_v4', 'eleven_v3', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'] as const;
 export const GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'] as const;
 
 /** Which engine family reads the script on a platform that offers both. */
@@ -72,6 +72,8 @@ export interface TableReadOptions {
   readSceneHeadings: boolean;
   readAction: boolean;
   readParentheticals: boolean;
+  /** Say a line the way its parenthetical directs: "(whispering)", "(angry)". */
+  followDirections: boolean;
   readTransitions: boolean;
   /** Say the character's name before each speech, as a narrator would. */
   announceCharacters: boolean;
@@ -137,6 +139,7 @@ export const DEFAULT_TABLE_READ_OPTIONS: TableReadOptions = {
   readSceneHeadings: true,
   readAction: true,
   readParentheticals: false,
+  followDirections: true,
   readTransitions: true,
   announceCharacters: false,
   followScript: true,

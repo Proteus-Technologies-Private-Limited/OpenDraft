@@ -463,6 +463,7 @@
       "sceneHeadings": "Intitulés de scène",
       "action": "Action",
       "parentheticals": "Parenthèses",
+      "followDirections": "Suivre les parenthèses (en chuchotant, en colère)",
       "transitions": "Transitions",
       "characterNames": "Noms des personnages"
     },

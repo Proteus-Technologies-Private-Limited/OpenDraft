@@ -463,6 +463,7 @@
       "sceneHeadings": "Encabezados de escena",
       "action": "Acción",
       "parentheticals": "Acotaciones",
+      "followDirections": "Seguir las acotaciones (susurrando, enfadado)",
       "transitions": "Transiciones",
       "characterNames": "Nombres de personaje"
     },

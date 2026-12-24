@@ -444,6 +444,7 @@
       "sceneHeadings": "সিন হেডিং",
       "action": "অ্যাকশন",
       "parentheticals": "প্যারেনথেটিক্যাল",
+      "followDirections": "প্যারেনথেটিক্যাল অনুযায়ী বলুন (ফিসফিস, রাগ)",
       "transitions": "ট্রানজিশন",
       "characterNames": "চরিত্রের নাম"
     },

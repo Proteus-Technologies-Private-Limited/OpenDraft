@@ -444,6 +444,7 @@
       "sceneHeadings": "सीन हेडिंग",
       "action": "ॲक्शन",
       "parentheticals": "पॅरेन्थेटिकल",
+      "followDirections": "पॅरेन्थेटिकलप्रमाणे बोला (कुजबुजत, रागाने)",
       "transitions": "ट्रान्झिशन",
       "characterNames": "पात्रांची नावे"
     },
