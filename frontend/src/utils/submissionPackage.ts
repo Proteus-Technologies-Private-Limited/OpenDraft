@@ -13,7 +13,8 @@
  *
  * A stage script goes to theatres and contests instead: its letter is a cover
  * letter, and the playwright's production resume goes with it
- * (utils/playSubmission).
+ * (utils/playSubmission). A novel's package has a synopsis of its own and the
+ * opening chapters in place of the script (utils/novelSubmission).
  *
  * The details come from the project's properties and the title page, and the
  * writer can change them for this package.
@@ -386,6 +387,13 @@ export interface PackageFileNames {
   onePager: string;
   letter: string;
   resume: string;
+  synopsis: string;
+}
+
+export interface PackageKind {
+  play?: boolean;
+  /** A novel's files: their type, and what of the manuscript is sent ("First 3 Chapters"). */
+  novel?: { extension: string; opening: string } | null;
 }
 
 /**
@@ -393,20 +401,22 @@ export interface PackageFileNames {
  * anonymous), and the package named for its recipient when it has one. A play's
  * letter is a cover letter; the resume is the writer's, so it is named for them.
  */
-export function packageFileNames(details: SubmissionDetails, choices: Pick<SubmissionChoices, 'anonymous' | 'recipient'>, play = false): PackageFileNames {
+export function packageFileNames(details: SubmissionDetails, choices: Pick<SubmissionChoices, 'anonymous' | 'recipient'>, { play = false, novel = null }: PackageKind = {}): PackageFileNames {
   // sanitizeExportFilename names an empty string "Untitled"; a missing writer
   // or recipient is simply left out.
   const part = (name: string) => (name.trim() ? sanitizeExportFilename(name) : '');
   const title = sanitizeExportFilename(details.title);
   const author = choices.anonymous ? '' : part(details.author);
   const recipient = part(choices.recipient);
+  const named = `${title}${author ? ` - ${author}` : ''}`;
   // i18n-ignore: file names are written to disk, in the form the other exports use
   return {
     zip: `${title} - Submission Package${recipient ? ` - ${recipient}` : ''}.zip`,
-    script: `${title}${author ? ` - ${author}` : ''}.pdf`,
+    script: `${named}${novel?.opening ? ` - ${novel.opening}` : ''}.${novel?.extension ?? 'pdf'}`,
     onePager: `${title} - One-Page Summary.pdf`,
     letter: `${title} - ${play ? 'Cover' : 'Query'} Letter.txt`,
     resume: `${author || title} - Production Resume.pdf`,
+    synopsis: `${named} - Synopsis.${novel?.extension ?? 'pdf'}`,
   };
 }
 

@@ -5,7 +5,8 @@
  * page, and kept on the project when the writer asks), what to include, who it
  * is for, and the query letter to edit before saving. Everything chosen is
  * saved as one ZIP; see utils/submissionPackage. A stage script gets a cover
- * letter instead, and the playwright's production resume (utils/playSubmission).
+ * letter instead, and the playwright's production resume (utils/playSubmission);
+ * a novel gets a synopsis and its opening chapters (utils/novelSubmission).
  */
 import React, { useMemo, useState } from 'react';
 import type { JSONContent } from '@tiptap/react';
@@ -13,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import SubmissionDetailField from './SubmissionDetailField';
 import ProductionResumeEditor from './ProductionResumeEditor';
+import { NovelFileTypeChoice, OpeningChoice } from './NovelSubmissionOptions';
 import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
@@ -26,6 +28,11 @@ import {
   coverLetter, letterMinutes, loadResume, printedEntries, productionHistory, resumeDocument, saveResume, speakingCharacters, type ResumeEntry,
 } from '../utils/playSubmission';
 import {
+  isNovelTemplate, linesText, manuscriptWords, novelQueryLetter, openingDocument, openingFileLabel, openingText, synopsisDocument, withoutTextColours,
+  type NovelFileType, type Opening,
+} from '../utils/novelSubmission';
+import { withLineSpacing } from '../utils/lineSpacing';
+import {
   anonymousLayout, layoutHasOwnText, onePagerDocument, summaryLayout, titlePageOwnLines, writerNames, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
   submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
@@ -36,14 +43,19 @@ interface Props {
   doc: JSONContent;
   /** The reading copy's length: the script's pages without endnotes, which it leaves out. */
   pages: number;
+  /** Where each page ends, by block, for a novel's first pages (utils/novelSubmission). */
+  pageEnds: readonly number[];
   onClose: () => void;
 }
 
 const LONG_LETTER = 250;
 /** About what fits on one page with the greeting and the contact details. */
 const LONG_COVER_LETTER = 350;
+const LONG_NOVEL_LETTER = 450;
+/** About one single-spaced page, which is what most agents ask for. */
+const LONG_SYNOPSIS = 500;
 
-const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
+const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, pageEnds, onClose }) => {
   const { t } = useTranslation(['dialogs', 'common']);
   const { project, setProject, details, setDetail } = useSubmissionDetails(doc);
 
@@ -56,7 +68,15 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const [busy, setBusy] = useState(false);
   const [fontProgress, setFontProgress] = useState<FontProgress | null>(null);
 
-  const isPlay = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup === 'Stage');
+  const template = useFormattingTemplateStore((s) => s.getActiveTemplate());
+  const isPlay = template.scriptTypeGroup === 'Stage';
+  const isNovel = isNovelTemplate(template);
+  const [opening, setOpening] = useState<Opening>({ kind: 'chapters', count: 3 });
+  const [fileType, setFileType] = useState<NovelFileType>('docx');
+  const bookWords = useMemo(() => (isNovel ? manuscriptWords(doc) : 0), [isNovel, doc]);
+  /** What of the manuscript goes out: all of any other script. */
+  const sent = useMemo(() => (isNovel ? openingDocument(doc, opening, pageEnds) : doc), [isNovel, doc, opening, pageEnds]);
+  const sentWords = useMemo(() => (isNovel ? manuscriptWords(sent) : 0), [isNovel, sent]);
   const [resume, setResume] = useState<ResumeEntry[]>(loadResume);
   const changeResume = (entries: ResumeEntry[]) => {
     setResume(entries);
@@ -74,12 +94,20 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const resumeWanted = isPlay && choices.resume && !anonymous;
   const resumeOn = resumeWanted && printedEntries(resume).length > 0;
 
+  const synopsisOn = isNovel && choices.onePager && !!details?.synopsis.trim();
+  const synopsisWords = isNovel && details ? wordCount(details.synopsis) : 0;
+
   const playFacts = useMemo(
     () => (isPlay ? { minutes: letterMinutes(computeSceneTiming(doc).totalSeconds), characters: speakingCharacters(doc) } : null),
     [isPlay, doc],
   );
   const generated = useMemo(() => {
     if (!details) return '';
+    if (isNovel) {
+      return novelQueryLetter(details, {
+        recipient: choices.recipient, words: bookWords, synopsisIncluded: synopsisOn, opening: choices.script ? opening : null,
+      });
+    }
     if (!playFacts) return queryLetter(details, choices.recipient, pages);
     return coverLetter(details, {
       ...playFacts,
@@ -88,22 +116,22 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       scriptIncluded: choices.script,
       resumeIncluded: resumeOn,
     });
-  }, [details, playFacts, choices.recipient, choices.script, pages, resume, resumeOn]);
+  }, [details, playFacts, choices.recipient, choices.script, pages, resume, resumeOn, isNovel, bookWords, synopsisOn, opening]);
   const letter = letterEdited ?? generated;
   const words = wordCount(letter);
-  const longLetter = words > (isPlay ? LONG_COVER_LETTER : LONG_LETTER);
+  const longLetter = words > (isNovel ? LONG_NOVEL_LETTER : isPlay ? LONG_COVER_LETTER : LONG_LETTER);
   const pageLayout = useEditorStore((s) => s.pageLayout);
   const layout = useMemo(
     () => (details && anonymous ? anonymousLayout(pageLayout, details) : pageLayout),
     [details, anonymous, pageLayout],
   );
-  const nothing = !choices.script && !choices.onePager && !letterOn && !resumeOn;
+  const nothing = !choices.script && !(isNovel ? synopsisOn : choices.onePager) && !letterOn && !resumeOn;
   // What is left on a blind read's title page that may still name the writer some other way.
   const anonymousOwnLines = useMemo(
-    () => (details && anonymous && choices.script
+    () => (details && anonymous && choices.script && !(isNovel && fileType === 'txt')
       ? titlePageOwnLines(submissionScript(doc, { anonymous: true, contact: null, writerNames: writerNames(details) }, pageLayout))
       : 0),
-    [details, anonymous, choices.script, doc, pageLayout],
+    [details, anonymous, choices.script, doc, pageLayout, isNovel, fileType],
   );
 
   const save = async () => {
@@ -111,25 +139,59 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
     setBusy(true);
     try {
       const store = useEditorStore.getState();
-      const names = packageFileNames(details, { anonymous, recipient: choices.recipient }, isPlay);
+      const names = packageFileNames(details, { anonymous, recipient: choices.recipient }, {
+        play: isPlay,
+        novel: isNovel ? { extension: fileType, opening: openingFileLabel(opening) } : null,
+      });
       const { renderPDF } = await import('../utils/pdfExporter');
       const files: { name: string; data: Uint8Array | string }[] = [];
       const warnings: string[] = [];
-      if (choices.script) {
+      if (choices.script && isNovel && fileType === 'txt') {
+        files.push({ name: names.script, data: openingText(sent, details.title) });
+      } else if (choices.script) {
         const script = submissionScript(
-          doc,
-          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null, writerNames: writerNames(details) },
+          sent,
+          { anonymous, contact: !isNovel && !anonymous && choices.repContact && hasRep ? details.representation : null, writerNames: writerNames(details) },
           layout,
         );
         const options = readingCopyOptions(
           { documentFont: store.fontFamily, documentTitle: details.title, onFontProgress: setFontProgress },
-          choices.watermark && hasRecipient ? choices.recipient.trim() : null,
+          !isNovel && choices.watermark && hasRecipient ? choices.recipient.trim() : null,
         );
-        const { bytes, warning } = await renderPDF(script, details.title, layout, options);
-        files.push({ name: names.script, data: bytes });
-        if (warning) warnings.push(warning);
+        if (isNovel && fileType === 'docx') {
+          const { renderDocx } = await import('../utils/docxExporter');
+          files.push({
+            name: names.script,
+            data: await renderDocx(withoutTextColours(script), details.title, layout, {
+              documentFont: store.fontFamily, documentTitle: details.title, showRevisionMarks: false,
+            }),
+          });
+        } else {
+          const { bytes, warning } = await renderPDF(script, details.title, layout, options);
+          files.push({ name: names.script, data: bytes });
+          if (warning) warnings.push(warning);
+        }
       }
-      if (choices.onePager) {
+      if (synopsisOn) {
+        const synopsis = synopsisDocument(details, bookWords, anonymous);
+        // Single-spaced, unlike the manuscript, so it fits its page.
+        const options = {
+          documentFont: store.fontFamily, documentTitle: details.title, includeTitlePage: false, showRevisionMarks: false, template: withLineSpacing(template, 1),
+        };
+        if (fileType === 'txt') {
+          files.push({ name: names.synopsis, data: linesText(synopsis) });
+        } else if (fileType === 'docx') {
+          const { renderDocx } = await import('../utils/docxExporter');
+          files.push({ name: names.synopsis, data: await renderDocx(synopsis, details.title, summaryLayout(store.pageLayout), options) });
+        } else {
+          const { bytes, warning } = await renderPDF(synopsis, details.title, summaryLayout(store.pageLayout), {
+            ...options, textColors: false, onFontProgress: setFontProgress,
+          });
+          files.push({ name: names.synopsis, data: bytes });
+          if (warning) warnings.push(warning);
+        }
+      }
+      if (choices.onePager && !isNovel) {
         const { bytes, warning } = await renderPDF(onePagerDocument(details, anonymous, pages), details.title, summaryLayout(store.pageLayout), {
           documentFont: store.fontFamily, documentTitle: details.title, includeTitlePage: false, showRevisionMarks: false, textColors: false,
           onFontProgress: setFontProgress,
@@ -199,34 +261,46 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       >
         <div className="dialog-header" id="submission-title">{t('submission.title')}</div>
         <div className="dialog-body submission-body">
-          <p className="submission-intro">{isPlay ? t('submission.play.intro') : t('submission.intro')}</p>
+          <p className="submission-intro">{isNovel ? t('submission.novel.intro') : isPlay ? t('submission.play.intro') : t('submission.intro')}</p>
           {details && (
             <div className="submission-columns">
               <section className="submission-details" aria-labelledby="submission-about">
-                <h3 id="submission-about">{t('submission.about')}</h3>
+                <h3 id="submission-about">{isNovel ? t('submission.novel.about') : t('submission.about')}</h3>
                 <div className="props-grid">
                   {field('title')}
                   {field('author')}
                   {field('genre')}
                   {field('logline')}
                   {field('comparables', t('submission.field.comparablesHint'))}
-                  {field('synopsis')}
+                  {field('synopsis', isNovel ? t('submission.novel.synopsisHint') : undefined)}
                   {field('bio')}
                   {field('contact')}
-                  {field('representation', t('submission.field.representationHint'))}
+                  {!isNovel && field('representation', t('submission.field.representationHint'))}
                 </div>
-                {!details.logline.trim() && <p className="submission-note">{t('submission.needsLogline')}</p>}
+                {!details.logline.trim() && <p className="submission-note">{isNovel ? t('submission.novel.needsLogline') : t('submission.needsLogline')}</p>}
                 {project && check(saveToProject, setSaveToProject, t('submission.saveToProject'))}
               </section>
               <section className="submission-package" aria-labelledby="submission-include">
                 <h3 id="submission-include">{t('submission.include')}</h3>
-                {check(choices.script, (v) => choose('script', v), t('submission.script'))}
+                {check(choices.script, (v) => choose('script', v), isNovel ? t('submission.novel.opening') : t('submission.script'))}
+                {isNovel && (
+                  <OpeningChoice opening={opening} words={sentWords} whole={sent === doc} disabled={!choices.script} onChange={setOpening} />
+                )}
                 <div className="submission-sub">
                   {check(choices.anonymous, (v) => choose('anonymous', v), t('submission.anonymous'), !choices.script && !choices.onePager, t('submission.anonymousTip'))}
-                  {check(choices.repContact, (v) => choose('repContact', v), t('submission.repContact'), !choices.script || anonymous || !hasRep)}
-                  {check(choices.watermark, (v) => choose('watermark', v), t('submission.watermark'), !choices.script || !hasRecipient)}
+                  {!isNovel && check(choices.repContact, (v) => choose('repContact', v), t('submission.repContact'), !choices.script || anonymous || !hasRep)}
+                  {!isNovel && check(choices.watermark, (v) => choose('watermark', v), t('submission.watermark'), !choices.script || !hasRecipient)}
                 </div>
-                {check(choices.onePager, (v) => choose('onePager', v), t('submission.onePager'))}
+                {check(choices.onePager, (v) => choose('onePager', v), isNovel ? t('submission.field.synopsis') : t('submission.onePager'))}
+                {isNovel && choices.onePager && (
+                  <div className="submission-sub">
+                    <p className={!synopsisOn || synopsisWords > LONG_SYNOPSIS ? 'submission-note' : 'submission-hint'}>
+                      {synopsisOn ? t('submission.letterWords', { count: synopsisWords }) : t('submission.novel.synopsisEmpty')}
+                      {synopsisWords > LONG_SYNOPSIS ? ` · ${t('submission.novel.synopsisLong')}` : ''}
+                    </p>
+                  </div>
+                )}
+                {isNovel && (choices.script || synopsisOn) && <NovelFileTypeChoice value={fileType} onChange={setFileType} />}
                 {check(choices.letter, (v) => choose('letter', v), isPlay ? t('submission.play.letterOption') : t('submission.query'), anonymous)}
                 {isPlay && check(choices.resume, (v) => choose('resume', v), t('submission.play.resume'), anonymous)}
                 {resumeWanted && !resumeOn && <p className="submission-note">{t('submission.play.resumeEmpty')}</p>}
@@ -244,16 +318,16 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                     <div className="submission-letter-foot">
                       <span className={longLetter ? 'submission-note' : ''}>
                         {t('submission.letterWords', { count: words })}
-                        {longLetter ? ` · ${isPlay ? t('submission.play.letterLong') : t('submission.letterLong')}` : ''}
+                        {longLetter ? ` · ${isNovel ? t('submission.novel.letterLong') : isPlay ? t('submission.play.letterLong') : t('submission.letterLong')}` : ''}
                       </span>
                       {letterEdited !== null && (
                         <button type="button" onClick={() => setLetterEdited(null)}>{t('submission.rewrite')}</button>
                       )}
                     </div>
-                    {isPlay && <p className="submission-intro">{t('submission.play.letterTip')}</p>}
+                    {(isPlay || isNovel) && <p className="submission-intro">{isNovel ? t('submission.novel.letterTip') : t('submission.play.letterTip')}</p>}
                   </div>
                 )}
-                {anonymous && choices.script && layoutHasOwnText(layout) && (
+                {anonymous && choices.script && !(isNovel && fileType === 'txt') && layoutHasOwnText(layout) && (
                   <p className="submission-note">{t('submission.headerNote')}</p>
                 )}
                 {anonymousOwnLines > 0 && <p className="submission-note">{t('submission.titlePageNote')}</p>}

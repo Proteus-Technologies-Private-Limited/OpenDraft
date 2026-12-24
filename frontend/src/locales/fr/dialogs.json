@@ -331,6 +331,39 @@
       "letterOption": "Lettre de présentation (texte, à coller dans un e-mail)",
       "letter": "Lettre de présentation",
       "resume": "CV théâtral (PDF)"
+    },
+    "novel": {
+      "intro": "Ce que demande en général un agent littéraire : une lettre de présentation, un synopsis et le début du manuscrit, réunis dans un fichier ZIP. Chaque agent a ses exigences : vérifiez ses consignes.",
+      "about": "À propos du livre",
+      "opening": "Début du manuscrit",
+      "howMuch": "Quelle part du manuscrit",
+      "howMany": "Combien",
+      "amount": {
+        "chapters": "Premiers chapitres",
+        "pages": "Premières pages",
+        "whole": "Manuscrit complet"
+      },
+      "allOfIt": "Tout le manuscrit",
+      "synopsisHint": "Toute l’histoire en une page environ, fin comprise",
+      "synopsisLong": "La plupart des agents demandent une page, environ 500 mots.",
+      "synopsisEmpty": "Ajoutez un synopsis pour l’inclure.",
+      "needsLogline": "Ajoutez un pitch : la lettre est construite autour de lui.",
+      "fileType": "Type de fichier",
+      "asText": "Texte, à coller dans un e-mail ou un formulaire",
+      "letterLong": "Une lettre de présentation devrait tenir sur une page, soit 450 mots au plus environ.",
+      "letterTip": "Avant l’envoi, développez le pitch en un ou deux paragraphes sur l’histoire et ajoutez une ligne expliquant pourquoi vous avez choisi cet agent.",
+      "letterText": {
+        "intro": "Je cherche une représentation pour mon roman, {{title}}.",
+        "introGenre": "Je cherche une représentation pour {{title}}, un roman. Genre : {{genre}}.",
+        "words": "Il est terminé et compte environ {{words}} mots.",
+        "synopsisIncluded": "Un synopsis est joint.",
+        "included": {
+          "chapters": "Les premiers chapitres sont joints.",
+          "pages": "Les premières pages sont jointes.",
+          "whole": "Le manuscrit est joint."
+        },
+        "ask": "Puis-je vous envoyer le manuscrit complet ?"
+      }
     }
   },
   "pdfNotes": {

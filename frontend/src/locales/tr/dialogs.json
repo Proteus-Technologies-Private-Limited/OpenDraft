@@ -326,6 +326,39 @@
       "letterOption": "Tanıtım mektubu (e-postaya yapıştırmak için metin)",
       "letter": "Tanıtım mektubu",
       "resume": "Tiyatro özgeçmişi (PDF)"
+    },
+    "novel": {
+      "intro": "Bir edebiyat ajanının genellikle istedikleri: tanıtım mektubu, sinopsis ve müsveddenin başlangıcı, tek bir ZIP dosyasında. Her ajanın istekleri farklıdır, bu yüzden başvuru kurallarına bakın.",
+      "about": "Kitap hakkında",
+      "opening": "Müsveddenin başlangıcı",
+      "howMuch": "Müsveddenin ne kadarı",
+      "howMany": "Kaç tane",
+      "amount": {
+        "chapters": "İlk bölümler",
+        "pages": "İlk sayfalar",
+        "whole": "Müsveddenin tamamı"
+      },
+      "allOfIt": "Müsveddenin hepsi",
+      "synopsisHint": "Hikâyenin tamamı, sonu da dahil, yaklaşık bir sayfada",
+      "synopsisLong": "Çoğu ajan bir sayfa, yaklaşık 500 sözcük ister.",
+      "synopsisEmpty": "Eklemek için bir sinopsis yazın.",
+      "needsLogline": "Bir logline ekleyin: mektup onun etrafında kurulur.",
+      "fileType": "Dosya türü",
+      "asText": "E-postaya veya forma yapıştırmak için metin",
+      "letterLong": "Tanıtım mektubu bir sayfaya sığmalı, en fazla yaklaşık 450 sözcük.",
+      "letterTip": "Göndermeden önce logline’ı hikâye hakkında bir iki paragrafa genişletin ve bu ajanı neden seçtiğinize dair bir satır ekleyin.",
+      "letterText": {
+        "intro": "{{title}} adlı romanım için temsilci arıyorum.",
+        "introGenre": "{{title}} adlı romanım için temsilci arıyorum. Tür: {{genre}}.",
+        "words": "Roman tamamlandı ve yaklaşık {{words}} sözcük.",
+        "synopsisIncluded": "Sinopsis ektedir.",
+        "included": {
+          "chapters": "İlk bölümler ektedir.",
+          "pages": "İlk sayfalar ektedir.",
+          "whole": "Müsvedde ektedir."
+        },
+        "ask": "Müsveddenin tamamını size gönderebilir miyim?"
+      }
     }
   },
   "pdfNotes": {

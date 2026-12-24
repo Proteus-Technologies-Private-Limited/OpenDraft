@@ -331,6 +331,39 @@
       "letterOption": "Carta de apresentação (texto, para colar num e-mail)",
       "letter": "Carta de apresentação",
       "resume": "Currículo teatral (PDF)"
+    },
+    "novel": {
+      "intro": "O que um agente literário costuma pedir: uma carta de apresentação, uma sinopse e o começo do manuscrito, salvos juntos num arquivo ZIP. Cada agente pede algo diferente, então confira as regras de envio de cada um.",
+      "about": "Sobre o livro",
+      "opening": "Começo do manuscrito",
+      "howMuch": "Quanto do manuscrito",
+      "howMany": "Quantos",
+      "amount": {
+        "chapters": "Primeiros capítulos",
+        "pages": "Primeiras páginas",
+        "whole": "Manuscrito completo"
+      },
+      "allOfIt": "Todo o manuscrito",
+      "synopsisHint": "A história toda em cerca de uma página, com o final",
+      "synopsisLong": "A maioria dos agentes pede uma página, cerca de 500 palavras.",
+      "synopsisEmpty": "Adicione uma sinopse para incluí-la.",
+      "needsLogline": "Adicione uma logline: a carta é construída a partir dela.",
+      "fileType": "Tipo de arquivo",
+      "asText": "Texto, para colar num e-mail ou formulário",
+      "letterLong": "Uma carta de apresentação deve caber em uma página, no máximo cerca de 450 palavras.",
+      "letterTip": "Antes de enviar, desenvolva a logline em um ou dois parágrafos sobre a história e acrescente uma linha sobre por que escolheu este agente.",
+      "letterText": {
+        "intro": "Procuro representação para o meu romance, {{title}}.",
+        "introGenre": "Procuro representação para {{title}}, um romance. Gênero: {{genre}}.",
+        "words": "Está concluído e tem cerca de {{words}} palavras.",
+        "synopsisIncluded": "Uma sinopse está incluída.",
+        "included": {
+          "chapters": "Os primeiros capítulos estão incluídos.",
+          "pages": "As primeiras páginas estão incluídas.",
+          "whole": "O manuscrito está incluído."
+        },
+        "ask": "Posso enviar o manuscrito completo?"
+      }
     }
   },
   "pdfNotes": {

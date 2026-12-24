@@ -323,6 +323,7 @@ import RemoveElementsDialog from './RemoveElementsDialog';
 import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
+import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import DubbingPackDialog from './DubbingPackDialog';
@@ -1548,7 +1549,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
-  const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
@@ -3747,9 +3748,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 title: t('menu:file.exportSubmissionTip'),
                 action: () => {
                   if (!editor) return;
-                  // The reading copy prints no notes, so its length leaves out the endnote pages.
-                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setSubmission({ doc: exportJSON(editor), pages });
+                  // Paginated as it is sent: without suggestions, or the notes a reading copy leaves out.
+                  const doc = exportJSON(editor);
+                  const pagination = computeBreaks(editor.schema.nodeFromJSON(doc), useEditorStore.getState().pageLayout, activeTemplateHints());
+                  setSubmission({ doc, pages: pagination.pageCount, pageEnds: pageEndBlocks(pagination) });
                 },
                 disabled: !editor,
               },
@@ -6206,7 +6208,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
-      <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
+      <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
