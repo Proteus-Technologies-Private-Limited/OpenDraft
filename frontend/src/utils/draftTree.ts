@@ -227,3 +227,74 @@ export function storedDraftBlocks(content: unknown): JSONContent[] {
   if (!isRecord(content) || !isRecord(content[DRAFT_BLOCKS_KEY])) return [];
   return Object.values(content[DRAFT_BLOCKS_KEY]) as JSONContent[];
 }
+
+// ── Merging two copies ─────────────────────────────────────────────────────
+
+type Script = Record<string, unknown>;
+
+const liveOf = (script: Script): JSONContent => ({ type: 'doc', content: (script.content as JSONContent[] | undefined) ?? [] });
+
+/** A copy of the script with draft `id` as its document and every other draft put away as it stands. */
+function withDraftOpen(script: Script, tree: DraftTree, id: string, storedAs: string[]): Script {
+  const live = liveOf(script);
+  const next = switchDraft(tree, id, live);
+  // The open draft's own record is out of date by design; the same in every
+  // copy, it is no difference between them.
+  const drafts = next.drafts.map((d) => (d.id === id ? { ...d, blocks: storedAs } : d));
+  return { ...script, content: draftText(tree, id, live).content, ...draftTreeMetadata({ ...next, drafts }) };
+}
+
+export interface AlignedDrafts {
+  base: Script | null;
+  device: Script;
+  cloud: Script;
+  /** The draft the device has open, to open again once merged. */
+  open: string;
+}
+
+/**
+ * Two copies of a script with different drafts open hold different texts as
+ * their document, and merging those line by line would write one draft's
+ * changes into another. This opens the same draft in every copy first, so each
+ * draft is merged with itself. Null when there is nothing to do.
+ */
+export function alignDrafts(base: Script | null, device: Script, cloud: Script): AlignedDrafts | null {
+  const deviceTree = readDraftTree(device);
+  let cloudTree = readDraftTree(cloud);
+  const started = deviceTree ?? cloudTree;
+  if (!started) return null;
+  // A copy from before the script had drafts is its first draft.
+  const first = started.drafts[0];
+  const asFirst: DraftTree = { currentId: first.id, drafts: [{ ...first, blocks: [] }], blocks: {} };
+  const baseTree = base && (readDraftTree(base) ?? asFirst);
+  if (base && !readDraftTree(base) && deviceTree && cloudTree) {
+    // Both sides started drafts of the same script: its first draft is one draft.
+    const theirs = cloudTree.drafts[0].id;
+    const ours = (id: string) => (id === theirs ? first.id : id);
+    cloudTree = {
+      ...cloudTree,
+      currentId: ours(cloudTree.currentId),
+      drafts: cloudTree.drafts.map((d) => ({ ...d, id: ours(d.id), parentId: d.parentId && ours(d.parentId) })),
+    };
+  }
+  const trees = { device: deviceTree ?? asFirst, cloud: cloudTree ?? asFirst };
+  const all = [trees.device, trees.cloud, ...(baseTree ? [baseTree] : [])];
+  if (all.every((tree) => tree.currentId === trees.device.currentId)) return null;
+  const id = all.map((tree) => tree.currentId).find((candidate) => all.every((tree) => findDraft(tree, candidate)));
+  if (!id) return null;
+  const storedAs = findDraft(trees.device, id)!.blocks;
+  return {
+    base: base && baseTree && withDraftOpen(base, baseTree, id, storedAs),
+    device: withDraftOpen(device, trees.device, id, storedAs),
+    cloud: withDraftOpen(cloud, trees.cloud, id, storedAs),
+    open: trees.device.currentId,
+  };
+}
+
+/** A merged script with draft `id` open, if it still has it. */
+export function openDraftIn(script: Script, id: string): Script {
+  const tree = readDraftTree(script);
+  if (!tree || !findDraft(tree, id) || tree.currentId === id) return script;
+  const live = liveOf(script);
+  return { ...script, content: draftText(tree, id, live).content, ...draftTreeMetadata(switchDraft(tree, id, live)) };
+}

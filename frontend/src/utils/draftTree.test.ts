@@ -4,7 +4,7 @@ import {
   deleteDraft, draftRows, draftText, draftTreeMetadata, findDraft, firstDraft, nextNumber, readDraftTree,
   renameDraft, startDraft, switchDraft, type DraftTree,
 } from './draftTree';
-import { applyMerge, mergeScripts } from './scriptMerge';
+import { applyMerge, autoMerge, mergeScripts } from './scriptMerge';
 import { collectScratchIds } from './scratchRefs';
 import { collectAssetRefs } from '../services/snapshotAssets';
 import { useEditorStore } from '../stores/editorStore';
@@ -151,6 +151,58 @@ describe('saving the drafts with the script', () => {
       expect(draft.blocks.every((key) => merged.blocks[key])).toBe(true);
     }
     expect(merged.drafts.map((d) => d.name)).toContain('Three');
+  });
+
+  describe('merging copies with different drafts open', () => {
+    const save = (live: JSONContent, tree: DraftTree) => ({ ...live, ...draftTreeMetadata(tree) });
+    const one = doc('a', 'b', 'c');
+    const two = doc('a', 'b2', 'c', 'd2');
+    const typed = doc('a', 'b2', 'c', 'typed in two', 'd2');
+    /** Draft one put away, draft two being written. */
+    const started = () => {
+      const tree = firstDraft(one, 'One', at(0));
+      return startDraft(tree, tree.currentId, 'draft', 'Two', one, at(1));
+    };
+    const textsOf = (script: Record<string, unknown>) => {
+      const tree = readDraftTree(script)!;
+      return {
+        open: findDraft(tree, tree.currentId)!.name,
+        ...Object.fromEntries(tree.drafts.map((d) => [d.name, text(draftText(tree, d.id, script as JSONContent))])),
+      };
+    };
+
+    it('keeps what was typed in the draft it was typed in', () => {
+      const tree = started();
+      const back = save(one, switchDraft(tree, tree.drafts[0].id, two));
+      const base = save(two, tree);
+      const writing = save(typed, tree);
+      expect(textsOf(autoMerge(base, back, writing)!)).toEqual({ open: 'One', One: text(one), Two: text(typed) });
+      expect(textsOf(autoMerge(base, writing, back)!)).toEqual({ open: 'Two', One: text(one), Two: text(typed) });
+    });
+
+    it('does so when one side has started a new draft', () => {
+      const tree = started();
+      const third = startDraft(tree, tree.currentId, 'draft', 'Three', two, at(2));
+      expect(textsOf(autoMerge(save(two, tree), save(two, third), save(typed, tree))!))
+        .toEqual({ open: 'Three', One: text(one), Two: text(typed), Three: text(two) });
+    });
+
+    it('does so when the script had no drafts before', () => {
+      const tree = started();
+      const edited = doc('a', 'b', 'c', 'typed in one');
+      expect(textsOf(autoMerge(one, save(two, tree), edited)!)).toEqual({ open: 'Two', One: text(edited), Two: text(two) });
+      // Each side started its own second draft: one first draft, two others.
+      const theirs = firstDraft(one, 'One', at(0));
+      const other = startDraft(theirs, theirs.currentId, 'draft', 'Other', one, at(3));
+      expect(textsOf(autoMerge(one, save(two, tree), save(edited, other))!))
+        .toEqual({ open: 'Two', One: text(one), Two: text(two), Other: text(edited) });
+    });
+
+    it('asks when both changed the same draft', () => {
+      const tree = started();
+      const changed = switchDraft(tree, tree.drafts[0].id, doc('a', 'b2 mine', 'c', 'd2'));
+      expect(autoMerge(save(two, tree), save(one, changed), save(typed, tree))).toBeNull();
+    });
   });
 
   it('renames only the draft asked for', () => {

@@ -31,7 +31,7 @@ import type { JSONContent } from '@tiptap/core';
 import { prepareReviewSave, restoreReviewContent, REVIEW_SNAPSHOT_KEY } from './reviewSave';
 import { jsonBlockText } from './nodeText';
 import { PLUGIN_DATA_KEY } from './pluginData';
-import { DRAFT_BLOCKS_KEY } from './draftTree';
+import { alignDrafts, DRAFT_BLOCKS_KEY, openDraftIn } from './draftTree';
 
 export type ScriptContent = Record<string, unknown>;
 export type MergeSide = 'device' | 'cloud';
@@ -84,6 +84,8 @@ export interface ScriptMergeResult {
   twoWay: boolean;
   /** Device and cloud are already the same. */
   identical: boolean;
+  /** The draft to have open once merged, when the copies had different ones (utils/draftTree). */
+  openDraft?: string;
 }
 
 // ── Canonical comparison ───────────────────────────────────────────────────
@@ -588,9 +590,9 @@ function restored(content: ScriptContent | null | undefined): ScriptContent | nu
 export function mergeScripts(
   base: ScriptContent | null | undefined, device: ScriptContent, cloud: ScriptContent,
 ): ScriptMergeResult {
-  const b = restored(base);
-  const d = restored(device) ?? {};
-  const c = restored(cloud) ?? {};
+  const own = { base: restored(base), device: restored(device) ?? {}, cloud: restored(cloud) ?? {} };
+  const aligned = alignDrafts(own.base, own.device, own.cloud);
+  const { base: b, device: d, cloud: c } = aligned ?? own;
   const twoWay = !b;
   const conflicts: MergeConflict[] = [];
   const counts = { device: 0, cloud: 0 };
@@ -599,7 +601,8 @@ export function mergeScripts(
   return {
     segments, conflicts, metadata, twoWay,
     autoFromDevice: counts.device, autoFromCloud: counts.cloud,
-    identical: same(d, c),
+    identical: same(own.device, own.cloud),
+    ...(aligned ? { openDraft: aligned.open } : {}),
   };
 }
 
@@ -661,7 +664,8 @@ export function applyMerge(result: ScriptMergeResult, choices: Record<string, Me
   }
   // An empty document still needs one block to open in the editor.
   const content = body.length ? body : [{ type: 'sceneHeading', content: [] }];
-  return prepareReviewSave({ type: 'doc', ...metadata, content });
+  const merged = { type: 'doc', ...metadata, content };
+  return prepareReviewSave(result.openDraft ? openDraftIn(merged, result.openDraft) as typeof merged : merged);
 }
 
 /** Merge without asking: the merged script when nothing conflicts, else null. */
