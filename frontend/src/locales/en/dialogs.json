@@ -223,6 +223,51 @@
       "type": "Query package",
       "status": "Prepared",
       "notes": "Files: {{files}}"
+    },
+    "play": {
+      "intro": "What a theatre or a contest usually asks for: the script as a PDF, a one-page summary, a cover letter and your production resume, saved together in one ZIP file.",
+      "resumeTitle": "Production Resume",
+      "resumeHint": "Kept on this device and used for every play you send. It prints with the newest first, and each play’s productions together under its title.",
+      "resumeEmpty": "Add at least one entry with a title to include the resume.",
+      "letterLong": "A cover letter should fit on one page.",
+      "letterTip": "Before you send it, add a line on why the play suits this theatre.",
+      "column": {
+        "section": "Section",
+        "kind": "Type",
+        "where": "Theatre, publisher or school",
+        "year": "Year",
+        "title": "Title"
+      },
+      "entry": "Entry {{number}}",
+      "add": "+ Add Entry",
+      "remove": "Remove entry",
+      "section": {
+        "fullLength": "Full-Length Plays",
+        "short": "Short Plays",
+        "award": "Awards and Honours",
+        "publication": "Publications",
+        "education": "Education and Training",
+        "other": "Teaching and Other Work"
+      },
+      "kind": {
+        "production": "Production",
+        "workshop": "Workshop",
+        "reading": "Reading"
+      },
+      "letterText": {
+        "intro": "I’m submitting {{title}} for your consideration.",
+        "introGenre": "I’m submitting {{title}} ({{genre}}) for your consideration.",
+        "runningTime": "Running time: about {{minutes}} min",
+        "characters": "Speaking characters: {{number}}",
+        "history": "Production history: {{history}}",
+        "scriptIncluded": "The script is included.",
+        "resumeIncluded": "My production resume is included.",
+        "thanks": "Thank you for your time."
+      },
+      "logType": "Play submission",
+      "letterOption": "Cover letter (text, to paste into an email)",
+      "letter": "Cover letter",
+      "resume": "Production resume (PDF)"
     }
   },
   "pdfNotes": {

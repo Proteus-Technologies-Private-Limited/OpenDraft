@@ -11,6 +11,10 @@
  * - A query letter as plain text, to paste into an email: the first email
  *   carries the letter, not attachments.
  *
+ * A stage script goes to theatres and contests instead: its letter is a cover
+ * letter, and the playwright's production resume goes with it
+ * (utils/playSubmission).
+ *
  * The details come from the project's properties and the title page, and the
  * writer can change them for this package.
  */
@@ -45,6 +49,8 @@ export interface SubmissionChoices {
   script: boolean;
   onePager: boolean;
   letter: boolean;
+  /** The playwright's production resume, for a stage script. */
+  resume: boolean;
   /** No writer anywhere: title page, summary or file names. */
   anonymous: boolean;
   /** The representative's contact details in place of the writer's on the title page. */
@@ -379,13 +385,15 @@ export interface PackageFileNames {
   script: string;
   onePager: string;
   letter: string;
+  resume: string;
 }
 
 /**
  * The files' names: the script as "Title - Writer.pdf" (the title alone when
- * anonymous), and the package named for its recipient when it has one.
+ * anonymous), and the package named for its recipient when it has one. A play's
+ * letter is a cover letter; the resume is the writer's, so it is named for them.
  */
-export function packageFileNames(details: SubmissionDetails, choices: Pick<SubmissionChoices, 'anonymous' | 'recipient'>): PackageFileNames {
+export function packageFileNames(details: SubmissionDetails, choices: Pick<SubmissionChoices, 'anonymous' | 'recipient'>, play = false): PackageFileNames {
   // sanitizeExportFilename names an empty string "Untitled"; a missing writer
   // or recipient is simply left out.
   const part = (name: string) => (name.trim() ? sanitizeExportFilename(name) : '');
@@ -397,7 +405,8 @@ export function packageFileNames(details: SubmissionDetails, choices: Pick<Submi
     zip: `${title} - Submission Package${recipient ? ` - ${recipient}` : ''}.zip`,
     script: `${title}${author ? ` - ${author}` : ''}.pdf`,
     onePager: `${title} - One-Page Summary.pdf`,
-    letter: `${title} - Query Letter.txt`,
+    letter: `${title} - ${play ? 'Cover' : 'Query'} Letter.txt`,
+    resume: `${author || title} - Production Resume.pdf`,
   };
 }
 
@@ -409,13 +418,13 @@ export async function packageZip(files: { name: string; data: Uint8Array | strin
 }
 
 /** The line the project's submission log gets for this package. */
-export function submissionLogEntry(recipient: string, files: string[], date: Date, id: string): SubmissionEntry {
+export function submissionLogEntry(recipient: string, files: string[], date: Date, id: string, play = false): SubmissionEntry {
   const pad = (n: number) => String(n).padStart(2, '0');
   return {
     id,
     date: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
     submitted_to: recipient.trim(),
-    type: t('dialogs:submission.log.type'),
+    type: play ? t('dialogs:submission.play.logType') : t('dialogs:submission.log.type'),
     status: t('dialogs:submission.log.status'),
     notes: t('dialogs:submission.log.notes', { files: files.join(', ') }),
   };

@@ -223,6 +223,51 @@
       "type": "Başvuru paketi",
       "status": "Hazırlandı",
       "notes": "Dosyalar: {{files}}"
+    },
+    "play": {
+      "intro": "Bir tiyatronun veya yarışmanın genellikle istedikleri: PDF olarak senaryo, tek sayfalık özet, tanıtım mektubu ve tiyatro özgeçmişiniz, tek bir ZIP dosyasında.",
+      "resumeTitle": "Tiyatro özgeçmişi",
+      "resumeHint": "Bu cihazda saklanır ve gönderdiğiniz her oyun için kullanılır. En yeniler önce basılır, her oyunun yapımları adının altında toplanır.",
+      "resumeEmpty": "Özgeçmişi eklemek için adı olan en az bir kayıt ekleyin.",
+      "letterLong": "Tanıtım mektubu bir sayfaya sığmalıdır.",
+      "letterTip": "Göndermeden önce oyunun bu tiyatroya neden uygun olduğunu anlatan bir satır ekleyin.",
+      "column": {
+        "section": "Bölüm",
+        "kind": "Tür",
+        "where": "Tiyatro, yayınevi veya okul",
+        "year": "Yıl",
+        "title": "Başlık"
+      },
+      "entry": "Kayıt {{number}}",
+      "add": "+ Kayıt ekle",
+      "remove": "Kaydı kaldır",
+      "section": {
+        "fullLength": "Uzun oyunlar",
+        "short": "Kısa oyunlar",
+        "award": "Ödüller",
+        "publication": "Yayınlar",
+        "education": "Eğitim",
+        "other": "Öğretmenlik ve diğer işler"
+      },
+      "kind": {
+        "production": "Yapım",
+        "workshop": "Atölye",
+        "reading": "Okuma"
+      },
+      "letterText": {
+        "intro": "Değerlendirmeniz için gönderiyorum: {{title}}.",
+        "introGenre": "Değerlendirmeniz için gönderiyorum: {{title}} ({{genre}}).",
+        "runningTime": "Süre: yaklaşık {{minutes}} dk",
+        "characters": "Konuşan karakterler: {{number}}",
+        "history": "Yapım geçmişi: {{history}}",
+        "scriptIncluded": "Senaryo ektedir.",
+        "resumeIncluded": "Tiyatro özgeçmişim ektedir.",
+        "thanks": "Zaman ayırdığınız için teşekkür ederim."
+      },
+      "logType": "Oyun başvurusu",
+      "letterOption": "Tanıtım mektubu (e-postaya yapıştırmak için metin)",
+      "letter": "Tanıtım mektubu",
+      "resume": "Tiyatro özgeçmişi (PDF)"
     }
   },
   "pdfNotes": {
