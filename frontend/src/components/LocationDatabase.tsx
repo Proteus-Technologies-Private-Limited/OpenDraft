@@ -1,7 +1,8 @@
 /**
  * Location Profiles: the project's locations, and one location at a time on
- * three tabs — Details (images, what it looks like, its looks, aliases and
- * tags), Production (address, contact, availability, notes) and Scenes.
+ * four tabs — Details (images, what it looks like, its looks, aliases and
+ * tags), Production (address, contact, availability, notes), Scenes, and Map
+ * (a picture of the area with other locations pinned on it).
  *
  * The Scenes tab is the cross-view "one location, all scenes with their
  * settings": for each scene set there, which look it shows, how the place
@@ -21,6 +22,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
 import { useLocationStore } from '../stores/locationStore';
 import { api, type LocationEntry, type LocationLook } from '../services/api';
+import { openExternal } from '../services/platform';
 import { showToast } from './Toast';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
@@ -30,6 +32,7 @@ import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneD
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
 import { DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs } from './StoryPanelParts';
+import LocationMapView from './LocationMapView';
 import Select from './Select';
 import { confirmAction } from '../utils/confirmAction';
 import { PanelPopoutButton } from './PanelPopout';
@@ -39,8 +42,8 @@ interface Props {
   style?: React.CSSProperties;
 }
 
-type LocationTab = 'details' | 'production' | 'scenes';
-const LOCATION_TABS: readonly LocationTab[] = ['details', 'production', 'scenes'];
+type LocationTab = 'details' | 'production' | 'scenes' | 'map';
+const LOCATION_TABS: readonly LocationTab[] = ['details', 'production', 'scenes', 'map'];
 const TYPES: readonly LocationEntry['type'][] = ['interior', 'exterior', 'both'];
 
 /**
@@ -365,6 +368,14 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
     jumpToPanel('characters', 'location-db');
   };
 
+  /** The address on OpenStreetMap, in the browser: sent only when the writer asks. */
+  const showOnMap = (address: string) => {
+    const query = encodeURIComponent(singleLine(address).trim());
+    openExternal(`https://www.openstreetmap.org/search?query=${query}`).catch((err: unknown) => {
+      console.error('[locations] could not open the map', err);
+    });
+  };
+
   // ── The list ──
 
   const list = (
@@ -591,6 +602,11 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
         <div className="sp-field">
           <label className="sp-label" htmlFor={`loc-addr-${loc.id}`}>{t('locations.address')}</label>
           <DraftText id={`loc-addr-${loc.id}`} value={loc.address} onCommit={(v) => void save(loc.id, { address: v })} />
+          {loc.address.trim() && (
+            <button type="button" className="sp-link-btn" title={t('locations.showOnMapTitle')} onClick={() => showOnMap(loc.address)}>
+              {t('locations.showOnMap')}
+            </button>
+          )}
         </div>
         <div className="sp-field">
           <label className="sp-label" htmlFor={`loc-contact-${loc.id}`}>{t('locations.contact')}</label>
@@ -735,12 +751,31 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
             { id: 'details', label: t('locations.tab.details') },
             { id: 'production', label: t('locations.tab.production') },
             { id: 'scenes', label: <>{t('locations.tab.scenes')}<span className="sp-tab-count">{count}</span></> },
+            { id: 'map', label: t('locations.tab.map') },
           ]}
         />
         <div className="sp-body">
           {tab === 'details' && renderDetails(loc)}
           {tab === 'production' && renderProduction(loc)}
           {tab === 'scenes' && renderScenes(loc)}
+          {tab === 'map' && projectId && (
+            <LocationMapView
+              key={loc.id}
+              projectId={projectId}
+              location={loc}
+              locations={locations}
+              scenesByLocation={scenesByLocation}
+              getUrl={getAssetUrl}
+              imageMissing={!!loc.map && !!knownAssetIds && !knownAssetIds.has(loc.map.imageAssetId)}
+              onSave={(map) => {
+                // A picture just uploaded is not in the list of assets read before it.
+                setKnownAssetIds((prev) => (prev && map.imageAssetId ? new Set(prev).add(map.imageAssetId) : prev));
+                return save(loc.id, { map });
+              }}
+              onOpenLocation={(id, next) => { setSelectedId(id); setTab(next); }}
+              onOpenScene={openScene}
+            />
+          )}
         </div>
       </div>
     );

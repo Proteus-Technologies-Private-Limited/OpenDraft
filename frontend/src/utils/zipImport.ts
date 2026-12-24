@@ -16,7 +16,7 @@ import type { CloudRequestScope } from '../services/cloudApi';
 import { getApiBase } from '../config';
 import { useSettingsStore } from '../stores/settingsStore';
 import type { ArchiveManifest, AssetIndexEntry, HistoryEntry, LeftOut, VersionScript } from './zipExport';
-import { sanitizeLocations } from './locationData';
+import { remapPins, sanitizeLocations } from './locationData';
 import { uuid } from './uuid';
 import { t } from '../i18n';
 import { remapBoardAssets } from './visualBoards';
@@ -67,6 +67,11 @@ export function deviceZipImportClient(): ZipImportClient {
       const created: string[] = [];
       try {
         for (const location of locations) created.push((await api.createLocation(projectId, location)).id);
+        // Each was given an id of its own, so the pins on a map are pointed at those.
+        const newIds = new Map(locations.map((l, i) => [l.id, created[i]]));
+        for (const { id, map } of locations) {
+          if (map?.pins.length) await api.updateLocation(projectId, newIds.get(id)!, { map: remapPins(map, (pin) => newIds.get(pin)) });
+        }
       } catch (err) {
         for (const id of created) await api.deleteLocation(projectId, id).catch(() => {});
         throw err;
@@ -429,6 +434,7 @@ function remapLocation(location: LocationEntry, idMap: Map<string, string>): Loc
     imageAssetIds: location.imageAssetIds.map(to),
     ...(location.imageAlts ? { imageAlts: remapAltMap(location.imageAlts, to) } : {}),
     looks: location.looks.map((look) => (look.imageAssetId ? { ...look, imageAssetId: to(look.imageAssetId) } : look)),
+    ...(location.map ? { map: { ...location.map, imageAssetId: to(location.map.imageAssetId) } } : {}),
   };
 }
 

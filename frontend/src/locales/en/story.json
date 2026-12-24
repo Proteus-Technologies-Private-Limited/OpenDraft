@@ -351,7 +351,8 @@
     "tab": {
       "details": "Details",
       "production": "Production",
-      "scenes": "Scenes"
+      "scenes": "Scenes",
+      "map": "Map"
     },
     "noProject": "Save the script into a project to keep location profiles.",
     "new": "New",
@@ -391,7 +392,24 @@
     "noCostumeSet": "no costume set",
     "pronunciation": "Pronunciation",
     "pronunciationPlaceholder": "How to say the name, e.g. THLAN-vire",
-    "pronunciationHint": "Table Read says the name this way wherever it appears."
+    "pronunciationHint": "Table Read says the name this way wherever it appears.",
+    "showOnMap": "Show on a map",
+    "showOnMapTitle": "Look this address up on OpenStreetMap, in your browser",
+    "map": {
+      "help": "Add a picture of the area, such as a town plan, a floor plan or a map of your story’s world, then pin your other locations on it.",
+      "missing": "This map’s picture was removed from the project. Choose another and its pins come back.",
+      "imageName": "Map of {{name}}",
+      "onMapOf": "Shown on:",
+      "addPin": "Pin a location…",
+      "moving": "Click where {{name}} is on the map, or drag its pin. The arrow keys move it too.",
+      "openLocation": "Open location",
+      "openMap": "Open its map",
+      "move": "Move pin",
+      "removePin": "Remove pin",
+      "replace": "Replace picture",
+      "remove": "Remove map",
+      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project."
+    }
   },
   "tags": {
     "title": "Production Tags",

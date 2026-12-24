@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: November 2, 2026**
+**Last updated: December 24, 2026**
 
 ## Overview
 
@@ -27,6 +27,8 @@ Core writing works offline. **Real-time collaboration** and enabled add-ons can 
 - A session joined by **invite code** is end-to-end encrypted: the script, names, notes and cursors are encrypted on the participants' devices, and the server passes them on without being able to read them. It holds the session in memory only and writes none of it to disk. The server can still see each participant's IP address, how many people are in the session, whether each may edit, and when and how much data is sent. The host's app also sends a random id that it keeps on the device, so the server can limit how many codes one person has in use. Anyone who obtains a code can join until it is revoked.
 - Sessions joined by invite link are encrypted on the way to the server, but the server can read them while the session is open.
 - Collaboration is entirely optional — core writing features work without any network connection. Optional add-ons may connect to services described below.
+
+**Show on a map**, under a location's address, opens that address on **openstreetmap.org** in your browser. The address is sent only when you click it.
 
 ### Optional add-ons
 

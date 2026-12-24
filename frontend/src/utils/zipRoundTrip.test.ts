@@ -58,10 +58,10 @@ vi.mock('../config', async (importOriginal) => ({
   getApiBase: () => cloud.base,
 }));
 
-const { ApiError } = await import('../services/api');
+const { ApiError, api } = await import('../services/api');
 type LocationEntry = import('../services/api').LocationEntry;
 const { buildProjectZip: writeArchive, scanProject, dedup } = await import('./zipExport');
-const { importProjectArchive, openProjectArchive, groupScriptFiles, remapAssets, cloudZipImportClient, measureArchive } = await import('./zipImport');
+const { importProjectArchive, openProjectArchive, groupScriptFiles, remapAssets, cloudZipImportClient, deviceZipImportClient, measureArchive } = await import('./zipImport');
 
 type ExportClient = Parameters<typeof scanProject>[1];
 type ImportClient = Parameters<typeof importProjectArchive>[1];
@@ -378,6 +378,24 @@ describe('a complete project archive', () => {
     const [restored] = target.locations.get(result.projectId)!;
     const newId = [...target.assets.get(result.projectId)!.keys()][0];
     expect(restored).toMatchObject({ name: 'HARBOUR', notes: 'Bring torches.', imageAssetIds: [newId], looks: [{ name: 'Night', imageAssetId: newId }] });
+  });
+
+  it('carries a location\'s map, its picture and pins pointed at the new records', async () => {
+    const source = makeBackend();
+    const pid = await seedProject(source);
+    const map = { imageAssetId: 'asset-1', pins: [{ locationId: 'loc-LIGHTHOUSE', x: 0.2, y: 0.4 }] };
+    source.locations.set(pid, [{ ...location('HARBOUR', []), map }, location('LIGHTHOUSE', [])]);
+    // On the device each location is made anew, under an id of its own.
+    const stored: LocationEntry[] = [];
+    Object.assign(api, {
+      createLocation: async (_: string, data: LocationEntry) => { stored.push({ ...data, id: `new-${data.name}` }); return stored[stored.length - 1]; },
+      updateLocation: async (_: string, id: string, patch: Partial<LocationEntry>) => Object.assign(stored.find((l) => l.id === id)!, patch),
+    });
+    const target = makeBackend();
+    target.restoreLocations = deviceZipImportClient().restoreLocations!;
+    const { result } = await roundTrip(source, pid, target);
+    const newId = [...target.assets.get(result.projectId)!.keys()][0];
+    expect(stored[0].map).toEqual({ imageAssetId: newId, pins: [{ locationId: 'new-LIGHTHOUSE', x: 0.2, y: 0.4 }] });
   });
 
   it('says when this storage cannot hold the locations', async () => {

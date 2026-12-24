@@ -8,11 +8,53 @@
  * come out with the same name, so keep the two in step.
  */
 import { cleanAltMap } from './altText';
-import type { LocationEntry, LocationLook } from '../services/api';
+import type { LocationEntry, LocationLook, LocationMap, LocationPin } from '../services/api';
 
 /** How to say the name, kept only when there is one. */
 const pronunciationOf = (raw: unknown): { pronunciation?: string } =>
   typeof raw === 'string' && raw.trim() ? { pronunciation: raw.trim() } : {};
+
+/**
+ * A location's map, left off when it has no picture. A pin needs a location and
+ * a place on the picture, and a location is pinned once. The backend applies
+ * the same rule (location_service._clean_map).
+ */
+const mapOf = (raw: unknown): { map?: LocationMap } => {
+  if (!raw || typeof raw !== 'object') return {};
+  const r = raw as Record<string, unknown>;
+  const imageAssetId = text(r.imageAssetId);
+  if (!imageAssetId) return {};
+  const pins: LocationPin[] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(r.pins) ? r.pins : []) {
+    if (!item || typeof item !== 'object') continue;
+    const { locationId, x, y } = item as Record<string, unknown>;
+    if (typeof locationId !== 'string' || !locationId || seen.has(locationId)) continue;
+    if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    seen.add(locationId);
+    pins.push({ locationId, x: onMap(x), y: onMap(y) });
+  }
+  return { map: { imageAssetId, pins } };
+};
+
+/** A position kept on the picture. */
+export const onMap = (n: number): number => Math.min(1, Math.max(0, n));
+
+/** The locations whose map shows this one. */
+export function mapsShowing(locations: readonly LocationEntry[], id: string): LocationEntry[] {
+  return locations.filter((l) => l.map?.pins.some((p) => p.locationId === id));
+}
+
+/** A map with its pins pointed at the ids their locations were given on import. */
+export function remapPins(map: LocationMap, to: (locationId: string) => string | undefined): LocationMap {
+  return {
+    ...map,
+    pins: map.pins.flatMap((p) => {
+      const locationId = to(p.locationId);
+      return locationId ? [{ ...p, locationId }] : [];
+    }),
+  };
+}
 
 /** A location's alt text map, left off when it describes nothing, so older files read the same. */
 const altsOf = (raw: unknown): { imageAlts?: ReturnType<typeof cleanAltMap> } => {
@@ -177,6 +219,7 @@ export function buildLocation(
     ...pronunciationOf(payload.pronunciation),
     aliases: nameList(payload.aliases),
     looks: cleanLooks(payload.looks),
+    ...mapOf(payload.map),
     created_at: now,
     updated_at: now,
   };
@@ -212,6 +255,10 @@ export function applyLocationUpdate(
   }
   if (payload.aliases !== undefined) next.aliases = nameList(payload.aliases);
   if (payload.looks !== undefined) next.looks = cleanLooks(payload.looks);
+  if (payload.map !== undefined) {
+    delete next.map;
+    Object.assign(next, mapOf(payload.map));
+  }
   if (typeof payload.name === 'string') {
     const name = normalizeLocationName(payload.name);
     if (name) next.name = name;
@@ -258,6 +305,7 @@ export function sanitizeLocations(raw: unknown): LocationEntry[] {
       ...pronunciationOf(r.pronunciation),
       aliases: nameList(r.aliases),
       looks: cleanLooks(r.looks),
+      ...mapOf(r.map),
       created_at: text(r.created_at),
       updated_at: text(r.updated_at),
     });

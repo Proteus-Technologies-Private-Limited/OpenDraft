@@ -313,8 +313,24 @@ export interface LocationEntry {
   pronunciation?: string;
   /** The looks scenes choose between; a scene with none chosen shows the one its time of day names. */
   looks: LocationLook[];
+  /** A map of the area, with the places on it. Absent = none. */
+  map?: LocationMap;
   created_at: string;
   updated_at: string;
+}
+
+/** A picture of an area (a town plan, a fantasy world, a floor plan) with other locations pinned on it. */
+export interface LocationMap {
+  /** The project asset that shows the area. '' in an update takes the map off. */
+  imageAssetId: string;
+  pins: LocationPin[];
+}
+
+/** Where a location is on a map, as fractions of the picture from its top left corner. */
+export interface LocationPin {
+  locationId: string;
+  x: number;
+  y: number;
 }
 
 export interface DemoInfo {
