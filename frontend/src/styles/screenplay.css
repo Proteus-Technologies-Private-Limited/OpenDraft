@@ -18379,6 +18379,17 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
   .book-details-dialog .pdf-export-field input { flex: none; }
 }
 
+/* File → Export → Book → Serial Chapters */
+.serial-chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fd-border); }
+.serial-chapter {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 10px 0; border-bottom: 1px solid var(--fd-border);
+}
+.serial-chapter-about { display: flex; flex-direction: column; gap: 2px; flex: 1 1 14em; min-width: 0; }
+.serial-chapter-title { font-size: 14px; color: var(--fd-text); overflow-wrap: anywhere; }
+.serial-chapter-warning { color: var(--fd-error-text); }
+.book-export-text > label { color: var(--fd-text-muted); }
+
 /* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
 .teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
 .teleprompter-controls {

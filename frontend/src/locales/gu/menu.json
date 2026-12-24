@@ -242,6 +242,8 @@
     "exportWebPage": "વેબ પૃષ્ઠ (.html)",
     "exportBook": "પુસ્તક (EPUB અથવા છાપવા માટે PDF)…",
     "exportBookTip": "આ હસ્તપ્રતને ઈ-બુક અથવા છાપવા તૈયાર PDF તરીકે પ્રકાશિત કરો",
+    "serialChapters": "ધારાવાહિક પ્રકરણો (Substack, Royal Road)…",
+    "serialChaptersTip": "આ હસ્તપ્રત એક-એક પ્રકરણ કરીને હપ્તાવાર પ્રકાશિત કરતી સાઇટ પર કૉપિ કરો",
     "exportDubbing": "સંવાદ યાદી અને ડબિંગ પૅક…",
     "exportDubbingTip": "સબટાઇટલ અને ડબિંગ માટે ટાઇમકોડ સાથે દરેક લાઇન, નામોની શબ્દાવલિ અને રેકોર્ડિંગની સ્ક્રિપ્ટ",
     "bookDetails": "પુસ્તકની વિગતો (ONIX, JSON-LD)…",

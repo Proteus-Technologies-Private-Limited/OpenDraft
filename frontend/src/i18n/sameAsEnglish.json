@@ -291,7 +291,8 @@
     "format:pageSetup.pages",
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
-    "tools:bookDetails.description"
+    "tools:bookDetails.description",
+    "tools:serial.site"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -369,6 +370,7 @@
     "tools:authorship.minutes",
     "tools:authorship.row.checkIns",
     "tools:goals.sprint.title",
+    "tools:serial.site",
     "tools:sides.modes.sides",
     "tools:sides.tag",
     "tools:statistics.timing.total"

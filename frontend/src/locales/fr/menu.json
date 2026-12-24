@@ -247,6 +247,8 @@
     "exportWebPage": "Page web (.html)",
     "exportBook": "Livre (EPUB ou PDF pour l'impression)…",
     "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer",
+    "serialChapters": "Chapitres en feuilleton (Substack, Royal Road)…",
+    "serialChaptersTip": "Copier ce manuscrit chapitre par chapitre vers un site qui publie en feuilleton",
     "exportDubbing": "Liste des dialogues et dossier de doublage…",
     "exportDubbingTip": "Chaque réplique avec ses timecodes, un glossaire des noms et un script à enregistrer, pour le sous-titrage et le doublage",
     "bookDetails": "Fiche du livre (ONIX, JSON-LD)…",
