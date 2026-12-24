@@ -18566,6 +18566,10 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .dialog-fieldset { border: 1px solid var(--fd-border); border-radius: 4px; padding: 6px 10px 8px; margin: 8px 0 0; }
 .dialog-fieldset legend { padding: 0 4px; font-size: 12px; color: var(--fd-text-muted); }
 .dialog-fieldset label { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.dialog-fieldset label.is-disabled { color: var(--fd-text-muted); opacity: .6; }
+.remove-formatting-all { font-weight: 600; border-bottom: 1px solid var(--fd-border); margin-bottom: 4px; }
+.remove-formatting-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); column-gap: 16px; }
+.remove-formatting-dialog .dialog-primary:disabled { opacity: .5; cursor: default; }
 
 /* ── Settings: help in the same place as on every other screen ── */
 

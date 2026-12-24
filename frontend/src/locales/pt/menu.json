@@ -356,6 +356,8 @@
     "draftStyle": "Estilo do rascunho…",
     "draftStyleTip": "Alterne entre um rascunho spec e um rascunho de produção em um só passo",
     "removeFormatting": "Remover formatação",
+    "removeFormattingMenu": "Remover formatação…",
+    "allFormatting": "Toda a formatação",
     "removeFormattingTip": "Remove negrito, itálico, sublinhado, realce, cor, tamanho e fonte da seleção, ou da linha inteira quando nada está selecionado. Notas, etiquetas e marcas de revisão ficam."
   },
   "view": {

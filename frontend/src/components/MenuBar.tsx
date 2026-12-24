@@ -88,7 +88,8 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
-import { removeFormattingTransaction } from '../editor/removeFormatting';
+import { formattingPresent } from '../editor/removeFormatting';
+import RemoveFormattingDialog from './RemoveFormattingDialog';
 import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
@@ -1961,12 +1962,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
   /** Format → Remove Formatting (editor/removeFormatting). */
+  const removeFormattingOpen = useEditorStore((s) => s.removeFormattingOpen);
+  const setRemoveFormattingOpen = useEditorStore((s) => s.setRemoveFormattingOpen);
   const handleRemoveFormatting = () => {
     if (!editor) return;
-    const tr = removeFormattingTransaction(editor.state, { suggesting });
-    if (tr) editor.view.dispatch(tr);
-    if (suggesting) showToast(t('menu:toasts.removeFormattingSuggesting'), 'info');
-    else if (!tr) showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    if (formattingPresent(editor.state).size > 0) {
+      setRemoveFormattingOpen(true);
+      return;
+    }
+    showToast(t('menu:toasts.noFormattingToRemove'), 'info');
     editor.commands.focus();
   };
 
@@ -4032,7 +4036,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         {
-          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          icon: <FaEraser />, label: t('menu:format.removeFormattingMenu'), title: t('menu:format.removeFormattingTip'),
           action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
@@ -5471,6 +5475,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.20.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.21.0</div>
+              <ul className="about-list">
+                <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
+              </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
                 <li><strong>Manuscripts and Books</strong> &mdash; Write a novel or a short story: the format picker has a new <em>Prose</em> group with <em>Manuscript</em> and <em>Short Story</em>, both in standard manuscript format. Chapters start a new page and appear in the Navigator, Index Cards and Outline, paragraphs are double-spaced with an indented first line, and the title page can show a word count that keeps itself up to date. <em>File &rarr; Export &rarr; Book (EPUB or Print PDF)&hellip;</em> publishes a manuscript as an e-book or a print-ready PDF in a trade size, with a title page, copyright page, contents and running heads.</li>
@@ -6081,6 +6089,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
     {diagnosticsOpen && (

@@ -46,6 +46,7 @@ import { showToast } from './Toast';
 import { removeScriptNoteMarks } from '../editor/scriptNoteMarks';
 import { pendingTagForRange } from '../utils/annotationSelection';
 import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
+import { formattingPresent } from '../editor/removeFormatting';
 import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
 import { pickerColors, revisionSequenceFor } from '../editor/revisionColors';
@@ -175,7 +176,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   overrideSelection,
   isCollabGuest = false,
 }) => {
-  const { t } = useTranslation(['editor', 'common', 'tools']);
+  const { t } = useTranslation(['editor', 'common', 'tools', 'menu']);
   useEditorTransactions(editor);
   const setGrammarRuleEnabled = useEditorStore((s) => s.setGrammarRuleEnabled);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -422,6 +423,16 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const handleStrike = () => { editor.chain().focus().toggleStrike().run(); onClose(); };
   const handleSubscript = () => { editor.chain().focus().toggleSubscript().run(); onClose(); };
   const handleSuperscript = () => { editor.chain().focus().toggleSuperscript().run(); onClose(); };
+  /** Choose which styles come off the selection (RemoveFormattingDialog, drawn by the menu bar). */
+  const handleRemoveFormatting = () => {
+    if (!editor.isEditable) { onClose(); return; }
+    // A long-press passes its own selection; the dialog reads the editor's.
+    const { from, to, empty } = savedSelection.current;
+    if (overrideSelection && !empty) editor.commands.setTextSelection({ from, to });
+    if (formattingPresent(editor.state).size > 0) useEditorStore.getState().setRemoveFormattingOpen(true);
+    else showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    onClose();
+  };
   const caseDisabled = !hasSelection || locked.textTransform || !editor.isEditable;
   const handleCase = (mode: CaseTransform | 'toggle') => {
     if (caseDisabled) { onClose(); return; }
@@ -973,6 +984,10 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
             </div>
             <div className={`ctx-item${caseDisabled ? ' ctx-disabled' : ''}`} onClick={() => { if (!caseDisabled) handleCase('capitalize'); }}>
               <span>{t('contextMenu.capitalizeWords')}</span>
+            </div>
+            <div className="ctx-separator" />
+            <div className={`ctx-item${editor.isEditable ? '' : ' ctx-disabled'}`} onClick={handleRemoveFormatting}>
+              <span>{t('menu:format.removeFormattingMenu')}</span>
             </div>
           </CtxSubmenu>
         )}
