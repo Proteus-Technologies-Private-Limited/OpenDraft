@@ -189,7 +189,9 @@
     "previewLimit": "نمایش {{shown}} از {{total}} ردیف — خروجی همه را دربر می‌گیرد.",
     "exportCsv": "خروجی CSV…",
     "exportPdf": "خروجی PDF…",
-    "picture": "تصویر"
+    "picture": "تصویر",
+    "show": "نمایش",
+    "everything": "همه"
   },
   "pdfExport": {
     "untitledScene": "سکانس بدون عنوان",
@@ -676,7 +678,14 @@
     "notes": "یادداشت‌ها",
     "notesPlaceholder": "ساعت حضور، هوا، پارکینگ، نزدیک‌ترین بیمارستان…",
     "none": "هیچ.",
-    "moveToDay": "انتقال به روز…"
+    "moveToDay": "انتقال به روز…",
+    "unit": "گروه",
+    "secondUnit": "گروه دوم",
+    "allUnits": "همهٔ گروه‌ها",
+    "scenesFrom": "صحنه‌ها از",
+    "thisScript": "همین فیلمنامه",
+    "readingEpisode": "در حال خواندن فیلمنامه…",
+    "episodeFailed": "«{{title}}» خوانده نشد."
   },
   "insertText": {
     "noLine": "اول مکان‌نما را در سطری از فیلم‌نامه بگذارید.",

@@ -702,6 +702,9 @@
       "episode": "Episode",
       "episodes": "Episodes",
       "locations": "Locations"
+    },
+    "departments": {
+      "description": "What each department brings to each scene of every episode, in shooting order."
     }
   },
   "projectRename": {

@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} पैकी {{shown}} ओळी दाखवत आहे — एक्स्पोर्टमध्ये सर्व असतात.",
     "exportCsv": "CSV एक्स्पोर्ट करा…",
     "exportPdf": "PDF एक्स्पोर्ट करा…",
-    "picture": "चित्र"
+    "picture": "चित्र",
+    "show": "दाखवा",
+    "everything": "सर्व काही"
   },
   "pdfExport": {
     "untitledScene": "शीर्षकहीन सीन",
@@ -676,7 +678,14 @@
     "notes": "टिपा",
     "notesPlaceholder": "कॉलच्या वेळा, हवामान, पार्किंग, जवळचे रुग्णालय…",
     "none": "काहीही नाही.",
-    "moveToDay": "दुसऱ्या दिवशी हलवा…"
+    "moveToDay": "दुसऱ्या दिवशी हलवा…",
+    "unit": "युनिट",
+    "secondUnit": "दुसरे युनिट",
+    "allUnits": "सर्व युनिट",
+    "scenesFrom": "कुठली दृश्ये",
+    "thisScript": "ही स्क्रिप्ट",
+    "readingEpisode": "स्क्रिप्ट वाचत आहे…",
+    "episodeFailed": "“{{title}}” वाचता आली नाही."
   },
   "insertText": {
     "noLine": "आधी स्क्रिप्टच्या एखाद्या ओळीत कर्सर ठेवा.",

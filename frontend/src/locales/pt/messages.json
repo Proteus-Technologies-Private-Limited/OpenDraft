@@ -303,7 +303,8 @@
         "pages": "Páginas",
         "cast": "Elenco"
       },
-      "banner": "Faixa"
+      "banner": "Faixa",
+      "mainUnit": "Unidade principal"
     },
     "dayOutOfDays": {
       "label": "Dias de trabalho do elenco (Day Out of Days)",
@@ -498,6 +499,24 @@
       "columns": {
         "scene": "Cena",
         "follows": "Depois de"
+      }
+    },
+    "departments": {
+      "label": "Decupagem por departamento",
+      "description": "O que cada departamento leva para cada cena, na ordem de filmagem. Escolha um departamento para exportar só a lista dele.",
+      "columns": {
+        "department": "Departamento",
+        "shootDay": "Dia de filmagem"
+      },
+      "names": {
+        "art": "Arte e ambientação",
+        "costume": "Figurino",
+        "makeup": "Cabelo e maquiagem",
+        "stunts": "Dublês e intimidade",
+        "camera": "Câmera e maquinária",
+        "sound": "Som e música",
+        "transport": "Transporte",
+        "production": "Produção"
       }
     }
   },

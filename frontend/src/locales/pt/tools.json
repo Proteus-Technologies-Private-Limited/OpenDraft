@@ -200,7 +200,9 @@
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagem"
+    "picture": "Imagem",
+    "show": "Mostrar",
+    "everything": "Tudo"
   },
   "pdfExport": {
     "untitledScene": "Cena sem título",
@@ -710,7 +712,14 @@
     "notes": "Observações",
     "notesPlaceholder": "Chamadas, clima, estacionamento, o hospital mais próximo…",
     "none": "Nenhum.",
-    "moveToDay": "Mover para outro dia…"
+    "moveToDay": "Mover para outro dia…",
+    "unit": "Unidade",
+    "secondUnit": "2ª unidade",
+    "allUnits": "Todas as unidades",
+    "scenesFrom": "Cenas de",
+    "thisScript": "Este roteiro",
+    "readingEpisode": "Lendo o roteiro…",
+    "episodeFailed": "Não foi possível ler “{{title}}”."
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",

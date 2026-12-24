@@ -12,6 +12,15 @@
  * "Company move" or "Lunch". A banner sits in `sceneIds` as `banner:<id>`, so
  * it keeps its place as scenes move around it, and its text is in `banners`.
  *
+ * Days belong to a unit: the main unit, or one named on the day ("2nd Unit").
+ * Days of two units can share a date, and each unit counts its own days.
+ *
+ * A day can hold scenes of the project's other episodes, so a series shot in
+ * blocks has one schedule. Such a scene sits in `sceneIds` as `episode:<id>`,
+ * with a copy of what a strip shows in `episodeScenes`: the schedule reads and
+ * exports without opening the other script. The copies are brought up to date
+ * when the schedule is opened in the project (utils/scheduleEpisodes).
+ *
  * It is not written to .fdx or .fountain: `sceneUid` does not survive either
  * format, so a schedule carried through one would point at no scene. An
  * import starts with none (resetStoresForImport).
@@ -32,19 +41,83 @@ export interface ShootDay {
   callTime?: string;
   /** Free text for the call sheet: crew calls, weather, the nearest hospital. */
   notes?: string;
+  /** The unit that shoots the day; absent for the main unit. */
+  unit?: string;
+  /** The other episodes' scenes on the day, by their id in `sceneIds`. */
+  episodeScenes?: Record<string, EpisodeScene>;
+}
+
+/** What the schedule keeps of a scene from another of the project's scripts. */
+export interface EpisodeScene {
+  scriptId: string;
+  /** The script's title. */
+  episode: string;
+  /** The heading's stable id in that script, when it has one. */
+  uid: string | null;
+  number: string;
+  heading: string;
+  prefix: string;
+  location: string;
+  timeOfDay: string;
+  eighths: number;
+  cast: string[];
+  /** The scene was not in the script when it was last read. */
+  gone?: true;
 }
 
 const BANNER = 'banner:';
 export const isBanner = (id: string): boolean => id.startsWith(BANNER);
 export const newBannerId = (): string => `${BANNER}${uuid()}`;
 
-const KNOWN_FIELDS = new Set(['id', 'label', 'date', 'sceneIds', 'banners', 'callTime', 'notes']);
+const EPISODE = 'episode:';
+export const isEpisodeScene = (id: string): boolean => id.startsWith(EPISODE);
+
+/** What a day calls its unit: "" for the main unit, however that was typed. */
+export function cleanUnit(raw: unknown): string {
+  const unit = typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ') : '';
+  return /^main( unit)?$/i.test(unit) ? '' : unit;
+}
+/** Two spellings of a unit that differ only in case are one unit. */
+export const unitKey = (unit: string | undefined): string => (unit ?? '').toLowerCase();
+
+/** The units with a day on the schedule, the main unit ("") first, then in schedule order. */
+export function scheduleUnits(days: readonly ShootDay[]): string[] {
+  const units = new Map<string, string>([['', '']]);
+  for (const day of days) if (!units.has(unitKey(day.unit))) units.set(unitKey(day.unit), day.unit ?? '');
+  return [...units.values()];
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+function readEpisodeScene(raw: unknown): EpisodeScene | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Record<string, unknown>;
+  if (!str(s.scriptId) || !str(s.heading)) return null;
+  return {
+    scriptId: str(s.scriptId), episode: str(s.episode), uid: str(s.uid) || null, number: str(s.number), heading: str(s.heading),
+    prefix: str(s.prefix), location: str(s.location), timeOfDay: str(s.timeOfDay),
+    eighths: typeof s.eighths === 'number' && s.eighths > 0 ? Math.round(s.eighths) : 1,
+    cast: Array.isArray(s.cast) ? s.cast.filter((c): c is string => typeof c === 'string' && !!c) : [],
+    ...(s.gone === true ? { gone: true as const } : {}),
+  };
+}
+
+const KNOWN_FIELDS = new Set(['id', 'label', 'date', 'sceneIds', 'banners', 'callTime', 'notes', 'unit', 'episodeScenes']);
 
 /** A schedule as a file or a collaborator sent it, made safe to use. */
 export function normalizeSchedule(raw: unknown): ShootDay[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const days: ShootDay[] = [];
+  // Read from every day first: a version without episode scenes moves the id to another day and leaves the scene behind.
+  const episodes = new Map<string, EpisodeScene>();
+  for (const day of raw) {
+    const held = (day as Partial<ShootDay> | null)?.episodeScenes;
+    for (const [id, value] of Object.entries(held && typeof held === 'object' ? held : {})) {
+      const scene = isEpisodeScene(id) ? readEpisodeScene(value) : null;
+      if (scene) episodes.set(id, scene);
+    }
+  }
   for (const day of raw) {
     if (!day || typeof day !== 'object') continue;
     const d = day as Record<string, unknown>;
@@ -56,6 +129,8 @@ export function normalizeSchedule(raw: unknown): ShootDay[] {
     const texts = d.banners && typeof d.banners === 'object' ? d.banners as Record<string, unknown> : {};
     const banners: Record<string, string> = {};
     for (const b of sceneIds.filter(isBanner)) banners[b] = typeof texts[b] === 'string' ? texts[b] as string : '';
+    const episodeScenes = Object.fromEntries(sceneIds.flatMap((s) => (episodes.has(s) ? [[s, episodes.get(s)!]] : [])));
+    const unit = cleanUnit(d.unit);
     // Fields this version does not know are kept, so an older app saving a newer file loses nothing.
     const unknown = Object.fromEntries(Object.entries(d).filter(([key]) => !KNOWN_FIELDS.has(key)));
     days.push({
@@ -67,12 +142,14 @@ export function normalizeSchedule(raw: unknown): ShootDay[] {
       ...(Object.keys(banners).length ? { banners } : {}),
       ...(typeof d.callTime === 'string' && /^\d{2}:\d{2}$/.test(d.callTime) ? { callTime: d.callTime } : {}),
       ...(typeof d.notes === 'string' && d.notes ? { notes: d.notes } : {}),
+      ...(unit ? { unit } : {}),
+      ...(Object.keys(episodeScenes).length ? { episodeScenes } : {}),
     });
   }
   return days;
 }
 
-export const newShootDay = (): ShootDay => ({ id: uuid(), label: '', date: '', sceneIds: [] });
+export const newShootDay = (unit = ''): ShootDay => ({ id: uuid(), label: '', date: '', sceneIds: [], ...(unit ? { unit } : {}) });
 
 /** The schedule with the scene on `dayId`, at the end, and off any other day. */
 export function assignScene(days: ShootDay[], sceneId: string, dayId: string | null): ShootDay[] {
@@ -85,9 +162,11 @@ export function assignScene(days: ShootDay[], sceneId: string, dayId: string | n
 /**
  * The schedule with the strip (a scene or a banner) put on `dayId` just before
  * `beforeId`, or at the end of the day when that is null or not on it. A null
- * day takes a scene off the schedule; a banner taken off a day is gone.
+ * day takes a scene off the schedule; a banner taken off a day is gone. A
+ * banner's text and an episode scene's copy go with it from day to day;
+ * `episode` is the copy of an episode's scene not on the schedule yet.
  */
-export function placeStrip(days: ShootDay[], stripId: string, dayId: string | null, beforeId: string | null): ShootDay[] {
+export function placeStrip(days: ShootDay[], stripId: string, dayId: string | null, beforeId: string | null, episode?: EpisodeScene): ShootDay[] {
   const from = days.find((d) => d.sceneIds.includes(stripId));
   // Dropped on itself, or just before the strip it already precedes: nothing moves.
   if (from && from.id === dayId && beforeId !== null) {
@@ -97,6 +176,7 @@ export function placeStrip(days: ShootDay[], stripId: string, dayId: string | nu
   if (from && from.id === dayId && beforeId === null && from.sceneIds[from.sceneIds.length - 1] === stripId) return days;
   if (!from && dayId === null) return days;
   const text = isBanner(stripId) ? from?.banners?.[stripId] ?? '' : null;
+  const copy = episode ?? from?.episodeScenes?.[stripId];
   return days.map((day) => {
     const ids = day.sceneIds.filter((s) => s !== stripId);
     let banners = day.banners;
@@ -112,8 +192,20 @@ export function placeStrip(days: ShootDay[], stripId: string, dayId: string | nu
     const next: ShootDay = { ...day, sceneIds: ids };
     if (banners && Object.keys(banners).length) next.banners = banners;
     else delete next.banners;
+    if (copy) {
+      const episodeScenes = { ...day.episodeScenes };
+      if (day.id === dayId) episodeScenes[stripId] = copy;
+      else delete episodeScenes[stripId];
+      if (Object.keys(episodeScenes).length) next.episodeScenes = episodeScenes;
+      else delete next.episodeScenes;
+    }
     return next;
   });
+}
+
+/** The schedule with a scene of another episode, not on it yet, put on `dayId` before `beforeId` or at its end. */
+export function placeEpisodeScene(days: ShootDay[], scene: EpisodeScene, dayId: string, beforeId: string | null): ShootDay[] {
+  return placeStrip(days, `${EPISODE}${uuid()}`, dayId, beforeId, scene);
 }
 
 /** Move one item of a list by `delta` places, staying inside it. */
@@ -138,14 +230,20 @@ export interface ScheduleScene {
   eighths: number;
   /** Who is in the scene, speaking or not. */
   cast: string[];
+  /** The title of the episode it is from, when that is not the script the schedule is in. */
+  episode?: string;
 }
 
+/** A scene's number, with its episode when it is from another script. */
+export const sceneLabel = (scene: Pick<ScheduleScene, 'number' | 'episode'>): string =>
+  (scene.episode ? `${scene.episode} · ${scene.number}` : scene.number);
+
 /** A row of a day as the stripboard shows it: a scene's strip, or a banner. */
-export type DayStrip = { kind: 'scene'; scene: ScheduleScene } | { kind: 'banner'; id: string; text: string };
+export type DayStrip = { kind: 'scene'; id: string; scene: ScheduleScene } | { kind: 'banner'; id: string; text: string };
 
 export interface ScheduledDay {
   day: ShootDay;
-  /** Its place in the schedule, from 1. */
+  /** Its place among its unit's days, from 1. */
   number: number;
   scenes: ScheduleScene[];
   /** The scenes and banners in shooting order. */
@@ -159,18 +257,50 @@ export interface ScheduledDay {
 export function layOutSchedule(days: ShootDay[], scenes: ScheduleScene[]): { days: ScheduledDay[]; unscheduled: ScheduleScene[] } {
   const byUid = new Map(scenes.filter((s) => s.uid).map((s) => [s.uid as string, s]));
   const placed = new Set<string>();
-  const laidOut = days.map((day, i) => {
+  const counted = new Map<string, number>();
+  const laidOut = days.map((day) => {
+    const number = (counted.get(unitKey(day.unit)) ?? 0) + 1;
+    counted.set(unitKey(day.unit), number);
     const found: ScheduleScene[] = [];
     const strips: DayStrip[] = [];
     const missing: string[] = [];
     for (const id of day.sceneIds) {
       if (isBanner(id)) { strips.push({ kind: 'banner', id, text: day.banners?.[id] ?? '' }); continue; }
-      const scene = byUid.get(id);
-      if (scene) { found.push(scene); strips.push({ kind: 'scene', scene }); placed.add(id); } else missing.push(id);
+      const copy = day.episodeScenes?.[id];
+      const scene = copy && !copy.gone ? episodeStrip(copy) : byUid.get(id);
+      if (scene) { found.push(scene); strips.push({ kind: 'scene', id, scene }); placed.add(id); } else missing.push(id);
     }
-    return { day, number: i + 1, scenes: found, strips, missing, eighths: found.reduce((n, s) => n + s.eighths, 0) };
+    return { day, number, scenes: found, strips, missing, eighths: found.reduce((n, s) => n + s.eighths, 0) };
   });
   return { days: laidOut, unscheduled: scenes.filter((s) => !s.uid || !placed.has(s.uid)) };
+}
+
+const episodeStrip = (s: EpisodeScene): ScheduleScene => ({
+  uid: null, number: s.number, heading: s.heading, location: s.location, timeOfDay: s.timeOfDay,
+  prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode,
+});
+
+/**
+ * The schedule as days on the calendar, for what counts people's days: two
+ * units shooting on one date are one day. A schedule with one unit keeps its
+ * days as they are listed. With more, days go by date; one without a date
+ * stays beside its own unit's days.
+ */
+export function calendarDays(days: readonly ScheduledDay[]): ScheduledDay[][] {
+  if (!days.some((d) => d.day.unit)) return days.map((d) => [d]);
+  const groups: Array<{ date: string; days: ScheduledDay[] }> = [];
+  const byDate = new Map<string, ScheduledDay[]>();
+  days.forEach((d, i) => {
+    const same = d.day.date ? byDate.get(d.day.date) : undefined;
+    if (same) { same.push(d); return; }
+    const mates = (list: readonly ScheduledDay[]) => list.filter((x) => x.day.date && unitKey(x.day.unit) === unitKey(d.day.unit));
+    const near = d.day.date || mates(days.slice(0, i)).pop()?.day.date || mates(days.slice(i + 1))[0]?.day.date;
+    const group = [d];
+    if (d.day.date) byDate.set(d.day.date, group);
+    // Dates are written YYYY-MM-DD, so they sort as text; "~" comes after them all.
+    groups.push({ date: near || '~', days: group });
+  });
+  return groups.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((g) => g.days);
 }
 
 /** The stripboard's colour for a scene: interior or exterior, by day or by night. */

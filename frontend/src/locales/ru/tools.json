@@ -211,7 +211,9 @@
     "previewLimit": "Показано строк: {{shown}} из {{total}} — в экспорт войдут все.",
     "exportCsv": "Экспорт в CSV…",
     "exportPdf": "Экспорт в PDF…",
-    "picture": "Изображение"
+    "picture": "Изображение",
+    "show": "Показать",
+    "everything": "Всё"
   },
   "pdfExport": {
     "untitledScene": "Сцена без названия",
@@ -744,7 +746,14 @@
     "notes": "Заметки",
     "notesPlaceholder": "Время сбора, погода, парковка, ближайшая больница…",
     "none": "Нет.",
-    "moveToDay": "Перенести на день…"
+    "moveToDay": "Перенести на день…",
+    "unit": "Группа",
+    "secondUnit": "Вторая группа",
+    "allUnits": "Все группы",
+    "scenesFrom": "Сцены из",
+    "thisScript": "Этот сценарий",
+    "readingEpisode": "Чтение сценария…",
+    "episodeFailed": "Не удалось прочитать: «{{title}}»."
   },
   "insertText": {
     "noLine": "Сначала поставьте курсор в строку сценария.",

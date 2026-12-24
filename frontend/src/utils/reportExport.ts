@@ -8,9 +8,9 @@ const fileBase = (scriptTitle: string, name: string) => `${sanitizeExportFilenam
 
 /** Ask where to save the table and write it. False when the writer cancelled. */
 export async function saveReport(table: ReportTable, kind: 'csv' | 'pdf', scriptTitle: string): Promise<boolean> {
-  if (kind === 'pdf') return saveTablesPdf([table], table.title, scriptTitle);
+  if (kind === 'pdf') return saveTablesPdf([table], sanitizeExportFilename(table.title), scriptTitle);
   const { saveFile } = await import('./fileOps');
-  return !!await saveFile(reportToCsv(table), `${fileBase(scriptTitle, table.title)}.csv`, [{ name: 'CSV', extensions: ['csv'] }]);
+  return !!await saveFile(reportToCsv(table), `${fileBase(scriptTitle, sanitizeExportFilename(table.title))}.csv`, [{ name: 'CSV', extensions: ['csv'] }]);
 }
 
 /** Ask where to save the tables, one after another, as a PDF called `name`. False when the writer cancelled. */

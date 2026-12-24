@@ -200,7 +200,9 @@
     "previewLimit": "Affichage de {{shown}} lignes sur {{total}} ; l’export les inclut toutes.",
     "exportCsv": "Exporter en CSV…",
     "exportPdf": "Exporter en PDF…",
-    "picture": "Image"
+    "picture": "Image",
+    "show": "Afficher",
+    "everything": "Tout"
   },
   "pdfExport": {
     "untitledScene": "Scène sans titre",
@@ -710,7 +712,14 @@
     "notes": "Remarques",
     "notesPlaceholder": "Convocations, météo, stationnement, hôpital le plus proche…",
     "none": "Aucun.",
-    "moveToDay": "Déplacer vers un jour…"
+    "moveToDay": "Déplacer vers un jour…",
+    "unit": "Équipe",
+    "secondUnit": "2e équipe",
+    "allUnits": "Toutes les équipes",
+    "scenesFrom": "Scènes de",
+    "thisScript": "Ce scénario",
+    "readingEpisode": "Lecture du scénario…",
+    "episodeFailed": "Impossible de lire « {{title}} »."
   },
   "insertText": {
     "noLine": "Placez d’abord le curseur sur une ligne du scénario.",

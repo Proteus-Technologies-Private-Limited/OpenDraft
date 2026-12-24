@@ -702,6 +702,9 @@
       "episode": "قسط",
       "episodes": "اقساط",
       "locations": "مقامات"
+    },
+    "departments": {
+      "description": "شوٹنگ کی ترتیب سے ہر قسط کے ہر منظر کے لیے کون سا شعبہ کیا لائے گا۔"
     }
   },
   "projectRename": {

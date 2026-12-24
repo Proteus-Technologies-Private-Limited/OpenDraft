@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
     "exportPdf": "PDF olarak dışa aktar…",
-    "picture": "Resim"
+    "picture": "Resim",
+    "show": "Göster",
+    "everything": "Tümü"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
@@ -676,7 +678,14 @@
     "notes": "Notlar",
     "notesPlaceholder": "Çağrı saatleri, hava, otopark, en yakın hastane…",
     "none": "Yok.",
-    "moveToDay": "Başka güne taşı…"
+    "moveToDay": "Başka güne taşı…",
+    "unit": "Ekip",
+    "secondUnit": "2. ekip",
+    "allUnits": "Tüm ekipler",
+    "scenesFrom": "Sahnelerin kaynağı",
+    "thisScript": "Bu senaryo",
+    "readingEpisode": "Senaryo okunuyor…",
+    "episodeFailed": "Okunamadı: “{{title}}”."
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",

@@ -189,7 +189,9 @@
     "previewLimit": "Showing {{shown}} of {{total}} rows — the export includes them all.",
     "exportCsv": "Export CSV…",
     "exportPdf": "Export PDF…",
-    "picture": "Picture"
+    "picture": "Picture",
+    "show": "Show",
+    "everything": "Everything"
   },
   "pdfExport": {
     "untitledScene": "Untitled scene",
@@ -676,7 +678,14 @@
     "notes": "Notes",
     "notesPlaceholder": "Crew calls, weather, parking, the nearest hospital…",
     "none": "None.",
-    "moveToDay": "Move to day…"
+    "moveToDay": "Move to day…",
+    "unit": "Unit",
+    "secondUnit": "2nd Unit",
+    "allUnits": "All units",
+    "scenesFrom": "Scenes from",
+    "thisScript": "This script",
+    "readingEpisode": "Reading the script…",
+    "episodeFailed": "“{{title}}” could not be read."
   },
   "insertText": {
     "noLine": "Put the cursor in a line of the script first.",

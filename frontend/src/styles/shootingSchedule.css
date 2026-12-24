@@ -7,9 +7,16 @@
 .schedule-day { border: 1px solid var(--fd-border); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
 .schedule-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 .schedule-day-label { flex: 1 1 160px; min-width: 0; font-weight: 600; }
-.schedule-day-label, .schedule-day-date, .schedule-assign {
+.schedule-day-label, .schedule-day-date, .schedule-day-unit, .schedule-assign {
   font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 4px;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.schedule-day-unit { flex: 0 1 110px; min-width: 0; }
+.schedule-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; }
+.schedule-filter .schedule-assign { max-width: 100%; }
+.schedule-scene-episode {
+  display: inline-block; margin-inline-end: 6px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--fd-border);
+  font-size: 11px; font-weight: 600;
 }
 .schedule-day-total { font-size: 12px; color: var(--fd-text-muted); white-space: nowrap; }
 .schedule-day-tools, .schedule-scene-tools { display: inline-flex; gap: 2px; margin-inline-start: auto; }
@@ -94,7 +101,7 @@
 .cast-crew-section th { font-size: 11px; font-weight: 600; text-align: start; color: var(--fd-text-muted); padding: 0 4px 4px; }
 .cast-crew-section th:last-child { width: 28px; }
 .cast-crew-section td { padding: 2px 4px 2px 0; }
-.cast-crew-section input {
+.cast-crew-section input, .cast-crew-section select {
   width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 13px; border-radius: 4px;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }

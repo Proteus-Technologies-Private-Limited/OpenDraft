@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} میں سے {{shown}} قطاریں دکھائی جا رہی ہیں — ایکسپورٹ میں سب شامل ہیں۔",
     "exportCsv": "CSV ایکسپورٹ کریں…",
     "exportPdf": "PDF ایکسپورٹ کریں…",
-    "picture": "تصویر"
+    "picture": "تصویر",
+    "show": "دکھائیں",
+    "everything": "سب کچھ"
   },
   "pdfExport": {
     "untitledScene": "بے عنوان سین",
@@ -676,7 +678,14 @@
     "notes": "نوٹس",
     "notesPlaceholder": "حاضری کے اوقات، موسم، پارکنگ، قریبی ہسپتال…",
     "none": "کوئی نہیں۔",
-    "moveToDay": "کسی دن پر منتقل کریں…"
+    "moveToDay": "کسی دن پر منتقل کریں…",
+    "unit": "یونٹ",
+    "secondUnit": "دوسرا یونٹ",
+    "allUnits": "تمام یونٹ",
+    "scenesFrom": "کہاں کے مناظر",
+    "thisScript": "یہ اسکرپٹ",
+    "readingEpisode": "اسکرپٹ پڑھا جا رہا ہے…",
+    "episodeFailed": "“{{title}}” پڑھا نہ جا سکا۔"
   },
   "insertText": {
     "noLine": "پہلے کرسر کو اسکرپٹ کی کسی لائن میں رکھیں۔",

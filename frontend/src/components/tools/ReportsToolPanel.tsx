@@ -37,6 +37,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         generalNotes: [],
         shootingSchedule: loaded.shootingSchedule,
         sceneFieldSetup: loaded.sceneFieldSetup,
+        title: loaded.title,
       });
     } catch (err) {
       console.warn('[reports] failed building report:', err);
