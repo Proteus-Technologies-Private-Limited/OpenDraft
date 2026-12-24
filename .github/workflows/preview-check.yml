@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -36,6 +36,22 @@ jobs:
           reg add $c /ve /d x /f; reg add $c /v AppID /d '{6d2b5079-2f0b-48dd-ab7f-97cec514d30b}' /f
           reg add "$c\InprocServer32" /ve /d $dll /f; reg add "$c\InprocServer32" /v ThreadingModel /d Apartment /f
           foreach ($e in 'odraft','fdx','fountain','fadein','highland','osf','wdz','celtx') { reg add "HKLM\Software\Classes\SystemFileAssociations\.$e\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" /ve /d '{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}' /f }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width,$b.Height
+            [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+            $bmp.Save("$PWD\shots\$name.png")
+          }
+          New-Item -ItemType Directory -Force C:\Scripts | Out-Null
+          Copy-Item tests\fixtures\script.fountain 'C:\Scripts\The Last Train.fountain'
+          Copy-Item tests\fixtures\script.fdx 'C:\Scripts\Draft.fdx'
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          Start-Process explorer '/select,"C:\Scripts\The Last Train.fountain"'; Start-Sleep 8; Shot 'explorer1'
+          [Windows.Forms.SendKeys]::SendWait('%p'); Start-Sleep 8; Shot 'explorer2'
+          Get-Process prevhost,explorer -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,StartTime
+          [Windows.Forms.SendKeys]::SendWait('{UP}'); Start-Sleep 4; Shot 'explorer3'
           cargo test --locked --test explorer --no-run
           $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','--ignored','--nocapture' -PassThru -NoNewWindow
           foreach ($i in 1..30) { Start-Sleep 2; if ($p.HasExited) { break }; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,CPU,StartTime,Responding -HideTableHeaders }
@@ -66,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:

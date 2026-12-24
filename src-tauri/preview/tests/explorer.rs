@@ -115,6 +115,16 @@ fn show_a_script(handler: IPreviewHandler) {
         pump();
 
         let edit = GetWindow(window, GW_CHILD).unwrap();
+        let mut process = 0;
+        let thread = GetWindowThreadProcessId(edit, Some(&mut process));
+        let mut class = [0u16; 64];
+        let n = GetClassNameW(edit, &mut class);
+        eprintln!("{} {process} {thread} own {}", String::from_utf16_lossy(&class[..n as usize]), std::process::id());
+        for message in [WM_NULL, WM_GETTEXTLENGTH, 0x043D] {
+            let mut answer = 0;
+            let ok = SendMessageTimeoutW(edit, message, WPARAM(0), LPARAM(0), SMTO_NORMAL, 3000, Some(&mut answer));
+            eprintln!("{:?} message {message:x} {} {answer} {:?}", t.elapsed(), ok.0, windows::core::Error::from_win32());
+        }
         let text = text_of(edit);
         eprintln!("{:?} let text = tex", t.elapsed());
         for expected in ["THE LAST TRAIN", "INT. STATION - NIGHT", "MARA (O.S.)", "{Café} — naïve.", "We should stay.", "The very last line."] {
