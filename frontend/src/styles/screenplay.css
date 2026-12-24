@@ -17323,6 +17323,64 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
+/* The outline beside the script. It is inside .editor-main, after the page, so
+   both scroll as one; it stays at the edge when a wide page scrolls sideways. */
+.parallel-outline {
+  position: sticky; inset-inline-end: 0; z-index: 6;
+  flex: 0 0 clamp(220px, 22vw, 320px);
+  /* Over .editor-main's own padding, so the column runs from edge to edge. */
+  margin-block: -30px -60px; padding-block: 30px 0; box-sizing: border-box;
+  min-height: calc(30px + var(--page-height, 0px));
+  background: var(--fd-navigator-bg);
+  border-inline-start: 1px solid var(--fd-border);
+}
+.parallel-outline > [role='list'], .parallel-outline-ruler { position: absolute; top: 30px; bottom: 0; }
+.parallel-outline > [role='list'] { inset-inline: 34px 8px; }
+.parallel-outline-ruler { inset-inline: 0; }
+.parallel-outline-header {
+  /* Sticky offsets are measured inside .editor-main's 30px padding. */
+  position: sticky; top: -30px; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 30px; box-sizing: border-box; margin-top: -30px; padding: 0 8px 0 12px;
+  background: var(--fd-navigator-bg); border-bottom: 1px solid var(--fd-border);
+}
+.parallel-outline-page {
+  position: absolute; inset-inline: 0; padding-inline-start: 8px;
+  border-top: 1px dashed var(--fd-border);
+  font-size: 11px; line-height: 18px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums;
+}
+.parallel-outline-page.first { top: 0; border-top: none; }
+.parallel-outline-card, .parallel-outline-act, .parallel-outline-section { position: absolute; inset-inline: 0; box-sizing: border-box; }
+.parallel-outline-card {
+  background: var(--fd-bg);
+  border: 1px solid var(--fd-border); border-inline-start: 4px solid var(--fd-text-muted); border-radius: 4px;
+}
+.parallel-outline-card.active { border-block-color: var(--fd-accent); border-inline-end-color: var(--fd-accent); box-shadow: 0 0 0 1px var(--fd-accent); }
+.parallel-outline-card-body { position: sticky; top: 4px; max-height: 100%; box-sizing: border-box; overflow: hidden; padding: 4px 8px; }
+.parallel-outline-card.compact .parallel-outline-card-body { padding-block: 0; }
+.parallel-outline-card.editing { z-index: 2; }
+.parallel-outline-card.editing .parallel-outline-card-body { max-height: none; background: var(--fd-bg); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.parallel-outline-heading {
+  display: flex; align-items: baseline; gap: 6px; width: 100%; padding: 0;
+  background: none; border: none; cursor: pointer; text-align: start;
+  font: inherit; font-size: 12px; line-height: 16px; color: var(--fd-text);
+}
+.parallel-outline-heading:hover .parallel-outline-label { text-decoration: underline; }
+.parallel-outline-heading:focus-visible { outline: 2px solid var(--fd-accent); outline-offset: -2px; }
+.parallel-outline-num, .parallel-outline-pages { flex-shrink: 0; font-size: 11px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
+.parallel-outline-label { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.parallel-outline-card.compact .parallel-outline-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parallel-outline-sequence { font-size: 11px; color: var(--fd-text-muted); }
+.parallel-outline .scene-synopsis-text, .parallel-outline .scene-synopsis-empty { margin: 2px 0 0; padding: 0 4px; }
+.parallel-outline .scene-synopsis-input { margin-top: 4px; }
+.parallel-outline-synopsis { margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--fd-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.parallel-outline-act, .parallel-outline-section {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; line-height: 16px; font-weight: 700; color: var(--fd-text);
+}
+.parallel-outline-section { font-weight: 600; color: var(--fd-text-muted); }
+.app-container.focus-mode .parallel-outline { display: none; }
+@media print { .parallel-outline { display: none !important; } }
 /* Outline: page targets per scene, totalled for acts and Sections. */
 .outline-act-row { display: flex; align-items: center; justify-content: space-between; }
 .outline-section-title { flex: 1; min-width: 0; }

@@ -387,6 +387,8 @@
     "zoom": "Yakınlaştırma (%{{level}})",
     "storyMap": "Hikâye haritası",
     "storyMapTip": "Sahneler tek şeritte, sayfa uzunluğuna veya ekran süresine göre",
+    "parallelOutline": "Senaryonun yanında ana hat",
+    "parallelOutlineTip": "Senaryonun yanında kartlar hâlinde ana hat; her kart kapsadığı sayfalarla aynı hizada",
     "speed": "Hız",
     "splitScreen": "Bölünmüş ekran",
     "sideBySide": "Yan yana",

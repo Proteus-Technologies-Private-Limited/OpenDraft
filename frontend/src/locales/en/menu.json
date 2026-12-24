@@ -389,6 +389,8 @@
     "zoom": "Zoom ({{level}}%)",
     "storyMap": "Story Map",
     "storyMapTip": "The scenes as one strip, by page length or screen time",
+    "parallelOutline": "Outline Beside Script",
+    "parallelOutlineTip": "The outline as cards beside the script, each level with the pages it covers",
     "speed": "Speed",
     "splitScreen": "Split Screen",
     "sideBySide": "Side by Side",

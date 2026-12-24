@@ -95,6 +95,8 @@ import SceneNavigator from './SceneNavigator';
 import { PanelWindows } from './PanelPopout';
 import { onPanelWindowClosed, usePanelPopoutStore } from '../stores/panelPopoutStore';
 import StoryMap from './StoryMap';
+import ParallelOutline from './ParallelOutline';
+import { topLevelElements } from '../utils/scriptLayout';
 import ScriptStatistics from './ScriptStatistics';
 import TableReadPanel from './TableReadPanel';
 import FoldablePanelDock, { type FoldablePanel } from './FoldablePanelDock';
@@ -526,6 +528,9 @@ function resolveActiveElement(ed: Editor): ElementType | null {
  *  phone view. Must match --phone-page-gap in screenplay.css. */
 const PHONE_PAGE_GAP_PX = 36;
 
+/** The gap drawn between two sheets (.page-sep-gap). */
+const PAGE_GAP_PX = 40;
+
 interface OverlayInfo {
   top: number;
   pageNumber: number;
@@ -616,6 +621,8 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const parallelOutlineOpen = useEditorStore((s) => s.parallelOutlineOpen);
+  const toggleParallelOutline = useEditorStore((s) => s.toggleParallelOutline);
   const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
 
   const { currentProject, currentScriptId, setCurrentProject, setCurrentScriptId, scriptReloadKey, markCloudScript, isCloudScript } = useProjectStore();
@@ -1891,20 +1898,7 @@ const ScreenplayEditor: React.FC = () => {
 
     const pageRect = pageEl.getBoundingClientRect();
     const m = getPageMetrics(pageLayoutRef.current);
-    // Track-change deletion widgets become DOM siblings of real document
-    // nodes, which would shift every index after them and make the page
-    // break overlay land in the wrong place.  Filter them out so
-    // children[brk.nodeIndex] matches the ProseMirror model index.
-    // Normal editing (no track changes) has no such widgets, so this is
-    // a no-op there.
-    const allChildren = Array.from(root.children) as HTMLElement[];
-    const children = root.querySelector(':scope > .track-change-deleted, :scope > .track-change-deleted-block')
-      ? allChildren.filter(
-        (el) =>
-          !el.classList.contains('track-change-deleted') &&
-          !el.classList.contains('track-change-deleted-block'),
-      )
-      : allChildren;
+    const children = topLevelElements(root);
     const breaks = breaksRef.current;
 
     // The title-page region's `.sp-title-region` is a decoration from the
@@ -4899,7 +4893,7 @@ const ScreenplayEditor: React.FC = () => {
       }
       const layout = pageLayoutRef.current;
       const bottomMarginPx = (layout.bottomMargin / 72) * 96;
-      const pageTopOffset = ov.top + bottomMarginPx + 40; // 40 = page-sep-gap
+      const pageTopOffset = ov.top + bottomMarginPx + PAGE_GAP_PX;
       const scrollTo = editorMainRef.current.scrollTop + (pageRect.top + pageTopOffset * scale - containerRect.top);
       editorMainRef.current.scrollTo({ top: scrollTo, behavior: 'auto' });
     }
@@ -6716,6 +6710,10 @@ const ScreenplayEditor: React.FC = () => {
                 </div>
               </div>
               </div>
+              {parallelOutlineOpen && dockLayout && !phoneView && !scriptHidden && editor && (
+                <ParallelOutline editor={editor} pageBreaks={overlays} onClose={toggleParallelOutline}
+                  sheetOffset={speedView ? 0 : (pageLayout.bottomMargin / 72) * 96 + PAGE_GAP_PX} />
+              )}
             </div>
           <div className="split-pane-home" ref={companionSplitHome} hidden={!companionSplit} />
           </div>

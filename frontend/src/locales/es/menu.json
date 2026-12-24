@@ -392,6 +392,8 @@
     "zoom": "Ampliación ({{level}}%)",
     "storyMap": "Mapa de la historia",
     "storyMapTip": "Las escenas en una sola tira, por extensión en páginas o tiempo en pantalla",
+    "parallelOutline": "Esquema junto al guion",
+    "parallelOutlineTip": "El esquema en tarjetas junto al guion, cada una a la altura de las páginas que abarca",
     "speed": "Velocidad",
     "splitScreen": "Pantalla dividida",
     "sideBySide": "Lado a lado",
