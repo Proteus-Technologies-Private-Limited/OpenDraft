@@ -5,6 +5,7 @@ import { PLUGIN_PANEL_OPEN_EVENT } from '../../components/PluginPanelTabs';
 import { t } from '../../i18n';
 import { hidesOtherMobilePlatforms } from '../../services/platform';
 import DictationPanel from './panel';
+import PushToTalkKey from './PushToTalkKey';
 import DictationSettingsForm from './DictationSettingsForm';
 import { forgetSettings } from './settings';
 import { stopDictation } from './lifecycle';
@@ -26,7 +27,10 @@ const dictation: OpenDraftPlugin = {
     stopDictation(); disposeLocalRecognition();
     if (forget) forgetSettings();
   },
-  panels: [{ id: 'dictation-panel', slot: 'right-sidebar', get label() { return t('addons:dictation.plugin.name'); }, component: DictationPanel }],
+  panels: [{ id: 'dictation-panel', slot: 'right-sidebar', get label() { return t('addons:dictation.plugin.name'); }, component: DictationPanel }, {
+    // Mounted while a script is open, which is when the key should work.
+    id: 'dictation-push-to-talk', slot: 'status-bar', get label() { return t('addons:dictation.pushToTalk.label'); }, component: PushToTalkKey,
+  }],
   menuItems: [{
     id: 'dictation-open', section: 'Tools', get label() { return t('addons:dictation.plugin.menu'); }, icon: createElement(FaMicrophone), order: 10,
     disabled: ({ editor }) => !editor || !editor.isEditable,

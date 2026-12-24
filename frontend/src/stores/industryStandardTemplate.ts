@@ -7,7 +7,7 @@
 
 import type { FormattingTemplate, FormattingElementRule } from './formattingTypes';
 import { INDUSTRY_STANDARD_ID } from './formattingTypes';
-import { outlineRules, titlePageRules, avBlockRule } from './templates/_helpers';
+import { outlineRules, titlePageRules, avBlockRule, textMessageRule } from './templates/_helpers';
 
 function rule(
   id: string,
@@ -149,6 +149,7 @@ export const INDUSTRY_STANDARD_TEMPLATE: FormattingTemplate = {
       nextOnEnter: 'castList',
       placeholder: 'Cast...',
     }),
+    ...textMessageRule(),
     ...outlineRules(),
     // A two-column AV body. On in a screenplay because a screenplay genuinely
     // has them — a commercial inside a feature, a documentary insert, a music

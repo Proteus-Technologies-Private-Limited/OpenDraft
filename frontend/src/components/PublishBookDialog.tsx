@@ -18,6 +18,7 @@ import { showToast } from './Toast';
 import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
 } from '../utils/bookModel';
+import { BOOK_MATTER_KEY, readBookMatter } from '../utils/bookMatter';
 import { TRIM_SIZES } from '../utils/bookPdf';
 import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
@@ -29,11 +30,6 @@ type Format = 'epub' | 'pdf';
 interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean }
 
 const LAYOUT_KEY = 'opendraft-book-export';
-/**
- * The script's document-data key for its front and back matter. Namespaced
- * like core's other keys, so a plugin with the id `book` can't collide with it.
- */
-export const BOOK_MATTER_KEY = 'opendraft.book';
 const DEFAULTS: Remembered = {
   format: 'pdf', trim: '5.5x8.5', rectoChapters: true,
   chapterStyle: 'classic', ornament: 'asterisks', dropCaps: true, contents: true,
@@ -54,22 +50,12 @@ interface Props {
   onClose: () => void;
 }
 
-function savedMatter(): Partial<BookMatter> {
-  const saved = pluginRegistry.getDocumentData<Partial<BookMatter>>(BOOK_MATTER_KEY);
-  if (!saved || typeof saved !== 'object') return {};
-  const out: Partial<BookMatter> = {};
-  for (const key of ['copyright', 'dedication', 'aboutAuthor'] as const) {
-    if (typeof saved[key] === 'string') out[key] = saved[key];
-  }
-  return out;
-}
-
 const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
   const { t, i18n } = useTranslation(['tools', 'common', 'story']);
   const book = useMemo(() => scriptToBook(doc, documentTitle), [doc, documentTitle]);
   const [opts, setOpts] = useState<Remembered>(() => read(LAYOUT_KEY, DEFAULTS));
   const [initialMatter] = useState<BookMatter>(() => ({
-    copyright: titlePageEntries(doc.content ?? []).Copyright ?? '', dedication: '', aboutAuthor: '', ...savedMatter(),
+    copyright: titlePageEntries(doc.content ?? []).Copyright ?? '', dedication: '', aboutAuthor: '', ...readBookMatter(),
   }));
   const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);

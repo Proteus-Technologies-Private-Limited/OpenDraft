@@ -86,7 +86,7 @@ describe('applying the template to the title page', () => {
   // worked on every template except the default one.
   it('emits the title page rules even for the industry-standard template', () => {
     const css = generateTemplateCss(INDUSTRY_STANDARD_TEMPLATE, DEFAULT_PAGE_LAYOUT, {
-      titlePageOnly: true,
+      withoutStaticRules: true,
     });
     for (const { field } of TITLE_PAGE_ELEMENTS) {
       expect(css, field).toContain(`.screenplay-element.title-page-${field}`);
@@ -95,7 +95,7 @@ describe('applying the template to the title page', () => {
 
   it('emits nothing else in that mode — the body keeps the static stylesheet', () => {
     const css = generateTemplateCss(INDUSTRY_STANDARD_TEMPLATE, DEFAULT_PAGE_LAYOUT, {
-      titlePageOnly: true,
+      withoutStaticRules: true,
     });
     expect(css).not.toContain('scene-heading');
     expect(css).not.toContain('.character');
@@ -114,7 +114,7 @@ describe('applying the template to the title page', () => {
         },
       },
     };
-    const css = generateTemplateCss(template, DEFAULT_PAGE_LAYOUT, { titlePageOnly: true });
+    const css = generateTemplateCss(template, DEFAULT_PAGE_LAYOUT, { withoutStaticRules: true });
     const block = css.split('.screenplay-element.title-page-title')[1] ?? '';
     expect(block).toContain("'Bebas Neue'");
     expect(block).toContain('font-size: 30pt;');
@@ -124,7 +124,7 @@ describe('applying the template to the title page', () => {
     // screenplay.css styles `.title-page-title` with one class; the generated
     // rule must outrank it rather than merely come later in the cascade.
     const css = generateTemplateCss(INDUSTRY_STANDARD_TEMPLATE, DEFAULT_PAGE_LAYOUT, {
-      titlePageOnly: true,
+      withoutStaticRules: true,
     });
     expect(css).toContain('.page .screenplay-element.title-page-title');
   });

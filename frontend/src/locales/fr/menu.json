@@ -252,7 +252,9 @@
     "exportDubbing": "Liste des dialogues et dossier de doublage…",
     "exportDubbingTip": "Chaque réplique avec ses timecodes, un glossaire des noms et un script à enregistrer, pour le sous-titrage et le doublage",
     "bookDetails": "Fiche du livre (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Modifier l'ISBN, la série, les sujets et la description du livre, et les exporter pour les librairies et les sites web"
+    "bookDetailsTip": "Modifier l'ISBN, la série, les sujets et la description du livre, et les exporter pour les librairies et les sites web",
+    "narrationScript": "Script de narration du livre audio…",
+    "narrationScriptTip": "Mettre le manuscrit en forme pour l'enregistrement, avec génériques, guide de prononciation et durée de chaque chapitre"
   },
   "edit": {
     "edit": "Édition",

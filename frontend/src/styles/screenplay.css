@@ -3847,6 +3847,36 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 @media print { .bookmark-flag { display: none; } }
 
+/* ============ EPISODE MARKERS ============ */
+/* The hook and paywall badges (editor/extensions/EpisodeMarkers), floated like
+   the bookmark flag and clear of the scene number, fold arrow and colour bands. */
+.episode-marker {
+  float: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.2in;
+  height: 0.17in;
+  margin-left: calc(-0.2in - 0.45in);
+  border-radius: 3px;
+  background: #b45309;
+  pointer-events: none;
+  user-select: none;
+}
+.episode-marker--paywall { background: #6d28d9; }
+/* A bolt for the hook, a padlock for the paywall: told apart by shape, not only colour. */
+.episode-marker::before {
+  content: '';
+  width: 0.12in;
+  height: 0.12in;
+  background: #fff;
+  clip-path: polygon(58% 0, 12% 58%, 44% 58%, 34% 100%, 88% 38%, 54% 38%);
+}
+.episode-marker--paywall::before {
+  clip-path: polygon(10% 45%, 22% 45%, 22% 18%, 38% 0, 62% 0, 78% 18%, 78% 45%, 90% 45%, 90% 100%, 10% 100%, 10% 45%, 36% 45%, 64% 45%, 64% 24%, 56% 14%, 44% 14%, 36% 24%, 36% 45%);
+}
+@media print { .episode-marker { display: none; } }
+
 .bookmark-item {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--fd-border);
@@ -3989,7 +4019,13 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .story-bible-row { display: flex; gap: 8px; align-items: center; }
 .story-bible-entry .story-bible-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
 .story-bible-entry .story-bible-description { height: auto; padding: 8px 10px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; }
-.story-bible-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.story-bible-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.story-bible-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.story-bible-links { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.story-bible-link { display: flex; align-items: center; gap: 8px; width: 100%; }
+.story-bible-link .story-bible-chip { flex: 0 1 auto; max-width: 50%; }
+.story-bible-link .story-bible-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-bible-link .dialog-input { flex: 1; min-width: 0; }
 .story-bible-chip {
   display: inline-flex; align-items: center; gap: 2px; height: 26px; box-sizing: border-box; border: 1px solid var(--fd-border);
   border-radius: 999px; padding: 0 4px 0 10px; font-size: 12px; line-height: 1; background: var(--fd-input-bg);
@@ -4010,6 +4046,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 @media (max-width: 700px) {
   .story-bible-body { flex-direction: column; overflow: auto; }
   .story-bible-side { width: 100%; }
+  /* The whole body scrolls here; without this the entry shrinks to nothing under the list. */
+  .story-bible-side, .story-bible-entry { flex: none; }
 }
 
 /* A project's Export Scripts: one format for the chosen scripts, in one ZIP. */
@@ -6084,6 +6122,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   color: var(--fd-text-muted);
 }
 .beat-template-preview {
+  /* In view beside whichever template is chosen, however far down the list. */
+  position: sticky;
+  top: 0;
+  align-self: start;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   align-content: start;
@@ -6107,6 +6149,9 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 @media (max-width: 600px) {
   .beat-template-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .beat-template-preview {
+    position: static;
   }
 }
 .beat-column {
@@ -16241,6 +16286,12 @@ del.suggestion-delete {
     margin-right: 0;
     margin-left: 4px;
   }
+  /* Small enough for the 18px beside the text, so it is seen without moving the line. */
+  .page.phone-view .episode-marker {
+    width: 15px;
+    height: 15px;
+    margin-left: -17px;
+  }
 }
 
 /* ============ PHONE CHROME ============
@@ -16405,6 +16456,12 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 .writing-goals-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .writing-goals-inline input { flex: 1; min-width: 90px; }
 .writing-goals-inline .writing-goals-date { flex: 0 1 auto; min-width: 130px; }
+.writing-goals-inline .writing-goals-minutes {
+  flex: 0 1 auto; width: 130px; padding: 6px 10px; border: 1px solid var(--fd-border); border-radius: 4px;
+  background: var(--fd-input-bg); color: var(--fd-text); font: inherit;
+}
+@media (pointer: coarse) { .writing-goals-inline .writing-goals-minutes { font-size: 16px; } } /* Prevent iOS zoom on focus */
+.writing-goals-pair { display: inline-flex; align-items: center; gap: 8px; }
 .writing-goals-draft { margin: 6px 0 0; font-size: 13px; color: var(--fd-text-muted); }
 .writing-goals-sprint { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--fd-border); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .writing-goals-sprint-title { font-weight: 600; }
@@ -18091,6 +18148,8 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-banner { display: flex; align-items: center; gap: 8px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 6px 10px; font-size: 12px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .sp-story-days { margin-top: 5px; }
+/* An interview grows with its answers; the panel scrolls, not a box inside it. */
+.sp-interview .mini-rt-editor { max-height: none; }
 .sp-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--fd-overlay-light); border: 1px solid var(--fd-border); border-radius: 4px; padding: 2px 7px; color: var(--fd-text); }
 .sp-chip-select, .sp-chip .sp-chip-select * { border: 0 !important; background: none !important; padding: 0 2px !important; min-height: 0 !important; height: auto !important; font: inherit !important; font-weight: 600 !important; color: inherit; }
 .sp-chip button { background: none; border: 0; color: var(--fd-text-muted); cursor: pointer; padding: 0 0 0 2px; font-size: 13px; line-height: 1; }
@@ -18373,6 +18432,7 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .book-details-links button:hover, .book-details-subject button:hover { background: var(--fd-menu-hover); }
 .book-details-dialog .book-details-error { margin: 0; padding: 10px 20px 0; }
 .book-details-actions { flex-wrap: wrap; }
+.narration-rewrite { margin-top: 6px; }
 @media (max-width: 520px) {
   .book-details-dialog .pdf-export-field { flex-direction: column; align-items: stretch; gap: 4px; }
   .book-details-dialog .pdf-export-field > span { flex: none; }
