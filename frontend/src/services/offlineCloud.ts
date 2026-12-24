@@ -22,6 +22,11 @@ import {
 
 interface Scope extends CloudRequestScope { key: string }
 
+/** The cloud copy is gone, so there is no version to upload onto or merge with. */
+export class CloudCopyDeletedError extends Error {
+  constructor() { super(t('toolbar:status.save.cloudDeleted')); }
+}
+
 export interface OfflineCloudStatus {
   state: OfflineScript['state'] | 'syncing';
   lastSynced: number;
@@ -370,10 +375,14 @@ async function deleteCloudItem(projectId: string, scriptId?: string) {
  * (`mergedRevision`, else the one `readOfflineCloudMerge` last read). If the
  * cloud moved on while the writer was merging, nothing is saved and the error
  * carries the new copies (`outdatedMergeCopies`), so the dialog can build the
- * merge again with the other device's changes in it. */
+ * merge again with the other device's changes in it.
+ *
+ * Choosing the cloud version of a script deleted there removes the device copy.
+ * With `whenDeleted` 'refuse' it throws `CloudCopyDeletedError` instead, for a
+ * caller that wants to offer the writer a way to keep the text first. */
 export async function resolveOfflineCloudConflict(projectId: string, scriptId: string,
   choice: 'cloud' | 'device' | 'merged', content?: Record<string, unknown>,
-  mergedRevision?: string): Promise<'resolved' | 'removed'> {
+  mergedRevision?: string, whenDeleted: 'remove' | 'refuse' = 'remove'): Promise<'resolved' | 'removed'> {
   const scope = requireScope();
   const key: [string, string, string] = [scope.key, projectId, scriptId];
   const id = statusKey(...key);
@@ -387,7 +396,7 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
     if (!(error instanceof ApiError) || error.status !== 404) throw error;
     // The cloud copy is gone, so there is nothing to upload onto. Say so rather
     // than reporting a generic sync problem.
-    if (choice !== 'cloud') throw new Error(t('toolbar:status.save.cloudDeleted'));
+    if (choice !== 'cloud' || whenDeleted === 'refuse') throw new CloudCopyDeletedError();
   }
   assertCurrent(scope);
   const revision = cloud?.content_revision;
@@ -395,7 +404,7 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
   if (choice === 'merged' && revision) {
     const against = mergedRevision ?? mergedRevisions.get(id);
     if (against !== revision) {
-      if (!cloud?.content) throw new Error(t('toolbar:status.save.cloudDeleted'));
+      if (!cloud?.content) throw new CloudCopyDeletedError();
       // Another device saved while the dialog was open. Uploading now would
       // replace its changes, so build the merge again on top of them.
       mergedRevisions.set(id, revision);
@@ -476,6 +485,33 @@ export async function resolveOfflineCloudConflict(projectId: string, scriptId: s
     if (cloud) onlineOnly.set(statusKey(...key), null);
   }
   return cloud ? 'resolved' : 'removed';
+}
+
+/** Save the device copy of a script deleted from the cloud as a new cloud script
+ * in the same project, and return the new script's id. The device copy goes only
+ * once the new script exists. `content` is what the editor shows, when that is
+ * newer than the stored copy. */
+export async function keepDeletedCloudScript(projectId: string, scriptId: string, title: string,
+  content?: Record<string, unknown>): Promise<string> {
+  const scope = requireScope();
+  const key: [string, string, string] = [scope.key, projectId, scriptId];
+  const local = await readOfflineScript(key);
+  if (!local) throw new Error(t('toolbar:status.save.cloudProblem'));
+  const { meta } = local.script;
+  const created = await cloudApi.createScript(projectId, {
+    title: title.trim() || meta.title, content: content ?? local.script.content, format: meta.format,
+  }, scope);
+  assertCurrent(scope);
+  try {
+    // An edit saved here since, from another window, is not in the new script.
+    const left = await editOfflineScript(key, current => current?.operation === local.operation ? undefined : current);
+    assertCurrent(scope);
+    if (!left) forgetStatus(scope.key, projectId, scriptId);
+  } catch (error) {
+    // The text is safe in the new script; the old copy can still be discarded.
+    console.warn('[cloud] could not remove the device copy of', scriptId, error);
+  }
+  return created.meta.id;
 }
 
 async function missingCloudScript(error: unknown, scope: Scope, row: OfflineScript): Promise<boolean> {
@@ -597,9 +633,12 @@ export async function readOfflineCloudMerge(projectId: string, scriptId: string)
   const scope = requireScope();
   const local = await readOfflineScript([scope.key, projectId, scriptId]);
   if (!local?.script.content) throw new Error(t('toolbar:status.save.cloudProblem'));
-  const cloud = await cloudApi.getScript(projectId, scriptId, scope);
+  const cloud = await cloudApi.getScript(projectId, scriptId, scope).catch(error => {
+    if (error instanceof ApiError && error.status === 404) throw new CloudCopyDeletedError();
+    throw error;
+  });
   assertCurrent(scope);
-  if (!cloud.content) throw new Error(t('toolbar:status.save.cloudDeleted'));
+  if (!cloud.content) throw new CloudCopyDeletedError();
   if (!cloud.content_revision) throw new Error(t('toolbar:status.save.cloudProblem'));
   mergedRevisions.set(statusKey(scope.key, projectId, scriptId), cloud.content_revision);
   return {

@@ -115,6 +115,16 @@
     "exportEpub": "Exportar como e-book EPUB",
     "exportEpubFailed": "Não foi possível exportar o EPUB",
     "contents": "Índice",
+    "cloud": {
+      "deleted": "Este tratamento foi excluído da nuvem. Sua cópia ainda está neste dispositivo.",
+      "saveAsNew": "Salvar como novo tratamento",
+      "discard": "Excluir minha cópia",
+      "useConfirm": "Substituir a cópia do dispositivo pela versão na nuvem? Se forem diferentes, sua cópia do dispositivo é salva na nuvem como um novo tratamento.",
+      "discardConfirm": "Excluir sua cópia deste tratamento deste dispositivo? Ele não está mais na nuvem, então não é possível desfazer.",
+      "savedAsNew": "Salvo como novo tratamento",
+      "blankUpload": "Esta página está em branco, então não foi enviada sobre o seu texto salvo. Desfaça para recuperar o texto ou use a versão na nuvem.",
+      "renameFailed": "Não foi possível salvar o título: {{message}}"
+    },
     "epubAccessibilitySummary": "Texto com títulos, em ordem de leitura, com sumário. Nada pisca, se move ou toca som."
   },
   "timeline": {
@@ -429,6 +439,13 @@
     "editNameFor": "Editar nome de {{name}}",
     "notesPlaceholder": "Adicione detalhes: descrição, requisitos, notas de orçamento...",
     "notesFor": "Notas de {{name}}",
+    "intimacy": {
+      "requirements": "Requisitos",
+      "nudity": "Nudez",
+      "simulatedSex": "Sexo simulado",
+      "closedSet": "Set fechado",
+      "coordinator": "Coordenação de intimidade"
+    },
     "occurrencesHeading": "Ocorrências ({{count}})",
     "removeOccurrence": "Remover esta ocorrência",
     "removeOccurrenceOf": "Remover ocorrência de {{name}}",
@@ -440,6 +457,7 @@
       "cast": "Elenco",
       "extras": "Figurantes",
       "stunts": "Dublês",
+      "intimacy": "Intimidade",
       "vehicles": "Veículos",
       "props": "Objetos de cena",
       "specialEffects": "Efeitos especiais",

@@ -174,6 +174,25 @@
       "shot_one": "{{count}} çekim",
       "shot_other": "{{count}} çekim"
     },
+    "elements": {
+      "label": "Öğe raporu",
+      "description": "Her öğe sırasıyla; sahnesi, türü ve biçim numaralandırıyorsa öğe numarası",
+      "columns": {
+        "order": "Sıra",
+        "number": "Öğe no.",
+        "scene": "Sahne",
+        "element": "Öğe",
+        "text": "Metin"
+      }
+    },
+    "text": {
+      "label": "Metin raporu",
+      "description": "Her sahnenin metni okuma sırasıyla; çeviri ya da altyazı için",
+      "columns": {
+        "heading": "Sahne başlığı",
+        "words": "Kelime"
+      }
+    },
     "scenes": {
       "label": "Sahne raporu",
       "description": "Her sahne; mekânı, uzunluğu, ekran süresi ve kimlerin konuştuğuyla birlikte",
@@ -295,6 +314,12 @@
         "sceneNumbers": "Sahne numaraları",
         "notes": "Notlar"
       }
+    },
+    "intimacyStunts": {
+      "label": "Yakınlık ve dublör sahneleri",
+      "description": "Yakınlık sahneleri veya Dublörlük olarak etiketlenen her sahne; içinde kimlerin olduğu, gerekenler ve notlarla birlikte",
+      "summary": "Yakınlık sahneleri: {{intimacy}} · Dublörlük: {{stunts}}",
+      "noScene": "Bir sahnede değil"
     },
     "sceneStatus": {
       "label": "Sahne durumu",

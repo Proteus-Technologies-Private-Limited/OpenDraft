@@ -115,6 +115,16 @@
     "exportEpub": "EPUB e-kitap olarak dışa aktar",
     "exportEpubFailed": "EPUB dışa aktarılamadı",
     "contents": "İçindekiler",
+    "cloud": {
+      "deleted": "Bu tretman buluttan silindi. Kopyanız hâlâ bu cihazda.",
+      "saveAsNew": "Yeni tretman olarak kaydet",
+      "discard": "Kopyamı sil",
+      "useConfirm": "Cihazdaki kopya bulut sürümüyle değiştirilsin mi? Farklılarsa cihazdaki kopyanız bulutta yeni bir tretman olarak kaydedilir.",
+      "discardConfirm": "Bu tretmanın kopyası bu cihazdan silinsin mi? Artık bulutta olmadığı için bu işlem geri alınamaz.",
+      "savedAsNew": "Yeni tretman olarak kaydedildi",
+      "blankUpload": "Bu sayfa boş olduğu için kayıtlı metninizin üzerine yüklenmedi. Metni geri getirmek için geri alın veya bulut sürümünü kullanın.",
+      "renameFailed": "Başlık kaydedilemedi: {{message}}"
+    },
     "epubAccessibilitySummary": "Başlıklı metin, okuma sırasında, içindekiler tablosuyla. Hiçbir şey yanıp sönmez, hareket etmez veya ses çalmaz."
   },
   "timeline": {
@@ -420,6 +430,13 @@
     "editNameFor": "Adı düzenle: {{name}}",
     "notesPlaceholder": "Ayrıntı ekleyin: açıklama, gereksinimler, bütçe notları...",
     "notesFor": "Notlar: {{name}}",
+    "intimacy": {
+      "requirements": "Gereksinimler",
+      "nudity": "Çıplaklık",
+      "simulatedSex": "Canlandırılan cinsellik",
+      "closedSet": "Kapalı set",
+      "coordinator": "Yakınlık koordinatörü"
+    },
     "occurrencesHeading": "Geçişler ({{count}})",
     "removeOccurrence": "Bu geçişi kaldır",
     "removeOccurrenceOf": "Geçişi kaldır: {{name}}",
@@ -431,6 +448,7 @@
       "cast": "Oyuncular",
       "extras": "Figüranlar",
       "stunts": "Dublörlük",
+      "intimacy": "Yakınlık sahneleri",
       "vehicles": "Araçlar",
       "props": "Aksesuar",
       "specialEffects": "Özel efektler",

@@ -6,6 +6,7 @@ import { panelCloseDelay, useDelayedUnmount, useSwipeDismiss } from '../hooks/us
 import { useEditorStore, type TagPanelTarget } from '../stores/editorStore';
 import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import { annotationText, pendingTagForRange, readAnnotationSelection } from '../utils/annotationSelection';
+import { INTIMACY_CATEGORY_ID, INTIMACY_REQUIREMENTS, intimacyRequirementLabel, readIntimacyRequirements } from '../utils/intimacy';
 import { PanelPopoutButton } from './PanelPopout';
 
 interface TagsPanelProps {
@@ -31,6 +32,7 @@ function builtInCategoryName(t: TFunction<['story', 'common']>, cat: { id: strin
     case 'cast': return t('tags.category.cast');
     case 'extras': return t('tags.category.extras');
     case 'stunts': return t('tags.category.stunts');
+    case 'intimacy': return t('tags.category.intimacy');
     case 'vehicles': return t('tags.category.vehicles');
     case 'props': return t('tags.category.props');
     case 'special-effects': return t('tags.category.specialEffects');
@@ -805,6 +807,28 @@ const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
                                       aria-label={t('tags.editNameFor', { name: entity.name })}
                                     />
                                   </div>
+                                  {cat.id === INTIMACY_CATEGORY_ID && (
+                                    <fieldset className="tags-intimacy">
+                                      <legend className="tags-detail-label">{t('tags.intimacy.requirements')}</legend>
+                                      {INTIMACY_REQUIREMENTS.map((requirement) => {
+                                        const current = readIntimacyRequirements(entity.intimacy);
+                                        return (
+                                          <label key={requirement}>
+                                            <input
+                                              type="checkbox"
+                                              checked={current.includes(requirement)}
+                                              onChange={(e) => updateTag(entity.id, {
+                                                intimacy: e.target.checked
+                                                  ? [...current, requirement]
+                                                  : current.filter((r) => r !== requirement),
+                                              })}
+                                            />
+                                            {intimacyRequirementLabel(requirement)}
+                                          </label>
+                                        );
+                                      })}
+                                    </fieldset>
+                                  )}
                                   <textarea
                                     className="tags-item-notes"
                                     value={entity.notes}

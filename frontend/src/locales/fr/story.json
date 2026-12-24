@@ -115,6 +115,16 @@
     "exportEpub": "Exporter en livre numérique EPUB",
     "exportEpubFailed": "Impossible d’exporter l’EPUB",
     "contents": "Sommaire",
+    "cloud": {
+      "deleted": "Ce traitement a été supprimé du cloud. Votre copie est toujours sur cet appareil.",
+      "saveAsNew": "Enregistrer comme nouveau traitement",
+      "discard": "Supprimer ma copie",
+      "useConfirm": "Remplacer la copie de cet appareil par la version du cloud ? Si elles diffèrent, votre copie est enregistrée dans le cloud comme nouveau traitement.",
+      "discardConfirm": "Supprimer votre copie de ce traitement de cet appareil ? Il n’est plus dans le cloud, cette action est donc irréversible.",
+      "savedAsNew": "Enregistré comme nouveau traitement",
+      "blankUpload": "Cette page est vide ; elle n’a donc pas remplacé votre texte enregistré. Annulez pour retrouver le texte ou utilisez la version du cloud.",
+      "renameFailed": "Le titre n’a pas pu être enregistré : {{message}}"
+    },
     "epubAccessibilitySummary": "Texte avec titres, dans l’ordre de lecture, avec une table des matières. Rien ne clignote, ne bouge ni ne joue de son."
   },
   "timeline": {
@@ -429,6 +439,13 @@
     "editNameFor": "Modifier le nom de {{name}}",
     "notesPlaceholder": "Ajoutez des détails : description, besoins, notes de budget…",
     "notesFor": "Notes pour {{name}}",
+    "intimacy": {
+      "requirements": "Exigences",
+      "nudity": "Nudité",
+      "simulatedSex": "Sexe simulé",
+      "closedSet": "Plateau fermé",
+      "coordinator": "Coordination d’intimité"
+    },
     "occurrencesHeading": "Occurrences ({{count}})",
     "removeOccurrence": "Supprimer cette occurrence",
     "removeOccurrenceOf": "Supprimer l’occurrence de {{name}}",
@@ -440,6 +457,7 @@
       "cast": "Distribution",
       "extras": "Figuration",
       "stunts": "Cascades",
+      "intimacy": "Intimité",
       "vehicles": "Véhicules",
       "props": "Accessoires",
       "specialEffects": "Effets spéciaux",

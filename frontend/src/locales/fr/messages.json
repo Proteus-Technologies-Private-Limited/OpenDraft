@@ -189,6 +189,25 @@
       "shot_many": "{{count}} de plans",
       "shot_other": "{{count}} plans"
     },
+    "elements": {
+      "label": "Rapport des éléments",
+      "description": "Chaque élément dans l’ordre, avec sa scène, son type et son numéro d’élément quand le format les numérote",
+      "columns": {
+        "order": "Ordre",
+        "number": "N° d’élément",
+        "scene": "Scène",
+        "element": "Élément",
+        "text": "Texte"
+      }
+    },
+    "text": {
+      "label": "Rapport de texte",
+      "description": "Le texte de chaque scène dans l’ordre de lecture, pour la traduction ou le sous-titrage",
+      "columns": {
+        "heading": "En-tête de scène",
+        "words": "Mots"
+      }
+    },
     "scenes": {
       "label": "Rapport des scènes",
       "description": "Chaque scène avec son décor, sa durée, son temps à l’écran et ceux qui parlent",
@@ -310,6 +329,12 @@
         "sceneNumbers": "Numéros de scène",
         "notes": "Notes"
       }
+    },
+    "intimacyStunts": {
+      "label": "Scènes d’intimité et cascades",
+      "description": "Chaque scène balisée Intimité ou Cascades, avec les personnages présents, les exigences et les notes",
+      "summary": "Intimité : {{intimacy}} · Cascades : {{stunts}}",
+      "noScene": "Hors d’une scène"
     },
     "sceneStatus": {
       "label": "Statut des scènes",
