@@ -128,7 +128,7 @@ const ScriptStatistics: React.FC<Props> = ({ editor }) => {
         </div>
 
         {/* B. Dialogue Distribution */}
-        <WritingHeatmap />
+        <WritingHeatmap editor={editor} />
 
         <div className="stats-section">
           <h3 className="stats-section-title">{t('statistics.dialogue.title')}</h3>

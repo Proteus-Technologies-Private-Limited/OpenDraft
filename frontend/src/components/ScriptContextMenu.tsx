@@ -48,7 +48,7 @@ import { pendingTagForRange } from '../utils/annotationSelection';
 import { applyCaseToSelection, type CaseTransform } from '../editor/caseTransform';
 import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
-import { REVISION_COLORS } from '../editor/revisionColors';
+import { pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import { bookmarkTargetAt } from '../utils/bookmarks';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
@@ -232,6 +232,8 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const [addDictSubOpen, setAddDictSubOpen] = useState(false);
   const appendWordToGlobalDictionary = useEditorStore((s) => s.appendWordToGlobalDictionary);
   const setRenamingCharacter = useEditorStore((s) => s.setRenamingCharacter);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
 
   const {
     revisionMode, setRevisionMode, revisionColor, setRevisionColor,
@@ -279,7 +281,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const hasSelection = !savedSelection.current.empty;
 
   // Context-sensitive: show dual dialogue for character/dialogue/parenthetical
-  const showDualDialogue = ['character', 'dialogue', 'parenthetical'].includes(currentNodeType);
+  const showDualDialogue = ['character', 'dialogue', 'parenthetical', 'lyrics'].includes(currentNodeType);
   // Context-sensitive: show scene properties for scene headings
   const showSceneProps = currentNodeType === 'sceneHeading';
   // Context-sensitive: show character profile for character/dialogue/parenthetical
@@ -1097,7 +1099,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
         </div>
         {openSub === 'revision' && (
           <CtxSubmenu anchorRef={revisionSubAnchor} className="ctx-submenu-colors">
-            {REVISION_COLORS.map(({ name, slug }) => (
+            {pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map(({ name, slug }) => (
               <div
                 key={name}
                 className={`ctx-item${revisionColor === name ? ' ctx-active' : ''}`}

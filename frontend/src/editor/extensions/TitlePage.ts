@@ -7,6 +7,8 @@ export interface TitlePageAttrs {
   field: string;
   // Structured title page metadata
   tpTitle: string;
+  /** A play's genre line under the title — "A Comedy in Two Acts". */
+  tpGenre?: string;
   /** The label line above the author — Fountain's `Credit:`. Blank = "Written by". */
   tpCredit: string;
   tpWrittenBy: string;
@@ -36,6 +38,7 @@ export const TitlePage = Node.create({
       tpAlign: { default: null },
       // Structured fields (stored on the title node with field='title')
       tpTitle: { default: '' },
+      tpGenre: { default: '' },
       tpCredit: { default: '' },
       tpWrittenBy: { default: '' },
       tpBasedOn: { default: '' },

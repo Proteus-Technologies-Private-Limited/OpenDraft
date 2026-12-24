@@ -182,10 +182,13 @@
     "buff": "Bege",
     "salmon": "Salmão",
     "cherry": "Cereja",
+    "tan": "Castanho-claro",
     "secondBlue": "2ª azul",
     "secondPink": "2ª rosa",
     "secondYellow": "2ª amarela",
-    "secondGreen": "2ª verde"
+    "secondGreen": "2ª verde",
+    "double": "{{color}} dupla",
+    "triple": "{{color}} tripla"
   },
   "blocked": {
     "formatCompatibility": "Sugestões de formatação exigem um servidor e clientes de colaboração compatíveis. As sugestões de texto continuam disponíveis.",
@@ -279,7 +282,10 @@
     "bodyText": "Texto principal...",
     "prose": "Prosa...",
     "preRoll": "Texto de abertura...",
-    "panelDescription": "O que o artista desenha neste quadro..."
+    "panelDescription": "O que o artista desenha neste quadro...",
+    "castEntry": "NOME, idade. Descrição.",
+    "setting": "Cenário: onde a cena acontece",
+    "atRise": "Ao abrir o pano: quem está em cena, fazendo o quê"
   },
   "collab": {
     "joining": "Entrando na sessão de colaboração...",

@@ -230,6 +230,7 @@ export function applyLoadedScriptToStores(loaded: LoadedScript): void {
   store.setFontSize(12);
   store.setSceneNumbersVisible(false);
   store.setSceneNumbersLocked(false);
+  store.setSceneLetters(false);
   store.setElementNumbersVisible(true);
   store.setSceneHeadingSpaceBefore(null);
   useEditorStore.setState({ sourceFidelity: null });

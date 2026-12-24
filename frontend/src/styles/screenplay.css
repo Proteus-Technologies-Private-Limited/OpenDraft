@@ -206,6 +206,17 @@
 :root[data-dark-pages="on"]:not([data-theme="light"]) .page [data-ink="dark"] {
   color: var(--page-ink) !important;
 }
+/* ── Midnight (View → Theme → Midnight) ──
+   Dark Pages in a softer dark grey, for long sessions in a dim room. Every
+   Dark Pages rule still applies; only the page tokens change. */
+:root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) {
+  --page-paper: #2b2d31;
+  --page-ink: #e3e3e3;
+  --page-ink-muted: #a0a0a0;
+  --page-ink-faint: #82848a;
+  --page-ink-placeholder: #6c6e74;
+  --page-grammar-style: #7ab4f7;
+}
 
 /* ── Light theme ── */
 [data-theme="light"] {
@@ -2773,33 +2784,75 @@ body {
   .av-cell .rev-mark::before { left: calc(100% + 2px); }
   /* A mark of its own for each revision (Revision Settings), handed over as
      custom properties by RevisionGutter. */
-  .rev-mark[data-rev="blue"]::before       { content: var(--rev-mark-blue, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="pink"]::before       { content: var(--rev-mark-pink, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="yellow"]::before     { content: var(--rev-mark-yellow, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="green"]::before      { content: var(--rev-mark-green, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="goldenrod"]::before  { content: var(--rev-mark-goldenrod, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="buff"]::before       { content: var(--rev-mark-buff, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="salmon"]::before     { content: var(--rev-mark-salmon, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="cherry"]::before     { content: var(--rev-mark-cherry, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-blue"]::before   { content: var(--rev-mark-2nd-blue, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-pink"]::before   { content: var(--rev-mark-2nd-pink, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-yellow"]::before { content: var(--rev-mark-2nd-yellow, var(--rev-mark, '*')); }
-  .rev-mark[data-rev="2nd-green"]::before  { content: var(--rev-mark-2nd-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="blue"]::before             { content: var(--rev-mark-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="pink"]::before             { content: var(--rev-mark-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="yellow"]::before           { content: var(--rev-mark-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="green"]::before            { content: var(--rev-mark-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="goldenrod"]::before        { content: var(--rev-mark-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="buff"]::before             { content: var(--rev-mark-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="salmon"]::before           { content: var(--rev-mark-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="cherry"]::before           { content: var(--rev-mark-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="tan"]::before              { content: var(--rev-mark-tan, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-blue"]::before         { content: var(--rev-mark-2nd-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-pink"]::before         { content: var(--rev-mark-2nd-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-yellow"]::before       { content: var(--rev-mark-2nd-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="2nd-green"]::before        { content: var(--rev-mark-2nd-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-white"]::before     { content: var(--rev-mark-double-white, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-blue"]::before      { content: var(--rev-mark-double-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-pink"]::before      { content: var(--rev-mark-double-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-yellow"]::before    { content: var(--rev-mark-double-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-green"]::before     { content: var(--rev-mark-double-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-goldenrod"]::before { content: var(--rev-mark-double-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-buff"]::before      { content: var(--rev-mark-double-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-salmon"]::before    { content: var(--rev-mark-double-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-cherry"]::before    { content: var(--rev-mark-double-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="double-tan"]::before       { content: var(--rev-mark-double-tan, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-white"]::before     { content: var(--rev-mark-triple-white, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-blue"]::before      { content: var(--rev-mark-triple-blue, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-pink"]::before      { content: var(--rev-mark-triple-pink, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-yellow"]::before    { content: var(--rev-mark-triple-yellow, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-green"]::before     { content: var(--rev-mark-triple-green, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-goldenrod"]::before { content: var(--rev-mark-triple-goldenrod, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-buff"]::before      { content: var(--rev-mark-triple-buff, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-salmon"]::before    { content: var(--rev-mark-triple-salmon, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-cherry"]::before    { content: var(--rev-mark-triple-cherry, var(--rev-mark, '*')); }
+  .rev-mark[data-rev="triple-tan"]::before       { content: var(--rev-mark-triple-tan, var(--rev-mark, '*')); }
 }
 
-/* View the colours: revised text in its revision's colour. Screen only. */
-.rev-mark[data-rev="blue"]       { --rev-ink: #2f5f9e; }
-.rev-mark[data-rev="pink"]       { --rev-ink: #b03a72; }
-.rev-mark[data-rev="yellow"]     { --rev-ink: #8a7400; }
-.rev-mark[data-rev="green"]      { --rev-ink: #2e7d32; }
-.rev-mark[data-rev="goldenrod"]  { --rev-ink: #8b6508; }
-.rev-mark[data-rev="buff"]       { --rev-ink: #7a5c33; }
-.rev-mark[data-rev="salmon"]     { --rev-ink: #c0503f; }
-.rev-mark[data-rev="cherry"]     { --rev-ink: #b02525; }
-.rev-mark[data-rev="2nd-blue"]   { --rev-ink: #1f4e79; }
-.rev-mark[data-rev="2nd-pink"]   { --rev-ink: #8e3563; }
-.rev-mark[data-rev="2nd-yellow"] { --rev-ink: #6f5f00; }
-.rev-mark[data-rev="2nd-green"]  { --rev-ink: #256b25; }
+/* View the colours: revised text in its revision's colour. Screen only.
+   A later round has a deeper ink than its first, so the two can be told apart;
+   the classic 2nd colours keep the inks they always had. */
+.rev-mark[data-rev="blue"]        { --rev-ink: #2f5f9e; }
+.rev-mark[data-rev="pink"]        { --rev-ink: #b03a72; }
+.rev-mark[data-rev="yellow"]      { --rev-ink: #8a7400; }
+.rev-mark[data-rev="green"]       { --rev-ink: #2e7d32; }
+.rev-mark[data-rev="goldenrod"]   { --rev-ink: #8b6508; }
+.rev-mark[data-rev="buff"]        { --rev-ink: #7a5c33; }
+.rev-mark[data-rev="salmon"]      { --rev-ink: #c0503f; }
+.rev-mark[data-rev="cherry"]      { --rev-ink: #b02525; }
+.rev-mark[data-rev="tan"]         { --rev-ink: #6b4a2b; }
+.rev-mark[data-rev="2nd-blue"]    { --rev-ink: #1f4e79; }
+.rev-mark[data-rev="2nd-pink"]    { --rev-ink: #8e3563; }
+.rev-mark[data-rev="2nd-yellow"]  { --rev-ink: #6f5f00; }
+.rev-mark[data-rev="2nd-green"]   { --rev-ink: #256b25; }
+.rev-mark[data-rev="double-blue"] { --rev-ink: #1f4e79; }
+.rev-mark[data-rev="double-pink"] { --rev-ink: #8e3563; }
+.rev-mark[data-rev="double-yellow"]{ --rev-ink: #6f5f00; }
+.rev-mark[data-rev="double-green"]{ --rev-ink: #256b25; }
+.rev-mark[data-rev="double-goldenrod"]{ --rev-ink: #6e5006; }
+.rev-mark[data-rev="double-buff"] { --rev-ink: #5e4626; }
+.rev-mark[data-rev="double-salmon"]{ --rev-ink: #9c3a2c; }
+.rev-mark[data-rev="double-cherry"]{ --rev-ink: #8a1c1c; }
+.rev-mark[data-rev="double-tan"]  { --rev-ink: #54391f; }
+.rev-mark[data-rev="triple-blue"] { --rev-ink: #173a5c; }
+.rev-mark[data-rev="triple-pink"] { --rev-ink: #6c2849; }
+.rev-mark[data-rev="triple-yellow"]{ --rev-ink: #574a00; }
+.rev-mark[data-rev="triple-green"]{ --rev-ink: #1b521b; }
+.rev-mark[data-rev="triple-goldenrod"]{ --rev-ink: #543d04; }
+.rev-mark[data-rev="triple-buff"] { --rev-ink: #47351c; }
+.rev-mark[data-rev="triple-salmon"]{ --rev-ink: #7a2c21; }
+.rev-mark[data-rev="triple-cherry"]{ --rev-ink: #6b1515; }
+.rev-mark[data-rev="triple-tan"]  { --rev-ink: #3f2b17; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="blue"]       { --rev-ink: #6fa8dc; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="pink"]       { --rev-ink: #e06c9f; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="yellow"]     { --rev-ink: #f4d35e; }
@@ -2808,14 +2861,36 @@ body {
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="buff"]       { --rev-ink: #d2b48c; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="salmon"]     { --rev-ink: #fa8072; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="cherry"]     { --rev-ink: #e05555; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="tan"]        { --rev-ink: #c8a27a; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-blue"]   { --rev-ink: #7aaee0; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-pink"]   { --rev-ink: #d77fae; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-yellow"] { --rev-ink: #e0c84e; }
 :root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="2nd-green"]  { --rev-ink: #6cc46c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-blue"]{ --rev-ink: #7aaee0; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-pink"]{ --rev-ink: #d77fae; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-yellow"]{ --rev-ink: #e0c84e; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-green"]{ --rev-ink: #6cc46c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-goldenrod"]{ --rev-ink: #e8b84a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-buff"]{ --rev-ink: #e0c8a4; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-salmon"]{ --rev-ink: #ff9a8c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-cherry"]{ --rev-ink: #f07a7a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="double-tan"] { --rev-ink: #dcbc98; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-blue"]{ --rev-ink: #9cc4ec; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-pink"]{ --rev-ink: #e8a2c6; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-yellow"]{ --rev-ink: #ecd97a; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-green"]{ --rev-ink: #90d690; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-goldenrod"]{ --rev-ink: #f0cb74; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-buff"]{ --rev-ink: #eadabe; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-salmon"]{ --rev-ink: #ffb6ac; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-cherry"]{ --rev-ink: #f59c9c; }
+:root[data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="triple-tan"] { --rev-ink: #e8d0b4; }
+/* Midnight's lighter paper takes the two darkest inks below 4.5:1; these keep them readable. */
+:root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="pink"]   { --rev-ink: #ec7fae; }
+:root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) .rev-mark[data-rev="cherry"] { --rev-ink: #f08686; }
 /* !important: revised text may also carry its own inline colour, and showing
    which round it belongs to is the whole point of this view. White has none. */
 @media screen {
-  .show-revision-colors .rev-mark[data-rev]:not([data-rev="white"]) { color: var(--rev-ink) !important; }
+  .show-revision-colors .rev-mark[data-rev]:not([data-rev$="white"]) { color: var(--rev-ink) !important; }
 }
 
 /* Action */
@@ -2951,7 +3026,8 @@ body {
   padding-left: calc(0.8in * var(--indent-scale, 1));
   margin-top: 0;
 }
-.dual-dialogue .screenplay-element.dialogue {
+.dual-dialogue .screenplay-element.dialogue,
+.dual-dialogue .screenplay-element.lyrics {
   padding-left: calc(0.3in * var(--indent-scale, 1));
   padding-right: calc(0.1in * var(--indent-scale, 1));
 }
@@ -3551,6 +3627,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
      the overlay shrinks accurately when the Android soft keyboard appears.
      Falls back to 100dvh when JS hasn't initialized yet. */
   height: var(--vv-height, 100dvh);
+  /* Never taller than the viewport itself: under page zoom the pixel height
+     above can outgrow it, and a dialog's buttons would sit off screen with no
+     way to scroll to them. */
+  max-height: 100%;
   /* The overlay is fixed to the whole viewport, outside .app-container's
      safe-area padding, so it adds the side insets itself: otherwise a dialog
      runs under a landscape notch or the iPhone Duo cover screen's status
@@ -3700,9 +3780,24 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .revision-settings-color.used { color: var(--fd-text); font-weight: 600; }
 .revision-settings-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--fd-border); flex-shrink: 0; }
 .revision-settings-name { flex: 1; }
+.revision-settings-sequence { margin-top: 16px; }
+.revision-settings-sequence .od-select { flex: 1; min-width: 0; }
 .revision-settings-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 14px; color: var(--fd-text); cursor: pointer; }
 .revision-settings-check input { margin-top: 3px; }
 .revision-settings-error { margin: 12px 0 0; font-size: 13px; color: #dc2626; }
+
+/* Tools → Production → Revision Cover Sheet */
+.revision-cover-dialog { max-width: 560px; width: 100%; }
+.revision-cover-dialog .dialog-body { max-height: 70vh; overflow-y: auto; }
+.revision-cover-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--fd-text); }
+.revision-cover-row input { flex: 1; }
+.revision-cover-entry { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--fd-border); font-size: 13px; color: var(--fd-text); }
+.revision-cover-entry h3 { display: flex; align-items: center; margin: 0; font-size: 15px; }
+.revision-cover-entry p { margin: 4px 0 0; }
+.revision-cover-subhead { margin-top: 12px; font-weight: 600; }
+.revision-cover-scenes { margin: 4px 0 0; padding-left: 18px; }
+.revision-cover-none { color: var(--fd-text-muted); }
+.revision-cover-notes { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; font-size: 14px; color: var(--fd-text); }
 
 /* ============ RENAME CHARACTER DIALOG ============ */
 .rename-char-dialog { max-width: 560px; width: 100%; }
@@ -4156,7 +4251,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .pdf-export-check input { width: 15px; height: 15px; accent-color: var(--fd-accent); }
 .pdf-export-field { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.pdf-export-field > span { min-width: 8.5em; color: var(--fd-text-muted); }
+.pdf-export-field > span, .pdf-export-field > label { min-width: 8.5em; color: var(--fd-text-muted); }
 .pdf-export-field input {
   flex: 1; height: 32px; padding: 0 8px;
   background: var(--fd-input-bg); color: var(--fd-text);
@@ -9241,7 +9336,8 @@ html.android .version-history-panel {
    painted a #e0e0e0 caret on white paper in the dark theme — present, focused,
    and invisible. The history-mode rule below is more specific and still wins,
    so a read-only draft stays caret-free. */
-.page .ProseMirror { caret-color: currentColor; }
+/* Settings → Accessibility → Text cursor color sets --od-caret-color. */
+.page .ProseMirror { caret-color: var(--od-caret-color, currentColor); }
 
 /* While the app draws the caret itself, the system one is off. Guessing which
    of the two was on screen produced moments with both (see PencilCaret.tsx);
@@ -9253,7 +9349,7 @@ body.pencil-caret-active .page .ProseMirror { caret-color: transparent; }
 .pencil-caret {
   position: absolute;
   width: 2px;
-  background: currentColor;
+  background: var(--od-caret-color, currentColor);
   color: var(--page-ink);
   pointer-events: none;
   z-index: 40;
@@ -12047,19 +12143,24 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   border: 1px solid rgba(255,255,255,.15);
   flex-shrink: 0;
 }
-.ctx-color-swatch[data-color="white"]     { background: #ffffff; }
-.ctx-color-swatch[data-color="blue"]      { background: #6fa8dc; }
-.ctx-color-swatch[data-color="pink"]      { background: #e06c9f; }
-.ctx-color-swatch[data-color="yellow"]    { background: #f4d35e; }
-.ctx-color-swatch[data-color="green"]     { background: #6abf69; }
-.ctx-color-swatch[data-color="goldenrod"] { background: #daa520; }
-.ctx-color-swatch[data-color="buff"]      { background: #d2b48c; }
-.ctx-color-swatch[data-color="salmon"]    { background: #fa8072; }
-.ctx-color-swatch[data-color="cherry"]    { background: #cc3333; }
-.ctx-color-swatch[data-color="2nd-blue"]  { background: #4682b4; }
-.ctx-color-swatch[data-color="2nd-pink"]  { background: #c76193; }
-.ctx-color-swatch[data-color="2nd-yellow"]{ background: #e0c84e; }
-.ctx-color-swatch[data-color="2nd-green"] { background: #4ea64e; }
+.ctx-color-swatch[data-color$="white"]  { background: #ffffff; }
+.ctx-color-swatch[data-color$="blue"]   { background: #6fa8dc; }
+.ctx-color-swatch[data-color$="pink"]   { background: #e06c9f; }
+.ctx-color-swatch[data-color$="yellow"] { background: #f4d35e; }
+.ctx-color-swatch[data-color$="green"]  { background: #6abf69; }
+.ctx-color-swatch[data-color$="goldenrod"]{ background: #daa520; }
+.ctx-color-swatch[data-color$="buff"]   { background: #d2b48c; }
+.ctx-color-swatch[data-color$="salmon"] { background: #fa8072; }
+.ctx-color-swatch[data-color$="cherry"] { background: #cc3333; }
+.ctx-color-swatch[data-color$="tan"]    { background: #bc9a6a; }
+/* A later round of the same colour: one inner ring for Double, two for Triple. */
+.ctx-color-swatch[data-color^="double-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); }
+.ctx-color-swatch[data-color^="triple-"] { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(0, 0, 0, 0.45); }
+/* The classic 2nd colours keep the swatches they always had. */
+.ctx-color-swatch[data-color="2nd-blue"]   { background: #4682b4; }
+.ctx-color-swatch[data-color="2nd-pink"]   { background: #c76193; }
+.ctx-color-swatch[data-color="2nd-yellow"] { background: #e0c84e; }
+.ctx-color-swatch[data-color="2nd-green"]  { background: #4ea64e; }
 /* Scrollbar for submenu */
 .ctx-submenu::-webkit-scrollbar { width: 6px; }
 .ctx-submenu::-webkit-scrollbar-track { background: transparent; }
@@ -13227,7 +13328,8 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   /* Dark Pages is a screen preference. Paper is white: the same selector as
      the screen rule, later in the file, so it wins. Without this a dark page
      printed as near-white text on white, since browsers drop backgrounds. */
-  :root[data-dark-pages="on"]:not([data-theme="light"]) {
+  :root[data-dark-pages="on"]:not([data-theme="light"]),
+  :root[data-page-tone="midnight"][data-dark-pages="on"]:not([data-theme="light"]) {
     --page-paper: #ffffff;
     --page-ink: #000000;
     --page-ink-muted: #8a8a8a;
@@ -16074,6 +16176,18 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
   transition: opacity 0.2s ease;
 }
 .app-container.focus-dim .ProseMirror .focus-current { opacity: 1; transition: opacity 0.2s ease; }
+/* Typewriter scrolling's writing-line mark (View › Focus Mode). Screen only:
+   decorations never reach print or export. */
+.ProseMirror .typewriter-mark-underline { box-shadow: inset 0 -2px 0 var(--fd-accent, #4a90d9); }
+.ProseMirror .typewriter-mark-frame {
+  outline: 1.5px solid var(--fd-accent, #4a90d9);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media print {
+  .ProseMirror .typewriter-mark-underline { box-shadow: none; }
+  .ProseMirror .typewriter-mark-frame { outline: none; }
+}
 @media print {
   .app-container.focus-dim .ProseMirror * { opacity: 1 !important; }
 }
@@ -16182,6 +16296,11 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 .writing-heatmap-legend { display: flex; align-items: center; gap: 3px; margin-top: 6px; font-size: 11px; color: var(--fd-text-muted); flex-wrap: wrap; }
 .writing-heatmap-legend .writing-heatmap-cell { width: 10px; height: 10px; }
 .writing-heatmap-private { margin-left: auto; font-style: italic; }
+.writing-heatmap.has-range .writing-heatmap-cell:not(.in-range):not(.is-future) { opacity: 0.4; }
+.writing-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.writing-range input[type="date"] { font: inherit; padding: 2px 4px; }
+.writing-range-totals { flex-basis: 100%; margin: 0; color: var(--fd-text-muted); }
+.writing-authorship { margin: 10px 0 0; font-size: 13px; color: var(--fd-text-muted); }
 /* ============ STORY TIMELINE (View → Story Timeline) ============
    Plotlines as rows across the scenes, each scene as wide as its screen
    time. The label column and the tracks share one row height, so a
@@ -16702,6 +16821,161 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
   opacity: 0.85;
 }
 .story-timeline-arcs path.backwards { stroke-dasharray: 3 3; }
+/* Order switch and pop-out button in the header. */
+.story-timeline-order {
+  margin-inline-start: auto;
+  display: inline-flex;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  overflow: hidden;
+  align-self: center;
+}
+.story-timeline-order button {
+  padding: 2px 10px;
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.story-timeline-order button.active { background: var(--fd-accent); color: #fff; }
+.story-timeline-popout {
+  align-self: center;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  cursor: pointer;
+}
+.story-timeline-popout:hover { color: var(--fd-text); }
+/* The picked scene: a ring, so it never looks like the hover. */
+.story-timeline-ruler-cell.selected { box-shadow: inset 0 0 0 2px var(--fd-accent); color: var(--fd-text); }
+/* A scene placed elsewhere in the story than in the script. */
+.story-timeline-ruler-cell.moved { box-shadow: inset 0 -2px 0 var(--fd-accent); }
+/* Picked and moved: the ring and the underline together. */
+.story-timeline-ruler-cell.selected.moved { box-shadow: inset 0 0 0 2px var(--fd-accent), inset 0 -4px 0 var(--fd-accent); }
+/* Cause and effect: a dot per linked scene, an arrow from each cause to its effects. */
+.story-timeline-causes-label {
+  height: 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.story-timeline-causes-label .story-timeline-sum { font-size: 11px; }
+.story-timeline-sum.warn { color: var(--fd-error-text, #c0392b); }
+.story-timeline-causes {
+  position: relative;
+  height: 36px;
+  align-items: flex-end;
+}
+.story-timeline-cause-cell {
+  height: 16px;
+  padding: 0 0 3px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.story-timeline-cause-cell:hover { background: var(--fd-overlay-subtle); }
+.story-timeline-cause-cell.selected { background: transparent; box-shadow: inset 0 0 0 2px var(--fd-accent); }
+.story-timeline-cause-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px dashed var(--fd-border);
+}
+.story-timeline-cause-cell.linked .story-timeline-cause-dot { background: var(--fd-accent); border: 1px solid var(--fd-accent); }
+.story-timeline-cause-arrows path { stroke: var(--fd-accent); }
+.story-timeline-cause-arrows path.on { stroke-width: 2.5; opacity: 1; }
+.story-timeline-cause-arrows path.backwards { stroke: var(--fd-error-text, #c0392b); }
+.story-timeline-cause-arrows marker path { fill: var(--fd-accent); fill: context-stroke; stroke: none; }
+/* The picked scene's links, under the rows. */
+.story-timeline-scene,
+.story-timeline-guide {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.story-timeline-scene-head,
+.story-timeline-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.story-timeline-scene-head strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-timeline-guide-head strong { flex: 1 1 auto; }
+.story-timeline-scene-close {
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.story-timeline-scene-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+.story-timeline-scene-label {
+  min-width: 140px;
+  color: var(--fd-text-muted);
+}
+.story-timeline-scene-row select { max-width: 320px; }
+.story-timeline-scene-row select,
+.story-timeline-scene-head button:not(.story-timeline-scene-close),
+.story-timeline-guide-head button {
+  background: var(--fd-input-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  color: var(--fd-text);
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.story-timeline-scene-head button:not(.story-timeline-scene-close),
+.story-timeline-guide-head button { cursor: pointer; }
+.story-timeline-scene-head button:not(.story-timeline-scene-close):hover,
+.story-timeline-guide-head button:hover { border-color: var(--fd-accent); }
+.story-timeline-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 260px;
+  border: 1px solid var(--fd-border);
+  border-radius: 12px;
+  background: var(--fd-input-bg);
+}
+.story-timeline-chip button {
+  border: none;
+  background: transparent;
+  color: var(--fd-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.story-timeline-chip-scene {
+  padding: 2px 4px 2px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-timeline-chip-remove { padding: 2px 8px 2px 2px; color: var(--fd-text-muted) !important; }
+.story-timeline-guide ul { margin: 0; padding-inline-start: 18px; color: var(--fd-text-muted); }
+.story-timeline-guide li + li { margin-top: 4px; }
 
 /* Document-carried formats stay usable on narrow screens. */
 .document-template-card .template-select-item-info { flex-wrap: wrap; }
@@ -17426,6 +17700,8 @@ html.foldable.fold-book .fold-panel-dock {
 }
 
 .story-timeline-dock { flex: 0 0 auto; width: 100%; min-height: 0; }
+.story-timeline-window { height: 100%; display: flex; }
+.story-timeline-window > .story-timeline { width: 100%; max-width: none; max-height: none; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
 .story-timeline-dock > .story-timeline { width: 100%; max-width: none; max-height: 32vh; margin: 0; border-radius: 0; }
 html.fold-book .fold-panel-content .plugin-panel-tabs__content,
 html.fold-laptop .fold-panel-content .plugin-panel-tabs__content,
@@ -18071,3 +18347,10 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 
 /* ── Settings: help in the same place as on every other screen ── */
 
+
+/* Edit → Alternates → Scene Versions (SceneVersionsDialog). */
+.scene-versions-dialog td { vertical-align: middle; }
+.scene-versions-dialog .scene-versions-go {
+  background: none; border: none; padding: 0; color: inherit; font: inherit;
+  text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}

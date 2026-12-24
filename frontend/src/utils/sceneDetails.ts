@@ -63,6 +63,14 @@ export interface SceneDetails {
   arcs?: Record<string, string>;
   /** How long the writer means the scene to run, in pages (Outline). Absent when none is set. */
   pageTarget?: number;
+  /** Ids of the scenes this scene leads to — its effects (Story Timeline, utils/storyCauses). Absent for none. */
+  leadsTo?: string[];
+  /**
+   * Where the scene happens in the story when that is not where it is in the
+   * script (a flashback, a cold open): right after the scene with this id, or
+   * STORY_START for before every other scene (utils/storyCauses). Absent: as in the script.
+   */
+  storyAfter?: string;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -76,7 +84,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'status', 'fields', 'arcs', 'pageTarget']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -133,6 +141,10 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const status = text(r.status);
   const fields = readFieldValues(r.fields);
   const pageTarget = cleanPageTarget(r.pageTarget);
+  const leadsTo = Array.isArray(r.leadsTo)
+    ? [...new Set(r.leadsTo.filter((x): x is string => typeof x === 'string' && x !== '' && !UNSAFE_KEYS.has(x)))]
+    : [];
+  const storyAfter = text(r.storyAfter);
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
@@ -140,6 +152,8 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ...(fields ? { fields } : {}),
     ...(pageTarget ? { pageTarget } : {}),
     ...(Object.keys(arcs).length ? { arcs } : {}),
+    ...(leadsTo.length ? { leadsTo } : {}),
+    ...(storyAfter ? { storyAfter } : {}),
   };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
@@ -149,6 +163,7 @@ export function isEmptySceneDetails(d: SceneDetails): boolean {
   return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.pageTarget
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
+    && !d.leadsTo?.length && !d.storyAfter
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 

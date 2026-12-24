@@ -5,6 +5,13 @@
  * video timeline. An AV script is timed by its rows' durations; a screenplay
  * by the runtime estimate (utils/scriptTiming), so its captions are a first
  * draft to be synced to the cut.
+ *
+ * Captions for deaf and hard-of-hearing viewers (SDH) follow the Ofcom
+ * subtitling guidance: a speaker is named when the speaker changes, sung lines
+ * are marked with a note, and sounds get lines of their own in capitals and
+ * square brackets. The sounds come from a radio or podcast script's sound and
+ * music cues, an AV script's audio directions, and words written in capitals
+ * in a screenplay's action, which is how a screenplay writes a sound.
  */
 import type { JSONContent } from '@tiptap/react';
 import { t } from '../i18n';
@@ -24,6 +31,11 @@ export interface SubtitleCue {
 
 export type SubtitleFormat = 'srt' | 'vtt';
 
+export interface CaptionOptions {
+  /** Captions for deaf and hard-of-hearing viewers: speaker labels, sung lines and sounds. */
+  sdh?: boolean;
+}
+
 /** The usual broadcast limits: two lines of 42 characters. */
 const LINE_LENGTH = 42;
 const LINES_PER_CUE = 2;
@@ -36,7 +48,13 @@ interface Speech {
   seconds: number;
   speaker: string;
   text: string;
+  /** A sound line (SDH only): never labelled with a speaker. */
+  sound?: boolean;
 }
+
+/** The longest a sound line stays on screen: long enough to read, not past the sound. */
+const SOUND_SECONDS = 3;
+const NOTE = '\u266A';
 
 /** Words into lines no longer than `width`; a word longer than a line is cut. */
 export function wrapSubtitleText(text: string, width = LINE_LENGTH): string[] {
@@ -58,9 +76,12 @@ export function wrapSubtitleText(text: string, width = LINE_LENGTH): string[] {
 
 /** One speech as captions of up to two lines, its time shared by their length. */
 function cuesOf(speech: Speech): SubtitleCue[] {
-  const lines = wrapSubtitleText(speech.text);
+  const sung = speech.text.includes(NOTE);
+  // Room for the note that carries a sung line on to its next caption.
+  const lines = wrapSubtitleText(speech.text, sung ? LINE_LENGTH - 2 : LINE_LENGTH);
   const groups: string[][] = [];
   for (let i = 0; i < lines.length; i += LINES_PER_CUE) groups.push(lines.slice(i, i + LINES_PER_CUE));
+  if (sung) carryNotes(groups);
   const total = groups.reduce((sum, g) => sum + g.join(' ').length, 0);
   let clock = speech.start;
   return groups.map((g, i) => {
@@ -71,17 +92,31 @@ function cuesOf(speech: Speech): SubtitleCue[] {
   });
 }
 
-/** Spoken text in one AV audio cell, a run per speaker. */
-function audioRuns(cell: JSONContent | null): Array<{ speaker: string; text: string }> {
-  const runs: Array<{ speaker: string; text: string }> = [];
+/** A sung line split over captions keeps its note at both ends of every caption it is on. */
+function carryNotes(groups: string[][]): void {
+  let open = false;
+  for (const g of groups) {
+    if (open) g[0] = `${NOTE} ${g[0]}`;
+    open = (g.join(' ').split(NOTE).length - 1) % 2 === 1;
+    if (open) g[g.length - 1] = `${g[g.length - 1]} ${NOTE}`;
+  }
+}
+
+interface Run { speaker: string; text: string; sound?: boolean }
+
+/** Spoken text in one AV audio cell, a run per speaker; with SDH, its directions as sounds. */
+function audioRuns(cell: JSONContent | null, sdh: boolean): Run[] {
+  const runs: Run[] = [];
   let speaker = '';
   for (const para of cell?.content ?? []) {
     if (para.type === 'character') { speaker = cueName(jsonBlockText(para)); continue; }
+    const raw = jsonBlockText(para).replace(/\s+/g, ' ').trim();
+    if (!raw) continue;
+    if (sdh && para.type === 'avDirection') { runs.push({ speaker: '', text: soundLine(raw), sound: true }); continue; }
     if (!SPOKEN.has(para.type ?? '')) continue;
-    const text = jsonBlockText(para).replace(/\s+/g, ' ').trim();
-    if (!text) continue;
+    const text = sdh && para.type === 'lyrics' ? sung(raw) : raw;
     const last = runs[runs.length - 1];
-    if (last && last.speaker === speaker) last.text += ` ${text}`;
+    if (last && !last.sound && last.speaker === speaker) last.text += ` ${text}`;
     else runs.push({ speaker, text });
   }
   return runs;
@@ -98,7 +133,7 @@ function avBlocks(doc: JSONContent): JSONContent[] {
 }
 
 /** An AV script's speeches, timed by the rows they sit in. A row with no duration cannot be timed. */
-function avSpeeches(doc: JSONContent): Speech[] {
+function avSpeeches(doc: JSONContent, sdh: boolean): Speech[] {
   const bodies = extractAvBodies(doc);
   const blocks = avBlocks(doc);
   if (bodies.length !== blocks.length) return [];
@@ -106,12 +141,18 @@ function avSpeeches(doc: JSONContent): Speech[] {
     const cells = avRowNodes(blocks[b]);
     return body.rows.flatMap((row, r) => {
       if (!(row.durationSeconds > 0)) return [];
-      const runs = audioRuns(cells[r]?.audio ?? null);
+      const runs = audioRuns(cells[r]?.audio ?? null, sdh);
       const chars = runs.reduce((sum, run) => sum + run.text.length, 0);
+      // A sound line stays up no longer than SOUND_SECONDS; the speech in the row has the rest of its time.
+      const share = (run: Run) => row.durationSeconds * (run.text.length / chars);
+      const soundTime = runs.reduce((sum, run) => sum + (run.sound ? Math.min(SOUND_SECONDS, share(run)) : 0), 0);
+      const speechChars = runs.reduce((sum, run) => sum + (run.sound ? 0 : run.text.length), 0);
       let clock = row.startSeconds;
       return runs.map((run) => {
-        const seconds = row.durationSeconds * (run.text.length / chars);
-        const speech = { start: clock, seconds, speaker: run.speaker, text: run.text };
+        const seconds = run.sound
+          ? Math.min(SOUND_SECONDS, share(run))
+          : (row.durationSeconds - soundTime) * (run.text.length / speechChars);
+        const speech: Speech = { start: clock, seconds, speaker: run.speaker, text: run.text, sound: run.sound };
         clock += seconds;
         return speech;
       });
@@ -119,10 +160,12 @@ function avSpeeches(doc: JSONContent): Speech[] {
   });
 }
 
-/** A screenplay's speeches: each cue and what follows it, over the time they take on the page. */
-function screenplaySpeeches(doc: JSONContent, opts?: TimingOptions): Speech[] {
+/** A screenplay's speeches: each cue and what follows it, over the time they take on the page. With SDH, its sounds too. */
+function screenplaySpeeches(doc: JSONContent, opts: TimingOptions | undefined, sdh: boolean): Speech[] {
   const content = doc.content ?? [];
   const speeches: Speech[] = [];
+  const names = sdh ? characterNames(content) : new Set<string>();
+  const spoken = (type: string, text: string) => (sdh && type === 'lyrics' ? sung(text) : text);
   let open: Speech | null = null;
   for (const timing of elementTimeline(doc, opts)) {
     const node = content[timing.index];
@@ -134,27 +177,34 @@ function screenplaySpeeches(doc: JSONContent, opts?: TimingOptions): Speech[] {
       const half = timing.seconds / Math.max(1, columns.length);
       columns.forEach((column, i) => {
         const speaker = cueName(column.find((c) => c.type === 'character')?.text ?? '');
-        const text = column.filter((c) => SPOKEN.has(c.type)).map((c) => c.text.trim()).filter(Boolean).join(' ');
+        const text = column.filter((c) => SPOKEN.has(c.type)).map((c) => spoken(c.type, c.text.trim())).filter(Boolean).join(' ');
         if (text) speeches.push({ start: timing.startSeconds + i * half, seconds: half, speaker, text });
       });
       continue;
     }
-    if (!SPEECH_BLOCK.has(type)) { open = null; continue; }
+    if (!SPEECH_BLOCK.has(type)) {
+      open = null;
+      if (sdh) speeches.push(...soundSpeeches(node, timing.startSeconds, timing.seconds, names));
+      continue;
+    }
     if (type === 'character' || !open) {
       open = { start: timing.startSeconds, seconds: timing.seconds, speaker: type === 'character' ? cueName(jsonBlockText(node)) : '', text: '' };
       speeches.push(open);
       if (type === 'character') continue;
     }
     open.seconds = end - open.start;
-    if (SPOKEN.has(type)) open.text = `${open.text} ${jsonBlockText(node)}`.replace(/\s+/g, ' ').trim();
+    if (SPOKEN.has(type)) open.text = `${open.text} ${spoken(type, jsonBlockText(node).trim())}`.replace(/\s+/g, ' ').trim();
   }
   return speeches.filter((s) => s.text);
 }
 
 /** Every caption in the script, in order. */
-export function subtitleCues(doc: JSONContent, opts?: TimingOptions): SubtitleCue[] {
+export function subtitleCues(doc: JSONContent, opts?: TimingOptions, captions: CaptionOptions = {}): SubtitleCue[] {
+  const sdh = !!captions.sdh;
   const av = extractAvBodies(doc).length > 0;
-  return (av ? avSpeeches(doc) : screenplaySpeeches(doc, opts)).flatMap(cuesOf);
+  const speeches = av ? avSpeeches(doc, sdh) : screenplaySpeeches(doc, opts, sdh);
+  if (sdh) labelSpeakers(speeches);
+  return speeches.flatMap(cuesOf);
 }
 
 function timestamp(seconds: number, separator: ',' | '.'): string {
@@ -177,11 +227,180 @@ export function formatSubtitles(cues: SubtitleCue[], format: SubtitleFormat): st
   return ['WEBVTT\n', ...body].join('\n');
 }
 
-export async function downloadSubtitles(doc: JSONContent, title: string, format: SubtitleFormat): Promise<void> {
-  const cues = subtitleCues(doc);
+export async function downloadSubtitles(doc: JSONContent, title: string, format: SubtitleFormat, captions: CaptionOptions = {}): Promise<void> {
+  const cues = subtitleCues(doc, undefined, captions);
   if (!cues.length) throw new Error(t('messages:export.subtitlesEmpty'));
   const { sanitizeExportFilename } = await import('./exportFilename');
   const { saveFile } = await import('./fileOps');
-  await saveFile(formatSubtitles(cues, format), `${sanitizeExportFilename(title)}.${format}`,
+  const name = captions.sdh ? `${sanitizeExportFilename(title)} SDH` : sanitizeExportFilename(title);
+  await saveFile(formatSubtitles(cues, format), `${name}.${format}`,
     [{ name: format === 'srt' ? 'SubRip' : 'WebVTT', extensions: [format] }]);
+}
+
+// ── Captions for deaf and hard-of-hearing viewers ───────────────────
+
+/** Name the speaker whenever the speaker changes, as Ofcom asks; a sound line between two speeches of one speaker changes nothing. */
+function labelSpeakers(speeches: Speech[]): void {
+  let last = '';
+  for (const s of speeches) {
+    if (s.sound || !s.speaker) continue;
+    if (s.speaker !== last) s.text = `${s.speaker}: ${s.text}`;
+    last = s.speaker;
+  }
+}
+
+const sung = (text: string) => `${NOTE} ${text} ${NOTE}`;
+
+/** A sound in capitals and square brackets, without the label a script gives it or its full stop. */
+export function soundLine(text: string): string {
+  const bare = text.replace(/^\s*(?:SFX|FX|SOUND(?:\s+EFFECTS?)?)\s*:\s*/i, '').replace(/[\s.]+$/, '').trim();
+  return `[${bare.toUpperCase()}]`;
+}
+
+/** Every character's cue name, and each word of it, so a name in capitals in action is not taken for a sound. */
+function characterNames(content: JSONContent[]): Set<string> {
+  const names = new Set<string>();
+  const add = (text: string) => {
+    const name = cueName(text);
+    if (!name) return;
+    names.add(name);
+    name.split(/\s+/).forEach((w) => names.add(w));
+  };
+  const walk = (node: JSONContent) => {
+    if (node.type === 'character') add(jsonBlockText(node));
+    (node.content ?? []).forEach(walk);
+  };
+  content.forEach(walk);
+  return names;
+}
+
+/**
+ * Words that name a sound, as their stems: a run of capitals in action is a
+ * sound only when it holds one of them ("The PHONE RINGS", "GUNSHOTS",
+ * "A DOOR SLAMS"). Writers also put props, places, signs and new characters in
+ * capitals, and none of those is a sound, so the list errs on leaving one out.
+ */
+const SOUND_WORDS = new Set([
+  'ALARM', 'APPLAUD', 'APPLAUSE', 'BACKFIRE', 'BANG', 'BARK', 'BEEP', 'BELL', 'BELLOW', 'BLARE', 'BLAST', 'BLEEP',
+  'BOOM', 'BUZZ', 'BUZZER', 'CHEER', 'CHIME', 'CHIRP', 'CHUCKLE', 'CLANG', 'CLANK', 'CLAP', 'CLATTER', 'CLICK',
+  'CLINK', 'COUGH', 'CRACK', 'CRACKLE', 'CRASH', 'CREAK', 'CROAK', 'CRUNCH', 'CRY', 'DING', 'DRIP', 'DRONE',
+  'ECHO', 'EXPLODE', 'EXPLOSION', 'FIRE', 'FOOTSTEP', 'GASP', 'GIGGLE', 'GROAN', 'GROWL', 'GUNFIRE', 'GUNSHOT',
+  'GURGLE', 'HISS', 'HONK', 'HOWL', 'HUM', 'JINGLE', 'KNOCK', 'LAUGH', 'LAUGHTER', 'MEOW', 'MOAN', 'MUSIC',
+  'POP', 'POUND', 'PURR', 'RATTLE', 'RING', 'RINGTONE', 'ROAR', 'RUMBLE', 'RUSTLE', 'SCRAPE', 'SCRATCH',
+  'SCREAM', 'SCREECH', 'SHATTER', 'SHOUT', 'SHRIEK', 'SIGH', 'SING', 'SIREN', 'SIZZLE', 'SKID', 'SLAM', 'SLAP',
+  'SMASH', 'SNAP', 'SNEEZE', 'SNORE', 'SOB', 'SONG', 'SPLASH', 'SPUTTER', 'SQUEAK', 'SQUEAL', 'STATIC', 'STOMP',
+  'TAP', 'THUD', 'THUMP', 'THUNDER', 'TICK', 'TOLL', 'VIBRATE', 'WAIL', 'WHIMPER', 'WHIR', 'WHIRR', 'WHISTLE',
+  'WHOOSH', 'YELL', 'YELP',
+]);
+
+/** Sound words that are as often a thing: alone after an article ("The RING glints") they are left out. */
+const ALSO_THINGS = new Set(['CRACK', 'DRONE', 'FIRE', 'POP', 'RING', 'TAP']);
+
+/** Labels whose text is shown on screen, not heard: "SUPER: LONDON", "INSERT: THE LETTER". */
+const ON_SCREEN = new Set(['SUPER', 'SUPERIMPOSE', 'TITLE', 'TITLES', 'INSERT', 'CARD', 'SIGN', 'CHYRON', 'CAPTION', 'TEXT', 'SUBTITLE', 'SCREEN']);
+
+/** True when a word in capitals is a form of one of the sound words: RINGS, SLAMMED, CRIES, RINGING. */
+export function isSoundWord(word: string): boolean {
+  const w = word.toUpperCase().replace(/[^\p{L}]/gu, '');
+  if (SOUND_WORDS.has(w)) return true;
+  const stems = [
+    w.replace(/IE[SD]$/, 'Y'),
+    w.replace(/S$/, ''),
+    w.replace(/ES$/, ''),
+    w.replace(/D$/, ''),
+    w.replace(/(?:ING|ED)$/, ''),
+    w.replace(/(?:ING|ED)$/, 'E'),
+    w.replace(/([B-DF-HJ-NP-TV-Z])\1(?:ING|ED)$/, '$1'),
+  ];
+  return stems.some((stem) => stem !== w && SOUND_WORDS.has(stem));
+}
+
+/**
+ * True when a run in capitals names a sound. RING, FIRE and POP also turn up in
+ * the names of things, so among other words they count only where a sound would
+ * put them: "PHONE RING", "GUN FIRE", "LOUD POP", but not "DIAMOND RING", "FIRE
+ * ESCAPE", "POP STAR" or "CAN OF POP".
+ */
+function namesSound(run: string[]): boolean {
+  return run.some((word, i) => {
+    if (!isSoundWord(word)) return false;
+    const w = word.toUpperCase().replace(/[^\p{L}]/gu, '');
+    if (run.length === 1) return true;
+    if (w === 'RING') return /^(?:PHONE|TELEPHONE|CELLPHONE|CELL|MOBILE|DOORBELL|BELL|ALARM)$/i.test(run[i - 1] ?? '');
+    if (w === 'FIRE' || w === 'POP') return i === run.length - 1 && !/^OF$/i.test(run[i - 1] ?? '');
+    return true;
+  });
+}
+
+/** Letters of a word, upper case only, at least `min` of them. */
+function capitalised(word: string, min: number): boolean {
+  const letters = word.replace(/[^\p{L}]/gu, '');
+  return letters.length >= min && !/\p{Ll}/u.test(letters) && /\p{Lu}/u.test(letters);
+}
+
+const bareWord = (w: string) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!?'’-]+$/gu, '');
+const withoutPossessive = (w: string) => w.replace(/['’]S$/, '');
+
+/**
+ * Sounds written in capitals in a line of action: "The PHONE RINGS." gives
+ * "[PHONE RINGS]". A run in capitals is a sound only when it holds a word
+ * that names one (SOUND_WORDS). Left out even then: a run with a character's
+ * name in it, one that introduces a character ("MAYA PATEL (30s)", "DETECTIVE
+ * HOLT, fifties"), a thing that shares its word with a sound ("The RING
+ * glints"), anything in quotes (a sign or a line read on screen), and the
+ * quoted text or the rest of a sentence after SUPER:, INSERT:, TITLE: and the
+ * like.
+ */
+export function soundsInAction(text: string, names: Set<string> = new Set()): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const sounds: string[] = [];
+  let run: string[] = [];
+  let before: string | undefined;
+  let onScreen = false;
+  let quoted = false;
+  const close = (next?: string) => {
+    while (run.length && !capitalised(run[run.length - 1], 2)) run.pop();
+    while (run.length && !capitalised(run[0], 2)) run.shift();
+    const clean = run.map(bareWord);
+    const sound = namesSound(clean);
+    const named = clean.some((w) => names.has(withoutPossessive(w)));
+    const introduced = next?.startsWith('(') || isThing(before, clean, next)
+      || (/,$/.test(run[run.length - 1] ?? '') && /^\p{Ll}/u.test(next ?? ''));
+    if (run.length && sound && !named && !introduced) sounds.push(soundLine(clean.join(' ')));
+    run = [];
+  };
+  words.forEach((word, i) => {
+    const endsQuote = (w: string) => /["“”][^\p{L}\p{N}]*$/u.test(w);
+    if (!quoted && /^["“]/.test(word)) { close(word); quoted = !(word.length > 1 && endsQuote(word.slice(1))); if (!quoted) onScreen = false; return; }
+    if (quoted) { if (endsQuote(word)) { quoted = false; onScreen = false; } return; }
+    if (/:$/.test(word) && ON_SCREEN.has(bareWord(word).toUpperCase())) { close(word); onScreen = true; return; }
+    if (onScreen) { if (/[.!?]$/.test(word)) onScreen = false; return; }
+    if (capitalised(word, 2) || (run.length && capitalised(word, 1))) {
+      if (!run.length) before = words[i - 1];
+      run.push(word);
+      if (/[.!?;:)]$/.test(word)) close(words[i + 1]);
+    } else close(word);
+  });
+  close();
+  return sounds;
+}
+
+/** "The RING glints", "A DRONE hovers": a word that is also a thing, after an article and before a verb in lower case. */
+function isThing(before: string | undefined, run: string[], next: string | undefined): boolean {
+  return run.length === 1 && ALSO_THINGS.has(run[0].toUpperCase().replace(/[^\p{L}]/gu, ''))
+    && /^(?:a|an|the)$/i.test(before ?? '') && /^\p{Ll}+s[.,;:!?]*$/u.test(next ?? '');
+}
+
+/** The sound lines one non-speech element gives, sharing its time. */
+function soundSpeeches(node: JSONContent, start: number, seconds: number, names: Set<string>): Speech[] {
+  const text = jsonBlockText(node).replace(/\s+/g, ' ').trim();
+  if (!text) return [];
+  const id = node.type === 'customElement' ? String(node.attrs?.customTypeId ?? '') : node.type ?? '';
+  let lines: string[] = [];
+  if (id === 'soundEffect') lines = [soundLine(text)];
+  else if (id === 'musicCue') lines = [`[MUSIC: ${soundLine(text.replace(/^\s*(?:MUSIC|MX)\s*:\s*/i, '')).slice(1, -1)}]`];
+  else if (id === 'action') lines = soundsInAction(text, names);
+  if (!lines.length) return [];
+  const each = Math.min(SOUND_SECONDS, seconds / lines.length);
+  return lines.map((line, i) => ({ start: start + i * each, seconds: each, speaker: '', text: line, sound: true }));
 }

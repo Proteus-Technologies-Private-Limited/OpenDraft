@@ -108,6 +108,7 @@
     "wordImportFailed": "Error al importar desde Word: {{message}}",
     "documentClosed": "Documento cerrado",
     "exportFailed": "Error al exportar: {{message}}",
+    "audioDescriptionLong": "Guardado. Descripciones más largas que el hueco antes de la siguiente réplica: {{count}}. Están marcadas en el archivo para acortarlas.",
     "preparingPagesShare": "Preparando las páginas: elige Imprimir en la hoja para compartir.",
     "preparingPages": "Preparando las páginas para imprimir…",
     "openedPagesAsPdf": "Se abrieron las páginas como PDF: imprímelas desde allí.",
@@ -145,7 +146,9 @@
     "betaUpdatesOff": "Solo te avisaremos de las versiones estables.",
     "revisionMarksCleared": "Marcas de revisión borradas",
     "clearRevisionMarksFailed": "No se pudieron borrar las marcas de revisión: {{message}}",
-    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}"
+    "switchWindowFailed": "No se pudo cambiar de ventana: {{message}}",
+    "noFormattingToRemove": "No hay formato que quitar aquí",
+    "removeFormattingSuggesting": "Al sugerir, Quitar formato propone quitar negrita, cursiva, subrayado, tachado, subíndice y superíndice. El color, el tamaño, la fuente y el resaltado no se pueden sugerir."
   },
   "dialogs": {
     "saveToFileTitle": "Guardar en archivo",
@@ -200,6 +203,12 @@
     "subtitlesSrt": "Subtítulos (.srt)",
     "subtitlesVtt": "Subtítulos (.vtt)",
     "subtitlesTip": "Cada línea hablada como subtítulo con tiempos: de la duración de las filas en un guion AV, de la estimación de duración en un guion",
+    "captionsMenu": "Subtítulos y subtítulos accesibles",
+    "sdhSrt": "Subtítulos para personas sordas (.srt)",
+    "sdhVtt": "Subtítulos para personas sordas (.vtt)",
+    "sdhTip": "Subtítulos con el nombre de quien habla, las partes cantadas marcadas con ♪ y los sonidos entre [corchetes], para personas sordas o con discapacidad auditiva",
+    "audioDescription": "Guion de audiodescripción (.ttml)",
+    "audioDescriptionTip": "Lo que se ve, a partir de los encabezados de escena y la acción, colocado entre las réplicas para un audiodescriptor (W3C TTML2)",
     "avSpreadsheet": "Hoja de cálculo AV (.xlsx)",
     "avSpreadsheet2": "Hoja de cálculo AV (.csv)",
     "avPlainText": "Texto sin formato AV (.txt)",
@@ -267,7 +276,9 @@
     "spellCheck": "Revisar ortografía…",
     "autoWritingSuggestions": "Sugerencias de redacción automáticas",
     "writingSuggestions": "Sugerencias de redacción…",
-    "grammarSpellingSettings": "Ajustes de gramática y ortografía…"
+    "grammarSpellingSettings": "Ajustes de gramática y ortografía…",
+    "sceneVersions": "Versiones de escena…",
+    "sceneVersionsTip": "Lista las escenas que tienen otras versiones, cambia entre ellas y copia la lista"
   },
   "format": {
     "format": "Formato",
@@ -334,7 +345,9 @@
     "lineSpacing": "Interlineado…",
     "lineSpacingTip": "Amplía el espacio entre líneas y muestra el número de páginas antes de aplicarlo",
     "draftStyle": "Estilo de borrador…",
-    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso"
+    "draftStyleTip": "Cambia entre un borrador spec y un borrador de producción en un solo paso",
+    "removeFormatting": "Quitar formato",
+    "removeFormattingTip": "Quita negrita, cursiva, subrayado, resaltado, color, tamaño y fuente de la selección, o de toda la línea si no hay nada seleccionado. Las notas, etiquetas y marcas de revisión se mantienen."
   },
   "view": {
     "view": "Ver",
@@ -401,7 +414,12 @@
     "collapseScenes": "Contraer escenas",
     "toggleSceneFold": "Contraer o expandir esta escena",
     "collapseAllScenes": "Contraer todas las escenas",
-    "expandAllScenes": "Expandir todas las escenas"
+    "expandAllScenes": "Expandir todas las escenas",
+    "midnight": "Medianoche",
+    "midnightTip": "Páginas oscuras en un gris más suave, para una habitación con poca luz",
+    "typewriterMarkOff": "Sin marca en la línea de escritura",
+    "typewriterMarkUnderline": "Subrayar la línea de escritura",
+    "typewriterMarkFrame": "Enmarcar la línea de escritura"
   },
   "tools": {
     "tools": "Herramientas",
@@ -436,8 +454,12 @@
     "clearRevisionMarks": "Borrar marcas de revisión…",
     "revisionSettings": "Configuración de revisiones…",
     "revisionSettingsTip": "La marca de revisión, una marca para cada revisión y las páginas de color",
+    "revisionCoverSheet": "Hoja de portada de revisión…",
+    "revisionCoverSheetTip": "Una nota para cada color de revisión: sus páginas cambiadas, escenas nuevas y escenas omitidas, en PDF",
     "showSceneNumbers": "Mostrar números de escena",
     "lockSceneNumbers": "Bloquear números de escena",
+    "letterScenes": "Escenas con letras (A, B, C)",
+    "letterScenesTip": "Nombra las escenas A, B, C, como en los guiones multicámara. Los números bloqueados no cambian.",
     "omitScene": "Omitir escena",
     "showElementNumbers": "Mostrar números de elemento",
     "lockElementNumbers": "Bloquear números de elemento",

@@ -104,6 +104,7 @@
     "wordImportFailed": "Word içe aktarma başarısız: {{message}}",
     "documentClosed": "Belge kapatıldı",
     "exportFailed": "Dışa aktarma başarısız: {{message}}",
+    "audioDescriptionLong": "Kaydedildi. Sonraki satırdan önceki boşluktan uzun betimlemeler: {{count}}. Kısaltılmak üzere dosyada işaretlendiler.",
     "preparingPagesShare": "Sayfalar hazırlanıyor — paylaşım sayfasında Yazdır'ı seçin.",
     "preparingPages": "Sayfalar yazdırmaya hazırlanıyor…",
     "openedPagesAsPdf": "Sayfalar PDF olarak açıldı — oradan yazdırın.",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "Artık yalnızca kararlı sürümler bildirilecek.",
     "revisionMarksCleared": "Revizyon işaretleri temizlendi",
     "clearRevisionMarksFailed": "Revizyon işaretleri temizlenemedi: {{message}}",
-    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}"
+    "switchWindowFailed": "Pencere değiştirilemedi: {{message}}",
+    "noFormattingToRemove": "Burada kaldırılacak biçimlendirme yok",
+    "removeFormattingSuggesting": "Öneri modunda Biçimlendirmeyi kaldır; kalın, italik, altı çizili, üstü çizili, alt simge ve üst simgeyi kaldırmayı önerir. Renk, boyut, yazı tipi ve vurgu önerilemez."
   },
   "dialogs": {
     "saveToFileTitle": "Dosyaya kaydet",
@@ -195,6 +198,12 @@
     "subtitlesSrt": "Altyazı (.srt)",
     "subtitlesVtt": "Altyazı (.vtt)",
     "subtitlesTip": "Her konuşma satırı zamanlı altyazı olarak: AV metninde satır sürelerinden, senaryoda süre tahmininden",
+    "captionsMenu": "Altyazılar ve işitme engelli altyazıları",
+    "sdhSrt": "İşitme engelliler için altyazı (.srt)",
+    "sdhVtt": "İşitme engelliler için altyazı (.vtt)",
+    "sdhTip": "Konuşanın adı, ♪ ile işaretlenmiş şarkılı bölümler ve [köşeli parantez] içinde seslerle, sağır ve işitme güçlüğü çeken izleyiciler için altyazı",
+    "audioDescription": "Sesli betimleme metni (.ttml)",
+    "audioDescriptionTip": "Sahne başlıkları ve aksiyondan görünenler, sesli betimleyici için diyalog satırlarının arasına yerleştirilmiş olarak (W3C TTML2)",
     "avSpreadsheet": "AV elektronik tablo (.xlsx)",
     "avSpreadsheet2": "AV elektronik tablo (.csv)",
     "avPlainText": "AV düz metin (.txt)",
@@ -262,7 +271,9 @@
     "spellCheck": "Yazım denetimi…",
     "autoWritingSuggestions": "Otomatik yazım önerileri",
     "writingSuggestions": "Yazım önerileri…",
-    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…"
+    "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
+    "sceneVersions": "Sahne sürümleri…",
+    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar"
   },
   "format": {
     "format": "Biçim",
@@ -329,7 +340,9 @@
     "lineSpacing": "Satır Aralığı…",
     "lineSpacingTip": "Satırlar arasındaki boşluğu açın ve uygulamadan önce sayfa sayısını görün",
     "draftStyle": "Taslak Stili…",
-    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın"
+    "draftStyleTip": "Spec taslak ile prodüksiyon taslağı arasında tek adımda geçiş yapın",
+    "removeFormatting": "Biçimlendirmeyi kaldır",
+    "removeFormattingTip": "Seçimden ya da hiçbir şey seçili değilse tüm satırdan kalın, italik, altı çizili, vurgu, renk, boyut ve yazı tipini kaldırır. Notlar, etiketler ve revizyon işaretleri kalır."
   },
   "view": {
     "view": "Görünüm",
@@ -396,7 +409,12 @@
     "collapseScenes": "Sahneleri Daralt",
     "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
     "collapseAllScenes": "Tüm Sahneleri Daralt",
-    "expandAllScenes": "Tüm Sahneleri Genişlet"
+    "expandAllScenes": "Tüm Sahneleri Genişlet",
+    "midnight": "Gece Yarısı",
+    "midnightTip": "Loş bir oda için daha yumuşak griyle koyu sayfalar",
+    "typewriterMarkOff": "Yazılan Satır İşaretlenmesin",
+    "typewriterMarkUnderline": "Yazılan Satırın Altını Çiz",
+    "typewriterMarkFrame": "Yazılan Satırı Çerçevele"
   },
   "tools": {
     "tools": "Araçlar",
@@ -431,8 +449,12 @@
     "clearRevisionMarks": "Revizyon işaretlerini temizle…",
     "revisionSettings": "Revizyon ayarları…",
     "revisionSettingsTip": "Revizyon işareti, her revizyon için bir işaret ve renkli sayfalar",
+    "revisionCoverSheet": "Revizyon kapak sayfası…",
+    "revisionCoverSheetTip": "Her revizyon rengi için bir not: değişen sayfalar, yeni ve çıkarılan sahneler, PDF olarak",
     "showSceneNumbers": "Sahne numaralarını göster",
     "lockSceneNumbers": "Sahne numaralarını kilitle",
+    "letterScenes": "Sahneleri harflendir (A, B, C)",
+    "letterScenesTip": "Sahneleri çok kameralı senaryolardaki gibi A, B, C diye adlandırır. Kilitli numaralar değişmez.",
     "omitScene": "Sahneyi çıkar",
     "showElementNumbers": "Öğe numaralarını göster",
     "lockElementNumbers": "Öğe numaralarını kilitle",

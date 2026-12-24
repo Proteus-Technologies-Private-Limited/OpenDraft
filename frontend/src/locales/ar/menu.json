@@ -120,6 +120,7 @@
     "wordImportFailed": "فشل استيراد Word: {{message}}",
     "documentClosed": "أُغلق المستند",
     "exportFailed": "فشل التصدير: {{message}}",
+    "audioDescriptionLong": "تم الحفظ. أوصاف أطول من الفاصل قبل السطر التالي: {{count}}. وُضعت عليها علامة في الملف لاختصارها.",
     "preparingPagesShare": "جارٍ تجهيز الصفحات — اختر «طباعة» في ورقة المشاركة.",
     "preparingPages": "جارٍ تجهيز الصفحات للطباعة…",
     "openedPagesAsPdf": "فُتحت الصفحات بصيغة PDF — اطبعها من هناك.",
@@ -160,7 +161,9 @@
     "betaUpdatesOff": "ستصلك إشعارات الإصدارات المستقرة فقط.",
     "revisionMarksCleared": "مُسحت علامات المراجعة",
     "clearRevisionMarksFailed": "تعذّر مسح علامات المراجعة: {{message}}",
-    "switchWindowFailed": "تعذّر تبديل النوافذ: {{message}}"
+    "switchWindowFailed": "تعذّر تبديل النوافذ: {{message}}",
+    "noFormattingToRemove": "لا يوجد تنسيق لإزالته هنا",
+    "removeFormattingSuggesting": "أثناء الاقتراح، يقترح «إزالة التنسيق» إزالة الغامق والمائل والتسطير والشطب والنص السفلي والعلوي. لا يمكن اقتراح اللون والحجم والخط والتمييز."
   },
   "dialogs": {
     "saveToFileTitle": "حفظ في ملف",
@@ -215,6 +218,12 @@
     "subtitlesSrt": "ترجمة مصاحبة (.srt)",
     "subtitlesVtt": "ترجمة مصاحبة (.vtt)",
     "subtitlesTip": "كل سطر منطوق كترجمة موقوتة: من مدد الصفوف في نص AV، ومن تقدير مدة العرض في السيناريو",
+    "captionsMenu": "الترجمة المصاحبة والتسميات التوضيحية",
+    "sdhSrt": "ترجمة للصم وضعاف السمع (.srt)",
+    "sdhVtt": "ترجمة للصم وضعاف السمع (.vtt)",
+    "sdhTip": "ترجمة تذكر اسم المتحدث، وتعلّم المقاطع المغنّاة بـ ♪ وتضع الأصوات بين [أقواس معقوفة]، للمشاهدين الصم وضعاف السمع",
+    "audioDescription": "نص الوصف الصوتي (.ttml)",
+    "audioDescriptionTip": "ما يُرى على الشاشة، من عناوين المشاهد والحدث، موضوعًا بين سطور الحوار للواصف الصوتي (W3C TTML2)",
     "avSpreadsheet": "جدول AV (.xlsx)",
     "avSpreadsheet2": "جدول AV (.csv)",
     "avPlainText": "نص AV عادي (.txt)",
@@ -282,7 +291,9 @@
     "spellCheck": "التدقيق الإملائي…",
     "autoWritingSuggestions": "اقتراحات الكتابة التلقائية",
     "writingSuggestions": "اقتراحات الكتابة…",
-    "grammarSpellingSettings": "إعدادات القواعد والإملاء…"
+    "grammarSpellingSettings": "إعدادات القواعد والإملاء…",
+    "sceneVersions": "نسخ المشاهد…",
+    "sceneVersionsTip": "اعرض المشاهد التي لها نسخ أخرى، وبدّل بينها وانسخ القائمة"
   },
   "format": {
     "format": "تنسيق",
@@ -349,7 +360,9 @@
     "lineSpacing": "تباعد الأسطر…",
     "lineSpacingTip": "وسّع المسافة بين الأسطر واطّلع على عدد الصفحات قبل التطبيق",
     "draftStyle": "نمط المسودة…",
-    "draftStyleTip": "بدّل بين مسودة spec ومسودة إنتاج بخطوة واحدة"
+    "draftStyleTip": "بدّل بين مسودة spec ومسودة إنتاج بخطوة واحدة",
+    "removeFormatting": "إزالة التنسيق",
+    "removeFormattingTip": "يزيل الغامق والمائل والتسطير والتمييز واللون والحجم والخط من التحديد، أو من السطر كله إن لم يُحدَّد شيء. تبقى الملاحظات والوسوم وعلامات المراجعة."
   },
   "view": {
     "view": "عرض",
@@ -416,7 +429,12 @@
     "collapseScenes": "طي المشاهد",
     "toggleSceneFold": "طي هذا المشهد أو توسيعه",
     "collapseAllScenes": "طي كل المشاهد",
-    "expandAllScenes": "توسيع كل المشاهد"
+    "expandAllScenes": "توسيع كل المشاهد",
+    "midnight": "منتصف الليل",
+    "midnightTip": "صفحات داكنة بلون رمادي أنعم، لغرفة خافتة الإضاءة",
+    "typewriterMarkOff": "بلا علامة لسطر الكتابة",
+    "typewriterMarkUnderline": "تسطير سطر الكتابة",
+    "typewriterMarkFrame": "تأطير سطر الكتابة"
   },
   "tools": {
     "tools": "أدوات",
@@ -451,8 +469,12 @@
     "clearRevisionMarks": "مسح علامات المراجعة…",
     "revisionSettings": "إعدادات المراجعة…",
     "revisionSettingsTip": "علامة المراجعة، وعلامة لكل مراجعة، والصفحات الملوّنة",
+    "revisionCoverSheet": "صفحة غلاف المراجعة…",
+    "revisionCoverSheetTip": "مذكرة لكل لون مراجعة: صفحاته المعدّلة ومشاهده الجديدة والمحذوفة، بصيغة PDF",
     "showSceneNumbers": "إظهار أرقام المشاهد",
     "lockSceneNumbers": "قفل أرقام المشاهد",
+    "letterScenes": "ترقيم المشاهد بالحروف (A، B، C)",
+    "letterScenesTip": "تسمية المشاهد A وB وC كما في نصوص الكاميرات المتعددة. تبقى الأرقام المقفلة كما هي.",
     "omitScene": "حذف المشهد (OMITTED)",
     "showElementNumbers": "إظهار أرقام العناصر",
     "lockElementNumbers": "قفل أرقام العناصر",

@@ -104,6 +104,7 @@
     "wordImportFailed": "درون‌ریزی Word ناموفق بود: {{message}}",
     "documentClosed": "سند بسته شد",
     "exportFailed": "خروجی گرفتن ناموفق بود: {{message}}",
+    "audioDescriptionLong": "ذخیره شد. توصیف‌های بلندتر از فاصلهٔ پیش از خط بعدی: {{count}}. در فایل برای کوتاه کردن علامت خورده‌اند.",
     "preparingPagesShare": "در حال آماده‌سازی صفحه‌ها — در برگهٔ هم‌رسانی «چاپ» را انتخاب کنید.",
     "preparingPages": "در حال آماده‌سازی صفحه‌ها برای چاپ…",
     "openedPagesAsPdf": "صفحه‌ها به‌صورت PDF باز شد — از همان‌جا چاپ کنید.",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "فقط نسخه‌های پایدار به شما اطلاع داده می‌شود.",
     "revisionMarksCleared": "نشانه‌های بازنگری پاک شد",
     "clearRevisionMarksFailed": "پاک کردن نشانه‌های بازنگری ممکن نشد: {{message}}",
-    "switchWindowFailed": "تغییر پنجره ممکن نشد: {{message}}"
+    "switchWindowFailed": "تغییر پنجره ممکن نشد: {{message}}",
+    "noFormattingToRemove": "اینجا قالب‌بندی‌ای برای حذف نیست",
+    "removeFormattingSuggesting": "در حالت پیشنهاد، «حذف قالب‌بندی» برداشتن پررنگ، کج، زیرخط، خط‌خورده، زیرنویس و بالانویس را پیشنهاد می‌دهد. رنگ، اندازه، قلم و برجسته‌سازی را نمی‌توان پیشنهاد داد."
   },
   "dialogs": {
     "saveToFileTitle": "ذخیره در فایل",
@@ -195,6 +198,12 @@
     "subtitlesSrt": "زیرنویس (.srt)",
     "subtitlesVtt": "زیرنویس (.vtt)",
     "subtitlesTip": "هر جملهٔ گفتاری به‌صورت زیرنویس زمان‌دار: از مدت ردیف‌ها در فیلمنامهٔ AV و از تخمین مدت در فیلمنامه",
+    "captionsMenu": "زیرنویس و زیرنویس ناشنوایان",
+    "sdhSrt": "زیرنویس برای ناشنوایان و کم‌شنوایان (.srt)",
+    "sdhVtt": "زیرنویس برای ناشنوایان و کم‌شنوایان (.vtt)",
+    "sdhTip": "زیرنویس با نام گوینده، بخش‌های آوازی با نشان ♪ و صداها درون [کروشه]، برای بینندگان ناشنوا و کم‌شنوا",
+    "audioDescription": "متن توصیف صوتی (.ttml)",
+    "audioDescriptionTip": "آنچه دیده می‌شود، از سرصحنه‌ها و کنش، میان خطوط دیالوگ برای توصیف‌گر صوتی (W3C TTML2)",
     "avSpreadsheet": "صفحه‌گسترده صدا و تصویر (.xlsx)",
     "avSpreadsheet2": "صفحه‌گسترده صدا و تصویر (.csv)",
     "avPlainText": "متن ساده صدا و تصویر (.txt)",
@@ -262,7 +271,9 @@
     "spellCheck": "بررسی املا…",
     "autoWritingSuggestions": "پیشنهادهای نگارش خودکار",
     "writingSuggestions": "پیشنهادهای نگارش…",
-    "grammarSpellingSettings": "تنظیمات دستور زبان و املا…"
+    "grammarSpellingSettings": "تنظیمات دستور زبان و املا…",
+    "sceneVersions": "نسخه‌های صحنه…",
+    "sceneVersionsTip": "فهرست صحنه‌هایی که نسخهٔ دیگری دارند، جابه‌جایی بین آن‌ها و رونوشت فهرست"
   },
   "format": {
     "format": "قالب",
@@ -329,7 +340,9 @@
     "lineSpacing": "فاصلهٔ سطرها…",
     "lineSpacingTip": "فاصلهٔ میان سطرها را بازتر کنید و پیش از اعمال، تعداد صفحه‌ها را ببینید",
     "draftStyle": "سبک پیش‌نویس…",
-    "draftStyleTip": "جابه‌جایی میان پیش‌نویس spec و پیش‌نویس تولید در یک گام"
+    "draftStyleTip": "جابه‌جایی میان پیش‌نویس spec و پیش‌نویس تولید در یک گام",
+    "removeFormatting": "حذف قالب‌بندی",
+    "removeFormattingTip": "پررنگ، کج، زیرخط، برجسته‌سازی، رنگ، اندازه و قلم را از انتخاب، یا اگر چیزی انتخاب نشده از کل خط، برمی‌دارد. یادداشت‌ها، برچسب‌ها و نشانه‌های بازبینی می‌مانند."
   },
   "view": {
     "view": "نما",
@@ -396,7 +409,12 @@
     "collapseScenes": "جمع کردن صحنه‌ها",
     "toggleSceneFold": "جمع یا باز کردن این صحنه",
     "collapseAllScenes": "جمع کردن همه صحنه‌ها",
-    "expandAllScenes": "باز کردن همه صحنه‌ها"
+    "expandAllScenes": "باز کردن همه صحنه‌ها",
+    "midnight": "نیمه‌شب",
+    "midnightTip": "صفحه‌های تیره با خاکستری ملایم‌تر، برای اتاق کم‌نور",
+    "typewriterMarkOff": "بدون نشانهٔ خط نوشتن",
+    "typewriterMarkUnderline": "زیرخط برای خط نوشتن",
+    "typewriterMarkFrame": "کادر دور خط نوشتن"
   },
   "tools": {
     "tools": "ابزارها",
@@ -431,8 +449,12 @@
     "clearRevisionMarks": "پاک کردن نشانه‌های بازنگری…",
     "revisionSettings": "تنظیمات بازنگری…",
     "revisionSettingsTip": "نشانهٔ بازنگری، نشانه برای هر بازنگری، و صفحه‌های رنگی",
+    "revisionCoverSheet": "برگه روی بازنگری…",
+    "revisionCoverSheetTip": "یادداشتی برای هر رنگ بازنگری: صفحه‌های تغییرکرده، صحنه‌های تازه و حذف‌شده، به‌صورت PDF",
     "showSceneNumbers": "نمایش شمارهٔ سکانس‌ها",
     "lockSceneNumbers": "قفل کردن شمارهٔ سکانس‌ها",
+    "letterScenes": "نام‌گذاری صحنه‌ها با حروف (A، B، C)",
+    "letterScenesTip": "صحنه‌ها را مانند فیلمنامه‌های چنددوربینی A، B، C بنامید. شماره‌های قفل‌شده تغییر نمی‌کنند.",
     "omitScene": "حذف سکانس (OMITTED)",
     "showElementNumbers": "نمایش شمارهٔ عناصر",
     "lockElementNumbers": "قفل کردن شمارهٔ عناصر",

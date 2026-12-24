@@ -15,6 +15,7 @@ import { showToast } from './Toast';
 const FIELD_LABELS = {
   blank: 'titlePage.customText',
   title: 'titlePage.titleField',
+  genre: 'titlePage.genre',
   credit: 'titlePage.credit',
   author: 'titlePage.writtenBy',
   basedOn: 'titlePage.basedOn',

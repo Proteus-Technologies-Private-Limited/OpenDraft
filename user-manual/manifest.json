@@ -1,5 +1,5 @@
 {
-  "version": "11f6a7559890d358",
+  "version": "b629f36b469176bf",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "83c954b7c023b5ee"
+      "hash": "1e8140cb585b12f3"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "0adef01772d19229"
+      "hash": "8742b3f2ab7d1c7e"
     },
     {
       "slug": "title-page.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "ba7b72e0b5045649"
+      "hash": "74561393999587e2"
     },
     {
       "slug": "outline.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "d6a1dab695702d17"
+      "hash": "9ce29053830ce2f9"
     },
     {
       "slug": "table-read.html",
@@ -131,7 +131,7 @@
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "f4a952f7d5def118"
+      "hash": "f17f859654223e04"
     },
     {
       "slug": "projects.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "048795a0679fa4b1"
+      "hash": "1f50e7df9aebc2dd"
     },
     {
       "slug": "format-compatibility.html",
@@ -173,13 +173,13 @@
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "04df4a2e1a786233"
+      "hash": "c7f95d1617de6a67"
     },
     {
       "slug": "page-setup.html",
       "title": "Page Setup",
       "section": "Customization",
-      "hash": "7f22291b72254a2b"
+      "hash": "c8ceff71a3b7be3b"
     },
     {
       "slug": "keyboard-shortcuts.html",
@@ -191,7 +191,7 @@
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "a8bc5d428d74d30e"
+      "hash": "9ea6085004c7136f"
     },
     {
       "slug": "plugin-development.html",

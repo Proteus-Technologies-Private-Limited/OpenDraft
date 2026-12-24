@@ -53,6 +53,27 @@
       "name": "Relato corto",
       "description": "Un relato corto en formato de manuscrito estándar: datos de contacto y recuento de palabras en la parte superior de la portada, párrafos a doble espacio, # entre escenas y un encabezado con apellido / título / página.",
       "tagline": "Manuscrito de relato corto (Shunn), a doble espacio, recuento de palabras arriba"
+    },
+    "stagePlayUk": {
+      "name": "Obra de teatro (Reino Unido)",
+      "description": "Guion teatral con la maquetación británica: los nombres de los personajes en el margen izquierdo y el parlamento a su lado.",
+      "tagline": "Guion teatral, maquetación británica (nombres junto al parlamento)"
+    },
+    "musical": {
+      "name": "Musical",
+      "description": "Musical teatral: la página de una obra de teatro con las letras en mayúsculas, las canciones numeradas por acto y escena, y los dúos uno al lado del otro.",
+      "tagline": "Musical teatral (canciones, letras, dúos)"
+    },
+    "halfHourSingleCam": {
+      "name": "Comedia de media hora (cámara única)",
+      "description": "Guion televisivo de cámara única para comedias de media hora. Mismo aspecto que un guion de largometraje, con cold open, dos o tres actos y un tag corto opcional.",
+      "tagline": "Comedia de cámara única de media hora (Abbott Elementary, The Bear)"
+    },
+    "verticalSeries": {
+      "name": "Serie vertical",
+      "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
+      "tagline": "Microdrama, episodios de 1 a 3 minutos",
+      "episode": "Episodio"
     }
   },
   "group": {
@@ -204,7 +225,8 @@
       "animation11": "Animación, 11 minutos: {{minPages}}–{{maxPages}}",
       "animation22": "Animación, 22 minutos: {{minPages}}–{{maxPages}}"
     },
-    "lengthLoose": "Muchos concursos aceptan de {{looseMinPages}} a {{looseMaxPages}} páginas; entre ambos rangos el aviso es más leve."
+    "lengthLoose": "Muchos concursos aceptan de {{looseMinPages}} a {{looseMaxPages}} páginas; entre ambos rangos el aviso es más leve.",
+    "newPageFromLayout": "Este guion también empieza cada «{{label}}» en una página nueva, ajustado en Formato › Configurar página."
   },
   "select": {
     "title": "Formato de guion / plantilla",

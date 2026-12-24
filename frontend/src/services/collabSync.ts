@@ -27,7 +27,7 @@ import * as Y from 'yjs';
 import { useFormattingTemplateStore, activeTemplateSnapshot } from '../stores/formattingTemplateStore';
 import { validTemplatePageLayout } from '../utils/templateSnapshot';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, type GeneralNote, type NoteInfo, type PageLayout } from '../stores/editorStore';
-import { normalizeRevisionSettings } from '../editor/revisionColors';
+import { normalizeRevisionSettings, revisionSequenceFor } from '../editor/revisionColors';
 import { normalizeScriptProfile } from '../utils/scriptProfile';
 import { currentPluginData, usePluginDataStore, type PluginDocumentData } from '../stores/pluginDataStore';
 import { normalizePluginData } from '../utils/pluginData';
@@ -292,6 +292,8 @@ function formatSnapshot(): string {
     ...(template != null ? { _templateSnapshot: template } : {}),
     _pageLayout: store.pageLayout,
     _sceneHeadingSpaceBefore: store.sceneHeadingSpaceBefore,
+    // Lettering rewrites every heading's number, so collaborators must agree on it.
+    _sceneLetters: store.sceneLetters,
   });
 }
 
@@ -309,6 +311,7 @@ function formatForPublishing(current: string, previous: string | null, shared: s
     ...packet,
     _pageLayout: next._pageLayout,
     _sceneHeadingSpaceBefore: next._sceneHeadingSpaceBefore,
+    _sceneLetters: next._sceneLetters,
   });
 }
 
@@ -323,6 +326,8 @@ function applySharedFormat(raw: string): void {
   if (layout) useEditorStore.getState().setPageLayout({ ...DEFAULT_PAGE_LAYOUT, ...layout as Partial<PageLayout> });
   const spacing = packet._sceneHeadingSpaceBefore;
   if (spacing === null || (typeof spacing === 'number' && Number.isFinite(spacing) && spacing >= 0)) useEditorStore.getState().setSceneHeadingSpaceBefore(spacing);
+  // Absent from a packet written before lettering was shared: leave it be.
+  if (typeof packet._sceneLetters === 'boolean') useEditorStore.getState().setSceneLetters(packet._sceneLetters);
 }
 
 function rememberStore() {
@@ -565,7 +570,14 @@ function applyYjsToStore() {
         // Only when it differs: a fresh object for the same settings would redraw
         // the marks, and every redraw ends the writer's undo group.
         if (rs) {
-          const next = normalizeRevisionSettings(rs);
+          const parsed = normalizeRevisionSettings(rs);
+          // A host on an older build sends no order: work it out from the
+          // script's colours rather than fall back to the standard one.
+          const st = useEditorStore.getState();
+          const next = parsed.sequence ? parsed : {
+            ...parsed,
+            sequence: revisionSequenceFor(null, patch.revisionColor ?? st.revisionColor, patch.revisionHistory ?? st.revisionHistory),
+          };
           if (JSON.stringify(next) !== JSON.stringify(useEditorStore.getState().revisionSettings)) patch.revisionSettings = next;
         }
         // Set directly: the setters also record the colour in the history,
