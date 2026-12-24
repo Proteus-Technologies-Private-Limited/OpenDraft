@@ -120,6 +120,8 @@
       "saveAsNew": "Yeni tretman olarak kaydet",
       "discard": "Kopyamı sil",
       "useConfirm": "Cihazdaki kopya bulut sürümüyle değiştirilsin mi? Farklılarsa cihazdaki kopyanız bulutta yeni bir tretman olarak kaydedilir.",
+      "uploadConfirm": "Geçerli bulut sürümü cihazdaki kopyanızla değiştirilsin mi? Başka bir cihaz onu değiştirdiyse o sürüm yeni bir tretman olarak saklanır.",
+      "mergeWholeNote": "Bir sürümü bütünüyle korursanız diğeri yeni bir tretman olarak kaydedilir; böylece hiçbir şey kaybolmaz.",
       "discardConfirm": "Bu tretmanın kopyası bu cihazdan silinsin mi? Artık bulutta olmadığı için bu işlem geri alınamaz.",
       "savedAsNew": "Yeni tretman olarak kaydedildi",
       "blankUpload": "Bu sayfa boş olduğu için kayıtlı metninizin üzerine yüklenmedi. Metni geri getirmek için geri alın veya bulut sürümünü kullanın.",

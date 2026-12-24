@@ -42,6 +42,8 @@ interface Props {
   onClose: () => void;
   /** Hide "keep one whole version" where the caller has its own buttons for it. */
   allowWhole?: boolean;
+  /** Says what becomes of the version not kept, where it is not a screenplay. */
+  wholeNote?: string;
 }
 
 type Compare = 'cloudDevice' | 'baseDevice' | 'baseCloud' | 'deviceMerged' | 'cloudMerged';
@@ -180,7 +182,7 @@ function AutoList({ segments }: { segments: MergeSegment[] }) {
 }
 
 export function MergeConflictDialog({
-  title, base: baseProp, device: deviceProp, cloud: cloudProp, cloudRevision, onResolve, onClose, allowWhole = true,
+  title, base: baseProp, device: deviceProp, cloud: cloudProp, cloudRevision, onResolve, onClose, allowWhole = true, wholeNote,
 }: Props) {
   const { t } = useTranslation('projects');
   const [tab, setTab] = useState<'merge' | 'compare'>('merge');
@@ -307,7 +309,7 @@ export function MergeConflictDialog({
                 onClick={() => void resolve({ kind: 'device' })}>{t('merge.keepDeviceWhole')}</button>
               <button type="button" className="merge-secondary" disabled={busy}
                 onClick={() => void resolve({ kind: 'cloud' })}>{t('merge.keepCloudWhole')}</button>
-              <span className="merge-whole-note">{t('merge.wholeNote')}</span>
+              <span className="merge-whole-note">{wholeNote ?? t('merge.wholeNote')}</span>
             </div>
           )}
           <div className="merge-primary-row">

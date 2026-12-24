@@ -67,7 +67,7 @@ export function TreatmentCloudConflict({
   };
 
   const keepWhole = async (kind: 'cloud' | 'device') => {
-    const question = kind === 'cloud' ? 'story:treatment.cloud.useConfirm' : 'toolbar:status.save.cloudUploadConfirm';
+    const question = kind === 'cloud' ? 'story:treatment.cloud.useConfirm' : 'story:treatment.cloud.uploadConfirm';
     if (await confirmAction(t(question))) await run(() => finish({ kind }));
   };
 
@@ -130,6 +130,7 @@ export function TreatmentCloudConflict({
       )}
       {merge && (
         <MergeConflictDialog title={merge.title} base={merge.base} device={merge.device} cloud={merge.cloud}
+          wholeNote={t('story:treatment.cloud.mergeWholeNote')}
           onResolve={(outcome) => resolveMerge(outcome, merge.device)} onClose={() => setMerge(null)} />
       )}
     </>
