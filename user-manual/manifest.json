@@ -1,5 +1,5 @@
 {
-  "version": "f7c3e945acf22634",
+  "version": "db7b75ff6bd79f6f",
   "pages": [
     {
       "slug": "index.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "737adf45f81ba843"
+      "hash": "17068a9fb984351e"
     },
     {
       "slug": "outline.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "5ffe37aa9d6fd8a2"
+      "hash": "7262662c8a223e0a"
     },
     {
       "slug": "script-notes.html",
