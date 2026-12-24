@@ -29,6 +29,16 @@
       "description": "Drama sonoro: escenas numeradas, indicaciones de SONIDO/MÚSICA, narrador. Sin elementos de cámara ni visuales.",
       "tagline": "Radioteatro / obra sonora (BBC, ficción en pódcast)"
     },
+    "bbcRadioDrama": {
+      "name": "Drama radiofónico BBC",
+      "description": "Estilo «Scene» de la BBC para drama radiofónico, obras y comedia sin público: A4, intervenciones numeradas junto al nombre del personaje, indicaciones de sonido y música en mayúsculas subrayadas.",
+      "tagline": "Estilo «Scene» de la BBC, A4, intervenciones numeradas"
+    },
+    "bbcRadioSitcom": {
+      "name": "Comedia de radio BBC",
+      "description": "Estilo «Cue» de la BBC para comedias con público y programas de sketches: A4, intervenciones junto al nombre del personaje, indicaciones F/X, GRAMS y ATMOS en negrita, todo con una sola numeración en cada escena.",
+      "tagline": "Estilo «Cue» de la BBC, A4, intervenciones e indicaciones numeradas juntas"
+    },
     "podcast": {
       "name": "Pódcast",
       "description": "Pódcast guionizado y ficción sonora: cada línea de diálogo numerada para la sesión de grabación, y los efectos y la música numerados por separado.",

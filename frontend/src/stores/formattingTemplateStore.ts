@@ -22,6 +22,9 @@ import { STAGE_PLAY_TEMPLATE, STAGE_PLAY_ID } from './templates/stagePlayTemplat
 import { STAGE_PLAY_UK_TEMPLATE, STAGE_PLAY_UK_ID } from './templates/stagePlayUkTemplate';
 import { MUSICAL_TEMPLATE, MUSICAL_ID } from './templates/musicalTemplate';
 import { RADIO_PLAY_TEMPLATE, RADIO_PLAY_ID } from './templates/radioPlayTemplate';
+import {
+  BBC_RADIO_DRAMA_TEMPLATE, BBC_RADIO_DRAMA_ID, BBC_RADIO_SITCOM_TEMPLATE, BBC_RADIO_SITCOM_ID,
+} from './templates/bbcRadioTemplates';
 import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
 import { AV_SCRIPT_TEMPLATE, AV_SCRIPT_ID } from './templates/avScriptTemplate';
@@ -42,6 +45,8 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [STAGE_PLAY_UK_ID]: STAGE_PLAY_UK_TEMPLATE,
   [MUSICAL_ID]: MUSICAL_TEMPLATE,
   [RADIO_PLAY_ID]: RADIO_PLAY_TEMPLATE,
+  [BBC_RADIO_DRAMA_ID]: BBC_RADIO_DRAMA_TEMPLATE,
+  [BBC_RADIO_SITCOM_ID]: BBC_RADIO_SITCOM_TEMPLATE,
   [PODCAST_ID]: PODCAST_TEMPLATE,
   [COMIC_ID]: COMIC_TEMPLATE,
   [AV_SCRIPT_ID]: AV_SCRIPT_TEMPLATE,
@@ -66,6 +71,8 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   STAGE_PLAY_UK_TEMPLATE,
   MUSICAL_TEMPLATE,
   RADIO_PLAY_TEMPLATE,
+  BBC_RADIO_DRAMA_TEMPLATE,
+  BBC_RADIO_SITCOM_TEMPLATE,
   PODCAST_TEMPLATE,
   COMIC_TEMPLATE,
   AV_SCRIPT_TEMPLATE,
