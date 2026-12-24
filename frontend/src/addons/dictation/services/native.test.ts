@@ -17,6 +17,13 @@ describe('native speech session lifecycle', () => {
     expect(cb.result).toHaveBeenCalledExactlyOnceWith('new scene');
     expect(call).toHaveBeenCalledWith('dictation_native_poll', { id });
   });
+  it('passes the names from the script when it starts', async () => {
+    call.mockResolvedValue([]);
+    const abort = new AbortController();
+    await startNativeRecognition('en', callbacks(), abort.signal, ['Siobhan']);
+    expect(call).toHaveBeenCalledWith('dictation_native_start', { id: expect.any(String), language: 'en', names: ['Siobhan'] });
+    abort.abort();
+  });
   it('cancels a session while permission is still pending', async () => {
     let resolve!: () => void;
     call.mockImplementation((command) => command === 'dictation_native_start' ? new Promise<void>(r => { resolve = r; }) : Promise.resolve());

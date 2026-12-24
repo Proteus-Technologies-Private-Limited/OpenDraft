@@ -27,7 +27,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
   const [merge, setMerge] = useState<null | {
     issue: DeviceSyncIssue; title: string;
     base: Record<string, unknown> | null; device: Record<string, unknown>; cloud: Record<string, unknown>;
-    cloudRevision: string;
+    cloudRevision: string; treatment: boolean;
   }>(null);
   const lastSynced = status?.lastSynced ?? 0;
   useEffect(() => {
@@ -79,7 +79,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
     }
     setMerge(null);
     onSync();
-    if (outcome.kind === 'merged') showToast(t('merge.mergedToast'), 'success');
+    if (outcome.kind === 'merged') showToast(t('merge.mergedToast', { context: merge.treatment ? 'treatment' : undefined }), 'success');
   };
 
   const summary = error
@@ -207,7 +207,7 @@ export function DeviceProjectSyncControl({ projectId, onSync }: { projectId: str
       )}
       {merge && (
         <MergeConflictDialog title={merge.title || merge.issue.title} base={merge.base} device={merge.device}
-          cloud={merge.cloud} cloudRevision={merge.cloudRevision} onResolve={settleMerge} onClose={() => setMerge(null)} />
+          cloud={merge.cloud} cloudRevision={merge.cloudRevision} treatment={merge.treatment} onResolve={settleMerge} onClose={() => setMerge(null)} />
       )}
     </div>
   );

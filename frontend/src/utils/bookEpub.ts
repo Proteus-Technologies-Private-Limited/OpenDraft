@@ -42,6 +42,7 @@ function blocksHtml(blocks: BookBlock[], layout: BookLayout): string {
       if (layout.ornament === 'rule') return '<hr class="break"/>';
       return `<p class="break">${esc(ORNAMENT_TEXT[layout.ornament]) || '&#160;'}</p>`;
     }
+    if (b.kind === 'message') return `<p class="message">${runsHtml(b.runs)}</p>`;
     if (b.kind === 'closing') return `<p class="closing">${esc(b.text)}</p>`;
     const classes = [opensSection(blocks, i) && 'first', firstParagraph && layout.dropCaps && 'dropcap'].filter(Boolean);
     firstParagraph = false;
@@ -60,6 +61,7 @@ p { margin: 0; text-indent: 1.5em; text-align: justify; }
 p.first { text-indent: 0; }
 p.dropcap::first-letter { float: left; font-size: 3.4em; line-height: 0.8; margin: 0.06em 0.08em 0 0; }
 p.break { text-align: center; text-indent: 0; margin: 1em 0; }
+p.message { text-indent: 0; text-align: start; font-style: italic; margin: 0.4em 2em; }
 hr.break { width: 20%; margin: 1.5em auto; border: 0; border-top: 1px solid currentColor; }
 p.closing { text-align: center; text-indent: 0; margin-top: 2em; text-transform: uppercase; letter-spacing: 0.1em; }
 .part h1 { margin-top: 30%; text-align: center; border: 0; }

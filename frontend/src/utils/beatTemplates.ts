@@ -89,6 +89,14 @@ export const STRUCTURE_TEMPLATES: StructureTemplate[] = [
     ],
   },
   {
+    id: 'snowflake',
+    columns: [
+      { key: 'snowSummary', beats: beats('snowSentence', 'snowParagraph', 'snowCharacters') },
+      { key: 'snowExpand', beats: beats('snowPage', 'snowViews', 'snowSynopsis', 'snowDetails') },
+      { key: 'snowScenes', beats: beats('snowSceneList', 'snowSceneNotes', 'snowDraft') },
+    ],
+  },
+  {
     id: 'fiveAct',
     columns: [
       { key: 'actOne', beats: beats('exposition') },
