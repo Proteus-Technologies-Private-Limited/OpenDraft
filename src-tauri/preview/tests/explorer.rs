@@ -1,15 +1,15 @@
-//! Drives the built DLL the way Explorer's preview pane does. The ignored test
+//! Drives the preview handler the way Explorer's preview pane does. The ignored test
 //! does the same with an installed copy, in the process Windows runs it in:
 //! `cargo test --test explorer -- --ignored`.
 #![cfg(target_os = "windows")]
 
+use opendraft_preview as _;
 use std::ffi::c_void;
-use windows::core::{s, w, Interface, GUID, HRESULT, HSTRING, PCWSTR, PWSTR};
+use windows::core::{w, Interface, GUID, HRESULT, HSTRING, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::System::Com::{
     CLSIDFromString, CoCreateInstance, CoInitializeEx, IClassFactory, CLSCTX_LOCAL_SERVER, COINIT_APARTMENTTHREADED,
 };
-use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::Win32::UI::Shell::PropertiesSystem::IInitializeWithStream;
 use windows::Win32::UI::Shell::{
     AssocQueryStringW, IPreviewHandler, IPreviewHandlerVisuals, SHCreateMemStream, ASSOCF_NONE, ASSOCSTR_SHELLEXTENSION,
@@ -18,16 +18,16 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 const CLSID: GUID = GUID::from_u128(0xCFBBF984_DCF2_409A_B2E4_116BA66C01D9);
 
+// What Windows itself calls in the DLL.
+extern "system" {
+    fn DllGetClassObject(class: *const GUID, interface: *const GUID, object: *mut *mut c_void) -> HRESULT;
+}
+
 fn handler() -> IPreviewHandler {
-    type GetClassObject = unsafe extern "system" fn(*const GUID, *const GUID, *mut *mut c_void) -> HRESULT;
-    // `cargo test` leaves the DLL beside the test itself.
-    let dll = std::env::current_exe().unwrap().with_file_name("opendraft_preview.dll");
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        let library = LoadLibraryW(&HSTRING::from(dll.as_os_str())).unwrap();
-        let get: GetClassObject = std::mem::transmute(GetProcAddress(library, s!("DllGetClassObject")).unwrap());
         let mut factory = std::ptr::null_mut();
-        get(&CLSID, &IClassFactory::IID, &mut factory).ok().unwrap();
+        DllGetClassObject(&CLSID, &IClassFactory::IID, &mut factory).ok().unwrap();
         IClassFactory::from_raw(factory).CreateInstance(None).unwrap()
     }
 }
