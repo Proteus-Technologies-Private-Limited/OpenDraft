@@ -13,7 +13,9 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
 import CharacterHighlightPicker from './CharacterHighlightPicker';
+import ContentCredentialsOption from './ContentCredentialsOption';
 import { isPdfPageColors, type PdfPageColors } from '../utils/pdfScreenColors';
+import type { AiStatement } from '../utils/contentCredentials';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -41,6 +43,8 @@ export interface PdfExportChoice {
   largePrint: boolean;
   /** White paper, or the page colors of Dark Pages or Midnight (utils/pdfScreenColors). */
   pageColors: PdfPageColors;
+  /** Sign the file (utils/contentCredentials), saying this about AI; null leaves it unsigned. */
+  contentCredentials: AiStatement | null;
 }
 
 /** What a Black List excerpt runs to, and the number the field opens on. */
@@ -94,6 +98,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const firstPagesInvalid = firstPagesOnly && !(firstPageCount >= 1);
   const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
   const [pageColors, setPageColors] = useState<PdfPageColors>('paper');
+  const [contentCredentials, setContentCredentials] = useState<AiStatement | null>(null);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -172,6 +177,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       highlightCharacters,
       largePrint,
       pageColors,
+      contentCredentials,
     });
   };
 
@@ -343,6 +349,8 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
               />
             </div>
           )}
+
+          <ContentCredentialsOption value={contentCredentials} onChange={setContentCredentials} />
 
           <p className="pdf-export-hint">
             {t('pdfExport.hint')}

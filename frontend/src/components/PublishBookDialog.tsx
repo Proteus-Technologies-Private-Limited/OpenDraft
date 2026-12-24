@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import BookDetailsDialog from './BookDetailsDialog';
+import ContentCredentialsOption from './ContentCredentialsOption';
 import { showToast } from './Toast';
 import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
@@ -24,6 +25,7 @@ import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
 import { bookDetailProblems, readBookDetails } from '../utils/bookDetails';
 import { writerLanguage } from '../utils/documentLanguage';
+import { signEpub, type AiStatement } from '../utils/contentCredentials';
 
 type Format = 'epub' | 'pdf';
 
@@ -59,6 +61,7 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
   }));
   const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);
+  const [credentials, setCredentials] = useState<AiStatement | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsNeedFixing = Object.keys(bookDetailProblems(readBookDetails())).length > 0;
   const set = <K extends keyof Remembered>(key: K, value: Remembered[K]) => setOpts((o) => ({ ...o, [key]: value }));
@@ -94,9 +97,10 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       if (opts.format === 'epub') {
         const [{ bookToEpub }, { epubDetails, epubIdentifier, readBookMetadata }] = await Promise.all([import('../utils/bookEpub'), import('../utils/bookMetadata')]);
         const metadata = readBookMetadata(doc, book);
-        const bytes = await bookToEpub(book, {
+        const epub = await bookToEpub(book, {
           language, layout, matter, labels, details: epubDetails(metadata), identifier: epubIdentifier(metadata.facts),
         });
+        const bytes = credentials ? await signEpub(epub, credentials) : epub;
         await saveFile(bytes, `${name}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
       } else {
         const { bookToPdf } = await import('../utils/bookPdf');
@@ -202,6 +206,9 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
             <span className="pdf-export-hint">{t('bookDetails.openHint')}</span>
           </div>
           {opts.format === 'epub' && detailsNeedFixing && <p className="dialog-error">{t('bookDetails.leftOut')}</p>}
+
+          {/* Not on the print PDF: it goes to a printer, and their checks can refuse a file with attachments. */}
+          {opts.format === 'epub' && <ContentCredentialsOption value={credentials} onChange={setCredentials} />}
 
           <p className="pdf-export-hint">{t(opts.format === 'pdf' ? 'bookExport.pdfHint' : 'bookExport.epubHint')}</p>
         </div>

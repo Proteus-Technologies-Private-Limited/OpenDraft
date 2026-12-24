@@ -2944,6 +2944,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
+        contentCredentials: choice.contentCredentials,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         firstPages: choice.firstPages,
         watermark: choice.watermark
@@ -5518,6 +5519,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Content Credentials</strong> &mdash; Tick <em>Add Content Credentials (C2PA)</em> in <em>File &rarr; Export &rarr; PDF</em>, or when you publish a book as an EPUB, to sign the file. Anyone with a C2PA checker can then see that it has not changed since you exported it, and what you chose to say about AI in the text. It is all done on your device.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>

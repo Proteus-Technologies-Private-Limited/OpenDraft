@@ -1036,6 +1036,20 @@
     "contentsHeading": "İçindekiler",
     "aboutAuthorHeading": "Yazar Hakkında"
   },
+  "contentCredentials": {
+    "option": "Content Credentials ekle (C2PA)",
+    "hint": "Dosyayı imzalar; böylece dışa aktarıldığından beri değişmediğini herkes denetleyebilir. Sertifika bu cihazda oluşturulur, bu yüzden denetleme araçları imzalayanı tanınmıyor olarak gösterir. Adınızı içermez, ancak imzaladığınız her dosyada aynı sertifika bulunur.",
+    "unavailable": "Content Credentials için bu sunucuya güvenli (https) bağlantı gerekir.",
+    "ai": "Metinde yapay zekâ",
+    "statements": {
+      "unsaid": "Belirtme",
+      "none": "Üretken yapay zekâ olmadan yazıldı",
+      "some": "Kısmen üretken yapay zekâ ile yazıldı",
+      "all": "Üretken yapay zekâ tarafından yazıldı"
+    },
+    "aiHint": "Bu, dosyaya sizin kendi beyanınız olarak yazılır. OpenDraft bunu denetlemez.",
+    "saveCertificate": "Sertifikayı kaydet…"
+  },
   "teleprompter": {
     "title": "Prompter",
     "play": "Oynat",

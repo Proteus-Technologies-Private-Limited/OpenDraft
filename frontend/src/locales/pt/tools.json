@@ -1076,6 +1076,20 @@
     "contentsHeading": "Sumário",
     "aboutAuthorHeading": "Sobre o autor"
   },
+  "contentCredentials": {
+    "option": "Adicionar Content Credentials (C2PA)",
+    "hint": "Assina o arquivo para que qualquer pessoa possa verificar que ele não mudou desde a exportação. O certificado é criado neste dispositivo, por isso os verificadores mostram o signatário como não reconhecido. Ele não traz o seu nome, mas todos os arquivos que você assina levam o mesmo.",
+    "unavailable": "Content Credentials precisa de uma conexão segura (https) com este servidor.",
+    "ai": "IA no texto",
+    "statements": {
+      "unsaid": "Não informar",
+      "none": "Escrito sem IA generativa",
+      "some": "Escrito em parte com IA generativa",
+      "all": "Escrito por IA generativa"
+    },
+    "aiHint": "Isto vai no arquivo como sua própria declaração. O OpenDraft não a verifica.",
+    "saveCertificate": "Salvar certificado…"
+  },
   "teleprompter": {
     "title": "Teleponto",
     "play": "Reproduzir",

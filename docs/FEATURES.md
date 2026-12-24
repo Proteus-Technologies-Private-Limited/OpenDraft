@@ -97,6 +97,7 @@ A complete list of features in OpenDraft.
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
 - **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
 - **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD. For an audiobook, its ISBN and whether a person, an AI voice or an authorized voice replica reads it
+- **Content Credentials** -- Sign an exported PDF or EPUB with C2PA, on the device, so that anyone can check it has not changed, with the writer's own statement on AI if they choose to make one
 - **Audiobook Narration Script** -- A manuscript set out for recording, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, a pronunciation guide, names still to check and character notes (File → Export → Book → Audiobook Narration Script…)
 - **Highland (.highland), WriterDuet (.wdz), Celtx (.celtx)** -- Import, for writers switching from those apps
 - **Open in place** -- Edit a `.fdx`, `.fountain`, `.fadein`, `.osf`, `.odraft` or `.txt` where it lives and save straight back to it, on desktop and mobile

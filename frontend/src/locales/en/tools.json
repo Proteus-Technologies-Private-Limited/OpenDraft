@@ -1036,6 +1036,20 @@
     "contentsHeading": "Contents",
     "aboutAuthorHeading": "About the Author"
   },
+  "contentCredentials": {
+    "option": "Add Content Credentials (C2PA)",
+    "hint": "Signs the file so that anyone can check it has not changed since you exported it. The certificate is made on this device, so checkers show the signer as not recognized. It does not name you, but every file you sign carries the same one.",
+    "unavailable": "Content Credentials need a secure (https) connection to this server.",
+    "ai": "AI in the text",
+    "statements": {
+      "unsaid": "Don't say",
+      "none": "Written without generative AI",
+      "some": "Partly written with generative AI",
+      "all": "Written by generative AI"
+    },
+    "aiHint": "This goes in the file as your own statement. OpenDraft does not check it.",
+    "saveCertificate": "Save Certificate…"
+  },
   "teleprompter": {
     "title": "Teleprompter",
     "play": "Play",
