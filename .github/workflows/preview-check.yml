@@ -48,13 +48,20 @@ jobs:
           Copy-Item tests\fixtures\script.fountain 'C:\Scripts\The Last Train.fountain'
           Copy-Item tests\fixtures\script.fdx 'C:\Scripts\Draft.fdx'
           (New-Object -ComObject Shell.Application).MinimizeAll()
-          Start-Process explorer '/select,"C:\Scripts\The Last Train.fountain"'; Start-Sleep 8; Shot 'explorer1'
-          [Windows.Forms.SendKeys]::SendWait('%p'); Start-Sleep 8; Shot 'explorer2'
+          Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,int x,int y,int d,int e);' -Name M -Namespace W
+          function Click($x, $y) { [W.M]::SetCursorPos($x,$y); [W.M]::mouse_event(2,0,0,0,0); [W.M]::mouse_event(4,0,0,0,0) }
+          Start-Process explorer 'C:\Scripts'; Start-Sleep 8
+          [Windows.Forms.SendKeys]::SendWait('% x'); Start-Sleep 3
+          [Windows.Forms.SendKeys]::SendWait('%p'); Start-Sleep 5; Shot 'explorer0'
+          Click 380 217; Start-Sleep 6; Shot 'explorer1'
           Get-Process prevhost,explorer -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,StartTime
-          [Windows.Forms.SendKeys]::SendWait('{UP}'); Start-Sleep 4; Shot 'explorer3'
+          Click 380 245; Start-Sleep 6; Shot 'explorer2'
+          [W.M]::SetCursorPos(850,450); 1..5 | % { [W.M]::mouse_event(0x800,0,0,-120,0); Start-Sleep -m 200 }; Start-Sleep 3; Shot 'explorer3'
+          Click 380 217; Start-Sleep 5; Shot 'explorer4'
+          Stop-Process -Name prevhost -Force -ErrorAction SilentlyContinue
           cargo test --locked --test explorer --no-run
           $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','--ignored','--nocapture' -PassThru -NoNewWindow
-          foreach ($i in 1..30) { Start-Sleep 2; if ($p.HasExited) { break }; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,CPU,StartTime,Responding -HideTableHeaders }
+          foreach ($i in 1..30) { Start-Sleep 2; if ($i -eq 8) { $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'; Test-Path $cdb; $id = (Get-Process prevhost)[0].Id; & $cdb -p $id -c '.symopt-4; ~*kn 40; qd' }; if ($p.HasExited) { break }; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,CPU,StartTime,Responding -HideTableHeaders }
           if (-not $p.HasExited) { $p.WaitForExit(240000) }
           Get-WinEvent -FilterHashtable @{LogName='Application','System';StartTime=(Get-Date).AddMinutes(-6)} | Where-Object { $_.Message -match 'prevhost|opendraft|CFBBF|DCOM' } | Format-List TimeCreated,ProviderName,Message
       - name: Screenshot the pane
