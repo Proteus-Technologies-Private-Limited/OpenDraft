@@ -5,13 +5,14 @@
  */
 import { create } from 'zustand';
 import {
-  applyCount, dayKey, logSession, normalizeGoals, normalizeHistory, normalizeSessions, DEFAULT_GOALS,
-  type Baseline, type DayProgress, type Sprint, type WritingGoals, type WritingHistory, type WritingSession,
+  applyCount, dayKey, logSession, normalizeAiInserts, normalizeGoals, normalizeHistory, normalizeSessions, DEFAULT_GOALS, MAX_SESSIONS,
+  type AiInsert, type Baseline, type DayProgress, type Sprint, type WritingGoals, type WritingHistory, type WritingSession,
 } from '../utils/writingGoals';
 
 const STORAGE_KEY_GOALS = 'opendraft:writingGoals';
 const STORAGE_KEY_HISTORY = 'opendraft:writingHistory';
 const STORAGE_KEY_SESSIONS = 'opendraft:writingSessions';
+const STORAGE_KEY_AI_INSERTS = 'opendraft:aiInserts';
 
 function load<T>(key: string, normalize: (raw: unknown) => T, fallback: T): T {
   try {
@@ -32,6 +33,9 @@ interface WritingGoalsState {
   history: WritingHistory;
   /** Each stretch of writing, per script, for the authorship record (utils/authorshipRecord). */
   sessions: WritingSession[];
+  /** Each time the AI Assistant put a model's text in a script, for the authorship record and the KDP questions. */
+  aiInserts: AiInsert[];
+  recordAiInsert: (script: string, words: number, now?: number) => void;
   /** Written since the app was opened. */
   session: DayProgress;
   sprint: Sprint | null;
@@ -60,6 +64,13 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
   },
   history: load(STORAGE_KEY_HISTORY, normalizeHistory, {}),
   sessions: load(STORAGE_KEY_SESSIONS, normalizeSessions, []),
+  aiInserts: load(STORAGE_KEY_AI_INSERTS, normalizeAiInserts, []),
+  recordAiInsert: (script, words, now = Date.now()) => {
+    if (words <= 0) return;
+    const aiInserts = [...get().aiInserts, { script, at: now, words }].slice(-MAX_SESSIONS);
+    save(STORAGE_KEY_AI_INSERTS, aiInserts);
+    set({ aiInserts });
+  },
   session: { words: 0, pages: 0 },
   sprint: null,
   baseline: null,

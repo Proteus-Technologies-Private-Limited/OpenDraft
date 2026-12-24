@@ -245,7 +245,9 @@
     "exportDubbing": "Diyalog Listesi ve Dublaj Paketi…",
     "exportDubbingTip": "Altyazı ve dublaj için zaman kodlu her replik, bir ad sözlüğü ve kayıt metni",
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın"
+    "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın",
+    "kdpAi": "KDP Yapay Zekâ Soruları…",
+    "kdpAiTip": "Amazon KDP kitapta yapay zekâ kullanılıp kullanılmadığını sorduğunda ne yanıt vereceğinizi hazırlayın"
   },
   "edit": {
     "edit": "Düzen",

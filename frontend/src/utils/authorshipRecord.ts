@@ -14,6 +14,7 @@ import { t } from '../i18n';
 import { formatDate, formatNumber } from '../i18n/format';
 import { dayKey, type WritingSession } from './writingGoals';
 import { sha256Hex } from './sha256';
+import { KDP_AI_KINDS, type KdpAiUse } from './kdpAiUse';
 
 export interface CheckIn {
   /** A git commit hash on the web app, a generated id in the apps: an id, not a fingerprint. */
@@ -34,6 +35,10 @@ export interface AuthorshipInput {
   checkIns: CheckIn[] | null;
   /** Who Wrote What, most text first. */
   authors: Array<{ name: string; chars: number }>;
+  /** Words the AI Assistant add-on put in this script from a language model. */
+  aiWords: number;
+  /** The writer's own answers to KDP's questions about AI (utils/kdpAiUse). */
+  kdpAi: KdpAiUse;
   generatedAt: Date;
 }
 
@@ -137,5 +142,16 @@ export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
     rows: input.authors.map((a) => [a.name, a.chars, formatNumber(totalChars ? a.chars / totalChars : 0, { style: 'percent', maximumFractionDigits: 1 })]),
   };
 
-  return [summary, sessionTable, dayTable, checkInTable, authorTable];
+  const aiTable: ReportTable = {
+    title: t('tools:kdpAi.recordTitle'),
+    summary: t('tools:kdpAi.recordSummary'),
+    columns: [t('tools:authorship.col.item'), t('tools:authorship.col.value')],
+    rows: [
+      [t('tools:kdpAi.inserted'), formatNumber(input.aiWords)],
+      ...KDP_AI_KINDS.map((kind) => [t(`tools:kdpAi.${kind}`), t(`tools:kdpAi.options.${input.kdpAi[kind] || 'unanswered'}`)]),
+      ...(input.kdpAi.tools.trim() ? [[t('tools:kdpAi.tools'), input.kdpAi.tools.trim()]] : []),
+    ],
+  };
+
+  return [summary, sessionTable, dayTable, checkInTable, authorTable, aiTable];
 }

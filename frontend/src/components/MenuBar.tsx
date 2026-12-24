@@ -332,6 +332,7 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import KdpAiDialog from './KdpAiDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
@@ -1557,6 +1558,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [kdpAiOpen, setKdpAiOpen] = useState(false);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -3707,6 +3709,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
+              {
+                icon: <FaClipboardList />, label: t('menu:file.kdpAi'), title: t('menu:file.kdpAiTip'),
+                action: () => setKdpAiOpen(true),
+                disabled: !editor || isCollabGuest,
+              },
             ],
           }] : []),
           { separator: true, label: '' },
@@ -5481,6 +5488,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <ul className="about-list">
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6244,6 +6252,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setBookDetailsDoc(null)}
       />
     )}
+    {kdpAiOpen && <KdpAiDialog onClose={() => setKdpAiOpen(false)} />}
     {pdfExportOpen && (
       <PdfExportDialog
         scenes={pdfExportScenes}

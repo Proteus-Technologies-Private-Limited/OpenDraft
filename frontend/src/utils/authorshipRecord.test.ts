@@ -20,13 +20,15 @@ describe('the authorship record', () => {
       { hash: 'aaa111', date: '2026-10-29T12:00:00Z', message: 'First draft' },
     ],
     authors: [{ name: 'Sam', chars: 300 }, { name: 'Ana', chars: 100 }],
+    aiWords: 40,
+    kdpAi: { texts: 'someExtensive', images: 'none', translations: '', tools: ' Ollama ' } as const,
     generatedAt: new Date(2026, 10, 1, 8),
   };
 
   it('prints a summary, the sessions, words per day, the check-ins and Who Wrote What', () => {
     const tables = authorshipRecord(input);
-    expect(tables).toHaveLength(5);
-    const [summary, sessions, days, checkIns, authors] = tables;
+    expect(tables).toHaveLength(6);
+    const [summary, sessions, days, checkIns, authors, ai] = tables;
     expect(summary.rows.some((r) => r[1] === sha256Hex(input.text))).toBe(true);
     expect(summary.rows.some((r) => r[1] === 'Night Train')).toBe(true);
     // Oldest first, whatever order they came in.
@@ -34,6 +36,7 @@ describe('the authorship record', () => {
     expect(days.rows.map((r) => [r[1], r[3]])).toEqual([[2, 420], [1, 80]]);
     expect(checkIns.rows.map((r) => r[1])).toEqual(['aaa111', 'bbb222']);
     expect(authors.rows.map((r) => [r[0], r[1]])).toEqual([['Sam', 300], ['Ana', 100]]);
+    expect(ai.rows.map((r) => r[1])).toEqual(['40', 'Some sections, with extensive editing', 'None', 'Not answered yet', 'Ollama']);
   });
 
   it('lists version ids with no author column', () => {

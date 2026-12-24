@@ -250,7 +250,9 @@
     "exportDubbing": "Lista de diálogos y paquete de doblaje…",
     "exportDubbingTip": "Cada línea con códigos de tiempo, un glosario de nombres y un guion para grabar, para subtitulado y doblaje",
     "bookDetails": "Datos del libro (ONIX, JSON-LD)…",
-    "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web"
+    "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web",
+    "kdpAi": "Preguntas de KDP sobre IA…",
+    "kdpAiTip": "Prepara qué responder cuando Amazon KDP pregunte si se usó IA en el libro"
   },
   "edit": {
     "edit": "Editar",

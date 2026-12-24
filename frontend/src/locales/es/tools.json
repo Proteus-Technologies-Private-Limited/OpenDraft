@@ -1119,5 +1119,40 @@
     "authorsSummary": "Se registra para el texto escrito durante la colaboración en directo.",
     "checkInsUnreadable": "No se pudieron leer",
     "limits": "Es el registro propio del escritor de sus sesiones de escritura, guardado por este dispositivo. No se puede verificar de forma independiente y no es una prueba de autoría."
+  },
+  "kdpAi": {
+    "title": "Preguntas de KDP sobre IA",
+    "intro": "Amazon KDP pregunta por la IA cada vez que subes un libro. Prepara aquí tus respuestas y se guardarán en el guion para la próxima vez. No se envía nada a Amazon.",
+    "rule": "KDP considera generados por IA los textos, las imágenes (también la cubierta) y las traducciones creados con una herramienta de IA, por mucho que los hayas editado después. Si creaste la obra tú y la IA solo te ayudó a editar, revisar o buscar ideas, KDP no pide que lo declares.",
+    "rulesLink": "Normas de KDP sobre contenido de IA",
+    "logTitle": "Registrado para este guion en este dispositivo",
+    "inserted": "Palabras insertadas por el complemento Asistente de IA",
+    "unsaved": "Guarda el guion en un proyecto para que se registre su escritura.",
+    "limits": "Las palabras escritas pueden incluir texto de IA. OpenDraft no puede ver de dónde viene el texto pegado, qué añadieron otros complementos o dispositivos ni cómo se hicieron las imágenes, así que solo tú puedes responder.",
+    "question": "¿Usaste herramientas de IA para crear textos, imágenes o traducciones de tu libro?",
+    "texts": "Textos",
+    "images": "Imágenes",
+    "translations": "Traducciones",
+    "tools": "Herramientas de IA usadas",
+    "toolsPlaceholder": "Para tu propio registro",
+    "check": "El complemento Asistente de IA insertó texto en este guion. Elige Ninguno solo si ese texto ya no está o si solo editó lo que tú escribiste.",
+    "incomplete": "Responde a las tres para ver qué indicar a KDP.",
+    "answer": "Tu respuesta a KDP: {{answer}}",
+    "copy": "Copiar respuestas",
+    "copied": "Respuestas copiadas.",
+    "recordTitle": "Uso de IA",
+    "recordSummary": "Respuestas del propio autor a las preguntas de Amazon KDP. El único texto de IA registrado es el que insertó el complemento Asistente de IA en este dispositivo.",
+    "options": {
+      "unanswered": "Sin responder",
+      "none": "Ninguno",
+      "someMinimal": "Algunas secciones, con edición mínima o nula",
+      "someExtensive": "Algunas secciones, con edición extensa",
+      "entireMinimal": "Toda la obra, con edición mínima o nula",
+      "entireExtensive": "Toda la obra, con edición extensa",
+      "fewMinimal": "Una o pocas imágenes generadas por IA, con edición mínima o nula",
+      "fewExtensive": "Una o pocas imágenes generadas por IA, con edición extensa",
+      "manyMinimal": "Muchas imágenes generadas por IA, con edición mínima o nula",
+      "manyExtensive": "Muchas imágenes generadas por IA, con edición extensa"
+    }
   }
 }

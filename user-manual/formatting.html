@@ -510,6 +510,17 @@
     <p><strong>Export ONIX&hellip;</strong> writes an ONIX for Books 3.0 file, the format distributors, wholesalers and shops take, with one record for each ISBN. It needs a publisher and at least one ISBN. It carries no prices or suppliers: those are agreed with each distributor, who may ask you to add them. <strong>Export JSON-LD&hellip;</strong> writes the same details as Schema.org data for your own website: paste the file&rsquo;s contents into a <code>&lt;script type="application/ld+json"&gt;</code> element on the book&rsquo;s page and search engines can recognise the book.</p>
     <p>A detail that needs correcting is marked in the dialog and kept as you typed it, but it is left out of the EPUB, and ONIX and JSON-LD wait until it is corrected.</p>
 
+    <h3 id="kdp-ai-questions">KDP AI Questions</h3>
+
+    <p>Amazon KDP asks, each time you upload a book, whether AI tools created any of its text, images or translations. <strong>File &gt; Export &gt; Book &gt; KDP AI Questions&hellip;</strong> lets you work out the answers once. They are kept in the script for the next edition, and nothing is sent to Amazon.</p>
+    <ul>
+      <li><strong>Logged for this script on this device</strong> &mdash; the writing sessions and words from the <a href="script-statistics.html#authorship-record">Authorship Record</a>, and how many words the <a href="ai-assistant.html">AI Assistant</a> add-on inserted from a language model. Lines it only formats for you, such as <em>Ada says: good morning</em>, are your own words and are not counted.</li>
+      <li><strong>Texts, Images and Translations</strong> &mdash; the same choices KDP offers for each: how much AI made, and how far it was edited. Images include the cover.</li>
+      <li><strong>AI tools used</strong> &mdash; a note for your own record.</li>
+    </ul>
+    <p>Once all three are answered, the dialog says whether to answer Yes or No, and <strong>Copy Answers</strong> copies them to keep beside the KDP form. OpenDraft never fills in an answer: it cannot see where pasted text came from, what other add-ons or devices added, or how your images were made. If the AI Assistant inserted text and you choose <em>None</em>, it asks you to check. KDP may reword its form, and its own rules decide what you must declare; the dialog links to them.</p>
+    <p>Your answers and the AI Assistant&rsquo;s word count also appear in the Authorship Record.</p>
+
     <h3 id="enforce-override">Enforce vs. Override Mode</h3>
 
     <p>Every template operates in one of two modes:</p>
