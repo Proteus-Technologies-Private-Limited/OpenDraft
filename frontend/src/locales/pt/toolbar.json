@@ -14,8 +14,11 @@
       "cloudUploadConfirm": "Substituir a versão atual na nuvem pela cópia do dispositivo? Se outro dispositivo a alterou, essa versão é mantida como um novo roteiro.",
       "cloudDeleted": "Este roteiro foi excluído da nuvem, então não há onde enviá-lo. Para manter sua cópia, use Salvar como → Este dispositivo.",
       "cloudChangedDuringMerge": "O roteiro mudou enquanto você mesclava, então nada foi salvo ainda. A mesclagem foi refeita com as alterações mais recentes. Confira suas escolhas e salve de novo.",
+      "cloudChangedDuringMerge_treatment": "O tratamento mudou enquanto você mesclava, então nada foi salvo ainda. A mesclagem foi refeita com as alterações mais recentes. Confira suas escolhas e salve de novo.",
       "cloudCopyQuotaDevice": "Não foi possível manter a cópia deste dispositivo como um roteiro separado porque o limite de roteiros do seu plano na nuvem foi atingido, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou exclua um roteiro da nuvem para liberar espaço e tente de novo.",
+      "cloudCopyQuotaDevice_treatment": "Não foi possível manter a cópia deste dispositivo como um tratamento separado porque o limite de roteiros do seu plano na nuvem foi atingido, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou exclua um roteiro da nuvem para liberar espaço e tente de novo.",
       "cloudCopyQuotaCloud": "Não foi possível manter a versão da nuvem como um roteiro separado porque o limite de roteiros do seu plano na nuvem foi atingido, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou exclua um roteiro da nuvem para liberar espaço e tente de novo.",
+      "cloudCopyQuotaCloud_treatment": "Não foi possível manter a versão da nuvem como um tratamento separado porque o limite de roteiros do seu plano na nuvem foi atingido, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou exclua um roteiro da nuvem para liberar espaço e tente de novo.",
       "cloudSignIn": "Entre na sua conta para salvar este roteiro na nuvem.",
       "cloudSignOutPending": "As alterações não sincronizadas permanecem neste dispositivo. Entre na mesma conta para sincronizá-las.",
       "cloudDeleteCopies": "A exclusão também remove as cópias baixadas e as alterações não sincronizadas neste dispositivo.",
@@ -23,7 +26,8 @@
       "saving": "Salvando…",
       "saved": "Salvo",
       "error": "Falha ao salvar",
-      "cloudCopyStorage": "Não foi possível manter esta cópia como um roteiro separado porque seu armazenamento na nuvem está cheio, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou libere espaço na nuvem e tente de novo."
+      "cloudCopyStorage": "Não foi possível manter esta cópia como um roteiro separado porque seu armazenamento na nuvem está cheio, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou libere espaço na nuvem e tente de novo.",
+      "cloudCopyStorage_treatment": "Não foi possível manter esta cópia como um tratamento separado porque seu armazenamento na nuvem está cheio, então nada foi substituído. Use Revisar e mesclar para combinar as duas versões, ou libere espaço na nuvem e tente de novo."
     },
     "linked": {
       "notSaved": "não salvo no arquivo",
