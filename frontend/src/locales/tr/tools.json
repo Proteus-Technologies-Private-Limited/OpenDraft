@@ -509,29 +509,12 @@
       "micFailed": "Mikrofon açılamadı. Her repliğinizden sonra Sonraki'ye basın."
     },
     "export": {
-      "title": "Masa Okuması Sesini Dışa Aktar",
-      "help": "Her satırı masa okumasının ona atadığı sesle, masa okumasının okumaya ayarlı olduğu öğelerle kaydeder. Uzun bir senaryo biraz zaman alır.",
-      "format": "Farklı kaydet",
-      "mp3": {
-        "label": "Ses dosyası (.mp3)",
-        "detail": "Okumanın tamamı tek dosyada, her ses oynatıcı için."
-      },
-      "epub": {
-        "label": "Sesli kitap (.epub)",
-        "detail": "Senaryonun metni ve kayıt bir arada, her sahne bir bölüm. Sesli okuma yapan e-kitap okuyucuları her satırı söylenirken vurgular."
-      },
       "needsAiVoice": "Kayıt için yapay zekâ sesleri gerekir: bu cihazda yüklü sesler doğrudan hoparlöre çalar ve kaydedilemez. Kokoro ücretsizdir ve bu cihazda çalışır. Masa okumasında ses kaynağı olarak yapay zekâ seslerini seçin.",
       "openTableRead": "Masa okumasını aç",
       "usage": "Her satır gönderilir; bu kullanımınıza sayılabilir.",
       "preparing": "Sesler hazırlanıyor…",
       "recording": "Satır {{done}} / {{total}} kaydediliyor…",
-      "encoding": "Ses kaydediliyor…",
-      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın.",
-      "failed": "Masa okuması sesi dışa aktarılamadı.",
-      "sceneN": "Sahne {{n}}",
-      "contents": "İçindekiler",
-      "summary": "Senaryonun tam metni ve her satırın kaydedilmiş okuması. Her satır okunurken vurgulanır.",
-      "notSaved": "Henüz kaydedilmedi. Kayıt saklanıyor: kaydetmek için {{save}} düğmesini seçin."
+      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın."
     }
   },
   "goals": {
@@ -1104,5 +1087,8 @@
     "authorsSummary": "Canlı ortak çalışma sırasında yazılan metin için kaydedilir.",
     "checkInsUnreadable": "Okunamadı",
     "limits": "Bu, yazarın kendi yazma oturumlarının bu cihazda tutulan kaydıdır. Bağımsız olarak doğrulanamaz ve yazarlığın kanıtı değildir."
+  },
+  "pluginExport": {
+    "notSaved": "Henüz kaydedilmedi. Dosya saklanıyor: kaydetmek için {{save}} seçeneğini seçin."
   }
 }

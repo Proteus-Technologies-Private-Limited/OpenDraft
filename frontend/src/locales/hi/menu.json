@@ -240,8 +240,6 @@
     "scriptFromLink": "लिंक से स्क्रिप्ट…",
     "exportPlainText": "सादा टेक्स्ट (.txt)",
     "exportWebPage": "वेब पेज (.html)",
-    "exportTableReadAudio": "टेबल रीड ऑडियो…",
-    "exportTableReadAudioTip": "टेबल रीड की आवाज़ों में रिकॉर्ड की गई स्क्रिप्ट, MP3 के रूप में या बोलती किताब (EPUB) के रूप में जिसका टेक्स्ट पढ़ते समय हाइलाइट होता है",
     "exportBook": "पुस्तक (EPUB या प्रिंट PDF)…",
     "exportBookTip": "इस पांडुलिपि को ई-बुक या छपाई के लिए तैयार PDF के रूप में प्रकाशित करें",
     "exportDubbing": "संवाद सूची और डबिंग पैक…",

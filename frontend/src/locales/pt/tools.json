@@ -528,29 +528,12 @@
       "micFailed": "Não foi possível abrir o microfone. Pressione Próxima depois de cada uma das suas falas."
     },
     "export": {
-      "title": "Exportar áudio da leitura",
-      "help": "Grava cada fala com a voz que a leitura lhe atribui, lendo os elementos que a leitura está configurada para ler. Um roteiro longo demora um pouco.",
-      "format": "Salvar como",
-      "mp3": {
-        "label": "Arquivo de áudio (.mp3)",
-        "detail": "A leitura inteira num só arquivo, para qualquer reprodutor."
-      },
-      "epub": {
-        "label": "Livro falado com texto (.epub)",
-        "detail": "O texto do roteiro e a gravação juntos, um capítulo por cena. Leitores de e-books que reproduzem livros em voz alta destacam cada linha enquanto é falada."
-      },
       "needsAiVoice": "Gravar exige vozes de IA: as vozes instaladas neste dispositivo tocam direto nos alto-falantes e não podem ser salvas. O Kokoro é gratuito e roda neste dispositivo. Escolha vozes de IA como fonte de voz na leitura.",
       "openTableRead": "Abrir a leitura",
       "usage": "Cada fala é enviada, o que pode contar no seu uso.",
       "preparing": "Preparando as vozes…",
       "recording": "Gravando a linha {{done}} de {{total}}…",
-      "encoding": "Salvando o áudio…",
-      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura.",
-      "failed": "Não foi possível exportar o áudio da leitura.",
-      "sceneN": "Cena {{n}}",
-      "contents": "Sumário",
-      "summary": "O texto completo do roteiro com uma leitura gravada de cada linha. Cada linha é destacada enquanto é lida.",
-      "notSaved": "Ainda não foi salvo. A gravação foi mantida: escolha {{save}} para salvá-la."
+      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura."
     }
   },
   "goals": {
@@ -1144,5 +1127,8 @@
     "authorsSummary": "Registrado para texto digitado durante a colaboração ao vivo.",
     "checkInsUnreadable": "Não foi possível ler",
     "limits": "Este é o registro do próprio escritor das suas sessões de escrita, guardado por este dispositivo. Não pode ser verificado de forma independente e não é prova de autoria."
+  },
+  "pluginExport": {
+    "notSaved": "Ainda não foi salvo. O arquivo foi mantido: escolha {{save}} para salvá-lo."
   }
 }

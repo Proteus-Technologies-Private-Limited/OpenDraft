@@ -528,29 +528,12 @@
       "micFailed": "Impossible d’ouvrir le micro. Appuyez sur Suivant après chacune de vos répliques."
     },
     "export": {
-      "title": "Exporter l’audio de la lecture",
-      "help": "Enregistre chaque réplique avec la voix que la lecture lui attribue, en lisant les éléments que la lecture est réglée pour lire. Un long scénario prend un moment.",
-      "format": "Enregistrer sous",
-      "mp3": {
-        "label": "Fichier audio (.mp3)",
-        "detail": "Toute la lecture en un seul fichier, pour n’importe quel lecteur audio."
-      },
-      "epub": {
-        "label": "Livre audio synchronisé (.epub)",
-        "detail": "Le texte du scénario et l’enregistrement ensemble, un chapitre par scène. Les liseuses qui lisent les livres à voix haute surlignent chaque ligne pendant qu’elle est dite."
-      },
       "needsAiVoice": "L’enregistrement demande des voix IA : les voix installées sur cet appareil jouent directement sur les haut-parleurs et ne peuvent pas être enregistrées. Kokoro est gratuit et fonctionne sur cet appareil. Choisissez les voix IA comme source de voix dans la lecture.",
       "openTableRead": "Ouvrir la lecture",
       "usage": "Chaque réplique est envoyée, ce qui peut compter dans votre consommation.",
       "preparing": "Préparation des voix…",
       "recording": "Enregistrement de la ligne {{done}} sur {{total}}…",
-      "encoding": "Enregistrement de l’audio…",
-      "nothingToRead": "Rien à lire pour l’instant. Écrivez quelques scènes ou activez plus d’éléments dans les options de la lecture.",
-      "failed": "Impossible d’exporter l’audio de la lecture.",
-      "sceneN": "Scène {{n}}",
-      "contents": "Sommaire",
-      "summary": "Le texte complet du scénario avec une lecture enregistrée de chaque ligne. Chaque ligne est surlignée pendant sa lecture.",
-      "notSaved": "Pas encore enregistré. L’enregistrement est conservé : choisissez {{save}} pour le sauvegarder."
+      "nothingToRead": "Rien à lire pour l’instant. Écrivez quelques scènes ou activez plus d’éléments dans les options de la lecture."
     }
   },
   "goals": {
@@ -1144,5 +1127,8 @@
     "authorsSummary": "Relevé pour le texte saisi pendant une collaboration en direct.",
     "checkInsUnreadable": "Lecture impossible",
     "limits": "Il s’agit du relevé que l’auteur tient lui-même de ses sessions d’écriture, conservé par cet appareil. Il ne peut pas être vérifié de façon indépendante et ne constitue pas une preuve de paternité."
+  },
+  "pluginExport": {
+    "notSaved": "Pas encore enregistré. Le fichier est conservé : choisissez {{save}} pour l’enregistrer."
   }
 }

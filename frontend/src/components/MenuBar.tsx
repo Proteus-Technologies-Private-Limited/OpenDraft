@@ -85,6 +85,7 @@ import {
 } from '../utils/importScreenplay';
 import { trackChangesPluginKey } from '../editor/trackChanges';
 import PageSetupDialog from './PageSetupDialog';
+import PluginExportDialog from './PluginExportDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
@@ -103,7 +104,7 @@ import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
-import { pluginRegistry, resolvePluginText } from '../plugins/registry';
+import { exporterNeedsDialog, pluginRegistry, resolvePluginText } from '../plugins/registry';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
@@ -1259,6 +1260,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   // ── Page Setup ──
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
+  const [pluginExportDialog, setPluginExportDialog] = useState<PluginExporter | null>(null);
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
@@ -2744,6 +2746,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → a format a plugin added. */
   const handlePluginExport = useCallback(async (exporter: PluginExporter) => {
     if (!editor) return;
+    if (exporterNeedsDialog(exporter)) {
+      setPluginExportDialog(exporter);
+      return;
+    }
     try {
       const json = exportJSON(editor);
       const title = documentTitle || 'Untitled';
@@ -5367,6 +5373,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
           </div>
         </div>
       </ModalOverlay>
+    )}
+    {pluginExportDialog && editor && (
+      <PluginExportDialog
+        exporter={pluginExportDialog}
+        editor={editor}
+        title={documentTitle || 'Untitled'}
+        snapshot={() => exportJSON(editor)}
+        onClose={() => setPluginExportDialog(null)}
+      />
     )}
     {pageSetupOpen && canEditDocumentFormat && (
       <PageSetupDialog onClose={() => setPageSetupOpen(false)} />

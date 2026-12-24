@@ -1,16 +1,14 @@
 /**
- * Table Read recorded to a file: every line rendered in its cast voice, with
- * the pause Table Read leaves after it, and encoded as MP3 as it is read.
+ * Table Read recorded: every line rendered in its cast voice, with the pause
+ * Table Read leaves after it, handed on as plain samples.
  *
- * Only one line's samples are held at a time: each line goes straight into
- * the MP3 encoder of its part (the whole read, or its scene for a talking
- * book), so a two-hour script costs its encoded size, not its raw audio. The
- * time each line starts and ends is kept, so the recording can drive a
- * talking book whose text highlights in step with it (utils/talkingBookEpub).
+ * The recording is streamed to a sink a line at a time, so a two-hour script
+ * never sits in memory as raw audio; whoever owns the sink decides how to
+ * encode it. The time each line starts and ends in its part is kept, so the
+ * recording can drive a talking book whose text highlights in step with it.
  */
 import type { ReadLine } from './script';
 import type { ReadVoicing } from './player';
-import { createMp3Stream, type Mp3Stream } from './mp3Encoder';
 
 /** One rate for every clip, whatever each provider sent: plenty for speech. */
 export const RECORDING_RATE = 24000;
@@ -22,14 +20,20 @@ export interface TimedLine {
   end: number;
 }
 
-/** One MP3: the whole read, or one scene of it. */
+/** One stretch of audio: the whole read, or one scene of it. */
 export interface RecordedPart {
   /** Scene number of the part's first line; -1 before the first scene heading. */
   sceneIndex: number;
-  audio: Uint8Array;
   /** Seconds. */
   duration: number;
   lines: TimedLine[];
+}
+
+/** Where the samples go: mono, {@link RECORDING_RATE}, one part after another. */
+export interface RecordingSink {
+  startPart(sceneIndex: number): void | Promise<void>;
+  samples(chunk: Float32Array, signal: AbortSignal): void | Promise<void>;
+  endPart(): void | Promise<void>;
 }
 
 /** Thrown when the engine reading the script cannot record (the platform's own voices). */
@@ -55,55 +59,59 @@ async function decodeMono(bytes: ArrayBuffer): Promise<Float32Array> {
 }
 
 export interface RecordOptions {
-  /** 'read': one MP3 for everything. 'scenes': a new MP3 at each scene. */
+  /** 'read': one part for everything. 'scenes': a new part at each scene. */
   split: 'read' | 'scenes';
+  sink: RecordingSink;
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
-  /** For tests: stand in for the platform's decoder and the MP3 encoder. */
+  /** For tests: stands in for the platform's decoder. */
   decode?: (bytes: ArrayBuffer) => Promise<Float32Array>;
-  encoder?: (rate: number) => Promise<Mp3Stream>;
 }
 
 /**
  * Every line of the read, one request at a time (a speech server on the
- * writer's own machine usually has a single worker), encoded as it arrives.
+ * writer's own machine usually has a single worker), passed on as it arrives.
  */
 export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Promise<RecordedPart[]> {
   const { engine, lines } = voicing;
   if (!engine.render) throw new CannotRecordError();
+  const { sink, signal } = opts;
   const decode = opts.decode ?? decodeMono;
-  const encoder = opts.encoder ?? createMp3Stream;
   const parts: RecordedPart[] = [];
-  let part: { sceneIndex: number; stream: Mp3Stream; samples: number; lines: TimedLine[] } | null = null;
+  let part: { sceneIndex: number; samples: number; lines: TimedLine[] } | null = null;
+
+  const endPart = async () => {
+    if (!part) return;
+    await sink.endPart();
+    parts.push({ sceneIndex: part.sceneIndex, duration: part.samples / RECORDING_RATE, lines: part.lines });
+    part = null;
+  };
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    opts.signal.throwIfAborted();
+    signal.throwIfAborted();
     opts.onProgress?.(i, lines.length);
-    if (part && opts.split === 'scenes' && line.sceneIndex !== part.sceneIndex) {
-      parts.push(finish(part));
-      part = null;
+    if (part && opts.split === 'scenes' && line.sceneIndex !== part.sceneIndex) await endPart();
+    if (!part) {
+      await sink.startPart(line.sceneIndex);
+      part = { sceneIndex: line.sceneIndex, samples: 0, lines: [] };
     }
-    part ??= { sceneIndex: line.sceneIndex, stream: await encoder(RECORDING_RATE), samples: 0, lines: [] };
     const bytes = await engine.render(line.spoken, {
       voiceId: voicing.voiceFor(line),
       style: voicing.styleFor(line),
-      signal: opts.signal,
+      signal,
     });
     const samples = await decode(bytes);
+    signal.throwIfAborted();
     const begin = part.samples / RECORDING_RATE;
-    await part.stream.push(samples, opts.signal);
+    await sink.samples(samples, signal);
     part.samples += samples.length;
     part.lines.push({ line, begin, end: part.samples / RECORDING_RATE });
     const gap = new Float32Array(Math.round((voicing.pauseAfter(line) / 1000) * RECORDING_RATE));
-    await part.stream.push(gap, opts.signal);
+    await sink.samples(gap, signal);
     part.samples += gap.length;
   }
-  if (part) parts.push(finish(part));
+  await endPart();
   opts.onProgress?.(lines.length, lines.length);
   return parts;
-}
-
-function finish(part: { sceneIndex: number; stream: Mp3Stream; samples: number; lines: TimedLine[] }): RecordedPart {
-  return { sceneIndex: part.sceneIndex, audio: part.stream.finish(), duration: part.samples / RECORDING_RATE, lines: part.lines };
 }

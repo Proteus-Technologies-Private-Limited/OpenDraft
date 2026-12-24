@@ -383,7 +383,7 @@ export interface ReadVoicing {
  * The lines a read would speak, with the voice and delivery note for each,
  * cast exactly as the Table Read panel casts them.
  */
-export async function readVoicing(editor: Editor): Promise<ReadVoicing> {
+export async function readVoicing(editor: Pick<Editor, 'state'>): Promise<ReadVoicing> {
   const eng = await ensureEngine();
   const lines = buildReadLines(editor.state.doc, readOptions());
   const casting = cast(lines);

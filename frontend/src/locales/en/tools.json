@@ -509,29 +509,12 @@
       "micFailed": "The microphone couldn't be opened. Press Next after each of your lines."
     },
     "export": {
-      "title": "Export Table Read Audio",
-      "help": "Records every line in the voice Table Read casts for it, reading the elements Table Read is set to read. A long script takes a while.",
-      "format": "Save as",
-      "mp3": {
-        "label": "Audio file (.mp3)",
-        "detail": "The whole read in one file, for any audio player."
-      },
-      "epub": {
-        "label": "Talking book (.epub)",
-        "detail": "The script’s text and the recording together, a chapter per scene. E-book readers that play read-aloud books highlight each line as it is spoken."
-      },
       "needsAiVoice": "Recording needs AI voices: the voices installed on this device play straight to the speakers and cannot be saved. Kokoro is free and runs on this device. Choose AI voices as the voice source in Table Read.",
       "openTableRead": "Open Table Read",
       "usage": "Every line is sent, which may count toward your usage.",
       "preparing": "Preparing the voices…",
       "recording": "Recording line {{done}} of {{total}}…",
-      "encoding": "Saving the audio…",
-      "nothingToRead": "Nothing to read yet. Write some scenes, or turn on more elements in the Table Read options.",
-      "failed": "The Table Read audio could not be exported.",
-      "sceneN": "Scene {{n}}",
-      "contents": "Contents",
-      "summary": "The full text of the script with a recorded reading of every line. Each line is highlighted as it is read.",
-      "notSaved": "Not saved yet. The recording is kept: choose {{save}} to save it."
+      "nothingToRead": "Nothing to read yet. Write some scenes, or turn on more elements in the Table Read options."
     }
   },
   "goals": {
@@ -1104,5 +1087,8 @@
     "authorsSummary": "Recorded for text typed during live collaboration.",
     "checkInsUnreadable": "Could not be read",
     "limits": "This is the writer's own record of their writing sessions, kept by this device. It cannot be checked independently and is not proof of authorship."
+  },
+  "pluginExport": {
+    "notSaved": "Not saved yet. The file is kept: choose {{save}} to save it."
   }
 }

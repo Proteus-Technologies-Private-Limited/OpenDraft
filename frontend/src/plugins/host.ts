@@ -15,6 +15,9 @@
  * - `insertFountain` puts Fountain text into the script the way
  *   Edit → Paste as Fountain does, as one ordinary transaction, so undo,
  *   revision marks, suggestions and collaboration all treat it like typing.
+ * - `recordTableRead` records the script in its Table Read voices, with
+ *   Table Read's own casting, delivery notes and pauses, and streams the
+ *   samples to the plugin, which encodes them however it likes.
  */
 import type { Editor } from '@tiptap/core';
 import { openFileBytes } from '../utils/fileOps';
@@ -70,4 +73,96 @@ export async function pickFile(filters?: HostFileFilter[]): Promise<HostPickedFi
 export function insertFountain(text: string, editor: Editor | null = pluginRegistry.getEditor()): boolean {
   if (!editor || editor.isDestroyed || !editor.isEditable) return false;
   return insertFountainText(editor, text) === 'inserted';
+}
+
+/** A line as recorded, with where it falls in its part's audio, in seconds. */
+export interface HostRecordedLine {
+  kind: string;
+  /** What the script says, for a page; the cue is apart. */
+  text: string;
+  /** The speaker's name for dialogue, as the script writes it. */
+  cue: string | null;
+  begin: number;
+  end: number;
+}
+
+/** One stretch of the recording: the whole read, or one scene. */
+export interface HostRecordedPart {
+  /** Scene number of the part's first line; -1 before the first scene heading. */
+  sceneIndex: number;
+  /** The scene heading's text, or '' before the first scene. */
+  title: string;
+  /** Seconds. */
+  duration: number;
+  lines: HostRecordedLine[];
+}
+
+export interface HostRecording {
+  /** Samples per second of everything given to the sink. */
+  sampleRate: number;
+  parts: HostRecordedPart[];
+  /** BCP 47 tag of the language the read lines are written in, if it is clear. */
+  language: string | null;
+  direction: 'ltr' | 'rtl';
+}
+
+export interface HostRecordOptions {
+  /** 'read': one part for everything. 'scenes': a new part at each scene. */
+  split: 'read' | 'scenes';
+  /** Gets mono float samples at `sampleRate`, one part after another, a line at a time. */
+  sink: {
+    startPart(sceneIndex: number): void | Promise<void>;
+    samples(chunk: Float32Array, signal: AbortSignal): void | Promise<void>;
+    endPart(): void | Promise<void>;
+  };
+  signal: AbortSignal;
+  onProgress?: (done: number, total: number) => void;
+  editor?: Editor | null;
+}
+
+/** Thrown by {@link recordTableRead} when the script has nothing Table Read would read. */
+export class NothingToRecordError extends Error {
+  constructor() {
+    super('Nothing to read.');
+    this.name = 'NothingToRecordError';
+  }
+}
+
+/**
+ * Record the script as Table Read would read it aloud. Only AI voices can be
+ * recorded (Kokoro on this device, or a provider the writer set up): with the
+ * platform's own voices this throws an error named 'CannotRecordError' before
+ * anything is read. Every line is a request to that engine, so a cloud
+ * provider may count it toward the writer's usage.
+ */
+export async function recordTableRead(opts: HostRecordOptions): Promise<HostRecording> {
+  const editor = opts.editor ?? pluginRegistry.getEditor();
+  if (!editor || editor.isDestroyed) throw new NothingToRecordError();
+  const [{ readVoicing }, { recordRead, RECORDING_RATE }, { scriptLanguage }, { textDirection }, { singleLine }] = await Promise.all([
+    import('../services/tts/player'),
+    import('../services/tts/readAudio'),
+    import('../utils/pdfDocumentInfo'),
+    import('../utils/bookModel'),
+    import('../utils/nodeText'),
+  ]);
+  const voicing = await readVoicing(editor);
+  if (!voicing.lines.length) throw new NothingToRecordError();
+  const parts = await recordRead(voicing, { split: opts.split, sink: opts.sink, signal: opts.signal, onProgress: opts.onProgress });
+  const titles: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'sceneHeading') titles.push(singleLine(node.textContent));
+    return !node.isTextblock;
+  });
+  const sample = voicing.lines.map((l) => l.text).join('\n').slice(0, 20000);
+  return {
+    sampleRate: RECORDING_RATE,
+    parts: parts.map((part) => ({
+      sceneIndex: part.sceneIndex,
+      title: part.sceneIndex < 0 ? '' : titles[part.sceneIndex] ?? '',
+      duration: part.duration,
+      lines: part.lines.map(({ line, begin, end }) => ({ kind: line.kind, text: line.text, cue: line.cue, begin, end })),
+    })),
+    language: scriptLanguage(sample),
+    direction: textDirection(sample),
+  };
 }

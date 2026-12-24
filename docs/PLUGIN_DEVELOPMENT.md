@@ -99,6 +99,20 @@ core does for a plugin that it could not do the same way on every platform:
   goes in at the caret; prefix a paragraph with `!` to force Action. Returns
   `false`, changing nothing, when no script is open, it is read-only, there is
   nothing to insert, or the editor will not take it where the selection is.
+- `recordTableRead({ split, sink, signal, onProgress?, editor? })` →
+  `{ sampleRate, parts, language, direction }` — record the script as Table
+  Read reads it: the same lines, cast voices, delivery notes and pauses.
+  `split: 'scenes'` starts a new part at each scene, `'read'` keeps one.
+  Samples arrive at the `sink` a line at a time, mono floats at `sampleRate`
+  (`startPart(sceneIndex)`, `samples(chunk, signal)`, `endPart()`), so encode
+  as they come rather than keeping them. Each part gives its scene heading
+  (`title`), `duration` and lines (`kind`, `text`, `cue`, `begin`, `end` in
+  seconds); `language` is a BCP 47 tag or `null`. Only AI voices can record:
+  with the platform's own voices it rejects with an error named
+  `CannotRecordError` before anything is read, and with nothing to read with
+  `NothingToRecordError`. Each line is a request to the writer's voice engine,
+  which may be a paid cloud provider, so call it from an exporter marked
+  `usesTableRead` (below), which tells the writer first.
 
 `@core/plugins/host` was added after the first runtime-plugin release, still
 under API version 1. A runtime plugin that may load on an older core should
@@ -325,7 +339,7 @@ calls. A host with its own registration module forwards to it.
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |
-| `exporters` | `components/MenuBar.tsx` (File → Export → Add-ons) | return `Uint8Array` or `string`; core handles the save dialog |
+| `exporters` | `components/MenuBar.tsx` (File → Export → Add-ons); `components/PluginExportDialog.tsx` for slow ones | return `Uint8Array` or `string`; core handles the save dialog. An export that takes a while sets `longRunning` (or `usesTableRead`, or `prepare`): core then opens its export dialog with the label and `description`, gives `export()` a `signal` (Cancel) and `progress(fraction, label)`, and keeps the file if the save prompt is cancelled. `prepare()` runs when the dialog opens, before any work: return `unavailable` (why it can't run here), `note` (what the writer will get) and, when the format depends on the platform, `extension`/`filterName`. `usesTableRead` adds the voice notices and gives `export()` `ctx.recordTableRead({ split, sink })`, with progress shown for you |
 | `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free; a wide table sets `repeatColumns` to the leading columns that identify a row, and its PDF is split into sections that repeat them instead of being squeezed onto one page; `rowImages` (a URL or `null` per row) puts a thumbnail before each row in the preview and the PDF |
 | `sceneActions` | `components/SceneDetailsPanel.tsx` | `run`, `available` and `preview` get a `PluginSceneActionContext` |
 | `grammarProviders` | the grammar extension in the editor | positions are ProseMirror positions offset by `baseOffset`; respect the `AbortSignal` |

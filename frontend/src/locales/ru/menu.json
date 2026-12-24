@@ -250,8 +250,6 @@
     "scriptFromLink": "Сценарий по ссылке…",
     "exportPlainText": "Обычный текст (.txt)",
     "exportWebPage": "Веб-страница (.html)",
-    "exportTableReadAudio": "Аудио читки…",
-    "exportTableReadAudioTip": "Сценарий, записанный голосами читки, в MP3 или как говорящая книга (EPUB) с подсветкой текста во время чтения",
     "exportBook": "Книга (EPUB или PDF для печати)…",
     "exportBookTip": "Издать эту рукопись как электронную книгу или PDF для печати",
     "exportDubbing": "Монтажный лист диалогов и пакет для дубляжа…",
