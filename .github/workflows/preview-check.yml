@@ -1,0 +1,142 @@
+name: Preview check
+on:
+  push:
+    branches: [sg/project-thread-chuqzy]
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked
+        working-directory: src-tauri/preview
+        env:
+          RUSTFLAGS: -D warnings
+      - if: runner.os == 'macOS'
+        run: src-tauri/preview/build-macos.sh && TAURI_ENV_TARGET_TRIPLE=aarch64-apple-darwin src-tauri/preview/build-macos.sh
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: src-tauri/preview/build-windows.ps1
+      - name: Screenshot the pane
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: src-tauri/preview
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $env:PREVIEW_HOLD = '6000'
+          $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','shows_a_script_in' -PassThru -NoNewWindow
+          foreach ($i in 1..8) {
+            Start-Sleep 2
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width,$b.Height
+            [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+            $bmp.Save("$PWD\shots\pane$i.png")
+          }
+          $p.WaitForExit()
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Windows'
+        with: { name: pane, path: src-tauri/preview/shots }
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri -> target, cache-on-failure: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - name: Patch config
+        shell: bash
+        run: |
+          cd src-tauri
+          node -e "
+          const fs=require('fs');const c=JSON.parse(fs.readFileSync('tauri.conf.json'));
+          c.build.beforeBuildCommand='';delete c.bundle.externalBin;fs.writeFileSync('tauri.conf.json',JSON.stringify(c,null,2))"
+      - name: Bundle (macOS)
+        if: runner.os == 'macOS'
+        env: { APPLE_SIGNING_IDENTITY: '-' }
+        run: npx --prefix frontend tauri build --bundles app
+      - name: Bundle (Windows)
+        if: runner.os == 'Windows'
+        run: npx --prefix frontend tauri build
+      - name: Quick Look
+        if: runner.os == 'macOS'
+        run: |
+          set -x
+          APP=src-tauri/target/release/bundle/macos/OpenDraft.app
+          codesign --verify --deep --strict --verbose=2 $APP
+          codesign -d --entitlements - $APP/Contents/PlugIns/OpenDraftPreview.appex
+          plutil -p $APP/Contents/Info.plist | grep -A60 UTImported | head -80
+          cp -R $APP /Applications/
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -R /Applications/OpenDraft.app
+          pluginkit -a /Applications/OpenDraft.app/Contents/PlugIns/OpenDraftPreview.appex
+          sleep 5
+          pluginkit -m -v -p com.apple.quicklook.preview | grep -i opendraft
+          mkdir -p /tmp/s shots; F=src-tauri/preview/tests/fixtures
+          cp $F/script.fountain $F/script.fdx $F/legacy.osf $F/script.odraft /tmp/s/
+          (cd $F/fadein && zip -qr /tmp/s/script.fadein .); (cd $F/highland && zip -qr /tmp/s/script.highland .)
+          (cd $F/writerduet && zip -qr /tmp/s/script.wdz .); (cd $F/celtx && zip -qr /tmp/s/script.celtx .)
+          sleep 5
+          for f in /tmp/s/*; do mdls -name kMDItemContentType $f || true
+            qlmanage -p $f > /tmp/ql.log 2>&1 & sleep 7
+            screencapture -x shots/$(basename $f).png || true
+            tail -5 /tmp/ql.log; pkill qlmanage || true; sleep 1
+          done
+          pgrep -fl OpenDraftPreview || true
+          log show --last 3m --predicate 'process == "OpenDraftPreview"' | tail -40
+      - name: Install and preview
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width,$b.Height
+            [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size)
+            $bmp.Save("$PWD\shots\$name.png")
+          }
+          function State($label) {
+            Write-Host "== $label"
+            reg query 'HKLM\Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}' /s
+            foreach ($e in 'odraft','fdx','celtx') { reg query "HKLM\Software\Classes\SystemFileAssociations\.$e" /s }
+            reg query 'HKLM\Software\Microsoft\Windows\CurrentVersion\PreviewHandlers' | Select-String CFBB
+            Get-ChildItem 'C:\Program Files\OpenDraft' -ErrorAction SilentlyContinue
+            $global:LASTEXITCODE = 0
+          }
+          function Try-Preview {
+            Push-Location src-tauri/preview
+            cargo test --locked --test explorer -- --ignored; $script:ok = $LASTEXITCODE
+            Pop-Location
+            if ($script:ok) { throw 'installed preview failed' }
+          }
+          $nsis = (Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe)[0].FullName
+          $msi = (Get-ChildItem src-tauri/target/release/bundle/msi/*.msi)[0].FullName
+          Start-Process $nsis '/S' -Wait; State 'nsis'; Try-Preview
+          # An update while a preview has the file loaded.
+          $env:PREVIEW_HOLD = '15000'
+          $p = Start-Process cargo -WorkingDirectory src-tauri/preview -ArgumentList 'test','--locked','--test','explorer','--','--ignored' -PassThru -NoNewWindow
+          Start-Sleep 8; Get-Process prevhost -ErrorAction SilentlyContinue; Shot 'installed'
+          Start-Process $nsis '/S' -Wait; State 'nsis again, while open'
+          $p.WaitForExit(); $env:PREVIEW_HOLD = ''
+          Try-Preview
+          Start-Process 'C:\Program Files\OpenDraft\uninstall.exe' '/S' -Wait; Start-Sleep 5; State 'nsis removed'
+          Start-Process msiexec "/i `"$msi`" /qn /l*v msi.log" -Wait; State 'msi'; Try-Preview
+          Start-Process msiexec "/x `"$msi`" /qn" -Wait; State 'msi removed'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'app-${{ matrix.os }}', path: shots }
