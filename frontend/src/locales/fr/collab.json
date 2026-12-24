@@ -116,8 +116,8 @@
   },
   "join": {
     "title": "Rejoindre une session de collaboration",
-    "intro": "Collez le lien ou le jeton de collaboration que vous avez reçu de l’hôte de la session.",
-    "label": "Lien ou jeton de collaboration",
+    "intro": "Collez le lien ou le jeton de collaboration que vous avez reçu de l’hôte de la session, ou saisissez son code d’invitation.",
+    "label": "Lien, jeton de collaboration ou code d’invitation",
     "placeholder": "https://example.com/collab/… ou collez le jeton",
     "joining": "Connexion…",
     "joinSession": "Rejoindre la session",
@@ -422,5 +422,29 @@
     "storyLinkPayoff": "Paiement, aucune préparation liée",
     "storyLinkPaysOff": "Paie : {{setup}}",
     "storyLinkUntitled": "Préparation sans titre"
+  },
+  "cowrite": {
+    "useCode": "Utiliser un code d’invitation",
+    "useCodeNoAccount": "Utiliser un code d’invitation, sans compte",
+    "intro": "Écrivez ensemble sans compte. Donnez un code à chaque personne, qui le saisit dans Outils > Rejoindre une collaboration. Le scénario est chiffré sur votre appareil, et le serveur le transmet sans pouvoir le lire.",
+    "yourName": "Votre nom",
+    "create": "Créer un code",
+    "copyCode": "Copier le code",
+    "copyAria": "Copier le code d’invitation de {{name}}",
+    "copiedAria": "Code d’invitation de {{name}} copié",
+    "copyFailed": "Impossible de copier le code",
+    "note": "Les codes fonctionnent tant que ce scénario reste ouvert, et cessent quand vous mettez fin à la session. La suggestion nécessite un lien d’invitation, car le serveur ne peut pas vérifier des modifications qu’il ne peut pas lire.",
+    "encrypted": "Chiffré de bout en bout",
+    "encryptedTitle": "Seules les personnes de cette session peuvent lire le scénario. Le serveur ne le peut pas.",
+    "revoked": "L’hôte a révoqué votre code d’invitation",
+    "newScript": "le nouveau scénario",
+    "problem": {
+      "unreachable": "Impossible de joindre le serveur de collaboration. Vérifiez votre connexion et réessayez.",
+      "notOffered": "Ce serveur de collaboration ne propose pas de codes d’invitation. Utilisez un lien d’invitation ou choisissez un autre serveur dans les réglages.",
+      "notOpen": "Aucune session ouverte n’a ce code. Vérifiez-le et demandez à l’hôte si le scénario est ouvert.",
+      "full": "La session ou le serveur est complet. Réessayez plus tard.",
+      "refused": "Impossible d’ouvrir la session avec ce code. Demandez-en un nouveau à l’hôte.",
+      "insecure": "Les codes d’invitation nécessitent l’application OpenDraft ou une adresse https://, afin que le scénario puisse être chiffré."
+    }
   }
 }
