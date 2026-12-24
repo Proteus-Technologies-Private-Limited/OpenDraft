@@ -5,6 +5,9 @@ import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
 import { reportsFor } from '../../utils/scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
+import { normalizePluginData } from '../../utils/pluginData';
+import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
+import { knowledgeScenes } from '../../utils/storyKnowledge';
 import type { LoadedScript } from './toolTypes';
 
 interface Props {
@@ -37,6 +40,10 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         generalNotes: [],
         shootingSchedule: loaded.shootingSchedule,
         sceneFieldSetup: loaded.sceneFieldSetup,
+        knowledge: [{
+          entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
+          scripts: [{ title: loaded.title, scenes: knowledgeScenes(loaded.doc) }],
+        }],
       });
     } catch (err) {
       console.warn('[reports] failed building report:', err);

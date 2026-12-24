@@ -89,6 +89,11 @@ async def reorder_projects(body: ReorderRequest):
 async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
+        # Properties are written whole. A client that does not send the shared
+        # Story Bible did not mean to empty it.
+        if props is not None and "story_bible" not in body.properties.model_fields_set:
+            stored = project_service.get_project(project_id)["properties"]
+            props["story_bible"] = stored.get("story_bible", [])
         old_name = project_name(project_id) if body.name is not None else None
         data = project_service.update_project(
             project_id, body.name, props,

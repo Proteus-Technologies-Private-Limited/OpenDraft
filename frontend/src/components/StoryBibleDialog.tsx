@@ -3,49 +3,80 @@
  *
  * The world of the script beyond its characters: props, places, rules,
  * groups and lore, each with a description, links to other entries and to
- * characters, and the scenes that name it (utils/storyBible). Kept with the
- * script, so it is saved, exported and shared with it.
+ * characters, who knows it, and the scenes that name it (utils/storyBible).
+ * An entry is kept with the script, so it is saved, exported and shared with
+ * it, or with the project, for every script in it (utils/seriesBible).
+ *
+ * Opened from a project (`series`) there is no script: only the shared
+ * entries show, read against all of the project's scripts.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
-import { FaPlus, FaTimes, FaTrashAlt } from 'react-icons/fa';
+import { FaLayerGroup, FaPlus, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
+import StoryBibleKnowledge from './StoryBibleKnowledge';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { usePluginDataStore } from '../stores/pluginDataStore';
+import { useProjectStore } from '../stores/projectStore';
+import { useSeriesBibleStore } from '../stores/seriesBibleStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
+import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
+import { docJSON } from '../hooks/useEditorTransactions';
 import { pluginRegistry } from '../plugins/registry';
+import { StoryBibleUnsupportedError } from '../services/projectApi';
+import { confirmAction } from '../utils/confirmAction';
+import { ensureSceneUid } from '../utils/beatScenes';
 import { characterKey, topLevelPos } from '../utils/nodeText';
+import { allEntries, moveEntry, setLinkedAcross, type BibleLists } from '../utils/seriesBible';
+import type { KnowledgeScene, KnowledgeScript } from '../utils/storyKnowledge';
 import { goToPosition } from '../utils/storyPanels';
 import {
   BIBLE_KINDS, STORY_BIBLE_KEY, newBibleEntry, putEntry, readStoryBible, relatedEntries, removeEntry, scenesNaming,
-  setLinked, storyBibleValue, type BibleEntry, type BibleKind,
+  storyBibleValue, type BibleEntry, type BibleKind, type MentionScene,
 } from '../utils/storyBible';
+
+/** The project's scripts, read, for its Story Bible opened outside any of them. */
+export interface SeriesSource {
+  project: { id: string; shared?: unknown };
+  scripts: Array<KnowledgeScript & { id: string }>;
+  characters: string[];
+  scenesNaming: (name: string) => Array<{ title: string; scenes: MentionScene[] }>;
+}
 
 interface Props {
   editor: Editor | null;
+  isCollabGuest?: boolean;
+  series?: SeriesSource;
   onClose: () => void;
 }
 
-const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
+const NO_ENTRIES: BibleEntry[] = [];
+const readScriptBible = () => readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]);
+
+const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, series, onClose }) => {
   const { t } = useTranslation(['story', 'common']);
   const raw = usePluginDataStore((s) => s.data[STORY_BIBLE_KEY]);
-  const entries = useMemo(() => readStoryBible(raw), [raw]);
+  const scriptEntries = useMemo(() => (series ? NO_ENTRIES : readStoryBible(raw)), [raw, series]);
+  const ownProject = useOwnProject(isCollabGuest);
+  const shared = useSeriesBible(series ? series.project : ownProject);
+  const sharedEntries = shared?.entries ?? NO_ENTRIES;
+  const entries = useMemo(() => allEntries({ script: scriptEntries, series: sharedEntries }), [scriptEntries, sharedEntries]);
   const profiles = useEditorStore((s) => s.characterProfiles);
   const speaking = useEditorStore((s) => s.characters);
-  const characters = useMemo(
-    () => [...new Set([...profiles.map((p) => p.name), ...speaking].map(characterKey).filter(Boolean))].sort(),
-    [profiles, speaking],
-  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [version, setVersion] = useState(0);
-  const suggesting = useSuggestModeStore((s) => s.suggesting);
+  const suggesting = useSuggestModeStore((s) => s.suggesting) && !series;
   const readOnly = !!editor && !editor.isEditable;
-  const editable = !readOnly && !suggesting;
+  const scriptEditable = !readOnly && !suggesting && !series;
+  const sharedEditable = !!shared?.editable && shared.status === 'ready' && !readOnly && !suggesting;
   const selected = entries.find((e) => e.id === selectedId) ?? entries[0] ?? null;
+  const isShared = (id: string | undefined) => !!id && sharedEntries.some((e) => e.id === id);
+  const inSeries = isShared(selected?.id);
+  const editable = inSeries ? sharedEditable : scriptEditable;
 
   useEffect(() => {
     if (!editor) return;
@@ -56,9 +87,9 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
 
   // Read the list afresh for every change: a field's blur saves just before
   // the click that caused it, and that click must not undo it.
-  const change = (edit: (list: BibleEntry[]) => BibleEntry[]) => {
-    if ((editor && !editor.isEditable) || useSuggestModeStore.getState().suggesting) return;
-    const before = readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]);
+  const changeScript = (edit: (list: BibleEntry[]) => BibleEntry[]) => {
+    if (series || (editor && !editor.isEditable) || useSuggestModeStore.getState().suggesting) return;
+    const before = readScriptBible();
     const next = edit(before);
     if (JSON.stringify(next) === JSON.stringify(before)) return;
     try {
@@ -68,14 +99,62 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
       showToast(t('storyBible.saveFailed'), 'error');
     }
   };
+  /** Resolves to whether the change was saved. */
+  const changeSeries = async (edit: (list: BibleEntry[]) => BibleEntry[]): Promise<boolean> => {
+    if (!shared || !sharedEditable) return false;
+    const before = useSeriesBibleStore.getState().entries;
+    if (JSON.stringify(edit(before)) === JSON.stringify(before)) return true;
+    try {
+      await useSeriesBibleStore.getState().change(shared.projectId, edit);
+      return true;
+    } catch (err) {
+      console.error('[StoryBible] could not save the shared entries', err);
+      showToast(t(err instanceof StoryBibleUnsupportedError ? 'storyBible.series.unsupported' : 'storyBible.series.saveFailed'), 'error');
+      return false;
+    }
+  };
+  /** Change the list the selected entry is in. */
+  const change = (edit: (list: BibleEntry[]) => BibleEntry[]) => {
+    if (inSeries) void changeSeries(edit);
+    else changeScript(edit);
+  };
+  const setLink = (a: string, b: string, on: boolean) => {
+    const edit = (lists: BibleLists) => setLinkedAcross(lists, a, b, on);
+    const script = readScriptBible();
+    void changeSeries((list) => edit({ script: series ? [] : script, series: list }).series);
+    changeScript((list) => edit({ script: list, series: useSeriesBibleStore.getState().entries }).script);
+  };
+  // Written where it is going before it is taken from where it was: a move
+  // that fails half-way leaves the entry where it was, never nowhere.
+  const move = async (id: string, to: 'script' | 'series') => {
+    if (!scriptEditable || !sharedEditable) return;
+    const here = { id: useProjectStore.getState().currentScriptId ?? undefined, title: useEditorStore.getState().documentTitle };
+    const script = readScriptBible();
+    const lists = { script, series: useSeriesBibleStore.getState().entries };
+    const moved = moveEntry(lists, id, to, here);
+    if (to === 'series') {
+      if (await changeSeries((list) => moveEntry({ script, series: list }, id, to, here).series)) changeScript(() => moved.script);
+    } else {
+      changeScript(() => moved.script);
+      if (!await changeSeries((list) => moveEntry({ script, series: list }, id, to, here).series)) changeScript(() => script);
+    }
+  };
   const update = (patch: Partial<BibleEntry>) => {
     if (!selected) return;
     const id = selected.id;
     change((list) => list.map((e) => (e.id === id ? { ...e, ...patch } : e)));
   };
+  const remove = async (entry: BibleEntry) => {
+    // A shared one goes from scripts that are not on screen.
+    if (inSeries && !(await confirmAction(t('storyBible.series.confirmDelete', { name: entry.name || t('storyBible.untitled') })))) return;
+    change((list) => removeEntry(list, entry.id));
+    setSelectedId(null);
+  };
   const add = () => {
     const entry = newBibleEntry('', selected?.kind ?? 'item');
-    change((list) => putEntry(list, entry));
+    // Beside the one that is open, or wherever a new one can be kept.
+    if (sharedEditable && (inSeries || !scriptEditable)) void changeSeries((list) => putEntry(list, entry));
+    else changeScript((list) => putEntry(list, entry));
     setSelectedId(entry.id);
     setQuery('');
   };
@@ -85,6 +164,29 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version stands for the document
     [editor, selected?.name, version],
   );
+  const seriesMentions = useMemo(() => (series && selected?.name.trim() ? series.scenesNaming(selected.name) : []), [series, selected?.name]);
+  const doc = useMemo(
+    () => (editor ? docJSON(editor.state.doc) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version stands for the document
+    [editor, version],
+  );
+  const open = useOpenScripts(doc, series ? null : shared?.projectId ?? null);
+  const characters = useMemo(
+    () => [...new Set([
+      ...(series ? series.characters : [...profiles.map((p) => p.name), ...speaking, ...open.own.flatMap((o) => (o.scenes ?? []).flatMap((scene) => [...scene.speech.keys()]))]).map(characterKey),
+      // Characters of other episodes, once a shared entry names them.
+      ...sharedEntries.flatMap((e) => [...e.characters, ...(e.knownBy ?? []).map((k) => k.character)]),
+    ].filter(Boolean))].sort(),
+    [profiles, speaking, series, sharedEntries, open],
+  );
+  const knowledgeScripts = series ? series.scripts : inSeries ? open.series : open.own;
+  const sceneUid = (scene: KnowledgeScene): string | null => {
+    if (!editor) return scene.uid;
+    const pos = topLevelPos(editor.state.doc, scene.nodeIndex);
+    const given = pos === null ? null : ensureSceneUid(editor.state, pos);
+    if (given?.tr) editor.view.dispatch(given.tr);
+    return given?.uid ?? null;
+  };
   const goTo = (nodeIndex: number) => {
     if (!editor) return;
     const pos = topLevelPos(editor.state.doc, nodeIndex);
@@ -110,11 +212,13 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
         aria-modal="true"
         aria-labelledby="story-bible-title"
       >
-        <div className="dialog-header" id="story-bible-title">{t('storyBible.title')}</div>
+        <div className="dialog-header" id="story-bible-title">{t(series ? 'storyBible.series.title' : 'storyBible.title')}</div>
         <div className="dialog-body story-bible-body">
           <div className="story-bible-side">
             {readOnly && <p className="story-tool-note">{t('storyTools.readOnly')}</p>}
             {!readOnly && suggesting && <p className="story-tool-note">{t('storyTools.suggesting')}</p>}
+            {shared?.status === 'failed' && <p className="story-tool-note">{t('storyBible.series.loadFailed')}</p>}
+            {shared && !shared.editable && (series || sharedEntries.length > 0) && <p className="story-tool-note">{t('storyBible.series.ownerOnly')}</p>}
             <div className="story-bible-tools">
               <input
                 className="dialog-input"
@@ -124,12 +228,12 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 aria-label={t('storyBible.search')}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <button type="button" className="dialog-btn" onClick={add} disabled={!editable}><FaPlus /> {t('storyBible.add')}</button>
+              <button type="button" className="dialog-btn" onClick={add} disabled={!scriptEditable && !sharedEditable}><FaPlus /> {t('storyBible.add')}</button>
             </div>
             {entries.length === 0 ? (
-              <p className="reports-empty">{t('storyBible.empty')}</p>
+              <p className="reports-empty">{t(series ? 'storyBible.series.empty' : 'storyBible.empty')}</p>
             ) : (
-              <ul className="reports-list story-bible-list" role="listbox" aria-label={t('storyBible.title')}>
+              <ul className="reports-list story-bible-list" role="listbox" aria-label={t(series ? 'storyBible.series.title' : 'storyBible.title')}>
                 {BIBLE_KINDS.flatMap((kind) => {
                   const group = shown.filter((e) => e.kind === kind);
                   if (!group.length) return [];
@@ -145,7 +249,10 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                         onClick={() => setSelectedId(e.id)}
                         onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSelectedId(e.id); } }}
                       >
-                        <span className="reports-list-label">{e.name || untitled}</span>
+                        <span className="reports-list-label">
+                          {e.name || untitled}
+                          {!series && isShared(e.id) && <FaLayerGroup className="story-bible-shared" title={t('storyBible.series.shared')} aria-label={t('storyBible.series.shared')} />}
+                        </span>
                         {e.description && <span className="reports-list-desc">{e.description}</span>}
                       </li>
                     )),
@@ -176,11 +283,24 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                   title={t('storyBible.delete')}
                   aria-label={t('storyBible.delete')}
                   disabled={!editable}
-                  onClick={() => { change((list) => removeEntry(list, selected.id)); setSelectedId(null); }}
+                  onClick={() => { void remove(selected); }}
                 >
                   <FaTrashAlt />
                 </button>
               </div>
+              {!series && shared && (
+                <label className="story-bible-scope">
+                  {t('storyBible.series.keepIn')}
+                  <Select
+                    value={inSeries ? 'series' : 'script'}
+                    disabled={!scriptEditable || !sharedEditable}
+                    onChange={(e) => { void move(selected.id, e.target.value as 'script' | 'series'); }}
+                  >
+                    <option value="script">{t('storyBible.series.thisScript')}</option>
+                    <option value="series">{t('storyBible.series.wholeProject')}</option>
+                  </Select>
+                </label>
+              )}
               <textarea
                 className="dialog-input story-bible-description"
                 defaultValue={selected.description}
@@ -196,7 +316,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 {related.map((e) => (
                   <span key={e.id} className="story-bible-chip">
                     <button type="button" className="story-bible-chip-name" onClick={() => setSelectedId(e.id)}>{e.name || untitled}</button>
-                    <button type="button" disabled={!editable} aria-label={t('storyBible.unlink', { name: e.name || untitled })} onClick={() => change((list) => setLinked(list, selected.id, e.id, false))}><FaTimes /></button>
+                    <button type="button" disabled={!editable} aria-label={t('storyBible.unlink', { name: e.name || untitled })} onClick={() => setLink(selected.id, e.id, false)}><FaTimes /></button>
                   </span>
                 ))}
                 {selected.characters.map((c) => (
@@ -211,7 +331,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                     aria-label={t('storyBible.linkTo')}
                     onChange={(e) => {
                       const [kind, value] = [e.target.value.slice(0, 2), e.target.value.slice(2)];
-                      if (kind === 'e:') change((list) => setLinked(list, selected.id, value, true));
+                      if (kind === 'e:') setLink(selected.id, value, true);
                       if (kind === 'c:') update({ characters: [...new Set([...selected.characters, value])] });
                     }}
                   >
@@ -230,8 +350,26 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
                 )}
               </div>
 
+              <StoryBibleKnowledge
+                entry={selected}
+                scripts={knowledgeScripts}
+                shared={inSeries}
+                characters={characters}
+                editable={editable}
+                sceneUid={sceneUid}
+                onChange={(knownBy) => update({ knownBy: knownBy.length ? knownBy : undefined })}
+              />
+
               <h3>{t('storyBible.appearsIn')}</h3>
-              {mentions.length === 0 ? (
+              {seriesMentions.map(({ title, scenes }, i) => (
+                <React.Fragment key={i}>
+                  <h4>{title}</h4>
+                  <ul className="story-bible-scenes">
+                    {scenes.map((m) => <li key={m.nodeIndex}><span className="character-arcs-num">{m.number}</span> {m.heading}</li>)}
+                  </ul>
+                </React.Fragment>
+              ))}
+              {seriesMentions.length > 0 ? null : mentions.length === 0 ? (
                 <p className="story-bible-none">{t('storyBible.notNamed')}</p>
               ) : (
                 <ul className="story-bible-scenes">

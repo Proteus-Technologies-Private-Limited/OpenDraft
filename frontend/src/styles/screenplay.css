@@ -4000,6 +4000,16 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   cursor: pointer; padding: 2px 4px; font-size: 11px; line-height: 1;
 }
 .story-bible-chip .story-bible-chip-name { color: var(--fd-text); font-size: 12px; padding: 0; }
+.story-bible-shared { margin-left: 6px; font-size: 10px; color: var(--fd-text-muted); }
+.story-bible-scope { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fd-text-muted); }
+.story-bible-knows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.story-bible-knows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.story-bible-knows-name { width: 130px; font-size: 13px; color: var(--fd-text); overflow-wrap: anywhere; }
+.story-bible-knows li > .od-select { flex: 1 1 140px; min-width: 0; }
+.story-bible-knows-remove { border: 0; background: none; color: var(--fd-text-muted); cursor: pointer; padding: 6px; line-height: 1; }
+.story-bible-knows-warning { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--fd-text); }
+.story-bible-entry h4 { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--fd-text); }
+.story-bible-scenes li:not(:has(button)) { padding: 4px 6px; font-size: 12px; text-transform: uppercase; color: var(--fd-text); }
 .story-bible-none { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
 .story-bible-scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .story-bible-scenes button {

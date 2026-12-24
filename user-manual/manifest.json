@@ -1,5 +1,5 @@
 {
-  "version": "2297cfc2d0db9118",
+  "version": "c5eb52f7b7dde592",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "bd82f6d612f0f492"
+      "hash": "7d9fa5fd6866f3fa"
     },
     {
       "slug": "script-notes.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "0dd64c4a588bf5fc"
+      "hash": "d69b9b8b7893bdb2"
     },
     {
       "slug": "version-history.html",

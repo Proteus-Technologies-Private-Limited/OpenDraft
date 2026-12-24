@@ -18,7 +18,7 @@ describe('reading the Story Bible', () => {
       'junk',
     ] });
     expect(list).toEqual([
-      { id: 'a', name: 'The Amulet', kind: 'item', description: 'Old', links: ['b'], characters: ['MAYA'] },
+      { id: 'a', name: 'The Amulet', kind: 'item', description: 'Old', links: ['b', 'gone'], characters: ['MAYA'] },
       { id: 'b', name: 'Harbour', kind: 'other', description: '', links: [], characters: [] },
     ]);
     expect(readStoryBible(undefined)).toEqual([]);
@@ -92,5 +92,16 @@ describe('renaming a character', () => {
     expect(renamed.map((e) => e.characters)).toEqual([['SAMUEL', 'MAYA'], ['ROSA', 'SAMUEL'], ['ROSA']]);
     expect(renamed[2]).toBe(entries[2]);
     expect(renameBibleCharacter(entries, 'NOBODY', 'X')).toBe(entries);
+  });
+
+  it('moves what they know with them, and keeps the record of someone already listed', () => {
+    const [a, b] = readStoryBible({ entries: [
+      { id: 'a', name: 'Ring', knownBy: [{ character: 'Sam', scriptId: 's1' }, { character: 'MAYA' }, { character: 'sam' }, 7] },
+      { id: 'b', name: 'Quay', knownBy: [{ character: 'SAM', scriptId: 's1' }, { character: 'SAMUEL', scriptId: 's2' }] },
+    ] });
+    expect(a.knownBy).toEqual([{ character: 'SAM', scriptId: 's1' }, { character: 'MAYA' }]);
+    const renamed = renameBibleCharacter([a, b], 'SAM', 'SAMUEL');
+    expect(renamed[0].knownBy).toEqual([{ character: 'SAMUEL', scriptId: 's1' }, { character: 'MAYA' }]);
+    expect(renamed[1].knownBy).toEqual([{ character: 'SAMUEL', scriptId: 's2' }]);
   });
 });
