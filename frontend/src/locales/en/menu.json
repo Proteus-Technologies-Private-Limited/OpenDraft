@@ -407,7 +407,12 @@
     "collapseScenes": "Collapse Scenes",
     "toggleSceneFold": "Collapse or Expand This Scene",
     "collapseAllScenes": "Collapse All Scenes",
-    "expandAllScenes": "Expand All Scenes"
+    "expandAllScenes": "Expand All Scenes",
+    "midnight": "Midnight",
+    "midnightTip": "Dark pages in a softer gray, for a dim room",
+    "typewriterMarkOff": "No Writing-Line Mark",
+    "typewriterMarkUnderline": "Underline the Writing Line",
+    "typewriterMarkFrame": "Frame the Writing Line"
   },
   "tools": {
     "tools": "Tools",

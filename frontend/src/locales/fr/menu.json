@@ -412,7 +412,12 @@
     "collapseScenes": "Replier les scènes",
     "toggleSceneFold": "Replier ou déplier cette scène",
     "collapseAllScenes": "Replier toutes les scènes",
-    "expandAllScenes": "Déplier toutes les scènes"
+    "expandAllScenes": "Déplier toutes les scènes",
+    "midnight": "Minuit",
+    "midnightTip": "Pages sombres dans un gris plus doux, pour une pièce peu éclairée",
+    "typewriterMarkOff": "Pas de repère sur la ligne d’écriture",
+    "typewriterMarkUnderline": "Souligner la ligne d’écriture",
+    "typewriterMarkFrame": "Encadrer la ligne d’écriture"
   },
   "tools": {
     "tools": "Outils",

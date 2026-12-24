@@ -277,6 +277,7 @@ import {
   FaSun,
   FaMoon,
   FaRegFileAlt,
+  FaCloudMoon,
   FaStepForward,
   FaBolt,
   FaEraser,
@@ -576,6 +577,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setFocusTypewriter,
     focusDim,
     setFocusDim,
+    focusTypewriterMark,
+    setFocusTypewriterMark,
     focusStrip,
     setFocusStrip,
     focusPlain,
@@ -669,6 +672,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setFocusTypewriter',
     'focusDim',
     'setFocusDim',
+    'focusTypewriterMark',
+    'setFocusTypewriterMark',
     'focusStrip',
     'setFocusStrip',
     'focusPlain',
@@ -2882,6 +2887,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
+        pageColors: choice.pageColors,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         firstPages: choice.firstPages,
         watermark: choice.watermark
@@ -4222,6 +4228,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
             { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
             { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaCloudMoon />, ...check(!colorThemes.active && appearance === 'midnight', t('menu:view.midnight'), true), title: t('menu:view.midnightTip'), action: () => setAppearance('midnight') },
             { separator: true, label: '' },
             // Theme names are the palettes' own names, and the writer's own themes keep theirs.
             ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
@@ -4252,6 +4259,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
             { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
             { ...check(focusDim === 'scene', t('menu:view.dimAllButCurrentScene'), true), action: () => setFocusDim('scene') },
+            { separator: true, label: '' },
+            { ...check(focusTypewriterMark === 'off', t('menu:view.typewriterMarkOff'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('off') },
+            { ...check(focusTypewriterMark === 'underline', t('menu:view.typewriterMarkUnderline'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('underline') },
+            { ...check(focusTypewriterMark === 'frame', t('menu:view.typewriterMarkFrame'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('frame') },
           ],
         },
         {

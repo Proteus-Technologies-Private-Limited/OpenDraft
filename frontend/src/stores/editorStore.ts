@@ -99,6 +99,7 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusTypewriterMark?: 'off' | 'underline' | 'frame';
   focusStrip?: boolean;
   focusPlain?: boolean;
   focusSound?: boolean;
@@ -1286,6 +1287,9 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** Underline or frame the element typewriter scrolling holds in place. */
+  focusTypewriterMark: 'off' | 'underline' | 'frame';
+  setFocusTypewriterMark: (mark: 'off' | 'underline' | 'frame') => void;
   /** In Focus Mode, show the word count, goal and page along the bottom. */
   focusStrip: boolean;
   setFocusStrip: (on: boolean) => void;
@@ -2293,6 +2297,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusTypewriterMark: _vs.focusTypewriterMark === 'underline' || _vs.focusTypewriterMark === 'frame' ? _vs.focusTypewriterMark : 'off',
+  setFocusTypewriterMark: (mark) => { set({ focusTypewriterMark: mark }); saveViewState({ focusTypewriterMark: mark }); },
   focusStrip: _vs.focusStrip ?? false,
   setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
   focusPlain: _vs.focusPlain ?? false,

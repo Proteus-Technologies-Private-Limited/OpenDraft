@@ -407,7 +407,12 @@
     "collapseScenes": "ਦ੍ਰਿਸ਼ ਸਮੇਟੋ",
     "toggleSceneFold": "ਇਹ ਦ੍ਰਿਸ਼ ਸਮੇਟੋ ਜਾਂ ਫੈਲਾਓ",
     "collapseAllScenes": "ਸਾਰੇ ਦ੍ਰਿਸ਼ ਸਮੇਟੋ",
-    "expandAllScenes": "ਸਾਰੇ ਦ੍ਰਿਸ਼ ਫੈਲਾਓ"
+    "expandAllScenes": "ਸਾਰੇ ਦ੍ਰਿਸ਼ ਫੈਲਾਓ",
+    "midnight": "ਅੱਧੀ ਰਾਤ",
+    "midnightTip": "ਘੱਟ ਰੋਸ਼ਨੀ ਵਾਲੇ ਕਮਰੇ ਲਈ ਨਰਮ ਸਲੇਟੀ ਰੰਗ ਦੇ ਗੂੜ੍ਹੇ ਪੰਨੇ",
+    "typewriterMarkOff": "ਲਿਖੀ ਜਾ ਰਹੀ ਲਾਈਨ ’ਤੇ ਕੋਈ ਨਿਸ਼ਾਨ ਨਹੀਂ",
+    "typewriterMarkUnderline": "ਲਿਖੀ ਜਾ ਰਹੀ ਲਾਈਨ ਹੇਠ ਲਕੀਰ",
+    "typewriterMarkFrame": "ਲਿਖੀ ਜਾ ਰਹੀ ਲਾਈਨ ਦੁਆਲੇ ਫ਼ਰੇਮ"
   },
   "tools": {
     "tools": "ਟੂਲ",

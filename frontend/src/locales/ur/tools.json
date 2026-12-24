@@ -220,7 +220,12 @@
     "export": "PDF ایکسپورٹ کریں",
     "firstPages": "صرف پہلے صفحات",
     "firstPagesCount": "صفحات کی تعداد",
-    "firstPagesHint": "ایک اقتباس، جیسے پہلے 90 سے 100 صفحات جو Black List مانگتی ہے۔"
+    "firstPagesHint": "ایک اقتباس، جیسے پہلے 90 سے 100 صفحات جو Black List مانگتی ہے۔",
+    "pageColors": "صفحے کے رنگ",
+    "pageColorsPaper": "سفید کاغذ",
+    "pageColorsHint": "اسکرین پر پڑھنے کے لیے۔ چھپائی کے لیے سفید کاغذ ہی رکھیں۔",
+    "pageColorsDark": "گہرے صفحات",
+    "pageColorsMidnight": "آدھی رات"
   },
   "pdfImport": {
     "importFailed": "امپورٹ ناکام ہوا: {{message}}",

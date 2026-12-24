@@ -220,7 +220,12 @@
     "export": "PDF ఎగుమతి చేయి",
     "firstPages": "మొదటి పేజీలు మాత్రమే",
     "firstPagesCount": "పేజీల సంఖ్య",
-    "firstPagesHint": "ఒక భాగం, Black List అడిగే మొదటి 90 నుండి 100 పేజీల వంటిది."
+    "firstPagesHint": "ఒక భాగం, Black List అడిగే మొదటి 90 నుండి 100 పేజీల వంటిది.",
+    "pageColors": "పేజీ రంగులు",
+    "pageColorsPaper": "తెల్ల కాగితం",
+    "pageColorsHint": "తెరపై చదవడానికి. ముద్రణకు తెల్ల కాగితమే సరి.",
+    "pageColorsDark": "డార్క్ పేజీలు",
+    "pageColorsMidnight": "అర్ధరాత్రి"
   },
   "pdfImport": {
     "importFailed": "దిగుమతి విఫలమైంది: {{message}}",

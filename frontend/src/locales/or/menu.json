@@ -407,7 +407,12 @@
     "collapseScenes": "ଦୃଶ୍ୟ ସଙ୍କୁଚିତ କରନ୍ତୁ",
     "toggleSceneFold": "ଏହି ଦୃଶ୍ୟ ସଙ୍କୁଚିତ କିମ୍ବା ବିସ୍ତାର କରନ୍ତୁ",
     "collapseAllScenes": "ସମସ୍ତ ଦୃଶ୍ୟ ସଙ୍କୁଚିତ କରନ୍ତୁ",
-    "expandAllScenes": "ସମସ୍ତ ଦୃଶ୍ୟ ବିସ୍ତାର କରନ୍ତୁ"
+    "expandAllScenes": "ସମସ୍ତ ଦୃଶ୍ୟ ବିସ୍ତାର କରନ୍ତୁ",
+    "midnight": "ମଧ୍ୟରାତ୍ରି",
+    "midnightTip": "ମଳିନ ଆଲୋକ କୋଠରି ପାଇଁ କୋମଳ ଧୂସର ରଙ୍ଗର ଗାଢ଼ ପୃଷ୍ଠା",
+    "typewriterMarkOff": "ଲେଖା ଧାଡ଼ିରେ କୌଣସି ଚିହ୍ନ ନାହିଁ",
+    "typewriterMarkUnderline": "ଲେଖା ଧାଡ଼ି ତଳେ ରେଖା",
+    "typewriterMarkFrame": "ଲେଖା ଧାଡ଼ି ଚାରିପାଖେ ଫ୍ରେମ୍"
   },
   "tools": {
     "tools": "ଟୁଲ୍ସ",

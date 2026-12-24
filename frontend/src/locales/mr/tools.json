@@ -220,7 +220,12 @@
     "export": "PDF एक्स्पोर्ट करा",
     "firstPages": "फक्त सुरुवातीची पाने",
     "firstPagesCount": "पानांची संख्या",
-    "firstPagesHint": "एक उतारा, जसे Black List मागते ती सुरुवातीची 90 ते 100 पाने."
+    "firstPagesHint": "एक उतारा, जसे Black List मागते ती सुरुवातीची 90 ते 100 पाने.",
+    "pageColors": "पानांचे रंग",
+    "pageColorsPaper": "पांढरा कागद",
+    "pageColorsHint": "पडद्यावर वाचण्यासाठी. छपाईसाठी पांढरा कागदच ठेवा.",
+    "pageColorsDark": "गडद पृष्ठे",
+    "pageColorsMidnight": "मध्यरात्र"
   },
   "pdfImport": {
     "importFailed": "इम्पोर्ट अयशस्वी: {{message}}",

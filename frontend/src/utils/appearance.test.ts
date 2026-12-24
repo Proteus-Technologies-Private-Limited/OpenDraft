@@ -38,12 +38,21 @@ describe('appearance', () => {
   it('keeps data-theme light/dark so existing rules still match', () => {
     const root = fakeRoot();
     applyAppearance('dark-pages', root);
-    expect(root.attrs).toEqual({ 'data-theme': 'dark', 'data-dark-pages': 'on' });
+    expect(root.attrs).toEqual({ 'data-theme': 'dark', 'data-dark-pages': 'on', 'data-page-tone': 'default' });
     applyAppearance('light', root);
-    expect(root.attrs).toEqual({ 'data-theme': 'light', 'data-dark-pages': 'off' });
+    expect(root.attrs).toEqual({ 'data-theme': 'light', 'data-dark-pages': 'off', 'data-page-tone': 'default' });
     applyAppearance('dark', root);
-    expect(root.attrs).toEqual({ 'data-theme': 'dark', 'data-dark-pages': 'off' });
+    expect(root.attrs).toEqual({ 'data-theme': 'dark', 'data-dark-pages': 'off', 'data-page-tone': 'default' });
     expect(themeOf('dark-pages')).toBe('dark');
+  });
+
+  it('makes Midnight a Dark Pages appearance with its own page tone', () => {
+    const root = fakeRoot();
+    applyAppearance('midnight', root);
+    expect(root.attrs).toEqual({ 'data-theme': 'dark', 'data-dark-pages': 'on', 'data-page-tone': 'midnight' });
+    expect(themeOf('midnight')).toBe('dark');
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, 'midnight');
+    expect(readAppearance()).toBe('midnight');
   });
 
   it('survives storage that throws', () => {
