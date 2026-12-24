@@ -420,6 +420,16 @@
       "name": "Nome",
       "email": "E-mail"
     },
+    "musicalNumbers": {
+      "label": "Números musicais",
+      "description": "Cada canção por ato e cena, com quem a canta",
+      "columns": {
+        "act": "Ato",
+        "scene": "Cena",
+        "song": "Canção",
+        "singers": "Cantada por"
+      }
+    },
     "characterArcs": {
       "label": "Arcos dos personagens",
       "description": "Onde cada personagem está em cada cena, de Ferramentas → Arcos dos personagens",

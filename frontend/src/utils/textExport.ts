@@ -19,7 +19,7 @@ import type { FormattingElementRule, FormattingTemplate } from '../stores/format
 import { spaceBeforeFor } from './elementSpacing';
 import { titlePageEntries } from './fountainExporter';
 import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
-import { elementIdOf, startsOwnPage } from './pageBreaks';
+import { elementIdOf, startsOwnPage, withLayoutBreaks } from './pageBreaks';
 import { isNonPrintingType } from './nonPrinting';
 import { sanitizeExportFilename } from './exportFilename';
 import { writerLanguage } from './documentLanguage';
@@ -34,6 +34,8 @@ export interface TextExportOptions {
   sceneHeadingSpaceBefore?: number | null;
   /** The language the page declares (utils/documentLanguage); none when it is not clear. */
   language?: string | null;
+  /** The script's own page breaks (PageLayout.pageBreaksBefore). */
+  pageBreaksBefore?: string[];
 }
 
 interface Block {
@@ -56,7 +58,7 @@ function isLeaf(node: JSONContent): boolean {
 
 function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
   const space = spaceBeforeFor(options.template, options.sceneHeadingSpaceBefore);
-  const forceBreakIds = new Set(options.template.forceBreakBefore ?? []);
+  const forceBreakIds = withLayoutBreaks(new Set(options.template.forceBreakBefore ?? []), { pageBreaksBefore: options.pageBreaksBefore });
   const blocks: Block[] = [];
   const visit = (node: JSONContent) => {
     if (!node.type || SKIPPED.has(node.type) || isNonPrintingType(node.type)) return;
@@ -74,7 +76,7 @@ function collectBlocks(doc: JSONContent, options: TextExportOptions): Block[] {
       runs: mergeRuns(jsonBlockRuns(node)),
       number,
       linesBefore: space[id] ?? 0,
-      newPage: startsOwnPage(node, forceBreakIds),
+      newPage: startsOwnPage(node, forceBreakIds, { after: blocks.at(-1)?.id }),
     });
   };
   doc.content?.forEach(visit);

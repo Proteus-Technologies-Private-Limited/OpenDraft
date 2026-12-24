@@ -280,7 +280,10 @@
     "bodyText": "Gövde metni...",
     "prose": "Düzyazı...",
     "preRoll": "Giriş metni...",
-    "panelDescription": "Sanatçının bu karede çizdiği..."
+    "panelDescription": "Sanatçının bu karede çizdiği...",
+    "castEntry": "AD, yaş. Açıklama.",
+    "setting": "Mekân: sahnenin geçtiği yer",
+    "atRise": "Perde açıldığında: sahnede kim var, ne yapıyor"
   },
   "collab": {
     "joining": "İşbirliği oturumuna katılınıyor...",

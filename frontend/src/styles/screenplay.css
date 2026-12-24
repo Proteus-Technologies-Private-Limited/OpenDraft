@@ -3026,7 +3026,8 @@ body {
   padding-left: calc(0.8in * var(--indent-scale, 1));
   margin-top: 0;
 }
-.dual-dialogue .screenplay-element.dialogue {
+.dual-dialogue .screenplay-element.dialogue,
+.dual-dialogue .screenplay-element.lyrics {
   padding-left: calc(0.3in * var(--indent-scale, 1));
   padding-right: calc(0.1in * var(--indent-scale, 1));
 }
@@ -3626,6 +3627,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
      the overlay shrinks accurately when the Android soft keyboard appears.
      Falls back to 100dvh when JS hasn't initialized yet. */
   height: var(--vv-height, 100dvh);
+  /* Never taller than the viewport itself: under page zoom the pixel height
+     above can outgrow it, and a dialog's buttons would sit off screen with no
+     way to scroll to them. */
+  max-height: 100%;
   /* The overlay is fixed to the whole viewport, outside .app-container's
      safe-area padding, so it adds the side insets itself: otherwise a dialog
      runs under a landscape notch or the iPhone Duo cover screen's status

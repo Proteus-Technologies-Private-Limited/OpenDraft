@@ -282,7 +282,10 @@
     "bodyText": "Texto principal...",
     "prose": "Prosa...",
     "preRoll": "Texto de apertura...",
-    "panelDescription": "Lo que el artista dibuja en esta viñeta..."
+    "panelDescription": "Lo que el artista dibuja en esta viñeta...",
+    "castEntry": "NOMBRE, edad. Descripción.",
+    "setting": "Escenario: dónde transcurre la escena",
+    "atRise": "Al alzarse el telón: quién está en escena y qué hace"
   },
   "collab": {
     "joining": "Uniéndose a la sesión de colaboración...",

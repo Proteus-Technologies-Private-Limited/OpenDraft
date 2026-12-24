@@ -1,5 +1,5 @@
 {
-  "version": "e562f50a8d0f4170",
+  "version": "5861ad3dcfbdec76",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "816d00ad0f8eb13a"
+      "hash": "2807e5988a8a7000"
     },
     {
       "slug": "title-page.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "9401d0fb7de51728"
+      "hash": "9ce29053830ce2f9"
     },
     {
       "slug": "table-read.html",
@@ -179,7 +179,7 @@
       "slug": "page-setup.html",
       "title": "Page Setup",
       "section": "Customization",
-      "hash": "7f22291b72254a2b"
+      "hash": "c8ceff71a3b7be3b"
     },
     {
       "slug": "keyboard-shortcuts.html",

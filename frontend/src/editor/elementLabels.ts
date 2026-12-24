@@ -121,6 +121,9 @@ export function templatePlaceholder(raw: string): string {
       case 'Section name (outline only)': return t('editor:placeholders.section');
       case 'Note (not printed)': return t('editor:placeholders.note');
       case 'What the artist draws in this panel...': return t('editor:placeholders.panelDescription');
+      case 'NAME, age. Description.': return t('editor:placeholders.castEntry');
+      case 'Setting: where the scene takes place': return t('editor:placeholders.setting');
+      case 'At Rise: who is on stage, doing what': return t('editor:placeholders.atRise');
       default: return raw;
     }
   } catch (err) {

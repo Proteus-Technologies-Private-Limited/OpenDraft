@@ -5,6 +5,9 @@ import { useEditorStore, DEFAULT_PAGE_LAYOUT, resolveHeaderFooter } from '../sto
 import type { PageLayout } from '../stores/editorStore';
 import Select from './Select';
 import { pointsToInches, inchesToPoints } from '../utils/layoutUnits';
+import { getForceBreakIds } from '../utils/pageBreaks';
+
+const SCENE_HEADING = 'sceneHeading';
 
 interface PageSetupDialogProps {
   onClose: () => void;
@@ -63,6 +66,15 @@ const PageSetupDialog: React.FC<PageSetupDialogProps> = ({ onClose }) => {
     ...pageLayout,
     ...resolveHeaderFooter(pageLayout),
   }));
+
+  const formatBreaksScenes = getForceBreakIds().has(SCENE_HEADING);
+  const scenesBreak = formatBreaksScenes || !!layout.pageBreaksBefore?.includes(SCENE_HEADING);
+  const setSceneBreaks = useCallback((on: boolean) => {
+    setLayout((prev) => {
+      const rest = (prev.pageBreaksBefore ?? []).filter((id) => id !== SCENE_HEADING);
+      return { ...prev, pageBreaksBefore: on ? [...rest, SCENE_HEADING] : rest };
+    });
+  }, []);
 
   const setField = useCallback(
     <K extends keyof PageLayout>(key: K, value: PageLayout[K]) => {
@@ -296,6 +308,22 @@ const PageSetupDialog: React.FC<PageSetupDialogProps> = ({ onClose }) => {
                   }
                 />
               </div>
+            </div>
+          </div>
+
+          <div className="page-setup-section">
+            <div className="page-setup-section-title">{t('pageSetup.pages')}</div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: formatBreaksScenes ? 'default' : 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={scenesBreak}
+                disabled={formatBreaksScenes}
+                onChange={(e) => setSceneBreaks(e.target.checked)}
+              />
+              {t('pageSetup.sceneNewPage')}
+            </label>
+            <div className="page-setup-hf-hint">
+              {formatBreaksScenes ? t('pageSetup.sceneNewPageFormat') : t('pageSetup.sceneNewPageHint')}
             </div>
           </div>
 
