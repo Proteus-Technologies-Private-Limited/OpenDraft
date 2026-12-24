@@ -112,6 +112,8 @@
     "capitalizeWords": "أحرف كبيرة لبداية كل كلمة",
     "font": "الخط...",
     "sceneProperties": "خصائص المشهد...",
+    "aboutStoryElement": "حول {{name}}…",
+    "storyElement": "إظهار عنصر القصة",
     "character": "الشخصية",
     "characterProfile": "ملف الشخصية...",
     "renameCharacter": "إعادة تسمية الشخصية...",

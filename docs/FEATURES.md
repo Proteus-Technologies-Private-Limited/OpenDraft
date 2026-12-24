@@ -39,6 +39,7 @@ A complete list of features in OpenDraft.
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
 - **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
 - **Act and Sequence Colors** -- Give each act and sequence a colour in the Navigator's Structure tab, then see them as bands in the script's left margin, beside each scene in the Navigator, and in the PDF (View → Highlights → Act and Sequence Colors)
+- **Story Links** -- Names of characters, locations and Story Bible entries are underlined in the script; rest the pointer on one to see its profile and every scene that names it (View → Highlights → Story Links, or Ctrl/⌘+K at the cursor)
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline
 - **Setups & Payoffs** -- Mark a script note as a setup or as the payoff of one; Script Health flags setups that never pay off and payoffs with no setup, and the Story Timeline draws the links
 - **Character Profiles** -- Track characters with role types, highlight colors, rich descriptions and named costumes with reference images; one character at a time on Profile, Story, Voice, Relationships and Scenes tabs, where Scenes lists every scene they are in with the location, look, costumes in order and who else is there

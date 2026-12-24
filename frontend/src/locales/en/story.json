@@ -1292,6 +1292,12 @@
       "other": "Other"
     }
   },
+  "storyLinks": {
+    "character": "Character",
+    "location": "Location",
+    "noDescription": "No description yet.",
+    "noneHere": "No character, location or Story Bible entry is named here."
+  },
   "storyTools": {
     "readOnly": "This script is read-only here, so these notes can be read but not changed.",
     "suggesting": "Suggest Changes is on. These notes are not tracked as suggestions, so turn it off to change them."

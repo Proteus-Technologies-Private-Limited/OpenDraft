@@ -16,7 +16,7 @@ export type ShortcutGroup = 'file' | 'edit' | 'format' | 'view';
 
 export type ShortcutCommandId =
   | 'new-script' | 'save' | 'save-as' | 'print'
-  | 'find' | 'go-to-page' | 'add-note' | 'paste-fountain'
+  | 'find' | 'go-to-page' | 'add-note' | 'paste-fountain' | 'story-element'
   | 'dual-dialogue' | `element-${ElementShortcutType}`
   | 'focus-mode' | 'zoom-in' | 'zoom-out';
 
@@ -38,6 +38,7 @@ export const SHORTCUT_COMMANDS: ShortcutCommand[] = [
   { id: 'go-to-page', group: 'edit', defaultSpec: 'Mod-g', labelKey: 'menu:edit.goToPage' },
   { id: 'add-note', group: 'edit', defaultSpec: 'Mod-Shift-n', labelKey: 'editor:contextMenu.addScriptNote' },
   { id: 'paste-fountain', group: 'edit', defaultSpec: 'Mod-Shift-v', labelKey: 'menu:edit.pasteAsFountain' },
+  { id: 'story-element', group: 'edit', defaultSpec: 'Mod-k', labelKey: 'editor:contextMenu.storyElement' },
   { id: 'dual-dialogue', group: 'format', defaultSpec: 'Mod-d', labelKey: 'menu:format.dualDialogue' },
   ...ELEMENT_SHORTCUT_TYPES.map((element, i): ShortcutCommand => ({
     id: `element-${element}`, group: 'format', defaultSpec: `Mod-${i + 1}`, element,

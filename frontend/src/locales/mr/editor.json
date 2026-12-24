@@ -112,6 +112,8 @@
     "capitalizeWords": "प्रत्येक शब्दाचे पहिले अक्षर कॅपिटल",
     "font": "फॉन्ट...",
     "sceneProperties": "सीन गुणधर्म...",
+    "aboutStoryElement": "{{name}} विषयी…",
+    "storyElement": "कथेचा घटक दाखवा",
     "character": "पात्र",
     "characterProfile": "पात्र प्रोफाइल...",
     "renameCharacter": "पात्राचे नाव बदला...",

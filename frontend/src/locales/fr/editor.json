@@ -112,6 +112,8 @@
     "capitalizeWords": "Majuscule En Début De Mot",
     "font": "Police…",
     "sceneProperties": "Propriétés de la scène…",
+    "aboutStoryElement": "À propos de {{name}}…",
+    "storyElement": "Afficher l’élément de l’histoire",
     "character": "Personnage",
     "characterProfile": "Fiche personnage…",
     "renameCharacter": "Renommer le personnage…",

@@ -112,6 +112,8 @@
     "capitalizeWords": "ہر لفظ کا پہلا حرف بڑا",
     "font": "فونٹ...",
     "sceneProperties": "سین کی خصوصیات...",
+    "aboutStoryElement": "{{name}} کے بارے میں…",
+    "storyElement": "کہانی کا عنصر دکھائیں",
     "character": "کردار",
     "characterProfile": "کردار کا پروفائل...",
     "renameCharacter": "کردار کا نام تبدیل کریں...",

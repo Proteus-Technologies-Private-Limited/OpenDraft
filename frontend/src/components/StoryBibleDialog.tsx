@@ -27,9 +27,11 @@ import {
 interface Props {
   editor: Editor | null;
   onClose: () => void;
+  /** The entry to open on; the first one when not given. */
+  initialId?: string;
 }
 
-const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
+const StoryBibleDialog: React.FC<Props> = ({ editor, onClose, initialId }) => {
   const { t } = useTranslation(['story', 'common']);
   const raw = usePluginDataStore((s) => s.data[STORY_BIBLE_KEY]);
   const entries = useMemo(() => readStoryBible(raw), [raw]);
@@ -39,7 +41,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, onClose }) => {
     () => [...new Set([...profiles.map((p) => p.name), ...speaking].map(characterKey).filter(Boolean))].sort(),
     [profiles, speaking],
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialId ?? null);
   const [query, setQuery] = useState('');
   const [version, setVersion] = useState(0);
   const suggesting = useSuggestModeStore((s) => s.suggesting);

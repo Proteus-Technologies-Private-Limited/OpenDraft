@@ -112,6 +112,8 @@
     "capitalizeWords": "প্রতিটি শব্দের প্রথম অক্ষর বড় হাতের",
     "font": "ফন্ট...",
     "sceneProperties": "সিনের বৈশিষ্ট্য...",
+    "aboutStoryElement": "{{name}} সম্পর্কে…",
+    "storyElement": "গল্পের উপাদান দেখান",
     "character": "চরিত্র",
     "characterProfile": "চরিত্র প্রোফাইল...",
     "renameCharacter": "চরিত্রের নাম বদলান...",

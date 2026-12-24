@@ -419,6 +419,8 @@
     "whoWroteWhatTip": "Her ortak yazarın metnini kendi rengiyle göster",
     "structureColors": "Perde ve Sekans Renkleri",
     "structureColorsTip": "Kenar boşluğundaki renkli şeritler her sahnenin perdesini ve sekansını gösterir",
+    "storyLinks": "Hikâye bağlantıları",
+    "storyLinksTip": "Senaryoda adı geçen karakterlerin, mekânların ve Hikâye kılavuzu kayıtlarının altını çizer; ne olduğunu ve başka nerede geçtiğini görmek için imleci adın üzerinde bekletin",
     "collapseScenes": "Sahneleri Daralt",
     "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
     "collapseAllScenes": "Tüm Sahneleri Daralt",

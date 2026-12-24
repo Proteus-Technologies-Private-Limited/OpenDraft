@@ -112,6 +112,8 @@
     "capitalizeWords": "ପ୍ରତ୍ୟେକ ଶବ୍ଦର ପ୍ରଥମ ଅକ୍ଷର ବଡ଼",
     "font": "ଫଣ୍ଟ...",
     "sceneProperties": "ସିନ୍ ଗୁଣଧର୍ମ...",
+    "aboutStoryElement": "{{name}} ବିଷୟରେ…",
+    "storyElement": "କାହାଣୀର ଉପାଦାନ ଦେଖାନ୍ତୁ",
     "character": "ଚରିତ୍ର",
     "characterProfile": "ଚରିତ୍ର ପ୍ରୋଫାଇଲ୍...",
     "renameCharacter": "ଚରିତ୍ରର ନାମ ବଦଳାନ୍ତୁ...",

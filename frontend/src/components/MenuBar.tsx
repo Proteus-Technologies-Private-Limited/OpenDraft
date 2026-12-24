@@ -555,6 +555,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setAuthorsVisible,
     structureBandsVisible,
     setStructureBandsVisible,
+    storyLinksVisible,
+    setStoryLinksVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -654,6 +656,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setAuthorsVisible',
     'structureBandsVisible',
     'setStructureBandsVisible',
+    'storyLinksVisible',
+    'setStoryLinksVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -1544,6 +1548,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
+  // An entry asked for by name, from its card in the script (components/StoryLinks).
+  const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
@@ -4261,6 +4267,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
             { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
+            { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
           ],
         },
         {
@@ -5481,6 +5488,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <ul className="about-list">
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Story Links</strong> &mdash; <em>View &rarr; Highlights &rarr; Story Links</em> underlines the characters, locations and Story Bible entries named in the script. Rest the pointer on a name to see its description and every scene that names it, and click a scene to go there. With the cursor in a name, <kbd>Ctrl</kbd>/<kbd>&#8984;</kbd>+<kbd>K</kbd> or <em>About&hellip;</em> in the right-click menu shows the same.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6200,7 +6208,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
-    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
+    {(bibleOpen || bibleEntryAsked !== null) && (
+      <StoryBibleDialog
+        editor={editor}
+        initialId={bibleEntryAsked ?? undefined}
+        onClose={() => {
+          setBibleOpen(false);
+          if (bibleEntryAsked !== null) useEditorStore.getState().setProfileFocus(null);
+        }}
+      />
+    )}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
