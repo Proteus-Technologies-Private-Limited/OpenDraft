@@ -438,7 +438,10 @@
     "storyLinkSetup": "સેટઅપ",
     "storyLinkPayoff": "પેઑફ, કોઈ સેટઅપ જોડાયેલું નથી",
     "storyLinkPaysOff": "આનું પેઑફ: {{setup}}",
-    "storyLinkUntitled": "શીર્ષક વિનાનું સેટઅપ"
+    "storyLinkUntitled": "શીર્ષક વિનાનું સેટઅપ",
+    "contentAdd": "સામગ્રી ચેતવણી ઉમેરો",
+    "contentPortrayal": "ચકાસવાનું નિરૂપણ",
+    "contentRemove": "દૂર કરો: {{warning}}"
   },
   "cowrite": {
     "useCode": "આમંત્રણ કોડ વાપરો",

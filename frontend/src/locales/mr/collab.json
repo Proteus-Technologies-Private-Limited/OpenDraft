@@ -438,7 +438,10 @@
     "storyLinkSetup": "सेटअप",
     "storyLinkPayoff": "पेऑफ, कोणताही सेटअप जोडलेला नाही",
     "storyLinkPaysOff": "याचा पेऑफ: {{setup}}",
-    "storyLinkUntitled": "शीर्षक नसलेला सेटअप"
+    "storyLinkUntitled": "शीर्षक नसलेला सेटअप",
+    "contentAdd": "मजकुराबाबत इशारा जोडा",
+    "contentPortrayal": "तपासायचे चित्रण",
+    "contentRemove": "काढा: {{warning}}"
   },
   "cowrite": {
     "useCode": "आमंत्रण कोड वापरा",

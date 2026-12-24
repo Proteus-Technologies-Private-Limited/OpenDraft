@@ -447,7 +447,10 @@
     "storyLinkSetup": "Planteamiento",
     "storyLinkPayoff": "Resolución, sin planteamiento vinculado",
     "storyLinkPaysOff": "Resuelve: {{setup}}",
-    "storyLinkUntitled": "Planteamiento sin título"
+    "storyLinkUntitled": "Planteamiento sin título",
+    "contentAdd": "Añadir una advertencia de contenido",
+    "contentPortrayal": "Representación por revisar",
+    "contentRemove": "Quitar: {{warning}}"
   },
   "cowrite": {
     "useCode": "Usar un código de invitación",

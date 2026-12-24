@@ -438,7 +438,10 @@
     "storyLinkSetup": "సెటప్",
     "storyLinkPayoff": "పేఆఫ్, సెటప్ జోడించలేదు",
     "storyLinkPaysOff": "దీని పేఆఫ్: {{setup}}",
-    "storyLinkUntitled": "శీర్షిక లేని సెటప్"
+    "storyLinkUntitled": "శీర్షిక లేని సెటప్",
+    "contentAdd": "కంటెంట్ హెచ్చరికను జోడించండి",
+    "contentPortrayal": "పరిశీలించాల్సిన చిత్రణ",
+    "contentRemove": "తీసివేయండి: {{warning}}"
   },
   "cowrite": {
     "useCode": "ఆహ్వాన కోడ్ ఉపయోగించు",

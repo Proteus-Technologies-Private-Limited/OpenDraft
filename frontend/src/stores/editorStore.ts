@@ -33,6 +33,7 @@ import {
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
 import type { StoryRole } from '../utils/setupPayoff';
+import type { ContentMark } from '../utils/contentNotes';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -644,6 +645,9 @@ export interface NoteInfo extends NoteThread {
    *  (utils/setupPayoff). Optional, so older documents read back as neither. */
   storyRole?: StoryRole;
   setupId?: string;
+  /** What readers may want to be warned about in the text, or a portrayal to
+   *  check (utils/contentNotes). Read through `readContentMarks`. */
+  contentMarks?: ContentMark[];
 }
 
 /** Where a printing note goes. */

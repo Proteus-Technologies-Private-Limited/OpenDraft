@@ -35,6 +35,7 @@ import {
   type NoteThreadUpdate,
 } from '../utils/noteThreads';
 import { useSettingsStore } from '../stores/settingsStore';
+import { CONTENT_MARKS, contentMarkLabel, readContentMarks } from '../utils/contentNotes';
 import { storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
 import { takeCharacters } from '../utils/textSegmentation';
 import Select from './Select';
@@ -901,6 +902,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
             const isEditing = editingNoteId === note.id;
             const marker = markerFor(note.id);
             const resolved = isNoteResolved(note);
+            const contentMarks = readContentMarks(note.contentMarks);
 
             return (
               <div
@@ -941,6 +943,20 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         {t(links.orphanPayoffs.includes(note) ? 'notes.payoffNoSetupBadge' : 'notes.payoffBadge')}
                       </span>
                     )}
+                    {contentMarks.map((mark) => {
+                      const remove = t('notes.contentRemove', { warning: contentMarkLabel(mark) });
+                      return (
+                        <button
+                          key={mark}
+                          className="note-item-fn-badge note-item-content-mark"
+                          onClick={() => updateNote(note.id, { contentMarks: contentMarks.filter((m) => m !== mark) })}
+                          title={remove}
+                          aria-label={remove}
+                        >
+                          {contentMarkLabel(mark)} <span aria-hidden="true">&times;</span>
+                        </button>
+                      );
+                    })}
                   </div>
                   <span className="note-item-date">
                     {note.author && <span className="note-item-author">{note.author} &middot; </span>}
@@ -1079,6 +1095,21 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         <option key={setup.id} value={`payoff:${setup.id}`}>
                           {t('notes.storyLinkPaysOff', { setup: takeCharacters(storyLinkLabel(setup), 60) || t('notes.storyLinkUntitled') })}
                         </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="note-item-controls">
+                    <Select
+                      className="note-print-select"
+                      value=""
+                      disabled={contentMarks.length === CONTENT_MARKS.length}
+                      onChange={(e) => updateNote(note.id, { contentMarks: readContentMarks([...contentMarks, e.target.value]) })}
+                      title={t('notes.contentAdd')}
+                      aria-label={t('notes.contentAdd')}
+                    >
+                      <option value="">{t('notes.contentAdd')}</option>
+                      {CONTENT_MARKS.filter((mark) => !contentMarks.includes(mark)).map((mark) => (
+                        <option key={mark} value={mark}>{contentMarkLabel(mark)}</option>
                       ))}
                     </Select>
                   </div>

@@ -438,7 +438,10 @@
     "storyLinkSetup": "ಸೆಟಪ್",
     "storyLinkPayoff": "ಪೇಆಫ್, ಯಾವುದೇ ಸೆಟಪ್ ಜೋಡಿಸಿಲ್ಲ",
     "storyLinkPaysOff": "ಇದರ ಪೇಆಫ್: {{setup}}",
-    "storyLinkUntitled": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಸೆಟಪ್"
+    "storyLinkUntitled": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಸೆಟಪ್",
+    "contentAdd": "ವಿಷಯವಸ್ತು ಎಚ್ಚರಿಕೆ ಸೇರಿಸಿ",
+    "contentPortrayal": "ಪರಿಶೀಲಿಸಬೇಕಾದ ಚಿತ್ರಣ",
+    "contentRemove": "ತೆಗೆದುಹಾಕಿ: {{warning}}"
   },
   "cowrite": {
     "useCode": "ಆಹ್ವಾನ ಕೋಡ್ ಬಳಸಿ",

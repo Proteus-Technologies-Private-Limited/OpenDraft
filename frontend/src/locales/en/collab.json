@@ -438,7 +438,10 @@
     "storyLinkSetup": "Setup",
     "storyLinkPayoff": "Payoff, no setup linked",
     "storyLinkPaysOff": "Pays off: {{setup}}",
-    "storyLinkUntitled": "Untitled setup"
+    "storyLinkUntitled": "Untitled setup",
+    "contentAdd": "Add a content warning",
+    "contentPortrayal": "Portrayal to check",
+    "contentRemove": "Remove: {{warning}}"
   },
   "cowrite": {
     "useCode": "Use an invite code instead",

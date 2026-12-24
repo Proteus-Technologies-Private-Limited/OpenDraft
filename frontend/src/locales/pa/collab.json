@@ -438,7 +438,10 @@
     "storyLinkSetup": "ਸੈੱਟਅੱਪ",
     "storyLinkPayoff": "ਪੇਆਫ਼, ਕੋਈ ਸੈੱਟਅੱਪ ਜੁੜਿਆ ਨਹੀਂ",
     "storyLinkPaysOff": "ਇਸ ਦਾ ਪੇਆਫ਼: {{setup}}",
-    "storyLinkUntitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਸੈੱਟਅੱਪ"
+    "storyLinkUntitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਸੈੱਟਅੱਪ",
+    "contentAdd": "ਸਮੱਗਰੀ ਚੇਤਾਵਨੀ ਜੋੜੋ",
+    "contentPortrayal": "ਜਾਂਚਣ ਵਾਲਾ ਚਿਤਰਣ",
+    "contentRemove": "ਹਟਾਓ: {{warning}}"
   },
   "cowrite": {
     "useCode": "ਸੱਦਾ ਕੋਡ ਵਰਤੋ",

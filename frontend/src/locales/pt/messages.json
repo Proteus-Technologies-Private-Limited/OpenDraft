@@ -424,6 +424,12 @@
       "title": "Notas abertas",
       "summary": "{{notes}} · {{replies}}"
     },
+    "contentNotes": {
+      "label": "Notas de conteúdo e sensibilidade",
+      "description": "Cada trecho que uma nota do roteiro marca com um aviso de conteúdo ou uma representação a verificar, com sua cena, a nota e quem a escreveu",
+      "empty": "Nenhuma nota marca conteúdo ainda. Em Notas do roteiro, escolha Adicionar um aviso de conteúdo no fim de uma nota.",
+      "cut": "O texto não está mais no roteiro"
+    },
     "nothing": "Nada a relatar.",
     "callSheet": {
       "title": "Ordem do dia: {{day}}",

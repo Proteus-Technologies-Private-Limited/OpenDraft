@@ -438,7 +438,10 @@
     "storyLinkSetup": "Hazırlık",
     "storyLinkPayoff": "Karşılık, bağlı hazırlık yok",
     "storyLinkPaysOff": "Karşılığı: {{setup}}",
-    "storyLinkUntitled": "Adsız hazırlık"
+    "storyLinkUntitled": "Adsız hazırlık",
+    "contentAdd": "İçerik uyarısı ekle",
+    "contentPortrayal": "Kontrol edilecek temsil",
+    "contentRemove": "Kaldır: {{warning}}"
   },
   "cowrite": {
     "useCode": "Davet kodu kullan",

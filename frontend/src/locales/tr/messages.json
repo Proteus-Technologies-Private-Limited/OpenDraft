@@ -409,6 +409,12 @@
       "title": "Açık notlar",
       "summary": "{{notes}} · {{replies}}"
     },
+    "contentNotes": {
+      "label": "İçerik ve hassasiyet notları",
+      "description": "Bir senaryo notunun içerik uyarısıyla veya kontrol edilecek temsil olarak işaretlediği her bölüm; sahnesi, notu ve yazanıyla birlikte",
+      "empty": "Henüz içerik işaretleyen bir not yok. Senaryo Notları’nda bir notun altından İçerik uyarısı ekle’yi seçin.",
+      "cut": "Metin artık senaryoda değil"
+    },
     "nothing": "Raporlanacak bir şey yok.",
     "callSheet": {
       "title": "Çağrı kâğıdı: {{day}}",

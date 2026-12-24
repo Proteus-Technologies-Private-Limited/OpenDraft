@@ -456,7 +456,10 @@
     "storyLinkSetup": "Подготовка",
     "storyLinkPayoff": "Отыгрыш, подготовка не связана",
     "storyLinkPaysOff": "Отыгрывает: {{setup}}",
-    "storyLinkUntitled": "Подготовка без названия"
+    "storyLinkUntitled": "Подготовка без названия",
+    "contentAdd": "Добавить предупреждение о содержании",
+    "contentPortrayal": "Проверить изображение",
+    "contentRemove": "Убрать: {{warning}}"
   },
   "cowrite": {
     "useCode": "Использовать код приглашения",

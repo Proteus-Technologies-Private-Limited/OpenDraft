@@ -438,7 +438,10 @@
     "storyLinkSetup": "সেটআপ",
     "storyLinkPayoff": "পেঅফ, কোনো সেটআপ যুক্ত নেই",
     "storyLinkPaysOff": "যার পেঅফ: {{setup}}",
-    "storyLinkUntitled": "শিরোনামহীন সেটআপ"
+    "storyLinkUntitled": "শিরোনামহীন সেটআপ",
+    "contentAdd": "বিষয়বস্তু সতর্কতা যোগ করুন",
+    "contentPortrayal": "যে চিত্রায়ণ যাচাই করতে হবে",
+    "contentRemove": "সরান: {{warning}}"
   },
   "cowrite": {
     "useCode": "আমন্ত্রণ কোড ব্যবহার করুন",
