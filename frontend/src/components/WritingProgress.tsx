@@ -9,7 +9,9 @@ const CIRCUMFERENCE = 2 * Math.PI * R;
 
 function clock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const two = (n: number) => String(n).padStart(2, '0');
+  const minutes = Math.floor(s / 60);
+  return minutes < 60 ? `${minutes}:${two(s % 60)}` : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(s % 60)}`;
 }
 
 /**
@@ -41,8 +43,12 @@ const WritingProgress: React.FC = () => {
     // `now` ticks once a second and may still be from before the sprint began.
     const left = sprintLeft(sprint, now);
     fraction = goalFraction(sprint.durationMs - left, sprint.durationMs);
-    label = `${clock(left)}${sprint.pausedAt !== undefined ? ' ⏸' : ''} · ${sprint.words}w`;
-    title = sprint.noBackspace
+    const { rounds } = sprint;
+    const time = `${clock(left)}${sprint.pausedAt !== undefined ? ' ⏸' : ''}`;
+    label = rounds?.onBreak ? `${t('goals.sprint.breakShort')} ${time}` : `${time} · ${sprint.words}w`;
+    if (rounds && !rounds.onBreak) label = `${rounds.round}/${rounds.of} · ${label}`;
+    if (rounds?.onBreak) title = t('goals.sprint.onBreak', { round: rounds.round, rounds: rounds.of });
+    else title = sprint.noBackspace
       ? t('progress.sprintNoBackspace', { count: sprint.words })
       : t('progress.sprint', { count: sprint.words });
   } else if (goals.dailyWords > 0) {

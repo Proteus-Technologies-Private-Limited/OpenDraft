@@ -660,7 +660,8 @@
       "sampleDialogue": "Diálogo de ejemplo",
       "color": "Color",
       "highlight": "Resaltado",
-      "pronunciation": "Pronunciación"
+      "pronunciation": "Pronunciación",
+      "interview": "Entrevista"
     },
     "placeholder": {
       "description": "Un detective cansado de unos 50 años, obsesionado con un caso sin resolver...",
@@ -675,7 +676,8 @@
       "relationship": "Describe la relación...",
       "search": "Buscar personajes...",
       "filterImages": "Filtrar por nombre...",
-      "pronunciation": "Cómo se dice el nombre, p. ej. shiv-AWN"
+      "pronunciation": "Cómo se dice el nombre, p. ej. shiv-AWN",
+      "interview": "Preguntas para este personaje y sus respuestas..."
     },
     "selectCharacter": "Seleccionar personaje...",
     "imageUploaded": "Imagen subida",
@@ -772,7 +774,33 @@
     "removeTrait": "Quitar el campo {{field}} de todos los personajes",
     "removeTraitTitle": "Quitar campo",
     "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?",
-    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca.",
+    "interview": {
+      "help": "Añade un grupo de preguntas y respóndelas como lo haría el personaje.",
+      "add": "Añadir preguntas:",
+      "set": {
+        "basics": "Lo básico",
+        "wants": "Deseos y miedos",
+        "others": "Los demás"
+      },
+      "question": {
+        "basics1": "¿Cómo te llama la gente y cómo te gustaría que te llamaran?",
+        "basics2": "¿Dónde creciste y qué te llevaste de allí?",
+        "basics3": "¿Cómo es para ti un día normal?",
+        "basics4": "¿Qué se te da bien y qué solo finges que se te da bien?",
+        "basics5": "¿Qué llevas siempre contigo y por qué?",
+        "wants1": "¿Qué es lo que más deseas ahora mismo?",
+        "wants2": "¿Qué es lo que más miedo te da perder?",
+        "wants3": "¿Qué es lo peor que has hecho?",
+        "wants4": "¿Qué crees de ti que no es verdad?",
+        "wants5": "¿Qué no harías nunca y qué podría llevarte a hacerlo?",
+        "others1": "¿En quién confías más? ¿Se lo ha ganado?",
+        "others2": "¿A quién preferirías no volver a ver?",
+        "others3": "¿Cómo actúas cuando te enfadas y quién llega a verlo?",
+        "others4": "¿Sobre qué mientes y a quién?",
+        "others5": "¿Qué dicen de ti cuando sales de la habitación?"
+      }
+    }
   },
   "storyMap": {
     "title": "Mapa de la historia",
@@ -970,6 +998,10 @@
       "ideaToDraft": {
         "name": "De la idea al borrador",
         "hint": "Preguntas que convierten una idea en una historia y una tarjeta por acto para esbozarla."
+      },
+      "snowflake": {
+        "name": "El método del copo de nieve",
+        "hint": "Los diez pasos de Randy Ingermanson: una frase crece hasta ser un plan completo y luego un borrador."
       }
     },
     "column": {
@@ -986,7 +1018,10 @@
       "orderAgain": "Orden restablecido",
       "actTwoA": "Segundo acto (A)",
       "actTwoB": "Segundo acto (B)",
-      "idea": "La idea"
+      "idea": "La idea",
+      "snowSummary": "Resumir",
+      "snowExpand": "Ampliar",
+      "snowScenes": "Escenas"
     },
     "beat": {
       "setup": {
@@ -1227,6 +1262,46 @@
       "ideaEnd": {
         "title": "Desenlace",
         "text": "El enfrentamiento final y quién es después."
+      },
+      "snowSentence": {
+        "title": "Una frase",
+        "text": "Toda la historia en 25 palabras o menos."
+      },
+      "snowParagraph": {
+        "title": "Un párrafo",
+        "text": "Cinco frases: el planteamiento, tres desastres y el final."
+      },
+      "snowCharacters": {
+        "title": "Resúmenes de personajes",
+        "text": "De cada personaje principal: objetivo, motivación, conflicto y lo que aprende."
+      },
+      "snowPage": {
+        "title": "Una página",
+        "text": "Convierte cada frase del párrafo en un párrafo propio."
+      },
+      "snowViews": {
+        "title": "Las historias de los personajes",
+        "text": "Vuelve a contar la historia como la ve cada personaje principal, hasta una página cada uno."
+      },
+      "snowSynopsis": {
+        "title": "Sinopsis completa",
+        "text": "Convierte cada párrafo de la página en una página propia."
+      },
+      "snowDetails": {
+        "title": "Detalles de los personajes",
+        "text": "Pasado, costumbres, miedos y cómo los cambia la historia."
+      },
+      "snowSceneList": {
+        "title": "Lista de escenas",
+        "text": "Una línea por escena: de quién es y qué ocurre."
+      },
+      "snowSceneNotes": {
+        "title": "Notas de las escenas",
+        "text": "Unas líneas sobre cada escena: el conflicto y cómo termina."
+      },
+      "snowDraft": {
+        "title": "Primer borrador",
+        "text": "Escríbelo, escena por escena."
       }
     },
     "added": "Se añadió {{name}} al tablero."
@@ -1302,13 +1377,26 @@
     "appearsIn": "Nombrada en las escenas",
     "notNamed": "Aún no se nombra en ninguna escena.",
     "saveFailed": "No se pudo guardar la biblia de la historia.",
+    "ownCategory": "Tu propia categoría (opcional)",
+    "ownCategories": "Tus categorías",
+    "linkNote": "¿Qué relación tienen?",
+    "linkNoteFor": "Relación con {{name}}",
     "kinds": {
       "item": "Objetos",
       "place": "Lugares",
-      "rule": "Reglas",
       "group": "Grupos",
+      "species": "Especies y criaturas",
+      "culture": "Culturas",
+      "religion": "Religiones y creencias",
+      "language": "Idiomas",
+      "government": "Gobiernos y leyes",
+      "magic": "Magia y poderes",
+      "technology": "Tecnología",
+      "rule": "Reglas",
+      "event": "Historia y sucesos",
       "lore": "Trasfondo",
       "secret": "Secretos",
+      "research": "Investigación",
       "other": "Otros"
     },
     "knows": {
@@ -1345,6 +1433,31 @@
       "learns": "Lo descubre",
       "speaks": "Habla de ello por primera vez",
       "check": "Por revisar"
+    },
+    "fields": {
+      "owner": "Quién lo tiene",
+      "appearance": "Aspecto",
+      "abilities": "Qué puede hacer",
+      "climate": "Clima y paisaje",
+      "people": "Quién vive allí o pertenece",
+      "leader": "Quién manda",
+      "goal": "Qué quieren",
+      "habitat": "Dónde vive",
+      "values": "Qué valoran",
+      "customs": "Costumbres y rituales",
+      "dailyLife": "Vida diaria, comida y ropa",
+      "beliefs": "En qué creen",
+      "sound": "Cómo suena, cómo se forman los nombres",
+      "phrases": "Palabras y frases",
+      "laws": "Leyes y castigos",
+      "opposition": "Quién se opone",
+      "source": "De dónde viene",
+      "howItWorks": "Cómo funciona",
+      "limits": "Límites y coste",
+      "broken": "Qué pasa si se rompe",
+      "when": "Cuándo ocurrió",
+      "cause": "Qué lo causó",
+      "consequences": "Qué cambió"
     }
   },
   "storyTools": {
@@ -1400,5 +1513,14 @@
     "pickImages": "Añadir imágenes a {{name}}",
     "noImages": "Este proyecto aún no tiene imágenes. Usa Imagen para subir una.",
     "uploadFailed": "No se pudo subir la imagen: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Marcadores de episodio",
+    "markHook": "Marcar como gancho",
+    "removeHook": "Quitar gancho",
+    "addPaywall": "Muro de pago antes de este episodio",
+    "removePaywall": "Quitar muro de pago",
+    "hook": "Gancho",
+    "paywall": "Muro de pago: se paga a partir de este episodio"
   }
 }

@@ -332,6 +332,7 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
@@ -345,6 +346,7 @@ import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { pagesLocked } from '../editor/extensions/LockedPages';
 import { editBookmarkAtSelection } from './bookmarkActions';
+import { hookTargetAt, isEpisodeFormat, listEpisodeMarkers, paywallTargetAt, toggleHook, togglePaywall } from '../utils/episodeMarkers';
 import {
   addAlternateTransaction,
   alternateTargetAt,
@@ -828,30 +830,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
   } = useEditorFields('workspacePreset', 'applyWorkspacePreset', 'savedWorkspaceLayouts', 'setLayoutDialog');
   const workspaceDocksAvailable = useWorkspaceDocksAvailable();
 
-  const handleSave = useCallback(async () => {
-    if (!editor) return;
+  /** Resolves to whether what is on screen reached the file or the library. */
+  const handleSave = useCallback(async (): Promise<boolean> => {
+    if (!editor) return false;
 
     // A document opened in place belongs to the user's file, not the library —
     // Save means "update that file". Checked before the project branch so it
     // works for a Dropbox screenplay that was never added to a project, which
     // is the whole point of opening in place.
     const origin = useEditorStore.getState().documentOrigin;
-    if (origin) {
-      await saveInPlace(origin, false);
-      return;
-    }
+    if (origin) return saveInPlace(origin, false);
 
     if (!currentProject || !currentScriptId) {
       // No project yet — prompt user for project & file name
       setSaveAsOpen(true);
-      return;
+      return false;
     }
+    let saved = false;
     const { setSaveStatus } = useEditorStore.getState();
     setSaveStatus('saving');
     try {
       const content = buildSaveContent();
       const writingSaved = content ? captureWritingSave?.() : undefined;
       await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      saved = true;
       writingSaved?.();
       setSaveStatus('saved');
       // Tell the editor what is saved now. Without it the recovery snapshot
@@ -897,6 +899,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // get the blocking modal so the user can't miss them.
       reportSaveError(err, 'manual-save');
     }
+    return saved;
   }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
 
   /**
@@ -1557,6 +1560,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -1968,6 +1972,33 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
     showToast(t('menu:toasts.noFormattingToRemove'), 'info');
     editor.commands.focus();
+  };
+
+  /** Edit → Episode Markers, for a Vertical Series or a script that already has the markers. */
+  const episodeMarkerItems = (): MenuItem[] => {
+    if (!editor || !(isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0)) return [];
+    const { doc, selection } = editor.state;
+    const hook = hookTargetAt(doc, selection.from);
+    const paywall = paywallTargetAt(doc, selection.from);
+    const run = (build: (tr: Transaction) => Transaction) => {
+      editor.view.dispatch(build(editor.state.tr));
+      editor.commands.focus();
+    };
+    return [{
+      icon: <FaBolt />, label: t('story:episodeMarkers.menu'),
+      children: [
+        {
+          label: hook?.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook'),
+          action: () => { if (hook) run((tr) => toggleHook(tr, hook)); },
+          disabled: !hook || !editor.isEditable,
+        },
+        {
+          label: paywall?.marked ? t('story:episodeMarkers.removePaywall') : t('story:episodeMarkers.addPaywall'),
+          action: () => { if (paywall) run((tr) => togglePaywall(tr, paywall)); },
+          disabled: !paywall || !editor.isEditable,
+        },
+      ],
+    }];
   };
 
   /**
@@ -3703,6 +3734,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor || isCollabGuest,
               },
               {
+                icon: <FaMicrophoneAlt />, label: t('menu:file.narrationScript'), title: t('menu:file.narrationScriptTip'),
+                action: () => { if (editor) setNarrationDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
                 icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
                 action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
@@ -3932,6 +3968,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
+        ...episodeMarkerItems(),
         {
           icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
           action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
@@ -5479,8 +5516,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
+                <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
@@ -6201,7 +6240,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
-    {bibleOpen && <StoryBibleDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setBibleOpen(false)} />}
+    {bibleOpen && <StoryBibleDialog editor={editor} isCollabGuest={isCollabGuest} onSave={handleSave} onClose={() => setBibleOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
@@ -6243,6 +6282,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={bookDetailsDoc}
         documentTitle={documentTitle}
         onClose={() => setBookDetailsDoc(null)}
+      />
+    )}
+    {narrationDoc && (
+      <NarrationScriptDialog
+        doc={narrationDoc}
+        documentTitle={documentTitle}
+        onClose={() => setNarrationDoc(null)}
       />
     )}
     {pdfExportOpen && (

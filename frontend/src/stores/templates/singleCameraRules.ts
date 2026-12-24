@@ -6,7 +6,7 @@
  */
 
 import type { FormattingElementRule } from '../formattingTypes';
-import { rule, outlineRules, avBlockRule } from './_helpers';
+import { rule, outlineRules, avBlockRule, textMessageRule } from './_helpers';
 
 export function singleCameraRules(): Record<string, FormattingElementRule> {
   return {
@@ -92,6 +92,7 @@ export function singleCameraRules(): Record<string, FormattingElementRule> {
       nextOnEnter: 'newAct',
       placeholder: 'SHOW TITLE',
     }),
+    ...textMessageRule(),
     ...outlineRules(),
     // A two-column AV body, off by default in this format but present in the
     // Template Editor so a user template built on it can switch it on. See

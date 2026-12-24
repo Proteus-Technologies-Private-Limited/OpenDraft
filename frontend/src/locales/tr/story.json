@@ -647,7 +647,8 @@
       "sampleDialogue": "Örnek diyalog",
       "color": "Renk",
       "highlight": "Vurgu",
-      "pronunciation": "Telaffuz"
+      "pronunciation": "Telaffuz",
+      "interview": "Röportaj"
     },
     "placeholder": {
       "description": "Çözülmemiş bir dosyanın peşini bırakamayan, 50'li yaşlarında yorgun bir dedektif...",
@@ -662,7 +663,8 @@
       "relationship": "İlişkiyi anlatın...",
       "search": "Karakterlerde ara...",
       "filterImages": "Ada göre süz...",
-      "pronunciation": "Adın söylenişi, ör. shiv-AWN"
+      "pronunciation": "Adın söylenişi, ör. shiv-AWN",
+      "interview": "Bu karaktere sorular ve yanıtları..."
     },
     "selectCharacter": "Karakter seçin...",
     "imageUploaded": "Resim yüklendi",
@@ -756,7 +758,33 @@
     "removeTrait": "{{field}} alanını tüm karakterlerden kaldır",
     "removeTraitTitle": "Alanı kaldır",
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
-    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler."
+    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
+    "interview": {
+      "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
+      "add": "Soru ekle:",
+      "set": {
+        "basics": "Temel bilgiler",
+        "wants": "İstekler ve korkular",
+        "others": "Diğer insanlar"
+      },
+      "question": {
+        "basics1": "İnsanlar size ne diyor, siz ne demelerini isterdiniz?",
+        "basics2": "Nerede büyüdünüz ve oradan size ne kaldı?",
+        "basics3": "Sıradan bir gününüz nasıl geçer?",
+        "basics4": "Neyde iyisiniz, neyde yalnızca iyiymiş gibi yapıyorsunuz?",
+        "basics5": "Yanınızdan hiç ayırmadığınız şey nedir, neden?",
+        "wants1": "Şu anda her şeyden çok ne istiyorsunuz?",
+        "wants2": "En çok neyi kaybetmekten korkuyorsunuz?",
+        "wants3": "Şimdiye kadar yaptığınız en kötü şey nedir?",
+        "wants4": "Kendiniz hakkında inandığınız ama doğru olmayan şey nedir?",
+        "wants5": "Asla yapmayacağınız şey nedir ve size onu ne yaptırabilir?",
+        "others1": "En çok kime güveniyorsunuz, bunu hak etti mi?",
+        "others2": "Kimi bir daha hiç görmemeyi tercih ederdiniz?",
+        "others3": "Öfkelendiğinizde nasıl davranırsınız ve bunu kim görür?",
+        "others4": "Ne hakkında yalan söylersiniz, kime?",
+        "others5": "Odadan çıktığınızda arkanızdan ne derler?"
+      }
+    }
   },
   "storyMap": {
     "title": "Hikâye haritası",
@@ -952,6 +980,10 @@
       "ideaToDraft": {
         "name": "Fikirden Taslağa",
         "hint": "Bir fikri hikâyeye dönüştüren sorular, ardından taslak için her perdeye bir kart."
+      },
+      "snowflake": {
+        "name": "Kar Tanesi Yöntemi",
+        "hint": "Randy Ingermanson’ın on adımı: tek bir cümle önce eksiksiz bir plana, sonra bir taslağa dönüşür."
       }
     },
     "column": {
@@ -968,7 +1000,10 @@
       "orderAgain": "Yeniden düzen",
       "actTwoA": "İkinci Perde (A)",
       "actTwoB": "İkinci Perde (B)",
-      "idea": "Fikir"
+      "idea": "Fikir",
+      "snowSummary": "Özetle",
+      "snowExpand": "Genişlet",
+      "snowScenes": "Sahneler"
     },
     "beat": {
       "setup": {
@@ -1209,6 +1244,46 @@
       "ideaEnd": {
         "title": "Son",
         "text": "Son çatışma ve ardından kim olduğu."
+      },
+      "snowSentence": {
+        "title": "Tek Cümle",
+        "text": "Hikâyenin tamamı, en fazla 25 kelimeyle."
+      },
+      "snowParagraph": {
+        "title": "Tek Paragraf",
+        "text": "Beş cümle: hazırlık, üç felaket ve son."
+      },
+      "snowCharacters": {
+        "title": "Karakter Özetleri",
+        "text": "Her ana karakter için: hedef, motivasyon, çatışma ve öğrendiği şey."
+      },
+      "snowPage": {
+        "title": "Tek Sayfa",
+        "text": "Paragrafın her cümlesini ayrı bir paragrafa dönüştürün."
+      },
+      "snowViews": {
+        "title": "Karakterlerin Hikâyeleri",
+        "text": "Hikâyeyi her ana karakterin gözünden yeniden anlatın, her biri en fazla bir sayfa."
+      },
+      "snowSynopsis": {
+        "title": "Tam Sinopsis",
+        "text": "Sayfanın her paragrafını ayrı bir sayfaya dönüştürün."
+      },
+      "snowDetails": {
+        "title": "Karakter Ayrıntıları",
+        "text": "Geçmişleri, alışkanlıkları, korkuları ve hikâyenin onları nasıl değiştirdiği."
+      },
+      "snowSceneList": {
+        "title": "Sahne Listesi",
+        "text": "Her sahneye bir satır: kimin sahnesi ve ne oluyor."
+      },
+      "snowSceneNotes": {
+        "title": "Sahne Notları",
+        "text": "Her sahne için birkaç satır: çatışma ve nasıl bittiği."
+      },
+      "snowDraft": {
+        "title": "İlk Taslak",
+        "text": "Sahne sahne yazın."
       }
     },
     "added": "{{name}} panoya eklendi."
@@ -1284,13 +1359,26 @@
     "appearsIn": "Geçtiği sahneler",
     "notNamed": "Henüz hiçbir sahnede geçmiyor.",
     "saveFailed": "Hikâye kılavuzu kaydedilemedi.",
+    "ownCategory": "Kendi kategoriniz (isteğe bağlı)",
+    "ownCategories": "Kategorileriniz",
+    "linkNote": "Nasıl bağlantılılar?",
+    "linkNoteFor": "{{name}} ile bağlantısı",
     "kinds": {
       "item": "Eşyalar",
       "place": "Mekânlar",
-      "rule": "Kurallar",
       "group": "Gruplar",
+      "species": "Türler ve Yaratıklar",
+      "culture": "Kültürler",
+      "religion": "Dinler ve İnançlar",
+      "language": "Diller",
+      "government": "Yönetimler ve Yasalar",
+      "magic": "Büyü ve Güçler",
+      "technology": "Teknoloji",
+      "rule": "Kurallar",
+      "event": "Tarih ve Olaylar",
       "lore": "Evren bilgisi",
       "secret": "Sırlar",
+      "research": "Araştırma",
       "other": "Diğer"
     },
     "knows": {
@@ -1327,6 +1415,31 @@
       "learns": "Öğreniyor",
       "speaks": "İlk söz ettiği yer",
       "check": "Kontrol edilecek"
+    },
+    "fields": {
+      "owner": "Kimde",
+      "appearance": "Görünüş",
+      "abilities": "Neler yapabilir",
+      "climate": "İklim ve arazi",
+      "people": "Orada kim yaşıyor, kim üye",
+      "leader": "Başında kim var",
+      "goal": "Ne istiyorlar",
+      "habitat": "Nerede yaşar",
+      "values": "Neye değer verirler",
+      "customs": "Gelenekler ve ritüeller",
+      "dailyLife": "Günlük yaşam, yemek ve giyim",
+      "beliefs": "Neye inanırlar",
+      "sound": "Nasıl duyulur, adlar nasıl kurulur",
+      "phrases": "Sözcükler ve deyişler",
+      "laws": "Yasalar ve cezalar",
+      "opposition": "Kim karşı çıkıyor",
+      "source": "Nereden geliyor",
+      "howItWorks": "Nasıl işler",
+      "limits": "Sınırları ve bedeli",
+      "broken": "Çiğnenirse ne olur",
+      "when": "Ne zaman oldu",
+      "cause": "Nedeni ne",
+      "consequences": "Neyi değiştirdi"
     }
   },
   "storyTools": {
@@ -1382,5 +1495,14 @@
     "pickImages": "{{name}} panosuna görsel ekle",
     "noImages": "Bu projede henüz görsel yok. Yüklemek için Görsel’i kullanın.",
     "uploadFailed": "Görsel yüklenemedi: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Bölüm işaretleri",
+    "markHook": "Kanca olarak işaretle",
+    "removeHook": "Kancayı kaldır",
+    "addPaywall": "Bu bölümden önce ödeme duvarı",
+    "removePaywall": "Ödeme duvarını kaldır",
+    "hook": "Kanca",
+    "paywall": "Ödeme duvarı: izleyiciler bu bölümden itibaren öder"
   }
 }

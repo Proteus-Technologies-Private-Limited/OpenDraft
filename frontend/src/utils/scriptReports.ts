@@ -25,6 +25,9 @@ import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
+import { episodesReport } from './episodesReport';
+import { hasEpisodeMarkers } from './episodeMarkers';
+import { VERTICAL_SERIES_ID } from '../stores/templates/verticalSeriesTemplate';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport } from './characterArcs';
 import { bechdelReport } from './bechdelReport';
@@ -744,6 +747,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
   { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport,
     appliesTo: (doc, templateId) => templateId === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
+  { id: 'episodes', get label() { return t('messages:reports.episodes.label'); }, get description() { return t('messages:reports.episodes.description'); }, build: (input) => episodesReport(input),
+    appliesTo: (doc, templateId) => templateId === VERTICAL_SERIES_ID || hasEpisodeMarkers(doc) },
   { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
   { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },

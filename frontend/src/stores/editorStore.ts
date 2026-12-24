@@ -798,6 +798,8 @@ export interface CharacterProfile {
   backstory: string;
   /** Character arc — how the character changes through the story (HTML string; OpenDraft-only) */
   arc: string;
+  /** Questions put to the character and their answers (HTML string; OpenDraft-only), see utils/characterInterview. */
+  interview?: string;
   /** Dialogue voice profile (OpenDraft-only) */
   speechPattern: string;
   vocabulary: string;
@@ -872,6 +874,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     images: Array.isArray(prof.images) ? (prof.images as string[]) : [],
     costumes: cleanCostumes(prof.costumes),
   };
+  if (typeof prof.interview === 'string' && prof.interview) fields.interview = prof.interview;
   const traits = cleanTraits(prof.traits);
   if (Object.keys(traits).length) fields.traits = traits;
   const imageAlts = cleanAltMap(prof.imageAlts);

@@ -102,7 +102,7 @@ const StoryBibleKnowledge: React.FC<Props> = ({ entry, scripts, shared, characte
         </ul>
       )}
       {editable && free.length > 0 && (
-        <div className="story-bible-chips">
+        <div className="story-bible-links">
           <Select value="" aria-label={t('storyBible.knows.add')} onChange={(e) => { if (e.target.value) onChange([...known, { character: e.target.value }]); }}>
             <option value="">{t('storyBible.knows.add')}</option>
             {free.map((c) => <option key={c} value={c}>{c}</option>)}

@@ -60,6 +60,13 @@ describe('changing the shared entries', () => {
     server.keeps = false;
     await expect(useSeriesBibleStore.getState().change('p', add('b'))).rejects.toBeInstanceOf(StoryBibleUnsupportedError);
   });
+
+  it('saves nothing when nothing changes, so an old server is not asked to keep it', async () => {
+    server.keeps = false;
+    delete server.properties.story_bible;
+    await expect(projectApi.changeStoryBible('p', (list) => list.map((e) => ({ ...e })))).resolves.toEqual([]);
+    expect(server.writes).toEqual([]);
+  });
 });
 
 it('saving other project properties never sends an older copy of the bible', async () => {

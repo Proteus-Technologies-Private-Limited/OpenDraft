@@ -37,6 +37,15 @@ static void check_error(NSString *domain, NSInteger code, NSString *description,
     }
 }
 
+static void check_names(NSString *names, BOOL onDevice, NSArray<NSString *> *expected) {
+    NSArray<NSString *> *actual = dictation_contextual_strings(names, onDevice);
+    if (![actual isEqualToArray:expected]) {
+        fprintf(stderr, "names %s (on-device=%d): got %s\n",
+            names.UTF8String, onDevice, actual.description.UTF8String);
+        exit(1);
+    }
+}
+
 int main(void) {
     @autoreleasepool {
         NSArray *english = @[@"en-AE", @"en-GB", @"en-IN", @"en-US"];
@@ -71,7 +80,10 @@ int main(void) {
         check_error(@"kLSRErrorDomain", 102, @"Assets are not installed", YES, NO);
         check_error(@"kLSRErrorDomain", 201, @"Siri or Dictation is disabled", YES, NO);
         check_error(@"OtherDomain", 300, @"Failed to initialize recognizer", YES, NO);
-        puts("19 native locale cases and 10 recognition error cases passed");
+        check_names(@"Siobhan\nBlackwater Quay", YES, @[@"Siobhan", @"Blackwater Quay"]);
+        check_names(@"Siobhan", NO, @[]);
+        check_names(@"", YES, @[]);
+        puts("19 native locale cases, 10 recognition error cases and 3 script name cases passed");
     }
     return 0;
 }

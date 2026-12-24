@@ -45,7 +45,10 @@ export const projectApi = {
   changeStoryBible: async (id: string, edit: (entries: BibleEntry[]) => BibleEntry[]): Promise<BibleEntry[]> => {
     const client = pick(id);
     const { properties } = await client.getProject(id);
-    const next = edit(readStoryBible({ entries: properties?.story_bible }));
+    const before = readStoryBible({ entries: properties?.story_bible });
+    const next = edit(before);
+    // Nothing to save, and nothing a server that cannot keep it would lose.
+    if (JSON.stringify(next) === JSON.stringify(before)) return before;
     const saved = await client.updateProject(id, { properties: { ...properties, story_bible: next } });
     if (!saved.properties?.story_bible) throw new StoryBibleUnsupportedError('This server does not keep a shared Story Bible.');
     return readStoryBible({ entries: saved.properties.story_bible });

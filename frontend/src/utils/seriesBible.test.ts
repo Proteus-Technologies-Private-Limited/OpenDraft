@@ -1,13 +1,11 @@
-/** The Story Bible a project's scripts share: one list made of two, and entries moving between them. */
+/** The Story Bible a project's scripts share: one list made of two (services/moveBibleEntry moves between them). */
 import { describe, it, expect } from 'vitest';
-import { allEntries, moveEntry, setLinkedAcross, withoutStoryBible, type BibleLists } from './seriesBible';
-import { readStoryBible, relatedEntries, type BibleEntry } from './storyBible';
+import { allEntries, setLinkedAcross, setLinkNoteAcross, withoutStoryBible, type BibleLists } from './seriesBible';
+import { linkNote, readStoryBible, type BibleEntry } from './storyBible';
 
 const entry = (id: string, links: string[] = [], more: Partial<BibleEntry> = {}): BibleEntry => ({
   id, name: id, kind: 'item', description: '', links, characters: [], ...more,
 });
-const HERE = { id: 's1', title: 'Pilot' };
-const linkedTo = (lists: BibleLists, id: string) => relatedEntries(allEntries(lists), id).map((e) => e.id).sort();
 
 describe('links between the lists', () => {
   it('are kept on the script’s side, whichever way they are made', () => {
@@ -27,37 +25,26 @@ describe('links between the lists', () => {
   });
 });
 
-describe('moving an entry', () => {
-  const lists: BibleLists = {
-    script: [entry('a', ['b', 'shared']), entry('b'), entry('c', ['a'])],
-    series: [entry('shared')],
-  };
+describe('notes on links between the lists', () => {
+  const linked = setLinkedAcross({ script: [entry('own')], series: [entry('shared')] }, 'shared', 'own', true);
 
-  it('to the project keeps its links, none of them pointing out of the project', () => {
-    const moved = moveEntry(lists, 'a', 'series', HERE);
-    expect(moved.script.map((e) => e.id)).toEqual(['b', 'c']);
-    expect(linkedTo(moved, 'a')).toEqual(['b', 'c', 'shared']);
-    const shared = new Set(moved.series.map((e) => e.id));
-    expect(moved.series.every((e) => e.links.every((l) => shared.has(l)))).toBe(true);
+  it('are kept with the link, whichever entry they are written on, and go when it does', () => {
+    for (const [a, b] of [['own', 'shared'], ['shared', 'own']]) {
+      const noted = setLinkNoteAcross(linked, a, b, 'hides');
+      expect(noted.script[0].linkNotes).toEqual({ shared: 'hides' });
+      expect(noted.series).toEqual(linked.series);
+      expect(linkNote(allEntries(noted), b, a)).toBe('hides');
+      expect(setLinkedAcross(noted, b, a, false).script[0]).not.toHaveProperty('linkNotes');
+    }
   });
 
-  it('and back again gives the script what it had', () => {
-    const back = moveEntry(moveEntry(lists, 'a', 'series', HERE), 'a', 'script', HERE);
-    expect(back.series).toEqual(lists.series);
-    expect(linkedTo(back, 'a')).toEqual(['b', 'c', 'shared']);
+  it('survive the script being read on its own', () => {
+    expect(readStoryBible({ entries: setLinkNoteAcross(linked, 'own', 'shared', 'hides').script })[0].linkNotes).toEqual({ shared: 'hides' });
   });
+});
 
-  it('says which script a scene is in once other scripts can read it', () => {
-    const script = [entry('a', [], { knownBy: [{ character: 'MAYA', sceneUid: 'u', heading: 'INT. LAB' }, { character: 'SAM' }] })];
-    expect(moveEntry({ script, series: [] }, 'a', 'series', HERE).series[0].knownBy).toEqual([
-      { character: 'MAYA', sceneUid: 'u', heading: 'INT. LAB', scriptId: 's1', script: 'Pilot' },
-      { character: 'SAM' },
-    ]);
-  });
-
-  it('shows once while it is in both', () => {
-    expect(allEntries({ script: [entry('a')], series: [entry('a')] })).toHaveLength(1);
-  });
+it('shows an entry in both lists once, as the shared one', () => {
+  expect(allEntries({ script: [entry('a')], series: [entry('a', [], { description: 'shared' })] }).map((e) => e.description)).toEqual(['shared']);
 });
 
 it('other writes of the project’s properties leave the bible out', () => {

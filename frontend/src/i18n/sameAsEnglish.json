@@ -292,7 +292,13 @@
     "tools:tableRead.kinds.transition",
     "tools:tableRead.pause",
     "tools:tableRead.toggles.action",
-    "tools:tableRead.toggles.transitions"
+    "tools:tableRead.toggles.transitions",
+    "format:pageSetup.pages",
+    "dialogs:dubbing.dropFrame",
+    "tools:bookDetails.advice.suicide",
+    "tools:bookDetails.description",
+    "story:storyBible.kinds.culture",
+    "tools:narration.pause"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

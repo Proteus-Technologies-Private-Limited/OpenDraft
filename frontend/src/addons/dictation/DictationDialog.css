@@ -12,3 +12,8 @@
 .dictation-panel button { background: var(--fd-menu-bg, #eee); color: inherit; border: 1px solid var(--fd-border, #888); border-radius: 4px; }
 .dictation-panel button:disabled { opacity: .5; }
 .dictation-panel :focus-visible { outline: 2px solid var(--fd-accent, #1268b3); outline-offset: 2px; }
+
+.push-to-talk { position: fixed; inset-inline: 0; bottom: 3rem; z-index: 9000; display: flex; justify-content: center; pointer-events: none; }
+.push-to-talk-pill { display: inline-flex; align-items: center; gap: .5rem; max-width: min(36rem, 90vw); padding: .5rem 1rem; border: 1px solid var(--fd-border, #888); border-radius: 999px; background: var(--fd-dialog-bg, #fff); color: var(--fd-text, #222); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+.push-to-talk-pill svg { flex: none; }
+.push-to-talk-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

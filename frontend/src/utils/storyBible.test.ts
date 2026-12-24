@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
+import story from '../locales/en/story.json';
 import {
-  nameMatcher, newBibleEntry, putEntry, readStoryBible, relatedEntries, removeEntry, renameBibleCharacter, scenesNaming, setLinked,
-  storyBibleValue,
+  BIBLE_KINDS, KIND_FIELDS, characterNoteKey, entryContains, entryFields, groupEntries, linkNote, nameMatcher, newBibleEntry, putEntry,
+  readStoryBible, relatedEntries, removeEntry, renameBibleCharacter, scenesNaming, setLinked, setLinkNote, storyBibleValue,
+  withCategory, withDetail, withLinkNote, withoutCharacter,
   type BibleEntry,
 } from './storyBible';
 
@@ -52,6 +54,75 @@ describe('editing entries', () => {
   it('removing an entry removes the links to it', () => {
     const linked = setLinked(setLinked(list, 'a', 'b', true), 'c', 'b', true);
     expect(removeEntry(linked, 'b')).toEqual([entry('a', 'Amulet'), entry('c', 'Guild')]);
+  });
+});
+
+describe('categories', () => {
+  it('has a label for every category and every field', () => {
+    expect(Object.keys(story.storyBible.kinds)).toEqual([...BIBLE_KINDS]);
+    expect(Object.keys(story.storyBible.fields).sort()).toEqual([...new Set(Object.values(KIND_FIELDS).flat())].sort());
+  });
+
+  it("reads the writer's own category only on an entry of kind other, and details that are text", () => {
+    const [ship, spell] = readStoryBible({ entries: [
+      { id: 'a', name: 'Argo', kind: 'other', category: ' Ships\n', details: { owner: 'Jason', limits: ' ', when: 3 } },
+      { id: 'b', name: 'Ward', kind: 'magic', category: 'Ships', details: ['x'], linkNotes: { a: 'not linked' } },
+    ] });
+    expect(ship).toMatchObject({ kind: 'other', category: 'Ships', details: { owner: 'Jason' } });
+    expect(spell).toEqual({ id: 'b', name: 'Ward', kind: 'magic', description: '', links: [], characters: [] });
+  });
+
+  it('lists built-in categories in order, then own ones, then the uncategorized', () => {
+    const list = [newBibleEntry('Loose', 'other'), newBibleEntry('Argo', 'other', 'Ships'), newBibleEntry('Fall', 'event'), newBibleEntry('Elves', 'species')];
+    expect(groupEntries(list).map((g) => [g.kind, g.category, g.entries.map((e) => e.name)])).toEqual([
+      ['species', undefined, ['Elves']], ['event', undefined, ['Fall']], ['other', 'Ships', ['Argo']], ['other', undefined, ['Loose']],
+    ]);
+  });
+
+  it('moves an entry between categories, reusing the spelling in use', () => {
+    const argo = withCategory(entry('a', 'Argo'), 'other', ' ships ', ['Ships']);
+    expect(argo).toMatchObject({ kind: 'other', category: 'Ships' });
+    expect(withCategory(argo, 'item')).toEqual(entry('a', 'Argo'));
+    expect(withCategory(argo, 'other', '')).toEqual({ ...entry('a', 'Argo'), kind: 'other' });
+  });
+
+  it('keeps an answer when the category changes, and drops it when it is cleared', () => {
+    const spell = withDetail(withCategory(entry('a', 'Ward'), 'magic'), 'howItWorks', ' By song ');
+    expect(entryFields(spell)).toEqual(['source', 'howItWorks', 'limits']);
+    const event = withCategory(spell, 'event');
+    expect(entryFields(event)).toEqual(['when', 'cause', 'consequences', 'howItWorks']);
+    expect(event.details).toEqual({ howItWorks: 'By song' });
+    expect(withDetail(event, 'howItWorks', '')).not.toHaveProperty('details');
+    expect(entryContains(event, 'song')).toBe(true);
+    expect(entryContains(event, 'sword')).toBe(false);
+  });
+});
+
+describe('how entries are linked', () => {
+  const list = setLinked([entry('a', 'Amulet'), entry('b', 'Harbour')], 'a', 'b', true);
+
+  it('reads and writes one note from either side', () => {
+    const noted = setLinkNote(list, 'b', 'a', 'found in');
+    expect([linkNote(noted, 'a', 'b'), linkNote(noted, 'b', 'a')]).toEqual(['found in', 'found in']);
+    expect(noted.filter((e) => e.linkNotes)).toHaveLength(1);
+    expect(readStoryBible(storyBibleValue(noted))).toEqual(noted);
+    expect(setLinkNote(noted, 'a', 'b', '')).toEqual(list);
+    // Two people linking at once can leave the link, and a note, on both sides.
+    const both: BibleEntry[] = [{ ...list[0], linkNotes: { b: 'old' } }, { ...list[1], links: ['a'], linkNotes: { a: 'older' } }];
+    expect(linkNote(setLinkNote(both, 'b', 'a', 'new'), 'a', 'b')).toBe('new');
+  });
+
+  it('forgets the note with the link', () => {
+    const noted = setLinkNote(list, 'a', 'b', 'found in');
+    expect(setLinked(noted, 'b', 'a', false)).toEqual([entry('a', 'Amulet'), entry('b', 'Harbour')]);
+    expect(removeEntry(noted, 'b')).toEqual([entry('a', 'Amulet')]);
+    const owned = withLinkNote({ ...entry('a', 'Amulet'), characters: ['MAYA'] }, characterNoteKey('MAYA'), 'stole it');
+    expect(withoutCharacter(owned, 'MAYA')).toEqual(entry('a', 'Amulet'));
+  });
+
+  it("follows a character's new name", () => {
+    const owned = withLinkNote({ ...entry('a', 'Amulet'), characters: ['MAYA'] }, characterNoteKey('MAYA'), 'stole it');
+    expect(renameBibleCharacter([owned], 'Maya', 'Rosa')[0]).toMatchObject({ characters: ['ROSA'], linkNotes: { 'c:ROSA': 'stole it' } });
   });
 });
 

@@ -8,7 +8,9 @@
  * scripts do not have that entry, and would be left with a link to nothing.
  */
 import type { ProjectProperties } from '../services/api';
-import { putEntry, relatedEntries, setLinked, type BibleEntry } from './storyBible';
+import {
+  keepLinkedNotes, linkNote, putEntry, relatedEntries, setLinked, setLinkNote, unlinked, type BibleEntry,
+} from './storyBible';
 
 export interface BibleLists {
   /** The open script's own entries. */
@@ -33,7 +35,7 @@ export function setLinkedAcross(lists: BibleLists, a: string, b: string, on: boo
   if (!on) {
     const cut = (list: BibleEntry[]) => list.map((e) => {
       const other = e.id === a ? b : e.id === b ? a : null;
-      return other && e.links.includes(other) ? { ...e, links: e.links.filter((l) => l !== other) } : e;
+      return other ? unlinked(e, other) : e;
     });
     return { script: cut(lists.script), series: cut(lists.series) };
   }
@@ -42,30 +44,72 @@ export function setLinkedAcross(lists: BibleLists, a: string, b: string, on: boo
   return { ...lists, script: lists.script.map((e) => (e.id === own ? { ...e, links: [...e.links, shared] } : e)) };
 }
 
-/**
- * Share one of the script's entries with the whole project, or bring a shared
- * one back into this script, keeping what it links to. `script` is the open
- * script, which what its characters learn "in this script" is then said to be in.
- */
-export function moveEntry(
-  lists: BibleLists, id: string, to: 'script' | 'series', script: { id?: string; title: string },
-): BibleLists {
-  const from = to === 'series' ? lists.script : lists.series;
-  const entry = from.find((e) => e.id === id);
-  if (!entry) return lists;
-  const linked = relatedEntries(allEntries(lists), id).map((e) => e.id);
-  const knownBy = to === 'series'
-    ? entry.knownBy?.map((k) => (!k.scriptId && !k.script && (k.sceneUid || k.heading)
-      ? { ...k, ...(script.id ? { scriptId: script.id } : {}), script: script.title } : k))
-    : entry.knownBy;
-  const bare: BibleEntry = { ...entry, links: [], ...(knownBy ? { knownBy } : {}) };
-  const without = (list: BibleEntry[]) => list.filter((e) => e.id !== id)
-    .map((e) => (e.links.includes(id) ? { ...e, links: e.links.filter((l) => l !== id) } : e));
-  const moved: BibleLists = {
-    script: to === 'script' ? putEntry(without(lists.script), bare) : without(lists.script),
-    series: to === 'series' ? putEntry(without(lists.series), bare) : without(lists.series),
+/** Note how two entries are linked, whichever list each is in. The note is kept where the link is. */
+export function setLinkNoteAcross(lists: BibleLists, a: string, b: string, note: string): BibleLists {
+  const noted = new Map(setLinkNote(allEntries(lists), a, b, note).map((e) => [e.id, e]));
+  const from = (list: BibleEntry[]) => list.map((e) => ((e.id === a || e.id === b) && noted.get(e.id)) || e);
+  return { script: from(lists.script), series: from(lists.series) };
+}
+
+/** The script a move starts from: what its characters learn "in this script" is then said to be in. */
+export interface HomeScript {
+  id?: string;
+  title: string;
+}
+
+/** The entry as other scripts can read it: a scene somebody learns it in says which script it is in. */
+export function forSeries(entry: BibleEntry, { id, title }: HomeScript): BibleEntry {
+  if (!entry.knownBy) return entry;
+  return {
+    ...entry,
+    knownBy: entry.knownBy.map((k) => (!k.scriptId && !k.script && (k.sceneUid || k.heading)
+      ? { ...k, ...(id ? { scriptId: id } : {}), script: title } : k)),
   };
-  return linked.reduce((next, other) => setLinkedAcross(next, id, other, true), moved);
+}
+
+/*
+ * An entry changes lists in two steps, put where it is going and then taken
+ * from where it was, with a save in between (services/moveBibleEntry). Each
+ * step reads only the list it changes as that is by then, and the entry.
+ */
+
+/** The shared list with one of the script's entries, and its links to entries shared already. */
+export function putInSeries(series: BibleEntry[], entry: BibleEntry, script: BibleEntry[]): BibleEntry[] {
+  const both = allEntries({ script, series: series.filter((e) => e.id !== entry.id) });
+  const shared = relatedEntries(both, entry.id).filter((e) => series.some((s) => s.id === e.id)).map((e) => e.id);
+  return putEntry(series, keepLinkedNotes({ ...entry, links: shared }));
+}
+
+/** The script's list without an entry it now shares. Its links to the script's other entries move to those. */
+export function takeFromScript(script: BibleEntry[], id: string): BibleEntry[] {
+  const entry = script.find((e) => e.id === id);
+  if (!entry) return script;
+  return script.filter((e) => e.id !== id).map((e) => {
+    if (!entry.links.includes(e.id) || e.links.includes(id)) return e;
+    const note = entry.linkNotes?.[e.id];
+    return { ...e, links: [...e.links, id], ...(note ? { linkNotes: { ...e.linkNotes, [id]: note } } : {}) };
+  });
+}
+
+/** The script's list with an entry the series shares, holding the links the two have there. */
+export function putInScript(script: BibleEntry[], id: string, series: BibleEntry[]): BibleEntry[] {
+  const entry = series.find((e) => e.id === id);
+  if (!entry) return script;
+  const linked = relatedEntries(series, id).map((e) => e.id);
+  const notes = Object.fromEntries(linked.map((other) => [other, linkNote(series, id, other)]).filter(([, note]) => note));
+  return putEntry(script, keepLinkedNotes({ ...entry, links: linked, linkNotes: { ...entry.linkNotes, ...notes } }));
+}
+
+/** `entry` with what changed in another copy of it between two readings. Its links stay: each list keeps its own. */
+export function withChanges(entry: BibleEntry, before: BibleEntry, after: BibleEntry): BibleEntry {
+  const next: Record<string, unknown> = { ...entry };
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof BibleEntry>) {
+    if (key === 'id' || key === 'links' || key === 'linkNotes') continue;
+    if (JSON.stringify(before[key]) === JSON.stringify(after[key])) continue;
+    if (after[key] === undefined) delete next[key];
+    else next[key] = after[key];
+  }
+  return keepLinkedNotes(next as unknown as BibleEntry);
 }
 
 /**

@@ -56,6 +56,11 @@
     "intro": "Speak a short phrase, review it, then insert it at the script cursor.",
     "localNote": "First use downloads 39 MiB of q8 model weights, plus tokenizer and runtime assets. Recordings stop after 30 seconds; first recognition may take a few minutes.",
     "androidNote": "Use the system speech dialog to finish or cancel recording.",
+    "names": {
+      "matched": "Matched to names in the script: {{names}}.",
+      "undo": "Use what was heard",
+      "help": "Character and place names from this script are matched as you dictate. If a name is still heard wrong, add its pronunciation to the character or location profile. Names stay on this device."
+    },
     "changeSettings": "Change engine, language or voice commands in Settings → Add-ons → Dictation.",
     "commandsHelp": "Say a complete command: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition”, or “new paragraph”. Prefix “literal” to dictate those words instead.",
     "start": "Start recording",
@@ -84,6 +89,18 @@
       "it": "Italian",
       "pt": "Portuguese",
       "ja": "Japanese"
+    },
+    "pushToTalk": {
+      "label": "Push-to-talk shortcut",
+      "hint": "Off until you choose a shortcut. Hold it down while the cursor is in the script, speak, and let go. The words go in at the cursor without a review step, and Undo takes them out.",
+      "clash": "Something else already uses this shortcut, so it will not start dictation. Choose other keys.",
+      "starting": "Starting the microphone…",
+      "listening": "Listening. Let go when you have finished.",
+      "busy": "Dictation is still working on the last phrase. Try again in a moment.",
+      "tooShort": "Hold the shortcut down while you speak.",
+      "nothingHeard": "No speech was heard.",
+      "notInserted": "This phrase could not be inserted: “{{text}}”",
+      "notReady": "The microphone was not ready. Allow it if you are asked, then hold the shortcut again."
     }
   },
   "assistant": {
