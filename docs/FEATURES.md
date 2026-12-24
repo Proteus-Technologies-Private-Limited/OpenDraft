@@ -62,6 +62,7 @@ A complete list of features in OpenDraft.
 - **Built-in Version History** -- Check in drafts at any point
 - **Visual Diff** -- Compare any two versions side-by-side to see exactly what changed, with word-level marks for rewritten lines and moved lines and scenes detected
 - **Compare with File** -- See what a draft sent back to you changes (Final Draft, Fountain, Word, PDF or any format Import reads), in the same side-by-side diff, without opening it over your script
+- **Drafts and Passes** -- Keep every draft and pass of a script inside the script as a tree, go back to any of them, and read up to three side by side with linked scrolling and the changes marked
 - **Restore** -- Roll back to any previous draft instantly
 
 ## Backups

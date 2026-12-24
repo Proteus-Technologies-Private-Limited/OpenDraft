@@ -5,6 +5,7 @@ import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elem
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
 import SourceBackupRecovery from './SourceBackupRecovery';
 import ScriptDiffView from './ScriptDiffView';
+import DraftsDialog from './DraftsDialog';
 import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
@@ -1527,6 +1528,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
+  const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
@@ -2243,6 +2245,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDraftTree(null);
     store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
@@ -3785,6 +3788,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         children: [
           { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
           { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+          { icon: <FaCodeBranch />, label: t('menu:file.drafts'), action: () => setDraftsOpen(true), disabled: !editor || isCollabGuest },
           { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
           { separator: true, label: '' },
           {
@@ -6113,6 +6117,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {scriptHealthOpen && <ScriptHealthDialog editor={editor} onClose={() => setScriptHealthOpen(false)} />}
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
+    )}
+    {draftsOpen && editor && (
+      <DraftsDialog editor={editor} live={isCollabActive === true} onClose={() => { setDraftsOpen(false); editor.commands.focus(); }} />
     )}
     {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {scheduleOpen && editor && (

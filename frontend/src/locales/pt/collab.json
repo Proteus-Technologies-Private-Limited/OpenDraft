@@ -290,6 +290,32 @@
     "unknownError": "erro desconhecido",
     "diffError": "Erro ao carregar as diferenças: {{message}}"
   },
+  "drafts": {
+    "title": "Tratamentos",
+    "intro": "Todos os tratamentos e passadas deste roteiro, guardados no próprio roteiro. O atual é o que você edita, imprime e exporta. Um novo tratamento ou passada começa como cópia do selecionado.",
+    "draftName": "Tratamento {{n}}",
+    "passName": "Passada {{n}}",
+    "unnamed": "Tratamento sem título",
+    "current": "Atual",
+    "basedOn": "de {{name}}",
+    "words": "Palavras: {{n}}",
+    "show": "Mostrar {{name}} lado a lado",
+    "workOn": "Trabalhar neste tratamento",
+    "newDraft": "Novo tratamento",
+    "newPass": "Nova passada",
+    "nameLabel": "Nome do tratamento",
+    "deleteConfirm": "Excluir “{{name}}”? Os outros tratamentos permanecem como estão. Isso não pode ser desfeito.",
+    "linkScroll": "Rolar juntos",
+    "showChanges": "Mostrar alterações",
+    "pickDrafts": "Marque um tratamento para mostrá-lo aqui.",
+    "added": "Adicionado",
+    "cut": "Cortado",
+    "changed": "Modificado",
+    "switched": "Agora você está trabalhando em “{{name}}”",
+    "failed": "Não foi possível abrir esse tratamento: {{message}}",
+    "liveSession": "Não é possível trocar de tratamento durante uma sessão ao vivo, porque isso substituiria o texto de todos.",
+    "fileNote": "O formato deste arquivo guarda apenas um tratamento. Salve o roteiro em um projeto, ou como arquivo do OpenDraft (.odraft), para manter os outros."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Cena",

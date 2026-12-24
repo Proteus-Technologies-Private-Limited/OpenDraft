@@ -18,6 +18,7 @@ import type { OdraftAsset } from '../utils/odraftFormat';
 import { api } from './api';
 import { storyboardFramesIn } from '../utils/storyboard';
 import { collectScratchIds } from '../utils/scratchRefs';
+import { storedDraftBlocks } from '../utils/draftTree';
 import { getScratchBytes, getScratchMeta, putScratchAssetWithId } from './scratchAssets';
 import { boardAssetIds } from '../utils/visualBoards';
 
@@ -38,7 +39,7 @@ function addRef(out: Map<string, AssetRef>, id: unknown, filename: unknown): voi
 /**
  * Every asset the payload references: inline screenplay images, title-page
  * images, storyboard frames, character-profile images, the images on visual boards,
- * and Beat Board photos.
+ * Beat Board photos, and the pictures in the script's other drafts.
  */
 export function collectAssetRefs(content: Record<string, unknown> | null | undefined): AssetRef[] {
   const out = new Map<string, AssetRef>();
@@ -54,6 +55,7 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
     if (Array.isArray(node.content)) node.content.forEach(walk);
   };
   walk(content as JSONContent);
+  storedDraftBlocks(content).forEach(walk);
 
   // Character profiles keep their portraits as the same asset rows.
   const profiles = content._characterProfiles;
