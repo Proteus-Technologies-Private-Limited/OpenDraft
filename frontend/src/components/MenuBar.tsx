@@ -345,6 +345,7 @@ import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { pagesLocked } from '../editor/extensions/LockedPages';
 import { editBookmarkAtSelection } from './bookmarkActions';
+import { hookTargetAt, isEpisodeFormat, listEpisodeMarkers, paywallTargetAt, toggleHook, togglePaywall } from '../utils/episodeMarkers';
 import {
   addAlternateTransaction,
   alternateTargetAt,
@@ -1973,6 +1974,33 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
     showToast(t('menu:toasts.noFormattingToRemove'), 'info');
     editor.commands.focus();
+  };
+
+  /** Edit → Episode Markers, for a Vertical Series or a script that already has the markers. */
+  const episodeMarkerItems = (): MenuItem[] => {
+    if (!editor || !(isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0)) return [];
+    const { doc, selection } = editor.state;
+    const hook = hookTargetAt(doc, selection.from);
+    const paywall = paywallTargetAt(doc, selection.from);
+    const run = (build: (tr: Transaction) => Transaction) => {
+      editor.view.dispatch(build(editor.state.tr));
+      editor.commands.focus();
+    };
+    return [{
+      icon: <FaBolt />, label: t('story:episodeMarkers.menu'),
+      children: [
+        {
+          label: hook?.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook'),
+          action: () => { if (hook) run((tr) => toggleHook(tr, hook)); },
+          disabled: !hook || !editor.isEditable,
+        },
+        {
+          label: paywall?.marked ? t('story:episodeMarkers.removePaywall') : t('story:episodeMarkers.addPaywall'),
+          action: () => { if (paywall) run((tr) => togglePaywall(tr, paywall)); },
+          disabled: !paywall || !editor.isEditable,
+        },
+      ],
+    }];
   };
 
   const runAlternateAtCursor = (
@@ -3932,6 +3960,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
+        ...episodeMarkerItems(),
         {
           icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
           action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
@@ -5481,6 +5510,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <ul className="about-list">
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">

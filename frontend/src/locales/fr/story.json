@@ -1363,5 +1363,14 @@
     "pickImages": "Ajouter des images à {{name}}",
     "noImages": "Ce projet n’a pas encore d’images. Utilisez Image pour en envoyer une.",
     "uploadFailed": "Impossible d’envoyer l’image : {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Repères d’épisode",
+    "markHook": "Marquer comme accroche",
+    "removeHook": "Supprimer l’accroche",
+    "addPaywall": "Accès payant à partir de cet épisode",
+    "removePaywall": "Supprimer l’accès payant",
+    "hook": "Accroche",
+    "paywall": "Accès payant : on paie à partir de cet épisode"
   }
 }

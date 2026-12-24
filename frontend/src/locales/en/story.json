@@ -1345,5 +1345,14 @@
     "pickImages": "Add images to {{name}}",
     "noImages": "This project has no images yet. Use Image to upload one.",
     "uploadFailed": "Could not upload the image: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Episode Markers",
+    "markHook": "Mark as Hook",
+    "removeHook": "Remove Hook",
+    "addPaywall": "Paywall Before This Episode",
+    "removePaywall": "Remove Paywall",
+    "hook": "Hook",
+    "paywall": "Paywall: viewers pay from this episode on"
   }
 }

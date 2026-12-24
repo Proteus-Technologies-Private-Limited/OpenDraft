@@ -440,6 +440,21 @@
         "singers": "Söyleyen"
       }
     },
+    "episodes": {
+      "label": "Bölümler",
+      "description": "Her bölüm; süresi, kancaları ve ne zaman geldikleri, ücretsiz mi ücretli mi olduğu",
+      "summary": "Bölümler: {{episodes}} · Kancasız: {{missing}} · Ödeme duvarından önce ücretsiz: {{free}}",
+      "summaryNoPaywall": "Bölümler: {{episodes}} · Kancasız: {{missing}} · Ödeme duvarı işaretlenmedi",
+      "columns": {
+        "episode": "Bölüm",
+        "hooks": "Kancalar",
+        "access": "Erişim"
+      },
+      "free": "Ücretsiz",
+      "paid": "Ücretli",
+      "noHook": "Kanca işaretlenmedi",
+      "beforeFirst": "İlk bölümden önce"
+    },
     "characterArcs": {
       "label": "Karakter yayları",
       "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",

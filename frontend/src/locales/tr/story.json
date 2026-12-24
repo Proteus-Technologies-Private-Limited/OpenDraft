@@ -1345,5 +1345,14 @@
     "pickImages": "{{name}} panosuna görsel ekle",
     "noImages": "Bu projede henüz görsel yok. Yüklemek için Görsel’i kullanın.",
     "uploadFailed": "Görsel yüklenemedi: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Bölüm işaretleri",
+    "markHook": "Kanca olarak işaretle",
+    "removeHook": "Kancayı kaldır",
+    "addPaywall": "Bu bölümden önce ödeme duvarı",
+    "removePaywall": "Ödeme duvarını kaldır",
+    "hook": "Kanca",
+    "paywall": "Ödeme duvarı: izleyiciler bu bölümden itibaren öder"
   }
 }

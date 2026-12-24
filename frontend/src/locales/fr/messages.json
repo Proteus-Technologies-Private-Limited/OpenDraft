@@ -455,6 +455,21 @@
         "singers": "Chantée par"
       }
     },
+    "episodes": {
+      "label": "Épisodes",
+      "description": "Chaque épisode avec sa durée, ses accroches et le moment où elles arrivent, et s’il est gratuit ou payant",
+      "summary": "Épisodes : {{episodes}} · Sans accroche : {{missing}} · Gratuits avant l’accès payant : {{free}}",
+      "summaryNoPaywall": "Épisodes : {{episodes}} · Sans accroche : {{missing}} · Aucun accès payant marqué",
+      "columns": {
+        "episode": "Épisode",
+        "hooks": "Accroches",
+        "access": "Accès"
+      },
+      "free": "Gratuit",
+      "paid": "Payant",
+      "noHook": "Aucune accroche marquée",
+      "beforeFirst": "Avant le premier épisode"
+    },
     "characterArcs": {
       "label": "Arcs des personnages",
       "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",

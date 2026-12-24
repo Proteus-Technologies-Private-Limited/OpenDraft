@@ -3847,6 +3847,36 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 @media print { .bookmark-flag { display: none; } }
 
+/* ============ EPISODE MARKERS ============ */
+/* The hook and paywall badges (editor/extensions/EpisodeMarkers), floated like
+   the bookmark flag and clear of the scene number, fold arrow and colour bands. */
+.episode-marker {
+  float: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.2in;
+  height: 0.17in;
+  margin-left: calc(-0.2in - 0.45in);
+  border-radius: 3px;
+  background: #b45309;
+  pointer-events: none;
+  user-select: none;
+}
+.episode-marker--paywall { background: #6d28d9; }
+/* A bolt for the hook, a padlock for the paywall: told apart by shape, not only colour. */
+.episode-marker::before {
+  content: '';
+  width: 0.12in;
+  height: 0.12in;
+  background: #fff;
+  clip-path: polygon(58% 0, 12% 58%, 44% 58%, 34% 100%, 88% 38%, 54% 38%);
+}
+.episode-marker--paywall::before {
+  clip-path: polygon(10% 45%, 22% 45%, 22% 18%, 38% 0, 62% 0, 78% 18%, 78% 45%, 90% 45%, 90% 100%, 10% 100%, 10% 45%, 36% 45%, 64% 45%, 64% 24%, 56% 14%, 44% 14%, 36% 24%, 36% 45%);
+}
+@media print { .episode-marker { display: none; } }
+
 .bookmark-item {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--fd-border);
@@ -16240,6 +16270,12 @@ del.suggestion-delete {
   .page.phone-view .alternate-chip {
     margin-right: 0;
     margin-left: 4px;
+  }
+  /* Small enough for the 18px beside the text, so it is seen without moving the line. */
+  .page.phone-view .episode-marker {
+    width: 15px;
+    height: 15px;
+    margin-left: -17px;
   }
 }
 
