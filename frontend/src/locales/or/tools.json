@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} ଧାଡ଼ିରୁ {{shown}} ଦେଖାଯାଉଛି — ଏକ୍ସପୋର୍ଟରେ ସବୁ ଅଛି।",
     "exportCsv": "CSV ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ…",
     "exportPdf": "PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ…",
-    "picture": "ଛବି"
+    "picture": "ଛବି",
+    "show": "ଦେଖାନ୍ତୁ",
+    "everything": "ସବୁକିଛି"
   },
   "pdfExport": {
     "untitledScene": "ନାମହୀନ ସିନ୍",
@@ -676,7 +678,14 @@
     "notes": "ଟିପ୍ପଣୀ",
     "notesPlaceholder": "କଲ୍ ସମୟ, ପାଣିପାଗ, ପାର୍କିଂ, ନିକଟତମ ହସ୍ପିଟାଲ୍…",
     "none": "କିଛି ନାହିଁ।",
-    "moveToDay": "ଅନ୍ୟ ଦିନକୁ ନିଅନ୍ତୁ…"
+    "moveToDay": "ଅନ୍ୟ ଦିନକୁ ନିଅନ୍ତୁ…",
+    "unit": "ୟୁନିଟ୍",
+    "secondUnit": "ଦ୍ୱିତୀୟ ୟୁନିଟ୍",
+    "allUnits": "ସବୁ ୟୁନିଟ୍",
+    "scenesFrom": "କେଉଁଠାର ଦୃଶ୍ୟ",
+    "thisScript": "ଏହି ସ୍କ୍ରିପ୍ଟ",
+    "readingEpisode": "ସ୍କ୍ରିପ୍ଟ ପଢ଼ାଯାଉଛି…",
+    "episodeFailed": "“{{title}}” ପଢ଼ାଯାଇପାରିଲା ନାହିଁ।"
   },
   "budget": {
     "title": "ବଜେଟ ସାରାଂଶ",

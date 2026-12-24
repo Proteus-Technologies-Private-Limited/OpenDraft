@@ -702,6 +702,9 @@
       "episode": "Bölüm",
       "episodes": "Bölümler",
       "locations": "Mekânlar"
+    },
+    "departments": {
+      "description": "Çekim sırasıyla, her departmanın her bölümün her sahnesine ne getireceği."
     }
   },
   "projectRename": {

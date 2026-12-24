@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} में से {{shown}} पंक्तियाँ दिख रही हैं — एक्सपोर्ट में सब शामिल हैं।",
     "exportCsv": "CSV एक्सपोर्ट करें…",
     "exportPdf": "PDF एक्सपोर्ट करें…",
-    "picture": "चित्र"
+    "picture": "चित्र",
+    "show": "दिखाएँ",
+    "everything": "सब कुछ"
   },
   "pdfExport": {
     "untitledScene": "बिना शीर्षक का सीन",
@@ -676,7 +678,14 @@
     "notes": "नोट्स",
     "notesPlaceholder": "कॉल समय, मौसम, पार्किंग, नज़दीकी अस्पताल…",
     "none": "कोई नहीं।",
-    "moveToDay": "किसी दिन पर ले जाएँ…"
+    "moveToDay": "किसी दिन पर ले जाएँ…",
+    "unit": "यूनिट",
+    "secondUnit": "दूसरी यूनिट",
+    "allUnits": "सभी यूनिट",
+    "scenesFrom": "कहाँ के सीन",
+    "thisScript": "यह स्क्रिप्ट",
+    "readingEpisode": "स्क्रिप्ट पढ़ी जा रही है…",
+    "episodeFailed": "“{{title}}” पढ़ी नहीं जा सकी।"
   },
   "budget": {
     "title": "बजट सारांश",

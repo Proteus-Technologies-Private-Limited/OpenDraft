@@ -748,6 +748,9 @@
       "episode": "Серия",
       "episodes": "Серии",
       "locations": "Локации"
+    },
+    "departments": {
+      "description": "Что каждый цех готовит к каждой сцене всех серий, в порядке съёмок."
     }
   },
   "projectRename": {

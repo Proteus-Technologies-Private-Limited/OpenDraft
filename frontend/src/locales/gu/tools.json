@@ -189,7 +189,9 @@
     "previewLimit": "{{total}} માંથી {{shown}} પંક્તિ બતાવી છે — એક્સપોર્ટમાં બધી સામેલ છે.",
     "exportCsv": "CSV એક્સપોર્ટ કરો…",
     "exportPdf": "PDF એક્સપોર્ટ કરો…",
-    "picture": "ચિત્ર"
+    "picture": "ચિત્ર",
+    "show": "બતાવો",
+    "everything": "બધું"
   },
   "pdfExport": {
     "untitledScene": "શીર્ષક વગરનો સીન",
@@ -676,7 +678,14 @@
     "notes": "નોંધો",
     "notesPlaceholder": "કૉલના સમય, હવામાન, પાર્કિંગ, નજીકની હૉસ્પિટલ…",
     "none": "કંઈ નહીં.",
-    "moveToDay": "બીજા દિવસે ખસેડો…"
+    "moveToDay": "બીજા દિવસે ખસેડો…",
+    "unit": "યુનિટ",
+    "secondUnit": "બીજું યુનિટ",
+    "allUnits": "બધાં યુનિટ",
+    "scenesFrom": "ક્યાંનાં દૃશ્યો",
+    "thisScript": "આ સ્ક્રિપ્ટ",
+    "readingEpisode": "સ્ક્રિપ્ટ વંચાઈ રહી છે…",
+    "episodeFailed": "“{{title}}” વાંચી ન શકાઈ."
   },
   "budget": {
     "title": "બજેટ સારાંશ",

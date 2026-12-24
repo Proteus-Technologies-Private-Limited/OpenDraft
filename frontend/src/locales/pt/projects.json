@@ -725,6 +725,9 @@
       "episode": "Episódio",
       "episodes": "Episódios",
       "locations": "Locações"
+    },
+    "departments": {
+      "description": "O que cada departamento leva para cada cena de todos os episódios, na ordem de filmagem."
     }
   },
   "projectRename": {

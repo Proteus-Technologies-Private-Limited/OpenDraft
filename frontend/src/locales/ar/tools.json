@@ -233,7 +233,9 @@
     "previewLimit": "يُعرض {{shown}} من {{total}} صفًا — ويتضمنها التصدير كلها.",
     "exportCsv": "تصدير CSV…",
     "exportPdf": "تصدير PDF…",
-    "picture": "صورة"
+    "picture": "صورة",
+    "show": "عرض",
+    "everything": "الكل"
   },
   "pdfExport": {
     "untitledScene": "مشهد بلا عنوان",
@@ -812,7 +814,14 @@
     "notes": "ملاحظات",
     "notesPlaceholder": "مواعيد الحضور، الطقس، المواقف، أقرب مستشفى…",
     "none": "لا شيء.",
-    "moveToDay": "نقل إلى يوم…"
+    "moveToDay": "نقل إلى يوم…",
+    "unit": "الوحدة",
+    "secondUnit": "الوحدة الثانية",
+    "allUnits": "كل الوحدات",
+    "scenesFrom": "مشاهد من",
+    "thisScript": "هذا النص",
+    "readingEpisode": "جارٍ قراءة النص…",
+    "episodeFailed": "تعذّرت قراءة «{{title}}»."
   },
   "budget": {
     "title": "ملخص الميزانية",

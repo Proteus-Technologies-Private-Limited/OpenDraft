@@ -702,6 +702,9 @@
       "episode": "পর্ব",
       "episodes": "পর্ব",
       "locations": "লোকেশন"
+    },
+    "departments": {
+      "description": "শুটিংয়ের ক্রমে প্রতিটি পর্বের প্রতিটি দৃশ্যে কোন বিভাগ কী আনবে।"
     }
   },
   "projectRename": {

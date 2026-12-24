@@ -10,13 +10,17 @@
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
-import { collectReportScript, cueName, formatEighths, type ReportPreamble, type ReportScene } from './scriptReports';
+import { collectReportScript, cueName, formatEighths, type ReportPart, type ReportPreamble, type ReportScene } from './scriptReports';
 import type { ScriptMeta } from '../services/api';
 import { formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { t } from '../i18n';
+import { seriesDepartmentReport, seriesDepartments } from './departmentBreakdown';
 
 export interface Episode {
+  /** The script's id in the project, which another episode's schedule names its scenes by. */
+  id?: string;
   title: string;
+  /** The script as saved: its document, with its tags and the rest as `_` keys. */
   doc: JSONContent;
   timing: TimingOptions;
 }
@@ -36,7 +40,7 @@ export function episodeScripts(scripts: ScriptMeta[]): ScriptMeta[] {
 }
 
 /** Episode labels for column headings: each script's title, made unique. */
-function episodeLabels(titles: string[]): string[] {
+export function episodeLabels(titles: string[]): string[] {
   const seen = new Map<string, number>();
   return titles.map((title) => {
     // i18n-ignore: a script's own name when it has none, as the project lists it
@@ -186,7 +190,9 @@ export interface SeriesReport {
   id: string;
   label: string;
   description: string;
-  build: (episodes: Episode[]) => ReportTable;
+  build: (episodes: Episode[], part?: string) => ReportTable;
+  /** The parts the report can be narrowed to, for these episodes. */
+  parts?: (episodes: Episode[]) => ReportPart[];
 }
 
 // Getters, so the labels follow the interface language.
@@ -194,4 +200,5 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'characters', get label() { return t('projects:seriesReports.characters.label'); }, get description() { return t('projects:seriesReports.characters.description'); }, build: seriesCharacterReport },
   { id: 'locations', get label() { return t('projects:seriesReports.locations.label'); }, get description() { return t('projects:seriesReports.locations.description'); }, build: seriesLocationReport },
   { id: 'episodes', get label() { return t('projects:seriesReports.episodes.label'); }, get description() { return t('projects:seriesReports.episodes.description'); }, build: seriesEpisodeReport },
+  { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
 ];

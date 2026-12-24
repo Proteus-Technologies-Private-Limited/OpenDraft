@@ -37,7 +37,7 @@ const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, re
         try {
           const { content } = await readScript(meta.id);
           const saved = (content ?? { type: 'doc', content: [] }) as Record<string, unknown>;
-          read.push({ title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
+          read.push({ id: meta.id, title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
         } catch (err) {
           console.error('[series reports] could not read', meta.title, err);
           failed.push(meta.title);
@@ -55,7 +55,8 @@ const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, re
     key: r.id,
     label: r.label,
     description: r.description,
-    build: () => r.build(episodes ?? []),
+    build: (part) => r.build(episodes ?? [], part),
+    parts: r.parts ? () => r.parts!(episodes ?? []) : undefined,
   })), [episodes]);
 
   return (

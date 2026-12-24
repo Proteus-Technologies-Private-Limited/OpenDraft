@@ -20,7 +20,7 @@ import type { HealthFinding } from './scriptHealth';
 import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
-import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
@@ -38,6 +38,7 @@ import { collectMusicalNumbers } from './musicalNumbers';
 import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import type { SceneFieldSetup } from './sceneStatus';
 
 export { cueName };
@@ -62,6 +63,16 @@ export interface ReportInput {
   budget?: Budget | null;
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
+  /** The script's title, to tell its scenes from other episodes' on the schedule. */
+  title?: string;
+  /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
+  part?: string;
+}
+
+/** One part of a report that can be read and exported on its own, such as one department's. */
+export interface ReportPart {
+  id: string;
+  label: string;
 }
 
 /**
@@ -90,6 +101,8 @@ export interface BuiltInReport {
   label: string;
   description: string;
   build: (input: ReportInput) => ReportTable;
+  /** The parts the report can be narrowed to, for this script. */
+  parts?: (input: ReportInput) => ReportPart[];
   /** Whether the report fits this script; left out, it always does. */
   appliesTo?: (doc: JSONContent, templateId: string) => boolean;
 }
@@ -503,28 +516,51 @@ export function scheduleScenes(input: ReportInput): ScheduleScene[] {
   }));
 }
 
-function scheduleReport(input: ReportInput): ReportTable {
-  const { days, unscheduled } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
-  const row = (day: string, date: string, s: ScheduleScene) => [
-    day, date, s.number, [s.prefix, s.location].filter(Boolean).join(' '), s.timeOfDay, formatEighths(s.eighths), s.cast.join(', '),
-  ];
+/** What a shoot day is called: its own name, or its number among its unit's days. */
+export const shootDayName = (d: ScheduledDay): string => d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+
+/** The day's name with its unit, unless that is the main unit. */
+export const shootDayTitle = (d: ScheduledDay): string =>
+  [d.day.unit, shootDayName(d)].filter(Boolean).join(' · ');
+
+export const unitName = (unit: string | undefined): string => unit || t('messages:reports.schedule.mainUnit');
+
+/** The Shooting Schedule as a table: all of it, or one unit's days with `part` its unitKey. */
+export function scheduleReport(input: ReportInput): ReportTable {
+  const all = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const one = input.part !== undefined;
+  const days = one ? all.days.filter((d) => unitKey(d.day.unit) === input.part) : all.days;
+  // A scene on no day belongs to no unit.
+  const unscheduled = one ? [] : all.unscheduled;
+  // Columns only a schedule with more than one unit, or more than one episode, has.
+  const units = all.days.some((d) => d.day.unit);
+  const episodes = all.days.some((d) => d.scenes.some((s) => s.episode));
+  const cells = (day: string, date: string, unit: string, episode: string, rest: string[]) =>
+    [day, date, ...(units ? [unit] : []), ...(episodes ? [episode] : []), ...rest];
+  const row = (day: string, date: string, unit: string, s: ScheduleScene) => cells(day, date, unit, s.episode ?? input.title ?? '', [
+    s.number, [s.prefix, s.location].filter(Boolean).join(' '), s.timeOfDay, formatEighths(s.eighths), s.cast.join(', '),
+  ]);
   const rows: Array<Array<string | number>> = [];
   for (const d of days) {
-    const name = d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
+    const name = shootDayName(d);
+    const unit = unitName(d.day.unit);
     for (const strip of d.strips) {
-      rows.push(strip.kind === 'scene' ? row(name, d.day.date, strip.scene) : [name, d.day.date, t('messages:reports.schedule.banner'), strip.text, '', '', '']);
+      rows.push(strip.kind === 'scene' ? row(name, d.day.date, unit, strip.scene)
+        : cells(name, d.day.date, unit, '', [t('messages:reports.schedule.banner'), strip.text, '', '', '']));
     }
-    rows.push([name, d.day.date, t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']);
+    rows.push(cells(name, d.day.date, unit, '', [t('messages:reports.schedule.dayTotal'), '', '', formatEighths(d.eighths), '']));
   }
-  for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', scene));
+  for (const scene of unscheduled) rows.push(row(t('messages:reports.schedule.unscheduled'), '', '', scene));
   const total = days.reduce((n, d) => n + d.eighths, 0);
   return {
-    title: t('messages:reports.schedule.label'),
+    title: [t('messages:reports.schedule.label'), one && units ? unitName(days[0]?.day.unit) : ''].filter(Boolean).join(' · '),
     summary: t('messages:reports.schedule.summary', {
       days: days.length, pages: formatEighths(total), unscheduled: unscheduled.length,
     }),
     columns: [
-      t('messages:reports.schedule.columns.day'), t('messages:reports.schedule.columns.date'), t('messages:reports.schedule.columns.scene'),
+      ...cells(t('messages:reports.schedule.columns.day'), t('messages:reports.schedule.columns.date'),
+        t('tools:schedule.unit'), t('projects:seriesReports.columns.episode'), []),
+      t('messages:reports.schedule.columns.scene'),
       t('messages:reports.schedule.columns.set'), t('messages:reports.schedule.columns.time'), t('messages:reports.schedule.columns.pages'),
       t('messages:reports.schedule.columns.cast'),
     ],
@@ -534,11 +570,15 @@ function scheduleReport(input: ReportInput): ReportTable {
 
 /** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
 function dayOutOfDaysReport(input: ReportInput): ReportTable {
-  const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  // Two units on one date are one day of a person's work.
+  const days = calendarDays(layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days);
   // A day is its number, with its name and date when it has them: names can repeat ("Mon"), numbers cannot.
-  const label = (d: (typeof days)[number]) => [String(d.number), d.day.label, d.day.date].filter(Boolean).join(' · ');
-  const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((scene) => scene.cast))));
-  const empty = days.filter((d) => d.scenes.length === 0).length;
+  const label = (group: (typeof days)[number]) => [
+    group.map((d) => [d.day.unit ? `${d.day.unit} ${d.number}` : String(d.number), d.day.label].filter(Boolean).join(' · ')).join(' + '),
+    group[0].day.date,
+  ].filter(Boolean).join(' · ');
+  const people = dayOutOfDays(days.map((group) => new Set(group.flatMap((d) => d.scenes.flatMap((scene) => scene.cast)))));
+  const empty = days.filter((group) => group.every((d) => d.scenes.length === 0)).length;
   const summary = days.length === 0
     ? t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') })
     : [
@@ -742,6 +782,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
+  { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },

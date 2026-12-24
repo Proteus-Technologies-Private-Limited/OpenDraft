@@ -13,9 +13,9 @@ import { t } from '../i18n';
 import { formatDate, formatTime } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { locationNamed } from './locationData';
-import { formatEighths } from './scriptReports';
-import { castFor, type ProductionContact } from './productionContacts';
-import type { ScheduledDay } from './shootingSchedule';
+import { formatEighths, shootDayTitle } from './scriptReports';
+import { castFor, crewFor, type ProductionContact } from './productionContacts';
+import { calendarDays, sceneLabel, scheduleUnits, unitKey, type ScheduledDay } from './shootingSchedule';
 
 /** A YYYY-MM-DD shoot date as the reader's language writes it, on that calendar day wherever they are. */
 export function shootDate(date: string): string {
@@ -31,7 +31,7 @@ export function callTime(time: string): string {
 
 /** The characters in cast-number order: the Day Out of Days order across the schedule. */
 export function castOrder(days: readonly ScheduledDay[]): string[] {
-  return dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast)))).map((p) => p.name);
+  return dayOutOfDays(calendarDays(days).map((group) => new Set(group.flatMap((d) => d.scenes.flatMap((s) => s.cast))))).map((p) => p.name);
 }
 
 export function callSheet(
@@ -39,14 +39,15 @@ export function callSheet(
 ): ReportTable[] {
   const day = days[index];
   const numbers = new Map(castOrder(days).map((name, i) => [name, i + 1]));
-  const name = day.day.label || t('messages:reports.schedule.dayN', { number: day.number });
+  const name = shootDayTitle(day);
+  const unitDays = days.filter((d) => unitKey(d.day.unit) === unitKey(day.day.unit)).length;
   const castNumbers = (cast: string[]) => cast.map((c) => numbers.get(c)).filter((n) => n !== undefined)
     .sort((a, b) => a - b).join(', ');
 
   const tables: ReportTable[] = [{
     title: t('messages:reports.callSheet.title', { day: name }),
     summary: [
-      t('messages:reports.callSheet.dayOf', { number: day.number, total: days.length }),
+      t('messages:reports.callSheet.dayOf', { number: day.number, total: unitDays }),
       shootDate(day.day.date),
       day.day.callTime ? t('messages:reports.callSheet.crewCall', { time: callTime(day.day.callTime) }) : '',
       t('messages:reports.callSheet.pages', { pages: formatEighths(day.eighths) }),
@@ -59,13 +60,13 @@ export function callSheet(
     rows: day.strips.map((strip) => (strip.kind === 'banner'
       ? [t('messages:reports.schedule.banner'), strip.text, '', '', '']
       : [
-        strip.scene.number, [strip.scene.prefix, strip.scene.location].filter(Boolean).join(' '),
+        sceneLabel(strip.scene), [strip.scene.prefix, strip.scene.location].filter(Boolean).join(' '),
         strip.scene.timeOfDay, formatEighths(strip.scene.eighths), castNumbers(strip.scene.cast),
       ])),
   }];
 
   const cast = [...new Set(day.scenes.flatMap((s) => s.cast))].sort((a, b) => (numbers.get(a) ?? 0) - (numbers.get(b) ?? 0));
-  const scenesOf = (c: string) => day.scenes.filter((s) => s.cast.includes(c)).map((s) => s.number).join(', ');
+  const scenesOf = (c: string) => day.scenes.filter((s) => s.cast.includes(c)).map(sceneLabel).join(', ');
   // The actor and phone columns appear once an actor is named for someone
   // called that day, so a sheet without them stays as narrow as before.
   const actors = cast.some((c) => {
@@ -86,7 +87,7 @@ export function callSheet(
 
   const places = new Map<string, string[]>();
   for (const s of day.scenes) {
-    if (s.location) places.set(s.location, [...(places.get(s.location) ?? []), s.number]);
+    if (s.location) places.set(s.location, [...(places.get(s.location) ?? []), sceneLabel(s)]);
   }
   tables.push({
     title: t('messages:reports.callSheet.locations'),
@@ -100,7 +101,7 @@ export function callSheet(
     }),
   });
 
-  const crew = contacts.filter((c) => c.department === 'crew' && (c.role.trim() || c.name.trim()));
+  const crew = crewFor(contacts, day.day.unit, scheduleUnits(days.map((d) => d.day))).filter((c) => (c.role.trim() || c.name.trim()));
   if (crew.length) {
     tables.push({
       title: t('messages:reports.callSheet.crew'),

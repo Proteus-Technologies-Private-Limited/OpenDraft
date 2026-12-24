@@ -303,7 +303,8 @@
         "pages": "Pages",
         "cast": "Distribution"
       },
-      "banner": "Bandeau"
+      "banner": "Bandeau",
+      "mainUnit": "Équipe principale"
     },
     "dayOutOfDays": {
       "label": "Jours de travail des comédiens (Day Out of Days)",
@@ -498,6 +499,24 @@
       "columns": {
         "scene": "Scène",
         "follows": "Après"
+      }
+    },
+    "departments": {
+      "label": "Dépouillement par département",
+      "description": "Ce que chaque département apporte à chaque scène, dans l’ordre de tournage. Choisissez un département pour exporter sa propre liste.",
+      "columns": {
+        "department": "Département",
+        "shootDay": "Jour de tournage"
+      },
+      "names": {
+        "art": "Décoration et ensemblier",
+        "costume": "Costumes",
+        "makeup": "Coiffure et maquillage",
+        "stunts": "Cascades et intimité",
+        "camera": "Caméra et machinerie",
+        "sound": "Son et musique",
+        "transport": "Transports",
+        "production": "Production"
       }
     }
   },

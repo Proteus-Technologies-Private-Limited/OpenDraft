@@ -4,11 +4,11 @@
  * round. Shared by a script's Reports (ReportsDialog) and a project's Series
  * Reports (SeriesReportsDialog); each says which reports it offers.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
-import { isFigure, reportCellText } from '../utils/scriptReports';
+import { isFigure, reportCellText, type ReportPart } from '../utils/scriptReports';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
 import { toLoadableUrl } from '../utils/imageAsset';
@@ -41,7 +41,10 @@ export interface ReportChoice {
   key: string;
   label: string;
   description?: string;
-  build: () => ReportTable | Promise<ReportTable>;
+  /** The report, or only one of its parts. */
+  build: (part?: string) => ReportTable | Promise<ReportTable>;
+  /** The parts it can be narrowed to, such as each department's; offered in a list above it. */
+  parts?: () => ReportPart[];
 }
 
 interface Props {
@@ -64,9 +67,17 @@ const PREVIEW_ROWS = 300;
 const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, pending, notice, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const [selected, setSelected] = useState(initial);
+  // The part chosen of each report that has parts, by the report's key; "" or none is all of it.
+  const [chosen, setChosen] = useState<Record<string, string>>({});
   const [table, setTable] = useState<ReportTable | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const parts = useMemo(
+    () => (pending ? [] : choices.find((c) => c.key === selected)?.parts?.() ?? []),
+    [choices, selected, pending],
+  );
+  const part = parts.some((p) => p.id === chosen[selected]) ? chosen[selected] : '';
 
   useEffect(() => {
     const choice = choices.find((c) => c.key === selected);
@@ -74,7 +85,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
     let cancelled = false;
     setError(null);
     Promise.resolve()
-      .then(() => choice.build())
+      .then(() => choice.build(part || undefined))
       .then((result) => { if (!cancelled) setTable(result); })
       .catch((err) => {
         console.error('[reports] could not build the report', err);
@@ -84,7 +95,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
         }
       });
     return () => { cancelled = true; };
-  }, [choices, selected, pending, t]);
+  }, [choices, selected, part, pending, t]);
 
   const exportAs = async (kind: 'csv' | 'pdf') => {
     if (!table) return;
@@ -143,6 +154,15 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
             {pending && <p className="reports-summary" role="status">{pending}</p>}
             {!pending && notice && <p className="reports-error">{notice}</p>}
             {error && <p className="reports-error" role="alert">{error}</p>}
+            {parts.length > 0 && (
+              <label className="reports-part">
+                <span>{t('reports.show')}</span>
+                <select value={part} onChange={(e) => setChosen({ ...chosen, [selected]: e.target.value })}>
+                  <option value="">{t('reports.everything')}</option>
+                  {parts.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </select>
+              </label>
+            )}
             {ready && (
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}

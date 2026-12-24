@@ -702,6 +702,9 @@
       "episode": "એપિસોડ",
       "episodes": "એપિસોડ",
       "locations": "લોકેશન"
+    },
+    "departments": {
+      "description": "શૂટિંગના ક્રમમાં દરેક એપિસોડના દરેક દૃશ્ય માટે કયો વિભાગ શું લાવશે."
     }
   },
   "projectRename": {

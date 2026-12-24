@@ -200,7 +200,9 @@
     "previewLimit": "Se muestran {{shown}} de {{total}} filas; la exportación las incluye todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagen"
+    "picture": "Imagen",
+    "show": "Mostrar",
+    "everything": "Todo"
   },
   "pdfExport": {
     "untitledScene": "Escena sin título",
@@ -710,7 +712,14 @@
     "notes": "Notas",
     "notesPlaceholder": "Citaciones, clima, aparcamiento, el hospital más cercano…",
     "none": "Ninguno.",
-    "moveToDay": "Mover a otro día…"
+    "moveToDay": "Mover a otro día…",
+    "unit": "Unidad",
+    "secondUnit": "2.ª unidad",
+    "allUnits": "Todas las unidades",
+    "scenesFrom": "Escenas de",
+    "thisScript": "Este guion",
+    "readingEpisode": "Leyendo el guion…",
+    "episodeFailed": "No se pudo leer “{{title}}”."
   },
   "budget": {
     "title": "Resumen de presupuesto",

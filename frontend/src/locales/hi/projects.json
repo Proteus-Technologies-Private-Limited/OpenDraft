@@ -702,6 +702,9 @@
       "episode": "एपिसोड",
       "episodes": "एपिसोड",
       "locations": "लोकेशन"
+    },
+    "departments": {
+      "description": "शूटिंग के क्रम में हर एपिसोड के हर सीन के लिए कौन-सा विभाग क्या लाएगा।"
     }
   },
   "projectRename": {

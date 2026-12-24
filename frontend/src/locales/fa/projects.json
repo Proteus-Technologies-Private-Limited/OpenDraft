@@ -702,6 +702,9 @@
       "episode": "قسمت",
       "episodes": "قسمت‌ها",
       "locations": "مکان‌ها"
+    },
+    "departments": {
+      "description": "آنچه هر بخش برای هر صحنه از همهٔ قسمت‌ها می‌آورد، به ترتیب فیلم‌برداری."
     }
   },
   "projectRename": {
