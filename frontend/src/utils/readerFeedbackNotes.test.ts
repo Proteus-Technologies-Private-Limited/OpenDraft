@@ -4,6 +4,7 @@ import { EditorState, type Transaction } from '@tiptap/pm/state';
 import { testExtensions, block, doc as jsonDoc } from '../test/screenplaySchema';
 import type { ReaderFeedback } from '../services/readerCopies';
 import { useEditorStore } from '../stores/editorStore';
+import { knownPeople, noteIsForPerson } from './noteThreads';
 import { addFeedbackNotes, addedFeedbackIds } from './readerFeedbackNotes';
 
 const schema = getSchema(testExtensions);
@@ -102,6 +103,25 @@ describe('addFeedbackNotes', () => {
     ]);
   });
 
+  it('says which words a note was on when only their paragraph is found', () => {
+    const start = 'word '.repeat(110);
+    const editor = editorOn(block('action', `${start}and the end has changed.`));
+    const kept = `${start.slice(0, 500)}…`;
+    addFeedbackNotes(editor, [said(0, kept, 'Cut?', { quote: 'the old ending', quote_start: 560 })], 1, labels);
+    expect(notes()[0].content).toBe('[the old ending] Cut?');
+    expect(marked(editor, notes()[0].id).from).toBe(1);
+  });
+
+  it("does not take a reader's name for a collaborator's", () => {
+    const editor = editorOn(...SCRIPT);
+    addFeedbackNotes(editor, [
+      said(6, 'Now.', '@Jane_Doe look', { name: 'Jane Doe' }), said(6, 'Now.', '@Jane_Doe', { name: 'Sam' }), said(null, null, 'Good', { name: 'Kim' }),
+    ], 6, labels);
+    expect(knownPeople([...notes(), ...generalNotes()], ['Writer'])).toEqual(['Writer']);
+    expect(noteIsForPerson(notes()[0], 'Jane Doe')).toBe(false);
+    expect(noteIsForPerson({ ...notes()[0], assignee: 'Jane Doe' }, 'Jane Doe')).toBe(true);
+  });
+
   it("puts a second reader's note on the same words under the first, and adds nothing twice", () => {
     const editor = editorOn(...SCRIPT);
     const items = [said(6, 'Now.', 'Strong'), said(6, 'Now.', 'Too short', { name: 'Ben' })];
@@ -109,7 +129,7 @@ describe('addFeedbackNotes', () => {
     expect(addFeedbackNotes(editor, items, 6, labels)).toEqual({ anchored: 1, general: 0 });
     expect(addFeedbackNotes(editor, items, 6, labels)).toEqual({ anchored: 0, general: 0 });
     expect(notes()).toHaveLength(1);
-    expect(notes()[0].replies).toMatchObject([{ author: 'Ben', content: 'Too short', createdAt: items[1].created_at }]);
+    expect(notes()[0].replies).toMatchObject([{ author: 'Ben', content: 'Too short', createdAt: items[1].created_at, readerFeedbackId: items[1].id }]);
     expect(addedFeedbackIds(notes())).toEqual(new Set(items.map((i) => i.id)));
   });
 

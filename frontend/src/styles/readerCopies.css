@@ -64,7 +64,7 @@
   display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
 }
 .reader-selection-bar button {
-  pointer-events: auto; max-width: 560px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  pointer-events: auto; user-select: none; -webkit-user-select: none; max-width: 560px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   background: var(--reader-accent-strong); border-color: var(--reader-accent-strong); color: #fff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }

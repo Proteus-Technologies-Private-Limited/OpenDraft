@@ -16,6 +16,30 @@ export function trimmedQuote(text: string, from: number, to: number): { text: st
   return quote ? { text: quote, start } : null;
 }
 
+/**
+ * Reports what is selected as it changes. A touch on the bar about a selection
+ * can clear that selection before the tap counts as a click, which would take
+ * the bar away under the finger, so from a press on the bar until the next
+ * press elsewhere the selection stays as last reported.
+ */
+export function watchReaderSelection(
+  paragraphText: (index: number) => string | undefined,
+  onChange: (selection: ReaderSelection | null) => void,
+): () => void {
+  let onBar = false;
+  const update = () => { if (!onBar) onChange(readerSelection(paragraphText)); };
+  const press = (e: Event) => {
+    onBar = e.target instanceof Element && !!e.target.closest('[data-selection-bar]');
+    update();
+  };
+  document.addEventListener('selectionchange', update);
+  document.addEventListener('pointerdown', press, true);
+  return () => {
+    document.removeEventListener('selectionchange', update);
+    document.removeEventListener('pointerdown', press, true);
+  };
+}
+
 /** What is selected now. A selection over several paragraphs counts as far as the end of its first. */
 export function readerSelection(paragraphText: (index: number) => string | undefined): ReaderSelection | null {
   const selection = window.getSelection();

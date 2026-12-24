@@ -16,6 +16,7 @@ import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './s
 import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
 import { noteAnchors } from './noteAnchors';
+import { isReaderNote, isReaderReply } from './noteThreads';
 import type { HealthFinding } from './scriptHealth';
 import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
@@ -78,7 +79,8 @@ export interface ReportNote {
   resolved?: boolean;
   resolvedBy?: string;
   resolvedAt?: string;
-  replies?: Array<{ author?: string; content?: string; createdAt?: string }>;
+  replies?: Array<{ author?: string; content?: string; createdAt?: string; readerFeedbackId?: string }>;
+  readerFeedbackIds?: string[];
 }
 
 export interface BuiltInReport {
@@ -611,8 +613,9 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     if (n && !people.has(n.toLowerCase())) people.set(n.toLowerCase(), n);
   };
   for (const n of notes) {
-    add(n.author); add(n.assignee); add(n.resolvedBy);
-    for (const r of repliesOf(n)) add(r.author);
+    if (!isReaderNote(n)) add(n.author);
+    add(n.assignee); add(n.resolvedBy);
+    for (const r of repliesOf(n)) if (!isReaderReply(r)) add(r.author);
   }
   return (text) => text.replace(/@(\S+)/g, (token, word: string) => {
     const trimmed = word.replace(/[.,;:!?)]+$/, '');
@@ -623,6 +626,10 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     return token;
   });
 }
+
+/** Who wrote it, marked when that is only the name a reader of a shared copy gave. */
+const writtenBy = (author: string | undefined, reader: boolean) =>
+  [author, reader && t('collab:notes.readerBadge')].filter(Boolean).join(' · ');
 
 /** A date as a report prints it: the day, which sorts as text. */
 const reportDate = (iso: string | undefined) => (iso ?? '').slice(0, 10);
@@ -676,10 +683,10 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
         : t('messages:reports.notes.resolved');
       if (note.resolvedAt) status = t('messages:reports.notes.resolvedAt', { status, date: reportDate(note.resolvedAt) });
     }
-    rows.push([String(n), entry.scene, entry.on, note.author ?? '', text(note.content), status, note.assignee ?? '', reportDate(note.createdAt)]);
+    rows.push([String(n), entry.scene, entry.on, writtenBy(note.author, isReaderNote(note)), text(note.content), status, note.assignee ?? '', reportDate(note.createdAt)]);
     repliesOf(note).forEach((r, k) => {
       replyCount++;
-      rows.push([`${n}.${k + 1}`, '', '', r.author ?? '', text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
+      rows.push([`${n}.${k + 1}`, '', '', writtenBy(r.author, isReaderReply(r)), text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
     });
   });
 

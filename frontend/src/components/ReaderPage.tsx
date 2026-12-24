@@ -18,7 +18,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { FaRegCommentDots } from 'react-icons/fa';
 import { ApiError } from '../services/api';
 import { errorCode, readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
-import { readerSelection, type ReaderSelection } from '../utils/readerSelection';
+import { watchReaderSelection, type ReaderSelection } from '../utils/readerSelection';
 import { PluginSlot } from './PluginSlot';
 import { useSlotFilled } from './pluginSlotPanels';
 import '../styles/readerCopies.css';
@@ -70,9 +70,7 @@ const ReaderPage: React.FC = () => {
 
   useEffect(() => {
     if (!copy) return;
-    const update = () => setSelected(readerSelection((index) => copy.blocks[index]?.text));
-    document.addEventListener('selectionchange', update);
-    return () => document.removeEventListener('selectionchange', update);
+    return watchReaderSelection((index) => copy.blocks[index]?.text, setSelected);
   }, [copy]);
 
   const openNote = (target: Target | null, words: { text: string; start: number } | null = null) => {
@@ -85,6 +83,7 @@ const ReaderPage: React.FC = () => {
     if (!selected || !copy) return;
     const { paragraph, text, start } = selected;
     openNote(paragraph, text === copy.blocks[paragraph]?.text.trim() ? null : { text, start });
+    setSelected(null);
     window.getSelection()?.removeAllRanges();
   };
 
@@ -199,7 +198,7 @@ const ReaderPage: React.FC = () => {
         {sent.has('script') && <span className="reader-block-sent">{t('readerPage.sentBadge')}</span>}
       </section>
       {selected && (
-        <div className="reader-selection-bar">
+        <div className="reader-selection-bar" data-selection-bar>
           {/* Kept from taking the focus, which would clear the selection it is about. */}
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={openSelected}>
             {t('readerPage.commentOn', { text: selected.text.length > 60 ? `${selected.text.slice(0, 60)}…` : selected.text })}

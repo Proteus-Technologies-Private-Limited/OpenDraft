@@ -12,7 +12,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Transaction } from '@tiptap/pm/state';
 import { isHiddenFromReaders, READER_CONTAINERS, type ReaderFeedback } from '../services/readerCopies';
 import { NOTE_COLORS, useEditorStore, type NoteInfo } from '../stores/editorStore';
-import { addNoteReply } from './noteThreads';
+import { addNoteReply, isReaderNote } from './noteThreads';
 import { BREAK_TYPE } from './nodeText';
 import { anchorNote, indexScript, locateText, stampNoteDate } from './pdfAnnotationNotes';
 
@@ -56,8 +56,11 @@ function blocksIn(doc: PMNode): Block[] {
 const isKeptAs = (text: string, kept: string) =>
   text === kept || (kept.length >= 500 && kept.endsWith('…') && text.startsWith(kept.slice(0, -1)));
 
-/** Where the reader's words are in the script, or null when they are gone. */
-function locate(doc: PMNode, blocks: Block[], item: ReaderFeedback, paragraphs: number): Range | null {
+/**
+ * Where the reader's words are in the script, or null when they are gone.
+ * `whole` when only their paragraph was found, not the words selected in it.
+ */
+function locate(doc: PMNode, blocks: Block[], item: ReaderFeedback, paragraphs: number): (Range & { whole: boolean }) | null {
   const { paragraph, paragraph_text: kept, quote } = item;
   if (paragraph === null || !kept) return null;
 
@@ -69,12 +72,13 @@ function locate(doc: PMNode, blocks: Block[], item: ReaderFeedback, paragraphs: 
     const { text, pos } = blocks[best];
     let start = 0;
     let end = text.length;
+    let whole = true;
     if (quote) {
       const at = item.quote_start ?? -1;
       const found = at >= 0 && text.startsWith(quote, at) ? at : text.indexOf(quote);
-      if (found >= 0) [start, end] = [found, found + quote.length];
+      if (found >= 0) [start, end, whole] = [found, found + quote.length, false];
     }
-    return { from: pos[start], to: pos[end - 1] + 1 };
+    return { from: pos[start], to: pos[end - 1] + 1, whole };
   }
 
   // The paragraph was rewritten: the selected words, or what is left of it.
@@ -83,7 +87,7 @@ function locate(doc: PMNode, blocks: Block[], item: ReaderFeedback, paragraphs: 
     if (!text || text.trim().split(/\s+/).length < MIN_WORDS) continue;
     const hit = locateText(index, text, paragraphs > 1 ? paragraph / (paragraphs - 1) : 0);
     if (hit && index.pos[hit.start] >= 0 && index.pos[hit.end - 1] >= 0) {
-      return { from: index.pos[hit.start], to: index.pos[hit.end - 1] + 1 };
+      return { from: index.pos[hit.start], to: index.pos[hit.end - 1] + 1, whole: text !== quote };
     }
   }
   return null;
@@ -100,7 +104,7 @@ function readerNoteAt(tr: Transaction, range: Range): NoteInfo | undefined {
   let found: NoteInfo | undefined;
   tr.doc.nodesBetween(range.from, range.to, (node) => {
     const id = node.marks.find((m) => m.type.name === 'scriptNote')?.attrs.noteId;
-    found ??= notes.find((n) => n.id === id && n.readerFeedbackIds?.length);
+    found ??= notes.find((n) => n.id === id && isReaderNote(n));
     return !found;
   });
   return found;
@@ -130,14 +134,16 @@ export function addFeedbackNotes(
     const note = { color: COLOR.name, author, readerFeedbackIds: [item.id] };
     const quoted = item.quote ?? item.paragraph_text;
     const range = locate(doc, blocks, item, paragraphs);
-    const id = range && anchorNote(tr, doc, range, COLOR, { ...note, content: item.text });
+    const id = range && anchorNote(tr, doc, range, COLOR, {
+      ...note, content: item.quote && range.whole ? labels.about(item.quote, item.text) : item.text,
+    });
     const covering = range && !id ? readerNoteAt(tr, range) : undefined;
     if (id) {
       stampNoteDate('notes', id, item.created_at);
       anchored++;
     } else if (covering) {
       store.updateNote(covering.id, {
-        ...addNoteReply(covering, author, item.quote ? labels.about(item.quote, item.text) : item.text, new Date(item.created_at)),
+        ...addNoteReply(covering, author, item.quote ? labels.about(item.quote, item.text) : item.text, new Date(item.created_at), item.id),
         readerFeedbackIds: [...(covering.readerFeedbackIds ?? []), item.id],
       });
       anchored++;

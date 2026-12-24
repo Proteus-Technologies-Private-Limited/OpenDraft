@@ -71,6 +71,7 @@ def test_feedback_can_be_on_words_of_a_paragraph_or_the_whole_script(client):
     {"paragraph": 1, "quote": "spoon"},
     {"quote": "knife"},
     {"paragraph": 1, "quote": ""},
+    {"paragraph": 1, "quote": " "},
     {"paragraph": 1, "quote": "x" * (copies.MAX_QUOTED + 1)},
     {"paragraph": 1, "quote": "knife", "quote_start": -1},
 ])

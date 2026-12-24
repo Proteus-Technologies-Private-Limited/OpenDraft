@@ -5059,6 +5059,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   color: var(--fd-accent);
   white-space: nowrap;
 }
+.note-reader-badge { margin-inline-end: 5px; }
 .note-item-fn-badge.muted {
   border-color: var(--fd-border);
   color: var(--fd-text-muted);

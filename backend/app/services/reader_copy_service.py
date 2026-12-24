@@ -644,7 +644,7 @@ def add_feedback(
                 raise ReaderCopyError("No such paragraph.")
             block = blocks[paragraph]
         paragraph_text = str(block.get("text") or "") if block else None
-        if quote and quote not in (paragraph_text or ""):
+        if quote is not None and (not quote.strip() or quote not in (paragraph_text or "")):
             raise ReaderCopyError("The selected words are not in this paragraph.")
         count = meta.get("feedback_count", 0)
         if count >= MAX_FEEDBACK_PER_COPY:
