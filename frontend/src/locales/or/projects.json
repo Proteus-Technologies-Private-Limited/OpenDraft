@@ -486,6 +486,8 @@
       "_beats": "ବିଟ୍",
       "_beatColumns": "ବିଟ୍ ବୋର୍ଡ ସ୍ତମ୍ଭ",
       "_plotlines": "ପ୍ଲଟ୍‌ଲାଇନ୍",
+      "_drafts": "ଡ୍ରାଫ୍ଟ",
+      "_currentDraft": "ବର୍ତ୍ତମାନର ଡ୍ରାଫ୍ଟ",
       "_revisionHistory": "ସଂଶୋଧନ ଇତିହାସ",
       "_titlePage": "ଶୀର୍ଷକ ପୃଷ୍ଠା",
       "setting": "ସ୍କ୍ରିପ୍ଟ ସେଟିଂ"

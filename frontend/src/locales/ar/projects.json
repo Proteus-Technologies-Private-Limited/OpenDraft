@@ -550,6 +550,8 @@
       "_beats": "نقطة درامية",
       "_beatColumns": "عمود في لوحة النقاط الدرامية",
       "_plotlines": "خط درامي",
+      "_drafts": "مسودة",
+      "_currentDraft": "المسودة الحالية",
       "_revisionHistory": "سجل المراجعات",
       "_titlePage": "صفحة العنوان",
       "setting": "إعداد النص"

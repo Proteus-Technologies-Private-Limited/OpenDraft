@@ -17,6 +17,7 @@
  * without awaiting anything.
  */
 import type { JSONContent } from '@tiptap/react';
+import { storedDraftBlocks } from './draftTree';
 
 /** One image that still has to be turned into a project asset. */
 export interface ImagePromotion {
@@ -37,7 +38,7 @@ function isDataUrl(value: unknown): value is string {
  *
  * Mirrors the traversal in `collectAssetRefs` (services/snapshotAssets), so the
  * title-page node — and any container node added later — is covered without a
- * second list to maintain.
+ * second list to maintain. The script's stored drafts are walked too.
  */
 function walkNodes(
   content: unknown,
@@ -55,6 +56,7 @@ function walkNodes(
     if (Array.isArray(node.content)) node.content.forEach(walk);
   };
   walk(content as JSONContent);
+  storedDraftBlocks(content).forEach(walk);
 }
 
 /** Every scratch blob this payload depends on. Drives the sweeper's keep-set. */

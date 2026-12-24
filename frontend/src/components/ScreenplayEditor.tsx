@@ -185,6 +185,7 @@ import { Grammar, grammarPluginKey } from '../editor/extensions/Grammar';
 import { spellChecker, BUILTIN_LANGUAGE } from '../editor/spellchecker';
 import { grammarIgnore } from '../editor/grammar/grammarIgnore';
 import { buildSaveContent as buildSaveContentShared, stripSaveMetadata } from '../utils/saveContent';
+import { readDraftTree } from '../utils/draftTree';
 import { onScriptLanguagesChange } from '../editor/spellcheckLanguages';
 import { hydrateEditorStoresFromContent } from '../utils/hydrateStores';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile } from '../utils/scriptProfile';
@@ -3399,6 +3400,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDraftTree(null);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
     store.setGeneralNotes([]);
@@ -3978,6 +3980,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
+        state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
         state.grammarCheckEnabled === prev.grammarCheckEnabled
@@ -4499,6 +4502,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setSceneFieldSetup(null);
+          store.setDraftTree(readDraftTree(content));
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
           store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5193,6 +5197,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
+        store.setDraftTree(readDraftTree(content));
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
         usePluginDataStore.getState().setAll(normalizePluginData((content as Record<string, unknown> | null | undefined)?._pluginData));

@@ -283,6 +283,32 @@
     "unknownError": "bilinmeyen hata",
     "diffError": "Fark yüklenirken hata: {{message}}"
   },
+  "drafts": {
+    "title": "Taslaklar",
+    "intro": "Bu senaryonun tüm taslakları ve geçişleri senaryonun içinde saklanır. Düzenlediğiniz, yazdırdığınız ve dışa aktardığınız, geçerli olandır. Yeni bir taslak veya geçiş, seçili olanın kopyası olarak başlar.",
+    "draftName": "Taslak {{n}}",
+    "passName": "Geçiş {{n}}",
+    "unnamed": "Adsız taslak",
+    "current": "Geçerli",
+    "basedOn": "kaynak: {{name}}",
+    "words": "Sözcük: {{n}}",
+    "show": "{{name}} taslağını yan yana göster",
+    "workOn": "Bu taslakta çalış",
+    "newDraft": "Yeni taslak",
+    "newPass": "Yeni geçiş",
+    "nameLabel": "Taslak adı",
+    "deleteConfirm": "“{{name}}” silinsin mi? Diğer taslaklar olduğu gibi kalır. Bu işlem geri alınamaz.",
+    "linkScroll": "Birlikte kaydır",
+    "showChanges": "Değişiklikleri göster",
+    "pickDrafts": "Burada göstermek için bir taslağı işaretleyin.",
+    "added": "Eklendi",
+    "cut": "Çıkarıldı",
+    "changed": "Değiştirildi",
+    "switched": "Artık “{{name}}” üzerinde çalışıyorsunuz",
+    "failed": "Bu taslak açılamadı: {{message}}",
+    "liveSession": "Canlı oturum sırasında taslak değiştiremezsiniz, çünkü bu herkesin metnini değiştirir.",
+    "fileNote": "Bu dosyanın biçimi yalnızca bir taslak tutar. Diğerlerini saklamak için senaryoyu bir projeye ya da OpenDraft (.odraft) dosyası olarak kaydedin."
+  },
   "diff": {
     "element": {
       "sceneHeading": "Sahne",

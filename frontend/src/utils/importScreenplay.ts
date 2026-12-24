@@ -226,6 +226,7 @@ export function resetStoresForImport(): void {
   store.setProductionContacts([]);
   store.setSceneFieldSetup(null);
   store.setSceneLetters(false);
+  store.setDraftTree(null);
   store.setVisualBoards([]);
   store.setBeatArrangeMode('auto');
   store.setNotes([]);

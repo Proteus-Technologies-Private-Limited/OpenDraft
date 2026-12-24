@@ -1,0 +1,68 @@
+/* File → Versions → Drafts (components/DraftsDialog.tsx). */
+/* Over the panels that slide in on a narrow screen, as a dialog is. */
+.script-diff-overlay.drafts-overlay { z-index: 3500; }
+.drafts-title { margin: 0; margin-inline-end: auto; font-size: 15px; font-weight: 600; }
+.drafts-body { flex: 1; display: flex; min-height: 0; }
+.drafts-side {
+  width: 300px; flex-shrink: 0; overflow-y: auto; padding: 12px;
+  background: var(--fd-navigator-bg); border-inline-end: 1px solid var(--fd-border);
+}
+.drafts-note { margin: 0 0 10px; font-size: 12px; line-height: 1.45; color: var(--fd-text-muted); }
+.drafts-warning { color: var(--fd-text); border-inline-start: 3px solid #f59e0b; padding-inline-start: 8px; }
+.drafts-list { list-style: none; margin: 0; padding: 0; }
+.drafts-row {
+  display: flex; align-items: center; gap: 6px; border-radius: 4px;
+  padding: 2px 6px; margin-inline-start: calc(var(--draft-depth) * 18px);
+}
+.drafts-row.selected { background: var(--fd-overlay-light); }
+.drafts-name {
+  flex: 1; min-width: 0; padding: 5px 0; border: none; background: none;
+  color: var(--fd-text); text-align: start; cursor: pointer; font: inherit;
+}
+.drafts-name-text { display: flex; align-items: center; gap: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.drafts-meta { display: block; font-size: 11px; color: var(--fd-text-muted); }
+.drafts-rename { flex: 1; min-width: 0; }
+.drafts-current {
+  flex-shrink: 0; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600;
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
+}
+.drafts-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.drafts-actions .dialog-btn { height: auto; min-height: 30px; padding: 4px 12px; font-size: 12px; }
+
+.drafts-panes { flex: 1; min-width: 0; display: flex; overflow-x: auto; }
+.drafts-empty { margin: auto; color: var(--fd-text-muted); }
+.drafts-pane { flex: 1 1 0; min-width: 280px; display: flex; flex-direction: column; }
+.drafts-pane + .drafts-pane { border-inline-start: 1px solid var(--fd-border); }
+.drafts-pane-title {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px;
+  font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--fd-border);
+}
+/* offsetTop of a line is its place in this scroller. */
+.drafts-pane-text {
+  position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0 40vh;
+  background: #fff; color: #222; overflow-anchor: none;
+  font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.25;
+}
+.draft-line { position: relative; padding: 0 16px 0 28px; border-left: 3px solid transparent; }
+/* No top: it stays level with the first line of the text it marks. */
+.draft-line-mark { position: absolute; left: 8px; font-weight: 700; color: #444; }
+.draft-line-added { background: rgba(16, 185, 129, 0.12); border-left-color: #10b981; }
+.draft-line-cut { background: rgba(239, 68, 68, 0.1); border-left-color: #ef4444; }
+.draft-line-changed { background: rgba(245, 158, 11, 0.1); border-left-color: #f59e0b; }
+.draft-line-moved { background: rgba(59, 130, 246, 0.1); border-left-color: #3b82f6; }
+.drafts-pane-text .word-removed { color: #6b1f1f; }
+
+.draft-el { padding-top: 1em; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.draft-el-sceneHeading { padding-top: 2em; font-weight: 700; text-transform: uppercase; }
+.draft-el-character { margin-left: 33%; text-transform: uppercase; }
+.draft-el-dialogue, .draft-el-parenthetical, .draft-el-lyrics { padding-top: 0; margin-left: 17%; margin-right: 17%; }
+.draft-el-parenthetical { margin-left: 25%; }
+.draft-el-transition { text-align: right; text-transform: uppercase; }
+.draft-el-newAct, .draft-el-endOfAct { text-align: center; text-transform: uppercase; }
+.draft-el-shot { text-transform: uppercase; }
+
+@media (max-width: 760px) {
+  .drafts-body { flex-direction: column; }
+  .drafts-side { width: auto; max-height: 42%; border-inline-end: none; border-bottom: 1px solid var(--fd-border); }
+  .drafts-pane { min-width: 240px; }
+}

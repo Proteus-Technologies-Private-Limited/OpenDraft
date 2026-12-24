@@ -22,6 +22,7 @@ import { spellChecker } from '../editor/spellchecker';
 import { grammarIgnore } from '../editor/grammar/grammarIgnore';
 import { currentPluginData } from '../stores/pluginDataStore';
 import { hasPluginData } from './pluginData';
+import { draftTreeMetadata } from './draftTree';
 
 /**
  * Every `_`-prefixed key `buildSaveContent` writes. Used to separate app
@@ -45,6 +46,9 @@ export const SAVE_METADATA_KEYS = [
   '_productionContacts',
   '_sceneFields',
   '_sceneFilters',
+  '_drafts',
+  '_draftBlocks',
+  '_currentDraft',
   '_templateId',
   '_templateSnapshot',
   '_sourceFidelity',
@@ -105,6 +109,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.
     ...(store.sceneFieldSetup ? { _sceneFields: store.sceneFieldSetup } : {}),
     ...(store.savedSceneFilters.length ? { _sceneFilters: store.savedSceneFilters } : {}),
+    ...draftTreeMetadata(store.draftTree),
     ...(store.sourceFidelity ? { _sourceFidelity: store.sourceFidelity } : {}),
     _templateId: tplStore.activeTemplateId,
     ...(template != null ? { _templateSnapshot: template } : {}),

@@ -31,6 +31,7 @@ import type { JSONContent } from '@tiptap/core';
 import { prepareReviewSave, restoreReviewContent, REVIEW_SNAPSHOT_KEY } from './reviewSave';
 import { jsonBlockText } from './nodeText';
 import { PLUGIN_DATA_KEY } from './pluginData';
+import { DRAFT_BLOCKS_KEY } from './draftTree';
 
 export type ScriptContent = Record<string, unknown>;
 export type MergeSide = 'device' | 'cloud';
@@ -551,6 +552,9 @@ function mergeMetadata(
   keys.delete('content');
   for (const key of keys) {
     const bv = base?.[key], dv = device[key], cv = cloud[key];
+    // The lines the stored drafts share. One side may have dropped a line the
+    // other side's drafts still use, so both sides' lines are kept.
+    if (key === DRAFT_BLOCKS_KEY) { out[key] = { ...(cv as object | undefined), ...(dv as object | undefined) }; continue; }
     if (same(dv, cv)) { if (dv !== undefined) out[key] = dv; continue; }
     // Not counted as changes: an editor writes default settings on its first
     // save, and the count the writer sees is of changes to the script itself.

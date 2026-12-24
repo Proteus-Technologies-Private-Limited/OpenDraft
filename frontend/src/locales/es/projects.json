@@ -502,6 +502,8 @@
       "_beats": "Beat de la historia",
       "_beatColumns": "Columna del tablero de beats",
       "_plotlines": "Línea argumental",
+      "_drafts": "Borrador",
+      "_currentDraft": "Borrador actual",
       "_revisionHistory": "Historial de revisiones",
       "_titlePage": "Portada",
       "setting": "Ajuste del guion"
