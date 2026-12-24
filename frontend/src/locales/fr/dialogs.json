@@ -174,6 +174,50 @@
     "failed": "Impossible de créer le dossier de présentation : {{message}}",
     "save": "Enregistrer le PDF…"
   },
+  "coverage": {
+    "title": "Fiche de lecture",
+    "intro": "Une fiche de lecture de ce scénario, remplie avec ce que le scénario et son projet indiquent déjà. Ce que vous laissez vide n’apparaît pas dans la fiche.",
+    "keptNote": "La fiche est conservée dans le scénario : vos collaborateurs et toute personne à qui vous envoyez le fichier du scénario peuvent la lire.",
+    "notKeptNote": "Vous ne pouvez pas modifier ce scénario : la fiche n’y est pas conservée. Enregistrez-la dans un fichier avant de fermer.",
+    "keepFailed": "La fiche n’a pas pu être conservée dans le scénario. Enregistrez-la dans un fichier avant de fermer.",
+    "format": "Format",
+    "draft": "Version",
+    "setting": "Cadre",
+    "period": "Époque",
+    "reader": "Lecteur",
+    "date": "Date",
+    "comments": "Commentaires",
+    "commentsHint": "Ce qui fonctionne, ce qui ne fonctionne pas, et pourquoi",
+    "ratings": "Évaluation",
+    "area": {
+      "premise": "Prémisse",
+      "structure": "Structure",
+      "character": "Personnages",
+      "dialogue": "Dialogues",
+      "pacing": "Rythme",
+      "marketability": "Potentiel commercial"
+    },
+    "rating": {
+      "excellent": "Excellent",
+      "good": "Bon",
+      "fair": "Moyen",
+      "poor": "Faible",
+      "none": "Non évalué"
+    },
+    "scriptVerdict": "Avis sur le scénario",
+    "writerVerdict": "Avis sur l’auteur",
+    "verdict": {
+      "pass": "Refuser",
+      "consider": "À considérer",
+      "recommend": "Recommander",
+      "none": "Non décidé"
+    },
+    "includeCharacters": "Lister les personnages principaux",
+    "clear": "Vider la fiche",
+    "clearConfirm": "Vider cette fiche ? Vos évaluations, commentaires et avis seront retirés du scénario.",
+    "saveWord": "Enregistrer en Word…",
+    "failed": "Impossible de créer la fiche de lecture : {{message}}"
+  },
   "submission": {
     "title": "Dossier d’envoi",
     "intro": "Ce que demande en général une prise de contact : le scénario en PDF, un résumé d’une page et une lettre de présentation, enregistrés ensemble dans un fichier ZIP.",

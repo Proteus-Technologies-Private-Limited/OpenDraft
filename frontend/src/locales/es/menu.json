@@ -198,6 +198,8 @@
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
     "exportPitch": "Documento de pitch…",
     "exportPitchTip": "El proyecto en unas pocas páginas apaisadas para enviar o presentar: logline, historia, personajes con sus fotos y el autor",
+    "exportCoverage": "Informe de lectura…",
+    "exportCoverageTip": "El informe de un lector sobre el guion: logline, sinopsis, comentarios, tabla de valoraciones y Rechazar, Considerar o Recomendar",
     "subtitlesSrt": "Subtítulos (.srt)",
     "subtitlesVtt": "Subtítulos (.vtt)",
     "subtitlesTip": "Cada línea hablada como subtítulo con tiempos: de la duración de las filas en un guion AV, de la estimación de duración en un guion",

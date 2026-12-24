@@ -170,6 +170,50 @@
     "failed": "Sunum dosyası oluşturulamadı: {{message}}",
     "save": "PDF olarak kaydet…"
   },
+  "coverage": {
+    "title": "Senaryo Değerlendirme Raporu",
+    "intro": "Bu senaryo için, senaryoda ve projede zaten yazanlarla doldurulmuş bir okur raporu. Boş bıraktıklarınız rapora girmez.",
+    "keptNote": "Rapor senaryonun içinde saklanır; ortak çalışanlar ve senaryo dosyasını gönderdiğiniz herkes okuyabilir.",
+    "notKeptNote": "Bu senaryoyu düzenleyemediğiniz için rapor içinde saklanmaz. Kapatmadan önce raporu bir dosyaya kaydedin.",
+    "keepFailed": "Rapor senaryoda saklanamadı. Kapatmadan önce bir dosyaya kaydedin.",
+    "format": "Biçim",
+    "draft": "Taslak",
+    "setting": "Mekân",
+    "period": "Dönem",
+    "reader": "Okur",
+    "date": "Tarih",
+    "comments": "Yorumlar",
+    "commentsHint": "Neler işliyor, neler işlemiyor ve neden",
+    "ratings": "Puanlama",
+    "area": {
+      "premise": "Fikir",
+      "structure": "Yapı",
+      "character": "Karakterler",
+      "dialogue": "Diyalog",
+      "pacing": "Tempo",
+      "marketability": "Ticari potansiyel"
+    },
+    "rating": {
+      "excellent": "Mükemmel",
+      "good": "İyi",
+      "fair": "Orta",
+      "poor": "Zayıf",
+      "none": "Puanlanmadı"
+    },
+    "scriptVerdict": "Senaryo kararı",
+    "writerVerdict": "Yazar kararı",
+    "verdict": {
+      "pass": "Ret",
+      "consider": "Değerlendir",
+      "recommend": "Tavsiye et",
+      "none": "Karar verilmedi"
+    },
+    "includeCharacters": "Ana karakterleri listele",
+    "clear": "Raporu Temizle",
+    "clearConfirm": "Bu rapor temizlensin mi? Puanlarınız, yorumlarınız ve kararlarınız senaryodan kaldırılır.",
+    "saveWord": "Word Olarak Kaydet…",
+    "failed": "Değerlendirme raporu oluşturulamadı: {{message}}"
+  },
   "submission": {
     "title": "Gönderim paketi",
     "intro": "Bir başvurunun genelde istediği: PDF olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP dosyasında.",

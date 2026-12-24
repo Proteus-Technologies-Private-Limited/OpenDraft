@@ -4121,6 +4121,15 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .submission-resume-row > :nth-child(6) { grid-area: remove; }
 }
 
+/* File → Export → Script Coverage: the ratings grid, and the long texts
+   under the submission dialog's two columns. */
+.coverage-grid { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--fd-text); }
+.coverage-grid th, .coverage-grid td { border: 1px solid var(--fd-border); padding: 0 4px; text-align: center; }
+.coverage-grid thead th { padding: 6px 4px; font-weight: 600; }
+.coverage-grid tbody th { padding: 0 8px; font-weight: 400; text-align: start; }
+.coverage-grid td label { display: flex; align-items: center; justify-content: center; min-height: 30px; cursor: pointer; }
+.coverage-texts { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
 /* Tools → Character Name Ideas… */
 .name-ideas-note, .name-ideas-source { margin: 0; color: var(--fd-text-muted); font-size: 12px; }
 .name-ideas-dialog { width: min(520px, 94vw); }

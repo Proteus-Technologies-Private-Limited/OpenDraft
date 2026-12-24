@@ -193,6 +193,8 @@
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "exportPitch": "Sunum Dosyası…",
     "exportPitchTip": "Proje, göndermek ya da sunmak için birkaç yatay sayfada: logline, hikâye, fotoğraflarıyla karakterler ve yazar",
+    "exportCoverage": "Senaryo Değerlendirme Raporu…",
+    "exportCoverageTip": "Senaryo için okur raporu: logline, özet, yorumlar, puan tablosu ve Ret, Değerlendir ya da Tavsiye et kararı",
     "subtitlesSrt": "Altyazı (.srt)",
     "subtitlesVtt": "Altyazı (.vtt)",
     "subtitlesTip": "Her konuşma satırı zamanlı altyazı olarak: AV metninde satır sürelerinden, senaryoda süre tahmininden",
