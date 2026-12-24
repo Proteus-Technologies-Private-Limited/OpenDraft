@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright, expect
 
 DIST = os.environ.get("OPENDRAFT_DIST")
 BASE = "http://opendraft.test" if DIST else os.environ.get("OPENDRAFT_TEST_URL", "http://127.0.0.1:5173").rstrip("/")
+ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).parent / "output" / "highlight-toggle"
 OUT.mkdir(parents=True, exist_ok=True)
 results = []
@@ -108,6 +109,7 @@ def main():
         def on_and_off():
             start()
             expect(button).to_have_attribute("aria-pressed", "false")
+            assert arrow.bounding_box()["width"] >= 24, "the arrow is too small to click"
             button.click()
             same(YELLOW)
             expect(button).to_have_attribute("aria-pressed", "true")
@@ -175,6 +177,23 @@ def main():
             picker.get_by_role("button", name="No highlight").click()
             same(OFF)
 
+        def accessible():
+            """The rules the accessibility job applies, on the editor and with the colours open."""
+            # Page zoom is locked on purpose, so that rule is off, as in accessibility/regressions.py.
+            start()
+            page.add_script_tag(path=str(ROOT / "frontend/node_modules/axe-core/axe.min.js"))
+            for opened in (False, True):
+                if opened:
+                    arrow.click()
+                    expect(picker).to_be_visible()
+                found = page.evaluate("""async () => (await axe.run(document, {runOnly: {type: 'tag',
+                    values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
+                    rules: {'meta-viewport': {enabled: false}}}))
+                    .violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(' ')).slice(0, 5)])""")
+                assert not found, f"colours open: {opened}: {found}"
+            page.keyboard.press("Escape")
+            expect(picker).to_have_count(0)
+
         def remembered():
             page.reload()
             load(page)
@@ -188,6 +207,7 @@ def main():
         check("keyboard shortcut toggles", shortcut)
         check("Format > Style > Highlight toggles", format_menu)
         check("arrow: pick a colour, reuse it, No highlight", colours)
+        check("meets the accessibility rules, colours open or closed", accessible)
         check("the colour is remembered after a reload", remembered)
 
         phone = open_app(browser, errors, viewport={"width": 390, "height": 780}, has_touch=True, is_mobile=True,

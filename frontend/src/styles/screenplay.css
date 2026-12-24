@@ -853,7 +853,7 @@ body {
 .toolbar-btn-text { width: auto; padding: 0 8px; font-size: 11px; }
 /* The highlighter and the arrow to its colours, drawn as a pair. */
 .toolbar-highlight { display: flex; align-items: center; }
-.toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more { width: 15px; padding: 0; font-size: 9px; }
+.toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more { width: 24px; padding: 0; font-size: 9px; } /* 24px: the least WCAG 2.2 allows */
 .toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more svg { width: 1em; height: 1em; }
 @media (pointer: coarse) {
   .toolbar-highlight.toolbar-highlight .toolbar-btn.toolbar-btn-more { width: 30px; font-size: 13px; }
