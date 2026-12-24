@@ -440,6 +440,21 @@
         "singers": "Söyleyen"
       }
     },
+    "episodes": {
+      "label": "Bölümler",
+      "description": "Her bölüm; süresi, kancaları ve ne zaman geldikleri, ücretsiz mi ücretli mi olduğu",
+      "summary": "Bölümler: {{episodes}} · Kancasız: {{missing}} · Ödeme duvarından önce ücretsiz: {{free}}",
+      "summaryNoPaywall": "Bölümler: {{episodes}} · Kancasız: {{missing}} · Ödeme duvarı işaretlenmedi",
+      "columns": {
+        "episode": "Bölüm",
+        "hooks": "Kancalar",
+        "access": "Erişim"
+      },
+      "free": "Ücretsiz",
+      "paid": "Ücretli",
+      "noHook": "Kanca işaretlenmedi",
+      "beforeFirst": "İlk bölümden önce"
+    },
     "characterArcs": {
       "label": "Karakter yayları",
       "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
@@ -488,7 +503,9 @@
   },
   "sprint": {
     "finished_one": "Sprint bitti — {{count}} sözcük yazıldı.",
-    "finished_other": "Sprint bitti — {{count}} sözcük yazıldı."
+    "finished_other": "Sprint bitti — {{count}} sözcük yazıldı.",
+    "breakTime": "Sprint {{round}}/{{rounds}} bitti. Mola zamanı.",
+    "nextRound": "Mola bitti. Sprint {{round}}/{{rounds}} başladı."
   },
   "recovery": {
     "tooLarge": "Bu belge çökmeye karşı korunamayacak kadar büyük. Otomatik kayıt devralsın diye kitaplığınıza kaydedin.",

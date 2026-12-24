@@ -3,7 +3,9 @@
  */
 
 import type { FormattingElementRule } from '../formattingTypes';
-import { TITLE_PAGE_ELEMENTS, titlePageRuleId, AV_BLOCK_RULE_ID } from '../formattingTypes';
+import {
+  TITLE_PAGE_ELEMENTS, titlePageRuleId, AV_BLOCK_RULE_ID, TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL,
+} from '../formattingTypes';
 
 /** Build a rule from defaults + overrides — same shape as industryStandardTemplate.ts. */
 export function rule(
@@ -60,6 +62,35 @@ export function avBlockRule(enabled = true): Record<string, FormattingElementRul
       // pointing at itself reads as a flow that loops. `action` is inert and
       // every format has one.
       ...rule(AV_BLOCK_RULE_ID, 'AV Columns (Two Column)', true, { nextOnEnter: 'action' }),
+      enabled,
+    },
+  };
+}
+
+/**
+ * A text message: one paragraph a message, the sender's name first
+ * ("MAYA: Where are you?"), so an exchange reads down the page without a
+ * character cue for words nobody says. Script and prose guides agree on
+ * italics to set it apart from the action; scripts put it in the dialogue
+ * column, prose insets it half an inch on both sides.
+ *
+ * Its column is honoured by pagination and the exports: see templateColumns
+ * in utils/speechBeside.
+ */
+export function textMessageRule(
+  layout: 'script' | 'prose' = 'script', enabled = true,
+): Record<string, FormattingElementRule> {
+  return {
+    [TEXT_MESSAGE_ID]: {
+      ...rule(TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL, false, {
+        italic: true,
+        ...(layout === 'prose'
+          ? { leftIndent: 2.00, rightIndent: 7.00 }
+          : { leftIndent: 2.50, rightIndent: 6.00, marginTop: 12 }),
+        nextOnEnter: TEXT_MESSAGE_ID,
+        nextOnTab: 'action',
+        placeholder: 'NAME: Message...',
+      }),
       enabled,
     },
   };

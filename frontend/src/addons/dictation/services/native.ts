@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { t } from '../../../i18n';
 import type { RecognitionCallbacks, RecognitionSession } from './recognition';
 
-export async function startNativeRecognition(language: string, callbacks: RecognitionCallbacks, signal: AbortSignal): Promise<RecognitionSession> {
+export async function startNativeRecognition(language: string, callbacks: RecognitionCallbacks, signal: AbortSignal, names: readonly string[] = []): Promise<RecognitionSession> {
   if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
   const id = crypto.randomUUID();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -29,7 +29,7 @@ export async function startNativeRecognition(language: string, callbacks: Recogn
   };
   signal.addEventListener('abort', cancel, { once: true });
   try {
-    await invoke('dictation_native_start', { id, language });
+    await invoke('dictation_native_start', { id, language, names });
     if (signal.aborted) {
       // The start IPC can finish after the earlier cancellation IPC.
       await invoke('dictation_native_cancel', { id }).catch(() => {});

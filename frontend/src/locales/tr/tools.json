@@ -535,7 +535,20 @@
       "minutes_one": "{{count}} dakika",
       "minutes_other": "{{count}} dakika",
       "start": "Sprinti başlat",
-      "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz"
+      "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz",
+      "custom": "Özel süre…",
+      "until": "Belirli bir saate kadar…",
+      "customMinutes": "Dakika olarak süre",
+      "endTime": "Bitiş saati",
+      "lasts": "Süre: {{length}}",
+      "break": "Sprintler arasında mola",
+      "noBreak": "Yok",
+      "count": "Sprint sayısı",
+      "sound": "Süre dolduğunda ses çal",
+      "breakShort": "Mola",
+      "onBreak": "Mola veriliyor. Sıradaki sprint: {{round}}/{{rounds}}.",
+      "roundOf": "Sprint {{round}}/{{rounds}}",
+      "skipBreak": "Molayı atla"
     },
     "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz.",
     "draft": {
@@ -963,7 +976,25 @@
       "seriesNumber": "2 veya 2.5 gibi bir sayı kullanın.",
       "subjectCode": "Bu kod listeye uymuyor. BISAC kodları FIC019000, Thema kodları FBA gibidir.",
       "age": "9 gibi, yıl olarak bir yaş girin.",
-      "ageOrder": "Üst yaş, alt yaştan küçük."
+      "ageOrder": "Üst yaş, alt yaştan küçük.",
+      "narration": "Sesli kitabı bir insanın mı yoksa yapay zekâ sesinin mi okuduğunu belirtin.",
+      "narratorName": "Sesi kopyalanan kişinin adını yazın."
+    },
+    "isbnAudiobook": "ISBN, sesli kitap",
+    "narration": "Sesli kitabı okuyan",
+    "narrations": {
+      "none": "Belirtilmedi",
+      "human": "Bir insan",
+      "ai": "Yapay zekâ sesi",
+      "replica": "Gerçek bir sesin izinli yapay zekâ kopyası"
+    },
+    "narratorName": "Seslendirenin adı",
+    "abridged": "Sesli kitap kısaltılmış",
+    "narrationHint": "Mağazalar sesli kitabı bir insanın mı yoksa yapay zekâ sesinin mi okuduğunu sorar. ONIX ve JSON-LD bunu seslendirenin adının yanında belirtir.",
+    "credit": {
+      "ai": "{{name}} (yapay zekâ sesi)",
+      "aiUnnamed": "Yapay zekâ sesi",
+      "replica": "{{name}} (izinli ses kopyası)"
     }
   },
   "bookExport": {
@@ -1079,5 +1110,34 @@
     "authorsSummary": "Canlı ortak çalışma sırasında yazılan metin için kaydedilir.",
     "checkInsUnreadable": "Okunamadı",
     "limits": "Bu, yazarın kendi yazma oturumlarının bu cihazda tutulan kaydıdır. Bağımsız olarak doğrulanamaz ve yazarlığın kanıtı değildir."
+  },
+  "narration": {
+    "title": "Sesli Kitap Seslendirme Metni",
+    "intro": "Kitap, kaydı yapacak kişi için düzenlenir: açılış jeneriği, her bölüm için bir kayıt ve kapanış jeneriği.",
+    "length": "Sözcük: {{words}} · Kayıt: {{recordings}} · Yaklaşık {{time}} bitmiş ses",
+    "tooLong": "Mağazalar bir kayıtta en fazla iki saat kabul eder. Şunlar daha uzun sürebilir; bir sahne arasında bölün: {{titles}}.",
+    "empty": "Henüz kaydedilecek bölüm yok.",
+    "opening": "Açılış jeneriği",
+    "closing": "Kapanış jeneriği",
+    "pronunciations": "Telaffuz kılavuzu",
+    "unsaid": "Henüz telaffuzu olmayan adlar",
+    "characters": "Karakter notları",
+    "matter": "İthaf ve Yazar Hakkında",
+    "namesHint": "Telaffuzlar ve notlar karakter ve mekân profillerinden gelir.",
+    "failed": "Seslendirme metni oluşturulamadı: {{message}}",
+    "bracketsNote": "[Köşeli parantez] içindeki sözler seslendirene notlardır. Yüksek sesle okunmaz.",
+    "recording": "Kayıt {{number}}",
+    "recordingNote": "Kayıt {{number}} · Sözcük: {{words}} · Yaklaşık {{time}}",
+    "pause": "Duraklama",
+    "credits": {
+      "title": "{{title}}.",
+      "author": "Yazan: {{author}}.",
+      "human": "Seslendiren: {{name}}.",
+      "ai": "Seslendiren: {{name}}, bir yapay zekâ sesi.",
+      "aiUnnamed": "Bir yapay zekâ sesi tarafından seslendirildi.",
+      "replica": "Seslendiren: izinli yapay zekâ ses kopyası. Sesin sahibi: {{name}}.",
+      "listening": "{{title}} adlı kitabı dinlediniz.",
+      "end": "Son."
+    }
   }
 }
