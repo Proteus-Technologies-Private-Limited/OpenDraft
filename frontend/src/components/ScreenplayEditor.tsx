@@ -1547,20 +1547,15 @@ const ScreenplayEditor: React.FC = () => {
     // Host: save the latest editor content before tearing down collab so it's not lost
     const ed = collabEditorRef.current;
     if (isHost && ed && !ed.isDestroyed && currentProject && currentScriptId) {
-      const doc = ed.getJSON();
-      const store = useEditorStore.getState();
-      const content = {
-        ...doc,
-        _notes: store.notes,
-        _generalNotes: store.generalNotes,
-        _tags: store.tags,
-        _tagCategories: store.tagCategories,
-        _characterProfiles: store.characterProfiles,
-        _characterRelationships: store.characterRelationships,
-      };
       try {
-        await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
-      } catch { /* best-effort — auto-save will catch up */ }
+        // Everything a save writes: the script is read back from this below, so
+        // whatever is left out here (beats, page layout, format) would be lost.
+        const content = buildSaveContentShared(ed);
+        if (content) await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      } catch (err) {
+        // Best effort: auto-save will catch up.
+        console.warn('[Collab] Could not save the script when the session ended:', err);
+      }
     }
 
     if (isHost && currentProject && currentScriptId) {
