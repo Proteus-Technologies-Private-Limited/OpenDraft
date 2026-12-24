@@ -4,7 +4,7 @@
  * shows what it is and every scene that names it.
  *
  * The same card opens for the name at the cursor from the right-click menu
- * or the keyboard (Ctrl/⌘+K), whether or not the view is on.
+ * or a shortcut the writer sets, whether or not the view is on.
  *
  * Pointer moves only restart a timer; the script is looked at once the
  * pointer rests. The names are found by utils/storyLinks and underlined by
@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import { storyLinksPluginKey } from '../editor/extensions/StoryLinks';
 import { api } from '../services/api';
 import { useEditorStore } from '../stores/editorStore';
-import { useLocationStore } from '../stores/locationStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useStoryLinksStore } from '../stores/storyLinksStore';
 import { showPanel } from '../utils/panelActions';
@@ -27,7 +26,7 @@ import {
   NO_STORY_NAMES, richTextToPlain, scenesNamingElement, storyElementByKey, storyNameAt, storyNamesSignature,
   type StoryRef,
 } from '../utils/storyLinks';
-import { currentStoryNames, watchStoryNames } from '../utils/storyNames';
+import { currentStoryNames, loadStoryNames, watchStoryNames } from '../utils/storyNames';
 import { goToPosition } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { showToast } from './Toast';
@@ -86,11 +85,9 @@ const StoryLinks: React.FC<{ editor: Editor }> = ({ editor }) => {
   const openRef = useRef<OpenCard | null>(null);
   openRef.current = card;
 
-  // Location Profiles loads the project's locations when it opens; names need them sooner.
-  const wanted = visible || card !== null;
   useEffect(() => {
-    if (wanted && projectId) void useLocationStore.getState().load(projectId);
-  }, [wanted, projectId]);
+    if (visible && projectId) void loadStoryNames();
+  }, [visible, projectId]);
 
   // Keep the underlines on the names the story has now.
   useEffect(() => {
@@ -168,14 +165,15 @@ const StoryLinks: React.FC<{ editor: Editor }> = ({ editor }) => {
   useEffect(() => {
     if (!asked) return;
     useStoryLinksStore.getState().clear();
-    try {
-      const hit = storyNameAt(editor.state.doc, asked.pos, currentStoryNames());
+    const { doc } = editor.state;
+    void loadStoryNames().then((names) => {
+      // Edited while the locations were read: the writer has moved on, and the position with them.
+      if (editor.isDestroyed || editor.state.doc !== doc) return;
+      const hit = storyNameAt(doc, asked.pos, names);
       const anchor = hit && boxesOf(editor.view, hit.from, hit.to)[0];
       if (hit && anchor) setCard({ key: hit.element.key, pos: hit.from, anchor, focused: true });
       else showToast(t('storyLinks.noneHere'), 'info');
-    } catch (err) {
-      console.warn('[story links] could not show the name at the cursor', err);
-    }
+    }).catch((err) => console.warn('[story links] could not show the name at the cursor', err));
   }, [asked, editor, t]);
 
   const close = useCallback((refocus = false) => {
@@ -284,13 +282,15 @@ const StoryLinkCard: React.FC<CardProps> = ({ editor, card, projectId, onClose, 
     if (item.kind === 'location') {
       const l = item.record;
       return {
-        id: 'location', kind: t('storyLinks.location'), openLabel: t('menu:view.locations'),
+        id: 'location', kind: t('storyLinks.location'),
+        // Location Profiles has nothing to select for a place known only from its headings.
+        openLabel: l ? t('menu:view.locations') : null,
         facts: l ? [t(`locations.type.${l.type}`)] : [],
         text: l?.description.trim() ?? '', image: l?.imageAssetIds?.[0],
       };
     }
     return {
-      id: item.entry.id, kind: t(`storyBible.kinds.${item.entry.kind}`), openLabel: t('storyBible.title'),
+      id: item.entry.id, kind: item.entry.category ?? t(`storyBible.kinds.${item.entry.kind}`), openLabel: t('storyBible.title'),
       facts: [], text: item.entry.description.trim(), image: undefined,
     };
   };
@@ -316,7 +316,7 @@ const StoryLinkCard: React.FC<CardProps> = ({ editor, card, projectId, onClose, 
             <div className="story-link-card-head">
               {d.image && projectId && <img className="sp-avatar" src={api.getAssetUrl(projectId, d.image)} alt="" />}
               <span className="story-link-card-kind">{[d.kind, ...d.facts].join(' · ')}</span>
-              <button type="button" className="sp-link-btn" onClick={() => open(item)}>{d.openLabel}</button>
+              {d.openLabel && <button type="button" className="sp-link-btn" onClick={() => open(item)}>{d.openLabel}</button>}
             </div>
             {d.text
               ? <p className="story-link-card-text" dir="auto">{d.text}</p>

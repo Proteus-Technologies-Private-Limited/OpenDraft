@@ -43,6 +43,31 @@ export function currentStoryNames(): StoryNameIndex {
   return names;
 }
 
+/**
+ * The names once the project's locations have been read. Location Profiles
+ * reads them when it opens; before that, a location known only by its profile
+ * or an alias would be missing.
+ */
+export async function loadStoryNames(): Promise<StoryNameIndex> {
+  const projectId = useProjectStore.getState().currentProject?.id;
+  if (projectId) {
+    await useLocationStore.getState().load(projectId);
+    // load() returns at once when another screen's read is still out.
+    const reading = () => {
+      const s = useLocationStore.getState();
+      return s.projectId === projectId && s.loading;
+    };
+    if (reading()) {
+      await new Promise<void>((resolve) => {
+        const stop = useLocationStore.subscribe(() => {
+          if (!reading()) { stop(); resolve(); }
+        });
+      });
+    }
+  }
+  return currentStoryNames();
+}
+
 /** Calls `onChange` when any source of the names changes. Returns the unsubscribe. */
 export function watchStoryNames(onChange: () => void): () => void {
   let before = sources();

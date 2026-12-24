@@ -23,6 +23,7 @@ export type ShortcutCommandId =
 export interface ShortcutCommand {
   id: ShortcutCommandId;
   group: ShortcutGroup;
+  /** '' when the command has no key until the writer gives it one. */
   defaultSpec: string;
   /** i18n key of the command's name; element commands are named by elementLabel. */
   labelKey?: string;
@@ -38,7 +39,8 @@ export const SHORTCUT_COMMANDS: ShortcutCommand[] = [
   { id: 'go-to-page', group: 'edit', defaultSpec: 'Mod-g', labelKey: 'menu:edit.goToPage' },
   { id: 'add-note', group: 'edit', defaultSpec: 'Mod-Shift-n', labelKey: 'editor:contextMenu.addScriptNote' },
   { id: 'paste-fountain', group: 'edit', defaultSpec: 'Mod-Shift-v', labelKey: 'menu:edit.pasteAsFountain' },
-  { id: 'story-element', group: 'edit', defaultSpec: 'Mod-k', labelKey: 'editor:contextMenu.storyElement' },
+  // No default: any key added to a released app may already run a writer's macro or remapped command.
+  { id: 'story-element', group: 'edit', defaultSpec: '', labelKey: 'editor:contextMenu.storyElement' },
   { id: 'dual-dialogue', group: 'format', defaultSpec: 'Mod-d', labelKey: 'menu:format.dualDialogue' },
   ...ELEMENT_SHORTCUT_TYPES.map((element, i): ShortcutCommand => ({
     id: `element-${element}`, group: 'format', defaultSpec: `Mod-${i + 1}`, element,

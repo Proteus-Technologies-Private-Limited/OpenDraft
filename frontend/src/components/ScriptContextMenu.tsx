@@ -59,7 +59,7 @@ import { loadThesaurus, lookUp, matchCase, thesaurusFits, topSynonyms, wordAtSel
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import { useStoryLinksStore } from '../stores/storyLinksStore';
 import { storyNameAt } from '../utils/storyLinks';
-import { currentStoryNames } from '../utils/storyNames';
+import { currentStoryNames, loadStoryNames } from '../utils/storyNames';
 import { shortcutForCommand } from '../utils/keyboardShortcuts';
 
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -299,7 +299,17 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   // that needs no hardware keyboard — issue #116.
   const showAvRow = isAvCellPos($from);
   // The character, location or Story Bible entry named where the click was.
-  const [storyName] = useState(() => storyNameAt(editor.state.doc, safeSelFrom, currentStoryNames()));
+  const [storyName, setStoryName] = useState(() => storyNameAt(editor.state.doc, safeSelFrom, currentStoryNames()));
+  useEffect(() => {
+    if (storyName) return;
+    let closed = false;
+    void loadStoryNames().then((names) => {
+      if (!closed && !editor.isDestroyed) setStoryName(storyNameAt(editor.state.doc, safeSelFrom, names));
+    });
+    return () => { closed = true; };
+    // Once, for the place the menu was opened on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const storyShortcut = shortcutForCommand('story-element', shortcutOverrides);
   const bookmarkTarget = bookmarkTargetAt(editor.state.doc, safeSelFrom);
   // Vertical Series only, or a script that already carries the markers.
