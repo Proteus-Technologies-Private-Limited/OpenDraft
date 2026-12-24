@@ -13,6 +13,7 @@ import type { JSONContent } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
+import BookDetailsDialog from './BookDetailsDialog';
 import { showToast } from './Toast';
 import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
@@ -20,6 +21,8 @@ import {
 import { TRIM_SIZES } from '../utils/bookPdf';
 import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
+import { bookDetailProblems, readBookDetails } from '../utils/bookDetails';
+import { writerLanguage } from '../utils/documentLanguage';
 
 type Format = 'epub' | 'pdf';
 
@@ -70,6 +73,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
   }));
   const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsNeedFixing = Object.keys(bookDetailProblems(readBookDetails())).length > 0;
   const set = <K extends keyof Remembered>(key: K, value: Remembered[K]) => setOpts((o) => ({ ...o, [key]: value }));
   const chapters = book.sections.filter((s) => s.kind === 'chapter' && s.title).length;
 
@@ -99,15 +104,19 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       };
       const [{ saveFile }, { sanitizeExportFilename }] = await Promise.all([import('../utils/fileOps'), import('../utils/exportFilename')]);
       const name = sanitizeExportFilename(book.title || documentTitle);
+      const language = writerLanguage(doc) ?? bookLanguage(book) ?? i18n.language;
       if (opts.format === 'epub') {
-        const { bookToEpub } = await import('../utils/bookEpub');
-        const bytes = await bookToEpub(book, { language: bookLanguage(book) ?? i18n.language, layout, matter, labels });
+        const [{ bookToEpub }, { epubDetails, epubIdentifier, readBookMetadata }] = await Promise.all([import('../utils/bookEpub'), import('../utils/bookMetadata')]);
+        const metadata = readBookMetadata(doc, book);
+        const bytes = await bookToEpub(book, {
+          language, layout, matter, labels, details: epubDetails(metadata), identifier: epubIdentifier(metadata.facts),
+        });
         await saveFile(bytes, `${name}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
       } else {
         const { bookToPdf } = await import('../utils/bookPdf');
         const trim = TRIM_SIZES.find((s) => s.id === opts.trim) ?? TRIM_SIZES[0];
         const bytes = await bookToPdf(book, {
-          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language: bookLanguage(book) ?? i18n.language,
+          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language,
         });
         await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
       }
@@ -134,7 +143,7 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
     </label>
   );
 
-  return (
+  return (<>
     <ModalOverlay className="dialog-overlay" onClick={close}>
       <div
         className="dialog-box pdf-export-dialog book-export-dialog"
@@ -202,6 +211,12 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
           {textArea('dedication', 2)}
           {textArea('aboutAuthor', 3)}
 
+          <div className="book-details-links">
+            <button type="button" onClick={() => setDetailsOpen(true)}>{t('bookDetails.open')}</button>
+            <span className="pdf-export-hint">{t('bookDetails.openHint')}</span>
+          </div>
+          {opts.format === 'epub' && detailsNeedFixing && <p className="dialog-error">{t('bookDetails.leftOut')}</p>}
+
           <p className="pdf-export-hint">{t(opts.format === 'pdf' ? 'bookExport.pdfHint' : 'bookExport.epubHint')}</p>
         </div>
         <div className="dialog-actions">
@@ -212,7 +227,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
         </div>
       </div>
     </ModalOverlay>
-  );
+    {detailsOpen && <BookDetailsDialog doc={doc} documentTitle={documentTitle} onClose={() => setDetailsOpen(false)} />}
+  </>);
 };
 
 export default PublishBookDialog;

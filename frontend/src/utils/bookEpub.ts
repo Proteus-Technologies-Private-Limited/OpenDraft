@@ -3,7 +3,7 @@
  * part and chapter, then About the Author. Parts and chapters each get a file
  * of their own, so every reader starts them on a new screen.
  */
-import { buildEpub, escapeXml as esc, type EpubDocument } from './epubExporter';
+import { buildEpub, escapeXml as esc, type EpubDetails, type EpubDocument } from './epubExporter';
 import {
   ORNAMENT_TEXT, bookDirection, opensSection, type Book, type BookBlock, type BookLabels, type BookLayout, type BookMatter,
 } from './bookModel';
@@ -14,6 +14,8 @@ export interface BookEpubOptions {
   layout: BookLayout;
   matter: BookMatter;
   labels: BookLabels;
+  /** What shops and libraries list the book by. */
+  details?: EpubDetails;
   identifier?: string;
   modified?: Date;
 }
@@ -109,6 +111,7 @@ export async function bookToEpub(book: Book, options: BookEpubOptions): Promise<
   return buildEpub({
     title: book.title,
     author: book.author,
+    details: options.details,
     language: options.language,
     contentsLabel: labels.contents,
     identifier: options.identifier,

@@ -289,7 +289,9 @@
     "tools:tableRead.toggles.action",
     "tools:tableRead.toggles.transitions",
     "format:pageSetup.pages",
-    "dialogs:dubbing.dropFrame"
+    "dialogs:dubbing.dropFrame",
+    "tools:bookDetails.advice.suicide",
+    "tools:bookDetails.description"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

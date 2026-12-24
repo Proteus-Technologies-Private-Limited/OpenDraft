@@ -244,7 +244,9 @@
     "exportBook": "Livro (EPUB ou PDF para impressão)…",
     "exportBookTip": "Publicar este manuscrito como e-book ou PDF pronto para impressão",
     "exportDubbing": "Lista de diálogos e pacote de dublagem…",
-    "exportDubbingTip": "Cada fala com códigos de tempo, um glossário de nomes e um roteiro para gravar, para legendagem e dublagem"
+    "exportDubbingTip": "Cada fala com códigos de tempo, um glossário de nomes e um roteiro para gravar, para legendagem e dublagem",
+    "bookDetails": "Dados do livro (ONIX, JSON-LD)…",
+    "bookDetailsTip": "Editar ISBN, série, assuntos e descrição do livro, e exportá-los para lojas e sites"
   },
   "edit": {
     "edit": "Editar",
