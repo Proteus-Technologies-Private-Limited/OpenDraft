@@ -2,9 +2,10 @@
  * /read/:token — a reader copy, for anyone with its link.
  *
  * No account and no editor: the script as the writer froze it, or for a live
- * copy as they last saved it, laid out like a page, and on any paragraph a
- * place to leave the writer a note. A copy the writer has stopped sharing, or
- * one past its expiry, says so instead.
+ * copy as they last saved it, laid out like a page, with a place to leave the
+ * writer a note on any paragraph, on words selected in one, or on the whole
+ * script. A copy the writer has stopped sharing, or one past its expiry, says
+ * so instead.
  *
  * Plugin slots: `reader-gate` stands in for the message when the server
  * refuses the copy (401 or 403), for a plugin's own check; its `retry` loads
@@ -14,13 +15,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
+import { FaRegCommentDots } from 'react-icons/fa';
 import { ApiError } from '../services/api';
 import { errorCode, readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
+import { readerSelection, type ReaderSelection } from '../utils/readerSelection';
 import { PluginSlot } from './PluginSlot';
 import { useSlotFilled } from './pluginSlotPanels';
 import '../styles/readerCopies.css';
 
 const NAME_KEY = 'opendraft:readerName';
+
+/** What a note is on: a paragraph, by its place in the copy, or the whole script. */
+type Target = number | 'script';
 
 const ReaderPage: React.FC = () => {
   const { token = '' } = useParams<{ token: string }>();
@@ -31,10 +37,13 @@ const ReaderPage: React.FC = () => {
   const [headers, setHeaders] = useState<Record<string, string> | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
   const gated = useSlotFilled('reader-gate');
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<Target | null>(null);
+  // The words the open note is on, when it is not on the whole paragraph.
+  const [quote, setQuote] = useState<{ text: string; start: number } | null>(null);
+  const [selected, setSelected] = useState<ReaderSelection | null>(null);
   const [draft, setDraft] = useState('');
   const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } });
-  const [sent, setSent] = useState<Set<number>>(new Set());
+  const [sent, setSent] = useState<Set<Target>>(new Set());
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   // Said at the top after a live copy is reloaded because it changed under a note.
@@ -59,24 +68,45 @@ const ReaderPage: React.FC = () => {
     setAttempt((n) => n + 1);
   }, []);
 
-  const send = async (paragraph: number) => {
+  useEffect(() => {
+    if (!copy) return;
+    const update = () => setSelected(readerSelection((index) => copy.blocks[index]?.text));
+    document.addEventListener('selectionchange', update);
+    return () => document.removeEventListener('selectionchange', update);
+  }, [copy]);
+
+  const openNote = (target: Target | null, words: { text: string; start: number } | null = null) => {
+    setOpen(target);
+    setQuote(words);
+    setSendError(null);
+  };
+
+  const openSelected = () => {
+    if (!selected || !copy) return;
+    const { paragraph, text, start } = selected;
+    openNote(paragraph, text === copy.blocks[paragraph]?.text.trim() ? null : { text, start });
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const send = async (target: Target) => {
     if (!draft.trim() || !copy) return;
     setSending(true);
     setSendError(null);
     setNotice(null);
     try {
-      await readerCopies.sendFeedback(token, paragraph, draft, name, headers, copy.blocks[paragraph]?.text);
+      await readerCopies.sendFeedback(token, target === 'script' ? null
+        : { paragraph: target, seen: copy.blocks[target].text, ...(quote ? { quote } : {}) }, draft, name, headers);
       try { localStorage.setItem(NAME_KEY, name); } catch { /* not kept: the reader types it again */ }
-      setSent((prev) => new Set(prev).add(paragraph));
+      setSent((prev) => new Set(prev).add(target));
       setDraft('');
-      setOpen(null);
+      openNote(null);
     } catch (err) {
       console.warn('[reader] could not send feedback', err);
       const status = err instanceof ApiError ? err.status : 0;
       if (status === 409 && errorCode(err) === 'changed') {
         // A live copy saved again, and this paragraph changed: show the script
         // as it is now. The note stays in the box for the reader to place again.
-        setOpen(null);
+        openNote(null);
         setSent(new Set());
         setNotice(t('readerPage.changed'));
         retry();
@@ -105,6 +135,23 @@ const ReaderPage: React.FC = () => {
   }
   if (!copy) return <main className="reader-page reader-page--message"><p role="status">{t('readerPage.loading')}</p></main>;
 
+  const noteForm = (target: Target) => (
+    <form className="reader-feedback" onSubmit={(e) => { e.preventDefault(); void send(target); }}>
+      <textarea value={draft} maxLength={2000} autoFocus
+        aria-label={target === 'script' ? t('readerPage.wholeScript')
+          : quote ? t('readerPage.commentOn', { text: quote.text }) : t('readerPage.feedbackLabel')}
+        placeholder={t(target === 'script' ? 'readerPage.wholeScriptPlaceholder' : 'readerPage.feedbackPlaceholder')}
+        onChange={(e) => setDraft(e.target.value)} />
+      <input value={name} maxLength={80} aria-label={t('readerPage.nameLabel')} placeholder={t('readerPage.namePlaceholder')}
+        onChange={(e) => setName(e.target.value)} />
+      {sendError && <p className="reader-feedback-error" role="alert">{sendError}</p>}
+      <div className="reader-feedback-actions">
+        <button type="button" onClick={() => openNote(null)}>{t('common:cancel')}</button>
+        <button type="submit" disabled={sending || !draft.trim()}>{t('readerPage.send')}</button>
+      </div>
+    </form>
+  );
+
   return (
     <main className="reader-page">
       <PluginSlot slot="reader-page" props={{ token, copy }} />
@@ -112,34 +159,53 @@ const ReaderPage: React.FC = () => {
         <h1>{copy.title || t('readerPage.untitled')}</h1>
         <p>{copy.mode === 'live' ? t('readerPage.live') : t('readerPage.frozen', { date: new Date(copy.created_at).toLocaleString() })}</p>
         {copy.expires_at && <p>{t('readerPage.expires', { date: new Date(copy.expires_at).toLocaleString() })}</p>}
-        <p className="reader-page-hint">{t('readerPage.hint')}</p>
+        <p className="reader-page-hint">{t('readerPage.hint')} {t('readerPage.hintSelect')}</p>
         {notice && <p className="reader-page-notice" role="status">{notice}</p>}
       </header>
       <article className="reader-script">
         {copy.blocks.map((block, index) => (
           <div key={index} className={`reader-block reader-${block.type}${open === index ? ' open' : ''}`}>
-            <button type="button" className="reader-block-text" aria-expanded={open === index}
-              aria-label={t('readerPage.commentOn', { text: block.text.slice(0, 60) })}
-              onClick={() => { setOpen(open === index ? null : index); setSendError(null); }}>
-              {block.text}
-              {sent.has(index) && <span className="reader-block-sent">{t('readerPage.sentBadge')}</span>}
-            </button>
-            {open === index && (
-              <form className="reader-feedback" onSubmit={(e) => { e.preventDefault(); void send(index); }}>
-                <textarea value={draft} maxLength={2000} autoFocus aria-label={t('readerPage.feedbackLabel')}
-                  placeholder={t('readerPage.feedbackPlaceholder')} onChange={(e) => setDraft(e.target.value)} />
-                <input value={name} maxLength={80} aria-label={t('readerPage.nameLabel')} placeholder={t('readerPage.namePlaceholder')}
-                  onChange={(e) => setName(e.target.value)} />
-                {sendError && <p className="reader-feedback-error" role="alert">{sendError}</p>}
-                <div className="reader-feedback-actions">
-                  <button type="button" onClick={() => setOpen(null)}>{t('common:cancel')}</button>
-                  <button type="submit" disabled={sending || !draft.trim()}>{t('readerPage.send')}</button>
-                </div>
-              </form>
-            )}
+            {/* The text is for the pointer and for selecting in; the button beside it is for the keyboard and screen readers. */}
+            <div className="reader-block-line">
+              <div className="reader-block-text" data-paragraph={index}
+                onClick={(e) => {
+                  // The end of a drag or a double click selects words instead.
+                  if (e.detail > 1 || !window.getSelection()?.isCollapsed) return;
+                  openNote(open === index ? null : index);
+                }}>
+                {open === index && quote ? (
+                  <>
+                    {block.text.slice(0, quote.start)}
+                    <mark>{quote.text}</mark>
+                    {block.text.slice(quote.start + quote.text.length)}
+                  </>
+                ) : block.text}
+              </div>
+              <button type="button" className="reader-block-comment" aria-expanded={open === index}
+                aria-label={t('readerPage.commentOn', { text: block.text.slice(0, 60) })}
+                onClick={() => openNote(open === index ? null : index)}>
+                <FaRegCommentDots aria-hidden="true" />
+              </button>
+            </div>
+            {sent.has(index) && <span className="reader-block-sent">{t('readerPage.sentBadge')}</span>}
+            {open === index && noteForm(index)}
           </div>
         ))}
       </article>
+      <section className="reader-whole-script">
+        {open === 'script' ? noteForm('script') : (
+          <button type="button" onClick={() => openNote('script')}>{t('readerPage.wholeScript')}</button>
+        )}
+        {sent.has('script') && <span className="reader-block-sent">{t('readerPage.sentBadge')}</span>}
+      </section>
+      {selected && (
+        <div className="reader-selection-bar">
+          {/* Kept from taking the focus, which would clear the selection it is about. */}
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={openSelected}>
+            {t('readerPage.commentOn', { text: selected.text.length > 60 ? `${selected.text.slice(0, 60)}…` : selected.text })}
+          </button>
+        </div>
+      )}
       {copy.show_credit && (
         <footer className="reader-page-footer">
           <Trans

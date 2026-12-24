@@ -132,7 +132,12 @@
     "saveExpiry": "Enregistrer",
     "expiryFailed": "Impossible de modifier l’expiration.",
     "creditLabel": "Afficher le lien « Écrit avec OpenDraft » sur la page de lecture",
-    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture."
+    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture.",
+    "addToNotes": "Ajouter aux notes du scénario",
+    "addAllToNotes": "Tout ajouter aux notes du scénario",
+    "inNotes": "dans les notes du scénario",
+    "noteTitle": "Retour de lecture",
+    "onWholeScript": "Sur tout le scénario"
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -156,7 +161,10 @@
     "expired": "Ce lien a expiré. Demandez-en un nouveau à son auteur.",
     "refused": "Cette copie de lecture ne peut pas être ouverte ici.",
     "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note.",
-    "writtenIn": "Écrit avec <brand>OpenDraft</brand>"
+    "writtenIn": "Écrit avec <brand>OpenDraft</brand>",
+    "hintSelect": "Vous pouvez aussi sélectionner seulement les mots concernés, ou laisser une note sur tout le scénario à la fin.",
+    "wholeScript": "Laisser une note sur tout le scénario",
+    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…"
   },
   "pitch": {
     "title": "Dossier de présentation",

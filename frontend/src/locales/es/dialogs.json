@@ -132,7 +132,12 @@
     "saveExpiry": "Guardar",
     "expiryFailed": "No se pudo cambiar la caducidad.",
     "creditLabel": "Mostrar el enlace «Escrito en OpenDraft» en la página de lectura",
-    "creditFailed": "No se pudo actualizar el crédito de la página de lectura."
+    "creditFailed": "No se pudo actualizar el crédito de la página de lectura.",
+    "addToNotes": "Añadir a las notas del guion",
+    "addAllToNotes": "Añadir todo a las notas del guion",
+    "inNotes": "en las notas del guion",
+    "noteTitle": "Comentario de lector",
+    "onWholeScript": "Sobre todo el guion"
   },
   "readerPage": {
     "untitled": "Guion sin título",
@@ -156,7 +161,10 @@
     "expired": "Este enlace ha caducado. Pide uno nuevo a quien lo escribió.",
     "refused": "Esta copia de lectura no se puede abrir aquí.",
     "changed": "El guionista guardó una versión nueva mientras leías y ese párrafo cambió. Esta es la versión más reciente: vuelve a buscar la línea para enviar tu nota.",
-    "writtenIn": "Escrito en <brand>OpenDraft</brand>"
+    "writtenIn": "Escrito en <brand>OpenDraft</brand>",
+    "hintSelect": "También puedes seleccionar solo las palabras a las que te refieres, o dejar una nota sobre todo el guion al final.",
+    "wholeScript": "Dejar una nota sobre todo el guion",
+    "wholeScriptPlaceholder": "Lo que piensas del guion…"
   },
   "pitch": {
     "title": "Documento de pitch",

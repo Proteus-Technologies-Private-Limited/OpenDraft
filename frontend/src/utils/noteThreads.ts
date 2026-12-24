@@ -35,6 +35,9 @@ export interface NoteThread {
   resolvedAt?: string;
   /** Display name of the collaborator the note is assigned to. */
   assignee?: string;
+  /** Ids of the reader copy feedback in this note and its replies, so the same
+   *  feedback is not added twice (utils/readerFeedbackNotes). */
+  readerFeedbackIds?: string[];
 }
 
 /** The fields to write to a note, as `updateNote` takes them. */

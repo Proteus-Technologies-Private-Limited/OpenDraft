@@ -3,7 +3,8 @@
    follows the reader's own light or dark setting rather than the app theme. */
 .reader-page {
   --reader-bg: #f4f3ef; --reader-paper: #fff; --reader-ink: #1b1b1b; --reader-muted: #5f5e57;
-  --reader-line: #dedcd4; --reader-accent: #2a6fd6; --reader-hover: rgba(42, 111, 214, 0.08);
+  --reader-line: #dedcd4; --reader-accent: #2a6fd6; --reader-accent-strong: #235fb9; --reader-hover: rgba(42, 111, 214, 0.08);
+  --reader-mark: #ffe58a;
   min-height: 100vh; box-sizing: border-box; padding: 24px 16px 64px;
   background: var(--reader-bg); color: var(--reader-ink);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -12,6 +13,7 @@
   .reader-page {
     --reader-bg: #161616; --reader-paper: #202020; --reader-ink: #ecebe6; --reader-muted: #a8a69d;
     --reader-line: #34332f; --reader-accent: #6ea4f2; --reader-hover: rgba(110, 164, 242, 0.12);
+    --reader-mark: #6b5a14;
   }
 }
 .reader-page--message { display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -25,19 +27,23 @@
   font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 15px; line-height: 1.35;
 }
 .reader-block { margin: 0; }
-.reader-block-text {
-  display: block; width: 100%; padding: 2px 6px; margin: 0 -6px; text-align: inherit;
-  font: inherit; color: inherit; background: none; border: none; border-radius: 3px; cursor: pointer;
-  white-space: pre-wrap; overflow-wrap: anywhere;
+.reader-block-line { position: relative; margin: 0 -6px; border-radius: 3px; }
+.reader-block-text { padding: 2px 6px; cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader-block-text mark { background: var(--reader-mark); color: inherit; }
+.reader-block-line:hover, .reader-block-line:focus-within, .reader-block.open .reader-block-line { background: var(--reader-hover); }
+.reader-block-comment {
+  position: absolute; top: 0; inset-inline-start: 100%; width: 24px; height: 24px; padding: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+  color: var(--reader-accent); background: none; border: none; border-radius: 3px; cursor: pointer; opacity: 0;
 }
-.reader-block-text:hover, .reader-block-text:focus-visible, .reader-block.open .reader-block-text { background: var(--reader-hover); }
+.reader-block-line:hover .reader-block-comment, .reader-block-comment:focus-visible, .reader-block.open .reader-block-comment { opacity: 1; }
 .reader-sceneHeading { margin-top: 1.6em; font-weight: 700; text-transform: uppercase; }
 .reader-action, .reader-general, .reader-shot { margin-top: 1em; }
 .reader-character { margin: 1em 0 0 36%; text-transform: uppercase; }
 .reader-parenthetical { margin-left: 26%; margin-right: 22%; }
 .reader-dialogue { margin-left: 17%; margin-right: 20%; }
 .reader-transition { margin-top: 1em; text-align: right; text-transform: uppercase; }
-.reader-block-sent { display: inline-block; margin-left: 8px; font-family: system-ui, sans-serif; font-size: 11px; color: var(--reader-accent); }
+.reader-block-sent { display: inline-block; text-transform: none; font-weight: 400; font-family: system-ui, sans-serif; font-size: 11px; color: var(--reader-accent); }
 .reader-feedback {
   display: grid; gap: 6px; margin: 6px 0 10px; padding: 10px; border: 1px solid var(--reader-line); border-radius: 6px;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; background: var(--reader-paper);
@@ -47,6 +53,21 @@
   background: var(--reader-bg); color: var(--reader-ink);
 }
 .reader-feedback textarea { min-height: 72px; resize: vertical; }
+.reader-whole-script { max-width: 680px; margin: 16px auto 0; }
+.reader-whole-script > button, .reader-selection-bar button {
+  font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--reader-line); background: var(--reader-paper); color: var(--reader-ink);
+}
+.reader-whole-script .reader-block-sent { margin-inline-start: 8px; }
+.reader-selection-bar {
+  position: fixed; inset-inline: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
+}
+.reader-selection-bar button {
+  pointer-events: auto; max-width: 560px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--reader-accent-strong); border-color: var(--reader-accent-strong); color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
 .reader-feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .reader-feedback-actions button {
   font: inherit; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--reader-line);
@@ -86,6 +107,8 @@
 .reader-copy-feedback { list-style: none; margin: 8px 0 0; padding: 0; }
 .reader-copy-feedback li { padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; background: var(--fd-overlay-subtle); font-size: 13px; }
 .reader-copy-feedback blockquote { margin: 0 0 4px; font-family: var(--fd-mono, 'Courier Prime', monospace); font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.reader-copy-feedback mark { background: rgba(244, 211, 94, 0.45); color: inherit; }
+.reader-copy-add { margin-top: 8px; }
 .reader-copy-feedback .reader-copy-meta { display: block; margin-top: 2px; }
 .reader-copies-error { margin: 8px 0 0; font-size: 13px; color: #d14343; }
 .reader-page-header .reader-page-notice { margin-top: 8px; font-weight: 600; }
