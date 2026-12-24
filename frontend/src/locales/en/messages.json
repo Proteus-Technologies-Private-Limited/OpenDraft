@@ -405,6 +405,16 @@
       "name": "Name",
       "email": "Email"
     },
+    "musicalNumbers": {
+      "label": "Musical Numbers",
+      "description": "Every song by act and scene, with who sings it",
+      "columns": {
+        "act": "Act",
+        "scene": "Scene",
+        "song": "Song",
+        "singers": "Sung by"
+      }
+    },
     "characterArcs": {
       "label": "Character Arcs",
       "description": "Where each character stands in each scene, from Tools → Character Arcs",
@@ -425,6 +435,14 @@
         "conversations": "Conversations",
         "passes": "Passes",
         "line": "Opening Line"
+      }
+    },
+    "omitted": {
+      "label": "Omitted Scenes",
+      "description": "The scenes cut with Omit Scene, by the numbers they keep, with the scene each follows",
+      "columns": {
+        "scene": "Scene",
+        "follows": "Follows"
       }
     }
   },
@@ -586,6 +604,10 @@
     "twoUpPageStructure": "Could not put the pages two to a sheet: page {{page}} had an unexpected structure.",
     "avEmpty": "This document has no AV content to export.",
     "subtitlesEmpty": "There is no dialogue to subtitle.",
+    "audioDescriptionEmpty": "There is no action to describe.",
+    "audioDescriptionAv": "Audio description scripts are made from a screenplay. In an AV script, the video column already describes what is seen.",
+    "audioDescriptionAudio": "Radio plays and podcasts have nothing to see, so they have no audio description script.",
+    "audioDescriptionOverrun": "Takes about {{needed}} s to say; the gap is {{gap}} s.",
     "cannotWrite": "OpenDraft cannot write .{{format}} files."
   },
   "file": {

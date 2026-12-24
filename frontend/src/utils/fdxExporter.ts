@@ -78,6 +78,8 @@ function esc(str: string): string {
  */
 const FDX_DYNAMIC_LABEL: Record<string, string> = {
   '{page}': 'Page #',
+  // Final Draft has no act-scene-page label; the page number is the part it can carry.
+  '{act-scene-page}': 'Page #',
   '{pages}': 'Last Page #',
   '{title}': 'Title',
   '{date}': 'Date',
@@ -96,7 +98,7 @@ function buildHFParagraph(
     if (!s) return;
     out.push(`        <Text AdornmentStyle="0" Background="#FFFFFFFFFFFF" Color="#000000000000" Font="${esc(docFont)}" RevisionID="0" Size="${esc(docFontSize)}" Style="">${esc(s)}</Text>`);
   };
-  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\})/gi;
+  const tokenRe = /(\{page\}|\{pages\}|\{title\}|\{date\}|\{revision\}|\{act-scene-page\})/gi;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = tokenRe.exec(template)) !== null) {
@@ -461,6 +463,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   lines.push('  <TitlePage>');
   lines.push('    <Content>');
   let tpTitle = '';
+  let tpGenre = '';
   let tpCredit = DEFAULT_TITLE_PAGE_CREDIT;
   let tpWrittenBy = '';
   let tpBasedOn = '';
@@ -476,6 +479,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   )?.attrs;
   if (attrs) {
     tpTitle = attrs.tpTitle || '';
+    tpGenre = attrs.tpGenre || '';
     tpCredit = attrs.tpCredit || DEFAULT_TITLE_PAGE_CREDIT;
     tpWrittenBy = attrs.tpWrittenBy || '';
     tpBasedOn = attrs.tpBasedOn || '';
@@ -488,6 +492,9 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   }
   if (tpTitle) {
     lines.push(`      <Paragraph Type="General" Alignment="Center" SpaceBefore="288"><Text>${esc(tpTitle)}</Text></Paragraph>`);
+  }
+  if (tpGenre) {
+    lines.push(`      <Paragraph Type="General" Alignment="Center"><Text>${esc(tpGenre)}</Text></Paragraph>`);
   }
   if (tpWrittenBy || customTitle?.tpCredit) {
     // The credit the writer chose, not a fixed "Written by" — a script credited

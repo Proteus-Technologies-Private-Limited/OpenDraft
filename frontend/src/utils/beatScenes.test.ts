@@ -106,6 +106,21 @@ describe('scene ids', () => {
     expect(linkableScenes(s.apply(copy.tr!).doc).map((x) => x.uid)).toEqual(['k', copy.uid]);
   });
 
+  it('leaves the original\'s cause-and-effect links behind when a split heading gets its own id', () => {
+    const details = { leadsTo: ['b'], storyAfter: 'c', notes: 'kept' };
+    const s = EditorState.create({
+      schema: testSchema,
+      doc: testSchema.nodeFromJSON(doc(
+        heading('INT. KITCHEN - NIGHT', { sceneUid: 'k', sceneDetails: details }),
+        heading('INT. KITCHEN - NIGHT', { sceneUid: 'k', sceneDetails: details }),
+      )),
+    });
+    const copy = ensureSceneUid(s, linkableScenes(s.doc)[1].pos)!;
+    const after = s.apply(copy.tr!).doc;
+    expect(after.child(1).attrs.sceneDetails).toEqual({ notes: 'kept' });
+    expect(after.child(0).attrs.sceneDetails).toEqual(details);
+  });
+
   it('drops an id the script already has from pasted scenes, keeping the rest', () => {
     const pasted = Fragment.fromArray([
       testSchema.nodeFromJSON(heading('INT. A', { sceneUid: 'taken' })),

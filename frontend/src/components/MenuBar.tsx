@@ -87,11 +87,13 @@ import PageSetupDialog from './PageSetupDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
+import { removeFormattingTransaction } from '../editor/removeFormatting';
+import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
 import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
-import { useFormattingTemplateStore, ensureTemplatesLoaded } from '../stores/formattingTemplateStore';
+import { useFormattingTemplateStore, ensureTemplatesLoaded, isAudioOnlyTemplate } from '../stores/formattingTemplateStore';
 import { hasNumbering, numberingRulesOf, assignElementNumbers } from '../utils/elementNumbers';
 import { applyScriptFormat } from '../utils/applyScriptFormat';
 import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
@@ -275,6 +277,7 @@ import {
   FaSun,
   FaMoon,
   FaRegFileAlt,
+  FaCloudMoon,
   FaStepForward,
   FaBolt,
   FaEraser,
@@ -295,11 +298,13 @@ import {
   FaChartLine,
   FaPaperclip,
   FaClosedCaptioning,
+  FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
 } from 'react-icons/fa';
-import { REVISION_COLORS, nextRevisionColor } from '../editor/revisionColors';
+import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
+import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
@@ -349,7 +354,8 @@ import {
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
-import { elementLabel, elementDescription } from '../editor/elementLabels';
+import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
+import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
@@ -572,6 +578,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setFocusTypewriter,
     focusDim,
     setFocusDim,
+    focusTypewriterMark,
+    setFocusTypewriterMark,
     focusStrip,
     setFocusStrip,
     focusPlain,
@@ -591,6 +599,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setSceneNumbersVisible,
     sceneNumbersLocked,
     setSceneNumbersLocked,
+    sceneLetters,
+    setSceneLetters,
     elementNumbersVisible,
     setElementNumbersVisible,
     pageLabels,
@@ -665,6 +675,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setFocusTypewriter',
     'focusDim',
     'setFocusDim',
+    'focusTypewriterMark',
+    'setFocusTypewriterMark',
     'focusStrip',
     'setFocusStrip',
     'focusPlain',
@@ -684,6 +696,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setSceneNumbersVisible',
     'sceneNumbersLocked',
     'setSceneNumbersLocked',
+    'sceneLetters',
+    'setSceneLetters',
     'elementNumbersVisible',
     'setElementNumbersVisible',
     'pageLabels',
@@ -1236,6 +1250,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
+  const [sceneVersionsOpen, setSceneVersionsOpen] = useState(false);
   const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
@@ -1505,6 +1520,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [clearRevisionsOpen, setClearRevisionsOpen] = useState(false);
   const [revisionSettingsOpen, setRevisionSettingsOpen] = useState(false);
+  const revisionHistory = useEditorStore((s) => s.revisionHistory);
+  const revisionSequence = useEditorStore((s) => revisionSequenceFor(s.revisionSettings, s.revisionColor, s.revisionHistory));
+  const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
@@ -1928,6 +1946,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
    * it does nothing — the menu is built once, not on every cursor move, so its
    * items cannot grey themselves out. (Edit → Alternates, from #172.)
    */
+  /** Format → Remove Formatting (editor/removeFormatting). */
+  const handleRemoveFormatting = () => {
+    if (!editor) return;
+    const tr = removeFormattingTransaction(editor.state, { suggesting });
+    if (tr) editor.view.dispatch(tr);
+    if (suggesting) showToast(t('menu:toasts.removeFormattingSuggesting'), 'info');
+    else if (!tr) showToast(t('menu:toasts.noFormattingToRemove'), 'info');
+    editor.commands.focus();
+  };
+
   const runAlternateAtCursor = (
     build: (state: EditorState, pos: number) => Transaction | null,
     kind: 'line' | 'scene',
@@ -2504,6 +2532,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       await downloadTextExport(kind, exportJSON(editor), documentTitle, {
         template: useFormattingTemplateStore.getState().getActiveTemplate(),
         leftMargin: s.pageLayout.leftMargin,
+        pageBreaksBefore: s.pageLayout.pageBreaksBefore,
         sceneNumbersVisible: s.sceneNumbersVisible,
         sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
       });
@@ -2545,13 +2574,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor, documentTitle]);
 
-  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt') => {
+  const handleExportSubtitles = useCallback(async (format: 'srt' | 'vtt', sdh = false) => {
     if (!editor) return;
     try {
       const { downloadSubtitles } = await import('../utils/subtitles');
-      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format);
+      await downloadSubtitles(exportJSON(editor), documentTitle || 'Untitled', format, { sdh });
     } catch (err) {
       console.error('Subtitle export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor, documentTitle]);
+
+  const handleExportAudioDescription = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const { downloadAudioDescription } = await import('../utils/audioDescription');
+      const audioOnly = isAudioOnlyTemplate(useFormattingTemplateStore.getState().getActiveTemplate());
+      const long = await downloadAudioDescription(exportJSON(editor), documentTitle || 'Untitled', { audioOnly });
+      if (long > 0) showToast(t('menu:toasts.audioDescriptionLong', { count: long }), 'info');
+    } catch (err) {
+      console.error('Audio description export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle]);
@@ -2593,6 +2635,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
       console.error('Revised-pages PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Production → Revision Cover Sheet: which printed pages carry
+   *  which revisions, from the same layout the PDF and Print use. */
+  const loadRevisedPages = useCallback(async () => {
+    if (!editor) return { doc: { type: 'doc', content: [] } as JSONContent, pages: [] };
+    const json = exportJSON(editor);
+    const { revisedPages } = await renderPDF(json, documentTitle || 'Untitled', pageLayout, {
+      ...pdfOptions(json),
+      showRevisionMarks: true,
+    });
+    return { doc: json, pages: revisedPages ?? [] };
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → Sides & Selected Pages…: the pages holding the selection. */
@@ -2839,6 +2893,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
+        pageColors: choice.pageColors,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         firstPages: choice.firstPages,
         watermark: choice.watermark
@@ -3661,16 +3716,42 @@ const MenuBar: React.FC<MenuBarProps> = ({
             disabled: !editor,
           },
           {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('srt'); },
+            icon: <FaClosedCaptioning />, label: t('menu:file.captionsMenu'),
             disabled: !editor,
-          },
-          {
-            icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
-            title: t('menu:file.subtitlesTip'),
-            action: () => { void handleExportSubtitles('vtt'); },
-            disabled: !editor,
+            children: [
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('srt'); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+                title: t('menu:file.subtitlesTip'),
+                action: () => { void handleExportSubtitles('vtt'); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhSrt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('srt', true); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClosedCaptioning />, label: t('menu:file.sdhVtt'),
+                title: t('menu:file.sdhTip'),
+                action: () => { void handleExportSubtitles('vtt', true); },
+                disabled: !editor,
+              },
+              { separator: true, label: '' },
+              {
+                icon: <FaAudioDescription />, label: t('menu:file.audioDescription'),
+                title: t('menu:file.audioDescriptionTip'),
+                action: () => { void handleExportAudioDescription(); },
+                disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
+              },
+            ],
           },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
@@ -3807,6 +3888,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
             { label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
             { label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneVersionsOpen(true), disabled: !editor },
           ],
         },
         {
@@ -3856,7 +3939,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ...elementMenuRules.map((r) => {
               const spec = elementShortcutSpec(r.id, shortcutOverrides);
               return {
-                label: elementLabel(r.id, r.label),
+                label: templateElementLabel(activeTemplate, r.id),
                 shortcut: spec ? formatShortcut(spec) : undefined,
                 title: elementDescription(r.id),
                 action: () => setElement(r.id as any),
@@ -3886,6 +3969,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
+        },
+        {
+          icon: <FaEraser />, label: t('menu:format.removeFormatting'), title: t('menu:format.removeFormattingTip'),
+          action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
           icon: <FaAlignLeft />, label: t('menu:format.alignment'),
@@ -4147,6 +4234,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
             { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
             { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaCloudMoon />, ...check(!colorThemes.active && appearance === 'midnight', t('menu:view.midnight'), true), title: t('menu:view.midnightTip'), action: () => setAppearance('midnight') },
             { separator: true, label: '' },
             // Theme names are the palettes' own names, and the writer's own themes keep theirs.
             ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
@@ -4177,6 +4265,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
             { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
             { ...check(focusDim === 'scene', t('menu:view.dimAllButCurrentScene'), true), action: () => setFocusDim('scene') },
+            { separator: true, label: '' },
+            { ...check(focusTypewriterMark === 'off', t('menu:view.typewriterMarkOff'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('off') },
+            { ...check(focusTypewriterMark === 'underline', t('menu:view.typewriterMarkUnderline'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('underline') },
+            { ...check(focusTypewriterMark === 'frame', t('menu:view.typewriterMarkFrame'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('frame') },
           ],
         },
         {
@@ -4315,18 +4407,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           children: [
             { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
-              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColor }),
-              children: REVISION_COLORS.map((c) => ({
-                ...check(c.name === revisionColor, c.name, true),
+              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
+              children: pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
+                ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),
             },
             {
               icon: <FaStepForward />, label: t('menu:tools.nextRevisionColor'),
-              title: t('menu:tools.nextRevisionColorTip', { color: nextRevisionColor(revisionColor) }),
+              title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor, revisionSequence)) }),
               action: () => {
                 advanceRevisionColor();
-                showToast(t('menu:toasts.revisingIn', { color: useEditorStore.getState().revisionColor }), 'info');
+                showToast(t('menu:toasts.revisingIn', { color: revisionColorLabel(useEditorStore.getState().revisionColor) }), 'info');
               },
             },
             {
@@ -4340,6 +4432,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.revisionSettingsTip'),
               action: () => setRevisionSettingsOpen(true),
             },
+            {
+              icon: <FaFilePdf />, label: t('menu:tools.revisionCoverSheet'),
+              title: t('menu:tools.revisionCoverSheetTip'),
+              action: () => setCoverSheetOpen(true),
+              disabled: !editor,
+            },
             { separator: true, label: '' },
             {
               icon: <FaListUl />,
@@ -4352,6 +4450,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               action: () => setSceneNumbersLocked(!sceneNumbersLocked),
               // Unlocking is always allowed; locking needs numbers to lock.
               disabled: !sceneNumbersVisible && !sceneNumbersLocked,
+            },
+            {
+              icon: <FaListUl />,
+              ...check(sceneLetters, t('menu:tools.letterScenes')),
+              title: t('menu:tools.letterScenesTip'),
+              action: () => setSceneLetters(!sceneLetters),
             },
             {
               icon: <FaBan />, label: t('menu:tools.omitScene'),
@@ -5211,6 +5315,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {draftStyleOpen && canEditDocumentFormat && (
       <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
     )}
+    {sceneVersionsOpen && editor && (
+      <SceneVersionsDialog editor={editor} onClose={() => setSceneVersionsOpen(false)} />
+    )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog
         firstRun={formatPrefsOpen.firstRun}
@@ -5989,6 +6096,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <ScriptProfileDialog
         onClose={() => useEditorStore.getState().setScriptProfileOpen(false)}
         getDoc={getEditorDoc}
+      />
+    )}
+    {coverSheetOpen && (
+      <RevisionCoverSheetDialog
+        onClose={() => setCoverSheetOpen(false)}
+        load={loadRevisedPages}
+        scriptTitle={documentTitle}
+        pageWidthPt={pageLayout.pageWidth * 72}
+        pageHeightPt={pageLayout.pageHeight * 72}
       />
     )}
     {revisionSettingsOpen && (

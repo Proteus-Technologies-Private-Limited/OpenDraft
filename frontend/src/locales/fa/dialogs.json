@@ -295,5 +295,20 @@
       "comment": "نظر",
       "other": "علامت"
     }
+  },
+  "sceneList": {
+    "versionsTitle": "نسخه‌های صحنه",
+    "versionsIntro": "صحنه‌هایی با بیش از یک نسخه. نسخهٔ نمایان همان است که در فیلمنامه است.",
+    "versionsEmpty": "هنوز هیچ صحنه‌ای نسخهٔ دیگری ندارد. از {{path}} یکی اضافه کنید.",
+    "number": "صحنه",
+    "heading": "سرصحنه",
+    "version": "نسخه",
+    "versionOf": "{{version}} از {{count}}",
+    "previous": "نسخهٔ قبلی {{heading}}",
+    "next": "نسخهٔ بعدی {{heading}}",
+    "goTo": "رفتن به صحنهٔ {{number}}",
+    "copy": "رونوشت در کلیپ‌بورد",
+    "copyFailed": "رونوشت فهرست ممکن نشد",
+    "copied": "فهرست رونوشت شد"
   }
 }

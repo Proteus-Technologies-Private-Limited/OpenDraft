@@ -22,6 +22,7 @@ import { createDefaultRule, AV_BLOCK_RULE_ID, type AvCellPlacement } from '../st
 import { avPlacementOf } from '../utils/avCellElements';
 import { AV_BASE_CELL_ELEMENT_IDS, AV_SCREENPLAY_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import Select from './Select';
+import { useEditorStore } from '../stores/editorStore';
 import type { Editor } from '@tiptap/react';
 import { DEFAULT_LENGTH_RANGE, LENGTH_PRESETS, MAX_LENGTH_PAGES, cleanLengthTarget, lengthCheckOn } from '../utils/lengthTarget';
 import LineSpacingControl from './LineSpacingControl';
@@ -116,6 +117,7 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
   );
   /** The element just added with "+ New", so its label is ready to type over. */
   const [newElementId, setNewElementId] = useState<string | null>(null);
+  const layoutBreaks = useEditorStore((s) => s.pageLayout.pageBreaksBefore);
   /** Element ids that must open a new page (e.g. New Act in TV formats). */
   const [forceBreakBefore, setForceBreakBefore] = useState<string[]>(
     () => [...(initial.forceBreakBefore ?? [])],
@@ -680,7 +682,9 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                   <span className="template-editor-hint">
                     {forceBreakBefore.includes(selectedId!)
                       ? t('editor.newPageOn', { label: selectedRule.label })
-                      : t('editor.newPageOff')}
+                      : layoutBreaks?.includes(selectedId!)
+                        ? t('editor.newPageFromLayout', { label: selectedRule.label })
+                        : t('editor.newPageOff')}
                   </span>
                 </div>
 

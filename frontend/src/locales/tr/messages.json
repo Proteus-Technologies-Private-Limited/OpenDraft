@@ -405,6 +405,16 @@
       "name": "Ad",
       "email": "E-posta"
     },
+    "musicalNumbers": {
+      "label": "Müzikal Numaralar",
+      "description": "Her şarkı, perde ve sahneye göre, kimin söylediğiyle",
+      "columns": {
+        "act": "Perde",
+        "scene": "Sahne",
+        "song": "Şarkı",
+        "singers": "Söyleyen"
+      }
+    },
     "characterArcs": {
       "label": "Karakter yayları",
       "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
@@ -425,6 +435,14 @@
         "conversations": "Konuşmalar",
         "passes": "Geçti",
         "line": "İlk replik"
+      }
+    },
+    "omitted": {
+      "label": "Çıkarılan sahneler",
+      "description": "Sahneyi çıkar ile kesilen sahneler, korudukları numarayla ve her birinden önceki sahneyle",
+      "columns": {
+        "scene": "Sahne",
+        "follows": "Önceki sahne"
       }
     }
   },
@@ -586,6 +604,10 @@
     "twoUpPageStructure": "Sayfalar kâğıt başına ikiye yerleştirilemedi: {{page}}. sayfa beklenmedik bir yapıya sahipti.",
     "avEmpty": "Bu belgede dışa aktarılacak AV içeriği yok.",
     "subtitlesEmpty": "Altyazı yapılacak diyalog yok.",
+    "audioDescriptionEmpty": "Betimlenecek aksiyon yok.",
+    "audioDescriptionAv": "Sesli betimleme metinleri senaryodan oluşturulur. AV metninde video sütunu görüneni zaten betimler.",
+    "audioDescriptionAudio": "Radyo oyunlarında ve podcast'lerde görülecek bir şey yoktur, bu yüzden sesli betimleme metinleri olmaz.",
+    "audioDescriptionOverrun": "Söylemesi yaklaşık {{needed}} sn sürer; boşluk {{gap}} sn.",
     "cannotWrite": "OpenDraft .{{format}} dosyaları yazamaz."
   },
   "file": {

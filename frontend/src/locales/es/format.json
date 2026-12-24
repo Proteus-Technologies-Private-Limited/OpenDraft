@@ -65,6 +65,10 @@
       "revision": {
         "label": "Revisión",
         "hint": "El color de la revisión actual"
+      },
+      "actScenePage": {
+        "label": "Acto-escena-página",
+        "hint": "Acto, escena y página, como se numeran las páginas de una obra (II-1-51)"
       }
     },
     "position": {
@@ -99,8 +103,32 @@
     "perRevision": "Marca de cada revisión",
     "perRevisionHelp": "Deja una revisión en blanco para usar la marca de arriba. Una línea con más de una revisión muestra la marca de la más reciente.",
     "markFor": "Marca de la revisión {{color}}",
+    "sequence": "Orden de colores",
+    "sequenceStandard": "Estándar: … Cereza, Tostado, Blanco doble, Azul doble …",
+    "sequenceClassic": "Clásico: … Cereza, 2.º azul, 2.º rosa, 2.º amarillo, 2.º verde",
+    "sequenceHelp": "El orden que sigue Siguiente color de revisión. Los guiones que ya se estaban revisando mantienen el orden clásico; los colores ya usados conservan su nombre en ambos casos.",
     "colorPages": "Imprimir las páginas revisadas en papel de color",
-    "colorPagesHelp": "El PDF y la impresión tiñen cada página revisada con el color de su última revisión, para distinguirla sin papel de color."
+    "colorPagesHelp": "El PDF y la impresión tiñen cada página revisada con el color de su última revisión, para distinguirla sin papel de color.",
+    "cover": {
+      "title": "Hoja de portada de revisión",
+      "help": "Enumera las páginas, escenas nuevas y escenas omitidas de cada revisión, para enviarla encima de las páginas revisadas.",
+      "loading": "Maquetando las páginas…",
+      "empty": "Este guion aún no tiene marcas de revisión. Se añaden mientras el modo de revisión está activado.",
+      "revision": "Revisión",
+      "all": "Todas las revisiones",
+      "heading": "Revisión {{color}}",
+      "date": "Fecha",
+      "datePrinted": "Fecha: {{date}}",
+      "pages": "Páginas revisadas",
+      "newScenes": "Escenas nuevas",
+      "omittedScenes": "Escenas omitidas",
+      "none": "Ninguna",
+      "notes": "Nota para incluir (opcional)",
+      "notesHeading": "Notas",
+      "export": "Exportar PDF",
+      "failed": "No se pudo crear la hoja de portada: {{message}}",
+      "untitled": "Sin título"
+    }
   },
   "moresContds": {
     "title": "Mores y continuaciones",
@@ -173,7 +201,11 @@
     "headerFooter": "Encabezado y pie de página",
     "headerFooterHint": "Números de página, texto del encabezado y del pie, y dónde empieza la numeración.",
     "headerFooterSettings": "Configuración de encabezado y pie de página…",
-    "resetDefault": "Restablecer"
+    "resetDefault": "Restablecer",
+    "pages": "Páginas",
+    "sceneNewPage": "Empezar cada escena en una página nueva",
+    "sceneNewPageHint": "El encabezado de un acto al principio de una página se queda con su primera escena.",
+    "sceneNewPageFormat": "Este formato ya empieza cada escena en una página nueva."
   },
   "titlePage": {
     "standardLayout": "Estándar",
@@ -236,6 +268,8 @@
     "includeInOutput": "Incluir la portada al imprimir o exportar a PDF o Word",
     "includeInOutputHelp": "Surte efecto de inmediato y se recuerda en este dispositivo. Los archivos de Final Draft, Fountain y Fade In siempre incluyen la portada.",
     "delete": "Eliminar portada",
+    "genre": "Género",
+    "genrePlaceholder": "Una comedia en dos actos",
     "wordCount": "Recuento de palabras",
     "wordCountValue": "unas {{words}} palabras",
     "wordCountHint": "Se mantiene al día mientras escribes: solo cambia el número, así que puedes redactar la línea como quieras.",

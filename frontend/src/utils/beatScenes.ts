@@ -17,6 +17,7 @@
  * something links to it. Pasting a copy of a scene whose id is still in the
  * script drops the id from the copy (`sceneUidPastePlugin`).
  */
+import { scenePlaceNumber } from './scenePlace';
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model';
 import { uuid } from './uuid';
@@ -60,7 +61,7 @@ export function linkableScenes(doc: PmNode): LinkableScene[] {
       index,
       number: node.attrs.sceneNumber != null && String(node.attrs.sceneNumber).trim()
         ? String(node.attrs.sceneNumber)
-        : String(index + 1),
+        : scenePlaceNumber(index),
       heading: node.textContent.trim(),
       uid,
     });
@@ -83,6 +84,10 @@ export function ensureSceneUid(state: EditorState, pos: number): { uid: string; 
   }
   const uid = uuid();
   const tr = state.tr.setNodeAttribute(pos, SCENE_UID_ATTR, uid).setMeta('addToHistory', false);
+  // A split or copied heading brings the original's details: its cause-and-effect
+  // links and story place belong to the original, not to this scene.
+  const details = copyDetails(node.attrs.sceneDetails);
+  if (details !== node.attrs.sceneDetails) tr.setNodeAttribute(pos, 'sceneDetails', details);
   return { uid, tr };
 }
 
@@ -135,7 +140,25 @@ export function findSceneByUid(doc: PmNode, uid: string): LinkableScene | null {
 
 // ── Pasting a copy of a scene ───────────────────────────────────────────────
 
-/** Scene headings in pasted content lose an id the script already has. */
+/**
+ * A copy's scene details without what belongs to the original: the scenes it
+ * leads to and its place in the story (utils/storyCauses). Kept as raw JSON
+ * here, as sceneDetails.ts builds on this module.
+ */
+const ORIGINAL_ONLY_DETAILS = ['leadsTo', 'storyAfter'];
+function copyDetails(raw: unknown): unknown {
+  let value = raw;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return raw; }
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return raw;
+  const record = value as Record<string, unknown>;
+  if (!ORIGINAL_ONLY_DETAILS.some((key) => key in record)) return raw;
+  const rest = Object.fromEntries(Object.entries(record).filter(([key]) => !ORIGINAL_ONLY_DETAILS.includes(key)));
+  return Object.keys(rest).length ? rest : null;
+}
+
+/** Scene headings in pasted content lose an id the script already has, and the links that came with it. */
 export function dropTakenSceneUids(content: Fragment, taken: ReadonlySet<string>): Fragment {
   let changed = false;
   const nodes: PmNode[] = [];
@@ -143,7 +166,9 @@ export function dropTakenSceneUids(content: Fragment, taken: ReadonlySet<string>
     let next = node;
     const uid = node.type.name === 'sceneHeading' ? sceneUidOf(node.attrs) : null;
     if (uid && taken.has(uid)) {
-      next = node.type.create({ ...node.attrs, [SCENE_UID_ATTR]: null }, node.content, node.marks);
+      const attrs: Record<string, unknown> = { ...node.attrs, [SCENE_UID_ATTR]: null };
+      if ('sceneDetails' in attrs) attrs.sceneDetails = copyDetails(attrs.sceneDetails);
+      next = node.type.create(attrs, node.content, node.marks);
     } else if (node.childCount) {
       const inner = dropTakenSceneUids(node.content, taken);
       if (inner !== node.content) next = node.copy(inner);

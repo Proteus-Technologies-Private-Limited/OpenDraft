@@ -37,7 +37,10 @@
     "readingFontScript": "Senaryonun kendi yazı tipi",
     "readingFontHint": "Senaryo sayfasını bazı okurların daha kolay okuduğu bir yazı tipiyle, yalnızca bu ekranda gösterir. Satırlar ve sayfa sonları değişmez; dışa aktarımlar senaryonun yazı tipini korur.",
     "tagPdfs": "Dışa aktarılan PDF'leri ekran okuyucular için etiketle",
-    "tagPdfsHint": "Senaryo, sides ve rapor PDF'lerine başlıklar, okuma sırası, tablo başlıkları ve alternatif metin eklenir; sayfa numaraları ve revizyon işaretleri atlanır. Kapalıyken PDF'ler eskisi gibi oluşturulur."
+    "tagPdfsHint": "Senaryo, sides ve rapor PDF'lerine başlıklar, okuma sırası, tablo başlıkları ve alternatif metin eklenir; sayfa numaraları ve revizyon işaretleri atlanır. Kapalıyken PDF'ler eskisi gibi oluşturulur.",
+    "caretColor": "Metin imleci rengi",
+    "caretColorAuto": "Metin rengini kullan",
+    "caretColorHint": "İmlecin senaryo sayfasında öne çıkması için bir renk seçin ya da metin rengini izlemesine izin verin."
   },
   "where": {
     "summary": "{{element}}, sahne {{scene}}, sayfa {{page}}",

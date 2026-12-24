@@ -11,8 +11,9 @@ import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
+import { revisionColorLabel } from '../editor/elementLabels';
 import {
-  REVISION_COLORS, DEFAULT_REVISION_MARK, cleanMark, type RevisionSettings,
+  DEFAULT_REVISION_MARK, cleanMark, pickerColors, revisionSequenceFor, type RevisionSequence, type RevisionSettings,
 } from '../editor/revisionColors';
 
 interface Props {
@@ -26,6 +27,9 @@ const RevisionSettingsDialog: React.FC<Props> = ({ onClose }) => {
   const [markChar, setMarkChar] = useState(current.markChar);
   const [marks, setMarks] = useState<Record<string, string>>({ ...current.marks });
   const [colorPages, setColorPages] = useState(current.colorPages);
+  const revisionColor = useEditorStore((s) => s.revisionColor);
+  // A script whose settings name no order (a peer on an older build) shows the one its colours imply.
+  const [sequence, setSequence] = useState<RevisionSequence>(() => revisionSequenceFor(current, revisionColor, revisionHistory));
   const [error, setError] = useState<string | null>(null);
 
   // The colours this script has used first, then the rest of the sequence.
@@ -43,7 +47,7 @@ const RevisionSettingsDialog: React.FC<Props> = ({ onClose }) => {
       // A per-revision mark equal to the default is no override at all.
       if (m && m !== mark) cleaned[color] = m;
     }
-    const next: RevisionSettings = { markChar: mark, marks: cleaned, colorPages };
+    const next: RevisionSettings = { markChar: mark, marks: cleaned, colorPages, sequence };
     try {
       useEditorStore.getState().setRevisionSettings(next);
       onClose();
@@ -78,21 +82,35 @@ const RevisionSettingsDialog: React.FC<Props> = ({ onClose }) => {
             {t('revisions.markHelp', { mark: DEFAULT_REVISION_MARK })}
           </p>
 
+          <label className="revision-settings-row revision-settings-sequence">
+            <span>{t('revisions.sequence')}</span>
+            <select
+              className="od-select"
+              value={sequence}
+              onChange={(e) => setSequence(e.target.value === 'classic' ? 'classic' : 'standard')}
+              aria-describedby="revision-sequence-help"
+            >
+              <option value="standard">{t('revisions.sequenceStandard')}</option>
+              <option value="classic">{t('revisions.sequenceClassic')}</option>
+            </select>
+          </label>
+          <p id="revision-sequence-help" className="revision-settings-help">{t('revisions.sequenceHelp')}</p>
+
           <div className="revision-settings-subhead">{t('revisions.perRevision')}</div>
           <p className="revision-settings-help">
             {t('revisions.perRevisionHelp')}
           </p>
           <div className="revision-settings-grid">
-            {REVISION_COLORS.filter((c) => c.slug !== 'white').map((c) => (
+            {pickerColors(sequence, [revisionColor, ...used]).filter((c) => c.slug !== 'white').map((c) => (
               <label key={c.slug} className={`revision-settings-color${used.has(c.name) ? ' used' : ''}`}>
                 <span className="revision-settings-swatch" style={{ background: c.paper }} aria-hidden="true" />
-                <span className="revision-settings-name">{c.name}</span>
+                <span className="revision-settings-name">{revisionColorLabel(c.name)}</span>
                 <input
                   type="text"
                   value={marks[c.name] ?? ''}
                   placeholder={cleanMark(markChar) ?? DEFAULT_REVISION_MARK}
                   maxLength={4}
-                  aria-label={t('revisions.markFor', { color: c.name })}
+                  aria-label={t('revisions.markFor', { color: revisionColorLabel(c.name) })}
                   onChange={(e) => setMarks((m) => ({ ...m, [c.name]: e.target.value }))}
                 />
               </label>

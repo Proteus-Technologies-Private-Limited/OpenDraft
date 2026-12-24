@@ -167,9 +167,22 @@
       <li><strong>Draft target</strong> &mdash; how long the script should be, in pages or words, and the date it is due. OpenDraft shows how far the open script has got and what to write each day, today included, to finish on time. It says when the target is reached, or when the date has passed.</li>
       <li><strong>Sprints</strong> &mdash; pick a length (5 to 60 minutes) and start. The status bar counts down and shows the words written so far; you are told the total when time is up. Tick <strong>No backspace</strong> to keep moving forward: <kbd>Backspace</kbd> and <kbd>Delete</kbd> do nothing until the sprint ends.</li>
       <li><strong>Words Written</strong> in Script Statistics shows a calendar of the last 18 weeks &mdash; darker means more words &mdash; with today&rsquo;s total, the last seven days and your current streak.</li>
+      <li><strong>Words over a period</strong> &mdash; under the calendar, pick This week, This month, Last 30 days, This year or a custom range. It shows the words and pages written in that period, how many of its days had writing and the best day; once you pick a period, the calendar dims the days outside it.</li>
     </ul>
 
     <p>Words are counted from your scripts a few seconds after you stop typing. Only additions count &mdash; deleting does not take words away &mdash; and opening a script, importing one or pasting a large block of text is not counted as writing. In a shared session, a pause in which a collaborator also edited is skipped, so their words are not counted as yours. The history stays on this device and is never sent anywhere.</p>
+
+    <h3 id="authorship-record">Authorship Record</h3>
+    <p><strong>Authorship record&hellip;</strong> under Words Written saves a dated PDF that sums up how this script was written, for when an agent, publisher or contest asks how you work. The script must be saved in a project, since only a saved script has writing sessions of its own:</p>
+    <ul>
+      <li>a summary with the script&rsquo;s length and a SHA-256 fingerprint of its text as it is now, the first and last writing session, the time spent writing and the number of check-ins (or a note that they could not be read);</li>
+      <li>every writing session logged for the script &mdash; a pause of more than 30 minutes starts a new one &mdash; with its words and pages;</li>
+      <li>words per day;</li>
+      <li>every check-in of the script with its date, note and version id (see Version History);</li>
+      <li>Who Wrote What, with each writer&rsquo;s share, for text typed during live collaboration.</li>
+    </ul>
+    <p>The record is made on this device from OpenDraft&rsquo;s own writing log and version history. Nothing is sent anywhere and no AI is used. Sessions are logged from the first time this device counted writing in the script after it was saved, so check in versions as you go to give the record a longer history.</p>
+    <p>The record says what it is: your own record of your writing sessions, kept by this device. Nobody else can check it independently, so it is not proof of authorship.</p>
 
     <h2 id="dialogue-distribution">Dialogue Distribution</h2>
 
@@ -281,7 +294,9 @@
         <tr><td>Shot List</td><td>Every Shot element, scene by scene and numbered within its scene, with the characters it shows, the costume each wears in it, and what is tagged in it. Once shots have camera details or storyboard frames (Scene Details), it adds size, angle, movement, lens and setup time, the total setup time, and each shot&rsquo;s frame</td></tr>
         <tr><td>Word Usage</td><td>The words the script leans on, most used first: how often, in how many scenes, how often in dialogue and in action, and which character says each most. Left out: common English words (the, and, just&hellip;); in a script in another language that is long enough to tell, any word found in a large share of its passages, which covers that language&rsquo;s everyday words (an English script is left to the list, so a word it overuses always shows); the characters&rsquo; names where they are written as names (a character called HOPE still leaves the word &ldquo;hope&rdquo; in); and scene headings, cues, transitions and parentheticals, which repeat by design. A French elided article is taken off (&ldquo;l&rsquo;homme&rdquo; counts as &ldquo;homme&rdquo;)</td></tr>
         <tr><td>Repeated Phrases</td><td>Phrases of three to six words used more than once in the action and dialogue, within a sentence, with the scenes they are in &mdash; a phrase that only ever comes as part of a longer one is listed as the longer one</td></tr>
+        <tr><td>Omitted Scenes</td><td>The scenes cut with <a href="revision-mode.html#scene-numbers">Omit Scene</a>, by the numbers they keep, each with the scene it follows</td></tr>
         <tr><td>Bechdel Test</td><td>Whether two named women talk to each other about something other than a man. A woman is a character whose <a href="characters.html">profile</a> gives a female gender (female, woman, F&hellip;). A conversation is a run of lines in one scene spoken only by women, at least two of them; it is about a man when a line names a male character or uses a word such as <em>he</em>, <em>husband</em> or <em>father</em>. One row per scene with a conversation, with the women in it and the first line of one that passes; the summary says whether the script passes, or which step it fails. A quick read, not a verdict: check the scenes it lists</td></tr>
+        <tr id="musical-numbers"><td>Musical Numbers</td><td>Every song in a musical, in order: its number, act, scene, title and who sings it. Listed only for scripts in the Musical format or with song titles in them</td></tr>
         <tr><td>Notes Report</td><td>Every <a href="script-notes.html">note</a> in script order: its scene, the text it is on, who wrote it, the note, whether it is open or resolved (and by whom), who it is assigned to and when it was written. Each reply is a row under its note, numbered 1.1, 1.2&hellip;. General notes come after the script notes.</td></tr>
         <tr><td>Open Notes</td><td>The same, for only the notes not yet resolved: what is still to do</td></tr>
       </tbody>

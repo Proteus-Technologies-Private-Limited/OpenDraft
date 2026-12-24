@@ -23,7 +23,8 @@ A complete list of features in OpenDraft.
 - **Distraction-free writing** -- Clean, focused interface with minimal chrome
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
-- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics, kept on your device only
+- **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints with an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics with words and pages over any period, kept on your device only
+- **Authorship Record** -- Script Statistics → Words Written → Authorship record saves a dated PDF of a saved script's writing sessions, words per day, check-ins with their version ids, Who Wrote What and a SHA-256 fingerprint of its text, made on the device with no network and no AI; it states that it is the writer's own record, not proof of authorship
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
 - **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
 - **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
@@ -118,6 +119,8 @@ A complete list of features in OpenDraft.
 - **Two Pages per Sheet** -- Sides and selected pages side by side on landscape paper, each page keeping its own numbers
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
 - **Password-Protected PDF** -- A password to open the file, and printing or copying switched off
+- **Revision Colors** -- The standard production cycle: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, Tan, then Double White, Double Blue and on to Triple Tan. Scripts already in revision keep the classic order (Cherry, then 2nd Blue to 2nd Green); Revision Settings switches between them
+- **Revision Cover Sheet** -- A memo for each revision color listing its changed pages (A-pages included), new scenes such as 42A and OMITTED scenes, exported as PDF (Tools → Production → Revision Cover Sheet)
 
 ## Windows & Files
 

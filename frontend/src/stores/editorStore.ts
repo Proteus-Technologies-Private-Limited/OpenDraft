@@ -19,7 +19,7 @@ import {
   type ColorTheme, type ColorThemeState, type ThemePages,
 } from '../utils/colorThemes';
 import { DEFAULT_SCRIPT_PROFILE, normalizeScriptProfile, type ScriptProfile } from '../utils/scriptProfile';
-import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, type RevisionSettings } from '../editor/revisionColors';
+import { DEFAULT_REVISION_COLOR, DEFAULT_REVISION_SETTINGS, nextRevisionColor, revisionSequenceFor, type RevisionSettings } from '../editor/revisionColors';
 import { spellChecker, PROJECT_DICT_TARGET } from '../editor/spellchecker';
 import { findLanguage, urlsFor } from '../editor/languageCatalog';
 import { isPhoneDevice } from '../utils/phoneDevice';
@@ -47,6 +47,7 @@ import {
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
 } from '../utils/workspaceLayout';
+import { formatActScenePage, type ActScene } from '../utils/actScenePages';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
 
@@ -99,6 +100,7 @@ interface ViewState extends PosturePreferences {
   workspaceLayouts?: SavedWorkspaceLayout[];
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
+  focusTypewriterMark?: 'off' | 'underline' | 'frame';
   focusStrip?: boolean;
   focusPlain?: boolean;
   focusSound?: boolean;
@@ -335,7 +337,8 @@ export const ELEMENT_LABELS: Record<string, string> = {
 
 /** Header/footer content for left, center, right positions.
  *  Dynamic fields: {page} = page number, {pages} = total pages,
- *  {title} = document title, {date} = current date, {revision} = revision color. */
+ *  {title} = document title, {date} = current date, {revision} = revision color,
+ *  {act-scene-page} = act, scene and page as a stage play numbers them (II-1-51). */
 export interface HeaderFooterContent {
   left: string;
   center: string;
@@ -467,6 +470,11 @@ export interface PageLayout {
   /** Dialogue continuation ("Mores & Continueds") config. Optional for back-compat
    *  with documents saved before this existed — read via resolveMoresContds(). */
   moresContds?: MoresContds;
+  /** Elements this script starts on a new page on top of its format's own breaks
+   *  (utils/pageBreaks withLayoutBreaks). Given to a script that starts on a format
+   *  asking for them — a new stage play breaks before every scene — so a script
+   *  already in that format keeps the pages it has. */
+  pageBreaksBefore?: string[];
   /** Footnote/endnote config. Optional for back-compat with documents saved
    *  before this existed — read via resolveFootnotes(). */
   footnotes?: FootnoteSettings;
@@ -538,9 +546,12 @@ export function resolveHFFields(
   totalPages: number,
   title: string,
   revisionColor: string,
+  /** The act and scene at the top of the page, for `{act-scene-page}`. */
+  actScene?: ActScene | null,
 ): string {
   if (!text) return '';
   return text
+    .replace(/\{act-scene-page\}/gi, () => formatActScenePage(actScene, pageNum))
     .replace(/\{page\}/gi, String(pageNum))
     .replace(/\{pages\}/gi, String(totalPages))
     .replace(/\{title\}/gi, title)
@@ -1072,6 +1083,14 @@ interface EditorState {
   sceneNumbersLocked: boolean;
   setSceneNumbersLocked: (v: boolean) => void;
   /**
+   * Letter this script's scenes A, B, C instead of 1, 2, 3 (utils/sceneNumbers).
+   * The script's own setting, saved with it as `_sceneLetters`: a new script
+   * takes it from a format that letters scenes (Multi-Cam Sitcom), and an
+   * existing one only changes when the writer turns it on.
+   */
+  sceneLetters: boolean;
+  setSceneLetters: (v: boolean) => void;
+  /**
    * Show the numbers a format puts on elements other than scene headings
    * (utils/elementNumbers). Which elements are numbered is the format's;
    * this only hides them, for a reading draft. Inert when the format numbers
@@ -1286,6 +1305,9 @@ interface EditorState {
   /** In Focus Mode, fade everything but the current element or scene. */
   focusDim: 'off' | 'element' | 'scene';
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
+  /** Underline or frame the element typewriter scrolling holds in place. */
+  focusTypewriterMark: 'off' | 'underline' | 'frame';
+  setFocusTypewriterMark: (mark: 'off' | 'underline' | 'frame') => void;
   /** In Focus Mode, show the word count, goal and page along the bottom. */
   focusStrip: boolean;
   setFocusStrip: (on: boolean) => void;
@@ -1876,6 +1898,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneNumbersVisible: (v) => set({ sceneNumbersVisible: v }),
   sceneNumbersLocked: false,
   setSceneNumbersLocked: (v) => set({ sceneNumbersLocked: v }),
+  sceneLetters: false,
+  setSceneLetters: (v) => set({ sceneLetters: v }),
   elementNumbersVisible: true,
   setElementNumbersVisible: (v) => set({ elementNumbersVisible: v }),
 
@@ -1895,7 +1919,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     revisionHistory: st.revisionMode ? withRevisionColor(st.revisionHistory, color) : st.revisionHistory,
   })),
   advanceRevisionColor: () => set((st) => {
-    const color = nextRevisionColor(st.revisionColor);
+    const color = nextRevisionColor(st.revisionColor, revisionSequenceFor(st.revisionSettings, st.revisionColor, st.revisionHistory));
     return { revisionMode: true, revisionColor: color, revisionHistory: withRevisionColor(st.revisionHistory, color) };
   }),
   setRevisionHistory: (h) => set({ revisionHistory: h }),
@@ -2293,6 +2317,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setFocusTypewriter: (on) => { set({ focusTypewriter: on }); saveViewState({ focusTypewriter: on }); },
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
+  focusTypewriterMark: _vs.focusTypewriterMark === 'underline' || _vs.focusTypewriterMark === 'frame' ? _vs.focusTypewriterMark : 'off',
+  setFocusTypewriterMark: (mark) => { set({ focusTypewriterMark: mark }); saveViewState({ focusTypewriterMark: mark }); },
   focusStrip: _vs.focusStrip ?? false,
   setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },
   focusPlain: _vs.focusPlain ?? false,

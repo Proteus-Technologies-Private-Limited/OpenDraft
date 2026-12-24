@@ -65,6 +65,10 @@
       "revision": {
         "label": "Révision",
         "hint": "La couleur de la révision en cours"
+      },
+      "actScenePage": {
+        "label": "Acte-scène-page",
+        "hint": "Acte, scène et page, comme on numérote les pages d’une pièce (II-1-51)"
       }
     },
     "position": {
@@ -99,8 +103,32 @@
     "perRevision": "Marque pour chaque révision",
     "perRevisionHelp": "Laissez une révision vide pour utiliser la marque ci-dessus. Une ligne portant plusieurs révisions affiche la marque de la plus récente.",
     "markFor": "Marque de la révision {{color}}",
+    "sequence": "Ordre des couleurs",
+    "sequenceStandard": "Standard : … Cerise, Fauve, Blanc double, Bleu double …",
+    "sequenceClassic": "Classique : … Cerise, 2e bleu, 2e rose, 2e jaune, 2e vert",
+    "sequenceHelp": "L’ordre que suit Couleur de révision suivante. Les scripts déjà en révision gardent l’ordre classique ; les couleurs déjà utilisées gardent leur nom dans les deux cas.",
     "colorPages": "Imprimer les pages révisées sur du papier de couleur",
-    "colorPagesHelp": "Le PDF et l’impression teintent chaque page révisée de la couleur de sa dernière révision, pour les distinguer sans papier de couleur."
+    "colorPagesHelp": "Le PDF et l’impression teintent chaque page révisée de la couleur de sa dernière révision, pour les distinguer sans papier de couleur.",
+    "cover": {
+      "title": "Page de garde de révision",
+      "help": "Liste les pages, les nouvelles scènes et les scènes supprimées de chaque révision, à joindre en tête des pages révisées.",
+      "loading": "Mise en page en cours…",
+      "empty": "Ce script n’a pas encore de marques de révision. Elles sont ajoutées quand le mode Révision est activé.",
+      "revision": "Révision",
+      "all": "Toutes les révisions",
+      "heading": "Révision {{color}}",
+      "date": "Date",
+      "datePrinted": "Date : {{date}}",
+      "pages": "Pages révisées",
+      "newScenes": "Nouvelles scènes",
+      "omittedScenes": "Scènes supprimées",
+      "none": "Aucune",
+      "notes": "Note à inclure (facultatif)",
+      "notesHeading": "Notes",
+      "export": "Exporter en PDF",
+      "failed": "Impossible de créer la page de garde : {{message}}",
+      "untitled": "Sans titre"
+    }
   },
   "moresContds": {
     "title": "(MORE) et CONT'D",
@@ -173,7 +201,11 @@
     "headerFooter": "En-tête et pied de page",
     "headerFooterHint": "Numéros de page, texte de l’en-tête et du pied de page, et point de départ de la numérotation.",
     "headerFooterSettings": "Réglages d’en-tête et de pied de page…",
-    "resetDefault": "Rétablir les valeurs par défaut"
+    "resetDefault": "Rétablir les valeurs par défaut",
+    "pages": "Pages",
+    "sceneNewPage": "Commencer chaque scène sur une nouvelle page",
+    "sceneNewPageHint": "Un titre d’acte en haut de page reste avec sa première scène.",
+    "sceneNewPageFormat": "Ce format commence déjà chaque scène sur une nouvelle page."
   },
   "titlePage": {
     "standardLayout": "Mise en page standard",
@@ -236,6 +268,8 @@
     "includeInOutput": "Inclure la page de titre à l’impression ou à l’exportation en PDF ou Word",
     "includeInOutputHelp": "Prend effet immédiatement et est mémorisé sur cet appareil. Les fichiers Final Draft, Fountain et Fade In contiennent toujours la page de titre.",
     "delete": "Supprimer la page de titre",
+    "genre": "Genre",
+    "genrePlaceholder": "Une comédie en deux actes",
     "wordCount": "Nombre de mots",
     "wordCountValue": "environ {{words}} mots",
     "wordCountHint": "Tenu à jour pendant que vous écrivez : seul le nombre change, formulez donc la ligne comme vous voulez.",

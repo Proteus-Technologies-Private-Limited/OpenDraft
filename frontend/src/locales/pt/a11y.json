@@ -37,7 +37,10 @@
     "readingFontScript": "A fonte do roteiro",
     "readingFontHint": "Mostra a página do roteiro numa fonte que algumas pessoas acham mais fácil, só neste ecrã. As linhas e as quebras de página não mudam, e as exportações mantêm a fonte do roteiro.",
     "tagPdfs": "Etiquetar PDFs exportados para leitores de ecrã",
-    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes."
+    "tagPdfsHint": "Os PDFs de roteiro, sides e relatórios recebem títulos, ordem de leitura, cabeçalhos de tabela e texto alternativo, e números de página e marcas de revisão são ignorados. Desligado, os PDFs são criados como antes.",
+    "caretColor": "Cor do cursor de texto",
+    "caretColorAuto": "Usar a cor do texto",
+    "caretColorHint": "Escolha uma cor para destacar o cursor na página do roteiro, ou deixe-o seguir a cor do texto."
   },
   "where": {
     "summary": "{{element}}, cena {{scene}}, página {{page}}",

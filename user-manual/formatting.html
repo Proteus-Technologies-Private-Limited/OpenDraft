@@ -145,6 +145,8 @@
       <li>To remove a style, select the text and press the same shortcut again (toggle).</li>
     </ol>
 
+    <p id="remove-formatting"><strong>Format &gt; Remove Formatting</strong> takes every style off at once: bold, italic, underline, strikethrough, subscript, superscript, highlight, colour, size and font. It works on the selection, or on the whole element the cursor is in when nothing is selected. Script notes, tags, revision marks and the text&rsquo;s language stay, so the text looks as the script&rsquo;s format draws it and nothing else is lost. While <a href="collaboration.html">suggesting changes</a>, it proposes taking off bold, italic, underline, strikethrough, subscript and superscript only, because colour, size, font and highlight cannot be suggested.</p>
+
     <div class="callout callout-info">
       <span class="callout-icon">&#8505;&#65039;</span>
       <div class="callout-content">
@@ -426,6 +428,16 @@
       </div>
     </div>
 
+    <h3 id="tv-formats">Television formats</h3>
+
+    <p>Each kind of TV script has its own built-in format, so pick the one you are writing:</p>
+    <ul>
+      <li><strong>1-Hour TV Drama</strong> &mdash; a teaser, acts and a tag, each act on a new page. About a minute a page.</li>
+      <li><strong>Half-Hour Single-Cam</strong> &mdash; the same screenplay page with a half-hour comedy&rsquo;s shape: a cold open, two or three acts and an optional tag, which should run three pages or fewer. Aim for 28 to 34 pages.</li>
+      <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Tools &gt; Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
+      <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page.</li>
+    </ul>
+
     <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
 
     <p>The built-in <strong>Manuscript</strong> format is for novels and other books, set out in standard manuscript format: the one agents and publishers ask for in a submission. To start one, tick <em>Manuscript</em> (listed under <em>Prose</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample chapter to write over.</p>
@@ -641,6 +653,14 @@
     <p>If you want <em>every</em> act to start on a new page, set the rule once in the template instead of flagging acts one by one. In the template editor, select the <strong>New Act</strong> element and tick <strong>Starts on a new page</strong>.</p>
 
     <p>The <strong>One-Hour Drama</strong>, <strong>Multi-Cam Sitcom</strong>, and <strong>Stage Play</strong> templates already break before every act (the sitcom template also breaks before every scene heading, as that format requires). For how a play script is laid out, see <a href="https://open-draft.com/blog/stage-play-format.html" target="_blank" rel="noopener">Stage play format: how to format a play script</a>. The <strong>Industry Standard</strong> film template does not, since feature screenplays traditionally run acts continuously &mdash; if you want the behaviour there, duplicate the template and tick the box on your copy.</p>
+
+    <h3 id="stage-formats">Stage plays and musicals</h3>
+
+    <p>Three formats are written for the theatre. <strong>Stage Play</strong> is the American layout: a cast page, the setting and &ldquo;At Rise&rdquo; before Act I, character names centred above their speech, and stage directions indented in brackets. <strong>Stage Play (UK)</strong> sets the character name at the left margin with the speech beside it on the same line, using the <a href="#speech-beside">speech beside the name</a> layout, so PDF and Word print it the same way. <strong>Musical</strong> adds song titles and lyrics; two characters singing at once go side by side as dual dialogue, and the <a href="script-statistics.html#musical-numbers">Musical Numbers</a> report lists every song.</p>
+
+    <p>Every act starts on a new page. A new play also starts every scene on a new page, as plays are printed; turn this on or off with <strong>Start each scene on a new page</strong> in <a href="page-setup.html#scene-breaks">Page Setup</a> (plays started before this was the default keep running scenes on until you tick it). After a scene heading, <strong>Enter</strong> goes to a stage direction (in the Musical and UK formats, to the setting). A speech that runs onto the next page is marked <em>(Cont.)</em>. Put <code>{act-scene-page}</code> in the header to number pages II-1-51 (see <a href="page-setup.html#act-scene-page">Page Setup</a>). The play title page carries the title, the genre line (&ldquo;A Comedy in Two Acts&rdquo;) and the author.</p>
+
+    <p>The Musical&rsquo;s capitals show on screen. PDF and Word export print its lyrics in the standard play layout for now.</p>
 
     <h2 id="line-spacing">Line Spacing</h2>
 

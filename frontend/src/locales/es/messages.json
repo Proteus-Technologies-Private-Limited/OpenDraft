@@ -420,6 +420,16 @@
       "name": "Nombre",
       "email": "Correo"
     },
+    "musicalNumbers": {
+      "label": "Números musicales",
+      "description": "Cada canción por acto y escena, con quién la canta",
+      "columns": {
+        "act": "Acto",
+        "scene": "Escena",
+        "song": "Canción",
+        "singers": "Cantada por"
+      }
+    },
     "characterArcs": {
       "label": "Arcos de personajes",
       "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
@@ -440,6 +450,14 @@
         "conversations": "Conversaciones",
         "passes": "Lo pasa",
         "line": "Primera frase"
+      }
+    },
+    "omitted": {
+      "label": "Escenas omitidas",
+      "description": "Las escenas cortadas con Omitir escena, por el número que conservan, con la escena a la que siguen",
+      "columns": {
+        "scene": "Escena",
+        "follows": "Sigue a"
       }
     }
   },
@@ -609,6 +627,10 @@
     "twoUpPageStructure": "No se pudieron poner las páginas de dos en dos por hoja: la página {{page}} tenía una estructura inesperada.",
     "avEmpty": "Este documento no tiene contenido AV que exportar.",
     "subtitlesEmpty": "No hay diálogo que subtitular.",
+    "audioDescriptionEmpty": "No hay acción que describir.",
+    "audioDescriptionAv": "Los guiones de audiodescripción se hacen a partir de un guion. En un guion AV, la columna de vídeo ya describe lo que se ve.",
+    "audioDescriptionAudio": "Los radioteatros y los pódcasts no tienen nada que ver, así que no tienen guion de audiodescripción.",
+    "audioDescriptionOverrun": "Se tarda unos {{needed}} s en decirlo; el hueco es de {{gap}} s.",
     "cannotWrite": "OpenDraft no puede escribir archivos .{{format}}."
   },
   "file": {

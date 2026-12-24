@@ -182,10 +182,13 @@
     "buff": "Beige",
     "salmon": "Salmón",
     "cherry": "Cereza",
+    "tan": "Tostado",
     "secondBlue": "2.º azul",
     "secondPink": "2.º rosa",
     "secondYellow": "2.º amarillo",
-    "secondGreen": "2.º verde"
+    "secondGreen": "2.º verde",
+    "double": "{{color}} doble",
+    "triple": "{{color}} triple"
   },
   "blocked": {
     "formatCompatibility": "Las sugerencias de formato requieren un servidor y clientes de colaboración compatibles. Las sugerencias de texto siguen disponibles.",
@@ -279,7 +282,10 @@
     "bodyText": "Texto principal...",
     "prose": "Prosa...",
     "preRoll": "Texto de apertura...",
-    "panelDescription": "Lo que el artista dibuja en esta viñeta..."
+    "panelDescription": "Lo que el artista dibuja en esta viñeta...",
+    "castEntry": "NOMBRE, edad. Descripción.",
+    "setting": "Escenario: dónde transcurre la escena",
+    "atRise": "Al alzarse el telón: quién está en escena y qué hace"
   },
   "collab": {
     "joining": "Uniéndose a la sesión de colaboración...",

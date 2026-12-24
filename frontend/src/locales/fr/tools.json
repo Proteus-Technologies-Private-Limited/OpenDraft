@@ -156,7 +156,19 @@
     "cellTitle_other": "{{date}} : {{count}} mots",
     "less": "Moins",
     "more": "Plus",
-    "private": "Compté uniquement sur cet appareil."
+    "private": "Compté uniquement sur cet appareil.",
+    "range": {
+      "label": "Période",
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "last30": "30 derniers jours",
+      "year": "Cette année",
+      "custom": "Période personnalisée",
+      "from": "Du",
+      "to": "Au",
+      "totals": "Mots : {{words}} · Pages : {{pages}} · Jours : {{days}} · Jours d’écriture : {{writingDays}}",
+      "best": "Meilleur jour : {{date}} ({{words}} mots)"
+    }
   },
   "progress": {
     "sprint_one": "Sprint : {{count}} mot jusqu’ici",
@@ -219,7 +231,12 @@
     "export": "Exporter en PDF",
     "firstPages": "Seulement les premières pages",
     "firstPagesCount": "Nombre de pages",
-    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List."
+    "firstPagesHint": "Un extrait, comme les 90 à 100 premières pages que demande la Black List.",
+    "pageColors": "Couleurs des pages",
+    "pageColorsPaper": "Papier blanc",
+    "pageColorsHint": "Pour la lecture à l’écran. Les imprimeurs attendent du papier blanc.",
+    "pageColorsDark": "Pages sombres",
+    "pageColorsMidnight": "Minuit"
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",
@@ -982,5 +999,59 @@
   },
   "htmlExport": {
     "skipToScript": "Aller au script"
+  },
+  "authorship": {
+    "button": "Relevé d’auteur…",
+    "buttonHint": "Un PDF daté des sessions d’écriture et des archivages de ce script.",
+    "saved": "Relevé d’auteur enregistré.",
+    "title": "Relevé d’auteur",
+    "generated": "Établi le {{date}}",
+    "untitled": "Sans titre",
+    "none": "Aucun",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "col": {
+      "item": "Élément",
+      "value": "Détails",
+      "date": "Date",
+      "start": "Début",
+      "end": "Fin",
+      "duration": "Durée",
+      "words": "Mots",
+      "pages": "Pages",
+      "sessions": "Sessions",
+      "version": "Identifiant de version",
+      "message": "Note d’archivage",
+      "name": "Nom",
+      "characters": "Caractères",
+      "share": "Part"
+    },
+    "row": {
+      "script": "Script",
+      "length": "Longueur actuelle",
+      "lengthValue": "{{words}} mots, {{pages}} pages",
+      "fingerprint": "Empreinte du texte actuel (SHA-256)",
+      "firstSession": "Première session relevée",
+      "lastSession": "Dernière session relevée",
+      "sessions": "Sessions d’écriture relevées",
+      "days": "Jours d’écriture",
+      "time": "Temps passé à écrire",
+      "wordsWritten": "Mots écrits pendant les sessions",
+      "checkIns": "Archivages",
+      "firstCheckIn": "Premier archivage",
+      "authors": "Qui a écrit quoi",
+      "method": "Méthode",
+      "limits": "Ce que ce n’est pas"
+    },
+    "method": "Établi sur cet appareil par OpenDraft à partir de son propre journal d’écriture, de l’historique des versions et de Qui a écrit quoi. Rien n’a été envoyé nulle part et aucune IA n’a été utilisée. Les sessions sont relevées depuis la première fois que cet appareil a compté l’écriture de ce script.",
+    "sessionsTitle": "Sessions d’écriture",
+    "sessionsSummary": "Une pause de plus de 30 minutes ouvre une nouvelle session. Les importations et les grands collages ne sont pas comptés.",
+    "daysTitle": "Mots par jour",
+    "checkInsTitle": "Archivages",
+    "checkInsSummary": "Chaque archivage figure avec l’identifiant de version que lui a donné OpenDraft.",
+    "authorsTitle": "Qui a écrit quoi",
+    "authorsSummary": "Relevé pour le texte saisi pendant une collaboration en direct.",
+    "checkInsUnreadable": "Lecture impossible",
+    "limits": "Il s’agit du relevé que l’auteur tient lui-même de ses sessions d’écriture, conservé par cet appareil. Il ne peut pas être vérifié de façon indépendante et ne constitue pas une preuve de paternité."
   }
 }

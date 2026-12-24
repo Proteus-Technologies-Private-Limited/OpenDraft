@@ -104,6 +104,7 @@
     "wordImportFailed": "Word ইম্পোর্ট ব্যর্থ হয়েছে: {{message}}",
     "documentClosed": "ডকুমেন্ট বন্ধ হয়েছে",
     "exportFailed": "এক্সপোর্ট ব্যর্থ হয়েছে: {{message}}",
+    "audioDescriptionLong": "সংরক্ষিত। পরের লাইনের আগের বিরতির চেয়ে লম্বা বর্ণনা: {{count}}। ছোট করার জন্য ফাইলে চিহ্নিত করা হয়েছে।",
     "preparingPagesShare": "পৃষ্ঠাগুলো তৈরি হচ্ছে — শেয়ার শিটে প্রিন্ট বেছে নিন।",
     "preparingPages": "প্রিন্টের জন্য পৃষ্ঠাগুলো তৈরি হচ্ছে…",
     "openedPagesAsPdf": "পৃষ্ঠাগুলো PDF হিসেবে খোলা হয়েছে — সেখান থেকে প্রিন্ট করুন।",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "এখন থেকে শুধু স্থিতিশীল রিলিজের খবর পাবেন।",
     "revisionMarksCleared": "রিভিশন চিহ্ন মুছে ফেলা হয়েছে",
     "clearRevisionMarksFailed": "রিভিশন চিহ্ন মোছা যায়নি: {{message}}",
-    "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{message}}"
+    "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{message}}",
+    "noFormattingToRemove": "এখানে সরানোর মতো ফরম্যাটিং নেই",
+    "removeFormattingSuggesting": "পরামর্শ দেওয়ার সময় “ফরম্যাটিং সরান” বোল্ড, ইটালিক, আন্ডারলাইন, স্ট্রাইকথ্রু, সাবস্ক্রিপ্ট ও সুপারস্ক্রিপ্ট সরানোর পরামর্শ দেয়। রং, আকার, ফন্ট ও হাইলাইটের পরামর্শ দেওয়া যায় না।"
   },
   "dialogs": {
     "saveToFileTitle": "ফাইলে সংরক্ষণ",
@@ -193,6 +196,12 @@
     "subtitlesSrt": "সাবটাইটেল (.srt)",
     "subtitlesVtt": "সাবটাইটেল (.vtt)",
     "subtitlesTip": "প্রতিটি সংলাপ সময়সহ ক্যাপশন হিসেবে: AV স্ক্রিপ্টে সারির সময়কাল থেকে, চিত্রনাট্যে আনুমানিক দৈর্ঘ্য থেকে",
+    "captionsMenu": "সাবটাইটেল ও ক্যাপশন",
+    "sdhSrt": "বধির ও কম শোনা মানুষের জন্য ক্যাপশন (.srt)",
+    "sdhVtt": "বধির ও কম শোনা মানুষের জন্য ক্যাপশন (.vtt)",
+    "sdhTip": "বক্তার নাম, ♪ চিহ্নিত গাওয়া অংশ এবং [বন্ধনীতে] শব্দ সহ, বধির ও কম শোনা দর্শকদের জন্য",
+    "audioDescription": "অডিও বর্ণনা স্ক্রিপ্ট (.ttml)",
+    "audioDescriptionTip": "যা দেখা যায়, দৃশ্যের শিরোনাম ও অ্যাকশন থেকে, অডিও বর্ণনাকারীর জন্য সংলাপের লাইনের মাঝে বসানো (W3C TTML2)",
     "avSpreadsheet": "AV স্প্রেডশিট (.xlsx)",
     "avSpreadsheet2": "AV স্প্রেডশিট (.csv)",
     "avPlainText": "AV সাধারণ টেক্সট (.txt)",
@@ -260,7 +269,9 @@
     "spellCheck": "বানান পরীক্ষা…",
     "autoWritingSuggestions": "স্বয়ংক্রিয় লেখার পরামর্শ",
     "writingSuggestions": "লেখার পরামর্শ…",
-    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…"
+    "grammarSpellingSettings": "ব্যাকরণ ও বানান সেটিংস…",
+    "sceneVersions": "দৃশ্যের সংস্করণ…",
+    "sceneVersionsTip": "যেসব দৃশ্যের অন্য সংস্করণ আছে তার তালিকা, সেগুলোর মধ্যে বদলান ও তালিকা কপি করুন"
   },
   "format": {
     "format": "ফরম্যাট",
@@ -327,7 +338,9 @@
     "lineSpacing": "লাইনের ব্যবধান…",
     "lineSpacingTip": "লাইনের মধ্যের জায়গা বাড়ান এবং প্রয়োগের আগে পাতার সংখ্যা দেখুন",
     "draftStyle": "খসড়ার ধরন…",
-    "draftStyleTip": "এক ধাপে spec খসড়া ও প্রোডাকশন খসড়ার মধ্যে বদলান"
+    "draftStyleTip": "এক ধাপে spec খসড়া ও প্রোডাকশন খসড়ার মধ্যে বদলান",
+    "removeFormatting": "ফরম্যাটিং সরান",
+    "removeFormattingTip": "নির্বাচিত অংশ থেকে, বা কিছু নির্বাচিত না থাকলে পুরো লাইন থেকে, বোল্ড, ইটালিক, আন্ডারলাইন, হাইলাইট, রং, আকার ও ফন্ট সরায়। নোট, ট্যাগ ও সংশোধন চিহ্ন থাকে।"
   },
   "view": {
     "view": "দেখা",
@@ -394,7 +407,12 @@
     "collapseScenes": "দৃশ্য ভাঁজ করুন",
     "toggleSceneFold": "এই দৃশ্য ভাঁজ বা প্রসারিত করুন",
     "collapseAllScenes": "সব দৃশ্য ভাঁজ করুন",
-    "expandAllScenes": "সব দৃশ্য প্রসারিত করুন"
+    "expandAllScenes": "সব দৃশ্য প্রসারিত করুন",
+    "midnight": "মাঝরাত",
+    "midnightTip": "ম্লান ঘরের জন্য নরম ধূসর রঙে গাঢ় পাতা",
+    "typewriterMarkOff": "লেখার লাইনে কোনো চিহ্ন নয়",
+    "typewriterMarkUnderline": "লেখার লাইনের নিচে দাগ",
+    "typewriterMarkFrame": "লেখার লাইনের চারপাশে ফ্রেম"
   },
   "tools": {
     "tools": "টুলস",
@@ -429,8 +447,12 @@
     "clearRevisionMarks": "রিভিশন চিহ্ন মুছুন…",
     "revisionSettings": "রিভিশন সেটিংস…",
     "revisionSettingsTip": "রিভিশন চিহ্ন, প্রতিটি রিভিশনের জন্য একটি চিহ্ন, এবং রঙিন পৃষ্ঠা",
+    "revisionCoverSheet": "সংশোধন কভার শিট…",
+    "revisionCoverSheetTip": "প্রতিটি সংশোধন রঙের জন্য একটি মেমো: পরিবর্তিত পৃষ্ঠা, নতুন ও বাদ দেওয়া দৃশ্য, PDF হিসেবে",
     "showSceneNumbers": "সিন নম্বর দেখান",
     "lockSceneNumbers": "সিন নম্বর লক করুন",
+    "letterScenes": "দৃশ্যে অক্ষর দিন (A, B, C)",
+    "letterScenesTip": "মাল্টি-ক্যামেরা স্ক্রিপ্টের মতো দৃশ্যগুলোর নাম A, B, C দিন। লক করা নম্বর যেমন আছে তেমনই থাকে।",
     "omitScene": "সিন বাদ দিন",
     "showElementNumbers": "এলিমেন্ট নম্বর দেখান",
     "lockElementNumbers": "এলিমেন্ট নম্বর লক করুন",

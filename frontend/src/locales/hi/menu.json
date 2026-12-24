@@ -104,6 +104,7 @@
     "wordImportFailed": "Word इम्पोर्ट विफल रहा: {{message}}",
     "documentClosed": "दस्तावेज़ बंद हो गया",
     "exportFailed": "एक्सपोर्ट विफल रहा: {{message}}",
+    "audioDescriptionLong": "सहेजा गया। अगली पंक्ति से पहले के अंतराल से लंबे विवरण: {{count}}। उन्हें छोटा करने के लिए फ़ाइल में चिह्नित किया गया है।",
     "preparingPagesShare": "पेज तैयार हो रहे हैं — शेयर शीट में Print चुनें।",
     "preparingPages": "प्रिंटिंग के लिए पेज तैयार हो रहे हैं…",
     "openedPagesAsPdf": "पेज PDF के रूप में खोले गए — वहीं से प्रिंट करें।",
@@ -140,7 +141,9 @@
     "betaUpdatesOff": "अब केवल स्थिर रिलीज़ की सूचना मिलेगी।",
     "revisionMarksCleared": "रिविज़न मार्क हटा दिए गए",
     "clearRevisionMarksFailed": "रिविज़न मार्क हटाए नहीं जा सके: {{message}}",
-    "switchWindowFailed": "विंडो बदली नहीं जा सकी: {{message}}"
+    "switchWindowFailed": "विंडो बदली नहीं जा सकी: {{message}}",
+    "noFormattingToRemove": "यहाँ हटाने को कोई फ़ॉर्मैटिंग नहीं",
+    "removeFormattingSuggesting": "सुझाव देते समय “फ़ॉर्मैटिंग हटाएँ” बोल्ड, इटैलिक, अंडरलाइन, स्ट्राइकथ्रू, सबस्क्रिप्ट और सुपरस्क्रिप्ट हटाने का सुझाव देता है। रंग, साइज़, फ़ॉन्ट और हाइलाइट का सुझाव नहीं दिया जा सकता।"
   },
   "dialogs": {
     "saveToFileTitle": "फ़ाइल में सेव करें",
@@ -193,6 +196,12 @@
     "subtitlesSrt": "सबटाइटल (.srt)",
     "subtitlesVtt": "सबटाइटल (.vtt)",
     "subtitlesTip": "हर बोली गई पंक्ति समय के साथ कैप्शन के रूप में: AV स्क्रिप्ट में पंक्तियों की अवधि से, पटकथा में अनुमानित अवधि से",
+    "captionsMenu": "सबटाइटल और कैप्शन",
+    "sdhSrt": "बधिर और कम सुनने वालों के लिए कैप्शन (.srt)",
+    "sdhVtt": "बधिर और कम सुनने वालों के लिए कैप्शन (.vtt)",
+    "sdhTip": "बोलने वाले के नाम, ♪ से चिह्नित गाए गए हिस्से और [कोष्ठक] में ध्वनियाँ, बधिर और कम सुनने वाले दर्शकों के लिए",
+    "audioDescription": "ऑडियो डिस्क्रिप्शन स्क्रिप्ट (.ttml)",
+    "audioDescriptionTip": "जो दिखता है, दृश्य शीर्षकों और एक्शन से, ऑडियो डिस्क्राइबर के लिए संवाद की पंक्तियों के बीच रखा गया (W3C TTML2)",
     "avSpreadsheet": "AV स्प्रेडशीट (.xlsx)",
     "avSpreadsheet2": "AV स्प्रेडशीट (.csv)",
     "avPlainText": "AV सादा टेक्स्ट (.txt)",
@@ -260,7 +269,9 @@
     "spellCheck": "वर्तनी जाँच…",
     "autoWritingSuggestions": "ऑटो लेखन सुझाव",
     "writingSuggestions": "लेखन सुझाव…",
-    "grammarSpellingSettings": "व्याकरण और वर्तनी सेटिंग्स…"
+    "grammarSpellingSettings": "व्याकरण और वर्तनी सेटिंग्स…",
+    "sceneVersions": "सीन संस्करण…",
+    "sceneVersionsTip": "जिन सीन के दूसरे संस्करण हैं उनकी सूची, उनके बीच बदलें और सूची कॉपी करें"
   },
   "format": {
     "format": "फ़ॉर्मैट",
@@ -327,7 +338,9 @@
     "lineSpacing": "पंक्ति अंतराल…",
     "lineSpacingTip": "पंक्तियों के बीच की जगह बढ़ाएँ और लागू करने से पहले पेज संख्या देखें",
     "draftStyle": "ड्राफ़्ट शैली…",
-    "draftStyleTip": "एक ही चरण में spec ड्राफ़्ट और प्रोडक्शन ड्राफ़्ट के बीच बदलें"
+    "draftStyleTip": "एक ही चरण में spec ड्राफ़्ट और प्रोडक्शन ड्राफ़्ट के बीच बदलें",
+    "removeFormatting": "फ़ॉर्मैटिंग हटाएँ",
+    "removeFormattingTip": "चुने हुए हिस्से से, या कुछ न चुना हो तो पूरी लाइन से, बोल्ड, इटैलिक, अंडरलाइन, हाइलाइट, रंग, साइज़ और फ़ॉन्ट हटाता है। नोट्स, टैग और संशोधन चिह्न बने रहते हैं।"
   },
   "view": {
     "view": "दृश्य",
@@ -394,7 +407,12 @@
     "collapseScenes": "दृश्य समेटें",
     "toggleSceneFold": "यह दृश्य समेटें या फैलाएँ",
     "collapseAllScenes": "सभी दृश्य समेटें",
-    "expandAllScenes": "सभी दृश्य फैलाएँ"
+    "expandAllScenes": "सभी दृश्य फैलाएँ",
+    "midnight": "आधी रात",
+    "midnightTip": "कम रोशनी वाले कमरे के लिए हल्के स्लेटी रंग में गहरे पन्ने",
+    "typewriterMarkOff": "लिखी जा रही पंक्ति पर कोई निशान नहीं",
+    "typewriterMarkUnderline": "लिखी जा रही पंक्ति को रेखांकित करें",
+    "typewriterMarkFrame": "लिखी जा रही पंक्ति के चारों ओर फ़्रेम"
   },
   "tools": {
     "tools": "टूल्स",
@@ -429,8 +447,12 @@
     "clearRevisionMarks": "रिविज़न मार्क हटाएँ…",
     "revisionSettings": "रिविज़न सेटिंग्स…",
     "revisionSettingsTip": "रिविज़न मार्क, हर रिविज़न का मार्क और रंगीन पेज",
+    "revisionCoverSheet": "संशोधन कवर शीट…",
+    "revisionCoverSheetTip": "हर संशोधन रंग के लिए एक मेमो: बदले पन्ने, नए दृश्य और हटाए गए दृश्य, PDF में",
     "showSceneNumbers": "सीन नंबर दिखाएँ",
     "lockSceneNumbers": "सीन नंबर लॉक करें",
+    "letterScenes": "दृश्यों को अक्षर दें (A, B, C)",
+    "letterScenesTip": "मल्टी-कैमरा स्क्रिप्ट की तरह दृश्यों को A, B, C नाम दें। लॉक किए गए नंबर वैसे ही रहते हैं।",
     "omitScene": "सीन OMIT करें",
     "showElementNumbers": "एलिमेंट नंबर दिखाएँ",
     "lockElementNumbers": "एलिमेंट नंबर लॉक करें",
