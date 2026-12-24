@@ -1,10 +1,12 @@
-import type { AutomaticSpeechRecognitionPipeline, Tensor } from '@huggingface/transformers';
+import { Tensor, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 
 /**
  * Whisper reads up to half its context as "what was said before", and spells
  * names the way it saw them there. The script's names go in as that text.
  */
 const MAX_PROMPT_TOKENS = 160;
+/** Speech scored at most 0.33 and noise or silence at least 0.62 on test clips. */
+const NO_SPEECH = 0.5;
 
 interface WhisperTokens {
   decoder_start_token_id: number;
@@ -46,8 +48,27 @@ export async function transcribe(
     const output = await model.model.generate({ inputs: input_features, ...options, decoder_input_ids: context } as never);
     const tokens = (output as Tensor).tolist()[0].slice(context.length) as bigint[];
     const text = tokenizer.decode(tokens, { skip_special_tokens: true });
-    if (text.trim()) return text;
+    // On a clip with nobody speaking, the model can answer with a name from its context.
+    if (text.trim() && !(mentions(text, names) && await isSilent(model, input_features, config.decoder_start_token_id))) return text;
   }
   const result = await model(audio, options);
   return (Array.isArray(result) ? result[0] : result).text;
+}
+
+function mentions(text: string, names: readonly string[]): boolean {
+  const heard = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  return names.some((name) => (name.toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu) ?? []).some((word) => heard.has(word)));
+}
+
+/** Whether Whisper itself, asked without any context, hears no speech in the clip. */
+async function isSilent(model: AutomaticSpeechRecognitionPipeline, features: unknown, start: number): Promise<boolean> {
+  const [token] = model.tokenizer.model.convert_tokens_to_ids(['<|nocaptions|>']);
+  if (token == null) return false;
+  const output = await model.model({
+    input_features: features, decoder_input_ids: new Tensor('int64', BigInt64Array.from([BigInt(start)]), [1, 1]),
+  }) as { logits: Tensor };
+  const logits = output.logits.data as Float32Array;
+  const top = logits.reduce((a, b) => Math.max(a, b), -Infinity);
+  const total = logits.reduce((sum, value) => sum + Math.exp(value - top), 0);
+  return Math.exp(logits[token] - top) / total > NO_SPEECH;
 }

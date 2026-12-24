@@ -59,7 +59,7 @@
     "names": {
       "matched": "Senaryodaki adlara göre düzeltildi: {{names}}.",
       "undo": "Duyulanı kullan",
-      "help": "Dikte ederken bu senaryodaki karakter ve yer adları tanınır. Bir ad hâlâ yanlış duyuluyorsa telaffuzunu karakterin veya mekânın profiline ekleyin."
+      "help": "Dikte ederken bu senaryodaki karakter ve yer adları tanınır. Bir ad hâlâ yanlış duyuluyorsa telaffuzunu karakterin veya mekânın profiline ekleyin. Adlar bu cihazda kalır."
     },
     "changeSettings": "Motoru, dili veya sesli komutları Ayarlar → Eklentiler → Dikte bölümünden değiştirin.",
     "commandsHelp": "İngilizce tam bir komut söyleyin: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” veya “new paragraph”. Bu sözcükleri komut olarak değil metin olarak dikte etmek için başına “literal” ekleyin.",

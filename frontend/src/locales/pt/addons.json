@@ -59,7 +59,7 @@
     "names": {
       "matched": "Ajustado aos nomes do roteiro: {{names}}.",
       "undo": "Usar o que foi ouvido",
-      "help": "Os nomes de personagens e lugares deste roteiro são reconhecidos durante o ditado. Se um nome ainda for ouvido errado, adicione a pronúncia ao perfil do personagem ou da locação."
+      "help": "Os nomes de personagens e lugares deste roteiro são reconhecidos durante o ditado. Se um nome ainda for ouvido errado, adicione a pronúncia ao perfil do personagem ou da locação. Os nomes ficam neste dispositivo."
     },
     "changeSettings": "Mude o mecanismo, o idioma ou os comandos de voz em Configurações → Complementos → Ditado.",
     "commandsHelp": "Diga um comando completo: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” ou “new paragraph”. Use o prefixo “literal” para ditar essas palavras em vez do comando.",

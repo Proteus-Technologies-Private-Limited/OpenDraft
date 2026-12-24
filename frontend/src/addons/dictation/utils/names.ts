@@ -174,6 +174,8 @@ function tokensOf(text: string, isWord: IsWord): Token[] {
 function fit(heard: readonly Token[], entry: Entry): number {
   // At least one word must be a possible misheard name.
   if (!heard.some((token) => token.capital || !token.ordinary)) return 0;
+  // "Dan at the bar" is not DANA: an ordinary word is never swallowed into a name with fewer or more words.
+  if (heard.length !== entry.parts.length && heard.some((token) => token.ordinary && !token.capital)) return 0;
   const joined = heard.map((token) => token.folded).join('');
   const sound = soundOf(joined);
   const alike = likeness(joined, entry.folded);

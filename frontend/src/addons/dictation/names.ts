@@ -22,14 +22,24 @@ export function scriptNames(editor: Editor, language: string): DictationNames {
   const isWord = (word: string) => !covered || spellChecker.check(word);
   const project = useProjectStore.getState().currentProject?.id;
   if (project) void useLocationStore.getState().load(project);
-  const names = () => {
+  const locations = () => {
     const places = useLocationStore.getState();
-    return collectNames({
-      doc: editor.getJSON(),
-      characters: useEditorStore.getState().characterProfiles,
-      locations: places.projectId === project ? places.locations : [],
-    }, isWord);
+    return places.projectId === project ? places.locations : [];
   };
-  // Read again for the result: the project's locations may have loaded while recording.
-  return { hints: names().map(({ name }) => name), correct: (text) => correctNames(text, names(), isWord) };
+  const doc = editor.getJSON();
+  const characters = useEditorStore.getState().characterProfiles;
+  let known = locations();
+  let names = collectNames({ doc, characters, locations: known }, isWord);
+  return {
+    hints: names.map(({ name }) => name),
+    correct: (text) => {
+      // Collected once per recording, unless the project's locations arrived meanwhile.
+      const now = locations();
+      if (now !== known && now.length) {
+        known = now;
+        names = collectNames({ doc, characters, locations: known }, isWord);
+      }
+      return correctNames(text, names, isWord);
+    },
+  };
 }

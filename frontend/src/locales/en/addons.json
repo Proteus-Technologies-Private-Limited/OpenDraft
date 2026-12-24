@@ -59,7 +59,7 @@
     "names": {
       "matched": "Matched to names in the script: {{names}}.",
       "undo": "Use what was heard",
-      "help": "Character and place names from this script are matched as you dictate. If a name is still heard wrong, add its pronunciation to the character or location profile."
+      "help": "Character and place names from this script are matched as you dictate. If a name is still heard wrong, add its pronunciation to the character or location profile. Names stay on this device."
     },
     "changeSettings": "Change engine, language or voice commands in Settings → Add-ons → Dictation.",
     "commandsHelp": "Say a complete command: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition”, or “new paragraph”. Prefix “literal” to dictate those words instead.",

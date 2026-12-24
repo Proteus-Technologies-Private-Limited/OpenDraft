@@ -182,6 +182,9 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       </div>
       <p role="status" aria-live="polite">
         {status}
+        {heard && ` ${t('dictation.names.matched', {
+          names: formatList([...new Set(heard.changes.map(({ heard: was, name }) => `${was} → ${name}`))]),
+        })}`}
       </p>
       {error && <p role="alert">{error}</p>}
       <label>
@@ -199,11 +202,6 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       </label>
       {heard && (
         <p>
-          <span role="status">
-            {t('dictation.names.matched', {
-              names: formatList([...new Set(heard.changes.map(({ heard: was, name }) => `${was} → ${name}`))]),
-            })}
-          </span>{' '}
           <button
             type="button"
             onClick={() => {

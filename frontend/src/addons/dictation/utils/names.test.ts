@@ -18,7 +18,7 @@ describe('correctNames', () => {
     ['Kaylin looks away.', 'Kaelen looks away.', list('Kaelen')],
     ['Marcus and Zylar run.', 'Marcus and Zylah run.', list('Marcus', 'Zylah')],
     ['Revindra opens the door.', 'Ravindra opens the door.', list('Ravindra')],
-    ['She looks at the adora, then leaves.', 'She looks at Theodora, then leaves.', list('Theodora')],
+    ['We meet Theo Dora later.', 'We meet Theodora later.', list('Theodora')],
     ['He waits at Land Fair Station.', 'He waits at Llanfair Station.', list('Llanfair Station')],
     ['She drives to blackwater quay.', 'She drives to Blackwater Quay.', list('Blackwater Quay')],
     ['That is Kaylin’s coat.', 'That is Kaelen’s coat.', list('Kaelen')],
@@ -51,6 +51,14 @@ describe('correctNames', () => {
 
   it('keeps a name the script also has', () => {
     expect(fix('Sarah hugs Sara.', list('Sara', 'Sarah'))).toBe('Sarah hugs Sara.');
+  });
+
+  it.each([
+    ['We met Dan at the bar.', 'Dana'], ['I saw Tom as he left.', 'Tomas'], ['We called Al and Beth.', 'Alana'],
+    ['They put Max in the car.', 'Maxine'], ['She looks at the adora.', 'Theodora'], ['Then Zyl at the door.', 'Zylat'],
+  ])('does not swallow the ordinary word in: %s', (text, name) => {
+    expect(fix(text, list(name))).toBe(text);
+    expect(fix(text, list([name, name]))).toBe(text);
   });
 
   it('does not take one place for another', () => {

@@ -59,7 +59,7 @@
     "names": {
       "matched": "Ajusté aux noms du scénario : {{names}}.",
       "undo": "Garder ce qui a été entendu",
-      "help": "Les noms de personnages et de lieux de ce scénario sont reconnus pendant la dictée. Si un nom est encore mal compris, ajoutez sa prononciation au profil du personnage ou du lieu."
+      "help": "Les noms de personnages et de lieux de ce scénario sont reconnus pendant la dictée. Si un nom est encore mal compris, ajoutez sa prononciation au profil du personnage ou du lieu. Les noms restent sur cet appareil."
     },
     "changeSettings": "Modifiez le moteur, la langue ou les commandes vocales dans Réglages → Modules complémentaires → Dictée.",
     "commandsHelp": "Dites une commande complète, en anglais : « new scene », « character Sarah », « action », « dialogue », « parenthetical », « transition » ou « new paragraph ». Faites précéder de « literal » pour dicter ces mots tels quels.",

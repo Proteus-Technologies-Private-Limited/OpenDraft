@@ -59,7 +59,7 @@
     "names": {
       "matched": "Ajustado a los nombres del guion: {{names}}.",
       "undo": "Usar lo que se oyó",
-      "help": "Al dictar se reconocen los nombres de personajes y lugares de este guion. Si un nombre se sigue oyendo mal, añade su pronunciación al perfil del personaje o de la localización."
+      "help": "Al dictar se reconocen los nombres de personajes y lugares de este guion. Si un nombre se sigue oyendo mal, añade su pronunciación al perfil del personaje o de la localización. Los nombres no salen de este dispositivo."
     },
     "changeSettings": "Cambia el motor, el idioma o los comandos de voz en Ajustes → Complementos → Dictado.",
     "commandsHelp": "Di un comando completo: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” o “new paragraph”. Antepón “literal” para dictar esas palabras tal cual.",
