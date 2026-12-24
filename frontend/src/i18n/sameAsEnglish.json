@@ -292,7 +292,8 @@
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
-    "story:storyBible.kinds.culture"
+    "story:storyBible.kinds.culture",
+    "tools:narration.pause"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
