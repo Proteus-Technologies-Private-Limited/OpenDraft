@@ -8,6 +8,8 @@ interface MiniRichTextProps {
   placeholder?: string;
   /** Minimum height in px */
   minHeight?: number;
+  /** Name for screen readers, where no label is tied to the field. */
+  label?: string;
 }
 
 const PURIFY_CONFIG = {
@@ -25,17 +27,19 @@ const MiniRichText: React.FC<MiniRichTextProps> = ({
   onChange,
   placeholder = '',
   minHeight = 60,
+  label,
 }) => {
   const { t } = useTranslation('toolbar');
   const editorRef = useRef<HTMLDivElement>(null);
-  const isInternalChange = useRef(false);
+  // The last value typed here. Compared by value rather than flagged: leaving
+  // the field reports a value that may be no change, and a flag left standing
+  // would then hide the next change from outside.
+  const typed = useRef<string | null>(null);
 
   // Sync external value → DOM (only when value changes externally)
   useEffect(() => {
-    if (isInternalChange.current) {
-      isInternalChange.current = false;
-      return;
-    }
+    if (value === typed.current) return;
+    typed.current = null;
     const el = editorRef.current;
     if (el && el.innerHTML !== value) {
       el.innerHTML = DOMPurify.sanitize(value, PURIFY_CONFIG);
@@ -45,7 +49,7 @@ const MiniRichText: React.FC<MiniRichTextProps> = ({
   const handleInput = useCallback(() => {
     const el = editorRef.current;
     if (!el) return;
-    isInternalChange.current = true;
+    typed.current = el.innerHTML;
     onChange(el.innerHTML);
   }, [onChange]);
 
@@ -106,6 +110,9 @@ const MiniRichText: React.FC<MiniRichTextProps> = ({
         ref={editorRef}
         className="mini-rt-editor"
         contentEditable
+        role={label ? 'textbox' : undefined}
+        aria-multiline={label ? true : undefined}
+        aria-label={label}
         data-placeholder={placeholder}
         onInput={handleInput}
         onBlur={handleInput}

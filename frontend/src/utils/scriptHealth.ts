@@ -8,7 +8,7 @@ import { noteAnchors } from './noteAnchors';
 import { assignElementNumbers, numberingRulesOf, type NumberingRules } from './elementNumbers';
 import { numberingGroups } from './lockedElementNumbers';
 import { isNonPrintingType } from './nonPrinting';
-import { isTitlePageRuleId } from '../stores/formattingTypes';
+import { isTitlePageRuleId, TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
@@ -203,7 +203,8 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
           if (type === 'dialogue' && cue) spoken = true;
           return;
         }
-        if (type === 'lyrics' && cue) {
+        // A text message under a cue is what that character says, in writing.
+        if ((type === 'lyrics' || (type === 'customElement' && node.attrs.customTypeId === TEXT_MESSAGE_ID)) && cue) {
           if (node.textContent.trim()) spoken = true;
           return;
         }

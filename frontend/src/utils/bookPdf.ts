@@ -230,7 +230,8 @@ function layoutWithGutter(book: Book, opts: BookPdfOptions, measure: Measure, gu
     }
   };
 
-  const paragraph = (runs: Run[], first: boolean, dropCap: boolean) => {
+  /** `inset` narrows the paragraph by that much on both sides and leaves its lines ragged: a text message. */
+  const paragraph = (runs: Run[], first: boolean, dropCap: boolean, inset = 0) => {
     const items = words(runs);
     const rtl = isRtlParagraph(runs);
     let cap: { text: string; size: number; width: number } | null = null;
@@ -250,7 +251,8 @@ function layoutWithGutter(book: Book, opts: BookPdfOptions, measure: Measure, gu
       }
     }
     const capLines = cap ? 3 : 0;
-    const lines = breakLines(items, (i) => (i < capLines ? cap!.width : i === 0 && !first ? indent : 0));
+    const lines = breakLines(items, (i) => 2 * inset + (i < capLines ? cap!.width : i === 0 && !first ? indent : 0));
+    if (inset) for (const line of lines) line.hard = true;
     let i = 0;
     while (i < lines.length) {
       const fit = Math.floor((bottom - y) / leading + 1e-6);
@@ -264,7 +266,7 @@ function layoutWithGutter(book: Book, opts: BookPdfOptions, measure: Measure, gu
       for (let n = 0; n < take; n++, i++) {
         const at = y + size;
         const shift = i < capLines ? cap!.width : i === 0 && !first ? indent : 0;
-        drawLine(lines[i], left() + (rtl ? 0 : shift), at, textW - shift, rtl);
+        drawLine(lines[i], left() + inset + (rtl ? 0 : shift), at, textW - 2 * inset - shift, rtl);
         if (i === 0 && cap) text(left(), y + size + 2 * leading, cap.text, cap.size);
         y += leading;
       }
@@ -312,6 +314,7 @@ function layoutWithGutter(book: Book, opts: BookPdfOptions, measure: Measure, gu
     let firstParagraph = true;
     list.forEach((b, i) => {
       if (b.kind === 'sceneBreak') sceneBreak();
+      else if (b.kind === 'message') paragraph(b.runs.map((r) => ({ ...r, italic: true })), true, false, indent * 1.5);
       else if (b.kind === 'closing') {
         if (bottom - y < leading * 3) newPage();
         y += leading * 2;
@@ -453,6 +456,7 @@ function drawnText(book: Book, matter: BookMatter, labels: BookLabels): StyledTe
     out.push({ text: s.title }, { text: s.title, bold: true }, { text: s.title.toLocaleUpperCase() });
     for (const b of s.blocks) {
       if (b.kind === 'paragraph') b.runs.forEach((r) => out.push({ text: r.text, bold: r.bold, italic: r.italic }));
+      else if (b.kind === 'message') b.runs.forEach((r) => out.push({ text: r.text, bold: r.bold, italic: true }));
       else if (b.kind === 'closing') out.push({ text: b.text.toLocaleUpperCase() });
     }
   }

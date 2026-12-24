@@ -247,7 +247,9 @@
     "bookDetails": "کتاب کی تفصیلات (ONIX، JSON-LD)…",
     "bookDetailsTip": "کتاب کا ISBN، سلسلہ، موضوعات اور تعارف درج کریں، اور دکانوں اور ویب سائٹس کے لیے ایکسپورٹ کریں",
     "printCheck": "پرنٹ PDF کی جانچ…",
-    "printCheckTip": "کتاب کی PDF میں وہ خامیاں ڈھونڈیں جنہیں KDP یا IngramSpark مسترد کرے گا"
+    "printCheckTip": "کتاب کی PDF میں وہ خامیاں ڈھونڈیں جنہیں KDP یا IngramSpark مسترد کرے گا",
+    "narrationScript": "آڈیو بک کا ریکارڈنگ متن…",
+    "narrationScriptTip": "مسودے کو ریکارڈنگ کے لیے ترتیب دیں، تعارف، تلفظ کی رہنمائی اور ہر باب کے دورانیے کے ساتھ"
   },
   "edit": {
     "edit": "ترمیم",

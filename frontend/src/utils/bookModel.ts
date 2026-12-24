@@ -12,6 +12,7 @@
  */
 import type { JSONContent } from '@tiptap/core';
 import { MANUSCRIPT_SCENE_BREAK } from '../stores/templates/manuscriptTemplate';
+import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { titlePageEntries } from './fountainExporter';
 import { jsonBlockRuns, mergeRuns, type Run } from './nodeText';
 import { elementIdOf } from './pageBreaks';
@@ -21,6 +22,8 @@ import { scriptLanguage } from './pdfDocumentInfo';
 
 export type BookBlock =
   | { kind: 'paragraph'; runs: Run[] }
+  /** A text message: inset, in italics, one block a message. */
+  | { kind: 'message'; runs: Run[] }
   | { kind: 'sceneBreak' }
   | { kind: 'closing'; text: string };
 
@@ -96,9 +99,11 @@ export function scriptToBook(doc: JSONContent, fallbackTitle: string): Book {
     } else if (id === MANUSCRIPT_SCENE_BREAK) {
       const blocks = current().blocks;
       // A break opening a chapter or following another one marks nothing.
-      if (blocks.length && blocks[blocks.length - 1].kind === 'paragraph') blocks.push({ kind: 'sceneBreak' });
+      if (blocks.length && ['paragraph', 'message'].includes(blocks[blocks.length - 1].kind)) blocks.push({ kind: 'sceneBreak' });
     } else if (id === 'endOfAct') {
       if (text) current().blocks.push({ kind: 'closing', text });
+    } else if (id === TEXT_MESSAGE_ID) {
+      if (text) current().blocks.push({ kind: 'message', runs });
     } else if (text) {
       current().blocks.push({ kind: 'paragraph', runs });
     }
@@ -115,7 +120,7 @@ export function scriptToBook(doc: JSONContent, fallbackTitle: string): Book {
 /** Each chapter's paragraphs that open it or follow a scene break: set flush, and where a drop cap goes. */
 export function opensSection(blocks: BookBlock[], index: number): boolean {
   const previous = blocks[index - 1];
-  return !previous || previous.kind !== 'paragraph';
+  return !previous || (previous.kind !== 'paragraph' && previous.kind !== 'message');
 }
 
 /** The ornament between scenes, as text; the rule and the blank line are drawn, not written. */
@@ -133,7 +138,7 @@ function sample(book: Book, limit = 20000): string {
   for (const s of book.sections) {
     out += `${s.title}\n`;
     for (const b of s.blocks) {
-      if (b.kind === 'paragraph') out += `${runsText(b.runs)}\n`;
+      if (b.kind === 'paragraph' || b.kind === 'message') out += `${runsText(b.runs)}\n`;
       if (out.length >= limit) return out;
     }
   }

@@ -267,7 +267,9 @@
     "bookDetails": "بيانات الكتاب (ONIX وJSON-LD)…",
     "bookDetailsTip": "حرّر رقم ISBN والسلسلة والموضوعات والوصف، وصدّرها للمتاجر والمواقع",
     "printCheck": "فحص ملف PDF للطباعة…",
-    "printCheckTip": "البحث في ملف PDF لكتاب عمّا قد ترفضه KDP أو IngramSpark"
+    "printCheckTip": "البحث في ملف PDF لكتاب عمّا قد ترفضه KDP أو IngramSpark",
+    "narrationScript": "نص تسجيل الكتاب الصوتي…",
+    "narrationScriptTip": "ترتيب المخطوطة للتسجيل مع التعريف ودليل النطق ومدة كل فصل"
   },
   "edit": {
     "edit": "تحرير",

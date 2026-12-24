@@ -14,6 +14,7 @@
 // Returned alongside the document is a list of warnings and a count of
 // paragraphs that fell back to 'action' so the caller can show a summary.
 
+import { TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL } from '../stores/formattingTypes';
 import JSZip from 'jszip';
 import { DOCX_DUAL_SEPARATOR_STYLE } from './dualDialogue';
 import { singleLine } from './nodeText';
@@ -72,6 +73,7 @@ const STYLE_NAME_MAP: Array<[RegExp, string]> = [
   [/^show\/?episode$|^show\s*heading$/i, 'showEpisode'],
   [/^cast\s*list$/i, 'castList'],
   [/^general$/i, 'general'],
+  [/^text\s*message$/i, TEXT_MESSAGE_ID],
 ];
 
 // Text-pattern regexes (mirror fountainParser)
@@ -661,7 +663,7 @@ function detectTitlePage(paragraphs: ParaInfo[]): { tp: TitlePageData | null; co
 // Types whose visual marks are provided automatically by the renderer; don't
 // re-emit them as marks on every text run (would cause double-bold etc.).
 const TYPE_PROVIDED_BOLD = new Set(['sceneHeading', 'newAct', 'endOfAct', 'showEpisode']);
-const TYPE_PROVIDED_ITALIC = new Set(['lyrics', 'parenthetical']);
+const TYPE_PROVIDED_ITALIC = new Set(['lyrics', 'parenthetical', TEXT_MESSAGE_ID]);
 const TYPE_PROVIDED_UNDERLINE = new Set(['newAct']);
 
 function runsToTextNodes(runs: RunInfo[], typeName: string): TipTapNode[] {
@@ -690,7 +692,9 @@ function runsToTextNodes(runs: RunInfo[], typeName: string): TipTapNode[] {
 }
 
 function buildNode(typeName: string, runs: RunInfo[], plainText: string): TipTapNode {
-  const node: TipTapNode = { type: typeName };
+  const node: TipTapNode = typeName === TEXT_MESSAGE_ID
+    ? { type: 'customElement', attrs: { customTypeId: TEXT_MESSAGE_ID, customLabel: TEXT_MESSAGE_LABEL } }
+    : { type: typeName };
   // Empty paragraphs: emit an empty content array so Tiptap renders a blank
   // line. A paragraph whose only content is a line break is NOT empty — its
   // plainText trims to '' but the break is real content the writer typed.
@@ -827,7 +831,7 @@ export async function parseDocx(buf: ArrayBuffer): Promise<DocxParseResult> {
     }
     const np0 = paragraphs[next];
     const nt0 = types[next];
-    const looksDialogue0 = nt0 === 'dialogue' || nt0 === 'parenthetical' || nt0 === 'lyrics';
+    const looksDialogue0 = nt0 === 'dialogue' || nt0 === 'parenthetical' || nt0 === 'lyrics' || nt0 === TEXT_MESSAGE_ID;
     const indentSuggestsDialogue0 =
       approxEq(np0.indentLeftIn, FD_LEFT_INDENTS.dialogue) ||
       approxEq(np0.indentLeftIn, FD_LEFT_INDENTS.parenthetical);

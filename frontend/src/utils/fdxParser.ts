@@ -7,6 +7,7 @@ import { uuid } from './uuid';
 import { isDocumentFont, isDocumentSize } from './fonts';
 import { buildTitlePageBlocks, type TitlePageFields } from './titlePageBlocks';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
+import { TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL } from '../stores/formattingTypes';
 import { parseFDXRevisions, type FDXRevisionImport } from './fdxRevisions';
 import { fdxParagraphAnnotations } from './formatAnnotations';
 import { importedLineSpacing, type ImportedLineSpacing } from './lineSpacing';
@@ -59,6 +60,7 @@ const FDX_CUSTOM_TYPE_MAP: Record<string, { customTypeId: string; customLabel: s
   'Stage Direction': { customTypeId: 'stageDirection', customLabel: 'Stage Direction' },
   'StageDirection':  { customTypeId: 'stageDirection', customLabel: 'Stage Direction' },
   'Scene Characters': { customTypeId: 'sceneCharacters', customLabel: 'Scene Characters' },
+  'Text Message': { customTypeId: TEXT_MESSAGE_ID, customLabel: TEXT_MESSAGE_LABEL },
 };
 
 /** Inverse of FDX_CUSTOM_TYPE_MAP keyed by customTypeId — used by FDX exporter. */
@@ -67,6 +69,7 @@ export const CUSTOM_TYPE_TO_FDX: Record<string, string> = {
   musicCue: 'Music Cue',
   stageDirection: 'Stage Direction',
   sceneCharacters: 'Scene Characters',
+  [TEXT_MESSAGE_ID]: 'Text Message',
 };
 
 /** Resolve an FDX paragraph Type to either a built-in element id or a custom-element descriptor. */

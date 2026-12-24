@@ -23,6 +23,13 @@ describe('savedProfileFields', () => {
     expect(savedProfileFields({ name: 'A', voice: { ai: 'gemini:Kore' } }).voice).toEqual({ ai: 'gemini:Kore' });
   });
 
+  it('keeps the interview, and adds none to a profile without one', () => {
+    const interview = '<div><b>What do you want?</b></div><div>To go home.</div>';
+    expect(savedProfileFields({ name: 'A', interview }).interview).toBe(interview);
+    expect('interview' in savedProfileFields({ name: 'A' })).toBe(false);
+    expect('interview' in savedProfileFields({ name: 'A', interview: 5 })).toBe(false);
+  });
+
   it('defaults the text fields of an old profile to empty', () => {
     const f = savedProfileFields({ name: 'A', description: 5 });
     expect(f.description).toBe('');

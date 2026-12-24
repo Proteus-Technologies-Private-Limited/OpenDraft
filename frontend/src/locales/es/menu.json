@@ -252,7 +252,9 @@
     "bookDetails": "Datos del libro (ONIX, JSON-LD)…",
     "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web",
     "printCheck": "Revisar un PDF para imprenta…",
-    "printCheckTip": "Buscar en el PDF de un libro lo que KDP o IngramSpark rechazarían"
+    "printCheckTip": "Buscar en el PDF de un libro lo que KDP o IngramSpark rechazarían",
+    "narrationScript": "Guion de narración del audiolibro…",
+    "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo"
   },
   "edit": {
     "edit": "Editar",

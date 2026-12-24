@@ -35,6 +35,7 @@ import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes'
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { goToPosition, useNarrowPanel, jumpToPanel } from '../utils/storyPanels';
 import { MAX_TRAIT_FIELDS, cleanTraitName, traitNames, traitValue, withTrait, withoutTrait } from '../utils/characterTraits';
+import { INTERVIEW_SETS, addQuestions, missingQuestions } from '../utils/characterInterview';
 import { CompletenessRing, DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs, type CompletenessField } from './StoryPanelParts';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -890,6 +891,34 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
     );
   };
 
+  const renderInterview = (name: string, prof: CharacterProfile) => {
+    const interview = prof.interview ?? '';
+    return (
+      <div className="sp-field sp-interview">
+        <div className="sp-sec">{t('characters.field.interview')}<small>{t('characters.interview.help')}</small></div>
+        <div className="sp-chips" role="group" aria-label={t('characters.interview.add')}>
+          <span className="sp-note">{t('characters.interview.add')}</span>
+          {INTERVIEW_SETS.map((set) => {
+            const questions = set.questions.map((q) => t(`characters.interview.question.${q}` as 'characters.interview.question.basics1'));
+            return (
+              <button
+                key={set.id}
+                type="button"
+                className="sp-btn"
+                disabled={missingQuestions(interview, questions).length === 0}
+                onClick={() => upsertCharacterProfile(name, { interview: addQuestions(interview, questions) })}
+              >
+                {t(`characters.interview.set.${set.id}` as 'characters.interview.set.basics')}
+              </button>
+            );
+          })}
+        </div>
+        <MiniRichText value={interview} onChange={(html) => upsertCharacterProfile(name, { interview: html })}
+          placeholder={t('characters.placeholder.interview')} label={t('characters.field.interview')} minHeight={110} />
+      </div>
+    );
+  };
+
   const renderStoryTab = (name: string, prof: CharacterProfile) => (
     <>
       <div className="sp-field">
@@ -902,6 +931,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
         <MiniRichText value={prof.arc || ''} onChange={(html) => upsertCharacterProfile(name, { arc: html })}
           placeholder={t('characters.placeholder.arc')} minHeight={80} />
       </div>
+      {renderInterview(name, prof)}
     </>
   );
 

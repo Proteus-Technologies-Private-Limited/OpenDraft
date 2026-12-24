@@ -257,7 +257,9 @@
     "bookDetails": "Сведения о книге (ONIX, JSON-LD)…",
     "bookDetailsTip": "Изменить ISBN, серию, тематику и описание книги и экспортировать их для магазинов и сайтов",
     "printCheck": "Проверить PDF для печати…",
-    "printCheckTip": "Найти в PDF книги то, что отклонят KDP или IngramSpark"
+    "printCheckTip": "Найти в PDF книги то, что отклонят KDP или IngramSpark",
+    "narrationScript": "Текст для записи аудиокниги…",
+    "narrationScriptTip": "Подготовить рукопись к записи: титры, произношение имён и длительность каждой главы"
   },
   "edit": {
     "edit": "Правка",
