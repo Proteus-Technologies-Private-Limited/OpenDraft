@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, macos-15-intel, macos-26, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -19,10 +19,28 @@ jobs:
         env:
           RUSTFLAGS: -D warnings
       - if: runner.os == 'macOS'
-        run: src-tauri/preview/build-macos.sh && TAURI_ENV_TARGET_TRIPLE=aarch64-apple-darwin src-tauri/preview/build-macos.sh
+        run: src-tauri/preview/build-macos.sh 
       - if: runner.os == 'Windows'
         shell: powershell
         run: src-tauri/preview/build-windows.ps1
+      - name: Registered, in prevhost
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: src-tauri/preview
+        timeout-minutes: 6
+        run: |
+          $c = 'HKLM\Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}'
+          $dll = 'C:\Program Files\OD\opendraft_preview.dll'
+          New-Item -ItemType Directory -Force 'C:\Program Files\OD' | Out-Null
+          Copy-Item dist\opendraft_preview.dll $dll
+          reg add $c /ve /d x /f; reg add $c /v AppID /d '{6d2b5079-2f0b-48dd-ab7f-97cec514d30b}' /f
+          reg add "$c\InprocServer32" /ve /d $dll /f; reg add "$c\InprocServer32" /v ThreadingModel /d Apartment /f
+          foreach ($e in 'odraft','fdx','fountain','fadein','highland','osf','wdz','celtx') { reg add "HKLM\Software\Classes\SystemFileAssociations\.$e\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" /ve /d '{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}' /f }
+          cargo test --locked --test explorer --no-run
+          $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','--ignored','--nocapture' -PassThru -NoNewWindow
+          foreach ($i in 1..30) { Start-Sleep 2; if ($p.HasExited) { break }; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,CPU,StartTime,Responding -HideTableHeaders }
+          if (-not $p.HasExited) { $p.WaitForExit(240000) }
+          Get-WinEvent -FilterHashtable @{LogName='Application','System';StartTime=(Get-Date).AddMinutes(-6)} | Where-Object { $_.Message -match 'prevhost|opendraft|CFBBF|DCOM' } | Format-List TimeCreated,ProviderName,Message
       - name: Screenshot the pane
         if: runner.os == 'Windows'
         shell: pwsh
@@ -48,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:

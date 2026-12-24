@@ -35,7 +35,7 @@ fn handler() -> IPreviewHandler {
 fn pane(width: i32, height: i32) -> (HWND, RECT) {
     let style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
     let window = unsafe {
-        CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), None, style, 0, 0, width, height, None, None, None, None).unwrap()
+        CreateWindowExW(WS_EX_TOPMOST, w!("STATIC"), None, style, 0, 0, width, height, None, None, None, None).unwrap()
     };
     let mut rect = RECT::default();
     unsafe { GetClientRect(window, &mut rect).unwrap() };
@@ -103,15 +103,20 @@ fn show_a_script(handler: IPreviewHandler) {
     script.extend(b"\n\nThe very last line.");
 
     let (window, rect) = pane(760, 900);
+    let t = std::time::Instant::now();
     unsafe {
         let stream = SHCreateMemStream(Some(&script)).unwrap();
         handler.cast::<IInitializeWithStream>().unwrap().Initialize(&stream, 0).unwrap();
+        eprintln!("{:?} Initialize(st", t.elapsed());
         handler.SetWindow(window, &rect).unwrap();
+        eprintln!("{:?} SetWindow(wind", t.elapsed());
         handler.DoPreview().unwrap();
+        eprintln!("{:?} DoPreview().un", t.elapsed());
         pump();
 
         let edit = GetWindow(window, GW_CHILD).unwrap();
         let text = text_of(edit);
+        eprintln!("{:?} let text = tex", t.elapsed());
         for expected in ["THE LAST TRAIN", "INT. STATION - NIGHT", "MARA (O.S.)", "{Café} — naïve.", "We should stay.", "The very last line."] {
             assert!(text.contains(expected), "{expected} is missing from: {}", &text[..text.len().min(3_000)]);
         }
@@ -120,9 +125,11 @@ fn show_a_script(handler: IPreviewHandler) {
         // Narrower, then dark: the same script again, not a second copy.
         let narrow = RECT { right: 300, ..rect };
         handler.SetRect(&narrow).unwrap();
+        eprintln!("{:?} SetRect(narro", t.elapsed());
         let visuals: IPreviewHandlerVisuals = handler.cast().unwrap();
         visuals.SetBackgroundColor(COLORREF(0x201F1E)).unwrap();
         visuals.SetTextColor(COLORREF(0xEEEEEE)).unwrap();
+        eprintln!("{:?} SetTextColor(C", t.elapsed());
         pump();
         let again = text_of(edit);
         assert_eq!(again.matches("THE LAST TRAIN").count(), 1);
