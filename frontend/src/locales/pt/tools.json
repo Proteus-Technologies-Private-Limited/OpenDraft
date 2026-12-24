@@ -1096,12 +1096,20 @@
     "copyTitle": "Copiar título",
     "copyChapter": "Copiar capítulo",
     "copied": "Copiado: {{what}}",
+    "copiedPlain": "Copiado sem a formatação: {{what}}. Confira o negrito e o itálico depois de colar.",
     "copyFailed": "Nada foi copiado. Salve os capítulos como arquivos.",
     "save": "Salvar capítulos (ZIP)…",
     "saveHint": "O ZIP traz cada capítulo não marcado como publicado, como página web, e o calendário em uma planilha.",
     "empty": "Ainda não há capítulos para publicar. Escreva primeiro algum texto sob um título de capítulo.",
     "failed": "Não foi possível salvar os capítulos: {{message}}",
-    "keepFailed": "Não foi possível salvar as configurações da série no roteiro: {{message}}"
+    "keepFailed": "Não foi possível salvar as configurações da série no roteiro: {{message}}",
+    "columns": {
+      "chapter": "Capítulo",
+      "title": "Título",
+      "words": "Palavras",
+      "date": "Data de publicação",
+      "file": "Arquivo"
+    }
   },
   "teleprompter": {
     "title": "Teleponto",

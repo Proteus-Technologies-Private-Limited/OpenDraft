@@ -14,14 +14,14 @@ import { showToast } from './Toast';
 import { formatDate, formatNumber } from '../i18n/format';
 import { pluginRegistry } from '../plugins/registry';
 import { bookLanguage, scriptToBook } from '../utils/bookModel';
-import { copyRichText } from '../utils/copyText';
+import { copyRichText, copyText } from '../utils/copyText';
+import type { CopiedAs } from '../utils/clipboardCommands';
 import { writerLanguage } from '../utils/documentLanguage';
 import {
-  MAX_DAYS_BETWEEN, SERIAL_KEY, SERIAL_SITES, chapterHtml, chapterText, daysBetween, lengthProblem, noteHtml, postedStates,
-  readSerialSettings, releaseDates, serialChapters, withPosted, withPostedUpdate,
+  MAX_DAYS_BETWEEN, SERIAL_KEY, SERIAL_SITES, chapterHtml, chapterText, daysBetween, lengthProblem, postedStates,
+  readSerialSettings, rebaseSerialSettings, releaseDates, serialChapters, withPosted, withPostedUpdate,
   type SerialChapter, type SerialNotes, type SerialSchedule, type SerialSettings, type SerialSite,
 } from '../utils/serialChapters';
-import { escapeXml } from '../utils/epubExporter';
 
 const SITE_NAMES: Record<SerialSite, string> = {
   substack: 'Substack', // i18n-ignore: brand name
@@ -40,6 +40,8 @@ const SerialChaptersDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) 
   const book = useMemo(() => scriptToBook(doc, documentTitle), [doc, documentTitle]);
   const chapters = useMemo(() => serialChapters(book), [book]);
   const [settings, setSettings] = useState<SerialSettings>(readSerialSettings);
+  /** The settings as last read from the script or kept in it: what differs from them was changed here. */
+  const [base, setBase] = useState<SerialSettings>(settings);
   const [days, setDays] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { site, notes } = settings;
@@ -49,46 +51,66 @@ const SerialChaptersDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) 
   const waiting = states.filter((s) => s === 'no').length;
   const notesInText = site === 'substack' ? notes : undefined;
 
-  /** Keep the settings in the script, which is only touched when they changed. */
-  const keep = (value: SerialSettings): boolean => {
+  /**
+   * Keep what was changed here in the script, over whatever a collaborator
+   * changed meanwhile, then `change` that. The script is only touched when
+   * something differs. Returns the settings kept, or null when they were not.
+   */
+  const keep = (change?: (latest: SerialSettings) => SerialSettings): SerialSettings | null => {
     try {
-      if (JSON.stringify(value) !== JSON.stringify(readSerialSettings())) pluginRegistry.setDocumentData(SERIAL_KEY, value);
-      return true;
+      const latest = readSerialSettings();
+      const rebased = rebaseSerialSettings(base, settings, latest);
+      const value = change ? change(rebased) : rebased;
+      if (JSON.stringify(value) !== JSON.stringify(latest)) pluginRegistry.setDocumentData(SERIAL_KEY, value);
+      setSettings(value);
+      setBase(value);
+      return value;
     } catch (err) {
       console.error('[serial chapters] not kept:', err);
       showToast(t('serial.keepFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
-      return false;
+      return null;
     }
   };
   const withSchedule = (change: SerialSchedule): SerialSettings =>
     ({ ...settings, schedules: { ...settings.schedules, [site]: change } });
   const setNote = (key: keyof SerialNotes, value: string) => setSettings({ ...settings, notes: { ...notes, [key]: value } });
-  const mark = (change: SerialSchedule) => {
-    const next = withSchedule(change);
-    setSettings(next);
-    keep(next);
+  const mark = (change: (schedule: SerialSchedule) => SerialSchedule) => {
+    keep((latest) => ({ ...latest, schedules: { ...latest.schedules, [site]: change(latest.schedules[site]) } }));
   };
   const close = () => {
-    if (!busy && keep(settings)) onClose();
+    if (!busy && keep()) onClose();
   };
 
-  const copy = async (what: string, html: string, text: string) => {
-    let copied = false;
-    try { copied = await copyRichText(html, text); } catch (err) { console.warn('[serial chapters] copy failed:', err); }
-    if (copied) showToast(t('serial.copied', { what }), 'success');
+  const copy = async (what: string, write: () => Promise<CopiedAs>) => {
+    let copied: CopiedAs = null;
+    try { copied = await write(); } catch (err) { console.warn('[serial chapters] copy failed:', err); }
+    if (copied === 'formatted') showToast(t('serial.copied', { what }), 'success');
+    else if (copied) showToast(t('serial.copiedPlain', { what }), 'info');
     else showToast(t('serial.copyFailed'), 'error');
   };
-  const copyTitle = (c: SerialChapter) => { void copy(c.title, escapeXml(c.title), c.title); };
-  const copyChapter = (c: SerialChapter) => { void copy(c.title, chapterHtml(c, site, notesInText), chapterText(c, notesInText)); };
+  /** A title or a note has no formatting to lose. */
+  const copyPlain = (what: string, text: string) => copy(what, async () => { await copyText(text); return 'formatted'; });
+  const copyTitle = (c: SerialChapter) => { void copyPlain(c.title, c.title); };
+  const copyChapter = (c: SerialChapter) => {
+    void copy(c.title, () => copyRichText(chapterHtml(c, site, notesInText), chapterText(c, notesInText)));
+  };
 
   const save = async () => {
-    if (!keep(settings)) return;
+    const kept = keep();
+    if (!kept) return;
     setBusy(true);
     try {
       const [{ serialPack }, { saveFile }, { sanitizeExportFilename }] = await Promise.all([
         import('../utils/serialPack'), import('../utils/fileOps'), import('../utils/exportFilename'),
       ]);
-      const bytes = await serialPack(chapters, settings, writerLanguage(doc) ?? bookLanguage(book) ?? i18n.language);
+      const bytes = await serialPack(chapters, kept, writerLanguage(doc) ?? bookLanguage(book) ?? i18n.language, {
+        columns: {
+          chapter: t('serial.columns.chapter'), title: t('serial.columns.title'), words: t('serial.columns.words'),
+          date: t('serial.columns.date'), file: t('serial.columns.file'),
+        },
+        noteBefore: t('serial.noteBefore'),
+        noteAfter: t('serial.noteAfter'),
+      });
       const name = sanitizeExportFilename(book.title || documentTitle);
       await saveFile(bytes, `${name} - ${SITE_NAMES[site]}.zip`, [{ name: 'ZIP', extensions: ['zip'] }]);
     } catch (err) {
@@ -107,7 +129,7 @@ const SerialChaptersDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) 
         <div className="book-details-links">
           <button
             type="button" id={`${id}-${key}-copy`} aria-labelledby={`${id}-${key}-copy ${id}-${key}-name`}
-            onClick={() => { void copy(label, noteHtml(notes[key]), notes[key].trim()); }}
+            onClick={() => { void copyPlain(label, notes[key].trim()); }}
           >{t('common:copy')}</button>
           <span id={`${id}-${key}-name`} hidden>{label}</span>
         </div>
@@ -136,12 +158,12 @@ const SerialChaptersDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) 
           <button type="button" {...named('copy-title')} onClick={() => copyTitle(chapter)}>{t('serial.copyTitle')}</button>
           <button type="button" {...named('copy-text')} onClick={() => copyChapter(chapter)}>{t('serial.copyChapter')}</button>
           {state === 'changed' && (
-            <button type="button" {...named('update')} onClick={() => mark(withPostedUpdate(chapters, schedule, i))}>{t('serial.updated')}</button>
+            <button type="button" {...named('update')} onClick={() => mark((s) => withPostedUpdate(chapters, s, i))}>{t('serial.updated')}</button>
           )}
           <label className="pdf-export-check">
             <input
               type="checkbox" checked={state !== 'no'} aria-labelledby={`${id}-posted-${i} ${titleId}`}
-              onChange={(e) => mark(withPosted(chapters, schedule, i, e.target.checked))}
+              onChange={(e) => { const on = e.target.checked; mark((s) => withPosted(chapters, s, i, on)); }}
             />
             <span id={`${id}-posted-${i}`}>{t('serial.posted')}</span>
           </label>

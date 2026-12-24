@@ -8,6 +8,13 @@ import {
 } from './serialChapters';
 import { dayKey } from './writingGoals';
 
+/** The words the files carry, in the writer's language. */
+export interface SerialPackLabels {
+  columns: { chapter: string; title: string; words: string; date: string; file: string };
+  noteBefore: string;
+  noteAfter: string;
+}
+
 const page = (title: string, language: string, rtl: boolean, body: string) => `<!DOCTYPE html>
 <html lang="${esc(language)}"${rtl ? ' dir="rtl"' : ''}>
 <head>
@@ -20,14 +27,17 @@ ${body}
 </html>
 `;
 
-export async function serialPack(chapters: SerialChapter[], settings: SerialSettings, language: string): Promise<Uint8Array> {
+export async function serialPack(
+  chapters: SerialChapter[], settings: SerialSettings, language: string, labels: SerialPackLabels,
+): Promise<Uint8Array> {
   const { site, notes } = settings;
+  const { columns } = labels;
   const schedule = settings.schedules[site];
   const states = postedStates(chapters, schedule.posted);
   const dates = releaseDates(states, schedule);
   const zip = new JSZip();
   const digits = Math.max(2, String(chapters.length).length);
-  const rows: string[][] = [['Chapter', 'Title', 'Words', 'Release date', 'File']];
+  const rows: string[][] = [[columns.chapter, columns.title, columns.words, columns.date, columns.file]];
   chapters.forEach((chapter, i) => {
     if (states[i] !== 'no') return;
     const file = `${String(chapter.number).padStart(digits, '0')} - ${sanitizeExportFilename(chapter.title)}.html`;
@@ -37,8 +47,11 @@ export async function serialPack(chapters: SerialChapter[], settings: SerialSett
   });
   if (site === 'royalroad') {
     const rtl = chapters.some((c) => c.rtl);
-    if (notes.before.trim()) zip.file('Note before.html', page('Note before', language, rtl, noteHtml(notes.before)));
-    if (notes.after.trim()) zip.file('Note after.html', page('Note after', language, rtl, noteHtml(notes.after)));
+    const addNote = (label: string, note: string) => {
+      if (note.trim()) zip.file(`${sanitizeExportFilename(label)}.html`, page(label, language, rtl, noteHtml(note)));
+    };
+    addNote(labels.noteBefore, notes.before);
+    addNote(labels.noteAfter, notes.after);
   }
   // The mark at the start is what makes Excel read the file as UTF-8.
   zip.file('Schedule.csv', `\uFEFF${gridToCsv(rows)}`);

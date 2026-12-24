@@ -1,4 +1,4 @@
-import { writeClipboard } from './clipboardCommands';
+import { writeRichClipboard, type CopiedAs } from './clipboardCommands';
 
 /** Copy plain text, also where the browser has no clipboard API (a page over plain http). */
 export async function copyText(text: string): Promise<void> {
@@ -16,9 +16,12 @@ export async function copyText(text: string): Promise<void> {
   document.body.removeChild(textarea);
 }
 
-/** Copy formatted text with a plain version beside it. False when nothing was copied. */
-export async function copyRichText(html: string, text: string): Promise<boolean> {
-  if (navigator.clipboard && window.isSecureContext) return writeClipboard(html, text);
+/** Copy formatted text with a plain version beside it, and say which of them was copied. */
+export async function copyRichText(html: string, text: string): Promise<CopiedAs> {
+  if (navigator.clipboard && window.isSecureContext) {
+    const copied = await writeRichClipboard(html, text);
+    if (copied) return copied;
+  }
   const holder = document.createElement('div');
   holder.innerHTML = html;
   holder.style.position = 'fixed';
@@ -30,7 +33,7 @@ export async function copyRichText(html: string, text: string): Promise<boolean>
     const range = document.createRange();
     range.selectNodeContents(holder);
     selection?.addRange(range);
-    return document.execCommand('copy');
+    return document.execCommand('copy') ? 'formatted' : null;
   } finally {
     holder.remove();
   }

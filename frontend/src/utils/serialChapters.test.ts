@@ -4,7 +4,7 @@ import type { JSONContent } from '@tiptap/core';
 import { scriptToBook } from './bookModel';
 import { serialPack } from './serialPack';
 import {
-  chapterHtml, chapterText, lengthProblem, normalizeSerialSettings, postedStates, releaseDates, serialChapters,
+  chapterHtml, chapterText, lengthProblem, normalizeSerialSettings, postedStates, rebaseSerialSettings, releaseDates, serialChapters,
   withPosted, withPostedUpdate, type SerialSchedule,
 } from './serialChapters';
 import { dayKey } from './writingGoals';
@@ -85,6 +85,28 @@ describe('the schedule', () => {
     expect(postedStates(rewritten, withPostedUpdate(rewritten, posted, 2).posted)[2]).toBe('yes');
   });
 
+  const numbered = (...texts: string[]) => read(...texts.flatMap((text, i) => [el('sceneHeading', `Chapter ${i + 1}`), el('action', text)]));
+  const allPosted = (chapters: ReturnType<typeof numbered>) =>
+    chapters.reduce((s, _, i) => withPosted(chapters, s, i, true), schedule());
+
+  it('keeps a renamed chapter posted, as changed, with the later dates where they were', () => {
+    const before = read(el('sceneHeading', 'One'), el('action', 'a'), el('sceneHeading', 'Two'), el('action', 'b'));
+    const after = read(el('sceneHeading', 'The Keeper'), el('action', 'a'), el('sceneHeading', 'Two'), el('action', 'b'));
+    const posted = withPosted(before, schedule(), 0, true);
+    expect(postedStates(after, posted.posted)).toEqual(['changed', 'no']);
+    expect(days(after, posted)).toEqual([null, '2027-01-04']);
+  });
+
+  it('gives a new chapter its own place when the ones after it are renumbered', () => {
+    const posted = allPosted(numbered('a', 'b', 'c'));
+    expect(postedStates(numbered('a', 'new', 'b', 'c'), posted.posted)).toEqual(['yes', 'no', 'changed', 'changed']);
+  });
+
+  it('sees a chapter whose part heading changed as changed', () => {
+    const part = (name: string) => read(el('newAct', name), el('sceneHeading', 'One'), el('action', 'a'));
+    expect(postedStates(part('Part II'), withPosted(part('Part I'), schedule(), 0, true).posted)).toEqual(['changed']);
+  });
+
   it('tells chapters with the same title apart', () => {
     const twins = read(el('sceneHeading', 'Interlude'), el('action', 'a'), el('sceneHeading', 'Interlude'), el('action', 'b'));
     expect(postedStates(twins, withPosted(twins, schedule(), 1, true).posted)).toEqual(['no', 'yes']);
@@ -98,28 +120,46 @@ describe('normalizeSerialSettings', () => {
       site: 'substack', notes: { before: '', after: '' }, schedules: { substack: empty, royalroad: empty },
     });
     expect(normalizeSerialSettings({ site: 'x', schedules: { substack: { next: '2026-02-31', everyDays: -3, posted: [null, { title: 1 }] } } }).schedules.substack)
-      .toEqual({ ...empty, posted: [{ title: '', fingerprint: '' }] });
+      .toEqual({ ...empty, posted: [{ title: '', part: '', fingerprint: '' }] });
+  });
+});
+
+describe('rebaseSerialSettings', () => {
+  const at = (before: string, next: string) => normalizeSerialSettings({ notes: { before }, schedules: { substack: { next } } });
+
+  it('changes nothing a collaborator changed when nothing was changed here', () => {
+    expect(rebaseSerialSettings(at('Old', ''), at('Old', ''), at('Theirs', '2027-01-01'))).toEqual(at('Theirs', '2027-01-01'));
+  });
+
+  it('puts what was changed here over the rest', () => {
+    expect(rebaseSerialSettings(at('Old', ''), at('Mine', ''), at('Old', '2027-01-01'))).toEqual(at('Mine', '2027-01-01'));
   });
 });
 
 describe('serialPack', () => {
+  const labels = {
+    columns: { chapter: 'Chapitre', title: 'Titre', words: 'Mots', date: 'Parution', file: 'Fichier' },
+    noteBefore: 'Note avant', noteAfter: 'Note après',
+  };
   const settings = (site: 'substack' | 'royalroad') => ({
     site, notes: { before: 'Welcome.', after: '' },
     schedules: { substack: withPosted(novel(), schedule(), 0, true), royalroad: schedule() },
   });
-  const open = async (site: 'substack' | 'royalroad') => JSZip.loadAsync(await serialPack(novel(), settings(site), 'en'));
+  const open = async (site: 'substack' | 'royalroad') => JSZip.loadAsync(await serialPack(novel(), settings(site), 'en', labels));
 
   it('holds the chapters still to post and their schedule', async () => {
     const zip = await open('substack');
     expect(Object.keys(zip.files)).toEqual(['02 - One & Only.html', '03 - Two.html', '04 - Three.html', 'Schedule.csv']);
     expect(await zip.file('03 - Two.html')!.async('string')).toContain('<p><em>Welcome.</em></p>');
-    expect((await zip.file('Schedule.csv')!.async('string')).split('\r\n')[1]).toBe('2,One & Only,2,2027-01-04,02 - One & Only.html');
+    const rows = (await zip.file('Schedule.csv')!.async('string')).split('\r\n');
+    expect(rows[0]).toBe('\uFEFFChapitre,Titre,Mots,Parution,Fichier');
+    expect(rows[1]).toBe('2,One & Only,2,2027-01-04,02 - One & Only.html');
   });
 
   it("gives Royal Road's notes a file of their own", async () => {
     const zip = await open('royalroad');
     expect(await zip.file('03 - Two.html')!.async('string')).not.toContain('Welcome.');
-    expect(await zip.file('Note before.html')!.async('string')).toContain('<p>Welcome.</p>');
-    expect(zip.file('Note after.html')).toBeNull();
+    expect(await zip.file('Note avant.html')!.async('string')).toContain('<p>Welcome.</p>');
+    expect(zip.file('Note après.html')).toBeNull();
   });
 });

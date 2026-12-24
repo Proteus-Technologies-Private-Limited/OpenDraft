@@ -1096,12 +1096,20 @@
     "copyTitle": "Copier le titre",
     "copyChapter": "Copier le chapitre",
     "copied": "Copié : {{what}}",
+    "copiedPlain": "Copié sans sa mise en forme : {{what}}. Vérifiez le gras et l'italique après le collage.",
     "copyFailed": "Rien n'a été copié. Enregistrez plutôt les chapitres dans des fichiers.",
     "save": "Enregistrer les chapitres (ZIP)…",
     "saveHint": "Le ZIP contient chaque chapitre non coché comme publié, en page web, et le calendrier en feuille de calcul.",
     "empty": "Aucun chapitre à publier pour l'instant. Écrivez d'abord du texte sous un titre de chapitre.",
     "failed": "Impossible d'enregistrer les chapitres : {{message}}",
-    "keepFailed": "Impossible d'enregistrer les réglages du feuilleton dans le script : {{message}}"
+    "keepFailed": "Impossible d'enregistrer les réglages du feuilleton dans le script : {{message}}",
+    "columns": {
+      "chapter": "Chapitre",
+      "title": "Titre",
+      "words": "Mots",
+      "date": "Date de parution",
+      "file": "Fichier"
+    }
   },
   "teleprompter": {
     "title": "Prompteur",

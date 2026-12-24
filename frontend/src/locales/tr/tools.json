@@ -1056,12 +1056,20 @@
     "copyTitle": "Başlığı kopyala",
     "copyChapter": "Bölümü kopyala",
     "copied": "Kopyalandı: {{what}}",
+    "copiedPlain": "Biçimlendirme olmadan kopyalandı: {{what}}. Yapıştırdıktan sonra kalın ve italikleri denetleyin.",
     "copyFailed": "Hiçbir şey kopyalanmadı. Bunun yerine bölümleri dosya olarak kaydedin.",
     "save": "Bölümleri Kaydet (ZIP)…",
     "saveHint": "ZIP, yayımlandı olarak işaretlenmemiş her bölümü web sayfası olarak, takvimi de elektronik tablo olarak içerir.",
     "empty": "Henüz yayımlanacak bölüm yok. Önce bir bölüm başlığının altına metin yazın.",
     "failed": "Bölümler kaydedilemedi: {{message}}",
-    "keepFailed": "Tefrika ayarları senaryoya kaydedilemedi: {{message}}"
+    "keepFailed": "Tefrika ayarları senaryoya kaydedilemedi: {{message}}",
+    "columns": {
+      "chapter": "Bölüm",
+      "title": "Başlık",
+      "words": "Sözcük",
+      "date": "Yayın tarihi",
+      "file": "Dosya"
+    }
   },
   "teleprompter": {
     "title": "Prompter",

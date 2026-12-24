@@ -29,11 +29,12 @@ export interface SerialChapter {
   words: number;
   characters: number;
   rtl: boolean;
-  /** Changes when the chapter's title or text does. */
+  /** Changes when the chapter's text does; the headings are compared on their own. */
   fingerprint: string;
 }
 
-export interface PostedChapter { title: string; fingerprint: string }
+/** A chapter as it was when it was posted. */
+export type PostedChapter = Pick<SerialChapter, 'title' | 'part' | 'fingerprint'>;
 
 export interface SerialSchedule {
   /** Day (YYYY-MM-DD) the first chapter not posted yet comes out, or empty. */
@@ -77,7 +78,7 @@ function normalizeSchedule(value: unknown): SerialSchedule {
     next: parseDay(text(saved.next)) ? text(saved.next) : '',
     everyDays: daysBetween(saved.everyDays),
     posted: (Array.isArray(saved.posted) ? saved.posted : []).filter(isObject)
-      .map((p) => ({ title: text(p.title), fingerprint: text(p.fingerprint) })),
+      .map((p) => ({ title: text(p.title), part: text(p.part), fingerprint: text(p.fingerprint) })),
   };
 }
 
@@ -90,6 +91,30 @@ export function normalizeSerialSettings(value: unknown): SerialSettings {
     site: SERIAL_SITES.find((s) => s === saved.site) ?? 'substack',
     notes: { before: text(notes.before), after: text(notes.after) },
     schedules: { substack: normalizeSchedule(schedules.substack), royalroad: normalizeSchedule(schedules.royalroad) },
+  };
+}
+
+/**
+ * What this dialog changed since it read `base`, on top of what the script holds
+ * by now, so a collaborator's change to anything else stays.
+ */
+export function rebaseSerialSettings(base: SerialSettings, mine: SerialSettings, latest: SerialSettings): SerialSettings {
+  const pick = <T,>(was: T, now: T, theirs: T): T => (JSON.stringify(was) === JSON.stringify(now) ? theirs : now);
+  const schedule = (site: SerialSite): SerialSchedule => {
+    const [was, now, theirs] = [base.schedules[site], mine.schedules[site], latest.schedules[site]];
+    return {
+      next: pick(was.next, now.next, theirs.next),
+      everyDays: pick(was.everyDays, now.everyDays, theirs.everyDays),
+      posted: pick(was.posted, now.posted, theirs.posted),
+    };
+  };
+  return {
+    site: pick(base.site, mine.site, latest.site),
+    notes: {
+      before: pick(base.notes.before, mine.notes.before, latest.notes.before),
+      after: pick(base.notes.after, mine.notes.after, latest.notes.after),
+    },
+    schedules: { substack: schedule('substack'), royalroad: schedule('royalroad') },
   };
 }
 
@@ -111,7 +136,7 @@ export function serialChapters(book: Book): SerialChapter[] {
       number: chapters.length + 1, title, part, blocks: section.blocks,
       words: countWords(prose), characters: prose.length, rtl,
     };
-    chapters.push({ ...chapter, fingerprint: sha256Hex(`${title}\n${chapterHtml(chapter, 'royalroad')}`).slice(0, 16) });
+    chapters.push({ ...chapter, fingerprint: sha256Hex(chapterHtml({ ...chapter, part: '' }, 'royalroad')).slice(0, 16) });
     part = '';
   }
   return chapters;
@@ -178,9 +203,12 @@ export const lengthProblem = (chapter: SerialChapter, site: SerialSite): 'short'
   return chapter.words > ROYAL_ROAD_MAX_WORDS ? 'long' : null;
 };
 
+const postedRecord = ({ title, part, fingerprint }: SerialChapter): PostedChapter => ({ title, part, fingerprint });
+
 /**
- * Which posted record belongs to each chapter. An untouched chapter is found by
- * its text, wherever it moved; a renamed or rewritten one by whichever stayed.
+ * Which posted record belongs to each chapter: the one with its title and text,
+ * then its text, then its title. The text goes first because chapters are
+ * renumbered: a new Chapter Two is not the old one, which is now Chapter Three.
  */
 function matchPosted(chapters: SerialChapter[], posted: PostedChapter[]): Array<number | undefined> {
   const found: Array<number | undefined> = chapters.map(() => undefined);
@@ -190,6 +218,7 @@ function matchPosted(chapters: SerialChapter[], posted: PostedChapter[]): Array<
     const at = posted.findIndex((p, j) => !used.has(j) && same(c, p));
     if (at >= 0) { found[i] = at; used.add(at); }
   });
+  pass((c, p) => p.fingerprint === c.fingerprint && p.title === c.title);
   pass((c, p) => p.fingerprint === c.fingerprint);
   pass((c, p) => p.title === c.title);
   return found;
@@ -198,7 +227,9 @@ function matchPosted(chapters: SerialChapter[], posted: PostedChapter[]): Array<
 export function postedStates(chapters: SerialChapter[], posted: PostedChapter[]): PostedState[] {
   return matchPosted(chapters, posted).map((at, i) => {
     if (at === undefined) return 'no';
-    return posted[at].fingerprint === chapters[i].fingerprint ? 'yes' : 'changed';
+    const { title, part, fingerprint } = posted[at];
+    const same = title === chapters[i].title && part === chapters[i].part && fingerprint === chapters[i].fingerprint;
+    return same ? 'yes' : 'changed';
   });
 }
 
@@ -232,9 +263,8 @@ export function withPosted(
 ): SerialSchedule {
   const at = matchPosted(chapters, schedule.posted)[index];
   if (on === (at !== undefined)) return schedule;
-  const chapter = chapters[index];
   const posted = on
-    ? [...schedule.posted, { title: chapter.title, fingerprint: chapter.fingerprint }]
+    ? [...schedule.posted, postedRecord(chapters[index])]
     : schedule.posted.filter((_, j) => j !== at);
   const withoutIt = on ? schedule.posted : posted;
   const wasNext = postedStates(chapters, withoutIt).indexOf('no') === index;
@@ -244,6 +274,5 @@ export function withPosted(
 /** Record that the site now has the chapter as it stands. */
 export function withPostedUpdate(chapters: SerialChapter[], schedule: SerialSchedule, index: number): SerialSchedule {
   const at = matchPosted(chapters, schedule.posted)[index];
-  const { title, fingerprint } = chapters[index];
-  return { ...schedule, posted: schedule.posted.map((p, j) => (j === at ? { title, fingerprint } : p)) };
+  return { ...schedule, posted: schedule.posted.map((p, j) => (j === at ? postedRecord(chapters[index]) : p)) };
 }

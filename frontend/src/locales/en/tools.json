@@ -1056,12 +1056,20 @@
     "copyTitle": "Copy title",
     "copyChapter": "Copy chapter",
     "copied": "Copied: {{what}}",
+    "copiedPlain": "Copied without its formatting: {{what}}. Check bold and italics after pasting.",
     "copyFailed": "Nothing was copied. Save the chapters as files instead.",
     "save": "Save Chapters (ZIP)…",
     "saveHint": "The ZIP holds every chapter not ticked as posted, as web pages, and the schedule as a spreadsheet.",
     "empty": "There are no chapters to post yet. Write some text under a Chapter heading first.",
     "failed": "The chapters could not be saved: {{message}}",
-    "keepFailed": "The serial settings could not be saved in the script: {{message}}"
+    "keepFailed": "The serial settings could not be saved in the script: {{message}}",
+    "columns": {
+      "chapter": "Chapter",
+      "title": "Title",
+      "words": "Words",
+      "date": "Release date",
+      "file": "File"
+    }
   },
   "teleprompter": {
     "title": "Teleprompter",
