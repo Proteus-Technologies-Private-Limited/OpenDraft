@@ -260,6 +260,8 @@
   "tools:authorship.hoursMinutes",
   "tools:authorship.minutes",
   "tools:authorship.row.script",
+  "tools:bookDetails.advice.suicide",
+  "tools:bookDetails.description",
   "tools:bookExport.format",
   "tools:goals.draft.pages_other",
   "tools:goals.pages",

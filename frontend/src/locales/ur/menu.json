@@ -234,7 +234,9 @@
     "exportPlainText": "سادہ متن (.txt)",
     "exportWebPage": "ویب صفحہ (.html)",
     "exportBook": "کتاب (EPUB یا پرنٹ PDF)…",
-    "exportBookTip": "اس مسودے کو ای بک یا چھپائی کے لیے تیار PDF کے طور پر شائع کریں"
+    "exportBookTip": "اس مسودے کو ای بک یا چھپائی کے لیے تیار PDF کے طور پر شائع کریں",
+    "bookDetails": "کتاب کی تفصیلات (ONIX، JSON-LD)…",
+    "bookDetailsTip": "کتاب کا ISBN، سلسلہ، موضوعات اور تعارف درج کریں، اور دکانوں اور ویب سائٹس کے لیے ایکسپورٹ کریں"
   },
   "edit": {
     "edit": "ترمیم",

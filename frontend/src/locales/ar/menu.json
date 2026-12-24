@@ -254,7 +254,9 @@
     "exportPlainText": "نص عادي (.txt)",
     "exportWebPage": "صفحة ويب (.html)",
     "exportBook": "كتاب (EPUB أو PDF للطباعة)…",
-    "exportBookTip": "انشر هذه المخطوطة ككتاب إلكتروني أو كملف PDF جاهز للطباعة"
+    "exportBookTip": "انشر هذه المخطوطة ككتاب إلكتروني أو كملف PDF جاهز للطباعة",
+    "bookDetails": "بيانات الكتاب (ONIX وJSON-LD)…",
+    "bookDetailsTip": "حرّر رقم ISBN والسلسلة والموضوعات والوصف، وصدّرها للمتاجر والمواقع"
   },
   "edit": {
     "edit": "تحرير",

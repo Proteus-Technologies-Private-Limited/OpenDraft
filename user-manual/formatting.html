@@ -474,6 +474,20 @@
       <li><strong>Copyright page, dedication and About the Author</strong> &mdash; typed in the dialog and remembered for that script; leave one empty to leave its page out.</li>
     </ul>
 
+    <h3 id="book-details">Book Details for Shops and Libraries</h3>
+
+    <p><strong>File &gt; Export &gt; Book Details (ONIX, JSON-LD)&hellip;</strong>, also reached from the <em>Publish as a Book</em> dialog, holds what a shop or a library lists the book by. The details are kept in the script, so they travel with it to other devices and collaborators, and an EPUB you export carries them.</p>
+    <ul>
+      <li><strong>ISBN</strong> &mdash; one for each format: e-book, paperback and hardcover. Spaces and hyphens are fine, a 10-digit ISBN is turned into its 13-digit form, and a mistyped one is caught by its check digit. The e-book&rsquo;s ISBN becomes the EPUB&rsquo;s identifier.</li>
+      <li><strong>Publisher, publication date and language</strong> &mdash; if you publish the book yourself, the publisher is your imprint or your own name. The language is the script&rsquo;s, the same setting as in <em>Format &gt; Genre &amp; Pacing</em>; left on <em>Automatic</em>, it is read from the text.</li>
+      <li><strong>Series</strong> &mdash; its name and the book&rsquo;s number in it, such as 2 or 2.5.</li>
+      <li><strong>Subjects</strong> &mdash; codes from BISAC, used in North America, or Thema, used everywhere else, with the heading in words beside each. Put the main subject first. The links open the public lists of codes.</li>
+      <li><strong>Keywords and description</strong> &mdash; separate keywords with semicolons or commas. Each line of the description becomes a paragraph.</li>
+      <li><strong>Reading age and content warnings</strong> &mdash; the ages the book suits, in years, and what readers may want to know before they start. Tick the ones that apply and write any others in your own words.</li>
+    </ul>
+    <p><strong>Export ONIX&hellip;</strong> writes an ONIX for Books 3.0 file, the format distributors, wholesalers and shops take, with one record for each ISBN. It needs a publisher and at least one ISBN. It carries no prices or suppliers: those are agreed with each distributor, who may ask you to add them. <strong>Export JSON-LD&hellip;</strong> writes the same details as Schema.org data for your own website: paste the file&rsquo;s contents into a <code>&lt;script type="application/ld+json"&gt;</code> element on the book&rsquo;s page and search engines can recognise the book.</p>
+    <p>A detail that needs correcting is marked in the dialog and kept as you typed it, but it is left out of the EPUB, and ONIX and JSON-LD wait until it is corrected.</p>
+
     <h3 id="enforce-override">Enforce vs. Override Mode</h3>
 
     <p>Every template operates in one of two modes:</p>

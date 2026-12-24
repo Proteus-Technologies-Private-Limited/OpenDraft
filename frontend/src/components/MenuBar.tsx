@@ -250,6 +250,7 @@ import {
   FaBars,
   FaInfoCircle,
   FaBook,
+  FaBarcode,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -324,6 +325,7 @@ import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
+import BookDetailsDialog from './BookDetailsDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
@@ -1541,6 +1543,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
+  const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -3667,6 +3670,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
             icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
             action: () => { if (editor) setBookDoc(exportJSON(editor)); },
+            disabled: !editor || isCollabGuest,
+          }, {
+            icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
+            action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
             disabled: !editor || isCollabGuest,
           }] : []),
           { separator: true, label: '' },
@@ -6156,6 +6163,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={bookDoc}
         documentTitle={documentTitle}
         onClose={() => setBookDoc(null)}
+      />
+    )}
+    {bookDetailsDoc && (
+      <BookDetailsDialog
+        doc={bookDetailsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setBookDetailsDoc(null)}
       />
     )}
     {pdfExportOpen && (

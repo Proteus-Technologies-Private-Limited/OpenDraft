@@ -239,7 +239,9 @@
     "exportPlainText": "Texte brut (.txt)",
     "exportWebPage": "Page web (.html)",
     "exportBook": "Livre (EPUB ou PDF pour l'impression)…",
-    "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer"
+    "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer",
+    "bookDetails": "Fiche du livre (ONIX, JSON-LD)…",
+    "bookDetailsTip": "Modifier l'ISBN, la série, les sujets et la description du livre, et les exporter pour les librairies et les sites web"
   },
   "edit": {
     "edit": "Édition",

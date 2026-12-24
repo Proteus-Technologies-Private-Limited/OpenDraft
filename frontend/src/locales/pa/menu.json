@@ -234,7 +234,9 @@
     "exportPlainText": "ਸਾਦਾ ਟੈਕਸਟ (.txt)",
     "exportWebPage": "ਵੈੱਬ ਪੰਨਾ (.html)",
     "exportBook": "ਕਿਤਾਬ (EPUB ਜਾਂ ਛਪਾਈ ਲਈ PDF)…",
-    "exportBookTip": "ਇਸ ਖਰੜੇ ਨੂੰ ਈ-ਬੁੱਕ ਜਾਂ ਛਪਾਈ ਲਈ ਤਿਆਰ PDF ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ"
+    "exportBookTip": "ਇਸ ਖਰੜੇ ਨੂੰ ਈ-ਬੁੱਕ ਜਾਂ ਛਪਾਈ ਲਈ ਤਿਆਰ PDF ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
+    "bookDetails": "ਕਿਤਾਬ ਦੇ ਵੇਰਵੇ (ONIX, JSON-LD)…",
+    "bookDetailsTip": "ਕਿਤਾਬ ਦਾ ISBN, ਲੜੀ, ਵਿਸ਼ੇ ਅਤੇ ਜਾਣ-ਪਛਾਣ ਸੋਧੋ, ਅਤੇ ਦੁਕਾਨਾਂ ਤੇ ਵੈੱਬਸਾਈਟਾਂ ਲਈ ਨਿਰਯਾਤ ਕਰੋ"
   },
   "edit": {
     "edit": "ਸੋਧੋ",

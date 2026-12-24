@@ -234,7 +234,9 @@
     "exportPlainText": "Plain Text (.txt)",
     "exportWebPage": "Web Page (.html)",
     "exportBook": "Book (EPUB or Print PDF)…",
-    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF"
+    "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF",
+    "bookDetails": "Book Details (ONIX, JSON-LD)…",
+    "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites"
   },
   "edit": {
     "edit": "Edit",
