@@ -31,7 +31,7 @@ export interface RecordedPart {
 
 /** Where the samples go: mono, {@link RECORDING_RATE}, one part after another. */
 export interface RecordingSink {
-  startPart(sceneIndex: number): void | Promise<void>;
+  startPart(sceneIndex: number, sampleRate: number): void | Promise<void>;
   samples(chunk: Float32Array, signal: AbortSignal): void | Promise<void>;
   endPart(): void | Promise<void>;
 }
@@ -93,7 +93,7 @@ export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Pro
     opts.onProgress?.(i, lines.length);
     if (part && opts.split === 'scenes' && line.sceneIndex !== part.sceneIndex) await endPart();
     if (!part) {
-      await sink.startPart(line.sceneIndex);
+      await sink.startPart(line.sceneIndex, RECORDING_RATE);
       part = { sceneIndex: line.sceneIndex, samples: 0, lines: [] };
     }
     const bytes = await engine.render(line.spoken, {

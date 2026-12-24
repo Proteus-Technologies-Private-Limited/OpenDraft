@@ -111,7 +111,7 @@ export interface HostRecordOptions {
   split: 'read' | 'scenes';
   /** Gets mono float samples at `sampleRate`, one part after another, a line at a time. */
   sink: {
-    startPart(sceneIndex: number): void | Promise<void>;
+    startPart(sceneIndex: number, sampleRate: number): void | Promise<void>;
     samples(chunk: Float32Array, signal: AbortSignal): void | Promise<void>;
     endPart(): void | Promise<void>;
   };

@@ -104,7 +104,7 @@ core does for a plugin that it could not do the same way on every platform:
   Read reads it: the same lines, cast voices, delivery notes and pauses.
   `split: 'scenes'` starts a new part at each scene, `'read'` keeps one.
   Samples arrive at the `sink` a line at a time, mono floats at `sampleRate`
-  (`startPart(sceneIndex)`, `samples(chunk, signal)`, `endPart()`), so encode
+  (`startPart(sceneIndex, sampleRate)`, `samples(chunk, signal)`, `endPart()`), so encode
   as they come rather than keeping them. Each part gives its scene heading
   (`title`), `duration` and lines (`kind`, `text`, `cue`, `begin`, `end` in
   seconds); `language` is a BCP 47 tag or `null`. Only AI voices can record:
