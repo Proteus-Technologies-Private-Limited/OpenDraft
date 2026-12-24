@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PluginSettingsProps } from '../../plugins/registry';
 import { availableEngines, engineName, enginePrivacy, localCaptureProblem } from './capabilities';
+import ShortcutField from '../../components/ShortcutField';
+import { pushToTalkAvailable, shortcutTaken } from './pushToTalk';
 import { loadSettings, saveSettings, type Engine } from './settings';
 export default function DictationSettingsForm({ registerSave }: PluginSettingsProps) {
   const { t } = useTranslation('addons');
@@ -33,6 +35,12 @@ export default function DictationSettingsForm({ registerSave }: PluginSettingsPr
     </select></label>
     <label style={{ display: 'block', marginTop: 12 }}><input type="checkbox" checked={settings.commands} onChange={e => setSettings({ ...settings, commands: e.target.checked })} /> {t('dictation.settings.commands')}</label>
     <p>{t('dictation.settings.commandsHint')}</p>
+    {engines.length > 0 && pushToTalkAvailable() && <>
+      <label htmlFor="dictation-push-to-talk" style={{ display: 'block', marginTop: 12 }}>{t('dictation.pushToTalk.label')}</label>
+      <ShortcutField id="dictation-push-to-talk" value={settings.pushToTalk} onChange={pushToTalk => setSettings(s => ({ ...s, pushToTalk }))} />
+      {shortcutTaken(settings.pushToTalk) && <p className="settings-hint settings-hint-warning" role="status">{t('dictation.pushToTalk.clash')}</p>}
+      <p>{t('dictation.pushToTalk.hint')}</p>
+    </>}
     {error && <p role="alert">{error}</p>}
   </div>;
 }

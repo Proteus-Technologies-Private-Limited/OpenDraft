@@ -89,6 +89,18 @@
       "it": "Italiano",
       "pt": "Português",
       "ja": "Japonês"
+    },
+    "pushToTalk": {
+      "label": "Atalho de pressionar para falar",
+      "hint": "Desativado até você escolher um atalho. Mantenha-o pressionado com o cursor no roteiro, fale e solte. As palavras entram no cursor sem etapa de revisão, e Desfazer as remove.",
+      "clash": "Outra função já usa este atalho, então ele não iniciará o ditado. Escolha outras teclas.",
+      "starting": "Iniciando o microfone…",
+      "listening": "Ouvindo. Solte quando terminar.",
+      "busy": "O ditado ainda está processando a última frase. Tente de novo em instantes.",
+      "tooShort": "Mantenha o atalho pressionado enquanto fala.",
+      "nothingHeard": "Nenhuma fala foi ouvida.",
+      "notInserted": "Não foi possível inserir esta frase: “{{text}}”",
+      "notReady": "O microfone não estava pronto. Permita o uso se for solicitado e mantenha o atalho pressionado de novo."
     }
   },
   "assistant": {

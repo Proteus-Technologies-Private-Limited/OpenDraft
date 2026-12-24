@@ -1,4 +1,6 @@
 import type { Editor } from '@tiptap/core';
+import { t } from '../../i18n';
+import { formatList } from '../../i18n/format';
 import { spellChecker } from '../../editor/spellchecker';
 import { useEditorStore } from '../../stores/editorStore';
 import { useLocationStore } from '../../stores/locationStore';
@@ -10,6 +12,11 @@ export interface DictationNames {
   hints: string[];
   /** Spell misheard names as the script does. */
   correct(text: string): { text: string; changes: NameChange[] };
+}
+
+/** Which words were changed, for the writer. */
+export function nameChangesText(changes: readonly NameChange[]): string {
+  return t('addons:dictation.names.matched', { names: formatList([...new Set(changes.map(({ heard, name }) => `${heard} → ${name}`))]) });
 }
 
 /** The open script's characters and places. Call it when a recording starts. */

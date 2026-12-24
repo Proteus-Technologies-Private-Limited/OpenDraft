@@ -89,6 +89,18 @@
       "it": "İtalyanca",
       "pt": "Portekizce",
       "ja": "Japonca"
+    },
+    "pushToTalk": {
+      "label": "Bas-konuş kısayolu",
+      "hint": "Bir kısayol seçene kadar kapalıdır. İmleç senaryodayken basılı tutun, konuşun ve bırakın. Sözler gözden geçirme adımı olmadan imlecin olduğu yere eklenir; Geri Al ile kaldırılır.",
+      "clash": "Bu kısayol zaten kullanılıyor, bu yüzden dikteyi başlatmaz. Başka tuşlar seçin.",
+      "starting": "Mikrofon başlatılıyor…",
+      "listening": "Dinleniyor. Bitirince tuşları bırakın.",
+      "busy": "Dikte hâlâ son cümleyi işliyor. Birazdan yeniden deneyin.",
+      "tooShort": "Konuşurken kısayolu basılı tutun.",
+      "nothingHeard": "Konuşma duyulmadı.",
+      "notInserted": "Bu cümle eklenemedi: “{{text}}”",
+      "notReady": "Mikrofon hazır değildi. Sorulursa izin verin, sonra kısayolu yeniden basılı tutun."
     }
   },
   "assistant": {

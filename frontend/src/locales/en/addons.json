@@ -89,6 +89,18 @@
       "it": "Italian",
       "pt": "Portuguese",
       "ja": "Japanese"
+    },
+    "pushToTalk": {
+      "label": "Push-to-talk shortcut",
+      "hint": "Off until you choose a shortcut. Hold it down while the cursor is in the script, speak, and let go. The words go in at the cursor without a review step, and Undo takes them out.",
+      "clash": "Something else already uses this shortcut, so it will not start dictation. Choose other keys.",
+      "starting": "Starting the microphone…",
+      "listening": "Listening. Let go when you have finished.",
+      "busy": "Dictation is still working on the last phrase. Try again in a moment.",
+      "tooShort": "Hold the shortcut down while you speak.",
+      "nothingHeard": "No speech was heard.",
+      "notInserted": "This phrase could not be inserted: “{{text}}”",
+      "notReady": "The microphone was not ready. Allow it if you are asked, then hold the shortcut again."
     }
   },
   "assistant": {

@@ -7,9 +7,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 it('defaults to local and remembers device-only preferences until forgotten', () => {
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-  const choices = { engine: 'browser' as const, language: 'pl', commands: true };
+  const choices = { engine: 'browser' as const, language: 'pl', commands: true, pushToTalk: 'Mod-Shift-d' };
   saveSettings(choices); expect(loadSettings()).toEqual(choices);
   forgetSettings(); expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+});
+it('leaves push-to-talk off for settings saved before it existed', () => {
+  localStorage.setItem('opendraft:addon:dictation', '{"engine":"local","language":"fr","commands":false}');
+  expect(loadSettings().pushToTalk).toBe('');
 });
 it('recovers from malformed stored preferences', () => {
   localStorage.setItem('opendraft:addon:dictation', 'null');
