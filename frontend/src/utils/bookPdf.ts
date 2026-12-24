@@ -35,8 +35,9 @@ export interface TrimSize {
 }
 
 /**
- * Upright trade sizes in inches, the common ones first. All are sizes KDP and
- * IngramSpark both print in paperback; 8.25 × 11 is there for KDP's hardcover.
+ * Upright trade sizes in inches, the common ones first. IngramSpark lists all
+ * of them. KDP lists all but 4.25 × 7 and A5 for its US shop, and 8.25 × 11
+ * only in hardcover.
  */
 export const TRIM_SIZES: readonly TrimSize[] = [
   { id: '5x8', width: 5, height: 8, common: true },
@@ -67,7 +68,14 @@ export interface BookPdfOptions {
   /** A large print edition: nothing under 16 point, lines ragged rather than justified. */
   largePrint?: boolean;
   language: string | null;
+  /** Told how many pages the finished book has. */
+  onPageCount?: (pages: number) => void;
 }
+
+/** The longest paperback KDP prints; some paper and sizes stop sooner. */
+export const KDP_MAX_PAGES = 828;
+/** The shortest. */
+export const KDP_MIN_PAGES = 24;
 
 const PT = 72;
 const FAMILY = 'Times New Roman';
@@ -83,9 +91,11 @@ function bookMetrics(trim: TrimSize, largePrint = false) {
   const pageH = trim.height * PT;
   const size = largePrint ? LARGE_PRINT_BOOK_PT
     : trim.width < 5 ? 10 : trim.width < 6 ? 11 : trim.width < 7 ? 11.5 : 12;
+  // KDP asks for 0.875 inches at the spine above 700 pages, which a novel in large print soon passes.
+  const gutter = (largePrint ? 0.875 : 0.75) * PT;
   // A wide page gets wider margins instead of lines too long to follow.
-  const spare = Math.max(0, pageW - (0.75 + 0.55) * PT - MAX_MEASURE_EMS * size) / 2;
-  const inside = 0.75 * PT + spare;
+  const spare = Math.max(0, pageW - gutter - 0.55 * PT - MAX_MEASURE_EMS * size) / 2;
+  const inside = gutter + spare;
   const outside = 0.55 * PT + spare;
   // Large print's bigger running heads and folios need deeper margins to sit in.
   const edge = (largePrint ? 1 : 0.75) * PT;
@@ -407,8 +417,15 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
 
   // The contents' length is known before the body is laid out, so the body's page numbers are too.
   const entryLeading = leading * 1.25;
-  const entryLines = (s: Pick<BookSection, 'kind' | 'title'>) =>
-    wrap(s.kind === 'part' ? s.title.toLocaleUpperCase() : s.title, size, false, false, textW - measure('0000', size, false, false) - size);
+  const entryLabel = (s: Pick<BookSection, 'kind' | 'title'>) => (s.kind === 'part' ? s.title.toLocaleUpperCase() : s.title);
+  /** Large print has room for few letters to a line, so there a long name wraps; otherwise it is cut to one line. */
+  const entryLines = (s: Pick<BookSection, 'kind' | 'title'>, folio = '0000') => {
+    const avail = textW - measure(opts.largePrint ? '0000' : folio, size, false, false) - size;
+    if (opts.largePrint) return wrap(entryLabel(s), size, false, false, avail);
+    let shown = entryLabel(s);
+    while (shown.length > 1 && measure(shown, size, false, false) > avail) shown = `${shown.slice(0, -2)}…`;
+    return [shown];
+  };
   let contentsStart = -1;
   let contentsY = top;
   if (layout.contents && listed.length) {
@@ -460,9 +477,9 @@ export function layoutBook(book: Book, opts: BookPdfOptions, measure: Measure): 
     let cy = contentsY;
     const pageLeft = (p: number) => (p % 2 === 0 ? inside : outside);
     for (const entry of sectionPages) {
-      const lines = entryLines(entry);
-      if (cy + lines.length * entryLeading > bottom && cy > top) { at += 1; page = pages[at]; cy = top; }
       const folio = String(entry.page - bodyStart + 1);
+      const lines = entryLines(entry, folio);
+      if (cy + lines.length * entryLeading > bottom && cy > top) { at += 1; page = pages[at]; cy = top; }
       const x = pageLeft(at);
       for (const l of lines) {
         text(x, cy + size, l, size);
@@ -547,6 +564,7 @@ export async function bookToPdf(book: Book, opts: BookPdfOptions): Promise<Uint8
   };
 
   const result = layoutBook(book, opts, measure);
+  opts.onPageCount?.(result.pages.length);
   const furniture = pageFurniture(result, book, opts.trim, opts.largePrint);
   const { textW } = bookMetrics(opts.trim, opts.largePrint);
   pdf.setLineWidth(0.5);

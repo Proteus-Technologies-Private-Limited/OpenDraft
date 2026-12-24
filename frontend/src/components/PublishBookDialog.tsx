@@ -19,7 +19,7 @@ import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
 } from '../utils/bookModel';
 import { BOOK_MATTER_KEY, readBookMatter } from '../utils/bookMatter';
-import { LARGE_PRINT_BOOK_PT, TRIM_SIZES, type TrimSize } from '../utils/bookPdf';
+import { KDP_MAX_PAGES, KDP_MIN_PAGES, LARGE_PRINT_BOOK_PT, TRIM_SIZES, type TrimSize } from '../utils/bookPdf';
 import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
 import { bookDetailProblems, readBookDetails } from '../utils/bookDetails';
@@ -101,10 +101,16 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       } else {
         const { bookToPdf } = await import('../utils/bookPdf');
         const trim = TRIM_SIZES.find((s) => s.id === opts.trim) ?? TRIM_SIZES[0];
+        let pages = 0;
         const bytes = await bookToPdf(book, {
           trim, layout, matter, labels, rectoChapters: opts.rectoChapters, largePrint: opts.largePrint, language,
+          onPageCount: (n) => { pages = n; },
         });
         await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+        // An error toast, so it stays until it has been read.
+        if (pages > KDP_MAX_PAGES) {
+          showToast(t('bookExport.tooLong', { total: pages, service: 'KDP', min: KDP_MIN_PAGES, max: KDP_MAX_PAGES }), 'error');
+        }
       }
       onClose();
     } catch (err) {

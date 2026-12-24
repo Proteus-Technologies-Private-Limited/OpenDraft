@@ -1,5 +1,5 @@
 {
-  "version": "ce2ea3b973babcc6",
+  "version": "d32bd7f7275decc2",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "c446b756e5441239"
+      "hash": "ef643270e4eb040b"
     },
     {
       "slug": "title-page.html",

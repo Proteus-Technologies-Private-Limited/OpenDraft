@@ -216,7 +216,7 @@ describe('trim sizes and large print', () => {
   const textOps = (ops: ReturnType<typeof layoutBook>['pages'][number]['ops']) =>
     ops.flatMap((op) => (op.t === 'text' ? [op] : []));
 
-  it('gives each size its own id, inside what KDP and IngramSpark print', () => {
+  it('gives each size its own id, no smaller or larger than IngramSpark prints', () => {
     expect(new Set(TRIM_SIZES.map((s) => s.id)).size).toBe(TRIM_SIZES.length);
     for (const s of TRIM_SIZES) {
       expect(s.id).toBe(`${s.width}x${s.height}`);
@@ -231,7 +231,8 @@ describe('trim sizes and large print', () => {
     const result = layoutBook(book, { ...pdfOptions, trim, largePrint }, measure);
     result.pages.forEach((p, i) => {
       for (const op of textOps(p.ops)) {
-        const [left, right] = i % 2 === 0 ? [0.75, 0.55] : [0.55, 0.75];
+        const spine = largePrint ? 0.875 : 0.75;
+        const [left, right] = i % 2 === 0 ? [spine, 0.55] : [0.55, spine];
         expect(op.x).toBeGreaterThanOrEqual(left * 72 - 0.01);
         expect(op.x + measure(op.text, op.size, op.bold, op.italic)).toBeLessThanOrEqual((trim.width - right) * 72 + 0.5);
         expect(op.y).toBeLessThanOrEqual((trim.height - 0.5) * 72);
@@ -275,7 +276,7 @@ describe('trim sizes and large print', () => {
     expect(gaps(false).size).toBeGreaterThan(1);
   });
 
-  it('wraps a long chapter name in the contents instead of cutting it, over as many pages as it takes', () => {
+  it('wraps a long chapter name in large print contents instead of cutting it, over as many pages as it takes', () => {
     const name = 'The Night the Lighthouse Keeper Forgot the Lamp';
     const many = scriptToBook({ type: 'doc', content: Array.from({ length: 30 }, (_, n) => [el('sceneHeading', `${name} ${n + 1}`), el('action', 'x')]).flat() }, 'x');
     const result = layoutBook(many, { ...pdfOptions, largePrint: true, matter: noMatter }, measure);
@@ -287,11 +288,23 @@ describe('trim sizes and large print', () => {
     for (const ops of front) for (const op of ops) expect(op.y).toBeLessThanOrEqual((8 - 0.5) * 72);
   });
 
+  it('still cuts a long chapter name to one line in the contents of a standard book', () => {
+    const name = 'The Night the Lighthouse Keeper Forgot the Lamp and the Sea Came In';
+    const one = scriptToBook({ type: 'doc', content: [el('sceneHeading', name), el('action', 'x')] }, 'x');
+    const entries = (largePrint: boolean) => {
+      const result = layoutBook(one, { ...pdfOptions, largePrint, matter: noMatter }, measure);
+      return textOps(result.pages[4].ops).slice(1).map((op) => op.text);
+    };
+    expect(entries(false)).toHaveLength(2);
+    expect(entries(false)[0]).toMatch(/^The Night the Lighthouse.*…$/);
+    expect(entries(true).slice(0, -1).join(' ')).toBe(name);
+  });
+
   it('brings a heading down when one word is wider than the page', () => {
     const wide = scriptToBook({ type: 'doc', content: [el('sceneHeading', 'Counterrevolutionaries'), el('action', 'x')] }, 'x');
     const trim = TRIM_SIZES.find((s) => s.id === '4.25x7')!;
     const result = layoutBook(wide, { ...pdfOptions, trim, largePrint: true, matter: noMatter }, measure);
     const heading = textOps(result.pages[result.sectionPages[0].page].ops)[0];
-    expect(measure(heading.text, heading.size, false, false)).toBeLessThanOrEqual((4.25 - 1.3) * 72 + 0.01);
+    expect(measure(heading.text, heading.size, false, false)).toBeLessThanOrEqual((4.25 - 0.875 - 0.55) * 72 + 0.01);
   });
 });
