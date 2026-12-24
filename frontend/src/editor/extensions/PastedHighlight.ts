@@ -13,7 +13,9 @@
  * whole paragraphs of it. Transparent and white backgrounds are therefore not
  * highlights: they are the absence of one, written out longhand.
  */
+import type { Editor } from '@tiptap/react';
 import Highlight from '@tiptap/extension-highlight';
+import { HIGHLIGHT_SHORTCUT, toggleHighlight } from '../highlightToggle';
 
 /** Backgrounds that mean "no background". */
 const NOT_A_HIGHLIGHT = new Set([
@@ -38,6 +40,12 @@ export function isHighlightColor(value: string): boolean {
 }
 
 export const PastedHighlight = Highlight.extend({
+  // Tiptap's own binding adds a highlight with no colour and cannot take off
+  // the one around the cursor; the toolbar button's toggle does both.
+  addKeyboardShortcuts() {
+    return { [HIGHLIGHT_SHORTCUT]: () => { toggleHighlight(this.editor as Editor); return true; } };
+  },
+
   parseHTML() {
     return [
       { tag: 'mark' },

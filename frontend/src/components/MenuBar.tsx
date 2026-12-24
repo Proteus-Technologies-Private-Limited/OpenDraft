@@ -89,6 +89,7 @@ import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
 import { formattingPresent } from '../editor/removeFormatting';
+import { HIGHLIGHT_SHORTCUT, toggleHighlight } from '../editor/highlightToggle';
 import RemoveFormattingDialog from './RemoveFormattingDialog';
 import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
@@ -4024,6 +4025,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaItalic />, label: t('menu:format.italic'), shortcut: `${mod}I`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleItalic().run(), disabled: locked.italic },
             { icon: <FaUnderline />, label: t('menu:format.underline'), shortcut: `${mod}U`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run(), disabled: locked.underline },
             { icon: <FaStrikethrough />, label: t('menu:format.strikethrough'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(), disabled: locked.strikethrough },
+            { icon: <FaHighlighter />, label: t('toolbar:layout.labels.highlight'), shortcut: formatShortcut(HIGHLIGHT_SHORTCUT), action: () => toggleHighlight(editor), disabled: locked.backgroundColor },
             { separator: true, label: '' },
             { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
             { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
@@ -5478,6 +5480,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
+                <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">

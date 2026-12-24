@@ -3,7 +3,7 @@
  * Keyboard Shortcuts), what they are by default, and which ones clash.
  *
  * Only commands OpenDraft runs itself are here. Undo, the clipboard, Select All
- * and bold/italic/underline belong to the editor and the system; they stay
+ * and bold/italic/underline/highlight belong to the editor and the system; they stay
  * fixed, and are listed as RESERVED so a new binding that would shadow them is
  * flagged rather than silently losing to them.
  */
@@ -59,6 +59,7 @@ export const RESERVED_SHORTCUTS: { spec: string; labelKey: string }[] = [
   { spec: 'Mod-b', labelKey: 'menu:format.bold' },
   { spec: 'Mod-i', labelKey: 'menu:format.italic' },
   { spec: 'Mod-u', labelKey: 'menu:format.underline' },
+  { spec: 'Mod-Shift-h', labelKey: 'toolbar:layout.labels.highlight' },
 ];
 
 const COMMAND_IDS = new Set<string>(SHORTCUT_COMMANDS.map((c) => c.id));

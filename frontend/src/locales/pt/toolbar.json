@@ -108,6 +108,7 @@
     "superscript": "Sobrescrito",
     "textColor": "Cor do texto",
     "highlightColor": "Cor de destaque",
+    "noHighlight": "Sem destaque",
     "alignLeft": "Alinhar à esquerda",
     "alignCenter": "Centralizar",
     "alignRight": "Alinhar à direita",

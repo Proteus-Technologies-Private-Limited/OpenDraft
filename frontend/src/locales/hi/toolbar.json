@@ -106,6 +106,7 @@
     "superscript": "सुपरस्क्रिप्ट",
     "textColor": "टेक्स्ट का रंग",
     "highlightColor": "हाइलाइट का रंग",
+    "noHighlight": "कोई हाइलाइट नहीं",
     "alignLeft": "बाएँ संरेखित करें",
     "alignCenter": "बीच में संरेखित करें",
     "alignRight": "दाएँ संरेखित करें",

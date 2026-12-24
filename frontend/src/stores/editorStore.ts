@@ -86,6 +86,8 @@ interface ViewState extends PosturePreferences {
   phoneZoomLevel?: number;
   speedZoomLevel?: number;
   viewLayout?: ViewLayout;
+  /** The highlighter's colour: the one used last. */
+  highlightColor?: string;
   toolbarMode?: 'compact' | 'comfortable' | 'hidden';
   /** The toolbar's and footer's controls, sides and labels (toolbarLayout.ts). */
   toolbarLayout?: ToolbarLayoutState;
@@ -1292,6 +1294,9 @@ interface EditorState {
   deleteCustomTheme: (id: string) => void;
 
   // Toolbar display mode
+  /** The highlighter's colour: the one used last, kept on this device. */
+  highlightColor: string;
+  setHighlightColor: (color: string) => void;
   toolbarMode: 'compact' | 'comfortable' | 'hidden';
   setToolbarMode: (mode: 'compact' | 'comfortable' | 'hidden') => void;
   /** The toolbar's and footer's controls. Saved on this device, like the mode. */
@@ -2271,6 +2276,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     if (ct.active === id) get().setAppearance(get().appearance);
   },
 
+  highlightColor: /^#[0-9a-f]{6}$/i.test(String(_vs.highlightColor)) ? _vs.highlightColor! : '#ffff00',
+  setHighlightColor: (color) => { set({ highlightColor: color }); saveViewState({ highlightColor: color }); },
   toolbarMode: (_vs.toolbarMode as 'compact' | 'comfortable' | 'hidden') ?? defaultToolbarMode(),
   setToolbarMode: (mode) => {
     set({ toolbarMode: mode });
