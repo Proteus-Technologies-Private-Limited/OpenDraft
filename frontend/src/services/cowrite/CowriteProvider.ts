@@ -172,7 +172,7 @@ export class CowriteProvider {
 
   private async introduce(): Promise<string> {
     const hello = this.host
-      ? { t: 'host', secret: this.host.secret, document: await this.host.document, invites: this.host.registeredInvites() }
+      ? { t: 'host', secret: this.host.secret, owner: this.host.owner, document: await this.host.document, invites: this.host.registeredInvites() }
       : { t: 'join', invite: (this.options.entry as { invite: InviteSecrets }).invite.id };
     return JSON.stringify({ v: COWRITE_PROTOCOL, ...hello });
   }
@@ -226,9 +226,13 @@ export class CowriteProvider {
 
   private async receive(data: string | ArrayBuffer): Promise<void> {
     if (typeof data !== 'string') return this.receiveFrame(new Uint8Array(data));
-    const message = JSON.parse(data) as { t?: string; peer?: number; document?: SharedDocument; blob?: string };
+    const message = JSON.parse(data) as {
+      t?: string; peer?: number; document?: SharedDocument; blob?: string; limit?: number; refused?: string[];
+    };
     if (message.t === 'welcome' && message.document) {
       await this.receiveWelcome(message.document, message.blob);
+    } else if (message.t === 'invites' && message.limit && Array.isArray(message.refused)) {
+      this.host?.settleInvites(message.limit, message.refused);
     } else if (message.t === 'joined' && message.peer) {
       this.sendAwareness(message.peer);
       // Nobody could answer before; this one may.

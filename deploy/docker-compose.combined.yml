@@ -54,6 +54,9 @@ services:
       # Co-writing by invite code, with no account (1 = on). See
       # docs/COLLAB_SERVER_DEPLOYMENT.md.
       INVITE_CODE_SESSIONS: ${INVITE_CODE_SESSIONS:-}
+      INVITE_CODES_PER_USER: ${INVITE_CODES_PER_USER:-5}
+      INVITE_CODES_PER_ADDRESS: ${INVITE_CODES_PER_ADDRESS:-25}
+      INVITE_CODE_MAX_SESSIONS: ${INVITE_CODE_MAX_SESSIONS:-50}
       # Support history: audit_log rows older than this are deleted daily
       # (0 = keep forever), and deleted projects/scripts stay restorable from
       # the admin console for TRASH_RETENTION_DAYS (0 = delete immediately).

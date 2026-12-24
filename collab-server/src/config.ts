@@ -55,6 +55,16 @@ export interface ServerConfig {
   // without an account, so an operator turns it on.
   inviteCodeSessions: boolean;
   inviteCodeMaxSessions: number;
+  /** Codes one person, and one network address, may have in use at a time. */
+  inviteCodesPerUser: number;
+  inviteCodesPerAddress: number;
+}
+
+/** A limit that cannot be switched off: anything but a whole number from 1 up
+ *  gives the default. */
+function atLeastOne(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 ? n : fallback;
 }
 
 function loadConfig(): ServerConfig {
@@ -128,7 +138,9 @@ function loadConfig(): ServerConfig {
     wsMaxConnectionsPerUser: parseInt(process.env.WS_MAX_CONNECTIONS_PER_USER || '10', 10),
 
     inviteCodeSessions: ['1', 'true', 'yes', 'on'].includes((process.env.INVITE_CODE_SESSIONS || '').toLowerCase()),
-    inviteCodeMaxSessions: parseInt(process.env.INVITE_CODE_MAX_SESSIONS || '500', 10),
+    inviteCodeMaxSessions: atLeastOne(process.env.INVITE_CODE_MAX_SESSIONS, 50),
+    inviteCodesPerUser: atLeastOne(process.env.INVITE_CODES_PER_USER, 5),
+    inviteCodesPerAddress: atLeastOne(process.env.INVITE_CODES_PER_ADDRESS, 25),
   };
 }
 

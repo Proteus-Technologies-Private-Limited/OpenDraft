@@ -32,7 +32,7 @@ import collabRoutes from './routes/collab';
 import adminRoutes from './routes/admin';
 import internalRoutes from './routes/internal';
 import * as liveStats from './services/liveStats';
-import { CowriteRelay, COWRITE_PATH, COWRITE_PROTOCOL } from './services/cowriteRelay';
+import { CowriteRelay, clientAddress, COWRITE_PATH, COWRITE_PROTOCOL } from './services/cowriteRelay';
 import { standardLimiter } from './middleware/rateLimit';
 
 // ── Data directory for Yjs documents ──
@@ -356,13 +356,15 @@ const cowriteRelay = config.inviteCodeSessions
   ? new CowriteRelay({
       sha256Hex: (text) => crypto.createHash('sha256').update(text).digest('hex'),
       maxRooms: config.inviteCodeMaxSessions,
+      maxInvitesPerOwner: config.inviteCodesPerUser,
+      maxInvitesPerAddress: config.inviteCodesPerAddress,
     })
   : null;
 
 /** Hand an upgraded socket to the relay, and notice when it has gone quiet. */
-function handleCowriteSocket(ws: WebSocket): void {
+function handleCowriteSocket(ws: WebSocket, address: string): void {
   if (!cowriteRelay) return;
-  const connection = cowriteRelay.connect(ws);
+  const connection = cowriteRelay.connect(ws, address);
   const introduce = setTimeout(() => ws.terminate(), 10_000);
   let alive = true;
   const heartbeat = setInterval(() => {
@@ -648,7 +650,9 @@ async function main(): Promise<void> {
       });
 
       if (isCowrite) {
-        handleCowriteSocket(ws);
+        // In production everybody arrives through the proxy.
+        const forwarded = process.env.NODE_ENV === 'production' ? request.headers['x-forwarded-for'] : undefined;
+        handleCowriteSocket(ws, clientAddress(String(forwarded || ''), ip));
         return;
       }
 
@@ -672,7 +676,7 @@ async function main(): Promise<void> {
     console.log(`  Database:  ${config.dbType}`);
     console.log(`  Admin:     ${config.adminEmails.length ? `/admin (${config.adminEmails.length} admin account(s))` : 'disabled (set ADMIN_EMAILS to enable)'}`);
     console.log(`  WS limits: ${config.wsMaxConnectionsPerIp}/IP, ${config.wsMaxConnectionsPerUser}/user`);
-    console.log(`  Invite codes: ${cowriteRelay ? `on (up to ${config.inviteCodeMaxSessions} sessions)` : 'off (set INVITE_CODE_SESSIONS=1 to enable)'}`);
+    console.log(`  Invite codes: ${cowriteRelay ? `on (up to ${config.inviteCodeMaxSessions} sessions, ${config.inviteCodesPerUser} codes/user, ${config.inviteCodesPerAddress}/address)` : 'off (set INVITE_CODE_SESSIONS=1 to enable)'}`);
     console.log(`  Audit log: ${config.auditRetentionDays ? `kept ${config.auditRetentionDays} days` : 'kept forever'}`);
   });
 }

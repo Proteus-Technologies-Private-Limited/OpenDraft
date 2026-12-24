@@ -311,6 +311,7 @@ import { commandShortcut, useSettingsStore } from '../stores/settingsStore';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { startCollabSync, stopCollabSync } from '../services/collabSync';
 import { CowriteHost } from '../services/cowrite/CowriteHost';
+import { cowriteProblemText } from '../services/cowrite/words';
 import { CowriteProvider } from '../services/cowrite/CowriteProvider';
 import { canEncrypt, deriveInvite, type InviteSecrets } from '../services/cowrite/crypto';
 import type { ParsedInviteCode } from '../services/cowrite/inviteCode';
@@ -2925,6 +2926,7 @@ const ScreenplayEditor: React.FC = () => {
     if (!editor || !currentProject || !currentScriptId) throw new CowriteError('refused');
     if (!canEncrypt()) throw new CowriteError('insecure');
     const host = new CowriteHost(getCollabWsUrl());
+    host.onRefused = (problem) => showToast(cowriteProblemText(problem), 'error');
     await checkCowriteServer(host.wsUrl);
     collabInitialContent.current = collabSeedFrom(editor.getJSON());
     host.shareDocument(useEditorStore.getState().documentTitle);

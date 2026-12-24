@@ -460,6 +460,8 @@
     "copiedAria": "Se copió el código de invitación de {{name}}",
     "copyFailed": "No se pudo copiar el código",
     "note": "Los códigos funcionan mientras mantengas abierto este guion y dejan de hacerlo al finalizar la sesión. Para Sugerir hace falta un enlace de invitación, porque el servidor no puede comprobar cambios que no puede leer.",
+    "inUse": "{{used}} de {{limit}} códigos en uso",
+    "leakWarning": "Mantén los códigos en privado. Quien consiga uno puede abrir este guion sin iniciar sesión y, si el código es de «Coedición», modificarlo. Si un código se filtra, revócalo de inmediato.",
     "encrypted": "Cifrado de extremo a extremo",
     "encryptedTitle": "Solo las personas de esta sesión pueden leer el guion. El servidor no puede.",
     "revoked": "El anfitrión revocó tu código de invitación",
@@ -470,7 +472,8 @@
       "notOpen": "Ninguna sesión abierta tiene este código. Revísalo y pregunta al anfitrión si el guion está abierto.",
       "full": "La sesión o el servidor están llenos. Inténtalo más tarde.",
       "refused": "No se pudo abrir la sesión con este código. Pide uno nuevo al anfitrión.",
-      "insecure": "Los códigos de invitación necesitan la app OpenDraft o una dirección https:// para poder cifrar el guion."
+      "insecure": "Los códigos de invitación necesitan la app OpenDraft o una dirección https:// para poder cifrar el guion.",
+      "codeLimit": "Puedes tener hasta {{limit}} códigos en uso a la vez, contando todas tus ventanas. Revoca uno para crear otro."
     }
   }
 }

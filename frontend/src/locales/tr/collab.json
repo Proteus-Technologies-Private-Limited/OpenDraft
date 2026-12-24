@@ -451,6 +451,8 @@
     "copiedAria": "Davet kodu kopyalandı: {{name}}",
     "copyFailed": "Kod kopyalanamadı",
     "note": "Kodlar bu senaryo açık kaldığı sürece çalışır, oturumu bitirdiğinizde geçersiz olur. Öneri izni için davet bağlantısı gerekir, çünkü sunucu okuyamadığı değişiklikleri denetleyemez.",
+    "inUse": "{{limit}} koddan {{used}} tanesi kullanımda",
+    "leakWarning": "Kodları gizli tutun. Bir kodu ele geçiren herkes bu senaryoyu oturum açmadan açabilir, “Birlikte düzenle” koduyla değiştirebilir de. Bir kod sızarsa hemen iptal edin.",
     "encrypted": "Uçtan uca şifreli",
     "encryptedTitle": "Senaryoyu yalnızca bu oturumdaki kişiler okuyabilir. Sunucu okuyamaz.",
     "revoked": "Oturum sahibi davet kodunuzu iptal etti",
@@ -461,7 +463,8 @@
       "notOpen": "Bu koda sahip açık bir oturum yok. Kodu kontrol edin ve oturum sahibine senaryonun açık olup olmadığını sorun.",
       "full": "Oturum veya sunucu dolu. Daha sonra yeniden deneyin.",
       "refused": "Bu kodla oturum açılamadı. Oturum sahibinden yeni bir kod isteyin.",
-      "insecure": "Senaryonun şifrelenebilmesi için davet kodları OpenDraft uygulamasını veya bir https:// adresini gerektirir."
+      "insecure": "Senaryonun şifrelenebilmesi için davet kodları OpenDraft uygulamasını veya bir https:// adresini gerektirir.",
+      "codeLimit": "Tüm pencereleriniz dahil aynı anda en fazla {{limit}} kod kullanabilirsiniz. Yenisini oluşturmak için birini iptal edin."
     }
   }
 }

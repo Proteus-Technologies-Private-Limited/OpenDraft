@@ -451,6 +451,8 @@
     "copiedAria": "Copied invite code for {{name}}",
     "copyFailed": "Failed to copy the code",
     "note": "Codes work while you keep this script open, and stop when you end the session. Suggest needs an invite link, because the server cannot check edits it cannot read.",
+    "inUse": "{{used}} of {{limit}} codes in use",
+    "leakWarning": "Keep codes private. Anyone who gets hold of one can open this script without signing in, and with a “Co-Edit” code can change it. If a code leaks, revoke it straight away.",
     "encrypted": "End-to-end encrypted",
     "encryptedTitle": "Only the people in this session can read the script. The server cannot.",
     "revoked": "The host has revoked your invite code",
@@ -461,7 +463,8 @@
       "notOpen": "No open session has this code. Check it, and ask the host whether the script is open.",
       "full": "The session or the server is full. Try again later.",
       "refused": "Could not open the session with this code. Ask the host for a new one.",
-      "insecure": "Invite codes need the OpenDraft app or an https:// address, so the script can be encrypted."
+      "insecure": "Invite codes need the OpenDraft app or an https:// address, so the script can be encrypted.",
+      "codeLimit": "You can have up to {{limit}} codes in use at a time, counting all your windows. Revoke one to make another."
     }
   }
 }

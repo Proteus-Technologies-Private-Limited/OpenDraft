@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FaExclamationTriangle } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import type { CowriteHost, CowriteInvite } from '../services/cowrite/CowriteHost';
@@ -37,7 +38,9 @@ const InviteCodeDialog: React.FC<InviteCodeDialogProps> = ({ scriptTitle, host, 
     return host.onInvitesChanged(show);
   }, [host]);
 
-  const canCreate = !creating && !!guestName.trim() && (!!host || !!hostName.trim());
+  const limit = host?.limit ?? null;
+  const atLimit = limit !== null && invites.length >= limit;
+  const canCreate = !creating && !atLimit && !!guestName.trim() && (!!host || !!hostName.trim());
 
   const handleCreate = async () => {
     if (!canCreate) return;
@@ -126,6 +129,17 @@ const InviteCodeDialog: React.FC<InviteCodeDialogProps> = ({ scriptTitle, host, 
               ))}
             </div>
           </fieldset>
+
+          {limit !== null && (
+            <p className="cowrite-note" role="status">
+              {atLimit ? t('cowrite.problem.codeLimit', { limit }) : t('cowrite.inUse', { used: invites.length, limit })}
+            </p>
+          )}
+
+          <p className="cowrite-warning" role="note">
+            <FaExclamationTriangle aria-hidden="true" />
+            <span>{t('cowrite.leakWarning')}</span>
+          </p>
 
           {host && invites.length > 0 && (
             <div className="collab-sessions-list">

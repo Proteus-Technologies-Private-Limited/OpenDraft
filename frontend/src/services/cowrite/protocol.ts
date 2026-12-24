@@ -27,12 +27,15 @@ export interface SharedDocument { id: string; info: string }
 export interface RegisteredInvite { id: string; role: CowriteRole; blob: string }
 
 /** Why a session could not be opened or joined. */
-export type CowriteProblem = 'unreachable' | 'notOffered' | 'notOpen' | 'full' | 'refused' | 'insecure';
+export type CowriteProblem = 'unreachable' | 'notOffered' | 'notOpen' | 'full' | 'refused' | 'insecure' | 'codeLimit';
 export class CowriteError extends Error {
   readonly problem: CowriteProblem;
-  constructor(problem: CowriteProblem) {
+  /** For `codeLimit`: how many codes one person may have in use. */
+  readonly limit?: number;
+  constructor(problem: CowriteProblem, limit?: number) {
     super(`Co-writing: ${problem}`);
     this.problem = problem;
+    this.limit = limit;
   }
 }
 

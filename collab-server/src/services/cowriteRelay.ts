@@ -51,7 +51,11 @@ export interface RelayOptions {
   sha256Hex: (text: string) => string;
   maxRooms?: number;
   maxPeersPerRoom?: number;
-  maxInvitesPerRoom?: number;
+  /** Codes one person may have in use at a time, over all their sessions. */
+  maxInvitesPerOwner?: number;
+  /** The same for one network address. A person is only who their app says
+   *  they are, so this is what holds an app that says otherwise. */
+  maxInvitesPerAddress?: number;
   /** How long a room goes on without its host, who alone can revoke codes. */
   hostGraceMs?: number;
   /** Bytes a client may send at once, and per second after that. */
@@ -66,6 +70,9 @@ interface SharedDocument { id: string; info: string }
 
 interface Room {
   id: string;
+  /** Who opened it: a random id their app keeps, and where they connect from. */
+  owner: string;
+  address: string;
   document: SharedDocument;
   invites: Map<string, Invite>;
   peers: Map<number, Peer>;
@@ -85,6 +92,8 @@ interface Peer {
 
 const ID = /^[A-Za-z0-9_-]{16,128}$/;
 const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
+/** More than this in one message is not an app being used. */
+const MAX_INVITES_READ = 200;
 const isBlob = (v: unknown): v is string => typeof v === 'string' && v.length <= 4096;
 
 function parseDocument(value: unknown): SharedDocument | null {
@@ -92,8 +101,8 @@ function parseDocument(value: unknown): SharedDocument | null {
   return doc && isId(doc.id) && isBlob(doc.info) ? { id: doc.id, info: doc.info } : null;
 }
 
-function parseInvites(value: unknown, max: number): Map<string, Invite> | null {
-  if (!Array.isArray(value) || value.length > max) return null;
+function parseInvites(value: unknown): Map<string, Invite> | null {
+  if (!Array.isArray(value) || value.length > MAX_INVITES_READ) return null;
   const invites = new Map<string, Invite>();
   for (const v of value as Partial<Invite>[]) {
     if (!v || !isId(v.id) || !isBlob(v.blob) || (v.role !== 'editor' && v.role !== 'viewer')) return null;
@@ -120,7 +129,8 @@ export class CowriteRelay {
     this.limits = {
       maxRooms: 500,
       maxPeersPerRoom: 20,
-      maxInvitesPerRoom: 50,
+      maxInvitesPerOwner: 5,
+      maxInvitesPerAddress: 25,
       hostGraceMs: 60 * 60 * 1000,
       burstBytes: 64 * 1024 * 1024,
       bytesPerSecond: 512 * 1024,
@@ -135,14 +145,14 @@ export class CowriteRelay {
     return { rooms: this.rooms.size, connections };
   }
 
-  connect(socket: RelaySocket): RelayConnection {
+  connect(socket: RelaySocket, address = ''): RelayConnection {
     let introduced = false;
     let peer: Peer | null = null;
     return {
       message: (data) => {
         if (!introduced) {
           introduced = true;
-          peer = this.enter(socket, typeof data === 'string' ? data : '');
+          peer = this.enter(socket, address, typeof data === 'string' ? data : '');
           return;
         }
         // Refused or dropped, but the socket has not finished closing.
@@ -154,29 +164,29 @@ export class CowriteRelay {
     };
   }
 
-  private enter(socket: RelaySocket, text: string): Peer | null {
+  private enter(socket: RelaySocket, address: string, text: string): Peer | null {
     const message = parseJson(text);
-    if (message?.v === COWRITE_PROTOCOL && message.t === 'host') return this.enterAsHost(socket, message);
+    if (message?.v === COWRITE_PROTOCOL && message.t === 'host') return this.enterAsHost(socket, address, message);
     if (message?.v === COWRITE_PROTOCOL && message.t === 'join') return this.enterAsGuest(socket, message);
     socket.close(COWRITE_CLOSE.badRequest);
     return null;
   }
 
-  private enterAsHost(socket: RelaySocket, message: Record<string, unknown>): Peer | null {
+  private enterAsHost(socket: RelaySocket, address: string, message: Record<string, unknown>): Peer | null {
     const document = parseDocument(message.document);
-    const invites = parseInvites(message.invites, this.limits.maxInvitesPerRoom);
-    if (!isId(message.secret) || !document || !invites) {
+    const invites = parseInvites(message.invites);
+    if (!isId(message.secret) || !isId(message.owner) || !document || !invites) {
       socket.close(COWRITE_CLOSE.badRequest);
       return null;
     }
     const id = this.sha256Hex(message.secret);
     let room = this.rooms.get(id);
     if (!room) {
-      if (this.rooms.size >= this.limits.maxRooms) {
+      if (this.rooms.size >= this.limits.maxRooms || this.invitesLeftAt(address) <= 0) {
         socket.close(COWRITE_CLOSE.limit);
         return null;
       }
-      room = { id, document, invites: new Map(), peers: new Map(), host: null, hostGone: null };
+      room = { id, owner: message.owner, address, document, invites: new Map(), peers: new Map(), host: null, hostGone: null };
       this.rooms.set(id, room);
     }
     if (room.hostGone) clearTimeout(room.hostGone);
@@ -194,8 +204,11 @@ export class CowriteRelay {
       }
     }
     room.document = document;
-    this.setInvites(room, invites);
+    room.owner = message.owner;
+    room.address = address;
+    const refused = this.setInvites(room, invites);
     this.welcome(host);
+    this.tellInvites(host, refused);
     return host;
   }
 
@@ -237,25 +250,64 @@ export class CowriteRelay {
     const { room } = peer;
     if (peer !== room.host) return;
     if (message?.t === 'invites') {
-      const invites = parseInvites(message.invites, this.limits.maxInvitesPerRoom);
-      if (invites) this.setInvites(room, invites);
+      const invites = parseInvites(message.invites);
+      if (invites) this.tellInvites(peer, this.setInvites(room, invites));
       else this.drop(peer, COWRITE_CLOSE.badRequest);
     } else if (message?.t === 'end') {
       this.endRoom(room);
     }
   }
 
-  private setInvites(room: Room, invites: Map<string, Invite>): void {
+  /** The codes an address has left. An open session counts for one even with
+   *  no codes, or an address could fill the server with empty ones. */
+  private invitesLeftAt(address: string, except?: Room): number {
+    let left = this.limits.maxInvitesPerAddress;
+    for (const room of this.rooms.values()) {
+      if (room !== except && room.address === address) left -= Math.max(1, room.invites.size);
+    }
+    return left;
+  }
+
+  /** The codes a room may have, given those its owner has in others. A session
+   *  the owner has dropped out of is left out: their app may have crashed, and
+   *  it would hold their codes for as long as guests stay. The address still
+   *  answers for it. */
+  private invitesAllowed(room: Room): number {
+    let left = this.limits.maxInvitesPerOwner;
+    for (const other of this.rooms.values()) {
+      if (other !== room && other.host && other.owner === room.owner) left -= other.invites.size;
+    }
+    return Math.max(0, Math.min(left, this.invitesLeftAt(room.address, room)));
+  }
+
+  /** Tell the host the limit, and which codes were turned down. */
+  private tellInvites(host: Peer, refused: string[]): void {
+    this.send(host, JSON.stringify({ t: 'invites', limit: this.limits.maxInvitesPerOwner, refused }));
+  }
+
+  /** Returns the ids that were refused: over the limit, or somebody else's. */
+  private setInvites(room: Room, invites: Map<string, Invite>): string[] {
+    const allowed = this.invitesAllowed(room);
     for (const id of room.invites.keys()) this.roomByInvite.delete(id);
-    // An id somebody else's room already answers to stays theirs.
-    for (const id of [...invites.keys()]) {
-      if (this.roomByInvite.has(id)) invites.delete(id);
-      else this.roomByInvite.set(id, room);
+    // Codes already handed out come first.
+    const inOrder = [...invites.keys()].sort((a, b) => Number(room.invites.has(b)) - Number(room.invites.has(a)));
+    const refused: string[] = [];
+    let used = 0;
+    for (const id of inOrder) {
+      // An id somebody else's room already answers to stays theirs.
+      if (used >= allowed || this.roomByInvite.has(id)) {
+        invites.delete(id);
+        refused.push(id);
+      } else {
+        this.roomByInvite.set(id, room);
+        used++;
+      }
     }
     room.invites = invites;
     for (const peer of [...room.peers.values()]) {
       if (peer.inviteId && !invites.has(peer.inviteId)) this.drop(peer, COWRITE_CLOSE.revoked);
     }
+    return refused;
   }
 
   private frame(peer: Peer, data: Uint8Array): void {
@@ -352,6 +404,21 @@ export class CowriteRelay {
     for (const [id, owner] of this.roomByInvite) if (owner === room) this.roomByInvite.delete(id);
     if (this.rooms.get(room.id) === room) this.rooms.delete(room.id);
   }
+}
+
+/** Where a client connects from. A proxy adds the address it saw to the end of
+ *  X-Forwarded-For; what comes before that is only what the client claimed. */
+export function clientAddress(forwardedFor: string, socketAddress: string): string {
+  const address = forwardedFor.split(',').pop()!.trim() || socketAddress;
+  // One IPv6 connection is given a whole /64, so it counts as one address.
+  if (!address.includes(':') || address.includes('.')) return address.replace(/^::ffff:/i, '');
+  const [head, tail] = address.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const end = tail ? tail.split(':') : [];
+    groups.push(...Array<string>(Math.max(0, 8 - groups.length - end.length)).fill('0'), ...end);
+  }
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '').toLowerCase()).join(':')}::/64`;
 }
 
 function parseJson(text: string): Record<string, unknown> | null {

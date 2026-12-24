@@ -22,8 +22,10 @@ const PROBLEM_KEYS = {
   full: 'collab:cowrite.problem.full',
   refused: 'collab:cowrite.problem.refused',
   insecure: 'collab:cowrite.problem.insecure',
+  codeLimit: 'collab:cowrite.problem.codeLimit',
 } as const satisfies Record<CowriteProblem, string>;
 
 export function cowriteProblemText(err: unknown): string {
-  return t(PROBLEM_KEYS[err instanceof CowriteError ? err.problem : 'refused']);
+  if (!(err instanceof CowriteError)) return t(PROBLEM_KEYS.refused);
+  return t(PROBLEM_KEYS[err.problem], { limit: err.limit });
 }

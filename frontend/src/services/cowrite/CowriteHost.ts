@@ -5,7 +5,7 @@
  */
 import { deriveInvite, importKey, newSessionKeyBytes, randomId, sealJson, toBase64Url } from './crypto';
 import { newInviteCode } from './inviteCode';
-import type { CowriteRole, RegisteredInvite, SharedDocument } from './protocol';
+import { CowriteError, type CowriteRole, type RegisteredInvite, type SharedDocument } from './protocol';
 
 export interface CowriteInvite extends RegisteredInvite {
   code: string;
@@ -13,16 +13,39 @@ export interface CowriteInvite extends RegisteredInvite {
   label: string;
 }
 
+const OWNER_KEY = 'opendraft:cowriteOwner';
+
+/** A random id for whoever uses this app, so that the server can count their
+ *  codes over all their windows. It says nothing about who they are. */
+function cowriteOwner(): string {
+  try {
+    const saved = localStorage.getItem(OWNER_KEY);
+    if (saved && /^[A-Za-z0-9_-]{43}$/.test(saved)) return saved;
+    const made = randomId();
+    localStorage.setItem(OWNER_KEY, made);
+    return made;
+  } catch {
+    // A private window: counted for this session alone.
+    return randomId();
+  }
+}
+
 export class CowriteHost {
   readonly wsUrl: string;
   readonly secret = randomId();
+  readonly owner: string;
+  /** Codes one person may have in use at a time, once the server has said. */
+  limit: number | null = null;
+  /** The server turned a code down, and it is gone from the list. */
+  onRefused: ((problem: CowriteError) => void) | null = null;
   readonly key: Promise<CryptoKey>;
   private readonly keyBytes = newSessionKeyBytes();
   private sharedDocument: Promise<SharedDocument> | null = null;
   private inviteList: CowriteInvite[] = [];
   private readonly listeners = new Set<() => void>();
 
-  constructor(wsUrl: string) {
+  constructor(wsUrl: string, owner = cowriteOwner()) {
+    this.owner = owner;
     this.wsUrl = wsUrl.replace(/\/+$/, '');
     this.key = importKey(this.keyBytes);
   }
@@ -36,6 +59,7 @@ export class CowriteHost {
   }
 
   async addInvite(label: string, role: CowriteRole): Promise<CowriteInvite> {
+    if (this.limit !== null && this.inviteList.length >= this.limit) throw new CowriteError('codeLimit', this.limit);
     const code = newInviteCode();
     const { id, key } = await deriveInvite(code);
     // The role is locked in with the key, so the server cannot change it unseen.
@@ -47,6 +71,16 @@ export class CowriteHost {
 
   revokeInvite(id: string): void {
     this.setInvites(this.inviteList.filter((i) => i.id !== id));
+  }
+
+  /** The server's answer to the codes it was sent. */
+  settleInvites(limit: number, refused: readonly string[]): void {
+    const kept = this.inviteList.filter((i) => !refused.includes(i.id));
+    const lost = kept.length < this.inviteList.length;
+    if (!lost && limit === this.limit) return;
+    this.limit = limit;
+    this.setInvites(kept);
+    if (lost) this.onRefused?.(new CowriteError('codeLimit', limit));
   }
 
   private setInvites(invites: CowriteInvite[]): void {

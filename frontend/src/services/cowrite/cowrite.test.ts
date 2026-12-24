@@ -1,7 +1,7 @@
 /** Co-writing by invite code: the app's client against the server's own relay. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { CowriteRelay, COWRITE_CLOSE, COWRITE_PATH, COWRITE_PROTOCOL as SERVER_PROTOCOL } from '../../../../collab-server/src/services/cowriteRelay';
+import { CowriteRelay, clientAddress, COWRITE_CLOSE, COWRITE_PATH, COWRITE_PROTOCOL as SERVER_PROTOCOL } from '../../../../collab-server/src/services/cowriteRelay';
 import { PUBLIC_COLLAB_WS } from '../../config';
 import { sha256Hex } from '../../utils/sha256';
 import { CowriteHost } from './CowriteHost';
@@ -80,8 +80,8 @@ function start(net: Network, entry: CowriteOptions['entry'], extra: Partial<Cowr
   return { provider, document, text: document.getText('t') };
 }
 
-function hostOf(net: Network, text = 'FADE IN:', extra: Partial<CowriteOptions> = {}) {
-  const host = new CowriteHost('wss://test');
+function hostOf(net: Network, text = 'FADE IN:', extra: Partial<CowriteOptions> = {}, owner?: string) {
+  const host = new CowriteHost('wss://test', owner);
   host.shareDocument('Heist');
   const document = new Y.Doc();
   document.getText('t').insert(0, text);
@@ -306,16 +306,63 @@ describe('a co-writing session', () => {
   });
 });
 
+describe('how many codes one person may have', () => {
+  const problem = { problem: 'codeLimit', limit: 2 };
+
+  it('stops at the limit, and revoking one makes room', async () => {
+    const net = new Network({ maxInvitesPerOwner: 2 });
+    const { host, provider } = hostOf(net);
+    await provider.ready;
+    const first = await host.addInvite('Ana', 'editor');
+    await host.addInvite('Ben', 'viewer');
+    await eventually(() => expect(host.limit).toBe(2));
+    await expect(host.addInvite('Cy', 'editor')).rejects.toMatchObject(problem);
+    host.revokeInvite(first.id);
+    const third = await guestOf(net, host);
+    await third.provider.ready;
+    expect(host.invites.map((i) => i.label)).toEqual(['Ben', 'Sam']);
+  });
+
+  it('counts every window, and says so when the server turns one down', async () => {
+    const net = new Network({ maxInvitesPerOwner: 2 });
+    const one = hostOf(net, 'ONE', {}, 'o'.repeat(43));
+    const two = hostOf(net, 'TWO', {}, 'o'.repeat(43));
+    await Promise.all([one.provider.ready, two.provider.ready]);
+    const guest = await guestOf(net, one.host);
+    await guest.provider.ready;
+    await one.host.addInvite('Ben', 'editor');
+    two.host.onRefused = vi.fn();
+    const refused = await two.host.addInvite('Cy', 'editor');
+    await eventually(() => expect(two.host.onRefused).toHaveBeenCalledWith(expect.objectContaining(problem)));
+    expect(two.host.invites).toEqual([]);
+    await expect(start(net, { invite: await deriveInvite(refused.code) }).provider.ready).rejects.toMatchObject({ problem: 'notOpen' });
+    expect(one.host.invites).toHaveLength(2);
+    // Ending the first session gives its codes back.
+    one.provider.end();
+    await eventually(() => expect(net.relay.stats().rooms).toBe(1));
+    await (await guestOf(net, two.host)).provider.ready;
+  });
+
+  it('does not count somebody else’s codes', async () => {
+    const net = new Network({ maxInvitesPerOwner: 1 });
+    for (const owner of ['a', 'b']) {
+      const { host, provider } = hostOf(net, 'X', {}, owner.repeat(43));
+      await provider.ready;
+      await (await guestOf(net, host)).provider.ready;
+    }
+  });
+});
+
 describe('the relay on its own', () => {
   const socket = () => ({ bufferedAmount: 0, send: vi.fn(), close: vi.fn() });
   const id = (c: string) => c.repeat(43);
   const hello = (over = {}) => JSON.stringify({
-    v: 1, t: 'host', secret: id('s'), document: { id: id('d'), info: 'x' }, invites: [{ id: id('i'), role: 'viewer', blob: 'b' }], ...over,
+    v: 1, t: 'host', secret: id('s'), owner: id('o'), document: { id: id('d'), info: 'x' }, invites: [{ id: id('i'), role: 'viewer', blob: 'b' }], ...over,
   });
 
   it('refuses anything but an introduction first', () => {
     const relay = new CowriteRelay({ sha256Hex });
-    for (const first of ['', '{}', 'null', hello({ v: 2 }), hello({ secret: 'short' }), hello({ invites: 'x' }), hello({ invites: [{ id: id('i'), role: 'owner', blob: '' }] }), new Uint8Array(9)]) {
+    for (const first of ['', '{}', 'null', hello({ v: 2 }), hello({ secret: 'short' }), hello({ owner: undefined }), hello({ invites: 'x' }), hello({ invites: [{ id: id('i'), role: 'owner', blob: '' }] }), new Uint8Array(9)]) {
       const s = socket();
       const c = relay.connect(s);
       c.message(first);
@@ -352,6 +399,41 @@ describe('the relay on its own', () => {
     expect(host.close).not.toHaveBeenCalled();
     hostConnection.message(new Uint8Array(15).fill(1));
     expect(host.close).toHaveBeenCalledWith(COWRITE_CLOSE.limit);
+  });
+
+  it('holds one address to its limit, whoever its apps say they are', () => {
+    const relay = new CowriteRelay({ sha256Hex, maxInvitesPerOwner: 2, maxInvitesPerAddress: 3 });
+    const open = (n: number, address: string) => {
+      const s = socket();
+      const invites = [`a${n}`, `b${n}`].map((i) => ({ id: i.padEnd(43, '-'), role: 'viewer', blob: 'b' }));
+      relay.connect(s, address).message(hello({ secret: `s${n}`.padEnd(43, '-'), owner: `o${n}`.padEnd(43, '-'), invites }));
+      const answer = s.send.mock.calls.map(([m]) => JSON.parse(String(m))).find((m) => m.t === 'invites');
+      return { s, refused: answer?.refused.length };
+    };
+    expect(open(1, '1.1.1.1').refused).toBe(0);
+    expect(open(2, '1.1.1.1').refused).toBe(1);
+    expect(open(3, '1.1.1.1').s.close).toHaveBeenCalledWith(COWRITE_CLOSE.limit);
+    expect(open(4, '2.2.2.2').refused).toBe(0);
+  });
+
+  it('goes by the address the proxy saw, not the one a client claims', () => {
+    expect(clientAddress('9.9.9.9, 203.0.113.7', '10.0.0.1')).toBe('203.0.113.7');
+    expect(clientAddress('', '::ffff:203.0.113.7')).toBe('203.0.113.7');
+    const home = clientAddress('2001:db8:0:12:aaaa::1', '10.0.0.1');
+    expect(home).toBe('2001:db8:0:12::/64');
+    expect(clientAddress('2001:0DB8::12:bbbb:0:0:2', '')).toBe(home);
+    expect(clientAddress('2001:db8:0:13::1', '')).not.toBe(home);
+  });
+
+  it('gives a host whose app crashed their codes back', () => {
+    const relay = new CowriteRelay({ sha256Hex, maxInvitesPerOwner: 1 });
+    const crashed = relay.connect(socket());
+    crashed.message(hello());
+    relay.connect(socket()).message(JSON.stringify({ v: 1, t: 'join', invite: id('i') }));
+    crashed.closed();
+    const again = socket();
+    relay.connect(again).message(hello({ secret: id('t'), invites: [{ id: id('j'), role: 'viewer', blob: 'b' }] }));
+    expect(again.send).toHaveBeenCalledWith(JSON.stringify({ t: 'invites', limit: 1, refused: [] }));
   });
 
   it('takes orders only from the host', () => {

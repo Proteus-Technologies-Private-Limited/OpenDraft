@@ -13837,6 +13837,23 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   color: var(--fd-text-muted);
 }
 
+.cowrite-warning {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #d9a520;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--fd-text);
+}
+
+.cowrite-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #d9a520;
+}
+
 .collab-encrypted {
   flex-shrink: 0;
   padding: 1px 8px;

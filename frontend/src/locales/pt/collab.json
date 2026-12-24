@@ -460,6 +460,8 @@
     "copiedAria": "Código de convite de {{name}} copiado",
     "copyFailed": "Não foi possível copiar o código",
     "note": "Os códigos funcionam enquanto este roteiro estiver aberto e param quando você encerra a sessão. Sugerir exige um link de convite, porque o servidor não pode verificar edições que não consegue ler.",
+    "inUse": "{{used}} de {{limit}} códigos em uso",
+    "leakWarning": "Mantenha os códigos em sigilo. Quem conseguir um deles pode abrir este roteiro sem fazer login e, com um código “Coeditar”, alterá-lo. Se um código vazar, revogue-o imediatamente.",
     "encrypted": "Criptografia de ponta a ponta",
     "encryptedTitle": "Só as pessoas desta sessão podem ler o roteiro. O servidor não pode.",
     "revoked": "O anfitrião revogou seu código de convite",
@@ -470,7 +472,8 @@
       "notOpen": "Nenhuma sessão aberta tem este código. Confira-o e pergunte ao anfitrião se o roteiro está aberto.",
       "full": "A sessão ou o servidor está cheio. Tente mais tarde.",
       "refused": "Não foi possível abrir a sessão com este código. Peça um novo ao anfitrião.",
-      "insecure": "Os códigos de convite exigem o app OpenDraft ou um endereço https://, para que o roteiro possa ser criptografado."
+      "insecure": "Os códigos de convite exigem o app OpenDraft ou um endereço https://, para que o roteiro possa ser criptografado.",
+      "codeLimit": "Você pode ter até {{limit}} códigos em uso ao mesmo tempo, contando todas as suas janelas. Revogue um para criar outro."
     }
   }
 }
