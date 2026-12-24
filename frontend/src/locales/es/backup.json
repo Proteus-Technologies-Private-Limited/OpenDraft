@@ -36,7 +36,7 @@
     "createFolderFailed": "No se pudo crear la carpeta: {{error}}",
     "chooseWritable": "Primero elige una carpeta en la que OpenDraft pueda escribir",
     "title": "Copias de seguridad automáticas",
-    "webOnly": "Las copias programadas escriben archivos en una carpeta que elijas, y para eso hace falta la aplicación de OpenDraft: una pestaña del navegador no puede conservar una carpeta. En el navegador, usa <strong>Archivo → Exportar → OpenDraft (.odraft)</strong> para guardar una copia donde quieras.",
+    "webOnly": "Las copias programadas escriben archivos en una carpeta que elijas, y para eso hace falta la aplicación de OpenDraft: una pestaña del navegador no puede conservar una carpeta. En el navegador, usa <strong>Archivo → Exportar → Archivo de guion → OpenDraft (.odraft)</strong> para guardar una copia donde quieras.",
     "description": "OpenDraft puede guardar copias con fecha y hora de tu guion en una carpeta que elijas mientras escribes. Cada proyecto tiene su propia carpeta dentro de ella, y la primera copia se hace en cuanto lo activas. Las copias están fuera de la base de datos de la aplicación, así que sobreviven aunque le pase algo. Esto es independiente del <strong>Historial de versiones</strong>, que guarda puntos de control dentro de la base de datos.",
     "enable": "Hacer copias de mi trabajo automáticamente",
     "folder": "Carpeta de copias de seguridad",

@@ -251,6 +251,7 @@ import {
   FaBars,
   FaInfoCircle,
   FaBook,
+  FaBarcode,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -321,11 +322,14 @@ import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import ScriptCoverageDialog from './ScriptCoverageDialog';
+import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
+import BookDetailsDialog from './BookDetailsDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
@@ -1544,10 +1548,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
+  const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
    * The headings of the document about to be exported, captured when the dialog
@@ -3647,81 +3654,121 @@ const MenuBar: React.FC<MenuBarProps> = ({
       {
         icon: <FaFileExport />, label: t('menu:file.export'),
         children: [
-          { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
           {
-            icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
-            title: t('menu:file.pdfRevisedPagesOnlyTip'),
+            icon: <FaFilePdf />, label: 'PDF', // i18n-ignore: format / brand name
+            children: [
+              { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
+              {
+                icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
+                title: t('menu:file.pdfRevisedPagesOnlyTip'),
+              },
+              {
+                icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
+                title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
+                title: t('menu:file.sidesSelectedPagesTip'),
+                action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
+                disabled: !editor,
+              },
+            ],
           },
           {
-            icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
-            title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
-            disabled: !editor,
+            icon: <FaFileAlt />, label: t('menu:file.exportScriptFile'),
+            children: [
+              { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileCode />, label: 'Fade In (.fadein)', action: handleExportFadeIn, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
+              { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
+              { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+              { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
+            ],
           },
-          {
-            icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
-            title: t('menu:file.sidesSelectedPagesTip'),
-            action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
-            disabled: !editor,
-          },
-          { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
-          { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-          { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
-          { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
           // A novel written in the Manuscript format, published as a book.
           ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
-            icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
-            action: () => { if (editor) setBookDoc(exportJSON(editor)); },
-            disabled: !editor || isCollabGuest,
+            icon: <FaBook />, label: t('menu:file.exportBookGroup'),
+            children: [
+              {
+                icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
+                action: () => { if (editor) setBookDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
+                icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
+                action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+            ],
           }] : []),
           { separator: true, label: '' },
           {
-            icon: <FaListUl />, label: t('menu:file.exportOutline'),
-            title: t('menu:file.exportOutlineTip'),
-            action: () => setStoryExport('outline'),
-            disabled: !editor,
+            icon: <FaListUl />, label: t('menu:file.exportStory'),
+            children: [
+              {
+                icon: <FaListUl />, label: t('menu:file.exportOutline'),
+                title: t('menu:file.exportOutlineTip'),
+                action: () => setStoryExport('outline'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
+                title: t('menu:file.exportBeatBoardTip'),
+                action: () => setStoryExport('beatBoard'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
+                title: t('menu:file.exportIndexCardsTip'),
+                action: () => setStoryExport('indexCards'),
+                disabled: !editor,
+              },
+              {
+                icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
+                title: t('menu:file.exportBreakdownSheetsTip'),
+                action: () => { void handleExportBreakdownSheets(); },
+                disabled: !editor,
+              },
+            ],
           },
           {
-            icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
-            title: t('menu:file.exportBeatBoardTip'),
-            action: () => setStoryExport('beatBoard'),
-            disabled: !editor,
-          },
-          {
-            icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
-            title: t('menu:file.exportIndexCardsTip'),
-            action: () => setStoryExport('indexCards'),
-            disabled: !editor,
-          },
-          {
-            icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
-            title: t('menu:file.exportBreakdownSheetsTip'),
-            action: () => { void handleExportBreakdownSheets(); },
-            disabled: !editor,
-          },
-          {
-            icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
-            title: t('menu:file.exportSubmissionTip'),
-            action: () => {
-              if (!editor) return;
-              // The reading copy prints no notes, so its length leaves out the endnote pages.
-              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-              setSubmission({ doc: exportJSON(editor), pages });
-            },
-            disabled: !editor,
-          },
-          {
-            icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
-            title: t('menu:file.exportPitchTip'),
-            action: () => {
-              if (!editor) return;
-              const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-              setPitch({ doc: exportJSON(editor), pages });
-            },
-            disabled: !editor,
+            icon: <FaBullhorn />, label: t('menu:file.exportSubmissions'),
+            children: [
+              {
+                icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
+                title: t('menu:file.exportSubmissionTip'),
+                action: () => {
+                  if (!editor) return;
+                  // The reading copy prints no notes, so its length leaves out the endnote pages.
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setSubmission({ doc: exportJSON(editor), pages });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
+                title: t('menu:file.exportPitchTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitch({ doc: exportJSON(editor), pages });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaClipboardCheck />, label: t('menu:file.exportCoverage'),
+                title: t('menu:file.exportCoverageTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setCoverage({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+            ],
           },
           {
             icon: <FaClosedCaptioning />, label: t('menu:file.captionsMenu'),
@@ -3759,31 +3806,36 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => { void handleExportAudioDescription(); },
                 disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
               },
+              { separator: true, label: '' },
+              {
+                icon: <FaLanguage />, label: t('menu:file.exportDubbing'),
+                title: t('menu:file.exportDubbingTip'),
+                action: () => { if (editor) setDubbing(exportJSON(editor)); },
+                disabled: !editor,
+              },
             ],
           },
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
-          ...(hasAv
-            ? [
-                { separator: true, label: '' },
-                { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
-                { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
-                { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
-                { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
-              ]
-            : []),
+          ...(hasAv ? [{
+            icon: <FaFileExcel />, label: t('menu:format.avScript'),
+            children: [
+              { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
+              { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
+              { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
+              { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
+            ],
+          }] : []),
           // Formats plugins add, after the built-in ones.
-          ...(pluginRegistry.getExporters().length > 0
-            ? [
-                { separator: true, label: '' },
-                ...pluginRegistry.getExporters().map((exporter) => ({
-                  icon: <FaPuzzlePiece />,
-                  label: resolvePluginText(exporter.labelKey, exporter.label),
-                  action: () => { void handlePluginExport(exporter); },
-                  disabled: !editor,
-                })),
-              ]
-            : []),
+          ...(pluginRegistry.getExporters().length > 0 ? [{
+            icon: <FaPuzzlePiece />, label: t('settings:addOns.title'),
+            children: pluginRegistry.getExporters().map((exporter) => ({
+              icon: <FaPuzzlePiece />,
+              label: resolvePluginText(exporter.labelKey, exporter.label),
+              action: () => { void handlePluginExport(exporter); },
+              disabled: !editor,
+            })),
+          }] : []),
         ],
       },
       { separator: true, label: '' },
@@ -6145,6 +6197,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
+    {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
     )}
@@ -6169,6 +6223,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={bookDoc}
         documentTitle={documentTitle}
         onClose={() => setBookDoc(null)}
+      />
+    )}
+    {bookDetailsDoc && (
+      <BookDetailsDialog
+        doc={bookDetailsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setBookDetailsDoc(null)}
       />
     )}
     {pdfExportOpen && (

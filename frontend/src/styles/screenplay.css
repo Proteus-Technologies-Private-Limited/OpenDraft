@@ -4121,6 +4121,21 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   .submission-resume-row > :nth-child(6) { grid-area: remove; }
 }
 
+/* File → Export → Script Coverage: the ratings grid, and the long texts
+   under the submission dialog's two columns. */
+.coverage-grid { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--fd-text); }
+.coverage-grid th, .coverage-grid td { border: 1px solid var(--fd-border); padding: 0 4px; text-align: center; }
+.coverage-grid thead th { padding: 6px 4px; font-weight: 600; }
+.coverage-grid tbody th { padding: 0 8px; font-weight: 400; text-align: start; }
+.coverage-grid td label { display: flex; align-items: center; justify-content: center; min-height: 30px; cursor: pointer; }
+.coverage-texts { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+/* File → Export → Dialogue List and Dubbing Pack… */
+.dubbing-dialog { width: min(640px, 96vw); }
+.dubbing-parts { border: 0; margin: 0 0 16px; padding: 0; }
+.dubbing-hint { display: block; margin-top: 2px; font-size: 12px; color: var(--fd-text-muted); }
+.dubbing-dapt { margin: 14px 0 0; }
+
 /* Tools → Character Name Ideas… */
 .name-ideas-note, .name-ideas-source { margin: 0; color: var(--fd-text-muted); font-size: 12px; }
 .name-ideas-dialog { width: min(520px, 94vw); }
@@ -18245,6 +18260,37 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
   border: 1px solid var(--fd-border); border-radius: 3px; outline: none;
 }
 .book-export-text textarea:focus { border-color: var(--fd-accent); }
+
+.book-details-dialog { max-width: 600px; }
+.book-details-dialog .pdf-export-body { gap: 12px; }
+.book-details-dialog .pdf-export-field > span { flex: 0 0 12em; }
+.book-details-dialog .pdf-export-field input { min-width: 0; }
+.book-details-dialog .dialog-error { margin: 4px 0 0; }
+.book-details-dialog [aria-invalid="true"] { border-color: var(--fd-error-text); }
+.book-details-group { display: flex; flex-direction: column; gap: 8px; }
+.book-details-label { font-size: 14px; color: var(--fd-text-muted); }
+.book-details-subject { display: flex; flex-wrap: wrap; gap: 6px; }
+.book-details-subject input {
+  flex: 1 1 10em; min-width: 0; height: 32px; padding: 0 8px; font-size: 14px;
+  background: var(--fd-input-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 3px; outline: none;
+}
+.book-details-subject .book-details-code { flex: 0 1 8.5em; }
+.book-details-subject input:focus { border-color: var(--fd-accent); }
+.book-details-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; }
+.book-details-links a { color: var(--fd-text); }
+.book-details-links button, .book-details-subject button {
+  min-height: 32px; min-width: 32px; padding: 0 12px; font-size: 13px; cursor: pointer;
+  background: var(--fd-toolbar-bg); color: var(--fd-text); border: 1px solid var(--fd-border); border-radius: 4px;
+}
+.book-details-links button:hover, .book-details-subject button:hover { background: var(--fd-menu-hover); }
+.book-details-dialog .book-details-error { margin: 0; padding: 10px 20px 0; }
+.book-details-actions { flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .book-details-dialog .pdf-export-field { flex-direction: column; align-items: stretch; gap: 4px; }
+  .book-details-dialog .pdf-export-field > span { flex: none; }
+  .book-details-dialog .pdf-export-field input { flex: none; }
+}
 
 /* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
 .teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }

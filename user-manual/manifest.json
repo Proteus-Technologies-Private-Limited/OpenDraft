@@ -1,5 +1,5 @@
 {
-  "version": "2f417ae524f46c82",
+  "version": "a053fe08c42c7a2f",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "57ce4d0a1d9f498a"
+      "hash": "2d10dbb73a4d20dd"
     },
     {
       "slug": "title-page.html",
@@ -65,19 +65,19 @@
       "slug": "index-cards.html",
       "title": "Index Cards",
       "section": "Story Planning",
-      "hash": "79d5acac1546b1a2"
+      "hash": "49a6fb07a80521be"
     },
     {
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "74561393999587e2"
+      "hash": "737adf45f81ba843"
     },
     {
       "slug": "outline.html",
       "title": "Outline",
       "section": "Story Planning",
-      "hash": "f8aa69202614b8fe"
+      "hash": "ad217d7ffc8efc62"
     },
     {
       "slug": "characters.html",
@@ -95,13 +95,13 @@
       "slug": "sidekick.html",
       "title": "Sidekick",
       "section": "Characters & Notes",
-      "hash": "8949db38f3f62bbe"
+      "hash": "1d8fcadb965ca3ad"
     },
     {
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "63afed0c4a6666ae"
+      "hash": "7e2b5b533e4780f4"
     },
     {
       "slug": "table-read.html",
@@ -131,7 +131,7 @@
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "f17f859654223e04"
+      "hash": "64982dbd50701f0d"
     },
     {
       "slug": "projects.html",
@@ -149,13 +149,13 @@
       "slug": "backups.html",
       "title": "Backups & Recovery",
       "section": "Projects & Files",
-      "hash": "0de4df8193cfe6de"
+      "hash": "50ad185c34441c09"
     },
     {
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "f34d9bfc042f9508"
+      "hash": "3490a062f4fddcf3"
     },
     {
       "slug": "format-compatibility.html",

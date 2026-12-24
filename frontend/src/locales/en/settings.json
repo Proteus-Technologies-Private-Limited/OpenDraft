@@ -434,7 +434,7 @@
   },
   "wordExport": {
     "title": "Word Export",
-    "description": "How File → Export → Word writes your script.",
+    "description": "How File → Export → Script File → Word writes your script.",
     "exactHighlights": "Keep the exact highlight colors",
     "exactHighlightsHint": "Off: highlights become Word's own highlights, in the nearest of Word's colors, so Word's highlighter can remove or change them. On: every highlight keeps the exact color you picked, but Word treats it as shading behind the text rather than a highlight. To remove it in Word, use Borders and Shading → Shading → Fill: No Color."
   },

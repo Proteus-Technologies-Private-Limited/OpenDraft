@@ -173,7 +173,7 @@ export interface PluginDocumentContext {
 
 export interface PluginExporter {
   id: string;
-  /** The File → Export menu label, e.g. "Movie Magic Scheduling (.sex)". */
+  /** The File → Export → Add-ons menu label, e.g. "Movie Magic Scheduling (.sex)". */
   label: string;
   /** Translation key; `label` is the English default. */
   labelKey?: string;

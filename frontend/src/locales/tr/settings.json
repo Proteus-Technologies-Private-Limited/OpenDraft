@@ -434,7 +434,7 @@
   },
   "wordExport": {
     "title": "Word'e Aktarma",
-    "description": "Dosya → Dışa Aktar → Word'ün senaryonuzu nasıl yazdığı.",
+    "description": "Dosya → Dışa Aktar → Senaryo dosyası → Word'ün senaryonuzu nasıl yazdığı.",
     "exactHighlights": "Vurgu renklerini birebir koru",
     "exactHighlightsHint": "Kapalı: vurgular Word'ün kendi vurgusuna dönüşür, Word'ün en yakın renginde; böylece Word'ün vurgulayıcısı onları kaldırabilir ya da değiştirebilir. Açık: her vurgu seçtiğiniz rengi birebir korur, ama Word onu vurgu değil, metnin arkasındaki gölgelendirme olarak görür. Word'de kaldırmak için Kenarlıklar ve Gölgelendirme → Gölgelendirme → Dolgu: Renk Yok yolunu kullanın."
   },

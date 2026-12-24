@@ -36,7 +36,7 @@
     "createFolderFailed": "Could not create the folder: {{error}}",
     "chooseWritable": "Choose a folder OpenDraft can write to first",
     "title": "Automatic Backups",
-    "webOnly": "Timed backups write files to a folder you choose, which needs the OpenDraft app — a browser tab cannot hold on to a folder. In the browser, use <strong>File → Export → OpenDraft (.odraft)</strong> to save a copy wherever you like.",
+    "webOnly": "Timed backups write files to a folder you choose, which needs the OpenDraft app — a browser tab cannot hold on to a folder. In the browser, use <strong>File → Export → Script File → OpenDraft (.odraft)</strong> to save a copy wherever you like.",
     "description": "OpenDraft can save timestamped copies of your script to a folder you choose while you write. Each project gets its own folder inside it, and the first copy is written as soon as you turn this on. Backups live outside the app's database, so they survive even if something happens to it. This is separate from <strong>Version History</strong>, which stores checkpoints inside the database.",
     "enable": "Back up my work automatically",
     "folder": "Backup folder",

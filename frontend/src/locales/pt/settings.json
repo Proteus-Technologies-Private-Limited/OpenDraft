@@ -445,7 +445,7 @@
   },
   "wordExport": {
     "title": "Exportação para Word",
-    "description": "Como Arquivo → Exportar → Word escreve o seu roteiro.",
+    "description": "Como Arquivo → Exportar → Arquivo do roteiro → Word escreve o seu roteiro.",
     "exactHighlights": "Manter as cores exatas do realce",
     "exactHighlightsHint": "Desligado: os realces viram realces do próprio Word, na cor do Word mais próxima, e assim o marcador do Word pode removê-los ou trocá-los. Ligado: cada realce mantém a cor exata que você escolheu, mas o Word o trata como sombreamento atrás do texto, e não como realce. Para removê-lo no Word, use Bordas e Sombreamento → Sombreamento → Preenchimento: Sem Cor."
   },

@@ -79,7 +79,9 @@ def main() -> int:
 
     adb("logcat", "-c", serial=args.serial)
     set_due()
-    exported = app.menu("File", "Export", "Fountain (.fountain)")
+    # Grouped under Script File; older versions list it straight under Export.
+    exported = (app.menu("File", "Export", "Script File", "Fountain (.fountain)")
+                or app.menu("File", "Export", "Fountain (.fountain)"))
     check("export opens the share chooser", exported)
     time.sleep(9)  # past the 4 s delay and one retry
     view.screenshot(str(OUT / "chooser_open.png"))

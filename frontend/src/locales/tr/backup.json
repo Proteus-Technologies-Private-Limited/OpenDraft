@@ -36,7 +36,7 @@
     "createFolderFailed": "Klasör oluşturulamadı: {{error}}",
     "chooseWritable": "Önce OpenDraft'ın yazabileceği bir klasör seçin",
     "title": "Otomatik yedekler",
-    "webOnly": "Zamanlanmış yedekler, seçtiğiniz bir klasöre dosya yazar; bunun için OpenDraft uygulaması gerekir — tarayıcı sekmesi bir klasörü tutamaz. Tarayıcıda, istediğiniz yere bir kopya kaydetmek için <strong>Dosya → Dışa aktar → OpenDraft (.odraft)</strong> seçeneğini kullanın.",
+    "webOnly": "Zamanlanmış yedekler, seçtiğiniz bir klasöre dosya yazar; bunun için OpenDraft uygulaması gerekir — tarayıcı sekmesi bir klasörü tutamaz. Tarayıcıda, istediğiniz yere bir kopya kaydetmek için <strong>Dosya → Dışa aktar → Senaryo dosyası → OpenDraft (.odraft)</strong> seçeneğini kullanın.",
     "description": "OpenDraft, siz yazarken senaryonuzun zaman damgalı kopyalarını seçtiğiniz bir klasöre kaydedebilir. Her proje bu klasörün içinde kendi klasörünü alır ve bunu açtığınız anda ilk kopya yazılır. Yedekler uygulamanın veritabanının dışında durur; bu yüzden veritabanına bir şey olsa bile korunurlar. Bu, kontrol noktalarını veritabanının içinde saklayan <strong>Sürüm geçmişi</strong>nden ayrıdır.",
     "enable": "Çalışmamı otomatik yedekle",
     "folder": "Yedek klasörü",

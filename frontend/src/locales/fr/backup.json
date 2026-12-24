@@ -36,7 +36,7 @@
     "createFolderFailed": "Impossible de créer le dossier : {{error}}",
     "chooseWritable": "Choisissez d’abord un dossier dans lequel OpenDraft peut écrire",
     "title": "Sauvegardes automatiques",
-    "webOnly": "Les sauvegardes planifiées écrivent des fichiers dans un dossier de votre choix, ce qui nécessite l’application OpenDraft : un onglet de navigateur ne peut pas retenir un dossier. Dans le navigateur, utilisez <strong>Fichier → Exporter → OpenDraft (.odraft)</strong> pour enregistrer une copie où vous voulez.",
+    "webOnly": "Les sauvegardes planifiées écrivent des fichiers dans un dossier de votre choix, ce qui nécessite l’application OpenDraft : un onglet de navigateur ne peut pas retenir un dossier. Dans le navigateur, utilisez <strong>Fichier → Exporter → Fichier du scénario → OpenDraft (.odraft)</strong> pour enregistrer une copie où vous voulez.",
     "description": "OpenDraft peut enregistrer des copies horodatées de votre scénario dans un dossier de votre choix pendant que vous écrivez. Chaque projet a son propre dossier à l’intérieur, et la première copie est écrite dès que vous activez cette option. Les sauvegardes se trouvent en dehors de la base de données de l’application ; elles survivent donc même s’il lui arrive quelque chose. Cela ne concerne pas l’<strong>historique des versions</strong>, qui stocke des points de contrôle dans la base de données.",
     "enable": "Sauvegarder mon travail automatiquement",
     "folder": "Dossier de sauvegarde",
