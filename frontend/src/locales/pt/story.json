@@ -120,6 +120,7 @@
       "saveAsNew": "Salvar como novo tratamento",
       "discard": "Excluir minha cópia",
       "useConfirm": "Substituir a cópia do dispositivo pela versão na nuvem? Se forem diferentes, sua cópia do dispositivo é salva na nuvem como um novo tratamento.",
+      "uploadConfirm": "Substituir a versão atual na nuvem pela cópia do dispositivo? Se outro dispositivo a alterou, essa versão é mantida como um novo tratamento.",
       "discardConfirm": "Excluir sua cópia deste tratamento deste dispositivo? Ele não está mais na nuvem, então não é possível desfazer.",
       "savedAsNew": "Salvo como novo tratamento",
       "blankUpload": "Esta página está em branco, então não foi enviada sobre o seu texto salvo. Desfaça para recuperar o texto ou use a versão na nuvem.",
