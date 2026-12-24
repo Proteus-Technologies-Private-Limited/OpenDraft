@@ -430,6 +430,13 @@
     "editNameFor": "{{name}} இன் பெயரைத் திருத்து",
     "notesPlaceholder": "விவரங்களைச் சேர்: விளக்கம், தேவைகள், பட்ஜெட் குறிப்புகள்...",
     "notesFor": "{{name}} க்கான குறிப்புகள்",
+    "intimacy": {
+      "requirements": "தேவைகள்",
+      "nudity": "நிர்வாணம்",
+      "simulatedSex": "நடிக்கப்பட்ட பாலுறவு",
+      "closedSet": "மூடிய படப்பிடிப்புத் தளம்",
+      "coordinator": "இன்டிமசி ஒருங்கிணைப்பாளர்"
+    },
     "occurrencesHeading": "இடம்பெறல்கள் ({{count}})",
     "removeOccurrence": "இந்த இடம்பெறலை அகற்று",
     "removeOccurrenceOf": "{{name}} இன் இடம்பெறலை அகற்று",
@@ -441,6 +448,7 @@
       "cast": "நடிகர்கள்",
       "extras": "துணை நடிகர்கள்",
       "stunts": "ஸ்டண்ட்கள்",
+      "intimacy": "நெருக்கக் காட்சிகள்",
       "vehicles": "வாகனங்கள்",
       "props": "பொருட்கள் (ப்ராப்ஸ்)",
       "specialEffects": "சிறப்பு விளைவுகள்",

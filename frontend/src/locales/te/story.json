@@ -430,6 +430,13 @@
     "editNameFor": "{{name}} పేరును సవరించు",
     "notesPlaceholder": "వివరాలు జోడించండి: వివరణ, అవసరాలు, బడ్జెట్ నోట్స్...",
     "notesFor": "{{name}} కోసం నోట్స్",
+    "intimacy": {
+      "requirements": "అవసరాలు",
+      "nudity": "నగ్నత్వం",
+      "simulatedSex": "నటించిన శృంగారం",
+      "closedSet": "క్లోజ్డ్ సెట్",
+      "coordinator": "ఇంటిమసీ కోఆర్డినేటర్"
+    },
     "occurrencesHeading": "సంఘటనలు ({{count}})",
     "removeOccurrence": "ఈ సంఘటనను తీసివేయి",
     "removeOccurrenceOf": "{{name}} సంఘటనను తీసివేయి",
@@ -441,6 +448,7 @@
       "cast": "తారాగణం",
       "extras": "ఎక్స్‌ట్రాలు",
       "stunts": "స్టంట్స్",
+      "intimacy": "సన్నిహిత సన్నివేశాలు",
       "vehicles": "వాహనాలు",
       "props": "ప్రాప్స్",
       "specialEffects": "స్పెషల్ ఎఫెక్ట్స్",

@@ -430,6 +430,13 @@
     "editNameFor": "{{name}}-এর নাম সম্পাদনা",
     "notesPlaceholder": "বিবরণ যোগ করুন: বর্ণনা, প্রয়োজনীয়তা, বাজেটের নোট...",
     "notesFor": "{{name}}-এর নোট",
+    "intimacy": {
+      "requirements": "প্রয়োজনীয়তা",
+      "nudity": "নগ্নতা",
+      "simulatedSex": "অভিনীত যৌনতা",
+      "closedSet": "ক্লোজড সেট",
+      "coordinator": "ইন্টিমেসি কো-অর্ডিনেটর"
+    },
     "occurrencesHeading": "উপস্থিতি ({{count}})",
     "removeOccurrence": "এই উপস্থিতি সরান",
     "removeOccurrenceOf": "{{name}}-এর উপস্থিতি সরান",
@@ -441,6 +448,7 @@
       "cast": "কাস্ট",
       "extras": "এক্সট্রা",
       "stunts": "স্টান্ট",
+      "intimacy": "অন্তরঙ্গতা",
       "vehicles": "যানবাহন",
       "props": "প্রপ",
       "specialEffects": "বিশেষ প্রভাব",

@@ -430,6 +430,13 @@
     "editNameFor": "Adı düzenle: {{name}}",
     "notesPlaceholder": "Ayrıntı ekleyin: açıklama, gereksinimler, bütçe notları...",
     "notesFor": "Notlar: {{name}}",
+    "intimacy": {
+      "requirements": "Gereksinimler",
+      "nudity": "Çıplaklık",
+      "simulatedSex": "Canlandırılan cinsellik",
+      "closedSet": "Kapalı set",
+      "coordinator": "Yakınlık koordinatörü"
+    },
     "occurrencesHeading": "Geçişler ({{count}})",
     "removeOccurrence": "Bu geçişi kaldır",
     "removeOccurrenceOf": "Geçişi kaldır: {{name}}",
@@ -441,6 +448,7 @@
       "cast": "Oyuncular",
       "extras": "Figüranlar",
       "stunts": "Dublörlük",
+      "intimacy": "Yakınlık sahneleri",
       "vehicles": "Araçlar",
       "props": "Aksesuar",
       "specialEffects": "Özel efektler",

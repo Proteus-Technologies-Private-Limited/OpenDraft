@@ -315,6 +315,12 @@
         "notes": "Notes"
       }
     },
+    "intimacyStunts": {
+      "label": "Intimacy and Stunt Scenes",
+      "description": "Every scene tagged Intimacy or Stunts, with who is in it, what it requires and the notes",
+      "summary": "Intimacy: {{intimacy}} · Stunts: {{stunts}}",
+      "noScene": "Not in a scene"
+    },
     "sceneStatus": {
       "label": "Scene Status",
       "description": "Every scene with its status and scene fields, and how many scenes stand at each status",

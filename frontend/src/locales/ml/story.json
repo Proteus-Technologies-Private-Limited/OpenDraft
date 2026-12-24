@@ -430,6 +430,13 @@
     "editNameFor": "{{name}}-ന്റെ പേര് എഡിറ്റ് ചെയ്യുക",
     "notesPlaceholder": "വിശദാംശങ്ങൾ ചേർക്കുക: വിവരണം, ആവശ്യകതകൾ, ബജറ്റ് കുറിപ്പുകൾ...",
     "notesFor": "{{name}}-നുള്ള കുറിപ്പുകൾ",
+    "intimacy": {
+      "requirements": "ആവശ്യകതകൾ",
+      "nudity": "നഗ്നത",
+      "simulatedSex": "അഭിനയിച്ച ലൈംഗികത",
+      "closedSet": "ക്ലോസ്ഡ് സെറ്റ്",
+      "coordinator": "ഇന്റിമസി കോഓർഡിനേറ്റർ"
+    },
     "occurrencesHeading": "സന്ദർഭങ്ങൾ ({{count}})",
     "removeOccurrence": "ഈ സന്ദർഭം നീക്കം ചെയ്യുക",
     "removeOccurrenceOf": "{{name}}-ന്റെ സന്ദർഭം നീക്കം ചെയ്യുക",
@@ -441,6 +448,7 @@
       "cast": "കാസ്റ്റ്",
       "extras": "എക്സ്ട്രാസ്",
       "stunts": "സ്റ്റണ്ടുകൾ",
+      "intimacy": "അടുപ്പരംഗങ്ങൾ",
       "vehicles": "വാഹനങ്ങൾ",
       "props": "പ്രോപ്പുകൾ",
       "specialEffects": "സ്പെഷ്യൽ ഇഫക്റ്റുകൾ",

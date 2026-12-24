@@ -430,6 +430,13 @@
     "editNameFor": "{{name}} નું નામ બદલો",
     "notesPlaceholder": "વિગતો ઉમેરો: વર્ણન, જરૂરિયાતો, બજેટ નોંધ...",
     "notesFor": "{{name}} માટે નોંધ",
+    "intimacy": {
+      "requirements": "જરૂરિયાતો",
+      "nudity": "નગ્નતા",
+      "simulatedSex": "અભિનીત સેક્સ",
+      "closedSet": "ક્લોઝ્ડ સેટ",
+      "coordinator": "ઇન્ટિમસી કોઑર્ડિનેટર"
+    },
     "occurrencesHeading": "ઘટનાઓ ({{count}})",
     "removeOccurrence": "આ ઘટના દૂર કરો",
     "removeOccurrenceOf": "{{name}} ની ઘટના દૂર કરો",
@@ -441,6 +448,7 @@
       "cast": "કાસ્ટ",
       "extras": "એક્સ્ટ્રા",
       "stunts": "સ્ટંટ",
+      "intimacy": "અંતરંગતા",
       "vehicles": "વાહનો",
       "props": "પ્રૉપ",
       "specialEffects": "સ્પેશિયલ ઇફેક્ટ",

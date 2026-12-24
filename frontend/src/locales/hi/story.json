@@ -430,6 +430,13 @@
     "editNameFor": "{{name}} का नाम संपादित करें",
     "notesPlaceholder": "ब्योरा जोड़ें: विवरण, ज़रूरतें, बजट नोट्स...",
     "notesFor": "{{name}} के नोट्स",
+    "intimacy": {
+      "requirements": "आवश्यकताएँ",
+      "nudity": "नग्नता",
+      "simulatedSex": "अभिनीत सेक्स",
+      "closedSet": "क्लोज़्ड सेट",
+      "coordinator": "इंटिमेसी कोऑर्डिनेटर"
+    },
     "occurrencesHeading": "उपस्थितियाँ ({{count}})",
     "removeOccurrence": "यह उपस्थिति हटाएँ",
     "removeOccurrenceOf": "{{name}} की उपस्थिति हटाएँ",
@@ -441,6 +448,7 @@
       "cast": "कास्ट",
       "extras": "एक्स्ट्रा",
       "stunts": "स्टंट",
+      "intimacy": "अंतरंगता",
       "vehicles": "वाहन",
       "props": "प्रॉप्स",
       "specialEffects": "स्पेशल इफ़ेक्ट्स",

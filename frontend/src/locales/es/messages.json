@@ -330,6 +330,12 @@
         "notes": "Notas"
       }
     },
+    "intimacyStunts": {
+      "label": "Escenas de intimidad y acrobacias",
+      "description": "Cada escena etiquetada como Intimidad o Acrobacias, con quién aparece, qué requiere y las notas",
+      "summary": "Intimidad: {{intimacy}} · Acrobacias: {{stunts}}",
+      "noScene": "Fuera de una escena"
+    },
     "sceneStatus": {
       "label": "Estado de las escenas",
       "description": "Cada escena con su estado y sus campos, y cuántas escenas hay en cada estado",

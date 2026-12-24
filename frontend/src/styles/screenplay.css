@@ -11574,6 +11574,17 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   letter-spacing: 0.3px;
   flex-shrink: 0;
 }
+.tags-intimacy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+}
+.tags-intimacy legend { padding: 0 0 4px; }
+.tags-intimacy label { display: inline-flex; align-items: center; gap: 4px; }
 .tags-entity-name-edit {
   flex: 1;
   background: var(--fd-input-bg);
