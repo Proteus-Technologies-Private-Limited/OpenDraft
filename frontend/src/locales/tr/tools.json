@@ -473,6 +473,8 @@
     "cast": "Oyuncular",
     "narrator": "Anlatıcı",
     "noSpeakers": "Henüz konuşan karakter yok.",
+    "keepVoices": "Bu sesleri koru",
+    "keepVoicesTitle": "Her otomatik sesi karakterin profiline kaydeder; bu senaryo her okunduğunda aynı kalır",
     "previousScene": "Önceki sahne",
     "previousLine": "Önceki satır",
     "pauseTitle": "Duraklat (Boşluk)",

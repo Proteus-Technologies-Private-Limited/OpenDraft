@@ -492,6 +492,8 @@
     "cast": "Elenco",
     "narrator": "Narrador",
     "noSpeakers": "Ainda não há personagens com fala.",
+    "keepVoices": "Manter estas vozes",
+    "keepVoicesTitle": "Salva cada voz automática no perfil do personagem, para que seja sempre a mesma ao ler este roteiro",
     "previousScene": "Cena anterior",
     "previousLine": "Linha anterior",
     "pauseTitle": "Pausar (Espaço)",

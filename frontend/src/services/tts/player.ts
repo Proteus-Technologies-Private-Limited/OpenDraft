@@ -82,6 +82,9 @@ function speakersOf(lines: ReadLine[]): string[] {
   return seen;
 }
 
+/** The automatic voices given since the panel opened, so edits do not recast everyone. */
+let automaticVoices: Casting['automatic'] | undefined;
+
 function cast(lines: ReadLine[]): Casting {
   const kind = store().engineKind ?? activeEngineKind();
   const settings = useVoiceSettingsStore.getState();
@@ -93,7 +96,9 @@ function cast(lines: ReadLine[]): Casting {
     profiles: useEditorStore.getState().characterProfiles,
     narrator: settings.narratorVoice,
     preferredLang: typeof navigator !== 'undefined' ? navigator.language : 'en',
+    previous: automaticVoices,
   });
+  automaticVoices = casting.automatic;
   const record: Record<string, string | null> = { [NARRATOR_KEY]: casting.narrator };
   for (const [k, v] of casting.bySpeaker) record[k] = v;
   store().patch({ casting: record });
@@ -514,6 +519,7 @@ function startLine(lines: ReadLine[], editor: Editor): number {
 /** Load the script into the panel without starting a read. */
 export function prepare(editor: Editor) {
   attach(editor);
+  automaticVoices = undefined;
   const lines = refreshLines();
   store().patch({ current: startLine(lines, editor), word: null });
   if (hasAndroidBackgroundRead() && !nativeRead) {

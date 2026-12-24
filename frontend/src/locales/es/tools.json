@@ -492,6 +492,8 @@
     "cast": "Reparto",
     "narrator": "Narrador",
     "noSpeakers": "Aún no hay personajes con diálogo.",
+    "keepVoices": "Conservar estas voces",
+    "keepVoicesTitle": "Guarda cada voz automática en el perfil del personaje para que sea siempre la misma al leer este guion",
     "previousScene": "Escena anterior",
     "previousLine": "Línea anterior",
     "pauseTitle": "Pausa (Espacio)",

@@ -3,17 +3,26 @@
  *
  * A voice the writer picked on the character profile always wins. Everyone
  * else is cast automatically from the voices left over — in the writer's
- * language where there is a choice, matching the gender on the profile when
- * the engine says what a voice is, and each character a different voice for
- * as long as there are voices to go round.
+ * language where there is a choice, matching the gender, age, accent and tone
+ * on the profile when the engine says what a voice is, and each character a
+ * different voice for as long as there are voices to go round.
  */
 import type { CharacterProfile, CharacterVoice } from '../../stores/editorStore';
 import type { EngineKind, VoiceInfo } from './types';
 import type { ReadLine } from './script';
+import { profileSound, saysHowTheySound, voiceFit } from './profileVoice';
 
 export interface Casting {
   narrator: string | null;
   bySpeaker: Map<string, string | null>;
+  /** What each automatic choice was based on, so the next casting can keep it. */
+  automatic: Map<string, AutomaticVoice>;
+}
+
+interface AutomaticVoice {
+  id: string;
+  /** The gender and sound it was chosen for: the character is recast when this changes. */
+  castFor: string;
 }
 
 /** 'female' / 'male' from whatever the writer typed in the profile's Gender field. */
@@ -53,7 +62,7 @@ export function inferGenders(lines: ReadLine[], speakers: string[]): Map<string,
   return out;
 }
 
-function slotOf(kind: EngineKind): keyof CharacterVoice {
+export function slotOf(kind: EngineKind): keyof CharacterVoice {
   return kind === 'ai' ? 'ai' : 'system';
 }
 
@@ -73,6 +82,8 @@ export function castVoices(args: {
   preferredLang: string;
   /** Genders read off the script (inferGenders); the profile's Gender field wins. */
   inferred?: Map<string, 'female' | 'male'>;
+  /** The automatic voices of the last casting, kept where they still suit. */
+  previous?: Casting['automatic'];
 }): Casting {
   const { kind, voices, speakers, profiles, preferredLang } = args;
   const slot = slotOf(kind);
@@ -115,25 +126,78 @@ export function castVoices(args: {
     if (g) genderCount[g]++;
   }
 
+  const automatic: Casting['automatic'] = new Map();
+  const give = (name: string, voice: VoiceInfo | undefined, castFor: string) => {
+    const id = voice?.id ?? narrator;
+    bySpeaker.set(name, id);
+    if (id) {
+      used.add(id);
+      automatic.set(name, { id, castFor });
+    }
+    if (voice?.gender) genderCount[voice.gender]++;
+  };
+
+  const toCast = speakers.filter((name) => !bySpeaker.has(name)).map((name) => {
+    const profile = profileByName.get(name);
+    const gender = genderOf(profile?.gender) ?? args.inferred?.get(name);
+    const sound = profileSound(profile);
+    return { name, gender, sound, castFor: JSON.stringify([gender, sound]) };
+  });
+
+  // Then whoever had a voice already, so a character added to the script does
+  // not move everyone after them on to another voice.
+  const spokenFor = new Set(used);
+  const waiting = toCast.filter(({ name, castFor }) => {
+    const before = args.previous?.get(name);
+    const voice = before?.castFor === castFor ? pool.find((v) => v.id === before.id && !spokenFor.has(v.id)) : undefined;
+    if (voice) give(name, voice, castFor);
+    return !voice;
+  });
+
+  // Characters whose profile says how they sound pick before the rest, or the
+  // only Irish voice could go to someone who does not need it.
+  waiting.sort((a, b) => Number(saysHowTheySound(b.sound)) - Number(saysHowTheySound(a.sound)));
+
   let cursor = 0;
-  for (const name of speakers) {
-    if (bySpeaker.has(name)) continue;
-    const gender = genderOf(profileByName.get(name)?.gender) ?? args.inferred?.get(name);
+  for (const { name, gender, sound, castFor } of waiting) {
     const fits = (v: VoiceInfo) => !gender || !v.gender || v.gender === gender;
     const fresh = pool.filter((v) => !used.has(v.id));
     // Out of unused voices: reuse, still respecting gender where known, but
     // never the narrator unless it is the only voice there is.
-    const reusable = pool.filter((v) => v.id !== narrator && fits(v));
+    const reusable = bestOf(pool.filter((v) => v.id !== narrator && fits(v)), (v) => voiceFit(sound, v));
     const lessUsed: 'female' | 'male' = genderCount.female <= genderCount.male ? 'female' : 'male';
+    // With no gender to go by, the less used one settles a tie between voices.
+    const unused = gender
+      ? bestOf(fresh.filter((v) => v.gender === gender), (v) => voiceFit(sound, v))
+      : bestOf(fresh, (v) => voiceFit(sound, v) + (v.gender === lessUsed ? 0.5 : 0));
     const pick =
-      (gender ? fresh.find((v) => v.gender === gender) : fresh.find((v) => v.gender === lessUsed)) ??
-      fresh.find(fits) ??
+      unused[0] ??
+      bestOf(fresh.filter(fits), (v) => voiceFit(sound, v))[0] ??
       (reusable.length ? reusable[cursor++ % reusable.length] : pool[0]);
-    const id = pick?.id ?? narrator;
-    bySpeaker.set(name, id);
-    if (id) used.add(id);
-    if (pick?.gender) genderCount[pick.gender]++;
+    give(name, pick, castFor);
   }
 
-  return { narrator, bySpeaker };
+  return { narrator, bySpeaker, automatic };
+}
+
+/** The voices that share the highest score, in the order the engine lists them. */
+function bestOf(voices: VoiceInfo[], score: (v: VoiceInfo) => number): VoiceInfo[] {
+  const scores = voices.map(score);
+  const top = Math.max(...scores);
+  return voices.filter((_, i) => scores[i] === top);
+}
+
+/**
+ * The automatic voices that can be saved on the profiles, as [character, voice id].
+ * A character with a voice chosen already is left out, even when that voice is
+ * missing here: it is kept for the computer that has it. So is a casting left
+ * over from another voice source, whose voices are not in `voices`.
+ */
+export function voicesToKeep(
+  casting: Record<string, string | null>, voices: VoiceInfo[], speakers: string[], profiles: CharacterProfile[], slot: keyof CharacterVoice,
+): [string, string][] {
+  return speakers.flatMap((name): [string, string][] => {
+    const id = casting[name];
+    return id && voices.some((v) => v.id === id) && !profiles.find((p) => p.name === name)?.voice?.[slot] ? [[name, id]] : [];
+  });
 }
