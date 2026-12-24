@@ -191,6 +191,8 @@ describe('lines wider than their column', () => {
       ...shouting().content!,
       block('transition', 'SMASH CUT TO BLACK AND WHITE:'),
     );
+    // These fill their narrow columns to the last cell the grid allows.
+    script.content!.push(block('parenthetical', '(under his breath, to Sam)'), block('transition', 'SLOW DISSOLVE TO THE:'));
     expect(squeezes((await renderPDF(script, 'Courier', DEFAULT_PAGE_LAYOUT, {})).bytes)).toEqual([]);
     expect(squeezes((await renderPDF(script, 'Courier', largePrintLayout(DEFAULT_PAGE_LAYOUT), {})).bytes)).toEqual([]);
   });

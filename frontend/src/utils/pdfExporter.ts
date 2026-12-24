@@ -659,6 +659,11 @@ function measureLine(pdf: jsPDF, lineRuns: TextRun[], fonts: FontContext): numbe
   return total;
 }
 
+/** Whether every letter of a line sits on the Courier cell the page is laid out with. */
+function onGrid(lineRuns: TextRun[], fonts: FontContext): boolean {
+  return lineRuns.every((run) => drawnPieces(run.text, run.fontFamily, fonts).every((piece) => piece.fdCell));
+}
+
 /** Lines a title-page image occupies in the editor and the paginator. */
 function titleImageLines(attrs: Record<string, unknown> | undefined): number {
   return Math.max(1, Number(attrs?.heightLines) || 8);
@@ -2570,7 +2575,9 @@ function renderElement(
     const y = startY + (leadPt + lineIdx * lineHeightPt + LINE_HEIGHT_PT);
 
     const totalWidth = measureLine(pdf, lineRuns, fonts);
-    const squeeze = lineSqueeze(totalWidth, maxWidthPt);
+    // A line all in Courier is on the grid. Rounding lets it hold one cell more
+    // than a narrow column measures, and it prints as it always has.
+    const squeeze = onGrid(lineRuns, fonts) ? 1 : lineSqueeze(totalWidth, maxWidthPt);
     if (squeeze < 1) {
       // Wider than its column: drawn narrower from the column's left edge, so
       // it fills the column exactly whatever the alignment.
