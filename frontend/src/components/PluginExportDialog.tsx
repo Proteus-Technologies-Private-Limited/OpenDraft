@@ -148,8 +148,9 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
     else onClose();
   };
 
+  // A stray click beside the dialog mustn't throw away a running export or a file not saved yet.
   return (
-    <ModalOverlay className="dialog-overlay" onClick={busy ? undefined : onClose}>
+    <ModalOverlay className="dialog-overlay" onClick={busy || finished ? undefined : onClose}>
       <div
         className="tp-editor-dialog"
         role="dialog"
@@ -177,7 +178,10 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
             </div>
           )}
           <div role="status" aria-live="polite" style={{ marginTop: 12, minHeight: 20 }}>
-            {progress && progress.fraction !== null && <progress value={progress.fraction} max={1} style={{ width: '100%' }} />}
+            {/* No value: the bar moves on its own, so a step with no measure doesn't look stuck. */}
+            {progress && (progress.fraction !== null
+              ? <progress value={progress.fraction} max={1} style={{ width: '100%' }} />
+              : <progress style={{ width: '100%' }} />)}
             {progress?.label && <div style={{ fontSize: 12 }}>{progress.label}</div>}
             {busy && download !== null && (
               <>

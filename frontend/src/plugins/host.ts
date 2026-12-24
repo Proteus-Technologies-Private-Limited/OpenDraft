@@ -138,21 +138,20 @@ export class NothingToRecordError extends Error {
 export async function recordTableRead(opts: HostRecordOptions): Promise<HostRecording> {
   const editor = opts.editor ?? pluginRegistry.getEditor();
   if (!editor || editor.isDestroyed) throw new NothingToRecordError();
-  const [{ readVoicing }, { recordRead, RECORDING_RATE }, { scriptLanguage }, { textDirection }, { singleLine }] = await Promise.all([
+  const [{ readVoicing }, { recordRead, RECORDING_RATE }, { sceneHeadingTitles }, { scriptLanguage }, { textDirection }] = await Promise.all([
     import('../services/tts/player'),
     import('../services/tts/readAudio'),
+    import('../services/tts/script'),
     import('../utils/pdfDocumentInfo'),
     import('../utils/bookModel'),
-    import('../utils/nodeText'),
   ]);
-  const voicing = await readVoicing(editor);
+  // One snapshot: the lines and the scene titles come from the same document,
+  // whatever a collaborator changes while the recording runs.
+  const doc = editor.state.doc;
+  const titles = sceneHeadingTitles(doc);
+  const voicing = await readVoicing(doc);
   if (!voicing.lines.length) throw new NothingToRecordError();
   const parts = await recordRead(voicing, { split: opts.split, sink: opts.sink, signal: opts.signal, onProgress: opts.onProgress });
-  const titles: string[] = [];
-  editor.state.doc.descendants((node) => {
-    if (node.type.name === 'sceneHeading') titles.push(singleLine(node.textContent));
-    return !node.isTextblock;
-  });
   const sample = voicing.lines.map((l) => l.text).join('\n').slice(0, 20000);
   return {
     sampleRate: RECORDING_RATE,

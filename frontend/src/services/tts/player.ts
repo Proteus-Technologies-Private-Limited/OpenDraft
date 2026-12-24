@@ -10,6 +10,7 @@
  */
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { Mapping } from '@tiptap/pm/transform';
 import { useEditorStore } from '../../stores/editorStore';
 import { useTableReadStore, NARRATOR_KEY } from '../../stores/tableReadStore';
@@ -383,9 +384,9 @@ export interface ReadVoicing {
  * The lines a read would speak, with the voice and delivery note for each,
  * cast exactly as the Table Read panel casts them.
  */
-export async function readVoicing(editor: Pick<Editor, 'state'>): Promise<ReadVoicing> {
+export async function readVoicing(doc: PMNode): Promise<ReadVoicing> {
   const eng = await ensureEngine();
-  const lines = buildReadLines(editor.state.doc, readOptions());
+  const lines = buildReadLines(doc, readOptions());
   const casting = cast(lines);
   return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor, pauseAfter };
 }

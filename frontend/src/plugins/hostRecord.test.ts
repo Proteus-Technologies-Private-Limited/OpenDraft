@@ -32,12 +32,12 @@ vi.mock('../services/tts/readAudio', async (orig) => {
 
 import { NothingToRecordError, recordTableRead } from './host';
 
-function editorWith(headings: string[]): Editor {
-  const nodes = headings.map((h) => ({ type: { name: 'sceneHeading' }, textContent: h, isTextblock: true }));
-  return {
-    isDestroyed: false,
-    state: { doc: { descendants: (fn: (n: unknown) => boolean) => nodes.forEach((n) => fn(n)) } },
-  } as unknown as Editor;
+function editorWith(headings: string[]): Editor & { state: { doc: unknown } } {
+  const docOf = (hs: string[]) => {
+    const nodes = hs.map((h) => ({ type: { name: 'sceneHeading' }, textContent: h, isTextblock: true }));
+    return { descendants: (fn: (n: unknown) => boolean) => nodes.forEach((n) => fn(n)) };
+  };
+  return { isDestroyed: false, state: { doc: docOf(headings) }, docOf } as unknown as Editor & { state: { doc: unknown } };
 }
 
 const sink = () => {
@@ -55,6 +55,16 @@ describe('recordTableRead', () => {
     expect(rec.parts.map((p) => [p.sceneIndex, p.title, p.duration])).toEqual([[0, 'INT. KITCHEN - DAY', 2], [1, 'EXT. GARDEN - NIGHT', 1]]);
     expect(rec.parts[0].lines[1]).toEqual({ kind: 'dialogue', text: 'Hello there.', cue: 'ANNA', begin: 1, end: 2 });
     expect(rec.direction).toBe('ltr');
+  });
+
+  it('takes the scene titles from the document as it was when recording started', async () => {
+    fake.lines = [line(0, 'sceneHeading', 0, 'INT. KITCHEN - DAY')];
+    const editor = editorWith(['INT. KITCHEN - DAY']);
+    const s = sink();
+    // A collaborator renames the scene while the line is being recorded.
+    s.sink.samples = () => { (editor as unknown as { state: { doc: unknown } }).state = { doc: (editor as unknown as { docOf: (h: string[]) => unknown }).docOf(['EXT. GARDEN - NIGHT']) }; };
+    const rec = await recordTableRead({ split: 'scenes', sink: s.sink, signal: new AbortController().signal, editor });
+    expect(rec.parts[0].title).toBe('INT. KITCHEN - DAY');
   });
 
   it('reads right to left text as such', async () => {
