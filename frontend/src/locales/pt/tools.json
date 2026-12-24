@@ -560,7 +560,20 @@
       "minutes_many": "{{count}} de minutos",
       "minutes_other": "{{count}} minutos",
       "start": "Iniciar sprint",
-      "noBackspace": "Sem apagar — continue avançando; Backspace e Delete não fazem nada até o sprint terminar"
+      "noBackspace": "Sem apagar — continue avançando; Backspace e Delete não fazem nada até o sprint terminar",
+      "custom": "Duração personalizada…",
+      "until": "Até um horário definido…",
+      "customMinutes": "Duração em minutos",
+      "endTime": "Horário de término",
+      "lasts": "Duração: {{length}}",
+      "break": "Intervalo entre sprints",
+      "noBreak": "Nenhum",
+      "count": "Número de sprints",
+      "sound": "Tocar um som quando o tempo acabar",
+      "breakShort": "Intervalo",
+      "onBreak": "Em intervalo. A seguir, sprint {{round}} de {{rounds}}.",
+      "roundOf": "Sprint {{round}} de {{rounds}}",
+      "skipBreak": "Pular intervalo"
     },
     "note": "As palavras escritas são contadas a partir dos seus roteiros alguns segundos depois de você parar de digitar, e ficam apenas neste dispositivo. Abrir um roteiro, importações e colagens grandes não são contados.",
     "draft": {

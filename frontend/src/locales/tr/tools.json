@@ -535,7 +535,20 @@
       "minutes_one": "{{count}} dakika",
       "minutes_other": "{{count}} dakika",
       "start": "Sprinti başlat",
-      "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz"
+      "noBackspace": "Geri silme yok — ileri doğru yazmaya devam edin; sprint bitene kadar Backspace ve Delete bir şey yapmaz",
+      "custom": "Özel süre…",
+      "until": "Belirli bir saate kadar…",
+      "customMinutes": "Dakika olarak süre",
+      "endTime": "Bitiş saati",
+      "lasts": "Süre: {{length}}",
+      "break": "Sprintler arasında mola",
+      "noBreak": "Yok",
+      "count": "Sprint sayısı",
+      "sound": "Süre dolduğunda ses çal",
+      "breakShort": "Mola",
+      "onBreak": "Mola veriliyor. Sıradaki sprint: {{round}}/{{rounds}}.",
+      "roundOf": "Sprint {{round}}/{{rounds}}",
+      "skipBreak": "Molayı atla"
     },
     "note": "Yazılan sözcükler, yazmayı bıraktıktan birkaç saniye sonra senaryolarınızdan sayılır ve yalnızca bu cihazda tutulur. Bir senaryoyu açmak, içe aktarmalar ve büyük yapıştırmalar sayılmaz.",
     "draft": {

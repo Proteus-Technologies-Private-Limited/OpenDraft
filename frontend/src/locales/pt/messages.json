@@ -504,7 +504,9 @@
   "sprint": {
     "finished_one": "Sprint concluído — {{count}} palavra escrita.",
     "finished_many": "Sprint concluído — {{count}} de palavras escritas.",
-    "finished_other": "Sprint concluído — {{count}} palavras escritas."
+    "finished_other": "Sprint concluído — {{count}} palavras escritas.",
+    "breakTime": "Sprint {{round}} de {{rounds}} concluído. Hora de um intervalo.",
+    "nextRound": "O intervalo acabou. O sprint {{round}} de {{rounds}} começou."
   },
   "recovery": {
     "tooLarge": "Este documento é grande demais para ser protegido contra falhas. Salve-o na sua biblioteca para que o salvamento automático assuma.",

@@ -488,7 +488,9 @@
   },
   "sprint": {
     "finished_one": "Sprint finished — {{count}} word written.",
-    "finished_other": "Sprint finished — {{count}} words written."
+    "finished_other": "Sprint finished — {{count}} words written.",
+    "breakTime": "Sprint {{round}} of {{rounds}} is done. Time for a break.",
+    "nextRound": "The break is over. Sprint {{round}} of {{rounds}} has started."
   },
   "recovery": {
     "tooLarge": "This document is too large to protect against a crash. Save it to your library so auto-save takes over.",
