@@ -64,7 +64,7 @@ describe('installer association ownership', () => {
     const components = Array.from(xml.getElementsByTagName('Component')).map(
       (e) => e.getAttribute('Id'),
     );
-    expect(components.sort()).toEqual([...refs].sort());
+    expect([...components, 'OpenDraftPreview'].sort()).toEqual([...refs].sort());
   });
   it('keeps NSIS registrations to its own named entries, outside the 2.8.0 cleanup', () => {
     const hooks = read('nsis-hooks.nsh');
@@ -94,6 +94,49 @@ describe('installer association ownership', () => {
       const body = hooks.slice(hooks.indexOf(`!macro ${hook}`));
       expect(body.slice(0, body.indexOf('!macroend'))).toContain('OpenDraftRemoveLegacyAssociations');
     }
+  });
+});
+
+describe('Finder and Explorer previews', () => {
+  const clsid = '{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}';
+  const handlerKey = (ext: string) =>
+    `Software\\Classes\\SystemFileAssociations\\.${ext}\\shellex\\{8895b1c6-b41f-4c1c-a562-0d564250836f}`;
+  const extensions = ['odraft', ...external].sort();
+
+  it('registers the same Explorer handler from the .msi and the .exe', () => {
+    const wxs = read('preview.wxs');
+    const values = Array.from(
+      new DOMParser().parseFromString(wxs, 'application/xml').getElementsByTagName('RegistryValue'),
+    ).map((e) => [e.getAttribute('Key'), e.getAttribute('Value')]);
+    for (const ext of extensions) expect(values).toContainEqual([handlerKey(ext), clsid]);
+    expect(values.filter(([key]) => key!.includes('SystemFileAssociations'))).toHaveLength(extensions.length);
+
+    const hooks = read('nsis-hooks.nsh');
+    expect(hooks).toContain(`!define OPENDRAFT_PREVIEW_CLSID "${clsid}"`);
+    for (const macro of ['OpenDraftRegisterPreview', 'OpenDraftUnregisterPreview']) {
+      const listed = [...hooks.matchAll(new RegExp(`insertmacro ${macro} (\\w+)`, 'g'))].map((m) => m[1]);
+      expect(listed.sort()).toEqual(extensions);
+      expect(hooks).toContain(handlerKey('${EXT}'));
+    }
+    const source = read('preview/src/windows_handler.rs').replaceAll('_', '-');
+    expect(source).toContain(clsid.slice(1, -1));
+  });
+
+  it('names a file type on the Mac for every extension, and previews it', () => {
+    const plist = (name: string) => new DOMParser().parseFromString(read(name), 'application/xml');
+    const strings = (name: string, key: string) =>
+      Array.from(plist(name).getElementsByTagName('key'))
+        .filter((e) => e.textContent === key)
+        .flatMap((e) => {
+          let value = e.nextSibling;
+          while (value && value.nodeType !== 1) value = value.nextSibling;
+          const element = value as unknown as Element;
+          const nested = Array.from(element.getElementsByTagName('string'));
+          return (nested.length ? nested : [element]).map((n) => n.textContent);
+        });
+    expect(strings('Info.plist', 'public.filename-extension').sort()).toEqual(extensions);
+    const previewed = strings('preview/macos/Info.plist', 'QLSupportedContentTypes');
+    for (const type of strings('Info.plist', 'UTTypeIdentifier')) expect(previewed).toContain(type);
   });
 });
 

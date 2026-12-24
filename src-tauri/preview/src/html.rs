@@ -18,6 +18,7 @@ hr { border: 0; border-top: 1px solid #8886; margin: 2em 0; }
 .dual p { margin: 0; padding: 0; }
 .dual .character { padding-inline-start: 25%; }
 .dual .parenthetical { padding-inline-start: 12%; }
+.dual .character:not(:first-child) { margin-top: 1.2em; }
 @media (max-width: 480px) { body { padding: 1em; font-size: 11px; } .number { position: static; } }
 @media (prefers-color-scheme: dark) { body { background: #1e1e1e; color: #ddd; } }
 ";
