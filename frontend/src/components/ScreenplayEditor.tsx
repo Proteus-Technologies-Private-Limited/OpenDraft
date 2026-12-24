@@ -4168,6 +4168,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
+        state.houseStyle === prev.houseStyle &&
         state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4733,6 +4734,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setSceneFieldSetup(c._sceneFields ?? null);
           store.setSavedSceneFilters(c._sceneFilters);
             store.setSavedSceneFilters(c._sceneFilters);
+            store.setHouseStyle(c._houseStyle);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }

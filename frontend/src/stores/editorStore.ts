@@ -11,6 +11,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
+import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyle';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
@@ -1072,6 +1073,9 @@ interface EditorState {
   /** The navigator's named scene filters (utils/sceneFilters). */
   savedSceneFilters: SavedSceneFilter[];
   setSavedSceneFilters: (filters: unknown) => void;
+  /** The script's house style (utils/houseStyle); null until the writer picks one. */
+  houseStyle: HouseStyle | null;
+  setHouseStyle: (style: unknown) => void;
   /** The script's other drafts and passes (utils/draftTree); null until it has any. */
   draftTree: DraftTree | null;
   setDraftTree: (tree: DraftTree | null) => void;
@@ -1845,6 +1849,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   savedSceneFilters: [],
   setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
+  houseStyle: null,
+  setHouseStyle: (style) => set({ houseStyle: normalizeHouseStyle(style) }),
   draftTree: null,
   setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {

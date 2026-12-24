@@ -56,6 +56,7 @@ const SYNC_KEYS = [
   'productionContacts',
   'sceneFieldSetup',
   'savedSceneFilters',
+  'houseStyle',
   // Shared so that a script saved from the live session keeps its other drafts.
   'draftTree',
   'beatArrangeMode',
@@ -155,6 +156,7 @@ export function startCollabSync(
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
       metaMap!.set('savedSceneFilters', JSON.stringify(store.savedSceneFilters));
+      metaMap!.set('houseStyle', JSON.stringify(store.houseStyle));
       metaMap!.set('draftTree', draftTreeJson(store.draftTree));
       metaMap!.set('beatArrangeMode', JSON.stringify(store.beatArrangeMode));
       metaMap!.set('revisionMode', JSON.stringify(store.revisionMode));
@@ -285,6 +287,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
     savedSceneFilters: JSON.stringify(s.savedSceneFilters),
+    houseStyle: JSON.stringify(s.houseStyle),
     draftTree: draftTreeJson(s.draftTree),
     beatArrangeMode: JSON.stringify(s.beatArrangeMode),
     revisionMode: JSON.stringify(s.revisionMode),
@@ -568,6 +571,11 @@ function applyYjsToStore() {
     const savedFilters = metaMap.get('savedSceneFilters');
     if (savedFilters) {
       try { store.setSavedSceneFilters(JSON.parse(savedFilters)); } catch { /* ignore */ }
+    }
+
+    const houseStyle = metaMap.get('houseStyle');
+    if (houseStyle) {
+      try { store.setHouseStyle(JSON.parse(houseStyle)); } catch { /* ignore */ }
     }
 
     const drafts = metaMap.get('draftTree');

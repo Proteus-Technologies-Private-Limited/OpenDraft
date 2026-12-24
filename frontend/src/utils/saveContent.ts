@@ -46,6 +46,7 @@ export const SAVE_METADATA_KEYS = [
   '_productionContacts',
   '_sceneFields',
   '_sceneFilters',
+  '_houseStyle',
   '_drafts',
   '_draftBlocks',
   '_currentDraft',
@@ -109,6 +110,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.
     ...(store.sceneFieldSetup ? { _sceneFields: store.sceneFieldSetup } : {}),
     ...(store.savedSceneFilters.length ? { _sceneFilters: store.savedSceneFilters } : {}),
+    ...(store.houseStyle ? { _houseStyle: store.houseStyle } : {}),
     ...draftTreeMetadata(store.draftTree),
     ...(store.sourceFidelity ? { _sourceFidelity: store.sourceFidelity } : {}),
     _templateId: tplStore.activeTemplateId,

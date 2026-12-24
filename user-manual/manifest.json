@@ -1,5 +1,5 @@
 {
-  "version": "2297cfc2d0db9118",
+  "version": "37bb98cc209ab83d",
   "pages": [
     {
       "slug": "index.html",
@@ -47,7 +47,7 @@
       "slug": "spell-check.html",
       "title": "Spell Check",
       "section": "Writing",
-      "hash": "c471b46afe262a59"
+      "hash": "e925c9b51d39387a"
     },
     {
       "slug": "ai-assistant.html",
