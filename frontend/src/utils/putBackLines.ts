@@ -6,12 +6,20 @@ import {
   SUGGEST_DELETE, SUGGEST_FORMAT, SUGGEST_INSERT, SUGGESTION_BLOCK_ATTRS,
 } from '../editor/suggestions';
 import { dropTakenSceneUids, sceneUidOf } from './beatScenes';
-import { topLevelPos } from './nodeText';
+import { jsonBlockText, topLevelPos } from './nodeText';
 import type { CutPassage } from './paragraphHistory';
+import { cueName } from './scriptStatistics';
 import { freshFrameIds, storyboardFramesIn } from './storyboard';
 
 const SUGGESTION_MARKS = new Set([SUGGEST_INSERT, SUGGEST_DELETE, SUGGEST_FORMAT]);
-const IN_SPEECH = new Set(['character', 'dialogue', 'parenthetical', 'lyrics']);
+const SPOKEN = new Set(['dialogue', 'parenthetical', 'lyrics']);
+
+/** The cue that says who speaks right after block `index`, or null outside a speech. */
+function cueAt(doc: PmNode, index: number): PmNode | null {
+  let i = index;
+  while (i >= 0 && SPOKEN.has(doc.child(i).type.name)) i--;
+  return i >= 0 && doc.child(i).type.name === 'character' ? doc.child(i) : null;
+}
 
 /** The block without suggestions still pending on it then: they were settled when it was cut. */
 function settled(node: JSONContent): JSONContent {
@@ -58,10 +66,17 @@ export function putBackTransaction(state: EditorState, passage: CutPassage, open
     return was ? !!is && is.type === was.type && is.textContent === was.textContent : !is;
   };
   if (!same(passage.after + 1) || (passage.after >= 0 && !same(passage.after))) return null;
-  const before = doc.maybeChild(passage.after);
   const nodes = passage.lines.map((line) => line.node);
-  // A speech needs its cue again when the place it returns to has none.
-  if (passage.cue && !(before && IN_SPEECH.has(before.type.name))) nodes.unshift(passage.cue);
+  // A speech needs its cue again unless it returns to the same character's words.
+  const here = cueAt(doc, passage.after);
+  const speaker = here && cueName(here.textContent);
+  if (passage.cue && cueName(jsonBlockText(passage.cue)) !== speaker) nodes.unshift(passage.cue);
+  // Put into the middle of someone else's speech, it must not take over the rest of it.
+  let last = nodes.length - 1;
+  while (last >= 0 && SPOKEN.has(nodes[last].type ?? '')) last--;
+  const next = doc.maybeChild(passage.after + 1);
+  if (here && next && SPOKEN.has(next.type.name) && nodes[last]?.type === 'character'
+    && cueName(jsonBlockText(nodes[last])) !== speaker) nodes.push(here.toJSON() as JSONContent);
   const at = topLevelPos(doc, passage.after + 1) ?? doc.content.size;
   return state.tr.insert(at, blocksFor(doc, state.schema, nodes));
 }

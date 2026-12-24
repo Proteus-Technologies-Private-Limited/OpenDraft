@@ -63,6 +63,26 @@ describe('putting cut lines back', () => {
       .toEqual(['INT. KITCHEN - NIGHT', 'MAYA', 'Nobody ever does that here.']);
   });
 
+  it('never gives a speech to the character before it', () => {
+    const [maya, sam] = [el('character', 'MAYA'), el('character', 'SAM')];
+    const [hers, his, more] = [el('dialogue', 'You came back for it.'), el('dialogue', 'Nobody ever does that here.'), el('dialogue', 'Then go.')];
+    // Sam's line was cut first, and the cue it leaves is gone from today's script.
+    const { state, cuts } = setUp(doc(kitchen, maya, hers), doc(kitchen, maya, hers, sam, his));
+    const placed = { ...cuts[0], after: 2, cue: sam, lines: cuts[0].lines.filter((l) => l.node.type === 'dialogue') };
+    expect(lines(state.apply(putBackTransaction(state, placed, state.doc)!)).slice(1))
+      .toEqual(['MAYA', 'You came back for it.', 'SAM', 'Nobody ever does that here.']);
+
+    // Inside her speech, the rest of it stays hers.
+    const inside = EditorState.create({ schema, doc: schema.nodeFromJSON(doc(kitchen, maya, hers, more)) });
+    expect(lines(inside.apply(putBackTransaction(inside, placed, inside.doc)!)).slice(1))
+      .toEqual(['MAYA', 'You came back for it.', 'SAM', 'Nobody ever does that here.', 'MAYA', 'Then go.']);
+
+    // "MAYA (V.O.)" is still Maya.
+    const own = { ...placed, cue: el('character', 'MAYA (V.O.)') };
+    expect(lines(inside.apply(putBackTransaction(inside, own, inside.doc)!)).slice(1))
+      .toEqual(['MAYA', 'You came back for it.', 'Nobody ever does that here.', 'Then go.']);
+  });
+
   it('drops a scene id and number the script uses again, and settled suggestions', () => {
     const struck: JSONContent = {
       type: 'action', attrs: { suggestedSplit: { id: 's', by: 'Ana' } },
