@@ -2794,12 +2794,12 @@ const ScreenplayEditor: React.FC = () => {
     // served by the static stylesheet — but the title page is not. It has no
     // static rules a template can reach, so its own are emitted even here, or
     // setting a title-page font would work on every template except the one
-    // most writers are using.
+    // most writers are using. The format's own Text Message element is the same.
     if (template.id === '__industry_standard__') {
-      const titlePageCss = generateTemplateCss(template, pageLayout, { titlePageOnly: true });
+      const nonStaticCss = generateTemplateCss(template, pageLayout, { withoutStaticRules: true });
       // Line spacing is emitted here too: the static stylesheet has none, and
       // pagination counts it whichever template is in use.
-      const combined = [titlePageCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), generateSpeechBesideCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
+      const combined = [nonStaticCss, generatePlaceholderLocaleCss(template), generateLineSpacingCss(template), generateFirstLineIndentCss(template, pageLayout), generateSpeechBesideCss(template, pageLayout), overrideCss].filter(Boolean).join('\n');
       injectTemplateCss(combined || null);
       return () => { injectTemplateCss(null); };
     }

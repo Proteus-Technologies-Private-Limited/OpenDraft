@@ -1,5 +1,5 @@
 {
-  "version": "5b14c6247e1d1f63",
+  "version": "6bec15eaea3a8705",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "1e8140cb585b12f3"
+      "hash": "a14332c2d36bf260"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "a2870237f839f98b"
+      "hash": "d541fdbcd5edbb1f"
     },
     {
       "slug": "title-page.html",
@@ -161,7 +161,7 @@
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "42f0f2e07f4313f3"
+      "hash": "cd27aa63d6b07f6e"
     },
     {
       "slug": "collaboration.html",
