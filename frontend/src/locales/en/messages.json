@@ -440,6 +440,21 @@
         "singers": "Sung by"
       }
     },
+    "episodes": {
+      "label": "Episodes",
+      "description": "Every episode with its running time, its hooks and when they land, and whether it is free or paid",
+      "summary": "Episodes: {{episodes}} · Without a hook: {{missing}} · Free before the paywall: {{free}}",
+      "summaryNoPaywall": "Episodes: {{episodes}} · Without a hook: {{missing}} · No paywall marked",
+      "columns": {
+        "episode": "Episode",
+        "hooks": "Hooks",
+        "access": "Access"
+      },
+      "free": "Free",
+      "paid": "Paid",
+      "noHook": "No hook marked",
+      "beforeFirst": "Before the first episode"
+    },
     "characterArcs": {
       "label": "Character Arcs",
       "description": "Where each character stands in each scene, from Tools → Character Arcs",
@@ -488,7 +503,9 @@
   },
   "sprint": {
     "finished_one": "Sprint finished — {{count}} word written.",
-    "finished_other": "Sprint finished — {{count}} words written."
+    "finished_other": "Sprint finished — {{count}} words written.",
+    "breakTime": "Sprint {{round}} of {{rounds}} is done. Time for a break.",
+    "nextRound": "The break is over. Sprint {{round}} of {{rounds}} has started."
   },
   "recovery": {
     "tooLarge": "This document is too large to protect against a crash. Save it to your library so auto-save takes over.",

@@ -11,7 +11,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { t } from '../i18n';
 import { escapeXml as esc, type EpubDetails } from './epubExporter';
-import { bookFacts, readBookDetails, type BookFacts, type BookFormat, type BookSubject, type ContentAdvice } from './bookDetails';
+import { bookFacts, readBookDetails, type BookDetails, type BookFacts, type BookFormat, type BookSubject, type ContentAdvice } from './bookDetails';
 import { bookLanguage, type Book } from './bookModel';
 import { writerLanguage } from './documentLanguage';
 import { baseLanguage } from './languageNames';
@@ -24,11 +24,24 @@ export interface BookMetadata {
   facts: BookFacts;
   /** The content warnings as one sentence for readers, or empty. */
   adviceText: string;
+  /** The audiobook's narrator as a shop credits them, "Amir (AI voice)", or empty. */
+  narratorText: string;
+}
+
+/** The narrator's credit, with the label that says a voice is not a person reading. */
+export function narratorCredit(narration: BookFacts['narration']): string {
+  if (!narration) return '';
+  const { by, name } = narration;
+  if (by === 'human') return name;
+  if (by === 'ai') return name ? t('tools:bookDetails.credit.ai', { name }) : t('tools:bookDetails.credit.aiUnnamed');
+  return t('tools:bookDetails.credit.replica', { name });
 }
 
 /** The open script's book with the details kept in it, ready to be written into a file. */
-export function readBookMetadata(doc: JSONContent, book: Book): BookMetadata {
-  const facts = bookFacts(readBookDetails());
+export const readBookMetadata = (doc: JSONContent, book: Book): BookMetadata => bookMetadata(doc, book, readBookDetails());
+
+export function bookMetadata(doc: JSONContent, book: Book, details: BookDetails): BookMetadata {
+  const facts = bookFacts(details);
   const warnings = [...facts.advice.map((a) => t(`tools:bookDetails.advice.${a}`)), ...(facts.adviceNote ? [facts.adviceNote] : [])];
   return {
     title: book.title || t('common:untitled'),
@@ -36,6 +49,7 @@ export function readBookMetadata(doc: JSONContent, book: Book): BookMetadata {
     language: writerLanguage(doc) ?? bookLanguage(book),
     facts,
     adviceText: warnings.length ? t('tools:bookDetails.adviceText', { warnings: warnings.join('; ') }) : '',
+    narratorText: narratorCredit(facts.narration),
   };
 }
 
@@ -80,13 +94,27 @@ export function epubIdentifier(facts: BookFacts): string | undefined {
 
 const SCHEMA_FORMAT: Record<BookFormat, string> = {
   ebook: 'https://schema.org/EBook', paperback: 'https://schema.org/Paperback', hardcover: 'https://schema.org/Hardcover',
+  audiobook: 'https://schema.org/AudiobookFormat',
 };
 const SCHEMA_SCHEME: Record<BookSubject['scheme'], string> = { bisac: 'BISAC Subject Headings', thema: 'Thema' };
 
 export function bookToJsonLd(book: BookMetadata): string {
   const { facts } = book;
   const authors = bookAuthors(book.author).map((name) => ({ '@type': 'Person', name }));
-  const editions = facts.editions.map((e) => ({ isbn: e.isbn, bookFormat: SCHEMA_FORMAT[e.format] }));
+  const edition = (format: BookFormat, isbn?: string) => ({
+    '@type': format === 'audiobook' ? 'Audiobook' : 'Book',
+    isbn,
+    bookFormat: SCHEMA_FORMAT[format],
+    ...(format === 'audiobook' ? {
+      readBy: book.narratorText ? { '@type': 'Person', name: book.narratorText } : undefined,
+      abridged: facts.abridged,
+    } : {}),
+  });
+  const editions = facts.editions.map((e) => edition(e.format, e.isbn));
+  // Many audiobooks have no ISBN; one whose narrator is known is still an edition.
+  if (facts.narration && !facts.editions.some((e) => e.format === 'audiobook')) editions.push(edition('audiobook'));
+  // One format is the book itself; several are editions of it, and an audiobook always is.
+  const own = editions.length === 1 && editions[0].bookFormat !== SCHEMA_FORMAT.audiobook ? editions[0] : null;
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Book',
@@ -107,9 +135,8 @@ export function bookToJsonLd(book: BookMetadata): string {
     keywords: facts.keywords.length ? facts.keywords : undefined,
     typicalAgeRange: facts.ages ? ageRange(facts.ages) : undefined,
     contentRating: book.adviceText ? { '@type': 'Rating', ratingExplanation: book.adviceText } : undefined,
-    // One format is the book itself; several are editions of it.
-    ...(editions.length === 1 ? editions[0] : {}),
-    workExample: editions.length > 1 ? editions.map((e) => ({ '@type': 'Book', ...e })) : undefined,
+    ...own,
+    workExample: editions.length && !own ? editions : undefined,
   };
   // Safe inside a web page's <script>, whatever the description says.
   return `${JSON.stringify(data, null, 2).replace(/</g, '\\u003c')}\n`;
@@ -132,6 +159,7 @@ const ONIX_FORM: Record<BookFormat, string> = {
   ebook: '<ProductForm>ED</ProductForm><ProductFormDetail>E101</ProductFormDetail>',
   paperback: '<ProductForm>BC</ProductForm>',
   hardcover: '<ProductForm>BB</ProductForm>',
+  audiobook: '<ProductForm>AJ</ProductForm>',
 };
 
 /** List 203, the ONIX Adult Audience Rating. */
@@ -145,6 +173,22 @@ const onixScheme = (s: BookSubject) =>
   (s.scheme === 'bisac' ? '10' : /^[1-6]/.test(s.code) ? String(93 + Number(s.code[0])) : '93');
 
 const tag = (name: string, value: string) => `<${name}>${esc(value)}</${name}>`;
+
+const personName = (name: string) => tag('PersonName', name);
+
+/**
+ * "Read by" (List 17, E07). A synthesized voice is an unnamed person from List
+ * 19, with its brand name (List 18, 07) or the real person's name (04) beside it.
+ */
+function onixNarrator({ narration }: BookFacts, sequence: number): string[] {
+  if (!narration) return [];
+  const { by, name } = narration;
+  // A person who is not named: List 19's "unknown" would be wrong, so nothing is said.
+  if (by === 'human' && !name) return [];
+  const alternative = name ? `<AlternativeName>${tag('NameType', by === 'ai' ? '07' : '04')}${personName(name)}</AlternativeName>` : '';
+  const who = by === 'human' ? personName(name) : `${tag('UnnamedPersons', by === 'ai' ? '07' : '08')}${alternative}`;
+  return [`<Contributor>${tag('SequenceNumber', String(sequence))}${tag('ContributorRole', 'E07')}${who}</Contributor>`];
+}
 
 function onixSubjects(facts: BookFacts): string[] {
   const main = new Set<string>();
@@ -215,11 +259,12 @@ export function bookToOnix(book: BookMetadata, now: Date = new Date()): string {
     }<TitleDetail>${tag('TitleType', '01')}${titleElement('02', tag('TitleText', series.name))}</TitleDetail></Collection>`
     : '<NoCollection/>';
   const authors = bookAuthors(book.author);
-  const descriptive = [
+  const descriptive = (format: BookFormat) => [
     collection,
     `<TitleDetail>${tag('TitleType', '01')}${titleElement('01', tag('TitleText', book.title))}</TitleDetail>`,
     ...authors.map((name, i) =>
-      `<Contributor>${tag('SequenceNumber', String(i + 1))}${tag('ContributorRole', 'A01')}${tag('PersonName', name)}</Contributor>`),
+      `<Contributor>${tag('SequenceNumber', String(i + 1))}${tag('ContributorRole', 'A01')}${personName(name)}</Contributor>`),
+    ...(format === 'audiobook' ? [...onixNarrator(facts, authors.length + 1), tag('EditionType', facts.abridged ? 'ABR' : 'UBR')] : []),
     ...(language ? [`<Language>${tag('LanguageRole', '01')}${tag('LanguageCode', language)}</Language>`] : []),
     ...onixSubjects(facts),
     ...onixAudiences(book),
@@ -233,8 +278,8 @@ export function bookToOnix(book: BookMetadata, now: Date = new Date()): string {
     <DescriptiveDetail>
       <ProductComposition>00</ProductComposition>
       ${ONIX_FORM[format]}
-      <PrimaryContentType>10</PrimaryContentType>
-      ${descriptive.join('\n      ')}
+      <PrimaryContentType>${format === 'audiobook' ? '01' : '10'}</PrimaryContentType>
+      ${descriptive(format).join('\n      ')}
     </DescriptiveDetail>${facts.description.length ? `
     <CollateralDetail>
       <TextContent><TextType>03</TextType><ContentAudience>00</ContentAudience><Text textformat="05">${facts.description.map((p) => tag('p', p)).join('')}</Text></TextContent>

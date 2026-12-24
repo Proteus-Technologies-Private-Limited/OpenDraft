@@ -35,6 +35,15 @@ export type AvCellPlacement = 'none' | 'video' | 'audio' | 'both';
  */
 export const AV_BLOCK_RULE_ID = 'avBlock';
 
+/**
+ * The template element for a text message shown on screen or on the page.
+ * A `customElement` in the document, so a version of the app that has never
+ * heard of it still opens the script and keeps the text.
+ */
+export const TEXT_MESSAGE_ID = 'textMessage';
+/** The stored (English) label its rules and documents carry; shown translated. */
+export const TEXT_MESSAGE_LABEL = 'Text Message'; // i18n-ignore: stored label, matched not shown
+
 /** Formatting rules for a single element type within a template. */
 export interface FormattingElementRule {
   /** For built-in: same as ElementType key; for custom: UUID */
@@ -240,6 +249,8 @@ export const ELEMENT_DESCRIPTIONS: Record<string, string> = {
     'An outline heading, from Fountain\u2019s # Section. Structure only: it shows in the '
     + 'navigator but never on the printed page. Use New Act for an act break a reader should see.',
   note: 'An aside to yourself, kept in the file and left off the printed page.',
+  [TEXT_MESSAGE_ID]:
+    'A text or chat message the audience or reader sees. Start with the sender\u2019s name; Enter adds the next message.',
   [AV_BLOCK_RULE_ID]:
     'A two-column Audio/Video body — Video on the left, Audio on the right, one row per shot. '
     + 'Used for commercials, corporate video and documentary.',

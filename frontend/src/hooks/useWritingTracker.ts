@@ -8,6 +8,7 @@ import type { Transaction } from '@tiptap/pm/state';
 import { useEditorStore } from '../stores/editorStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { countWords } from '../utils/writingGoals';
+import { playChime } from '../utils/uiSound';
 import { announce, showToast } from '../components/Toast';
 import { t as translate } from '../i18n';
 
@@ -56,7 +57,7 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
     };
   }, [editor, scriptKey, enabled]);
 
-  // End a sprint when its time is up, wherever the writer is.
+  // End a sprint, or the break after it, when its time is up, wherever the writer is.
   const sprint = useWritingGoalsStore((s) => s.sprint);
   useEffect(() => {
     if (!sprint) return;
@@ -68,15 +69,21 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
           scriptKey, countWords(doc.textBetween(0, doc.content.size, ' ', ' ')), useEditorStore.getState().pageCount,
         );
       }
-      const done = useWritingGoalsStore.getState().endSprint();
-      if (done) showToast(translate('messages:sprint.finished', { count: done.words }), 'success');
+      const store = useWritingGoalsStore.getState();
+      const done = store.sprint;
+      if (!done) return;
+      const next = store.advanceSprint();
+      if (store.sprintSettings.sound) playChime();
+      if (!next) showToast(translate('messages:sprint.finished', { count: done.words }), 'success');
+      else if (next.rounds?.onBreak) showToast(translate('messages:sprint.breakTime', { round: done.rounds?.round, rounds: next.rounds.of }), 'success');
+      else showToast(translate('messages:sprint.nextRound', { round: next.rounds?.round, rounds: next.rounds?.of }), 'info');
     };
     // A paused sprint keeps its time; Resume re-arms the clock.
     if (sprint.pausedAt !== undefined) return;
     const left = sprint.endsAt - Date.now();
     const t = setTimeout(finish, Math.max(0, left));
     // A minute's warning, said to a screen reader too, so there is time to extend it.
-    const warn = left > 90_000
+    const warn = left > 90_000 && !sprint.rounds?.onBreak
       ? setTimeout(() => announce(translate('a11y:timing.sprintMinuteLeft')), left - 60_000)
       : undefined;
     return () => { clearTimeout(t); if (warn) clearTimeout(warn); };
@@ -84,8 +91,8 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sprint?.endsAt, sprint?.pausedAt, editor, scriptKey]);
 
-  // No-backspace sprints: deleting does nothing until the sprint ends.
-  const noBackspace = !!sprint?.noBackspace;
+  // No-backspace sprints: deleting does nothing until the sprint ends, except on a break.
+  const noBackspace = !!sprint?.noBackspace && !sprint.rounds?.onBreak;
   useEffect(() => {
     if (!editor || !noBackspace) return;
     const dom = editor.view.dom;
