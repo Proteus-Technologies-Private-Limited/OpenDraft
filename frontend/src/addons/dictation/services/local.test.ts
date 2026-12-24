@@ -170,9 +170,10 @@ it('reuses the loaded worker for successive phrases and releases it on close', a
   for (const phrase of ['first phrase', 'second phrase']) {
     const cb = callbacks();
     const abort = new AbortController();
-    const session = await startLocalRecognition('en', cb, abort.signal);
+    const session = await startLocalRecognition('en', cb, abort.signal, ['Siobhan']);
     session.stop();
     await vi.waitFor(() => expect(workers[0]?.postMessage).toHaveBeenCalled());
+    expect(workers[0].postMessage.mock.lastCall![0].names).toEqual(['Siobhan']);
     const worker = workers[0];
     const id = worker.postMessage.mock.lastCall![0].id;
     worker.onmessage!({ data: { id: 'stale', kind: 'result', text: 'wrong phrase' } });

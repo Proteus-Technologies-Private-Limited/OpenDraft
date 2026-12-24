@@ -455,6 +455,21 @@
         "singers": "Cantada por"
       }
     },
+    "episodes": {
+      "label": "Episódios",
+      "description": "Cada episódio com sua duração, seus ganchos e quando chegam, e se é gratuito ou pago",
+      "summary": "Episódios: {{episodes}} · Sem gancho: {{missing}} · Gratuitos antes do bloqueio pago: {{free}}",
+      "summaryNoPaywall": "Episódios: {{episodes}} · Sem gancho: {{missing}} · Nenhum bloqueio pago marcado",
+      "columns": {
+        "episode": "Episódio",
+        "hooks": "Ganchos",
+        "access": "Acesso"
+      },
+      "free": "Gratuito",
+      "paid": "Pago",
+      "noHook": "Nenhum gancho marcado",
+      "beforeFirst": "Antes do primeiro episódio"
+    },
     "characterArcs": {
       "label": "Arcos dos personagens",
       "description": "Onde cada personagem está em cada cena, de Ferramentas → Arcos dos personagens",
@@ -504,7 +519,9 @@
   "sprint": {
     "finished_one": "Sprint concluído — {{count}} palavra escrita.",
     "finished_many": "Sprint concluído — {{count}} de palavras escritas.",
-    "finished_other": "Sprint concluído — {{count}} palavras escritas."
+    "finished_other": "Sprint concluído — {{count}} palavras escritas.",
+    "breakTime": "Sprint {{round}} de {{rounds}} concluído. Hora de um intervalo.",
+    "nextRound": "O intervalo acabou. O sprint {{round}} de {{rounds}} começou."
   },
   "recovery": {
     "tooLarge": "Este documento é grande demais para ser protegido contra falhas. Salve-o na sua biblioteca para que o salvamento automático assuma.",

@@ -10,7 +10,7 @@
  */
 
 import type { FormattingTemplate, StarterNode } from '../formattingTypes';
-import { rule, outlineRules, avBlockRule } from './_helpers';
+import { rule, outlineRules, avBlockRule, textMessageRule } from './_helpers';
 
 export const ANIMATION_ID = '__animation__';
 
@@ -131,6 +131,7 @@ export const ANIMATION_TEMPLATE: FormattingTemplate = {
       nextOnEnter: 'newAct',
       placeholder: 'SHOW TITLE',
     }),
+    ...textMessageRule(),
     ...outlineRules(),
     ...avBlockRule(false),
     castList: rule('castList', 'Cast List', true, {

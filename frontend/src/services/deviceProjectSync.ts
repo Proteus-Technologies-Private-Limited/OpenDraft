@@ -534,7 +534,7 @@ export async function refreshDeviceScript(projectId: string, scriptId: string): 
  * the cloud's, and the cloud revision the merge is built on. */
 export async function readDeviceSyncMerge(projectId: string, scriptId: string): Promise<{
   base: Record<string, unknown> | null; device: Record<string, unknown>; cloud: Record<string, unknown>; title: string;
-  cloudRevision: string;
+  cloudRevision: string; treatment: boolean;
 }> {
   const scope = scopeForCloud();
   if (!scope || !supportsDeviceSync()) throw new DeviceSyncMessage(t('toolbar:status.save.cloudSignIn'));
@@ -549,7 +549,10 @@ export async function readDeviceSyncMerge(projectId: string, scriptId: string): 
     throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
   }
   mergedAgainst.set(`${projectId}:${scriptId}`, { revision: remote.content_revision, device: digest(local.content) });
-  return { base, device: local.content, cloud: remote.content, title: remote.meta.title, cloudRevision: remote.content_revision };
+  return {
+    base, device: local.content, cloud: remote.content, title: remote.meta.title,
+    cloudRevision: remote.content_revision, treatment: remote.meta.format === 'treatment',
+  };
 }
 
 /** A way out of a conflict or a refused screenplay. Keeping one side first saves
@@ -579,6 +582,8 @@ export async function resolveDeviceSyncIssue(
     } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 404) throw error;
     }
+    // A treatment's messages do not call it a screenplay.
+    const context = remote?.meta.format === 'treatment' ? 'treatment' : undefined;
     const sameText = !!local && !!remote && digest(local.content) === digest(remote.content);
     const saveCopy = async (title: string, content: ScriptResponse['content'], format: string) => {
       await api.createScript(projectId, { title, content: prepareReviewSave(content ?? {}), format });
@@ -599,7 +604,7 @@ export async function resolveDeviceSyncIssue(
         const base = await readScriptBaseContent(projectId, scriptId);
         mergedAgainst.set(mergeKey, { revision: remote.content_revision, device: digest(local.content) });
         console.info('[cloud] a copy changed during the merge of', scriptId, { revision, now: remote.content_revision });
-        throw withMergeCopies(new DeviceSyncMessage(t('toolbar:status.save.cloudChangedDuringMerge')), {
+        throw withMergeCopies(new DeviceSyncMessage(t('toolbar:status.save.cloudChangedDuringMerge', { context })), {
           base, device: local.content, cloud: remote.content, cloudRevision: remote.content_revision,
         });
       }
@@ -621,7 +626,7 @@ export async function resolveDeviceSyncIssue(
         const fresh = await cloudApi.getScript(remoteId, scriptId, scope);
         if (!fresh.content || !fresh.content_revision) throw new DeviceSyncMessage(t('toolbar:status.save.cloudProblem'));
         mergedAgainst.set(mergeKey, { revision: fresh.content_revision, device: digest(written.content) });
-        throw withMergeCopies(new DeviceSyncMessage(t('toolbar:status.save.cloudChangedDuringMerge')), {
+        throw withMergeCopies(new DeviceSyncMessage(t('toolbar:status.save.cloudChangedDuringMerge', { context })), {
           base: await readScriptBaseContent(projectId, scriptId), device: written.content, cloud: fresh.content,
           cloudRevision: fresh.content_revision,
         });

@@ -22,7 +22,9 @@ vi.mock('../config', () => ({ getApiBase: () => 'https://cloud.example.invalid' 
 vi.mock('../stores/settingsStore', () => ({
   useSettingsStore: { getState: () => mocks.state, subscribe: mocks.subscribe },
 }));
-vi.mock('../i18n', () => ({ t: (key: string) => key }));
+vi.mock('../i18n', () => ({
+  t: (key: string, options?: { context?: string }) => options?.context ? `${key}_${options.context}` : key,
+}));
 vi.mock('../components/Toast', () => ({ showToast: mocks.toast }));
 vi.mock('./platform', () => ({ isTauri: () => true, platformFetch: vi.fn() }));
 vi.mock('./cloudApi', () => ({
@@ -484,6 +486,27 @@ describe('offline cloud uploads', () => {
     await expect(resolveOfflineCloudConflict(projectId, scriptId, 'device'))
       .rejects.toThrow('toolbar:status.save.cloudCopyQuotaCloud');
     expect(row()).toMatchObject({ state: 'conflict', script: { content: body('device edit') } });
+  });
+
+  it('calls a treatment a treatment when it explains why nothing was replaced', async () => {
+    const treatment = (text: string, revision: string) => {
+      const script = response(text, revision);
+      return { ...script, meta: { ...script.meta, format: 'treatment' } };
+    };
+    mocks.getScript.mockResolvedValue(treatment('original', 'r0'));
+    await offlineCloud.getScript(projectId, scriptId);
+    mocks.upload.mockRejectedValueOnce(fail(412));
+    mocks.getScript.mockResolvedValue(treatment('cloud edit', 'r1'));
+    await save('device edit');
+    await drain();
+    const refusal = (choice: 'cloud' | 'device' | 'merged') =>
+      resolveOfflineCloudConflict(projectId, scriptId, choice, choice === 'merged' ? body('merged') : undefined, 'r0')
+        .then(() => 'nothing', error => error.message);
+
+    mocks.createScript.mockRejectedValue(fail(402));
+    expect(await refusal('cloud')).toBe('toolbar:status.save.cloudCopyQuotaDevice_treatment');
+    expect(await refusal('device')).toBe('toolbar:status.save.cloudCopyQuotaCloud_treatment');
+    expect(await refusal('merged')).toBe('toolbar:status.save.cloudChangedDuringMerge_treatment');
   });
 
   it('does not save the kept copy twice when a retry follows a failed step', async () => {

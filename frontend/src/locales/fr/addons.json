@@ -56,6 +56,11 @@
     "intro": "Dites une courte phrase, relisez-la, puis insérez-la au niveau du curseur du scénario.",
     "localNote": "La première utilisation télécharge 39 Mio de poids de modèle q8, plus le tokenizer et les ressources d’exécution. Les enregistrements s’arrêtent après 30 secondes ; la première reconnaissance peut prendre quelques minutes.",
     "androidNote": "Utilisez la boîte de dialogue vocale du système pour terminer ou annuler l’enregistrement.",
+    "names": {
+      "matched": "Ajusté aux noms du scénario : {{names}}.",
+      "undo": "Garder ce qui a été entendu",
+      "help": "Les noms de personnages et de lieux de ce scénario sont reconnus pendant la dictée. Si un nom est encore mal compris, ajoutez sa prononciation au profil du personnage ou du lieu. Les noms restent sur cet appareil."
+    },
     "changeSettings": "Modifiez le moteur, la langue ou les commandes vocales dans Réglages → Modules complémentaires → Dictée.",
     "commandsHelp": "Dites une commande complète, en anglais : « new scene », « character Sarah », « action », « dialogue », « parenthetical », « transition » ou « new paragraph ». Faites précéder de « literal » pour dicter ces mots tels quels.",
     "start": "Démarrer l’enregistrement",
@@ -84,6 +89,18 @@
       "it": "Italien",
       "pt": "Portugais",
       "ja": "Japonais"
+    },
+    "pushToTalk": {
+      "label": "Raccourci « appuyer pour parler »",
+      "hint": "Désactivé tant que vous n’avez pas choisi de raccourci. Maintenez-le enfoncé, curseur dans le scénario, parlez, puis relâchez. Les mots s’insèrent au curseur sans étape de relecture, et Annuler les retire.",
+      "clash": "Ce raccourci est déjà utilisé ailleurs ; il ne lancera donc pas la dictée. Choisissez d’autres touches.",
+      "starting": "Démarrage du microphone…",
+      "listening": "Écoute en cours. Relâchez quand vous avez terminé.",
+      "busy": "La dictée traite encore la dernière phrase. Réessayez dans un instant.",
+      "tooShort": "Maintenez le raccourci enfoncé pendant que vous parlez.",
+      "nothingHeard": "Aucune parole n’a été entendue.",
+      "notInserted": "Cette phrase n’a pas pu être insérée : « {{text}} »",
+      "notReady": "Le microphone n’était pas prêt. Autorisez-le si on vous le demande, puis maintenez à nouveau le raccourci."
     }
   },
   "assistant": {
