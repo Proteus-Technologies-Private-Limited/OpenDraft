@@ -1,5 +1,5 @@
 {
-  "version": "6bec15eaea3a8705",
+  "version": "7ebe57c8d51eb97b",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "bd82f6d612f0f492"
+      "hash": "5ffe37aa9d6fd8a2"
     },
     {
       "slug": "script-notes.html",
