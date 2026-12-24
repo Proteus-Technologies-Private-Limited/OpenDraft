@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 import { configureBundledOnnxWasm } from '../../../services/onnxWasm';
+import { transcribe } from './whisperPrompt';
 declare const self: DedicatedWorkerGlobalScope;
 env.allowLocalModels = false;
 configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnnxWasm>[0], self.location.href);
 // No audio leaves the worker. Only model assets are fetched, on explicit start.
 let recognizer: Promise<AutomaticSpeechRecognitionPipeline> | null = null;
 const createRecognizer = pipeline as (task: 'automatic-speech-recognition', model: string, options: Record<string, unknown>) => Promise<AutomaticSpeechRecognitionPipeline>;
-self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array; language: string }>) => {
+self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array; language: string; names?: string[] }>) => {
   const id = event.data.id;
   try {
     recognizer ??= createRecognizer('automatic-speech-recognition', 'onnx-community/whisper-tiny', {
@@ -18,9 +19,8 @@ self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array; l
       },
     });
     const model = await recognizer;
-    const result = await model(event.data.audio, { language: event.data.language, task: 'transcribe' });
-    const output = Array.isArray(result) ? result[0] : result;
-    self.postMessage({ id, kind: 'result', text: output.text });
+    const text = await transcribe(model, event.data.audio, event.data.language, event.data.names ?? []);
+    self.postMessage({ id, kind: 'result', text });
   } catch (error) {
     recognizer = null;
     self.postMessage({ id, kind: 'error', message: error instanceof Error ? error.message : String(error) });
