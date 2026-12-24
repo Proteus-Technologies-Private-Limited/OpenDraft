@@ -21,6 +21,13 @@ import { t } from '../i18n';
 /** A labelled line ("Location: HARBOUR OFFICE"), left out when there is nothing to say. */
 const field = (label: string, value: string): JSONContent[] => (value.trim() ? [generalLine(`${label}: ${value.trim()}`)] : []);
 
+/** The scene's cast, each person once: a cue with an extension and the same name in the action are one. */
+export function sceneCast(scene: ReportScene, cast: string[]): string[] {
+  // Someone who speaks under one cue ("SAM (YOUNG)") and is named in the action as SAM is one person, speaking.
+  const speaking = new Set(scene.speakers.map(characterKey));
+  return cast.filter((name) => scene.speakers.includes(name) || !speaking.has(characterKey(name)));
+}
+
 /**
  * Who is in the scene — as the Cast Report and the Shooting Schedule find
  * them: speakers first, then those there without a line (in the scene's
@@ -29,10 +36,7 @@ const field = (label: string, value: string): JSONContent[] => (value.trim() ? [
  */
 function castLines(scene: ReportScene, cast: string[], input: ReportInput, details: ReturnType<typeof readSceneDetails>): string[] {
   const profiles = new Map(input.characterProfiles.map((p) => [characterKey(p.name), p]));
-  // Someone who speaks under one cue ("SAM (YOUNG)") and is named in the action as SAM is one person, speaking.
-  const speaking = new Set(scene.speakers.map(characterKey));
-  const people = cast.filter((name) => scene.speakers.includes(name) || !speaking.has(characterKey(name)));
-  return people.map((name) => {
+  return sceneCast(scene, cast).map((name) => {
     // A cue's own extension ("SAM (YOUNG)") is part of who speaks, not of whose costumes these are.
     const key = characterKey(name);
     const costumes = (details.costumes[key] ?? []).flatMap((ref, i) => {
@@ -46,8 +50,8 @@ function castLines(scene: ReportScene, cast: string[], input: ReportInput, detai
 }
 
 /** The elements tagged in the scene, by category in the script's own order. Cast tags are the cast. */
-function taggedLines(scene: ReportScene, input: ReportInput): Array<{ category: string; items: string[] }> {
-  const out: Array<{ category: string; items: string[] }> = [];
+export function taggedElements(scene: ReportScene, input: ReportInput): Array<{ id: string; category: string; items: string[] }> {
+  const out: Array<{ id: string; category: string; items: string[] }> = [];
   for (const category of input.tagCategories) {
     if (category.id === 'cast') continue;
     // The same element tagged twice, in any case, is one item — as the Breakdown Report counts it.
@@ -56,7 +60,7 @@ function taggedLines(scene: ReportScene, input: ReportInput): Array<{ category: 
       .map((tag) => (tag.name || tag.text).trim())
       .filter(Boolean)
       .map((name) => [name.toUpperCase(), name] as const)).values()];
-    if (items.length) out.push({ category: category.name, items });
+    if (items.length) out.push({ id: category.id, category: category.name, items });
   }
   return out;
 }
@@ -82,7 +86,7 @@ export function breakdownSheetDocument(input: ReportInput, scriptTitle: string):
     content.push(...field(t('messages:breakdownSheets.setting'), details.setting));
 
     const cast = castLines(scene, casts[i] ?? scene.speakers, input, details);
-    const tagged = taggedLines(scene, input);
+    const tagged = taggedElements(scene, input);
     const sections = [
       ...(cast.length ? [{ category: t('messages:breakdownSheets.cast'), items: cast }] : []),
       ...tagged,

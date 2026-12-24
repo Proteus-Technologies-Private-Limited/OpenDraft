@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "દરેક દ્રશ્ય એક કાર્ડ પર, 3 × 5 કાર્ડ પર અથવા દરેક શીટ પર ચાર, PDF તરીકે",
     "exportBreakdownSheets": "બ્રેકડાઉન શીટ…",
     "exportBreakdownSheetsTip": "દરેક દ્રશ્ય પોતાના પાના પર: કલાકારો, પોશાક અને તેમાં ટૅગ કરેલું બધું, PDF તરીકે",
+    "exportScheduling": "શેડ્યૂલિંગ ફાઇલ (.sex)…",
+    "exportSchedulingTip": "દરેક દ્રશ્યની લંબાઈ, કલાકારો અને ટૅગ કરેલી વસ્તુઓ, Movie Magic Scheduling કે Gorilla Schedulingમાં ઇમ્પોર્ટ કરવા માટે",
     "exportSubmission": "સબમિશન પેકેજ…",
     "exportSubmissionTip": "વાંચન નકલ તરીકે સ્ક્રિપ્ટ, એક પાનાનો સારાંશ અને પરિચય પત્ર, એક ZIPમાં",
     "exportPitch": "પિચ દસ્તાવેજ…",

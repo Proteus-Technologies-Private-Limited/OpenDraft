@@ -727,6 +727,9 @@
     "backgroundStopped": "No se pudo continuar la lectura. Comprueba la voz del sistema e inténtalo de nuevo.",
     "systemStopped": "El motor de voz del sistema dejó de responder: {{message}}"
   },
+  "schedulingExport": {
+    "lettersChanged": "El archivo de planificación no admite algunas letras de este guion, que han perdido el acento o se han convertido en signos de interrogación. Revisa los nombres después de importarlo."
+  },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: hoja de desglose",
     "location": "Localización",

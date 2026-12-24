@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "ஒவ்வொரு காட்சியும் ஒரு அட்டையில், 3 × 5 அட்டைகளில் அல்லது தாளுக்கு நான்கு, PDF ஆக",
     "exportBreakdownSheets": "பிரேக்டவுன் தாள்கள்…",
     "exportBreakdownSheetsTip": "ஒவ்வொரு காட்சியும் தனிப் பக்கத்தில்: நடிகர்கள், உடைகள், அதில் குறிக்கப்பட்ட அனைத்தும், PDF ஆக",
+    "exportScheduling": "படப்பிடிப்புத் திட்டக் கோப்பு (.sex)…",
+    "exportSchedulingTip": "ஒவ்வொரு காட்சியின் நீளம், நடிகர்கள், குறியிட்ட பொருட்கள்; Movie Magic Scheduling அல்லது Gorilla Scheduling-இல் இறக்குமதி செய்ய",
     "exportSubmission": "சமர்ப்பிப்புத் தொகுப்பு…",
     "exportSubmissionTip": "வாசிப்புப் பிரதியாக ஸ்கிரிப்ட், ஒரு பக்கச் சுருக்கம், அறிமுகக் கடிதம், ஒரே ZIP-இல்",
     "exportPitch": "பிட்ச் ஆவணம்…",

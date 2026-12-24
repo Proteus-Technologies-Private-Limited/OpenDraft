@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "ഓരോ രംഗവും ഒരു കാർഡിൽ, 3 × 5 കാർഡുകളിലോ ഷീറ്റിൽ നാലെണ്ണമായോ, PDF ആയി",
     "exportBreakdownSheets": "ബ്രേക്ക്ഡൗൺ ഷീറ്റുകൾ…",
     "exportBreakdownSheetsTip": "ഓരോ രംഗവും സ്വന്തം പേജിൽ: അഭിനേതാക്കൾ, വേഷങ്ങൾ, അതിൽ ടാഗ് ചെയ്ത എല്ലാം, PDF ആയി",
+    "exportScheduling": "ഷെഡ്യൂളിംഗ് ഫയൽ (.sex)…",
+    "exportSchedulingTip": "ഓരോ രംഗത്തിന്റെയും ദൈർഘ്യം, അഭിനേതാക്കൾ, ടാഗ് ചെയ്ത ഘടകങ്ങൾ, Movie Magic Scheduling അല്ലെങ്കിൽ Gorilla Scheduling-ലേക്ക് ഇംപോർട്ട് ചെയ്യാൻ",
     "exportSubmission": "സമർപ്പണ പാക്കേജ്…",
     "exportSubmissionTip": "വായനാ പകർപ്പായി സ്ക്രിപ്റ്റ്, ഒരു പേജ് സംഗ്രഹം, പരിചയ കത്ത്, ഒരേ ZIP-ൽ",
     "exportPitch": "പിച്ച് ഡോക്യുമെന്റ്…",

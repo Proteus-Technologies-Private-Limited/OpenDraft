@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
-import { activeTemplateHints, computeBreaks } from '../editor/pagination';
+import { activeTemplateHints, computeBreaks, sceneStartPages } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
@@ -2064,6 +2064,39 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor]);
 
+  // File → Export → Scheduling File: the breakdown for a scheduling program (utils/schedulingExport).
+  const handleExportScheduling = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const [{ schedulingExport }, { activeTimingOptions }, { saveFile }] = await Promise.all([
+        import('../utils/schedulingExport'), import('../utils/scriptTiming'), import('../utils/fileOps'),
+      ]);
+      const doc = exportJSON(editor);
+      const node = editor.schema.nodeFromJSON(doc);
+      const { breaks, pageLabels } = computeBreaks(node, s.pageLayout, activeTemplateHints());
+      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? page);
+      const file = schedulingExport({
+        doc,
+        characterProfiles: s.characterProfiles,
+        tags: s.tags,
+        tagCategories: s.tagCategories,
+        timing: activeTimingOptions(s.pageLayout),
+      }, pages);
+      if (file.scenes === 0) {
+        showToast(t('messages:breakdownSheets.noScenes'), 'info');
+        return;
+      }
+      // i18n-ignore: the file name is written to disk, in the form the other exports use
+      const saved = await saveFile(file.bytes, `${sanitizeExportFilename(s.documentTitle || 'Untitled')}.sex`,
+        [{ name: 'Scheduling Export', extensions: ['sex'] }]); // i18n-ignore: format name
+      if (saved && file.lettersChanged) showToast(t('messages:schedulingExport.lettersChanged'), 'info');
+    } catch (err) {
+      console.error('Scheduling export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+
   const [fileComparison, setFileComparison] = useState<FileComparison | null>(null);
   const handleCompareWithFile = useCallback(async () => {
     if (!editor) return;
@@ -3770,6 +3803,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
                 title: t('menu:file.exportBreakdownSheetsTip'),
                 action: () => { void handleExportBreakdownSheets(); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaCalendarAlt />, label: t('menu:file.exportScheduling'),
+                title: t('menu:file.exportSchedulingTip'),
+                action: () => { void handleExportScheduling(); },
                 disabled: !editor,
               },
             ],
@@ -5515,6 +5554,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
+                <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>

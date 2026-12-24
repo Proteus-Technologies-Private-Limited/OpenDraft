@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "Her sahne bir kartta, 3 × 5 kartlara ya da sayfa başına dört, PDF olarak",
     "exportBreakdownSheets": "Döküm Sayfaları…",
     "exportBreakdownSheetsTip": "Her sahne kendi sayfasında: oyuncular, kostümler ve sahnede etiketlenen her şey, PDF olarak",
+    "exportScheduling": "Çekim Planı Dosyası (.sex)…",
+    "exportSchedulingTip": "Her sahnenin uzunluğu, oyuncuları ve etiketlenen öğeleri; Movie Magic Scheduling veya Gorilla Scheduling’e aktarmak için",
     "exportSubmission": "Gönderim paketi…",
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "exportPitch": "Sunum Dosyası…",

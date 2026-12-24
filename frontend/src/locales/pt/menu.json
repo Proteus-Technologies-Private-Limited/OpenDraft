@@ -198,6 +198,8 @@
     "exportIndexCardsTip": "Cada cena em uma ficha, em fichas 3 × 5 ou quatro por folha, em PDF",
     "exportBreakdownSheets": "Folhas de decupagem…",
     "exportBreakdownSheetsTip": "Cada cena em sua própria página: elenco, figurino e tudo o que foi marcado nela, em PDF",
+    "exportScheduling": "Arquivo de cronograma (.sex)…",
+    "exportSchedulingTip": "A duração, o elenco e os elementos marcados de cada cena, para importar no Movie Magic Scheduling ou no Gorilla Scheduling",
     "exportSubmission": "Pacote de envio…",
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "exportPitch": "Documento de pitch…",
