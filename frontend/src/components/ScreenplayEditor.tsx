@@ -49,7 +49,7 @@ import {
   FormatOverride, CustomElement, DualDialogue, DualDialogueColumn,
   TitlePage,
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
-  StartsNewPage, Bookmark, Alternates, Suggestions,
+  StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
@@ -2652,6 +2652,7 @@ const ScreenplayEditor: React.FC = () => {
       Authorship,
       StartsNewPage,
       Bookmark,
+      EpisodeMarkers,
       SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {

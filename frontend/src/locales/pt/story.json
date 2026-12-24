@@ -1364,5 +1364,14 @@
     "pickImages": "Adicionar imagens a {{name}}",
     "noImages": "Este projeto ainda não tem imagens. Use Imagem para enviar uma.",
     "uploadFailed": "Não foi possível enviar a imagem: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Marcadores de episódio",
+    "markHook": "Marcar como gancho",
+    "removeHook": "Remover gancho",
+    "addPaywall": "Bloqueio pago antes deste episódio",
+    "removePaywall": "Remover bloqueio pago",
+    "hook": "Gancho",
+    "paywall": "Bloqueio pago: paga-se a partir deste episódio"
   }
 }

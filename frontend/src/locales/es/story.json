@@ -1364,5 +1364,14 @@
     "pickImages": "Añadir imágenes a {{name}}",
     "noImages": "Este proyecto aún no tiene imágenes. Usa Imagen para subir una.",
     "uploadFailed": "No se pudo subir la imagen: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Marcadores de episodio",
+    "markHook": "Marcar como gancho",
+    "removeHook": "Quitar gancho",
+    "addPaywall": "Muro de pago antes de este episodio",
+    "removePaywall": "Quitar muro de pago",
+    "hook": "Gancho",
+    "paywall": "Muro de pago: se paga a partir de este episodio"
   }
 }
