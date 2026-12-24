@@ -120,6 +120,7 @@
       "saveAsNew": "Salvar como novo tratamento",
       "discard": "Excluir minha cópia",
       "useConfirm": "Substituir a cópia do dispositivo pela versão na nuvem? Se forem diferentes, sua cópia do dispositivo é salva na nuvem como um novo tratamento.",
+      "uploadConfirm": "Substituir a versão atual na nuvem pela cópia do dispositivo? Se outro dispositivo a alterou, essa versão é mantida como um novo tratamento.",
       "discardConfirm": "Excluir sua cópia deste tratamento deste dispositivo? Ele não está mais na nuvem, então não é possível desfazer.",
       "savedAsNew": "Salvo como novo tratamento",
       "blankUpload": "Esta página está em branco, então não foi enviada sobre o seu texto salvo. Desfaça para recuperar o texto ou use a versão na nuvem.",
@@ -659,7 +660,8 @@
       "sampleDialogue": "Exemplo de diálogo",
       "color": "Cor",
       "highlight": "Destaque",
-      "pronunciation": "Pronúncia"
+      "pronunciation": "Pronúncia",
+      "interview": "Entrevista"
     },
     "placeholder": {
       "description": "Um detetive cansado na casa dos 50, assombrado por um caso arquivado...",
@@ -674,7 +676,8 @@
       "relationship": "Descreva a relação...",
       "search": "Pesquisar personagens...",
       "filterImages": "Filtrar por nome...",
-      "pronunciation": "Como dizer o nome, p. ex. shiv-AWN"
+      "pronunciation": "Como dizer o nome, p. ex. shiv-AWN",
+      "interview": "Perguntas para este personagem e as respostas dele..."
     },
     "selectCharacter": "Selecionar personagem...",
     "imageUploaded": "Imagem enviada",
@@ -771,7 +774,33 @@
     "removeTrait": "Remover o campo {{field}} de todos os personagens",
     "removeTraitTitle": "Remover campo",
     "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?",
-    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça."
+    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça.",
+    "interview": {
+      "help": "Adicione um grupo de perguntas e responda como o personagem responderia.",
+      "add": "Adicionar perguntas:",
+      "set": {
+        "basics": "O básico",
+        "wants": "Desejos e medos",
+        "others": "Os outros"
+      },
+      "question": {
+        "basics1": "Como as pessoas chamam você, e como gostaria que chamassem?",
+        "basics2": "Onde você cresceu, e o que trouxe de lá?",
+        "basics3": "Como é um dia comum para você?",
+        "basics4": "Em que você é bom, e em que só finge ser?",
+        "basics5": "O que você leva sempre consigo, e por quê?",
+        "wants1": "O que você mais quer neste momento?",
+        "wants2": "O que você tem mais medo de perder?",
+        "wants3": "Qual foi a pior coisa que você já fez?",
+        "wants4": "O que você acredita sobre si que não é verdade?",
+        "wants5": "O que você nunca faria, e o que poderia levar você a fazê-lo?",
+        "others1": "Em quem você mais confia, e essa pessoa merece?",
+        "others2": "Quem você preferia nunca mais ver?",
+        "others3": "Como você age quando está com raiva, e quem chega a ver?",
+        "others4": "Sobre o que você mente, e para quem?",
+        "others5": "O que dizem de você quando sai da sala?"
+      }
+    }
   },
   "storyMap": {
     "title": "Mapa da história",
@@ -969,6 +998,10 @@
       "ideaToDraft": {
         "name": "Da ideia ao rascunho",
         "hint": "Perguntas que transformam uma ideia numa história e um cartão por ato para a esboçar."
+      },
+      "snowflake": {
+        "name": "O método do floco de neve",
+        "hint": "Os dez passos de Randy Ingermanson: uma frase cresce até ser um plano completo e depois um rascunho."
       }
     },
     "column": {
@@ -985,7 +1018,10 @@
       "orderAgain": "Ordem restaurada",
       "actTwoA": "Segundo ato (A)",
       "actTwoB": "Segundo ato (B)",
-      "idea": "A ideia"
+      "idea": "A ideia",
+      "snowSummary": "Resumir",
+      "snowExpand": "Expandir",
+      "snowScenes": "Cenas"
     },
     "beat": {
       "setup": {
@@ -1226,6 +1262,46 @@
       "ideaEnd": {
         "title": "Fim",
         "text": "O confronto final e quem é depois."
+      },
+      "snowSentence": {
+        "title": "Uma frase",
+        "text": "A história toda em 25 palavras ou menos."
+      },
+      "snowParagraph": {
+        "title": "Um parágrafo",
+        "text": "Cinco frases: a preparação, três desastres e o final."
+      },
+      "snowCharacters": {
+        "title": "Resumos dos personagens",
+        "text": "De cada personagem principal: objetivo, motivação, conflito e o que aprende."
+      },
+      "snowPage": {
+        "title": "Uma página",
+        "text": "Transforme cada frase do parágrafo num parágrafo inteiro."
+      },
+      "snowViews": {
+        "title": "As histórias dos personagens",
+        "text": "Reconte a história como cada personagem principal a vê, até uma página cada."
+      },
+      "snowSynopsis": {
+        "title": "Sinopse completa",
+        "text": "Transforme cada parágrafo da página numa página inteira."
+      },
+      "snowDetails": {
+        "title": "Detalhes dos personagens",
+        "text": "Passado, hábitos, medos e como a história os muda."
+      },
+      "snowSceneList": {
+        "title": "Lista de cenas",
+        "text": "Uma linha por cena: de quem é e o que acontece."
+      },
+      "snowSceneNotes": {
+        "title": "Notas das cenas",
+        "text": "Algumas linhas sobre cada cena: o conflito e como termina."
+      },
+      "snowDraft": {
+        "title": "Primeiro rascunho",
+        "text": "Escreva-o, cena a cena."
       }
     },
     "added": "{{name}} foi adicionado ao quadro."
@@ -1301,13 +1377,51 @@
     "appearsIn": "Citado nas cenas",
     "notNamed": "Ainda não é citado em nenhuma cena.",
     "saveFailed": "Não foi possível salvar a bíblia da história.",
+    "ownCategory": "A sua própria categoria (opcional)",
+    "ownCategories": "As suas categorias",
+    "linkNote": "Qual é a ligação?",
+    "linkNoteFor": "Ligação com {{name}}",
     "kinds": {
       "item": "Objetos",
       "place": "Lugares",
-      "rule": "Regras",
       "group": "Grupos",
+      "species": "Espécies e criaturas",
+      "culture": "Culturas",
+      "religion": "Religiões e crenças",
+      "language": "Idiomas",
+      "government": "Governos e leis",
+      "magic": "Magia e poderes",
+      "technology": "Tecnologia",
+      "rule": "Regras",
+      "event": "História e acontecimentos",
       "lore": "Lore",
+      "research": "Pesquisa",
       "other": "Outros"
+    },
+    "fields": {
+      "owner": "Quem o tem",
+      "appearance": "Aparência",
+      "abilities": "O que consegue fazer",
+      "climate": "Clima e paisagem",
+      "people": "Quem vive lá ou pertence",
+      "leader": "Quem manda",
+      "goal": "O que querem",
+      "habitat": "Onde vive",
+      "values": "O que valorizam",
+      "customs": "Costumes e rituais",
+      "dailyLife": "Vida diária, comida e roupa",
+      "beliefs": "Em que acreditam",
+      "sound": "Como soa, como se formam os nomes",
+      "phrases": "Palavras e frases",
+      "laws": "Leis e castigos",
+      "opposition": "Quem se opõe",
+      "source": "De onde vem",
+      "howItWorks": "Como funciona",
+      "limits": "Limites e custo",
+      "broken": "O que acontece se for quebrada",
+      "when": "Quando aconteceu",
+      "cause": "O que o causou",
+      "consequences": "O que mudou"
     }
   },
   "storyTools": {
@@ -1363,5 +1477,14 @@
     "pickImages": "Adicionar imagens a {{name}}",
     "noImages": "Este projeto ainda não tem imagens. Use Imagem para enviar uma.",
     "uploadFailed": "Não foi possível enviar a imagem: {{message}}"
+  },
+  "episodeMarkers": {
+    "menu": "Marcadores de episódio",
+    "markHook": "Marcar como gancho",
+    "removeHook": "Remover gancho",
+    "addPaywall": "Bloqueio pago antes deste episódio",
+    "removePaywall": "Remover bloqueio pago",
+    "hook": "Gancho",
+    "paywall": "Bloqueio pago: paga-se a partir deste episódio"
   }
 }

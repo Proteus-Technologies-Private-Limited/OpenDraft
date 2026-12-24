@@ -18,7 +18,7 @@ import {
 } from 'react-icons/fa';
 import type { FormattingTemplate, FormattingElementRule, ElementNumbering, PageRange } from '../stores/formattingTypes';
 import { isNumberableElementId, resetElementIds, numberInWords, isInlineNumbering } from '../utils/elementNumbers';
-import { createDefaultRule, AV_BLOCK_RULE_ID, type AvCellPlacement } from '../stores/formattingTypes';
+import { createDefaultRule, AV_BLOCK_RULE_ID, TEXT_MESSAGE_ID, type AvCellPlacement } from '../stores/formattingTypes';
 import { avPlacementOf } from '../utils/avCellElements';
 import { AV_BASE_CELL_ELEMENT_IDS, AV_SCREENPLAY_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import Select from './Select';
@@ -359,7 +359,8 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
                     {rule.label}
                     {!rule.isBuiltIn && <span className="template-custom-badge">{t('editor.customBadge')}</span>}
                   </span>
-                  {!rule.isBuiltIn && (
+                  {/* Text Message is offered to every format, so it is switched off rather than removed. */}
+                  {!rule.isBuiltIn && rule.id !== TEXT_MESSAGE_ID && (
                     <button
                       className="template-delete-btn"
                       onClick={(e) => { e.stopPropagation(); removeElement(rule.id); }}

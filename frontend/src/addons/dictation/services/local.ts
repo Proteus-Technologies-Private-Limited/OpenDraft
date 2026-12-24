@@ -14,6 +14,7 @@ export async function startLocalRecognition(
   language: string,
   callbacks: RecognitionCallbacks,
   signal: AbortSignal,
+  names: readonly string[] = [],
 ): Promise<RecognitionSession> {
   if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
   const problem = localCaptureProblem();
@@ -127,7 +128,7 @@ export async function startLocalRecognition(
           callbacks.end();
         }
       };
-      worker.postMessage({ id, audio, language }, [audio.buffer]);
+      worker.postMessage({ id, audio, language, names }, [audio.buffer]);
     } catch (error) {
       if (!cancelled) {
         finish();

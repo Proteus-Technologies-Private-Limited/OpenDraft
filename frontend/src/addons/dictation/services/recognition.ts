@@ -36,6 +36,7 @@ export function browserRecognitionConstructor(): (new () => BrowserRecognition) 
 export function startBrowserRecognition(
   language: string,
   callbacks: RecognitionCallbacks,
+  { continuous = false }: { continuous?: boolean } = {},
 ): RecognitionSession {
   const Constructor = browserRecognitionConstructor();
   if (!Constructor)
@@ -44,7 +45,7 @@ export function startBrowserRecognition(
   let live = true;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   recognition.lang = language;
-  recognition.continuous = false;
+  recognition.continuous = continuous;
   recognition.interimResults = true;
   recognition.onresult = (event) => {
     if (!live) return;
