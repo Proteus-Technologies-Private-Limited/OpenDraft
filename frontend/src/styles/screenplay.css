@@ -18220,3 +18220,10 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 
 /* ── Settings: help in the same place as on every other screen ── */
 
+
+/* Edit → Alternates → Scene Versions (SceneVersionsDialog). */
+.scene-versions-dialog td { vertical-align: middle; }
+.scene-versions-dialog .scene-versions-go {
+  background: none; border: none; padding: 0; color: inherit; font: inherit;
+  text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}

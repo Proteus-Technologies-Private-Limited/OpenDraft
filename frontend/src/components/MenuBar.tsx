@@ -88,6 +88,7 @@ import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
 import { removeFormattingTransaction } from '../editor/removeFormatting';
+import SceneVersionsDialog from './SceneVersionsDialog';
 import { draftStyleApplies } from '../utils/draftStyle';
 import PdfNotesImportDialog from './PdfNotesImportDialog';
 import ScriptFormatPreferencesDialog from './ScriptFormatPreferencesDialog';
@@ -1237,6 +1238,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
+  const [sceneVersionsOpen, setSceneVersionsOpen] = useState(false);
   const [pdfNotesOpen, setPdfNotesOpen] = useState(false);
 
   // ── Script-format preferences (multi-select) and per-script picker ──
@@ -3818,6 +3820,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
             { label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
             { label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
+            { separator: true, label: '' },
+            { label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneVersionsOpen(true), disabled: !editor },
           ],
         },
         {
@@ -5225,6 +5229,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {draftStyleOpen && canEditDocumentFormat && (
       <DraftStyleDialog onClose={() => setDraftStyleOpen(false)} />
+    )}
+    {sceneVersionsOpen && editor && (
+      <SceneVersionsDialog editor={editor} onClose={() => setSceneVersionsOpen(false)} />
     )}
     {formatPrefsOpen && (
       <ScriptFormatPreferencesDialog

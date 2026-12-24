@@ -262,7 +262,9 @@
     "spellCheck": "ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ…",
     "autoWritingSuggestions": "ಸ್ವಯಂ ಬರವಣಿಗೆ ಸಲಹೆಗಳು",
     "writingSuggestions": "ಬರವಣಿಗೆ ಸಲಹೆಗಳು…",
-    "grammarSpellingSettings": "ವ್ಯಾಕರಣ ಮತ್ತು ಕಾಗುಣಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು…"
+    "grammarSpellingSettings": "ವ್ಯಾಕರಣ ಮತ್ತು ಕಾಗುಣಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು…",
+    "sceneVersions": "ದೃಶ್ಯ ಆವೃತ್ತಿಗಳು…",
+    "sceneVersionsTip": "ಬೇರೆ ಆವೃತ್ತಿಗಳಿರುವ ದೃಶ್ಯಗಳ ಪಟ್ಟಿ, ಅವುಗಳ ನಡುವೆ ಬದಲಿಸಿ ಮತ್ತು ಪಟ್ಟಿ ನಕಲಿಸಿ"
   },
   "format": {
     "format": "ಫಾರ್ಮ್ಯಾಟ್",

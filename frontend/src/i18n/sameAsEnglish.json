@@ -83,6 +83,7 @@
   "dialogs:pdfNotes.kind.other",
   "dialogs:pdfNotes.page",
   "dialogs:readerCopies.feedbackCount_other",
+  "dialogs:sceneList.version",
   "dialogs:submission.field.genre",
   "dialogs:submission.field.synopsis",
   "dialogs:submission.pages_other",

@@ -262,7 +262,9 @@
     "spellCheck": "بررسی املا…",
     "autoWritingSuggestions": "پیشنهادهای نگارش خودکار",
     "writingSuggestions": "پیشنهادهای نگارش…",
-    "grammarSpellingSettings": "تنظیمات دستور زبان و املا…"
+    "grammarSpellingSettings": "تنظیمات دستور زبان و املا…",
+    "sceneVersions": "نسخه‌های صحنه…",
+    "sceneVersionsTip": "فهرست صحنه‌هایی که نسخهٔ دیگری دارند، جابه‌جایی بین آن‌ها و رونوشت فهرست"
   },
   "format": {
     "format": "قالب",

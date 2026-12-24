@@ -441,6 +441,14 @@
         "passes": "Lo pasa",
         "line": "Primera frase"
       }
+    },
+    "omitted": {
+      "label": "Escenas omitidas",
+      "description": "Las escenas cortadas con Omitir escena, por el número que conservan, con la escena a la que siguen",
+      "columns": {
+        "scene": "Escena",
+        "follows": "Sigue a"
+      }
     }
   },
   "backup": {
