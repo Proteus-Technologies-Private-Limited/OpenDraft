@@ -21,7 +21,8 @@ import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
-import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
@@ -61,6 +62,9 @@ export interface ReportInput {
   shootingSchedule?: ShootDay[];
   /** The production budget; absent or null reads as an empty one. */
   budget?: Budget | null;
+  /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
+  scriptId?: string;
+  otherEpisodes?: SeriesScript[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
   /** The script's title, to tell its scenes from other episodes' on the schedule. */
@@ -602,8 +606,9 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   };
 }
 
-/** The budget's days, from the Shooting Schedule. */
-const daysOf = (input: ReportInput) => budgetDays(layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days);
+/** The budget's days, from the Shooting Schedule and the other episodes'. */
+const daysOf = (input: ReportInput) =>
+  ownEpisodeDays(input.scriptId, input.shootingSchedule ?? [], scheduleScenes(input), input.otherEpisodes ?? []);
 
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);

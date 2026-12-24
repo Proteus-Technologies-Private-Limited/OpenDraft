@@ -805,7 +805,12 @@
       "insurance": "Seguros",
       "legal": "Asesoría legal y contable",
       "general": "Oficina y varios"
-    }
+    },
+    "startFrom": "Partir del presupuesto de otro episodio",
+    "chooseEpisode": "Elige un episodio…",
+    "startFromConfirm": "¿Copiar las cuentas, líneas y tarifas de «{{title}}»? Se dejan fuera el reparto, las localizaciones y los elementos etiquetados que no están en este guion.",
+    "startFromReplaces": "Esto sustituye el presupuesto que tienes aquí.",
+    "sharedDays": "Algunos días de rodaje se comparten con otros episodios. Cada episodio cuenta su parte, según el número de páginas."
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",

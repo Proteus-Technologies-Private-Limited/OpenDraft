@@ -3,6 +3,7 @@ import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_TAG_CATEGORIES, withBuiltInTagCategories, type CharacterProfile, type TagCategory, type TagItem } from '../stores/editorStore';
 import type { ReportInput } from './scriptReports';
 import { savedTimingOptions } from './scriptTiming';
+import { normalizeBudget } from './budget';
 import { normalizeSchedule } from './shootingSchedule';
 
 /** A list saved as such, or as JSON text, as some storage writes it. */
@@ -24,5 +25,6 @@ export function savedReportInput(content: Record<string, unknown> | null | undef
     tagCategories: categories.length ? withBuiltInTagCategories(categories) : DEFAULT_TAG_CATEGORIES,
     timing: savedTimingOptions(saved),
     shootingSchedule: normalizeSchedule(savedList(saved._shootingSchedule)),
+    budget: normalizeBudget(saved._budget),
   };
 }

@@ -17,7 +17,7 @@ import { uuid } from './uuid';
 import { characterKey } from './nodeText';
 import { dayOutOfDays } from './dayOutOfDays';
 import type { ReportTable } from '../plugins/registry';
-import type { ScheduledDay } from './shootingSchedule';
+import { calendarDays, type ScheduledDay, type ScheduleScene } from './shootingSchedule';
 
 export const BUDGET_SECTIONS = ['above', 'production', 'post', 'other'] as const;
 export type BudgetSection = (typeof BUDGET_SECTIONS)[number];
@@ -162,21 +162,47 @@ export interface BudgetDays {
 
 const placeKey = (name: string) => name.trim().toUpperCase();
 
-/** The days a budget can follow. A day with no scenes on it is still a shoot day. */
-export function budgetDays(days: readonly ScheduledDay[]): BudgetDays {
-  const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast.map(characterKey)))));
+/**
+ * The days of a schedule a budget can follow. Units shooting on one date are
+ * one day, and a day with no scenes on it is still a shoot day.
+ *
+ * A day shot for several episodes is shared between them by page count, so
+ * their budgets add up to the days the series shoots. These are the days of
+ * the script the schedule is in, or of the scenes `isMine` picks; `ownSchedule`
+ * says whether days without a scene are counted. A cast member's hold days are
+ * shared as their work days are.
+ */
+export function budgetDays(
+  days: readonly ScheduledDay[],
+  isMine: (scene: ScheduleScene) => boolean = (scene) => !scene.scriptId,
+  ownSchedule = true,
+): BudgetDays {
+  const dates = calendarDays(days).map((group) => group.flatMap((d) => d.scenes));
+  const length = (scenes: ScheduleScene[]) => scenes.reduce((n, s) => n + Math.max(s.eighths, 1), 0);
+  /** How much of these scenes, all shot on one date, is this episode's. */
+  const share = (scenes: ScheduleScene[]) => {
+    const mine = scenes.filter(isMine);
+    return mine.length === scenes.length ? 1 : length(mine) / length(scenes);
+  };
+  const add = (map: Map<string, number>, key: string, n: number) => { if (n > 0) map.set(key, (map.get(key) ?? 0) + n); };
+  const work = new Map<string, number>();
   const location = new Map<string, number>();
-  for (const day of days) {
-    for (const place of new Set(day.scenes.map((s) => placeKey(s.location)).filter(Boolean))) {
-      location.set(place, (location.get(place) ?? 0) + 1);
+  let shoot = 0;
+  for (const scenes of dates) {
+    shoot += scenes.length ? share(scenes) : Number(ownSchedule);
+    const inScenes = (keysOf: (s: ScheduleScene) => string[]) => new Set(scenes.flatMap(keysOf));
+    const castOf = (s: ScheduleScene) => s.cast.map(characterKey);
+    for (const name of inScenes(castOf)) add(work, name, share(scenes.filter((s) => castOf(s).includes(name))));
+    for (const place of inScenes((s) => [placeKey(s.location)])) {
+      if (place) add(location, place, share(scenes.filter((s) => placeKey(s.location) === place)));
     }
   }
-  return {
-    shoot: days.length,
-    work: new Map(people.map((p) => [p.name, p.work])),
-    workHold: new Map(people.map((p) => [p.name, p.work + p.hold])),
-    location,
-  };
+  const workHold = new Map<string, number>();
+  for (const p of dayOutOfDays(dates.map((scenes) => new Set(scenes.flatMap((s) => s.cast.map(characterKey)))))) {
+    const worked = work.get(p.name) ?? 0;
+    add(workHold, p.name, worked + (p.hold * worked) / p.work);
+  }
+  return { shoot, work, workHold, location };
 }
 
 /** What this line's quantity can follow: a character's days only for a cast line, a location's only for a location. */
@@ -285,6 +311,20 @@ export function addScriptLines(budget: Budget, script: BudgetScript, kind: Budge
   return accounts === budget.accounts ? budget : { ...budget, accounts };
 }
 
+/**
+ * Another episode's budget as this one's starting point: its accounts, lines
+ * and rates, without the lines for characters, locations and tagged items this
+ * script does not have.
+ */
+export function budgetForScript(from: Budget, script: BudgetScript): Budget {
+  const has = new Set([
+    ...script.cast.map((name) => sourceKey({ kind: 'cast', name })),
+    ...script.locations.map((name) => sourceKey({ kind: 'location', name })),
+    ...script.tags.map(({ categoryId, name }) => sourceKey({ kind: 'tag', name, categoryId })),
+  ]);
+  return { ...from, accounts: from.accounts.map((a) => ({ ...a, lines: a.lines.filter((l) => !l.source || has.has(sourceKey(l.source))) })) };
+}
+
 /** The budget after a character is renamed: their line keeps following their days, and its name too unless the writer changed it. */
 export function renameInBudget(budget: Budget | null, from: string, to: string): Budget | null {
   const key = characterKey(from);
@@ -302,13 +342,16 @@ export function renameInBudget(budget: Budget | null, from: string, to: string):
 
 // ── Tables ──
 
+/** A count to read: a share of a day has no end of digits. */
+const shown = (n: number) => Math.round(n * 1000) / 1000;
+
 function budgetTable(budget: Budget, days: BudgetDays, title: string, columns: string[]): Omit<ReportTable, 'rows'> {
   const digits = currencyDigits(budget.currency);
   return {
     title,
     summary: [
       t('tools:budget.amountsIn', { currency: budget.currency }),
-      t('messages:reports.count.shootDay', { count: days.shoot }),
+      t('messages:reports.count.shootDay', { count: shown(days.shoot) }),
     ].join(' · '),
     columns,
     numberFormat: { minimumFractionDigits: digits, maximumFractionDigits: digits },
@@ -349,7 +392,7 @@ export function topSheet(budget: Budget, days: BudgetDays): ReportTable {
 export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
   const totals = budgetTotals(budget, days);
   // Counts are text: the table's number format is the currency's.
-  const plain = (n: number) => String(n);
+  const plain = (n: number) => String(shown(n));
   const rows: ReportTable['rows'] = [];
   for (const s of totals.sections) {
     if (s.accounts.length === 0) continue;

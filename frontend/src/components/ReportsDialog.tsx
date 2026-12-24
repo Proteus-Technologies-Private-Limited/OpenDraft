@@ -15,6 +15,7 @@ import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '..
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
+import { readOtherEpisodes } from '../services/otherEpisodes';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 
 interface Props {
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'projects']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
   const choices = useMemo<ReportChoice[]>(() => {
@@ -58,7 +59,15 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
         key: `builtin:${r.id}`,
         label: r.label,
         description: r.description,
-        build: (part) => r.build(input(part)),
+        build: async (part) => {
+          const asked = input(part);
+          if (!asked.budget || !r.id.startsWith('budget')) return r.build(asked);
+          // Another episode's schedule can have this script's scenes on it.
+          const { scriptId, scripts, unread } = await readOtherEpisodes();
+          const table = r.build({ ...asked, scriptId: scriptId ?? undefined, otherEpisodes: scripts });
+          return unread.length
+            ? { ...table, summary: [table.summary, t('projects:seriesReports.leftOut', { titles: unread.join(', ') })].filter(Boolean).join(' · ') } : table;
+        },
         parts: r.parts ? () => r.parts!(input()) : undefined,
       };
     });
@@ -70,7 +79,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return [...builtIn, ...fromPlugins];
-  }, [editor]);
+  }, [editor, t]);
 
   return (
     <ReportBrowser

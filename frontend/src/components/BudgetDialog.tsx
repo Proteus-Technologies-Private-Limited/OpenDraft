@@ -5,9 +5,10 @@
  * production, post-production and other, each opening to its lines, with the
  * running total on top. Lines can be added from the script's characters,
  * locations and tagged items, and can take their days from the Shooting
- * Schedule. Exports the top sheet, or every line, as CSV or PDF.
+ * Schedule; in a project, the other episodes' schedules count too, and another
+ * episode's budget can be the starting point. Exports the top sheet, or every line, as CSV or PDF.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaChevronDown, FaChevronRight, FaTimes } from 'react-icons/fa';
@@ -20,11 +21,13 @@ import { activeTimingOptions } from '../utils/scriptTiming';
 import { scheduleScenes } from '../utils/scriptReports';
 import { layOutSchedule } from '../utils/shootingSchedule';
 import { castOrder } from '../utils/callSheet';
+import { ownEpisodeDays } from '../utils/seriesBudget';
+import { readOtherEpisodes, type OtherEpisodes } from '../services/otherEpisodes';
 import { saveReport } from '../utils/reportExport';
 import { confirmAction } from '../utils/confirmAction';
 import { uuid } from '../utils/uuid';
 import {
-  accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_UNITS, budgetDays, budgetDetail, budgetTotals, followChoices,
+  accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_UNITS, budgetDetail, budgetForScript, budgetTotals, followChoices,
   formatMoney, lineQuantity, linesToAdd, newBudgetLine, sectionName, startingBudget, topSheet,
   type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetLine, type BudgetScript,
   type BudgetSourceKind, type BudgetUnit,
@@ -50,7 +53,7 @@ const NumberBox: React.FC<{ value: number; label: string; min?: number; onChange
 const SCRIPT_KINDS: BudgetSourceKind[] = ['cast', 'location', 'tag'];
 
 const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ editor, onClose }) => {
-  const { t, i18n } = useTranslation(['tools', 'common']);
+  const { t, i18n } = useTranslation(['tools', 'common', 'projects']);
   const saved = useEditorStore((s) => s.budget);
   const setBudget = useEditorStore((s) => s.setBudget);
   const schedule = useEditorStore((s) => s.shootingSchedule);
@@ -60,6 +63,20 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [everyLine, setEveryLine] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** The project's other episodes; null while they are being read. */
+  const [others, setOthers] = useState<OtherEpisodes | null>(null);
+  const [reading, setReading] = useState({ done: 0, total: 0 });
+
+  useEffect(() => {
+    let cancelled = false;
+    readOtherEpisodes((done, total) => { if (!cancelled) setReading({ done, total }); })
+      .catch((err): OtherEpisodes => {
+        console.error('[budget] could not list the project\'s scripts', err);
+        return { scriptId: null, scripts: [], unread: [] };
+      })
+      .then((found) => { if (!cancelled) setOthers(found); });
+    return () => { cancelled = true; };
+  }, []);
 
   const budget = useMemo(() => saved ?? startingBudget(), [saved]);
   const { days, script } = useMemo((): { days: BudgetDays; script: BudgetScript } => {
@@ -70,14 +87,16 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     }) : [];
     const laidOut = layOutSchedule(schedule, scenes).days;
     return {
-      days: budgetDays(laidOut),
+      days: ownEpisodeDays(others?.scriptId, schedule, scenes, others?.scripts ?? []),
       script: {
         cast: [...castOrder(laidOut), ...scenes.flatMap((scene) => scene.cast)],
         locations: scenes.map((scene) => scene.location),
         tags: tags.map((tag) => ({ categoryId: tag.categoryId, name: tag.name || tag.text || '' })),
       },
     };
-  }, [doc, schedule, tags]);
+  }, [doc, schedule, tags, others]);
+  // Part of a day is another episode's; the margin is for thirds that add up to a whole.
+  const sharesDays = [days.shoot, ...days.work.values(), ...days.location.values()].some((n) => Math.abs(n - Math.round(n)) > 1e-6);
   const totals = useMemo(() => budgetTotals(budget, days), [budget, days]);
   const money = (n: number) => formatMoney(n, budget.currency);
 
@@ -112,6 +131,14 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     const before = current();
     linesToAdd(before, script, kind).forEach(({ accountId }) => show(accountId, true));
     setBudget(addScriptLines(before, script, kind));
+  };
+
+  const budgeted = (others?.scripts ?? []).filter((s) => s.budget);
+  const startFrom = async (id: string) => {
+    const from = budgeted.find((s) => s.scriptId === id);
+    if (!from?.budget) return;
+    const ask = [t('budget.startFromConfirm', { title: from.title }), ...(saved ? [t('budget.startFromReplaces')] : [])].join('\n\n');
+    if (await confirmAction(ask)) setBudget(budgetForScript(from.budget, script));
   };
 
   const exportAs = async (kind: 'csv' | 'pdf') => {
@@ -228,6 +255,14 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               <NumberBox className="budget-count" value={budget.contingency} min={0} label={t('budget.contingencyPercent')}
                 onChange={(contingency) => edit({ contingency })} />
             </label>
+            {budgeted.length > 0 && (
+              <label>{t('budget.startFrom')}
+                <select className="budget-currency" value="" onChange={(e) => void startFrom(e.target.value)}>
+                  <option value="">{t('budget.chooseEpisode')}</option>
+                  {budgeted.map((s) => <option key={s.scriptId} value={s.scriptId}>{s.title}</option>)}
+                </select>
+              </label>
+            )}
             <div className="budget-from-script" role="group" aria-label={t('budget.fromScript')}>
               <span>{t('budget.fromScript')}</span>
               {SCRIPT_KINDS.map((kind) => {
@@ -240,6 +275,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               })}
             </div>
           </div>
+          {!others && reading.total > 0 && <p className="budget-intro" role="status">{t('projects:seriesReports.loading', reading)}</p>}
+          {!!others?.unread.length && <p className="reports-error">{t('projects:seriesReports.leftOut', { titles: others.unread.join(', ') })}</p>}
+          {sharesDays && <p className="budget-intro budget-shared">{t('budget.sharedDays')}</p>}
           {totals.sections.map((s) => (
             <section key={s.section} className="budget-section" aria-labelledby={`budget-section-${s.section}`}>
               <div className="budget-section-head">
@@ -261,8 +299,8 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           <div className="budget-grand"><dt>{t('budget.grandTotal')}</dt><dd>{money(totals.total)}</dd></div>
         </dl>
         <div className="dialog-footer">
-          <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
-          <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || !doc || !others} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || !doc || !others} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
           <label className="budget-every-line">
             <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
           </label>

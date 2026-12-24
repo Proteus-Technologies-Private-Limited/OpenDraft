@@ -232,6 +232,8 @@ export interface ScheduleScene {
   cast: string[];
   /** The title of the episode it is from, when that is not the script the schedule is in. */
   episode?: string;
+  /** That episode's script. */
+  scriptId?: string;
 }
 
 /** A scene's number, with its episode when it is from another script. */
@@ -277,7 +279,7 @@ export function layOutSchedule(days: ShootDay[], scenes: ScheduleScene[]): { day
 
 const episodeStrip = (s: EpisodeScene): ScheduleScene => ({
   uid: null, number: s.number, heading: s.heading, location: s.location, timeOfDay: s.timeOfDay,
-  prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode,
+  prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode, scriptId: s.scriptId,
 });
 
 /**

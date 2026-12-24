@@ -771,7 +771,12 @@
       "insurance": "Sigorta",
       "legal": "Hukuk ve muhasebe",
       "general": "Ofis ve çeşitli"
-    }
+    },
+    "startFrom": "Başka bir bölümün bütçesinden başla",
+    "chooseEpisode": "Bir bölüm seçin…",
+    "startFromConfirm": "“{{title}}” bütçesinin hesapları, satırları ve ücretleri kopyalansın mı? Bu senaryoda olmayan oyuncular, mekânlar ve etiketli öğeler alınmaz.",
+    "startFromReplaces": "Bu, buradaki bütçenizin yerini alır.",
+    "sharedDays": "Bazı çekim günleri başka bölümlerle ortak. Her bölüm, sayfa sayısına göre kendi payını sayar."
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",
