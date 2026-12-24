@@ -1,4 +1,5 @@
 name: Preview check
+permissions: { contents: read }
 on:
   push:
     branches: [sg/project-thread-chuqzy]
