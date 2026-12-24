@@ -435,6 +435,8 @@
     "clearRevisionMarks": "Clear Revision Marks…",
     "revisionSettings": "Revision Settings…",
     "revisionSettingsTip": "The revision mark, a mark for each revision, and colored pages",
+    "revisionCoverSheet": "Revision Cover Sheet…",
+    "revisionCoverSheetTip": "A memo for each revision color: its changed pages, new scenes and omitted scenes, as a PDF",
     "showSceneNumbers": "Show Scene Numbers",
     "lockSceneNumbers": "Lock Scene Numbers",
     "omitScene": "Omit Scene",

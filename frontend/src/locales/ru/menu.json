@@ -445,6 +445,8 @@
     "clearRevisionMarks": "Снять отметки редакций…",
     "revisionSettings": "Настройки редакций…",
     "revisionSettingsTip": "Отметка редакции, отметка для каждой редакции и цветные страницы",
+    "revisionCoverSheet": "Титульный лист редакции…",
+    "revisionCoverSheetTip": "Записка для каждого цвета редакции: изменённые страницы, новые и исключённые сцены, в PDF",
     "showSceneNumbers": "Показывать номера сцен",
     "lockSceneNumbers": "Зафиксировать номера сцен",
     "omitScene": "Исключить сцену",

@@ -98,8 +98,32 @@
     "perRevision": "Mark for each revision",
     "perRevisionHelp": "Leave a revision blank to use the mark above. A line carrying more than one revision shows the latest one’s mark.",
     "markFor": "Mark for the {{color}} revision",
+    "sequence": "Color order",
+    "sequenceStandard": "Standard: … Cherry, Tan, Double White, Double Blue …",
+    "sequenceClassic": "Classic: … Cherry, 2nd Blue, 2nd Pink, 2nd Yellow, 2nd Green",
+    "sequenceHelp": "The order Next Revision Color goes in. Scripts that were already being revised keep the classic order; colors already used keep their names either way.",
     "colorPages": "Print revised pages on colored paper",
-    "colorPagesHelp": "PDF and Print tint each revised page in its latest revision’s color, so it can be told apart without colored stock."
+    "colorPagesHelp": "PDF and Print tint each revised page in its latest revision’s color, so it can be told apart without colored stock.",
+    "cover": {
+      "title": "Revision Cover Sheet",
+      "help": "Lists the pages, new scenes and omitted scenes in each revision, to send out on top of the revised pages.",
+      "loading": "Laying out the pages…",
+      "empty": "This script has no revision marks yet. They are added while Revision Mode is on.",
+      "revision": "Revision",
+      "all": "All revisions",
+      "heading": "{{color}} Revision",
+      "date": "Date",
+      "datePrinted": "Date: {{date}}",
+      "pages": "Revised pages",
+      "newScenes": "New scenes",
+      "omittedScenes": "Omitted scenes",
+      "none": "None",
+      "notes": "Note to include (optional)",
+      "notesHeading": "Notes",
+      "export": "Export PDF",
+      "failed": "Could not make the cover sheet: {{message}}",
+      "untitled": "Untitled"
+    }
   },
   "moresContds": {
     "title": "Mores & Continueds",

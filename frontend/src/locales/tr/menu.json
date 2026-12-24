@@ -435,6 +435,8 @@
     "clearRevisionMarks": "Revizyon işaretlerini temizle…",
     "revisionSettings": "Revizyon ayarları…",
     "revisionSettingsTip": "Revizyon işareti, her revizyon için bir işaret ve renkli sayfalar",
+    "revisionCoverSheet": "Revizyon kapak sayfası…",
+    "revisionCoverSheetTip": "Her revizyon rengi için bir not: değişen sayfalar, yeni ve çıkarılan sahneler, PDF olarak",
     "showSceneNumbers": "Sahne numaralarını göster",
     "lockSceneNumbers": "Sahne numaralarını kilitle",
     "omitScene": "Sahneyi çıkar",

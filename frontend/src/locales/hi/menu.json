@@ -435,6 +435,8 @@
     "clearRevisionMarks": "रिविज़न मार्क हटाएँ…",
     "revisionSettings": "रिविज़न सेटिंग्स…",
     "revisionSettingsTip": "रिविज़न मार्क, हर रिविज़न का मार्क और रंगीन पेज",
+    "revisionCoverSheet": "संशोधन कवर शीट…",
+    "revisionCoverSheetTip": "हर संशोधन रंग के लिए एक मेमो: बदले पन्ने, नए दृश्य और हटाए गए दृश्य, PDF में",
     "showSceneNumbers": "सीन नंबर दिखाएँ",
     "lockSceneNumbers": "सीन नंबर लॉक करें",
     "omitScene": "सीन OMIT करें",

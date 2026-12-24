@@ -9,7 +9,7 @@
  * list — the order a production issues them in.
  */
 import {
-  REVISION_COLORS, DEFAULT_REVISION_MARK, DEFAULT_REVISION_SETTINGS, cleanMark, findRevisionColor,
+  REVISION_COLORS, DEFAULT_REVISION_MARK, cleanMark, findRevisionColor,
   type RevisionSettings,
 } from '../editor/revisionColors';
 
@@ -25,19 +25,15 @@ export interface FDXRevisionImport {
   colors: string[];
 }
 
-/** "Blue Rev.", "Blue Revision", "2nd Blue", "BLUE" → "Blue" / "2nd Blue". */
+/** "Blue Rev.", "Blue Revision", "Second Blue", "BLUE" → "Blue" / "2nd Blue". */
 export function colorFromRevisionName(name: string): string | null {
   const cleaned = name
     .replace(/\b(rev(ision)?s?)\.?/gi, '')
     .replace(/\bpages?\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const direct = findRevisionColor(cleaned);
-  if (direct) return direct.name;
-  // "Second Blue", "Double Pink" — the 2nd round under another name.
-  const second = /^(second|2nd|double)\s+(.+)$/i.exec(cleaned);
-  if (second) return findRevisionColor(`2nd ${second[2]}`)?.name ?? null;
-  return null;
+  // findRevisionColor also reads "Second Blue" as 2nd Blue and "Dbl. Tan" as Double Tan.
+  return findRevisionColor(cleaned)?.name ?? null;
 }
 
 function rgbOf(hex: string): [number, number, number] | null {
@@ -119,8 +115,9 @@ export function parseFDXRevisions(xmlDoc: Pick<Document, 'getElementsByTagName'>
     colorById,
     mode: block.getAttribute('RevisionMode') === 'Yes',
     color: (activeId && colorById.get(activeId)) || null,
+    // No `sequence`: the order is worked out from the colours when the script
+    // is read (readRevisionState), the same way as for a saved script.
     settings: {
-      ...DEFAULT_REVISION_SETTINGS,
       markChar,
       marks: perRevision,
       colorPages: block.getAttribute('ShowPageColor') === 'Yes',

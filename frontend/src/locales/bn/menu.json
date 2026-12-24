@@ -435,6 +435,8 @@
     "clearRevisionMarks": "রিভিশন চিহ্ন মুছুন…",
     "revisionSettings": "রিভিশন সেটিংস…",
     "revisionSettingsTip": "রিভিশন চিহ্ন, প্রতিটি রিভিশনের জন্য একটি চিহ্ন, এবং রঙিন পৃষ্ঠা",
+    "revisionCoverSheet": "সংশোধন কভার শিট…",
+    "revisionCoverSheetTip": "প্রতিটি সংশোধন রঙের জন্য একটি মেমো: পরিবর্তিত পৃষ্ঠা, নতুন ও বাদ দেওয়া দৃশ্য, PDF হিসেবে",
     "showSceneNumbers": "সিন নম্বর দেখান",
     "lockSceneNumbers": "সিন নম্বর লক করুন",
     "omitScene": "সিন বাদ দিন",

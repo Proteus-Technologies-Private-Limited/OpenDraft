@@ -182,10 +182,13 @@
     "buff": "Bege",
     "salmon": "Salmão",
     "cherry": "Cereja",
+    "tan": "Castanho-claro",
     "secondBlue": "2ª azul",
     "secondPink": "2ª rosa",
     "secondYellow": "2ª amarela",
-    "secondGreen": "2ª verde"
+    "secondGreen": "2ª verde",
+    "double": "{{color}} dupla",
+    "triple": "{{color}} tripla"
   },
   "blocked": {
     "formatCompatibility": "Sugestões de formatação exigem um servidor e clientes de colaboração compatíveis. As sugestões de texto continuam disponíveis.",

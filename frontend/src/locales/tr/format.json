@@ -98,8 +98,32 @@
     "perRevision": "Her revizyon için işaret",
     "perRevisionHelp": "Yukarıdaki işareti kullanmak için bir revizyonu boş bırakın. Birden fazla revizyon taşıyan satırda en son revizyonun işareti görünür.",
     "markFor": "{{color}} revizyonu için işaret",
+    "sequence": "Renk sırası",
+    "sequenceStandard": "Standart: … Vişne, Ten rengi, Beyaz (2. tur), Mavi (2. tur) …",
+    "sequenceClassic": "Klasik: … Vişne, 2. mavi, 2. pembe, 2. sarı, 2. yeşil",
+    "sequenceHelp": "Sonraki Revizyon Rengi'nin izlediği sıra. Zaten revize edilen senaryolar klasik sırayı korur; kullanılmış renkler her iki durumda da adlarını korur.",
     "colorPages": "Revize sayfaları renkli kâğıda yazdır",
-    "colorPagesHelp": "PDF ve Yazdır, her revize sayfayı en son revizyonunun renginde boyar; böylece renkli kâğıt olmadan da ayırt edilebilir."
+    "colorPagesHelp": "PDF ve Yazdır, her revize sayfayı en son revizyonunun renginde boyar; böylece renkli kâğıt olmadan da ayırt edilebilir.",
+    "cover": {
+      "title": "Revizyon kapak sayfası",
+      "help": "Her revizyondaki sayfaları, yeni sahneleri ve çıkarılan sahneleri listeler; revize sayfaların üstüne konur.",
+      "loading": "Sayfalar düzenleniyor…",
+      "empty": "Bu senaryoda henüz revizyon işareti yok. İşaretler Revizyon Modu açıkken eklenir.",
+      "revision": "Revizyon",
+      "all": "Tüm revizyonlar",
+      "heading": "{{color}} revizyonu",
+      "date": "Tarih",
+      "datePrinted": "Tarih: {{date}}",
+      "pages": "Revize sayfalar",
+      "newScenes": "Yeni sahneler",
+      "omittedScenes": "Çıkarılan sahneler",
+      "none": "Yok",
+      "notes": "Eklenecek not (isteğe bağlı)",
+      "notesHeading": "Notlar",
+      "export": "PDF olarak dışa aktar",
+      "failed": "Kapak sayfası oluşturulamadı: {{message}}",
+      "untitled": "Adsız"
+    }
   },
   "moresContds": {
     "title": "(MORE) ve (CONT'D)",

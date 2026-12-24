@@ -440,6 +440,8 @@
     "clearRevisionMarks": "Remover marcas de revisão…",
     "revisionSettings": "Configurações de revisão…",
     "revisionSettingsTip": "A marca de revisão, uma marca para cada revisão e páginas coloridas",
+    "revisionCoverSheet": "Folha de rosto da revisão…",
+    "revisionCoverSheetTip": "Um memorando para cada cor de revisão: páginas alteradas, cenas novas e cenas omitidas, em PDF",
     "showSceneNumbers": "Mostrar números de cena",
     "lockSceneNumbers": "Travar números de cena",
     "omitScene": "Omitir cena",

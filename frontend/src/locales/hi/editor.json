@@ -181,10 +181,13 @@
     "buff": "बफ़",
     "salmon": "सैल्मन",
     "cherry": "चेरी",
+    "tan": "टैन",
     "secondBlue": "दूसरा नीला",
     "secondPink": "दूसरा गुलाबी",
     "secondYellow": "दूसरा पीला",
-    "secondGreen": "दूसरा हरा"
+    "secondGreen": "दूसरा हरा",
+    "double": "दूसरा {{color}}",
+    "triple": "तीसरा {{color}}"
   },
   "blocked": {
     "formatCompatibility": "फ़ॉर्मैटिंग सुझावों के लिए संगत कोलैबोरेशन सर्वर और क्लाइंट चाहिए। टेक्स्ट सुझाव अब भी उपलब्ध हैं।",

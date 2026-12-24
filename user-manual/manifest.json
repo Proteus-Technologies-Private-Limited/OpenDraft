@@ -1,5 +1,5 @@
 {
-  "version": "c2e0a18452e95a28",
+  "version": "f4f1e387576b764a",
   "pages": [
     {
       "slug": "index.html",
@@ -131,7 +131,7 @@
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "e99c8642fb8d0d27"
+      "hash": "f17f859654223e04"
     },
     {
       "slug": "projects.html",

@@ -727,6 +727,13 @@ export function mergeKeptMetadata(
   for (const key of SAVE_METADATA_KEYS) {
     if (merged[key] === undefined && library[key] !== undefined) merged[key] = library[key];
   }
+  // An .fdx carries the revision marks but not the colour order. Without the
+  // library's, a script would go back to the order its colours suggest.
+  const fileRevisions = merged._revisionSettings as { sequence?: unknown } | null | undefined;
+  const librarySequence = (library._revisionSettings as { sequence?: unknown } | null | undefined)?.sequence;
+  if (fileRevisions && typeof fileRevisions === 'object' && fileRevisions.sequence === undefined && librarySequence !== undefined) {
+    merged._revisionSettings = { ...fileRevisions, sequence: librarySequence };
+  }
   return merged;
 }
 
