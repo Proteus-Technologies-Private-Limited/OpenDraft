@@ -1,8 +1,9 @@
-// From an open script: File → Export → Submission Package…, fill it in, save.
+// From an open script: File → Export → Submissions and Pitch → Submission Package…, fill it in, save.
 // window.__qaAnon = true for an anonymous package.
 const out = {};
 await QA.menu('File');
 await QA.click('.menu-dropdown [role=menuitem]', 'Export');
+await QA.click('.menu-dropdown [role=menuitem]', 'Submissions and Pitch');
 await QA.click('.menu-dropdown [role=menuitem]', 'Submission Package');
 await QA.sleep(1000);
 const d = await QA.waitFor(() => QA.dialog());

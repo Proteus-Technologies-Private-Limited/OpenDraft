@@ -57,7 +57,7 @@ Every field except `id`, `name` and `version` is optional.
 | `routes` | A new page, or a replacement for a built-in page (`override: true`) | `PluginRouteEntry` |
 | `editorExtensions` | TipTap extensions added to the screenplay editor | TipTap `Extension` / `Node` / `Mark` |
 | `importers` | A file format in every import path; a built-in format always wins | `PluginImporter` → `PluginImportResult` |
-| `exporters` | A format under File → Export | `PluginExporter` |
+| `exporters` | A format under File → Export → Add-ons | `PluginExporter` |
 | `reports` | A table in Tools → Analytics → Reports, with CSV/PDF export | `PluginReport` → `ReportTable` |
 | `sceneActions` | Buttons in Scene Details, per scene or per shot, with an optional preview | `PluginSceneAction`, `PluginSceneBrief` |
 | `grammarProviders` | Extra writing suggestions next to the built-in rules | `GrammarProvider` → `GrammarIssue[]` |
@@ -325,7 +325,7 @@ calls. A host with its own registration module forwards to it.
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |
-| `exporters` | `components/MenuBar.tsx` (File → Export) | return `Uint8Array` or `string`; core handles the save dialog |
+| `exporters` | `components/MenuBar.tsx` (File → Export → Add-ons) | return `Uint8Array` or `string`; core handles the save dialog |
 | `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free; a wide table sets `repeatColumns` to the leading columns that identify a row, and its PDF is split into sections that repeat them instead of being squeezed onto one page; `rowImages` (a URL or `null` per row) puts a thumbnail before each row in the preview and the PDF |
 | `sceneActions` | `components/SceneDetailsPanel.tsx` | `run`, `available` and `preview` get a `PluginSceneActionContext` |
 | `grammarProviders` | the grammar extension in the editor | positions are ProseMirror positions offset by `baseOffset`; respect the `AbortSignal` |

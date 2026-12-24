@@ -114,8 +114,8 @@ A complete list of features in OpenDraft.
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
-- **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Breakdown Sheets…)
-- **Dialogue List and Dubbing Pack** -- Every line with timecodes at the programme's frame rate, a glossary of names with pronunciations, and an as-recorded script for the dubbing studio to fill in, as an Excel workbook; the dialogue list also as W3C DAPT (File → Export → Dialogue List and Dubbing Pack…)
+- **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Story and Production → Breakdown Sheets…)
+- **Dialogue List and Dubbing Pack** -- Every line with timecodes at the programme's frame rate, a glossary of names with pronunciations, and an as-recorded script for the dubbing studio to fill in, as an Excel workbook; the dialogue list also as W3C DAPT (File → Export → Subtitles, Captions and Dubbing → Dialogue List and Dubbing Pack…)
 
 ## Production Output
 
