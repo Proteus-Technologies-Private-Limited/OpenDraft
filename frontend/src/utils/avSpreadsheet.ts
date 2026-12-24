@@ -56,7 +56,7 @@ export function avDocumentToCsv(doc: JSONContent | null | undefined): string {
 // ── XLSX ───────────────────────────────────────────────────────────────────
 
 /** Escape text for XML content. */
-function xmlEscape(s: string): string {
+export function xmlEscape(s: string): string {
   return String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -153,6 +153,12 @@ export function safeSheetName(name: string, fallback: string): string {
   return (cleaned || fallback).slice(0, 31);
 }
 
+/** One sheet of a workbook: its tab name and its cells, header row first. */
+export interface XlsxSheet {
+  name: string;
+  grid: readonly (readonly string[])[];
+}
+
 /**
  * Build an `.xlsx` for every AV body in the document, one sheet each.
  *
@@ -165,18 +171,29 @@ export async function avDocumentToXlsx(
 ): Promise<Blob | null> {
   const bodies = extractAvBodies(doc);
   if (!bodies.length) return null;
+  return sheetsToXlsx(bodies.map((body, i) => ({
+    name: safeSheetName(bodies.length === 1 ? (opts?.sheetName || 'AV Script') : `AV ${i + 1}`, `AV ${i + 1}`),
+    grid: avBodyToGrid(body),
+  })));
+}
 
+/** Build an `.xlsx` of text cells, one sheet per grid. */
+export async function sheetsToXlsx(sheets: readonly XlsxSheet[]): Promise<Blob> {
   const zip = new JSZip();
   const names: string[] = [];
 
-  bodies.forEach((body, i) => {
-    const base = bodies.length === 1 ? (opts?.sheetName || 'AV Script') : `AV ${i + 1}`;
-    let name = safeSheetName(base, `AV ${i + 1}`);
-    // Excel refuses a workbook with duplicate sheet names.
+  sheets.forEach((sheet, i) => {
+    const fallback = `Sheet ${i + 1}`;
+    let name = safeSheetName(sheet.name, fallback);
+    // Excel refuses a workbook with duplicate sheet names, whatever their case.
+    const taken = (n: string) => names.some((other) => other.toLowerCase() === n.toLowerCase());
     let n = 2;
-    while (names.includes(name)) name = safeSheetName(`${base} ${n++}`, `AV ${i + 1}`);
+    while (taken(name)) {
+      const suffix = ` ${n++}`;
+      name = safeSheetName(sheet.name, fallback).slice(0, 31 - suffix.length) + suffix;
+    }
     names.push(name);
-    zip.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(avBodyToGrid(body)));
+    zip.file(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sheet.grid));
   });
 
   const sheetEntries = names

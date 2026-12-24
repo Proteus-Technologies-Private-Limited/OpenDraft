@@ -4130,6 +4130,12 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .coverage-grid td label { display: flex; align-items: center; justify-content: center; min-height: 30px; cursor: pointer; }
 .coverage-texts { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
+/* File → Export → Dialogue List and Dubbing Pack… */
+.dubbing-dialog { width: min(640px, 96vw); }
+.dubbing-parts { border: 0; margin: 0 0 16px; padding: 0; }
+.dubbing-hint { display: block; margin-top: 2px; font-size: 12px; color: var(--fd-text-muted); }
+.dubbing-dapt { margin: 14px 0 0; }
+
 /* Tools → Character Name Ideas… */
 .name-ideas-note, .name-ideas-source { margin: 0; color: var(--fd-text-muted); font-size: 12px; }
 .name-ideas-dialog { width: min(520px, 94vw); }

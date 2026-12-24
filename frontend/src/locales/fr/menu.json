@@ -242,7 +242,9 @@
     "exportPlainText": "Texte brut (.txt)",
     "exportWebPage": "Page web (.html)",
     "exportBook": "Livre (EPUB ou PDF pour l'impression)…",
-    "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer"
+    "exportBookTip": "Publier ce manuscrit en livre numérique ou en PDF prêt à imprimer",
+    "exportDubbing": "Liste des dialogues et dossier de doublage…",
+    "exportDubbingTip": "Chaque réplique avec ses timecodes, un glossaire des noms et un script à enregistrer, pour le sous-titrage et le doublage"
   },
   "edit": {
     "edit": "Édition",
