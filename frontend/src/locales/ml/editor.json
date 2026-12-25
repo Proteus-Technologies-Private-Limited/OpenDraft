@@ -114,6 +114,8 @@
     "capitalizeWords": "ഓരോ വാക്കിന്റെയും ആദ്യ അക്ഷരം വലിയക്ഷരം",
     "font": "ഫോണ്ട്...",
     "sceneProperties": "സീൻ പ്രോപ്പർട്ടികൾ...",
+    "aboutStoryElement": "{{name}} സംബന്ധിച്ച്…",
+    "storyElement": "കഥാ ഘടകം കാണിക്കുക",
     "character": "കഥാപാത്രം",
     "characterProfile": "കഥാപാത്ര പ്രൊഫൈൽ...",
     "renameCharacter": "കഥാപാത്രത്തിന്റെ പേര് മാറ്റുക...",

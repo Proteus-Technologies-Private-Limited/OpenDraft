@@ -124,6 +124,36 @@ export function serializeSelection(editor: Editor): { html: string; text: string
   };
 }
 
+/** What reached the clipboard: the formatted text, only its words, or nothing. */
+export type CopiedAs = 'formatted' | 'plain' | null;
+
+/** Write both flavours with the async clipboard API, or the plain one where that is all it takes. */
+export async function writeRichClipboard(html: string, text: string): Promise<CopiedAs> {
+  try {
+    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        }),
+      ]);
+      return 'formatted';
+    }
+  } catch (err) {
+    console.warn('[clipboard] rich copy failed, falling back to plain text:', err);
+  }
+
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return 'plain';
+    }
+  } catch (err) {
+    console.warn('[clipboard] plain-text copy failed, falling back to execCommand:', err);
+  }
+  return null;
+}
+
 /**
  * Put both flavours on the clipboard, degrading rather than failing.
  *
@@ -133,29 +163,7 @@ export function serializeSelection(editor: Editor): { html: string; text: string
  * browser that never lost the selection in the first place.
  */
 export async function writeClipboard(html: string, text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'text/html': new Blob([html], { type: 'text/html' }),
-          'text/plain': new Blob([text], { type: 'text/plain' }),
-        }),
-      ]);
-      return true;
-    }
-  } catch (err) {
-    console.warn('[clipboard] rich copy failed, falling back to plain text:', err);
-  }
-
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch (err) {
-    console.warn('[clipboard] plain-text copy failed, falling back to execCommand:', err);
-  }
-
+  if (await writeRichClipboard(html, text)) return true;
   try {
     return document.execCommand('copy');
   } catch (err) {

@@ -318,6 +318,20 @@
         "finish": "Fim"
       }
     },
+    "conflicts": {
+      "label": "Conflitos do plano de filmagem",
+      "description": "Dias de filmagem em datas em que o elenco ou a equipe não está disponível, e pessoas que trabalham em dois dias com a mesma data",
+      "summary": "Conflitos: {{number}} · Dias sem data para verificar: {{undated}}",
+      "unavailable": "Não disponível",
+      "doubleBooked": "Dois dias com a mesma data",
+      "undated": "Sem data para verificar",
+      "columns": {
+        "problem": "Problema",
+        "person": "Pessoa",
+        "role": "Papel",
+        "details": "Detalhes"
+      }
+    },
     "breakdown": {
       "label": "Relatório de decupagem",
       "description": "Objetos de cena, figurinos, veículos e mais, marcados, com suas cenas",
@@ -355,6 +369,18 @@
         "day": "Dia",
         "costumes": "Figurino (cena)",
         "check": "A verificar"
+      }
+    },
+    "characterAges": {
+      "label": "Idades dos personagens",
+      "description": "A idade de cada personagem em cada cena, pela data de nascimento e pela data da cena",
+      "summary": "Personagens: {{characters}} · Sem data de nascimento: {{without}} · Cenas sem data: {{undated}}",
+      "notBorn": "Ainda não nasceu",
+      "aged": "Idade: {{age}}",
+      "noDate": "(sem data)",
+      "columns": {
+        "born": "Nascimento",
+        "storyDate": "Data na história"
       }
     },
     "shotList": {
@@ -718,6 +744,7 @@
     "noElevenLabsVoice": "Nenhuma voz da ElevenLabs está selecionada.",
     "noVoice": "Nenhuma voz está selecionada.",
     "geminiNoAudio": "O Gemini não retornou áudio para esta linha.",
+    "openaiReworded": "A OpenAI não leu esta linha como está escrita. Pule a linha ou escolha outro provedor de vozes.",
     "azureNoAudio": "O Azure Speech não retornou áudio.",
     "audioNoStart": "O áudio de {{provider}} não começou a tocar. Este navegador pode não ser compatível com o formato.",
     "audioNoPlay": "Não foi possível reproduzir o áudio de {{provider}}.",
@@ -726,6 +753,9 @@
     "kokoroUnknown": "erro desconhecido",
     "backgroundStopped": "Não foi possível continuar a leitura. Verifique a voz do sistema e tente novamente.",
     "systemStopped": "O mecanismo de fala do sistema parou de responder: {{message}}"
+  },
+  "schedulingExport": {
+    "lettersChanged": "O arquivo de cronograma não aceita algumas letras deste roteiro, que perderam o acento ou viraram “?”. Confira os nomes depois de importar."
   },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: folha de decupagem",

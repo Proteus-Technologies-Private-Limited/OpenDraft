@@ -1,4 +1,5 @@
 import type { AltTextMap } from '../utils/altText';
+import type { BibleEntry } from '../utils/storyBible';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { getApiBase, getCollabWsUrl } from '../config';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -202,6 +203,11 @@ export interface ProjectProperties {
   manager_contact: string;
   submissions: SubmissionEntry[];
   dictionary_words?: string[];
+  /**
+   * The Story Bible entries every script in the project shares (utils/seriesBible).
+   * Written only by projectApi.changeStoryBible. Absent from a server that cannot keep them.
+   */
+  story_bible?: BibleEntry[];
   /**
    * Folder on disk this project's scripts are saved to, desktop only
    * (issue #135). Absent or '' = the project lives in the library only.

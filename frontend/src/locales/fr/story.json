@@ -667,6 +667,7 @@
       "description": "Description",
       "gender": "Genre",
       "age": "Âge",
+      "birthDate": "Date de naissance",
       "role": "Rôle",
       "backstory": "Passé",
       "arc": "Arc du personnage",
@@ -793,6 +794,7 @@
     "removeTraitTitle": "Retirer le champ",
     "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?",
     "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît.",
+    "birthDateHint": "L’année suffit. Les scènes datées affichent alors son âge.",
     "interview": {
       "help": "Ajoutez une série de questions, puis répondez comme le ferait le personnage.",
       "add": "Ajouter des questions :",
@@ -866,6 +868,12 @@
     "storyDayPlaceholder": "p. ex. JOUR 1, NUIT 1",
     "storyDaySame": "Comme avant : {{day}}",
     "storyDayNext": "Suivant : {{day}}",
+    "storyDate": "Date dans l’histoire",
+    "storyDatePlaceholder": "p. ex. 1994 ou 1994-06-12",
+    "storyDateHint": "Pour l’âge des personnages. Les scènes suivantes l’utilisent aussi, jusqu’à ce que l’une ait sa propre date.",
+    "storyDateHeading": "{{date}}, d’après l’en-tête de scène",
+    "storyDateScene": "{{date}}, comme dans la scène {{scene}}",
+    "storyDateInvalid": "Écrivez la date sous forme d’année, d’année et mois, ou de date complète, p. ex. 1994, 1994-06 ou 1994-06-12",
     "location": "Décor",
     "noLocation": "L’intitulé de scène n’indique aucun décor.",
     "locationNotRecorded": "Pas encore dans les fiches décors.",
@@ -1413,8 +1421,44 @@
       "rule": "Règles",
       "event": "Histoire et événements",
       "lore": "Univers",
+      "secret": "Secrets",
       "research": "Recherches",
       "other": "Autres"
+    },
+    "knows": {
+      "title": "Qui le sait",
+      "none": "Personne n’est encore indiqué.",
+      "add": "Ajouter un personnage…",
+      "start": "Dès le début",
+      "learns": "Où {{name}} l’apprend",
+      "remove": "Retirer {{name}}",
+      "somewhere": "Quelque part dans {{title}}",
+      "missing": "{{place}} (introuvable)",
+      "speaksEarly": "{{name}} en parle déjà dans {{place}}",
+      "tooSoon": "En parle avant de l’apprendre",
+      "gone": "Scène introuvable",
+      "notListed": "N’est pas indiqué comme le sachant"
+    },
+    "series": {
+      "title": "Bible de la série",
+      "empty": "Aucune entrée partagée pour l’instant. Celles que vous ajoutez ici apparaissent dans la bible de l’histoire de tous les scénarios de ce projet.",
+      "shared": "Partagée avec tout le projet",
+      "keepIn": "Conserver dans",
+      "thisScript": "Ce scénario",
+      "wholeProject": "Tous les scénarios du projet",
+      "saveFailed": "Impossible d’enregistrer les entrées partagées dans le projet.",
+      "unsupported": "Le serveur de ce projet est trop ancien pour conserver des entrées partagées. Rien n’a été modifié.",
+      "loadFailed": "Impossible de lire les entrées partagées du projet.",
+      "ownerOnly": "Seul le propriétaire du projet peut modifier les entrées partagées.",
+      "confirmDelete": "Supprimer « {{name}} » de tous les scénarios du projet ?"
+    },
+    "report": {
+      "label": "Qui sait quoi",
+      "description": "Qui apprend chaque entrée de la bible de l’histoire et où, et qui en parle trop tôt.",
+      "summary": "Entrées : {{entries}} · À vérifier : {{toCheck}}",
+      "learns": "L’apprend",
+      "speaks": "En parle pour la première fois",
+      "check": "À vérifier"
     },
     "fields": {
       "owner": "Qui le possède",
@@ -1441,6 +1485,12 @@
       "cause": "Ce qui l’a causé",
       "consequences": "Ce que cela a changé"
     }
+  },
+  "storyLinks": {
+    "character": "Personnage",
+    "location": "Décor",
+    "noDescription": "Pas encore de description.",
+    "noneHere": "Aucun personnage, décor ou fiche de la Bible de l’histoire n’est nommé ici."
   },
   "storyTools": {
     "readOnly": "Ce scénario est en lecture seule ici : ces notes se consultent mais ne peuvent pas être modifiées.",
