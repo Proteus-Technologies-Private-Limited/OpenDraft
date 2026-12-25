@@ -243,6 +243,8 @@
     "exportWebPage": "Web sayfası (.html)",
     "exportBook": "Kitap (EPUB veya baskı PDF'i)…",
     "exportBookTip": "Bu manuskripti e-kitap ya da baskıya hazır PDF olarak yayımlayın",
+    "serialChapters": "Tefrika Bölümler (Substack, Royal Road)…",
+    "serialChaptersTip": "Bu metni bölüm bölüm yayımlayan bir siteye birer bölüm hâlinde kopyalayın",
     "exportDubbing": "Diyalog Listesi ve Dublaj Paketi…",
     "exportDubbingTip": "Altyazı ve dublaj için zaman kodlu her replik, bir ad sözlüğü ve kayıt metni",
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",

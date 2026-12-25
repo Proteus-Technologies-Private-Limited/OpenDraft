@@ -243,6 +243,8 @@
     "exportWebPage": "صفحهٔ وب (.html)",
     "exportBook": "کتاب (EPUB یا PDF چاپی)…",
     "exportBookTip": "این دست‌نوشته را به‌صورت کتاب الکترونیکی یا PDF آمادهٔ چاپ منتشر کنید",
+    "serialChapters": "فصل‌های دنباله‌دار (Substack، ‏Royal Road)…",
+    "serialChaptersTip": "این دست‌نوشته را فصل به فصل در سایتی که دنباله‌دار منتشر می‌کند کپی کنید",
     "exportDubbing": "فهرست گفت‌وگو و بستهٔ دوبله…",
     "exportDubbingTip": "هر جمله با کد زمانی، واژه‌نامهٔ نام‌ها و متنی برای ضبط، برای زیرنویس و دوبله",
     "bookDetails": "مشخصات کتاب (ONIX، JSON-LD)…",

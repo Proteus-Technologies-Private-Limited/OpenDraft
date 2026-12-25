@@ -263,6 +263,8 @@
     "exportWebPage": "صفحة ويب (.html)",
     "exportBook": "كتاب (EPUB أو PDF للطباعة)…",
     "exportBookTip": "انشر هذه المخطوطة ككتاب إلكتروني أو كملف PDF جاهز للطباعة",
+    "serialChapters": "فصول مسلسلة (Substack، ‏Royal Road)…",
+    "serialChaptersTip": "انسخ هذه المخطوطة فصلًا فصلًا إلى موقع ينشر على حلقات",
     "exportDubbing": "قائمة الحوار وحزمة الدبلجة…",
     "exportDubbingTip": "كل سطر مع رموزه الزمنية، ومسرد للأسماء، ونص للتسجيل، من أجل الترجمة والدبلجة",
     "bookDetails": "بيانات الكتاب (ONIX وJSON-LD)…",

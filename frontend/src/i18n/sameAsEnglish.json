@@ -297,6 +297,7 @@
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
+    "tools:serial.site",
     "story:storyBible.kinds.culture",
     "tools:narration.pause"
   ],
@@ -376,6 +377,7 @@
     "tools:authorship.minutes",
     "tools:authorship.row.checkIns",
     "tools:goals.sprint.title",
+    "tools:serial.site",
     "tools:sides.modes.sides",
     "tools:sides.tag",
     "tools:statistics.timing.total"

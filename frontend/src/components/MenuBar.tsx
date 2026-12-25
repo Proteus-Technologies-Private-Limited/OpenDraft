@@ -255,6 +255,7 @@ import {
   FaInfoCircle,
   FaBook,
   FaBarcode,
+  FaRss,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -335,6 +336,7 @@ import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog'
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
+import SerialChaptersDialog from './SerialChaptersDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
@@ -1576,6 +1578,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
+  const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -3751,6 +3754,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {
                 icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
                 action: () => { if (editor) setBookDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
+                icon: <FaRss />, label: t('menu:file.serialChapters'), title: t('menu:file.serialChaptersTip'),
+                action: () => { if (editor) setSerialDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
               {
@@ -6326,6 +6334,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       />
     )}
     {printCheckOpen && <PrintCheckDialog onClose={() => setPrintCheckOpen(false)} />}
+    {serialDoc && (
+      <SerialChaptersDialog
+        doc={serialDoc}
+        documentTitle={documentTitle}
+        onClose={() => setSerialDoc(null)}
+      />
+    )}
     {bookDetailsDoc && (
       <BookDetailsDialog
         doc={bookDetailsDoc}

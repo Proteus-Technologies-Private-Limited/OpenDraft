@@ -243,6 +243,8 @@
     "exportWebPage": "Web Page (.html)",
     "exportBook": "Book (EPUB or Print PDF)…",
     "exportBookTip": "Publish this manuscript as an e-book or a print-ready PDF",
+    "serialChapters": "Serial Chapters (Substack, Royal Road)…",
+    "serialChaptersTip": "Copy this manuscript one chapter at a time to a site that publishes in instalments",
     "exportDubbing": "Dialogue List and Dubbing Pack…",
     "exportDubbingTip": "Every line with timecodes, a glossary of names and a script to record from, for subtitling and dubbing",
     "bookDetails": "Book Details (ONIX, JSON-LD)…",
