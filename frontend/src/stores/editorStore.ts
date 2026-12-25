@@ -853,7 +853,15 @@ export interface CharacterVoice {
   system?: string;
   /** `<provider>:<voice id>` of an AI provider's voice. */
   ai?: string;
+  /**
+   * The `ai` voice, when "Keep these voices" saved it rather than the writer
+   * choosing it.
+   */
+  keptAi?: string;
 }
+
+/** The voices of a CharacterVoice a picker can set. */
+export type VoiceSlot = 'system' | 'ai';
 
 /**
  * A character profile read back from a saved script, as the fields
@@ -896,6 +904,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     const rec = v as Record<string, unknown>;
     if (typeof rec.system === 'string' && rec.system) voice.system = rec.system;
     if (typeof rec.ai === 'string' && rec.ai) voice.ai = rec.ai;
+    if (voice.ai && rec.keptAi === voice.ai) voice.keptAi = voice.ai;
     if (voice.system || voice.ai) fields.voice = voice;
   }
   return fields;

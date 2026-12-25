@@ -26,6 +26,7 @@ import * as player from '../services/tts/player';
 import { tableReadMediaSession } from '../services/tts/mediaSession';
 import { hasAndroidBackgroundRead } from '../services/tts/androidBackground';
 import type { ReadLine } from '../services/tts/script';
+import { slotOf, voicesToKeep, withChosenVoice, withKeptVoice } from '../services/tts/voiceAssign';
 import { lineOwner, listeningSupported, maskLine, rehearsalCharacters } from '../services/tts/rehearsal';
 import { REHEARSAL_MASKS, type RehearsalMask } from '../stores/voiceSettingsStore';
 import VoicePicker from './VoicePicker';
@@ -156,6 +157,17 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
     for (const l of lines) if (l.speaker && !seen.includes(l.speaker)) seen.push(l.speaker);
     return seen;
   }, [lines]);
+
+  const keepable = useMemo(
+    () => voicesToKeep(casting, voices, speakers, profiles, slotOf(engineKind)),
+    [casting, voices, speakers, profiles, engineKind],
+  );
+  const keepVoices = () => {
+    for (const [name, id] of keepable) {
+      upsertCharacterProfile(name, { voice: withKeptVoice(profiles.find((p) => p.name === name)?.voice, slotOf(engineKind), id) });
+    }
+    panelRef.current?.focus();
+  };
 
   const rehearsable = useMemo(() => rehearsalCharacters(lines), [lines]);
   const canListen = useMemo(() => listeningSupported(), []);
@@ -467,10 +479,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
                       compact
                       value={profile?.voice}
                       onChange={(slot, id) => {
-                        const voice = { ...(profile?.voice ?? {}) };
-                        if (id) voice[slot] = id;
-                        else delete voice[slot];
-                        upsertCharacterProfile(name, { voice });
+                        upsertCharacterProfile(name, { voice: withChosenVoice(profile?.voice, slot, id) });
                         player.restartCurrentLine();
                       }}
                       sample={`Hello, I'm ${titleCase(name)}.`} /* i18n-ignore: sample spoken aloud by the voice */
@@ -479,6 +488,11 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
                   </div>
                 );
               })}
+              {speakers.length > 0 && (
+                <button className="table-read-link" onClick={keepVoices} disabled={!keepable.length} title={t('tableRead.keepVoicesTitle')}>
+                  {t('tableRead.keepVoices')}
+                </button>
+              )}
               {speakers.length === 0 && <div className="table-read-hint">{t('tableRead.noSpeakers')}</div>}
             </div>
           </div>

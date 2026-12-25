@@ -47,7 +47,7 @@ A complete list of features in OpenDraft.
 - **Global Character Rename** -- Rename a character everywhere in one undoable step: cues keep their extensions, the profile, relationships and Cast tags follow, and mentions in action and dialogue are offered for review
 - **Dialogue Tuner** -- Every line one character speaks, in order and with the line before for context, editable in place and playable in Table Read
 - **Casting / Reference Images** -- Attach headshots or reference images to characters
-- **Table Read** -- Hear the script read aloud with a voice per character and a live, word-by-word preview; device voices, free on-device Kokoro, or Gemini, OpenAI, ElevenLabs, Azure or your own speech server
+- **Table Read** -- Hear the script read aloud with a voice per character, matched to the gender, age, accent and tone on their profile, and a live, word-by-word preview; device voices, free on-device Kokoro, or Gemini, OpenAI, ElevenLabs, Azure or your own speech server
 
 ## Project Management
 

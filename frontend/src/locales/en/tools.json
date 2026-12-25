@@ -477,6 +477,8 @@
     "cast": "Cast",
     "narrator": "Narrator",
     "noSpeakers": "No speaking characters yet.",
+    "keepVoices": "Keep these voices",
+    "keepVoicesTitle": "Save each automatic voice on the character’s profile, so it stays the same every time this script is read",
     "previousScene": "Previous scene",
     "previousLine": "Previous line",
     "pauseTitle": "Pause (Space)",

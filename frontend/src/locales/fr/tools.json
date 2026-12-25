@@ -496,6 +496,8 @@
     "cast": "Distribution",
     "narrator": "Narrateur",
     "noSpeakers": "Aucun personnage parlant pour l’instant.",
+    "keepVoices": "Garder ces voix",
+    "keepVoicesTitle": "Enregistre chaque voix automatique sur la fiche du personnage, pour qu’elle reste la même à chaque lecture de ce scénario",
     "previousScene": "Scène précédente",
     "previousLine": "Ligne précédente",
     "pauseTitle": "Pause (Espace)",

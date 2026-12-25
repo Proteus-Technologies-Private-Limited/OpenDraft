@@ -9,7 +9,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPlay, FaStop } from 'react-icons/fa';
-import type { CharacterVoice } from '../stores/editorStore';
+import type { CharacterVoice, VoiceSlot } from '../stores/editorStore';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { useVoiceList } from '../hooks/useVoiceList';
 import { primeAudioPlayback } from '../services/tts/aiEngine';
@@ -36,7 +36,7 @@ function voiceLabel(v: VoiceInfo): string {
 interface VoicePickerProps {
   /** The voices already chosen, one per engine kind. */
   value: CharacterVoice | undefined;
-  onChange: (slot: keyof CharacterVoice, id: string | undefined) => void;
+  onChange: (slot: VoiceSlot, id: string | undefined) => void;
   /** What Preview says. */
   sample: string;
   /** Voice casting picked when the value is Automatic, shown as a hint. */
@@ -49,7 +49,7 @@ const VoicePicker: React.FC<VoicePickerProps> = ({ value, onChange, sample, auto
   const { t } = useTranslation(['settings', 'common']);
   const { kind, voices, loading, error, needsProvider } = useVoiceList();
   const [previewing, setPreviewing] = useState(false);
-  const slot: keyof CharacterVoice = kind === 'ai' ? 'ai' : 'system';
+  const slot: VoiceSlot = kind === 'ai' ? 'ai' : 'system';
   const chosen = value?.[slot];
   const chosenMissing = !!chosen && !loading && !voices.some((v) => v.id === chosen);
 
