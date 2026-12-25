@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { recordRead, RECORDING_RATE, type RecordOptions, type RecordingSink } from './readAudio';
 import type { ReadLine } from './script';
 import type { ReadVoicing } from './player';
-import type { TtsEngine } from './types';
+import { LineNotReadError, type TtsEngine } from './types';
 
 const line = (index: number, kind: ReadLine['kind'], sceneIndex: number, speaker: string | null = null): ReadLine => ({
   index, kind, speaker, cue: speaker, direction: null, text: `line ${index}`, spoken: `line ${index}`,
@@ -83,7 +83,7 @@ describe('recordRead', () => {
     const v = voicing([line(0, 'action', 0), line(1, 'dialogue', 0, 'ANNA'), line(2, 'action', 0)]);
     const render = v.engine.render!;
     v.engine.render = async (text, o) => {
-      if (text === 'line 1') throw Object.assign(new Error('not read'), { name: 'LineNotReadError' });
+      if (text === 'line 1') throw new LineNotReadError('OpenAI', 'not read');
       return render(text, o);
     };
     const skipped: string[] = [];
