@@ -23,7 +23,7 @@ function framed(status: number, contentType: string, body: Uint8Array | string):
 const compatible = {
   aiProvider: 'openai-compatible' as const,
   apiKeys: {},
-  openaiModel: 'tts-1',
+  openaiModel: '',
   elevenlabsModel: '',
   geminiModel: '',
   azureRegion: '',
@@ -190,10 +190,10 @@ describe('a speech server of the writer\'s own', () => {
     stubWindow(false);
     const fetchSpy = vi.fn(async () => new Response(JSON.stringify({ error: { message: 'quota' } }), { status: 429 }));
     vi.stubGlobal('fetch', fetchSpy);
-    const engine = new AiEngine({ ...compatible, aiProvider: 'openai', apiKeys: { openai: 'sk-test' } }) as unknown as {
+    const engine = new AiEngine({ ...compatible, aiProvider: 'gemini', apiKeys: { gemini: 'test' } }) as unknown as {
       synthesise(t: string, v: string): Promise<unknown>;
     };
-    await expect(engine.synthesise('Hello.', 'openai:alloy')).rejects.toThrow(/rate limit or quota/);
+    await expect(engine.synthesise('Hello.', 'gemini:Kore')).rejects.toThrow(/rate limit or quota/);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 

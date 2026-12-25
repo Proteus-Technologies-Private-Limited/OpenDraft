@@ -71,7 +71,7 @@ describe('department breakdown', () => {
       { id: 'two', title: 'Two', timing: DEFAULT_TIMING_OPTIONS, doc: saved({}) },
     ];
     const series = SERIES_REPORTS.find((r) => r.id === 'departments')!;
-    expect(series.build(episodes, 'props').rows.map((r) => r.slice(0, 3))).toEqual([
+    expect(series.build(episodes, undefined, 'props').rows.map((r) => r.slice(0, 3))).toEqual([
       ['Day 1 · 2027-03-01', 'Two', '1'], ['Day 1 · 2027-03-01', 'One', '2'],
       ['Not scheduled', 'One', '1'], ['Not scheduled', 'Two', '2'],
     ]);

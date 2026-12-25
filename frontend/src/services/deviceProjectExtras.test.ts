@@ -12,7 +12,7 @@ vi.mock('./api', () => ({
 vi.mock('./cloudApi', () => ({ cloudApi: {}, CloudUnreachable: class extends Error {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
-const { mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
+const { heldBy, mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
 const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
 const { CloudUnreachable } = await import('./cloudApi');
@@ -43,6 +43,21 @@ describe('project details', () => {
   it('fills blanks from the cloud on the first pass', () => {
     expect(mergeDetails(null, { name: 'Film', 'p.logline': '' }, { name: 'Film', 'p.logline': 'from cloud' }))
       .toEqual({ name: 'Film', 'p.logline': 'from cloud' });
+  });
+});
+
+describe('the shared Story Bible', () => {
+  const bible = (...entries: Array<[string, string]>) => ({ 'p.story_bible': entries.map(([id, name]) => ({ id, name })) });
+
+  it('merges entry by entry', () => {
+    const merged = mergeDetails(bible(['a', 'Ring'], ['b', 'Quay']), bible(['a', 'The Ring'], ['b', 'Quay']), bible(['a', 'Ring'], ['b', 'Quay'], ['c', 'Guild']));
+    expect(merged).toEqual(bible(['a', 'The Ring'], ['b', 'Quay'], ['c', 'Guild']));
+  });
+
+  it('is left out of the merge with a server that does not keep one, so its silence deletes nothing', () => {
+    const device = { name: 'Film', ...bible(['a', 'Ring']) };
+    expect(heldBy({ name: 'Film' }, device)).toEqual({ name: 'Film' });
+    expect(heldBy({ name: 'Film', 'p.story_bible': [] }, device)).toEqual(device);
   });
 });
 

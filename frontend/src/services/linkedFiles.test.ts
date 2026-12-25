@@ -412,6 +412,15 @@ describe('a project kept in a folder', () => {
     expect(lib.projects.get(pid)?.properties.folder_path).toBe('/nas/MyFilm');
   });
 
+  it('keeps project details edited while the files were being moved', async () => {
+    const pid = await folderProject();
+    await newScript(pid, 'Pilot', doc('words'));
+    const moving = lf.moveProjectFolder(pid, '/nas/MyFilm');
+    await fakeApi.updateProject(pid, { properties: { logline: 'edited', story_bible: [{ id: 'a' }] } });
+    await moving;
+    expect(lib.projects.get(pid)?.properties).toMatchObject({ folder_path: '/nas/MyFilm', logline: 'edited', story_bible: [{ id: 'a' }] });
+  });
+
   it('leaves the files on disk when the project goes back to the library', async () => {
     const pid = await folderProject();
     const id = await newScript(pid, 'Pilot', doc('words'));

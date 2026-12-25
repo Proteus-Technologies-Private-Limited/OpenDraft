@@ -2,10 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { calendarDays, layOutSchedule, normalizeSchedule, placeEpisodeScene, placeStrip, scheduleUnits, type EpisodeScene, type ScheduleScene, type ShootDay } from './shootingSchedule';
-import { episodeSceneOf, findEpisodeScene, refreshEpisode, scheduledEpisodeIds, unscheduledIn, type ReadEpisode } from './scheduleEpisodes';
+import { episodeSceneOf, matchEpisodeScenes, refreshEpisode, scheduledEpisodeIds, unscheduledIn, type ReadEpisode } from './scheduleEpisodes';
 import { BUILT_IN_REPORTS, scheduleReport } from './scriptReports';
 import { callSheet } from './callSheet';
 import { crewFor, normalizeContacts } from './productionContacts';
+import { scheduleConflicts, scheduleConflictsReport } from './scheduleConflicts';
+import { budgetDays } from './budget';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 
 const el = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, content: [{ type: 'text', text }], ...(attrs ? { attrs } : {}) });
@@ -76,6 +78,28 @@ describe('units', () => {
     expect(sheet[0].title).toBe('Call Sheet: 2nd Unit · Day 1');
     expect(sheet[0].summary).toContain('Day 1 of 1');
   });
+
+  it('checks crew only on their own unit\'s days, and names the unit of a day in a conflict', () => {
+    const away = [{ id: 'p', kind: 'unavailable', from: '2027-03-01', to: '', note: '' }];
+    const contacts = normalizeContacts([
+      { id: '1', department: 'crew', role: 'DP', name: 'First', unit: '', availability: away },
+      { id: '2', department: 'crew', role: 'DP', name: 'Second', unit: '2nd unit', availability: away },
+      { id: '3', department: 'crew', role: 'Producer', name: 'All', availability: away },
+    ]);
+    expect(contacts[1]).toMatchObject({ unit: '2nd unit', availability: away });
+    // MAYA is in "a" and "c": two units, one date.
+    const { days } = layOutSchedule([day('m1', '2027-03-01', ['a']), day('u1', '2027-03-01', ['c'], '2nd Unit')], [
+      live({ uid: 'a', number: '1', cast: ['MAYA'] }), live({ uid: 'c', number: '3', cast: ['MAYA'] }),
+    ]);
+    expect(scheduleConflicts(days, contacts).map((d) => d.conflicts.map((c) => [c.kind, c.person, c.otherDays]))).toEqual([
+      [['double-booked', 'MAYA', [1]], ['unavailable', 'First', []], ['unavailable', 'All', []]],
+      [['double-booked', 'MAYA', [0]], ['unavailable', 'Second', []], ['unavailable', 'All', []]],
+    ]);
+    const rows = scheduleConflictsReport(days, []).rows;
+    expect(rows.map((r) => [r[0], r.at(-1)])).toEqual([['Day 1', '2nd Unit · Day 1'], ['2nd Unit · Day 1', 'Day 1']]);
+    // The budget counts that date once for her, as the Day Out of Days does.
+    expect([...budgetDays(days).work.values()]).toEqual([1]);
+  });
 });
 
 describe('scenes of other episodes', () => {
@@ -106,14 +130,21 @@ describe('scenes of other episodes', () => {
     expect(table.columns[2]).toBe('Episode');
     expect(table.rows.slice(0, 2).map((r) => r.slice(2, 4))).toEqual([['Two', '9'], ['Pilot', '1']]);
     expect(callSheet(days, 0, [])[0].rows[0][0]).toBe('Two · 9');
+    const twice = layOutSchedule([{ ...placed[0], date: '2027-03-01' }, day('d2', '2027-03-01', ['b'])], [live({ uid: 'b', number: '9' })]).days;
+    expect(scheduleConflicts(twice, []).map((d) => d.conflicts[0].scenes)).toEqual([['Two · 9'], ['9']]);
   });
 
-  it('follows the scene in its own script: by id, else by heading, and marks one that is gone', () => {
-    expect(findEpisodeScene(strip({ uid: 'u' }), [live({ uid: 'u', heading: 'EXT. QUAY - DAY' })])?.heading).toBe('EXT. QUAY - DAY');
-    expect(findEpisodeScene(strip(), [live({ number: '7' })])?.number).toBe('7');
-    expect(findEpisodeScene(strip(), [live({ number: '7' }), live({ number: '8' })])).toBeNull();
+  const episode = (scenes: ScheduleScene[]): ReadEpisode => ({ scriptId: 's2', title: 'Two', scenes });
+  const strips = (days: ShootDay[]) => days.flatMap((d) => Object.values(d.episodeScenes ?? {}));
+  const onDay = (...scenes: EpisodeScene[]) => scenes.reduce((days, s) => placeEpisodeScene(days, s, 'd', null), [day('d', '', [])]);
 
-    const episode = (scenes: ScheduleScene[]): ReadEpisode => ({ scriptId: 's2', title: 'Two', scenes });
+  it('follows the scene in its own script: by id, else by a heading of its own, and marks one that is gone', () => {
+    const byId = onDay(strip({ uid: 'u' }));
+    expect(strips(refreshEpisode(byId, episode([live({ uid: 'u', heading: 'EXT. QUAY - DAY' })])))[0].heading).toBe('EXT. QUAY - DAY');
+    // Another scene with the heading, by its own id.
+    expect(strips(refreshEpisode(byId, episode([live({ uid: 'v' })])))[0].gone).toBe(true);
+    expect(strips(refreshEpisode(placed, episode([live({ number: '7' })])))).toEqual([strip({ number: '7' })]);
+
     expect(refreshEpisode(placed, episode([live()]))).toBe(placed);
     const longer = refreshEpisode(placed, episode([live({ eighths: 8 })]));
     expect(layOutSchedule(longer, []).days[0].eighths).toBe(8);
@@ -123,12 +154,49 @@ describe('scenes of other episodes', () => {
     expect(refreshEpisode(gone, episode([live()]))).toEqual(placed);
   });
 
+  it('never takes one scene for another with its heading when scenes before them go', () => {
+    const kitchen = (number: string, who: string, eighths: number) => live({ number, heading: 'INT. KITCHEN - DAY', prefix: 'INT.', location: 'KITCHEN', timeOfDay: 'DAY', cast: [who], eighths });
+    const [five, seven] = [kitchen('5', 'MAYA', 4), kitchen('7', 'SAM', 9)];
+    const before = episode([live({ number: '1' }), live({ number: '2', heading: 'INT. HALL - DAY' }), five, seven]);
+    const both = onDay(episodeSceneOf(before, five), episodeSceneOf(before, seven));
+    expect(refreshEpisode(both, before)).toBe(both);
+    expect(unscheduledIn(before, both)).toHaveLength(2);
+
+    const after = episode([kitchen('3', 'MAYA', 4), kitchen('5', 'SAM', 9)]);
+    const next = refreshEpisode(both, after);
+    expect(strips(next)).toEqual(strips(both).map((s) => ({ ...s, check: true })));
+    // Its last known cast and length still stand, marked, and the scenes it could be are offered.
+    const laid = layOutSchedule(next, []).days[0];
+    expect(laid.scenes.map((s) => [s.number, s.cast, s.eighths, s.check])).toEqual([['5', ['MAYA'], 4, true], ['7', ['SAM'], 9, true]]);
+    expect(unscheduledIn(after, next)).toEqual(after.scenes);
+    expect(normalizeSchedule(JSON.parse(JSON.stringify(next)))).toEqual(next);
+    expect(refreshEpisode(next, after)).toBe(next);
+    // The deletion undone, they are what they were.
+    expect(refreshEpisode(next, before)).toEqual(both);
+
+    // Only one is left: it could be either.
+    expect(strips(refreshEpisode(both, episode([kitchen('3', 'SAM', 9)]))).map((s) => s.check)).toEqual([true, true]);
+    // The heading was its own, and now is not.
+    const alone = onDay(episodeSceneOf(episode([five]), five));
+    const joined = refreshEpisode(alone, after);
+    expect(strips(joined)[0]).toMatchObject({ cast: ['MAYA'], number: '5', check: true });
+    // It stays to be checked when the other one goes: that may have been the one it was.
+    expect(strips(refreshEpisode(joined, episode([kitchen('4', 'SAM', 9)])))[0]).toMatchObject({ cast: ['MAYA'], check: true });
+  });
+
+  it('never gives two strips one scene', () => {
+    for (const uid of ['u', null]) {
+      const twice = onDay(strip({ uid }), strip({ uid }));
+      expect([...matchEpisodeScenes(twice, episode([live({ uid })])).values()].map((m) => m.is)).toEqual(['found', 'check']);
+    }
+  });
+
   it('offers only the episode\'s scenes not on the schedule', () => {
     const other = live({ number: '10', heading: 'INT. SHED - DAY' });
-    const episode: ReadEpisode = { scriptId: 's2', title: 'Two', scenes: [live(), other] };
+    const two = episode([live(), other]);
     expect(scheduledEpisodeIds(placed)).toEqual(['s2']);
-    expect(unscheduledIn(episode, placed)).toEqual([other]);
-    expect(unscheduledIn({ ...episode, scriptId: 's3' }, placed)).toHaveLength(2);
-    expect(episodeSceneOf(episode, live())).toEqual(strip());
+    expect(unscheduledIn(two, placed)).toEqual([other]);
+    expect(unscheduledIn({ ...two, scriptId: 's3' }, placed)).toHaveLength(2);
+    expect(episodeSceneOf(two, live())).toEqual(strip());
   });
 });
