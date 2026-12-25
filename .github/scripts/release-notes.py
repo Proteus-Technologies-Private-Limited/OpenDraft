@@ -29,7 +29,8 @@ betas. The entry is read at the beta's own tag when it exists locally, and
 from the working tree before the tag is made (release.sh).
 
 The GitHub page is not shown inside the Apple apps, so text wrapped in
-<NotOnApple> is kept in its full, non-Apple wording here.
+<NotOnApple> is kept in its full, non-Apple wording here, and text wrapped in
+<DesktopDownloadsOnly> is kept too.
 
 Standard library only: it runs on a bare GitHub runner and from release.sh.
 """
@@ -139,10 +140,13 @@ _MD_SPECIAL = re.compile(r"([\\`*_\[\]<~])")
 
 class _ToMarkdown(html.parser.HTMLParser):
     INLINE = {"strong": "**", "b": "**", "em": "*", "i": "*"}
-    TRANSPARENT = {"notonapple", "span"}
+    TRANSPARENT = {"notonapple", "desktopdownloadsonly", "span"}
 
-    def __init__(self) -> None:
+    def __init__(self, desktop: bool = True) -> None:
         super().__init__(convert_charrefs=True)
+        # False for notes shown in the store apps: <DesktopDownloadsOnly> items are dropped.
+        self.desktop = desktop
+        self.desktop_only = 0
         self.items: list[str] = []
         self.buf: list[str] | None = None
         self.raw: list[str] | None = None  # inside <code> / <kbd>
@@ -153,7 +157,9 @@ class _ToMarkdown(html.parser.HTMLParser):
         if tag == "li":
             self.buf = []
         elif tag in self.TRANSPARENT:
-            pass  # <NotOnApple> can wrap a whole <li>
+            # <NotOnApple> or <DesktopDownloadsOnly> can wrap a whole <li>
+            if tag == "desktopdownloadsonly":
+                self.desktop_only += 1
         elif self.buf is None:
             raise NotesError(f"<{tag}> outside a list item in the release notes")
         elif tag in ("code", "kbd"):
@@ -171,9 +177,11 @@ class _ToMarkdown(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if tag == "li":
             text = re.sub(r"\s+", " ", "".join(self.buf or [])).strip()
-            if text:
+            if text and (self.desktop or not self.desktop_only):
                 self.items.append(text)
             self.buf = None
+        elif tag == "desktopdownloadsonly":
+            self.desktop_only = max(0, self.desktop_only - 1)
         elif self.buf is None:
             return
         elif tag in ("code", "kbd") and self.raw is not None:
@@ -199,11 +207,11 @@ class _ToMarkdown(html.parser.HTMLParser):
             self.buf.append(_MD_SPECIAL.sub(r"\\\1", data))
 
 
-def whats_new(version: str, source: str | None = None) -> list[str]:
+def whats_new(version: str, source: str | None = None, desktop: bool = True) -> list[str]:
     if source is None:
         source = MENUBAR.read_text(encoding="utf-8")
     fragment = unjsx(version_list(changelog_block(source), version))
-    parser = _ToMarkdown()
+    parser = _ToMarkdown(desktop)
     parser.feed(fragment)
     parser.close()
     if not parser.items:
@@ -250,10 +258,10 @@ def source_at(ref: str) -> str | None:
     return _git("show", f"{ref}:{MENUBAR_PATH}")
 
 
-def items_or_none(version: str, source: str) -> list[str]:
+def items_or_none(version: str, source: str, desktop: bool = True) -> list[str]:
     """The entry's items, or none if that source has no entry for it yet."""
     try:
-        return whats_new(version, source)
+        return whats_new(version, source, desktop)
     except NotesError:
         return []
 
@@ -277,7 +285,7 @@ class BetaNotes:
         self.history = history  # False: no tags here to compare with
 
 
-def beta_notes(version: str, source: str | None = None) -> BetaNotes:
+def beta_notes(version: str, source: str | None = None, desktop: bool = True) -> BetaNotes:
     """Read a beta's X.Y.Z entry and what it adds since the previous beta.
 
     Raises NotesError if the entry is missing or empty.
@@ -285,18 +293,18 @@ def beta_notes(version: str, source: str | None = None) -> BetaNotes:
     base, _ = beta_parts(version) or (version, 0)
     if not tags_visible():
         own = source if source is not None else MENUBAR.read_text(encoding="utf-8")
-        items = whats_new(base, own)
+        items = whats_new(base, own, desktop)
         return BetaNotes(version, items, items, [], None, history=False)
     if source is None:
         source = source_at(f"v{version}") or MENUBAR.read_text(encoding="utf-8")
-    items = whats_new(base, source)
+    items = whats_new(base, source, desktop)
     previous_tag = previous_beta_tag(version)
     previous: list[str] = []
     if previous_tag:
         previous_source = source_at(previous_tag)
         if previous_source is None:
             raise NotesError(f"cannot read {MENUBAR_PATH} at {previous_tag}")
-        previous = items_or_none(base, previous_source)
+        previous = items_or_none(base, previous_source, desktop)
     new, earlier = split_beta(items, previous)
     return BetaNotes(version, items, new, earlier, previous_tag, history=True)
 
@@ -449,7 +457,8 @@ def what_to_test(version: str, source: str | None = None) -> str:
              " bugs. Keep a backup of scripts you care about, and report problems on GitHub.", ""]
     try:
         if beta:
-            notes = beta_notes(version, source)
+            # TestFlight is the iOS app: no desktop-only items.
+            notes = beta_notes(version, source, desktop=False)
             if notes.history and notes.new:
                 lines += ["New in this beta:", *[f"• {plain(i)}" for i in notes.new]]
                 if notes.earlier:
@@ -458,7 +467,7 @@ def what_to_test(version: str, source: str | None = None) -> str:
             else:
                 lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in notes.items]]
         else:
-            items = whats_new(base, source)
+            items = whats_new(base, source, desktop=False)
             lines += [f"New so far in {base}:", *[f"• {plain(i)}" for i in items]]
     except NotesError:
         lines += ["Everything merged since the last release."]

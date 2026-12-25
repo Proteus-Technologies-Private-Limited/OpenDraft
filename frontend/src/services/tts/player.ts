@@ -21,7 +21,7 @@ import { buildReadLines, lineIndexAt, spokenRangeToDoc, spokenRangeToText, type 
 import { useLocationStore } from '../../stores/locationStore';
 import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
-import { LineNotReadError, type TtsEngine, type VoiceInfo } from './types';
+import { LineNotReadError, MAX_SKIPPED_IN_A_ROW, type TtsEngine, type VoiceInfo } from './types';
 import { listenForLine, listeningSupported, lineOwner, ownedRanges, turnEnd } from './rehearsal';
 import { NO_ADJUSTMENT, adjustmentFor, type VoiceAdjustment } from './delivery';
 import { t } from '../../i18n';
@@ -44,8 +44,6 @@ function pauseAfter(line: ReadLine): number {
 }
 /** How many lines ahead to fetch for engines that synthesise remotely. */
 const PREFETCH_AHEAD = 2;
-/** A read stops at this many lines in a row that the voice would not read. */
-const MAX_SKIPPED_IN_A_ROW = 3;
 
 let editorRef: Editor | null = null;
 let engine: TtsEngine | null = null;

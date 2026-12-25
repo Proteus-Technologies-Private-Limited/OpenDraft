@@ -140,6 +140,23 @@ fn refuses_what_is_not_a_script() {
 }
 
 #[test]
+fn says_a_damaged_odraft_cannot_be_previewed() {
+    assert!(parse(br#"{"version": 1, "content": {"type": "doc", "content": ["#).is_err());
+    assert!(parse(br#"{"title": "not a script"}"#).is_err());
+}
+
+#[test]
+fn refuses_xml_nested_too_deeply_without_parsing_it() {
+    let deep = format!("<?xml version=\"1.0\"?><FinalDraft>{}{}</FinalDraft>", "<a>".repeat(100_000), "</a>".repeat(100_000));
+    assert!(parse(deep.as_bytes()).is_err());
+    let shallow = format!(
+        "<?xml version=\"1.0\"?><!-- <<<< --><FinalDraft><Content>{}<Paragraph Type=\"Action\"><Text>Fog.</Text></Paragraph></Content></FinalDraft>",
+        "<x/>".repeat(1000)
+    );
+    assert!(parse(shallow.as_bytes()).is_ok());
+}
+
+#[test]
 fn reads_other_encodings() {
     let text = "INT. CAFÉ - DAY";
     let utf16: Vec<u8> = [0xFEFF].into_iter().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();

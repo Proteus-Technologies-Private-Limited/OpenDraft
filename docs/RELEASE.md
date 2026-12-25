@@ -141,6 +141,13 @@ their build scripts before it bundles the app, and they sign with the same
 certificates as the app: `APPLE_SIGNING_IDENTITY` on the Mac and
 `CERTIFICATE_THUMBPRINT` on Windows. No extra secret or step is needed.
 
+A release builds the preview once on its own first
+(`.github/scripts/build-system-preview.mjs`). If that fails, the release goes
+on without it: a warning titled "Script preview left out" appears on the run,
+and the platform config drops the preview's build step and bundle entries (the
+NSIS installer skips the handler when its DLL is missing). The pull request
+checks in `test.yml` still build both previews, so a break shows up there first.
+
 The Mac App Store build leaves the extension out, because the store wants an App
 ID and a provisioning profile for it. To add it: register
 `com.proteus.opendraft.preview`, make a Mac App Store profile for it, embed the
@@ -482,6 +489,11 @@ true, and wrap anything that has to say Android:
 - the reverse for the Android app: `data-platform="apple"` on manual text that
   names iPhone, iPad or iOS, and `<NotOnApple apple="…iPhone…">` in
   `MenuBar.tsx` so the Android app shows the neutral wording
+
+A What's New item about something only the desktop downloads have (the
+Finder and Explorer previews, say) goes in
+`<DesktopDownloadsOnly><li>…</li></DesktopDownloadsOnly>`: the Mac App Store
+and mobile apps, and TestFlight's notes, leave it out.
 
 `src/services/appleReviewText.test.ts` fails, quoting the text, if a release
 note or manual page names Android outside those. Run

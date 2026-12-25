@@ -453,6 +453,14 @@ jobs:
           fs.writeFileSync('tauri.conf.json', JSON.stringify(cfg, null, 2));
           "
 
+      # The Finder/Explorer preview is an extra: a failure to build it leaves it
+      # out of this release (with a warning) instead of stopping the build.
+      - name: Build the script preview
+        if: runner.os == 'macOS' || runner.os == 'Windows'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: node .github/scripts/build-system-preview.mjs ${{ matrix.target }}
+
       - name: Get version number
         id: get_version
         run: echo "VERSION=${RELEASE_TAG#v}" >> $GITHUB_OUTPUT
@@ -1347,6 +1355,14 @@ jobs:
           fs.writeFileSync('tauri.conf.json', JSON.stringify(cfg, null, 2));
           "
 
+      # The Finder/Explorer preview is an extra: a failure to build it leaves it
+      # out of this release (with a warning) instead of stopping the build.
+      - name: Build the script preview
+        if: runner.os == 'macOS'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: node .github/scripts/build-system-preview.mjs x86_64-apple-darwin
+
       # See the matrix job — fails in seconds when Apple's agreement lapsed,
       # instead of after the build in a step that may hang until it times out.
       - name: Verify Apple notarization access
@@ -1500,6 +1516,14 @@ jobs:
           cfg.bundle.macOS.minimumSystemVersion = '10.13';
           fs.writeFileSync('tauri.conf.json', JSON.stringify(cfg, null, 2));
           "
+
+      # The Finder/Explorer preview is an extra: a failure to build it leaves it
+      # out of this release (with a warning) instead of stopping the build.
+      - name: Build the script preview
+        if: runner.os == 'macOS'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: node .github/scripts/build-system-preview.mjs x86_64-apple-darwin
 
       # See the matrix job — fails in seconds when Apple's agreement lapsed,
       # instead of after the build in a step that may hang until it times out.

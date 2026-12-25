@@ -540,7 +540,8 @@
       "preparing": "Sesler hazırlanıyor…",
       "recording": "Satır {{done}} / {{total}} kaydediliyor…",
       "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın.",
-      "skipped": "Ses, yazıldığı gibi okumadığı için atlanan satırlar: {{count}}. Dosyanın geri kalanı eksiksiz."
+      "skipped": "Ses, yazıldığı gibi okumadığı için atlanan satırlar: {{count}}. Dosyanın geri kalanı eksiksiz.",
+      "refused": "{{provider}} arka arkaya birkaç satırı yazıldığı gibi okumadı, bu yüzden kayıt durdu. Başka bir ses sağlayıcısıyla yeniden deneyin."
     }
   },
   "goals": {

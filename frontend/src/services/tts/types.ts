@@ -107,6 +107,9 @@ export class TtsUnavailableError extends Error {
   }
 }
 
+/** A read or a recording stops at this many lines in a row that the voice would not read. */
+export const MAX_SKIPPED_IN_A_ROW = 3;
+
 /**
  * The voice answered or refused this one line instead of reading it. The rest
  * of the script can still be read, so a read goes on without the line.

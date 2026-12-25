@@ -138,7 +138,8 @@ export class NothingToRecordError extends Error {
  * platform's own voices this throws an error named 'CannotRecordError' before
  * anything is read. Every line is a request to that engine, so a cloud
  * provider may count it toward the writer's usage. A line the voice will not
- * read as written is left out (`skipped`) and the recording goes on.
+ * read as written is left out (`skipped`) and the recording goes on; three such
+ * lines in a row end it with an error named `LineNotReadError`.
  *
  * Each line is recorded with its voice and its delivery: the note on how to
  * say it, and its parenthetical for engines that act on one. What playback adds

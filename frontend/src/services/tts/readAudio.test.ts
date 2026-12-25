@@ -92,6 +92,20 @@ describe('recordRead', () => {
     expect(parts[0].lines.map((l) => l.line.text)).toEqual(['line 0', 'line 2']);
   });
 
+  it('stops at the third line in a row the voice will not read, as playback does', async () => {
+    const v = voicing([line(0, 'action', 0), line(1, 'action', 0), line(2, 'action', 0), line(3, 'action', 0), line(4, 'action', 0), line(5, 'action', 0)]);
+    const render = v.engine.render!;
+    const refused = new Set(['line 0', 'line 1', 'line 3', 'line 4', 'line 5']);
+    const asked: string[] = [];
+    v.engine.render = async (text, o) => {
+      asked.push(text);
+      if (refused.has(text)) throw new LineNotReadError('OpenAI', 'not read');
+      return render(text, o);
+    };
+    await expect(recordRead(v, opts([]))).rejects.toThrow('not read');
+    expect(asked).toEqual(['line 0', 'line 1', 'line 2', 'line 3', 'line 4', 'line 5']);
+  });
+
   it('still stops on any other failure', async () => {
     const v = voicing([line(0, 'action', 0)]);
     v.engine.render = async () => { throw new Error('Network down'); };

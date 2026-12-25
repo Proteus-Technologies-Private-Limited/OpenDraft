@@ -178,6 +178,10 @@ function joinBase64(pieces: string[]): Uint8Array<ArrayBuffer> {
 const SHORT_LINE = 4;
 /** The share of a short line's letters a longer reply has to match, counted over both. */
 const SAME_LETTERS = 0.6;
+/** The share of letters a reply no longer than a short line has to match, when it shares no word. */
+const SHORT_REPLY_LETTERS = 0.4;
+/** The share of a longer line's letters a reply matching too few of its words still has to match. */
+const SAME_LETTERS_LONG = 0.75;
 /** The share of a longer line's words that may differ. */
 const DIFFERENT_WORDS = 0.2;
 /** The same when the reply writes numbers as digits that the line spells out. */
@@ -223,19 +227,30 @@ export function saidTheLine(text: string, transcript: string): boolean {
   const said = wordsOf(transcript);
   if (!line.length || !said.length || inAnotherAlphabet(line, said)) return true;
   const hasNumbers = /\p{N}/u.test(text);
+  const letters = () => sameLetters(line, said);
   if (line.length < SHORT_LINE) {
-    if (hasNumbers || said.length <= line.length) return true;
+    if (hasNumbers) return true;
+    // No longer than the line, it is the line unless it shares neither a word nor most
+    // of its letters with it ("Help me!" / "Sure!"); "OK" / "Okay" and "Hi" / "Hey" pass.
+    if (said.length <= line.length) return inCommon(line, said) > 0 || letters() >= SHORT_REPLY_LETTERS;
     // Longer than the line: an answer ("Kill him." / "I can't help with that."),
     // unless it is the same letters split up another way ("TV" / "T.V.").
-    const a = [...line.join('')];
-    const b = [...said.join('')];
-    return (2 * inCommon(a, b)) / (a.length + b.length) > SAME_LETTERS;
+    return letters() > SAME_LETTERS;
   }
   const same = inCommon(line, said);
   const allowed = !hasNumbers && /\p{N}/u.test(transcript) ? DIFFERENT_WORDS_WITH_NUMBERS : DIFFERENT_WORDS;
   const leftOut = line.length - same;
   const added = said.length - same;
   // Spelled-out numbers add words, so a line with numbers is not held to its length.
-  return leftOut <= Math.max(1, line.length * allowed)
-    && (hasNumbers || added <= Math.max(2, line.length * allowed));
+  if (leftOut <= Math.max(1, line.length * allowed) && (hasNumbers || added <= Math.max(2, line.length * allowed))) return true;
+  // Speech written as it sounds comes back spelled out ("gonna" / "going to", "Mr." / "Mister"):
+  // many words differ, but the letters barely do.
+  return letters() >= SAME_LETTERS_LONG;
+}
+
+/** The share of letters the two have in common, in order, counted over both. */
+function sameLetters(line: string[], said: string[]): number {
+  const a = [...line.join('')];
+  const b = [...said.join('')];
+  return (2 * inCommon(a, b)) / (a.length + b.length);
 }

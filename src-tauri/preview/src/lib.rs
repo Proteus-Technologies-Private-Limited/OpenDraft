@@ -50,10 +50,10 @@ pub fn parse(bytes: &[u8]) -> Result<Script, PreviewError> {
 
 fn parse_text(text: &str) -> Result<Script, PreviewError> {
     let start = text.trim_start();
+    // Only an .odraft starts with a brace. A damaged one says so rather than
+    // falling through to Fountain and showing its JSON as a screenplay.
     if start.starts_with('{') {
-        if let Ok(script) = odraft::parse(start) {
-            return Ok(script);
-        }
+        return odraft::parse(start).map_err(|_| PreviewError("damaged .odraft"));
     }
     if start.starts_with("<?xml") || start.starts_with("<FinalDraft") || start.starts_with("<document") {
         return parse_xml(start);
@@ -64,7 +64,15 @@ fn parse_text(text: &str) -> Result<Script, PreviewError> {
     Ok(fountain::parse(text))
 }
 
-fn parse_xml(text: &str) -> Result<Script, PreviewError> {
+/// Deepest XML nesting read. Screenplay files go about ten deep; the parser
+/// recurses, so thousands of nested tags would overflow the stack, which
+/// `catch_unwind` cannot stop.
+const MAX_XML_DEPTH: usize = 256;
+
+pub(crate) fn parse_xml(text: &str) -> Result<Script, PreviewError> {
+    if xml_depth(text) > MAX_XML_DEPTH {
+        return Err(PreviewError("nested too deeply"));
+    }
     let doc = roxmltree::Document::parse(text).map_err(|_| PreviewError("malformed XML"))?;
     let root = doc.root_element();
     match root.tag_name().name() {
@@ -72,6 +80,40 @@ fn parse_xml(text: &str) -> Result<Script, PreviewError> {
         name if name.eq_ignore_ascii_case("document") => Ok(osf::parse(root)),
         _ => Err(PreviewError("not a screenplay")),
     }
+}
+
+/// How deep the elements nest, counted from the tags alone, before any
+/// parsing. Comments, CDATA, processing instructions and declarations are
+/// skipped; it may count high on malformed XML, which is refused anyway.
+fn xml_depth(text: &str) -> usize {
+    let bytes = text.as_bytes();
+    let (mut depth, mut deepest, mut i) = (0usize, 0usize, 0usize);
+    let skip_to = |from: usize, end: &[u8]| -> usize {
+        bytes[from..].windows(end.len()).position(|w| w == end).map_or(bytes.len(), |p| from + p + end.len())
+    };
+    while let Some(p) = bytes[i..].iter().position(|&b| b == b'<') {
+        let at = i + p;
+        let rest = &bytes[at..];
+        i = if rest.starts_with(b"<!--") {
+            skip_to(at, b"-->")
+        } else if rest.starts_with(b"<![CDATA[") {
+            skip_to(at, b"]]>")
+        } else if rest.starts_with(b"<?") {
+            skip_to(at, b"?>")
+        } else if rest.starts_with(b"<!") {
+            skip_to(at, b">")
+        } else {
+            let end = skip_to(at, b">");
+            if rest.starts_with(b"</") {
+                depth = depth.saturating_sub(1);
+            } else if !bytes[at..end].ends_with(b"/>") {
+                depth += 1;
+                deepest = deepest.max(depth);
+            }
+            end
+        };
+    }
+    deepest
 }
 
 /// UTF-8 or byte-order-marked UTF-16; anything else is read as Latin-1 rather
