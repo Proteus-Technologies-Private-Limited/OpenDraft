@@ -722,7 +722,16 @@
     "notes": "Notas",
     "notesPlaceholder": "Citaciones, clima, aparcamiento, el hospital más cercano…",
     "none": "Ninguno.",
-    "moveToDay": "Mover a otro día…"
+    "moveToDay": "Mover a otro día…",
+    "conflicts": {
+      "title": "Conflictos del plan",
+      "summary": "Conflictos del plan: {{number}}",
+      "unavailable": "{{person}} no está disponible en esta fecha.",
+      "doubleBooked": "{{person}} también trabaja otro día con esta fecha: {{days}}.",
+      "scenes": "Escenas: {{scenes}}",
+      "undated": "Pon una fecha a este día para comprobar quién está disponible.",
+      "dayOption": "{{day}} (no disponible: {{people}})"
+    }
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",
@@ -805,7 +814,19 @@
     },
     "addCharacters": "Añadir personajes sin actor ({{count}})",
     "remove": "Quitar a {{name}}",
-    "removeRow": "Quitar la fila {{number}}"
+    "removeRow": "Quitar la fila {{number}}",
+    "availability": {
+      "hint": "Para un solo día, deja vacía la última fecha. El plan de rodaje te avisa cuando alguien no puede trabajar un día de rodaje.",
+      "open": "Fechas disponibles: {{name}}",
+      "kind": "Disponibilidad",
+      "unavailable": "No disponible",
+      "available": "Solo disponible",
+      "from": "Primera fecha",
+      "to": "Última fecha",
+      "note": "Motivo",
+      "add": "Añadir fechas",
+      "remove": "Quitar estas fechas"
+    }
   },
   "removeElements": {
     "title": "Quitar elementos",

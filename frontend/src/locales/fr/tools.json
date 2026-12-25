@@ -722,7 +722,16 @@
     "notes": "Remarques",
     "notesPlaceholder": "Convocations, météo, stationnement, hôpital le plus proche…",
     "none": "Aucun.",
-    "moveToDay": "Déplacer vers un jour…"
+    "moveToDay": "Déplacer vers un jour…",
+    "conflicts": {
+      "title": "Conflits de planning",
+      "summary": "Conflits de planning : {{number}}",
+      "unavailable": "{{person}} n’est pas disponible à cette date.",
+      "doubleBooked": "{{person}} travaille aussi un autre jour à cette date : {{days}}.",
+      "scenes": "Scènes : {{scenes}}",
+      "undated": "Indiquez une date pour ce jour afin de vérifier qui est disponible.",
+      "dayOption": "{{day}} (non disponible : {{people}})"
+    }
   },
   "insertText": {
     "noLine": "Placez d’abord le curseur sur une ligne du scénario.",
@@ -805,7 +814,19 @@
     },
     "addCharacters": "Ajouter les personnages sans comédien ({{count}})",
     "remove": "Retirer {{name}}",
-    "removeRow": "Retirer la ligne {{number}}"
+    "removeRow": "Retirer la ligne {{number}}",
+    "availability": {
+      "hint": "Pour un seul jour, laissez la dernière date vide. Le plan de tournage vous avertit quand quelqu’un ne peut pas travailler un jour de tournage.",
+      "open": "Dates disponibles : {{name}}",
+      "kind": "Disponibilité",
+      "unavailable": "Non disponible",
+      "available": "Disponible uniquement",
+      "from": "Première date",
+      "to": "Dernière date",
+      "note": "Motif",
+      "add": "Ajouter des dates",
+      "remove": "Supprimer ces dates"
+    }
   },
   "removeElements": {
     "title": "Supprimer des éléments",

@@ -60,6 +60,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
             ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
+          productionContacts: s.productionContacts,
           sceneFieldSetup: s.sceneFieldSetup,
           knowledge: [
             { entries: bible?.entries ?? [], scripts: scripts.series },

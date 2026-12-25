@@ -722,7 +722,16 @@
     "notes": "Observações",
     "notesPlaceholder": "Chamadas, clima, estacionamento, o hospital mais próximo…",
     "none": "Nenhum.",
-    "moveToDay": "Mover para outro dia…"
+    "moveToDay": "Mover para outro dia…",
+    "conflicts": {
+      "title": "Conflitos do plano",
+      "summary": "Conflitos do plano: {{number}}",
+      "unavailable": "{{person}} não está disponível nesta data.",
+      "doubleBooked": "{{person}} também trabalha em outro dia com esta data: {{days}}.",
+      "scenes": "Cenas: {{scenes}}",
+      "undated": "Defina uma data para este dia para verificar quem está disponível.",
+      "dayOption": "{{day}} (não disponível: {{people}})"
+    }
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",
@@ -805,7 +814,19 @@
     },
     "addCharacters": "Adicionar personagens sem ator ({{count}})",
     "remove": "Remover {{name}}",
-    "removeRow": "Remover a linha {{number}}"
+    "removeRow": "Remover a linha {{number}}",
+    "availability": {
+      "hint": "Para um único dia, deixe a última data vazia. O plano de filmagem avisa quando alguém não pode trabalhar em um dia de filmagem.",
+      "open": "Datas disponíveis: {{name}}",
+      "kind": "Disponibilidade",
+      "unavailable": "Não disponível",
+      "available": "Disponível somente",
+      "from": "Primeira data",
+      "to": "Última data",
+      "note": "Motivo",
+      "add": "Adicionar datas",
+      "remove": "Remover estas datas"
+    }
   },
   "removeElements": {
     "title": "Remover elementos",

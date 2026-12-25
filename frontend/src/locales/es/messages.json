@@ -318,6 +318,20 @@
         "finish": "Fin"
       }
     },
+    "conflicts": {
+      "label": "Conflictos del plan de rodaje",
+      "description": "Días de rodaje en fechas en que el reparto o el equipo no está disponible, y personas que trabajan dos días con la misma fecha",
+      "summary": "Conflictos: {{number}} · Días sin fecha que comprobar: {{undated}}",
+      "unavailable": "No disponible",
+      "doubleBooked": "Dos días con la misma fecha",
+      "undated": "Sin fecha que comprobar",
+      "columns": {
+        "problem": "Problema",
+        "person": "Persona",
+        "role": "Papel",
+        "details": "Detalles"
+      }
+    },
     "breakdown": {
       "label": "Informe de desglose",
       "description": "Utilería, vestuario, vehículos y más etiquetados, con sus escenas",

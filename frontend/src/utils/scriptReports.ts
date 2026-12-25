@@ -23,6 +23,8 @@ import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { scheduleConflictsReport } from './scheduleConflicts';
+import type { ProductionContact } from './productionContacts';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
 import { characterAgesReport } from './characterAgesReport';
@@ -60,6 +62,8 @@ export interface ReportInput {
   healthDialogueChecks?: boolean;
   /** The shoot days, for the shooting schedule. Absent reads as none. */
   shootingSchedule?: ShootDay[];
+  /** Cast and crew with the dates they can work, for schedule conflicts. Absent reads as none. */
+  productionContacts?: ProductionContact[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
   /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
@@ -535,6 +539,15 @@ function scheduleReport(input: ReportInput): ReportTable {
   };
 }
 
+/** What a report on the schedule says while there are no shoot days: where to plan them. */
+const noScheduleText = () => t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') });
+
+function conflictsReport(input: ReportInput): ReportTable {
+  const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const table = scheduleConflictsReport(days, input.productionContacts ?? []);
+  return days.length ? table : { ...table, summary: noScheduleText() };
+}
+
 /** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
 function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
@@ -543,7 +556,7 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((scene) => scene.cast))));
   const empty = days.filter((d) => d.scenes.length === 0).length;
   const summary = days.length === 0
-    ? t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') })
+    ? noScheduleText()
     : [
       t('messages:reports.dayOutOfDays.summary', { cast: plural(people.length, 'castMember'), days: plural(days.length, 'shootDay') }),
       ...(empty ? [plural(empty, 'emptyDay')] : []),
@@ -745,6 +758,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
+  { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },

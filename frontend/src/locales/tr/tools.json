@@ -688,7 +688,16 @@
     "notes": "Notlar",
     "notesPlaceholder": "Çağrı saatleri, hava, otopark, en yakın hastane…",
     "none": "Yok.",
-    "moveToDay": "Başka güne taşı…"
+    "moveToDay": "Başka güne taşı…",
+    "conflicts": {
+      "title": "Program çakışmaları",
+      "summary": "Program çakışmaları: {{number}}",
+      "unavailable": "{{person}} bu tarihte müsait değil.",
+      "doubleBooked": "{{person}} bu tarihteki başka bir günde de çalışıyor: {{days}}.",
+      "scenes": "Sahneler: {{scenes}}",
+      "undated": "Kimin müsait olduğunu denetlemek için bu güne bir tarih verin.",
+      "dayOption": "{{day}} (müsait değil: {{people}})"
+    }
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",
@@ -771,7 +780,19 @@
     },
     "addCharacters": "Oyuncusu olmayan karakterleri ekle ({{count}})",
     "remove": "{{name}} kişisini kaldır",
-    "removeRow": "{{number}}. satırı kaldır"
+    "removeRow": "{{number}}. satırı kaldır",
+    "availability": {
+      "hint": "Tek bir gün için son tarihi boş bırakın. Çekim Programı, biri bir çekim gününde çalışamıyorsa sizi uyarır.",
+      "open": "Müsait tarihler: {{name}}",
+      "kind": "Müsaitlik",
+      "unavailable": "Müsait değil",
+      "available": "Yalnızca müsait",
+      "from": "İlk tarih",
+      "to": "Son tarih",
+      "note": "Neden",
+      "add": "Tarih ekle",
+      "remove": "Bu tarihleri kaldır"
+    }
   },
   "removeElements": {
     "title": "Öğeleri kaldır",

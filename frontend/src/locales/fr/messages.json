@@ -318,6 +318,20 @@
         "finish": "Fin"
       }
     },
+    "conflicts": {
+      "label": "Conflits de planning",
+      "description": "Jours de tournage à des dates où des acteurs ou des techniciens ne sont pas disponibles, et personnes travaillant deux jours à la même date",
+      "summary": "Conflits : {{number}} · Jours sans date à vérifier : {{undated}}",
+      "unavailable": "Non disponible",
+      "doubleBooked": "Deux jours à la même date",
+      "undated": "Pas de date à vérifier",
+      "columns": {
+        "problem": "Problème",
+        "person": "Personne",
+        "role": "Rôle",
+        "details": "Détails"
+      }
+    },
     "breakdown": {
       "label": "Rapport de dépouillement",
       "description": "Accessoires, costumes, véhicules et autres éléments balisés, avec leurs scènes",

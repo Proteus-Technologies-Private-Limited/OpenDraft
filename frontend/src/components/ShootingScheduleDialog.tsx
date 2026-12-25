@@ -5,7 +5,8 @@
  * length in eighths of a page and each day's total (utils/shootingSchedule).
  * Scenes are strips in the stripboard's colours, dragged between days and
  * into place, with the arrow buttons for the keyboard; banners mark a move
- * or a meal between them. Each day opens a call sheet (CallSheetDialog). The
+ * or a meal between them. A day someone cannot work says so
+ * (utils/scheduleConflicts). Each day opens a call sheet (CallSheetDialog). The
  * schedule is saved with the script and exports, like a report, as CSV for a
  * scheduling program or as a PDF to hand round.
  */
@@ -28,6 +29,9 @@ import {
 import CallSheetDialog from './CallSheetDialog';
 import CastCrewDialog from './CastCrewDialog';
 import { castOrder } from '../utils/callSheet';
+import { charactersAway, scheduleConflicts } from '../utils/scheduleConflicts';
+import { characterKey } from '../utils/nodeText';
+import ScheduleConflictList from './ScheduleConflictList';
 import '../styles/shootingSchedule.css';
 
 /** What is being dragged: a strip on a day, or a scene not yet on one. */
@@ -41,6 +45,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const { t } = useTranslation(['tools', 'common']);
   const days = useEditorStore((s) => s.shootingSchedule);
   const setDays = useEditorStore((s) => s.setShootingSchedule);
+  const contacts = useEditorStore((s) => s.productionContacts);
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const doc = useSettledEditorDoc(editor);
   const [busy, setBusy] = useState(false);
@@ -58,11 +63,21 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
     });
   }, [doc]);
   const layout = useMemo(() => layOutSchedule(days, scenes), [days, scenes]);
+  const conflicts = useMemo(() => scheduleConflicts(layout.days, contacts), [layout.days, contacts]);
+  const conflictCount = conflicts.reduce((n, d) => n + d.conflicts.length, 0);
+  const away = useMemo(() => new Map(days.map((d) => [d.id, charactersAway(d.date, contacts)])), [days, contacts]);
   // Scheduled cast in call-sheet order, then anyone in scenes not yet on a day.
   const characters = useMemo(() => [...castOrder(layout.days), ...scenes.flatMap((s) => s.cast)], [layout.days, scenes]);
   const total = layout.days.reduce((n, d) => n + d.eighths, 0);
   const update = (next: ShootDay[]) => { if (next !== days) setDays(next); };
   const dayName = (index: number, day: ShootDay) => day.label || t('schedule.dayN', { number: index + 1 });
+  /** A day as a place to put a scene, naming anyone in the scene who cannot work then. */
+  const dayOption = (index: number, day: ShootDay, scene?: ScheduleScene) => {
+    const dates = away.get(day.id);
+    const people = new Set((scene?.cast ?? []).flatMap((c) => dates?.get(characterKey(c)) ?? []));
+    const name = dayName(index, day);
+    return people.size ? t('schedule.conflicts.dayOption', { day: name, people: [...people].join(', ') }) : name;
+  };
 
   /**
    * The scene's stable id, giving its heading one first if it has none. The
@@ -165,6 +180,9 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
           <p className="schedule-summary">
             {t('schedule.summary', { days: layout.days.length, pages: formatEighths(total), unscheduled: layout.unscheduled.length })}
           </p>
+          <p className="schedule-conflict-count" role="status">
+            {conflictCount > 0 && t('schedule.conflicts.summary', { number: conflictCount })}
+          </p>
           {layout.days.length === 0 && <p className="schedule-empty">{t('schedule.empty')}</p>}
           <ul className="schedule-legend" aria-label={t('schedule.legend')}>
             {STRIP_COLORS.map((c) => <li key={c} className={`schedule-strip-${c}`}>{t(`schedule.strip.${c}`)}</li>)}
@@ -190,6 +208,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                       onClick={() => update(days.filter((x) => x.id !== d.day.id))}><FaTimes /></button>
                   </span>
                 </div>
+                <ScheduleConflictList found={conflicts[dayIndex]} days={layout.days} />
                 {d.strips.length === 0 && d.missing.length === 0 && <p className="schedule-empty">{t('schedule.dayEmpty')}</p>}
                 <ul className="schedule-scenes">
                   {d.strips.map((strip, i) => {
@@ -210,7 +229,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                             onChange={(e) => { if (e.target.value) update(placeStrip(days, id, e.target.value, null)); }}>
                             <option value="">{t('schedule.moveToDay')}</option>
                             {days.map((day, n) => (day.id === d.day.id ? null
-                              : <option key={day.id} value={day.id}>{dayName(n, day)}</option>))}
+                              : <option key={day.id} value={day.id}>{dayOption(n, day, strip.kind === 'scene' ? strip.scene : undefined)}</option>))}
                           </select>
                         )}
                       </span>
@@ -263,7 +282,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                     aria-label={t('schedule.putOn', { scene: scene.number })}
                     onChange={(e) => { if (e.target.value) schedule(scene, e.target.value); }}>
                     <option value="">{t('schedule.putOnDay')}</option>
-                    {days.map((day, i) => <option key={day.id} value={day.id}>{dayName(i, day)}</option>)}
+                    {days.map((day, i) => <option key={day.id} value={day.id}>{dayOption(i, day, scene)}</option>)}
                   </select>
                 </li>
               ))}

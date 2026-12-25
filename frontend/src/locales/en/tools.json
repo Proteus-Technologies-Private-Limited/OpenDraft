@@ -688,7 +688,16 @@
     "notes": "Notes",
     "notesPlaceholder": "Crew calls, weather, parking, the nearest hospital…",
     "none": "None.",
-    "moveToDay": "Move to day…"
+    "moveToDay": "Move to day…",
+    "conflicts": {
+      "title": "Schedule conflicts",
+      "summary": "Schedule conflicts: {{number}}",
+      "unavailable": "{{person}} is not available on this date.",
+      "doubleBooked": "{{person}} also works on another day with this date: {{days}}.",
+      "scenes": "Scenes: {{scenes}}",
+      "undated": "Set a date for this day to check who is available.",
+      "dayOption": "{{day}} (not available: {{people}})"
+    }
   },
   "insertText": {
     "noLine": "Put the cursor in a line of the script first.",
@@ -771,7 +780,19 @@
     },
     "addCharacters": "Add characters without an actor ({{count}})",
     "remove": "Remove {{name}}",
-    "removeRow": "Remove row {{number}}"
+    "removeRow": "Remove row {{number}}",
+    "availability": {
+      "hint": "For a single day, leave the last date empty. The Shooting Schedule warns you when someone cannot work on a shoot day.",
+      "open": "Available dates: {{name}}",
+      "kind": "Availability",
+      "unavailable": "Not available",
+      "available": "Only available",
+      "from": "First date",
+      "to": "Last date",
+      "note": "Reason",
+      "add": "Add dates",
+      "remove": "Remove these dates"
+    }
   },
   "removeElements": {
     "title": "Remove Elements",
