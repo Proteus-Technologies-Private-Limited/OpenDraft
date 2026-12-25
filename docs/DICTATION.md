@@ -108,12 +108,12 @@ The code is `utils/names.ts` (collecting and correcting), `names.ts` (the open s
 
 ## Leaving out fillers
 
-**Leave out filler sounds** is **off by default**, because a character may be meant to hesitate. When it is on, every engine's final transcript loses sounds such as *um*, *uh* and *erm*, with the commas that set them off, before names are matched. The panel lists what went, and **Use what was heard** puts it back; push-to-talk shows the same list as a message.
+**Leave out filler sounds** is **off by default**, because a character may be meant to hesitate. When it is on, every engine's final transcript loses sounds such as *um*, *uh* and *erm*, with the pause commas around them, before names are matched. The panel lists what went, and **Use what was heard** puts it back; push-to-talk shows the same list as a message.
 
 - Each language has its own short list of sounds that are not words in it (English, French, German, Spanish, Italian, Portuguese, Polish and Japanese). *Um* goes in English but stays in German and Portuguese, where it is a word.
 - Real words are never removed: *like*, *you know*, *hmm*, *ah* and repeated words stay. So do *uh-huh*, *uh-oh*, *the ER*, *get 'er done*, a questioning *Um?*, a quoted "um", and a name in the script such as MR. UM.
 - A phrase that is only a filler is kept, and with voice commands on, `literal` keeps the phrase as spoken.
-- Commas on both sides of a filler are both dropped, so a comma the sentence needed there can go with them.
+- Of the commas around a filler, one stays (*No, um, I won't* → *No, I won't*), unless the word before runs straight on into the next: *the, uh, door* → *the door*. Each language has a short list of such words; Japanese always keeps one.
 
 Many recognisers, Whisper among them, already drop some of these sounds themselves. The code is `utils/fillers.ts` and `transcript.ts` in `frontend/src/addons/dictation/`.
 
