@@ -37,10 +37,19 @@ export interface NoteThread {
   resolvedAt?: string;
   /** Display name of the collaborator the note is assigned to. */
   assignee?: string;
+  /** The round of notes it came in with (utils/notesRounds). */
+  round?: string;
+  /** How a resolved note was answered, when it was not simply done. */
+  outcome?: 'partly' | 'declined';
+  /** What changed because of the note, for the memo that answers a round. */
+  response?: string;
   /** Ids of the reader copy feedback in this note and its replies, so the same
    *  feedback is not added twice (utils/readerFeedbackNotes). */
   readerFeedbackIds?: string[];
 }
+
+/** Where a note stands: open, or how it was answered. */
+export type NoteOutcome = 'open' | 'done' | 'partly' | 'declined';
 
 /** The fields to write to a note, as `updateNote` takes them. */
 export type NoteThreadUpdate = Partial<NoteThread>;
@@ -92,9 +101,10 @@ export function normalizeNoteThread<T>(note: T): T {
   }
 
   if ('resolved' in n && typeof n.resolved !== 'boolean') edit().resolved = n.resolved === true;
-  for (const key of ['author', 'assignee', 'resolvedBy', 'resolvedAt'] as const) {
+  for (const key of ['author', 'assignee', 'resolvedBy', 'resolvedAt', 'round', 'response', 'sceneUid'] as const) {
     if (key in n && n[key] !== undefined && typeof n[key] !== 'string') delete edit()[key];
   }
+  if (n.outcome !== undefined && n.outcome !== 'partly' && n.outcome !== 'declined') delete edit().outcome;
 
   return (out ?? note) as T;
 }
@@ -162,7 +172,7 @@ export function deleteNoteReply(note: NoteThread, replyId: string): NoteThreadUp
   return { replies: noteReplies(note).filter((r) => r.id !== replyId) };
 }
 
-const reopened = (): NoteThreadUpdate => ({ resolved: false, resolvedBy: undefined, resolvedAt: undefined });
+const reopened = (): NoteThreadUpdate => ({ resolved: false, resolvedBy: undefined, resolvedAt: undefined, outcome: undefined });
 
 /** Resolve a note, or reopen it. */
 export function setNoteResolved(
@@ -171,7 +181,19 @@ export function setNoteResolved(
   now: Date = new Date(),
 ): NoteThreadUpdate {
   if (!resolved) return reopened();
-  return { resolved: true, resolvedBy: by || undefined, resolvedAt: now.toISOString() };
+  return { resolved: true, resolvedBy: by || undefined, resolvedAt: now.toISOString(), outcome: undefined };
+}
+
+export function noteOutcome(note: NoteThread): NoteOutcome {
+  return isNoteResolved(note) ? note.outcome ?? 'done' : 'open';
+}
+
+/** Answer a note: anything but open resolves it. */
+export function setNoteOutcome(outcome: NoteOutcome, by: string, now: Date = new Date()): NoteThreadUpdate {
+  return {
+    ...setNoteResolved(outcome !== 'open', by, now),
+    ...(outcome === 'partly' || outcome === 'declined' ? { outcome } : {}),
+  };
 }
 
 /** Assign a note to someone, or to nobody with an empty name. */
@@ -386,6 +408,7 @@ export function mergeNote<T extends ThreadedNote>(local: T, remote: T, ctx: Note
     out.resolved = false;
     delete out.resolvedBy;
     delete out.resolvedAt;
+    delete out.outcome;
   }
   return out;
 }

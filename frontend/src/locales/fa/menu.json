@@ -157,6 +157,7 @@
     "scriptFile": "فایل فیلمنامه (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "سند صدا و تصویر (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "یادداشت‌ها از PDF علامت‌گذاری‌شده (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "یادداشت‌های یک نامه…",
     "openScript": "باز کردن فیلمنامه…",
     "openFileFromDisk": "باز کردن فایل از دیسک…",
     "openFromFiles": "باز کردن از Files…",

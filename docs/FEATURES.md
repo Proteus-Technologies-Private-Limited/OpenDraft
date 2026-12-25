@@ -60,6 +60,7 @@ A complete list of features in OpenDraft.
 - **Scene Details** -- A panel that follows the cursor and shows the scene it is in: synopsis, location and the look it shows, a setting note, every character with the costumes they wear in order (including changes during the scene) and people there without speaking, production tags in the scene, and its shots with the references each needs. Add-ons can add buttons per scene or per shot (`sceneActions`), e.g. to make a clip from those references
 - **Sidekick** -- Track rewrites, collect ideas, and keep cut passages with the screenplay. File a selection into a task type, jump to its source, or put the text back. Built into every release as an add-on; turn it on in Settings → Add-ons. See the [Sidekick manual](../user-manual/sidekick.html).
 - **Content and Sensitivity Notes** -- Mark a passage in Script Notes with content warnings, or as a portrayal for a sensitivity reader to check; a report lists them by scene or chapter, and Book Details offers the warnings for the whole book
+- **Notes Rounds** -- Paste a notes letter and get a checklist, each note on its scene; see notes from different people on one scene side by side, answer each one, and save a memo of what changed as PDF or Word
 - **Script Notes** -- Inline annotations for review and feedback, with threaded replies, resolve and reopen, assigning to a collaborator, and @mentions
 
 ## Version Control

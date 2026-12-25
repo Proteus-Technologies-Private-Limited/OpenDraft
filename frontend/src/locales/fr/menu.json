@@ -162,6 +162,7 @@
     "scriptFile": "Fichier de scénario (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "Document AV (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "Notes d’un PDF annoté (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "Notes d’une lettre…",
     "openScript": "Ouvrir un scénario…",
     "openFileFromDisk": "Ouvrir un fichier du disque…",
     "openFromFiles": "Ouvrir depuis Fichiers…",

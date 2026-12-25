@@ -157,6 +157,7 @@
     "scriptFile": "Senaryo dosyası (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV belgesi (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "İşaretlenmiş PDF’ten Notlar (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "Mektuptaki Notlar…",
     "openScript": "Senaryo aç…",
     "openFileFromDisk": "Diskten dosya aç…",
     "openFromFiles": "Dosyalar'dan aç…",

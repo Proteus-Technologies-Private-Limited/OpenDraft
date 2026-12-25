@@ -142,8 +142,13 @@ export interface CoverageReport {
   /** `marked` is the index of the rating given, among `ratings`. */
   grid: { heading: string; ratings: string[]; rows: { label: string; marked: number }[] } | null;
   texts: Record<CoverageText, { heading: string; body: string } | null>;
-  characters: { heading: string; list: { name: string; about: string }[] } | null;
+  characters: CoverageList | null;
+  /** More lists after the characters, for a document that is mostly lists (utils/notesRounds). */
+  lists?: CoverageList[];
 }
+
+/** Bold names, each with what there is to say about it; a new line starts a new paragraph. */
+export interface CoverageList { heading: string; list: { name: string; about: string }[] }
 
 export function coverageReport(
   coverage: Coverage, length: string, characters: readonly PitchCharacter[], labels: CoverageLabels,
