@@ -984,7 +984,10 @@
     "difference": "الفرق",
     "comparedWith": "مقارنةً مع {{name}}",
     "contingency": "الاحتياطي",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "استبعاد الميزانية من ملفات OpenDraft وملفات ZIP للمشروع عند التصدير",
+    "removeBudget": "إزالة الميزانية",
+    "removeBudgetConfirm": "هل تريد إزالة الميزانية من هذا السيناريو بكل حساباتها وبنودها وأسعارها؟ لا يمكن التراجع عن ذلك. تبقى الميزانية في نقاط الحفظ والنسخ الاحتياطية السابقة."
   },
   "insertText": {
     "noLine": "ضع المؤشر في سطر من النص أولًا.",

@@ -119,6 +119,13 @@ describe('cash flow', () => {
     expect(undated.byWeek).toEqual([5, 1]);
   });
 
+  it('shows an account whose cost and refund cancel out in different weeks', () => {
+    const lines = [newBudgetLine({ follows: 'work', source: maya, rate: 100 }), newBudgetLine({ follows: 'work', source: { kind: 'cast', name: 'TOM' }, rate: -200 })];
+    const flow = flowOf(withAccounts({ cast: { lines } }, { prepWeeks: 0, postWeeks: 0 }), schedule);
+    expect(flow.sections[0].accounts).toEqual([{ code: '1400', name: 'Cast', total: 0, byWeek: [-100, 100] }]);
+    expect(flow.toDate).toEqual([-100, 0]);
+  });
+
   it('says why there is none', () => {
     const budget = startingBudget();
     expect(cashFlowTable(budget, budgetDays([]), [])).toMatchObject({ rows: [], summary: expect.stringContaining('Add shoot days') });

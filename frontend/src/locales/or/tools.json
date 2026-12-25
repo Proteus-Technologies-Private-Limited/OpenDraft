@@ -848,7 +848,10 @@
     "difference": "ପାର୍ଥକ୍ୟ",
     "comparedWith": "{{name}} ସହ ତୁଳନା",
     "contingency": "ଆକସ୍ମିକ ରାଶି",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "ରପ୍ତାନି ହୋଇଥିବା OpenDraft ଫାଇଲ ଓ ପ୍ରୋଜେକ୍ଟ ZIPରେ ବଜେଟ ରଖନ୍ତୁ ନାହିଁ",
+    "removeBudget": "ବଜେଟ ହଟାନ୍ତୁ",
+    "removeBudgetConfirm": "ଏହି ସ୍କ୍ରିପ୍ଟରୁ ବଜେଟକୁ ସମସ୍ତ ଖାତା, ଧାଡ଼ି ଓ ଦର ସହ ହଟାଇବେ? ଏହା ଫେରାଯାଇପାରିବ ନାହିଁ। ପୂର୍ବର ଚେକପଏଣ୍ଟ ଓ ବ୍ୟାକଅପରେ ବଜେଟ ରହିବ।"
   },
   "insertText": {
     "noLine": "ପ୍ରଥମେ ସ୍କ୍ରିପ୍ଟର ଏକ ଧାଡ଼ିରେ କର୍ସର ରଖନ୍ତୁ।",

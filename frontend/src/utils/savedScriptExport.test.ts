@@ -120,6 +120,13 @@ describe('a saved script’s own settings', () => {
     expect(file.meta.title).toBe('Pilot');
     expect(file.content.content[0].type).toBe('sceneHeading');
   });
+
+  it('leaves the budget out of an .odraft file only when the writer asked', async () => {
+    const exported = async (_budget: Record<string, unknown>) => JSON.parse(String(
+      (await exportSavedScript(meta('s1', 'Pilot'), { ...doc(scene('INT. A - DAY')), _budget }, 'odraft')).data)).content;
+    expect(await exported({ accounts: [] })).toHaveProperty('_budget');
+    expect(await exported({ accounts: [], leaveOut: true })).not.toHaveProperty('_budget');
+  });
 });
 
 describe('a copy for someone else', () => {

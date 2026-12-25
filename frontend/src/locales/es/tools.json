@@ -882,7 +882,10 @@
     "difference": "Diferencia",
     "comparedWith": "Comparado con {{name}}",
     "contingency": "Imprevistos",
-    "namedPercent": "{{name}} ({{percent}} %)"
+    "namedPercent": "{{name}} ({{percent}} %)",
+    "leaveOut": "No incluir el presupuesto en los archivos de OpenDraft ni en los ZIP de proyecto exportados",
+    "removeBudget": "Quitar el presupuesto",
+    "removeBudgetConfirm": "¿Quitar el presupuesto de este guion, con todas sus cuentas, líneas y tarifas? No se puede deshacer. Los puntos de control y las copias de seguridad anteriores lo conservan."
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",

@@ -88,6 +88,8 @@ export interface Budget {
   /** Weeks before the first shoot day's week, and after the last one's, for the cash flow. */
   prepWeeks: number;
   postWeeks: number;
+  /** Kept out of the files the writer exports (`withoutPrivateBudget`). */
+  leaveOut?: boolean;
   accounts: BudgetAccount[];
 }
 
@@ -186,8 +188,10 @@ export function normalizeBudget(raw: unknown): Budget | null {
       lines: Array.isArray(a.lines) ? a.lines.filter(isRecord).map(line) : [],
     };
   };
+  const { leaveOut, ...rest } = raw;
   return {
-    ...raw,
+    ...rest,
+    ...(leaveOut === true ? { leaveOut } : {}),
     currency: /^[A-Z]{3}$/.test(text(raw.currency)) ? text(raw.currency) : 'USD',
     contingency: Math.max(0, number(raw.contingency, 0)),
     fringes: (Array.isArray(raw.fringes) ? raw.fringes : []).filter(isRecord).map((f) => ({
@@ -380,17 +384,51 @@ export function addScriptLines(budget: Budget, script: BudgetScript, kind: Budge
   return accounts === budget.accounts ? budget : { ...budget, accounts };
 }
 
-/** The budget after a character is renamed: their line keeps following their days, and its name too unless the writer changed it. */
+/** Has the writer asked for this saved script's budget to stay out of exported files? */
+export const keepsBudgetPrivate = (content: Record<string, unknown> | null | undefined): boolean =>
+  isRecord(content?._budget) && content._budget.leaveOut === true;
+
+/** Saved script content as it goes into an exported file: without the budget when the writer leaves it out. */
+export function withoutPrivateBudget<T extends Record<string, unknown>>(content: T, isPrivate = keepsBudgetPrivate(content)): T {
+  if (!isPrivate || !('_budget' in content)) return content;
+  const out = { ...content };
+  delete out._budget;
+  return out;
+}
+
+const followsPerson = (l: BudgetLine) => l.follows === 'work' || l.follows === 'workHold';
+
+/**
+ * The budget after a character is renamed: their line keeps following their
+ * days, and its name too unless the writer changed it.
+ *
+ * Renamed to someone who already has a line on the schedule, the two are now
+ * one person whose days must be paid once. The line that has a rate stays on
+ * the schedule, the other person's when both do; the other becomes a typed
+ * quantity of 0, so its rate is still there to read.
+ */
 export function renameInBudget(budget: Budget | null, from: string, to: string): Budget | null {
   const key = characterKey(from);
-  const isTheirs = (l: BudgetLine) => l.source?.kind === 'cast' && characterKey(l.source.name) === key;
+  const isFor = (l: BudgetLine, who: string) => l.source?.kind === 'cast' && characterKey(l.source.name) === who;
+  const isTheirs = (l: BudgetLine) => isFor(l, key);
   if (!budget?.accounts.some((a) => a.lines.some(isTheirs))) return budget;
+  const lines = budget.accounts.flatMap((a) => a.lines).filter(followsPerson);
+  const already = characterKey(to) === key ? [] : lines.filter((l) => isFor(l, characterKey(to)));
+  const same = [...already, ...lines.filter(isTheirs)];
+  const kept = same.find((l) => l.rate !== 0) ?? same[0];
+  const offSchedule = new Set(already.length > 0 ? same.filter((l) => l !== kept) : []);
+  const settle = (l: BudgetLine, was: BudgetLine): BudgetLine => {
+    if (!offSchedule.has(was)) return l;
+    const typed = { ...l, quantity: 0 };
+    delete typed.follows;
+    return typed;
+  };
   return {
     ...budget,
     accounts: budget.accounts.map((a) => ({
       ...a,
-      lines: a.lines.map((l) => (isTheirs(l)
-        ? { ...l, name: placeKey(l.name) === key ? to : l.name, source: { ...l.source!, name: to } } : l)),
+      lines: a.lines.map((l) => settle(isTheirs(l)
+        ? { ...l, name: placeKey(l.name) === key ? to : l.name, source: { ...l.source!, name: to } } : l, l)),
     })),
   };
 }

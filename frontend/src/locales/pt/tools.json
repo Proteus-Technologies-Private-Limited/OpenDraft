@@ -882,7 +882,10 @@
     "difference": "Diferença",
     "comparedWith": "Comparado com {{name}}",
     "contingency": "Contingência",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "Deixar o orçamento fora dos arquivos do OpenDraft e dos ZIPs de projeto exportados",
+    "removeBudget": "Remover o orçamento",
+    "removeBudgetConfirm": "Remover o orçamento deste roteiro, com todas as contas, linhas e valores? Isso não pode ser desfeito. Os pontos de controle e backups anteriores ainda o contêm."
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",

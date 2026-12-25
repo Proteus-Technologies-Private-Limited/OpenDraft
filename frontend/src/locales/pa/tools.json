@@ -848,7 +848,10 @@
     "difference": "ਫ਼ਰਕ",
     "comparedWith": "{{name}} ਨਾਲ ਤੁਲਨਾ",
     "contingency": "ਅਚਨਚੇਤ ਰਕਮ",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "ਨਿਰਯਾਤ ਕੀਤੀਆਂ OpenDraft ਫ਼ਾਈਲਾਂ ਅਤੇ ਪ੍ਰੋਜੈਕਟ ZIP ਵਿੱਚ ਬਜਟ ਸ਼ਾਮਲ ਨਾ ਕਰੋ",
+    "removeBudget": "ਬਜਟ ਹਟਾਓ",
+    "removeBudgetConfirm": "ਕੀ ਇਸ ਸਕ੍ਰਿਪਟ ਤੋਂ ਬਜਟ ਨੂੰ ਉਸ ਦੇ ਸਾਰੇ ਖਾਤਿਆਂ, ਲਾਈਨਾਂ ਅਤੇ ਦਰਾਂ ਸਮੇਤ ਹਟਾਉਣਾ ਹੈ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦਾ ਜਾ ਸਕਦਾ। ਪਹਿਲਾਂ ਦੇ ਚੈੱਕਪੁਆਇੰਟਾਂ ਅਤੇ ਬੈਕਅੱਪ ਵਿੱਚ ਬਜਟ ਰਹੇਗਾ।"
   },
   "insertText": {
     "noLine": "ਪਹਿਲਾਂ ਕਰਸਰ ਨੂੰ ਸਕ੍ਰਿਪਟ ਦੀ ਕਿਸੇ ਲਾਈਨ ਵਿੱਚ ਰੱਖੋ।",

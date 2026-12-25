@@ -21,6 +21,10 @@
 .budget-views button[aria-pressed='true'] { color: var(--fd-text); border-color: var(--fd-accent); font-weight: 600; }
 .budget-message { font-size: 13px; color: var(--fd-text-muted); margin: 10px 0; }
 .budget-dialog .reports-table td:nth-child(2) { min-width: 140px; }
+.budget-private { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 12px; font-size: 13px; color: var(--fd-text); }
+.budget-private label { display: inline-flex; align-items: center; gap: 6px; }
+.budget-private .budget-link { margin-top: 0; }
+.budget-dialog .dialog-body .budget-private input { min-height: 0; }
 .budget-fringes { margin-top: 12px; font-size: 13px; color: var(--fd-text); }
 .budget-fringes summary { cursor: pointer; padding: 4px 0; }
 .budget-fringes li { margin-bottom: 6px; }

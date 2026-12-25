@@ -848,7 +848,10 @@
     "difference": "Fark",
     "comparedWith": "Karşılaştırılan: {{name}}",
     "contingency": "Beklenmeyen giderler",
-    "namedPercent": "{{name}} (%{{percent}})"
+    "namedPercent": "{{name}} (%{{percent}})",
+    "leaveOut": "Bütçeyi dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekleme",
+    "removeBudget": "Bütçeyi kaldır",
+    "removeBudgetConfirm": "Bütçe tüm hesapları, satırları ve ücretleriyle bu senaryodan kaldırılsın mı? Bu işlem geri alınamaz. Daha önceki kontrol noktaları ve yedekler bütçeyi içermeye devam eder."
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",

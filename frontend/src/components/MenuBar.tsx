@@ -73,6 +73,7 @@ import { downloadDocx } from '../utils/docxExporter';
 import { exportOdt } from '../utils/odtExporter';
 import { parseDocx } from '../utils/docxImporter';
 import { downloadOdraft } from '../utils/odraftFormat';
+import { withoutPrivateBudget } from '../utils/budget';
 import { packScratchAssets } from '../services/snapshotAssets';
 import { pasteAsFountain } from '../utils/pasteFountain';
 import { copySelection, cutSelection, pasteIntoEditor } from '../utils/clipboardCommands';
@@ -3272,8 +3273,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // drops notes, tags, beats, character profiles and every other
       // `_`-prefixed store key, so the exported file could never restore the
       // script it came from.
-      const content = buildSaveContent();
-      if (!content) return;
+      const saved = buildSaveContent();
+      if (!saved) return;
+      const content = withoutPrivateBudget(saved);
       // A document with no project keeps its images in the scratch store, so
       // they have to be packed into the file explicitly. They used to travel
       // (as base64) simply by being inside the document; without this they
@@ -5621,7 +5623,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Voices That Suit the Character</strong> &mdash; Automatic Table Read voices now follow the <em>Age</em> on a character&rsquo;s profile, and an accent or tone in <em>Speech Pattern</em>, as well as the gender. If your voices say their age or accent, as ElevenLabs voices do, some characters may sound different after this update. Voices you chose yourself stay as they are. When you like the cast, choose <em>Keep these voices</em> under <em>Cast</em> in the Table Read options, and it stays the same every time.</li>
                 <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
                 <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
-                <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line.</li>
+                <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line. The budget can be left out of the OpenDraft files and project ZIPs you export, or removed from the script.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Content and Sensitivity Notes</strong> &mdash; Mark a passage in Script Notes with the content warnings it needs, or as a portrayal for a sensitivity reader to check. The new report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists them scene by scene or chapter by chapter, and <em>Book Details</em> offers the warnings for the whole book.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>

@@ -848,7 +848,10 @@
     "difference": "تفاوت",
     "comparedWith": "در مقایسه با {{name}}",
     "contingency": "ذخیرهٔ احتیاطی",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "بودجه در فایل‌های OpenDraft و ZIPهای پروژه که برون‌بری می‌شوند نیاید",
+    "removeBudget": "حذف بودجه",
+    "removeBudgetConfirm": "بودجه با همهٔ حساب‌ها، سطرها و نرخ‌هایش از این فیلمنامه حذف شود؟ این کار برگشت‌پذیر نیست. نقطه‌های بازبینی و پشتیبان‌های قبلی همچنان آن را دارند."
   },
   "insertText": {
     "noLine": "اول مکان‌نما را در سطری از فیلم‌نامه بگذارید.",
