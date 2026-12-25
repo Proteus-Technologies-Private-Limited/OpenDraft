@@ -47,7 +47,7 @@ html.phone .toolbar.toolbar-comfortable .has-labels .toolbar-btn,
 .footer-controls .toolbar-separator { height: 12px; margin: 0 4px; }
 .footer-controls .toolbar-btn { height: 20px; }
 .footer-controls .toolbar-priority-block { display: flex; align-items: center; gap: 2px; }
-.footer-controls select, .footer-controls .select-button { height: 20px; font-size: 11px; }
+.footer-controls select { height: 20px; font-size: 11px; }
 
 /* ── Views menu (PR #217) ── */
 .toolbar-views-wrap { position: relative; }
@@ -579,8 +579,7 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 }
 .status-row .toolbar-priority-block { flex-shrink: 0; max-width: 100%; }
 .status-row .footer-controls .toolbar-btn { height: 36px; min-width: 36px; }
-.status-row .footer-controls select,
-.status-row .footer-controls .select-button { height: 32px; font-size: 13px; }
+.status-row .footer-controls select { height: 32px; font-size: 13px; }
 .status-row .footer-controls .toolbar-separator { height: 20px; }
 .status-row .zoom-label { font-size: 13px; min-width: 40px; }
 /* The zoom gives way on a screen too narrow for all of it: the slider shrinks. */

@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { rtlPlugins } from './vite.rtl'
 import { buildTimePlugins } from './vite.plugins'
+import { jspdfWithoutExtras } from './vite.jspdf'
 
 // Vite 8 uses Rolldown which does NOT transpile JS syntax via build.target.
 // So every output chunk is run through esbuild to down-level syntax the
@@ -71,7 +72,7 @@ function legacyTranspile(): Plugin {
 export default defineConfig({
   // buildTimePlugins: plugins from other repos named by OPENDRAFT_PLUGINS
   // (vite.plugins.ts); none unless it is set.
-  plugins: [buildTimePlugins(), react(), legacyTranspile()],
+  plugins: [buildTimePlugins(), jspdfWithoutExtras(), react(), legacyTranspile()],
 
   // Mirrored (right-to-left) rules for Arabic and Persian, emitted beside the
   // originals and scoped to [dir="rtl"] — see vite.rtl.ts.
