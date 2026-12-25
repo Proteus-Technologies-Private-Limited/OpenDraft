@@ -1,8 +1,9 @@
 /**
  * Content Credentials (C2PA 2.4, https://spec.c2pa.org) for an exported PDF or
  * EPUB: a signed statement inside the file of what made it and when, and, if
- * the writer chooses to say, whether AI was used. Anyone can check that the
- * file has not changed since, with any tool that reads C2PA.
+ * the writer chooses to say, whether AI was used. A tool that reads C2PA shows
+ * changes made without signing the file again (contentCredentialSigner says
+ * what that is worth).
  *
  * Everything happens on the device. No timestamp is asked for, because that
  * means sending something to a timestamp server at every export.
@@ -16,6 +17,8 @@ import { concatBytes, sha256Bytes, utf8 } from './bytes';
 import { credentialSigner, type CredentialSigner } from './contentCredentialSigner';
 import { pdfManifestSlot, zipCentralHash, zipParts, zipWithManifest } from './contentCredentialFiles';
 import { readAppVersion } from '../services/appVersion';
+import { t } from '../i18n';
+import { confirmAction } from './confirmAction';
 import { uuid } from './uuid';
 
 export const AI_STATEMENTS = ['unsaid', 'none', 'some', 'all'] as const;
@@ -199,4 +202,18 @@ export async function signEpub(epub: Uint8Array, statement: AiStatement, now = n
     },
   }));
   return zipWithManifest(parts, bytes);
+}
+
+/**
+ * The signed file or, when signing fails, the file as it was if the writer
+ * wants it that way. Null when they don't.
+ */
+export async function signedOrPlain(file: Uint8Array, sign: () => Promise<Uint8Array>): Promise<Uint8Array | null> {
+  try {
+    return await sign();
+  } catch (err) {
+    console.error('[content credentials] not signed:', err);
+    const message = err instanceof Error ? err.message : String(err);
+    return await confirmAction(t('tools:contentCredentials.saveUnsigned', { message })) ? file : null;
+  }
 }

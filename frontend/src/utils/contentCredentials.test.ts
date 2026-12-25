@@ -5,14 +5,17 @@
  *
  * @vitest-environment node
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { X509Certificate, createHash, verify } from 'node:crypto';
 import type { JSONContent } from '@tiptap/core';
 import JSZip from 'jszip';
-import { cbor, signEpub, signPdf, type AiStatement } from './contentCredentials';
+import { cbor, signedOrPlain, signEpub, signPdf, type AiStatement } from './contentCredentials';
 import { certificatePem, credentialSigner } from './contentCredentialSigner';
+import { confirmAction } from './confirmAction';
 import { proseToEpub } from './epubExporter';
+
+vi.mock('./confirmAction', () => ({ confirmAction: vi.fn() }));
 
 const testWindow = globalThis.window as unknown as Record<string, unknown> | undefined;
 if (testWindow && typeof testWindow.atob !== 'function') {
@@ -114,7 +117,52 @@ const sample = (name: string, bytes: Uint8Array) => {
   return bytes;
 };
 
-beforeEach(() => localStorage.clear());
+/** The one record the signer keeps. `refuses` says which values the web view cannot store. */
+const device = { record: undefined as { key: unknown; certificate: Uint8Array } | undefined, refuses: (() => false) as (key: unknown) => boolean };
+
+/** As much of IndexedDB as the signer uses; Node has none. */
+function fakeIndexedDB() {
+  const later = (fn: () => void) => { setTimeout(fn, 0); };
+  const transaction = () => {
+    const tx: Record<string, unknown> = {
+      error: null,
+      objectStore: () => ({
+        get: () => { later(() => (tx.oncomplete as () => void)()); return { result: device.record }; },
+        put: (value: NonNullable<typeof device.record>) => {
+          if (device.refuses(value.key)) throw new DOMException('not cloneable', 'DataCloneError');
+          device.record = structuredClone(value);
+          later(() => (tx.oncomplete as () => void)());
+          return { result: undefined };
+        },
+      }),
+    };
+    return tx;
+  };
+  return {
+    open: () => {
+      const request: Record<string, unknown> = { result: { transaction, close: () => {} } };
+      later(() => (request.onsuccess as () => void)());
+      return request;
+    },
+  };
+}
+
+beforeEach(() => {
+  device.record = undefined;
+  device.refuses = () => false;
+  vi.stubGlobal('indexedDB', fakeIndexedDB());
+});
+
+/** The signer as the app finds it after a restart. */
+async function restarted() {
+  vi.resetModules();
+  return (await import('./contentCredentialSigner')).credentialSigner();
+}
+const signsForItsCertificate = async (signer: Awaited<ReturnType<typeof credentialSigner>>) => {
+  const data = new TextEncoder().encode('INT. LIGHTHOUSE - NIGHT');
+  const key = new X509Certificate(signer.certificate).publicKey;
+  return verify('sha256', data, { key, dsaEncoding: 'ieee-p1363' }, await signer.sign(data));
+};
 
 describe('cbor', () => {
   it('writes the shortest numbers and sorts map keys by their bytes', () => {
@@ -222,8 +270,49 @@ describe('the certificate', () => {
     expect(certificate.validTo).toBe('Dec 31 23:59:59 2049 GMT');
   });
 
+  it('is the same after a restart, with a key no script can read out', async () => {
+    const first = await restarted();
+    expect((device.record?.key as CryptoKey).extractable).toBe(false);
+    const second = await restarted();
+    expect(second.certificate).toEqual(first.certificate);
+    expect(await signsForItsCertificate(second)).toBe(true);
+  });
+
+  it('is kept as bytes where the web view cannot store a key', async () => {
+    device.refuses = (key) => !(key instanceof Uint8Array);
+    const first = await restarted();
+    expect(device.record?.key).toBeInstanceOf(Uint8Array);
+    const second = await restarted();
+    expect(second.certificate).toEqual(first.certificate);
+    expect(await signsForItsCertificate(second)).toBe(true);
+  });
+
   it('is replaced when what was saved cannot be read', async () => {
-    localStorage.setItem('opendraft:contentCredentials', '{"key":"AAAA","certificate":"AAAA"}');
-    expect((await credentialSigner()).certificate.length).toBeGreaterThan(300);
+    device.record = { key: null, certificate: new Uint8Array(3) };
+    expect(await signsForItsCertificate(await restarted())).toBe(true);
+    expect(device.record.certificate.length).toBeGreaterThan(300);
+  });
+
+  it('stays the same for the session when nothing can be stored', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    vi.resetModules();
+    const { credentialSigner: signer } = await import('./contentCredentialSigner');
+    expect((await signer()).certificate).toEqual((await signer()).certificate);
+  });
+});
+
+describe('a file that cannot be signed', () => {
+  const plain = Uint8Array.of(1, 2, 3);
+  const fails = () => Promise.reject(new Error('no key'));
+
+  it('is offered as it was', async () => {
+    vi.mocked(confirmAction).mockResolvedValueOnce(true);
+    expect(await signedOrPlain(plain, fails)).toBe(plain);
+    expect(vi.mocked(confirmAction).mock.lastCall?.[0]).toContain('no key');
+  });
+
+  it('is not saved when the writer says no', async () => {
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
+    expect(await signedOrPlain(plain, fails)).toBeNull();
   });
 });

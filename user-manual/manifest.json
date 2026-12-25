@@ -1,5 +1,5 @@
 {
-  "version": "0ca12ec11c18c94e",
+  "version": "53c4f6940cb9b357",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "162ed4632b7cff36"
+      "hash": "18c7d582738d43ad"
     },
     {
       "slug": "title-page.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "6f9522b337d1c55d"
+      "hash": "bad8605db648eaa4"
     },
     {
       "slug": "format-compatibility.html",

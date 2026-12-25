@@ -3,16 +3,16 @@
  * (utils/contentCredentials), made the first time a writer asks for them.
  *
  * Nobody vouches for this certificate, so a checker reports the signer as not
- * recognised, and the names in it say as much. What it does give: a changed
- * file no longer matches its signature, and files signed here can be told as
- * coming from the same place by whoever was given the certificate.
+ * recognised, and the names in it say as much. Anyone can make one like it and
+ * sign a changed file again, so a signature alone shows only changes made
+ * without signing again. Whoever was given this certificate can tell the files
+ * signed here from the rest.
  *
  * C2PA checkers refuse a certificate that signed itself, so a second key signs
  * this one and is then thrown away: nothing else can ever be issued by it.
  */
 import { concatBytes, sha256Bytes, utf8 } from './bytes';
 
-const STORAGE_KEY = 'opendraft:contentCredentials';
 const EC = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 const ES256 = { name: 'ECDSA', hash: 'SHA-256' } as const;
 
@@ -110,21 +110,53 @@ async function makeCertificate(publicKey: CryptoKey, now: Date): Promise<Uint8Ar
   return seq(tbs, ecdsaWithSha256(), bits(seq(integer(raw.subarray(0, 32)), integer(raw.subarray(32)))));
 }
 
-// --- Kept on this device, like the other keys the app holds ---
+// --- Kept on this device ---
 
-const toBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
-const fromBase64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+// In IndexedDB, which can hold a key that no script on the page can read out.
+const DB_NAME = 'opendraft-content-credentials';
+const STORE = 'signer';
+const RECORD = 'device';
+
+interface SavedSigner {
+  /** The key itself, or its PKCS #8 bytes where the web view cannot store a CryptoKey. */
+  key: CryptoKey | Uint8Array;
+  certificate: Uint8Array;
+}
+
+function openStore(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => { request.result.createObjectStore(STORE); };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await openStore();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const transaction = db.transaction(STORE, mode);
+      const request = work(transaction.objectStore(STORE));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error ?? request.error);
+    });
+  } finally {
+    db.close();
+  }
+}
 
 const importKey = (pkcs8: Uint8Array) => crypto.subtle.importKey('pkcs8', pkcs8 as BufferSource, EC, false, ['sign']);
 
 async function savedSigner(): Promise<CredentialSigner | null> {
+  const saved = await inStore<SavedSigner | undefined>('readonly', (store) => store.get(RECORD));
+  if (!saved) return null;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { key?: string; certificate?: string } | null;
-    if (!saved?.key || !saved.certificate) return null;
-    const key = await importKey(fromBase64(saved.key));
-    return { certificate: fromBase64(saved.certificate), sign: (data) => signWith(key, data) };
+    const key = saved.key instanceof Uint8Array ? await importKey(saved.key) : saved.key;
+    await signWith(key, new Uint8Array()); // a key that came back damaged shows it here
+    return { certificate: saved.certificate, sign: (data) => signWith(key, data) };
   } catch (err) {
-    console.warn('[content credentials] saved certificate unreadable, making a new one:', err);
+    console.warn('[content credentials] saved key unreadable:', err);
     return null;
   }
 }
@@ -133,21 +165,39 @@ async function newSigner(): Promise<CredentialSigner> {
   const pair = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']);
   const certificate = await makeCertificate(pair.publicKey, new Date());
   const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ key: toBase64(pkcs8), certificate: toBase64(certificate) }));
-  } catch (err) {
-    console.warn('[content credentials] certificate not kept, the next file gets another:', err);
+  const key = await importKey(pkcs8);
+  for (const kept of [key, pkcs8]) {
+    try {
+      await inStore('readwrite', (store) => store.put({ key: kept, certificate } satisfies SavedSigner, RECORD));
+      // Read back, and used as read: some web views take a CryptoKey but do
+      // not return it, and another window may have saved its own meanwhile.
+      const saved = await savedSigner();
+      if (saved) return saved;
+    } catch (err) {
+      console.warn('[content credentials] key not kept:', err);
+    }
   }
-  return { certificate, sign: (data) => signWith(pair.privateKey, data) };
+  return { certificate, sign: (data) => signWith(key, data) };
 }
 
-let making: Promise<CredentialSigner> | null = null;
+let signer: Promise<CredentialSigner> | null = null;
 
-/** This device's signer, made on first use. */
+/** This device's signer, made on first use and the same until the app closes, even where nothing can be stored. */
 export function credentialSigner(): Promise<CredentialSigner> {
-  making ??= (async () => await savedSigner() ?? await newSigner())().finally(() => { making = null; });
-  return making;
+  signer ??= savedSigner()
+    .catch((err: unknown) => {
+      console.warn('[content credentials] no storage for the key:', err);
+      return null;
+    })
+    .then((saved) => saved ?? newSigner())
+    .catch((err: unknown) => {
+      signer = null;
+      throw err;
+    });
+  return signer;
 }
+
+const toBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
 
 /** The certificate as a .pem file, for someone who wants to recognise files signed here. */
 export async function certificatePem(): Promise<string> {

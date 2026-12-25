@@ -197,7 +197,7 @@
   },
   "contentCredentials": {
     "option": "Content Credentials ekle (C2PA)",
-    "hint": "Dosyayı imzalar; böylece dışa aktarıldığından beri değişmediğini herkes denetleyebilir. Sertifika bu cihazda oluşturulur, bu yüzden denetleme araçları imzalayanı tanınmıyor olarak gösterir. Adınızı içermez, ancak imzaladığınız her dosyada aynı sertifika bulunur.",
+    "hint": "Dosyayı imzalar; böylece denetleme araçları yeniden imzalanmadan yapılan değişiklikleri gösterir. Bu, dosyanın size ait olduğunu kanıtlamaz: herkes değiştirilmiş bir kopyayı kendi sertifikasıyla imzalayabilir, bu yüzden okurların bunu anlamak için sizin sertifikanıza da ihtiyacı vardır. Sertifika bu cihazda oluşturulur, bu yüzden denetleme araçları imzalayanı tanınmıyor olarak gösterir. Adınızı içermez, ancak imzaladığınız her dosyada aynı sertifika bulunur.",
     "unavailable": "Content Credentials için bu sunucuya güvenli (https) bağlantı gerekir.",
     "ai": "Metinde yapay zekâ",
     "statements": {
@@ -207,7 +207,8 @@
       "all": "Üretken yapay zekâ tarafından yazıldı"
     },
     "aiHint": "Bu, dosyaya sizin kendi beyanınız olarak yazılır. OpenDraft bunu denetlemez.",
-    "saveCertificate": "Sertifikayı kaydet…"
+    "saveCertificate": "Sertifikayı kaydet…",
+    "saveUnsigned": "Dosya imzalanamadı ({{message}}). Content Credentials olmadan kaydedilsin mi?"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",

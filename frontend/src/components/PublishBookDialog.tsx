@@ -26,7 +26,7 @@ import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
 import { bookDetailProblems, readBookDetails } from '../utils/bookDetails';
 import { writerLanguage } from '../utils/documentLanguage';
-import { signEpub, type AiStatement } from '../utils/contentCredentials';
+import { signEpub, signedOrPlain, type AiStatement } from '../utils/contentCredentials';
 
 type Format = 'epub' | 'pdf';
 
@@ -103,7 +103,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
         const epub = await bookToEpub(book, {
           language, layout, matter, labels, details: epubDetails(metadata), identifier: epubIdentifier(metadata.facts),
         });
-        const bytes = credentials ? await signEpub(epub, credentials) : epub;
+        const bytes = credentials ? await signedOrPlain(epub, () => signEpub(epub, credentials)) : epub;
+        if (!bytes) return;
         await saveFile(bytes, `${name}.epub`, [{ name: 'EPUB', extensions: ['epub'] }]);
       } else {
         const { bookToPdf } = await import('../utils/bookPdf');

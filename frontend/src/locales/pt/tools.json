@@ -208,7 +208,7 @@
   },
   "contentCredentials": {
     "option": "Adicionar Content Credentials (C2PA)",
-    "hint": "Assina o arquivo para que qualquer pessoa possa verificar que ele não mudou desde a exportação. O certificado é criado neste dispositivo, por isso os verificadores mostram o signatário como não reconhecido. Ele não traz o seu nome, mas todos os arquivos que você assina levam o mesmo.",
+    "hint": "Assina o arquivo, e assim os verificadores mostram as mudanças feitas sem assiná-lo de novo. Isso não prova que o arquivo é seu: qualquer pessoa pode assinar uma cópia alterada com um certificado próprio, por isso os leitores também precisam do seu certificado para saber. O certificado é criado neste dispositivo, por isso os verificadores mostram o signatário como não reconhecido. Ele não traz o seu nome, mas todos os arquivos que você assina levam o mesmo.",
     "unavailable": "Content Credentials precisa de uma conexão segura (https) com este servidor.",
     "ai": "IA no texto",
     "statements": {
@@ -218,7 +218,8 @@
       "all": "Escrito por IA generativa"
     },
     "aiHint": "Isto vai no arquivo como sua própria declaração. O OpenDraft não a verifica.",
-    "saveCertificate": "Salvar certificado…"
+    "saveCertificate": "Salvar certificado…",
+    "saveUnsigned": "Não foi possível assinar o arquivo ({{message}}). Salvar sem Content Credentials?"
   },
   "pdfExport": {
     "untitledScene": "Cena sem título",

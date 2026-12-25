@@ -10,7 +10,7 @@ import {
   type PdfWatermark,
 } from './pdfSecurity';
 import { applyPdfPageColors, type PdfPageColors } from './pdfScreenColors';
-import { signPdf, type AiStatement } from './contentCredentials';
+import { signPdf, signedOrPlain, type AiStatement } from './contentCredentials';
 
 export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
@@ -2439,7 +2439,9 @@ export async function exportPDF(
 ): Promise<string | undefined> {
   const { saveFile } = await import('./fileOps');
   const { bytes: rendered, filename, warning } = await renderPDF(doc, title, layout, options);
-  const bytes = options?.contentCredentials ? await signPdf(rendered, options.contentCredentials) : rendered;
+  const ai = options?.contentCredentials;
+  const bytes = ai ? await signedOrPlain(rendered, () => signPdf(rendered, ai)) : rendered;
+  if (!bytes) return undefined;
   await saveFile(bytes, filename, [{ name: 'PDF', extensions: ['pdf'] }]);
   return warning;
 }
