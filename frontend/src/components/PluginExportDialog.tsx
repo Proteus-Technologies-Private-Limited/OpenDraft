@@ -16,6 +16,7 @@ import { useTableReadStore } from '../stores/tableReadStore';
 import { AI_PROVIDERS, isAiProviderConfigured, providerIsRemote, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
 import { onKokoroProgress } from '../services/tts/kokoroClient';
+import { LineNotReadError } from '../services/tts/types';
 import type { JSONContent } from '@tiptap/core';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { NothingToRecordError, recordTableRead } from '../plugins/host';
@@ -138,7 +139,9 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
         ? t('tableRead.export.nothingToRead')
         : err instanceof Error && err.name === 'CannotRecordError'
           ? t('tableRead.export.needsAiVoice')
-          : err instanceof Error ? err.message : String(err);
+          : err instanceof LineNotReadError
+            ? t('tableRead.export.refused', { provider: err.provider })
+            : err instanceof Error ? err.message : String(err);
       setError(message);
       showToast(t('menu:toasts.exportFailed', { message }), 'error');
     } finally {

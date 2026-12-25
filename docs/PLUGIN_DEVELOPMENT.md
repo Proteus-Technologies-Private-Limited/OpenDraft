@@ -112,7 +112,8 @@ core does for a plugin that it could not do the same way on every platform:
   `CannotRecordError` before anything is read, and with nothing to read with
   `NothingToRecordError`. A line the voice will not read as written is left
   out: `onSkip(text)` is called, `skipped` counts them, and the recording goes
-  on (core's export dialog tells the writer). Playback's speed and volume are
+  on (core's export dialog tells the writer); three such lines in a row end
+  it with an error named `LineNotReadError`, as they stop playback. Playback's speed and volume are
   not in the recording. Each line is a request to the writer's voice engine,
   which may be a paid cloud provider, so call it from an exporter marked
   `usesTableRead` (below), which tells the writer first.

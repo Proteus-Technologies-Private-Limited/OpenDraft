@@ -540,7 +540,8 @@
       "preparing": "Preparing the voices…",
       "recording": "Recording line {{done}} of {{total}}…",
       "nothingToRead": "Nothing to read yet. Write some scenes, or turn on more elements in the Table Read options.",
-      "skipped": "Lines left out because the voice would not read them as written: {{count}}. The rest of the file is complete."
+      "skipped": "Lines left out because the voice would not read them as written: {{count}}. The rest of the file is complete.",
+      "refused": "{{provider}} would not read several lines in a row as written, so the recording stopped. Try again with another voice provider."
     }
   },
   "goals": {

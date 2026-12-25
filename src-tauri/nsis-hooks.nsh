@@ -144,7 +144,11 @@
 !macroend
 !macro NSIS_HOOK_POSTINSTALL
   ; Ahead of the cleanup below, which tells Explorer that file types changed.
-  !insertmacro OpenDraftInstallPreview
+  ; A release whose preview failed to build has no DLL and goes on without it
+  ; (.github/scripts/build-system-preview.mjs).
+  !if /FileExists "${OPENDRAFT_PREVIEW_DLL}"
+    !insertmacro OpenDraftInstallPreview
+  !endif
   !insertmacro OpenDraftRemoveLegacyAssociations
   !insertmacro OpenDraftRegisterAlternative fdx
   !insertmacro OpenDraftRegisterAlternative fadein

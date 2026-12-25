@@ -9,6 +9,7 @@
  */
 import type { ReadLine } from './script';
 import type { ReadVoicing } from './player';
+import { LineNotReadError, MAX_SKIPPED_IN_A_ROW } from './types';
 
 /** One rate for every clip, whatever each provider sent: plenty for speech. */
 export const RECORDING_RATE = 24000;
@@ -64,7 +65,7 @@ export interface RecordOptions {
   sink: RecordingSink;
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
-  /** A line the voice would not read as written: it is left out and the recording goes on. */
+  /** A line the voice would not read as written: it is left out and the recording goes on, unless it is the third in a row. */
   onSkip?: (line: ReadLine) => void;
   /** For tests: stands in for the platform's decoder. */
   decode?: (bytes: ArrayBuffer) => Promise<Float32Array>;
@@ -89,6 +90,7 @@ export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Pro
     part = null;
   };
 
+  let skippedInARow = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     signal.throwIfAborted();
@@ -107,11 +109,14 @@ export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Pro
         signal,
       });
     } catch (err) {
-      // Matched by name: the engine module is not loaded just to recognise its error.
-      if (signal.aborted || !(err instanceof Error) || err.name !== 'LineNotReadError') throw err;
+      if (signal.aborted || !(err instanceof LineNotReadError)) throw err;
+      // Several in a row is not about one line: stop, as playback does, rather than pay for every
+      // line and save an empty file.
+      if (++skippedInARow >= MAX_SKIPPED_IN_A_ROW) throw err;
       opts.onSkip?.(line);
       continue;
     }
+    skippedInARow = 0;
     const samples = await decode(bytes);
     signal.throwIfAborted();
     const begin = part.samples / RECORDING_RATE;

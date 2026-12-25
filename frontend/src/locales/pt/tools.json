@@ -559,7 +559,8 @@
       "preparing": "Preparando as vozes…",
       "recording": "Gravando a linha {{done}} de {{total}}…",
       "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura.",
-      "skipped": "Falas omitidas porque a voz não as leu como estão escritas: {{count}}. O resto do arquivo está completo."
+      "skipped": "Falas omitidas porque a voz não as leu como estão escritas: {{count}}. O resto do arquivo está completo.",
+      "refused": "{{provider}} não leu várias falas seguidas como estão escritas, por isso a gravação parou. Tente de novo com outro fornecedor de vozes."
     }
   },
   "goals": {
