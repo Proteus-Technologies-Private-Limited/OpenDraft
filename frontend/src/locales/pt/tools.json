@@ -526,6 +526,14 @@
       "listenHint": "Só é medido o volume do microfone. Nada é gravado nem enviado.",
       "hint": "Pressione Próxima ou Espaço depois de cada uma das suas falas.",
       "micFailed": "Não foi possível abrir o microfone. Pressione Próxima depois de cada uma das suas falas."
+    },
+    "export": {
+      "needsAiVoice": "Gravar exige vozes de IA: as vozes instaladas neste dispositivo tocam direto nos alto-falantes e não podem ser salvas. O Kokoro é gratuito e roda neste dispositivo. Escolha vozes de IA como fonte de voz na leitura.",
+      "openTableRead": "Abrir a leitura",
+      "usage": "Cada fala é enviada, o que pode contar no seu uso.",
+      "preparing": "Preparando as vozes…",
+      "recording": "Gravando a linha {{done}} de {{total}}…",
+      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura."
     }
   },
   "goals": {
@@ -1179,5 +1187,8 @@
       "listening": "Você ouviu {{title}}.",
       "end": "Fim."
     }
+  },
+  "pluginExport": {
+    "notSaved": "Ainda não foi salvo. O arquivo foi mantido: escolha {{save}} para salvá-lo."
   }
 }

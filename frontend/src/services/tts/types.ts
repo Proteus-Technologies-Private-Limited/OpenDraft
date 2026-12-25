@@ -77,6 +77,12 @@ export interface TtsEngine {
    * allow audio a user gesture started.
    */
   prime?(): void;
+  /**
+   * The line as finished audio (MP3, WAV …) rather than played, for saving a
+   * read to a file. Only engines that receive audio can offer it: the
+   * platform's own voices play straight to the speakers and cannot be recorded.
+   */
+  render?(text: string, opts: { voiceId: string | null; style?: string; signal?: AbortSignal }): Promise<ArrayBuffer>;
   /** Drop any prefetched audio and stop anything in flight. */
   dispose?(): void;
 }

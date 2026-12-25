@@ -149,8 +149,11 @@ function sample(book: Book, limit = 20000): string {
 export const bookLanguage = (book: Book): string | null => scriptLanguage(sample(book));
 
 /** Right to left when the book's first strong letter is Hebrew or Arabic script. */
-export function bookDirection(book: Book): 'rtl' | 'ltr' {
-  for (const ch of sample(book, 2000)) {
+export const bookDirection = (book: Book): 'rtl' | 'ltr' => textDirection(sample(book, 2000));
+
+/** Right to left when the text's first strong letter is Hebrew or Arabic script. */
+export function textDirection(text: string): 'rtl' | 'ltr' {
+  for (const ch of text) {
     if (hasRtl(ch)) return 'rtl';
     if (/\p{L}/u.test(ch)) return 'ltr';
   }

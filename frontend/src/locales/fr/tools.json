@@ -526,6 +526,14 @@
       "listenHint": "Seul le volume du micro est mesuré. Rien n’est enregistré ni envoyé.",
       "hint": "Appuyez sur Suivant ou Espace après chacune de vos répliques.",
       "micFailed": "Impossible d’ouvrir le micro. Appuyez sur Suivant après chacune de vos répliques."
+    },
+    "export": {
+      "needsAiVoice": "L’enregistrement demande des voix IA : les voix installées sur cet appareil jouent directement sur les haut-parleurs et ne peuvent pas être enregistrées. Kokoro est gratuit et fonctionne sur cet appareil. Choisissez les voix IA comme source de voix dans la lecture.",
+      "openTableRead": "Ouvrir la lecture",
+      "usage": "Chaque réplique est envoyée, ce qui peut compter dans votre consommation.",
+      "preparing": "Préparation des voix…",
+      "recording": "Enregistrement de la ligne {{done}} sur {{total}}…",
+      "nothingToRead": "Rien à lire pour l’instant. Écrivez quelques scènes ou activez plus d’éléments dans les options de la lecture."
     }
   },
   "goals": {
@@ -1179,5 +1187,8 @@
       "listening": "Vous venez d'écouter {{title}}.",
       "end": "Fin."
     }
+  },
+  "pluginExport": {
+    "notSaved": "Pas encore enregistré. Le fichier est conservé : choisissez {{save}} pour l’enregistrer."
   }
 }

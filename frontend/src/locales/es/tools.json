@@ -526,6 +526,14 @@
       "listenHint": "Solo se mide el volumen del micrófono. No se graba ni se envía nada.",
       "hint": "Pulsa Siguiente o Espacio después de cada una de tus frases.",
       "micFailed": "No se pudo abrir el micrófono. Pulsa Siguiente después de cada una de tus frases."
+    },
+    "export": {
+      "needsAiVoice": "Para grabar hacen falta voces de IA: las voces instaladas en este dispositivo suenan directamente por los altavoces y no se pueden guardar. Kokoro es gratuito y funciona en este dispositivo. Elige voces de IA como fuente de voz en la lectura.",
+      "openTableRead": "Abrir la lectura",
+      "usage": "Se envía cada línea, lo que puede contar para tu consumo.",
+      "preparing": "Preparando las voces…",
+      "recording": "Grabando la línea {{done}} de {{total}}…",
+      "nothingToRead": "Todavía no hay nada que leer. Escribe algunas escenas o activa más elementos en las opciones de la lectura."
     }
   },
   "goals": {
@@ -1179,5 +1187,8 @@
       "listening": "Has escuchado {{title}}.",
       "end": "Fin."
     }
+  },
+  "pluginExport": {
+    "notSaved": "Aún no se ha guardado. El archivo se conserva: elige {{save}} para guardarlo."
   }
 }

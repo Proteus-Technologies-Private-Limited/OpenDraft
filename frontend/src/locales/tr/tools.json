@@ -507,6 +507,14 @@
       "listenHint": "Yalnızca mikrofonun ses düzeyi ölçülür. Hiçbir şey kaydedilmez veya gönderilmez.",
       "hint": "Her repliğinizden sonra Sonraki'ye veya Boşluk tuşuna basın.",
       "micFailed": "Mikrofon açılamadı. Her repliğinizden sonra Sonraki'ye basın."
+    },
+    "export": {
+      "needsAiVoice": "Kayıt için yapay zekâ sesleri gerekir: bu cihazda yüklü sesler doğrudan hoparlöre çalar ve kaydedilemez. Kokoro ücretsizdir ve bu cihazda çalışır. Masa okumasında ses kaynağı olarak yapay zekâ seslerini seçin.",
+      "openTableRead": "Masa okumasını aç",
+      "usage": "Her satır gönderilir; bu kullanımınıza sayılabilir.",
+      "preparing": "Sesler hazırlanıyor…",
+      "recording": "Satır {{done}} / {{total}} kaydediliyor…",
+      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın."
     }
   },
   "goals": {
@@ -1139,5 +1147,8 @@
       "listening": "{{title}} adlı kitabı dinlediniz.",
       "end": "Son."
     }
+  },
+  "pluginExport": {
+    "notSaved": "Henüz kaydedilmedi. Dosya saklanıyor: kaydetmek için {{save}} seçeneğini seçin."
   }
 }

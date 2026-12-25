@@ -10,6 +10,7 @@
  */
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { Mapping } from '@tiptap/pm/transform';
 import { useEditorStore } from '../../stores/editorStore';
 import { useTableReadStore, NARRATOR_KEY } from '../../stores/tableReadStore';
@@ -355,6 +356,27 @@ async function ensureEngine(): Promise<TtsEngine> {
   voices = found.voices;
   store().patch({ engineKind: kind, engineLabel: found.engine.label, voices: found.voices });
   return engine;
+}
+
+/** What an export needs to record the script as a read would sound. */
+export interface ReadVoicing {
+  engine: TtsEngine;
+  lines: ReadLine[];
+  voiceFor: (line: ReadLine) => string | null;
+  styleFor: (line: ReadLine) => string | undefined;
+  /** Milliseconds of silence after the line, as a read leaves it. */
+  pauseAfter: (line: ReadLine) => number;
+}
+
+/**
+ * The lines a read would speak, with the voice and delivery note for each,
+ * cast exactly as the Table Read panel casts them.
+ */
+export async function readVoicing(doc: PMNode): Promise<ReadVoicing> {
+  const eng = await ensureEngine();
+  const lines = buildReadLines(doc, readOptions());
+  const casting = cast(lines);
+  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor, pauseAfter };
 }
 
 /** Forget the engine, so the next read picks up changed settings. */
