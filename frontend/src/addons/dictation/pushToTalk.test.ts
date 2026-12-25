@@ -212,3 +212,16 @@ it('asks for the microphone, not a longer hold, when the key comes up during the
   expect(stop).toHaveBeenCalled();
   expect(isDictating()).toBe(false);
 });
+
+it('leaves out fillers when the writer has asked for that, and says which', async () => {
+  saveSettings({ ...DEFAULT_SETTINGS, engine: 'browser', fillers: true });
+  const { editor, talk, feedback } = setup();
+  talk.press();
+  await speakFor(MIN_HOLD_MS);
+  Recognition.last.hear('Um, she');
+  Recognition.last.hear('uh runs.');
+  talk.release();
+  Recognition.last.onend!();
+  expect(editor.state.doc.textContent).toBe('She runs.');
+  expect(feedback.hint).toHaveBeenCalledWith(expect.stringMatching(/um.*uh/));
+});

@@ -61,6 +61,9 @@
       "undo": "Usar lo que se oyó",
       "help": "Al dictar se reconocen los nombres de personajes y lugares de este guion. Si un nombre se sigue oyendo mal, añade su pronunciación al perfil del personaje o de la localización. Los nombres no salen de este dispositivo."
     },
+    "fillers": {
+      "removed": "Omitido: {{words}}."
+    },
     "changeSettings": "Cambia el motor, el idioma o los comandos de voz en Ajustes → Complementos → Dictado.",
     "commandsHelp": "Di un comando completo: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” o “new paragraph”. Antepón “literal” para dictar esas palabras tal cual.",
     "start": "Iniciar grabación",
@@ -76,6 +79,8 @@
       "language": "Idioma",
       "commands": "Interpretar comandos de voz en inglés",
       "commandsHint": "Los comandos son opcionales. Revisa cada transcripción antes de insertarla. Los ajustes permanecen en este dispositivo.",
+      "fillers": "Omitir sonidos de duda como «em» o «ehm»",
+      "fillersHint": "Solo se omiten sonidos que no son palabras en el idioma del dictado. Desactívalo para dictar las dudas de un personaje.",
       "noEngine": "No hay ningún motor de reconocimiento compatible en esta plataforma.",
       "noEngineBrowser": "No hay ningún motor de voz compatible en este navegador.",
       "saveFailed": "No se pudieron guardar los ajustes de dictado: {{error}}"

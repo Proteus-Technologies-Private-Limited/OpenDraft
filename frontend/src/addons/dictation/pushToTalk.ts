@@ -6,10 +6,11 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { getOS, isTauri } from '../../services/platform';
 import { RESERVED_SHORTCUTS, canonicalSpec, resolvedShortcuts } from '../../utils/keyboardShortcuts';
 import { dictationTransaction, insertDictation } from './editor/dictation';
-import { nameChangesText, scriptNames } from './names';
+import { scriptNames } from './names';
 import { loadSettings } from './settings';
 import type { RecognitionSession } from './services/recognition';
 import { isDictating, startRecognition } from './services/start';
+import { tidiedText, tidyTranscript } from './transcript';
 
 /** A press shorter than this is a slip, not a phrase. */
 export const MIN_HOLD_MS = 300;
@@ -113,13 +114,15 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
       end: () => {
         if (over) return;
         finish();
-        // There is no transcript to review, so say which words were changed to names.
-        const { text: phrase, changes } = names.correct(heard.join(' '));
+        // There is no transcript to review, so say which words were changed or left out.
+        const tidied = tidyTranscript(heard.join(' '), settings, names);
+        const phrase = tidied.text;
         if (phrase && !insertDictation(editor, phrase, settings.commands, place)) {
           feedback.problem(t('addons:dictation.pushToTalk.notInserted', { text: phrase }));
           return;
         }
-        if (changes.length) feedback.hint(nameChangesText(changes));
+        const changed = tidiedText(tidied);
+        if (changed) feedback.hint(changed);
         if (failure) feedback.problem(failure);
         else if (!phrase) feedback.hint(t('addons:dictation.pushToTalk.nothingHeard'));
       },
