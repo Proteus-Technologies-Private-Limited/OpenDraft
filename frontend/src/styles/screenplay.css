@@ -9052,6 +9052,52 @@ sup.footnote-marker {
 }
 .mini-rt-editor li { margin-bottom: 1px; }
 
+/* ============ STORY LINKS (View > Highlights > Story Links) ============ */
+.story-link {
+  text-decoration: underline dotted var(--fd-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* A misspelt name keeps the spell checker's line. */
+.spell-error .story-link, .story-link .spell-error { text-decoration-line: none; }
+@media print { .story-link { text-decoration: none; } .story-link-card { display: none; } }
+.story-link-card {
+  position: fixed;
+  z-index: 2900;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  max-height: min(420px, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: var(--fd-dropdown-bg);
+  color: var(--fd-text);
+  border: 1px solid var(--fd-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.story-link-card-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.story-link-card-ref { display: flex; flex-direction: column; gap: 4px; }
+.story-link-card-head { display: flex; align-items: center; gap: 8px; }
+.story-link-card-kind { flex: 1; min-width: 0; color: var(--fd-text-muted); font-size: 12px; }
+.story-link-card-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.story-link-card-text.is-empty { color: var(--fd-text-muted); }
+.story-link-card h3 { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
+.story-link-card-scenes [aria-current] { font-weight: 700; }
+
 /* ============ SPELL CHECK ============ */
 .spell-error {
   text-decoration: underline wavy #e74c3c;

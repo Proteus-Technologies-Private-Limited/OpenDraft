@@ -560,6 +560,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setAuthorsVisible,
     structureBandsVisible,
     setStructureBandsVisible,
+    storyLinksVisible,
+    setStoryLinksVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -659,6 +661,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setAuthorsVisible',
     'structureBandsVisible',
     'setStructureBandsVisible',
+    'storyLinksVisible',
+    'setStoryLinksVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -1551,6 +1555,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
+  // An entry asked for by name, from its card in the script (components/StoryLinks).
+  const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
+  // Left open when the editor closes, the request would open the next script's Story Bible.
+  useEffect(() => () => {
+    const { profileFocus, setProfileFocus } = useEditorStore.getState();
+    if (profileFocus?.panel === 'story-bible') setProfileFocus(null);
+  }, []);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
@@ -4312,6 +4323,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
             { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
+            { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
           ],
         },
         {
@@ -5543,6 +5555,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
                 <li><strong>Reader Feedback in Your Script</strong> &mdash; Notes readers leave on a <em>Reader Copy</em> can now be added to your script as Script Notes, on the same words and under the reader&rsquo;s name. Readers can also select just the words they mean, or leave a note on the whole script, still without an account.</li>
+                <li><strong>Story Links</strong> &mdash; <em>View &rarr; Highlights &rarr; Story Links</em> underlines the characters, locations and Story Bible entries named in the script. Rest the pointer on a name to see its description and every scene that names it, and click a scene to go there. <em>About&hellip;</em> in the right-click menu shows the same, and <em>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</em> can give it a key.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
               </ul>
@@ -6264,7 +6277,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
-    {bibleOpen && <StoryBibleDialog editor={editor} isCollabGuest={isCollabGuest} onSave={handleSave} onClose={() => setBibleOpen(false)} />}
+    {(bibleOpen || bibleEntryAsked !== null) && (
+      <StoryBibleDialog
+        editor={editor}
+        isCollabGuest={isCollabGuest}
+        onSave={handleSave}
+        initialId={bibleEntryAsked ?? undefined}
+        onClose={() => {
+          setBibleOpen(false);
+          if (bibleEntryAsked !== null) useEditorStore.getState().setProfileFocus(null);
+        }}
+      />
+    )}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}

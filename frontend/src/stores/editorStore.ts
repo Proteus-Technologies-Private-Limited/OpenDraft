@@ -78,6 +78,7 @@ interface ViewState extends PosturePreferences {
   tagsVisible?: boolean;
   authorsVisible?: boolean;
   structureBandsVisible?: boolean;
+  storyLinksVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -1229,6 +1230,9 @@ interface EditorState {
   /** View → Highlights → Act and Sequence Colours (utils/structureBands). */
   structureBandsVisible: boolean;
   setStructureBandsVisible: (v: boolean) => void;
+  /** View → Highlights → Story Links (components/StoryLinks). */
+  storyLinksVisible: boolean;
+  setStoryLinksVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1237,12 +1241,13 @@ interface EditorState {
   sceneDetailsOpen: boolean;
   toggleSceneDetails: () => void;
   /**
-   * A request for Character Profiles or Location Profiles to show one record
-   * on one tab — from a name clicked in another panel. The panel takes it and
-   * clears it. `name` is a character key or a location name.
+   * A request for Character Profiles, Location Profiles or the Story Bible to
+   * show one record, on one tab — from a name clicked in another panel or in
+   * the script. The panel takes it and clears it. `name` is a character key, a
+   * location name or a Story Bible entry's id.
    */
-  profileFocus: { panel: 'characters' | 'locations'; name: string; tab?: string } | null;
-  setProfileFocus: (focus: { panel: 'characters' | 'locations'; name: string; tab?: string } | null) => void;
+  profileFocus: { panel: 'characters' | 'locations' | 'story-bible'; name: string; tab?: string } | null;
+  setProfileFocus: (focus: { panel: 'characters' | 'locations' | 'story-bible'; name: string; tab?: string } | null) => void;
   /** View → Panels → Dialogue Tuner: one character's lines, editable in one place. */
   dialogueTunerOpen: boolean;
   /** Open the tuner, on `character` when one is given. */
@@ -2125,6 +2130,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setAuthorsVisible: (v) => {
     saveViewState({ authorsVisible: v });
     set({ authorsVisible: v });
+  },
+  storyLinksVisible: _vs.storyLinksVisible ?? false,
+  setStoryLinksVisible: (v) => {
+    saveViewState({ storyLinksVisible: v });
+    set({ storyLinksVisible: v });
   },
   structureBandsVisible: _vs.structureBandsVisible ?? false,
   setStructureBandsVisible: (v) => {

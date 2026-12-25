@@ -1442,6 +1442,12 @@
       "consequences": "Neyi değiştirdi"
     }
   },
+  "storyLinks": {
+    "character": "Karakter",
+    "location": "Mekân",
+    "noDescription": "Henüz açıklama yok.",
+    "noneHere": "Burada bir karakter, mekân ya da Hikâye kılavuzu kaydı adı geçmiyor."
+  },
   "storyTools": {
     "readOnly": "Bu senaryo burada salt okunur: bu notlar okunabilir ama değiştirilemez.",
     "suggesting": "Değişiklik Öner açık. Bu notlar öneri olarak izlenmez; değiştirmek için kapatın."

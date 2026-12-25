@@ -1460,6 +1460,12 @@
       "consequences": "Ce que cela a changé"
     }
   },
+  "storyLinks": {
+    "character": "Personnage",
+    "location": "Décor",
+    "noDescription": "Pas encore de description.",
+    "noneHere": "Aucun personnage, décor ou fiche de la Bible de l’histoire n’est nommé ici."
+  },
   "storyTools": {
     "readOnly": "Ce scénario est en lecture seule ici : ces notes se consultent mais ne peuvent pas être modifiées.",
     "suggesting": "Le mode Suggérer des modifications est activé. Ces notes ne sont pas suivies comme suggestions ; désactivez-le pour les modifier."

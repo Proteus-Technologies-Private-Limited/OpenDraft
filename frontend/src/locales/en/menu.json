@@ -424,6 +424,8 @@
     "whoWroteWhatTip": "Shade each collaborator’s text in their own colour",
     "structureColors": "Act and Sequence Colors",
     "structureColorsTip": "Colored bands in the margin show each scene’s act and sequence",
+    "storyLinks": "Story Links",
+    "storyLinksTip": "Underline characters, places and Story Bible entries named in the script; rest the pointer on one to see what it is and where else it appears",
     "collapseScenes": "Collapse Scenes",
     "toggleSceneFold": "Collapse or Expand This Scene",
     "collapseAllScenes": "Collapse All Scenes",

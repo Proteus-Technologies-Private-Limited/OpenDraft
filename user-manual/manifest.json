@@ -1,5 +1,5 @@
 {
-  "version": "575b0979e7b524b5",
+  "version": "a56fdf1363abdc4d",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "3cd04fce78c03569"
+      "hash": "02651bf3e2053b83"
     },
     {
       "slug": "script-notes.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "134292165708a4bd"
+      "hash": "9de7772d99e06be1"
     },
     {
       "slug": "accessibility.html",

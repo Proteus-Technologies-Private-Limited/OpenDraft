@@ -429,6 +429,8 @@
     "whoWroteWhatTip": "Colorer le texte de chaque collaborateur de sa propre couleur",
     "structureColors": "Couleurs des actes et séquences",
     "structureColorsTip": "Des bandes de couleur dans la marge indiquent l’acte et la séquence de chaque scène",
+    "storyLinks": "Liens de l’histoire",
+    "storyLinksTip": "Souligne les personnages, les lieux et les fiches de la Bible de l’histoire nommés dans le scénario. Laissez le pointeur sur un nom pour voir ce que c’est et où il apparaît ailleurs",
     "collapseScenes": "Replier les scènes",
     "toggleSceneFold": "Replier ou déplier cette scène",
     "collapseAllScenes": "Replier toutes les scènes",

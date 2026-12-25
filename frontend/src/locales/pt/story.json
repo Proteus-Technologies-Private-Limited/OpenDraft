@@ -1460,6 +1460,12 @@
       "consequences": "O que mudou"
     }
   },
+  "storyLinks": {
+    "character": "Personagem",
+    "location": "Locação",
+    "noDescription": "Ainda sem descrição.",
+    "noneHere": "Nenhum personagem, locação ou verbete da Bíblia da história é citado aqui."
+  },
   "storyTools": {
     "readOnly": "Este roteiro é somente leitura aqui: estas notas podem ser lidas, mas não alteradas.",
     "suggesting": "Sugerir alterações está ativado. Estas notas não são registradas como sugestões; desative para alterá-las."

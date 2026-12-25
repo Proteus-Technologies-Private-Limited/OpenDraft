@@ -56,12 +56,14 @@ interface Props {
   /** Save the open script; resolves to whether it was. */
   onSave?: () => Promise<boolean>;
   onClose: () => void;
+  /** The entry to open on; the first one when not given. */
+  initialId?: string;
 }
 
 const NO_ENTRIES: BibleEntry[] = [];
 const readScriptBible = () => readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]);
 
-const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, series, onSave, onClose }) => {
+const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, series, onSave, onClose, initialId }) => {
   const { t } = useTranslation(['story', 'common']);
   const raw = usePluginDataStore((s) => s.data[STORY_BIBLE_KEY]);
   const scriptEntries = useMemo(() => (series ? NO_ENTRIES : readStoryBible(raw)), [raw, series]);
@@ -71,7 +73,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, seri
   const entries = useMemo(() => allEntries({ script: scriptEntries, series: sharedEntries }), [scriptEntries, sharedEntries]);
   const profiles = useEditorStore((s) => s.characterProfiles);
   const speaking = useEditorStore((s) => s.characters);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialId ?? null);
   const [query, setQuery] = useState('');
   const [version, setVersion] = useState(0);
   const suggesting = useSuggestModeStore((s) => s.suggesting) && !series;

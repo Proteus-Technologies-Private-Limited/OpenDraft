@@ -429,6 +429,8 @@
     "whoWroteWhatTip": "Sombrea el texto de cada colaborador con su propio color",
     "structureColors": "Colores de actos y secuencias",
     "structureColorsTip": "Bandas de color en el margen muestran el acto y la secuencia de cada escena",
+    "storyLinks": "Enlaces de la historia",
+    "storyLinksTip": "Subraya los personajes, lugares y entradas de la Biblia de la historia nombrados en el guion; deja el puntero sobre uno para ver qué es y dónde más aparece",
     "collapseScenes": "Contraer escenas",
     "toggleSceneFold": "Contraer o expandir esta escena",
     "collapseAllScenes": "Contraer todas las escenas",
