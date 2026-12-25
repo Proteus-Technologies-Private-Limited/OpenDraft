@@ -18,7 +18,6 @@ import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { projectApi } from '../services/projectApi';
 import { uuid } from '../utils/uuid';
 import type { ProjectInfo, SubmissionEntry } from '../services/api';
-import { withoutIdeas } from '../utils/ideaInbox';
 import {
   MAX_FOLLOW_UP_WEEKS, followUpDue, parseFollowUpWeeks, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions,
   statusTone, submissionCounts, submissionHistory, updateLabel, withFollowUp, withStatus,
@@ -74,7 +73,7 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
       try {
         const fresh = await projectApi.getProject(latest.current.project.id);
         const updated = await projectApi.updateProject(fresh.id, {
-          properties: { ...withoutIdeas(fresh.properties), submissions: change(fresh.properties.submissions ?? []) },
+          properties: { ...fresh.properties, submissions: change(fresh.properties.submissions ?? []) },
         });
         latest.current.project = updated;
         // The log as saved, other devices' changes included; an entry still being typed in stays as typed.

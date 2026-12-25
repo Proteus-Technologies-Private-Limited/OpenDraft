@@ -4,12 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { FaMicrophone, FaStop } from 'react-icons/fa';
 import { getOS } from '../../services/platform';
 import { onDeactivate } from './lifecycle';
-import { nameChangesText, scriptNames } from './names';
+import { scriptNames, type DictationNames } from './names';
 import { NOT_SPEECH } from './pushToTalk';
 import { disposeLocalRecognition } from './services/local';
 import type { RecognitionSession } from './services/recognition';
 import { isDictating, startRecognition } from './services/start';
 import { loadSettings } from './settings';
+import { tidiedText, tidyTranscript } from './transcript';
+
+/** With no script open there are no names to listen for. */
+const NO_NAMES: DictationNames = { hints: [], correct: (text) => ({ text, changes: [] }) };
 
 /** Speak into a plain text box: press to start, press again to stop, and the words are added to it. */
 export default function DictateButton({ insertText, editor }: { insertText: (text: string) => void; editor: Editor | null }) {
@@ -37,7 +41,7 @@ export default function DictateButton({ insertText, editor }: { insertText: (tex
 
   const start = async () => {
     const settings = loadSettings();
-    const names = editor && !editor.isDestroyed ? scriptNames(editor, settings.language) : null;
+    const names = editor && !editor.isDestroyed ? scriptNames(editor, settings.language) : NO_NAMES;
     const abort = new AbortController();
     const mine = { abort, session: null as RecognitionSession | null };
     const heard: string[] = [];
@@ -58,13 +62,13 @@ export default function DictateButton({ insertText, editor }: { insertText: (tex
           if (!live()) return;
           run.current = null;
           setListening(false);
-          const said = heard.join(' ');
-          const { text, changes } = names?.correct(said) ?? { text: said, changes: [] };
-          if (text) insertText(text);
-          setStatus(changes.length ? nameChangesText(changes) : text || failure ? '' : t('dictation.pushToTalk.nothingHeard'));
+          // Voice commands are for the script; here every word is text.
+          const tidied = tidyTranscript(heard.join(' '), { ...settings, commands: false }, names);
+          if (tidied.text) insertText(tidied.text);
+          setStatus(tidiedText(tidied) || (tidied.text || failure ? '' : t('dictation.pushToTalk.nothingHeard')));
           setError(failure);
         },
-      }, abort.signal, { continuous: true, names: names?.hints });
+      }, abort.signal, { continuous: true, names: names.hints });
       if (abort.signal.aborted) { session.cancel(); return; }
       mine.session = session;
       if (live()) setStatus(t('dictation.status.listening'));

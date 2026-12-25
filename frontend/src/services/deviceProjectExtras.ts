@@ -35,6 +35,8 @@ export type ProjectExtra = 'details' | 'locations' | 'assets';
 type Details = Record<string, unknown>;
 /** The Idea Inbox among a project's details. */
 const IDEAS = 'p.ideas';
+/** Details a server may be too old to keep. */
+const NEWER_DETAILS = ['p.story_bible', IDEAS];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -82,9 +84,6 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   const merged = applyMerge(result, {}); // unchosen conflicts keep this device's side
   const out: Details = {};
   for (const [key, value] of Object.entries(merged)) if (key.startsWith('_d.')) out[key.slice(3)] = value;
-  // A server always returns the ideas it keeps, if only an empty list. One that
-  // returns none predates them: they were not deleted there.
-  if (device[IDEAS] !== undefined && cloud[IDEAS] === undefined) out[IDEAS] = device[IDEAS];
   return out;
 }
 
@@ -121,15 +120,14 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 }
 
 /**
- * Details a server may not keep. One that predates the shared Story Bible
- * answers without it, while one that has it always sends a list. Its silence
- * is not a deletion: the bible is left out of the merge, and out of what both
- * sides last agreed on, so it goes up whole once the server can hold it.
+ * Details a server may not keep. One that predates the shared Story Bible or
+ * the Idea Inbox answers without it, while one that has it always sends a list.
+ * Its silence is not a deletion: that list is left out of the merge, and out of
+ * what both sides last agreed on, so it goes up whole once the server can hold it.
  */
 export function heldBy(cloud: Details, details: Details): Details {
-  if ('p.story_bible' in cloud || !('p.story_bible' in details)) return details;
   const rest = { ...details };
-  delete rest['p.story_bible'];
+  for (const key of NEWER_DETAILS) if (!(key in cloud)) delete rest[key];
   return rest;
 }
 
@@ -143,10 +141,7 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   const remote = projectDetails(cloud);
   const device = heldBy(remote, projectDetails(project));
   const merged = mergeDetails(parse<Details | null>(baseRaw, null), device, remote);
-  // A server that keeps no ideas is not sent them on every pass, nor remembered
-  // as having them: once it is updated its empty list would read as a deletion.
-  const wanted = remote[IDEAS] === undefined ? { ...merged, [IDEAS]: undefined } : merged;
-  if (!same(wanted, remote)) {
+  if (!same(merged, remote)) {
     // Changed in the cloud since it was read: leave it, the next pass merges again.
     if (!same(projectDetails(await cloudApi.getProject(remoteId, scope)), remote)) return false;
     await cloudApi.updateProject(remoteId, unflatten(merged), scope);
@@ -164,7 +159,7 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   }
   // What the cloud now holds is what both sides last agreed on; an edit made
   // here during the pass differs from it and goes up on the next one.
-  await rememberProjectSyncBases(binding, { details_base: JSON.stringify(wanted) });
+  await rememberProjectSyncBases(binding, { details_base: JSON.stringify(merged) });
   return same(local, merged);
 }
 

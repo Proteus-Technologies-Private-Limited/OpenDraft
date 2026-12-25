@@ -52,6 +52,7 @@ import {
 interface Props {
   editor: Editor | null;
   projectId: string;
+  isCollabGuest?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -173,7 +174,7 @@ const ShotFrameButton: React.FC<{
   );
 };
 
-const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
+const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest = false, style }) => {
   const { t } = useTranslation(['story', 'common', 'tools']);
   const sceneDetailsOpen = useEditorStore((s) => s.sceneDetailsOpen);
   const toggleSceneDetails = useEditorStore((s) => s.toggleSceneDetails);
@@ -570,7 +571,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
         />
       </div>
 
-      {editor && <SceneIdeas editor={editor} projectId={projectId} scenePos={scene.pos} />}
+      {editor && !isCollabGuest && <SceneIdeas editor={editor} projectId={projectId} scenePos={scene.pos} />}
 
       <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />

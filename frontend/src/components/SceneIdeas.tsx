@@ -1,12 +1,13 @@
 /** The ideas filed under a scene, in Scene Details, and a way to file another there. */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { useIdeaStore } from '../stores/ideaStore';
 import { useProjectStore } from '../stores/projectStore';
-import { isSharedProjectId, type IdeaEntry } from '../services/api';
+import { isSharedProjectId, type IdeaEntry, type ScriptMeta } from '../services/api';
+import { projectApi } from '../services/projectApi';
 import { linkableScenes } from '../utils/beatScenes';
-import { fileIdea, hasScene, sceneOfIdea } from '../utils/ideaInbox';
+import { fileIdea, hasScene, sceneOfIdea, sortIdeas } from '../utils/ideaInbox';
 import { takeCharacters } from '../utils/textSegmentation';
 import { settleIdeaScenes, withSceneUid } from './ideaScenes';
 import Select from './Select';
@@ -29,7 +30,16 @@ const SceneIdeas: React.FC<{ editor: Editor; projectId: string; scenePos: number
   // The inbox belongs to the project's owner.
   const mine = !!projectId && !!scriptId && !isSharedProjectId(projectId);
 
-  useEffect(() => { if (mine) void load(projectId); }, [mine, projectId, load]);
+  const [listed, setListed] = useState<{ projectId: string; scripts: ScriptMeta[] } | null>(null);
+
+  useEffect(() => {
+    if (!mine) return;
+    let live = true;
+    void load(projectId);
+    projectApi.listScripts(projectId).then((scripts) => { if (live) setListed({ projectId, scripts }); })
+      .catch((err) => console.warn('[ideas] could not list the scripts', err));
+    return () => { live = false; };
+  }, [mine, projectId, load]);
   useEffect(() => {
     if (mine && loadedFor === projectId && !editor.isDestroyed) settleIdeaScenes(editor, projectId, scriptId, ideas);
   }, [mine, loadedFor, editor, projectId, scriptId, ideas]);
@@ -39,7 +49,10 @@ const SceneIdeas: React.FC<{ editor: Editor; projectId: string; scenePos: number
   const scene = scenes.find((s) => s.pos === scenePos);
   if (!scene) return null;
   const here = ideas.filter((i) => i.script_id === scriptId && hasScene(i) && sceneOfIdea(i, scenes)?.pos === scenePos);
-  const waiting = ideas.filter((i) => !i.script_id);
+  // With the scripts listed, an idea whose script was deleted is waiting too, as in the inbox.
+  const waiting = listed?.projectId === projectId
+    ? sortIdeas(ideas.filter((i) => i.script_id !== scriptId), listed.scripts).unsorted
+    : ideas.filter((i) => !i.script_id);
   if (!here.length && !waiting.length) return null;
 
   const place = (idea: IdeaEntry | undefined, filed: boolean) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileIdea, newIdea, sceneOfIdea, scenesInContent, sortIdeas, withoutIdeas } from './ideaInbox';
+import { fileIdea, newIdea, sceneOfIdea, scenesInContent, sortIdeas, withoutIdeas, withScriptIds } from './ideaInbox';
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute));
 const idea = (id: string, minute = 0) => newIdea(id, ` ${id} `, at(minute));
@@ -31,6 +31,12 @@ describe('filing an idea', () => {
     expect(fileIdea(filed, { scriptId: 's2', scene: null })).toMatchObject({ script_id: 's2', scene_uid: '', scene_heading: '', scene_index: 0 });
     expect(fileIdea(filed, null)).toEqual(idea('a'));
   });
+});
+
+it('files ideas under the new ids of imported scripts, and unsorts one whose script is missing', () => {
+  const filed = (id: string, scriptId: string) => fileIdea(idea(id), { scriptId, scene: scene(2, 'INT. BAR', 'u') });
+  const out = withScriptIds([filed('a', 'old'), filed('b', 'gone'), idea('c')], new Map([['old', 'new']]));
+  expect(out).toEqual([filed('a', 'new'), idea('b'), idea('c')]);
 });
 
 describe('listing', () => {

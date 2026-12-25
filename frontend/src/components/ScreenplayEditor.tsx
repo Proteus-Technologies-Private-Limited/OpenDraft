@@ -223,7 +223,6 @@ import { runHarper } from '../editor/grammar/harperProvider';
 import { clearEditorHistory, hasEditsSinceLoad } from '../editor/clearHistory';
 import { belongsToPreviousAccount, useProjectStore } from '../stores/projectStore';
 import { api, isSharedProjectId } from '../services/api';
-import { withoutIdeas } from '../utils/ideaInbox';
 import { cloudApi } from '../services/cloudApi';
 import { projectApi } from '../services/projectApi';
 import { scriptApi } from '../services/scriptApi';
@@ -4230,7 +4229,7 @@ const ScreenplayEditor: React.FC = () => {
           const proj = useProjectStore.getState().currentProject;
           if (!proj || proj.id !== pid) return;
           const updated = await projectApi.updateProject(pid, {
-            properties: { ...withoutIdeas(proj.properties), dictionary_words: words } as any,
+            properties: { ...proj.properties, dictionary_words: words } as any,
           });
           setCurrentProject(updated);
           lastSavedKey = key;
@@ -4785,7 +4784,7 @@ const ScreenplayEditor: React.FC = () => {
             if (needsMigration) {
               try {
                 const updated = await projectApi.updateProject(project.id, {
-                  properties: { ...withoutIdeas(project.properties), dictionary_words: merged } as any,
+                  properties: { ...project.properties, dictionary_words: merged } as any,
                 });
                 setCurrentProject(updated);
               } catch (err) {
@@ -5495,7 +5494,7 @@ const ScreenplayEditor: React.FC = () => {
           if (needsMigration2) {
             try {
               const updated = await projectApi.updateProject(project.id, {
-                properties: { ...withoutIdeas(project.properties), dictionary_words: mergedArr2 } as any,
+                properties: { ...project.properties, dictionary_words: mergedArr2 } as any,
               });
               setCurrentProject(updated);
             } catch (err) {
@@ -6389,7 +6388,7 @@ const ScreenplayEditor: React.FC = () => {
     dockPanels.characters.render = (w) => <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
     dockPanels.tags.render = (w) => <TagsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['location-db'].render = (w) => <LocationDatabase editor={editor} style={panelWidthStyle(w)} />;
-    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
+    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={panelWidthStyle(w)} />;
     dockPanels.tuner.render = (w) => <DialogueTuner editor={editor} style={panelWidthStyle(w)} />;
     dockPanels.suggestions.render = (w) => <SuggestionsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['add-ons'] = {
@@ -6999,7 +6998,7 @@ const ScreenplayEditor: React.FC = () => {
               { id: 'characters', label: tg('menu:view.characters'), open: characterProfilesOpen, content: <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tags', label: tg('menu:view.tags'), open: tagsPanelOpen, content: <TagsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'locations', label: tg('menu:view.locations'), open: locationDatabaseOpen, content: <LocationDatabase editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
-              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
+              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tuner', label: tg('menu:view.dialogueTuner'), open: dialogueTunerOpen, content: <DialogueTuner editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'suggestions', label: tg('menu:view.suggestions'), open: suggestionsPanelOpen, content: <SuggestionsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'plugin', label: foldPlugin?.label ?? tg('menu:pluginPanels.tabs'), open: !!foldPlugin, activationKey: foldPlugin?.activation, keepHomeWhenClosed: true,

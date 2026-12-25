@@ -12,8 +12,7 @@ import { scriptApi } from '../services/scriptApi';
 import type { IdeaEntry, ScriptMeta } from '../services/api';
 import { formatDate } from '../i18n/format';
 import { linkableScenes, type LinkableScene } from '../utils/beatScenes';
-import { fileIdea, newIdea, sceneOfIdea, scenesInContent, sortIdeas, type NumberedIdeaScene } from '../utils/ideaInbox';
-import { uuid } from '../utils/uuid';
+import { fileIdea, sceneOfIdea, scenesInContent, sortIdeas, type NumberedIdeaScene } from '../utils/ideaInbox';
 import { settleIdeaScenes, withSceneUid } from './ideaScenes';
 import { PluginSlot } from './PluginSlot';
 import { useSlotFilled } from './pluginSlotPanels';
@@ -28,11 +27,6 @@ interface Props {
   scriptId?: string | null;
 }
 
-const draftKey = (projectId: string) => `opendraft:ideaDraft:${projectId}`;
-const readDraft = (projectId: string): string => {
-  try { return localStorage.getItem(draftKey(projectId)) ?? ''; } catch { return ''; }
-};
-
 const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null }) => {
   const { t } = useTranslation(['story', 'common', 'menu']);
   const loadedFor = useIdeaStore((s) => s.projectId);
@@ -42,8 +36,10 @@ const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null 
   const change = useIdeaStore((s) => s.change);
   const ideas = useMemo(() => (loadedFor === projectId ? allIdeas : []), [loadedFor, projectId, allIdeas]);
   const [scripts, setScripts] = useState<ScriptMeta[] | null>(null);
-  const [text, setText] = useState(() => readDraft(projectId));
-  const [adding, setAdding] = useState(false);
+  const text = useIdeaStore((s) => s.drafts[projectId]?.text ?? '');
+  const adding = useIdeaStore((s) => !!s.drafts[projectId]?.sending);
+  const setDraft = useIdeaStore((s) => s.setDraft);
+  const addDraft = useIdeaStore((s) => s.addDraft);
   const [filing, setFiling] = useState<string | null>(null);
   const canSpeak = useSlotFilled('text-field');
   const box = useRef<HTMLTextAreaElement>(null);
@@ -66,17 +62,9 @@ const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null 
     if (editor && !editor.isDestroyed && scriptId) settleIdeaScenes(editor, projectId, scriptId, ideas);
   }, [editor, projectId, scriptId, ideas]);
 
-  // What is typed is kept until it is stored, so an idea written with no connection is not lost.
-  useEffect(() => {
+  const attempt = async (saving: Promise<void>): Promise<boolean> => {
     try {
-      if (text) localStorage.setItem(draftKey(projectId), text);
-      else localStorage.removeItem(draftKey(projectId));
-    } catch { /* the box still holds it */ }
-  }, [projectId, text]);
-
-  const save = async (apply: (list: IdeaEntry[]) => IdeaEntry[]): Promise<boolean> => {
-    try {
-      await change(projectId, apply);
+      await saving;
       return true;
     } catch (err) {
       console.error('[ideas] could not save', err);
@@ -85,12 +73,10 @@ const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null 
     }
   };
 
+  const save = (apply: (list: IdeaEntry[]) => IdeaEntry[]) => attempt(change(projectId, apply));
+
   const add = async () => {
-    if (!text.trim() || adding) return;
-    setAdding(true);
-    const idea = newIdea(uuid(), text, new Date());
-    if (await save((list) => [...list, idea])) setText('');
-    setAdding(false);
+    await attempt(addDraft(projectId));
     box.current?.focus();
   };
 
@@ -155,7 +141,7 @@ const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null 
           value={text}
           aria-label={t('ideas.newIdea')}
           placeholder={t('ideas.placeholder')}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setDraft(projectId, () => e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) { e.preventDefault(); void add(); }
           }}
@@ -163,7 +149,7 @@ const IdeaInbox: React.FC<Props> = ({ projectId, editor = null, scriptId = null 
         <div className="idea-new-actions">
           <PluginSlot slot="text-field" props={{
             editor,
-            insertText: (spoken: string) => setText((now) => (now.trim() ? `${now.trimEnd()} ${spoken}` : spoken)),
+            insertText: (spoken: string) => setDraft(projectId, (now) => (now.trim() ? `${now.trimEnd()} ${spoken}` : spoken)),
           }} />
           {!canSpeak && <span className="sp-note">{t('ideas.voiceHint')}</span>}
           <button type="submit" className="sp-btn sp-btn-primary idea-add" disabled={!text.trim() || adding}>{t('ideas.add')}</button>

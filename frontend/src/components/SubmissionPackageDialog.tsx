@@ -21,7 +21,6 @@ import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
-import { withoutIdeas } from '../utils/ideaInbox';
 import type { FontProgress } from '../utils/pdfUnicodeFont';
 import { uuid } from '../utils/uuid';
 import { computeSceneTiming } from '../utils/scriptTiming';
@@ -234,7 +233,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, pageEnds, onClos
             saveToProject,
             logIt ? submissionLogEntry(choices.recipient, files.map((f) => f.name), new Date(), uuid(), isPlay) : null,
           );
-          const updated = await projectApi.updateProject(project.id, { properties: withoutIdeas(properties) });
+          const updated = await projectApi.updateProject(project.id, { properties });
           setProject(updated);
           if (useProjectStore.getState().currentProject?.id === updated.id) useProjectStore.getState().setCurrentProject(updated);
         } catch (err) {

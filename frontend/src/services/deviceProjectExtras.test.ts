@@ -57,10 +57,9 @@ describe('project details', () => {
     expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
   });
 
-  it('does not read a server that keeps no ideas as having deleted them', () => {
-    const device = { 'p.ideas': ideas('a') };
-    expect(ids(mergeDetails(device, device, { name: 'Film' }))).toEqual(['a']);
-    // Once updated it lists none; the base never said it had them.
+  it('leaves the ideas out for a server that keeps none, and sends them once it can', () => {
+    const device = { name: 'Film', 'p.ideas': ideas('a') };
+    expect(heldBy({ name: 'Film' }, device)).toEqual({ name: 'Film' });
     expect(ids(mergeDetails({ name: 'Film' }, device, { 'p.ideas': [] }))).toEqual(['a']);
   });
 });

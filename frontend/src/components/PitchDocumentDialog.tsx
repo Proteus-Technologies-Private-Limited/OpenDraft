@@ -16,7 +16,6 @@ import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
 import { api } from '../services/api';
-import { withoutIdeas } from '../utils/ideaInbox';
 import { packageProjectProperties, type SubmissionDetails } from '../utils/submissionPackage';
 import { pitchCharacters, pitchDocumentPdf, type PitchText } from '../utils/pitchDocument';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
@@ -84,7 +83,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       showToast(t('pitch.saved', { name }), 'success');
       if (project && saveToProject) {
         try {
-          const updated = await projectApi.updateProject(project.id, { properties: withoutIdeas(packageProjectProperties(project.properties, details, true, null)) });
+          const updated = await projectApi.updateProject(project.id, { properties: packageProjectProperties(project.properties, details, true, null) });
           setProject(updated);
           if (useProjectStore.getState().currentProject?.id === updated.id) useProjectStore.getState().setCurrentProject(updated);
         } catch (err) {

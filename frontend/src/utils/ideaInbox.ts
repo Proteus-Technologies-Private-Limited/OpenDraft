@@ -56,6 +56,14 @@ export function fileIdea(idea: IdeaEntry, place: IdeaPlace): IdeaEntry {
   };
 }
 
+/** Ideas brought in with a project whose scripts were given new ids. One whose script did not come across is unsorted. */
+export function withScriptIds(ideas: readonly IdeaEntry[], ids: ReadonlyMap<string, string>): IdeaEntry[] {
+  return ideas.map((idea) => {
+    const scriptId = idea.script_id && ids.get(idea.script_id);
+    return scriptId ? { ...idea, script_id: scriptId } : fileIdea(idea, null);
+  });
+}
+
 /** Whether the idea is filed under one scene rather than a whole script. */
 export const hasScene = (idea: IdeaEntry): boolean => !!(idea.scene_uid || idea.scene_heading);
 
