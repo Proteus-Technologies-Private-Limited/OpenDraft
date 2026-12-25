@@ -1377,8 +1377,44 @@
       "rule": "Kurallar",
       "event": "Tarih ve Olaylar",
       "lore": "Evren bilgisi",
+      "secret": "Sırlar",
       "research": "Araştırma",
       "other": "Diğer"
+    },
+    "knows": {
+      "title": "Bunu kimler biliyor",
+      "none": "Henüz kimse eklenmedi.",
+      "add": "Karakter ekle…",
+      "start": "En baştan beri",
+      "learns": "Öğrendiği yer: {{name}}",
+      "remove": "Kaldır: {{name}}",
+      "somewhere": "Şu senaryonun bir yerinde: {{title}}",
+      "missing": "{{place}} (bulunamadı)",
+      "speaksEarly": "{{name}} bundan daha önce söz ediyor: {{place}}",
+      "tooSoon": "Öğrenmeden önce söz ediyor",
+      "gone": "Sahne bulunamadı",
+      "notListed": "Bilenler arasında yok"
+    },
+    "series": {
+      "title": "Dizi kılavuzu",
+      "empty": "Henüz ortak kayıt yok. Buraya eklenen kayıtlar bu projedeki her senaryonun hikâye kılavuzunda görünür.",
+      "shared": "Tüm projeyle paylaşılıyor",
+      "keepIn": "Saklandığı yer",
+      "thisScript": "Bu senaryo",
+      "wholeProject": "Projedeki tüm senaryolar",
+      "saveFailed": "Ortak kayıtlar projeye kaydedilemedi.",
+      "unsupported": "Bu projenin sunucusu ortak kayıtları saklayamayacak kadar eski. Hiçbir şey değiştirilmedi.",
+      "loadFailed": "Projenin ortak kayıtları okunamadı.",
+      "ownerOnly": "Ortak kayıtları yalnızca projenin sahibi değiştirebilir.",
+      "confirmDelete": "“{{name}}” projedeki tüm senaryolardan silinsin mi?"
+    },
+    "report": {
+      "label": "Kim neyi biliyor",
+      "description": "Hikâye kılavuzundaki her kaydı kimin nerede öğrendiği ve kimin ondan erken söz ettiği.",
+      "summary": "Kayıtlar: {{entries}} · Kontrol edilecek: {{toCheck}}",
+      "learns": "Öğreniyor",
+      "speaks": "İlk söz ettiği yer",
+      "check": "Kontrol edilecek"
     },
     "fields": {
       "owner": "Kimde",

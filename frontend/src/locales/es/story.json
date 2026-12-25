@@ -1395,8 +1395,44 @@
       "rule": "Reglas",
       "event": "Historia y sucesos",
       "lore": "Trasfondo",
+      "secret": "Secretos",
       "research": "Investigación",
       "other": "Otros"
+    },
+    "knows": {
+      "title": "Quién lo sabe",
+      "none": "Aún no hay nadie en la lista.",
+      "add": "Añadir un personaje…",
+      "start": "Desde el principio",
+      "learns": "Dónde lo descubre {{name}}",
+      "remove": "Quitar {{name}}",
+      "somewhere": "En algún punto de {{title}}",
+      "missing": "{{place}} (no se encuentra)",
+      "speaksEarly": "{{name}} ya habla de ello en {{place}}",
+      "tooSoon": "Habla de ello antes de saberlo",
+      "gone": "Escena no encontrada",
+      "notListed": "No figura entre quienes lo saben"
+    },
+    "series": {
+      "title": "Biblia de la serie",
+      "empty": "Aún no hay entradas compartidas. Las que añadas aquí aparecen en la biblia de la historia de todos los guiones de este proyecto.",
+      "shared": "Compartida con todo el proyecto",
+      "keepIn": "Guardar en",
+      "thisScript": "Este guion",
+      "wholeProject": "Todos los guiones del proyecto",
+      "saveFailed": "No se pudieron guardar las entradas compartidas en el proyecto.",
+      "unsupported": "El servidor de este proyecto es demasiado antiguo para guardar entradas compartidas. No se cambió nada.",
+      "loadFailed": "No se pudieron leer las entradas compartidas del proyecto.",
+      "ownerOnly": "Solo el propietario del proyecto puede cambiar las entradas compartidas.",
+      "confirmDelete": "¿Eliminar «{{name}}» de todos los guiones del proyecto?"
+    },
+    "report": {
+      "label": "Quién sabe qué",
+      "description": "Quién descubre cada entrada de la biblia de la historia y dónde, y quién habla de ella demasiado pronto.",
+      "summary": "Entradas: {{entries}} · Por revisar: {{toCheck}}",
+      "learns": "Lo descubre",
+      "speaks": "Habla de ello por primera vez",
+      "check": "Por revisar"
     },
     "fields": {
       "owner": "Quién lo tiene",

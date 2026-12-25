@@ -833,30 +833,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
   } = useEditorFields('workspacePreset', 'applyWorkspacePreset', 'savedWorkspaceLayouts', 'setLayoutDialog');
   const workspaceDocksAvailable = useWorkspaceDocksAvailable();
 
-  const handleSave = useCallback(async () => {
-    if (!editor) return;
+  /** Resolves to whether what is on screen reached the file or the library. */
+  const handleSave = useCallback(async (): Promise<boolean> => {
+    if (!editor) return false;
 
     // A document opened in place belongs to the user's file, not the library —
     // Save means "update that file". Checked before the project branch so it
     // works for a Dropbox screenplay that was never added to a project, which
     // is the whole point of opening in place.
     const origin = useEditorStore.getState().documentOrigin;
-    if (origin) {
-      await saveInPlace(origin, false);
-      return;
-    }
+    if (origin) return saveInPlace(origin, false);
 
     if (!currentProject || !currentScriptId) {
       // No project yet — prompt user for project & file name
       setSaveAsOpen(true);
-      return;
+      return false;
     }
+    let saved = false;
     const { setSaveStatus } = useEditorStore.getState();
     setSaveStatus('saving');
     try {
       const content = buildSaveContent();
       const writingSaved = content ? captureWritingSave?.() : undefined;
       await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      saved = true;
       writingSaved?.();
       setSaveStatus('saved');
       // Tell the editor what is saved now. Without it the recovery snapshot
@@ -902,6 +902,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // get the blocking modal so the user can't miss them.
       reportSaveError(err, 'manual-save');
     }
+    return saved;
   }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
 
   /**
@@ -5543,6 +5544,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
                 <li><strong>Reader Feedback in Your Script</strong> &mdash; Notes readers leave on a <em>Reader Copy</em> can now be added to your script as Script Notes, on the same words and under the reader&rsquo;s name. Readers can also select just the words they mean, or leave a note on the whole script, still without an account.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
+                <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6262,7 +6264,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
-    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
+    {bibleOpen && <StoryBibleDialog editor={editor} isCollabGuest={isCollabGuest} onSave={handleSave} onClose={() => setBibleOpen(false)} />}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
@@ -6274,7 +6276,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
-      <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
+      <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
     )}
     {pdfSecurityOpen && (
       <PdfSecurityDialog onExport={handleExportSecured} onClose={() => setPdfSecurityOpen(false)} />

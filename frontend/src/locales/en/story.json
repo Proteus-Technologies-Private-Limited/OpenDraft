@@ -1377,8 +1377,44 @@
       "rule": "Rules",
       "event": "History & Events",
       "lore": "Lore",
+      "secret": "Secrets",
       "research": "Research",
       "other": "Other"
+    },
+    "knows": {
+      "title": "Who knows this",
+      "none": "Nobody is listed yet.",
+      "add": "Add a character…",
+      "start": "From the start",
+      "learns": "Where {{name}} learns this",
+      "remove": "Remove {{name}}",
+      "somewhere": "Somewhere in {{title}}",
+      "missing": "{{place}} (not found)",
+      "speaksEarly": "{{name}} already speaks of it in {{place}}",
+      "tooSoon": "Speaks of it before learning it",
+      "gone": "Scene not found",
+      "notListed": "Not listed as knowing it"
+    },
+    "series": {
+      "title": "Series Bible",
+      "empty": "No shared entries yet. Entries added here show in the Story Bible of every script in this project.",
+      "shared": "Shared with the whole project",
+      "keepIn": "Keep in",
+      "thisScript": "This script",
+      "wholeProject": "Every script in the project",
+      "saveFailed": "Could not save the shared entries to the project.",
+      "unsupported": "The server this project is on is too old to keep shared entries. Nothing was changed.",
+      "loadFailed": "The project’s shared entries could not be read.",
+      "ownerOnly": "Only the project’s owner can change shared entries.",
+      "confirmDelete": "Delete “{{name}}” from every script in the project?"
+    },
+    "report": {
+      "label": "Who Knows What",
+      "description": "Who learns each Story Bible entry and where, and who speaks of it too soon.",
+      "summary": "Entries: {{entries}} · To check: {{toCheck}}",
+      "learns": "Learns it",
+      "speaks": "First speaks of it",
+      "check": "To check"
     },
     "fields": {
       "owner": "Who has it",
