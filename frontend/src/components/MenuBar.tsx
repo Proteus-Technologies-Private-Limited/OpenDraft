@@ -2100,7 +2100,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const doc = exportJSON(editor);
       const node = editor.schema.nodeFromJSON(doc);
       const { breaks, pageLabels } = computeBreaks(node, s.pageLayout, activeTemplateHints());
-      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? page);
+      // The numbers the script prints: locked labels, or counted from the starting page number.
+      const start = resolveHeaderFooter(s.pageLayout).startingPageNumber;
+      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? printedPageNumber(page, start));
       const file = schedulingExport({
         doc,
         characterProfiles: s.characterProfiles,
@@ -2112,10 +2114,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
         showToast(t('messages:breakdownSheets.noScenes'), 'info');
         return;
       }
+      // Said before the save dialog, so the writer can cancel and change the names first.
+      if (file.lettersChanged) showToast(t('messages:schedulingExport.lettersChanged'), 'info');
       // i18n-ignore: the file name is written to disk, in the form the other exports use
-      const saved = await saveFile(file.bytes, `${sanitizeExportFilename(s.documentTitle || 'Untitled')}.sex`,
+      await saveFile(file.bytes, `${sanitizeExportFilename(s.documentTitle || 'Untitled')}.sex`,
         [{ name: 'Scheduling Export', extensions: ['sex'] }]); // i18n-ignore: format name
-      if (saved && file.lettersChanged) showToast(t('messages:schedulingExport.lettersChanged'), 'info');
     } catch (err) {
       console.error('Scheduling export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -5615,7 +5618,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>New OpenAI Voices for Table Read</strong> &mdash; OpenAI shuts down the models behind its Table Read voices on January 6, 2027, so OpenDraft now uses the ones that replace them, with your existing API key and nothing to change in settings. They follow parentheticals and each character&rsquo;s <em>Speech Pattern</em>, and there are two new voices, Marin and Cedar. The new models do not have Fable, Nova and Onyx, so a character with one of those is given another voice until you pick one. In <em>Settings &rarr; Table Read Voices</em>, <em>gpt-realtime-2.1</em> is a larger model that costs more.</li>
-                <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
+                <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. The file follows the format Movie Magic Scheduling and Gorilla Scheduling read as breakdown sheets, so the tags need not be entered again; it has not yet been tried in either program.</li>
                 <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
                 <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
@@ -5626,6 +5629,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
+                <li><strong>Character Ages</strong> &mdash; Give a character a date of birth in their profile and a scene a date in the story, and <em>Scene Details</em>, the Scenes tab and the breakdown sheets show how old they are in it.</li>
+                <li><strong>Names That Are Easy to Mix Up</strong> &mdash; <em>Script Health</em> now points out character names that sound alike, are spelled almost the same or start the same way, such as SARAH and SARA. It is on by default; untick it in Script Health&rsquo;s checks if you do not want it.</li>
                 <li><strong>Cast Availability and Schedule Conflicts</strong> &mdash; Give cast and crew the dates they can or cannot work, with the calendar button in <em>Cast &amp; Crew</em>. <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> then warns you when a shoot day falls on a date someone cannot work, or when a person works two days with the same date, and the new <em>Schedule Conflicts</em> report lists every one.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>

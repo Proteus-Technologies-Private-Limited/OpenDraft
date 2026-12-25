@@ -6,8 +6,10 @@
  *
  * People are matched by name, so an actor playing two characters is one
  * person: dates given beside either character count for both. A character with
- * no actor yet is a person of their own. The crew are taken to work every
- * shoot day, but only those with dates given are checked.
+ * no actor yet is a person of their own, and so is each part whose actor is
+ * written as TBC or the like. The crew are taken to work every shoot day, but
+ * only dates they are not available are checked: a day player's "only
+ * available" dates are the days they are booked.
  */
 import type { ReportTable } from '../plugins/registry';
 import { t } from '../i18n';
@@ -64,7 +66,8 @@ export function awayOn(periods: readonly AvailabilityPeriod[], date: string): { 
   return { away: windows.length > 0 && !windows.some((d) => d.covers), note: '' };
 }
 
-const hasDates = (person: Person) => person.periods.some((p) => span(p) !== null);
+/** A name written while the part is still open: TBC, TBD, TBA, ?, a dash. */
+const PLACEHOLDER = /^(?:tb[acd]\.?|n\/?a|to be (?:cast|confirmed|decided|announced)|[?\-–—.]+)$/i;
 
 /** The people behind the contacts: who plays each character, and each crew member's jobs. */
 function collectPeople(contacts: readonly ProductionContact[]) {
@@ -72,8 +75,10 @@ function collectPeople(contacts: readonly ProductionContact[]) {
   const personFor = (c: ProductionContact): Person => {
     const name = c.name.trim();
     const key = name.toLocaleUpperCase();
-    const person = (name && named.get(key)) || { name: name || c.role.trim(), periods: [] };
-    if (name) named.set(key, person);
+    // "TBC" written for three roles is three people still to be found, not one.
+    const real = name && !PLACEHOLDER.test(name);
+    const person = (real && named.get(key)) || { name: name || c.role.trim(), periods: [] };
+    if (real) named.set(key, person);
     person.periods.push(...(c.availability ?? []));
     return person;
   };
@@ -118,17 +123,21 @@ export function scheduleConflicts(days: readonly ScheduledDay[], contacts: reado
   });
 
   return days.map(({ day, scenes }, index) => {
-    const called = [...working[index]].map(([person, work]) => ({ person, roles: [...work.roles], scenes: work.scenes }));
+    const called = [...working[index]].map(([person, work]) => ({ person, roles: [...work.roles], scenes: work.scenes, crew: false }));
     if (scenes.length > 0) {
       for (const [person, roles] of crew) {
-        if (!working[index].has(person)) called.push({ person, roles, scenes: [] });
+        if (!working[index].has(person)) called.push({ person, roles, scenes: [], crew: true });
       }
     }
-    if (!day.date) return { conflicts: [], unchecked: called.some((c) => hasDates(c.person)) };
+    // The schedule does not say which days a crew member works, so their "only available" dates
+    // say which days they are booked for, not days they are missing: only dates off count.
+    const checked = (c: (typeof called)[number]) => (c.crew ? c.person.periods.filter((p) => p.kind === 'unavailable') : c.person.periods);
+    if (!day.date) return { conflicts: [], unchecked: called.some((c) => checked(c).some((p) => span(p) !== null)) };
 
-    const conflicts = called.flatMap(({ person, roles, scenes: numbers }): ScheduleConflict[] => {
+    const conflicts = called.flatMap((c): ScheduleConflict[] => {
+      const { person, roles, scenes: numbers } = c;
       const found: ScheduleConflict[] = [];
-      const { away, note } = awayOn(person.periods, day.date);
+      const { away, note } = awayOn(checked(c), day.date);
       const base = { person: person.name, roles, scenes: numbers };
       if (away) found.push({ ...base, kind: 'unavailable', note, otherDays: [] });
       const otherDays = days.flatMap((other, i) => (

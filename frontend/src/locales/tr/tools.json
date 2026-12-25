@@ -518,7 +518,8 @@
       "usage": "Her satır gönderilir; bu kullanımınıza sayılabilir.",
       "preparing": "Sesler hazırlanıyor…",
       "recording": "Satır {{done}} / {{total}} kaydediliyor…",
-      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın."
+      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın.",
+      "skipped": "Ses, yazıldığı gibi okumadığı için atlanan satırlar: {{count}}. Dosyanın geri kalanı eksiksiz."
     }
   },
   "goals": {

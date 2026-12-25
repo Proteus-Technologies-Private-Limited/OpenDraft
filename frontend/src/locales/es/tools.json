@@ -537,7 +537,8 @@
       "usage": "Se envía cada línea, lo que puede contar para tu consumo.",
       "preparing": "Preparando las voces…",
       "recording": "Grabando la línea {{done}} de {{total}}…",
-      "nothingToRead": "Todavía no hay nada que leer. Escribe algunas escenas o activa más elementos en las opciones de la lectura."
+      "nothingToRead": "Todavía no hay nada que leer. Escribe algunas escenas o activa más elementos en las opciones de la lectura.",
+      "skipped": "Líneas omitidas porque la voz no las leyó tal como están escritas: {{count}}. El resto del archivo está completo."
     }
   },
   "goals": {

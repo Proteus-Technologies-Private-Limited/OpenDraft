@@ -98,6 +98,11 @@ describe('the scheduling export', () => {
     expect(read(bytes).eighths[0]).toBeGreaterThan(8);
   });
 
+  it('gives an omitted scene no length', () => {
+    const { bytes } = schedulingExport(input([T('sceneHeading', 'OMITTED', { omitted: true, sceneNumber: '4' }), T('sceneHeading', 'EXT. QUAY - DAY')]), [1, 1]);
+    expect(read(bytes).eighths).toEqual([0, 1]);
+  });
+
   it('writes no scenes for a script without any', () => {
     expect(schedulingExport(input([T('action', 'Fog.')]), []).scenes).toBe(0);
   });

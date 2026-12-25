@@ -213,6 +213,14 @@ async function describeHttpError(res: Response, name: string): Promise<string> {
 }
 
 /** OpenAI's Realtime errors carry a code where an HTTP answer has a status. */
+/** The voice would not read a line as written, after asking twice. A recording skips the line. */
+export class LineNotReadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LineNotReadError';
+  }
+}
+
 function describeRealtimeError({ code, message }: RealtimeSpeechError): string {
   if (code === 'invalid_api_key') return describeStatus(401, message, 'OpenAI');
   if (code === 'insufficient_quota' || code === 'rate_limit_exceeded') return describeStatus(429, message, 'OpenAI');
@@ -621,7 +629,7 @@ export class AiEngine implements TtsEngine {
       }
       console.warn('[tableRead] OpenAI did not read the line as written');
     }
-    throw new Error(t('messages:tts.openaiReworded'));
+    throw new LineNotReadError(t('messages:tts.openaiReworded'));
   }
 
   prefetch(text: string, opts: { voiceId: string | null; style?: string }): void {

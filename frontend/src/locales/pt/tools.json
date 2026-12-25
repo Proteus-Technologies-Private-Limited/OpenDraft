@@ -537,7 +537,8 @@
       "usage": "Cada fala é enviada, o que pode contar no seu uso.",
       "preparing": "Preparando as vozes…",
       "recording": "Gravando a linha {{done}} de {{total}}…",
-      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura."
+      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura.",
+      "skipped": "Falas omitidas porque a voz não as leu como estão escritas: {{count}}. O resto do arquivo está completo."
     }
   },
   "goals": {

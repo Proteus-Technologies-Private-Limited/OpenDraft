@@ -75,6 +75,18 @@ describe('schedule conflicts', () => {
     ]);
   });
 
+  it('takes a crew member\'s available dates as the days they are booked, not days they are missing', () => {
+    const contacts = [person('crew', 'Steadicam', 'Kim', period('available', '2027-03-01'))];
+    const found = scheduleConflicts(laid(day('a', '2027-03-01', '2'), day('b', '2027-03-02', '3'), day('c', '', '4')), contacts);
+    expect(found).toEqual([{ conflicts: [], unchecked: false }, { conflicts: [], unchecked: false }, { conflicts: [], unchecked: false }]);
+  });
+
+  it('takes parts whose actor is still TBC as different people', () => {
+    const contacts = [person('cast', 'Maya', 'TBC'), person('cast', 'Tom', 'tbc'), person('cast', 'Nurse', '?')];
+    const found = scheduleConflicts(laid(day('a', '2027-03-01', '2'), day('b', '2027-03-01', '4'), day('c', '2027-03-01', '3')), contacts);
+    expect(found.flatMap((d) => d.conflicts)).toEqual([]);
+  });
+
   it('says when a day has no date to check, only if someone working it has dates', () => {
     const contacts = [person('cast', 'Maya', 'Ana Ruiz', period('unavailable', '2027-03-02'))];
     const found = scheduleConflicts(laid(day('a', '', '2'), day('b', '', '3')), contacts);

@@ -78,6 +78,25 @@ describe('recordRead', () => {
     await expect(recordRead(v, opts([], { signal: controller.signal }))).rejects.toThrow();
   });
 
+  it('leaves out a line the voice will not read as written, says so, and goes on', async () => {
+    const v = voicing([line(0, 'action', 0), line(1, 'dialogue', 0, 'ANNA'), line(2, 'action', 0)]);
+    const render = v.engine.render!;
+    v.engine.render = async (text, o) => {
+      if (text === 'line 1') throw Object.assign(new Error('not read'), { name: 'LineNotReadError' });
+      return render(text, o);
+    };
+    const skipped: string[] = [];
+    const parts = await recordRead(v, opts([], { onSkip: (l) => skipped.push(l.text) }));
+    expect(skipped).toEqual(['line 1']);
+    expect(parts[0].lines.map((l) => l.line.text)).toEqual(['line 0', 'line 2']);
+  });
+
+  it('still stops on any other failure', async () => {
+    const v = voicing([line(0, 'action', 0)]);
+    v.engine.render = async () => { throw new Error('Network down'); };
+    await expect(recordRead(v, opts([]))).rejects.toThrow('Network down');
+  });
+
   it('refuses an engine that cannot record', async () => {
     const engine = { kind: 'system', id: 'web-speech', label: 'System', listVoices: async () => [], speak: async () => undefined } satisfies TtsEngine;
     await expect(recordRead({ ...voicing([line(0, 'action', 0)]), engine }, opts([]))).rejects.toThrow('cannot be recorded');

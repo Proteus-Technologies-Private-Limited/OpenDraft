@@ -9,9 +9,11 @@
  *
  * Few scenes need a date typed. In order, a scene's date is:
  * 1. its own (Scene Details, `storyDate`);
- * 2. a year its heading gives: `INT. BARN - DAY (1994)`, `EXT. FARM - 1994 - DAY`;
- * 3. the date of a scene on the same story day;
- * 4. the date of the nearest scene before it that has one.
+ * 2. a year its heading gives, for that scene only: `INT. BARN - DAY (1994)`, `EXT. FARM - DAY - 1994`;
+ * 3. the date typed for a scene on the same story day;
+ * 4. the date typed for the nearest scene before it.
+ * A heading's year is not carried on: the scene after a flashback is back in
+ * the story's own time.
  */
 import { t } from '../i18n';
 import type { CharacterProfile } from '../stores/editorStore';
@@ -95,14 +97,16 @@ export function birthDates(profiles: readonly CharacterProfile[]): Map<string, s
 const YEAR = /^(?:FLASHBACK(?: TO)? )?(1[5-9]\d\d|2[01]\d\d)$/i;
 
 /**
- * The year a scene heading gives, or ''. Only a year standing by itself, in
- * brackets or between dashes, counts: `INT. ROOM 1802 - DAY` is no date. Nor
- * is a heading with two different years.
+ * The year a scene heading gives, or ''. Only a year standing by itself counts:
+ * in brackets, after FLASHBACK, or after the last dash. A number between two
+ * dashes is more often a room (`INT. HOTEL - 1802 - DAY`), and `INT. ROOM 1802
+ * - DAY` is no date either. Nor is a heading with two different years.
  */
 export function headingYear(heading: string): string {
   const line = singleLine(heading);
   const bracketed = [...line.matchAll(/[([]([^)\]]*)[)\]]/g)].flatMap((m) => m[1].split(/[,;–—-]/));
-  const dashed = line.replace(/[([][^)\]]*[)\]]/g, '').split(/\s+[-–—]+\s+/).slice(1);
+  const parts = line.replace(/[([][^)\]]*[)\]]/g, '').split(/\s+[-–—]+\s+/).slice(1);
+  const dashed = parts.filter((part, i) => i === parts.length - 1 || /^FLASHBACK\b/i.test(part.trim()));
   const years = new Set([...bracketed, ...dashed].flatMap((part) => YEAR.exec(part.trim())?.[1] ?? []));
   return years.size === 1 ? [...years][0] : '';
 }
@@ -132,13 +136,13 @@ export function sceneDates(scenes: readonly DatedScene[]): Array<SceneDate | nul
   const byDay = new Map<string, SceneDate>();
   scenes.forEach((s, i) => {
     const date = given[i];
-    if (date && s.storyDay && !byDay.has(s.storyDay)) byDay.set(s.storyDay, { date: date.date, source: 'scene', scene: s.number });
+    if (date?.source === 'own' && s.storyDay && !byDay.has(s.storyDay)) byDay.set(s.storyDay, { date: date.date, source: 'scene', scene: s.number });
   });
   let before: SceneDate | null = null;
   return scenes.map((s, i) => {
     const own = given[i];
     if (own) {
-      before = { date: own.date, source: 'scene', scene: s.number };
+      if (own.source === 'own') before = { date: own.date, source: 'scene', scene: s.number };
       return own;
     }
     const sameDay = s.storyDay ? byDay.get(s.storyDay) : undefined;
