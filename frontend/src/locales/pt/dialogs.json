@@ -500,5 +500,33 @@
     "sung": "Cantado",
     "overlap": "Ao mesmo tempo que {{name}}",
     "inLanguage": "Em {{language}}"
+  },
+  "podcast": {
+    "title": "Capítulos e transcrição do podcast",
+    "intro": "Os tempos são estimados a partir do roteiro. Com o episódio gravado, escreva os tempos que conhece e os restantes são ajustados entre eles.",
+    "start": "O roteiro começa em",
+    "length": "Duração do áudio final",
+    "chapters": "Capítulos",
+    "include": "Incluir o capítulo {{title}}",
+    "titleOf": "Título do capítulo {{number}}",
+    "timeOf": "Início de {{title}}",
+    "opening": "Introdução",
+    "badTime": "Escreva o tempo como minutos:segundos ou horas:minutos:segundos, por exemplo 4:05 ou 1:02:30.",
+    "badOrder": "Tem de ser posterior ao tempo anterior.",
+    "empty": "Ainda não há capítulos. Escreva primeiro uma cena.",
+    "chaptersHint": "Um capítulo não marcado junta-se ao anterior. O primeiro começa sempre em 0:00.",
+    "few": "O Apple Podcasts e o Spotify só mostram os capítulos de uma descrição quando há pelo menos três.",
+    "close": "Alguns capítulos começam com menos de 30 segundos de intervalo, o que o Spotify não aceita.",
+    "copy": "Copiar para a descrição",
+    "copied": "Capítulos copiados. Cole-os na descrição do episódio.",
+    "saveChapters": "Salvar capítulos (.json)…",
+    "transcript": "Transcrição",
+    "format": "Tipo de ficheiro",
+    "vtt": "WebVTT (.vtt), com os nomes de quem fala",
+    "html": "Página web (.html)",
+    "sounds": "Incluir efeitos sonoros e música",
+    "transcriptHint": "A transcrição é o que diz o roteiro. Corrija-a onde a gravação for diferente.",
+    "saveTranscript": "Salvar transcrição…",
+    "failed": "Não foi possível salvar os ficheiros do podcast: {{message}}"
   }
 }

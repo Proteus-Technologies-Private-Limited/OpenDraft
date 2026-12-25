@@ -500,5 +500,33 @@
     "sung": "Cantado",
     "overlap": "Al mismo tiempo que {{name}}",
     "inLanguage": "En {{language}}"
+  },
+  "podcast": {
+    "title": "Capítulos y transcripción del pódcast",
+    "intro": "Los tiempos se estiman a partir del guion. Cuando el episodio esté grabado, escribe los que conozcas y el resto se ajustará entre ellos.",
+    "start": "El guion empieza en",
+    "length": "Duración del audio final",
+    "chapters": "Capítulos",
+    "include": "Incluir el capítulo {{title}}",
+    "titleOf": "Título del capítulo {{number}}",
+    "timeOf": "Inicio de {{title}}",
+    "opening": "Introducción",
+    "badTime": "Escribe el tiempo como minutos:segundos u horas:minutos:segundos, por ejemplo 4:05 o 1:02:30.",
+    "badOrder": "Tiene que ser posterior al tiempo que lo precede.",
+    "empty": "Todavía no hay capítulos. Escribe antes una escena.",
+    "chaptersHint": "Un capítulo sin marcar se une al anterior. El primero siempre empieza en 0:00.",
+    "few": "Apple Podcasts y Spotify solo muestran los capítulos de una descripción si hay al menos tres.",
+    "close": "Algunos capítulos empiezan con menos de 30 segundos de diferencia, y Spotify no lo acepta.",
+    "copy": "Copiar para la descripción",
+    "copied": "Capítulos copiados. Pégalos en la descripción del episodio.",
+    "saveChapters": "Guardar capítulos (.json)…",
+    "transcript": "Transcripción",
+    "format": "Tipo de archivo",
+    "vtt": "WebVTT (.vtt), con los nombres de quienes hablan",
+    "html": "Página web (.html)",
+    "sounds": "Incluir efectos de sonido y música",
+    "transcriptHint": "La transcripción es lo que dice el guion. Corrígela donde la grabación sea distinta.",
+    "saveTranscript": "Guardar transcripción…",
+    "failed": "No se pudieron guardar los archivos del pódcast: {{message}}"
   }
 }

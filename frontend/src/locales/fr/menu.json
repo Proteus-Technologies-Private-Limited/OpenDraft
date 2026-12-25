@@ -262,7 +262,9 @@
     "printCheck": "Vérifier un PDF pour l'impression…",
     "printCheckTip": "Rechercher dans le PDF d'un livre ce que KDP ou IngramSpark refuserait",
     "narrationScript": "Script de narration du livre audio…",
-    "narrationScriptTip": "Mettre le manuscrit en forme pour l'enregistrement, avec génériques, guide de prononciation et durée de chaque chapitre"
+    "narrationScriptTip": "Mettre le manuscrit en forme pour l'enregistrement, avec génériques, guide de prononciation et durée de chaque chapitre",
+    "podcastExport": "Chapitres et transcription du podcast…",
+    "podcastExportTip": "Les chapitres de l’épisode avec leurs minutages et une transcription avec le nom des intervenants, pour votre hébergeur de podcast"
   },
   "edit": {
     "edit": "Édition",

@@ -407,7 +407,8 @@ export function plainText(html: string): string {
 }
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, gap: string, letter: string) => gap + letter.toUpperCase());
+/** A name in capitals as it is written in prose: "ANNA-MARIE O'HARA" gives "Anna-Marie O'Hara". */
+export const titleCase = (name: string) => name.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_m, gap: string, letter: string) => gap + letter.toUpperCase());
 
 /**
  * A test for whether a scene's description names the character, built once per

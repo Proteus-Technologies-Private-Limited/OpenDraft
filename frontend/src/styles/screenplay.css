@@ -17642,6 +17642,22 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .serial-chapter-warning { color: var(--fd-error-text); }
 .book-export-text > label { color: var(--fd-text-muted); }
 
+/* File → Export → Podcast Chapters and Transcript */
+.podcast-heading { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--fd-text); }
+.podcast-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.podcast-chapter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.podcast-chapter input:not([type="checkbox"]) {
+  height: 32px; min-width: 0; padding: 0 8px; font-size: 14px;
+  background: var(--fd-input-bg); color: var(--fd-text); border: 1px solid var(--fd-border); border-radius: 3px;
+}
+.podcast-chapter input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--fd-accent); }
+.podcast-chapter .podcast-chapter-time { width: 6em; font-variant-numeric: tabular-nums; }
+.podcast-chapter .podcast-chapter-time[readonly] { background: transparent; }
+.podcast-chapter .podcast-chapter-title { flex: 1 1 10em; }
+.podcast-chapter .podcast-chapter-title:disabled { color: var(--fd-text-muted); }
+.podcast-chapter .dialog-error { flex-basis: 100%; }
+.podcast-warning { color: var(--fd-error-text); }
+
 /* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
 .teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
 .teleprompter-controls {

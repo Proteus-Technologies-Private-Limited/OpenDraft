@@ -262,6 +262,7 @@ import {
   FaBook,
   FaBarcode,
   FaRss,
+  FaPodcast,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -346,6 +347,7 @@ import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
+import PodcastExportDialog from './PodcastExportDialog';
 import KdpAiDialog from './KdpAiDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
@@ -1593,6 +1595,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [kdpAiOpen, setKdpAiOpen] = useState(false);
+  const [podcastDoc, setPodcastDoc] = useState<JSONContent | null>(null);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -3845,6 +3848,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               },
             ],
           }] : []),
+          // Podcasts, radio plays and the BBC radio formats.
+          ...(isAudioOnlyTemplate(activeTemplate) ? [{
+            icon: <FaPodcast />, label: t('menu:file.podcastExport'), title: t('menu:file.podcastExportTip'),
+            action: () => { if (editor) setPodcastDoc(exportJSON(editor)); },
+            disabled: !editor || isCollabGuest,
+          }] : []),
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportStory'),
@@ -5652,6 +5661,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line. The budget can be left out of the OpenDraft files and project ZIPs you export, or removed from the script.</li>
                 <li><strong>Episode Budgets and a Series Total</strong> &mdash; Give each episode of a series its own budget, starting from another episode&rsquo;s if you like. Inside the project, <em>Project &rarr; Series Reports&hellip;</em> adds them up, account by account and episode by episode. A day shot for several episodes is shared between them, so the series pays for it once.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
+                <li><strong>Podcast Chapters and Transcript</strong> &mdash; In a podcast or radio format, <em>File &rarr; Export &rarr; Podcast Chapters and Transcript&hellip;</em> makes what a podcast host asks for beside the audio: chapters to paste into the episode&rsquo;s description or save as a file, and a transcript with the speakers&rsquo; names. Once the episode is recorded, type the times you know and the rest are fitted to them.</li>
                 <li><strong>Content and Sensitivity Notes</strong> &mdash; Mark a passage in Script Notes with the content warnings it needs, or as a portrayal for a sensitivity reader to check. The new report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists them scene by scene or chapter by chapter, and <em>Book Details</em> offers the warnings for the whole book.</li>
                 <li><strong>Idea Inbox</strong> &mdash; Write an idea down before you know where it goes. Each project has an <em>Ideas</em> tab, and <em>Tools &rarr; Idea Inbox&hellip;</em> opens it over the script. File an idea under a script or a scene later, and Scene Details shows it when you get to that scene. With the Dictation add-on on, press <em>Speak</em> and say it instead.</li>
                 <li><strong>Notes Rounds</strong> &mdash; <em>File &rarr; Import &rarr; Notes from a Letter&hellip;</em> turns a notes letter into a checklist, with each note on the scene it is about. <em>Notes Rounds&hellip;</em> in the Notes panel shows what different people said about the same scene side by side. Mark each note done, partly done or not taken, say what changed, and save the answers as a PDF or Word memo.</li>
@@ -6464,6 +6474,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       />
     )}
     {kdpAiOpen && <KdpAiDialog onClose={() => setKdpAiOpen(false)} />}
+    {podcastDoc && (
+      <PodcastExportDialog
+        doc={podcastDoc}
+        documentTitle={documentTitle}
+        onClose={() => setPodcastDoc(null)}
+      />
+    )}
     {narrationDoc && (
       <NarrationScriptDialog
         doc={narrationDoc}
