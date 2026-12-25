@@ -1084,6 +1084,46 @@
     "contentsHeading": "Table des matières",
     "aboutAuthorHeading": "À propos de l'auteur"
   },
+  "printCheck": {
+    "title": "Vérifier un PDF pour l'impression",
+    "intro": "Recherche ce que les services d'impression refusent le plus souvent : images de faible résolution, fond perdu absent, marges étroites et polices non incorporées. Utilisez les pages intérieures, pas la couverture. Le fichier reste sur cet appareil.",
+    "choose": "Choisir un PDF…",
+    "afterExport": "Vérifier le PDF pour KDP et IngramSpark",
+    "progress": "Vérification de la page {{page}} sur {{total}}…",
+    "service": "Service d'impression",
+    "bookSize": "Format du livre",
+    "sizes": {
+      "none": "{{width}} × {{height}} po, sans fond perdu",
+      "outer": "{{width}} × {{height}} po, avec fond perdu",
+      "all": "{{width}} × {{height}} po, fond perdu sur les quatre côtés"
+    },
+    "ready": "Rien ici que {{service}} refuserait.",
+    "needsFixing": "{{service}} peut refuser ce fichier.",
+    "levels": {
+      "fix": "À corriger",
+      "advice": "À améliorer",
+      "ok": "Correct"
+    },
+    "pages": "Pages du fichier : {{pages}}",
+    "limits": "Le fichier est comparé aux règles publiées par le service. Commandez une épreuve imprimée avant de publier.",
+    "findings": {
+      "locked": "Le PDF est protégé. Enregistrez-le de nouveau sans mot de passe ni restrictions.",
+      "pageCount": "Nombre de pages : {{total}}. {{service}} imprime des livres de {{min}} à {{max}} pages, et moins avec certains papiers et formats.",
+      "mixedSizes": "Certaines pages n'ont pas le même format que la première.",
+      "fonts": "Polices non incorporées au fichier : {{fonts}}",
+      "fontsOk": "Toutes les polices sont incorporées.",
+      "resolution": "Certaines images s'impriment à moins de 300 ppp. La plus basse est à {{dpi}} ppp. Utilisez un original plus grand ou imprimez l'image plus petite.",
+      "resolutionOk": "Toutes les images s'impriment à 300 ppp ou plus.",
+      "noPictures": "Il n'y a aucune image.",
+      "bleedSpine": "Les pages ont aussi un fond perdu côté reliure, où il ne doit pas y en avoir. Donnez-leur {{width}} × {{height}} po.",
+      "bleedMissing": "Une illustration va jusqu'au bord de la page, mais la page n'a pas de fond perdu. Donnez à toutes les pages {{width}} × {{height}} po et étendez l'illustration pour les remplir.",
+      "bleedShort": "Une illustration dépasse la ligne de coupe mais s'arrête avant le bord de la page. Étendez-la jusqu'au bord.",
+      "bleedOk": "Le fond perdu est bien réglé.",
+      "gutter": "Un élément se trouve à {{found}} po de la reliure. {{service}} demande {{needed}} po ou plus pour un livre de cette longueur.",
+      "margin": "Un élément se trouve à {{found}} po du bord extérieur, supérieur ou inférieur. {{service}} demande {{needed}} po ou plus.",
+      "marginsOk": "Les marges de reliure et extérieures sont assez larges."
+    }
+  },
   "teleprompter": {
     "title": "Prompteur",
     "play": "Lecture",

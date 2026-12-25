@@ -246,6 +246,8 @@
     "exportDubbingTip": "Altyazı ve dublaj için zaman kodlu her replik, bir ad sözlüğü ve kayıt metni",
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",
     "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın",
+    "printCheck": "Baskı PDF'ini Denetle…",
+    "printCheckTip": "Bir kitabın PDF'inde KDP veya IngramSpark'ın reddedeceği sorunları bulun",
     "narrationScript": "Sesli Kitap Seslendirme Metni…",
     "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar"
   },

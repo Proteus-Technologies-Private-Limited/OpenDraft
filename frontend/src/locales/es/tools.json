@@ -1084,6 +1084,46 @@
     "contentsHeading": "Índice",
     "aboutAuthorHeading": "Sobre el autor"
   },
+  "printCheck": {
+    "title": "Revisar un PDF para imprenta",
+    "intro": "Busca lo que más suelen rechazar los servicios de impresión: imágenes de baja resolución, falta de sangrado, márgenes estrechos y fuentes sin incrustar. Usa las páginas interiores, no la cubierta. El archivo no sale de este dispositivo.",
+    "choose": "Elegir PDF…",
+    "afterExport": "Revisar el PDF para KDP e IngramSpark",
+    "progress": "Revisando la página {{page}} de {{total}}…",
+    "service": "Servicio de impresión",
+    "bookSize": "Tamaño del libro",
+    "sizes": {
+      "none": "{{width}} × {{height}} pulg., sin sangrado",
+      "outer": "{{width}} × {{height}} pulg., con sangrado",
+      "all": "{{width}} × {{height}} pulg., sangrado en los cuatro lados"
+    },
+    "ready": "Aquí no hay nada que {{service}} rechazaría.",
+    "needsFixing": "{{service}} puede rechazar este archivo.",
+    "levels": {
+      "fix": "Por corregir",
+      "advice": "Se puede mejorar",
+      "ok": "Correcto"
+    },
+    "pages": "Páginas del archivo: {{pages}}",
+    "limits": "Se compara el archivo con las normas publicadas por el servicio. Pide una prueba impresa antes de publicar.",
+    "findings": {
+      "locked": "El PDF está protegido. Guárdalo de nuevo sin contraseña ni restricciones.",
+      "pageCount": "Número de páginas: {{total}}. {{service}} imprime libros de {{min}} a {{max}} páginas, y menos con algunos papeles y tamaños.",
+      "mixedSizes": "Algunas páginas no tienen el mismo tamaño que la primera.",
+      "fonts": "Fuentes no incrustadas en el archivo: {{fonts}}",
+      "fontsOk": "Todas las fuentes están incrustadas.",
+      "resolution": "Algunas imágenes se imprimen a menos de 300 ppp. La más baja tiene {{dpi}} ppp. Usa un original más grande o imprime la imagen más pequeña.",
+      "resolutionOk": "Todas las imágenes se imprimen a 300 ppp o más.",
+      "noPictures": "No hay imágenes.",
+      "bleedSpine": "Las páginas también tienen sangrado en el lado del lomo, donde no debe haberlo. Hazlas de {{width}} × {{height}} pulg.",
+      "bleedMissing": "Hay ilustraciones que llegan al borde de la página, pero la página no tiene sangrado. Haz todas las páginas de {{width}} × {{height}} pulg. y amplía las ilustraciones hasta llenarlas.",
+      "bleedShort": "Hay ilustraciones que cruzan la línea de corte pero no llegan al borde de la página. Amplíalas hasta el borde.",
+      "bleedOk": "El sangrado está bien configurado.",
+      "gutter": "Hay algo a {{found}} pulg. del lomo. {{service}} pide {{needed}} pulg. o más en un libro de esta extensión.",
+      "margin": "Hay algo a {{found}} pulg. del borde exterior, superior o inferior. {{service}} pide {{needed}} pulg. o más.",
+      "marginsOk": "Los márgenes del lomo y exteriores son suficientes."
+    }
+  },
   "teleprompter": {
     "title": "Teleprónter",
     "play": "Reproducir",

@@ -333,6 +333,7 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import PrintCheckDialog from './PrintCheckDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
@@ -1561,6 +1562,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -3747,6 +3749,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
                 action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
+              },
+              {
+                icon: <FaPrint />, label: t('menu:file.printCheck'), title: t('menu:file.printCheckTip'),
+                action: () => setPrintCheckOpen(true),
               },
             ],
           }] : []),
@@ -6290,6 +6296,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setBookDoc(null)}
       />
     )}
+    {printCheckOpen && <PrintCheckDialog onClose={() => setPrintCheckOpen(false)} />}
     {bookDetailsDoc && (
       <BookDetailsDialog
         doc={bookDetailsDoc}
