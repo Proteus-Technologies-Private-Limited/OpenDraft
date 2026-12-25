@@ -429,6 +429,8 @@
     "generalPlaceholder": "আপনার নোট লিখুন...",
     "generalPrintTitle": "সাধারণ নোট শুধু স্ক্রিপ্টের শেষে ছাপা যায়",
     "deleteGeneralConfirm": "এই সাধারণ নোট মুছবেন?",
+    "readerBadge": "পাঠক",
+    "readerBadgeTitle": "রিডার কপি থেকে। নামটি পাঠক নিজে যা লিখেছেন তা-ই।",
     "setupBadge": "সেটআপ",
     "unpaidSetupBadge": "সেটআপ · পেঅফ নেই",
     "payoffBadge": "পেঅফ",

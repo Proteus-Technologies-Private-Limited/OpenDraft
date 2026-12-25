@@ -1,5 +1,5 @@
 {
-  "version": "caeb2fd79ffdaeb0",
+  "version": "f70933591a7dc50d",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "2d0c29fddac62568"
+      "hash": "033a675425b6ae89"
     },
     {
       "slug": "title-page.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "7262662c8a223e0a"
+      "hash": "ef47c99e99f09c4e"
     },
     {
       "slug": "script-notes.html",
@@ -101,13 +101,13 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "c01ec3797e3eca42"
+      "hash": "4d1032370501bee5"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "0a86086da3aee208"
+      "hash": "443ccfabcb1aac24"
     },
     {
       "slug": "tags.html",
@@ -125,7 +125,7 @@
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "f06e8eee7ec29e53"
+      "hash": "1ef269c7476ea915"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "0dd64c4a588bf5fc"
+      "hash": "d69b9b8b7893bdb2"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "3490a062f4fddcf3"
+      "hash": "d4cd3a50790a1e29"
     },
     {
       "slug": "format-compatibility.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "ce042fc631d892f1"
+      "hash": "7bb496ea3d8ae116"
     },
     {
       "slug": "themes.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "134292165708a4bd"
+      "hash": "9de7772d99e06be1"
     },
     {
       "slug": "accessibility.html",

@@ -20,13 +20,15 @@ describe('the authorship record', () => {
       { hash: 'aaa111', date: '2026-10-29T12:00:00Z', message: 'First draft' },
     ],
     authors: [{ name: 'Sam', chars: 300 }, { name: 'Ana', chars: 100 }],
+    aiWords: 40,
+    kdpAi: { texts: 'someExtensive', images: 'none', translations: '', tools: ' Ollama ' } as const,
     generatedAt: new Date(2026, 10, 1, 8),
   };
 
   it('prints a summary, the sessions, words per day, the check-ins and Who Wrote What', () => {
     const tables = authorshipRecord(input);
-    expect(tables).toHaveLength(5);
-    const [summary, sessions, days, checkIns, authors] = tables;
+    expect(tables).toHaveLength(6);
+    const [summary, sessions, days, checkIns, authors, ai] = tables;
     expect(summary.rows.some((r) => r[1] === sha256Hex(input.text))).toBe(true);
     expect(summary.rows.some((r) => r[1] === 'Night Train')).toBe(true);
     // Oldest first, whatever order they came in.
@@ -34,6 +36,19 @@ describe('the authorship record', () => {
     expect(days.rows.map((r) => [r[1], r[3]])).toEqual([[2, 420], [1, 80]]);
     expect(checkIns.rows.map((r) => r[1])).toEqual(['aaa111', 'bbb222']);
     expect(authors.rows.map((r) => [r[0], r[1]])).toEqual([['Sam', 300], ['Ana', 100]]);
+    expect(ai.rows.map((r) => r[1])).toEqual(['40', 'Some sections, with extensive editing', 'None', 'Ollama']);
+  });
+
+  it('leaves out Use of AI when nothing was logged or answered', () => {
+    const kdpAi = { texts: '', images: '', translations: '', tools: '' } as const;
+    expect(authorshipRecord({ ...input, aiWords: 0, kdpAi })).toHaveLength(5);
+    expect(authorshipRecord({ ...input, aiWords: 3, kdpAi })[5].rows).toHaveLength(1);
+  });
+
+  it('never prints 0 for AI text, and says what the log leaves out', () => {
+    const ai = authorshipRecord({ ...input, aiWords: 0 })[5];
+    expect(ai.rows[0][1]).toBe('None logged');
+    expect(ai.summary).toContain('before OpenDraft began keeping this log');
   });
 
   it('lists version ids with no author column', () => {

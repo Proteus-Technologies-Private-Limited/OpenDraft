@@ -429,6 +429,8 @@
     "generalPlaceholder": "یادداشت خود را بنویسید...",
     "generalPrintTitle": "یادداشت عمومی فقط در پایان فیلمنامه چاپ می‌شود",
     "deleteGeneralConfirm": "این یادداشت عمومی حذف شود؟",
+    "readerBadge": "خواننده",
+    "readerBadgeTitle": "از یک نسخه‌ی خواندنی. نام همان است که خواننده نوشته است.",
     "setupBadge": "کاشت",
     "unpaidSetupBadge": "کاشت · بی‌برداشت",
     "payoffBadge": "برداشت",

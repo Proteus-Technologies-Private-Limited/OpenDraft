@@ -1,7 +1,8 @@
 /**
  * Tools → Shooting Schedule → a day's call sheet (utils/callSheet): the
  * crew call and notes are kept on the shoot day, the rest comes from the
- * schedule, the script and Location Profiles. Saved as a PDF.
+ * schedule, the script and Location Profiles. Saved as a PDF. The day's
+ * conflicts are shown here only: the sheet goes to everyone called.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,8 @@ import { useEditorStore } from '../stores/editorStore';
 import { useLocationStore } from '../stores/locationStore';
 import { useProjectStore } from '../stores/projectStore';
 import { callSheet } from '../utils/callSheet';
+import { scheduleConflicts } from '../utils/scheduleConflicts';
+import ScheduleConflictList from './ScheduleConflictList';
 import CastCrewDialog from './CastCrewDialog';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { saveTablesPdf } from '../utils/reportExport';
@@ -33,6 +36,7 @@ const CallSheetDialog: React.FC<{ days: ScheduledDay[]; dayId: string; /** Every
   const index = days.findIndex((d) => d.day.id === dayId);
   const day = days[index].day;
   const tables = useMemo(() => callSheet(days, index, locations, contacts), [days, index, locations, contacts]);
+  const conflicts = useMemo(() => scheduleConflicts(days, contacts), [days, contacts]);
   // The notes are in the box above; the PDF prints them as the last table.
   const preview = day.notes?.trim() ? tables.slice(0, -1) : tables;
   const edit = (change: Partial<ShootDay>) => {
@@ -73,6 +77,7 @@ const CallSheetDialog: React.FC<{ days: ScheduledDay[]; dayId: string; /** Every
             </label>
           </div>
           {tables[0].summary && <p className="schedule-summary">{tables[0].summary}</p>}
+          <ScheduleConflictList found={conflicts[index]} days={days} />
           {preview.map((table, i) => (
             <section key={i} className="call-sheet-section">
               {i > 0 && <h3>{table.title}</h3>}

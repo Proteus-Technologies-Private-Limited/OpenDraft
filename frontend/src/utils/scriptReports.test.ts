@@ -258,6 +258,13 @@ describe('notes reports', () => {
     expect(t.summary).toBe('4 notes · 3 open · 1 resolved · 1 reply');
   });
 
+  it('says which names are only what a reader of a shared copy typed', () => {
+    const reader = { ...base, id: 'late', content: '@ben', author: 'Ben', readerFeedbackIds: ['f1', 'f2'],
+      replies: [{ id: 'r1', author: '', content: 'Yes', createdAt: '', readerFeedbackId: 'f2' }] };
+    const { rows } = BUILT_IN_REPORTS.find((r) => r.id === 'notes')!.build({ ...notesInput, notes: [reader], generalNotes: [] });
+    expect(rows.map((r) => [r[3], r[4]])).toEqual([['Ben · Reader', '@ben'], ['Reader', 'Yes']]);
+  });
+
   it('leaves resolved notes and their replies out of Open Notes', () => {
     const t = build('open-notes');
     expect(t.rows.map((r) => r[4])).toEqual(['Overlap? @Ana Ruiz', 'Darker', 'Highlight was deleted']);
