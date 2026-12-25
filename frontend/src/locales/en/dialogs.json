@@ -128,7 +128,12 @@
     "saveExpiry": "Save",
     "expiryFailed": "Could not change the expiry.",
     "creditLabel": "Show \"Written in OpenDraft\" link on the reader page",
-    "creditFailed": "Could not update the reader page credit."
+    "creditFailed": "Could not update the reader page credit.",
+    "addToNotes": "Add to Script Notes",
+    "addAllToNotes": "Add All to Script Notes",
+    "inNotes": "in Script Notes",
+    "noteTitle": "Reader feedback",
+    "onWholeScript": "On the whole script"
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -152,7 +157,10 @@
     "expired": "This link has expired. Ask the writer for a new one.",
     "refused": "This reader copy cannot be opened here.",
     "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note.",
-    "writtenIn": "Written in <brand>OpenDraft</brand>"
+    "writtenIn": "Written in <brand>OpenDraft</brand>",
+    "hintSelect": "You can also select just the words you mean, or leave a note on the whole script at the end.",
+    "wholeScript": "Leave a note on the whole script",
+    "wholeScriptPlaceholder": "What you think of the script…"
   },
   "pitch": {
     "title": "Pitch Document",

@@ -205,7 +205,8 @@ the save goes on. Gate hooks go through `run_gate_hooks`: raise
 #### Reader copies — `services/reader_copy_service.py`, `services/reader_copy_source.py`
 
 A reader copy is a script shared by a link that anyone can read and leave
-paragraph feedback on. It is `frozen` (the paragraphs as they stood when
+feedback on: the whole script (the note's `paragraph` is null), a paragraph, or
+words selected in one (`quote`, `quote_start`). It is `frozen` (the paragraphs as they stood when
 shared) or `live` (the script as last saved, read again on every open, as the
 writer who shared it, so it stops showing once they can no longer read it). A
 copy may expire (`expires_at`); an expired copy answers 410, no longer counts

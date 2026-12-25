@@ -132,7 +132,12 @@
     "saveExpiry": "Salvar",
     "expiryFailed": "Não foi possível alterar a expiração.",
     "creditLabel": "Mostrar a ligação «Escrito no OpenDraft» na página de leitura",
-    "creditFailed": "Não foi possível atualizar o crédito da página de leitura."
+    "creditFailed": "Não foi possível atualizar o crédito da página de leitura.",
+    "addToNotes": "Adicionar às notas do roteiro",
+    "addAllToNotes": "Adicionar tudo às notas do roteiro",
+    "inNotes": "nas notas do roteiro",
+    "noteTitle": "Comentário de leitor",
+    "onWholeScript": "Sobre o roteiro inteiro"
   },
   "readerPage": {
     "untitled": "Roteiro sem título",
@@ -156,7 +161,10 @@
     "expired": "Este link expirou. Peça um novo a quem o escreveu.",
     "refused": "Esta cópia de leitura não pode ser aberta aqui.",
     "changed": "O autor salvou uma nova versão enquanto você lia, e esse parágrafo mudou. Esta é a versão mais recente: encontre a linha de novo para enviar sua nota.",
-    "writtenIn": "Escrito no <brand>OpenDraft</brand>"
+    "writtenIn": "Escrito no <brand>OpenDraft</brand>",
+    "hintSelect": "Você também pode selecionar só as palavras a que se refere, ou deixar uma nota sobre o roteiro inteiro no final.",
+    "wholeScript": "Deixar uma nota sobre o roteiro inteiro",
+    "wholeScriptPlaceholder": "O que você acha do roteiro…"
   },
   "pitch": {
     "title": "Documento de pitch",

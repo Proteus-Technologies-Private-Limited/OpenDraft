@@ -1,5 +1,5 @@
 {
-  "version": "773ff210708becba",
+  "version": "4aecc58bd602cc04",
   "pages": [
     {
       "slug": "index.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "ce042fc631d892f1"
+      "hash": "7bb496ea3d8ae116"
     },
     {
       "slug": "themes.html",
