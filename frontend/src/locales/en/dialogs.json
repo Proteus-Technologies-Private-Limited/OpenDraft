@@ -334,6 +334,38 @@
       "letterOption": "Cover letter (text, to paste into an email)",
       "letter": "Cover letter",
       "resume": "Production resume (PDF)"
+    },
+    "novel": {
+      "intro": "What a literary agent usually asks for: a query letter, a synopsis and the opening of the manuscript, saved together in one ZIP file. Agents differ, so check each one’s guidelines.",
+      "about": "About the book",
+      "manuscript": "The manuscript",
+      "howMuch": "How much of the manuscript",
+      "howMany": "How many",
+      "amount": {
+        "chapters": "First chapters",
+        "pages": "First pages",
+        "whole": "Whole manuscript"
+      },
+      "allOfIt": "All of the manuscript",
+      "synopsisHint": "The whole story in about a page, the ending included",
+      "synopsisLong": "Most agents ask for one page, about 500 words.",
+      "synopsisEmpty": "Add a synopsis to include it.",
+      "fileType": "File type",
+      "asText": "Text, to paste into an email or a form",
+      "letterLong": "A query letter should fit on one page, about 450 words at most.",
+      "letterTip": "Before you send it, expand the logline into a paragraph or two about the story, and add a line on why you chose this agent.",
+      "letterText": {
+        "intro": "I’m looking for representation for my novel, {{title}}.",
+        "introGenre": "I’m looking for representation for my novel, {{title}} ({{genre}}).",
+        "words": "It is complete at about {{words}} words.",
+        "synopsisIncluded": "A synopsis is included.",
+        "included": {
+          "chapters": "The opening chapters are included.",
+          "pages": "The opening pages are included.",
+          "whole": "The manuscript is included."
+        },
+        "ask": "May I send you the full manuscript?"
+      }
     }
   },
   "pdfNotes": {

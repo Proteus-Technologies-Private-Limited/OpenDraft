@@ -339,6 +339,38 @@
       "letterOption": "Carta de presentación (texto, para pegar en un correo)",
       "letter": "Carta de presentación",
       "resume": "Currículum teatral (PDF)"
+    },
+    "novel": {
+      "intro": "Lo que suele pedir un agente literario: una carta de presentación, una sinopsis y el comienzo del manuscrito, guardados juntos en un archivo ZIP. Cada agente pide algo distinto, así que consulta sus normas de envío.",
+      "about": "Sobre el libro",
+      "manuscript": "El manuscrito",
+      "howMuch": "Cuánto del manuscrito",
+      "howMany": "Cuántos",
+      "amount": {
+        "chapters": "Primeros capítulos",
+        "pages": "Primeras páginas",
+        "whole": "Manuscrito completo"
+      },
+      "allOfIt": "Todo el manuscrito",
+      "synopsisHint": "Toda la historia en una página más o menos, incluido el final",
+      "synopsisLong": "La mayoría de los agentes piden una página, unas 500 palabras.",
+      "synopsisEmpty": "Añade una sinopsis para incluirla.",
+      "fileType": "Tipo de archivo",
+      "asText": "Texto, para pegar en un correo o un formulario",
+      "letterLong": "Una carta de presentación debería caber en una página, unas 450 palabras como máximo.",
+      "letterTip": "Antes de enviarla, amplía la logline a uno o dos párrafos sobre la historia y añade una línea sobre por qué elegiste a este agente.",
+      "letterText": {
+        "intro": "Busco representación para mi novela, {{title}}.",
+        "introGenre": "Busco representación para {{title}}, una novela. Género: {{genre}}.",
+        "words": "Está terminada y tiene unas {{words}} palabras.",
+        "synopsisIncluded": "Se incluye una sinopsis.",
+        "included": {
+          "chapters": "Se incluyen los primeros capítulos.",
+          "pages": "Se incluyen las primeras páginas.",
+          "whole": "Se incluye el manuscrito."
+        },
+        "ask": "¿Puedo enviarle el manuscrito completo?"
+      }
     }
   },
   "pdfNotes": {
