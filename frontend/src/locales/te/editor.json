@@ -114,6 +114,8 @@
     "capitalizeWords": "ప్రతి పదం మొదటి అక్షరం పెద్దది",
     "font": "ఫాంట్...",
     "sceneProperties": "సీన్ ప్రాపర్టీస్...",
+    "aboutStoryElement": "{{name}} గురించి…",
+    "storyElement": "కథ అంశాన్ని చూపు",
     "character": "క్యారెక్టర్",
     "characterProfile": "క్యారెక్టర్ ప్రొఫైల్...",
     "renameCharacter": "క్యారెక్టర్ పేరు మార్చు...",

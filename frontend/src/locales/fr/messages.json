@@ -318,6 +318,20 @@
         "finish": "Fin"
       }
     },
+    "conflicts": {
+      "label": "Conflits de planning",
+      "description": "Jours de tournage à des dates où des acteurs ou des techniciens ne sont pas disponibles, et personnes travaillant deux jours à la même date",
+      "summary": "Conflits : {{number}} · Jours sans date à vérifier : {{undated}}",
+      "unavailable": "Non disponible",
+      "doubleBooked": "Deux jours à la même date",
+      "undated": "Pas de date à vérifier",
+      "columns": {
+        "problem": "Problème",
+        "person": "Personne",
+        "role": "Rôle",
+        "details": "Détails"
+      }
+    },
     "breakdown": {
       "label": "Rapport de dépouillement",
       "description": "Accessoires, costumes, véhicules et autres éléments balisés, avec leurs scènes",
@@ -355,6 +369,18 @@
         "day": "Jour",
         "costumes": "Costumes (scène)",
         "check": "À vérifier"
+      }
+    },
+    "characterAges": {
+      "label": "Âges des personnages",
+      "description": "L’âge de chaque personnage dans chaque scène, d’après sa date de naissance et la date de la scène",
+      "summary": "Personnages : {{characters}} · Sans date de naissance : {{without}} · Scènes sans date : {{undated}}",
+      "notBorn": "Pas encore né",
+      "aged": "Âge : {{age}}",
+      "noDate": "(sans date)",
+      "columns": {
+        "born": "Naissance",
+        "storyDate": "Date dans l’histoire"
       }
     },
     "shotList": {
@@ -718,6 +744,7 @@
     "noElevenLabsVoice": "Aucune voix ElevenLabs n’est sélectionnée.",
     "noVoice": "Aucune voix n’est sélectionnée.",
     "geminiNoAudio": "Gemini n’a renvoyé aucun son pour cette ligne.",
+    "openaiReworded": "OpenAI n’a pas lu cette ligne telle qu’elle est écrite. Passez la ligne ou choisissez un autre fournisseur de voix.",
     "azureNoAudio": "Azure Speech n’a renvoyé aucun son.",
     "audioNoStart": "Le son de {{provider}} n’a pas démarré. Ce navigateur ne prend peut-être pas en charge son format.",
     "audioNoPlay": "Le son de {{provider}} n’a pas pu être lu.",
@@ -726,6 +753,9 @@
     "kokoroUnknown": "erreur inconnue",
     "backgroundStopped": "La lecture n’a pas pu continuer. Vérifiez la voix système et réessayez.",
     "systemStopped": "Le moteur de synthèse vocale du système a cessé de répondre : {{message}}"
+  },
+  "schedulingExport": {
+    "lettersChanged": "Le fichier de plan de travail n’accepte pas certaines lettres de ce script : elles ont perdu leur accent ou sont devenues « ? ». Vérifiez les noms après l’import."
   },
   "breakdownSheets": {
     "sheetTitle": "{{title}} : fiche de dépouillement",

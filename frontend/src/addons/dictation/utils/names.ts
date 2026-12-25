@@ -11,6 +11,7 @@ import type { JSONContent } from '@tiptap/react';
 import { cueName } from '../../../utils/scriptStatistics';
 import { jsonBlockText } from '../../../utils/nodeText';
 import { parseLocationFromHeading } from '../../../utils/locationData';
+import { fold, likeness, soundOf } from '../../../utils/nameLikeness';
 
 export interface ScriptName {
   /** As the script writes it in prose: "Siobhan", "Blackwater Quay". */
@@ -90,41 +91,6 @@ function asWritten(name: string, prose: string): string {
 
 function words(text: string): string[] {
   return text.match(WORD) ?? [];
-}
-
-/** Letters only, without case or accents. */
-function fold(text: string): string {
-  return text.normalize('NFD').toLowerCase().replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ß/g, 'ss')
-    .replace(/[^\p{L}\p{N}]/gu, '');
-}
-
-/** Roughly how folded text sounds: its consonants, and the vowel it ends on. Empty outside the Latin alphabet. */
-function soundOf(folded: string): string {
-  if (!/^[a-z]+$/.test(folded)) return '';
-  const body = folded
-    .replace(/^(?:kn|gn|pn)/, 'n').replace(/^wr/, 'r').replace(/^x/, 's').replace(/^gh/, 'g')
-    .replace(/ph/g, 'f').replace(/gh/g, '').replace(/chr/g, 'kr').replace(/sch|sh|tch|ch/g, 'X').replace(/th/g, 't')
-    .replace(/dg/g, 'j').replace(/c(?=[eiy])/g, 's').replace(/ck|c|qu|q/g, 'k').replace(/x/g, 'ks').replace(/z/g, 's')
-    .replace(/g(?=[eiy])/g, 'j');
-  const ending = body.length < 3 ? '' : /ah?$/.test(body) ? 'A' : /(?:[iy]|ie|ee|ey)$/.test(body) ? 'I' : /ow?$/.test(body) ? 'O' : '';
-  const consonants = (/^[aeiouy]/.test(body) ? 'V' : '')
-    + body.replace(/(?!^)h/g, '').replace(/w(?![aeiouy])/g, '').replace(/[aeiouy]+/g, '');
-  return consonants.replace(/(.)\1+/g, '$1') + ending;
-}
-
-/** 1 for the same letters, 0 for nothing in common. */
-function likeness(a: string, b: string): number {
-  const longest = Math.max(a.length, b.length);
-  if (!longest) return 0;
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) {
-      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
-    row = next;
-  }
-  return 1 - row[b.length] / longest;
 }
 
 interface Entry { name: string; parts: string[]; folded: string; sound: string; say: string; saySound: string }

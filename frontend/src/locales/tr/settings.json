@@ -107,7 +107,7 @@
     "cost": {
       "kokoro": "Ücretsiz, hesap gerekmez. Yalnızca İngilizce sesler.",
       "gemini": "Google hesabıyla ücretsiz katman (günlük sınırlarla); ücretli katman Google tarafından faturalandırılır.",
-      "openai": "Ücretli, OpenAI tarafından karakter başına faturalandırılır.",
+      "openai": "Ücretli, OpenAI tarafından faturalandırılır.",
       "elevenlabs": "Her ay küçük bir ücretsiz hak; ötesi ücretli planlar.",
       "azure": "Ayda 500.000 karakterlik ücretsiz katman; ötesi ücretli.",
       "compatible": "Sunucunuzun maliyeti ne ise o — kendi makinenizde çalışıyorsa ücretsiz."
@@ -143,6 +143,7 @@
     "keyKeptBrowser": "Anahtar yalnızca bu tarayıcıda saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir.",
     "model": "Model",
     "geminiHint": "Gemini, her karakterin parantezlerini ve Konuşma tarzını replikleri nasıl söyleyeceğine dair yönerge olarak alır.",
+    "openaiHint": "OpenAI, her karakterin parantezlerini ve Konuşma tarzını replikleri nasıl söyleyeceğine dair yönerge olarak alır.",
     "region": "Bölge",
     "regionPlaceholder": "örn. eastus",
     "regionHint": "Speech kaynağınızın bölgesi; Azure portalında anahtarlarıyla birlikte gösterilir.",

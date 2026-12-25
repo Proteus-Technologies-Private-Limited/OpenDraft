@@ -15,7 +15,7 @@
  * needed: the range is read before the await and applied after it.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { writeClipboard, pasteIntoEditor, pasteWithoutFormatting } from './clipboardCommands';
+import { writeClipboard, writeRichClipboard, pasteIntoEditor, pasteWithoutFormatting } from './clipboardCommands';
 
 /** Set per test: the paste path is deliberately different on iOS. */
 let os: 'ios' | 'macos' = 'macos';
@@ -113,6 +113,15 @@ describe('writeClipboard', () => {
 
     expect(await writeClipboard('<p>Hi</p>', 'Hi')).toBe(true);
     expect(writeText).toHaveBeenCalledWith('Hi');
+  });
+
+  it('says when only the words were copied', async () => {
+    stubClipboard({ write: vi.fn(async () => { throw new Error('not allowed'); }), writeText: vi.fn(async () => undefined) });
+    expect(await writeRichClipboard('<p>Hi</p>', 'Hi')).toBe('plain');
+    stubClipboard({ write: vi.fn(async () => undefined) });
+    expect(await writeRichClipboard('<p>Hi</p>', 'Hi')).toBe('formatted');
+    stubClipboard({});
+    expect(await writeRichClipboard('<p>Hi</p>', 'Hi')).toBeNull();
   });
 
   it('falls back to execCommand when the async clipboard is missing entirely', async () => {

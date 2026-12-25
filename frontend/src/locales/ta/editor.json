@@ -114,6 +114,8 @@
     "capitalizeWords": "ஒவ்வொரு சொல்லின் முதல் எழுத்தும் பெரியது",
     "font": "எழுத்துரு...",
     "sceneProperties": "சீன் பண்புகள்...",
+    "aboutStoryElement": "{{name}} பற்றி…",
+    "storyElement": "கதை உறுப்பைக் காட்டு",
     "character": "கதாபாத்திரம்",
     "characterProfile": "கதாபாத்திர விவரம்...",
     "renameCharacter": "கதாபாத்திரத்தை மறுபெயரிடு...",

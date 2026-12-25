@@ -114,6 +114,8 @@
     "capitalizeWords": "ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਵੱਡਾ",
     "font": "ਫੌਂਟ...",
     "sceneProperties": "ਸੀਨ ਦੇ ਗੁਣ...",
+    "aboutStoryElement": "{{name}} ਬਾਰੇ…",
+    "storyElement": "ਕਹਾਣੀ ਦਾ ਤੱਤ ਦਿਖਾਓ",
     "character": "ਕਿਰਦਾਰ",
     "characterProfile": "ਕਿਰਦਾਰ ਪ੍ਰੋਫ਼ਾਈਲ...",
     "renameCharacter": "ਕਿਰਦਾਰ ਦਾ ਨਾਮ ਬਦਲੋ...",

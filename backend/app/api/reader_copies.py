@@ -3,8 +3,8 @@
 Two routers: the writer's, behind sign-in, to make, list, set the expiry of,
 stop sharing and delete copies and read or delete their feedback; and the
 reader's, open to anyone holding a copy's link, to read it and leave feedback
-on a paragraph. Request bodies are capped by BODY_LIMITS (middleware/body_limit,
-set up in app.main).
+on the whole script, a paragraph, or words of one. Request bodies are capped by
+BODY_LIMITS (middleware/body_limit, set up in app.main).
 
 Plugin hooks (app.plugins): ``reader_copy:created`` after a copy is made;
 ``reader_copy:check:open``, a gate on both public routes once core has found
@@ -97,10 +97,15 @@ class UpdateCopy(BaseModel):
 
 
 class NewFeedback(BaseModel):
-    paragraph: int
+    #: None for a note on the whole script.
+    paragraph: Optional[int] = None
     #: The SHA-256 (hex) of the paragraph's text as the reader saw it, so a note
     #: on a live copy saved again since lands on that paragraph, or is refused.
     paragraph_hash: Optional[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]] = None
+    #: The words of the paragraph the reader selected, and where they start in
+    #: it, counted as the reader's browser counts (UTF-16 units).
+    quote: Optional[Annotated[str, StringConstraints(min_length=1, max_length=copies.MAX_QUOTED)]] = None
+    quote_start: Optional[int] = Field(default=None, ge=0, le=2 * copies.MAX_BLOCK_TEXT)
     text: str = Field(max_length=copies.MAX_FEEDBACK_TEXT)
     name: str = Field(default="", max_length=copies.MAX_NAME)
 
@@ -339,6 +344,7 @@ async def leave_feedback(token: str, body: NewFeedback, request: Request) -> dic
             blocks = await source.live_blocks(meta["owner"], meta.get("source") or {}, profile=meta.get("owner_profile"))
         item = await run_in_threadpool(
             copies.add_feedback, token, body.paragraph, body.text, body.name, blocks, body.paragraph_hash,
+            body.quote, body.quote_start,
         )
     except (KeyError, source.SourceUnavailable):
         raise _not_shared()

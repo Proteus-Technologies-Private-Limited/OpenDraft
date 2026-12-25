@@ -137,11 +137,13 @@ describe('reader copies', () => {
     );
     vi.stubGlobal('fetch', fetch);
     try {
-      await readerCopies.sendFeedback('tok', 2, 'Tense.', 'Ann', undefined, 'Maya grips the knife.');
-      await readerCopies.sendFeedback('tok', 2, 'Tense.', 'Ann');
+      await readerCopies.sendFeedback('tok', { paragraph: 2, seen: 'Maya grips the knife.' }, 'Tense.', 'Ann');
+      await readerCopies.sendFeedback('tok', { paragraph: 2, seen: 'Maya grips the knife.', quote: { text: 'knife', start: 15 } }, 'Tense.', 'Ann');
+      await readerCopies.sendFeedback('tok', null, 'Tense.', 'Ann');
       const bodies = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
       expect(bodies[0]).toEqual({ paragraph: 2, text: 'Tense.', name: 'Ann', paragraph_hash: sha256Hex('Maya grips the knife.') });
-      expect(bodies[1]).toEqual({ paragraph: 2, text: 'Tense.', name: 'Ann' });
+      expect(bodies[1]).toEqual({ ...bodies[0], quote: 'knife', quote_start: 15 });
+      expect(bodies[2]).toEqual({ text: 'Tense.', name: 'Ann' });
     } finally {
       vi.unstubAllGlobals();
     }
