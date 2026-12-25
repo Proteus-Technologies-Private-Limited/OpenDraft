@@ -728,6 +728,7 @@
     "noVoice": "No voice is selected.",
     "geminiNoAudio": "Gemini returned no audio for this line.",
     "openaiReworded": "OpenAI did not read this line as written. Skip the line, or choose another voice provider.",
+    "lineSkipped": "Skipped a line that {{provider}} did not read as written: “{{line}}”",
     "azureNoAudio": "Azure Speech returned no audio.",
     "audioNoStart": "The audio from {{provider}} did not start playing. This browser may not support its format.",
     "audioNoPlay": "The audio from {{provider}} could not be played.",

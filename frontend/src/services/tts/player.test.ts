@@ -186,4 +186,30 @@ describe('Table Read native queue integration', () => {
     expect(store.getState().status).toBe('paused');
     expect(fixture.invoke.mock.calls.some(([, args]) => args.request.action === 'start')).toBe(false);
   });
+
+  it('skips a line the voice would not read, and says which', async () => {
+    fixture.kind = 'ai'; player.resetEngine();
+    const { LineNotReadError } = await import('./types');
+    fixture.speak.mockRejectedValueOnce(new LineNotReadError('OpenAI', 'refused'));
+    player.play(editor, 0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fixture.speak).toHaveBeenCalledTimes(2);
+    expect(store.getState()).toMatchObject({ status: 'idle', error: 'messages:tts.lineSkipped' });
+  });
+
+  it('stops when the voice reads none of several lines in a row', async () => {
+    fixture.kind = 'ai'; player.resetEngine();
+    const { LineNotReadError } = await import('./types');
+    const lines = fixture.lines;
+    fixture.lines = [...lines, ...lines];
+    fixture.speak.mockImplementation(async () => { throw new LineNotReadError('OpenAI', 'refused'); });
+    try {
+      player.prepare(editor); player.play(editor, 0);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(fixture.speak).toHaveBeenCalledTimes(3);
+      expect(store.getState()).toMatchObject({ status: 'error', error: 'refused' });
+    } finally {
+      fixture.lines = lines; fixture.speak.mockImplementation(async () => {});
+    }
+  });
 });

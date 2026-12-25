@@ -140,10 +140,9 @@ export class NothingToRecordError extends Error {
  * provider may count it toward the writer's usage. A line the voice will not
  * read as written is left out (`skipped`) and the recording goes on.
  *
- * Each line is recorded with its voice and its delivery (`style`) only. What
- * playback adds on top, its speed and volume settings, is not in the
- * recording, and nor are provider-specific extras that playback does not send
- * through `style`.
+ * Each line is recorded with its voice and its delivery: the note on how to
+ * say it, and its parenthetical for engines that act on one. What playback adds
+ * on top, its speed and volume settings, is not in the recording.
  */
 export async function recordTableRead(opts: HostRecordOptions): Promise<HostRecording> {
   const editor = opts.editor ?? pluginRegistry.getEditor();
