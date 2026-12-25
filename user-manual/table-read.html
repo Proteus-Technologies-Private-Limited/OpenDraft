@@ -161,6 +161,16 @@
 
     <p>Scene headings are read the way a reader would say them: <em>INT. KITCHEN - NIGHT</em> is read &ldquo;Interior. Kitchen. Night.&rdquo; Names written in capitals are read as names rather than spelled out. The title page, notes and outline sections are never read.</p>
 
+    <h3 id="delivery">Parentheticals as directions</h3>
+    <p>AI voices that can act say a line the way its parenthetical asks, so one marked <em>(whispering)</em> is whispered. This works whether or not parentheticals are read aloud.</p>
+    <ul>
+      <li><strong>Google Gemini</strong> and <strong>OpenAI</strong> are given the parenthetical itself, so any direction in any language can shape the line.</li>
+      <li><strong>ElevenLabs</strong> acts out common deliveries when the model is <code>eleven_v4</code> or <code>eleven_v3</code>. Choose the model in the Table Read Voices settings.</li>
+      <li><strong>Microsoft Azure Speech</strong> uses the speaking style that fits, on voices that have one.</li>
+    </ul>
+    <p>Every other voice, including the ones on your device, cannot act and reads each line the same way. Tick <strong>Vary speed and pitch by parentheticals</strong> in the options (&#9881;) to have those voices read such a line faster or slower, and where the voice allows it higher, lower or more quietly. It is off until you tick it.</p>
+    <p>Apart from Gemini and OpenAI, Table Read looks for a delivery at the start of the parenthetical, or after a comma in it: whispering, quietly, shouting, angry, crying, sad, laughing, excited, happy, afraid, sarcastic, calm, tired, quickly, slowly and words like them, in English, Spanish, French or Portuguese. Others, such as <em>(to John)</em> or <em>(beat)</em>, leave the line as it is.</p>
+
     <h2 id="voices">Choosing Voices</h2>
 
     <p>Every character gets a voice automatically &mdash; a different one for each, as long as there are enough voices to go round, matched to the <a href="characters.html">character&rsquo;s profile</a>:</p>

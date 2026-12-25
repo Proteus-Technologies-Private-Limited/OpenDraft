@@ -467,6 +467,7 @@
       "sceneHeadings": "Cabeçalhos de cena",
       "action": "Ação",
       "parentheticals": "Parentéticos",
+      "adjustForDirections": "Variar a velocidade e o tom conforme os parentéticos",
       "transitions": "Transições",
       "characterNames": "Nomes dos personagens"
     },

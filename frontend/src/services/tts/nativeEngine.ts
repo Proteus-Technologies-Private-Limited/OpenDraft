@@ -15,6 +15,7 @@
  */
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { estimateDurationMs, WordClock } from './wordClock';
+import { NO_ADJUSTMENT } from './delivery';
 import { isNoveltyVoice, voiceGender } from './voiceTraits';
 import { t } from '../../i18n';
 
@@ -80,18 +81,21 @@ export class NativeEngine implements TtsEngine {
   async speak(text: string, opts: SpeakOptions): Promise<void> {
     if (opts.signal.aborted) return;
     const id = nextUtteranceId++;
+    // The platform engines take a speed and a pitch, but no loudness.
+    const adjust = opts.adjust ?? NO_ADJUSTMENT;
+    const rate = opts.rate * adjust.rate;
     // Drop anything left over from an earlier utterance.
     await invoke<NativeEvent[]>('tts_native_poll').catch(() => []);
     await invoke('tts_native_speak', {
       id,
       text,
       voice: opts.voiceId,
-      rate: opts.rate,
-      pitch: opts.pitch,
+      rate,
+      pitch: opts.pitch * adjust.pitch,
     });
 
     const clock = new WordClock(text, opts.onWord);
-    const expected = estimateDurationMs(text, opts.rate);
+    const expected = estimateDurationMs(text, rate);
     let startedAt = 0;
     let realWords = false;
     const giveUpAt = Date.now() + expected * 3 + 15000;

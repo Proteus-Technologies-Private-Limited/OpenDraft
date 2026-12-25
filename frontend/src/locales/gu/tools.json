@@ -448,6 +448,7 @@
       "sceneHeadings": "સીન હેડિંગ",
       "action": "એક્શન",
       "parentheticals": "પેરેન્થેટિકલ",
+      "adjustForDirections": "પેરેન્થેટિકલ પ્રમાણે ઝડપ અને સ્વર બદલો",
       "transitions": "ટ્રાન્ઝિશન",
       "characterNames": "કેરેક્ટરનાં નામ"
     },

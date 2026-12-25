@@ -23,6 +23,7 @@ import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
 import type { TtsEngine, VoiceInfo } from './types';
 import { listenForLine, listeningSupported, lineOwner, ownedRanges, turnEnd } from './rehearsal';
+import { NO_ADJUSTMENT, adjustmentFor, type VoiceAdjustment } from './delivery';
 import { t } from '../../i18n';
 import { AndroidBackgroundRead, backgroundReadError, hasAndroidBackgroundRead, releaseAndroidBackgroundRead, type BackgroundState } from './androidBackground';
 
@@ -132,6 +133,16 @@ function plain(html: string | undefined): string {
     .trim();
 }
 
+/** The parenthetical directing a speech. */
+function directionFor(line: ReadLine): string | undefined {
+  return line.speaker && (line.kind === 'dialogue' || line.kind === 'lyrics') ? line.direction ?? undefined : undefined;
+}
+
+/** What voices that cannot act do for the parenthetical, if the writer has turned that on. */
+function adjustFor(line: ReadLine): VoiceAdjustment {
+  return useVoiceSettingsStore.getState().options.adjustForDirections ? adjustmentFor(directionFor(line)) : NO_ADJUSTMENT;
+}
+
 /**
  * How a line should be delivered: the parenthetical that directs it, and the
  * speech pattern on the character's profile. Only engines that take a
@@ -140,7 +151,7 @@ function plain(html: string | undefined): string {
 function styleFor(line: ReadLine): string | undefined {
   if (!(line.speaker && (line.kind === 'dialogue' || line.kind === 'lyrics'))) return NARRATOR_STYLE;
   const profile = useEditorStore.getState().characterProfiles.find((p) => p.name === line.speaker);
-  const parts = [line.direction, plain(profile?.speechPattern)].filter((p): p is string => !!p);
+  const parts = [directionFor(line), plain(profile?.speechPattern)].filter((p): p is string => !!p);
   const style = parts.join('; ');
   return style ? style.slice(0, 300) : undefined;
 }
@@ -369,6 +380,8 @@ export interface ReadVoicing {
   lines: ReadLine[];
   voiceFor: (line: ReadLine) => string | null;
   styleFor: (line: ReadLine) => string | undefined;
+  /** The parenthetical alone, for providers that take it as a style or a tag. */
+  directionFor: (line: ReadLine) => string | undefined;
   /** Milliseconds of silence after the line, as a read leaves it. */
   pauseAfter: (line: ReadLine) => number;
 }
@@ -381,7 +394,7 @@ export async function readVoicing(doc: PMNode): Promise<ReadVoicing> {
   const eng = await ensureEngine();
   const lines = buildReadLines(doc, readOptions());
   const casting = cast(lines);
-  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor, pauseAfter };
+  return { engine: eng, lines, voiceFor: (line) => voiceFor(line, casting), styleFor, directionFor, pauseAfter };
 }
 
 /** Forget the engine, so the next read picks up changed settings. */
@@ -427,8 +440,10 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       const background = new AndroidBackgroundRead((state) => { if (alive()) syncNativeRead(state); });
       nativeRead = background;
       try {
-        await background.start(lines.map(line => ({ text: line.spoken, voice: voiceFor(line, casting), rate, pitch: 1,
-          gap: pauseAfter(line) })), i, offset);
+        await background.start(lines.map((line) => {
+          const adjust = adjustFor(line);
+          return { text: line.spoken, voice: voiceFor(line, casting), rate: rate * adjust.rate, pitch: adjust.pitch, gap: pauseAfter(line) };
+        }), i, offset);
       } catch { throw new Error(backgroundReadError()); }
       return;
     }
@@ -486,6 +501,8 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
         rate,
         pitch: 1,
         style: styleFor(line),
+        direction: directionFor(line),
+        adjust: adjustFor(line),
         lang: line.lang ?? null,
         signal: ac.signal,
         onWord: (s, e) => {
@@ -498,7 +515,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
       if (eng.prefetch) {
         for (let k = 1; k <= PREFETCH_AHEAD && i + k < lines.length; k++) {
           const next = lines[i + k];
-          eng.prefetch(next.spoken, { voiceId: voiceFor(next, casting), rate, pitch: 1, style: styleFor(next) });
+          eng.prefetch(next.spoken, { voiceId: voiceFor(next, casting), rate, pitch: 1, style: styleFor(next), direction: directionFor(next) });
         }
       }
       await speaking;

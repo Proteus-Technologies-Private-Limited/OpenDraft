@@ -448,6 +448,7 @@
       "sceneHeadings": "சீன் தலைப்புகள்",
       "action": "ஆக்ஷன்",
       "parentheticals": "பாவனைக் குறிப்புகள்",
+      "adjustForDirections": "பாவனைக் குறிப்புகளின்படி வேகத்தையும் சுருதியையும் மாற்று",
       "transitions": "டிரான்சிஷன்கள்",
       "characterNames": "கதாபாத்திரப் பெயர்கள்"
     },

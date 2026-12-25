@@ -467,6 +467,7 @@
       "sceneHeadings": "Encabezados de escena",
       "action": "Acción",
       "parentheticals": "Acotaciones",
+      "adjustForDirections": "Variar la velocidad y el tono según las acotaciones",
       "transitions": "Transiciones",
       "characterNames": "Nombres de personaje"
     },

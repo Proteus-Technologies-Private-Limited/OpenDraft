@@ -17,7 +17,7 @@ vi.mock('../services/tts/player', () => ({
     engine: { kind: 'ai', id: 't', label: 'T', listVoices: async () => [], speak: async () => undefined, render: async () => new ArrayBuffer(4) },
     lines: fake.lines,
     voiceFor: () => 'v',
-    styleFor: () => undefined,
+    styleFor: () => undefined, directionFor: () => undefined,
     pauseAfter: () => 0,
   }),
 }));

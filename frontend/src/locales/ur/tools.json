@@ -448,6 +448,7 @@
       "sceneHeadings": "سین ہیڈنگز",
       "action": "ایکشن",
       "parentheticals": "پیرینتھیٹکلز",
+      "adjustForDirections": "پیرینتھیٹکلز کے مطابق رفتار اور سُر بدلیں",
       "transitions": "ٹرانزیشنز",
       "characterNames": "کرداروں کے نام"
     },

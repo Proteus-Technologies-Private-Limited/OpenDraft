@@ -448,6 +448,7 @@
       "sceneHeadings": "Sahne başlıkları",
       "action": "Aksiyon",
       "parentheticals": "Parantezler",
+      "adjustForDirections": "Hızı ve perdeyi parantezlere göre değiştir",
       "transitions": "Geçişler",
       "characterNames": "Karakter adları"
     },

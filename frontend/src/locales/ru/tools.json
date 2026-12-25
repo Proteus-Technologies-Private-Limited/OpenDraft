@@ -486,6 +486,7 @@
       "sceneHeadings": "Заголовки сцен",
       "action": "Действие",
       "parentheticals": "Ремарки",
+      "adjustForDirections": "Менять скорость и высоту голоса по ремаркам",
       "transitions": "Переходы",
       "characterNames": "Имена персонажей"
     },

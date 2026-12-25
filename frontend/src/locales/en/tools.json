@@ -448,6 +448,7 @@
       "sceneHeadings": "Scene headings",
       "action": "Action",
       "parentheticals": "Parentheticals",
+      "adjustForDirections": "Vary speed and pitch by parentheticals",
       "transitions": "Transitions",
       "characterNames": "Character names"
     },

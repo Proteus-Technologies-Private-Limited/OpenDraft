@@ -448,6 +448,7 @@
       "sceneHeadings": "సీన్ హెడ్డింగ్‌లు",
       "action": "యాక్షన్",
       "parentheticals": "పేరెంథెటికల్స్",
+      "adjustForDirections": "పేరెంథెటికల్స్ ప్రకారం వేగం, స్వరం మార్చు",
       "transitions": "ట్రాన్సిషన్‌లు",
       "characterNames": "క్యారెక్టర్ పేర్లు"
     },

@@ -59,7 +59,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
 
 /** Realtime models. OpenAI's text-to-speech models (tts-1, gpt-4o-mini-tts …) shut down on January 6, 2027. */
 export const OPENAI_MODELS = ['gpt-realtime-2.1-mini', 'gpt-realtime-2.1'] as const;
-export const ELEVENLABS_MODELS = ['eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'] as const;
+export const ELEVENLABS_MODELS = ['eleven_multilingual_v2', 'eleven_v4', 'eleven_v3', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'] as const;
 export const GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'] as const;
 
 /** Which engine family reads the script on a platform that offers both. */
@@ -73,6 +73,8 @@ export interface TableReadOptions {
   readSceneHeadings: boolean;
   readAction: boolean;
   readParentheticals: boolean;
+  /** Voices that cannot act change speed, pitch and loudness for "(whispering)", "(angry)" … */
+  adjustForDirections: boolean;
   readTransitions: boolean;
   /** Say the character's name before each speech, as a narrator would. */
   announceCharacters: boolean;
@@ -138,6 +140,7 @@ export const DEFAULT_TABLE_READ_OPTIONS: TableReadOptions = {
   readSceneHeadings: true,
   readAction: true,
   readParentheticals: false,
+  adjustForDirections: false,
   readTransitions: true,
   announceCharacters: false,
   followScript: true,

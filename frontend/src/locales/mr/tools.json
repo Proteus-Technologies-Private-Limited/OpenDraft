@@ -448,6 +448,7 @@
       "sceneHeadings": "सीन हेडिंग",
       "action": "ॲक्शन",
       "parentheticals": "पॅरेन्थेटिकल",
+      "adjustForDirections": "पॅरेन्थेटिकलप्रमाणे वेग आणि स्वर बदला",
       "transitions": "ट्रान्झिशन",
       "characterNames": "पात्रांची नावे"
     },

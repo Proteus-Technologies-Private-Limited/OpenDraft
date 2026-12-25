@@ -448,6 +448,7 @@
       "sceneHeadings": "عنوان سکانس‌ها",
       "action": "توصیف",
       "parentheticals": "راهنماهای بازی",
+      "adjustForDirections": "تغییر سرعت و زیروبمی بر اساس راهنماهای بازی",
       "transitions": "گذارها",
       "characterNames": "نام شخصیت‌ها"
     },

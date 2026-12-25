@@ -524,6 +524,7 @@
       "sceneHeadings": "عناوين المشاهد",
       "action": "الحدث",
       "parentheticals": "توجيهات الأداء",
+      "adjustForDirections": "تغيير السرعة والطبقة حسب توجيهات الأداء",
       "transitions": "الانتقالات",
       "characterNames": "أسماء الشخصيات"
     },
