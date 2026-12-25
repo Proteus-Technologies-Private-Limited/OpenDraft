@@ -2357,6 +2357,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeats([]);
     store.setBeatColumns([]);
     store.setPlotlines([]);
+    store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setProductionContacts([]);
