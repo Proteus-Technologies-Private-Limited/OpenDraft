@@ -114,6 +114,8 @@
     "capitalizeWords": "Her Sözcüğün İlk Harfi Büyük",
     "font": "Yazı tipi...",
     "sceneProperties": "Sahne özellikleri...",
+    "aboutStoryElement": "{{name}} hakkında…",
+    "storyElement": "Hikâye öğesini göster",
     "character": "Karakter",
     "characterProfile": "Karakter profili...",
     "renameCharacter": "Karakteri yeniden adlandır...",

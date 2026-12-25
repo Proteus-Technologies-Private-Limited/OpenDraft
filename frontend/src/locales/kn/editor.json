@@ -114,6 +114,8 @@
     "capitalizeWords": "ಪ್ರತಿ ಪದದ ಮೊದಲಕ್ಷರ ದೊಡ್ಡಕ್ಷರ",
     "font": "ಫಾಂಟ್...",
     "sceneProperties": "ಸೀನ್ ಗುಣಲಕ್ಷಣಗಳು...",
+    "aboutStoryElement": "{{name}} ಬಗ್ಗೆ…",
+    "storyElement": "ಕಥೆಯ ಅಂಶ ತೋರಿಸಿ",
     "character": "ಪಾತ್ರ",
     "characterProfile": "ಪಾತ್ರ ಪ್ರೊಫೈಲ್...",
     "renameCharacter": "ಪಾತ್ರದ ಹೆಸರು ಬದಲಿಸಿ...",

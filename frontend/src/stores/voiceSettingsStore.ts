@@ -40,7 +40,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
   },
   {
     id: 'openai', label: 'OpenAI', keyHint: 'sk-…', keyUrl: 'https://platform.openai.com/api-keys',
-    cost: 'Paid, billed by OpenAI per character.',
+    cost: 'Paid, billed by OpenAI.',
   },
   {
     id: 'elevenlabs', label: 'ElevenLabs', keyHint: 'xi-api-key', keyUrl: 'https://elevenlabs.io/app/settings/api-keys',
@@ -57,7 +57,8 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
 ];
 // i18n-ignore-end
 
-export const OPENAI_MODELS = ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd'] as const;
+/** Realtime models. OpenAI's text-to-speech models (tts-1, gpt-4o-mini-tts …) shut down on January 6, 2027. */
+export const OPENAI_MODELS = ['gpt-realtime-2.1-mini', 'gpt-realtime-2.1'] as const;
 export const ELEVENLABS_MODELS = ['eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_turbo_v2_5'] as const;
 export const GEMINI_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'] as const;
 
@@ -220,7 +221,8 @@ export function loadVoiceSettings(raw: string | null): Persisted {
     engineChosen: parsed.engineChosen === true,
     aiProvider: providers.includes(provider) ? (provider as AiProviderId) : '',
     apiKeys: keys,
-    openaiModel: str('openaiModel', DEFAULTS.openaiModel),
+    // A model saved before OpenAI retired it moves to the one that replaced it.
+    openaiModel: (OPENAI_MODELS as readonly string[]).includes(str('openaiModel', '')) ? str('openaiModel', '') : DEFAULTS.openaiModel,
     elevenlabsModel: str('elevenlabsModel', DEFAULTS.elevenlabsModel),
     geminiModel: str('geminiModel', DEFAULTS.geminiModel),
     azureRegion: str('azureRegion', ''),

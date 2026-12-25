@@ -19,9 +19,22 @@ describe('keyboardShortcuts', () => {
   });
 
   it('every default parses, and no two commands share one', () => {
-    const defaults = SHORTCUT_COMMANDS.map((c) => c.defaultSpec);
+    const defaults = SHORTCUT_COMMANDS.map((c) => c.defaultSpec).filter(Boolean);
     defaults.forEach((spec) => expect(parseShortcut(spec), spec).not.toBeNull());
     expect(commandClashes(resolvedShortcuts({})).size).toBe(0);
+  });
+
+  it('Show Story Element takes no key until it is given one', () => {
+    const ctrlK = shortcutFromEvent(key('KeyK', { ctrl: true }), false);
+    const ids = ['story-element', 'save'] as const;
+    // A macro or a command the writer moved to Ctrl+K keeps it.
+    expect(commandForSpec(ctrlK, ids, {})).toBeNull();
+    expect(commandForSpec(ctrlK, ids, normalizeShortcutOverrides({ save: 'Mod-k' }))).toBe('save');
+    expect(commandClashes(resolvedShortcuts({ save: 'Mod-k' }), [{ spec: 'Mod-k', label: 'My macro' }]).has('story-element')).toBe(false);
+    const given = normalizeShortcutOverrides({ 'story-element': 'Mod-k' });
+    expect(commandForSpec(ctrlK, ids, given)).toBe('story-element');
+    // Clearing or resetting it leaves nothing stored.
+    expect(normalizeShortcutOverrides({ 'story-element': '' })).toEqual({});
   });
 
   it('reads the Minus key out of Mod--', () => {

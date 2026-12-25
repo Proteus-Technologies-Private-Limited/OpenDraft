@@ -114,6 +114,8 @@
     "capitalizeWords": "Capitalizar Cada Palavra",
     "font": "Fonte...",
     "sceneProperties": "Propriedades da cena...",
+    "aboutStoryElement": "Sobre {{name}}…",
+    "storyElement": "Mostrar elemento da história",
     "character": "Personagem",
     "characterProfile": "Ficha do personagem...",
     "renameCharacter": "Renomear personagem...",

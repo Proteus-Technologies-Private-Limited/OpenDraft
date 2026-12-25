@@ -2,7 +2,7 @@
  * Word's Footnote and Endnote dialog, for script notes that print.
  *
  * The preview renders through the very same helpers the page and the exporters
- * use — `noteMarkerText`, `noteEntryLabel`, `parseNoteContent` — so a preview
+ * use — `noteMarkerText`, `noteEntryLabel`, `noteBlocks` — so a preview
  * that looks right cannot correspond to an export that is wrong. That is the
  * same reason `HeaderFooterDialog` previews through `resolveHFFields`.
  *
@@ -32,7 +32,7 @@ import {
   noteEntryLabel,
   type NoteNumberFormat,
 } from '../utils/noteNumbering';
-import { parseNoteContent, noteBlockText } from '../utils/noteContent';
+import { noteBlocks, noteBlockText } from '../utils/noteContent';
 import { useNoteRenderContext } from '../hooks/useFootnotePlan';
 import Select from './Select';
 
@@ -83,7 +83,7 @@ const FootnoteDialog: React.FC<FootnoteDialogProps> = ({ onClose }) => {
   // citations; two plausible ones where there are not.
   const previewEntries = useMemo(() => {
     const texts = printing.length > 0
-      ? printing.slice(0, 2).map((n) => noteBlockText(parseNoteContent(n.content, ctx)[0] ?? { kind: 'line', parts: [] }))
+      ? printing.slice(0, 2).map((n) => noteBlockText(noteBlocks(n, ctx)[0] ?? { kind: 'line', parts: [] }))
       : SAMPLE;
     return texts.map((text, i) => ({
       marker: noteMarkerText(fn.startAt + i, fn.numberFormat, fn.markerStyle),
