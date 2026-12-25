@@ -7,7 +7,6 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Request
 from filelock import Timeout as FileLockTimeout
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 import logging
@@ -22,6 +21,7 @@ from app import frontend_plugins
 from app.canonical import canonical_url, with_canonical
 from app.services.user_migration import migrate_legacy_projects
 from app.services import activity_service, shared_projects, trash_service
+from app.static_files import IMMUTABLE, CompressedStaticFiles
 
 logger = logging.getLogger(__name__)
 
@@ -191,12 +191,12 @@ async def demo_info():
 # Serve the built frontend as static files
 if STATIC_DIR.is_dir():
     # Serve JS/CSS/assets from /assets
-    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+    app.mount("/assets", CompressedStaticFiles(directory=STATIC_DIR / "assets", cache_control=IMMUTABLE), name="assets")
 
     # Serve dictionary files for spell check
     dictionaries_dir = STATIC_DIR / "dictionaries"
     if dictionaries_dir.is_dir():
-        app.mount("/dictionaries", StaticFiles(directory=dictionaries_dir), name="dictionaries")
+        app.mount("/dictionaries", CompressedStaticFiles(directory=dictionaries_dir), name="dictionaries")
 
     # Catch-all: serve static files or index.html for SPA routing
     @app.get("/{full_path:path}")
