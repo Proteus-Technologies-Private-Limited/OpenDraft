@@ -57,3 +57,17 @@ describe('a script\'s own format snapshot', () => {
     expect(withRange({ minPages: 45, maxPages: 55, looseMinPages: 50, looseMaxPages: 65 })).toEqual({ minPages: 45, maxPages: 55 });
   });
 });
+
+describe('the built-in TV formats', () => {
+  it('start from the same range as their Typical lengths entry', async () => {
+    const [{ HALF_HOUR_SINGLE_CAM_TEMPLATE }, { MULTICAM_SITCOM_TEMPLATE }, { ANIMATION_TEMPLATE }] = await Promise.all([
+      import('../stores/templates/halfHourSingleCamTemplate'),
+      import('../stores/templates/multicamSitcomTemplate'),
+      import('../stores/templates/animationTemplate'),
+    ]);
+    const range = (id: string) => LENGTH_PRESETS.find((p) => p.id === id)?.range;
+    expect(HALF_HOUR_SINGLE_CAM_TEMPLATE.lengthTarget).toEqual(range('halfHourSingleCam'));
+    expect(MULTICAM_SITCOM_TEMPLATE.lengthTarget).toEqual(range('multiCam'));
+    expect(ANIMATION_TEMPLATE.lengthTarget).toEqual(range('animation22'));
+  });
+});
