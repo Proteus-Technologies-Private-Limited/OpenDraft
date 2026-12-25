@@ -127,6 +127,9 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}
                 <ReportTableView table={table} />
+                {!!table.notes?.length && (
+                  <div className="reports-notes">{table.notes.map((note, i) => <p key={i}>{note}</p>)}</div>
+                )}
               </>
             )}
           </div>

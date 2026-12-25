@@ -264,6 +264,8 @@ export interface ReportTable {
    * before the first column in the preview and the PDF. CSV leaves it out.
    */
   rowImages?: Array<string | null>;
+  /** Lines under the table, on screen and in both exports: what it was made from, and what it cannot tell. */
+  notes?: string[];
 }
 
 export interface PluginReport {

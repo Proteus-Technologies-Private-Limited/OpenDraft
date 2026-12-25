@@ -530,6 +530,8 @@
       "label": "Contribución de cada guionista",
       "description": "Qué parte del guion procede del borrador de cada guionista, por guionista, escena o personaje",
       "summary": "Palabras contadas: {{words}}, sin los nombres de personajes. Es un recuento de palabras, no una decisión sobre los créditos.",
+      "compared": "Borradores comparados, del más antiguo al más reciente:",
+      "limits": "Los guionistas y el orden de los borradores se escribieron a mano y no se han comprobado. El texto pegado o importado cuenta para el primer borrador que lo contiene, sin importar quién lo escribió. El trabajo de un borrador que no está en la lista cuenta para el guionista del siguiente borrador que sí está. Este informe no es una prueba de autoría.",
       "writerOf": "Guionista de {{draft}}",
       "beforeFirst": "Antes de la primera escena",
       "columns": {

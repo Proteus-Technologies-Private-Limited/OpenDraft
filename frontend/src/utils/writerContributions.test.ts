@@ -68,6 +68,94 @@ describe('where the words come from', () => {
   });
 });
 
+describe('a paragraph split or joined', () => {
+  const sentences = [
+    'Maya crosses the empty kitchen and lifts the kettle from the cold stove.',
+    'Rain runs down the window behind her while the radio mutters about floods.',
+    'She counts nine cups on the shelf although there should be ten of them.',
+    'Upstairs a floorboard gives and somebody very carefully does not breathe out again.',
+  ];
+  const action = (...parts: string[]) => el('action', parts.join(' '));
+  const outside = [kitchen, dog];
+  /** How many words count for each draft, headings and the dog left out. */
+  const counted = async (drafts: JSONContent[], current: JSONContent) => {
+    const counts = Array<number>(drafts.length + 1).fill(0);
+    for (const line of (await traceScript(drafts, current)).lines) {
+      if (line.type !== 'sceneHeading' && line.text !== 'A dog barks twice behind the fence.') line.origins.forEach((o) => { counts[o]++; });
+    }
+    return counts;
+  };
+  const words = sentences.join(' ').split(' ').length;
+  const [a, b, c, d] = sentences;
+  const splits: Array<[number, JSONContent[]]> = [
+    [2, [action(a, b), action(c, d)]],
+    [3, [action(a), action(b, c), action(d)]],
+    [4, [action(a), action(b), action(c), action(d)]],
+  ];
+  const whole = action(...sentences);
+
+  it.each(splits)('stays the first writer’s when split into %i', async (_, parts) => {
+    expect(await counted([doc(...outside, whole)], doc(...outside, ...parts))).toEqual([words, 0]);
+    expect(await counted([doc(kitchen, whole, dog)], doc(kitchen, ...parts, dog))).toEqual([words, 0]);
+  });
+
+  it.each(splits)('stays the first writer’s when joined from %i', async (_, parts) => {
+    expect(await counted([doc(...outside, ...parts)], doc(...outside, whole))).toEqual([words, 0]);
+    expect(await counted([doc(kitchen, ...parts, dog)], doc(kitchen, whole, dog))).toEqual([words, 0]);
+  });
+
+  it('is followed through several drafts, split, moved and joined again', async () => {
+    const drafts = [doc(kitchen, whole, yard, dog), doc(kitchen, ...splits[2][1], yard, dog)];
+    expect(await counted(drafts, doc(kitchen, yard, dog, ...splits[0][1]))).toEqual([words, 0, 0]);
+    expect(await counted(drafts, doc(kitchen, whole, yard, dog))).toEqual([words, 0, 0]);
+  });
+
+  it('gives only the words added while splitting or joining to the second writer', async () => {
+    const parts = [action(a, b), action('Silence.', c, d)];
+    expect(await counted([doc(kitchen, whole, dog)], doc(kitchen, ...parts, dog))).toEqual([words, 1]);
+    expect(await counted([doc(kitchen, action(a), action(b), dog)], doc(kitchen, action(a, 'Silence.', b), dog)))
+      .toEqual([a.split(' ').length + b.split(' ').length, 1]);
+  });
+
+  it('follows a speech broken by a new action line, down to its short end', async () => {
+    const speech = 'I never asked you to come all the way out here. Go home.';
+    const broken = [maya, el('dialogue', 'I never asked you to come all the way out here.'), el('action', 'Tom laughs.'), maya, el('dialogue', 'Go home.')];
+    expect(await counted([doc(kitchen, maya, el('dialogue', speech), dog)], doc(kitchen, ...broken, dog)))
+      .toEqual([1 + speech.split(' ').length, 2 + 1]);
+  });
+
+  it('follows a sentence that went from one paragraph into the next', async () => {
+    expect(await counted([doc(kitchen, action(a, b), action(c, d), dog)], doc(kitchen, action(a), action(b, c, d), dog))).toEqual([words, 0]);
+  });
+
+  it('does not take a new line for part of an old one over a few shared words', async () => {
+    const fresh = action('She counts nine cups and throws every last one at Tom.');
+    expect(await counted([doc(kitchen, whole, dog)], doc(kitchen, fresh, dog))).toEqual([0, 11]);
+  });
+
+  it('counts a paragraph pasted a second time for whoever pasted it', async () => {
+    expect(await counted([doc(kitchen, whole, dog)], doc(kitchen, whole, dog, whole))).toEqual([words, words]);
+  });
+});
+
+describe('who started a scene', () => {
+  const heading = async (drafts: JSONContent[], current: JSONContent) => (await traceScript(drafts, current)).lines[0];
+  const fresh = el('action', 'Rain hammers at the window glass.');
+
+  it('is the writer of the new scene when one of the same shape replaced it', async () => {
+    const { firstIn, origins } = await heading([doc(kitchen, knife, yard, dog)], doc(kitchen, fresh, yard, dog));
+    expect([firstIn, origins.join('')]).toEqual([1, '1111']);
+  });
+
+  it('is still the first writer while a line of theirs is left', async () => {
+    expect((await heading([doc(kitchen, knife, dog)], doc(kitchen, knife, fresh))).firstIn).toBe(0);
+  });
+
+  it('is the writer who put the heading down, when nothing was under it yet', async () => {
+    expect((await heading([doc(kitchen)], doc(kitchen, fresh))).firstIn).toBe(0);
+  });
+});
+
 describe('the report', () => {
   const first = doc(kitchen, knife, maya, back);
   const second = doc(kitchen, knife, maya, back, yard, dog);
@@ -105,6 +193,13 @@ describe('the report', () => {
   it('lists the characters by their dialogue with who introduced each', async () => {
     const { rows } = await report('characters', ['Ana', 'Ben', 'Cy']);
     expect(rows).toEqual([['MAYA', 'Ana', 5, '100%', '0%', '0%'], ['TOM', 'Cy', 3, '0%', '0%', '100%']]);
+  });
+
+  it.each(['writers', 'scenes', 'characters'] as const)('says under the %s what was compared and what it cannot tell', async (view) => {
+    const { notes } = await report(view, ['Ana', '', 'Cy']);
+    expect(notes).toHaveLength(5);
+    expect(notes?.slice(1, 4)).toEqual(['1. Blue — Ana', '2. Pink — Writer of Pink', '3. Now — Cy']);
+    expect(notes?.[4]).toMatch(/typed in and have not been checked/);
   });
 
   it('is all the script’s own when nothing is compared', async () => {

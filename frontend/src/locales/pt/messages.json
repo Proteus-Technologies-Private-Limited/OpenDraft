@@ -530,6 +530,8 @@
       "label": "Contribuição de cada roteirista",
       "description": "Quanto do roteiro vem da versão de cada roteirista, por roteirista, cena ou personagem",
       "summary": "Palavras contadas: {{words}}, sem os nomes dos personagens. É uma contagem de palavras, não uma decisão sobre créditos.",
+      "compared": "Versões comparadas, da mais antiga para a mais recente:",
+      "limits": "Os roteiristas e a ordem das versões foram digitados e não foram verificados. O texto colado ou importado conta para a primeira versão que o contém, seja quem for que o escreveu. O trabalho de uma versão que não está na lista conta para o roteirista da versão seguinte que está. Este relatório não é prova de autoria.",
       "writerOf": "Roteirista de {{draft}}",
       "beforeFirst": "Antes da primeira cena",
       "columns": {

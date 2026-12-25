@@ -5,7 +5,8 @@
  * The drafts are put in order, oldest first, and every line of the script is
  * followed back through them (utils/paragraphHistory). A word belongs to the
  * draft it first appeared in on that line, so a line one writer wrote and
- * another trimmed stays the first writer's, less what was added to it.
+ * another trimmed stays the first writer's, less what was added to it. Words
+ * of a paragraph that was split or joined are followed too (utils/runOnWords).
  *
  * It counts words. It does not weigh them, and it decides no credit.
  */
@@ -18,7 +19,8 @@ import { CONTAINERS } from './elementReports';
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
 import { lineHistories } from './paragraphHistory';
-import { diffWords } from './scriptDiff';
+import { diffWords, MOVABLE_TYPES } from './scriptDiff';
+import { runOnWords, type NewerWord, type OlderWord } from './runOnWords';
 import { cueName } from './scriptStatistics';
 
 /** One line of the script now. Drafts are counted from 0, the oldest; the script now is the last. */
@@ -26,7 +28,7 @@ export interface TracedLine {
   type: string;
   text: string;
   sceneNumber: string;
-  /** The draft the line was first in, however it read there. */
+  /** The draft the line was first in, however it read there; for a heading, the draft its scene is from. */
   firstIn: number;
   /** The draft each of its words is from. */
   origins: number[];
@@ -41,6 +43,7 @@ export interface TracedScript {
 /** A line's text in one of the drafts that have it. */
 interface Sighting {
   draft: number;
+  index: number;
   text: string;
 }
 
@@ -67,20 +70,29 @@ function printedLines(doc: JSONContent): JSONContent {
   };
 }
 
-/** Where the words of `text`, written in `draft`, come from, given the line's text before. */
-function carried(before: string, origins: number[], text: string, draft: number): number[] {
+/** Which word of `before` each word of `text` is, or -1 for a new one; null when the line is a new line. */
+function keptWords(before: string, text: string): number[] | null {
   const old = wordsOf(before).map(wordKey);
   const now = wordsOf(text).map(wordKey);
+  // Part of the line, or the line with more around it, is matched as it stands.
+  const within = (whole: string[], part: string[]) => {
+    for (let at = 0; at + part.length <= whole.length; at++) if (part.every((word, k) => word === whole[at + k])) return at;
+    return -1;
+  };
+  const cutTo = within(old, now);
+  if (cutTo >= 0) return now.map((_, k) => cutTo + k);
+  const grownFrom = within(now, old);
+  if (grownFrom >= 0) return now.map((_, k) => (k >= grownFrom && k < grownFrom + old.length ? k - grownFrom : -1));
   const result: number[] = [];
   let at = 0;
   let kept = 0;
   for (const part of diffWords(old.join(' '), now.join(' '))) {
     if (!part.text.trim()) continue;
-    if (part.kind === 'added') { result.push(draft); continue; }
-    if (part.kind === 'same') { result.push(origins[at]); kept++; }
+    if (part.kind === 'added') { result.push(-1); continue; }
+    if (part.kind === 'same') { result.push(at); kept++; }
     at++;
   }
-  return kept < KEPT_SHARE * Math.min(old.length, now.length) ? now.map(() => draft) : result;
+  return kept < KEPT_SHARE * Math.min(old.length, now.length) ? null : result;
 }
 
 /**
@@ -101,7 +113,7 @@ function followMovedHeadings(drafts: JSONContent[], seen: Sighting[][]): void {
     }
     return counts;
   });
-  const claim = ({ draft, text }: Sighting) => held[draft].set(text, (held[draft].get(text) ?? 0) - 1);
+  const claim = ({ draft, text }: Pick<Sighting, 'draft' | 'text'>) => held[draft].set(text, (held[draft].get(text) ?? 0) - 1);
   now.forEach((node, i) => { if (isHeading(node)) seen[i].forEach(claim); });
   now.forEach((node, i) => {
     if (!isHeading(node)) return;
@@ -110,11 +122,72 @@ function followMovedHeadings(drafts: JSONContent[], seen: Sighting[][]): void {
     const { draft: first, text } = seen[i][0];
     for (let draft = first - 1; draft >= sceneFrom; draft--) {
       if ((held[draft].get(text) ?? 0) <= 0) continue;
-      const found = { draft, text };
+      const index = (drafts[draft].content ?? []).findIndex((other) => isHeading(other) && jsonBlockText(other).trim() === text);
+      const found = { draft, index, text };
       claim(found);
       seen[i].unshift(found);
     }
   });
+}
+
+/** What is known of a line at the newest draft read so far that has it. */
+interface LineState extends Sighting {
+  origins: number[];
+  /** Every text it has had: a line put back the way it was is its first writer's again. */
+  earlier: Map<string, number[]>;
+}
+
+/** The draft each word is from, for every line of every draft. `trails` has where each line was seen. */
+function wordOrigins(drafts: JSONContent[], trails: Array<ReadonlyArray<object>>): number[][][] {
+  const states = new Map<object, LineState>();
+  const result: number[][][] = [];
+  let older: OlderWord[] = [];
+  let olderOrigins: number[] = [];
+  let olderStart = new Map<number, number>();
+  drafts.forEach((doc, draft) => {
+    const newer: NewerWord[] = [];
+    const newerStart = new Map<number, number>();
+    const lines = (doc.content ?? []).map((node, index) => {
+      const text = jsonBlockText(node).trim();
+      const words = wordsOf(text);
+      const before = states.get(trails[draft][index]);
+      const kept = before ? keptWords(before.text, text) : null;
+      const back = before?.earlier.get(text);
+      const origins = back ?? words.map((_, k) => (kept && kept[k] >= 0 ? before!.origins[kept[k]] : draft));
+      if (MOVABLE_TYPES.has(node.type ?? '')) {
+        const start = before?.draft === draft - 1 ? olderStart.get(before.index) : undefined;
+        newerStart.set(index, newer.length);
+        words.forEach((word, k) => {
+          const known = kept && kept[k] >= 0;
+          newer.push({ key: wordKey(word), line: index, from: known && start !== undefined ? start + kept[k] : -1, open: !known && !back });
+        });
+      }
+      return { text, origins, earlier: before?.earlier ?? new Map<string, number[]>() };
+    });
+    const from = runOnWords(older, newer);
+    newer.forEach((word, n) => {
+      if (word.open && from[n] >= 0) lines[word.line].origins[n - newerStart.get(word.line)!] = olderOrigins[from[n]];
+    });
+    lines.forEach((line, index) => {
+      line.earlier.set(line.text, line.origins);
+      states.set(trails[draft][index], { ...line, draft, index });
+    });
+    result.push(lines.map((line) => line.origins));
+    older = newer;
+    olderOrigins = newer.map((word, n) => lines[word.line].origins[n - newerStart.get(word.line)!]);
+    olderStart = newerStart;
+  });
+  return result;
+}
+
+/** The lines written in the scene whose heading is at `index`: no heading and no names over speeches. */
+function sceneBody(doc: JSONContent, index: number): number[] {
+  const nodes = doc.content ?? [];
+  const body: number[] = [];
+  for (let i = index + 1; i < nodes.length && nodes[i].type !== 'sceneHeading'; i++) {
+    if (nodes[i].type !== 'character') body.push(i);
+  }
+  return body;
 }
 
 /** Follow every line of `current` back through `drafts`, oldest first. */
@@ -128,24 +201,29 @@ export async function traceScript(drafts: JSONContent[], current: JSONContent): 
     histories.add({ hash: String(d), short_hash: '', message: '', date: '', doc: all[d] });
   }
 
-  const lineSeen = (all[now].content ?? []).map((_, index) =>
-    histories.texts(index).map(({ draft, text }) => ({ draft: now - draft, text })).reverse());
+  const origins = wordOrigins(all, all.map((_, d) => histories.trails(now - d)))[now];
+  const lineSeen = histories.trails(0).map((trail) =>
+    trail.map(({ draft, index, text }) => ({ draft: now - draft, index, text })).reverse());
+  const followed = lineSeen.map((seen) => seen[0].draft);
   followMovedHeadings(all, lineSeen);
   const lines = (all[now].content ?? []).map((node, index): TracedLine => {
-    const seen = lineSeen[index];
-    let { text } = seen[0];
-    let origins = wordsOf(text).map(() => seen[0].draft);
-    // A line put back the way it was is its first writer's again.
-    const earlier = new Map([[text, origins]]);
-    for (const next of seen.slice(1)) {
-      if (next.text === text) continue;
-      origins = earlier.get(next.text) ?? carried(text, origins, next.text, next.draft);
-      text = next.text;
-      earlier.set(text, origins);
+    const [first] = lineSeen[index];
+    let firstIn = first.draft;
+    let from = origins[index].map((origin) => (origin === followed[index] ? firstIn : origin));
+    if (node.type === 'sceneHeading') {
+      // The same heading over a scene with nothing left of the one it had is a new scene's.
+      const body = sceneBody(all[now], index).flatMap((i) => origins[i]);
+      const oldest = body.reduce((a, b) => Math.min(a, b), now);
+      if (body.length && oldest > firstIn && sceneBody(all[firstIn], first.index).length) {
+        firstIn = oldest;
+        from = from.map((origin) => Math.max(origin, oldest));
+      }
+    } else {
+      firstIn = from.reduce((a, b) => Math.min(a, b), firstIn);
     }
     const number = node.attrs?.sceneNumber;
     return {
-      type: node.type ?? '', text, origins, firstIn: seen[0].draft,
+      type: node.type ?? '', text: jsonBlockText(node).trim(), origins: from, firstIn,
       sceneNumber: number != null ? String(number).trim() : '',
     };
   });
@@ -224,6 +302,11 @@ export function contributionReport(script: TracedScript, drafts: CreditedDraft[]
   const report = {
     title: t('messages:reports.contributions.label'),
     summary: t('messages:reports.contributions.summary', { words: formatNumber(words) }),
+    notes: [
+      t('messages:reports.contributions.compared'),
+      ...drafts.map(({ name }, d) => `${d + 1}. ${name} — ${writers[writerOf[d]].name}`),
+      t('messages:reports.contributions.limits'),
+    ],
   };
   const shares = (counts: number[]) => counts.map((n) => percent(n, sum(counts)));
 
