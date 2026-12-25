@@ -608,7 +608,7 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
 
 /** The budget's days, from the Shooting Schedule and the other episodes'. */
 const daysOf = (input: ReportInput) =>
-  ownEpisodeDays(input.scriptId, input.shootingSchedule ?? [], scheduleScenes(input), input.otherEpisodes ?? []);
+  ownEpisodeDays({ scriptId: input.scriptId ?? '', days: input.shootingSchedule ?? [], scenes: scheduleScenes(input), budget: null }, input.otherEpisodes ?? []);
 
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);

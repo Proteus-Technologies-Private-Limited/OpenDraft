@@ -38,10 +38,11 @@ const block = (() => {
 const read = (e: Episode) => readSeriesScript(e.id!, e.title, e.doc as Record<string, unknown>);
 
 describe('days of a block shot on one schedule', () => {
-  const one = read(episode('one', ONE, null, block));
-  const two = read(episode('two', TWO, null));
-  const first = ownEpisodeDays('one', one.days, one.scenes, [two]);
-  const second = ownEpisodeDays('two', two.days, two.scenes, [one]);
+  const PAYS = budgetWith({});
+  const one = read(episode('one', ONE, PAYS, block));
+  const two = read(episode('two', TWO, PAYS));
+  const first = ownEpisodeDays(one, [two]);
+  const second = ownEpisodeDays(two, [one]);
 
   it('shares a day between its episodes, so together they have it once', () => {
     expect(second.shoot).toBeGreaterThan(0);
@@ -58,21 +59,51 @@ describe('days of a block shot on one schedule', () => {
 
   it('counts two units on one date as one day', () => {
     const units = [{ ...newShootDay(), date: '2027-03-01' }, { ...newShootDay('2nd Unit'), date: '2027-03-01' }, { ...newShootDay(), date: '2027-03-02' }];
-    expect(ownEpisodeDays('one', units, [], []).shoot).toBe(2);
+    expect(ownEpisodeDays({ scriptId: 'one', days: units, scenes: [], budget: null }, []).shoot).toBe(2);
   });
 
   it('shares the days someone is held as it shares the days they work', () => {
     // MAYA works on the first and third day, is held on the second, and only works for episode one on the third.
     const doc = script(['MAYA'], 'KITCHEN', 'ATTIC');
     const days = [...block, { ...newShootDay(), sceneIds: ['ATTIC-uid'] }];
-    const host = read(episode('one', doc, null, days));
-    const [mine, theirs] = [ownEpisodeDays('one', days, host.scenes, [two]), ownEpisodeDays('two', [], two.scenes, [host])];
+    const host = read(episode('one', doc, PAYS, days));
+    const [mine, theirs] = [ownEpisodeDays(host, [two]), ownEpisodeDays(two, [host])];
     expect(mine.workHold.get('MAYA')! + theirs.workHold.get('MAYA')!).toBeCloseTo(3);
     expect(theirs.workHold.get('MAYA')!).toBeCloseTo(theirs.work.get('MAYA')! * 1.5);
   });
 
   it('keeps the days of a script the project no longer has with the schedule they are on', () => {
-    expect(ownEpisodeDays('one', one.days, one.scenes, [read(episode('three', TWO, null))]).shoot).toBe(2);
+    expect(ownEpisodeDays(one, [read(episode('three', TWO, PAYS))]).shoot).toBe(2);
+  });
+
+  it('charges all of a day to the episode with a budget when the others have none', () => {
+    const none = read(episode('two', TWO, null));
+    const days = ownEpisodeDays(one, [none]);
+    expect(days.shoot).toBe(2);
+    expect(days.location.get('KITCHEN')).toBe(1);
+    // Only episode two has TOM, so the episode whose schedule it is pays for the day.
+    expect(days.work.get('TOM')).toBe(1);
+    // The schedule's own episode without a budget leaves the shared day to episode two.
+    expect(ownEpisodeDays(two, [read(episode('one', ONE, null, block))]).shoot).toBe(1);
+  });
+
+  it('counts a scene once when it is on two schedules', () => {
+    // Episode two also has its scene on a schedule of its own.
+    const both = read(episode('two', TWO, PAYS, [{ ...newShootDay(), sceneIds: ['KITCHEN-uid'] }]));
+    expect(ownEpisodeDays(one, [both]).shoot).toBe(2);
+    expect(ownEpisodeDays(both, [one]).shoot).toBe(1);
+    // A day that held nothing else is not paid for a second time.
+    const guest = (id: string) => read(episode(id, script([]), PAYS, block.slice(0, 1).map((d) => ({ ...d, sceneIds: d.sceneIds.slice(1) }))));
+    expect(ownEpisodeDays(guest('one'), [both]).shoot).toBe(0);
+    // On two others' schedules and not its own: the first one's.
+    expect(ownEpisodeDays(two, [guest('one'), guest('zero')]).shoot).toBe(1);
+  });
+
+  it('dates what it counts, so the dates add up to the days', () => {
+    const dated = read(episode('one', ONE, PAYS, block.map((d, i) => ({ ...d, date: `2027-03-0${i + 1}` }))));
+    const { dates, shoot } = ownEpisodeDays(two, [dated]);
+    expect(dates.map((d) => [d.date, d.shoot > 0])).toEqual([['2027-03-01', true], ['2027-03-02', false]]);
+    expect(dates[0].shoot).toBe(shoot);
   });
 });
 
@@ -137,6 +168,6 @@ describe('starting from another episode’s budget', () => {
     });
     const next = budgetForScript(from, { cast: ['Maya'], locations: [], tags: [] });
     expect(next.accounts.flatMap((a) => a.lines.map((l) => [l.name, l.rate]))).toEqual([['Maya', 900], ['Operator', 300]]);
-    expect(lineQuantity(next.accounts.find((a) => a.id === 'camera')!.lines[0], ownEpisodeDays(null, [], [], []))).toBe(1);
+    expect(lineQuantity(next.accounts.find((a) => a.id === 'camera')!.lines[0], ownEpisodeDays({ scriptId: '', days: [], scenes: [], budget: null }, []))).toBe(1);
   });
 });

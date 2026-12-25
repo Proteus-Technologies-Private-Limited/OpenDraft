@@ -87,7 +87,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     }) : [];
     const laidOut = layOutSchedule(schedule, scenes).days;
     return {
-      days: ownEpisodeDays(others?.scriptId, schedule, scenes, others?.scripts ?? []),
+      days: ownEpisodeDays({ scriptId: others?.scriptId ?? '', days: schedule, scenes, budget: null }, others?.scripts ?? []),
       script: {
         cast: [...castOrder(laidOut), ...scenes.flatMap((scene) => scene.cast)],
         locations: scenes.map((scene) => scene.location),

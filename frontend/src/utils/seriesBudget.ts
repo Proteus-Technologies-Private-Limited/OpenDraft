@@ -5,13 +5,13 @@
  *
  * Episodes can be shot in one block, on a schedule kept in one of them. An
  * episode's days are therefore looked for in every episode's schedule, and a
- * day shot for several is shared between them (budgetDays), so the series
+ * day shot for several is shared between those with a budget, so the series
  * total has it once.
  */
 import type { ReportTable } from '../plugins/registry';
 import { t } from '../i18n';
 import {
-  accountName, BUDGET_SECTIONS, budgetDays, budgetTotals, currencyDigits, sectionName,
+  accountName, BUDGET_SECTIONS, budgetDays, budgetTotals, currencyDigits, sectionName, startingBudget, sumDates,
   type Budget, type BudgetAccount, type BudgetDays, type BudgetSection, type BudgetTotals,
 } from './budget';
 import { savedReportInput } from './savedReportInput';
@@ -44,34 +44,59 @@ function layOutSeries(scripts: readonly SeriesScript[]): Map<string, ScheduledDa
   }));
 }
 
-function addDays(a: BudgetDays, b: BudgetDays): BudgetDays {
-  const both = (x: Map<string, number>, y: Map<string, number>) => {
-    const out = new Map(x);
-    y.forEach((n, key) => out.set(key, (out.get(key) ?? 0) + n));
-    return out;
-  };
-  return {
-    shoot: a.shoot + b.shoot, work: both(a.work, b.work), workHold: both(a.workHold, b.workHold), location: both(a.location, b.location),
-  };
-}
+/** The episode a scene on this schedule is from. One of a script the project no longer has stays with the schedule it is on. */
+const ownerOf = (scene: ScheduleScene, host: string, schedules: ReadonlyMap<string, unknown>) =>
+  (scene.scriptId && schedules.has(scene.scriptId) ? scene.scriptId : host);
 
-/** One episode's days, from every schedule of the series. */
-function daysIn(schedules: Map<string, ScheduledDay[]>, scriptId: string): BudgetDays {
-  let total = budgetDays([]);
-  for (const [host, days] of schedules) {
-    // A scene from a script the project no longer has stays with the schedule it is on, so its day is not lost.
-    const owner = (scene: ScheduleScene) => (scene.scriptId && schedules.has(scene.scriptId) ? scene.scriptId : host);
-    total = addDays(total, budgetDays(days, (scene) => owner(scene) === scriptId, host === scriptId));
+/**
+ * The schedules with each scene on one of them only, so that it is paid for
+ * once: its own episode's schedule when it is there, else the first that has
+ * it. A day left without scenes goes; one that never had any stays.
+ */
+function withoutRepeats(schedules: Map<string, ScheduledDay[]>): Map<string, ScheduledDay[]> {
+  /** The day's scenes, each with a key that is the same on every schedule. */
+  const keyed = (d: ScheduledDay, host: string) => d.strips.flatMap((strip) => {
+    if (strip.kind !== 'scene') return [];
+    const { id, scene } = strip;
+    const uid = scene.uid ?? d.day.episodeScenes?.[id]?.uid ?? `${scene.number} ${scene.heading}`;
+    const owner = ownerOf(scene, host, schedules);
+    return [{ scene, owner, key: [owner, uid].join('\u0000') }];
+  });
+  // By id, so the open script's budget and the series' reports choose the same schedule.
+  const hosts = [...schedules].sort(([a], [b]) => (a < b ? -1 : 1));
+  const placed = new Map<string, string>();
+  for (const [host, days] of hosts) {
+    for (const { key, owner } of days.flatMap((d) => keyed(d, host))) {
+      if (!placed.has(key) || owner === host) placed.set(key, host);
+    }
   }
-  return total;
+  return new Map([...schedules].map(([host, days]) => [host, days.flatMap((d) => {
+    const scenes = keyed(d, host).filter(({ key }) => placed.get(key) === host).map(({ scene }) => scene);
+    return scenes.length > 0 || d.scenes.length === 0 ? [{ ...d, scenes }] : [];
+  })]));
 }
 
-/** The open script's days: from its own schedule, and from the other episodes' when it is in a project with some. */
-export function ownEpisodeDays(
-  scriptId: string | null | undefined, schedule: ShootDay[], scenes: ScheduleScene[], others: readonly SeriesScript[],
-): BudgetDays {
-  if (!scriptId || others.length === 0) return budgetDays(layOutSchedule(schedule, scenes).days);
-  return daysIn(layOutSeries([{ scriptId, title: '', days: schedule, scenes, budget: null }, ...others]), scriptId);
+/**
+ * The days each episode with a budget pays for, from every schedule of the
+ * series. A day is shared by page count between those of its episodes that
+ * have a budget; when none has, the episode whose schedule it is on pays.
+ */
+function daysByEpisode(scripts: readonly SeriesScript[]): Map<string, BudgetDays> {
+  const schedules = withoutRepeats(layOutSeries(scripts));
+  const paying = scripts.filter((s) => s.budget).map((s) => s.scriptId);
+  const length = (scenes: ScheduleScene[]) => scenes.reduce((n, s) => n + Math.max(s.eighths, 1), 0);
+  return new Map(paying.map((scriptId) => [scriptId, sumDates([...schedules].flatMap(([host, days]) => budgetDays(days, (scenes) => {
+    const paid = scenes.filter((s) => paying.includes(ownerOf(s, host, schedules)));
+    if (paid.length === 0) return Number(host === scriptId);
+    const mine = paid.filter((s) => ownerOf(s, host, schedules) === scriptId);
+    return mine.length === paid.length ? 1 : length(mine) / length(paid);
+  }).dates))]));
+}
+
+/** One script's days, whether or not it has a budget yet: from its own schedule, and from the other episodes' when it is in a project with some. */
+export function ownEpisodeDays(script: Omit<SeriesScript, 'title'>, others: readonly SeriesScript[]): BudgetDays {
+  if (others.length === 0) return budgetDays(layOutSchedule(script.days, script.scenes).days);
+  return daysByEpisode([{ ...script, title: '', budget: script.budget ?? startingBudget() }, ...others]).get(script.scriptId)!;
 }
 
 // ── Reports ──
@@ -82,9 +107,9 @@ interface EpisodeBudget { label: string; budget: Budget; totals: BudgetTotals }
 function episodeBudgets(episodes: readonly Episode[]): EpisodeBudget[] {
   const labels = episodeLabels(episodes.map((e) => e.title));
   const scripts = episodes.map((e, i) => readSeriesScript(e.id ?? `episode-${i}`, labels[i], e.doc as Record<string, unknown>));
-  const schedules = layOutSeries(scripts);
+  const days = daysByEpisode(scripts);
   return scripts.flatMap(({ scriptId, title, budget }) =>
-    (budget ? [{ label: title, budget, totals: budgetTotals(budget, daysIn(schedules, scriptId)) }] : []));
+    (budget ? [{ label: title, budget, totals: budgetTotals(budget, days.get(scriptId)!) }] : []));
 }
 
 /** What both reports share. Amounts in several currencies are never added together. */

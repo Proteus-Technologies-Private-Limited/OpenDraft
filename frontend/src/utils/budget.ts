@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import { formatNumber } from '../i18n/format';
 import { uuid } from './uuid';
 import { characterKey } from './nodeText';
-import { dayOutOfDays } from './dayOutOfDays';
+import { DOOD_CODES, dayOutOfDays } from './dayOutOfDays';
 import type { ReportTable } from '../plugins/registry';
 import { calendarDays, type ScheduledDay, type ScheduleScene } from './shootingSchedule';
 
@@ -151,7 +151,8 @@ export const sectionName = (section: BudgetSection): string => t(`tools:budget.s
 
 // ── The schedule's day counts ──
 
-export interface BudgetDays {
+/** What one shoot day, or a whole schedule, counts for: 1 for a day of its own, less for one shared with other episodes. */
+export interface DayCounts {
   shoot: number;
   /** By character key. */
   work: Map<string, number>;
@@ -160,49 +161,51 @@ export interface BudgetDays {
   location: Map<string, number>;
 }
 
+/** One date of the schedule; `date` is empty when it has none yet. */
+export interface BudgetDate extends DayCounts { date: string }
+
+/** The whole schedule's counts, and the dates they add up from. */
+export interface BudgetDays extends DayCounts { dates: BudgetDate[] }
+
 const placeKey = (name: string) => name.trim().toUpperCase();
+
+const addTo = (map: Map<string, number>, key: string, n: number) => { if (n > 0) map.set(key, (map.get(key) ?? 0) + n); };
+
+export function sumDates(dates: BudgetDate[]): BudgetDays {
+  const total: BudgetDays = { shoot: 0, work: new Map(), workHold: new Map(), location: new Map(), dates };
+  for (const date of dates) {
+    total.shoot += date.shoot;
+    for (const kind of ['work', 'workHold', 'location'] as const) date[kind].forEach((n, key) => addTo(total[kind], key, n));
+  }
+  return total;
+}
 
 /**
  * The days of a schedule a budget can follow. Units shooting on one date are
  * one day, and a day with no scenes on it is still a shoot day.
  *
- * A day shot for several episodes is shared between them by page count, so
- * their budgets add up to the days the series shoots. These are the days of
- * the script the schedule is in, or of the scenes `isMine` picks; `ownSchedule`
- * says whether days without a scene are counted. A cast member's hold days are
- * shared as their work days are.
+ * `share` says how much of these scenes, all shot on one date, the budget pays
+ * for (utils/seriesBudget); without it, all of them. A cast member's hold days
+ * are shared as their work days are.
  */
-export function budgetDays(
-  days: readonly ScheduledDay[],
-  isMine: (scene: ScheduleScene) => boolean = (scene) => !scene.scriptId,
-  ownSchedule = true,
-): BudgetDays {
-  const dates = calendarDays(days).map((group) => group.flatMap((d) => d.scenes));
-  const length = (scenes: ScheduleScene[]) => scenes.reduce((n, s) => n + Math.max(s.eighths, 1), 0);
-  /** How much of these scenes, all shot on one date, is this episode's. */
-  const share = (scenes: ScheduleScene[]) => {
-    const mine = scenes.filter(isMine);
-    return mine.length === scenes.length ? 1 : length(mine) / length(scenes);
-  };
-  const add = (map: Map<string, number>, key: string, n: number) => { if (n > 0) map.set(key, (map.get(key) ?? 0) + n); };
-  const work = new Map<string, number>();
-  const location = new Map<string, number>();
-  let shoot = 0;
-  for (const scenes of dates) {
-    shoot += scenes.length ? share(scenes) : Number(ownSchedule);
-    const inScenes = (keysOf: (s: ScheduleScene) => string[]) => new Set(scenes.flatMap(keysOf));
-    const castOf = (s: ScheduleScene) => s.cast.map(characterKey);
-    for (const name of inScenes(castOf)) add(work, name, share(scenes.filter((s) => castOf(s).includes(name))));
-    for (const place of inScenes((s) => [placeKey(s.location)])) {
-      if (place) add(location, place, share(scenes.filter((s) => placeKey(s.location) === place)));
+export function budgetDays(days: readonly ScheduledDay[], share: (scenes: ScheduleScene[]) => number = () => 1): BudgetDays {
+  const castOf = (s: ScheduleScene) => s.cast.map(characterKey);
+  const groups = calendarDays(days);
+  const onDate = groups.map((group) => group.flatMap((d) => d.scenes));
+  const dates = onDate.map((scenes, i): BudgetDate => {
+    const work = new Map<string, number>();
+    const location = new Map<string, number>();
+    for (const name of new Set(scenes.flatMap(castOf))) addTo(work, name, share(scenes.filter((s) => castOf(s).includes(name))));
+    for (const place of new Set(scenes.map((s) => placeKey(s.location)))) {
+      if (place) addTo(location, place, share(scenes.filter((s) => placeKey(s.location) === place)));
     }
+    return { date: groups[i].find((d) => d.day.date)?.day.date ?? '', shoot: share(scenes), work, workHold: new Map(work), location };
+  });
+  for (const p of dayOutOfDays(onDate.map((scenes) => new Set(scenes.flatMap(castOf))))) {
+    const worked = dates.reduce((n, d) => n + (d.work.get(p.name) ?? 0), 0);
+    p.codes.forEach((code, i) => { if (code === DOOD_CODES.hold) addTo(dates[i].workHold, p.name, worked / p.work); });
   }
-  const workHold = new Map<string, number>();
-  for (const p of dayOutOfDays(dates.map((scenes) => new Set(scenes.flatMap((s) => s.cast.map(characterKey)))))) {
-    const worked = work.get(p.name) ?? 0;
-    add(workHold, p.name, worked + (p.hold * worked) / p.work);
-  }
-  return { shoot, work, workHold, location };
+  return sumDates(dates);
 }
 
 /** What this line's quantity can follow: a character's days only for a cast line, a location's only for a location. */
