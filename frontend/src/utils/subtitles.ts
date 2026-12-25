@@ -43,7 +43,7 @@ const LINES_PER_CUE = 2;
 const SPOKEN = new Set(['dialogue', 'lyrics', 'avPara']);
 const SPEECH_BLOCK = new Set(['character', 'parenthetical', 'dialogue', 'lyrics']);
 
-interface Speech {
+export interface Speech {
   start: number;
   seconds: number;
   speaker: string;
@@ -198,13 +198,19 @@ function screenplaySpeeches(doc: JSONContent, opts: TimingOptions | undefined, s
   return speeches.filter((s) => s.text);
 }
 
+/** Every speech in the script, in order; with `sdh`, its sounds too and its sung lines marked. */
+export function scriptSpeeches(doc: JSONContent, opts?: TimingOptions, { sdh = false }: CaptionOptions = {}): Speech[] {
+  return extractAvBodies(doc).length > 0 ? avSpeeches(doc, sdh) : screenplaySpeeches(doc, opts, sdh);
+}
+
+/** Speeches as captions, each new speaker named in the words when `label` is on. */
+export function speechCues(speeches: Speech[], label = false): SubtitleCue[] {
+  return (label ? labelSpeakers(speeches) : speeches).flatMap(cuesOf);
+}
+
 /** Every caption in the script, in order. */
 export function subtitleCues(doc: JSONContent, opts?: TimingOptions, captions: CaptionOptions = {}): SubtitleCue[] {
-  const sdh = !!captions.sdh;
-  const av = extractAvBodies(doc).length > 0;
-  const speeches = av ? avSpeeches(doc, sdh) : screenplaySpeeches(doc, opts, sdh);
-  if (sdh) labelSpeakers(speeches);
-  return speeches.flatMap(cuesOf);
+  return speechCues(scriptSpeeches(doc, opts, captions), !!captions.sdh);
 }
 
 function timestamp(seconds: number, separator: ',' | '.'): string {
@@ -240,13 +246,14 @@ export async function downloadSubtitles(doc: JSONContent, title: string, format:
 // ── Captions for deaf and hard-of-hearing viewers ───────────────────
 
 /** Name the speaker whenever the speaker changes, as Ofcom asks; a sound line between two speeches of one speaker changes nothing. */
-function labelSpeakers(speeches: Speech[]): void {
+function labelSpeakers(speeches: Speech[]): Speech[] {
   let last = '';
-  for (const s of speeches) {
-    if (s.sound || !s.speaker) continue;
-    if (s.speaker !== last) s.text = `${s.speaker}: ${s.text}`;
+  return speeches.map((s) => {
+    if (s.sound || !s.speaker) return s;
+    const changed = s.speaker !== last;
     last = s.speaker;
-  }
+    return changed ? { ...s, text: `${s.speaker}: ${s.text}` } : s;
+  });
 }
 
 const sung = (text: string) => `${NOTE} ${text} ${NOTE}`;

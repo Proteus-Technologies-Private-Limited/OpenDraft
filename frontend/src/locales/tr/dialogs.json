@@ -495,5 +495,33 @@
     "sung": "Şarkı olarak",
     "overlap": "{{name}} ile aynı anda",
     "inLanguage": "Dil: {{language}}"
+  },
+  "podcast": {
+    "title": "Podcast Bölümleri ve Dökümü",
+    "intro": "Zamanlar senaryodan tahmin edilir. Yayın kaydedildiğinde bildiğiniz zamanları yazın, geri kalanlar aralarına uydurulur.",
+    "start": "Senaryonun başladığı an",
+    "length": "Bitmiş sesin süresi",
+    "chapters": "Bölümler",
+    "include": "{{title}} bölümünü ekle",
+    "titleOf": "{{number}}. bölümün başlığı",
+    "timeOf": "{{title}} başlangıcı",
+    "opening": "Giriş",
+    "badTime": "Zamanı dakika:saniye veya saat:dakika:saniye olarak yazın, örneğin 4:05 veya 1:02:30.",
+    "badOrder": "Bu, kendinden önceki zamandan sonra olmalı.",
+    "empty": "Henüz bölüm yok. Önce bir sahne yazın.",
+    "chaptersHint": "İşaretlenmeyen bölüm bir öncekine katılır. İlki her zaman 0:00'da başlar.",
+    "few": "Apple Podcasts ve Spotify, açıklamadaki bölümleri yalnızca en az üç tane varsa gösterir.",
+    "close": "Bazı bölümlerin başlangıçları arasında 30 saniyeden az var; Spotify bunu kabul etmez.",
+    "copy": "Açıklama için kopyala",
+    "copied": "Bölümler kopyalandı. Yayının açıklamasına yapıştırın.",
+    "saveChapters": "Bölümleri Kaydet (.json)…",
+    "transcript": "Döküm",
+    "format": "Dosya türü",
+    "vtt": "WebVTT (.vtt), konuşanların adlarıyla",
+    "html": "Web sayfası (.html)",
+    "sounds": "Ses efektlerini ve müziği ekle",
+    "transcriptHint": "Döküm, senaryoda yazandır. Kaydın farklı olduğu yerlerde düzeltin.",
+    "saveTranscript": "Dökümü Kaydet…",
+    "failed": "Podcast dosyaları kaydedilemedi: {{message}}"
   }
 }

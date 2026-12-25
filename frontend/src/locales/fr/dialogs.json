@@ -500,5 +500,33 @@
     "sung": "Chanté",
     "overlap": "En même temps que {{name}}",
     "inLanguage": "En {{language}}"
+  },
+  "podcast": {
+    "title": "Chapitres et transcription du podcast",
+    "intro": "Les temps sont estimés d’après le script. Une fois l’épisode enregistré, saisissez ceux que vous connaissez : les autres s’ajustent entre eux.",
+    "start": "Le script commence à",
+    "length": "Durée de l’audio final",
+    "chapters": "Chapitres",
+    "include": "Inclure le chapitre {{title}}",
+    "titleOf": "Titre du chapitre {{number}}",
+    "timeOf": "Début de {{title}}",
+    "opening": "Introduction",
+    "badTime": "Écrivez le temps sous la forme minutes:secondes ou heures:minutes:secondes, par exemple 4:05 ou 1:02:30.",
+    "badOrder": "Ce temps doit être postérieur à celui qui le précède.",
+    "empty": "Il n’y a pas encore de chapitre. Écrivez d’abord une scène.",
+    "chaptersHint": "Un chapitre non coché est rattaché au précédent. Le premier commence toujours à 0:00.",
+    "few": "Apple Podcasts et Spotify n’affichent les chapitres d’une description que s’il y en a au moins trois.",
+    "close": "Certains chapitres commencent à moins de 30 secondes d’intervalle, ce que Spotify n’accepte pas.",
+    "copy": "Copier pour la description",
+    "copied": "Chapitres copiés. Collez-les dans la description de l’épisode.",
+    "saveChapters": "Enregistrer les chapitres (.json)…",
+    "transcript": "Transcription",
+    "format": "Type de fichier",
+    "vtt": "WebVTT (.vtt), avec le nom des intervenants",
+    "html": "Page web (.html)",
+    "sounds": "Inclure les effets sonores et la musique",
+    "transcriptHint": "La transcription reprend le texte du script. Corrigez-la là où l’enregistrement diffère.",
+    "saveTranscript": "Enregistrer la transcription…",
+    "failed": "Impossible d’enregistrer les fichiers du podcast : {{message}}"
   }
 }

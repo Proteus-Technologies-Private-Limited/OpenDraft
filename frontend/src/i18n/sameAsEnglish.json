@@ -312,7 +312,8 @@
     "tools:budget.total",
     "tools:budget.section.production",
     "tools:budget.view.budget",
-    "messages:reports.departments.names.production"
+    "messages:reports.departments.names.production",
+    "dialogs:podcast.opening"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

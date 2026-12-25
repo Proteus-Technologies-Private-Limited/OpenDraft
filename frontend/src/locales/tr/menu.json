@@ -257,7 +257,9 @@
     "printCheck": "Baskı PDF'ini Denetle…",
     "printCheckTip": "Bir kitabın PDF'inde KDP veya IngramSpark'ın reddedeceği sorunları bulun",
     "narrationScript": "Sesli Kitap Seslendirme Metni…",
-    "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar"
+    "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar",
+    "podcastExport": "Podcast Bölümleri ve Dökümü…",
+    "podcastExportTip": "Podcast barındırıcınız için bölümün kısımları, başlangıç zamanları ve konuşanların adlarıyla dökümü"
   },
   "edit": {
     "edit": "Düzen",

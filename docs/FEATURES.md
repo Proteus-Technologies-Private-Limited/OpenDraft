@@ -136,6 +136,7 @@ A complete list of features in OpenDraft.
 - **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Story and Production → Breakdown Sheets…)
 - **Scheduling File** -- The breakdown as a Scheduling Export (.sex) file for Movie Magic Scheduling and Gorilla Scheduling: every scene's number, page, heading, eighths, cast and tagged elements (File → Export → Story and Production → Scheduling File (.sex)…)
 - **Dialogue List and Dubbing Pack** -- Every line with timecodes at the programme's frame rate, a glossary of names with pronunciations, and an as-recorded script for the dubbing studio to fill in, as an Excel workbook; the dialogue list also as W3C DAPT (File → Export → Subtitles, Captions and Dubbing → Dialogue List and Dubbing Pack…)
+- **Podcast Chapters and Transcript** -- For podcast and radio formats: a chapter for each scene, as timestamps for the episode description or a Podcasting 2.0 JSON file, and a transcript with speaker names as WebVTT, SubRip or a web page; times are estimated from the script and fitted to the ones you type from the recording (File → Export → Podcast Chapters and Transcript…)
 
 ## Production Output
 
