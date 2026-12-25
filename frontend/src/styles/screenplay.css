@@ -17387,6 +17387,16 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .shorten-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .shorten-limit { display: inline-flex; align-items: center; gap: 8px; }
 .shorten-limit input { width: 4.5rem; padding: 4px 6px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
+.house-style-start { display: flex; flex-wrap: wrap; gap: 8px; }
+.house-style-hint { font-size: 13px; color: var(--fd-text-muted); }
+.house-style-section { border-top: 1px solid var(--fd-border); padding: 4px 0; }
+.house-style-section > summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
+.house-style-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); column-gap: 24px; }
+.house-style-rules label { align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.house-style-dialog select, .house-style-dialog textarea { box-sizing: border-box; max-width: 100%; padding: 6px 8px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
+.house-style-dialog textarea { width: 100%; resize: vertical; }
+.house-style-dialog mark { background: rgba(214, 120, 30, .35); color: inherit; border-radius: 2px; }
+.house-style-dialog .shorten-buttons { margin-top: 8px; }
 /* Proposed character styling remains distinguishable from accepted styling. */
 .suggestion-format { background: rgba(180, 130, 30, .14); border-bottom: 1px dotted #a27312; }
 .suggestions-navigation { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }

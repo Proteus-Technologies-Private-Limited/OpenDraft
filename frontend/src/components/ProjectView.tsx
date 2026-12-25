@@ -900,6 +900,7 @@ const ProjectView: React.FC = () => {
     edStore.setShootingSchedule([]);
     edStore.setBudget(null);
     edStore.setProductionContacts([]);
+    edStore.setHouseStyle(null);
     edStore.setSceneFieldSetup(null);
     edStore.setDismissedTagSuggestions([]);
     edStore.setDraftTree(null);

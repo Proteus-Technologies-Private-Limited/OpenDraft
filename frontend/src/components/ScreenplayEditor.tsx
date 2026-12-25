@@ -3597,6 +3597,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBudget(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
@@ -4181,6 +4182,7 @@ const ScreenplayEditor: React.FC = () => {
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
+        state.houseStyle === prev.houseStyle &&
         state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4703,6 +4705,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
+          store.setHouseStyle(null);
           store.setSceneFieldSetup(null);
           store.setDismissedTagSuggestions([]);
           store.setDraftTree(readDraftTree(content));
@@ -4749,6 +4752,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setSceneFieldSetup(c._sceneFields ?? null);
             store.setSavedSceneFilters(c._sceneFilters);
             store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
+            store.setHouseStyle(c._houseStyle);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5401,6 +5405,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBudget(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
+        store.setHouseStyle(null);
         store.setSceneFieldSetup(null);
         store.setDismissedTagSuggestions([]);
         store.setDraftTree(readDraftTree(content));
@@ -5447,6 +5452,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(c._budget);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
+          store.setHouseStyle(c._houseStyle);
           store.setSceneFieldSetup(c._sceneFields ?? null);
           store.setSavedSceneFilters(c._sceneFilters);
           store.setDismissedTagSuggestions(c._dismissedTagSuggestions);

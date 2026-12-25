@@ -12,6 +12,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
+import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyleData';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
@@ -1104,6 +1105,9 @@ interface EditorState {
   /** Suggested tags the writer turned down, by suggestion key (utils/tagSuggestions). */
   dismissedTagSuggestions: string[];
   setDismissedTagSuggestions: (keys: unknown) => void;
+  /** The script's house style (utils/houseStyle); null until the writer picks one. */
+  houseStyle: HouseStyle | null;
+  setHouseStyle: (style: unknown) => void;
   /** The script's other drafts and passes (utils/draftTree); null until it has any. */
   draftTree: DraftTree | null;
   setDraftTree: (tree: DraftTree | null) => void;
@@ -1887,6 +1891,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setDismissedTagSuggestions: (keys) => set({
     dismissedTagSuggestions: Array.isArray(keys) ? [...new Set(keys.filter((k): k is string => typeof k === 'string'))] : [],
   }),
+  houseStyle: null,
+  setHouseStyle: (style) => set({ houseStyle: normalizeHouseStyle(style) }),
   draftTree: null,
   setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {

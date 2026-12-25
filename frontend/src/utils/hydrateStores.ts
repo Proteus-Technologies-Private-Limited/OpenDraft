@@ -75,6 +75,7 @@ export function hydrateEditorStoresFromContent(
   store.setSceneFieldSetup(c._sceneFields ?? null);
   store.setSavedSceneFilters(c._sceneFilters);
   store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
+  store.setHouseStyle(c._houseStyle);
   store.setDraftTree(readDraftTree(c));
   if (c._beatArrangeMode !== undefined) {
     store.setBeatArrangeMode(parseAttr<'auto' | 'custom'>(c._beatArrangeMode, 'auto'));

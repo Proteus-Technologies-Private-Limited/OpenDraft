@@ -10,7 +10,7 @@ import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
@@ -145,6 +145,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * (utils/osfExporter); before that, opening one would have promised a Save it
  * could not honour.
  */
+const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
 /** Of those, the ones that are containers rather than text. */
@@ -215,6 +217,7 @@ import {
   FaImages,
   FaFilter,
   FaCompressAlt,
+  FaCheckDouble,
   FaComments,
   FaSpellCheck,
   FaListOl,
@@ -1573,6 +1576,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
+  const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
@@ -2354,6 +2358,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
@@ -4569,6 +4574,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
+        { icon: <FaCheckDouble />, label: t('menu:tools.houseStyle'), title: t('menu:tools.houseStyleTip'), action: () => setHouseStyleOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
@@ -6382,6 +6388,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
+    {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}

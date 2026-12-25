@@ -507,6 +507,8 @@
     "removeElementsTip": "Bir türdeki tüm öğeleri senaryodan çıkarın ya da onlarsız bir kopya oluşturun",
     "shortenScript": "Senaryoyu Kısalt…",
     "shortenScriptTip": "Senaryonun kaybedebileceği satırları bul: fazla boşluklar ve bir iki kelimeyle biten paragraflar",
+    "houseStyle": "Yazım Stili…",
+    "houseStyleTip": "Senaryoyu kendi stil tercihlerinize ve kelime listenize göre denetleyin",
     "characterArcs": "Karakter yayları…",
     "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
     "storyBible": "Hikâye kılavuzu…",

@@ -507,6 +507,8 @@
     "removeElementsTip": "Take every element of a type out of the script, or make a copy without them",
     "shortenScript": "Shorten Script…",
     "shortenScriptTip": "Find lines the script can lose: extra spaces, and paragraphs ending in a word or two",
+    "houseStyle": "House Style…",
+    "houseStyleTip": "Check the script against your own style choices and word list",
     "characterArcs": "Character Arcs…",
     "characterArcsTip": "Where each character stands in each scene, as a grid",
     "storyBible": "Story Bible…",
