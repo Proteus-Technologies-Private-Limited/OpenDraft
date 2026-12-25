@@ -29,3 +29,14 @@ def test_only_well_formed_pins_are_kept():
         "pins": [{**PIN, "y": 1.4}, PIN, {"locationId": "", "x": 0, "y": 0}, {"locationId": "loc-3", "x": "left", "y": 0}, None],
     }})
     assert loc["map"]["pins"] == [{**PIN, "y": 1}]
+
+
+def test_a_map_in_the_file_is_cleaned_when_read_or_synced():
+    bad = {"imageAssetId": "a1", "pins": [PIN, PIN, {"locationId": "loc-3"}]}
+    stored = {"id": "loc-1", "name": "KINGDOM", "map": bad}
+    location_service._write("p", {"locations": [stored, {"id": "loc-2", "name": "INN", "map": {"imageAssetId": ""}}]})
+    kingdom, inn = location_service.list_locations("p")
+    assert kingdom["map"] == {"imageAssetId": "a1", "pins": [PIN]}
+    assert "map" not in inn
+    revision = location_service.read_location_list("p")["revision"]
+    assert location_service.replace_location_list("p", [stored], revision)["locations"][0]["map"]["pins"] == [PIN]

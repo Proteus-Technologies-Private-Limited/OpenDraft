@@ -45,6 +45,20 @@ export function mapsShowing(locations: readonly LocationEntry[], id: string): Lo
   return locations.filter((l) => l.map?.pins.some((p) => p.locationId === id));
 }
 
+/** A map with one pin put where it now belongs, added when it is new. The other pins are left alone. */
+export function withPin(map: LocationMap, locationId: string, x: number, y: number): LocationMap {
+  const pin: LocationPin = { locationId, x: onMap(x), y: onMap(y) };
+  const pins = map.pins.some((p) => p.locationId === locationId)
+    ? map.pins.map((p) => (p.locationId === locationId ? pin : p))
+    : [...map.pins, pin];
+  return { ...map, pins };
+}
+
+/** A map without one location's pin. */
+export function withoutPin(map: LocationMap, locationId: string): LocationMap {
+  return { ...map, pins: map.pins.filter((p) => p.locationId !== locationId) };
+}
+
 /** A map with its pins pointed at the ids their locations were given on import. */
 export function remapPins(map: LocationMap, to: (locationId: string) => string | undefined): LocationMap {
   return {

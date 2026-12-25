@@ -404,7 +404,7 @@
     "showOnMapTitle": "Chercher cette adresse sur OpenStreetMap, dans votre navigateur",
     "map": {
       "help": "Ajoutez une image du secteur, comme un plan de ville, un plan d’étage ou une carte du monde de votre histoire, puis épinglez-y vos autres décors.",
-      "missing": "L’image de ce plan a été supprimée du projet. Choisissez-en une autre et ses repères reviendront.",
+      "missing": "Impossible de charger l’image de ce plan. Si elle a été supprimée du projet, choisissez-en une autre et ses repères reviendront.",
       "imageName": "Plan de {{name}}",
       "onMapOf": "Figure sur :",
       "addPin": "Épingler un décor…",

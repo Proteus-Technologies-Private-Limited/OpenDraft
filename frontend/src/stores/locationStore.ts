@@ -23,6 +23,11 @@ interface LocationState {
   load: (projectId: string, force?: boolean) => Promise<void>;
   /** Store a change. Throws, so each caller words its own failure. */
   update: (projectId: string, id: string, patch: Partial<LocationEntry>) => Promise<LocationEntry>;
+  /**
+   * Store a change worked out from the location as it is stored now, not as it was
+   * last read here, so what a co-writer added since is kept. Throws like `update`.
+   */
+  revise: (projectId: string, id: string, change: (loc: LocationEntry) => Partial<LocationEntry>) => Promise<LocationEntry>;
   create: (projectId: string, data: Partial<LocationEntry> & { name: string }) => Promise<LocationEntry>;
   remove: (projectId: string, id: string) => Promise<void>;
   /** Add an entry for every place the project's scripts name that has none. Returns how many were added. */
@@ -63,6 +68,12 @@ export const useLocationStore = create<LocationState>((set, get) => {
       const updated = await api.updateLocation(projectId, id, patch);
       forProject(projectId, (list) => list.map((l) => (l.id === id ? updated : l)));
       return updated;
+    },
+
+    revise: async (projectId, id, change) => {
+      const loc = (await api.listLocations(projectId)).find((l) => l.id === id);
+      if (!loc) throw new Error('Location not found');
+      return get().update(projectId, id, change(loc));
     },
 
     create: async (projectId, data) => {

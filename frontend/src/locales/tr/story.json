@@ -397,7 +397,7 @@
     "showOnMapTitle": "Bu adresi tarayıcıda OpenStreetMap üzerinde ara",
     "map": {
       "help": "Bölgenin bir resmini ekleyin: şehir planı, kat planı ya da hikâyenizin dünyasının haritası. Ardından diğer mekânları üzerinde işaretleyin.",
-      "missing": "Bu haritanın resmi projeden kaldırılmış. Başka bir resim seçin, işaretler geri gelir.",
+      "missing": "Bu haritanın resmi yüklenemedi. Projeden kaldırıldıysa başka bir resim seçin, işaretler geri gelir.",
       "imageName": "Harita: {{name}}",
       "onMapOf": "Şu haritada:",
       "addPin": "Mekân işaretle…",

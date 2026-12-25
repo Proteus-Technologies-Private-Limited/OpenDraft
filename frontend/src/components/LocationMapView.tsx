@@ -10,7 +10,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LocationEntry, LocationMap, LocationPin } from '../services/api';
 import type { SceneBrief } from '../utils/sceneDetails';
-import { mapsShowing, onMap } from '../utils/locationData';
+import { mapsShowing, onMap, withPin, withoutPin } from '../utils/locationData';
+import { useImageSrc } from '../hooks/useImageSrc';
 import { confirmAction } from '../utils/confirmAction';
 import { ImageSlot } from './StoryPanelParts';
 import Select from './Select';
@@ -21,6 +22,7 @@ const DRAG_SLOP = 4;
 /** How far an arrow key moves a pin, as a fraction of the picture; with Shift, further. */
 const NUDGE = 0.005;
 const NUDGE_FAR = 0.05;
+const NO_MAP: LocationMap = { imageAssetId: '', pins: [] };
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
@@ -30,17 +32,19 @@ interface Props {
   location: LocationEntry;
   locations: LocationEntry[];
   scenesByLocation: ReadonlyMap<string, SceneBrief[]>;
-  getUrl: (assetId: string) => string;
   /** The picture has been deleted from the project since. */
   imageMissing: boolean;
-  /** Store the map; an empty imageAssetId takes it off. Resolves false when it was not saved. */
-  onSave: (map: LocationMap) => Promise<boolean>;
+  /**
+   * Make a change to the map as it is stored now, which may hold pins a co-writer
+   * added since. An empty imageAssetId takes the map off. Resolves false when it was not saved.
+   */
+  onSave: (change: (map: LocationMap) => LocationMap) => Promise<boolean>;
   onOpenLocation: (id: string, tab: 'details' | 'map') => void;
   onOpenScene: (scene: SceneBrief) => void;
 }
 
 const LocationMapView: React.FC<Props> = ({
-  projectId, location, locations, scenesByLocation, getUrl, imageMissing, onSave, onOpenLocation, onOpenScene,
+  projectId, location, locations, scenesByLocation, imageMissing, onSave, onOpenLocation, onOpenScene,
 }) => {
   const { t } = useTranslation(['story', 'menu']);
   // What the writer has done, shown at once and until the last save is back.
@@ -58,6 +62,7 @@ const LocationMapView: React.FC<Props> = ({
   const focusPin = useRef<string | null>(null);
 
   const map = draft ?? location.map ?? null;
+  const image = useImageSrc({ assetId: map?.imageAssetId, projectId });
   const byId = new Map(locations.map((l) => [l.id, l]));
   // A location deleted since takes its pin with it.
   const pins = (map?.pins ?? []).filter((p) => byId.has(p.locationId));
@@ -70,14 +75,14 @@ const LocationMapView: React.FC<Props> = ({
     setDraft(next);
   };
   /** Show a change now and save it after the ones before it, so none is written over by an older one. */
-  const commit = (next: LocationMap) => {
+  const commit = (change: (map: LocationMap) => LocationMap) => {
+    const next = change(map ?? NO_MAP);
     preview(next);
-    saves.current = saves.current.then(() => onSave(next)).then(() => {
+    saves.current = saves.current.then(() => onSave(change)).then(() => {
       if (latest.current === next) setDraft(null);
     });
   };
-  const placed = (id: string, x: number, y: number): LocationPin[] =>
-    pins.map((p) => (p.locationId === id ? { ...p, x: onMap(x), y: onMap(y) } : p));
+  const place = (id: string, x: number, y: number) => commit((m) => withPin(m, id, x, y));
 
   const pointOf = (e: { clientX: number; clientY: number }) => {
     const box = canvasRef.current!.getBoundingClientRect();
@@ -137,12 +142,12 @@ const LocationMapView: React.FC<Props> = ({
       onChange={(assetId) => {
         if (!assetId) return;
         setReplacing(false);
-        commit({ imageAssetId: assetId, pins });
+        commit((m) => ({ ...m, imageAssetId: assetId }));
       }}
     />
   );
 
-  if (!map?.imageAssetId || imageMissing) {
+  if (!map?.imageAssetId || imageMissing || image.missing) {
     return (
       <>
         {parentLinks}
@@ -154,19 +159,20 @@ const LocationMapView: React.FC<Props> = ({
 
   const addPin = (id: string) => {
     if (!id) return;
-    commit({ ...map, pins: [...pins, { locationId: id, ...viewCentre() }] });
+    const { x, y } = viewCentre();
+    place(id, x, y);
     setSelectedId(id);
     setMoving(true);
     focusPin.current = id;
   };
   const removePin = (id: string) => {
-    commit({ ...map, pins: pins.filter((p) => p.locationId !== id) });
+    commit((m) => withoutPin(m, id));
     setSelectedId(null);
     setMoving(false);
   };
   const removeMap = async () => {
     if (!(await confirmAction(t('locations.map.confirmRemove', { name: location.name })))) return;
-    commit({ imageAssetId: '', pins: [] });
+    commit(() => NO_MAP);
     setSelectedId(null);
     setMoving(false);
   };
@@ -187,7 +193,7 @@ const LocationMapView: React.FC<Props> = ({
     if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_SLOP) return;
     d.moved = true;
     const { x, y } = pointOf(e);
-    preview({ ...map, pins: placed(d.id, x, y) });
+    preview(withPin(map, d.id, x, y));
   };
   const onPinPointerUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -195,7 +201,7 @@ const LocationMapView: React.FC<Props> = ({
     if (!d?.moved) return;
     const { x, y } = pointOf(e);
     setMoving(false);
-    commit({ ...map, pins: placed(d.id, x, y) });
+    place(d.id, x, y);
   };
   const onPinPointerCancel = () => {
     if (drag.current?.moved) preview(null);
@@ -206,7 +212,7 @@ const LocationMapView: React.FC<Props> = ({
     if (step) {
       e.preventDefault();
       const by = e.shiftKey ? NUDGE_FAR : NUDGE;
-      preview({ ...map, pins: placed(pin.locationId, pin.x + step[0] * by, pin.y + step[1] * by) });
+      preview(withPin(map, pin.locationId, pin.x + step[0] * by, pin.y + step[1] * by));
     } else if (e.key === 'Delete') {
       e.preventDefault();
       removePin(pin.locationId);
@@ -222,7 +228,7 @@ const LocationMapView: React.FC<Props> = ({
     <>
       {parentLinks}
       <div className="sp-tools loc-map-tools">
-        <Select className="sp-select" value="" disabled={unpinned.length === 0} aria-label={t('locations.map.addPin')}
+        <Select className="sp-select" value="" disabled={!image.url || unpinned.length === 0} aria-label={t('locations.map.addPin')}
           onChange={(e) => addPin(e.target.value)}>
           <option value="">{t('locations.map.addPin')}</option>
           {unpinned.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -243,14 +249,14 @@ const LocationMapView: React.FC<Props> = ({
             if (moving && selected) {
               const { x, y } = pointOf(e);
               setMoving(false);
-              commit({ ...map, pins: placed(selected.locationId, x, y) });
+              place(selected.locationId, x, y);
             } else {
               setSelectedId(null);
             }
           }}
         >
-          <img src={getUrl(map.imageAssetId)} alt={t('locations.map.imageName', { name: location.name })} draggable={false} />
-          {pins.map((pin) => {
+          {image.url && <img src={image.url} alt={t('locations.map.imageName', { name: location.name })} draggable={false} />}
+          {image.url && pins.map((pin) => {
             const loc = byId.get(pin.locationId)!;
             const count = scenesAt(loc.id).length;
             return (
@@ -268,7 +274,7 @@ const LocationMapView: React.FC<Props> = ({
                 onPointerUp={onPinPointerUp}
                 onPointerCancel={onPinPointerCancel}
                 onKeyDown={(e) => onPinKeyDown(e, pin)}
-                onKeyUp={(e) => { if (ARROWS[e.key]) commit({ ...map, pins }); }}
+                onKeyUp={(e) => { if (ARROWS[e.key]) place(pin.locationId, pin.x, pin.y); }}
               >
                 <span className="loc-map-dot">{count}</span>
                 <span className="loc-map-name">{loc.name}</span>

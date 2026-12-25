@@ -171,6 +171,7 @@ def _with_defaults(loc: dict[str, Any]) -> dict[str, Any]:
     """A stored location with the fields added since it was written."""
     loc.setdefault("description", "")
     loc["looks"] = _clean_looks(loc.get("looks"))
+    _set_map(loc, loc.get("map"))
     return loc
 
 

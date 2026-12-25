@@ -74,6 +74,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
   const loadError = useLocationStore((s) => s.error);
   const loadLocations = useLocationStore((s) => s.load);
   const updateLocation = useLocationStore((s) => s.update);
+  const reviseLocation = useLocationStore((s) => s.revise);
   const createLocation = useLocationStore((s) => s.create);
   const removeLocation = useLocationStore((s) => s.remove);
   const discoverLocations = useLocationStore((s) => s.discover);
@@ -166,17 +167,20 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
   );
 
   /** Save part of a location; a failure is shown, and the field keeps what was stored. */
-  const save = useCallback(async (locId: string, patch: Partial<LocationEntry>): Promise<boolean> => {
+  const save = useCallback(async (
+    locId: string,
+    patch: Partial<LocationEntry> | ((loc: LocationEntry) => Partial<LocationEntry>),
+  ): Promise<boolean> => {
     if (!projectId) return false;
     try {
-      await updateLocation(projectId, locId, patch);
+      await (typeof patch === 'function' ? reviseLocation(projectId, locId, patch) : updateLocation(projectId, locId, patch));
       return true;
     } catch (err) {
       console.error('[locations] could not save', patch, err);
       if (!alreadyReported(err)) showToast(err instanceof Error ? err.message : t('locations.saveFailed'), 'error');
       return false;
     }
-  }, [projectId, updateLocation, t]);
+  }, [projectId, updateLocation, reviseLocation, t]);
 
   /** Change a location's image list from what it holds right now. */
   const changeImages = useCallback((locId: string, change: (ids: string[]) => string[]) => {
@@ -765,13 +769,13 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
               location={loc}
               locations={locations}
               scenesByLocation={scenesByLocation}
-              getUrl={getAssetUrl}
               imageMissing={!!loc.map && !!knownAssetIds && !knownAssetIds.has(loc.map.imageAssetId)}
-              onSave={(map) => {
-                // A picture just uploaded is not in the list of assets read before it.
+              onSave={(change) => save(loc.id, (stored) => {
+                const map = change(stored.map ?? { imageAssetId: '', pins: [] });
+                // A picture just uploaded, here or by a co-writer, is not in the list of assets read before it.
                 setKnownAssetIds((prev) => (prev && map.imageAssetId ? new Set(prev).add(map.imageAssetId) : prev));
-                return save(loc.id, { map });
-              }}
+                return { map };
+              })}
               onOpenLocation={(id, next) => { setSelectedId(id); setTab(next); }}
               onOpenScene={openScene}
             />

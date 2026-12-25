@@ -397,7 +397,7 @@
     "showOnMapTitle": "Look this address up on OpenStreetMap, in your browser",
     "map": {
       "help": "Add a picture of the area, such as a town plan, a floor plan or a map of your story’s world, then pin your other locations on it.",
-      "missing": "This map’s picture was removed from the project. Choose another and its pins come back.",
+      "missing": "This map’s picture could not be loaded. If it was removed from the project, choose another and its pins come back.",
       "imageName": "Map of {{name}}",
       "onMapOf": "Shown on:",
       "addPin": "Pin a location…",
