@@ -35,6 +35,11 @@ on:
         required: false
         default: ''
         type: string
+      talkingbook_ref:
+        description: 'OD-TalkingBook branch, tag or commit to build in. Empty builds its main branch as it is now.'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -61,8 +66,9 @@ env:
   # Keep the two lists the same apart from the separator.
   SIDEKICK_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Sidekick
   SCRIBE_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Scribe
-  OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts
-  OPENDRAFT_PLUGINS_WINDOWS: ../build-plugins/OD-Sidekick/src/register.ts;../build-plugins/OD-Scribe/src/register.ts
+  TALKINGBOOK_REPOSITORY: softwaregames1/OD-TalkingBook
+  OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts:../build-plugins/OD-TalkingBook/src/register.ts
+  OPENDRAFT_PLUGINS_WINDOWS: ../build-plugins/OD-Sidekick/src/register.ts;../build-plugins/OD-Scribe/src/register.ts;../build-plugins/OD-TalkingBook/src/register.ts
 
 jobs:
   # ── Which platforms this release builds ─────────────────────────────────
@@ -92,6 +98,7 @@ jobs:
       stores: ${{ steps.plan.outputs.stores }}
       sidekick_sha: ${{ steps.sidekick.outputs.sha }}
       scribe_sha: ${{ steps.scribe.outputs.sha }}
+      talkingbook_sha: ${{ steps.talkingbook.outputs.sha }}
       prerelease: ${{ steps.version.outputs.prerelease }}
       base_version: ${{ steps.version.outputs.base_version }}
       build_number: ${{ steps.version.outputs.build_number }}
@@ -239,6 +246,32 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Building in OD-Scribe ${SCRIBE_REF} at ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Pin the TalkingBook commit
+        id: talkingbook
+        env:
+          TALKINGBOOK_REF: ${{ inputs.talkingbook_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${TALKINGBOOK_REPOSITORY}.git"
+          if [[ "$TALKINGBOOK_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            SHA="$TALKINGBOOK_REF"
+          else
+            # A branch, or a tag: an annotated tag's own object is not a
+            # commit, so its peeled "^{}" line wins over the plain one.
+            SHA=$(git ls-remote "$URL" "refs/heads/${TALKINGBOOK_REF}" "refs/tags/${TALKINGBOOK_REF}" \
+              | awk -v ref="$TALKINGBOOK_REF" '
+                  $2 == "refs/heads/" ref        { branch = $1 }
+                  $2 == "refs/tags/" ref "^{}"   { peeled = $1 }
+                  $2 == "refs/tags/" ref         { tag = $1 }
+                  END { print branch ? branch : (peeled ? peeled : tag) }')
+          fi
+          if [ -z "$SHA" ]; then
+            echo "::error::OD-TalkingBook has no branch, tag or commit '${TALKINGBOOK_REF}'"
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Building in OD-TalkingBook ${TALKINGBOOK_REF} at ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Read the platforms to leave out
         id: plan
         env:
@@ -325,6 +358,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
@@ -624,6 +665,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
@@ -1291,6 +1340,14 @@ jobs:
           path: build-plugins/OD-Scribe
           persist-credentials: false
 
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
+          persist-credentials: false
+
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
       # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
       # are peer dependencies that resolve to core's copy, and
@@ -1447,6 +1504,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
@@ -1623,6 +1688,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
@@ -2039,6 +2112,14 @@ jobs:
           path: build-plugins/OD-Scribe
           persist-credentials: false
 
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
+          persist-credentials: false
+
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
       # packages: the shared ones (React, TipTap, transformers.js, pdf.js)
       # are peer dependencies that resolve to core's copy, and
@@ -2117,6 +2198,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe brings its own OCR engine (tesseract.js). Only its runtime
@@ -2361,6 +2450,14 @@ jobs:
           repository: ${{ env.SCRIBE_REPOSITORY }}
           ref: ${{ needs.plan.outputs.scribe_sha }}
           path: build-plugins/OD-Scribe
+          persist-credentials: false
+
+      - name: Check out the TalkingBook add-on
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.TALKINGBOOK_REPOSITORY }}
+          ref: ${{ needs.plan.outputs.talkingbook_sha }}
+          path: build-plugins/OD-TalkingBook
           persist-credentials: false
 
       # Scribe's own packages are installed inside the image build
