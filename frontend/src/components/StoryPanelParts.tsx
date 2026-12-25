@@ -102,6 +102,7 @@ interface DraftTextProps {
   className?: string;
   id?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
   /** The on-screen keyboard a single-line field asks for, such as numeric. */
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
   /** Shown but not editable. */
@@ -140,6 +141,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
     value: draft,
     placeholder,
     'aria-label': rest['aria-label'],
+    'aria-describedby': rest['aria-describedby'],
     readOnly: disabled,
     onFocus: () => setEditing(true),
     onBlur: commit,

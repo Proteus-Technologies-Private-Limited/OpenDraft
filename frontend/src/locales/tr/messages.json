@@ -342,6 +342,18 @@
         "check": "Kontrol Et"
       }
     },
+    "characterAges": {
+      "label": "Karakter Yaşları",
+      "description": "Her karakterin her sahnedeki yaşı, doğum tarihine ve sahnenin tarihine göre",
+      "summary": "Karakterler: {{characters}} · Doğum tarihi yok: {{without}} · Tarihsiz sahneler: {{undated}}",
+      "notBorn": "Henüz doğmadı",
+      "aged": "Yaş {{age}}",
+      "noDate": "(tarih yok)",
+      "columns": {
+        "born": "Doğum",
+        "storyDate": "Hikâyedeki tarih"
+      }
+    },
     "shotList": {
       "label": "Çekim Listesi",
       "description": "Sahne sahne her çekim: boyutu, açısı, hareketi, lensi ve hazırlık süresi, gösterdiği karakterler, giydikleri, etiketlenenler ve storyboard karesi",

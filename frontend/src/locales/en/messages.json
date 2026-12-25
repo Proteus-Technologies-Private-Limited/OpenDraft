@@ -342,6 +342,18 @@
         "check": "To Check"
       }
     },
+    "characterAges": {
+      "label": "Character Ages",
+      "description": "How old each character is in each scene, from their date of birth and the scene’s date",
+      "summary": "Characters: {{characters}} · No date of birth: {{without}} · Scenes without a date: {{undated}}",
+      "notBorn": "Not born yet",
+      "aged": "Age {{age}}",
+      "noDate": "(no date)",
+      "columns": {
+        "born": "Born",
+        "storyDate": "Date in the story"
+      }
+    },
     "shotList": {
       "label": "Shot List",
       "description": "Every shot, scene by scene: its size, angle, movement, lens and setup time, the characters it shows, what they wear, what is tagged in it, and its storyboard frame",
