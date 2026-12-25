@@ -8,7 +8,7 @@ import { SceneHeading } from '../editor/extensions/SceneHeading';
 import { ScriptNoteMark } from '../editor/extensions/ScriptNoteMark';
 import { useEditorStore, type GeneralNote } from '../stores/editorStore';
 import {
-  addRoundNotes, findLetterScene, letterScenes, responseMemo, roundNames, roundScenes, splitLetter, type LetterScene, type MemoLabels,
+  addRoundNotes, carryScenes, findLetterScene, letterScenes, responseMemo, roundNames, roundScenes, splitLetter, type LetterScene, type MemoLabels,
 } from './notesRounds';
 import { mergeNote, normalizeNoteThread, noteOutcome, setNoteOutcome, setNoteResolved } from './noteThreads';
 
@@ -24,6 +24,19 @@ describe('splitting a letter', () => {
       { text: 'We lose Anna for too long.', section: 'GENERAL' },
       { text: 'She is too mean here.', section: 'Scene 12' },
       { text: 'Cut the dog.', section: 'Scene 12' },
+      { text: 'Jane', section: '', off: true },
+    ]);
+  });
+
+  it('lists what follows the sign-off without ticking it', () => {
+    expect(splitLetter(['1. Cut the dog.', '', 'Best,', 'Jane', '', 'P.S. The last page still has the old title on it, and so does the cover.'].join('\n'))).toEqual([
+      { text: 'Cut the dog.', section: '' },
+      { text: 'Jane', section: '', off: true },
+      { text: 'P.S. The last page still has the old title on it, and so does the cover.', section: '', off: true },
+    ]);
+    // A short line with a comma in the middle of a letter is not dropped either.
+    expect(splitLetter('- Cut the dog.\n\nJane,\n\n- More jokes.')).toEqual([
+      { text: 'Cut the dog.', section: '' }, { text: 'Jane,', section: '', off: true }, { text: 'More jokes.', section: '' },
     ]);
   });
 
@@ -81,6 +94,31 @@ describe('finding the scene a note is about', () => {
   });
 });
 
+describe('finding a scene again after a collaborator edits', () => {
+  const list = (...headings: string[]) => headings.map((h, i) => {
+    const [heading, uid = null] = h.split('#');
+    return { index: i, pos: i * 7, number: String(i + 1), heading, uid };
+  });
+  const carried = (from: ReturnType<typeof list>, to: ReturnType<typeof list>) => {
+    const now = carryScenes(from, to);
+    return from.map((_, i) => now.get(i)?.index ?? null);
+  };
+  it('follows scenes past ones added, cut and moved', () => {
+    expect(carried(list('A', 'B', 'C'), list('X', 'A', 'B', 'C'))).toEqual([1, 2, 3]);
+    expect(carried(list('A', 'B', 'C'), list('A', 'C'))).toEqual([0, null, 1]);
+    expect(carried(list('A', 'B', 'C', 'D'), list('A', 'C', 'B', 'D'))).toEqual([0, 2, 1, 3]);
+  });
+  it('tells scenes with the same heading apart by their neighbours, or leaves them out', () => {
+    expect(carried(list('A', 'B', 'A'), list('A', 'X', 'B', 'A'))).toEqual([0, 2, 3]);
+    expect(carried(list('A', 'A', 'B', 'C'), list('X', 'A', 'B', 'Y'))).toEqual([null, null, 2, 3]);
+  });
+  it('follows a rewritten heading, and an id wherever it goes', () => {
+    expect(carried(list('A', 'B', 'C'), list('X', 'A', 'B2', 'C'))).toEqual([1, 2, 3]);
+    expect(carried(list('A#1', 'B', 'C'), list('B', 'C', 'Z#1'))).toEqual([2, 0, 1]);
+    expect(carried(list('A#1', 'B'), list('A#2', 'B'))).toEqual([null, 1]);
+  });
+});
+
 const schema = getSchema([StarterKit, SceneHeading, ScriptNoteMark]);
 const heading = (text: string) => ({ type: 'sceneHeading', content: [{ type: 'text', text }] });
 const line = (text: string, noteId?: string) => ({
@@ -132,10 +170,10 @@ describe('a round', () => {
 
   it('writes the memo without replies, and leaves open notes out when asked', () => {
     const editor = fakeEditor();
-    const note = (id: string, extra: Partial<GeneralNote>): GeneralNote => ({ id, title: '', content: id, color: 'Orange', createdAt: '', ...extra });
+    const note = (id: string, extra: Partial<GeneralNote>): GeneralNote => ({ id, title: '', content: id, color: 'Orange', createdAt: '', round: 'Studio', ...extra });
     const groups = roundScenes(editor.state.doc, [], [
       note('Slow', { author: 'Jane', ...setNoteOutcome('partly', 'Sam'), response: 'Cut a page.', replies: [{ id: 'r', author: 'Sam', content: 'Ugh, really?', createdAt: '' }] }),
-      note('Dog', {}),
+      note('Dog', {}), note('Private', { round: undefined }),
     ], '');
     const options = { title: 'Film', writer: 'Sam', round: 'Studio', date: 'Today', includeOpen: true, plain: (text: string) => text };
     const memo = responseMemo(groups, options, LABELS);

@@ -15,11 +15,11 @@ import { formatDate } from '../i18n/format';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { tagPdfsOn } from '../stores/accessibilityStore';
 import { currentNoteAuthor, useEditorStore } from '../stores/editorStore';
-import { linkableScenes } from '../utils/beatScenes';
+import { linkableScenes, type LinkableScene } from '../utils/beatScenes';
 import { confirmAction } from '../utils/confirmAction';
 import { knownPeople, noteOutcome, setNoteOutcome, type NoteOutcome, type NoteThreadUpdate } from '../utils/noteThreads';
 import {
-  addRoundNotes, findLetterScene, groupNotes, letterScenes, linkScene, responseMemo, roundNames, roundScenes, splitLetter,
+  addRoundNotes, carryScenes, findLetterScene, groupNotes, inMemo, letterScenes, linkScene, responseMemo, roundNames, roundScenes, splitLetter,
   type LetterScene, type RoundNote, type RoundScene,
 } from '../utils/notesRounds';
 import { scriptLanguage } from '../utils/pdfDocumentInfo';
@@ -106,6 +106,13 @@ const NotesRoundsDialog: React.FC<Props> = ({ editor, view, onView }) => {
   );
 };
 
+/** A scene chosen for a note, by its place in the list it was chosen from. */
+interface PickedScene { index: number; list: readonly LinkableScene[] }
+
+/** The position of a chosen scene's heading now; null for the whole script, or when the scene is gone. */
+const whereNow = (picked: PickedScene | null, scenes: readonly LinkableScene[]): number | null =>
+  (picked && carryScenes(picked.list, scenes).get(picked.index)?.pos) ?? null;
+
 const Letter: React.FC<{
   editor: Editor; letter: string; rounds: string[];
   onLetter: (text: string) => void; onAdded: (round: string) => void; onClose: () => void;
@@ -114,22 +121,27 @@ const Letter: React.FC<{
   const [round, setRound] = useState(() => t('notesRounds.roundNumber', { n: rounds.length + 1 }));
   const [from, setFrom] = useState('');
   // What the writer changed about a note, by its place among notes with the same words, so typing in the letter keeps it.
-  const [changes, setChanges] = useState<Record<string, { off?: boolean; author?: string; scenePos?: number | null }>>({});
-  const scenes = useMemo<LetterScene[]>(() => letterScenes(editor), [editor]);
+  const [changes, setChanges] = useState<Record<string, { off?: boolean; author?: string; scene?: PickedScene | null }>>({});
+  const doc = useEditorDoc(editor) ?? editor.state.doc;
+  // The letter was written about the script as it was when it was opened here, so its scene and page
+  // numbers are read from that. A collaborator may edit meanwhile: each scene is then found again.
+  const [asOpened] = useState<LetterScene[]>(() => letterScenes(editor));
+  const scenes = useMemo(() => linkableScenes(doc), [doc]);
 
   const found = useMemo(() => {
     const seen = new Map<string, number>();
     return splitLetter(letter).map((note) => {
       const n = seen.get(note.text) ?? 0;
       seen.set(note.text, n + 1);
-      const sectionScene = note.section ? findLetterScene(note.section, scenes) : null;
-      const scene = findLetterScene(note.text, scenes) ?? sectionScene;
+      const sectionScene = note.section ? findLetterScene(note.section, asOpened) : null;
+      const scene = findLetterScene(note.text, asOpened) ?? sectionScene;
       // "Scene 12" has said all it has to once the note is on scene 12.
       const section = sectionScene && sectionScene === scene && note.section.split(/\s+/).length <= 3 ? '' : note.section;
-      return { ...note, section, key: `${n}:${note.text}`, scenePos: scene?.pos ?? null };
+      return { ...note, section, key: `${n}:${note.text}`, scene: scene && { index: scene.index, list: asOpened } };
     });
-  }, [letter, scenes]);
-  const list = found.map((note) => ({ ...note, author: from, off: false, ...changes[note.key] }));
+  }, [letter, asOpened]);
+  const list = found.map((note) => ({ ...note, author: from, ...changes[note.key] }))
+    .map((note) => ({ ...note, scenePos: whereNow(note.scene, scenes) }));
   const picked = list.filter((note) => !note.off);
   const change = (key: string, patch: (typeof changes)[string]) =>
     setChanges((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
@@ -172,7 +184,10 @@ const Letter: React.FC<{
                 {!note.off && (
                   <div className="notes-rounds-fields">
                     <Select aria-label={t('notesRounds.scene')} value={note.scenePos ?? ''}
-                      onChange={(e) => change(note.key, { scenePos: e.target.value === '' ? null : Number(e.target.value) })}>
+                      onChange={(e) => {
+                        const index = scenes.findIndex((s) => String(s.pos) === e.target.value);
+                        change(note.key, { scene: index < 0 ? null : { index, list: scenes } });
+                      }}>
                       <option value="">{t('notesRounds.wholeScript')}</option>
                       {scenes.map((s) => <option key={s.pos} value={s.pos}>{sceneLabel(s)}</option>)}
                     </Select>
@@ -213,6 +228,7 @@ const Checklist: React.FC<{
   const shared = groups.filter((group) => group.people.length > 1);
   const shown = sharedOnly && shared.length ? shared : groups;
   const items = groups.flatMap(groupNotes);
+  const memoReady = items.some((item) => inMemo(item, includeOpen));
   const answered = items.filter((item) => noteOutcome(item.note) !== 'open').length;
 
   const rename = (name: string) => {
@@ -372,8 +388,8 @@ const Checklist: React.FC<{
           </label>
         )}
         <button onClick={onClose} disabled={busy}>{t('common:close')}</button>
-        <button onClick={() => { void save('docx'); }} disabled={busy || !(includeOpen ? items.length : answered)}>{t('coverage.saveWord')}</button>
-        <button className="dialog-primary" onClick={() => { void save('pdf'); }} disabled={busy || !(includeOpen ? items.length : answered)}>{t('pitch.save')}</button>
+        <button onClick={() => { void save('docx'); }} disabled={busy || !memoReady}>{t('coverage.saveWord')}</button>
+        <button className="dialog-primary" onClick={() => { void save('pdf'); }} disabled={busy || !memoReady}>{t('pitch.save')}</button>
       </div>
     </>
   );

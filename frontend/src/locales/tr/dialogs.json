@@ -430,7 +430,7 @@
     "goToScene": "Sahneye git",
     "includeOpen": "Açık notları yanıt yazısına ekle",
     "memo": "Notlara Yanıt",
-    "memoHelp": "Yanıt yazısı her notu, yanıtınızı ve neyin değiştiğini listeler. Notların altındaki cevaplar dahil edilmez.",
+    "memoHelp": "Yanıt yazısı her notu, yanıtınızı ve neyin değiştiğini listeler. Notların altındaki cevaplar dahil edilmez. Hiçbir tura ait olmayan notlar da dahil edilmez.",
     "summary": "Özet",
     "sceneFailed": "Not o sahneye bağlanamadı.",
     "failed": "Yanıt yazısı oluşturulamadı: {{message}}"

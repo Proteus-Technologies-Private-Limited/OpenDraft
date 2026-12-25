@@ -435,7 +435,7 @@
     "goToScene": "Aller à la scène",
     "includeOpen": "Inclure les notes ouvertes dans le mémo",
     "memo": "Réponse aux notes",
-    "memoHelp": "Le mémo reprend chaque note, votre réponse et ce qui a changé. Les réponses sous une note n’y figurent pas.",
+    "memoHelp": "Le mémo reprend chaque note, votre réponse et ce qui a changé. Les réponses sous une note n’y figurent pas. Les notes qui ne sont dans aucune série n’y figurent pas non plus.",
     "summary": "Résumé",
     "sceneFailed": "Impossible de lier la note à cette scène.",
     "failed": "Impossible de créer le mémo : {{message}}"

@@ -435,7 +435,7 @@
     "goToScene": "Ir a la escena",
     "includeOpen": "Incluir las notas abiertas en el informe",
     "memo": "Respuesta a las notas",
-    "memoHelp": "El informe recoge cada nota, tu respuesta y qué cambió. Las respuestas del hilo de una nota no se incluyen.",
+    "memoHelp": "El informe recoge cada nota, tu respuesta y qué cambió. Las respuestas del hilo de una nota no se incluyen. Tampoco se incluyen las notas que no están en ninguna ronda.",
     "summary": "Resumen",
     "sceneFailed": "No se pudo vincular la nota a esa escena.",
     "failed": "No se pudo crear el informe: {{message}}"

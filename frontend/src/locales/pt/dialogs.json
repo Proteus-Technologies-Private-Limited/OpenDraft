@@ -435,7 +435,7 @@
     "goToScene": "Ir para a cena",
     "includeOpen": "Incluir notas abertas no memorando",
     "memo": "Resposta às notas",
-    "memoHelp": "O memorando lista cada nota, sua resposta e o que mudou. As respostas abaixo de uma nota ficam de fora.",
+    "memoHelp": "O memorando lista cada nota, sua resposta e o que mudou. As respostas abaixo de uma nota ficam de fora. As notas que não estão em nenhuma rodada também ficam de fora.",
     "summary": "Resumo",
     "sceneFailed": "Não foi possível vincular a nota a essa cena.",
     "failed": "Não foi possível criar o memorando: {{message}}"

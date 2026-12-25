@@ -430,7 +430,7 @@
     "goToScene": "Go to scene",
     "includeOpen": "Include open notes in the memo",
     "memo": "Response to Notes",
-    "memoHelp": "The memo lists each note, your answer and what changed. Replies under a note stay out of it.",
+    "memoHelp": "The memo lists each note, your answer and what changed. Replies under a note stay out of it. Notes that are in no round stay out too.",
     "summary": "Summary",
     "sceneFailed": "The note could not be linked to that scene.",
     "failed": "Could not make the memo: {{message}}"
