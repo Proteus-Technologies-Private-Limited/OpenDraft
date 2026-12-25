@@ -518,6 +518,25 @@
         "follows": "Follows"
       }
     },
+    "contributions": {
+      "label": "Writer Contributions",
+      "description": "How much of the script comes from each writer’s draft, by writer, scene or character",
+      "summary": "Words counted: {{words}}, without character names. A word count, not a decision on credit.",
+      "compared": "Drafts compared, oldest first:",
+      "limits": "The writers and the order of the drafts were typed in and have not been checked. Pasted or imported text counts for the first draft that has it, whoever wrote it. Work from a draft that is not listed counts for the writer of the next draft that is. This report is not proof of authorship.",
+      "writerOf": "Writer of {{draft}}",
+      "beforeFirst": "Before the first scene",
+      "columns": {
+        "startedBy": "First written by",
+        "writer": "Writer",
+        "share": "Share",
+        "dialogue": "Dialogue words",
+        "dialogueShare": "Share of dialogue",
+        "other": "Other words",
+        "scenes": "Scenes started",
+        "characters": "Characters introduced"
+      }
+    },
     "departments": {
       "label": "Department Breakdown",
       "description": "What each department brings to each scene, in shooting order. Choose a department to export its own list.",

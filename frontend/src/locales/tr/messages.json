@@ -518,6 +518,25 @@
         "follows": "Önceki sahne"
       }
     },
+    "contributions": {
+      "label": "Yazar Katkıları",
+      "description": "Senaryonun ne kadarının hangi yazarın taslağından geldiği; yazara, sahneye veya karaktere göre",
+      "summary": "Sayılan kelime: {{words}}, karakter adları hariç. Bu bir kelime sayımıdır, jenerik kararı değildir.",
+      "compared": "Karşılaştırılan taslaklar, en eskisi önce:",
+      "limits": "Yazarlar ve taslakların sırası elle girildi ve doğrulanmadı. Yapıştırılan veya içe aktarılan metin, kim yazmış olursa olsun, onu içeren ilk taslağa sayılır. Listede olmayan bir taslaktaki çalışma, listedeki bir sonraki taslağın yazarına sayılır. Bu rapor yazarlık kanıtı değildir.",
+      "writerOf": "{{draft}} yazarı",
+      "beforeFirst": "İlk sahneden önce",
+      "columns": {
+        "startedBy": "İlk yazan",
+        "writer": "Yazar",
+        "share": "Pay",
+        "dialogue": "Diyalog kelimeleri",
+        "dialogueShare": "Diyalog payı",
+        "other": "Diğer kelimeler",
+        "scenes": "Başlattığı sahneler",
+        "characters": "Tanıttığı karakterler"
+      }
+    },
     "departments": {
       "label": "Departman dökümü",
       "description": "Çekim sırasıyla, her departmanın her sahneye ne getireceği. Yalnızca bir departmanın listesini dışa aktarmak için onu seçin.",

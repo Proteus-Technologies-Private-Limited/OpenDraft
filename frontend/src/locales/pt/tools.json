@@ -205,6 +205,7 @@
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
     "picture": "Imagem",
+    "building": "Preparando o relatório…",
     "show": "Mostrar",
     "everything": "Tudo"
   },
@@ -1554,5 +1555,21 @@
   },
   "pluginExport": {
     "notSaved": "Ainda não foi salvo. O arquivo foi mantido: escolha {{save}} para salvá-lo."
+  },
+  "contributions": {
+    "intro": "Liste as versões anteriores, da mais antiga à mais recente, e quem escreveu cada uma. Cada palavra do roteiro conta para a versão em que apareceu primeiro.",
+    "now": "O roteiro atual",
+    "earlier": "Mover {{draft}} para antes",
+    "later": "Mover {{draft}} para depois",
+    "remove": "Remover {{draft}}",
+    "add": "Adicionar uma versão anterior…",
+    "noSources": "Nenhuma versão anterior para adicionar",
+    "show": "Mostrar",
+    "byWriter": "Por roteirista",
+    "byScene": "Por cena",
+    "byCharacter": "Por personagem",
+    "scripts": "Outros roteiros do projeto",
+    "listFailed": "Não foi possível listar algumas versões anteriores.",
+    "unreadable": "Não foi possível ler “{{draft}}”. Remova da lista ou tente de novo."
   }
 }

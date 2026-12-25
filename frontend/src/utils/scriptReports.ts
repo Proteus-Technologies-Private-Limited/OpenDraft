@@ -929,7 +929,8 @@ export function reportToCsv(table: ReportTable): string {
   // A cell that opens with = + - @ is run as a formula by spreadsheets; a
   // character name cannot be allowed to do that.
   const safe = (v: string | number) => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
-  const lines = [table.columns, ...table.rows].map((row) => row.map((v) => cell(safe(v))).join(','));
+  const notes = table.notes?.length ? [[], ...table.notes.map((note) => [note])] : [];
+  const lines = [table.columns, ...table.rows, ...notes].map((row) => row.map((v) => cell(safe(v))).join(','));
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
@@ -1134,6 +1135,21 @@ export async function reportToPdf(
         }
       });
     });
+    if (table.notes?.length) {
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9);
+      y += 8;
+      for (const note of table.notes) {
+        const lines = pdf.splitTextToSize(note, usable) as string[];
+        if (y + lines.length * 12 > pageH - margin) {
+          pdf.addPage();
+          y = margin;
+        }
+        const top = y;
+        tags.tag('P', () => lines.forEach((line, k) => pdf.text(line, margin, top + 9 + k * 12)));
+        y += lines.length * 12 + 3;
+      }
+    }
   });
 
   const pages = pdf.getNumberOfPages();

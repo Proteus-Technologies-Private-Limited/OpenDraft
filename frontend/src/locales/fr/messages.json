@@ -533,6 +533,25 @@
         "follows": "Après"
       }
     },
+    "contributions": {
+      "label": "Contributions des scénaristes",
+      "description": "La part du scénario qui vient de la version de chaque scénariste, par scénariste, scène ou personnage",
+      "summary": "Mots comptés : {{words}}, sans les noms de personnages. Un décompte de mots, pas une décision sur les crédits.",
+      "compared": "Versions comparées, de la plus ancienne à la plus récente :",
+      "limits": "Les auteurs et l’ordre des versions ont été saisis à la main et n’ont pas été vérifiés. Un texte collé ou importé compte pour la première version qui le contient, quel qu’en soit l’auteur. Le travail d’une version absente de la liste compte pour l’auteur de la version suivante qui y figure. Ce rapport n’est pas une preuve de paternité.",
+      "writerOf": "Auteur de {{draft}}",
+      "beforeFirst": "Avant la première scène",
+      "columns": {
+        "startedBy": "Écrit d’abord par",
+        "writer": "Scénariste",
+        "share": "Part",
+        "dialogue": "Mots de dialogue",
+        "dialogueShare": "Part des dialogues",
+        "other": "Autres mots",
+        "scenes": "Scènes créées",
+        "characters": "Personnages introduits"
+      }
+    },
     "departments": {
       "label": "Dépouillement par département",
       "description": "Ce que chaque département apporte à chaque scène, dans l’ordre de tournage. Choisissez un département pour exporter sa propre liste.",

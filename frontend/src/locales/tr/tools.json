@@ -194,6 +194,7 @@
     "exportCsv": "CSV olarak dışa aktar…",
     "exportPdf": "PDF olarak dışa aktar…",
     "picture": "Resim",
+    "building": "Rapor hazırlanıyor…",
     "show": "Göster",
     "everything": "Tümü"
   },
@@ -1514,5 +1515,21 @@
   },
   "pluginExport": {
     "notSaved": "Henüz kaydedilmedi. Dosya saklanıyor: kaydetmek için {{save}} seçeneğini seçin."
+  },
+  "contributions": {
+    "intro": "Önceki taslakları en eskiden başlayarak ve her birini kimin yazdığını belirterek listeleyin. Senaryodaki her kelime, ilk göründüğü taslağa sayılır.",
+    "now": "Senaryonun şimdiki hali",
+    "earlier": "Öne al: {{draft}}",
+    "later": "Sonraya al: {{draft}}",
+    "remove": "Kaldır: {{draft}}",
+    "add": "Önceki bir taslak ekle…",
+    "noSources": "Eklenecek önceki taslak yok",
+    "show": "Göster",
+    "byWriter": "Yazara göre",
+    "byScene": "Sahneye göre",
+    "byCharacter": "Karaktere göre",
+    "scripts": "Projedeki diğer senaryolar",
+    "listFailed": "Bazı önceki taslaklar listelenemedi.",
+    "unreadable": "“{{draft}}” okunamadı. Listeden kaldırın veya yeniden deneyin."
   }
 }

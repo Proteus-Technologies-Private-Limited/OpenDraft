@@ -205,6 +205,7 @@
     "exportCsv": "Exporter en CSV…",
     "exportPdf": "Exporter en PDF…",
     "picture": "Image",
+    "building": "Préparation du rapport…",
     "show": "Afficher",
     "everything": "Tout"
   },
@@ -1554,5 +1555,21 @@
   },
   "pluginExport": {
     "notSaved": "Pas encore enregistré. Le fichier est conservé : choisissez {{save}} pour l’enregistrer."
+  },
+  "contributions": {
+    "intro": "Indiquez les versions antérieures, de la plus ancienne à la plus récente, et qui a écrit chacune. Chaque mot du scénario compte pour la version où il est apparu en premier.",
+    "now": "Le scénario actuel",
+    "earlier": "Placer {{draft}} plus tôt",
+    "later": "Placer {{draft}} plus tard",
+    "remove": "Retirer {{draft}}",
+    "add": "Ajouter une version antérieure…",
+    "noSources": "Aucune version antérieure à ajouter",
+    "show": "Afficher",
+    "byWriter": "Par scénariste",
+    "byScene": "Par scène",
+    "byCharacter": "Par personnage",
+    "scripts": "Autres scénarios du projet",
+    "listFailed": "Certaines versions antérieures n’ont pas pu être listées.",
+    "unreadable": "Impossible de lire « {{draft}} ». Retirez-la de la liste ou réessayez."
   }
 }

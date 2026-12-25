@@ -194,6 +194,7 @@
     "exportCsv": "Export CSV…",
     "exportPdf": "Export PDF…",
     "picture": "Picture",
+    "building": "Working on the report…",
     "show": "Show",
     "everything": "Everything"
   },
@@ -1514,5 +1515,21 @@
   },
   "pluginExport": {
     "notSaved": "Not saved yet. The file is kept: choose {{save}} to save it."
+  },
+  "contributions": {
+    "intro": "List the earlier drafts, oldest first, and who wrote each. Every word of the script counts for the draft it first appeared in.",
+    "now": "The script now",
+    "earlier": "Move {{draft}} earlier",
+    "later": "Move {{draft}} later",
+    "remove": "Remove {{draft}}",
+    "add": "Add an earlier draft…",
+    "noSources": "No earlier drafts to add",
+    "show": "Show",
+    "byWriter": "By writer",
+    "byScene": "By scene",
+    "byCharacter": "By character",
+    "scripts": "Other scripts in the project",
+    "listFailed": "Some earlier drafts could not be listed.",
+    "unreadable": "“{{draft}}” could not be read. Remove it from the list, or try again."
   }
 }

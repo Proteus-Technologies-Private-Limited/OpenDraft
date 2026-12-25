@@ -21,6 +21,8 @@ export interface ReportChoice {
   build: (part?: string) => ReportTable | Promise<ReportTable>;
   /** The parts it can be narrowed to, such as each department's; offered in a list above it. */
   parts?: () => ReportPart[];
+  /** Shown above the preview while this report is chosen: what it asks the writer. */
+  controls?: React.ReactNode;
 }
 
 interface Props {
@@ -42,7 +44,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
   const [selected, setSelected] = useState(initial);
   // The part chosen of each report that has parts, by the report's key; "" or none is all of it.
   const [chosen, setChosen] = useState<Record<string, string>>({});
-  const [table, setTable] = useState<ReportTable | null>(null);
+  const [built, setBuilt] = useState<{ choice: ReportChoice; part: string; table: ReportTable } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -58,28 +60,31 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
   }, [choices, selected, pending]);
   const part = parts.some((p) => p.id === chosen[selected]) ? chosen[selected] : '';
 
+  const choice = choices.find((c) => c.key === selected);
+  // A report still being rebuilt keeps its last table in view, but it cannot be exported until it is
+  // ready, and the table of another report, or of another part of it, never stands in for it.
+  const table = built && built.choice.key === selected && built.part === part ? built.table : null;
+  const current = !!table && built?.choice === choice;
+
   useEffect(() => {
-    const choice = choices.find((c) => c.key === selected);
     if (!choice || pending) return;
     let cancelled = false;
     setError(null);
-    // A report can take a while to read; until then the one before it must not be exported in its place.
-    setTable(null);
     Promise.resolve()
       .then(() => choice.build(part || undefined))
-      .then((result) => { if (!cancelled) setTable(result); })
+      .then((result) => { if (!cancelled) setBuilt({ choice, part, table: result }); })
       .catch((err) => {
         console.error('[reports] could not build the report', err);
         if (!cancelled) {
-          setTable(null);
+          setBuilt(null);
           setError(t('reports.buildFailed', { message: err instanceof Error ? err.message : String(err) }));
         }
       });
     return () => { cancelled = true; };
-  }, [choices, selected, part, pending, t]);
+  }, [choice, part, pending, t]);
 
   const exportAs = async (kind: 'csv' | 'pdf') => {
-    if (!table) return;
+    if (!table || !current) return;
     setBusy(true);
     try {
       const saved = await saveReport(table, kind, sourceTitle);
@@ -134,8 +139,8 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
           <div className="reports-preview">
             {pending && <p className="reports-summary" role="status">{pending}</p>}
             {!pending && notice && <p className="reports-error">{notice}</p>}
+            {!pending && choice?.controls}
             {error && <p className="reports-error" role="alert">{error}</p>}
-            {!pending && !table && !error && <p className="reports-summary" role="status">{t('common:loading')}</p>}
             {parts.length > 0 && (
               <label className="reports-part">
                 <span>{t('reports.show')}</span>
@@ -145,18 +150,22 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
                 </select>
               </label>
             )}
+            {!pending && !error && !table && <p className="reports-summary" role="status">{t('reports.building')}</p>}
             {ready && (
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}
                 <ReportTableView table={table} />
+                {!!table.notes?.length && (
+                  <div className="reports-notes">{table.notes.map((note, i) => <p key={i}>{note}</p>)}</div>
+                )}
               </>
             )}
           </div>
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:close')}</button>
-          <button onClick={() => { void exportAs('csv'); }} disabled={!ready || busy}>{t('reports.exportCsv')}</button>
-          <button className="dialog-primary" onClick={() => { void exportAs('pdf'); }} disabled={!ready || busy}>{t('reports.exportPdf')}</button>
+          <button onClick={() => { void exportAs('csv'); }} disabled={!ready || !current || busy}>{t('reports.exportCsv')}</button>
+          <button className="dialog-primary" onClick={() => { void exportAs('pdf'); }} disabled={!ready || !current || busy}>{t('reports.exportPdf')}</button>
         </div>
       </div>
     </ModalOverlay>

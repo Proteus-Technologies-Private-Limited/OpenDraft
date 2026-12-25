@@ -208,6 +208,11 @@ describe('formatting', () => {
     expect(cueName('KEEPER (OFF) (THOUGHT)')).toBe('KEEPER');
   });
 
+  it('puts the notes after the rows, below an empty line', () => {
+    const csv = reportToCsv({ title: 'T', columns: ['Name', 'Words'], rows: [['Zoë', 3]], notes: ['Drafts:', 'Typed in, not checked.'] });
+    expect(csv).toBe('\uFEFFName,Words\r\nZoë,3\r\n\r\nDrafts:\r\n"Typed in, not checked."\r\n');
+  });
+
   it('writes CSV a spreadsheet opens safely', () => {
     const csv = reportToCsv({ title: 'T', columns: ['Name', 'Note'], rows: [['=HYPERLINK("x")', 'a, "b"\nc'], ['Zoë', 3]] });
     expect(csv.startsWith('\uFEFF')).toBe(true);

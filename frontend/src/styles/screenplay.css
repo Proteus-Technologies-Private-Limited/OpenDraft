@@ -3927,7 +3927,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 
 /* ============ REPORTS / SIDES / SECURED PDF DIALOGS ============ */
 .reports-dialog { max-width: 1040px; width: 100%; }
-.reports-body { display: flex; gap: 16px; min-height: 0; }
+/* The list and the preview scroll apart, so a report far down the list still shows its top. */
+.reports-body { display: flex; gap: 16px; min-height: 0; overflow: hidden; }
 .reports-list { list-style: none; margin: 0; padding: 0; width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
 .reports-list li {
   padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent;
@@ -3945,8 +3946,12 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   font: inherit; padding: 4px 6px; border-radius: 4px; max-width: 100%;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
+.reports-list, .reports-preview { min-height: 0; overflow: auto; }
+.reports-list li, .reports-preview > * { flex-shrink: 0; }
 .reports-preview { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .reports-summary { margin: 0 0 8px; font-size: 13px; color: var(--fd-text-muted); }
+.reports-notes { margin-top: 10px; font-size: 12px; color: var(--fd-text-muted); }
+.reports-notes p { margin: 0 0 4px; }
 .reports-table-wrap { overflow: auto; max-height: 55vh; border: 1px solid var(--fd-border); border-radius: 6px; }
 .reports-table { border-collapse: collapse; width: 100%; font-size: 12px; color: var(--fd-text); }
 .reports-table th {
@@ -3964,8 +3969,33 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 @media (min-width: 701px) {
   .reports-dialog .reports-preview { position: sticky; top: 0; align-self: flex-start; }
 }
+/* Writer Contributions: the drafts it compares, oldest first, and who wrote each. */
+.writer-drafts { margin-bottom: 12px; }
+.writer-drafts-list { list-style: none; margin: 0 0 8px; padding: 2px; display: flex; flex-direction: column; gap: 4px; max-height: 24vh; overflow: auto; }
+.writer-drafts-list li { display: flex; align-items: center; gap: 6px; }
+.writer-drafts-name { flex: 1; min-width: 0; font-size: 13px; color: var(--fd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.writer-drafts-list input, .writer-drafts-actions select {
+  padding: 5px 8px; font-size: 13px; color: var(--fd-text); background: var(--fd-input-bg);
+  border: 1px solid var(--fd-border); border-radius: 6px;
+}
+.writer-drafts-list input { width: 200px; max-width: 45%; }
+.writer-drafts-list li:last-child input { margin-inline-end: 102px; }
+.writer-drafts ~ .reports-table-wrap th { white-space: normal; vertical-align: bottom; }
+.writer-drafts-list button {
+  width: 28px; height: 28px; padding: 0; color: var(--fd-text); background: none;
+  border: 1px solid var(--fd-border); border-radius: 6px; cursor: pointer;
+}
+.writer-drafts-list button:disabled { opacity: 0.4; cursor: default; }
+.writer-drafts-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.writer-drafts-actions select { max-width: 100%; }
 @media (max-width: 700px) {
-  .reports-body { flex-direction: column; }
+  .writer-drafts-list li { flex-wrap: wrap; }
+  .writer-drafts-name { flex-basis: 100%; }
+  .writer-drafts-list input { flex: 1; width: auto; max-width: none; }
+  .writer-drafts-list li:last-child input { margin-inline-end: 0; }
+  .writer-drafts-list { max-height: none; }
+  .reports-body { flex-direction: column; overflow: auto; }
+  .reports-list, .reports-preview { flex-shrink: 0; overflow: visible; }
   .reports-list { width: 100%; }
 }
 

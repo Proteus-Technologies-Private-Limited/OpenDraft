@@ -4,8 +4,8 @@
  * The built-in production reports (utils/scriptReports) and any a plugin
  * registers, for the open script, in the shared ReportBrowser.
  */
-import React, { useMemo } from 'react';
-import type { Editor } from '@tiptap/react';
+import React, { useMemo, useState } from 'react';
+import type { Editor, JSONContent } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -21,6 +21,7 @@ import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+import { useWriterContributions } from '../hooks/useWriterContributions';
 
 interface Props {
   editor: Editor | null;
@@ -32,13 +33,14 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   const { t } = useTranslation(['tools', 'common', 'projects']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
+  // The script as it was when the dialog opened, so every report reads the same text.
+  const [editorDoc] = useState(() => editor?.state.doc);
+  const [doc] = useState<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }));
+  const contributions = useWriterContributions(doc);
   const bible = useSeriesBible(useOwnProject(isCollabGuest));
-  const openDoc = editor ? docJSON(editor.state.doc) : null;
-  const scripts = useOpenScripts(openDoc, bible?.projectId ?? null);
+  const scripts = useOpenScripts(editorDoc ? doc : null, bible?.projectId ?? null);
 
-  const choices = useMemo<ReportChoice[]>(() => {
-    const editorDoc = editor?.state.doc;
-    const doc = editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] };
+  const listed = useMemo(() => {
     const builtIn = reportsFor(doc, useFormattingTemplateStore.getState().getActiveTemplate()).map((r): ReportChoice => {
       const input = (part?: string): ReportInput => {
         const s = useEditorStore.getState();
@@ -91,8 +93,10 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       // Plugins may mutate their input. Never expose the shared document cache.
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
-    return [...builtIn, ...fromPlugins];
-  }, [editor, bible, scripts, t]);
+    return { builtIn, fromPlugins };
+  }, [editor, editorDoc, doc, bible, scripts, t]);
+  const choices = useMemo<ReportChoice[]>(
+    () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 
   return (
     <ReportBrowser
