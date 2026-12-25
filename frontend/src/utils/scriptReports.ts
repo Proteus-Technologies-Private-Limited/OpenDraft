@@ -15,6 +15,7 @@ import { isNonPrintingType } from './nonPrinting';
 import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
+import { formatList } from '../i18n/format';
 import { noteAnchors } from './noteAnchors';
 import type { HealthFinding } from './scriptHealth';
 import { lengthLevel } from './lengthTarget';
@@ -703,7 +704,7 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {

@@ -4,9 +4,10 @@
     "requiresScript": "Bu raporu oluşturmak için bir senaryo açın.",
     "excerpts": "Alıntılar 180 karakterle sınırlıdır; dışa aktarımlar tüm bulguları içerir.",
     "accessibilityChecks": "Resimleri, rengi ve dili erişilebilirlik için denetle",
+    "similarNamesCheck": "Benzer karakter adlarını denetle",
     "dialogueSkipped": "Diyalog kontrolleri atlandı. Biçimde Karakter ve Diyalog etkin olmalı ve Karakter sonrasında Enter tuşu Diyalog öğesine geçmelidir.",
     "title": "Senaryo denetimi",
-    "intro": "Göndermeler, diyaloglar, açık notlar, hazırlık ve karşılıklar ile erişilebilirlik için yerel denetimler. Bu rapor hikâyenin kalitesini puanlamaz ve gönderime hazır olduğunu onaylamaz.",
+    "intro": "Göndermeler, diyaloglar, açık notlar, hazırlık ve karşılıklar, benzer karakter adları ile erişilebilirlik için yerel denetimler. Bu rapor hikâyenin kalitesini puanlamaz ve gönderime hazır olduğunu onaylamaz.",
     "summary": "İncelenecek bulgular: {{count}}",
     "clean": "Bu denetimlerde bulgu yok.",
     "emptyScript": "Senaryoda yazdırılabilir metin yok.",
@@ -41,7 +42,10 @@
     "locationPictureNoAlt": "{{reference}} mekânının bir resminin alternatif metni yok.",
     "colourOnly": "Bu satır renkli ya da vurgulu. Renk bir anlam taşıyorsa bunu kelimelerle de söyleyin: bazı okurlar rengi göremez.",
     "missingLanguage": "Senaryonun dili ayarlı değil ve metinden anlaşılamıyor. Biçim › Tür ve tempo bölümünden ayarlayın.",
-    "emptyAct": "Bu perde başlığı boş."
+    "emptyAct": "Bu perde başlığı boş.",
+    "namesSoundAlike": "Bu adların söylenişi birbirine benziyor: {{names}}.",
+    "namesLookAlike": "Bu adlar neredeyse aynı yazılıyor: {{names}}.",
+    "namesStartAlike": "Bu adlar aynı şekilde başlıyor: {{names}}."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",

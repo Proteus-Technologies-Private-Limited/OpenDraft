@@ -4,9 +4,10 @@
     "requiresScript": "Abra um roteiro para criar este relatório.",
     "excerpts": "Os trechos são limitados a 180 caracteres; as exportações incluem todos os resultados.",
     "accessibilityChecks": "Verificar acessibilidade de imagens, cores e idioma",
+    "similarNamesCheck": "Verificar nomes de personagens parecidos",
     "dialogueSkipped": "As verificações de diálogo foram ignoradas. O formato deve ativar Personagem e Diálogo e definir Diálogo como a ação de Enter após Personagem.",
     "title": "Verificação do roteiro",
-    "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e recompensas, e acessibilidade. Este relatório não avalia a qualidade da história nem certifica que está pronto para envio.",
+    "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e recompensas, nomes de personagens parecidos e acessibilidade. Este relatório não avalia a qualidade da história nem certifica que está pronto para envio.",
     "summary": "Itens para revisar: {{count}}",
     "clean": "Nenhum item encontrado nestas verificações.",
     "emptyScript": "O roteiro não tem texto imprimível.",
@@ -41,7 +42,10 @@
     "locationPictureNoAlt": "Uma imagem da locação {{reference}} não tem texto alternativo.",
     "colourOnly": "Esta linha está colorida ou destacada. Se a cor significa algo, diga também em palavras: alguns leitores não a veem.",
     "missingLanguage": "O idioma do roteiro não está definido e não dá para deduzi-lo do texto. Defina-o em Formatar › Gênero e ritmo.",
-    "emptyAct": "Este cabeçalho de ato está vazio."
+    "emptyAct": "Este cabeçalho de ato está vazio.",
+    "namesSoundAlike": "Estes nomes têm som parecido: {{names}}.",
+    "namesLookAlike": "Estes nomes são escritos quase da mesma forma: {{names}}.",
+    "namesStartAlike": "Estes nomes começam da mesma forma: {{names}}."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",
