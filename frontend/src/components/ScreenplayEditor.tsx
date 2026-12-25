@@ -3594,6 +3594,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setBudget(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
@@ -4173,6 +4174,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.budget === prev.budget &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
@@ -4696,6 +4698,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setBudget(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setSceneFieldSetup(null);
@@ -4737,6 +4740,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setBudget(c._budget);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5391,6 +5395,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setBudget(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
@@ -5435,6 +5440,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setBudget(c._budget);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setSceneFieldSetup(c._sceneFields ?? null);

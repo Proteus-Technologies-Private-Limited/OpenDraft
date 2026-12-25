@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
-import { reportsFor } from '../../utils/scriptReports';
+import { isFigure, reportCellText, reportsFor } from '../../utils/scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
@@ -40,6 +40,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         generalNotes: [],
         shootingSchedule: loaded.shootingSchedule,
         productionContacts: loaded.productionContacts,
+        budget: loaded.budget,
         sceneFieldSetup: loaded.sceneFieldSetup,
         knowledge: [{
           entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
@@ -127,7 +128,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                   <tbody>
                     {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        {row.map((cell, cIdx) => <td key={cIdx}>{cell}</td>)}
+                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell)}</td>)}
                       </tr>
                     ))}
                   </tbody>

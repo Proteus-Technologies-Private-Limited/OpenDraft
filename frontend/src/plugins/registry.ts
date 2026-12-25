@@ -252,6 +252,14 @@ export interface ReportTable {
    */
   repeatColumns?: number;
   /**
+   * How number cells read in the preview and the PDF, where they are also set
+   * to the right as figures (`Intl.NumberFormat` options). CSV always has the
+   * plain number, for a spreadsheet to add up. Without it they read as they are.
+   */
+  numberFormat?: Intl.NumberFormatOptions;
+  /** Set the PDF's pages upright, for a long table of few columns. Without it they are landscape. */
+  portrait?: boolean;
+  /**
    * A picture for each row (a URL, or null for none), drawn as a thumbnail
    * before the first column in the preview and the PDF. CSV leaves it out.
    */

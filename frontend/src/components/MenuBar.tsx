@@ -268,6 +268,7 @@ import {
   FaUpload,
   FaHistory,
   FaCalendarAlt,
+  FaCoins,
   FaShareAlt,
   FaExchangeAlt,
   FaCompressArrowsAlt,
@@ -313,6 +314,7 @@ import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import BudgetDialog from './BudgetDialog';
 import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
@@ -1551,6 +1553,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
@@ -2345,6 +2348,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setBudget(null);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
     store.setDraftTree(null);
@@ -4582,6 +4586,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.shootingScheduleTip'),
               disabled: !editor || isCollabGuest,
             },
+            {
+              icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
+              title: t('menu:tools.budgetTip'),
+              disabled: !editor || isCollabGuest,
+            },
           ],
         },
         { separator: true, label: '' },
@@ -5607,6 +5616,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <ul className="about-list">
                 <li><strong>New OpenAI Voices for Table Read</strong> &mdash; OpenAI shuts down the models behind its Table Read voices on January 6, 2027, so OpenDraft now uses the ones that replace them, with your existing API key and nothing to change in settings. They follow parentheticals and each character&rsquo;s <em>Speech Pattern</em>, and there are two new voices, Marin and Cedar. The new models do not have Fable, Nova and Onyx, so a character with one of those is given another voice until you pick one. In <em>Settings &rarr; Table Read Voices</em>, <em>gpt-realtime-2.1</em> is a larger model that costs more.</li>
                 <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
+                <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
@@ -6327,6 +6337,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <DraftsDialog editor={editor} live={isCollabActive === true} onClose={() => { setDraftsOpen(false); editor.commands.focus(); }} />
     )}
     {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
+    {budgetOpen && editor && (
+      <BudgetDialog editor={editor} onClose={() => setBudgetOpen(false)} />
+    )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}

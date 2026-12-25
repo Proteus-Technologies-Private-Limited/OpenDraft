@@ -467,6 +467,8 @@
     "reportsTip": "Scene, character, location, cast and breakdown reports, as CSV or PDF",
     "shootingSchedule": "Shooting Schedule…",
     "shootingScheduleTip": "Put scenes on shoot days in shooting order, with page eighths, and export the schedule as CSV or PDF",
+    "budget": "Budget Top Sheet…",
+    "budgetTip": "Cost the production by account, with days from the Shooting Schedule, and export a top sheet as CSV or PDF",
     "systemSettings": "System Settings…",
     "production": "Production",
     "revisionMode": "Revision Mode",

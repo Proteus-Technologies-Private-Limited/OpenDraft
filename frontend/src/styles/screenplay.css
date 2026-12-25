@@ -3950,6 +3950,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .reports-table td { padding: 5px 8px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }
 .reports-table tbody tr:nth-child(even) td { background: var(--fd-input-bg); }
+.reports-table .report-figure { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .reports-table .reports-thumb { width: 72px; padding: 3px 6px; }
 .reports-table .reports-thumb img { width: 64px; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
 .reports-empty { margin: 10px; font-size: 13px; color: var(--fd-text-muted); }
