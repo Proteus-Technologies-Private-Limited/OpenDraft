@@ -94,3 +94,16 @@ export class TtsUnavailableError extends Error {
     this.name = 'TtsUnavailableError';
   }
 }
+
+/**
+ * The voice answered or refused this one line instead of reading it. The rest
+ * of the script can still be read, so a read goes on without the line.
+ */
+export class LineNotReadError extends Error {
+  readonly provider: string;
+  constructor(provider: string, message: string) {
+    super(message);
+    this.name = 'LineNotReadError';
+    this.provider = provider;
+  }
+}

@@ -722,6 +722,7 @@
     "noVoice": "Ses seçilmedi.",
     "geminiNoAudio": "Gemini bu satır için ses döndürmedi.",
     "openaiReworded": "OpenAI bu satırı yazıldığı gibi okumadı. Satırı atlayın veya başka bir ses sağlayıcısı seçin.",
+    "lineSkipped": "{{provider}} tarafından yazıldığı gibi okunmayan bir satır atlandı: “{{line}}”",
     "azureNoAudio": "Azure Speech ses döndürmedi.",
     "audioNoStart": "{{provider}} sesi oynatılmaya başlamadı. Bu tarayıcı biçimini desteklemiyor olabilir.",
     "audioNoPlay": "{{provider}} sesi oynatılamadı.",

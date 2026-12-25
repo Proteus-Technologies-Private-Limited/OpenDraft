@@ -174,44 +174,68 @@ function joinBase64(pieces: string[]): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Below this share of matching words, the model said something other than the line. */
-const SAME_WORDS = 0.6;
-/** Lines this short are judged only on being far too long: "Dr." may come back as "Doctor". */
+/** Lines this short have too few words to compare one by one: "Dr." may come back as "Doctor". */
 const SHORT_LINE = 4;
-const EXTRA_WORDS = 4;
+/** The share of a short line's letters a longer reply has to match, counted over both. */
+const SAME_LETTERS = 0.6;
+/** The share of a longer line's words that may differ. */
+const DIFFERENT_WORDS = 0.2;
+/** The same when the reply writes numbers as digits that the line spells out. */
+const DIFFERENT_WORDS_WITH_NUMBERS = 0.5;
 
-/** Words, or single characters in scripts written without spaces. Numbers are left out: they come back spelled out. */
+/**
+ * Words, or single characters in scripts written without spaces. A contraction
+ * counts as two words, so "I'm" and "I am" differ by one. Numbers are left
+ * out: they come back spelled out.
+ */
 function wordsOf(text: string): string[] {
-  return text.normalize('NFKC').toLowerCase().replace(/[\u2019\u02bc]/g, "'")
-    .match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]|[\p{L}\p{M}']+/gu) ?? [];
+  return text.normalize('NFKC').toLowerCase()
+    .match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]|[\p{L}\p{M}]+/gu) ?? [];
 }
 
-/** How many words the two have in common, in order. */
-function commonWords(a: string[], b: string[]): number {
+/** How many items the two have in common, in order. */
+function inCommon(a: string[], b: string[]): number {
   let row = new Array<number>(b.length + 1).fill(0);
-  for (const word of a) {
+  for (const item of a) {
     const next = [0];
-    for (let j = 0; j < b.length; j++) next.push(word === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j]));
+    for (let j = 0; j < b.length; j++) next.push(item === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j]));
     row = next;
   }
   return row[b.length];
 }
 
+/** Transcribed in another alphabet (Urdu written as Hindi): there is nothing to compare. */
+function inAnotherAlphabet(line: string[], said: string[]): boolean {
+  const latin = /\p{Script=Latin}/u;
+  if (latin.test(line.join('')) && latin.test(said.join(''))) return false;
+  const letters = new Set(said.join(''));
+  return ![...line.join('')].some((c) => letters.has(c));
+}
+
 /**
  * Whether a transcript is the line, give or take a word: false when the model
- * answered it, refused it or read something else. Small differences pass,
- * because a transcript spells things its own way ("OK" / "okay").
+ * answered it, refused it, left some of it out or read something else. Small
+ * differences pass, because a transcript spells things its own way ("OK" /
+ * "okay").
  */
 export function saidTheLine(text: string, transcript: string): boolean {
   const line = wordsOf(text);
   const said = wordsOf(transcript);
-  if (!line.length || !said.length) return true;
+  if (!line.length || !said.length || inAnotherAlphabet(line, said)) return true;
   const hasNumbers = /\p{N}/u.test(text);
-  if (line.length < SHORT_LINE) return hasNumbers || said.length <= line.length + EXTRA_WORDS;
-  // Transcribed in another alphabet (Urdu written as Hindi): nothing to compare.
-  const letters = new Set(said.join(''));
-  if (![...line.join('')].some((c) => letters.has(c))) return true;
-  const same = commonWords(line, said);
+  if (line.length < SHORT_LINE) {
+    if (hasNumbers || said.length <= line.length) return true;
+    // Longer than the line: an answer ("Kill him." / "I can't help with that."),
+    // unless it is the same letters split up another way ("TV" / "T.V.").
+    const a = [...line.join('')];
+    const b = [...said.join('')];
+    return (2 * inCommon(a, b)) / (a.length + b.length) > SAME_LETTERS;
+  }
+  const same = inCommon(line, said);
+  const allowed = !hasNumbers && /\p{N}/u.test(transcript) ? DIFFERENT_WORDS_WITH_NUMBERS : DIFFERENT_WORDS;
+  const leftOut = line.length - same;
+  const added = said.length - same;
   // Spelled-out numbers add words, so a line with numbers is not held to its length.
-  return (hasNumbers ? same / line.length : (2 * same) / (line.length + said.length)) >= SAME_WORDS;
+  return leftOut <= Math.max(1, line.length * allowed)
+    && (hasNumbers || added <= Math.max(2, line.length * allowed));
 }

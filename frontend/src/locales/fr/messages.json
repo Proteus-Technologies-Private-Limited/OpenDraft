@@ -745,6 +745,7 @@
     "noVoice": "Aucune voix n’est sélectionnée.",
     "geminiNoAudio": "Gemini n’a renvoyé aucun son pour cette ligne.",
     "openaiReworded": "OpenAI n’a pas lu cette ligne telle qu’elle est écrite. Passez la ligne ou choisissez un autre fournisseur de voix.",
+    "lineSkipped": "Ligne passée, car {{provider}} ne l’a pas lue telle qu’elle est écrite : « {{line}} »",
     "azureNoAudio": "Azure Speech n’a renvoyé aucun son.",
     "audioNoStart": "Le son de {{provider}} n’a pas démarré. Ce navigateur ne prend peut-être pas en charge son format.",
     "audioNoPlay": "Le son de {{provider}} n’a pas pu être lu.",
