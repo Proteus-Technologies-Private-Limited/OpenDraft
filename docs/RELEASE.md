@@ -536,7 +536,7 @@ git push origin vX.Y.Z
 This triggers the GitHub Actions workflow (`.github/workflows/release.yml`) which builds all platforms:
 - **macOS** (.dmg) — signed and notarized with Apple Developer certificate
 - **Windows** (.exe, .msi) — optionally signed
-- **Linux** (.deb, .AppImage)
+- **Linux** (.deb, .AppImage) — built without debug info, which would more than double the installed app; its crash traces have function names but no line numbers
 - **Android** (.apk, .aab)
 
 Wait for the workflow to complete successfully. Verify all platform assets are present on the release.

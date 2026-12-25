@@ -359,6 +359,14 @@ jobs:
             patchelf \
             squashfs-tools
 
+      # Cargo.toml keeps debug info for the Android crash reports. On Linux it
+      # stays inside the program itself, more than half of its size, so the
+      # deb, rpm and AppImage leave it out. Function names stay. Set for the
+      # whole job, so the retry below builds the same program.
+      - name: Leave debug info out of the Linux build
+        if: matrix.platform == 'ubuntu-22.04'
+        run: echo "CARGO_PROFILE_RELEASE_STRIP=debuginfo" >> "$GITHUB_ENV"
+
       - name: Install frontend dependencies
         run: |
           cd frontend
@@ -535,6 +543,10 @@ jobs:
       - name: Verify the AppImage bundles no Wayland libraries
         if: matrix.platform == 'ubuntu-22.04'
         run: .github/scripts/verify-appimage-wayland.sh
+
+      - name: Verify the Linux program carries no debug info
+        if: matrix.platform == 'ubuntu-22.04'
+        run: .github/scripts/verify-linux-no-debug-info.sh
 
       - name: Upload repacked AppImage to release
         if: matrix.platform == 'ubuntu-22.04'

@@ -80,6 +80,9 @@ jobs:
       - name: Build the AppImage from this branch
         if: inputs.version == ''
         timeout-minutes: 60
+        env:
+          # As in the release job: no debug info inside the Linux program.
+          CARGO_PROFILE_RELEASE_STRIP: debuginfo
         run: |
           set -euo pipefail
           cd frontend && npm ci && npm run build && cd ..
