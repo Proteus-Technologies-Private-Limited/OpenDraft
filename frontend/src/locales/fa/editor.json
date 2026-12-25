@@ -114,6 +114,8 @@
     "capitalizeWords": "بزرگ کردن حرف اول هر کلمه",
     "font": "قلم...",
     "sceneProperties": "ویژگی‌های سکانس...",
+    "aboutStoryElement": "درباره {{name}}…",
+    "storyElement": "نمایش عنصر داستان",
     "character": "شخصیت",
     "characterProfile": "پروفایل شخصیت...",
     "renameCharacter": "تغییر نام شخصیت...",

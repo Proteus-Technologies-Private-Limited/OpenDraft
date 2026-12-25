@@ -319,6 +319,20 @@
         "finish": "Fin"
       }
     },
+    "conflicts": {
+      "label": "Conflictos del plan de rodaje",
+      "description": "Días de rodaje en fechas en que el reparto o el equipo no está disponible, y personas que trabajan dos días con la misma fecha",
+      "summary": "Conflictos: {{number}} · Días sin fecha que comprobar: {{undated}}",
+      "unavailable": "No disponible",
+      "doubleBooked": "Dos días con la misma fecha",
+      "undated": "Sin fecha que comprobar",
+      "columns": {
+        "problem": "Problema",
+        "person": "Persona",
+        "role": "Papel",
+        "details": "Detalles"
+      }
+    },
     "breakdown": {
       "label": "Informe de desglose",
       "description": "Utilería, vestuario, vehículos y más etiquetados, con sus escenas",
@@ -356,6 +370,18 @@
         "day": "Día",
         "costumes": "Vestuario (escena)",
         "check": "Por revisar"
+      }
+    },
+    "characterAges": {
+      "label": "Edades de los personajes",
+      "description": "La edad de cada personaje en cada escena, según su fecha de nacimiento y la fecha de la escena",
+      "summary": "Personajes: {{characters}} · Sin fecha de nacimiento: {{without}} · Escenas sin fecha: {{undated}}",
+      "notBorn": "Aún no ha nacido",
+      "aged": "Edad: {{age}}",
+      "noDate": "(sin fecha)",
+      "columns": {
+        "born": "Nacimiento",
+        "storyDate": "Fecha en la historia"
       }
     },
     "shotList": {
@@ -737,6 +763,7 @@
     "noElevenLabsVoice": "No hay ninguna voz de ElevenLabs seleccionada.",
     "noVoice": "No hay ninguna voz seleccionada.",
     "geminiNoAudio": "Gemini no devolvió audio para esta línea.",
+    "openaiReworded": "OpenAI no leyó esta línea tal como está escrita. Sáltate la línea o elige otro proveedor de voces.",
     "azureNoAudio": "Azure Speech no devolvió audio.",
     "audioNoStart": "El audio de {{provider}} no empezó a reproducirse. Es posible que este navegador no admita su formato.",
     "audioNoPlay": "No se pudo reproducir el audio de {{provider}}.",
@@ -745,6 +772,9 @@
     "kokoroUnknown": "error desconocido",
     "backgroundStopped": "No se pudo continuar la lectura. Comprueba la voz del sistema e inténtalo de nuevo.",
     "systemStopped": "El motor de voz del sistema dejó de responder: {{message}}"
+  },
+  "schedulingExport": {
+    "lettersChanged": "El archivo de planificación no admite algunas letras de este guion, que han perdido el acento o se han convertido en signos de interrogación. Revisa los nombres después de importarlo."
   },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: hoja de desglose",

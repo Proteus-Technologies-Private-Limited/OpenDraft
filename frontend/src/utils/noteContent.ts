@@ -16,6 +16,7 @@
  * Deliberately free of React, stores and services so it is testable in the node
  * environment: the caller passes in the assets and a URL resolver.
  */
+import { isReaderNote, type NoteThread } from './noteThreads';
 
 /** The subset of an Asset this module needs. `Asset` satisfies it structurally. */
 export interface NoteAsset {
@@ -137,6 +138,19 @@ export function parseNoteContent(content: string, ctx: NoteRenderContext): NoteB
   }
 
   return blocks;
+}
+
+/**
+ * A note's blocks. One a reader of a shared copy wrote is plain text, line by
+ * line: a link in it must not load anything from a stranger's address.
+ */
+export function noteBlocks(
+  note: { content: string } & Pick<NoteThread, 'readerFeedbackIds'>,
+  ctx: NoteRenderContext,
+): NoteBlock[] {
+  if (!isReaderNote(note)) return parseNoteContent(note.content, ctx);
+  if (!note.content) return [];
+  return note.content.split('\n').map((line) => ({ kind: 'line', parts: [{ kind: 'text', text: line.trim() }] }));
 }
 
 /** What an inline run reads as on paper. */

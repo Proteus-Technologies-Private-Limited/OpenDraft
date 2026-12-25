@@ -10,6 +10,7 @@
  *   pluginRegistry.register({ id: 'my-plugin', name: 'My Plugin', ... });
  */
 
+import type { HostRecordOptions, HostRecording } from './host';
 import type { Editor, JSONContent } from '@tiptap/core';
 import type { ReactNode } from 'react';
 import { i18next } from '../i18n';
@@ -169,6 +170,33 @@ export interface PluginDocumentContext {
   doc: JSONContent;
   /** The script's title, for file names and headings. */
   title: string;
+  /**
+   * Given to an exporter that opens the export dialog (`longRunning`,
+   * `usesTableRead` or `prepare`): set when the writer presses Cancel.
+   */
+  signal?: AbortSignal;
+  /**
+   * Given with `signal`: shows how far the export has got in the dialog.
+   * `fraction` 0–1, or null for "working" without a bar; `label` is the
+   * plugin's own translated text.
+   */
+  progress?: (fraction: number | null, label?: string) => void;
+  /**
+   * Given to a `usesTableRead` exporter: `recordTableRead` from plugins/host
+   * with this export's `signal`, its progress shown in the dialog.
+   */
+  recordTableRead?: (opts: Pick<HostRecordOptions, 'split' | 'sink'>) => Promise<HostRecording>;
+}
+
+/** What `PluginExporter.prepare` found out before anything starts. */
+export interface PluginExportPlan {
+  /** Why this export cannot run here, shown instead of the Export button. */
+  unavailable?: string;
+  /** Shown before the writer starts, e.g. which format they will get. */
+  note?: string;
+  /** The file written this time, when it depends on the platform. */
+  extension?: string;
+  filterName?: string;
 }
 
 export interface PluginExporter {
@@ -182,6 +210,32 @@ export interface PluginExporter {
   /** Name of the file-dialog filter. Defaults to the label. */
   filterName?: string;
   export: (ctx: PluginDocumentContext) => Promise<Uint8Array | string>;
+  /** One or two sentences the export dialog shows under the label. */
+  description?: string;
+  descriptionKey?: string;
+  /**
+   * The export takes long enough to need the export dialog: core shows it
+   * with progress and Cancel, and keeps the file when the save prompt is
+   * cancelled, so the writer can save it again without redoing the work.
+   */
+  longRunning?: boolean;
+  /**
+   * The export records Table Read (`recordTableRead` in plugins/host). Implies
+   * `longRunning`; the dialog also says when the voices can't be recorded,
+   * when every line goes to a cloud provider, and how a voice download is going.
+   */
+  usesTableRead?: boolean;
+  /**
+   * Runs when the export dialog opens, before any work: say what the writer
+   * will get, or why it can't run here, before they spend time or paid voice
+   * usage on it. Implies `longRunning`.
+   */
+  prepare?: (ctx: PluginDocumentContext) => Promise<PluginExportPlan>;
+}
+
+/** Whether core runs this exporter in the export dialog rather than straight to the save prompt. */
+export function exporterNeedsDialog(exporter: PluginExporter): boolean {
+  return !!(exporter.longRunning || exporter.usesTableRead || exporter.prepare);
 }
 
 /** A report as a table: what the Reports dialog shows and exports. */

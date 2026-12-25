@@ -7,6 +7,7 @@ import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
+import { cleanStoryDate } from '../utils/characterAges';
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
@@ -79,6 +80,7 @@ interface ViewState extends PosturePreferences {
   tagsVisible?: boolean;
   authorsVisible?: boolean;
   structureBandsVisible?: boolean;
+  storyLinksVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -831,6 +833,11 @@ export interface CharacterProfile {
    * for SIOBHAN). Optional; absent means the voice reads the name as written.
    */
   pronunciation?: string;
+  /**
+   * When the character was born ("1994", "1994-06-12"), from which their age
+   * in each scene is worked out (utils/characterAges). Optional.
+   */
+  birthDate?: string;
 }
 
 /**
@@ -881,6 +888,8 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   const imageAlts = cleanAltMap(prof.imageAlts);
   if (Object.keys(imageAlts).length) fields.imageAlts = imageAlts;
   if (typeof prof.pronunciation === 'string' && prof.pronunciation.trim()) fields.pronunciation = prof.pronunciation.trim();
+  const birthDate = cleanStoryDate(prof.birthDate);
+  if (birthDate) fields.birthDate = birthDate;
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
@@ -1233,6 +1242,9 @@ interface EditorState {
   /** View → Highlights → Act and Sequence Colours (utils/structureBands). */
   structureBandsVisible: boolean;
   setStructureBandsVisible: (v: boolean) => void;
+  /** View → Highlights → Story Links (components/StoryLinks). */
+  storyLinksVisible: boolean;
+  setStoryLinksVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1241,12 +1253,13 @@ interface EditorState {
   sceneDetailsOpen: boolean;
   toggleSceneDetails: () => void;
   /**
-   * A request for Character Profiles or Location Profiles to show one record
-   * on one tab — from a name clicked in another panel. The panel takes it and
-   * clears it. `name` is a character key or a location name.
+   * A request for Character Profiles, Location Profiles or the Story Bible to
+   * show one record, on one tab — from a name clicked in another panel or in
+   * the script. The panel takes it and clears it. `name` is a character key, a
+   * location name or a Story Bible entry's id.
    */
-  profileFocus: { panel: 'characters' | 'locations'; name: string; tab?: string } | null;
-  setProfileFocus: (focus: { panel: 'characters' | 'locations'; name: string; tab?: string } | null) => void;
+  profileFocus: { panel: 'characters' | 'locations' | 'story-bible'; name: string; tab?: string } | null;
+  setProfileFocus: (focus: { panel: 'characters' | 'locations' | 'story-bible'; name: string; tab?: string } | null) => void;
   /** View → Panels → Dialogue Tuner: one character's lines, editable in one place. */
   dialogueTunerOpen: boolean;
   /** Open the tuner, on `character` when one is given. */
@@ -2131,6 +2144,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setAuthorsVisible: (v) => {
     saveViewState({ authorsVisible: v });
     set({ authorsVisible: v });
+  },
+  storyLinksVisible: _vs.storyLinksVisible ?? false,
+  setStoryLinksVisible: (v) => {
+    saveViewState({ storyLinksVisible: v });
+    set({ storyLinksVisible: v });
   },
   structureBandsVisible: _vs.structureBandsVisible ?? false,
   setStructureBandsVisible: (v) => {

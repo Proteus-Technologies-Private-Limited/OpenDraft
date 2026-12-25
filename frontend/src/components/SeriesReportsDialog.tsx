@@ -8,9 +8,11 @@ import { useTranslation } from 'react-i18next';
 import type { ScriptMeta, ScriptResponse } from '../services/api';
 import { SERIES_REPORTS, type Episode } from '../utils/seriesReports';
 import { savedTimingOptions } from '../utils/scriptTiming';
+import { useSeriesBible } from '../hooks/useSeriesBible';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 
 interface Props {
+  project: { id: string; shared?: unknown };
   projectName: string;
   /** The project's episodes in its order (utils/seriesReports, episodeScripts). */
   scripts: ScriptMeta[];
@@ -18,7 +20,7 @@ interface Props {
   onClose: () => void;
 }
 
-const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, readScript, onClose }) => {
+const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: opened, readScript, onClose }) => {
   const { t } = useTranslation(['projects']);
   // The episodes as they were when the dialog opened: the project list
   // refreshing in the background must not read every script again.
@@ -51,13 +53,14 @@ const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, re
     return () => { cancelled = true; };
   }, [scripts, readScript]);
 
+  const bible = useSeriesBible(project);
   const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.map((r) => ({
     key: r.id,
     label: r.label,
     description: r.description,
-    build: (part) => r.build(episodes ?? [], part),
+    build: (part) => r.build(episodes ?? [], bible?.entries, part),
     parts: r.parts ? () => r.parts!(episodes ?? []) : undefined,
-  })), [episodes]);
+  })), [episodes, bible]);
 
   return (
     <ReportBrowser

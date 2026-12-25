@@ -14,7 +14,7 @@ import {
   type ReportInput, type ReportPart, type ReportScene,
 } from './scriptReports';
 import { calendarDays, layOutSchedule, type ScheduledDay } from './shootingSchedule';
-import { findEpisodeScene } from './scheduleEpisodes';
+import { matchEpisodeScenes } from './scheduleEpisodes';
 import { savedReportInput } from './savedReportInput';
 import { episodeLabels, type Episode } from './seriesReports';
 import { characterKey } from './nodeText';
@@ -189,11 +189,15 @@ function seriesNeeds(episodes: Episode[]): PlacedNeed[] {
   const slots = schedules.map((days, i) => slotsOf(days, true, i));
   const needs = episodes.flatMap((episode, e) => {
     const elsewhere = new Map<number, Slot>();
-    schedules.forEach((days, host) => days.forEach((d) => Object.entries(d.day.episodeScenes ?? {}).forEach(([id, strip]) => {
-      const scene = strip.scriptId === episode.id ? findEpisodeScene(strip, scenes[e]) : null;
-      const slot = slots[host].get(id);
-      if (scene && slot && !elsewhere.has(scenes[e].indexOf(scene))) elsewhere.set(scenes[e].indexOf(scene), slot);
-    })));
+    schedules.forEach((days, host) => {
+      if (!episode.id) return;
+      matchEpisodeScenes(days.map((d) => d.day), { scriptId: episode.id, scenes: scenes[e] }).forEach((match, id) => {
+        const slot = slots[host].get(id);
+        if (!slot || !('scene' in match)) return;
+        const at = scenes[e].indexOf(match.scene);
+        if (!elsewhere.has(at)) elsewhere.set(at, slot);
+      });
+    });
     return needsOf(inputs[e]).map((n): PlacedNeed => ({
       ...n, episode: labels[e], slot: (n.scene.uid ? slots[e].get(n.scene.uid) : undefined) ?? elsewhere.get(n.scene.index),
     }));

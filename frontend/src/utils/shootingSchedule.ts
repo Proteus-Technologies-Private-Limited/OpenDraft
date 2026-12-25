@@ -61,6 +61,10 @@ export interface EpisodeScene {
   timeOfDay: string;
   eighths: number;
   cast: string[];
+  /** Other scenes of the script had its heading too, so the heading alone does not say which scene it is. */
+  repeated?: true;
+  /** The script changed and the scene could be one of several there: this is what was last known of it. */
+  check?: true;
   /** The scene was not in the script when it was last read. */
   gone?: true;
 }
@@ -98,6 +102,8 @@ function readEpisodeScene(raw: unknown): EpisodeScene | null {
     prefix: str(s.prefix), location: str(s.location), timeOfDay: str(s.timeOfDay),
     eighths: typeof s.eighths === 'number' && s.eighths > 0 ? Math.round(s.eighths) : 1,
     cast: Array.isArray(s.cast) ? s.cast.filter((c): c is string => typeof c === 'string' && !!c) : [],
+    ...(s.repeated === true ? { repeated: true as const } : {}),
+    ...(s.check === true ? { check: true as const } : {}),
     ...(s.gone === true ? { gone: true as const } : {}),
   };
 }
@@ -234,6 +240,8 @@ export interface ScheduleScene {
   episode?: string;
   /** That episode's script. */
   scriptId?: string;
+  /** Another episode's scene that may no longer read so there, for someone to check (EpisodeScene.check). */
+  check?: true;
 }
 
 /** A scene's number, with its episode when it is from another script. */
@@ -280,6 +288,7 @@ export function layOutSchedule(days: ShootDay[], scenes: ScheduleScene[]): { day
 const episodeStrip = (s: EpisodeScene): ScheduleScene => ({
   uid: null, number: s.number, heading: s.heading, location: s.location, timeOfDay: s.timeOfDay,
   prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode, scriptId: s.scriptId,
+  ...(s.check ? { check: true as const } : {}),
 });
 
 /**

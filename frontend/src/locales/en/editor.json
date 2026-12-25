@@ -114,6 +114,8 @@
     "capitalizeWords": "Capitalize Each Word",
     "font": "Font...",
     "sceneProperties": "Scene Properties...",
+    "aboutStoryElement": "About {{name}}…",
+    "storyElement": "Show Story Element",
     "character": "Character",
     "characterProfile": "Character Profile...",
     "renameCharacter": "Rename Character...",

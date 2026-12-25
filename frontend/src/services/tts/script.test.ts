@@ -204,3 +204,18 @@ describe('wordRanges', () => {
     expect(w[1].weight).toBeGreaterThan(w[0].weight);
   });
 });
+
+describe('sceneHeadingTitles', () => {
+  it('numbers scenes exactly as buildReadLines does, skipping headings inside an AV block', async () => {
+    const { sceneHeadingTitles } = await import('./script');
+    const av = { type: 'avBlock', content: [{ type: 'avRow', content: [
+      { type: 'avCell', content: [block('sceneHeading', 'INT. STUDIO - DAY')] },
+      { type: 'avCell', content: [block('action', 'Presenter waves.')] },
+    ] }] };
+    const d = pmDoc(doc(block('sceneHeading', 'INT. KITCHEN - NIGHT'), block('action', 'Rain.'), av, block('sceneHeading', 'EXT. STREET - DAY'), block('action', 'Empty.')));
+    const titles = sceneHeadingTitles(d);
+    expect(titles).toEqual(['INT. KITCHEN - NIGHT', 'EXT. STREET - DAY']);
+    const lines = buildReadLines(d, ALL);
+    for (const l of lines.filter((x) => x.kind === 'sceneHeading')) expect(titles[l.sceneIndex]).toBe(l.text);
+  });
+});

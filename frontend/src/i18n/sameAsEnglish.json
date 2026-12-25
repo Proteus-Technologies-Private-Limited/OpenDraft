@@ -148,7 +148,6 @@
     "messages:reports.cast.columns.description",
     "messages:reports.count.note_other",
     "messages:reports.dayOutOfDays.columns.total",
-    "messages:reports.departments.names.production",
     "messages:reports.locations.columns.intExt",
     "messages:reports.notes.columns.date",
     "messages:reports.scenes.columns.intExt",
@@ -237,7 +236,7 @@
     "story:scriptProfile.genres.western",
     "story:scriptProfile.genresGroup",
     "story:scriptProfile.pace.standard.label",
-    "story:storyBible.kinds.culture",
+    "story:storyBible.kinds.secret",
     "story:storyMap.pages",
     "story:storyMap.pagesTotal",
     "story:synopsis.auto",
@@ -283,7 +282,6 @@
     "tools:goals.sprint.minutes_other",
     "tools:goals.sprint.title",
     "tools:goals.summary.pages_other",
-    "tools:narration.pause",
     "tools:pdfSecurity.protection",
     "tools:renameCharacter.mentionCount_other",
     "tools:sides.modes.sides",
@@ -302,11 +300,15 @@
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
+    "tools:serial.site",
     "story:storyBible.kinds.culture",
     "tools:narration.pause",
+    "tools:kdpAi.images",
     "tools:budget.accountColumn",
     "tools:budget.total",
-    "tools:budget.section.production"
+    "tools:budget.section.production",
+    "tools:budget.view.budget",
+    "messages:reports.departments.names.production"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -384,12 +386,14 @@
     "tools:authorship.minutes",
     "tools:authorship.row.checkIns",
     "tools:goals.sprint.title",
+    "tools:serial.site",
     "tools:sides.modes.sides",
     "tools:sides.tag",
     "tools:statistics.timing.total",
     "tools:budget.total",
     "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:budget.subtotal",
+    "tools:budget.namedPercent"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",
@@ -422,10 +426,12 @@
     "tools:sides.modes.sides"
   ],
   "hi": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "ur": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "mr": [
     "addons:assistant.settings.addressExamples",
@@ -435,7 +441,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "gu": [
     "addons:assistant.settings.addressExamples",
@@ -444,17 +451,20 @@
     "settings:auth.emailPlaceholder",
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "te": [
     "collab:login.emailPlaceholder",
     "common:altText.short",
     "settings:auth.emailPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "ta": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "pa": [
     "addons:assistant.settings.addressExamples",
@@ -466,7 +476,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "ml": [
     "addons:assistant.settings.addressExamples",
@@ -476,7 +487,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "kn": [
     "addons:assistant.settings.addressExamples",
@@ -486,17 +498,26 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "bn": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "or": [
     "collab:login.emailPlaceholder",
     "common:altText.short",
-    "settings:auth.emailPlaceholder"
+    "settings:auth.emailPlaceholder",
+    "tools:budget.namedPercent"
   ],
   "ru": [
     "dialogs:dubbing.dropFrame"
+  ],
+  "fa": [
+    "tools:budget.namedPercent"
+  ],
+  "ar": [
+    "tools:budget.namedPercent"
   ]
 }

@@ -14,12 +14,13 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import BookDetailsDialog from './BookDetailsDialog';
+import PrintCheckDialog, { type PrintCheckFile } from './PrintCheckDialog';
 import { showToast } from './Toast';
 import {
   CHAPTER_STYLES, bookLanguage, SCENE_ORNAMENTS, scriptToBook, type BookLayout, type BookMatter, type ChapterStyle, type SceneOrnament,
 } from '../utils/bookModel';
 import { BOOK_MATTER_KEY, readBookMatter } from '../utils/bookMatter';
-import { TRIM_SIZES } from '../utils/bookPdf';
+import { KDP_MAX_PAGES, KDP_MIN_PAGES, LARGE_PRINT_BOOK_PT, TRIM_SIZES, type TrimSize } from '../utils/bookPdf';
 import { pluginRegistry } from '../plugins/registry';
 import { titlePageEntries } from '../utils/fountainExporter';
 import { bookDetailProblems, readBookDetails } from '../utils/bookDetails';
@@ -27,11 +28,11 @@ import { writerLanguage } from '../utils/documentLanguage';
 
 type Format = 'epub' | 'pdf';
 
-interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean }
+interface Remembered extends BookLayout { format: Format; trim: string; rectoChapters: boolean; largePrint: boolean; checkPrint: boolean }
 
 const LAYOUT_KEY = 'opendraft-book-export';
 const DEFAULTS: Remembered = {
-  format: 'pdf', trim: '5.5x8.5', rectoChapters: true,
+  format: 'pdf', trim: '5.5x8.5', rectoChapters: true, largePrint: false, checkPrint: true,
   chapterStyle: 'classic', ornament: 'asterisks', dropCaps: true, contents: true,
 };
 
@@ -60,6 +61,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
   const [matter, setMatter] = useState<BookMatter>(initialMatter);
   const [busy, setBusy] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  /** The book just exported, on its way to the print checks. */
+  const [exported, setExported] = useState<PrintCheckFile | null>(null);
   const detailsNeedFixing = Object.keys(bookDetailProblems(readBookDetails())).length > 0;
   const set = <K extends keyof Remembered>(key: K, value: Remembered[K]) => setOpts((o) => ({ ...o, [key]: value }));
   const chapters = book.sections.filter((s) => s.kind === 'chapter' && s.title).length;
@@ -101,10 +104,20 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       } else {
         const { bookToPdf } = await import('../utils/bookPdf');
         const trim = TRIM_SIZES.find((s) => s.id === opts.trim) ?? TRIM_SIZES[0];
+        let pages = 0;
         const bytes = await bookToPdf(book, {
-          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, language,
+          trim, layout, matter, labels, rectoChapters: opts.rectoChapters, largePrint: opts.largePrint, language,
+          onPageCount: (n) => { pages = n; },
         });
-        await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+        const saved = await saveFile(bytes, `${name}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
+        if (saved && opts.checkPrint) {
+          setExported({ name: `${name}.pdf`, bytes: bytes.buffer as ArrayBuffer });
+          return;
+        }
+        // The check says so itself. An error toast, so it stays until it has been read.
+        if (saved && pages > KDP_MAX_PAGES) {
+          showToast(t('bookExport.tooLong', { total: pages, service: 'KDP', min: KDP_MIN_PAGES, max: KDP_MAX_PAGES }), 'error');
+        }
       }
       onClose();
     } catch (err) {
@@ -117,6 +130,12 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
     }
   };
 
+  const trimOption = (s: TrimSize) => (
+    <option key={s.id} value={s.id}>
+      {t('bookExport.trimInches', { width: s.width, height: s.height })}{s.name ? ` (${s.name})` : ''}
+    </option>
+  );
+
   const textArea = (key: keyof BookMatter, rows: number) => (
     <label className="book-export-text">
       <span>{t(`bookExport.${key}`)}</span>
@@ -128,6 +147,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
       />
     </label>
   );
+
+  if (exported) return <PrintCheckDialog file={exported} onClose={onClose} />;
 
   return (<>
     <ModalOverlay className="dialog-overlay" onClick={close}>
@@ -157,9 +178,8 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
             <label className="pdf-export-field">
               <span>{t('bookExport.trimSize')}</span>
               <Select aria-label={t('bookExport.trimSize')} value={opts.trim} onChange={(e) => set('trim', e.target.value)}>
-                {TRIM_SIZES.map((s) => (
-                  <option key={s.id} value={s.id}>{t('bookExport.trimInches', { width: s.width, height: s.height })}</option>
-                ))}
+                <optgroup label={t('bookExport.trimCommon')}>{TRIM_SIZES.filter((s) => s.common).map(trimOption)}</optgroup>
+                <optgroup label={t('bookExport.trimOther')}>{TRIM_SIZES.filter((s) => !s.common).map(trimOption)}</optgroup>
               </Select>
             </label>
           )}
@@ -191,6 +211,23 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
                 <span>{t('bookExport.rectoChapters')}</span>
               </label>
             )}
+            {opts.format === 'pdf' && (
+              <label className="pdf-export-check">
+                <input
+                  type="checkbox"
+                  checked={opts.largePrint}
+                  aria-describedby="book-export-hint"
+                  onChange={(e) => set('largePrint', e.target.checked)}
+                />
+                <span>{t('bookExport.largePrint', { size: LARGE_PRINT_BOOK_PT })}</span>
+              </label>
+            )}
+            {opts.format === 'pdf' && (
+              <label className="pdf-export-check">
+                <input type="checkbox" checked={opts.checkPrint} onChange={(e) => set('checkPrint', e.target.checked)} />
+                <span>{t('printCheck.afterExport')}</span>
+              </label>
+            )}
           </div>
 
           {textArea('copyright', 2)}
@@ -203,7 +240,11 @@ const PublishBookDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
           </div>
           {opts.format === 'epub' && detailsNeedFixing && <p className="dialog-error">{t('bookDetails.leftOut')}</p>}
 
-          <p className="pdf-export-hint">{t(opts.format === 'pdf' ? 'bookExport.pdfHint' : 'bookExport.epubHint')}</p>
+          <p className="pdf-export-hint" id="book-export-hint">
+            {opts.format === 'pdf' && opts.largePrint
+              ? t('bookExport.largePrintHint', { size: LARGE_PRINT_BOOK_PT })
+              : t(opts.format === 'pdf' ? 'bookExport.pdfHint' : 'bookExport.epubHint')}
+          </p>
         </div>
         <div className="dialog-actions">
           <button onClick={close}>{t('common:cancel')}</button>

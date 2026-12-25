@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { budgetForScript, lineQuantity, newBudgetLine, startingBudget, type Budget, type BudgetLine } from './budget';
+import { budgetCashFlow, type CashFlow } from './budgetCashFlow';
+import { savedBudget } from './budgetCompare';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { scheduleScenes, reportToCsv } from './scriptReports';
 import { savedReportInput } from './savedReportInput';
@@ -97,6 +99,35 @@ describe('days of a block shot on one schedule', () => {
     expect(ownEpisodeDays(guest('one'), [both]).shoot).toBe(0);
     // On two others' schedules and not its own: the first one's.
     expect(ownEpisodeDays(two, [guest('one'), guest('zero')]).shoot).toBe(1);
+  });
+
+  it('takes a scene it cannot tell from its episode’s others for a different one', () => {
+    const own = read(episode('two', TWO, PAYS, [{ ...newShootDay(), sceneIds: ['KITCHEN-uid'] }]));
+    const [id] = Object.keys(block[0].episodeScenes!);
+    const unsure = block.map((d) => (d.episodeScenes ? { ...d, episodeScenes: { [id]: { ...d.episodeScenes[id], uid: null, eighths: 99, repeated: true as const } } } : d));
+    expect(ownEpisodeDays(own, [read(episode('one', ONE, PAYS, unsure))]).shoot).toBeGreaterThan(1);
+  });
+
+  it('spreads the cash flow over the episode’s own dates, on whichever schedule they are', () => {
+    // Episode two is on the Monday of the second week, on episode one's schedule.
+    const dated = read(episode('one', ONE, PAYS, [{ ...newShootDay(), date: '2027-03-01' }, { ...block[0], date: '2027-03-08' }]));
+    const crew = { rate: 1000, follows: 'shoot' as const };
+    const flowOf = (script: typeof one, others: Array<typeof one>) => budgetCashFlow(
+      budgetWith({ camera: [crew] }, { prepWeeks: 0, postWeeks: 0 }), ownEpisodeDays(script, others)) as CashFlow;
+    const [first, second] = [flowOf(dated, [two]), flowOf(two, [dated])];
+    expect(first.weeks.map((w) => w.monday)).toEqual(['2027-03-01', '2027-03-08']);
+    expect(first.byWeek[0]).toBe(1000);
+    expect(second.weeks.map((w) => w.monday)).toEqual(['2027-03-08']);
+    expect(first.byWeek[1] + second.byWeek[0]).toBeCloseTo(1000);
+    // Two units on one date are one day of the cash flow too.
+    const units = [{ ...newShootDay(), date: '2027-03-01' }, { ...newShootDay('2nd Unit'), date: '2027-03-01' }, { ...newShootDay(), date: '2027-03-08' }];
+    expect(flowOf({ ...one, days: units }, []).byWeek).toEqual([1000, 1000]);
+  });
+
+  it('compares with another episode by the days it shares', () => {
+    const content = episode('two', TWO, PAYS).doc as Record<string, unknown>;
+    expect(savedBudget(content, 'two', { scriptId: 'two', others: [one] })!.days.shoot).toBe(second.shoot);
+    expect(savedBudget(content, 'two')!.days.shoot).toBe(0);
   });
 
   it('dates what it counts, so the dates add up to the days', () => {

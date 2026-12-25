@@ -58,7 +58,9 @@ function withoutRepeats(schedules: Map<string, ScheduledDay[]>): Map<string, Sch
   const keyed = (d: ScheduledDay, host: string) => d.strips.flatMap((strip) => {
     if (strip.kind !== 'scene') return [];
     const { id, scene } = strip;
-    const uid = scene.uid ?? d.day.episodeScenes?.[id]?.uid ?? `${scene.number} ${scene.heading}`;
+    const copy = d.day.episodeScenes?.[id];
+    // One of several with its heading, or one to be checked, cannot be told from the others, so it is no repeat.
+    const uid = scene.uid ?? copy?.uid ?? (copy?.repeated || copy?.check ? id : `${scene.number} ${scene.heading}`);
     const owner = ownerOf(scene, host, schedules);
     return [{ scene, owner, key: [owner, uid].join('\u0000') }];
   });

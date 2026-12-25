@@ -8,34 +8,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
-import { isFigure, reportCellText, type ReportPart } from '../utils/scriptReports';
+import type { ReportPart } from '../utils/scriptReports';
+import { ReportTableView } from './ReportTableView';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
-import { toLoadableUrl } from '../utils/imageAsset';
-
-/** A row's picture in the preview, loaded the way the PDF loads it. */
-const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
-  // The picture as a blob URL (the asset endpoint needs a token), let go when the row goes.
-  const [loaded, setLoaded] = useState<{ url: string; src: string | null } | null>(null);
-  useEffect(() => {
-    if (!url) return;
-    let cancelled = false;
-    let revoke = () => {};
-    toLoadableUrl(url)
-      .then((picture) => {
-        if (cancelled) { picture?.revoke(); return; }
-        revoke = picture?.revoke ?? revoke;
-        setLoaded({ url, src: picture?.url ?? null });
-      })
-      .catch((err) => {
-        console.warn('[reports] could not load a picture for the preview', err);
-        if (!cancelled) setLoaded({ url, src: null });
-      });
-    return () => { cancelled = true; revoke(); };
-  }, [url]);
-  const src = loaded && loaded.url === url ? loaded.src : null;
-  return <td className="reports-thumb">{src && <img src={src} alt="" />}</td>;
-};
 
 export interface ReportChoice {
   key: string;
@@ -61,9 +37,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** Rows drawn in the preview. The export always carries every row. */
-const PREVIEW_ROWS = 300;
-
 const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, pending, notice, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const [selected, setSelected] = useState(initial);
@@ -73,10 +46,16 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const parts = useMemo(
-    () => (pending ? [] : choices.find((c) => c.key === selected)?.parts?.() ?? []),
-    [choices, selected, pending],
-  );
+  const parts = useMemo(() => {
+    if (pending) return [];
+    try {
+      return choices.find((c) => c.key === selected)?.parts?.() ?? [];
+    } catch (err) {
+      // Building the report meets the same trouble, and says so in place of the table.
+      console.warn('[reports] could not list the parts of the report', err);
+      return [];
+    }
+  }, [choices, selected, pending]);
   const part = parts.some((p) => p.id === chosen[selected]) ? chosen[selected] : '';
 
   useEffect(() => {
@@ -169,28 +148,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
             {ready && (
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}
-                <div className="reports-table-wrap">
-                  <table className="reports-table">
-                    <thead>
-                      <tr>
-                        {table.rowImages && <th className="reports-thumb" aria-label={t('reports.picture')} />}
-                        {table.columns.map((c, i) => <th key={i}>{c}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
-                        <tr key={r}>
-                          {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
-                          {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v)}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {table.rows.length === 0 && <p className="reports-empty">{t('reports.empty')}</p>}
-                  {table.rows.length > PREVIEW_ROWS && (
-                    <p className="reports-empty">{t('reports.previewLimit', { shown: PREVIEW_ROWS, total: table.rows.length })}</p>
-                  )}
-                </div>
+                <ReportTableView table={table} />
               </>
             )}
           </div>

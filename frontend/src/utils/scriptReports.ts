@@ -15,17 +15,23 @@ import { isNonPrintingType } from './nonPrinting';
 import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
+import { formatList } from '../i18n/format';
 import { noteAnchors } from './noteAnchors';
+import { isReaderNote, isReaderReply } from './noteThreads';
 import type { HealthFinding } from './scriptHealth';
 import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { scheduleConflictsReport } from './scheduleConflicts';
+import type { ProductionContact } from './productionContacts';
 import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { cashFlowTable } from './budgetCashFlow';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
+import { characterAgesReport } from './characterAgesReport';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
@@ -41,6 +47,7 @@ import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import type { SceneFieldSetup } from './sceneStatus';
+import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
 
 export { cueName };
 
@@ -60,6 +67,8 @@ export interface ReportInput {
   healthDialogueChecks?: boolean;
   /** The shoot days, for the shooting schedule. Absent reads as none. */
   shootingSchedule?: ShootDay[];
+  /** Cast and crew with the dates they can work, for schedule conflicts. Absent reads as none. */
+  productionContacts?: ProductionContact[];
   /** The production budget; absent or null reads as an empty one. */
   budget?: Budget | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
@@ -67,6 +76,8 @@ export interface ReportInput {
   otherEpisodes?: SeriesScript[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
+  /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
+  knowledge?: KnowledgeGroup[];
   /** The script's title, to tell its scenes from other episodes' on the schedule. */
   title?: string;
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
@@ -97,7 +108,8 @@ export interface ReportNote {
   resolved?: boolean;
   resolvedBy?: string;
   resolvedAt?: string;
-  replies?: Array<{ author?: string; content?: string; createdAt?: string }>;
+  replies?: Array<{ author?: string; content?: string; createdAt?: string; readerFeedbackId?: string }>;
+  readerFeedbackIds?: string[];
 }
 
 export interface BuiltInReport {
@@ -572,6 +584,15 @@ export function scheduleReport(input: ReportInput): ReportTable {
   };
 }
 
+/** What a report on the schedule says while there are no shoot days: where to plan them. */
+const noScheduleText = () => t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') });
+
+function conflictsReport(input: ReportInput): ReportTable {
+  const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const table = scheduleConflictsReport(days, input.productionContacts ?? []);
+  return days.length ? table : { ...table, summary: noScheduleText() };
+}
+
 /** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
 function dayOutOfDaysReport(input: ReportInput): ReportTable {
   // Two units on one date are one day of a person's work.
@@ -584,7 +605,7 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const people = dayOutOfDays(days.map((group) => new Set(group.flatMap((d) => d.scenes.flatMap((scene) => scene.cast)))));
   const empty = days.filter((group) => group.every((d) => d.scenes.length === 0)).length;
   const summary = days.length === 0
-    ? t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') })
+    ? noScheduleText()
     : [
       t('messages:reports.dayOutOfDays.summary', { cast: plural(people.length, 'castMember'), days: plural(days.length, 'shootDay') }),
       ...(empty ? [plural(empty, 'emptyDay')] : []),
@@ -663,8 +684,9 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     if (n && !people.has(n.toLowerCase())) people.set(n.toLowerCase(), n);
   };
   for (const n of notes) {
-    add(n.author); add(n.assignee); add(n.resolvedBy);
-    for (const r of repliesOf(n)) add(r.author);
+    if (!isReaderNote(n)) add(n.author);
+    add(n.assignee); add(n.resolvedBy);
+    for (const r of repliesOf(n)) if (!isReaderReply(r)) add(r.author);
   }
   return (text) => text.replace(/@(\S+)/g, (token, word: string) => {
     const trimmed = word.replace(/[.,;:!?)]+$/, '');
@@ -675,6 +697,10 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     return token;
   });
 }
+
+/** Who wrote it, marked when that is only the name a reader of a shared copy gave. */
+const writtenBy = (author: string | undefined, reader: boolean) =>
+  [author, reader && t('collab:notes.readerBadge')].filter(Boolean).join(' · ');
 
 /** A date as a report prints it: the day, which sorts as text. */
 const reportDate = (iso: string | undefined) => (iso ?? '').slice(0, 10);
@@ -728,10 +754,10 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
         : t('messages:reports.notes.resolved');
       if (note.resolvedAt) status = t('messages:reports.notes.resolvedAt', { status, date: reportDate(note.resolvedAt) });
     }
-    rows.push([String(n), entry.scene, entry.on, note.author ?? '', text(note.content), status, note.assignee ?? '', reportDate(note.createdAt)]);
+    rows.push([String(n), entry.scene, entry.on, writtenBy(note.author, isReaderNote(note)), text(note.content), status, note.assignee ?? '', reportDate(note.createdAt)]);
     repliesOf(note).forEach((r, k) => {
       replyCount++;
-      rows.push([`${n}.${k + 1}`, '', '', r.author ?? '', text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
+      rows.push([`${n}.${k + 1}`, '', '', writtenBy(r.author, isReaderReply(r)), text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
     });
   });
 
@@ -755,7 +781,7 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -778,20 +804,27 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
+  { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: (input) => knowledgeReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
+  { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
+  {
+    id: 'budget-cash-flow', get label() { return t('tools:budget.cashFlowTitle'); }, get description() { return t('tools:budget.cashFlowDescription'); },
+    build: (input) => cashFlowTable(input.budget ?? startingBudget(), daysOf(input)),
+  },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
+  { id: 'character-ages', get label() { return t('messages:reports.characterAges.label'); }, get description() { return t('messages:reports.characterAges.description'); }, build: (input) => characterAgesReport(input) },
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
