@@ -484,6 +484,23 @@
         "scene": "Scene",
         "follows": "Follows"
       }
+    },
+    "contributions": {
+      "label": "Writer Contributions",
+      "description": "How much of the script comes from each writer’s draft, by writer, scene or character",
+      "summary": "Words counted: {{words}}, without character names. A word count, not a decision on credit.",
+      "writerOf": "Writer of {{draft}}",
+      "beforeFirst": "Before the first scene",
+      "columns": {
+        "startedBy": "First written by",
+        "writer": "Writer",
+        "share": "Share",
+        "dialogue": "Dialogue words",
+        "dialogueShare": "Share of dialogue",
+        "other": "Other words",
+        "scenes": "Scenes started",
+        "characters": "Characters introduced"
+      }
     }
   },
   "backup": {

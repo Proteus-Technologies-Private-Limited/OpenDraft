@@ -303,11 +303,29 @@
         <tr id="episodes"><td>Episodes</td><td>Every episode of a <a href="formatting.html#episode-markers">Vertical Series</a>: its estimated running time, its hooks and how far into the episode each one lands, and whether it is free or behind the paywall. The summary counts the episodes, those with no hook marked, and those free before the paywall. Listed only for scripts in the Vertical Series format or with hooks or a paywall marked</td></tr>
         <tr><td>Element Report</td><td>Every element of the script in order &mdash; headings, action, cues, dialogue and the rest &mdash; numbered, with its scene, its type and its text. When the script&rsquo;s format numbers elements (a podcast&rsquo;s lines, a comic&rsquo;s panels), their element numbers are in a column of their own. In a two-column AV script each paragraph, cue and line of a row is listed on its own, video before audio. The summary counts each type</td></tr>
         <tr><td>Text Report</td><td>Each scene&rsquo;s text in reading order, one row per scene with its number, heading and word count, ready to paste into a translation or subtitling sheet. Anything before the first scene heading comes first, without a number. Pending suggestions are left out, so the text is the script as it prints</td></tr>
+        <tr><td>Writer Contributions</td><td>How much of the script comes from each writer&rsquo;s draft: words, dialogue, scenes started and characters introduced, by writer, scene or character. See <a href="#writer-contributions">Writer Contributions</a></td></tr>
         <tr><td>Notes Report</td><td>Every <a href="script-notes.html">note</a> in script order: its scene, the text it is on, who wrote it, the note, whether it is open or resolved (and by whom), who it is assigned to and when it was written. Each reply is a row under its note, numbered 1.1, 1.2&hellip;. General notes come after the script notes.</td></tr>
         <tr><td>Open Notes</td><td>The same, for only the notes not yet resolved: what is still to do</td></tr>
       </tbody>
     </table>
     <p>The CSV opens in Excel, Numbers and Google Sheets with accented names intact. Plugins can add reports of their own to the list.</p>
+
+    <h3 id="writer-contributions">Writer Contributions</h3>
+    <p>When more than one writer has worked on a script, this report shows how much of it, as it stands now, comes from each of them. Use it when you take over another writer&rsquo;s script, or to prepare for a discussion about credit.</p>
+    <ol>
+      <li>In <strong>Tools &gt; Analytics &gt; Reports&hellip;</strong>, pick <strong>Writer Contributions</strong>.</li>
+      <li>Use <strong>Add an earlier draft&hellip;</strong> for each draft to compare: a check-in of this script, one of its <a href="version-history.html#drafts">drafts</a>, or another script in the project. If a writer&rsquo;s draft is a file, import it into the project first.</li>
+      <li>Put the drafts in order, oldest first, with the arrows, and type who wrote each one. <strong>The script now</strong> is whoever wrote what is new since the last draft in the list. Give two drafts the same name to count them together.</li>
+      <li>Choose <strong>By writer</strong>, <strong>By scene</strong> or <strong>By character</strong>. An export has the view you are looking at.</li>
+    </ol>
+    <p>How it counts:</p>
+    <ul>
+      <li>Each line is followed back through the drafts, also when it was edited, moved, or cut and put back. Every word counts for the draft it first appeared in on that line. A change of capitals or punctuation does not make a word new.</li>
+      <li>A line rewritten until fewer than half of its words are left is a new line.</li>
+      <li>Names above dialogue, the title page, notes in the script and pending suggestions are not counted.</li>
+      <li>A scene was started by the writer whose draft first had its heading, and a character introduced by the writer whose draft first gave them a line. A renamed character counts as new.</li>
+    </ul>
+    <p>It is a count of words. It does not weigh structure, story or character the way a credit arbitration does, and it decides nothing about credit. The list of drafts and names is remembered on this device for each script, and nothing is sent anywhere. For text typed together in a live session, see <a href="collaboration.html#who-wrote-what">Who Wrote What</a>.</p>
 
     <h2 id="breakdown-sheets">Breakdown Sheets</h2>
     <p><strong>File &gt; Export &gt; Story and Production &gt; Breakdown Sheets&hellip;</strong> saves a PDF with a page for every scene, as a production breaks a script down: the scene&rsquo;s number and heading, interior or exterior, location, time of day, length in eighths of a page and estimated screen time, its synopsis and its <a href="scene-details.html">setting note</a>; then the cast &mdash; speakers first, then those there without a line (listed in Scene Details, tagged as Cast, or named in the action, as the Cast Report finds them) &mdash; with the costumes each wears in the scene and when a change happens; then everything <a href="tags.html">tagged</a> in the scene, category by category, in the order of your tag categories. A scene with nothing tagged says so. The pages use the script&rsquo;s typeface and paper, without its header and footer.</p>

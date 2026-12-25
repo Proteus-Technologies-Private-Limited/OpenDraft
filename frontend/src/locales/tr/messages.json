@@ -484,6 +484,23 @@
         "scene": "Sahne",
         "follows": "Önceki sahne"
       }
+    },
+    "contributions": {
+      "label": "Yazar Katkıları",
+      "description": "Senaryonun ne kadarının hangi yazarın taslağından geldiği; yazara, sahneye veya karaktere göre",
+      "summary": "Sayılan kelime: {{words}}, karakter adları hariç. Bu bir kelime sayımıdır, jenerik kararı değildir.",
+      "writerOf": "{{draft}} yazarı",
+      "beforeFirst": "İlk sahneden önce",
+      "columns": {
+        "startedBy": "İlk yazan",
+        "writer": "Yazar",
+        "share": "Pay",
+        "dialogue": "Diyalog kelimeleri",
+        "dialogueShare": "Diyalog payı",
+        "other": "Diğer kelimeler",
+        "scenes": "Başlattığı sahneler",
+        "characters": "Tanıttığı karakterler"
+      }
     }
   },
   "backup": {

@@ -499,6 +499,23 @@
         "scene": "Escena",
         "follows": "Sigue a"
       }
+    },
+    "contributions": {
+      "label": "Contribución de cada guionista",
+      "description": "Qué parte del guion procede del borrador de cada guionista, por guionista, escena o personaje",
+      "summary": "Palabras contadas: {{words}}, sin los nombres de personajes. Es un recuento de palabras, no una decisión sobre los créditos.",
+      "writerOf": "Guionista de {{draft}}",
+      "beforeFirst": "Antes de la primera escena",
+      "columns": {
+        "startedBy": "Escrito primero por",
+        "writer": "Guionista",
+        "share": "Parte",
+        "dialogue": "Palabras de diálogo",
+        "dialogueShare": "Parte del diálogo",
+        "other": "Otras palabras",
+        "scenes": "Escenas iniciadas",
+        "characters": "Personajes presentados"
+      }
     }
   },
   "backup": {

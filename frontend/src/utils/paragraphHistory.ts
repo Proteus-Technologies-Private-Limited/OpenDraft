@@ -349,6 +349,11 @@ export function lineHistories(current: JSONContent) {
       return line ? historyOf(line) : null;
     },
 
+    /** The text of that block in every draft that has it, newest first: draft 0
+     *  is the script now, 1 the first checkpoint added. */
+    texts: (index: number): Array<{ draft: number; text: string }> =>
+      (drafts[0][index]?.seen ?? []).map(({ draft, text }) => ({ draft, text })),
+
     /** What was cut, the most recent cut first, in script order within one. */
     cuts: (): CutPassage[] => {
       const passages: Line[][] = [];

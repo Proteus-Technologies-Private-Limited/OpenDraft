@@ -200,7 +200,8 @@
     "previewLimit": "Se muestran {{shown}} de {{total}} filas; la exportación las incluye todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagen"
+    "picture": "Imagen",
+    "building": "Preparando el informe…"
   },
   "pdfExport": {
     "untitledScene": "Escena sin título",
@@ -1179,5 +1180,21 @@
       "listening": "Has escuchado {{title}}.",
       "end": "Fin."
     }
+  },
+  "contributions": {
+    "intro": "Indica los borradores anteriores, del más antiguo al más reciente, y quién escribió cada uno. Cada palabra del guion cuenta para el borrador en el que apareció primero.",
+    "now": "El guion actual",
+    "earlier": "Mover {{draft}} antes",
+    "later": "Mover {{draft}} después",
+    "remove": "Quitar {{draft}}",
+    "add": "Añadir un borrador anterior…",
+    "noSources": "No hay borradores anteriores que añadir",
+    "show": "Mostrar",
+    "byWriter": "Por guionista",
+    "byScene": "Por escena",
+    "byCharacter": "Por personaje",
+    "scripts": "Otros guiones del proyecto",
+    "listFailed": "No se pudieron listar algunos borradores anteriores.",
+    "unreadable": "No se pudo leer «{{draft}}». Quítalo de la lista o inténtalo de nuevo."
   }
 }

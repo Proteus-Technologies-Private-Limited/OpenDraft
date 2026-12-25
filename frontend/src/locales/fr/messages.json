@@ -499,6 +499,23 @@
         "scene": "Scène",
         "follows": "Après"
       }
+    },
+    "contributions": {
+      "label": "Contributions des scénaristes",
+      "description": "La part du scénario qui vient de la version de chaque scénariste, par scénariste, scène ou personnage",
+      "summary": "Mots comptés : {{words}}, sans les noms de personnages. Un décompte de mots, pas une décision sur les crédits.",
+      "writerOf": "Auteur de {{draft}}",
+      "beforeFirst": "Avant la première scène",
+      "columns": {
+        "startedBy": "Écrit d’abord par",
+        "writer": "Scénariste",
+        "share": "Part",
+        "dialogue": "Mots de dialogue",
+        "dialogueShare": "Part des dialogues",
+        "other": "Autres mots",
+        "scenes": "Scènes créées",
+        "characters": "Personnages introduits"
+      }
     }
   },
   "backup": {

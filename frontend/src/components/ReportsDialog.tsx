@@ -4,8 +4,8 @@
  * The built-in production reports (utils/scriptReports) and any a plugin
  * registers, for the open script, in the shared ReportBrowser.
  */
-import React, { useMemo } from 'react';
-import type { Editor } from '@tiptap/react';
+import React, { useMemo, useState } from 'react';
+import type { Editor, JSONContent } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -16,6 +16,7 @@ import { accessibilityHealthOptions } from '../utils/accessibilityInput';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+import { useWriterContributions } from '../hooks/useWriterContributions';
 
 interface Props {
   editor: Editor | null;
@@ -26,9 +27,12 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
-  const choices = useMemo<ReportChoice[]>(() => {
-    const editorDoc = editor?.state.doc;
-    const doc = editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] };
+  // The script as it was when the dialog opened, so every report reads the same text.
+  const [editorDoc] = useState(() => editor?.state.doc);
+  const [doc] = useState<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }));
+  const contributions = useWriterContributions(doc);
+
+  const listed = useMemo(() => {
     const templateId = useFormattingTemplateStore.getState().getActiveTemplate().id;
     const builtIn = reportsFor(doc, templateId).map((r): ReportChoice => ({
       key: `builtin:${r.id}`,
@@ -62,8 +66,10 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
       // Plugins may mutate their input. Never expose the shared document cache.
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
-    return [...builtIn, ...fromPlugins];
-  }, [editor]);
+    return { builtIn, fromPlugins };
+  }, [editor, editorDoc, doc]);
+  const choices = useMemo<ReportChoice[]>(
+    () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 
   return (
     <ReportBrowser

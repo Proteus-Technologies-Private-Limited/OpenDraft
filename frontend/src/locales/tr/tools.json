@@ -189,7 +189,8 @@
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
     "exportPdf": "PDF olarak dışa aktar…",
-    "picture": "Resim"
+    "picture": "Resim",
+    "building": "Rapor hazırlanıyor…"
   },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
@@ -1139,5 +1140,21 @@
       "listening": "{{title}} adlı kitabı dinlediniz.",
       "end": "Son."
     }
+  },
+  "contributions": {
+    "intro": "Önceki taslakları en eskiden başlayarak ve her birini kimin yazdığını belirterek listeleyin. Senaryodaki her kelime, ilk göründüğü taslağa sayılır.",
+    "now": "Senaryonun şimdiki hali",
+    "earlier": "Öne al: {{draft}}",
+    "later": "Sonraya al: {{draft}}",
+    "remove": "Kaldır: {{draft}}",
+    "add": "Önceki bir taslak ekle…",
+    "noSources": "Eklenecek önceki taslak yok",
+    "show": "Göster",
+    "byWriter": "Yazara göre",
+    "byScene": "Sahneye göre",
+    "byCharacter": "Karaktere göre",
+    "scripts": "Projedeki diğer senaryolar",
+    "listFailed": "Bazı önceki taslaklar listelenemedi.",
+    "unreadable": "“{{draft}}” okunamadı. Listeden kaldırın veya yeniden deneyin."
   }
 }
