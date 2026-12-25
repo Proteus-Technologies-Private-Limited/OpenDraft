@@ -1054,6 +1054,8 @@
     "epub": "E-book EPUB",
     "trimSize": "Tamanho do corte",
     "trimInches": "{{width}} × {{height}} pol.",
+    "trimCommon": "Mais comuns",
+    "trimOther": "Outros tamanhos",
     "chapterStyle": "Estilo de capítulo",
     "chapterStyles": {
       "classic": "Clássico (centralizado)",
@@ -1070,6 +1072,9 @@
     "dropCaps": "Capitular em cada capítulo",
     "tableOfContents": "Sumário",
     "rectoChapters": "Capítulos começam em página ímpar",
+    "largePrint": "Letra grande ({{size}} pt)",
+    "largePrintHint": "Todo o texto em {{size}} pontos ou mais, em Liberation Serif, sem justificar para manter uniforme o espaço entre as palavras. O livro ocupa mais páginas. As lojas listam a edição em letra grande à parte, com ISBN próprio. A leitura é melhor a partir de 6 × 9 polegadas.",
+    "tooLong": "Número de páginas: {{total}}. {{service}} imprime livros de {{min}} a {{max}} páginas, e menos em alguns papéis e tamanhos.",
     "copyright": "Página de créditos",
     "copyrightPlaceholder": "Copyright © 2026 Seu nome. Todos os direitos reservados.",
     "dedication": "Dedicatória",

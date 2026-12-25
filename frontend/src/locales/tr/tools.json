@@ -1014,6 +1014,8 @@
     "epub": "EPUB e-kitap",
     "trimSize": "Kesim boyutu",
     "trimInches": "{{width}} × {{height}} inç",
+    "trimCommon": "En yaygın",
+    "trimOther": "Diğer boyutlar",
     "chapterStyle": "Bölüm stili",
     "chapterStyles": {
       "classic": "Klasik (ortalı)",
@@ -1030,6 +1032,9 @@
     "dropCaps": "Her bölümde büyük ilk harf",
     "tableOfContents": "İçindekiler",
     "rectoChapters": "Bölümler sağ sayfada başlar",
+    "largePrint": "Büyük punto ({{size}} pt)",
+    "largePrintHint": "Tüm metin {{size}} punto veya daha büyük, Liberation Serif ile dizilir; sözcük aralıkları eşit kalsın diye satırlar iki yana yaslanmaz. Kitap daha fazla sayfa tutar. Mağazalar büyük puntolu baskıyı kendi ISBN'iyle ayrı listeler. En rahat 6 × 9 inç veya daha büyük boyutta okunur.",
+    "tooLong": "Sayfa sayısı: {{total}}. {{service}} {{min}} ile {{max}} sayfa arasındaki kitapları basar; bazı kâğıt ve boyutlarda sınır daha düşüktür.",
     "copyright": "Telif hakkı sayfası",
     "copyrightPlaceholder": "Telif hakkı © 2026 Adınız. Tüm hakları saklıdır.",
     "dedication": "İthaf",
