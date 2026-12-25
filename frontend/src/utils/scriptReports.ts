@@ -25,8 +25,9 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
-import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
+import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
@@ -71,6 +72,9 @@ export interface ReportInput {
   productionContacts?: ProductionContact[];
   /** The production budget; absent or null reads as an empty one. */
   budget?: Budget | null;
+  /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
+  scriptId?: string;
+  otherEpisodes?: SeriesScript[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
   /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
@@ -626,9 +630,9 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   };
 }
 
-const shootDaysOf = (input: ReportInput) => layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days;
-/** The budget's days, from the Shooting Schedule. */
-const daysOf = (input: ReportInput) => budgetDays(shootDaysOf(input));
+/** The budget's days, from the Shooting Schedule and the other episodes'. */
+const daysOf = (input: ReportInput) =>
+  ownEpisodeDays({ scriptId: input.scriptId ?? '', days: input.shootingSchedule ?? [], scenes: scheduleScenes(input), budget: null }, input.otherEpisodes ?? []);
 
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
@@ -825,7 +829,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   {
     id: 'budget-cash-flow', get label() { return t('tools:budget.cashFlowTitle'); }, get description() { return t('tools:budget.cashFlowDescription'); },
-    build: (input) => { const days = shootDaysOf(input); return cashFlowTable(input.budget ?? startingBudget(), budgetDays(days), days); },
+    build: (input) => cashFlowTable(input.budget ?? startingBudget(), daysOf(input)),
   },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },

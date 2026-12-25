@@ -63,7 +63,7 @@ describe('fringes on a line', () => {
 });
 
 describe('cash flow', () => {
-  const flowOf = (budget: Budget, schedule: ScheduledDay[]) => budgetCashFlow(budget, budgetDays(schedule), schedule) as CashFlow;
+  const flowOf = (budget: Budget, schedule: ScheduledDay[]) => budgetCashFlow(budget, budgetDays(schedule)) as CashFlow;
   const row = (flow: CashFlow, code: string) => flow.sections.flatMap((s) => s.accounts).find((a) => a.code === code)?.byWeek;
   // Thu, Fri, then Monday of the next week.
   const schedule = [day('2027-03-04', ['MAYA']), day('2027-03-05', ['TOM']), day('2027-03-08', ['MAYA'])];
@@ -128,14 +128,14 @@ describe('cash flow', () => {
 
   it('says why there is none', () => {
     const budget = startingBudget();
-    expect(cashFlowTable(budget, budgetDays([]), [])).toMatchObject({ rows: [], summary: expect.stringContaining('Add shoot days') });
+    expect(cashFlowTable(budget, budgetDays([]))).toMatchObject({ rows: [], summary: expect.stringContaining('Add shoot days') });
     const far = [day('2027-03-08'), day('2072-03-08')];
-    expect(cashFlowTable(budget, budgetDays(far), far)).toMatchObject({ rows: [], summary: expect.stringContaining('three years') });
+    expect(cashFlowTable(budget, budgetDays(far))).toMatchObject({ rows: [], summary: expect.stringContaining('three years') });
   });
 
   it('prints with the account on every section of a wide table', async () => {
     const budget = withAccounts({ camera: { lines: [newBudgetLine({ unit: 'flat', rate: 12345.67 })] } }, { prepWeeks: 8, postWeeks: 20 });
-    const table = cashFlowTable(budget, budgetDays(schedule), schedule);
+    const table = cashFlowTable(budget, budgetDays(schedule));
     expect(table.columns.slice(0, 4)).toEqual(['Account', 'Description', 'Total', 'Week 1 · 2027-01-04']);
     expect(table.rows.every((r) => r.length === table.columns.length)).toBe(true);
     const pdf = new TextDecoder('latin1').decode(await reportToPdf(table, 'Test'));
@@ -172,7 +172,7 @@ describe('comparing two budgets', () => {
   it('reads a saved script’s budget with that script’s own shoot days', () => {
     const heading = { type: 'sceneHeading', attrs: { sceneUid: 's1' }, content: [{ type: 'text', text: 'INT. KITCHEN - DAY' }] };
     const content = {
-      type: 'doc', content: [heading], _budget: startingBudget(),
+      type: 'doc', content: [heading], _budget: JSON.stringify(startingBudget()),
       _shootingSchedule: JSON.stringify([{ id: 'd', sceneIds: ['s1'] }, { id: 'e', sceneIds: [] }]),
     };
     const found = savedBudget(content, 'Old')!;

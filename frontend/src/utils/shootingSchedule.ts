@@ -238,6 +238,8 @@ export interface ScheduleScene {
   cast: string[];
   /** The title of the episode it is from, when that is not the script the schedule is in. */
   episode?: string;
+  /** That episode's script. */
+  scriptId?: string;
   /** Another episode's scene that may no longer read so there, for someone to check (EpisodeScene.check). */
   check?: true;
 }
@@ -285,7 +287,7 @@ export function layOutSchedule(days: ShootDay[], scenes: ScheduleScene[]): { day
 
 const episodeStrip = (s: EpisodeScene): ScheduleScene => ({
   uid: null, number: s.number, heading: s.heading, location: s.location, timeOfDay: s.timeOfDay,
-  prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode,
+  prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode, scriptId: s.scriptId,
   ...(s.check ? { check: true as const } : {}),
 });
 

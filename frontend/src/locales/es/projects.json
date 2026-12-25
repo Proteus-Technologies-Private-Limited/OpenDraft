@@ -728,6 +728,16 @@
     },
     "departments": {
       "description": "Lo que cada departamento lleva a cada escena de todos los episodios, en orden de rodaje."
+    },
+    "budget": {
+      "label": "Presupuesto de la serie",
+      "description": "Cada cuenta en todos los episodios, con cargas sociales incluidas, y el total de la serie.",
+      "episodesLabel": "Presupuestos por episodio",
+      "episodesDescription": "El presupuesto de cada episodio por partes, con sus imprevistos y su total, y el total de la serie.",
+      "seriesTotal": "Total de la serie",
+      "contingency": "Imprevistos",
+      "counted": "Episodios con presupuesto: {{budgets}} de {{total}}",
+      "mixed": "Estos episodios están presupuestados en monedas distintas, así que no se suman"
     }
   },
   "projectRename": {

@@ -3,40 +3,27 @@
  * script's budget against the one in a checkpoint, another script or a file.
  * Pure: no store, no document but the saved content it is given.
  */
-import type { JSONContent } from '@tiptap/react';
 import { t } from '../i18n';
 import type { ReportTable } from '../plugins/registry';
-import type { CharacterProfile, TagCategory, TagItem } from '../stores/editorStore';
 import {
-  accountName, budgetDays, budgetTable, budgetTotals, normalizeBudget, sectionTotalName,
+  accountName, budgetTable, budgetTotals, sectionTotalName,
   type AccountTotal, type Budget, type BudgetDays,
 } from './budget';
-import { scheduleScenes } from './scriptReports';
-import { savedTimingOptions } from './scriptTiming';
-import { layOutSchedule, normalizeSchedule } from './shootingSchedule';
+import { ownEpisodeDays, readSeriesScript, type SeriesScript } from './seriesBudget';
 
-/** A budget to compare with, and the days its own schedule gives it. */
+/** A budget to compare with, and the days the schedules give it. */
 export interface OtherBudget { name: string; budget: Budget; days: BudgetDays }
 
-/** The budget in a saved script, or null when it has none. */
-export function savedBudget(content: Record<string, unknown> | null, name: string): OtherBudget | null {
-  // Older saves kept some of these as JSON text.
-  const saved = (key: string): unknown => {
-    const value = content?.[key];
-    if (typeof value !== 'string') return value;
-    try { return JSON.parse(value); } catch { return undefined; }
-  };
-  const list = <T,>(key: string): T[] => {
-    const value = saved(key);
-    return Array.isArray(value) ? value as T[] : [];
-  };
-  const budget = normalizeBudget(saved('_budget'));
-  if (!content || !budget) return null;
-  const scenes = scheduleScenes({
-    doc: content as JSONContent, characterProfiles: list<CharacterProfile>('_characterProfiles'), tags: list<TagItem>('_tags'),
-    tagCategories: list<TagCategory>('_tagCategories'), timing: savedTimingOptions(content),
-  });
-  return { name, budget, days: budgetDays(layOutSchedule(normalizeSchedule(saved('_shootingSchedule')), scenes).days) };
+/**
+ * The budget in a saved script, or null when it has none. For a script of a
+ * project, `series` names it and gives the project's others, whose schedules
+ * can have its scenes.
+ */
+export function savedBudget(
+  content: Record<string, unknown> | null, name: string, series: { scriptId: string; others: readonly SeriesScript[] } = { scriptId: '', others: [] },
+): OtherBudget | null {
+  const script = readSeriesScript(series.scriptId, name, content);
+  return script.budget && { name, budget: script.budget, days: ownEpisodeDays(script, series.others) };
 }
 
 const accountKey = ({ account }: AccountTotal) => `${account.code.trim()}\u0000${accountName(account).trim().toLowerCase()}`;

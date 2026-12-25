@@ -8,13 +8,19 @@ import { api, type ScriptMeta, type VersionInfo } from '../services/api';
 import { useProjectStore } from '../stores/projectStore';
 import { formatDateTime } from '../i18n/format';
 import { savedBudget, type OtherBudget } from '../utils/budgetCompare';
+import type { SeriesScript } from '../utils/seriesBudget';
 
 const versionName = (v: VersionInfo) => [formatDateTime(v.date), v.message].filter(Boolean).join(' · ');
 
 /** The budget compared with, and its entry in the list; empty for a file. */
 export type PickedBudget = OtherBudget & { choice: string };
 
-export const BudgetCompare: React.FC<{ other: PickedBudget | null; onPick: (other: PickedBudget | null) => void }> = ({ other, onPick }) => {
+export const BudgetCompare: React.FC<{
+  other: PickedBudget | null;
+  onPick: (other: PickedBudget | null) => void;
+  /** The project's scripts, the open one as it is now: their schedules can have each other's scenes. */
+  series: readonly SeriesScript[];
+}> = ({ other, onPick, series }) => {
   const { t } = useTranslation(['tools']);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const scriptId = useProjectStore((s) => s.currentScriptId);
@@ -34,12 +40,13 @@ export const BudgetCompare: React.FC<{ other: PickedBudget | null; onPick: (othe
   }, [projectId, scriptId]);
 
   /** Read a script's budget; `read` gives null when the writer picked nothing. */
-  const pick = async (choice: string, read: () => Promise<{ name: string; content: Record<string, unknown> | null } | null>) => {
+  const pick = async (choice: string, read: () => Promise<{ name: string; content: Record<string, unknown> | null; scriptId?: string } | null>) => {
     const turn = ++reading.current;
     try {
       const found = await read();
       if (turn !== reading.current || !found) return;
-      const next = savedBudget(found.content, found.name);
+      const next = savedBudget(found.content, found.name, found.scriptId
+        ? { scriptId: found.scriptId, others: series.filter((s) => s.scriptId !== found.scriptId) } : undefined);
       setMessage(next ? '' : t('budget.noBudget', { name: found.name }));
       onPick(next && { ...next, choice });
     } catch (err) {
@@ -57,10 +64,10 @@ export const BudgetCompare: React.FC<{ other: PickedBudget | null; onPick: (othe
       if (kind === 'v') {
         const version = versions.find((v) => v.hash === id);
         if (!version || !scriptId) return null;
-        return { name: versionName(version), content: (await api.getScriptAtVersion(projectId, id, scriptId)).content };
+        return { name: versionName(version), content: (await api.getScriptAtVersion(projectId, id, scriptId)).content, scriptId };
       }
       const script = await api.getScript(projectId, id);
-      return { name: script.meta.title, content: script.content };
+      return { name: script.meta.title, content: script.content, scriptId: id };
     });
   };
   const chooseFile = () => void pick('', async () => {

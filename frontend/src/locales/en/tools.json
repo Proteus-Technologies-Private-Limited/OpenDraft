@@ -813,6 +813,11 @@
       "legal": "Legal and accounting",
       "general": "Office and miscellaneous"
     },
+    "startFrom": "Start from another episode’s budget",
+    "chooseEpisode": "Choose an episode…",
+    "startFromConfirm": "Copy the accounts, lines and rates of “{{title}}”? Cast, locations and tagged items that are not in this script are left out.",
+    "startFromReplaces": "This replaces the budget you have here.",
+    "sharedDays": "Some shoot days are shared with other episodes. Each episode counts its part, by page count.",
     "view": {
       "budget": "Budget",
       "cashFlow": "Cash flow",

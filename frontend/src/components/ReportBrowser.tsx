@@ -63,6 +63,8 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
     if (!choice || pending) return;
     let cancelled = false;
     setError(null);
+    // A report can take a while to read; until then the one before it must not be exported in its place.
+    setTable(null);
     Promise.resolve()
       .then(() => choice.build(part || undefined))
       .then((result) => { if (!cancelled) setTable(result); })
@@ -133,6 +135,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
             {pending && <p className="reports-summary" role="status">{pending}</p>}
             {!pending && notice && <p className="reports-error">{notice}</p>}
             {error && <p className="reports-error" role="alert">{error}</p>}
+            {!pending && !table && !error && <p className="reports-summary" role="status">{t('common:loading')}</p>}
             {parts.length > 0 && (
               <label className="reports-part">
                 <span>{t('reports.show')}</span>

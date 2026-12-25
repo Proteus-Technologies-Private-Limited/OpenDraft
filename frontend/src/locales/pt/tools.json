@@ -847,6 +847,11 @@
       "legal": "Jurídico e contabilidade",
       "general": "Escritório e diversos"
     },
+    "startFrom": "Começar pelo orçamento de outro episódio",
+    "chooseEpisode": "Escolha um episódio…",
+    "startFromConfirm": "Copiar as contas, as linhas e os valores de “{{title}}”? Elenco, locações e itens marcados que não estão neste roteiro ficam de fora.",
+    "startFromReplaces": "Isto substitui o orçamento que você tem aqui.",
+    "sharedDays": "Alguns dias de filmagem são compartilhados com outros episódios. Cada episódio conta a sua parte, pelo número de páginas.",
     "view": {
       "budget": "Orçamento",
       "cashFlow": "Fluxo de caixa",

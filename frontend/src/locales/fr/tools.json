@@ -847,6 +847,11 @@
       "legal": "Juridique et comptabilité",
       "general": "Bureau et divers"
     },
+    "startFrom": "Partir du budget d’un autre épisode",
+    "chooseEpisode": "Choisir un épisode…",
+    "startFromConfirm": "Copier les postes, les lignes et les tarifs de « {{title}} » ? Les rôles, les décors et les éléments balisés absents de ce scénario sont laissés de côté.",
+    "startFromReplaces": "Cela remplace le budget que vous avez ici.",
+    "sharedDays": "Certains jours de tournage sont partagés avec d’autres épisodes. Chaque épisode compte sa part, selon le nombre de pages.",
     "view": {
       "budget": "Budget",
       "cashFlow": "Trésorerie",
