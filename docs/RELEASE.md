@@ -38,27 +38,29 @@ only matters somewhere, or to keep a build out of Apple and Google review.
 
 ### Add-ons built into every platform
 
-Every release build compiles in two add-ons, each off until the writer turns
+Every release build compiles in three add-ons, each off until the writer turns
 it on in Settings → Add-ons:
 
 | Add-on | Repository | Entry |
 |---|---|---|
 | **Sidekick** — to-dos, ideas and cut passages beside the script | [OD-Sidekick](https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick) | `src/register.ts` |
 | **Scribe** — text from photos, scans and handwriting, and transcripts of audio recordings | [OD-Scribe](https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe) | `src/register.ts` |
+| **TalkingBook** — a Table Read saved as an audio file or a talking-book EPUB, under File → Export → Add-ons | [OD-TalkingBook](https://github.com/softwaregames1/OD-TalkingBook) | `src/register.ts` |
 
 That covers the three dmgs, the Mac App Store, Windows, Linux, Android, iOS,
 the iOS launch check and the web app in the Docker image.
 
 - The `plan` job pins one commit of each (its `main`, unless the manual
-  re-run's `sidekick_ref` / `scribe_ref` input names a branch, tag or commit)
+  re-run's `sidekick_ref` / `scribe_ref` / `talkingbook_ref` input names a branch, tag or commit)
   and writes them to the run summary. Every platform builds the same commits.
-- Each build job checks them out into `build-plugins/OD-Sidekick` and
-  `build-plugins/OD-Scribe`. Scribe has its own runtime packages (tesseract.js
+- Each build job checks them out into `build-plugins/OD-Sidekick`,
+  `build-plugins/OD-Scribe` and `build-plugins/OD-TalkingBook`. TalkingBook
+  has no packages of its own (its imports resolve to core's). Scribe has its own runtime packages (tesseract.js
   for OCR), so the job runs `npm ci --omit=dev --legacy-peer-deps` in its
   folder; the shared libraries are peer dependencies that resolve to core's
   copy, so the bundle keeps one React, one TipTap and one transformers.js.
-- The workflow-level `OPENDRAFT_PLUGINS` points the frontend build at both
-  entries (`frontend/vite.plugins.ts`), separated by `:`. Windows splits the
+- The workflow-level `OPENDRAFT_PLUGINS` points the frontend build at all
+  three entries (`frontend/vite.plugins.ts`), separated by `:`. Windows splits the
   list on `;`, so its build reads `OPENDRAFT_PLUGINS_WINDOWS` instead — keep
   the two lists the same. The Docker build gets the list as a build argument;
   `Dockerfile.combined` copies `build-plugins/` into its frontend stage and
