@@ -11,6 +11,7 @@
  * title, clearing project context, marking the source — because those differ
  * between entry points.
  */
+import { restoreSceneNumbering } from './sceneNumbering';
 import { plainSceneNumber } from './sceneNumbers';
 import { extractFountainPluginData, hasPluginData } from './pluginData';
 import { fountainLanguage } from './documentInfoFormats';
@@ -229,7 +230,6 @@ export function resetStoresForImport(): void {
   store.setHouseStyle(null);
   store.setSceneFieldSetup(null);
   store.setDismissedTagSuggestions([]);
-  store.setSceneLetters(false);
   store.setDraftTree(null);
   store.setVisualBoards([]);
   store.setBeatArrangeMode('auto');
@@ -238,6 +238,8 @@ export function resetStoresForImport(): void {
   store.setTags([]);
   store.setTagCategories([...DEFAULT_TAG_CATEGORIES]);
   store.setCharacterProfiles([]);
+  store.setCharacterRelationships([]);
+  restoreSceneNumbering(null);
   store.setScenes([]);
   store.resetRevisionState();
   // Genre & pacing belong to the script being replaced, not the import.

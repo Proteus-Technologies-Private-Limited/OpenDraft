@@ -1,3 +1,4 @@
+import { restoreSceneNumbering } from '../utils/sceneNumbering';
 import { readSourceFidelity } from '../utils/sourceFidelity';
 import { normalizePluginData } from '../utils/pluginData';
 import { dragCarriesFiles } from '../utils/fileDropGuard';
@@ -3611,6 +3612,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setTagCategories([...DEFAULT_TAG_CATEGORIES]);
     store.setCharacterProfiles([]);
     store.setCharacterRelationships([]);
+    restoreSceneNumbering(null);
     store.setScenes([]);
     store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
     store.setScriptProfile(DEFAULT_SCRIPT_PROFILE);
@@ -4697,6 +4699,7 @@ const ScreenplayEditor: React.FC = () => {
           // Clear per-screenplay metadata so we don't carry over from a previously opened screenplay
           store.setCharacterProfiles([]);
           store.setCharacterRelationships([]);
+          restoreSceneNumbering(content as Record<string, unknown> | null);
           store.setNotes([]);
           store.setGeneralNotes([]);
           store.setTags([]);
@@ -4760,15 +4763,6 @@ const ScreenplayEditor: React.FC = () => {
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
-            // Restore scene numbering state
-            if (typeof c._sceneNumbersVisible === 'boolean') {
-              store.setSceneNumbersVisible(c._sceneNumbersVisible);
-            }
-            if (typeof c._sceneNumbersLocked === 'boolean') {
-              store.setSceneNumbersLocked(c._sceneNumbersLocked);
-            }
-            store.setElementNumbersVisible(c._elementNumbersVisible !== false);
-            store.setSceneLetters(c._sceneLetters === true);
             // Restore per-document formatting template
             useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
             useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });
@@ -5398,6 +5392,7 @@ const ScreenplayEditor: React.FC = () => {
         // Clear all per-file metadata first
         store.setCharacterProfiles([]);
         store.setCharacterRelationships([]);
+        restoreSceneNumbering(content as Record<string, unknown> | null);
         store.setNotes([]);
         store.setGeneralNotes([]);
         store.setTags([]);
