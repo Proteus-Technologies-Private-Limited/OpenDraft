@@ -40,12 +40,23 @@ export interface ReaderCopySummary {
 
 export interface ReaderFeedback {
   id: string;
-  paragraph: number;
+  /** Null for a note on the whole script. */
+  paragraph: number | null;
   name: string;
   text: string;
   created_at: string;
   paragraph_text: string | null;
   paragraph_type: string | null;
+  /** The words the reader selected in the paragraph, and where they start in it. */
+  quote?: string;
+  quote_start?: number | null;
+}
+
+/** What a reader's note is about: a paragraph as they saw it, or words in it. */
+export interface FeedbackTarget {
+  paragraph: number;
+  seen: string;
+  quote?: { text: string; start: number };
 }
 
 export interface ReaderCopy {
@@ -154,18 +165,21 @@ export function expiryTime(expiry: Expiry, now = new Date()): string | null | un
 }
 
 /** Nodes that only hold paragraphs side by side: dual dialogue, and an AV script's rows of video and audio cells. */
-const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
+export const READER_CONTAINERS: ReadonlySet<string> = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
+
+/** Whether a reader never sees a node of this type. */
+export const isHiddenFromReaders = (type: string) => type.startsWith('titlePage') || isNonPrintingType(type);
 
 /** What a reader sees of the script: printing paragraphs, in order, side-by-side ones one after the other. */
 export function readerBlocks(doc: JSONContent): ReaderBlock[] {
   const out: ReaderBlock[] = [];
   const visit = (node: JSONContent) => {
     const type = node.type ?? '';
-    if (CONTAINERS.has(type)) {
+    if (READER_CONTAINERS.has(type)) {
       for (const child of node.content ?? []) visit(child);
       return;
     }
-    if (type.startsWith('titlePage') || isNonPrintingType(type)) return;
+    if (isHiddenFromReaders(type)) return;
     out.push({ type, text: jsonBlockText(node) });
   };
   for (const node of doc.content ?? []) visit(node);
@@ -246,12 +260,17 @@ export const readerCopies = {
   /** For anyone with the link: no account needed. `headers` are for a plugin's own check (`reader-gate`). */
   read: (token: string, headers?: Record<string, string>) =>
     call<ReaderCopy>(`/read/${encodeURIComponent(token)}`, { headers }, false),
-  /** `seen` is the paragraph's text as the reader saw it: a live copy saved
-   * again since finds it there, or refuses the note (409, `changed`). */
-  sendFeedback: (token: string, paragraph: number, text: string, name: string, headers?: Record<string, string>, seen?: string) =>
+  /** Without a target the note is on the whole script. `seen` is the
+   * paragraph's text as the reader saw it: a live copy saved again since finds
+   * it there, or refuses the note (409, `changed`). */
+  sendFeedback: (token: string, target: FeedbackTarget | null, text: string, name: string, headers?: Record<string, string>) =>
     call<{ id: string }>(`/read/${encodeURIComponent(token)}/feedback`, {
       method: 'POST',
-      body: JSON.stringify({ paragraph, text, name, ...(seen !== undefined ? { paragraph_hash: sha256Hex(seen) } : {}) }),
+      body: JSON.stringify({
+        text, name,
+        ...(target ? { paragraph: target.paragraph, paragraph_hash: sha256Hex(target.seen) } : {}),
+        ...(target?.quote ? { quote: target.quote.text, quote_start: target.quote.start } : {}),
+      }),
       headers,
     }, false),
 };

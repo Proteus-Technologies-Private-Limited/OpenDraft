@@ -8,9 +8,11 @@ import { useTranslation } from 'react-i18next';
 import type { ScriptMeta, ScriptResponse } from '../services/api';
 import { SERIES_REPORTS, type Episode } from '../utils/seriesReports';
 import { savedTimingOptions } from '../utils/scriptTiming';
+import { useSeriesBible } from '../hooks/useSeriesBible';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 
 interface Props {
+  project: { id: string; shared?: unknown };
   projectName: string;
   /** The project's episodes in its order (utils/seriesReports, episodeScripts). */
   scripts: ScriptMeta[];
@@ -18,7 +20,7 @@ interface Props {
   onClose: () => void;
 }
 
-const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, readScript, onClose }) => {
+const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: opened, readScript, onClose }) => {
   const { t } = useTranslation(['projects']);
   // The episodes as they were when the dialog opened: the project list
   // refreshing in the background must not read every script again.
@@ -37,7 +39,7 @@ const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, re
         try {
           const { content } = await readScript(meta.id);
           const saved = (content ?? { type: 'doc', content: [] }) as Record<string, unknown>;
-          read.push({ title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
+          read.push({ id: meta.id, title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
         } catch (err) {
           console.error('[series reports] could not read', meta.title, err);
           failed.push(meta.title);
@@ -51,12 +53,13 @@ const SeriesReportsDialog: React.FC<Props> = ({ projectName, scripts: opened, re
     return () => { cancelled = true; };
   }, [scripts, readScript]);
 
+  const bible = useSeriesBible(project);
   const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.map((r) => ({
     key: r.id,
     label: r.label,
     description: r.description,
-    build: () => r.build(episodes ?? []),
-  })), [episodes]);
+    build: () => r.build(episodes ?? [], bible?.entries),
+  })), [episodes, bible]);
 
   return (
     <ReportBrowser

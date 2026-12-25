@@ -438,6 +438,8 @@
     "generalPlaceholder": "Escribe tu nota...",
     "generalPrintTitle": "Una nota general solo puede imprimirse al final del guion",
     "deleteGeneralConfirm": "¿Eliminar esta nota general?",
+    "readerBadge": "Lector",
+    "readerBadgeTitle": "De una copia de lectura. El nombre es el que escribió quien la leyó.",
     "setupBadge": "Planteamiento",
     "unpaidSetupBadge": "Planteamiento · sin resolución",
     "payoffBadge": "Resolución",

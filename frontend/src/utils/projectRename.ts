@@ -22,6 +22,7 @@ import type { JSONContent } from '@tiptap/react';
 import { characterNameInBlock, isAllLower, wholeWordMatches } from '../editor/characterRename';
 import { renameCharacterData, type CharacterData } from '../stores/editorStore';
 import { renamedCharacterAttr } from './sceneDetails';
+import { normalizeBudget, renameInBudget } from './budget';
 import { characterFieldIds, normalizeSceneFieldSetup } from './sceneStatus';
 import { locationNamed, normalizeLocationName, parseLocationFromHeading } from './locationData';
 import type { LocationEntry } from '../services/api';
@@ -240,6 +241,12 @@ function renameCharacterDetails(content: Record<string, unknown>, next: Record<s
       next[saved] = renamed[field];
       changed++;
     }
+  }
+  const budget = normalizeBudget(content._budget);
+  const renamedBudget = renameInBudget(budget, from, to);
+  if (renamedBudget !== budget) {
+    next._budget = renamedBudget;
+    changed++;
   }
   // The Story Bible's links to the character follow it, as a rename in the open script does.
   const plugins = normalizePluginData(content._pluginData);

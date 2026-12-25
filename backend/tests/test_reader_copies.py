@@ -56,6 +56,31 @@ def test_a_copy_is_readable_by_its_link_alone(client):
     assert read.json()["title"] == "Pilot"
 
 
+def test_feedback_can_be_on_words_of_a_paragraph_or_the_whole_script(client):
+    token = make(client)["token"]
+    url = f"/api/read/{token}/feedback"
+    assert client.post(url, json={"paragraph": 1, "text": "Which?", "quote": "knife", "quote_start": 15}).status_code == 200
+    assert client.post(url, json={"text": "Loved it."}).status_code == 200
+    on_words, on_script = client.get(f"/api/reader-copies/{token}/feedback").json()["feedback"]
+    assert (on_words["paragraph_text"], on_words["quote"], on_words["quote_start"]) == ("Maya grips the knife.", "knife", 15)
+    assert (on_script["paragraph"], on_script["paragraph_text"], on_script["text"]) == (None, None, "Loved it.")
+    assert "quote" not in on_script
+
+
+@pytest.mark.parametrize("bad", [
+    {"paragraph": 1, "quote": "spoon"},
+    {"quote": "knife"},
+    {"paragraph": 1, "quote": ""},
+    {"paragraph": 1, "quote": " "},
+    {"paragraph": 1, "quote": "x" * (copies.MAX_QUOTED + 1)},
+    {"paragraph": 1, "quote": "knife", "quote_start": -1},
+])
+def test_selected_words_must_be_in_the_paragraph(client, bad):
+    token = make(client)["token"]
+    assert client.post(f"/api/read/{token}/feedback", json={"text": "Hm", **bad}).status_code in (400, 422)
+    assert client.get("/api/reader-copies").json()[0]["feedback_count"] == 0
+
+
 def test_feedback_goes_to_the_writer_with_its_paragraph(client):
     token = make(client)["token"]
     sent = client.post(f"/api/read/{token}/feedback", json={"paragraph": 3, "text": "  Lovely line. ", "name": "Ana"})
