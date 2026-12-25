@@ -101,6 +101,9 @@
       "nothingHeard": "Aucune parole n’a été entendue.",
       "notInserted": "Cette phrase n’a pas pu être insérée : « {{text}} »",
       "notReady": "Le microphone n’était pas prêt. Autorisez-le si on vous le demande, puis maintenez à nouveau le raccourci."
+    },
+    "field": {
+      "speak": "Parler"
     }
   },
   "assistant": {

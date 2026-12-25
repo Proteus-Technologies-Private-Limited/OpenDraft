@@ -101,6 +101,9 @@
       "nothingHeard": "No speech was heard.",
       "notInserted": "This phrase could not be inserted: “{{text}}”",
       "notReady": "The microphone was not ready. Allow it if you are asked, then hold the shortcut again."
+    },
+    "field": {
+      "speak": "Speak"
     }
   },
   "assistant": {

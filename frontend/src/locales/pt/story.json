@@ -1486,5 +1486,31 @@
     "removePaywall": "Remover bloqueio pago",
     "hook": "Gancho",
     "paywall": "Bloqueio pago: paga-se a partir deste episódio"
+  },
+  "ideas": {
+    "title": "Caixa de ideias",
+    "newIdea": "Nova ideia",
+    "placeholder": "Qual é a ideia?",
+    "add": "Adicionar ideia",
+    "voiceHint": "Para falar suas ideias, ative Ditado em Configurações → Complementos.",
+    "unsorted": "Sem lugar definido",
+    "empty": "Nada à espera. Escreva uma ideia acima e guarde-a em um roteiro ou uma cena quando souber onde ela entra.",
+    "fileUnder": "Guardar em…",
+    "move": "Mover…",
+    "script": "Roteiro",
+    "scene": "Cena",
+    "wholeScript": "O roteiro inteiro",
+    "file": "Guardar",
+    "delete": "Excluir ideia",
+    "deleted": "Ideia excluída",
+    "sceneGone": "{{scene}} (não está mais no roteiro)",
+    "loadFailed": "Não foi possível carregar as ideias: {{message}}",
+    "saveFailed": "Não foi possível salvar a ideia: {{message}}",
+    "serverTooOld": "Este servidor ainda não tem a caixa de ideias. Ele precisa de uma versão mais recente do OpenDraft.",
+    "scenesFailed": "Não foi possível ler as cenas do roteiro. Você ainda pode guardar a ideia no roteiro inteiro.",
+    "sceneSection": "Ideias",
+    "pick": "Guardar uma ideia aqui…",
+    "unfile": "Devolver à caixa de ideias",
+    "idea": "Ideia"
   }
 }

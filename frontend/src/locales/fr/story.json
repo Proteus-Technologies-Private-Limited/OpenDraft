@@ -1486,5 +1486,31 @@
     "removePaywall": "Supprimer l’accès payant",
     "hook": "Accroche",
     "paywall": "Accès payant : on paie à partir de cet épisode"
+  },
+  "ideas": {
+    "title": "Boîte à idées",
+    "newIdea": "Nouvelle idée",
+    "placeholder": "Quelle est l’idée ?",
+    "add": "Ajouter l’idée",
+    "voiceHint": "Pour dicter vos idées, activez Dictée dans Réglages → Modules complémentaires.",
+    "unsorted": "Non classées",
+    "empty": "Rien en attente. Notez une idée ci-dessus, puis classez-la dans un scénario ou une scène quand vous saurez où elle va.",
+    "fileUnder": "Classer…",
+    "move": "Déplacer…",
+    "script": "Scénario",
+    "scene": "Scène",
+    "wholeScript": "Tout le scénario",
+    "file": "Classer",
+    "delete": "Supprimer l’idée",
+    "deleted": "Idée supprimée",
+    "sceneGone": "{{scene}} (n’est plus dans le scénario)",
+    "loadFailed": "Impossible de charger les idées : {{message}}",
+    "saveFailed": "Impossible d’enregistrer l’idée : {{message}}",
+    "serverTooOld": "Ce serveur n’a pas encore de boîte à idées. Il lui faut une version plus récente d’OpenDraft.",
+    "scenesFailed": "Impossible de lire les scènes du scénario. Vous pouvez tout de même classer l’idée dans tout le scénario.",
+    "sceneSection": "Idées",
+    "pick": "Classer une idée ici…",
+    "unfile": "Remettre dans la boîte à idées",
+    "idea": "Idée"
   }
 }

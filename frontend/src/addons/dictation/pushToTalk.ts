@@ -37,7 +37,7 @@ export function shortcutTaken(spec: string): boolean {
 }
 
 /** Whisper writes silence and noise as a bracketed note, such as [BLANK_AUDIO]. */
-const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
+export const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
 
 export interface PushToTalkFeedback {
   /** What is happening now, or null once the phrase is over. */

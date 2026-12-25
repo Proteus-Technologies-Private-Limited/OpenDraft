@@ -101,6 +101,9 @@
       "nothingHeard": "Konuşma duyulmadı.",
       "notInserted": "Bu cümle eklenemedi: “{{text}}”",
       "notReady": "Mikrofon hazır değildi. Sorulursa izin verin, sonra kısayolu yeniden basılı tutun."
+    },
+    "field": {
+      "speak": "Konuş"
     }
   },
   "assistant": {

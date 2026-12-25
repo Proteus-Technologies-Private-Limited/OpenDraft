@@ -33,6 +33,8 @@ const MAX_ASSET_BYTES = 50 * 1024 * 1024;
 export type ProjectExtra = 'details' | 'locations' | 'assets';
 
 type Details = Record<string, unknown>;
+/** The Idea Inbox among a project's details. */
+const IDEAS = 'p.ideas';
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -66,6 +68,10 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   if (!base) {
     const out: Details = { ...cloud };
     for (const [key, value] of Object.entries(device)) if (!blank(value) || !(key in cloud)) out[key] = value;
+    // Ideas written down on both sides are all kept.
+    if (Array.isArray(device[IDEAS]) && Array.isArray(cloud[IDEAS])) {
+      out[IDEAS] = applyMerge(mergeScripts(null, prefixed({ [IDEAS]: device[IDEAS] }), prefixed({ [IDEAS]: cloud[IDEAS] })), {})[`_d.${IDEAS}`];
+    }
     return out;
   }
   const result = mergeScripts(
@@ -76,6 +82,9 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   const merged = applyMerge(result, {}); // unchosen conflicts keep this device's side
   const out: Details = {};
   for (const [key, value] of Object.entries(merged)) if (key.startsWith('_d.')) out[key.slice(3)] = value;
+  // A server always returns the ideas it keeps, if only an empty list. One that
+  // returns none predates them: they were not deleted there.
+  if (device[IDEAS] !== undefined && cloud[IDEAS] === undefined) out[IDEAS] = device[IDEAS];
   return out;
 }
 
@@ -121,7 +130,10 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   const device = projectDetails(project);
   const remote = projectDetails(cloud);
   const merged = mergeDetails(parse<Details | null>(baseRaw, null), device, remote);
-  if (!same(merged, remote)) {
+  // A server that keeps no ideas is not sent them on every pass, nor remembered
+  // as having them: once it is updated its empty list would read as a deletion.
+  const wanted = remote[IDEAS] === undefined ? { ...merged, [IDEAS]: undefined } : merged;
+  if (!same(wanted, remote)) {
     // Changed in the cloud since it was read: leave it, the next pass merges again.
     if (!same(projectDetails(await cloudApi.getProject(remoteId, scope)), remote)) return false;
     await cloudApi.updateProject(remoteId, unflatten(merged), scope);
@@ -138,7 +150,7 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   }
   // What the cloud now holds is what both sides last agreed on; an edit made
   // here during the pass differs from it and goes up on the next one.
-  await rememberProjectSyncBases(binding, { details_base: JSON.stringify(merged) });
+  await rememberProjectSyncBases(binding, { details_base: JSON.stringify(wanted) });
   return same(local, merged);
 }
 

@@ -30,6 +30,7 @@ import { characterKey } from '../utils/nodeText';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import SceneIdeas from './SceneIdeas';
 import SceneStatusFields from './SceneStatusFields';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
@@ -564,6 +565,8 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           onCommit={(v) => writeSynopsis(scene, v)}
         />
       </div>
+
+      {editor && <SceneIdeas editor={editor} projectId={projectId} scenePos={scene.pos} />}
 
       <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />

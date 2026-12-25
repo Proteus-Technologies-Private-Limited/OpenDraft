@@ -492,6 +492,8 @@
     "showElementNumbersTipNone": "{{name}} não numera nenhum elemento. Ative a numeração de um elemento em Numeração de elementos…",
     "unlockPagesTip": "Deixa os números de página fluírem de novo; as páginas A são renumeradas",
     "lockPagesTip": "Mantém cada número de página onde está; o texto novo vai para páginas A",
+    "ideaInbox": "Caixa de ideias…",
+    "ideaInboxTip": "Anote ideias para este projeto e guarde-as em uma cena depois",
     "nameIdeas": "Ideias de nomes para personagens…",
     "storyboard": "Roteiro ilustrado…",
     "storyboardTip": "Imagens para cada cena e cada plano",

@@ -44,6 +44,25 @@ describe('project details', () => {
     expect(mergeDetails(null, { name: 'Film', 'p.logline': '' }, { name: 'Film', 'p.logline': 'from cloud' }))
       .toEqual({ name: 'Film', 'p.logline': 'from cloud' });
   });
+
+  const ideas = (...ids: string[]) => ids.map(id => ({ id, text: id }));
+  const ids = (details: Record<string, unknown>) => (details['p.ideas'] as Array<{ id: string }>).map(i => i.id).sort();
+
+  it('keeps the ideas added on each side, and a deletion', () => {
+    const merged = mergeDetails({ 'p.ideas': ideas('a', 'b') }, { 'p.ideas': ideas('a', 'b', 'phone') }, { 'p.ideas': ideas('b', 'desk') });
+    expect(ids(merged)).toEqual(['b', 'desk', 'phone']);
+  });
+
+  it('keeps every idea on the first pass', () => {
+    expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
+  });
+
+  it('does not read a server that keeps no ideas as having deleted them', () => {
+    const device = { 'p.ideas': ideas('a') };
+    expect(ids(mergeDetails(device, device, { name: 'Film' }))).toEqual(['a']);
+    // Once updated it lists none; the base never said it had them.
+    expect(ids(mergeDetails({ name: 'Film' }, device, { 'p.ideas': [] }))).toEqual(['a']);
+  });
 });
 
 describe('location lists', () => {

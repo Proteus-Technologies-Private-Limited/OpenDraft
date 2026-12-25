@@ -101,6 +101,9 @@
       "nothingHeard": "Nenhuma fala foi ouvida.",
       "notInserted": "Não foi possível inserir esta frase: “{{text}}”",
       "notReady": "O microfone não estava pronto. Permita o uso se for solicitado e mantenha o atalho pressionado de novo."
+    },
+    "field": {
+      "speak": "Falar"
     }
   },
   "assistant": {

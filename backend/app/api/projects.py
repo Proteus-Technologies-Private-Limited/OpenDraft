@@ -71,6 +71,7 @@ async def get_project(project_id: str, user: AuthUser = Depends(require_verified
     shared = await shared_projects.project_summary(user, project_id)
     if shared:
         data["shared"] = shared
+        data["properties"] = shared_projects.without_ideas(data.get("properties"))
     return data
 
 
@@ -89,6 +90,10 @@ async def reorder_projects(body: ReorderRequest):
 async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
+        if props is not None and "ideas" not in body.properties.model_fields_set:
+            # Saved from a copy of the properties that may be older than the inbox.
+            stored = project_service.get_project(project_id).get("properties") or {}
+            props["ideas"] = stored.get("ideas") or []
         old_name = project_name(project_id) if body.name is not None else None
         data = project_service.update_project(
             project_id, body.name, props,

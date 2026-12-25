@@ -171,6 +171,22 @@ export interface SubmissionEntry {
   history?: SubmissionUpdate[];
 }
 
+/** An idea in the project's inbox, and where it is filed (utils/ideaInbox). */
+export interface IdeaEntry {
+  id: string;
+  text: string;
+  /** When it was written down (ISO). */
+  created: string;
+  /** The script it is filed under; '' while it is unsorted. */
+  script_id: string;
+  /** The scene in that script: its heading's stable id, or '' until it is known. */
+  scene_uid: string;
+  /** The scene's heading when last seen; '' when filed under the whole script. */
+  scene_heading: string;
+  /** The scene's place when last seen, from 0, to tell apart scenes with the same heading. */
+  scene_index: number;
+}
+
 export interface ProjectProperties {
   genre: string;
   logline: string;
@@ -202,6 +218,9 @@ export interface ProjectProperties {
   manager_contact: string;
   submissions: SubmissionEntry[];
   dictionary_words?: string[];
+  /** The Idea Inbox. Changed only through stores/ideaStore: anything else saving
+   *  properties leaves it out (`withoutIdeas`), which keeps what is stored. */
+  ideas?: IdeaEntry[];
   /**
    * Folder on disk this project's scripts are saved to, desktop only
    * (issue #135). Absent or '' = the project lives in the library only.

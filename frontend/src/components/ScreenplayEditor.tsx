@@ -220,6 +220,7 @@ import { runHarper } from '../editor/grammar/harperProvider';
 import { clearEditorHistory, hasEditsSinceLoad } from '../editor/clearHistory';
 import { belongsToPreviousAccount, useProjectStore } from '../stores/projectStore';
 import { api, isSharedProjectId } from '../services/api';
+import { withoutIdeas } from '../utils/ideaInbox';
 import { cloudApi } from '../services/cloudApi';
 import { projectApi } from '../services/projectApi';
 import { scriptApi } from '../services/scriptApi';
@@ -4219,7 +4220,7 @@ const ScreenplayEditor: React.FC = () => {
           const proj = useProjectStore.getState().currentProject;
           if (!proj || proj.id !== pid) return;
           const updated = await projectApi.updateProject(pid, {
-            properties: { ...proj.properties, dictionary_words: words } as any,
+            properties: { ...withoutIdeas(proj.properties), dictionary_words: words } as any,
           });
           setCurrentProject(updated);
           lastSavedKey = key;
@@ -4772,7 +4773,7 @@ const ScreenplayEditor: React.FC = () => {
             if (needsMigration) {
               try {
                 const updated = await projectApi.updateProject(project.id, {
-                  properties: { ...project.properties, dictionary_words: merged } as any,
+                  properties: { ...withoutIdeas(project.properties), dictionary_words: merged } as any,
                 });
                 setCurrentProject(updated);
               } catch (err) {
@@ -5480,7 +5481,7 @@ const ScreenplayEditor: React.FC = () => {
           if (needsMigration2) {
             try {
               const updated = await projectApi.updateProject(project.id, {
-                properties: { ...project.properties, dictionary_words: mergedArr2 } as any,
+                properties: { ...withoutIdeas(project.properties), dictionary_words: mergedArr2 } as any,
               });
               setCurrentProject(updated);
             } catch (err) {
