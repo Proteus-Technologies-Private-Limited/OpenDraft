@@ -103,30 +103,15 @@ fn show_a_script(handler: IPreviewHandler) {
     script.extend(b"\n\nThe very last line.");
 
     let (window, rect) = pane(760, 900);
-    let t = std::time::Instant::now();
     unsafe {
         let stream = SHCreateMemStream(Some(&script)).unwrap();
         handler.cast::<IInitializeWithStream>().unwrap().Initialize(&stream, 0).unwrap();
-        eprintln!("{:?} Initialize(st", t.elapsed());
         handler.SetWindow(window, &rect).unwrap();
-        eprintln!("{:?} SetWindow(wind", t.elapsed());
         handler.DoPreview().unwrap();
-        eprintln!("{:?} DoPreview().un", t.elapsed());
         pump();
 
         let edit = GetWindow(window, GW_CHILD).unwrap();
-        let mut process = 0;
-        let thread = GetWindowThreadProcessId(edit, Some(&mut process));
-        let mut class = [0u16; 64];
-        let n = GetClassNameW(edit, &mut class);
-        eprintln!("{} {process} {thread} own {}", String::from_utf16_lossy(&class[..n as usize]), std::process::id());
-        for message in [WM_NULL, WM_GETTEXTLENGTH, 0x043D] {
-            let mut answer = 0;
-            let ok = SendMessageTimeoutW(edit, message, WPARAM(0), LPARAM(0), SMTO_NORMAL, 3000, Some(&mut answer));
-            eprintln!("{:?} message {message:x} {} {answer} {:?}", t.elapsed(), ok.0, windows::core::Error::from_win32());
-        }
         let text = text_of(edit);
-        eprintln!("{:?} let text = tex", t.elapsed());
         for expected in ["THE LAST TRAIN", "INT. STATION - NIGHT", "MARA (O.S.)", "{Café} — naïve.", "We should stay.", "The very last line."] {
             assert!(text.contains(expected), "{expected} is missing from: {}", &text[..text.len().min(3_000)]);
         }
@@ -135,11 +120,9 @@ fn show_a_script(handler: IPreviewHandler) {
         // Narrower, then dark: the same script again, not a second copy.
         let narrow = RECT { right: 300, ..rect };
         handler.SetRect(&narrow).unwrap();
-        eprintln!("{:?} SetRect(narro", t.elapsed());
         let visuals: IPreviewHandlerVisuals = handler.cast().unwrap();
         visuals.SetBackgroundColor(COLORREF(0x201F1E)).unwrap();
         visuals.SetTextColor(COLORREF(0xEEEEEE)).unwrap();
-        eprintln!("{:?} SetTextColor(C", t.elapsed());
         pump();
         let again = text_of(edit);
         assert_eq!(again.matches("THE LAST TRAIN").count(), 1);

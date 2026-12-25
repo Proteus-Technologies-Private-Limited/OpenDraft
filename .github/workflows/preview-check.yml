@@ -60,15 +60,19 @@ jobs:
             Click 215 171; Start-Sleep 5; Shot "$name-b"; "$name fdx: $(@(Get-Process prevhost -ErrorAction SilentlyContinue).Count)"
             Stop-Process -Name prevhost -Force -ErrorAction SilentlyContinue
           }
-          Look '1-plain'
-          Notify; Look '2-notify'
           reg add 'HKLM\Software\Microsoft\Windows\CurrentVersion\PreviewHandlers' /v '{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}' /d 'x' /f
-          Notify; Look '3-listed'
-          Stop-Process -Name explorer -Force; Start-Sleep 6; Start-Process explorer 'C:\Scripts'; Start-Sleep 8
-          [Windows.Forms.SendKeys]::SendWait('% x'); Start-Sleep 3; Look '4-restarted'
-          foreach ($e in 'fdx','fountain') { reg add "HKLM\Software\Classes\.$e\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" /ve /d '{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}' /f }
-          Notify; Look '5-extension'
-          [W.M]::SetCursorPos(850,450); 1..5 | % { [W.M]::mouse_event(0x800,0,0,-120,0); Start-Sleep -m 200 }; Start-Sleep 3; Shot '6-scrolled'
+          Notify
+          foreach ($i in 1..4) { Click 230 200; Start-Sleep 2; Click 215 171; Start-Sleep 2 }
+          Click 230 200; Start-Sleep 3; Shot '1-back-and-forth'
+          foreach ($x in 747,745) { [W.M]::SetCursorPos($x,450); Start-Sleep -m 300 }
+          [W.M]::mouse_event(2,0,0,0,0); foreach ($x in 700,650,600,560,520,480) { [W.M]::SetCursorPos($x,450); Start-Sleep -m 300 }; [W.M]::mouse_event(4,0,0,0,0)
+          Start-Sleep 3; Shot '2-wide'
+          [W.M]::SetCursorPos(850,450); 1..4 | % { [W.M]::mouse_event(0x800,0,0,-120,0); Start-Sleep -m 300 }; Start-Sleep 2; Shot '3-scrolled'
+          Click 300 500; Start-Sleep 45; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,StartTime
+          Shot '4-idle'; Click 215 171; Start-Sleep 4; Shot '5-after-idle'
+          Rename-Item 'C:\Scripts\Draft.fdx' 'Draft2.fdx'; Start-Sleep 2; Remove-Item 'C:\Scripts\Draft2.fdx'; "file is not held open"
+          Set-Content 'C:\Scripts\Broken.fdx' 'PK nonsense'; Start-Sleep 4; Click 215 171; Start-Sleep 4; Shot '6-broken'
+          Click 230 200; Start-Sleep 4; Shot '7-after-broken'
           cargo test --locked --test explorer --no-run
           $p = Start-Process cargo -ArgumentList 'test','--locked','--test','explorer','--','--ignored','--nocapture' -PassThru -NoNewWindow
           foreach ($i in 1..30) { Start-Sleep 2; if ($i -eq 8) { $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'; Test-Path $cdb; $id = (Get-Process prevhost)[0].Id; & $cdb -p $id -c '.symopt-4; ~*kn 40; qd' }; if ($p.HasExited) { break }; Get-Process prevhost -ErrorAction SilentlyContinue | Format-Table Id,CPU,StartTime,Responding -HideTableHeaders }
